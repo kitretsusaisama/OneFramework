@@ -3,7 +3,7 @@ mod common;
 
 use common::{key, manifest, pin, sign};
 use keel_integrity::signature::{SigningKey as RootSigningKey, TrustRoot as RootTrustRoot};
-use release::trust_root::{ArtifactProvenanceVerifier, AttestationError, KeyRevocationList, KeyStatus, PinnedKey, TrustRoot};
+use release::trust_root::{ArtifactProvenanceVerifier, AttestationError, KeyRevocationList, KeyStatus, PinnedKey, SignedKeyRevocationList, TrustRoot};
 
 #[test]
 fn artifact_provenance_verification_succeeds_only_with_real_signature() {
