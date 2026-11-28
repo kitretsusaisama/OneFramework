@@ -2,22 +2,22 @@
 
 - Version: `4.0.0`
 - Root: `/workspaces/OneFramework`
-- Generated: `2026-11-28T21:33:43.339810+00:00`
-- Git branch/HEAD: `main` / `7322234906f52f2e5970666c691d7fda6111ca96`
+- Generated: `2026-11-28T21:46:10.459123+00:00`
+- Git branch/HEAD: `main` / `47e95cd06273267a30f08e393716ebe957b23f89`
 - Cargo metadata: `available`
 
 ## Executive summary
 
-- Directories: **2011**
-- Files: **10055**
-- Tracked files seen: **2426**
-- Untracked files seen: **7629**
+- Directories: **2121**
+- Files: **10922**
+- Tracked files seen: **2429**
+- Untracked files seen: **8493**
 - Ignored files seen: **7365**
 - Duplicate groups: **204**
 - Rust heuristic edges: **908**
 - Textual path-reference edges: **430**
 - Scan errors: **0**
-- Architecture nodes/edges/symbols: **51247 / 68414 / 37018**
+- Architecture nodes/edges/symbols: **52224 / 69391 / 37018**
 - Candidate layer violations / dependency cycles: **21 / 1**
 - KF/P milestone references / distinct IDs: **9339 / 231**
 - Security-control / qualification signals: **1182 / 306**
@@ -30,8 +30,8 @@
 |---|---:|
 | EMPTY_OR_UNSCANNED | 41 |
 | GENERATED_REVIEW | 45 |
-| KEEP_PROTECTED | 534 |
-| UNKNOWN_REVIEW | 1391 |
+| KEEP_PROTECTED | 536 |
+| UNKNOWN_REVIEW | 1499 |
 
 ## Deletion gate: blocked / qualification required
 
@@ -39,9 +39,9 @@
 |---|---|---|
 | `.git` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.github` | BLOCKED | tracked_files_present, git_history_activity |
-| `_KELSON-UNIFIED-FRAMEWORK-AUDIT-V4-FULL` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `_KELSON-UNIFIED-FRAMEWORK-AUDIT-V4-FULL` | BLOCKED | tracked_files_present, git_history_activity |
 | `adapters` | BLOCKED | tracked_files_present, static_reference_evidence, git_history_activity |
-| `artifacts` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `artifacts` | BLOCKED | tracked_files_present, git_history_activity |
 | `automation` | BLOCKED | tracked_files_present, static_reference_evidence, git_history_activity |
 | `benchmarks` | BLOCKED | tracked_files_present, git_history_activity |
 | `config` | BLOCKED | tracked_files_present, static_reference_evidence, git_history_activity |
@@ -88,19 +88,32 @@
 | `.git/logs/refs/remotes/origin` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/00` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/01` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/02` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/03` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/04` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/05` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/06` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/07` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/08` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/09` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/0a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/0b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/0c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/0d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/0e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/0f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/10` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/11` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/12` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/13` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/14` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/15` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/16` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/17` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/18` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/19` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/1a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/1b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/1c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/1d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/1e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
@@ -109,47 +122,84 @@
 | `.git/objects/21` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/22` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/23` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/24` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/25` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/26` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/27` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/28` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/29` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/2a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/2b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/2c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/2d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/2e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/2f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/30` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/31` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/32` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/33` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/34` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/35` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/36` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/37` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/38` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/39` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/3a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/3b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/3c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/3d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/3e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/3f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/40` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/41` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/42` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/43` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/44` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/45` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/46` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/47` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/48` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/49` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/4a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/4b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/4c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/4d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/4e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/4f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/50` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/51` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/52` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/53` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/54` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/55` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/56` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/57` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/58` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/59` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/5a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/5b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/5c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/5d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/5e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/5f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/60` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/61` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/62` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/63` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/64` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/65` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/66` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/67` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/68` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/69` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/6a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/6b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/6c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/6d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/6e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/6f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/70` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/71` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/73` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/74` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/75` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
@@ -157,77 +207,137 @@
 | `.git/objects/77` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/78` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/79` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/7a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/7b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/7c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/7d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/7f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/80` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/81` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/82` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/83` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/84` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/85` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/86` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/87` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/88` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/89` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/8a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/8b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/8c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/8d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/8e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/8f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/90` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/91` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/92` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/93` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/94` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/95` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/96` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/97` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/98` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/99` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/9a` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/9b` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/9c` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/9d` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/9e` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/9f` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/a0` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/a1` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/a2` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/a3` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/a4` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/a5` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/a6` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/a7` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/a8` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/a9` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/aa` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ab` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ac` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ad` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ae` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/af` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/b0` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/b1` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/b2` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/b3` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/b4` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/b5` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/b6` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/b7` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/b8` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/b9` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/ba` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/bb` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/bc` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/bd` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/be` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/bf` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/c0` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/c1` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/c2` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/c3` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/c4` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/c5` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/c6` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/c7` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/c8` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/c9` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ca` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/cb` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/cc` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/cd` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ce` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/cf` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/d0` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/d1` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/d2` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/d3` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/d4` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/d5` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/d6` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/d7` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/d8` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/d9` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/da` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/db` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/dc` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/dd` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/de` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/df` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/e0` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/e1` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/e2` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/e3` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/e4` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/e5` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/e6` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/e7` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/e8` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/e9` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/ea` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/eb` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/ec` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ed` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/ee` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ef` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/f0` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/f1` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/f2` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/f3` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/f4` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/f5` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/f6` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/f7` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/f8` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/f9` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/fa` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/fb` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/fc` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `.git/objects/fd` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/fe` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/ff` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
 | `.git/objects/info` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
@@ -252,7 +362,7 @@
 | `adapters/keel-storage-memory` | BLOCKED | tracked_files_present, static_reference_evidence, git_history_activity |
 | `adapters/keel-storage-s3` | BLOCKED | tracked_files_present, git_history_activity |
 | `adapters/keel-webhooks` | BLOCKED | tracked_files_present, git_history_activity |
-| `artifacts/no-rebuild` | REQUIRES_EXTERNAL_QUALIFICATION | No static blocker; external qualification still required |
+| `artifacts/no-rebuild` | BLOCKED | tracked_files_present, git_history_activity |
 | `automation/keel-analyzer` | BLOCKED | tracked_files_present, cargo_package_root, static_reference_evidence, git_history_activity |
 | `automation/keel-codegen` | BLOCKED | tracked_files_present, cargo_package_root, static_reference_evidence, git_history_activity |
 | `automation/keel-analyzer/src` | BLOCKED | tracked_files_present, static_reference_evidence, git_history_activity |
