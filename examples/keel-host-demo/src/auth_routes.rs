@@ -540,7 +540,11 @@ fn queue_verification_mail(state: &AppState, email: &str, principal: PrincipalId
 async fn register(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     Json(body): Json<RegisterBody>,
 ) -> impl IntoResponse {
     if !state.registration_open {
@@ -551,7 +555,7 @@ async fn register(
     // keyed per email. Without it, `/auth/register` ran one Argon2 hash per
     // unauthenticated request — a free CPU-DoS amplifier (and an account-
     // creation spawner). Throttled attempts never reach the hash.
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &body.email).await {
+    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &body.email).await {
         Ok(true) => {},
         Ok(false) => return envelope(&state, &AppError::cap_limit("too many registration attempts; retry later")).into_response(),
         Err(response) => return response,
@@ -642,12 +646,16 @@ async fn register(
 async fn login(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     session: Option<axum::extract::Extension<ResolvedSession>>,
     Json(body): Json<LoginBody>,
 ) -> impl IntoResponse {
     let identifier = body.identifier.trim().to_lowercase();
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &identifier).await {
+    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &identifier).await {
         Ok(true) => {},
         Ok(false) => return envelope(&state, &AppError::cap_limit("too many login attempts; retry later")).into_response(),
         Err(response) => return response,
@@ -899,7 +907,11 @@ struct ConfirmBody {
 async fn confirm(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     session: Option<axum::extract::Extension<ResolvedSession>>,
     Json(body): Json<ConfirmBody>,
 ) -> impl IntoResponse {
@@ -908,7 +920,7 @@ async fn confirm(
         return envelope(&state, &err).into_response();
     };
     let throttle_identity = resolved_session.session.principal.to_string();
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &throttle_identity).await {
+    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &throttle_identity).await {
         Ok(true) => {},
         Ok(false) => return envelope(&state, &AppError::cap_limit("too many confirmation attempts; retry later")).into_response(),
         Err(response) => return response,
@@ -990,14 +1002,18 @@ async fn deliver_token_mail(state: &AppState, to: &str, subject: &str, body: &st
 async fn reset_request(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     Json(body): Json<ResetRequestBody>,
 ) -> impl IntoResponse {
     let email = body.email.trim().to_lowercase();
     let mut dev_token = None;
     // Enumeration-safe and email-bomb resistant: throttled and unknown
     // identities produce the same public response.
-    let allowed = match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &email).await {
+    let allowed = match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &email).await {
         Ok(allowed) => allowed,
         Err(response) => return response,
     };
@@ -1076,11 +1092,15 @@ fn revoke_credentials_after_reset(
 async fn reset_complete(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     Json(body): Json<ResetCompleteBody>,
 ) -> impl IntoResponse {
     let throttle_key = format!("reset:{}", keel_tokens::sha256_hex(&body.token));
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &throttle_key).await {
+    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &throttle_key).await {
         Ok(true) => {},
         Ok(false) => return envelope(&state, &AppError::cap_limit("too many password reset attempts; retry later")).into_response(),
         Err(response) => return response,
@@ -1141,14 +1161,18 @@ struct VerifyRequestData {
 async fn verification_request(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     Json(body): Json<VerifyRequestBody>,
 ) -> impl IntoResponse {
     let email = body.email.trim().to_lowercase();
     let mut dev_token = None;
     // Verification requests can otherwise be used to flood an address with
     // email. The same public response is retained for throttled identities.
-    let allowed = match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &email).await {
+    let allowed = match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &email).await {
         Ok(allowed) => allowed,
         Err(response) => return response,
     };
@@ -1191,11 +1215,15 @@ async fn verification_request(
 async fn verification_confirm(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<axum::extract::ConnectInfo<std::net::SocketAddr>>,
+    peer: Option<
+    axum::extract::Extension<
+        axum::extract::ConnectInfo<std::net::SocketAddr>
+    >
+>,
     Json(body): Json<VerifyConfirmBody>,
 ) -> impl IntoResponse {
     let throttle_key = format!("verify:{}", keel_tokens::sha256_hex(&body.token));
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.ip()), &throttle_key).await {
+    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &throttle_key).await {
         Ok(true) => {},
         Ok(false) => return envelope(&state, &AppError::cap_limit("too many verification attempts; retry later")).into_response(),
         Err(response) => return response,

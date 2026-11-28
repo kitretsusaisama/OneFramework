@@ -1,0 +1,425 @@
+warning: unused imports: `FenceGeneration` and `InstanceVersion`
+  --> crates/platform-services/src/workflows/dispatcher.rs:22:40
+   |
+22 |     EffectRequestDigest, FailureClass, FenceGeneration, HandlerKey, InstanceVersion,
+   |                                        ^^^^^^^^^^^^^^^              ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `WorkflowRecoveryActionStatus`
+  --> crates/platform-services/src/workflows/operator_recovery_execution.rs:16:35
+   |
+16 |     WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus, WorkflowRecoveryOperation,
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `WorkflowExecutionLeaseStore`
+  --> crates/platform-services/src/workflows/dispatcher.rs:28:29
+   |
+28 |     WakeupReason, WorkerId, WorkflowExecutionLeaseStore, MAX_RETRY_DELAY_MS, MAX_STEPS_PER_WORKFLOW,
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `WorkflowExecutionLeaseStore`
+  --> crates/platform-services/src/workflows/compensation_runner.rs:26:52
+   |
+26 |     WorkflowDefinitionRegistry, WorkflowEventType, WorkflowExecutionLeaseStore, WorkflowInstanceId,
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `issue_root`, `delegate`, and `revoke` are never used
+   --> crates/platform-services/src/identity/delegation.rs:101:19
+    |
+ 96 | impl DelegationAuthorityService {
+    | ------------------------------- methods in this implementation
+...
+101 |     pub(crate) fn issue_root(&self, grant: DelegationGrant) -> Result<(), AppError> {
+    |                   ^^^^^^^^^^
+...
+110 |     pub(crate) fn delegate(
+    |                   ^^^^^^^^
+...
+144 |     pub(crate) fn revoke(
+    |                   ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `platform-services` (lib) generated 5 warnings (run `cargo fix --lib -p platform-services` to apply 2 suggestions)
+warning: method `is_accepting` is never used
+   --> platform/keel-adapter-kit/src/runtime.rs:293:8
+    |
+276 | impl OperationAdmissionGate {
+    | --------------------------- method in this implementation
+...
+293 |     fn is_accepting(&self) -> bool {
+    |        ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `keel-adapter-kit` (lib) generated 1 warning
+warning: unused import: `PathBuf`
+ --> crates/adapters/src/database/pair_manifest.rs:9:23
+  |
+9 | use std::path::{Path, PathBuf};
+  |                       ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ConflictPolicy`
+  --> crates/adapters/src/database/mysql/modelstore.rs:88:36
+   |
+88 |     CompiledSelect, CompiledWrite, ConflictPolicy, Delete, Insert, Select, Update, Value as Bind,
+   |                                    ^^^^^^^^^^^^^^
+
+warning: unused import: `CompensationIntent`
+  --> crates/adapters/src/database/mysql/workflow_storage.rs:10:267
+   |
+10 | ..., AttemptId, BeginCompensationCommit, CompensationRecord, CompensationIntent, CompensationOutcomeCommit, CompensationStartCommit, Comp...
+   |                                                              ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `MisfirePolicy`
+ --> crates/adapters/src/database/postgres/scheduler_store.rs:4:65
+  |
+4 |     materialize_due, occurrence_identity, DurableScheduleStore, MisfirePolicy,
+  |                                                                 ^^^^^^^^^^^^^
+
+warning: unused import: `CompensationIntent`
+  --> crates/adapters/src/database/postgres/workflow_storage.rs:15:163
+   |
+15 | ...lowSignalStatus, StepCompletionCommit, CompensationStore, CompensationIntent, CompensationOutcomeCommit, CompensationStartCommit, Work...
+   |                                                              ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `WorkflowState`
+ --> crates/adapters/src/database/postgres/workflow_storage/operator_recovery/commit.rs:6:72
+  |
+6 |     WorkflowRecoveryExecutionOutcome, WorkflowRecoveryExecutionStatus, WorkflowState,
+  |                                                                        ^^^^^^^^^^^^^
+
+warning: unused import: `crate::coordination::FencingToken`
+  --> crates/adapters/src/database/postgres/workflow_storage/operator_recovery/commit.rs:10:5
+   |
+10 | use crate::coordination::FencingToken;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated unit variant `database::mysql::online::Strategy::Copy`: live shadow-copy migration is disabled; only INSTANT DDL is supported
+  --> crates/adapters/src/database/mysql/online.rs:53:23
+   |
+53 |             Strategy::Copy => "copy",
+   |                       ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: variable does not need to be mutable
+   --> crates/adapters/src/database/mysql/workflow_storage.rs:522:17
+    |
+522 |             let mut instance:WorkflowInstanceRecord=serde_json::from_value(instance_payload).map_err(json_error)?;
+    |                 ----^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `audit_approved_count`
+   --> crates/adapters/src/database/mysql/workflow_storage/operator_recovery.rs:187:21
+    |
+187 |                 let audit_approved_count = record.approved_count;
+    |                     ^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_audit_approved_count`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `audit_required_approvals`
+   --> crates/adapters/src/database/mysql/workflow_storage/operator_recovery.rs:188:17
+    |
+188 |             let audit_required_approvals = record.required_approvals;
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_audit_required_approvals`
+
+warning: variable does not need to be mutable
+   --> crates/adapters/src/database/postgres/workflow_storage.rs:853:17
+    |
+853 |             let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+    |                 ----^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> crates/adapters/src/database/postgres/workflow_storage.rs:1071:17
+     |
+1071 |             let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+     |                 ----^^^^^^^^
+     |                 |
+     |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> crates/adapters/src/database/postgres/workflow_storage.rs:1182:17
+     |
+1182 |             let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+     |                 ----^^^^^^^^
+     |                 |
+     |                 help: remove this `mut`
+
+warning: unused variable: `audit_approved_count`
+   --> crates/adapters/src/database/postgres/workflow_storage/operator_recovery.rs:209:17
+    |
+209 |             let audit_approved_count = record.approved_count;
+    |                 ^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_audit_approved_count`
+
+warning: unused variable: `audit_required_approvals`
+   --> crates/adapters/src/database/postgres/workflow_storage/operator_recovery.rs:210:17
+    |
+210 |             let audit_required_approvals = record.required_approvals;
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_audit_required_approvals`
+
+warning: field `profile` is never read
+  --> crates/adapters/src/database/mysql/tenant_migrations.rs:59:5
+   |
+58 | struct ValidatedShipment {
+   |        ----------------- field in this struct
+59 |     profile: String,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `adapters` (lib) generated 17 warnings (run `cargo fix --lib -p adapters` to apply 15 suggestions)
+warning: use of deprecated function `time::format_description::parse`: use `parse_borrowed` with the appropriate version for clarity
+   --> platform/keel-http/src/ingress.rs:440:48
+    |
+440 |     let Ok(format) = time::format_description::parse(
+    |                                                ^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `keel-http` (lib) generated 1 warning
+warning: unused import: `KF19_SERVING_PROTOCOL_VERSION`
+  --> platform/keel-runtime-control/src/fleet_management.rs:12:62
+   |
+12 |     RuntimeServingFleetAuthority, RuntimeServingFleetStatus, KF19_SERVING_PROTOCOL_VERSION,
+   |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `KF21_MAX_NATIVE_EVIDENCE_BYTES`
+  --> platform/keel-runtime-control/src/fleet_attestation_tpm2.rs:23:5
+   |
+23 |     KF21_MAX_NATIVE_EVIDENCE_BYTES, KF21_PROVIDER_VERIFY_TIMEOUT_MS,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `GeneratedArtifactKey`
+  --> platform/keel-runtime-control/src/secure_artifact.rs:18:57
+   |
+18 |     ArtifactKey, ArtifactKeyContext, ArtifactPlaintext, GeneratedArtifactKey, WrappedDataKey,
+   |                                                         ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `decrypt_verified_artifact` is never used
+   --> platform/keel-runtime-control/src/secure_artifact.rs:528:15
+    |
+528 | pub(crate) fn decrypt_verified_artifact<'a, A, K, L>(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `from_verified_mtls` is never used
+   --> platform/keel-runtime-control/src/hpke_key_agent_server.rs:148:19
+    |
+147 | impl AuthenticatedKeyAgentPeer {
+    | ------------------------------ associated function in this implementation
+148 |     pub(crate) fn from_verified_mtls(
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: `keel-runtime-control` (lib) generated 5 warnings (run `cargo fix --lib -p keel-runtime-control` to apply 3 suggestions)
+    Checking keel-host-demo v0.1.0 (/workspaces/OneFramework/examples/keel-host-demo)
+warning: variable does not need to be mutable
+   --> platform/keel-deployment/src/uninstall.rs:285:29
+    |
+285 |     async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {
+    |                             ----^^^^^^^
+    |                             |
+    |                             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable `sbom_subject` is assigned to, but never used
+    --> platform/keel-deployment/src/install.rs:1001:9
+     |
+1001 |     let mut sbom_subject = None;
+     |         ^^^^^^^^^^^^^^^^
+     |
+     = note: consider using `_sbom_subject` instead
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `sbom_subject` is never read
+    --> platform/keel-deployment/src/install.rs:1018:9
+     |
+1018 |         sbom_subject = Some((sbom.file.clone(), sbom.sha256.clone(), status.clone()));
+     |         ^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `keel-deployment` (lib) generated 3 warnings (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)
+    Checking xtask v0.1.0 (/workspaces/OneFramework/xtask)
+    Checking keel v0.1.0 (/workspaces/OneFramework/framework/keel)
+error[E0433]: failed to resolve: use of undeclared type `Kelson`
+   --> framework/keel/src/lib.rs:245:24
+    |
+245 |         let prepared = Kelson::app("clinic")
+    |                        ^^^^^^ use of undeclared type `Kelson`
+    |
+help: consider importing this type alias through its public re-export
+    |
+142 +     use crate::Kelson;
+    |
+
+error[E0433]: failed to resolve: use of undeclared type `Kelson`
+   --> framework/keel/src/lib.rs:261:27
+    |
+261 |         let error = match Kelson::app("clinic")
+    |                           ^^^^^^ use of undeclared type `Kelson`
+    |
+help: consider importing this type alias through its public re-export
+    |
+142 +     use crate::Kelson;
+    |
+
+error[E0433]: failed to resolve: use of undeclared type `Kelson`
+   --> framework/keel/src/lib.rs:283:27
+    |
+283 |         let error = match Kelson::app("clinic")
+    |                           ^^^^^^ use of undeclared type `Kelson`
+    |
+help: consider importing this type alias through its public re-export
+    |
+142 +     use crate::Kelson;
+    |
+
+error[E0433]: failed to resolve: use of undeclared type `Kelson`
+   --> framework/keel/src/lib.rs:302:27
+    |
+302 |         let error = match Kelson::app("clinic")
+    |                           ^^^^^^ use of undeclared type `Kelson`
+    |
+help: consider importing this type alias through its public re-export
+    |
+142 +     use crate::Kelson;
+    |
+
+error[E0282]: type annotations needed
+   --> framework/keel/src/lib.rs:245:24
+    |
+245 |           let prepared = Kelson::app("clinic")
+    |  ________________________^
+246 | |             .discover_modules(&root)
+247 | |             .prepare()
+248 | |             .await
+    | |__________________^ cannot infer type
+
+error[E0282]: type annotations needed
+   --> framework/keel/src/lib.rs:261:13
+    |
+261 |         let error = match Kelson::app("clinic")
+    |             ^^^^^
+...
+269 |         assert!(error.to_string().contains("application root does not exist"));
+    |                 ----- type must be known at this point
+    |
+help: consider giving `error` an explicit type
+    |
+261 |         let error: /* Type */ = match Kelson::app("clinic")
+    |                  ++++++++++++
+
+error[E0282]: type annotations needed
+   --> framework/keel/src/lib.rs:283:13
+    |
+283 |         let error = match Kelson::app("clinic")
+    |             ^^^^^
+...
+291 |         assert!(error.to_string().contains("module discovery failed"));
+    |                 ----- type must be known at this point
+    |
+help: consider giving `error` an explicit type
+    |
+283 |         let error: /* Type */ = match Kelson::app("clinic")
+    |                  ++++++++++++
+
+error[E0282]: type annotations needed
+   --> framework/keel/src/lib.rs:302:13
+    |
+302 |         let error = match Kelson::app("clinic")
+    |             ^^^^^
+...
+310 |         assert!(error.to_string().contains("application module graph rejected"));
+    |                 ----- type must be known at this point
+    |
+help: consider giving `error` an explicit type
+    |
+302 |         let error: /* Type */ = match Kelson::app("clinic")
+    |                  ++++++++++++
+
+error[E0423]: expected value, found macro `file`
+   --> xtask/src/delta.rs:689:10
+    |
+689 |     drop(file);
+    |          ^^^^ not a value
+
+Some errors have detailed explanations: E0282, E0433.
+For more information about an error, try `rustc --explain E0282`.
+error: could not compile `keel` (lib test) due to 8 previous errors
+warning: build failed, waiting for other jobs to finish...
+warning: unused imports: `FeatureRevision` and `ModuleRevision`
+  --> examples/keel-host-demo/src/auth_routes.rs:16:33
+   |
+16 | use keel_foundation::{AppError, FeatureRevision, ModuleRevision, PrincipalId, TenantId};
+   |                                 ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Arc`
+ --> examples/keel-host-demo/src/mail.rs:5:17
+  |
+5 | use std::sync::{Arc, Mutex};
+  |                 ^^^
+
+warning: use of deprecated function `keel_http::guarded_with_abilities`: use guarded_unchecked_with_abilities or a verified guard; hand-crafting principals bypasses tenant isolation
+    --> examples/keel-host-demo/src/graph_routes.rs:1176:36
+     |
+1176 |                 Ok(Some(keel_http::guarded_with_abilities(
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated function `keel_http::guarded`: use guarded_unchecked or a verified guard; hand-crafting principals bypasses tenant isolation
+    --> examples/keel-host-demo/src/graph_routes.rs:1199:36
+     |
+1199 |                 Ok(Some(keel_http::guarded(
+     |                                    ^^^^^^^
+
+error[E0277]: `&toml::Value` is not an iterator
+   --> xtask/src/delta.rs:544:34
+    |
+544 |             for (alias, spec) in table {
+    |                                  ^^^^^ `&toml::Value` is not an iterator
+    |
+    = help: the trait `Iterator` is not implemented for `&toml::Value`
+    = note: required for `&toml::Value` to implement `IntoIterator`
+
+Some errors have detailed explanations: E0277, E0423.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `xtask` (bin "xtask") due to 2 previous errors
+error: could not compile `xtask` (bin "xtask" test) due to 2 previous errors
+warning: fields `port`, `username`, `password`, `from`, and `timeout_ms` are never read
+  --> examples/keel-host-demo/src/mail.rs:20:9
+   |
+16 | pub struct MailerSpec {
+   |            ---------- fields in this struct
+...
+20 |     pub port: u16,
+   |         ^^^^
+21 |     pub username: String,
+   |         ^^^^^^^^
+22 |     pub password: String,
+   |         ^^^^^^^^
+23 |     pub from: String,
+   |         ^^^^
+24 |     pub timeout_ms: u64,
+   |         ^^^^^^^^^^
+   |
+   = note: `MailerSpec` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `keel-host-demo` (lib) generated 5 warnings (run `cargo fix --lib -p keel-host-demo` to apply 2 suggestions)
