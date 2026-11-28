@@ -1,0 +1,19 @@
+CapabilityID,CanonicalOwner,DefiningContract,ImplementationPackage,PermittedAdapters,Consumers,Classification,LifecycleOwner,SecurityOwner,MigrationStatus
+CAP-IDENTITY-TOKEN,System 1 (Kernel),Execution Context Contract,crates/kernel,None,"runtime, platform-services",Public API,kernel,kernel,CANONICAL
+CAP-ROUTER-RADIX,System 3 (Runtime Data Plane),Execution Contract,crates/runtime,None,"application, adapters",Public API,runtime,platform-services,CANONICAL
+CAP-PIPELINE-EXEC,System 3 (Runtime Data Plane),Execution Contract,crates/runtime,None,application,Public API,runtime,kernel,CANONICAL
+CAP-LEASE-MANAGER,System 3 (Runtime Data Plane),Activation Contract,crates/runtime,None,"application, control",Internal SPI,runtime,kernel,CANONICAL
+CAP-POLICY-DAG,System 3 (Runtime Data Plane),Execution Context Contract,crates/platform-services,None,runtime,Public API,platform-services,platform-services,CANONICAL
+CAP-SESSION-STORE,System 3 (Runtime Data Plane),Execution Context Contract,crates/platform-services,"adapters (Redis, DB)",runtime,Public API,platform-services,platform-services,CANONICAL
+CAP-IOC-CONTAINER,System 2 (Application Composition),Application Capability Contract,crates/application,None,runtime,Public API,application,kernel,CANONICAL
+CAP-VALIDATION-RFC7807,System 2 (Application Composition),Application Capability Contract,crates/application,None,runtime,Public API,application,platform-services,CANONICAL
+CAP-BUILD-CLASSIFIER,System 2 (Application Composition),Resource Contract,crates/build,None,"control, release",Internal SPI,build,kernel,CANONICAL
+CAP-FENCING-EPOCH,System 4 (Control Plane),Activation Contract,crates/control,adapters (Coordination),runtime,Internal SPI,control,kernel,CANONICAL
+CAP-SIGNING-ED25519,System 4 (Control Plane),Resource Contract,crates/release,None,"control, release",Public API,release,kernel,CANONICAL
+CAP-DB-POOL-PG,System 5 (Adapters),Transaction/Side-Effect Contract,crates/adapters,PostgreSQL (sqlx),"runtime, application",Adapter SPI,adapters,kernel,CANONICAL
+CAP-DB-POOL-MYSQL,System 5 (Adapters),Transaction/Side-Effect Contract,crates/adapters,MySQL (sqlx),"runtime, application",Adapter SPI,adapters,kernel,CANONICAL
+CAP-OUTBOX-INBOX,System 5 (Adapters),Transaction/Side-Effect Contract,crates/adapters,"Postgres, MySQL, Redis","runtime, platform-services",Public API,adapters,kernel,CANONICAL
+CAP-DIST-LOCK,System 5 (Adapters),Transaction/Side-Effect Contract,crates/adapters,"Redis, Postgres advisory","control, runtime",Adapter SPI,adapters,kernel,CANONICAL
+CAP-STREAMING-STORAGE,System 5 (Adapters),Resource Contract,crates/adapters,"Local disk, S3","runtime, application",Adapter SPI,adapters,kernel,CANONICAL
+CAP-UNIFIED-ORM,System 5 (Adapters),Resource Contract,crates/adapters,"Postgres, MySQL","application, runtime",Public API,adapters,platform-services,REPLACE_LEGACY (keel-entities)
+CAP-CONSOLE-CLI,System 6 (Framework/Dev),Application Capability Contract,tooling/keel-console,None,Developers,Developer CLI,tooling,kernel,EXTEND (Artisan parity)

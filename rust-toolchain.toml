@@ -1,0 +1,10 @@
+[toolchain]
+# The live workspace's build channel is the declared MSRV floor
+# (`workspace.package.rust-version = "1.92"`). Enforced by `cargo xtask msrv-check`
+# and CI (L-01).
+channel = "1.92.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+# Guest modules ship as wasm32-wasip1 artifacts; having the target pinned
+# makes a local `cargo build --target wasm32-wasip1` reproducible.
+targets = ["wasm32-wasip1"]

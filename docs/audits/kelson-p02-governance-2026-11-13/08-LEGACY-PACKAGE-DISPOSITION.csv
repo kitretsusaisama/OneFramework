@@ -1,0 +1,15 @@
+PackageName,CurrentPath,Disposition,TargetCanonicalPackage,RemediationPhase,Rationale
+keel-core,platform/keel-core,LEGACY_ACTIVE,crates/kernel,P05,Core secrets and error utilities to be absorbed into kernel
+keel-context,platform/keel-context,LEGACY_ACTIVE,crates/platform-services,P04,Tenant context traits to be absorbed into platform-services
+keel-contracts,platform/keel-contracts,LEGACY_TRANSITIONAL,crates/kernel,P02,Consolidating duplicate trait declarations
+keel-entities,platform/keel-entities,DISCONNECTED,crates/adapters,P06,Disconnected from HTTP pipeline; rebuild as unified KELSON ORM in P06
+keel-query,platform/keel-query,LEGACY_TRANSITIONAL,crates/adapters/src/database,P06,Query builder to be merged into unified database adapter
+keel-identity,platform/keel-identity,LEGACY_ACTIVE,crates/platform-services,P04,Argon2id credential store to be merged into platform-services
+keel-jobs,platform/keel-jobs,LEGACY_TRANSITIONAL,crates/adapters/src/messaging,P07,Background queue to be merged into outbox/inbox messaging
+keel-events,platform/keel-events,LEGACY_TRANSITIONAL,crates/adapters/src/messaging,P07,Event dispatcher outbox pump to be merged into adapters
+keel-storage,platform/keel-storage,LEGACY_TRANSITIONAL,crates/adapters/src/storage,P06,Blob storage traits to be absorbed by streaming storage adapter
+keel-validation,platform/keel-validation,LEGACY_TRANSITIONAL,crates/application/src/validation.rs,P02,RFC 7807 problem details validator in application is authoritative
+keel-tokens,platform/keel-tokens,LEGACY_ACTIVE,crates/platform-services,P04,Token minting to be merged into platform-services
+keel-sessions,platform/keel-sessions,LEGACY_ACTIVE,crates/platform-services,P04,Session management to be merged into platform-services
+keel-transaction,platform/keel-transaction,LEGACY_ACTIVE,crates/adapters/src/database,P06,Unit of work transaction scopes to be merged into adapters
+keel-application-host,platform/keel-application-host,LEGACY_ACTIVE,crates/runtime,P03,Axum HTTP runner to be wired to RadixRouter in P03

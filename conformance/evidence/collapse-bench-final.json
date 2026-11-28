@@ -1,0 +1,20 @@
+{
+  "phase": "11.3",
+  "status": "COMPLETE",
+  "workspace_check_duration_seconds": 19.25,
+  "canary_check_duration_seconds": 268.0,
+  "active_workspace_members": 98,
+  "principal_packages": [
+    "crates/kernel",
+    "crates/runtime",
+    "crates/platform-services",
+    "crates/application",
+    "crates/build",
+    "crates/control",
+    "crates/release",
+    "crates/adapters",
+    "crates/testkit"
+  ],
+  "timestamp": "2026-11-13T01:44:30+05:30"
+}
+

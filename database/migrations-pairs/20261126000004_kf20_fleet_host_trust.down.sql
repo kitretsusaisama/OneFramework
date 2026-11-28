@@ -1,0 +1,15 @@
+DROP POLICY IF EXISTS kf20_fleet_members_verifier_read ON keel_runtime_fleet_members;
+DROP POLICY IF EXISTS kf20_serving_leases_verifier_read ON keel_runtime_serving_admission_leases;
+REVOKE SELECT, UPDATE (membership_epoch) ON keel_runtime_fleet_members FROM kelson_trust_verifier;
+REVOKE SELECT ON keel_runtime_serving_admission_leases FROM kelson_trust_verifier;
+DROP TRIGGER IF EXISTS trg_kf20_host_identity_events_immutable ON keel_runtime_fleet_expected_host_identity_events;
+DROP TRIGGER IF EXISTS trg_kf20_policy_events_immutable ON keel_runtime_fleet_trust_policy_events;
+DROP TRIGGER IF EXISTS trg_kf20_attestations_immutable ON keel_runtime_fleet_host_attestations;
+DROP TRIGGER IF EXISTS trg_kf20_challenge_consume_once ON keel_runtime_fleet_attestation_challenges;
+DROP FUNCTION IF EXISTS kf20_challenge_consume_once();
+DROP TABLE IF EXISTS keel_runtime_fleet_host_attestations;
+DROP TABLE IF EXISTS keel_runtime_fleet_attestation_challenges;
+DROP TABLE IF EXISTS keel_runtime_fleet_expected_host_identity_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_expected_host_identities;
+DROP TABLE IF EXISTS keel_runtime_fleet_trust_policy_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_trust_policies;

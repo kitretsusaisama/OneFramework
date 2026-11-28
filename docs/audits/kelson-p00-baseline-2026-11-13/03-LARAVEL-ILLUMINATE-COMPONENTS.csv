@@ -1,0 +1,36 @@
+ComponentName,Directory,ComposerPackage,Responsibilities,ServiceProvider,MajorCollaborators,Tests
+Auth,src/Illuminate/Auth,illuminate/auth,"Authentication guards, session/token authenticators, user providers, gate/policy evaluation",AuthServiceProvider,"Session, Hashing, Database",tests/Auth/AuthTest.php
+Broadcasting,src/Illuminate/Broadcasting,illuminate/broadcasting,"WebSockets and event broadcasting drivers (Reverb, Pusher, Redis, Ably)",BroadcastServiceProvider,"Events, Redis, Queue",tests/Broadcasting/BroadcastTest.php
+Bus,src/Illuminate/Bus,illuminate/bus,"Command bus, dispatch pipelines, chained commands, batch jobs",BusServiceProvider,"Queue, Container, Events",tests/Bus/BusDispatcherTest.php
+Cache,src/Illuminate/Cache,illuminate/cache,"Multi-driver key-value cache, tagging, rate limiters, atomic locks",CacheServiceProvider,"Redis, Database, Filesystem",tests/Cache/CacheManagerTest.php
+Collections,src/Illuminate/Collections,illuminate/collections,"Functional fluent collection pipelines, lazy collections, enumerations",None,Support,tests/Support/CollectionTest.php
+Concurrency,src/Illuminate/Concurrency,illuminate/concurrency,"Parallel task execution across processes, fork-based and queue-based task pools",ConcurrencyServiceProvider,"Process, Queue",tests/Concurrency/ConcurrencyTest.php
+Conditionable,src/Illuminate/Conditionable,illuminate/conditionable,"Conditional execution helper traits (when, unless)",None,Support,tests/Support/ConditionableTest.php
+Config,src/Illuminate/Config,illuminate/config,"Cascading configuration repository, environment overrides, cached config loader",None,Filesystem,tests/Config/RepositoryTest.php
+Console,src/Illuminate/Console,illuminate/console,"Artisan command kernel, argument parsing, terminal output, generator commands",ConsoleSupportServiceProvider,"Container, Events, Process",tests/Console/ConsoleCommandTest.php
+Container,src/Illuminate/Container,illuminate/container,"Inversion of control (IoC) container, reflection autowiring, contextual bindings",None,Contracts,tests/Container/ContainerTest.php
+Contracts,src/Illuminate/Contracts,illuminate/contracts,Core framework interface definitions and decoupling contracts,None,None,None (Interfaces)
+Cookie,src/Illuminate/Cookie,illuminate/cookie,"Cookie jar, encryption middleware, secure cookie serialization",CookieServiceProvider,"Encryption, Session",tests/Cookie/CookieTest.php
+Database,src/Illuminate/Database,illuminate/database,"Connection management, query builder, Eloquent ORM, migrations, schema grammar",DatabaseServiceProvider,"Events, Pagination, Support",tests/Database/DatabaseEloquentTest.php
+Encryption,src/Illuminate/Encryption,illuminate/encryption,OpenSSL AES-256-GCM / AES-128-CBC encryption and payload MAC authentication,EncryptionServiceProvider,Support,tests/Encryption/EncrypterTest.php
+Events,src/Illuminate/Events,illuminate/events,"Synchronous and queued event dispatching, event listeners, model events",EventServiceProvider,"Container, Queue",tests/Events/DispatcherTest.php
+Filesystem,src/Illuminate/Filesystem,illuminate/filesystem,"Flysystem multi-cloud storage abstraction (local, S3, FTP, SFTP)",FilesystemServiceProvider,Support,tests/Filesystem/FilesystemTest.php
+Foundation,src/Illuminate/Foundation,illuminate/foundation,"Application kernel, bootstrap lifecycles, provider loading, facade registration",None,"Container, Routing, Http",tests/Foundation/ApplicationTest.php
+Hashing,src/Illuminate/Hashing,illuminate/hashing,"Bcrypt and Argon2 (Argon2i, Argon2id) password hashing drivers",HashServiceProvider,Support,tests/Hashing/HashTest.php
+Http,src/Illuminate/Http,illuminate/http,"HTTP Request/Response abstractions, FormRequest validation, Guzzle client wrapper",None,"Session, Validation, Support",tests/Http/HttpRequestTest.php
+Log,src/Illuminate/Log,illuminate/log,"Monolog integration, logging channels, Slack/Syslog/Daily rotation handlers",None,Support,tests/Log/LogManagerTest.php
+Macroable,src/Illuminate/Macroable,illuminate/macroable,Runtime dynamic method binding trait for extensible classes,None,Support,tests/Support/MacroableTest.php
+Mail,src/Illuminate/Mail,illuminate/mail,"Mailable abstraction, Symfony Mailer driver integrations, email queues",MailServiceProvider,"Queue, View, Events",tests/Mail/MailTest.php
+Notifications,src/Illuminate/Notifications,illuminate/notifications,"Multi-channel notifications (Database, Mail, Broadcast, SMS via Vonage)",NotificationServiceProvider,"Bus, Database, Mail",tests/Notifications/NotificationTest.php
+Pagination,src/Illuminate/Pagination,illuminate/pagination,"LengthAwarePaginator, CursorPaginator, Bootstrap/Tailwind view renderers",PaginationServiceProvider,"Database, View",tests/Pagination/PaginationTest.php
+Pipeline,src/Illuminate/Pipeline,illuminate/pipeline,Decorator pipeline pattern executor for middleware chains and task flows,PipelineServiceProvider,Container,tests/Pipeline/PipelineTest.php
+Process,src/Illuminate/Process,illuminate/process,"Synchronous and asynchronous OS process execution, pools, fake process testing",None,Support,tests/Process/ProcessTest.php
+Queue,src/Illuminate/Queue,illuminate/queue,"Asynchronous job queue, worker daemon, leases, retries, dead-letter failed jobs",QueueServiceProvider,"Database, Redis, Bus",tests/Queue/QueueWorkerTest.php
+Redis,src/Illuminate/Redis,illuminate/redis,"PhpRedis and Predis connection management, clustering, client pooling",RedisServiceProvider,Support,tests/Redis/RedisTest.php
+Routing,src/Illuminate/Routing,illuminate/routing,"Radix/Regex router, route middleware, model binding, controller dispatch",RoutingServiceProvider,"Http, Container, Pipeline",tests/Routing/RoutingTest.php
+Session,src/Illuminate/Session,illuminate/session,"HTTP session handlers (Redis, DB, Cookie, File, Array), session middleware",SessionServiceProvider,"Cookie, Encryption",tests/Session/SessionTest.php
+Support,src/Illuminate/Support,illuminate/support,"Framework helpers, Stringable, Arr, Carbon Date wrapper, Facades",None,None,tests/Support/StrTest.php
+Testing,src/Illuminate/Testing,illuminate/testing,"PHPUnit assertions, TestResponse fluent assertions, Mockery helpers, DB transactions",None,"Foundation, Http",tests/Testing/TestResponseTest.php
+Translation,src/Illuminate/Translation,illuminate/translation,"Localization string loader, language replacement strings, pluralization",TranslationServiceProvider,Filesystem,tests/Translation/TranslatorTest.php
+Validation,src/Illuminate/Validation,illuminate/validation,"Validation rules engine, custom rules, database existence/uniqueness validator",ValidationServiceProvider,"Database, Translation",tests/Validation/ValidationValidatorTest.php
+View,src/Illuminate/View,illuminate/view,"Blade templating engine, template compilation, view component rendering",ViewServiceProvider,"Filesystem, Container",tests/View/BladeTest.php

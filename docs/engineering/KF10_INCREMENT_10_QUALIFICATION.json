@@ -1,0 +1,82 @@
+{
+  "schema": "kelson.kf10.increment-10-qualification.v1",
+  "phase": "KF10.10",
+  "title": "Trusted Execution Ingress",
+  "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "source_revision": {
+    "archive_has_git_metadata": false,
+    "source_fingerprint": "d4f77a10179290cdba1f25528282935048e2e0c2c0de057d351a36a4f638a516"
+  },
+  "implemented": [
+    "Host-owned Ed25519 execution-context issuer and boot-pinned verifier",
+    "Production signing key loaded only from protected file SecretProvider and bounded private-file validation",
+    "Separate PostgreSQL replay pool with exact kelson_platform session/current role and writable-primary startup checks",
+    "Replay startup probe exercises INSERT, expired-nonce ON CONFLICT UPDATE, DELETE, and transaction rollback",
+    "Cluster-wide atomic nonce reservation using PostgreSQL upsert under forced RLS",
+    "Bounded JoinSet-owned replay-pruner supervisor with worker restart backoff capped at 30 seconds",
+    "Per-pass replay pruning capped at 100000 rows in batches of at most 10000, on a 30-second cadence",
+    "Host shutdown aborts and joins the replay-pruner supervisor",
+    "DispatchBus revalidates active principal and exact tenant membership before signing",
+    "DispatchBus verifies attestation and replay before dispatch_handler_verified",
+    "Graph HTTP, console and shell ingress use the live identity boundary",
+    "Worker execution remains fail-closed without authenticated JobClaimBroker bootstrap"
+  ],
+  "source_checks": {
+    "kf10_10_trusted_ingress_guard": {
+      "passed": 18,
+      "total": 18,
+      "status": "PASS"
+    },
+    "legacy_kf10_tenant_guard": {
+      "passed": 80,
+      "total": 80,
+      "status": "PASS"
+    },
+    "python_regression_suite": {
+      "passed": 169,
+      "failed": 0,
+      "status": "PASS"
+    },
+    "toml_manifests": {
+      "parsed": 6,
+      "total": 6,
+      "status": "PASS"
+    },
+    "python_compileall": {
+      "status": "PASS"
+    }
+  },
+  "repository_preflight": {
+    "kf00": {
+      "status": "BLOCKED",
+      "blockers": 4,
+      "warnings": 3,
+      "primary_blocker": "Missing crates/build/Cargo.toml and source package referenced by workspace, local dependencies and Cargo.lock"
+    },
+    "kf01": {
+      "status": "BLOCKED",
+      "blockers": 2,
+      "warnings": 181,
+      "primary_blocker": "Missing crates/build workspace member and dependency target; ownership/canonicality review remains open"
+    }
+  },
+  "runtime_qualification": {
+    "rust_compile_test_fmt_clippy": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "postgres_migration_and_rls_execution": "NOT_RUN_NO_LIVE_DATABASE_OR_PSQL",
+    "mysql_runtime_qualification": "NOT_RUN_NO_LIVE_DATABASE_OR_MYSQL_CLIENT",
+    "tls_certificate_and_role_validation": "NOT_RUN_NO_LIVE_POSTGRESQL_ENDPOINT",
+    "multi_replica_replay_race": "NOT_RUN_REQUIRES_TWO_HOSTS_AND_SHARED_PRIMARY",
+    "cryptographic_key_rotation_and_independent_trust_root": "NOT_IMPLEMENTED"
+  },
+  "acceptance_blockers": [
+    "WorkerAuthenticator and production JobClaimBroker bootstrap remain absent; worker execution stays disabled.",
+    "Signing-key overlap rotation, revocation rollout and independent trust-root distribution are not implemented.",
+    "Principal/membership revalidation is not transactionally fenced with each protected effect; KF05 effect-boundary fencing remains required.",
+    "Tenant model/read-model/cache/storage/queue/outbox/event/idempotency/search/audit/analytics consumers are not all migrated to verified context-bound adapters.",
+    "Tenant upload/download and graph multipart remain intentionally unavailable (HTTP 501) pending verified tenant storage and quota/cleanup integration.",
+    "Edge-plane endpoint/session authority remains the responsibility of route middleware and the broader KF09 controls.",
+    "Missing crates/build blocks KF00/KF01 and prevents native Rust qualification.",
+    "Live PostgreSQL/MySQL migration, RLS, TLS, role, failure-recovery and cross-replica tests remain unrun."
+  ],
+  "interpretation": "Source-contract and Python test evidence only. This report does not claim native Rust compilation, runtime SQL/RLS proof, cryptographic qualification, multi-replica replay behavior, or KF10 production acceptance."
+}

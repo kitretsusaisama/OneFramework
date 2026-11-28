@@ -1,0 +1,21 @@
+GateID,Domain,Requirement,Invariant,TestTarget,Status
+P18-BASE,Baseline,"Establish baseline and architecture","Zero regressions against Phase 17 baseline","docs/phase-18/",PASSED
+P18-CONTRACTS,Contracts,"Canonical Extension Domain Contracts","Strongly typed IDs, capabilities, permissions and ExtensionError","crates/kernel/tests/extension_contracts_tests.rs",PASSED
+P18-MANIFEST,Manifest,"Manifest & Validation Engine","Strict parsing, canonical digest, duplicate rejection & schema validation","crates/kernel/tests/extension_manifest_tests.rs",PASSED
+P18-SDK,SDK,"Extension SDK & Scaffolding","Project templates, manifest generator, build verification & fixtures","crates/build/tests/extension_sdk_tests.rs",PASSED
+P18-ABI,ABI,"ABI & Compatibility Registry","Host ABI version negotiation, breaking change detection & ranges","crates/runtime/tests/extension_abi_tests.rs",PASSED
+P18-RUNTIME,Runtime,"Secure Extension Runtime","WASM sandbox execution, fuel/CPU limits, memory ceilings & cancellation","crates/runtime/tests/secure_extension_runtime_tests.rs",PASSED
+P18-CAPABILITY,Permissions,"Capability & Permission System","HostCallMediator enforcing scoped tenant authority at call boundary","crates/runtime/tests/extension_capability_tests.rs",PASSED
+P18-REGISTRY,Registry,"Registry & Artifact Distribution","Immutable package distribution, TrustRoot signatures & provenance checks","crates/control/tests/extension_registry_tests.rs",PASSED
+P18-DEPENDENCY,Dependencies,"Deterministic Dependency Resolution","Topological DAG resolver, version constraints & cyclic dependency rejection","crates/control/tests/extension_dependency_tests.rs",PASSED
+P18-LIFECYCLE,Lifecycle,"Extension Installation & Lifecycle","Durable lifecycle state transitions (Draft to Staged to Quarantined)","crates/control/tests/extension_lifecycle_tests.rs",PASSED
+P18-CONFIG,Config,"Configuration & Secret Mediation","Versioned schemas, tenant-scoped config, secret redaction & rotation","crates/platform-services/tests/extension_config_tests.rs",PASSED
+P18-TENANT,Tenancy,"Multi-Tenant Extension Governance","Tenant allowlists/denylists, capability ceilings & context isolation","crates/control/tests/multi_tenant_extension_tests.rs",PASSED
+P18-UPGRADE,Upgrade,"Upgrade, Rollback & Compatibility Safety","Canary rollout, health-based promotion and backward-compatible rollback","crates/control/tests/extension_upgrade_rollback_tests.rs",PASSED
+P18-REVOCATION,Revocation,"Security Intelligence & Revocation","TrustRoot key revocation, emergency quarantine & runtime termination","crates/control/tests/extension_revocation_tests.rs",PASSED
+P18-OBSERVABILITY,Observability,"Extension Observability","Invocation telemetry, CPU/fuel tracking, host-call rejection & Prometheus","crates/platform-services/tests/extension_observability_tests.rs",PASSED
+P18-CLI,CLI,"Developer & Operator CLI","Operator subcommands for extension lifecycle and management","tooling/kelson-cli/tests/cli_tests.rs",PASSED
+P18-POLICY,Certification,"Enterprise Policy & Certification","Publisher verification, vulnerability thresholds and certification records","crates/platform-services/tests/enterprise_extension_policy_tests.rs",PASSED
+P18-ADVERSARIAL,Adversarial,"Adversarial Security & Failure Testing","Host escape refusal, fuel exhaustion, permission escalation & stale revocation","crates/runtime/tests/adversarial_extension_tests.rs",PASSED
+P18-PERF,Performance,"Performance & Compatibility Qualification","Sub-2ms startup, sub-10us host-call overhead & dependency benchmark","crates/runtime/tests/extension_performance_tests.rs",PASSED
+P18-CERT,Certification,"Phase 18 Platform Certification","All 69 baseline gates, 25 claims, clean dep-rules, clean fusion","conformance/phase-18/",PASSED

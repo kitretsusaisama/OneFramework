@@ -1,0 +1,160 @@
+{
+  "checks": [
+    {
+      "evidence": "Exact-topic and exact-topic-indeterminate claim APIs default to fail-closed when an adapter does not implement atomic topic filtering.",
+      "name": "outbox_local_job_topic_has_exact_atomic_claim_contract",
+      "status": "PASS"
+    },
+    {
+      "evidence": "In-memory generic delivery and reconciliation claims exclude the local job topic; exact-topic claims remain available to the handoff consumer.",
+      "name": "in_memory_claims_separate_broker_and_local_job_traffic",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The second in-memory OutboxStorage implementation also excludes local jobs from generic claims and supports exact-topic local consumption.",
+      "name": "legacy_messaging_memory_store_cannot_leak_local_jobs_to_generic_relays",
+      "status": "PASS"
+    },
+    {
+      "evidence": "PostgreSQL uses DB-clock eligibility, SKIP LOCKED, exact topic predicates, lease tokens and generic-topic exclusion.",
+      "name": "postgres_claims_filter_topics_inside_database_transactions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "MySQL uses DB-clock eligibility, SKIP LOCKED, exact topic predicates, lease tokens and generic-topic exclusion.",
+      "name": "mysql_claims_filter_topics_inside_database_transactions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Each intent carries an explicit schema, stable job UUID and idempotency key tied to that UUID.",
+      "name": "job_intent_envelope_is_versioned_and_idempotently_identified",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Consumer rejects unknown envelope fields, wrong topic/type, tenant mismatch, malformed UUID and non-fresh job state.",
+      "name": "job_intent_validation_checks_scope_state_and_envelope_shape",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Synchronous job store ports run on Tokio's blocking pool; read-back by stable UUID resolves duplicate and uncertain insert outcomes.",
+      "name": "enqueue_runs_off_async_executor_and_reconciles_uncertain_commit",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Expired uncertain handoffs first inspect the authoritative job row; present resolves Published, missing resolves Retrying, conflict resolves DeadLetter, unknown remains Indeterminate.",
+      "name": "indeterminate_handoffs_are_reconciled_before_any_reinsert",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Every delivery state transition carries the exact outbox lease token; retries are bounded and backoff is capped.",
+      "name": "handoff_uses_fenced_ack_retry_deadletter_and_indeterminate_transitions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Host selects the active driver, starts the durable local-topic consumer, supports one-shot operation and joins the worker loop during shutdown.",
+      "name": "host_wires_postgres_mysql_and_graceful_handoff_loop",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The scheduler exits on an explicit shutdown signal, joins under a bounded deadline, and only aborts as a logged deadline fallback; a timed-out publication can still have an uncertain external outcome.",
+      "name": "scheduler_task_shutdown_is_cooperative_and_joined",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The database-backed host registers a job-intent producer service and starts the matching exact-topic consumer from the same selected outbox adapter.",
+      "name": "host_publishes_durable_job_intent_service_to_application_modules",
+      "status": "PASS"
+    },
+    {
+      "evidence": "One intent is processed per pass under a bounded lease and attempt budget; expired uncertain effects are read-back reconciled before reinsertion.",
+      "name": "handoff_lease_is_bounded_and_single_record",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Scheduler tick now awaits canonical job-intent publication; its in-memory definitions/last-fired state and non-durable occurrence semantics remain open.",
+      "name": "scheduler_uses_async_job_intent_publisher_not_direct_job_store_enqueue",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Both queued notification paths await publication; the producer preserves tenant scope and correlation/causation metadata in the canonical local job-intent envelope.",
+      "name": "notification_business_producer_uses_canonical_job_intent_publisher",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Both drivers lock/update the per-consumer aggregate cursor in the inbox transaction; event digest also binds aggregate identity and sequence, while gaps/stale deliveries fail closed.",
+      "name": "ordered_inbox_cursor_is_transactional_and_driver_symmetric",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Environment-gated PostgreSQL/MySQL runtime tests are authored for claim, heartbeat, lease expiry/reclaim, generation fencing, attempt exhaustion, deadline expiry and terminal success/dead-letter transitions; native execution is NOT_RUN.",
+      "name": "job_state_machine_database_regressions_cover_both_drivers",
+      "status": "PASS"
+    },
+    {
+      "evidence": "PostgreSQL/MySQL recovery adapters commit projection/attempt/checkpoint, event, KF04 outbox, hash-chained audit, terminal execution and idempotent receipt under both fencing authorities in one transaction; live database qualification remains NOT_RUN.",
+      "name": "recovery_commit_store_is_implemented_symmetrically_and_fenced",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Both SQL drivers persist definition revisions and uniquely keyed occurrences, claim with DB time/lease token/fence epoch, apply explicit bounded misfire policies and publish through the canonical job-intent outbox.",
+      "name": "persistent_scheduler_is_driver_symmetric_and_host_selected",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The Arc-shared schedule catalog accepts live module registration/replacement, binds hooks to scope-qualified keys to prevent cross-tenant callback bleed, and reconciles the current immutable definition snapshot before claiming occurrences.",
+      "name": "schedule_catalog_supports_thread_safe_runtime_registration_and_durable_reconciliation",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Environment-gated restart tests cover immutable definition versions, legal lifecycle transitions, durable attempts and checkpoints after adapter reconstruction; execution requires both live database drivers.",
+      "name": "version_pin_and_checkpoint_restart_tests_are_authored_for_both_drivers",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Both drivers discover exact scope-qualified compensating instances; worker host runs the existing reverse-ordinal ledger runner only through the registered immutable handler registry.",
+      "name": "saga_recovery_is_discoverable_and_host_supervised",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Scheduler, outbox, handoff, workflow wake-up, dispatcher and saga loops restart after panic/early return with capped backoff and cooperative shutdown; supervisor unit test is authored but Rust execution is NOT_RUN.",
+      "name": "worker_critical_loops_have_restart_supervisor_and_bounded_drain",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Unknown schedule operation is fail-closed; no synthetic one-attempt job policy is generated.",
+      "name": "scheduler_rejects_unregistered_operation_instead_of_synthesizing_policy",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Five Rust async regression tests are authored; they are not marked as executed in this environment.",
+      "name": "rust_regressions_cover_handoff_replay_poison_and_topic_ownership",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Two Rust tests are authored for the second in-memory OutboxStorage implementation; native execution remains NOT_RUN.",
+      "name": "adapter_messaging_memory_store_has_topic_isolation_regressions",
+      "status": "PASS"
+    }
+  ],
+  "database_integration": "NOT_RUN",
+  "evidence_class": "SOURCE_STATIC_ONLY",
+  "failed": 0,
+  "guard": "kf13_async_execution_guard",
+  "known_gaps": [
+    "PostgreSQL/MySQL runtime qualification for recovery commits, scheduler persistence, ordered inbox and job/workflow/saga state machines is NOT_RUN; the source guard does not prove transactional behavior under live concurrent processes.",
+    "The outbox-to-job handoff remains at-least-once across two stores and depends on stable job UUID read-back reconciliation; it is not a cross-store atomic transaction.",
+    "The scheduler has an explicit degraded in-memory no-database mode. Persistent mode reconciles live catalog snapshots before claim; application modules must obtain jobs.schedule_registry and register/replace validated definitions through it.",
+    "The host exposes the compensation handler registry to application modules, but the application must bind operation-specific compensation handlers before the saga worker can execute work.",
+    "The host registers workflow recovery storage ports but does not invent production authorization, worker authentication, evidence verification, provider replay or active-operation heartbeat/cancellation adapters; the application must compose the recovery executor.",
+    "The process-trace API intentionally reports NOT_RUN until a qualified OS-level ETW/eBPF observer is installed; no zero-build guarantee is claimed.",
+    "`crates/build` is restored, but cargo, rustc and rustfmt are unavailable, so native compilation/tests/formatting/Clippy/doc tests cannot be run.",
+    "KF10 and KF11 predecessor acceptance remains unresolved.",
+    "Multi-process kill/restart/partition chaos tests, throughput/load/SLO measurements and production security review remain open."
+  ],
+  "multi_process_crash_recovery": "NOT_RUN",
+  "native_rust": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+  "passed": 27,
+  "phase": "KF13",
+  "status": "PASS",
+  "total": 27
+}

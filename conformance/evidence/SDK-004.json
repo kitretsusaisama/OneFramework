@@ -1,0 +1,18 @@
+{
+  "acceptance": "kelson new and kelson up produce a passing test suite on a clean machine",
+  "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
+  "evidence_required": "Clean-machine install log",
+  "gate": "SDK-004",
+  "gate_def_sha256": "74a8600bba4847c729a077894eb72e1d97cf2e403d8d9ea285b37cb554756b8c",
+  "git_commit": "924f96b984fcc0a6330f8dd81f287d0126dc3200",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "method": "Scripted end-to-end on a clean machine",
+  "outcome": "PASS",
+  "report": "conformance/clean-machine.md",
+  "report_sha256": "59350d3e67cde1c960513ef00d4cd978ab7acab7b7e18e37649398b1043ffb0b",
+  "row_status": "NOT RUN",
+  "schema": "keel-evidence/1",
+  "timestamp": "2026-11-16T14:21:46.1508246Z",
+  "tool": "xtask 0.1.0"
+}

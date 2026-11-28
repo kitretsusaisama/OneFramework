@@ -1,0 +1,77 @@
+{
+  "schema": "kelson.kf09.identity-audit.v2",
+  "phase": "KF09",
+  "assessment_date": "2026-11-22",
+  "assessment_type": "SOURCE_IMPLEMENTATION_AND_STATIC_REGRESSION_AUDIT",
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "source_guard": {
+    "passed": 71,
+    "total": 71,
+    "command": "python scripts/kf09_identity_guard.py"
+  },
+  "python_regressions": {
+    "passed": 154,
+    "failed": 0,
+    "command": "python -m pytest scripts/tests -q"
+  },
+  "implemented_source_areas": [
+    "strict_hs256_jwt_validation_key_rotation_and_bounded_claims",
+    "durable_jti_and_subject_revocation_adapters_postgresql_mysql",
+    "live_principal_and_tenant_membership_rechecks",
+    "session_lifecycle_rotation_live_authority_and_stable_production_secret",
+    "tenant_scope_graph_boundary_validation",
+    "bounded_ed25519_compact_jws_verification_primitive",
+    "durable_tenant_scoped_delegation_grants_parent_chain_attenuation_and_revocation",
+    "agent_execution_state_and_tool_step_guards",
+    "production_self_registration_denied_until_tenant_enrollment_authority_exists",
+    "durable_direct_and_role_based_authorization_grants_postgresql_mysql",
+    "repeatable_read_authorization_snapshot_hydration_with_abac_scope_expiry_and_revision",
+    "verified_host_policy_authorized_grant_administration_service_registered_in_host",
+    "actor_attributed_authorization_mutation_and_append_only_audit_in_same_transaction",
+    "database_audit_triggers_require_active_tenant_actor_and_reject_mutation",
+    "postgresql_mysql_sqlx_migration_mirrors_verified"
+  ],
+  "critical_blockers": [
+    "no_secure_first_operator_bootstrap_path_or_public_tenant_authorization_administration_api",
+    "no_tenant_controlled_production_invitation_or_enrollment_flow",
+    "no_verified_human_or_workload_actor_for_delegation_mutation",
+    "no_fenced_idempotent_external_agent_tool_effect_dispatcher",
+    "password_reset_credential_revocation_and_password_replacement_are_not_atomic",
+    "authentication_throttling_is_process_local_not_distributed",
+    "federation_primitive_not_integrated_with_complete_oidc_login_and_identity_linking",
+    "jwt_revocation_retention_and_duplicate_json_member_validation_not_qualified",
+    "crates_build_workspace_dependency_missing",
+    "native_rust_qualification_not_run",
+    "live_postgresql_mysql_qualification_not_run"
+  ],
+  "qualification": {
+    "kf09_source_guard": "71_OF_71_PASS",
+    "repository_python_regressions": "154_PASS_0_FAIL",
+    "postgresql_sqlx_migration_mirror": "BYTE_IDENTICAL_TO_PAIR_UP",
+    "mysql_sqlx_migration_mirror": "BYTE_IDENTICAL_TO_PAIR_UP",
+    "mysql_rollback_foreign_key_drop_check": "PASS_EACH_EXACTLY_ONCE",
+    "rust_native": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "postgresql_live": "NOT_RUN_NO_SERVICE_OR_CLIENT",
+    "mysql_live": "NOT_RUN_NO_SERVICE_OR_CLIENT",
+    "multi_process_chaos": "NOT_RUN",
+    "performance": "NOT_RUN",
+    "workspace_integrity": "BLOCKED_4_ERRORS_3_WARNINGS",
+    "git_commit_ancestry": "UNAVAILABLE_ARCHIVE_HAS_NO_GIT_METADATA",
+    "increment_patch_dry_run": "PASS_AGAINST_PREVIOUS_KF09_WORKTREE",
+    "increment_patch_scope": {
+      "changed_files": 28,
+      "added_files": 11,
+      "removed_files": 0
+    }
+  },
+  "non_claims": [
+    "Static source guards do not prove Rust compilation or runtime correctness.",
+    "Live PostgreSQL/MySQL behavior, RLS, transaction isolation, locking and trigger correctness are not qualified in this environment.",
+    "The Ed25519 JWS primitive is not a complete OIDC or SAML implementation.",
+    "Authorization role/grant persistence and hydration are implemented at source level, but a clean production tenant has no secure first-operator bootstrap or public tenant administration API.",
+    "The authorization audit uses append-only rows and SHA-256 payload digests; it is not a hash chain or tamper-proof against privileged database administrators.",
+    "Delegation persistence and grant resolution do not prove a host-authenticated mutation API or external tool execution path.",
+    "Password reset revocation and password replacement remain separate persistence operations; reset-vs-login concurrency is not proven.",
+    "KF09 is not production accepted."
+  ]
+}

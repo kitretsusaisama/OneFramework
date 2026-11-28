@@ -1,0 +1,12 @@
+{
+  "schema": "kelson.evidence/v1",
+  "gate_id": "GOV-02",
+  "phase": "P0",
+  "status": "NOT_RUN",
+  "toolchain": "1.92.0",
+  "command": "cargo xtask msrv-check",
+  "limitations": [
+    "Pre-CI local check passed (MSRV == channel == 1.92); awaits P1 CI execution per Standing Gate Rule."
+  ]
+}
+

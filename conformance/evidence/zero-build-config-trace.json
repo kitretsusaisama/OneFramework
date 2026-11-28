@@ -1,0 +1,41 @@
+{
+  "schema": "kelson.evidence/v1",
+  "gate_id": "RUN-01",
+  "phase": "P05.4",
+  "status": "UNVERIFIED",
+  "toolchain": "1.92.0",
+  "host": "x86_64-pc-windows-msvc",
+  "command": "cargo xtask zero-build-trace",
+  "recorded_at": "2026-11-14T01:00:00+05:30",
+  "withdrawn": {
+    "was": "a five-row table asserting rustc_invocations and linker_invocations per changed path",
+    "why": "the counts were never observed. crates/build/tests/zero_build_tracer_tests.rs computed them with `let (rustc_calls, linker_calls) = if is_zero_build { (0, 0) } else { (1, 1) };` — a restatement of SemanticChangeClassifier's own enum — and serialized the result here. A number derived from the classification of the thing it claims to measure is an assertion, not a measurement, so this file recorded nothing about any compiler.",
+    "rule": "AGENTS.md §2.1 (no claim without reproducible evidence) and §2.2; ADR 0052 §Decision 4 (the Measurement Evidence Rule)",
+    "downstream_claims_now_unproven": [
+      "docs/audits/kelson-p05-resource-lifecycle-2026-11-13/06-P05-TRACEABILITY.csv rows KEL-0522..KEL-0525, each recorded VERIFIED against this artifact",
+      "docs/audits/kelson-p05-resource-lifecycle-2026-11-13/07-P05-ACCEPTANCE-AND-SIGNOFF.md, which records PASS for the zero-rebuild path on this artifact",
+      "cx.md CX-2 evidence list, which names this artifact alongside activation and wasm-ext",
+      "conformance/kdef-implementation-and-regression-plan.md §Evidence and kelson-master-laravel-competitor-plan.md §Verification"
+    ],
+    "not_a_deletion": "the path is retained and the status changed rather than the file removed, so every citation above resolves to the withdrawal instead of dangling"
+  },
+  "what_this_file_does_not_establish": [
+    "that a D0 configuration, D1 policy or D2 wasm change avoids a Rust recompilation",
+    "that the served executable or image digest is unchanged across a runtime-only update",
+    "that build scripts or procedural macros stay quiet during activation"
+  ],
+  "required_to_close": {
+    "instrumentation": "cargo xtask zero-build-trace, which on this date answers `NOT_RUN: zero-build tracing is not yet implemented` and exits 2",
+    "layers": [
+      "RUSTC_WRAPPER counting every rustc argv Cargo dispatches, over the watched CARGO_TARGET_DIR",
+      "Windows ETW kernel Process-Start provider filtered on rustc.exe, rustdoc.exe, link.exe, ld.lld.exe and cc.exe, to catch compilers a build script or custom tool spawns without Cargo",
+      "executable and runtime-artifact digest comparison before and after each scenario"
+    ],
+    "agreement": "both layers must report zero AND the served binary digest must be unchanged; disagreement is FAIL, not noise",
+    "scenarios": "the configuration, route, policy and resource scenarios of the P05 tracer proof, run cold-cache and warm-cache"
+  },
+  "limitations": [
+    "UNVERIFIED is not FAIL and not NOT_STARTED: the behaviour may well hold, and nothing on this host has observed it.",
+    "Docker is absent and DATABASE_URL / REDIS_URL are unset on this machine, so the activation lanes that would supply a live process to instrument are themselves BLOCKED (AGENTS.md §2.3)."
+  ]
+}

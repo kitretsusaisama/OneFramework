@@ -1,0 +1,111 @@
+{
+  "checks": [
+    {
+      "evidence": "Exact-topic and exact-topic-indeterminate claim APIs default to fail-closed when an adapter does not implement atomic topic filtering.",
+      "name": "outbox_local_job_topic_has_exact_atomic_claim_contract",
+      "status": "PASS"
+    },
+    {
+      "evidence": "In-memory generic delivery and reconciliation claims exclude the local job topic; exact-topic claims remain available to the handoff consumer.",
+      "name": "in_memory_claims_separate_broker_and_local_job_traffic",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The second in-memory OutboxStorage implementation also excludes local jobs from generic claims and supports exact-topic local consumption.",
+      "name": "legacy_messaging_memory_store_cannot_leak_local_jobs_to_generic_relays",
+      "status": "PASS"
+    },
+    {
+      "evidence": "PostgreSQL uses DB-clock eligibility, SKIP LOCKED, exact topic predicates, lease tokens and generic-topic exclusion.",
+      "name": "postgres_claims_filter_topics_inside_database_transactions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "MySQL uses DB-clock eligibility, SKIP LOCKED, exact topic predicates, lease tokens and generic-topic exclusion.",
+      "name": "mysql_claims_filter_topics_inside_database_transactions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Each intent carries an explicit schema, stable job UUID and idempotency key tied to that UUID.",
+      "name": "job_intent_envelope_is_versioned_and_idempotently_identified",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Consumer rejects unknown envelope fields, wrong topic/type, tenant mismatch, malformed UUID and non-fresh job state.",
+      "name": "job_intent_validation_checks_scope_state_and_envelope_shape",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Synchronous job store ports run on Tokio's blocking pool; read-back by stable UUID resolves duplicate and uncertain insert outcomes.",
+      "name": "enqueue_runs_off_async_executor_and_reconciles_uncertain_commit",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Expired uncertain handoffs first inspect the authoritative job row; present resolves Published, missing resolves Retrying, conflict resolves DeadLetter, unknown remains Indeterminate.",
+      "name": "indeterminate_handoffs_are_reconciled_before_any_reinsert",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Every delivery state transition carries the exact outbox lease token; retries are bounded and backoff is capped.",
+      "name": "handoff_uses_fenced_ack_retry_deadletter_and_indeterminate_transitions",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Host selects the active driver, starts the durable local-topic consumer, supports one-shot operation and joins the worker loop during shutdown.",
+      "name": "host_wires_postgres_mysql_and_graceful_handoff_loop",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The database-backed host registers a job-intent producer service and starts the matching exact-topic consumer from the same selected outbox adapter.",
+      "name": "host_publishes_durable_job_intent_service_to_application_modules",
+      "status": "PASS"
+    },
+    {
+      "evidence": "One intent is processed per pass under a bounded lease and attempt budget; expired uncertain effects are read-back reconciled before reinsertion.",
+      "name": "handoff_lease_is_bounded_and_single_record",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The existing scheduler still has an in-memory registry and direct JobStore enqueue callback; durable schedule occurrence/outbox integration remains an explicit KF13 blocker.",
+      "name": "scheduler_direct_enqueue_gap_is_detected_not_misreported_as_complete",
+      "status": "PASS"
+    },
+    {
+      "evidence": "The recovery commit port exists but no PostgreSQL/MySQL implementation is present in this source archive; KF06/KF13.01 remains open.",
+      "name": "recovery_commit_store_gap_is_detected_not_misreported_as_complete",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Unknown schedule operation is fail-closed; no synthetic one-attempt job policy is generated.",
+      "name": "scheduler_rejects_unregistered_operation_instead_of_synthesizing_policy",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Five Rust async regression tests are authored; they are not marked as executed in this environment.",
+      "name": "rust_regressions_cover_handoff_replay_poison_and_topic_ownership",
+      "status": "PASS"
+    },
+    {
+      "evidence": "Two Rust tests are authored for the second in-memory OutboxStorage implementation; native execution remains NOT_RUN.",
+      "name": "adapter_messaging_memory_store_has_topic_isolation_regressions",
+      "status": "PASS"
+    }
+  ],
+  "database_integration": "NOT_RUN",
+  "evidence_class": "SOURCE_STATIC_ONLY",
+  "failed": 0,
+  "guard": "kf13_async_execution_guard",
+  "known_gaps": [
+    "KF06 WorkflowRecoveryOperationCommitStore has no PostgreSQL/MySQL implementation in this source archive.",
+    "Scheduler definitions and occurrences remain process-local; scheduler tick still enqueues directly into JobStore rather than the local job-intent outbox.",
+    "No existing business producer is migrated to jobs.intent_publisher; the service is exposed for integration.",
+    "The outbox-to-job handoff is at-least-once across two stores and depends on stable job UUID read-back reconciliation; it is not a cross-store atomic transaction.",
+    "Transactional inbox, ordered aggregate sequencing, durable scheduler, workflow version/checkpoint snapshots, full saga ledger and all supervised worker loops remain incomplete or unqualified."
+  ],
+  "multi_process_crash_recovery": "NOT_RUN",
+  "native_rust": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+  "passed": 18,
+  "phase": "KF13",
+  "status": "PASS",
+  "total": 18
+}

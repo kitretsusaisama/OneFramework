@@ -1,0 +1,16 @@
+[package]
+name = "managed-source-auto-001"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "AUTO-001 fixture: import-free single-file managed-source app"
+
+# This fixture is deliberately outside the workspace: W12 runs it on its own
+# (`cargo test --manifest-path ...`) and never forces a workspace-wide build.
+[workspace]
+
+[dependencies]
+kelson = { package = "keel", path = "../../../../framework/keel" }
+
+[build-dependencies]
+keel-codegen = { package = "keel-codegen", path = "../../../../automation/keel-codegen" }

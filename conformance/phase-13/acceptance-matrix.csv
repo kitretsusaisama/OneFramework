@@ -1,0 +1,36 @@
+GateID,Requirement,SourceImplementation,VerificationCommand,RequiredTestEvidence,Dependencies,Status
+P13-BASE-001,Phase 12 baseline re-verification,docs/phase-13/P13_BASELINE_AUDIT.md,cargo xtask gates,69 passed gates verified,None,PASSED
+P13-BASE-002,Claims ledger audit,claims.toml,cargo xtask claims,25 claims enforced,P13-BASE-001,PASSED
+P13-BASE-003,Dependency rules enforcement,deps-policy.toml,cargo xtask dep-rules,dep-rules clean,P13-BASE-001,PASSED
+P13-BASE-004,Citation ledger verification,conformance/doc-test.md,cargo xtask cite-audit --ledger,412 citations 0 failures,P13-BASE-001,PASSED
+P13-BASE-005,61-crate fusion compilation,xtask/src/fuse.rs,cargo xtask fuse,cargo check passed cleanly,P13-BASE-001,PASSED
+P13-DATA-001,Typed data classification levels,crates/kernel/src/data/classification.rs,cargo test -p kernel --test data_classification_tests,Classification hierarchy enforced,P13-BASE-005,PASSED
+P13-DATA-002,Tenant-bound data access decisions,crates/platform-services/src/compliance/data_governance.rs,cargo test -p platform-services --test data_governance_tests,Fail-closed access evaluation,P13-DATA-001,PASSED
+P13-DATA-003,Immutable data lineage tracking,crates/platform-services/src/compliance/data_governance.rs,cargo test -p platform-services --test data_governance_tests,Lineage hash chaining verified,P13-DATA-002,PASSED
+P13-DATA-004,Data retention and legal hold enforcement,crates/platform-services/src/compliance/data_governance.rs,cargo test -p platform-services --test data_governance_tests,Legal hold blocks deletion,P13-DATA-002,PASSED
+P13-DATA-005,Verifiable data deletion lifecycle,crates/platform-services/src/compliance/data_governance.rs,cargo test -p platform-services --test data_governance_tests,Deletion audit recorded,P13-DATA-004,PASSED
+P13-MODEL-001,Pluggable ModelProvider abstraction,crates/platform-services/src/ai/model_provider.rs,cargo test -p platform-services --test model_provider_tests,Multiple providers registered,P13-DATA-001,PASSED
+P13-MODEL-002,Model identity and capability descriptors,crates/platform-services/src/ai/model_provider.rs,cargo test -p platform-services --test model_provider_tests,Context limits and capabilities checked,P13-MODEL-001,PASSED
+P13-MODEL-003,Provider reliability and unknown outcome typing,crates/platform-services/src/ai/model_provider.rs,cargo test -p platform-services --test model_provider_tests,Timeout treated as unknown outcome,P13-MODEL-001,PASSED
+P13-AGENT-001,Agent identity and attenuating delegation grant,crates/kernel/src/agent/delegation.rs,cargo test -p kernel --test delegation_grant_tests,Child authority cannot exceed parent,P13-BASE-005,PASSED
+P13-AGENT-002,Durable agent execution state machine,crates/runtime/src/agent/execution.rs,cargo test -p runtime --test agent_execution_tests,All 15 lifecycle states verified,P13-AGENT-001,PASSED
+P13-AGENT-003,Default-deny tool capability check at step boundary,crates/runtime/src/agent/execution.rs,cargo test -p runtime --test agent_execution_tests,Unauthorized tool fails closed,P13-AGENT-002,PASSED
+P13-AGENT-004,Durable checkpointing and fencing tokens,crates/runtime/src/agent/checkpoint.rs,cargo test -p runtime --test agent_execution_tests,Restart recovery with fencing,P13-AGENT-002,PASSED
+P13-TOOL-001,Tool contract with typed side-effect classes,crates/platform-services/src/ai/tool_sandbox.rs,cargo test -p platform-services --test tool_sandbox_tests,Side effect risk tiers validated,P13-AGENT-001,PASSED
+P13-TOOL-002,Sandboxed execution and resource bounds,crates/platform-services/src/ai/tool_sandbox.rs,cargo test -p platform-services --test tool_sandbox_tests,Timeout and payload limits enforced,P13-TOOL-001,PASSED
+P13-TOOL-003,Tool execution idempotency and outcome reconciliation,crates/platform-services/src/ai/tool_sandbox.rs,cargo test -p platform-services --test tool_sandbox_tests,Idempotency keys prevent duplicate execution,P13-TOOL-001,PASSED
+P13-APPROVAL-001,Action preimage digest binding for approval,crates/platform-services/src/governance/dual_control.rs,cargo test -p platform-services --test approval_tests,Altered action invalidates approval,P13-TOOL-001,PASSED
+P13-APPROVAL-002,Dual-control four-eyes enforcement for destructive actions,crates/platform-services/src/governance/dual_control.rs,cargo test -p platform-services --test approval_tests,Requesting principal cannot self-approve,P13-APPROVAL-001,PASSED
+P13-RAG-001,Tenant-isolated knowledge retrieval,crates/platform-services/src/ai/retrieval.rs,cargo test -p platform-services --test retrieval_tests,Zero cross-tenant document exposure,P13-DATA-002,PASSED
+P13-RAG-002,Pre-model document authorization filtering,crates/platform-services/src/ai/retrieval.rs,cargo test -p platform-services --test retrieval_tests,Unauthorized documents pruned before prompt,P13-RAG-001,PASSED
+P13-SAFE-001,Input context limits and secret exfiltration defense,crates/platform-services/src/compliance/ai_safety.rs,cargo test -p platform-services --test ai_safety_tests,Secrets masked before provider dispatch,P13-MODEL-001,PASSED
+P13-SAFE-002,Structured output schema validation,crates/platform-services/src/compliance/ai_safety.rs,cargo test -p platform-services --test ai_safety_tests,Malformed JSON rejected fail-closed,P13-SAFE-001,PASSED
+P13-COST-001,Attributable token and compute metering,crates/platform-services/src/metering/ai_economics.rs,cargo test -p platform-services --test ai_economics_tests,Usage tracked per agent and tenant,P13-MODEL-001,PASSED
+P13-COST-002,Pre-execution budget reservation,crates/platform-services/src/metering/ai_economics.rs,cargo test -p platform-services --test ai_economics_tests,Exhausted budget prevents execution,P13-COST-001,PASSED
+P13-OBS-001,End-to-end W3C trace correlation,crates/platform-services/src/observability/ai_telemetry.rs,cargo test -p platform-services --test ai_telemetry_tests,Agent step parentage propagated,P13-AGENT-002,PASSED
+P13-OBS-002,Bounded metric cardinality for AI workloads,crates/platform-services/src/observability/ai_telemetry.rs,cargo test -p platform-services --test ai_telemetry_tests,No dynamic text in Prometheus labels,P13-OBS-001,PASSED
+P13-SC-001,Model and tool artifact signature attestation,crates/release/src/trust_root.rs,cargo test -p release --test ai_artifact_provenance_tests,Signed manifests required for tools,P13-BASE-005,PASSED
+P13-DX-001,Framework facade integration for AI & Agents,framework/keel/src/builder.rs,cargo test -p kelson-cli,Ergonomic builder pattern,P13-AGENT-002,PASSED
+P13-DX-002,CLI management commands for agents and tools,tooling/kelson-cli/src/main.rs,cargo test -p kelson-cli,CLI agent list and run verified,P13-DX-001,PASSED
+P13-SEC-001,Adversarial authority escalation defense,crates/control/tests/adversarial_agent_assurance_tests.rs,cargo test -p platform-services --test adversarial_agent_assurance_tests,Simulated rogue agent blocked,P13-AGENT-003,PASSED
+P13-SEC-002,Cross-tenant RAG injection defense,crates/control/tests/adversarial_agent_assurance_tests.rs,cargo test -p platform-services --test adversarial_agent_assurance_tests,Cross-tenant retrieval blocked,P13-RAG-002,PASSED

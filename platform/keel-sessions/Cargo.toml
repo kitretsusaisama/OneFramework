@@ -1,0 +1,28 @@
+[package]
+name = "keel-sessions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson security: opt-in server sessions (REQUEST lifetime backing) with idle + absolute TTL enforcement."
+
+[lib]
+name = "keel_session"
+
+[dependencies]
+keel-foundation = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

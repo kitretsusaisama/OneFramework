@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.dev/schemas/signature-envelope/v1.json",
+  "title": "Kelson Ed25519 Detached Signature Envelope",
+  "description": "Wire schema used by release manifest, provenance, scanner, TUF and other signed evidence sidecars.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["alg", "key_id", "sig"],
+  "properties": {
+    "alg": { "const": "ed25519" },
+    "key_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+    "sig": { "type": "string", "pattern": "^[A-Fa-f0-9]{128}$" }
+  }
+}

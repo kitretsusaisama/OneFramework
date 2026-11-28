@@ -1,0 +1,238 @@
+{
+  "phase": "KF12",
+  "phase_disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "total": 42,
+  "passed": 42,
+  "failed": 0,
+  "adapter_count": 15,
+  "checks": [
+    {
+      "name": "all_adapters_use_versioned_v2_manifests",
+      "result": "PASS",
+      "evidence": "15 adapter manifests use schema v2"
+    },
+    {
+      "name": "adapter_ids_and_ports_are_bounded_unique_identifiers",
+      "result": "PASS",
+      "evidence": "IDs and port names are bounded; duplicate identities and port declarations are rejected"
+    },
+    {
+      "name": "operation_contracts_define_consistency_order_durability_idempotency_cancellation_retry_and_failures",
+      "result": "PASS",
+      "evidence": "all adapters have operation-specific contracts plus an explicit fallback; ambiguous writes cannot be blindly retried"
+    },
+    {
+      "name": "retry_budget_breaker_and_bulkhead_limits_are_explicit",
+      "result": "PASS",
+      "evidence": "attempts, backoff, per-minute budget, total retry-time budget, breaker threshold/cooldown and max concurrency are bounded"
+    },
+    {
+      "name": "credential_rotation_uses_secret_provider_and_deadlines",
+      "result": "PASS",
+      "evidence": "live adapter credentials reference SecretProvider, require readiness-before-swap, and bound overlap, refresh and revocation windows"
+    },
+    {
+      "name": "lifecycle_start_readiness_health_drain_and_close_deadlines_are_explicit",
+      "result": "PASS",
+      "evidence": "each adapter declares separate bounded start, readiness, health, drain and close deadlines"
+    },
+    {
+      "name": "conformance_declarations_are_unique_and_skips_are_not_claimed_as_tests",
+      "result": "PASS",
+      "evidence": "declared and skipped cases are disjoint and unique"
+    },
+    {
+      "name": "manifest_semantics_reject_inconsistent_retry_idempotency_and_ambiguous_outcomes",
+      "result": "PASS",
+      "evidence": "typed validation prevents unsafe retry claims and bounds operation deadlines"
+    },
+    {
+      "name": "adapter_lifecycle_has_explicit_state_machine_and_no_constructor_io_contract",
+      "result": "PASS",
+      "evidence": "controller serializes configure/start/readiness/health/drain/close with separate finite deadlines"
+    },
+    {
+      "name": "managed_runtime_is_exported_by_adapter_kit",
+      "result": "PASS",
+      "evidence": "managed execution boundary is a public, reusable adapter-kit module"
+    },
+    {
+      "name": "host_supervisor_is_exported_and_owns_long_lived_runtimes",
+      "result": "PASS",
+      "evidence": "host supervisor registers runtimes once, starts in registration order, rolls back partial starts and closes in reverse order"
+    },
+    {
+      "name": "managed_memory_storage_factory_routes_every_operation_through_runtime",
+      "result": "PASS",
+      "evidence": "reference memory storage uses its truthful volatile manifest and routes put/get/delete through one long-lived runtime instance"
+    },
+    {
+      "name": "adapter_host_and_managed_storage_are_available_without_database_features",
+      "result": "PASS",
+      "evidence": "managed adapter runtime integration is available in the adapters crate's default feature set"
+    },
+    {
+      "name": "failed_or_partial_start_must_drain_before_close",
+      "result": "PASS",
+      "evidence": "even a timed-out/failed start is treated as potentially resource-owning and cannot be closed before drain"
+    },
+    {
+      "name": "lifecycle_drain_refuses_to_close_with_unfinished_accepted_work",
+      "result": "PASS",
+      "evidence": "drain cannot report success when accepted work remains incomplete"
+    },
+    {
+      "name": "managed_runtime_is_constructed_from_validated_v2_manifest_and_matching_lifecycle_deadlines",
+      "result": "PASS",
+      "evidence": "one managed runtime derives resilience and lifecycle controls from the same validated v2 manifest"
+    },
+    {
+      "name": "managed_runtime_gates_operations_with_atomic_lifecycle_admission",
+      "result": "PASS",
+      "evidence": "operation leases and drain admission closure share one mutex; lifecycle methods are serialized so a stale Ready check cannot race shutdown"
+    },
+    {
+      "name": "managed_runtime_drain_waits_for_accepted_work_with_one_bounded_deadline",
+      "result": "PASS",
+      "evidence": "drain/close stop new work, wait for accepted leases under the manifest deadline, and retry an interrupted Draining transition"
+    },
+    {
+      "name": "managed_runtime_bounds_total_operation_by_caller_deadline_and_manifest_timeout",
+      "result": "PASS",
+      "evidence": "the operation timeout covers attempts and backoff as a whole rather than resetting on every retry; provider futures/results are spawn-safe"
+    },
+    {
+      "name": "managed_runtime_composes_bulkhead_breaker_and_retry_budget_on_every_attempt",
+      "result": "PASS",
+      "evidence": "one execution path combines bounded concurrency, breaker admission and shared retry budget"
+    },
+    {
+      "name": "managed_runtime_never_blindly_retries_ambiguous_outcomes",
+      "result": "PASS",
+      "evidence": "ambiguous effects yield a refusal or explicit reconciliation hand-off; no generic automatic retry path exists"
+    },
+    {
+      "name": "managed_runtime_cancellation_releases_breaker_probe_and_bulkhead_permit",
+      "result": "PASS",
+      "evidence": "task cancellation or panic marks an outstanding breaker permit failed and RAII releases bounded concurrency"
+    },
+    {
+      "name": "managed_runtime_redacts_idempotency_key_and_emits_low_cardinality_events",
+      "result": "PASS",
+      "evidence": "attempt diagnostics redact keys and runtime events omit tenant, payload and credential material"
+    },
+    {
+      "name": "managed_runtime_error_debug_and_display_omit_provider_diagnostics",
+      "result": "PASS",
+      "evidence": "runtime error traits expose bounded categories without forwarding raw provider diagnostics or arbitrary operation input"
+    },
+    {
+      "name": "retries_are_operation_aware_and_require_explicit_safety",
+      "result": "PASS",
+      "evidence": "retry decision is made against operation contract, key presence, ambiguous outcome, attempt and elapsed budget"
+    },
+    {
+      "name": "ambiguous_outcomes_reconcile_before_retryability_and_retry_exhaustion",
+      "result": "PASS",
+      "evidence": "reconciliation is a correctness hand-off, not a retry; it cannot be suppressed by non-retryable classification, attempt ceiling or exhausted retry budget"
+    },
+    {
+      "name": "retry_controls_are_constructed_from_versioned_manifest_values",
+      "result": "PASS",
+      "evidence": "retry policy, budget, breaker and bulkhead limits come from the validated manifest rather than shadow constants"
+    },
+    {
+      "name": "retry_budget_is_shared_via_arc_and_time_windowed",
+      "result": "PASS",
+      "evidence": "shared Arc sliding-window budget enforces a strict per-process quota; it remains process-local and must not be mistaken for cluster-wide coordination"
+    },
+    {
+      "name": "circuit_breaker_has_single_half_open_probe_and_stale_completion_fence",
+      "result": "PASS",
+      "evidence": "only one half-open probe may run and completions from an old epoch cannot close a newer open breaker"
+    },
+    {
+      "name": "bulkhead_is_fail_fast_without_unbounded_waiter_queue",
+      "result": "PASS",
+      "evidence": "semaphore permits bound in-flight operations; saturation fails without building an unbounded waiter queue"
+    },
+    {
+      "name": "credential_rotation_is_monotonic_overlap_bounded_ready_before_swap_and_revocable",
+      "result": "PASS",
+      "evidence": "new credential must pass a bounded readiness check before atomic activation; leases are overlap bounded and revocation invalidates previously issued handles"
+    },
+    {
+      "name": "credential_leases_check_expiry_and_revocation_at_use_time",
+      "result": "PASS",
+      "evidence": "a retained lease cannot access material after its validity window or revocation gate closes"
+    },
+    {
+      "name": "credential_diagnostic_handles_redact_material",
+      "result": "PASS",
+      "evidence": "credential lease Debug omits T and regression test uses a canary secret"
+    },
+    {
+      "name": "conformance_matrix_distinguishes_declarations_from_executed_evidence",
+      "result": "PASS",
+      "evidence": "the generated matrix labels declarations NOT_RUN; duplicate manifest identities fail instead of overwriting evidence"
+    },
+    {
+      "name": "existing_secret_provider_and_redaction_primitives_are_reused",
+      "result": "PASS",
+      "evidence": "the adapter contract builds on SecretProvider, redacted Secret values and prepare-validate-swap rotation instead of introducing a second secret store"
+    },
+    {
+      "name": "json_schema_v2_is_strict_and_covers_operation_resilience_credentials_lifecycle",
+      "result": "PASS",
+      "evidence": "draft 2020-12 schema enforces complete lifecycle budgets, total retry budget and credential strategy/source invariants"
+    },
+    {
+      "name": "checked_in_conformance_evidence_matches_v2_manifests",
+      "result": "PASS",
+      "evidence": "conformance/evidence/adapters.json is deterministic output of current adapter.toml declarations with provider qualification still NOT_RUN"
+    },
+    {
+      "name": "capability_matrix_labels_manifest_claims_as_declarations_not_verified_truth",
+      "result": "PASS",
+      "evidence": "matrix uses declared_capabilities and never represents unexecuted provider claims as true capabilities"
+    },
+    {
+      "name": "kf12_machine_readable_matrix_is_versioned_and_not_overclaimed",
+      "result": "PASS",
+      "evidence": "KF12 matrix version 2 separates declared capabilities from unrun native/provider/adversarial/shutdown qualification"
+    },
+    {
+      "name": "provider_independent_fixture_catalog_is_authored_without_claiming_execution",
+      "result": "PASS",
+      "evidence": "shared contract fixture catalogue exists and all cases remain NOT_RUN until executed"
+    },
+    {
+      "name": "failure_mode_matrix_covers_every_declared_operation_failure_and_remains_not_run",
+      "result": "PASS",
+      "evidence": "failure-mode CSV is derived from every adapter operation and never upgrades declarations into provider test evidence"
+    },
+    {
+      "name": "acceptance_contract_keeps_runtime_and_predecessor_gates_explicit",
+      "result": "PASS",
+      "evidence": "machine-readable exit gates preserve native/provider/lifecycle and KF10/KF11 predecessor blockers"
+    }
+  ],
+  "acceptance_blockers": [
+    "Rust 1.92.0 cargo metadata, formatting, check, test, Clippy and doc-test execution remains NOT_RUN because the workspace lacks crates/build and this environment has no Rust toolchain.",
+    "Each declared adapter manifest still needs its shared contract suite executed. The memory reference adapter now has concrete source wiring, but its Rust/provider tests remain NOT_RUN; external provider modes also remain NOT_RUN.",
+    "Provider outage, 429/throttling, partial response, timeout, TLS failure, expired credential and connection reset tests require live provider fixtures and are NOT_RUN.",
+    "Duplicate/delayed delivery, provider idempotency and unknown-outcome reconciliation need multi-process/live infrastructure evidence; static semantics are not proof.",
+    "Credential rotation/revocation must be wired to each adapter's connection/pool refresh path and validated against live SecretProvider events; the generic generation registry is only a source primitive.",
+    "shutdown-under-load drain/close, cancellation safety and no-durable-intent-loss qualification is NOT_RUN.",
+    "AdapterOperationRuntime now has atomic admission leases and drain-before-close; one process-local memory-storage reference adapter and a host supervisor are wired, while the remaining external-provider directories are manifest-only declarations and lack concrete factories.",
+    "KF10 and KF11 predecessor phases remain NOT_ACCEPTED; tenant authority, resource-wide isolation and ingress contract gaps remain release dependencies."
+  ],
+  "limitations": [
+    "The generated adapter matrix is derived from declarations only; every case is NOT_RUN or explicitly unsupported.",
+    "RetryBudget is process-local; a multi-replica adapter requires a shared budget or a documented, measured acceptance of multiplied retry capacity.",
+    "The managed runtime composes circuit breaker and bulkhead primitives; only the process-local memory-storage reference adapter is wired end-to-end. External-provider wiring, production metrics and live tests remain open.",
+    "Provider Lifecycle::drain implementations must resume idempotently after cancellation/timeout; the shared controller now permits a repeated drain from Draining but provider behavior is unqualified.",
+    "CredentialGenerationRegistry manages metadata and opaque Arc handles; it does not fetch secrets, construct a pool, validate a new connection, or revoke provider credentials by itself.",
+    "No Rust code was compiled or executed in this environment."
+  ]
+}

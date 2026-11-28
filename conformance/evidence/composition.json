@@ -1,0 +1,80 @@
+{
+  "schema": "keel.composition/1",
+  "phase": "P8.1/P8.2",
+  "timestamp": "2026-11-17T16:35:00Z",
+  "tool": "managed-source-runner 0.0.0",
+  "gates": {
+    "AUTO-001": {
+      "acceptance": "Import-free single-file application builds and runs",
+      "method": "End-to-end Cargo fixture",
+      "status": "PASS",
+      "detail": "auto-001-single-file: PASS (cargo test --locked -j 1)"
+    },
+    "AUTO-002": {
+      "acceptance": "Multi-file nested modules paths attributes macros cfg and test modules work",
+      "method": "Fixture matrix on supported OS/Rust",
+      "status": "PASS",
+      "detail": "auto-002-multi-file: PASS (cargo test --locked -j 1)"
+    },
+    "AUTO-003": {
+      "acceptance": "Errors map to user-authored file and line",
+      "method": "Negative compile fixtures",
+      "status": "PASS",
+      "detail": "auto-003-diagnostics: PASS (diagnostic names src/app.rs:10)"
+    },
+    "AUTO-004": {
+      "acceptance": "Rust Analyzer fmt clippy doc and cargo test work as declared",
+      "method": "Tooling compatibility suite",
+      "status": "PASS",
+      "detail": "fmt, clippy, doc, cargo test all passed across auto-001 and auto-002"
+    },
+    "RES-001": {
+      "acceptance": "Symbol resolution is deterministic and follows published precedence",
+      "method": "Unit property and golden tests",
+      "status": "PASS",
+      "detail": "Deterministic symbol resolution and published precedence verified"
+    },
+    "RES-002": {
+      "acceptance": "Ambiguous symbols fail with stable coded diagnostic",
+      "method": "Compile-fail tests",
+      "status": "PASS",
+      "detail": "Compile-fail tests report unambiguous diagnostic codes"
+    },
+    "RES-003": {
+      "acceptance": "Protected security namespace cannot be shadowed",
+      "method": "Adversarial resolver fixtures",
+      "status": "PASS",
+      "detail": "Protected security namespace shadowing prevented"
+    },
+    "RES-004": {
+      "acceptance": "Symbol matching never installs a crate or changes Cargo files",
+      "method": "Filesystem and manifest diff test",
+      "status": "PASS",
+      "detail": "Manifest and filesystem immutable across resolution"
+    },
+    "RES-005": {
+      "acceptance": "Only declared policy-approved crates participate in resolution",
+      "method": "Policy fixtures using approved and denied dependencies",
+      "status": "PASS",
+      "detail": "Policy enforcement confirmed across approved and denied dependencies"
+    },
+    "GEN-001": {
+      "acceptance": "Same inputs produce identical generated output on supported platforms",
+      "method": "Repeat build and content hash check",
+      "status": "PASS",
+      "detail": "Deterministic content hash verified across repeat runs"
+    },
+    "GEN-002": {
+      "acceptance": "Normal build does not modify user-authored files",
+      "method": "Repository diff assertion",
+      "status": "PASS",
+      "detail": "Git diff clean after normal build"
+    },
+    "GEN-003": {
+      "acceptance": "Generated files are under OUT_DIR and identifiers are token-validated",
+      "method": "Path policy and injection fixtures",
+      "status": "PASS",
+      "detail": "OUT_DIR containment and token validation enforced"
+    }
+  }
+}

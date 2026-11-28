@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "keel.application-plan/1",
+  "title": "Kelson Application Plan",
+  "description": "The canonical Application Plan document (W13). One schema token, one shape: any object outside `properties` is refused, so an unsupported critical field fails closed instead of being ignored (PLAN-002). The document carries no timestamp, host path, environment value or secret. `application-plan.schema.toml` is the same schema in TOML; `keel-registry`'s `the_schema_files_describe_the_canonical_shape` fails if the pair, or either file, drifts from the Rust types.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "module_abi", "modules", "routes", "services"],
+  "properties": {
+    "schema": {
+      "description": "The one schema token this document version understands.",
+      "const": "keel.application-plan/1"
+    },
+    "module_abi": {
+      "description": "Guest ABI generation the plan was compiled against (MODULE_ABI).",
+      "type": "integer",
+      "const": 1
+    },
+    "modules": {
+      "description": "Module entries, sorted by name so discovery order cannot change the bytes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/module" }
+    },
+    "routes": {
+      "description": "Resolved route plans, sorted by (module, method, path, operation).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/route" }
+    },
+    "services": {
+      "description": "The operation dispatch table: one entry per declared capability, route-less operations included, sorted by (qualified, module).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/service" }
+    }
+  },
+  "$defs": {
+    "execution_profile": {
+      "description": "ExecutionProfileKind token.",
+      "enum": [
+        "READ",
+        "COMMAND",
+        "FINANCIAL",
+        "INVENTORY",
+        "WORKFLOW",
+        "BATCH",
+        "REPORT",
+        "SYSTEM",
+        "REPLAY"
+      ]
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "api", "version", "maturity", "plane"],
+      "properties": {
+        "name": { "type": "string" },
+        "api": { "type": "integer" },
+        "version": { "type": "string" },
+        "maturity": {
+          "description": "MaturityLevel token.",
+          "enum": ["L0", "L1", "L2", "L3", "L4"]
+        },
+        "plane": {
+          "description": "ModulePlane token.",
+          "enum": ["edge", "platform", "tenant"]
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "method",
+        "path",
+        "operation",
+        "qualified",
+        "profile",
+        "plane",
+        "route_plane",
+        "group",
+        "public",
+        "deprecated",
+        "response",
+        "chain",
+        "bindings",
+        "validation",
+        "name",
+        "inject_page",
+        "constraints",
+        "fallback",
+        "view",
+        "view_model",
+        "domain",
+        "subdomain"
+      ],
+      "properties": {
+        "module": { "type": "string" },
+        "method": { "type": "string" },
+        "path": { "type": "string" },
+        "operation": { "type": "string" },
+        "qualified": { "type": "string" },
+        "profile": { "$ref": "#/$defs/execution_profile" },
+        "plane": {
+          "description": "SecurityPlane token the module runs on.",
+          "enum": ["edge", "platform", "tenant"]
+        },
+        "route_plane": {
+          "description": "RoutePlane token: `api` answers JSON envelopes, `web` renders views.",
+          "enum": ["api", "web"]
+        },
+        "group": { "type": ["string", "null"] },
+        "public": { "type": "boolean" },
+        "deprecated": { "type": "boolean" },
+        "response": {
+          "description": "ResponseKind token.",
+          "enum": ["json", "html", "redirect", "download", "stream", "no_content"]
+        },
+        "chain": {
+          "description": "Resolved middleware chain, first = outermost.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/middleware" }
+        },
+        "bindings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/binding" }
+        },
+        "validation": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/validation" }
+        },
+        "name": { "type": ["string", "null"] },
+        "inject_page": { "type": "boolean" },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/constraint" }
+        },
+        "fallback": { "type": "boolean" },
+        "view": { "type": ["string", "null"] },
+        "view_model": { "type": ["string", "null"] },
+        "domain": { "type": ["string", "null"] },
+        "subdomain": { "type": ["string", "null"] }
+      }
+    },
+    "service": {
+      "description": "One declared operation (the service table). `qualified` is `module.operation`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qualified", "module", "profile"],
+      "properties": {
+        "qualified": { "type": "string" },
+        "module": { "type": "string" },
+        "profile": { "$ref": "#/$defs/execution_profile" }
+      }
+    },
+    "middleware": {
+      "description": "One resolved builtin middleware. `group` is present only for `throttle`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["auth", "verified", "confirmed", "signed", "throttle"]
+        },
+        "group": { "type": "string" }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["param", "model", "with_trashed"],
+      "properties": {
+        "param": { "type": "string" },
+        "model": { "type": "string" },
+        "with_trashed": { "type": "boolean" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "field", "rules", "custom", "attribute", "messages"],
+      "properties": {
+        "operation": { "type": "string" },
+        "field": { "type": "string" },
+        "rules": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "custom": { "type": ["string", "null"] },
+        "attribute": { "type": ["string", "null"] },
+        "messages": {
+          "description": "Message overrides keyed by rule name.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["param", "kind"],
+      "properties": {
+        "param": { "type": "string" },
+        "kind": {
+          "description": "ConstraintKind token.",
+          "enum": ["number", "alpha", "alpha_num", "uuid", "ulid", "slug", "pattern"]
+        },
+        "pattern": {
+          "description": "Resolved pattern AST (`source` + parsed `terms`); present iff kind == pattern.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

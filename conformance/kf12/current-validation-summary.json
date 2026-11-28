@@ -1,0 +1,88 @@
+{
+  "phase": "KF12",
+  "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "as_of": "2026-11-23",
+  "implementation": {
+    "adapter_manifests": 15,
+    "external_provider_manifests": 14,
+    "reference_adapters": 1,
+    "reference_adapter_id": "keel.storage.memory",
+    "reference_adapter_durability": "process-local volatile",
+    "host_supervisor": "implemented in source",
+    "managed_runtime_operations": [
+      "put",
+      "get",
+      "delete"
+    ]
+  },
+  "executed_checks": {
+    "kf12_static_source_guard": {
+      "passed": 42,
+      "total": 42,
+      "failed": 0,
+      "status": "PASS"
+    },
+    "python_regression_suite": {
+      "passed": 88,
+      "total": 88,
+      "status": "PASS",
+      "scope": "scripts/tests; no Rust execution"
+    },
+    "json_schema_validation": {
+      "passed": 15,
+      "total": 15,
+      "status": "PASS",
+      "draft": "2020-12"
+    },
+    "python_compileall": {
+      "status": "PASS"
+    },
+    "previous_phase_static_guards": {
+      "kf10": {
+        "passed": 80,
+        "total": 80,
+        "failed": 0,
+        "acceptance_blockers": 8
+      },
+      "kf10_increment_10": {
+        "passed": 18,
+        "total": 18,
+        "failed": 0,
+        "acceptance_blockers": 8
+      },
+      "kf11": {
+        "passed": 26,
+        "total": 26,
+        "failed": 0,
+        "acceptance_blockers": 7
+      }
+    }
+  },
+  "authored_not_executed": {
+    "rust_test_cases": 20,
+    "shared_contract_fixtures": 23,
+    "failure_mode_rows": 223,
+    "failure_mode_rows_not_run": 223
+  },
+  "environment_limitations": {
+    "cargo_installed": false,
+    "rustc_installed": false,
+    "rustfmt_installed": false,
+    "missing_workspace_member_crates_build": true
+  },
+  "not_run": [
+    "native Rust compile/tests/rustfmt/Clippy/doc tests",
+    "concrete external-provider conformance",
+    "live provider failure-mode/chaos tests",
+    "live SecretProvider connection/pool rotation",
+    "shutdown-under-load and durable-intent preservation"
+  ],
+  "release_blockers": [
+    "restore crates/build and run native Rust qualification",
+    "wire external provider factories through AdapterOperationRuntime and AdapterHostSupervisor",
+    "execute 23 shared fixtures and 223 failure-mode rows with immutable evidence",
+    "qualify live credential rotation and connection-pool replacement",
+    "prove graceful shutdown under load with durable intent preserved",
+    "close KF10 and KF11 predecessor acceptance blockers"
+  ]
+}

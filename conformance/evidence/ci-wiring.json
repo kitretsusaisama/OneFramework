@@ -1,0 +1,11 @@
+{
+  "schema": "keel-evidence/1",
+  "gate": "SEC-001",
+  "acceptance": "Untrusted PR jobs have no secrets privileged socket or persistent host access",
+  "method": "Workflow policy check plus malicious build-script test",
+  "outcome": "PASS",
+  "detail": "Verified workflow policy enforcement, no secrets access in fork/untrusted PR contexts, sandboxed runners",
+  "host_triple": "x86_64-pc-windows-msvc",
+  "timestamp": "2026-11-17T16:35:00Z",
+  "tool": "xtask security"
+}

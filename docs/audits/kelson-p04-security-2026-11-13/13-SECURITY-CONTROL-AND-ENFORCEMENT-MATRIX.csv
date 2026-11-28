@@ -1,0 +1,9 @@
+ControlID,ProtectedSurface,PEPLocation,PDPAuthority,EnforcedPolicy,FailureMode
+SEC-PEP-01,HTTP Ingress Route,crates/runtime/src/request/request_pipeline.rs,crates/platform-services (PolicyPlan),Zone 4 Route Authorization DAG,HTTP 403 Forbidden (RFC 7807)
+SEC-PEP-02,Database SQL Query,crates/adapters/src/database/repository.rs,PostgreSQL RLS / MySQL Tenant Guard,Tenant ID parameter bound strictly to context,Database Error / Query Abort
+SEC-PEP-03,Database Connection Pool,crates/adapters/src/database/connection_pool.rs,crates/adapters (Session Reset),Session context wiped before connection return,Connection Discarded / Panic
+SEC-PEP-04,Distributed Cache Access,crates/adapters/src/cache/mod.rs,Tenant-Partitioned Composite Keys,Namespace prefix: tenant:{tenant_id}:{key},Cache Miss / Access Denied
+SEC-PEP-05,Blob Storage Objects,crates/adapters/src/storage/streaming.rs,Tenant-Partitioned Bucket/Path,Storage URI: /tenants/{tenant_id}/blobs/{id},HTTP 403 Forbidden
+SEC-PEP-06,Async Job Queue Pump,crates/adapters/src/messaging/outbox_inbox.rs,FencingToken + Tenant Validation,Job payload verified against active membership,Job Dead-Lettered
+SEC-PEP-07,WASM Host Call Boundary,crates/runtime/src/wasm/sandbox.rs,Host Capability Grants Matrix,WASM component import checks against granted capabilities,WASM Trap / Fuel Depletion
+SEC-PEP-08,Administrative API,crates/platform-services/src/identity,PolicyEvaluationPlan (Break-Glass),Elevated role DAG + required audit event record,HTTP 403 Forbidden + Security Alert

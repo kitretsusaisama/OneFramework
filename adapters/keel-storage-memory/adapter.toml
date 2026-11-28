@@ -1,0 +1,95 @@
+schema_version = "2"
+
+[adapter]
+id = "keel.storage.memory"
+version = "0.1.0"
+modes = ["memory", "test"]
+implements = [{ port = "keel.port.storage", since = "0.1" }]
+
+[capabilities]
+put_get_delete = true
+volatile_storage = true
+persistent = false
+network_required = false
+
+[limits]
+max_object_bytes = 104857600
+max_key_bytes = 1024
+max_in_flight = 256
+
+[lifecycle]
+readiness = "process"
+start_timeout_ms = 1000
+readiness_timeout_ms = 1000
+health_timeout_ms = 1000
+drain_timeout_ms = 1000
+close_timeout_ms = 1000
+drain_secs = 1
+reconnect = "none"
+
+[conformance]
+harness = "storage@1"
+declared_cases = ["roundtrip", "delete_idempotency", "process_local_visibility"]
+skipped_cases = ["persistent_durability", "multi_process_visibility", "presigned_url"]
+
+[security]
+tenant_isolation = "single-tenant-instance-only"
+secret_handling = "no-provider-secrets"
+
+[operations.default]
+timeout_ms = 1000
+consistency = "strong"
+ordering = "per-key"
+durability = "volatile"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "unavailable"]
+
+[operations.get]
+timeout_ms = 1000
+consistency = "strong"
+ordering = "per-key"
+durability = "volatile"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "safe"
+failure_modes = ["timeout", "unavailable"]
+
+[operations.put]
+timeout_ms = 1000
+consistency = "strong"
+ordering = "per-key"
+durability = "volatile"
+idempotency = "naturally-idempotent"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "unavailable"]
+
+[operations.delete]
+timeout_ms = 1000
+consistency = "strong"
+ordering = "per-key"
+durability = "volatile"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "unavailable"]
+
+[resilience]
+max_attempts = 1
+initial_backoff_ms = 0
+max_backoff_ms = 0
+retry_budget_per_minute = 0
+total_retry_budget_ms = 0
+breaker_failure_threshold = 5
+breaker_cooldown_ms = 1000
+max_in_flight = 256
+
+[credentials]
+source = "none"
+strategy = "not-applicable"
+overlap_secs = 0
+refresh_timeout_ms = 0
+revocation_timeout_secs = 0
+require_readiness_before_swap = false

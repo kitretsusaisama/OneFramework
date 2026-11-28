@@ -1,0 +1,38 @@
+[package]
+name = "xtask"
+# Internal-only crate: not published to crates.io.
+publish = false
+description = "Kelson xtask: repo-level automation entry (dep-rules gate)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+# ADR 0022 s3: the package becomes keel-xtask; the binary stays `xtask`, the
+# name every `cargo xtask` user types. Without this pin cargo would rename the
+# binary after the package and the tool would silently change its own name.
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+
+[dependencies]
+toml = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+sha2 = { workspace = true }
+build = { workspace = true }
+keel-analyzer = { workspace = true }
+keel-deployment = { workspace = true }
+keel-composition = { workspace = true }
+keel-contracts = { workspace = true }
+keel-integrity = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "keel-runtime-data-plane"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson runtime data plane: the pinned RuntimeSnapshot generation and its cell (ADR 0028)."
+
+# ADR 0028/D-90: the NEW runtime crate ADR 0022 §2 deferred to W14. The [lib]
+# name follows the pre-W16 `kelson_*` convention the rest of the workspace uses.
+[lib]
+name = "keel_runtime_data_plane"
+
+[dependencies]
+keel-foundation = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# P1.2.4c / P3.1.7: loom concurrency verification lane seed.
+loom = []
+
+[lints]
+workspace = true

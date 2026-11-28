@@ -1,0 +1,7 @@
+PathPattern,HTTPMethod,PrimaryAuthority,Category,Rationale,Disposition
+/healthz,GET,ApplicationHost,TRANSPORT_INFRASTRUCTURE,Liveness probe for orchestrators (k8s/nomad),RETAIN_IN_HOST
+/readyz,GET,ApplicationHost,TRANSPORT_INFRASTRUCTURE,Readiness probe inspecting module registry states,RETAIN_IN_HOST
+/_host/plan,GET,ApplicationHost,MANAGEMENT,Application plan document and hash inspector,RETAIN_IN_HOST
+/_host/modules,GET,ApplicationHost,MANAGEMENT,Runtime module state snapshot inspector,RETAIN_IN_HOST
+/metrics,GET,System 6 (Observability),TRANSPORT_INFRASTRUCTURE,Prometheus scrape endpoint with cardinality protection,RETAIN_IN_HOST
+/*,ANY,KDEF RadixRouter,APPLICATION_ROUTE,Authoritative fallback dispatch for all application business endpoints,CANONICAL_KDEF_AUTHORITY

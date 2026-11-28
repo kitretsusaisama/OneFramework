@@ -1,0 +1,44 @@
+[package]
+name = "kelson-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+keel-configuration = { path = "../platform/keel-configuration" }
+keel-registry = { path = "../platform/keel-registry" }
+keel-http = { path = "../platform/keel-http" }
+keel-scheduler = { path = "../platform/keel-scheduler" }
+keel-wasm = { path = "../platform/keel-wasm" }
+
+[[bin]]
+name = "manifest_parse"
+path = "fuzz_targets/manifest_parse.rs"
+doc = false
+
+[[bin]]
+name = "wasm_instantiate"
+path = "fuzz_targets/wasm_instantiate.rs"
+doc = false
+
+[[bin]]
+name = "route_pattern"
+path = "fuzz_targets/route_pattern.rs"
+doc = false
+
+[[bin]]
+name = "config_dotenv_parse"
+path = "fuzz_targets/config_dotenv_parse.rs"
+doc = false
+
+[[bin]]
+name = "cron_expr"
+path = "fuzz_targets/cron_expr.rs"
+doc = false
+

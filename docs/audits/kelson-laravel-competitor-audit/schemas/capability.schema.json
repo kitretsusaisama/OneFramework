@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kelson-laravel-audit/capability.schema.json",
+  "title": "Kelson Laravel capability evidence record",
+  "type": "object",
+  "required": ["capability_id", "feature", "laravel_tier", "implementation_status", "evidence_status", "selection_decision", "acceptance_criteria"],
+  "properties": {
+    "capability_id": {"type": "string", "minLength": 1},
+    "feature": {"type": "string", "minLength": 1},
+    "domain": {"type": "string"},
+    "laravel_tier": {"enum": ["L0_CORE", "L1_FIRST_PARTY", "L2_INTEGRATION", "L3_ECOSYSTEM", "L4_INFRA_TOOLING"]},
+    "laravel_version": {"type": "string"},
+    "official_sources": {"type": "array", "items": {"type": "string", "format": "uri"}},
+    "kelson_paths": {"type": "array", "items": {"type": "string"}},
+    "test_names": {"type": "array", "items": {"type": "string"}},
+    "raw_evidence_paths": {"type": "array", "items": {"type": "string"}},
+    "implementation_status": {"enum": ["FULL", "EQUIVALENT_DIFFERENT_API", "PARTIAL", "API_ONLY", "STUB_NOOP", "MISSING", "BROKEN", "INSECURE", "DEAD_OR_UNREACHABLE", "EXCLUDED_BY_DESIGN", "EXTERNAL_ADAPTER", "UNKNOWN"]},
+    "evidence_status": {"type": "array", "items": {"enum": ["SOURCE_REVIEWED", "UNIT_VERIFIED", "CONTRACT_VERIFIED", "INTEGRATION_VERIFIED", "E2E_VERIFIED", "SECURITY_VERIFIED", "CONCURRENCY_VERIFIED", "FAILURE_RECOVERY_VERIFIED", "PERFORMANCE_VERIFIED", "PRODUCTION_LIKE_VERIFIED", "NOT_RUN", "BLOCKED", "UNKNOWN", "FAIL"]}},
+    "selection_decision": {"enum": ["REQUIRED_FOR_COMPETITIVE_BASELINE", "REQUIRED_FOR_PROFILE", "HIGH_VALUE_NATIVE_DIFFERENTIATOR", "ADAPTER_OR_OFFICIAL_INTEGRATION", "OPTIONAL_ADDON", "DEFER_UNTIL_FOUNDATION_STABLE", "EXCLUDE_BY_DESIGN", "NOT_APPLICABLE", "RESEARCH_NEEDED"]},
+    "selection_score": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "acceptance_criteria": {"type": "array", "items": {"type": "string"}},
+    "priority": {"enum": ["P0", "P1", "P2", "P3", "P4"]},
+    "confidence": {"enum": ["HIGH", "MEDIUM", "LOW"]}
+  },
+  "additionalProperties": true
+}

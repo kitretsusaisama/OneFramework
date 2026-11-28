@@ -1,0 +1,33 @@
+CratePackage,TestType,TestsPassed,TestsFailed,TestsIgnored,ExecutionStatus,EvidencePath
+adapters,Integration,11,0,0,PASS,target/debug/deps/adapters-*.exe
+application,Unit & Integration,5,0,0,PASS,target/debug/deps/application-*.exe
+build,Unit & Integration,7,0,0,PASS,target/debug/deps/build-*.exe
+control,Unit & Integration,2,0,0,PASS,target/debug/deps/control-*.exe
+kernel,Unit,0,0,0,NO_TESTS,crates/kernel/src/lib.rs
+platform-services,Unit & Integration,6,0,0,PASS,target/debug/deps/platform_services-*.exe
+release,Unit,0,0,0,NO_TESTS,crates/release/src/lib.rs
+runtime,Unit & Integration,15,0,0,PASS,target/debug/deps/runtime-*.exe
+testkit,Unit,0,0,0,NO_TESTS,crates/testkit/src/lib.rs
+keel-adapter-kit,Unit,7,0,0,PASS,target/debug/deps/keel_adapter_kit-*.exe
+keel-composition,Integration,1,0,0,PASS,target/debug/deps/keel_composition-*.exe
+keel-context,Unit,13,0,0,PASS,target/debug/deps/keel_context-*.exe
+keel-contracts,Unit,5,0,0,PASS,target/debug/deps/keel_contracts-*.exe
+keel-core,Unit,41,0,0,PASS,target/debug/deps/keel_core-*.exe
+keel-deployment,Unit,4,0,0,PASS,target/debug/deps/keel_deployment-*.exe
+keel-entities,Unit,0,0,1,IGNORED,target/debug/deps/keel_models-*.exe
+keel-events,Unit,16,0,0,PASS,target/debug/deps/keel_event-*.exe
+keel-execution,Unit,12,0,0,PASS,target/debug/deps/keel_execution-*.exe
+keel-identity,Unit,10,0,0,PASS,target/debug/deps/keel_identity-*.exe
+keel-integrity,Unit,8,0,0,PASS,target/debug/deps/keel_integrity-*.exe
+keel-jobs,Unit & Integration,20,0,0,PASS,target/debug/deps/keel_jobs-*.exe
+keel-lifecycle,Unit,9,0,0,PASS,target/debug/deps/keel_lifecycle-*.exe
+keel-notifications,Unit,6,0,0,PASS,target/debug/deps/keel_notifications-*.exe
+keel-query,Unit & Integration,34,0,0,PASS,target/debug/deps/keel_query-*.exe
+keel-registry,Unit,129,0,0,PASS,target/debug/deps/keel_registry-*.exe
+keel-runtime-data-plane,Unit,49,0,0,PASS,target/debug/deps/keel_runtime_data_plane-*.exe
+keel-sessions,Unit,14,0,0,PASS,target/debug/deps/keel_session-*.exe
+keel-storage,Unit,11,0,0,PASS,target/debug/deps/keel_storage-*.exe
+keel-tokens,Unit,18,0,0,PASS,target/debug/deps/keel_tokens-*.exe
+keel-transaction,Unit,15,0,0,PASS,target/debug/deps/keel_transaction-*.exe
+keel-validation,Unit,49,0,0,PASS,target/debug/deps/keel_validation-*.exe
+xtask,Governance,203,28,0,FAIL,xtask/src/main.rs

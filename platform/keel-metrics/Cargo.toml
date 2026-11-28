@@ -1,0 +1,26 @@
+[package]
+name = "keel-metrics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson Sentinel: metrics registry, cardinality protection, Prometheus text exposition, cost counters."
+
+[lib]
+name = "keel_metrics"
+
+[dependencies]
+keel-foundation = { workspace = true }
+moka = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

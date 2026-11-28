@@ -1,0 +1,37 @@
+[package]
+name = "keel-example-minimal"
+# Internal-only crate: not published to crates.io.
+publish = false
+description = "Kelson golden path: host boot -> module registration -> engine execution -> delta stone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
+[lib]
+name = "keel_example_minimal"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+keel-identity = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-policy = { workspace = true }
+keel-command = { workspace = true }
+keel-observability = { workspace = true }
+tokio = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,270 @@
+{
+  "phase": "KF-04",
+  "increment": "CONT-03",
+  "checks": [
+    {
+      "id": "KF04-SRC-001",
+      "status": "PASS",
+      "detail": "Storage capability fallback is explicit and fail-closed"
+    },
+    {
+      "id": "KF04-SRC-002",
+      "status": "PASS",
+      "detail": "Indeterminate transitions are mandatory storage-port capabilities"
+    },
+    {
+      "id": "KF04-SRC-003",
+      "status": "PASS",
+      "detail": "Platform store uses exclusive expiry boundary"
+    },
+    {
+      "id": "KF04-SRC-004",
+      "status": "PASS",
+      "detail": "Terminal transitions share complete owner/token/status/expiry fence"
+    },
+    {
+      "id": "KF04-SRC-005",
+      "status": "PASS",
+      "detail": "Dead-letter operation carries an explicit observation time"
+    },
+    {
+      "id": "KF04-SRC-006",
+      "status": "PASS",
+      "detail": "Platform claims are deterministic and preserve aggregate sequence"
+    },
+    {
+      "id": "KF04-SRC-007",
+      "status": "PASS",
+      "detail": "Platform batch validates all IDs/keys before inserting any row"
+    },
+    {
+      "id": "KF04-SRC-008",
+      "status": "PASS",
+      "detail": "Atomic domain coordinator uses storage port batch transaction"
+    },
+    {
+      "id": "KF04-SRC-009",
+      "status": "PASS",
+      "detail": "Expired indeterminate rows have a distinct reconciliation-claim path"
+    },
+    {
+      "id": "KF04-SRC-010",
+      "status": "PASS",
+      "detail": "Adapter uses the same exclusive expiry boundary"
+    },
+    {
+      "id": "KF04-SRC-011",
+      "status": "PASS",
+      "detail": "Adapter claim order is deterministic and aggregate-sequenced"
+    },
+    {
+      "id": "KF04-SRC-012",
+      "status": "PASS",
+      "detail": "Adapter batch enqueue validates all keys and record IDs"
+    },
+    {
+      "id": "KF04-SRC-013",
+      "status": "PASS",
+      "detail": "Adapter supports separate indeterminate reconciliation leases"
+    },
+    {
+      "id": "KF04-SRC-014",
+      "status": "PASS",
+      "detail": "Reconciler depends on storage abstraction, not a concrete in-memory store"
+    },
+    {
+      "id": "KF04-SRC-015",
+      "status": "PASS",
+      "detail": "Relay worker supplies time for fenced dead-letter transition"
+    },
+    {
+      "id": "KF04-SRC-016",
+      "status": "PASS",
+      "detail": "Typed ambiguous publish outcomes transition to Indeterminate, not retry"
+    },
+    {
+      "id": "KF04-SRC-017",
+      "status": "PASS",
+      "detail": "Retry policy itself rejects blind retry of unknown delivery outcomes"
+    },
+    {
+      "id": "KF04-SRC-018",
+      "status": "PASS",
+      "detail": "In-memory domain coordinator is not misrepresented as durable transaction"
+    },
+    {
+      "id": "KF04-SRC-019",
+      "status": "PASS",
+      "detail": "Publisher exposes typed delivery-certainty outcomes"
+    },
+    {
+      "id": "KF04-SRC-020",
+      "status": "PASS",
+      "detail": "Legacy publishers default to conservative unknown delivery certainty"
+    },
+    {
+      "id": "KF04-SRC-021",
+      "status": "PASS",
+      "detail": "Platform enqueue rejects caller-preseeded mutable dispatch state"
+    },
+    {
+      "id": "KF04-SRC-022",
+      "status": "PASS",
+      "detail": "Platform and adapter stores reject duplicate aggregate sequence values"
+    },
+    {
+      "id": "KF04-SRC-023",
+      "status": "PASS",
+      "detail": "Worker makes retry safety decisions from typed outcomes rather than error text"
+    },
+    {
+      "id": "KF04-TEST-001",
+      "status": "PASS",
+      "detail": "Exact lease-expiry stale-finalization regression test is present"
+    },
+    {
+      "id": "KF04-TEST-002",
+      "status": "PASS",
+      "detail": "Batch insertion partial-prefix regression test is present"
+    },
+    {
+      "id": "KF04-TEST-003",
+      "status": "PASS",
+      "detail": "Aggregate stream-order regression test is present"
+    },
+    {
+      "id": "KF04-TEST-004",
+      "status": "PASS",
+      "detail": "Expired indeterminate reconciliation lease test is present"
+    },
+    {
+      "id": "KF04-TEST-005",
+      "status": "PASS",
+      "detail": "Adapter exact-expiry retry/dead-letter tests are present"
+    },
+    {
+      "id": "KF04-TEST-006",
+      "status": "PASS",
+      "detail": "Adapter duplicate UUID overwrite regression test is present"
+    },
+    {
+      "id": "KF04-TEST-007",
+      "status": "PASS",
+      "detail": "Relay worker timeout outcome regression test is present"
+    },
+    {
+      "id": "KF04-TEST-008",
+      "status": "PASS",
+      "detail": "Adapter indeterminate reclaim regression test is present"
+    },
+    {
+      "id": "KF04-TEST-009",
+      "status": "PASS",
+      "detail": "Platform store rejects forged enqueue-time lease state"
+    },
+    {
+      "id": "KF04-TEST-010",
+      "status": "PASS",
+      "detail": "Platform atomic batch rejects duplicate aggregate sequence values"
+    },
+    {
+      "id": "KF04-TEST-011",
+      "status": "PASS",
+      "detail": "Adapter rejects forged enqueue-time lease state and duplicate stream positions"
+    },
+    {
+      "id": "KF04-TEST-012",
+      "status": "PASS",
+      "detail": "Typed publisher outcomes dominate misleading error-message keywords"
+    },
+    {
+      "id": "KF04-SQL-001",
+      "status": "PASS",
+      "detail": "Both SQL engines implement the new platform-services storage port"
+    },
+    {
+      "id": "KF04-SQL-002",
+      "status": "PASS",
+      "detail": "Both adapters use row-lock skipping for concurrent claim workers"
+    },
+    {
+      "id": "KF04-SQL-003",
+      "status": "PASS",
+      "detail": "Durable claim and fencing decisions use each database's clock"
+    },
+    {
+      "id": "KF04-SQL-004",
+      "status": "PASS",
+      "detail": "Fenced transitions lock the row and enforce the exclusive DB-clock expiry boundary"
+    },
+    {
+      "id": "KF04-SQL-005",
+      "status": "PASS",
+      "detail": "Caller-owned batch append rolls back its own partial prefix using savepoints"
+    },
+    {
+      "id": "KF04-SQL-006",
+      "status": "PASS",
+      "detail": "SQL idempotency uniqueness is tenant-scoped and consistent across both dialects"
+    },
+    {
+      "id": "KF04-SQL-007",
+      "status": "PASS",
+      "detail": "Tenant-scoped adapter operations carry explicit tenant authorization filters"
+    },
+    {
+      "id": "KF04-SQL-010",
+      "status": "PASS",
+      "detail": "PostgreSQL tenant scope is applied transaction-locally and conflicting caller context fails closed"
+    },
+    {
+      "id": "KF04-SQL-011",
+      "status": "PASS",
+      "detail": "Caller-owned PostgreSQL domain transactions must establish tenant authority before earlier writes"
+    },
+    {
+      "id": "KF04-SQL-008",
+      "status": "PASS",
+      "detail": "Durable lease recovery propagates database failures through the relay"
+    },
+    {
+      "id": "KF04-TEST-013",
+      "status": "PASS",
+      "detail": "Live PostgreSQL and MySQL tests cover claim order, expiry fencing and transaction rollback"
+    },
+    {
+      "id": "KF04-TEST-014",
+      "status": "PASS",
+      "detail": "Live DB tests prove failed caller-owned append cannot leave a prefix after outer commit"
+    },
+    {
+      "id": "KF04-TEST-015",
+      "status": "PASS",
+      "detail": "Live DB tests cover tenant isolation, scoped idempotency and disjoint ownership under concurrent claims"
+    },
+    {
+      "id": "KF04-TEST-016",
+      "status": "PASS",
+      "detail": "Both in-memory outbox implementations have direct tenant-scoped idempotency regression tests"
+    },
+    {
+      "id": "KF04-SQL-009",
+      "status": "PASS",
+      "detail": "New fenced adapters are separate from the legacy event-pump store API"
+    }
+  ],
+  "summary": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0
+  },
+  "limitations": [
+    "Source checks do not replace Rust compilation, Clippy, or runtime tests.",
+    "PostgreSQL/MySQL live tests are environment-gated and must run against migrated servers.",
+    "Existing PgOutboxStore/MySqlOutboxStore still implement the separate legacy keel_event::OutboxStore API.",
+    "The canonical PostgresBackend/MySqlBackend event path is not yet wired to platform_outbox.",
+    "PostgreSQL tenant GUC setting is transaction-local; existing caller-owned domain writes must already use matching tenant authority.",
+    "MySQL tenant enforcement depends on adapter composition and dedicated credentials; the engine has no native RLS.",
+    "Publisher delivery certainty, lease heartbeat, durable inbox and operational qualification remain future work."
+  ]
+}

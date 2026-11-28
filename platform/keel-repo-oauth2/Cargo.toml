@@ -1,0 +1,39 @@
+[package]
+name = "keel-repo-oauth2"
+# Internal-only crate: not published to crates.io.
+publish = false
+description = "Host-side contract of the oauth2 module: client record, client store, handler bundle carrier"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+keel-execution = { workspace = true }
+keel-foundation = { workspace = true }
+keel-identity = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-models = { workspace = true }
+keel-tokens = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_oauth2_contract"
+# The contract carries the module's shapes and its client store, not its
+# behaviour: the four handlers that exercise both live in `kelson-mod-oauth2`
+# and its suite stays the one that runs them (this crate opts out of its own
+# test target so `cargo test --workspace` keeps its existing suite count).
+test = false
+doctest = false
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

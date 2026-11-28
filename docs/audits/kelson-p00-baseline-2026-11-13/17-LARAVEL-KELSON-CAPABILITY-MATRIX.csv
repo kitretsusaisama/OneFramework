@@ -1,0 +1,17 @@
+CapabilityID,Domain,CapabilityName,LaravelClassification,LaravelSource,KELSONOwner,KELSONSource,EvidenceLevel,KELSONStatus,Parity,Disposition
+CAP-01,Foundation,Application Bootstrap & Config,L1 - Core,src/Illuminate/Foundation/Application.php,crates/application,crates/application/src/lib.rs,E3,VERIFIED_EXISTING,Partial,EXTEND
+CAP-02,Foundation,Dependency Injection Container,L1 - Core,src/Illuminate/Container/Container.php,crates/application,crates/application/src/composition.rs,E3,VERIFIED_EXISTING,Partial,EXTEND
+CAP-03,HTTP,Radix Router & Path Matching,L1 - Core,src/Illuminate/Routing/Router.php,crates/runtime,crates/runtime/src/routing/radix_router.rs,E3,VERIFIED_EXISTING,Superior (Rust zero-alloc),RETAIN
+CAP-04,HTTP,Middleware Execution Pipeline,L1 - Core,src/Illuminate/Pipeline/Pipeline.php,crates/runtime,crates/runtime/src/request_pipeline.rs,E3,VERIFIED_EXISTING,Superior (Zero-cost async),RETAIN
+CAP-05,HTTP,Request Validation & Problem Details,L1 - Core,src/Illuminate/Validation/Validator.php,crates/application,crates/application/src/validation.rs,E3,VERIFIED_EXISTING,Equivalent (RFC 7807),RETAIN
+CAP-06,Database,Connection Pooling & Management,L1 - Core,src/Illuminate/Database/DatabaseManager.php,crates/adapters,crates/adapters/src/database/connection_pool.rs,E3,VERIFIED_EXISTING,Superior (Async pool vs PDO),RETAIN
+CAP-07,Database,Parameterized Query Builder,L1 - Core,src/Illuminate/Database/Query/Builder.php,platform/keel-query,crates/adapters/src/database/repository.rs,E3,VERIFIED_EXISTING,Partial,CONSOLIDATE
+CAP-08,Database,ActiveRecord / Eloquent ORM,L1 - Core,src/Illuminate/Database/Eloquent/Model.php,platform/keel-entities,platform/keel-entities/src/models.rs,E2,DISCONNECTED,Broken / Incomplete,REDESIGN
+CAP-09,Database,Database Migrations & Up/Down,L1 - Core,src/Illuminate/Database/Migrations/Migration.php,crates/adapters,crates/adapters/src/database/migration_runner.rs,E2,PARTIAL,Partial,EXTEND
+CAP-10,Identity,Authentication & Credential Store,L1 - Core,src/Illuminate/Auth/AuthManager.php,crates/platform-services,crates/platform-services/src/identity.rs,E3,VERIFIED_EXISTING,Superior (Argon2id native),RETAIN
+CAP-11,Identity,Stateful Session & Cookies,L1 - Core,src/Illuminate/Session/SessionManager.php,crates/platform-services,crates/platform-services/src/session.rs,E3,VERIFIED_EXISTING,Equivalent,RETAIN
+CAP-12,Identity,Policy Engine & Tenant Isolation,L1 - Core,src/Illuminate/Auth/Access/Gate.php,crates/platform-services,crates/platform-services/src/policy.rs,E3,VERIFIED_EXISTING,Superior (Kernel tenant derivation),RETAIN
+CAP-13,Async,Transactional Outbox & Inbox (Queues),L1 - Core,src/Illuminate/Queue/QueueManager.php,crates/adapters,crates/adapters/src/messaging/outbox_inbox.rs,E3,VERIFIED_EXISTING,Superior (Transactional guarantee),RETAIN
+CAP-14,Async,Distributed Locks & Epoch Fencing,L1 - Core,src/Illuminate/Cache/RedisLock.php,crates/adapters,crates/adapters/src/coordination/distributed_lock.rs,E3,VERIFIED_EXISTING,Superior (Monotonic epoch guard),RETAIN
+CAP-15,Full-Stack,Blade / Server-Rendered Views,L1 - Core,src/Illuminate/View/Factory.php,platform/keel-views,platform/keel-views/src/lib.rs,E1,PARTIAL,Inferior (Laravel Blade far ahead),REDESIGN
+CAP-16,DX,Artisan CLI & Code Generators,L1 - Core,src/Illuminate/Console/Command.php,tooling/keel-console,tooling/keel-console/src/main.rs,E2,PARTIAL,Inferior (Laravel DX far ahead),EXTEND

@@ -1,0 +1,113 @@
+schema_version = "2"
+
+[adapter]
+id = "keel.persistence.mysql"
+version = "0.1.0"
+modes = ["live"]
+implements = [
+  { port = "keel.port.persistence.modelstore", since = "0.1" },
+  { port = "keel.port.transaction", since = "0.1", guarantees = ["savepoint"] },
+]
+
+[capabilities]
+transactions = true
+row_level_security = false
+query_scope_per_table = true
+tenant_database_principal_required = true
+tenant_schema_binding_required = true
+erasure = "unsupported"
+advisory_locks = true
+skip_locked = true
+json_queries = true
+idempotency_store = true
+
+[limits]
+max_pool = 50
+statement_timeout_ms = 30000
+
+[lifecycle]
+readiness = "dependency-check"
+start_timeout_ms = 15000
+readiness_timeout_ms = 5000
+
+health_timeout_ms = 3000
+close_timeout_ms = 10000
+drain_secs = 30
+drain_timeout_ms = 30000
+reconnect = "backoff(default-retry-policy)"
+
+[conformance]
+harness = "modelstore@1"
+declared_cases = ["tenant_isolation", "cursor_keyset_pagination", "crud_roundtrip", "optimistic_concurrency"]
+skipped_cases = ["row_level_security", "erasure", "cross_schema_privilege_isolation_live"]
+
+[security]
+tenant_isolation = "database-principal+schema+query-scope"
+secret_handling = "never-logged"
+[operations.default]
+timeout_ms = 15000
+consistency = "strong"
+ordering = "transactional"
+durability = "persistent"
+idempotency = "transaction-bound"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable", "conflict"]
+
+[resilience]
+max_attempts = 3
+initial_backoff_ms = 100
+max_backoff_ms = 1000
+retry_budget_per_minute = 120
+total_retry_budget_ms = 30000
+breaker_failure_threshold = 5
+breaker_cooldown_ms = 15000
+max_in_flight = 50
+
+[credentials]
+source = "secret-provider"
+strategy = "reconnect"
+overlap_secs = 60
+refresh_timeout_ms = 15000
+revocation_timeout_secs = 20
+require_readiness_before_swap = true
+
+[operations.read]
+timeout_ms = 15000
+consistency = "strong"
+ordering = "transactional"
+durability = "persistent"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "safe"
+failure_modes = ["timeout", "connection-reset", "unavailable"]
+
+[operations.write]
+timeout_ms = 15000
+consistency = "strong"
+ordering = "transactional"
+durability = "persistent"
+idempotency = "transaction-bound"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable", "conflict"]
+
+[operations.transaction]
+timeout_ms = 15000
+consistency = "strong"
+ordering = "transactional"
+durability = "persistent"
+idempotency = "transaction-bound"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable", "conflict"]
+
+[operations.erasure]
+timeout_ms = 15000
+consistency = "strong"
+ordering = "transactional"
+durability = "persistent"
+idempotency = "transaction-bound"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable", "conflict"]

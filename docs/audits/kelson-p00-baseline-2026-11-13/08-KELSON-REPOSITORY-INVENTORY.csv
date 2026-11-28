@@ -1,0 +1,35 @@
+PackageName,Version,Description,ManifestPath
+kernel,0.1.0,"Kelson stable kernel: minimal trusted foundation, error contracts, lifecycle, and identity primitives.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\kernel\Cargo.toml
+runtime,0.1.0,"Kelson runtime engine: request, job, component, and generation execution.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\runtime\Cargo.toml
+application,0.1.0,"Kelson application composition: manifests, module resolution, application plans, and modules.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\application\Cargo.toml
+adapters,0.1.0,"Kelson infrastructure adapters: database, message broker, object storage, telemetry, and external integrations.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\adapters\Cargo.toml
+keel-adapter-kit,0.1.0,"Kelson adapter support: shared sync bridge, seeder registry, and capability manifest loader.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-adapter-kit\Cargo.toml
+keel-core,0.1.0,"Kelson TCB: typed ids, AppError protocol, planes, profiles, revisions, delta stones.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-core\Cargo.toml
+keel-context,0.1.0,"Kelson TCB: immutable ExecutionContext, snapshots, builder.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-context\Cargo.toml
+keel-runtime-data-plane,0.1.0,Kelson runtime data plane: the pinned RuntimeSnapshot generation and its cell (ADR 0028).,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-runtime-data-plane\Cargo.toml
+keel-contracts,0.1.0,"Kelson TCB: public contract traits — Command, Query, Event, Job, Resource, authorization ports.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-contracts\Cargo.toml
+keel-events,0.1.0,Kelson framework: event model + listener declarations + outbox contract.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-events\Cargo.toml
+keel-registry,0.1.0,"Kelson TCB: module manifests (module.toml), PlatformGraph compilation + validation.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-registry\Cargo.toml
+keel-integrity,0.1.0,Kelson audit hash-chain primitives (sha2) + HMAC batch signing; consumable by data/execution layers (D-74).,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-integrity\Cargo.toml
+keel-validation,0.1.0,Kelson framework: boundary validation primitives for Request ViewModels.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-validation\Cargo.toml
+keel-engine,0.1.0,"Kelson TCB: ExecutionPlan, execution engine, ports, in-memory backend.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-engine\Cargo.toml
+keel-identity,0.1.0,Kelson security: Principal / Actor / Membership / Credential / Session types + argon2 + OTP.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-identity\Cargo.toml
+keel-jobs,0.1.0,"Kelson framework: durable executions (jobs are executions, not queue items).",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-jobs\Cargo.toml
+keel-entities,0.1.0,Kelson framework: data model + relationship contracts (blueprint L15/L16).,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-entities\Cargo.toml
+keel-query,0.1.0,Kelson framework: query side — pagination contract + projection/report markers.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-query\Cargo.toml
+keel-tokens,0.1.0,Kelson security: hashed single-use TTL tokens (api/reset/verify) + password reset flows.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-tokens\Cargo.toml
+keel-notifications,0.1.0,Kelson framework: notification ports — SMS / mail / push.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-notifications\Cargo.toml
+keel-storage,0.1.0,"Kelson framework: storage port (documents, images, exports).",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-storage\Cargo.toml
+keel-sessions,0.1.0,Kelson security: opt-in server sessions (REQUEST lifetime backing) with idle + absolute TTL enforcement.,C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-sessions\Cargo.toml
+keel-transaction,0.1.0,"Kelson execution contracts: transaction options/isolation, Tx ports, advisory + FOR UPDATE lock helpers (SQL lives in data/postgres).",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-transaction\Cargo.toml
+platform-services,0.1.0,"Kelson platform services: tenancy, identity, authorization, configuration, routing, persistence, events, jobs, and workflows.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\platform-services\Cargo.toml
+build,0.1.0,"Kelson build intelligence: dependency analysis, input discovery, change-impact planning, build execution, and cache validation.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\build\Cargo.toml
+control,0.1.0,"Kelson control plane: activation coordination, desired state, generation management, fleet reconciliation, and rollout.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\control\Cargo.toml
+release,0.1.0,"Kelson release & trust: release manifests, artifact verification, compatibility, signatures, and provenance.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\release\Cargo.toml
+testkit,0.1.0,"Kelson testkit: reusable test fixtures, deterministic clocks, fake providers, fault injection, and conformance utilities.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\crates\testkit\Cargo.toml
+xtask,0.1.0,Kelson xtask: repo-level automation entry (dep-rules gate),C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\xtask\Cargo.toml
+keel-analyzer,0.1.0,"Kelson architecture analyzer: dependency-matrix enforcement (11-SPEC §9, gate G07)",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\automation\keel-analyzer\Cargo.toml
+keel-composition,0.1.0,"Kelson Application Composition Manifest (ACM), deterministic resolver, C0-C5 extension precedence, and delta graphs (P8, L-10).",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-composition\Cargo.toml
+keel-application-host,0.1.0,"The public boot path: ApplicationHost::builder() over keel-lifecycle, the Application Plan carrier and the reserved host routes",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-application-host\Cargo.toml
+keel-lifecycle,0.1.0,"Kelson TCB: ApplicationHost, Provider lifecycle, typed service registry.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-lifecycle\Cargo.toml
+keel-deployment,0.1.0,"Kelson enterprise control plane: deployment model — release manifest, build matrix, promotion states.",C:\Users\Victo\Downloads\webproj\KELSON\keel-platform\platform\keel-deployment\Cargo.toml

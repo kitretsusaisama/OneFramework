@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "phase_id": "KF-01",
+  "phase_name": "Architecture Constitution, Package Ownership and Dependency Governance",
+  "status": "PARTIALLY_IMPLEMENTED_BLOCKED",
+  "prerequisites": {
+    "KF-00": "BLOCKED",
+    "reason": "The declared crates/build workspace package and its source tree are absent from the uploaded repository."
+  },
+  "evidence_rules": {
+    "source_inventory_is_not_cargo_metadata": true,
+    "historical_status_is_not_current_proof": true,
+    "proposed_ownership_is_not_approval": true,
+    "python_guard_does_not_replace_keel_analyzer": true,
+    "cargo_or_runtime_pass_claimed": false
+  },
+  "gates": [
+    {
+      "gate_id": "KF01-G01",
+      "name": "Workspace package ownership registry is complete and source-aligned",
+      "status": "BLOCKED",
+      "acceptance": [
+        "Exactly one registry row exists for every declared workspace member.",
+        "Package name, path and topology class match Cargo.toml and deps-policy.toml.",
+        "Every package has an explicitly approved accountable owner and disposition with approver, reference and timestamp."
+      ],
+      "current_evidence": "79 registry rows match 79 declared member paths and package policy names; 78 source manifests exist; all human owners and dispositions remain unapproved.",
+      "remaining": "Restore or deliberately retire crates/build; obtain human owner and disposition decisions for all packages."
+    },
+    {
+      "gate_id": "KF01-G02",
+      "name": "Shipped dependency graph is policy-compliant and acyclic",
+      "status": "STATIC_SOURCE_SCAN_PASS_CARGO_NOT_ASSESSED",
+      "acceptance": [
+        "Every shipped direct internal and external dependency is present in the package exact allowlist.",
+        "The Rust topology analyzer accepts all active packages and edges.",
+        "The effective Cargo graph is confirmed using cargo metadata --locked."
+      ],
+      "current_evidence": "669 direct dependency entries scanned: 320 internal and 349 external; no unlisted shipped dependency edges and no cycle were found in the scanned source graph.",
+      "remaining": "Run Cargo metadata and keel-analyzer/conformance checks after KF-00 workspace closure."
+    },
+    {
+      "gate_id": "KF01-G03",
+      "name": "Historical duplicate, disconnected and orphan findings have approved dispositions",
+      "status": "REVIEW_REQUIRED",
+      "acceptance": [
+        "Every P00/P02 finding is mapped exactly once.",
+        "Each decision has an accountable owner, board decision reference, approver and supporting evidence.",
+        "Any consolidation has consumer, API, behavior and migration tests."
+      ],
+      "current_evidence": "Seven historical findings are mapped to current source paths and proposed treatments; zero board decisions are recorded."
+    },
+    {
+      "gate_id": "KF01-G04",
+      "name": "All transitional dependency edges have approved, expiring exception records or completed migrations",
+      "status": "REVIEW_REQUIRED",
+      "acceptance": [
+        "The 16 P02 edges map one-to-one to the current transition register.",
+        "Each exception has owner, expiry phase and rationale, approval reference, approver, timestamp and removal acceptance.",
+        "Removal is proven by the source dependency graph and consumer tests."
+      ],
+      "current_evidence": "All 16 historical edges are individually registered; zero exceptions are owner-approved."
+    },
+    {
+      "gate_id": "KF01-G05",
+      "name": "Architecture governance is enforced in CI with durable evidence artifacts",
+      "status": "PARTIAL",
+      "acceptance": [
+        "CI runs the pre-Cargo guard and all Python regression tests.",
+        "CI uploads JSON findings and a dependency graph even when audit fails.",
+        "After workspace closure, CI runs cargo metadata and the Rust topology analyzer/conformance tests."
+      ],
+      "current_evidence": "CI workflow job, local Linux and PowerShell runners, 37 Python regression tests (9 KF-00 + 28 KF-01), executable policy-source validation, dependency graph output and machine-readable reporting are implemented; Cargo/Rust validation remains blocked.",
+      "remaining": "Run PowerShell runner validation on Windows; unblock KF-00; run cargo metadata and Rust topology analyzer/conformance tests; retain uploaded evidence artifacts."
+    }
+  ],
+  "required_exit_state": "All gates accepted with source-revision-bound evidence; KF-00 prerequisite closed; constitution and relevant ADRs ratified."
+}

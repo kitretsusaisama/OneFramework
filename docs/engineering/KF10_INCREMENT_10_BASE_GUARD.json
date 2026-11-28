@@ -1,0 +1,419 @@
+{
+  "schema": "kelson.kf10.static-guard.v1",
+  "passed": 80,
+  "failed": 0,
+  "total": 80,
+  "checks": [
+    {
+      "name": "ownership_lookup_is_tenant_qualified",
+      "result": "PASS",
+      "evidence": "owner lookup includes tenant identity"
+    },
+    {
+      "name": "ownership_declaration_rejects_duplicates_and_bad_paths",
+      "result": "PASS",
+      "evidence": "declaration checks canonical path and duplicate tenant/resource tuple"
+    },
+    {
+      "name": "scope_membership_and_lookup_are_tenant_qualified",
+      "result": "PASS",
+      "evidence": "scope membership, lookup and effective set carry tenant"
+    },
+    {
+      "name": "scope_rejects_mixed_tenant_grants",
+      "result": "PASS",
+      "evidence": "effective scope refuses multi-tenant grant sets"
+    },
+    {
+      "name": "execution_context_scope_is_tenant_bound",
+      "result": "PASS",
+      "evidence": "non-empty scope snapshot requires matching tenant binding"
+    },
+    {
+      "name": "execution_context_requires_verified_host_tenant",
+      "result": "PASS",
+      "evidence": "tenant routing accessor verifies host attestation and tenant plane"
+    },
+    {
+      "name": "tenant_metadata_upsert_cannot_rewrite_identity_or_state",
+      "result": "PASS",
+      "evidence": "tenant service preserves identity and lifecycle fields in metadata update"
+    },
+    {
+      "name": "lifecycle_has_quarantine_export_delete_restore_states",
+      "result": "PASS",
+      "evidence": "state machine models quarantine, export, deletion and restore"
+    },
+    {
+      "name": "lifecycle_quota_uses_checked_arithmetic_and_rpm",
+      "result": "PASS",
+      "evidence": "quota math is checked and RPM is no longer an unhandled quota field"
+    },
+    {
+      "name": "lifecycle_rejects_duplicate_tenant_creation",
+      "result": "PASS",
+      "evidence": "duplicate tenant IDs are refused"
+    },
+    {
+      "name": "lifecycle_state_payloads_validate_reason_region_and_clock",
+      "result": "PASS",
+      "evidence": "caller-controlled state fields are validated, timestamps use trusted time and new tenant usage starts at zero"
+    },
+    {
+      "name": "postgres_session_user_is_authority_not_mutable_guc",
+      "result": "PASS",
+      "evidence": "DB identity resolves from authenticated session_user with restrictive RLS"
+    },
+    {
+      "name": "postgres_force_rls_and_tenant_registry_guard",
+      "result": "PASS",
+      "evidence": "RLS forced, tenant registry constrained and default tenant table grants reduced"
+    },
+    {
+      "name": "postgres_role_is_no_login_and_future_defaults_platform_only",
+      "result": "PASS",
+      "evidence": "tenant group cannot authenticate directly; new table grants are deny-by-default"
+    },
+    {
+      "name": "postgres_runtime_requires_tenant_principal_mapping",
+      "result": "PASS",
+      "evidence": "guarded pool binds verified execution tenant to database principal"
+    },
+    {
+      "name": "postgres_principal_provisioning_derives_role_name",
+      "result": "PASS",
+      "evidence": "login name is derived from canonical tenant ID"
+    },
+    {
+      "name": "mysql_principal_schema_registry_checks_identity_and_grants",
+      "result": "PASS",
+      "evidence": "registration checks identity, schema and effective privileges"
+    },
+    {
+      "name": "mysql_connection_rejects_wildcard_host_accounts",
+      "result": "PASS",
+      "evidence": "checkout validates the matched MySQL account host rather than stripping it"
+    },
+    {
+      "name": "mysql_pool_binding_pins_exact_account_host",
+      "result": "PASS",
+      "evidence": "tenant pool registration and every checkout pin the exact non-wildcard MySQL account host"
+    },
+    {
+      "name": "mysql_ready_enrollment_uses_tenant_secret_ref_and_schema_digest",
+      "result": "PASS",
+      "evidence": "only the ready-binding enrollment path can register a pool; it resolves tenant-scoped credentials, checks lifecycle/schema digest and checkout rechecks control-plane state"
+    },
+    {
+      "name": "quarantine_cannot_be_downgraded_to_reactivate",
+      "result": "PASS",
+      "evidence": "generic suspended-to-active transition cannot bypass quarantine review"
+    },
+    {
+      "name": "mysql_tenant_backend_has_no_shared_pool_fallback",
+      "result": "PASS",
+      "evidence": "tenant plane requires dedicated verified pool; old constructor is platform only"
+    },
+    {
+      "name": "mysql_provisioning_restricts_schema_and_host",
+      "result": "PASS",
+      "evidence": "tenant-specific account receives one schema and exact host binding"
+    },
+    {
+      "name": "mysql_runtime_and_migration_principals_are_separate",
+      "result": "PASS",
+      "evidence": "runtime principal has schema-local DML only; separate tenant-scoped migrator receives schema-local DDL"
+    },
+    {
+      "name": "mysql_schema_fanout_uses_authenticated_tenant_ddl_principal",
+      "result": "PASS",
+      "evidence": "per-tenant migration fan-out uses the dedicated manifest-allowlisted tenant shipment; workspace/control-plane migrator is forbidden"
+    },
+    {
+      "name": "mysql_binding_ready_commit_is_revision_fenced_and_audited",
+      "result": "PASS",
+      "evidence": "ready state, checked revision, DB timestamp and immutable actor-attributed idempotency event commit in one control transaction"
+    },
+    {
+      "name": "mysql_migration_retry_replays_receipt_without_ddl",
+      "result": "PASS",
+      "evidence": "committed operation replay validates actor/payload hash and returns stored result before opening a DDL session"
+    },
+    {
+      "name": "mysql_binding_event_chain_matches_binding_revision",
+      "result": "PASS",
+      "evidence": "new readiness event refuses a missing, truncated or revision-divergent prior hash-chain head"
+    },
+    {
+      "name": "mysql_pool_drain_is_lifecycle_fenced_and_waits_for_inflight_connections",
+      "result": "PASS",
+      "evidence": "pool routing is removed only after a durable drainable state, close waits for checked-out connections, and DDL refuses a registered runtime pool"
+    },
+    {
+      "name": "mysql_host_orchestrator_requires_platform_capabilities",
+      "result": "PASS",
+      "evidence": "migration, enrollment and drain operations require verified tenantless Platform context and explicit target-tenant authorization"
+    },
+    {
+      "name": "mysql_staging_production_secret_provider_has_no_environment_fallback",
+      "result": "PASS",
+      "evidence": "Staging/Production accept mounted-file secrets only; environment-backed secrets are limited to Dev/Test"
+    },
+    {
+      "name": "mysql_control_plane_binding_returns_actual_state",
+      "result": "PASS",
+      "evidence": "provisioning reports persisted binding state/revision rather than a hard-coded provisioning label"
+    },
+    {
+      "name": "durable_lifecycle_repository_contract_exists",
+      "result": "PASS",
+      "evidence": "lifecycle writes carry actor, operation key, expected revision and typed conflict results"
+    },
+    {
+      "name": "lifecycle_action_is_derived_and_migration_updates_region",
+      "result": "PASS",
+      "evidence": "audit action is derived by both drivers, embedded reason matches the event, and completed migration commits destination"
+    },
+    {
+      "name": "quarantine_release_is_dual_control_and_persistently_attributed",
+      "result": "PASS",
+      "evidence": "quarantine release requires two distinct platform approvals, persisted principals and database-enforced attribution"
+    },
+    {
+      "name": "quarantine_release_hashes_approver_without_rewriting_legacy_events",
+      "result": "PASS",
+      "evidence": "dual-control events bind approver identity into their digest while ordinary event digest serialization stays unchanged"
+    },
+    {
+      "name": "lifecycle_application_boundary_requires_verified_platform_actor_and_target_scope",
+      "result": "PASS",
+      "evidence": "application lifecycle service derives actor from verified platform context and authorizes an explicit target tenant"
+    },
+    {
+      "name": "elevation_application_boundary_requires_dual_verified_approval",
+      "result": "PASS",
+      "evidence": "platform elevation uses independent operator/approver contexts and a durable repository; effect fencing remains explicit"
+    },
+    {
+      "name": "postgres_lifecycle_mutations_are_atomic_and_serialized",
+      "result": "PASS",
+      "evidence": "PostgreSQL row-locks per tenant and commits state/event/idempotency together"
+    },
+    {
+      "name": "mysql_lifecycle_mutations_are_atomic_and_serialized",
+      "result": "PASS",
+      "evidence": "MySQL InnoDB row-locks per tenant and commits state/event/idempotency together"
+    },
+    {
+      "name": "durable_quota_allocation_is_atomic_and_idempotent",
+      "result": "PASS",
+      "evidence": "both SQL engines serialize checked quota updates with revision, event and idempotency receipt"
+    },
+    {
+      "name": "durable_quota_release_is_atomic_and_idempotent",
+      "result": "PASS",
+      "evidence": "both SQL engines serialize cleanup releases with underflow protection, revision, event and receipt"
+    },
+    {
+      "name": "resource_release_never_refunds_request_rate_metering",
+      "result": "PASS",
+      "evidence": "resource releases are cleanup-safe and cannot reverse time-window request metering"
+    },
+    {
+      "name": "lifecycle_persists_full_state_payload",
+      "result": "PASS",
+      "evidence": "both drivers persist the complete serialized state and stamp transitions from database time"
+    },
+    {
+      "name": "lifecycle_database_state_and_payload_cannot_diverge",
+      "result": "PASS",
+      "evidence": "database CHECK constraints bind the state discriminator to exactly one matching serde payload variant"
+    },
+    {
+      "name": "elevation_resource_authorization_checks_scope_and_database_time",
+      "result": "PASS",
+      "evidence": "both stores enforce resource path, read-only and expiry constraints using database time"
+    },
+    {
+      "name": "elevation_durable_repository_contract_exists",
+      "result": "PASS",
+      "evidence": "elevation has actor-attributed durable grant/lookup/revoke port"
+    },
+    {
+      "name": "postgres_elevation_store_is_transactional_and_idempotent",
+      "result": "PASS",
+      "evidence": "PostgreSQL elevation grant/revoke writes use DB time, row locks, event receipts and attribution"
+    },
+    {
+      "name": "mysql_elevation_store_is_transactional_and_idempotent",
+      "result": "PASS",
+      "evidence": "MySQL elevation grant/revoke writes use DB time, row locks, event receipts and attribution"
+    },
+    {
+      "name": "elevation_event_operations_have_unique_idempotency_receipts",
+      "result": "PASS",
+      "evidence": "both database engines constrain operation-key replay and persist 32-byte request digests"
+    },
+    {
+      "name": "governance_receipts_are_append_only",
+      "result": "PASS",
+      "evidence": "lifecycle idempotency receipts cannot be rewritten or deleted in either dialect"
+    },
+    {
+      "name": "postgres_elevation_grant_fields_are_immutable",
+      "result": "PASS",
+      "evidence": "PostgreSQL and MySQL preserve immutable grant fields and irreversible revocation tombstones"
+    },
+    {
+      "name": "adapter_dependency_policy_covers_kf10_storage_dependencies",
+      "result": "PASS",
+      "evidence": "new elevation-port and SHA-256 adapter dependencies are declared in the architecture allowlist"
+    },
+    {
+      "name": "database_repositories_are_registered_in_driver_modules",
+      "result": "PASS",
+      "evidence": "both drivers publish the durable tenant lifecycle and elevation repositories"
+    },
+    {
+      "name": "platform_authorization_is_separate_and_system_anchor_scoped",
+      "result": "PASS",
+      "evidence": "platform operators are authorized from the reserved system-tenant snapshot without manufacturing customer tenant context"
+    },
+    {
+      "name": "kernel_host_composes_durable_tenant_authority_services",
+      "result": "PASS",
+      "evidence": "the serving host publishes SQL-backed lifecycle/elevation fa\u00e7ades per selected database driver and denies volatile staging/production composition"
+    },
+    {
+      "name": "reserved_system_tenant_anchor_is_migration_owned_and_no_root_is_fabricated",
+      "result": "PASS",
+      "evidence": "both dialects create and constrain a reserved system authority anchor while leaving operator, membership and grants to controlled bootstrap"
+    },
+    {
+      "name": "database_tenant_authority_services_have_sql_only_composition",
+      "result": "PASS",
+      "evidence": "adapter offers explicit PostgreSQL/MySQL SQL-backed service bundles; module is absent in no-driver builds"
+    },
+    {
+      "name": "migration_pair_registered_and_complete",
+      "result": "PASS",
+      "evidence": "both dialects have non-empty up/down pair referenced by the manifest"
+    },
+    {
+      "name": "rollback_restores_rls_flags",
+      "result": "PASS",
+      "evidence": "PostgreSQL rollback restores pre-migration ENABLE/FORCE flags"
+    },
+    {
+      "name": "mysql_rollback_removes_kf10_objects",
+      "result": "PASS",
+      "evidence": "MySQL rollback drops lifecycle and tenant binding objects"
+    },
+    {
+      "name": "mysql_tenant_shipment_is_closed_and_versioned",
+      "result": "PASS",
+      "evidence": "tenant DDL is a closed manifest allowlist with checksum and path validation; v2 adds appointments, consents and order relations without copying platform identity tables"
+    },
+    {
+      "name": "mysql_tenant_shipment_rejects_workspace_or_global_ddl",
+      "result": "PASS",
+      "evidence": "tenant shipment refuses legacy workspace ledgers and server/account-level operations"
+    },
+    {
+      "name": "mysql_tenant_migration_attempts_are_reconciled_with_ledger",
+      "result": "PASS",
+      "evidence": "DDL attempts and completed ledger receipts are one-to-one; schema lock serializes fan-out"
+    },
+    {
+      "name": "mysql_local_tenant_anchor_matches_control_plane",
+      "result": "PASS",
+      "evidence": "data-plane foreign keys have an exact tenant-local anchor copied from authoritative control metadata"
+    },
+    {
+      "name": "mysql_tenant_pool_capability_is_context_minted",
+      "result": "PASS",
+      "evidence": "the host publishes a typed resolver that mints a handle only from verified ExecutionContext; the handle never exposes a raw pool"
+    },
+    {
+      "name": "mysql_tenant_pool_revalidates_each_connection",
+      "result": "PASS",
+      "evidence": "new and idle connections are rechecked for account host, schema, effective grants and active control-plane lifecycle"
+    },
+    {
+      "name": "mysql_tenant_model_store_enforces_scope_on_every_port",
+      "result": "PASS",
+      "evidence": "tenant model store pins every ModelStore operation, rejects platform models and tenant rewrites, and denies table-wide truncation"
+    },
+    {
+      "name": "mysql_tenant_transaction_is_tenant_bound",
+      "result": "PASS",
+      "evidence": "tenant transaction fa\u00e7ade hides the low-level transaction and has no caller-selectable tenant argument"
+    },
+    {
+      "name": "mysql_tenant_read_model_store_blocks_global_refresh",
+      "result": "PASS",
+      "evidence": "read-model refresh/query/staleness/find are pinned to one tenant; global refresh is denied"
+    },
+    {
+      "name": "mysql_shared_control_model_store_is_platform_only",
+      "result": "PASS",
+      "evidence": "host-global MySQL model store rejects tenant models, tenant ids and tenant-key mutations before SQL"
+    },
+    {
+      "name": "mysql_shared_control_readmodel_store_is_platform_only",
+      "result": "PASS",
+      "evidence": "shared MySQL read-model adapter denies all current projections until an explicit platform-wide allowlist is reviewed"
+    },
+    {
+      "name": "mysql_tenant_job_store_is_minted_from_verified_execution",
+      "result": "PASS",
+      "evidence": "shared control-plane queue facade retains a live host-attested context and reauthorizes enqueue and worker effects separately"
+    },
+    {
+      "name": "mysql_tenant_job_store_pins_all_claim_and_mutation_operations",
+      "result": "PASS",
+      "evidence": "tenant queue facade derives worker identity from verified principal, exposes no caller worker/tenant selector, and preserves the SQL claim fence"
+    },
+    {
+      "name": "verified_tenant_cache_handle_is_context_minted",
+      "result": "PASS",
+      "evidence": "tenant cache API has no caller-supplied tenant selector, retains verified context and is published by the host"
+    },
+    {
+      "name": "verified_tenant_storage_handle_is_context_minted",
+      "result": "PASS",
+      "evidence": "tenant storage API has no caller-supplied tenant selector, rewrites object keys under tenant namespace and is published by the host"
+    },
+    {
+      "name": "tenant_graph_download_fails_closed_without_verified_storage",
+      "result": "PASS",
+      "evidence": "tenant download cannot dereference the platform StoragePort; platform-only download remains available"
+    },
+    {
+      "name": "tenant_upload_route_has_no_physical_disk_fallback",
+      "result": "PASS",
+      "evidence": "upload route authenticates and then fails closed; it cannot write or roll back through a raw disk port"
+    },
+    {
+      "name": "tenant_graph_multipart_refuses_before_body_buffer_and_storage",
+      "result": "PASS",
+      "evidence": "tenant graph multipart is rejected before body buffering; the legacy physical-port multipart path is platform-plane only"
+    },
+    {
+      "name": "http_not_implemented_maps_to_501",
+      "result": "PASS",
+      "evidence": "unavailable tenant data-plane routes use HTTP 501 rather than a misleading generic 500"
+    }
+  ],
+  "acceptance_blockers": [
+    "The host composes and publishes the SQL-backed lifecycle/elevation fa\u00e7ades and a MySQL database orchestrator, but authenticated HTTP/worker ingress, first-operator bootstrap and externally reachable governed routes are not yet wired. The graph command path still constructs a local ExecutionContext and calls deprecated raw CommandBus::dispatch rather than dispatch_verified/dispatch_attested.",
+    "MySQL tenant schema fan-out and enrollment now exist as source-level host services, and the v2 shipment includes execution-core, appointments/read-model, consent and orders/invoicing relations; 53 migration-derived relations remain outside the shipment pending ownership/dependency review, and authenticated ingress, secret rotation and live migration/reconciliation have not been exercised against MySQL.",
+    "Context-minted MySQL model/read-model/transaction and queue capabilities plus verified-context cache and object-storage resolvers now exist. The shared host-global MySQL model/read-model stores fail closed for tenant access. Tenant graph downloads and upload intake now fail closed instead of touching the raw platform StoragePort/DiskRegistry. Other model/cache consumers have not adopted the resolvers; event/outbox, idempotency, search, read-replica, audit/analytics and administrative resource paths remain unqualified; Staging/Production boot is intentionally refused.",
+    "Durable lifecycle orchestration for export, tenant migration across regions, deletion/erasure, restore reconciliation and provider side-effect idempotency is not complete; resource allocation/release repositories exist.",
+    "Elevation root issuance and parent-delegation attenuation are not connected to the broader approval engine; authorization must be revalidated atomically inside each protected effect transaction with KF05 fencing.",
+    "Full tenant resource inventory and live PostgreSQL/MySQL adversarial conformance have not been completed.",
+    "Native Rust qualification and live DB execution were unavailable in this environment.",
+    "Tenant upload and download HTTP routes currently fail closed (501) pending trusted context issuance/verification and context-bound storage integration; this includes the graph multipart endpoint, which rejects tenant multipart before body buffering. Functional tenant file transfer is therefore intentionally unavailable."
+  ],
+  "interpretation": "Static source inspection only; not Rust compilation, SQL execution, DB behavior, or production acceptance."
+}

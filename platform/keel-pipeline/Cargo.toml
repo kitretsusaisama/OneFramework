@@ -1,0 +1,28 @@
+[package]
+name = "keel-pipeline"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson Sentinel: telemetry processing DAG (normalize, classify, enrich, redact, fingerprint, sample, dedupe, correlate, route)."
+
+[lib]
+name = "keel_pipeline"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-telemetry = { workspace = true }
+sha2 = { workspace = true }
+moka = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

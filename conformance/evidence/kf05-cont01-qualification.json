@@ -1,0 +1,20 @@
+{
+  "contract_id": "KF05-DISTRIBUTED-COORDINATION-v1",
+  "increment": "CONT-01",
+  "status": "SOURCE_ONLY_NOT_ACCEPTED",
+  "evidence": {
+    "source_guard": { "status": "PASS", "passed": 20, "total": 20 },
+    "repository_python_regression": { "status": "PASS", "passed": 76, "total": 76 },
+    "python_syntax_check": { "status": "PASS", "files": ["scripts/kf05_coordination_guard.py", "scripts/tests/test_kf05_coordination_guard.py"] }
+  },
+  "not_run_or_blocked": {
+    "rust_native_compile_tests_clippy_fmt": { "status": "BLOCKED", "reason": "cargo, rustc, rustfmt and clippy-driver are not installed in this execution environment" },
+    "redis_live_integration": { "status": "BLOCKED", "reason": "redis-server, redis-cli and REDIS_URL are unavailable" },
+    "redis_cluster_failover": { "status": "NOT_RUN", "reason": "No Redis Cluster test environment is available" },
+    "postgres_authoritative_fencing": { "status": "NOT_IMPLEMENTED", "reason": "Scheduled for CONT-02" },
+    "resource_side_fence_validation": { "status": "NOT_IMPLEMENTED", "reason": "Scheduled for CONT-02" },
+    "unique_job_and_scheduler_integration": { "status": "NOT_IMPLEMENTED", "reason": "Scheduled for CONT-04" },
+    "leader_election_and_singleflight_lifecycle": { "status": "NOT_IMPLEMENTED", "reason": "Scheduled for CONT-05" }
+  },
+  "production_acceptance": false
+}

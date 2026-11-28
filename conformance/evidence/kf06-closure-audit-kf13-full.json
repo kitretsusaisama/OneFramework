@@ -1,0 +1,94 @@
+{
+  "assessment_type": "STATIC_SOURCE_AUDIT_ONLY",
+  "blockers": [
+    {
+      "detail": "Cargo/rustc/rustfmt are not all available in this execution environment.",
+      "id": "KF06-BLOCK-NATIVE-TOOLCHAIN",
+      "severity": "CRITICAL",
+      "status": "NOT_RUN"
+    },
+    {
+      "detail": "timer_worker, deadline_sweeper, approval_expiry_sweeper, event_wait_service, recovery_expiry_sweeper, recovery_executor",
+      "id": "KF06-BLOCK-HOST-SUPERVISED-SERVICES",
+      "severity": "HIGH",
+      "status": "NOT_WIRED"
+    },
+    {
+      "detail": "No reusable conformance/kf06/fixtures corpus exists in this archive.",
+      "id": "KF06-BLOCK-CROSS-ADAPTER-FIXTURES",
+      "severity": "HIGH",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "detail": "6 CONT-06 checklist items remain unchecked.",
+      "id": "KF06-BLOCK-CONT06-QUALIFICATION",
+      "severity": "HIGH",
+      "status": "OPEN"
+    }
+  ],
+  "cont06_open_items": [
+    "Execute tenant/platform adversarial isolation matrix for list/get/mutate/event/approval/replay and payload access.",
+    "Run multi-process claim/renew/complete/compensate races, process-kill, network partition, DB failover and broker-ack-loss chaos.",
+    "Benchmark create/claim/step/checkpoint/timer/compensation throughput and p50/p95/p99 latency at realistic cardinality.",
+    "Add low-cardinality metrics, traces, dashboards and alerts for queue age, workflow age, step latency, lease loss, indeterminate outcomes, compensation lag, approval age and timer lag.",
+    "Define SLOs from measured baselines; add backup/restore, retention, migration, mixed-version rollout, canary and rollback drills.",
+    "Obtain security, operations and release-owner sign-off with immutable evidence."
+  ],
+  "cross_adapter_fixture_directory": false,
+  "database_tools_available": {
+    "mysql": false,
+    "psql": false,
+    "redis-server": false
+  },
+  "host_supervised_service_symbols": {
+    "approval_expiry_sweeper": false,
+    "compensation_runner": true,
+    "deadline_sweeper": false,
+    "event_wait_service": false,
+    "job_bridge": true,
+    "recovery_executor": false,
+    "recovery_expiry_sweeper": false,
+    "timer_worker": false,
+    "workflow_dispatcher": true
+  },
+  "migration_v12": {
+    "manifest": "PARSED",
+    "missing_files": [],
+    "v12": "REGISTERED"
+  },
+  "non_claims": [
+    "This script does not compile or execute Rust.",
+    "This script does not connect to PostgreSQL, MySQL or Redis.",
+    "Source presence does not prove transaction, isolation, failover or performance behavior.",
+    "The KF06 phase cannot be production accepted while any blocker remains."
+  ],
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "recovery_commit_store": {
+    "mysql_implemented": true,
+    "postgres_implemented": true,
+    "trait_defined": true
+  },
+  "repository_root": "/mnt/data/kf13-full",
+  "runtime_qualification": {
+    "multi_process_chaos": "NOT_RUN",
+    "mysql_live": "NOT_RUN",
+    "native_rust": "NOT_RUN",
+    "performance_benchmarks": "NOT_RUN",
+    "postgresql_live": "NOT_RUN",
+    "production_observability": "NOT_QUALIFIED",
+    "redis_live": "NOT_RUN"
+  },
+  "schema": "kelson.kf06.closure-audit.v1",
+  "toolchain_available": {
+    "cargo": false,
+    "rustc": false,
+    "rustfmt": false
+  },
+  "workspace_integrity": {
+    "missing_members": [],
+    "missing_workspace_path_dependencies": [],
+    "orphan_local_lock_packages": [],
+    "root_manifest": "PRESENT",
+    "workspace_member_count": 79
+  }
+}

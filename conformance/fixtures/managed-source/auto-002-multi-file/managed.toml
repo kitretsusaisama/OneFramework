@@ -1,0 +1,5 @@
+# The injected service and the user source root. Route registration stays in
+# module.toml.
+[managed]
+source = "src/app.rs"
+service = "GreetingService"

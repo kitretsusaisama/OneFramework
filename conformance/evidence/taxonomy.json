@@ -1,0 +1,13 @@
+{
+  "boundary": "all",
+  "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
+  "gate": "taxonomy",
+  "gate_def_sha256": null,
+  "git_commit": "924f96b984fcc0a6330f8dd81f287d0126dc3200",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "outcome": "PASS",
+  "schema": "keel-evidence/1",
+  "timestamp": "2026-11-17T16:29:42.6440291Z",
+  "tool": "xtask 0.1.0"
+}

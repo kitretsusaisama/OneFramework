@@ -1,0 +1,7 @@
+[module]
+name = "spin"
+version = "0.1.0"
+api = 1
+
+[capabilities.spin]
+profile = "READ"

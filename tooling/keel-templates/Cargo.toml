@@ -1,0 +1,21 @@
+[package]
+name = "keel-templates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson project templates: the files `kelson new` materializes, embedded so an installed console generates projects with no checkout on disk."
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
+[lib]
+name = "keel_templates"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

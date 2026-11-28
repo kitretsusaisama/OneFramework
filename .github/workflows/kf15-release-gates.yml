@@ -1,0 +1,90 @@
+name: KF15 Release Trust Gates
+
+on:
+  pull_request:
+    paths:
+      - 'crates/release/**'
+      - 'platform/keel-deployment/**'
+      - 'platform/keel-integrity/**'
+      - 'specs/release/**'
+      - 'trust/**'
+      - 'tools/generate-sbom.*'
+      - 'tools/generate-provenance.ps1'
+      - 'install/**'
+      - 'scripts/tests/test_kf15_installer_signature.py'
+      - 'scripts/kf15_release_guard.py'
+      - 'scripts/tests/test_kf15_release_guard.py'
+      - '.github/workflows/kf15-release-gates.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  push:
+    branches: [main]
+    paths:
+      - 'crates/release/**'
+      - 'platform/keel-deployment/**'
+      - 'platform/keel-integrity/**'
+      - 'specs/release/**'
+      - 'trust/**'
+      - 'tools/generate-sbom.*'
+      - 'tools/generate-provenance.ps1'
+      - 'install/**'
+      - 'scripts/tests/test_kf15_installer_signature.py'
+      - 'scripts/kf15_release_guard.py'
+      - 'scripts/tests/test_kf15_release_guard.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kf15-release-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-and-python-gates:
+    name: Source contract and repository tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: KF15 source contract
+        run: python scripts/kf15_release_guard.py --root .
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.26.0
+      - name: Repository Python tests
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Validate release schemas against Draft 2020-12 metaschema
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          for path in sorted(Path('specs/release').glob('*.schema.json')):
+              schema = json.loads(path.read_text(encoding='utf-8'))
+              Draft202012Validator.check_schema(schema)
+              print(f'valid Draft 2020-12 schema: {path}')
+          PY
+
+  native-rust-gates:
+    name: Rust formatting, lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Verify formatting
+        run: cargo fmt --all -- --check
+      - name: Compile KF15 crates
+        run: cargo check --locked -p release -p keel-integrity -p keel-deployment --all-targets
+      - name: Clippy KF15 crates
+        run: cargo clippy --locked -p release -p keel-integrity -p keel-deployment --all-targets -- -D warnings
+      - name: Test KF15 crates
+        run: cargo test --locked -p release -p keel-integrity -p keel-deployment --all-targets
+      - name: Signed Unix installer integration
+        run: bash install/tests/run.sh

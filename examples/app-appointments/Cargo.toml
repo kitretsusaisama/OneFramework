@@ -1,0 +1,52 @@
+[package]
+name = "app-appointments"
+# Internal-only crate: not published to crates.io.
+publish = false
+description = "Clinic appointments: book, cancel, list"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+# The host half of this module. The guest is the only consumer.
+keel-appointments-contract = { workspace = true }
+# ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
+# host-backed `HostModelStore`, which is how the handlers reach rows without
+# the kernel ever linking this crate.
+keel-module-sdk = { workspace = true }
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-models = { workspace = true }
+keel-notifications = { workspace = true }
+keel-query = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_mod_appointments"
+# A module ships as an artifact the host loads, not as a library other crates
+# link. The host-target build is what `cargo clippy --workspace` lints (and
+# what runs this crate's own suite); the artifact itself comes from:
+#
+#   cargo build --release --target wasm32-wasip1 -p app-appointments
+crate-type = ["cdylib"]
+
+[dev-dependencies]
+keel-identity = { workspace = true }
+keel-policy = { workspace = true }
+keel-registry = { workspace = true }
+tokio = { workspace = true }
+time = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

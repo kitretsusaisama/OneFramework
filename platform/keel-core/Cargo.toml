@@ -1,0 +1,36 @@
+[package]
+name = "keel-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson TCB: typed ids, AppError protocol, planes, profiles, revisions, delta stones."
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_foundation::...` keeps resolving.
+[lib]
+name = "keel_foundation"
+
+[dependencies]
+kernel = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+rand = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+# 2 `unsafe` site(s) here are reviewed and frozen on
+# conformance/unsafe-inventory.toml (SEC-002 / threat T4, ADR 0029 §1). This
+# crate therefore sits outside the workspace `forbid` on purpose: cargo will not
+# load a member that inherits `[workspace.lints]` and overrides it, so the
+# exemption is spelled out rather than inherited-and-relaxed. What holds this
+# surface is the register's frozen count (`cargo xtask unsafe-inventory`), not
+# the absence of a lint.
+[lints.rust]
+unsafe_code = "allow"

@@ -1,0 +1,8 @@
+DomainPair,CategoryA,CategoryB,CompatibilityRule,ConsistencyGroupRequirement,FailureBehavior
+Routes <-> Handlers,Category B (Declarative),Category A (Native),MANDATORY_COUPLED,CG-INGRESS,FAIL_CLOSED (404/500 rejected at preparation)
+Middleware <-> Pipeline ABI,Category B (Declarative),Category A (Native),BACKWARD_COMPATIBLE,CG-INGRESS,FAIL_CLOSED (refuse activation if ABI mismatch)
+Policy DAG <-> Route Scopes,Category B (Declarative),Category B (Declarative),MANDATORY_COUPLED,CG-SECURITY,FAIL_CLOSED (missing policy scope denies route)
+WASM Components <-> Host ABI,Category B (Declarative),Category A (Native),FORWARD_COMPATIBLE_WIT,CG-EXTENSIONS,REJECT_ACTIVATION (graceful fallback to incumbent)
+App Binary <-> DB Schema,Category A (Native),Category C (Business State),SCHEMA_FORWARD_ONLY,CG-PERSISTENCE,REFUSE_BOOT (if required columns absent in DB)
+Workflow Def <-> State Schema,Category B (Declarative),Category D (Operational State),VERSION_PINNED,CG-WORKFLOW,RESUME_PINNED (in-flight workflows run old def)
+Templates <-> View Models,Category B (Declarative),Category A (Native),BACKWARD_COMPATIBLE,CG-VIEWS,COMPILE_ERROR (detected at build/prepare phase)

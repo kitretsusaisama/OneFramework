@@ -1,0 +1,36 @@
+-- KF10 PostgreSQL tenant-principal provisioning (psql script).
+-- Execute as a bootstrap administrator after the KF10 migration and roles.sql.
+-- Never pass secrets in shell history; use a protected psql variable source.
+-- Required psql variables:
+--   tenant_id       canonical UUID
+--   tenant_password independently generated high-entropy secret
+-- The role name is derived rather than caller-selected.
+\set ON_ERROR_STOP on
+
+SELECT CASE
+    WHEN :'tenant_id' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    THEN 'kelson_t_' || replace(lower(:'tenant_id'), '-', '')
+    ELSE NULL
+END AS tenant_role
+\gset
+
+SELECT CASE
+    WHEN :'tenant_role' ~ '^kelson_t_[0-9a-f]{32}$'
+    THEN format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L', :'tenant_role', :'tenant_password')
+    ELSE 'SELECT 1/0'
+END
+\gexec
+
+GRANT kelson_tenant TO :"tenant_role";
+
+SET ROLE kelson_owner;
+INSERT INTO kelson_tenant_db_principals (role_name, tenant_id)
+VALUES (:'tenant_role'::name, :'tenant_id'::uuid);
+RESET ROLE;
+
+-- Validate the mapping immediately before handing credentials to the secret
+-- manager. A second binding attempt intentionally fails on the unique keys.
+SELECT role_name, tenant_id, disabled_at
+FROM kelson_tenant_db_principals
+WHERE role_name = :'tenant_role'::name
+  AND tenant_id = :'tenant_id'::uuid;

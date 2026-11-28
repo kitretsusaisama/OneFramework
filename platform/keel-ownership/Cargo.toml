@@ -1,0 +1,26 @@
+[package]
+name = "keel-ownership"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson security: ownership graph — who owns the resource (separate from scope)."
+
+[lib]
+name = "keel_ownership"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-scope = { workspace = true }
+serde = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

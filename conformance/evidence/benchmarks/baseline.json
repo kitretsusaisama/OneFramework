@@ -1,0 +1,66 @@
+{
+  "cargo_lock_sha256": "c78b27f45a2a791a53ae36d770beab7627527885fe8574c7e558dfec68341533",
+  "git_commit": "87ffc3f112975f385b295cd5159e99ebe997d234",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "measured_at": "2026-11-13T05:04:48.5978076Z",
+  "not_measured": [
+    {
+      "platform": "linux",
+      "reason": "not measured: run `cargo xtask bench --baseline` on Linux and record its report"
+    },
+    {
+      "platform": "macos",
+      "reason": "not measured: run `cargo xtask bench --baseline` on macOS and record its report"
+    }
+  ],
+  "points": [
+    {
+      "detail": "not measured: pass --clean (it deletes target/ and pays the full workspace build)",
+      "id": "clean-build",
+      "label": "clean build",
+      "seconds": null,
+      "status": "skipped"
+    },
+    {
+      "detail": "one untimed warm-up, then cargo check --workspace --quiet",
+      "id": "warm-build",
+      "label": "warm build",
+      "seconds": 0.474,
+      "status": "measured"
+    },
+    {
+      "detail": "check after the one-file edit: exit code: 101:\nerror: package ID specification `keel-host-demo` did not match any packages",
+      "id": "one-file-edit",
+      "label": "one-file edit",
+      "seconds": null,
+      "status": "blocked"
+    },
+    {
+      "detail": "test rebuild failed: exit code: 101:\nerror: package ID specification `keel-http` did not match any packages",
+      "id": "test-rebuild",
+      "label": "test rebuild",
+      "seconds": null,
+      "status": "blocked"
+    },
+    {
+      "detail": "host build failed (exit code: 101): error: package ID specification `keel-host-demo` did not match any packages",
+      "id": "minimal-endpoint",
+      "label": "minimal endpoint",
+      "seconds": null,
+      "status": "blocked"
+    },
+    {
+      "detail": "host build failed (exit code: 101): error: package ID specification `keel-host-demo` did not match any packages",
+      "id": "supervised-restart",
+      "label": "supervised restart",
+      "seconds": null,
+      "status": "blocked"
+    }
+  ],
+  "profile": "dev",
+  "schema": "keel-dev-baseline/1",
+  "source_sha256": "02f55cb257e2602c05148e5fd33623cbca39c809babe82ab2a55c70d0667717f",
+  "target_os": "windows",
+  "tool": "xtask 0.1.0"
+}

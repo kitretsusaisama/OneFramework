@@ -1,0 +1,18 @@
+REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'kelson_trust_verifier'@'%';
+REVOKE SELECT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'kelson_platform'@'%';
+REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_peer_certificates FROM 'kelson_trust_verifier'@'%';
+REVOKE UPDATE (status, revoked_at) ON `YOUR_DB`.keel_runtime_hpke_peer_certificates FROM 'kelson_trust_verifier'@'%';
+REVOKE SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_recipient_keys FROM 'kelson_trust_verifier'@'%';
+REVOKE UPDATE (status, revoked_at) ON `YOUR_DB`.keel_runtime_hpke_recipient_keys FROM 'kelson_trust_verifier'@'%';
+DROP TRIGGER IF EXISTS trg_kf23_key_lifecycle_event_immutable_delete;
+DROP TRIGGER IF EXISTS trg_kf23_key_lifecycle_event_immutable_update;
+DROP TRIGGER IF EXISTS trg_kf23_recipient_key_no_delete;
+DROP TRIGGER IF EXISTS trg_kf23_recipient_key_lifecycle_immutable;
+DROP TRIGGER IF EXISTS trg_kf23_peer_certificate_no_delete;
+DROP TRIGGER IF EXISTS trg_kf23_peer_certificate_lifecycle_immutable;
+DROP TRIGGER IF EXISTS trg_kf23_recipient_key_epoch_guard;
+DROP TRIGGER IF EXISTS trg_kf23_peer_certificate_epoch_guard;
+DROP TABLE IF EXISTS keel_runtime_hpke_key_lifecycle_events;
+DROP TABLE IF EXISTS keel_runtime_hpke_credential_epoch_counters;
+ALTER TABLE keel_runtime_hpke_recipient_keys DROP INDEX uq_kf23_recipient_key_epoch;
+ALTER TABLE keel_runtime_hpke_peer_certificates DROP INDEX uq_kf23_peer_certificate_epoch;

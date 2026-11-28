@@ -1,0 +1,149 @@
+{
+  "schema": "kelson.kf10.increment-07-qualification.v1",
+  "phase": "KF10",
+  "increment": "KF10.07 \u2014 MySQL isolated execution-core schema migration shipment",
+  "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "source_evidence": {
+    "kf10_static_guard": {
+      "passed": 65,
+      "failed": 0,
+      "total": 65
+    },
+    "python_regression_suite": {
+      "passed": 76,
+      "failed": 0,
+      "total": 76,
+      "command": "python -m unittest discover -s scripts/tests -v"
+    },
+    "toml_parse": {
+      "passed": 5,
+      "total": 5,
+      "files": [
+        "Cargo.toml",
+        "crates/adapters/Cargo.toml",
+        "database/tenant-migrations-mysql/manifest.toml",
+        "database/migrations-pairs/manifest.toml",
+        "deps-policy.toml"
+      ]
+    },
+    "tenant_shipment_manifest": {
+      "schema_version": 1,
+      "profile": "kelson-tenant-execution-core-v1",
+      "migration_count": 1,
+      "file": "0001_tenant_execution_core.sql",
+      "expected_sha256": "50470c37b9abc20ba753e75a64e32fc17cc9b09f6367980dbe543c264e26f541",
+      "actual_sha256": "50470c37b9abc20ba753e75a64e32fc17cc9b09f6367980dbe543c264e26f541",
+      "checksum_matches": true
+    },
+    "migration_mirrors": {
+      "postgres_up_matches": true,
+      "mysql_up_matches": true
+    },
+    "tenant_schema_relations": [
+      "tenants",
+      "delta_streams",
+      "delta_stones",
+      "audit_records",
+      "platform_outbox"
+    ],
+    "tenant_schema_restrictions": [
+      "manifest file allowlist",
+      "per-file SHA-256",
+      "canonical path confinement",
+      "bounded manifest and SQL sizes",
+      "unknown relation rejection",
+      "views/triggers/routines/events rejected",
+      "legacy workspace migration ledger rejected",
+      "started/completed/failed attempt reconciliation",
+      "schema GET_LOCK",
+      "tenant-local anchor equality check"
+    ]
+  },
+  "repository_preflight": {
+    "kf00": {
+      "status": "BLOCKED",
+      "blockers": 4,
+      "warnings": 3,
+      "findings": [
+        {
+          "actual": null,
+          "code": "KF00-004",
+          "expected": "A valid package manifest at the declared path",
+          "message": "Declared workspace member is missing or invalid: file does not exist",
+          "path": "crates/build/Cargo.toml",
+          "severity": "BLOCKER"
+        },
+        {
+          "actual": "missing Cargo.toml",
+          "code": "KF00-011",
+          "expected": "/mnt/data/kf10-current/kf10-work/crates/build/Cargo.toml",
+          "message": "Local path dependency `build` in [workspace.dependencies] points to missing `crates/build`.",
+          "path": "Cargo.toml",
+          "severity": "BLOCKER"
+        },
+        {
+          "actual": "missing Cargo.toml",
+          "code": "KF00-011",
+          "expected": "/mnt/data/kf10-current/kf10-work/crates/build/Cargo.toml",
+          "message": "Local path dependency `build` in [dependencies] points to missing `../../crates/build`.",
+          "path": "examples/multi-tenant-saas/Cargo.toml",
+          "severity": "BLOCKER"
+        },
+        {
+          "actual": null,
+          "code": "KF00-019",
+          "expected": null,
+          "message": "Lockfile contains a local package with no matching manifest: `build@0.1.0`.",
+          "path": "Cargo.lock",
+          "severity": "BLOCKER"
+        }
+      ]
+    },
+    "kf01": {
+      "status": "BLOCKED",
+      "blockers": null,
+      "warnings": null,
+      "findings": [
+        {
+          "actual": "missing",
+          "code": "KF01-DEPENDENCY-TARGET-MISSING",
+          "expected": "crates/build",
+          "message": "Local dependency target is missing: crates/build.",
+          "severity": "BLOCKER",
+          "subject": "xtask:build"
+        },
+        {
+          "actual": null,
+          "code": "KF01-MEMBER-SOURCE-MISSING",
+          "expected": null,
+          "message": "Workspace member has no source Cargo.toml; ownership cannot be finalized.",
+          "severity": "BLOCKER",
+          "subject": "crates/build"
+        }
+      ]
+    }
+  },
+  "runtime_qualification": {
+    "cargo_available": false,
+    "rustc_available": false,
+    "rustfmt_available": false,
+    "mysql_client_available": false,
+    "psql_client_available": false,
+    "docker_available": false,
+    "rust_compile_tests": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "postgres_integration": "NOT_RUN_DATABASE_TOOLING_UNAVAILABLE",
+    "mysql_integration": "NOT_RUN_DATABASE_TOOLING_UNAVAILABLE",
+    "migration_execution": "NOT_RUN_DATABASE_TOOLING_UNAVAILABLE",
+    "production_acceptance": "NOT_GRANTED"
+  },
+  "remaining_critical_gates": [
+    "Extend the tenant MySQL schema shipment beyond execution-core tables to every required repository/service domain.",
+    "Wire authenticated Platform-plane HTTP/worker ingress and controlled first-operator bootstrap.",
+    "Route every tenant-facing repository, worker, cache, event, storage, search and read-replica path through the correct tenant authority boundary.",
+    "Complete lifecycle export/migration/erasure/restore orchestration and effect-boundary elevation fencing.",
+    "Restore the missing crates/build package or approve its deliberate retirement.",
+    "Compile and test using the repository-pinned Rust 1.92.0 toolchain.",
+    "Run live PostgreSQL and MySQL adversarial isolation, migration, connection reuse, crash/replay and role/grant tests."
+  ],
+  "acceptance_rule": "KF10 remains NOT_ACCEPTED until source completeness, native Rust compilation/tests, live PostgreSQL and MySQL adversarial qualification, complete tenant resource routing and governed administrative ingress are all demonstrated."
+}

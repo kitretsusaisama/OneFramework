@@ -1,0 +1,6 @@
+FilePath,CallingComponent,Purpose,Scope,Lifecycle,Classification,SecurityApproval
+tooling/keel-testkit/src/live.rs,tooling/keel-testkit,Read TEST_DATABASE_URL and TEST_REDIS_URL,Test Fixture,Bootstrap,TEST_FIXTURE,APPROVED_TEST_ONLY
+xtask/src/fault.rs,xtask,Read KELSON_FAULT_SEED for deterministic fault injection,Tooling,CLI,TOOLING_ENVIRONMENT,APPROVED_TOOLING
+xtask/src/main.rs,xtask,Read RUST_LOG and CARGO_MANIFEST_DIR,Tooling,CLI,TOOLING_ENVIRONMENT,APPROVED_TOOLING
+xtask/src/sbom.rs,xtask,Read CARGO_PKG_VERSION for SBOM generation,Build / Release,CLI,BUILD_TIME_INPUT,APPROVED_BUILD_ONLY
+your-app/apps/api/src/main.rs,your-app (reference),Read PORT and DATABASE_URL on startup,Application Boot,Bootstrap,BOOTSTRAP_CONFIGURATION,APPROVED_BOOTSTRAP

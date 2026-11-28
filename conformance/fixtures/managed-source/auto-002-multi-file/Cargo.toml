@@ -1,0 +1,16 @@
+[package]
+name = "managed-source-auto-002"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "AUTO-002 fixture: multi-file managed-source app"
+
+# Deliberately outside the workspace: run with `cargo test --manifest-path ...`
+# and never as part of a workspace-wide build.
+[workspace]
+
+[dependencies]
+kelson = { package = "keel", path = "../../../../framework/keel" }
+
+[build-dependencies]
+keel-codegen = { package = "keel-codegen", path = "../../../../automation/keel-codegen" }

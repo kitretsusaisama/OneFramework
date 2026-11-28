@@ -1,0 +1,34 @@
+[package]
+name = "kelson-cli"
+description = "Standalone Kelson product CLI (`kelson new/dev/check/doctor/explain/outdated/upgrade/release`, L-11)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[[bin]]
+name = "kelson"
+path = "src/main.rs"
+
+[dependencies]
+keel-composition = { workspace = true }
+keel-deployment = { workspace = true }
+keel-integrity = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+keel-application-host = { workspace = true }
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
+

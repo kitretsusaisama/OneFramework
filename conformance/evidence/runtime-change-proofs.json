@@ -1,0 +1,29 @@
+{
+  "schema": "keel.runtime-change-proofs/1",
+  "phase": "P8.3.2",
+  "invariant": "MNC-P8-3: Runtime/deployment/UI-only changes in RuntimeGraph or DeploymentGraph execute with rustc_invocations == 0.",
+  "proofs": [
+    {
+      "id": "proof-runtime-ttl-change",
+      "description": "Changing RuntimeGraph cache TTL or staleness deadline updates runtime config without touching CompileGraph.",
+      "graph": "RuntimeGraph",
+      "rustc_invocations_expected": 0,
+      "cargo_invocations": []
+    },
+    {
+      "id": "proof-deployment-topology-change",
+      "description": "Changing DeploymentGraph replica count or availability class emits deployment plan delta without invoking rustc.",
+      "graph": "DeploymentGraph",
+      "rustc_invocations_expected": 0,
+      "cargo_invocations": []
+    },
+    {
+      "id": "proof-tenant-extension-override",
+      "description": "Adding a C4 TenantOverlay validation rule or C5 RuntimeConfig override executes via extension resolution without recompiling.",
+      "graph": "RuntimeGraph",
+      "rustc_invocations_expected": 0,
+      "cargo_invocations": []
+    }
+  ]
+}
+

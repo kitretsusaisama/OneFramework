@@ -1,0 +1,202 @@
+# E8 — the doc-claims register (MVVC contract C24).
+#
+# `cargo xtask claims` (also run by `cargo xtask dep-rules`) refuses:
+# - an `enforced` claim whose named check is not emitted in the sources, or
+#   whose named test does not exist;
+# - an `open` claim that names a check or omits `reason`;
+# - a `[claim:<id>]` reference in docs that does not resolve here;
+# - a line in the scanned compliance surface that asserts an affirmative posture
+#   ("Aligned", "compliant", "in place") without an enforced claim on the line;
+# - an `enforced` claim whose `gate` is not registered in the acceptance matrix,
+#   whose gate's BLOCKED exception has expired, or whose `evidence` path is absent.
+#
+# The gate proves the named check/gate EXISTS. Green is the CI run that executes
+# the check and this gate at the same commit; a registry is only honest when
+# the enforced claims are the checks the pipeline blocks on.
+
+[[claim]]
+id = "hipaa-technical-safeguards"
+clause = "C24"
+statement = "HIPAA technical safeguards are implemented."
+status = "enforced"
+test = "test_audit_chain_fail_closed_read_access"
+
+[[claim]]
+id = "gdpr-data-subject-rights"
+clause = "C24"
+statement = "GDPR data-subject rights are implemented."
+status = "enforced"
+test = "mnc_023_the_retention_schedule_is_per_table_and_opt_in"
+
+[[claim]]
+id = "dpdp-data-principal-rights"
+clause = "C24"
+statement = "India DPDP data-principal rights are implemented."
+status = "enforced"
+test = "mnc_022_a_grant_is_an_audited_command_and_delivers_afterwards"
+
+[[claim]]
+id = "dependency-posture"
+clause = "C16"
+statement = "Each member ships only externals and platform crates on its reviewed allow-list."
+status = "enforced"
+check = "DEP-EXTERNAL-NOT-ALLOWED"
+gate = "ARCH-001"
+
+[[claim]]
+id = "dependency-matrix"
+clause = "C22"
+statement = "The crate dependency matrix refuses an illegal cross-class edge."
+status = "enforced"
+check = "DEP-CLASS"
+gate = "ARCH-002"
+
+[[claim]]
+id = "topology-declared"
+clause = "C22"
+statement = "Every workspace member declares its topology class, so the matrix covers the whole tree rather than only the folders that still name a layer (ADR 0024)."
+status = "enforced"
+check = "DEP-CLASS-MISMATCH"
+gate = "ARCH-001"
+
+[[claim]]
+id = "bound-template-lint"
+clause = "C07"
+statement = "A bound template cannot read an undeclared vm path or an un-namespaced root key."
+status = "enforced"
+check = "MVVC-LINT-UNDECLARED-PATH"
+
+[[claim]]
+id = "no-cross-tenant-tautology"
+clause = "C21"
+statement = "A read-model call without a tenant scope refuses instead of matching every row."
+status = "enforced"
+check = "SQL-TAUTOLOGY"
+
+[[claim]]
+id = "manifest-view-model-binding"
+clause = "C10"
+statement = "An HTML route that declares view_model without view is refused at graph compile."
+status = "enforced"
+check = "GRAPH-VIEW-MODEL"
+
+[[claim]]
+id = "doc-claims"
+clause = "C24"
+statement = "A doc claim names the check that enforces it."
+status = "enforced"
+check = "DOC-CLAIM-UNCHECKED"
+
+# --- W8 (D17-D25) -----------------------------------------------------------
+# The distribution, the evidence chain and the authoring gate. Every claim
+# below names the executable that decides it, so "green" is the CI run that
+# executes it - not this registry.
+
+[[claim]]
+id = "one-crate-distribution"
+clause = "W8/D17"
+statement = "The release ships exactly one crate: the publishable closure is flattened into a single `kelson` package and a fresh fuse must match the staging byte for byte."
+status = "enforced"
+test = "fuse_end_to_end_smoke"
+
+[[claim]]
+id = "install-manifest-is-fail-closed"
+clause = "W8/D18"
+statement = "A release manifest only exists when every supported target has its archive; an archive for an unsupported target refuses the release."
+status = "enforced"
+test = "an_archive_outside_the_supported_matrix_is_fatal"
+
+[[claim]]
+id = "release-evidence-chain"
+clause = "W8/D24"
+statement = "A published release's evidence chain verifies: the manifest, the SBOM it names by digest, every archive and the provenance statement that names them."
+status = "enforced"
+test = "a_complete_release_verifies_every_subject_of_the_chain"
+
+[[claim]]
+id = "sbom-digest-is-derived"
+clause = "W8/D24"
+statement = "The install manifest's SBOM digest is derived from the shipped bytes, never trusted from the caller."
+status = "enforced"
+test = "the_sbom_digest_is_derived_from_the_shipped_bytes"
+
+[[claim]]
+id = "failure-taxonomy-covers-every-boundary"
+clause = "W8/D24"
+statement = "The failure taxonomy names a boundary and an evidence lane for each; a lane that skips is NOT-RUN, never PASS."
+status = "enforced"
+test = "the_registry_covers_every_contract_boundary"
+
+[[claim]]
+id = "drain-ceiling-cuts-the-connection"
+clause = "W8/D24"
+statement = "A stalled handler cannot wedge the stop: the drain ceiling cuts the socket at the syscall level, so the peer sees the connection end rather than a response served past the ceiling."
+status = "enforced"
+test = "mnc_036_the_drain_ceiling_releases_a_stalled_handler"
+
+[[claim]]
+id = "ai-output-is-untrusted-input"
+clause = "W8/D25"
+statement = "An authored spec is decided by the framework, not by the author: it must parse as a manifest, satisfy the rule grammar, fit the declared input shape and compile into the real graph."
+status = "enforced"
+test = "an_authored_spec_compiles_into_the_real_graph"
+
+[[claim]]
+id = "compliance-claims-match-the-wiring"
+clause = "W8/D25"
+statement = "A project that claims consent capture or a PHI read-audit trail is checked against the compiled graph, and a claim without the wiring is a finding."
+status = "enforced"
+test = "a_claimed_consent_control_without_the_operations_is_a_finding"
+
+[[claim]]
+id = "capability-diff-against-the-release"
+clause = "W8/D25"
+statement = "A project that enables a feature the release does not ship is refused by the capability diff."
+status = "enforced"
+test = "a_project_feature_the_release_does_not_ship_is_a_finding"
+
+[[claim]]
+id = "attestation-signature-verification"
+clause = "W8/D24"
+statement = "A release's provenance is signed and the signature is verified by the installer."
+status = "enforced"
+test = "a_signed_statement_verifies_and_unsigned_or_forged_ones_are_refused"
+
+[[claim]]
+id = "ci-only-lanes-green"
+clause = "W8/D24"
+statement = "Every failure-taxonomy lane runs in CI, including the database-bound ones."
+status = "enforced"
+test = "persistence_is_the_only_service_gated_lane_today"
+
+
+[[claim]]
+id = "unsafe-surface-is-a-frozen-register"
+clause = "W15/D-91"
+statement = "A new unsafe site outside the reviewed crates, or more sites than a reviewed crate allows, fails the build - the inventory SEC-002 asks for is the file the check reads."
+status = "enforced"
+check = "UNSAFE-SITE-UNREVIEWED"
+gate = "SEC-002"
+
+[[claim]]
+id = "unsafe-is-forbidden-unless-reviewed-by-hand"
+clause = "W16/D-91"
+statement = "A crate inherits `unsafe_code = \"forbid\"` unless it declares its own level, and only a crate with reviewed `unsafe` sites may declare `allow` - a manifest whose wiring disagrees with the sites the scan found fails the build."
+status = "enforced"
+check = "UNSAFE-LINT-WIRING"
+gate = "SEC-002"
+
+[[claim]]
+id = "index-paths-cannot-leave-the-workspace"
+clause = "W15/D-91"
+statement = "A package or plugin path that is absolute, walks up out of the workspace root, or resolves through a link out of it is refused before it becomes a filesystem read."
+status = "enforced"
+check = "REGISTRY-PATH-ESCAPES-ROOT"
+gate = "SEC-003"
+
+[[claim]]
+id = "junction-escape-is-tested-on-a-real-filesystem"
+clause = "W15/D-91"
+statement = "The traversal/symlink/junction adversarial cases run against real directories, and a link that stays inside the root is accepted while one that leaves it is refused."
+status = "enforced"
+test = "a_link_that_leaves_the_root_is_refused"

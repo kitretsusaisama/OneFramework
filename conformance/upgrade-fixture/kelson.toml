@@ -1,0 +1,10 @@
+[project]
+name = "upgrade-fixture"
+plane = "tenant"
+template = "api"
+framework = "0.0.9"
+
+[database]
+driver = "postgres"
+url-env = "DATABASE_URL"
+port = 5432

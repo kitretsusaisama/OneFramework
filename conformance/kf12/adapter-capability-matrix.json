@@ -1,0 +1,1844 @@
+{
+  "schema_version": "2",
+  "adapter_count": 15,
+  "adapters": {
+    "keel.cache.memory": {
+      "id": "keel.cache.memory",
+      "version": "0.1.0",
+      "harness": "cache@1",
+      "modes": [
+        "memory"
+      ],
+      "declared_capabilities": [
+        "atomic_increment",
+        "ttl_expiry"
+      ],
+      "declared_cases": [
+        "get_set_ttl",
+        "atomic_increment"
+      ],
+      "skipped_cases": [
+        "distributed"
+      ],
+      "tenant_isolation": "key-prefix",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "get": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "set": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "delete": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "increment": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 256
+      },
+      "credential_rotation": {
+        "source": "none",
+        "strategy": "not-applicable",
+        "overlap_secs": 0,
+        "refresh_timeout_ms": 0,
+        "revocation_timeout_secs": 0,
+        "require_readiness_before_swap": false
+      },
+      "lifecycle": {
+        "readiness": "process",
+        "start_timeout_ms": 5000,
+        "readiness_timeout_ms": 1000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 0,
+        "drain_timeout_ms": 1000,
+        "reconnect": "none"
+      },
+      "case_statuses": {
+        "get_set_ttl": "NOT_RUN",
+        "atomic_increment": "NOT_RUN",
+        "distributed": "UNSUPPORTED"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.cache.redis": {
+      "id": "keel.cache.redis",
+      "version": "0.1.0",
+      "harness": "cache@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "atomic_increment",
+        "distributed",
+        "ttl_expiry"
+      ],
+      "declared_cases": [
+        "get_set_ttl",
+        "atomic_increment",
+        "distributed_lock"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "key-prefix",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        },
+        "get": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "set": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        },
+        "delete": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "increment": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 64
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 10,
+        "drain_timeout_ms": 10000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "get_set_ttl": "NOT_RUN",
+        "atomic_increment": "NOT_RUN",
+        "distributed_lock": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.mail.smtp": {
+      "id": "keel.mail.smtp",
+      "version": "0.1.0",
+      "harness": "mail@1",
+      "modes": [
+        "sandbox",
+        "live"
+      ],
+      "declared_capabilities": [
+        "attachments",
+        "sandbox_capture",
+        "smtp_live"
+      ],
+      "declared_cases": [
+        "sandbox_send",
+        "live_smtp_transport",
+        "attachment_cap"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "envelope-scoped",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "tls-failure",
+            "credential-expired",
+            "unknown-outcome",
+            "throttled"
+          ]
+        },
+        "send": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "tls-failure",
+            "credential-expired",
+            "unknown-outcome",
+            "permanent-rejection"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 16
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 60,
+        "refresh_timeout_ms": 10000,
+        "revocation_timeout_secs": 15,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 15,
+        "drain_timeout_ms": 15000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "sandbox_send": "NOT_RUN",
+        "live_smtp_transport": "NOT_RUN",
+        "attachment_cap": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.messaging.redis-streams": {
+      "id": "keel.messaging.redis-streams",
+      "version": "0.1.0",
+      "harness": "messaging@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "dlq",
+        "tenant_qualified_streams"
+      ],
+      "declared_cases": [
+        "at_least_once_delivery",
+        "duplicate_replay_single_effect",
+        "tenant_isolation",
+        "dlq_routing"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "stream-key-prefix",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-stream",
+          "durability": "conditional",
+          "idempotency": "consumer-deduplication",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "reconcile-after-ambiguous",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome",
+            "throttled"
+          ]
+        },
+        "publish": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-stream",
+          "durability": "conditional",
+          "idempotency": "consumer-deduplication",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "reconcile-after-ambiguous",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome",
+            "throttled"
+          ]
+        },
+        "ack": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-stream",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "claim": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-stream",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 64
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 15,
+        "drain_timeout_ms": 15000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "at_least_once_delivery": "NOT_RUN",
+        "duplicate_replay_single_effect": "NOT_RUN",
+        "tenant_isolation": "NOT_RUN",
+        "dlq_routing": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.persistence.mysql": {
+      "id": "keel.persistence.mysql",
+      "version": "0.1.0",
+      "harness": "modelstore@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "advisory_locks",
+        "idempotency_store",
+        "json_queries",
+        "query_scope_per_table",
+        "skip_locked",
+        "tenant_database_principal_required",
+        "tenant_schema_binding_required",
+        "transactions"
+      ],
+      "declared_cases": [
+        "tenant_isolation",
+        "cursor_keyset_pagination",
+        "crud_roundtrip",
+        "optimistic_concurrency"
+      ],
+      "skipped_cases": [
+        "row_level_security",
+        "erasure",
+        "cross_schema_privilege_isolation_live"
+      ],
+      "tenant_isolation": "database-principal+schema+query-scope",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "read": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "write": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "transaction": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "erasure": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 3,
+        "initial_backoff_ms": 100,
+        "max_backoff_ms": 1000,
+        "retry_budget_per_minute": 120,
+        "total_retry_budget_ms": 30000,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 50
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 60,
+        "refresh_timeout_ms": 15000,
+        "revocation_timeout_secs": 20,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "dependency-check",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 30,
+        "drain_timeout_ms": 30000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "tenant_isolation": "NOT_RUN",
+        "cursor_keyset_pagination": "NOT_RUN",
+        "crud_roundtrip": "NOT_RUN",
+        "optimistic_concurrency": "NOT_RUN",
+        "row_level_security": "UNSUPPORTED",
+        "erasure": "UNSUPPORTED",
+        "cross_schema_privilege_isolation_live": "UNSUPPORTED"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.persistence.postgres": {
+      "id": "keel.persistence.postgres",
+      "version": "0.1.0",
+      "harness": "modelstore@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "advisory_locks",
+        "erasure",
+        "idempotency_store",
+        "json_queries",
+        "row_level_security",
+        "skip_locked",
+        "transactions"
+      ],
+      "declared_cases": [
+        "tenant_isolation",
+        "cursor_keyset_pagination",
+        "crud_roundtrip",
+        "optimistic_concurrency",
+        "rls_policy_pin",
+        "rls_deny_unset_tenant"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "rls+query-scope",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "read": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "write": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "transaction": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "erasure": {
+          "timeout_ms": 15000,
+          "consistency": "strong",
+          "ordering": "transactional",
+          "durability": "persistent",
+          "idempotency": "transaction-bound",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 3,
+        "initial_backoff_ms": 100,
+        "max_backoff_ms": 1000,
+        "retry_budget_per_minute": 120,
+        "total_retry_budget_ms": 30000,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 50
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 60,
+        "refresh_timeout_ms": 15000,
+        "revocation_timeout_secs": 20,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "dependency-check",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 30,
+        "drain_timeout_ms": 30000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "tenant_isolation": "NOT_RUN",
+        "cursor_keyset_pagination": "NOT_RUN",
+        "crud_roundtrip": "NOT_RUN",
+        "optimistic_concurrency": "NOT_RUN",
+        "rls_policy_pin": "NOT_RUN",
+        "rls_deny_unset_tenant": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.push.fcm": {
+      "id": "keel.push.fcm",
+      "version": "0.1.0",
+      "harness": "push@1",
+      "modes": [
+        "sandbox",
+        "live"
+      ],
+      "declared_capabilities": [
+        "fcm_live",
+        "sandbox_capture"
+      ],
+      "declared_cases": [
+        "sandbox_send",
+        "live_http_dispatch"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "token-scoped",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "tls-failure",
+            "credential-expired",
+            "throttled",
+            "unknown-outcome"
+          ]
+        },
+        "send": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "throttled",
+            "credential-expired",
+            "unknown-outcome",
+            "permanent-rejection"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 32
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "hot-swap",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 10,
+        "drain_timeout_ms": 10000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "sandbox_send": "NOT_RUN",
+        "live_http_dispatch": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.ratelimit.redis": {
+      "id": "keel.ratelimit.redis",
+      "version": "0.1.0",
+      "harness": "ratelimit@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "distributed",
+        "sliding_window"
+      ],
+      "declared_cases": [
+        "window_enforcement",
+        "burst_shedding"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "key-prefix",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        },
+        "inspect": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "consume": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        },
+        "reset": {
+          "timeout_ms": 5000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 64
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 10,
+        "drain_timeout_ms": 10000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "window_enforcement": "NOT_RUN",
+        "burst_shedding": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.search.pgvector": {
+      "id": "keel.search.pgvector",
+      "version": "0.1.0",
+      "harness": "search@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "hybrid_ranking",
+        "keyword_search",
+        "vector_similarity"
+      ],
+      "declared_cases": [
+        "keyword_facets",
+        "vector_knn",
+        "hybrid_query"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "query-scope",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "none",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "throttled"
+          ]
+        },
+        "search": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "none",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "upsert": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "none",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "delete": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "none",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 2,
+        "initial_backoff_ms": 100,
+        "max_backoff_ms": 1000,
+        "retry_budget_per_minute": 60,
+        "total_retry_budget_ms": 30000,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 20
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 60,
+        "refresh_timeout_ms": 15000,
+        "revocation_timeout_secs": 20,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "dependency-check",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 15,
+        "drain_timeout_ms": 15000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "keyword_facets": "NOT_RUN",
+        "vector_knn": "NOT_RUN",
+        "hybrid_query": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.session.redis": {
+      "id": "keel.session.redis",
+      "version": "0.1.0",
+      "harness": "session@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "tenant_scoped",
+        "ttl_expiry"
+      ],
+      "declared_cases": [
+        "session_roundtrip",
+        "tenant_isolation"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "key-prefix+tenant-check",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        },
+        "get": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        },
+        "set": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "unknown-outcome"
+          ]
+        },
+        "revoke": {
+          "timeout_ms": 5000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "conditional",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 64
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 10,
+        "drain_timeout_ms": 10000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "session_roundtrip": "NOT_RUN",
+        "tenant_isolation": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.sms.msg91": {
+      "id": "keel.sms.msg91",
+      "version": "0.1.0",
+      "harness": "sms@1",
+      "modes": [
+        "sandbox",
+        "live"
+      ],
+      "declared_capabilities": [
+        "msg91_live",
+        "sandbox_capture"
+      ],
+      "declared_cases": [
+        "sandbox_send",
+        "live_http_dispatch"
+      ],
+      "skipped_cases": [],
+      "tenant_isolation": "request-scoped",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "tls-failure",
+            "credential-expired",
+            "throttled",
+            "unknown-outcome"
+          ]
+        },
+        "send": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "throttled",
+            "credential-expired",
+            "unknown-outcome",
+            "permanent-rejection"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 16
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "hot-swap",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 10,
+        "drain_timeout_ms": 10000,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "sandbox_send": "NOT_RUN",
+        "live_http_dispatch": "NOT_RUN"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.storage.local": {
+      "id": "keel.storage.local",
+      "version": "0.1.0",
+      "harness": "storage@1",
+      "modes": [
+        "live"
+      ],
+      "declared_capabilities": [
+        "path_traversal_guard",
+        "put_get_delete"
+      ],
+      "declared_cases": [
+        "roundtrip",
+        "path_traversal_refusal"
+      ],
+      "skipped_cases": [
+        "presigned_url"
+      ],
+      "tenant_isolation": "prefix-scoped",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "best-effort",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable",
+            "conflict"
+          ]
+        },
+        "get": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "put": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "delete": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "list": {
+          "timeout_ms": 15000,
+          "consistency": "read-after-write",
+          "ordering": "per-key",
+          "durability": "persistent",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 2,
+        "initial_backoff_ms": 100,
+        "max_backoff_ms": 1000,
+        "retry_budget_per_minute": 30,
+        "total_retry_budget_ms": 30000,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 32
+      },
+      "credential_rotation": {
+        "source": "none",
+        "strategy": "not-applicable",
+        "overlap_secs": 0,
+        "refresh_timeout_ms": 0,
+        "revocation_timeout_secs": 0,
+        "require_readiness_before_swap": false
+      },
+      "lifecycle": {
+        "readiness": "dependency-check",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 5,
+        "drain_timeout_ms": 5000,
+        "reconnect": "none"
+      },
+      "case_statuses": {
+        "roundtrip": "NOT_RUN",
+        "path_traversal_refusal": "NOT_RUN",
+        "presigned_url": "UNSUPPORTED"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.storage.memory": {
+      "id": "keel.storage.memory",
+      "version": "0.1.0",
+      "harness": "storage@1",
+      "modes": [
+        "memory",
+        "test"
+      ],
+      "declared_capabilities": [
+        "put_get_delete",
+        "volatile_storage"
+      ],
+      "declared_cases": [
+        "roundtrip",
+        "delete_idempotency",
+        "process_local_visibility"
+      ],
+      "skipped_cases": [
+        "persistent_durability",
+        "multi_process_visibility",
+        "presigned_url"
+      ],
+      "tenant_isolation": "single-tenant-instance-only",
+      "secret_handling": "no-provider-secrets",
+      "operations": {
+        "default": {
+          "timeout_ms": 1000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "get": {
+          "timeout_ms": 1000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "put": {
+          "timeout_ms": 1000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "before-commit",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "delete": {
+          "timeout_ms": 1000,
+          "consistency": "strong",
+          "ordering": "per-key",
+          "durability": "volatile",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "idempotent-only",
+          "failure_modes": [
+            "timeout",
+            "unavailable"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 1000,
+        "max_in_flight": 256
+      },
+      "credential_rotation": {
+        "source": "none",
+        "strategy": "not-applicable",
+        "overlap_secs": 0,
+        "refresh_timeout_ms": 0,
+        "revocation_timeout_secs": 0,
+        "require_readiness_before_swap": false
+      },
+      "lifecycle": {
+        "readiness": "process",
+        "start_timeout_ms": 1000,
+        "readiness_timeout_ms": 1000,
+        "health_timeout_ms": 1000,
+        "drain_timeout_ms": 1000,
+        "close_timeout_ms": 1000,
+        "drain_secs": 1,
+        "reconnect": "none"
+      },
+      "case_statuses": {
+        "roundtrip": "NOT_RUN",
+        "delete_idempotency": "NOT_RUN",
+        "process_local_visibility": "NOT_RUN",
+        "persistent_durability": "UNSUPPORTED",
+        "multi_process_visibility": "UNSUPPORTED",
+        "presigned_url": "UNSUPPORTED"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.storage.s3": {
+      "id": "keel.storage.s3",
+      "version": "0.1.0",
+      "harness": "storage@1",
+      "modes": [
+        "aws-live",
+        "minio-live",
+        "memory-double"
+      ],
+      "declared_capabilities": [
+        "put_get_delete",
+        "sigv4_signing"
+      ],
+      "declared_cases": [
+        "roundtrip",
+        "directory_ops_use_boundary_matching_and_markers",
+        "aws_sigv4_get_vanilla_vector",
+        "aws_sigv4_presigned_url_vector"
+      ],
+      "skipped_cases": [
+        "durable"
+      ],
+      "tenant_isolation": "bucket-prefix",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "per-key",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "tls-failure",
+            "credential-expired",
+            "throttled",
+            "unknown-outcome"
+          ]
+        },
+        "get": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "per-key",
+          "durability": "provider-acknowledged",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "tls-failure",
+            "credential-expired"
+          ]
+        },
+        "put": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "per-key",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "tls-failure",
+            "credential-expired",
+            "unknown-outcome"
+          ]
+        },
+        "delete": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "per-key",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "tls-failure",
+            "credential-expired",
+            "unknown-outcome"
+          ]
+        },
+        "list": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "per-key",
+          "durability": "provider-acknowledged",
+          "idempotency": "naturally-idempotent",
+          "cancellation": "cooperative",
+          "retry_safety": "safe",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "tls-failure",
+            "credential-expired"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 64
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "reconnect",
+        "overlap_secs": 60,
+        "refresh_timeout_ms": 15000,
+        "revocation_timeout_secs": 20,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 0,
+        "drain_timeout_ms": 1000,
+        "reconnect": "none"
+      },
+      "case_statuses": {
+        "roundtrip": "NOT_RUN",
+        "directory_ops_use_boundary_matching_and_markers": "NOT_RUN",
+        "aws_sigv4_get_vanilla_vector": "NOT_RUN",
+        "aws_sigv4_presigned_url_vector": "NOT_RUN",
+        "durable": "UNSUPPORTED"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    },
+    "keel.webhooks": {
+      "id": "keel.webhooks",
+      "version": "0.1.0",
+      "harness": "webhooks@1",
+      "modes": [
+        "memory-store",
+        "live-http"
+      ],
+      "declared_capabilities": [
+        "hmac_signing",
+        "ssrf_egress_guard"
+      ],
+      "declared_cases": [
+        "hmac_matches_rfc4231_test_case_2",
+        "mnc_007_store_refuses_private_literal_targets",
+        "dispatch_signs_and_fans_out"
+      ],
+      "skipped_cases": [
+        "durable_store"
+      ],
+      "tenant_isolation": "tenant-id-field",
+      "secret_handling": "never-logged",
+      "operations": {
+        "default": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "tls-failure",
+            "throttled",
+            "unknown-outcome"
+          ]
+        },
+        "deliver": {
+          "timeout_ms": 5000,
+          "consistency": "provider-defined",
+          "ordering": "none",
+          "durability": "provider-acknowledged",
+          "idempotency": "none",
+          "cancellation": "unknown-after-submit",
+          "retry_safety": "never",
+          "failure_modes": [
+            "timeout",
+            "connection-reset",
+            "unavailable",
+            "throttled",
+            "unknown-outcome",
+            "permanent-rejection"
+          ]
+        }
+      },
+      "resilience": {
+        "max_attempts": 1,
+        "initial_backoff_ms": 0,
+        "max_backoff_ms": 0,
+        "retry_budget_per_minute": 0,
+        "total_retry_budget_ms": 0,
+        "breaker_failure_threshold": 5,
+        "breaker_cooldown_ms": 15000,
+        "max_in_flight": 32
+      },
+      "credential_rotation": {
+        "source": "secret-provider",
+        "strategy": "hot-swap",
+        "overlap_secs": 30,
+        "refresh_timeout_ms": 5000,
+        "revocation_timeout_secs": 10,
+        "require_readiness_before_swap": true
+      },
+      "lifecycle": {
+        "readiness": "provider-probe",
+        "start_timeout_ms": 15000,
+        "readiness_timeout_ms": 5000,
+        "health_timeout_ms": 3000,
+        "drain_timeout_ms": 30000,
+        "close_timeout_ms": 10000,
+        "drain_secs": 10,
+        "reconnect": "backoff(default-retry-policy)"
+      },
+      "case_statuses": {
+        "hmac_matches_rfc4231_test_case_2": "NOT_RUN",
+        "mnc_007_store_refuses_private_literal_targets": "NOT_RUN",
+        "dispatch_signs_and_fans_out": "NOT_RUN",
+        "durable_store": "UNSUPPORTED"
+      },
+      "qualification": {
+        "status": "SOURCE_DECLARATION_ONLY",
+        "rust_native": "NOT_RUN",
+        "provider_integration": "NOT_RUN",
+        "adversarial_failure_modes": "NOT_RUN",
+        "shutdown_under_load": "NOT_RUN"
+      }
+    }
+  }
+}

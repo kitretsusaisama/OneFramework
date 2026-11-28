@@ -1,0 +1,15 @@
+{
+  "phase": "11.1",
+  "status": "COMPLETE",
+  "manifests_updated": [
+    "Cargo.toml",
+    "deps-policy.toml",
+    "conformance/rename-manifest.toml",
+    "tooling/keel-xtask/src/rename.rs",
+    "automation/keel-analyzer/src/lib.rs"
+  ],
+  "principal_packages_registered": 9,
+  "external_cap": 27,
+  "timestamp": "2026-11-13T01:44:20+05:30"
+}
+

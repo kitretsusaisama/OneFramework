@@ -1,0 +1,27 @@
+# Kelson Release & Module Signing Trust Root (P9a.2, ADR 0034)
+#
+# Explicit policy mode replaces silent missing-file tolerance (MNC-P9a-2).
+# Dev keys in `trust/dev/` are for local development/testing only.
+# Production signing keys MUST be supplied externally via SecretProvider / FileProvider.
+
+[policy]
+mode = "record-only"
+min_version = "0.1.0"
+revoked_keys = []
+
+[roles]
+root = ["kelson-dev-root"]
+targets = ["kelson-dev-targets"]
+
+[[publisher]]
+id = "kelson-dev"
+key_ids = ["kelson-dev-targets"]
+
+[[key]]
+id = "kelson-dev-root"
+public_key = "3b6a27bcceb6a42d62a3a8d02a6f0d73653215771de243a63ac048a18b59da29"
+
+[[key]]
+id = "kelson-dev-targets"
+public_key = "1111111111111111111111111111111111111111111111111111111111111111"
+

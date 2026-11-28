@@ -1,0 +1,46 @@
+{
+  "contract_id": "KF06-CONT-05-03-01-QUALIFICATION-v1",
+  "phase": "KF-06",
+  "increment": "CONT-05-03-01",
+  "source_status": "IMPLEMENTED_CANDIDATE",
+  "overall_status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN",
+  "source_conformance": {
+    "passed": 30,
+    "failed": 0,
+    "total": 30,
+    "status": "PASS",
+    "evidence_file": "kf06-cont05-03-01-source.json"
+  },
+  "python_regression": {
+    "command": "python3 -m pytest -q scripts/tests",
+    "passed": 88,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "not_run": {
+    "rust_build": true,
+    "rustfmt": true,
+    "clippy": true,
+    "tokio_unit_and_doc_tests": true,
+    "postgres_live": true,
+    "mysql_live": true,
+    "host_authentication_and_authorizer_wiring": true,
+    "policy_rollover_and_dual_control_end_to_end": true,
+    "tenant_platform_adversarial_api_matrix": true
+  },
+  "deferred": {
+    "timer_event_wait_suspension_resume_and_deadline_operations": "CONT-05-03-02"
+  },
+  "blockers": [
+    "cargo, rustc and rustfmt are unavailable in the execution environment",
+    "the workspace references crates/build, but crates/build/Cargo.toml and its source package are absent from the supplied repository archive",
+    "PostgreSQL and MySQL endpoints are unavailable, so migration execution, approval races and expiry sweeper behavior were not runtime-tested",
+    "the production host must provide a verified actor and a concrete WorkflowApprovalAuthorizer; host integration is not complete",
+    "policy rollover, dual-control end-to-end, and cross-tenant/platform adversarial tests remain open"
+  ],
+  "limitations": [
+    "Source conformance verifies authored source invariants and does not prove Rust compilation or runtime behavior",
+    "Python regression tests do not execute the Rust approval service or live SQL statements",
+    "No production acceptance or release-owner approval is claimed"
+  ]
+}

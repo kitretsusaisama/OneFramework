@@ -1,0 +1,8 @@
+DROP TRIGGER IF EXISTS trg_kf19_member_insert_invalidates_inventory ON keel_runtime_fleet_members;
+DROP FUNCTION IF EXISTS kf19_invalidate_inventory_on_member_insert();
+DROP TRIGGER IF EXISTS trg_kf19_fleet_head_events_immutable ON keel_runtime_fleet_head_events;
+DROP TRIGGER IF EXISTS trg_kf19_fleet_member_events_immutable ON keel_runtime_fleet_member_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_head_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_member_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_members;
+DROP TABLE IF EXISTS keel_runtime_fleet_heads;

@@ -1,0 +1,31 @@
+[package]
+name = "app-counter"
+publish = false
+description = "Counter module: increment, decrement, get with storage and notifications (Phase 5 complex module proof)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+keel-module-sdk = { workspace = true }
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+keel-models = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_mod_counter"
+crate-type = ["cdylib"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

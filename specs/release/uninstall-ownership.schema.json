@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.dev/schemas/uninstall-ownership/v1.json",
+  "title": "Kelson Signed Uninstall Ownership Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest", "signature"],
+  "properties": {
+    "manifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "product_id", "installation_root", "owned_paths", "preserved_paths", "owned_services"],
+      "properties": {
+        "schema": { "const": 1 },
+        "product_id": { "type": "string", "minLength": 1 },
+        "installation_root": { "type": "string", "minLength": 1 },
+        "owned_paths": { "type": "array", "items": { "type": "object", "required": ["relative_path", "kind"], "properties": { "relative_path": { "$ref": "#/$defs/path" }, "kind": { "enum": ["file", "directory"] }, "sha256": { "$ref": "#/$defs/sha256" } } } },
+        "preserved_paths": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+        "owned_services": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["alg", "key_id", "sig"],
+      "properties": { "alg": { "const": "ed25519" }, "key_id": { "type": "string", "minLength": 1 }, "sig": { "type": "string", "pattern": "^[A-Fa-f0-9]{128}$" } }
+    }
+  },
+  "$defs": {
+    "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\\\)(?![A-Za-z]:).+$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

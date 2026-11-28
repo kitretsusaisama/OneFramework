@@ -1,0 +1,13 @@
+DROP TRIGGER IF EXISTS trg_kf20_expected_host_events_no_delete;
+DROP TRIGGER IF EXISTS trg_kf20_expected_host_events_no_update;
+DROP TRIGGER IF EXISTS trg_kf20_policy_events_no_delete;
+DROP TRIGGER IF EXISTS trg_kf20_policy_events_no_update;
+DROP TRIGGER IF EXISTS trg_kf20_attestations_no_delete;
+DROP TRIGGER IF EXISTS trg_kf20_attestations_no_update;
+DROP TRIGGER IF EXISTS trg_kf20_challenge_consume_once;
+DROP TABLE IF EXISTS keel_runtime_fleet_host_attestations;
+DROP TABLE IF EXISTS keel_runtime_fleet_attestation_challenges;
+DROP TABLE IF EXISTS keel_runtime_fleet_expected_host_identity_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_expected_host_identities;
+DROP TABLE IF EXISTS keel_runtime_fleet_trust_policy_events;
+DROP TABLE IF EXISTS keel_runtime_fleet_trust_policies;

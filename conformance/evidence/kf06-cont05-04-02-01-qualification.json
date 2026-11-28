@@ -1,0 +1,74 @@
+{
+  "blockers": [
+    "cargo, rustc and rustfmt are unavailable in the execution environment",
+    "live PostgreSQL/MySQL endpoints and clients are unavailable",
+    "production host identity and pinned-policy authorization provider are not integrated",
+    "worker claim loop and bounded expiry-reconciliation loop are not integrated into the production host",
+    "operation-specific recovery handlers and atomic domain/event/outbox commits are the next increment",
+    "MySQL shared-credential tenant isolation is not equivalent to PostgreSQL RLS",
+    "no multi-process failover, chaos or measured SLO evidence exists"
+  ],
+  "contract_id": "KF06-CONT-05-04-02-01-QUALIFICATION-v1",
+  "evidence": {
+    "migration_manifest": {
+      "registered_v12_pairs": 1,
+      "status": "PASS"
+    },
+    "migration_mirrors": {
+      "mysql_root_matches_pair_up": true,
+      "postgres_root_matches_pair_up": true,
+      "status": "PASS"
+    },
+    "patch_reconstruction": {
+      "method": "git apply --check + git apply against clean CONT-05-04-01 baseline; reconstructed tree byte-identical",
+      "status": "PASS"
+    },
+    "patch_whitespace": {
+      "method": "git diff --cached --check",
+      "status": "PASS"
+    },
+    "python_regression": {
+      "command": "python -m pytest -q scripts/tests",
+      "failed": 0,
+      "passed": 96,
+      "status": "PASS"
+    },
+    "reversible_migrations": {
+      "mysql_down_present": true,
+      "postgres_down_present": true,
+      "status": "PASS"
+    },
+    "source_conformance": {
+      "command": "python scripts/kf06_cont05_04_02_01_guard.py",
+      "passed": 49,
+      "status": "PASS",
+      "total": 49
+    },
+    "zip_integrity": {
+      "method": "unzip -t",
+      "status": "PASS"
+    }
+  },
+  "increment": "CONT-05-04-02-01",
+  "limitations": [
+    "Source conformance verifies authored source invariants only, not Rust type correctness or database behavior.",
+    "The KF05 execution authority fences the recovery execution projection only; it is not a globally comparable fence for arbitrary business resources.",
+    "An expired claim is classified Indeterminate; lease expiry does not prove that an external side effect was not accepted.",
+    "The evidence URI created by expiry reconciliation points to an immutable audit event, not to provider confirmation of the external effect."
+  ],
+  "not_run": {
+    "multi_process_chaos_and_failover": true,
+    "mysql_live_migration_and_concurrency": true,
+    "performance_benchmarks": true,
+    "postgres_live_migration_and_concurrency": true,
+    "rust_check_all_features": true,
+    "rust_clippy": true,
+    "rust_doc_tests": true,
+    "rust_fmt_check": true,
+    "rust_test_matrix": true
+  },
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "phase": "KF06",
+  "release_decision": "NOT_ACCEPTED_BLOCKED",
+  "source_status": "IMPLEMENTED_CANDIDATE"
+}

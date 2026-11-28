@@ -1,0 +1,15 @@
+[package]
+name = "managed-source-auto-003"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "AUTO-003 fixture: diagnostics must name the user-authored file and line"
+
+# Deliberately outside the workspace. `cargo check` is expected to fail.
+[workspace]
+
+[dependencies]
+kelson = { package = "keel", path = "../../../../framework/keel" }
+
+[build-dependencies]
+keel-codegen = { package = "keel-codegen", path = "../../../../automation/keel-codegen" }

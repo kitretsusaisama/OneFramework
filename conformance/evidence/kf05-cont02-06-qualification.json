@@ -1,0 +1,55 @@
+{
+  "contract_id": "KF05-CONT-02-06-QUALIFICATION-v1",
+  "phase": "KF-05",
+  "increments": [
+    "CONT-02",
+    "CONT-03",
+    "CONT-04",
+    "CONT-05",
+    "CONT-06"
+  ],
+  "source_status": "IMPLEMENTED_CANDIDATE",
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "evidence": {
+    "cont01_source_checks": {
+      "passed": 20,
+      "total": 20,
+      "status": "PASS"
+    },
+    "cont02_06_source_checks": {
+      "passed": 50,
+      "total": 50,
+      "status": "PASS"
+    },
+    "python_regression": {
+      "passed": 76,
+      "failed": 0,
+      "status": "PASS",
+      "command": "pytest -q scripts/tests"
+    }
+  },
+  "not_run": {
+    "rust_compile": true,
+    "rustfmt": true,
+    "clippy": true,
+    "postgres_live": true,
+    "mysql_live": true,
+    "redis_live": true,
+    "multi_process_chaos": true,
+    "performance_benchmarks": true
+  },
+  "blockers": [
+    "cargo, rustc and rustfmt are unavailable in the environment",
+    "workspace references missing crates/build/Cargo.toml",
+    "PostgreSQL, MySQL and Redis endpoints are unavailable",
+    "Redis bounded managed pool and reconnect lifecycle remain open",
+    "unique-job renewal/heartbeat and administrative break-glass release remain open",
+    "MySQL shared-credential hostile-tenant isolation is not equivalent to RLS",
+    "typed coordination error taxonomy, production metrics, multi-process chaos and measured SLOs remain open"
+  ],
+  "limitations": [
+    "Source conformance verifies authored source invariants only; it is not compiler or runtime proof.",
+    "Database integration tests are authored and ignored by default; they were not executed.",
+    "No production acceptance or release approval is claimed."
+  ]
+}

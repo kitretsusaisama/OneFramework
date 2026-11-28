@@ -1,0 +1,575 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.dev/schemas/capability-manifest.v2.schema.json",
+  "title": "Kelson Adapter Capability Manifest v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adapter",
+    "capabilities",
+    "limits",
+    "lifecycle",
+    "conformance",
+    "security",
+    "operations",
+    "resilience",
+    "credentials"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2"
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "modes",
+        "implements"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "implements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "port",
+              "since"
+            ],
+            "properties": {
+              "port": {
+                "$ref": "#/$defs/identifier"
+              },
+              "since": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "guarantees": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        ]
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drain_secs",
+        "reconnect",
+        "readiness",
+        "health_timeout_ms",
+        "close_timeout_ms",
+        "start_timeout_ms",
+        "readiness_timeout_ms",
+        "drain_timeout_ms"
+      ],
+      "properties": {
+        "drain_secs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 900
+        },
+        "reconnect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readiness": {
+          "enum": [
+            "process",
+            "dependency-check",
+            "provider-probe"
+          ]
+        },
+        "health_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "close_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        },
+        "start_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        },
+        "readiness_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "drain_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 900000
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "drain_secs": {
+                "const": 0
+              }
+            },
+            "required": [
+              "drain_secs"
+            ]
+          },
+          "then": {
+            "properties": {
+              "drain_timeout_ms": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "harness",
+        "declared_cases",
+        "skipped_cases"
+      ],
+      "properties": {
+        "harness": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declared_cases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "skipped_cases": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_isolation",
+        "secret_handling"
+      ],
+      "properties": {
+        "tenant_isolation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secret_handling": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "resilience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_attempts",
+        "initial_backoff_ms",
+        "max_backoff_ms",
+        "retry_budget_per_minute",
+        "breaker_failure_threshold",
+        "breaker_cooldown_ms",
+        "max_in_flight",
+        "total_retry_budget_ms"
+      ],
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "initial_backoff_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        },
+        "max_backoff_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000
+        },
+        "retry_budget_per_minute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "breaker_failure_threshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "breaker_cooldown_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_in_flight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "total_retry_budget_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "max_attempts": {
+                "const": 1
+              }
+            },
+            "required": [
+              "max_attempts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "retry_budget_per_minute": {
+                "const": 0
+              },
+              "total_retry_budget_ms": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "max_attempts": {
+                "minimum": 2
+              }
+            },
+            "required": [
+              "max_attempts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "retry_budget_per_minute": {
+                "minimum": 1
+              },
+              "total_retry_budget_ms": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "credentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "strategy",
+        "overlap_secs",
+        "refresh_timeout_ms",
+        "revocation_timeout_secs",
+        "require_readiness_before_swap"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strategy": {
+          "enum": [
+            "not-applicable",
+            "hot-swap",
+            "reconnect",
+            "restart-required"
+          ]
+        },
+        "overlap_secs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "refresh_timeout_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revocation_timeout_secs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "require_readiness_before_swap": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "not-applicable"
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "none"
+              },
+              "overlap_secs": {
+                "const": 0
+              },
+              "refresh_timeout_ms": {
+                "const": 0
+              },
+              "revocation_timeout_secs": {
+                "const": 0
+              },
+              "require_readiness_before_swap": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "enum": [
+                  "hot-swap",
+                  "reconnect",
+                  "restart-required"
+                ]
+              }
+            },
+            "required": [
+              "strategy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "const": "secret-provider"
+              },
+              "overlap_secs": {
+                "maximum": 86400
+              },
+              "refresh_timeout_ms": {
+                "minimum": 1,
+                "maximum": 300000
+              },
+              "revocation_timeout_secs": {
+                "minimum": 1,
+                "maximum": 86400
+              },
+              "require_readiness_before_swap": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeout_ms",
+        "consistency",
+        "ordering",
+        "durability",
+        "idempotency",
+        "cancellation",
+        "retry_safety",
+        "failure_modes"
+      ],
+      "properties": {
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        },
+        "consistency": {
+          "enum": [
+            "strong",
+            "read-after-write",
+            "eventual",
+            "best-effort",
+            "provider-defined"
+          ]
+        },
+        "ordering": {
+          "enum": [
+            "none",
+            "per-key",
+            "per-partition",
+            "per-stream",
+            "transactional"
+          ]
+        },
+        "durability": {
+          "enum": [
+            "volatile",
+            "process-local",
+            "persistent",
+            "provider-acknowledged",
+            "conditional"
+          ]
+        },
+        "idempotency": {
+          "enum": [
+            "none",
+            "naturally-idempotent",
+            "caller-key",
+            "provider-key",
+            "consumer-deduplication",
+            "transaction-bound"
+          ]
+        },
+        "cancellation": {
+          "enum": [
+            "cooperative",
+            "before-commit",
+            "best-effort",
+            "unknown-after-submit",
+            "not-applicable"
+          ]
+        },
+        "retry_safety": {
+          "enum": [
+            "never",
+            "idempotent-only",
+            "idempotency-key-required",
+            "reconcile-after-ambiguous",
+            "safe"
+          ]
+        },
+        "failure_modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "timeout",
+              "throttled",
+              "partial-response",
+              "tls-failure",
+              "credential-expired",
+              "connection-reset",
+              "unavailable",
+              "conflict",
+              "rate-limited",
+              "permanent-rejection",
+              "unknown-outcome"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+[package]
+name = "keel-identity"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson security: Principal / Actor / Membership / Credential / Session types + argon2 + OTP."
+
+[lib]
+name = "keel_identity"
+
+[dependencies]
+keel-foundation = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+argon2 = { workspace = true }
+rand = "0.8"
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-11-13T00:17:30+05:30",
+  "members": 85,
+  "scanned_files": 1097,
+  "referencing_files": 159,
+  "references_count": 948,
+  "categories": {
+    "build": 101,
+    "group": 53,
+    "prose": 792,
+    "manifest": 2
+  },
+  "stages": {
+    "R1": { "build": 0, "group": 0, "prose": 17, "manifest": 0 },
+    "R2": { "build": 0, "group": 0, "prose": 14, "manifest": 0 },
+    "R3": { "build": 0, "group": 0, "prose": 31, "manifest": 0 },
+    "R4": { "build": 11, "group": 11, "prose": 71, "manifest": 0 },
+    "R5": { "build": 0, "group": 0, "prose": 77, "manifest": 0 },
+    "R6": { "build": 90, "group": 42, "prose": 582, "manifest": 2 }
+  },
+  "status": "RECORDED"
+}
+

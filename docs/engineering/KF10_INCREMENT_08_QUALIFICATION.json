@@ -1,0 +1,85 @@
+{
+  "schema": "kelson.kf10.increment-qualification.v1",
+  "increment": "KF10.08",
+  "date": "2026-11-23",
+  "disposition": "CANDIDATE_NOT_ACCEPTED",
+  "summary": "Expanded the isolated MySQL tenant-only shipment to appointments/read-model, consents, and orders/invoicing; added a migration-derived relation inventory.",
+  "tenant_mysql_profile": "kelson-tenant-data-plane-v2",
+  "tenant_mysql_schema_version": 1,
+  "migrations": [
+    {
+      "version": 1,
+      "name": "tenant_execution_core",
+      "file": "0001_tenant_execution_core.sql",
+      "sha256_expected": "50470c37b9abc20ba753e75a64e32fc17cc9b09f6367980dbe543c264e26f541",
+      "sha256_actual": "50470c37b9abc20ba753e75a64e32fc17cc9b09f6367980dbe543c264e26f541",
+      "checksum_matches": true
+    },
+    {
+      "version": 2,
+      "name": "tenant_business_domains",
+      "file": "0002_tenant_business_domains.sql",
+      "sha256_expected": "fb42f05133885a476817c4afd2ceb06c4184aaa50900199098c708cfbefb2ada",
+      "sha256_actual": "fb42f05133885a476817c4afd2ceb06c4184aaa50900199098c708cfbefb2ada",
+      "checksum_matches": true
+    }
+  ],
+  "tenant_schema_relation_count": 11,
+  "tenant_schema_relations": [
+    "tenants",
+    "delta_streams",
+    "delta_stones",
+    "audit_records",
+    "platform_outbox",
+    "appointments",
+    "appointments_daily",
+    "consents",
+    "orders",
+    "order_lines",
+    "invoices"
+  ],
+  "migration_derived_inventory": {
+    "unique_relation_count": 64,
+    "shipped_relation_count": 11,
+    "outside_shipment_review_required": 53,
+    "inventory_file": "docs/engineering/KF10_MYSQL_RELATION_INVENTORY.json",
+    "evidence_kind": "static_migration_source_inventory"
+  },
+  "verification": {
+    "kf10_static_guard": {
+      "passed": 65,
+      "failed": 0,
+      "total": 65
+    },
+    "python_unittest": {
+      "passed": 84,
+      "failed": 0,
+      "total": 84
+    },
+    "manifest_checksums_match": true,
+    "kf00": {
+      "status": "BLOCKED",
+      "blockers": 4
+    },
+    "kf01": {
+      "status": "BLOCKED",
+      "blockers": 2,
+      "warnings": 181
+    }
+  },
+  "not_run": [
+    "Cargo metadata, rustfmt, cargo check/test/clippy/doc-tests; cargo and rustc unavailable, and crates/build is missing.",
+    "MySQL DDL execution, restricted principal grants, CHECK/FK behavior, interruption recovery and concurrent tenant isolation; no MySQL server/client available.",
+    "PostgreSQL RLS and role privilege adversarial execution; no PostgreSQL client/server available."
+  ],
+  "acceptance_blockers": [
+    "The host composes and publishes the SQL-backed lifecycle/elevation fa\u00e7ades and a MySQL database orchestrator, but authenticated HTTP/worker ingress, first-operator bootstrap and externally reachable governed routes are not yet wired.",
+    "MySQL tenant schema fan-out and enrollment now exist as source-level host services, and the v2 shipment includes execution-core, appointments/read-model, consent and orders/invoicing relations; 53 migration-derived relations remain outside the shipment pending ownership/dependency review, and authenticated ingress, secret rotation and live migration/reconciliation have not been exercised against MySQL.",
+    "Every MySQL tenant-facing repository, worker, cache, event, storage, search, read-replica and administrative path is not yet proven to route through the tenant registry; Staging/Production boot is intentionally refused.",
+    "Durable lifecycle orchestration for export, tenant migration across regions, deletion/erasure, restore reconciliation and provider side-effect idempotency is not complete; resource allocation/release repositories exist.",
+    "Elevation root issuance and parent-delegation attenuation are not connected to the broader approval engine; authorization must be revalidated atomically inside each protected effect transaction with KF05 fencing.",
+    "Full tenant resource inventory and live PostgreSQL/MySQL adversarial conformance have not been completed.",
+    "Native Rust qualification and live DB execution were unavailable in this environment."
+  ],
+  "qualification_interpretation": "Static source and Python regression evidence only. Not native Rust compilation, SQL execution, live database behavior, or production acceptance."
+}

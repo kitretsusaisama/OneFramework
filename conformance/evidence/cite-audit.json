@@ -1,0 +1,46 @@
+{
+  "schema": "kelson.evidence/v1",
+  "gate_id": "GOV-002",
+  "phase": "P2",
+  "status": "PASS",
+  "toolchain": "1.92.0",
+  "tool": "xtask 0.1.0",
+  "host_triple": "x86_64-pc-windows-msvc",
+  "git_commit": "cd0adb44161f4118c632b8ae29d7368f36fa126a",
+  "git_dirty": true,
+  "cargo_lock_sha256": "e4356d1c4dffae1965741df21b01c039f73c84ed56e00470d65873f4f51662c5",
+  "timestamp": "2026-11-13T13:08:11Z",
+  "command": "cargo xtask cite-audit --ledger",
+  "exit_code": 0,
+  "result": {
+    "citations": 398,
+    "resolved": 389,
+    "external": 9,
+    "content_verified": 186,
+    "unverifiable": 203,
+    "failures": 0
+  },
+  "before": {
+    "citations": 402,
+    "resolved": 344,
+    "external": 9,
+    "content_verified": 130,
+    "unverifiable": 174,
+    "failures": 89
+  },
+  "subjects": [
+    "docs/20-ARCHITECTURE-VERIFICATION.md",
+    "CHANGELOG.md",
+    "PUBLISHING.md",
+    "docs/CORRECTED-TARGET-ARCHITECTURE.md",
+    "docs/PENTEST-TENANT-ISOLATION.md",
+    "docs/REMAINING-WORK-PLAN.md",
+    "conformance/**"
+  ],
+  "trace": "docs/audits/kdef-v3-adversarial-execution-plan-2026-11-13/traces/cite-audit-ledger-2026-11-13.log",
+  "limitations": [
+    "Local observation over a dirty working tree, not release evidence: 26 modified and many untracked paths sit beside this run, including the adapter modules 21 of the citations now resolve to.",
+    "No CI lane runs `cite-audit`; the green state is a manual, reproducible command, not a checked gate.",
+    "This run covers the citation half of GOV-002 (\"Documentation/policy lint\"). Its deprecation-exception half is a different lint and is not evidenced here, so the matrix row's Status is left at NOT RUN rather than advanced on this record."
+  ]
+}

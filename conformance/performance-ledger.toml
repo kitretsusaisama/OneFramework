@@ -1,0 +1,59 @@
+# conformance/performance-ledger.toml — the speed-ambition ledger
+# (W17, ADR 0030 §6-7; the acceptance plan's performance publisher rule).
+#
+# A performance statement may be published only when it names the component,
+# the baseline it is measured against, the workload, the hardware, the
+# measurement boundary, the build profile and an evidence ID. This register is
+# where every claim about this repository lives; a claim whose subject does not
+# exist is `not-applicable` — never silently absent — and a claim without
+# evidence is `open` with the reason it cannot be stated yet.
+#
+# Status vocabulary:
+#   measured       — an evidence file in this tree carries the numbers
+#   open           — the claim is wanted but the evidence does not exist yet
+#   not-applicable — the subject of the claim does not exist, so there is
+#                    nothing to measure; `reason` records the measurement that
+#                    established the absence
+#
+# The W6 evidence file is produced by `cargo xtask bench --baseline --write`.
+# `cargo test -p keel-xtask` fails if this register does not parse, if an
+# evidence path is missing, or if one of the three W17 entries disappears.
+
+schema = 1
+
+[[entry]]
+id = "W6-WINDOWS-DEV-LOOP"
+gate = "PERF-001"
+workload = "W6"
+component = "developer loop: kelson dev supervisor, cargo check/build/test, demo boot"
+baseline = "none — P0-H fixes absolute points; no multiplier or comparison is claimed"
+hardware = "x86_64-pc-windows-msvc host (CPU and RAM not captured)"
+measurement_boundary = "wall clock around cargo invocations and raw TCP GET /healthz; process spawn to first 200"
+profile = "dev"
+evidence = "conformance/dev-loop-baseline.json"
+status = "measured"
+reason = "Windows only, tree not committed: Linux and macOS rows are NOT RUN and the report is not yet bound to a commit (approval-gated). Quote a number only with the host triple and measured_at it carries. The endpoint p50/p95 is the steady-state figure; boot-to-first-200 (73.8 s) and the supervised restart (83.4 s) are dominated by the unavailable-database retry path on this host, and the report's per-point detail says so."
+
+[[entry]]
+id = "PERF-003-ROUTER-EQUIVALENCE"
+gate = "PERF-003"
+workload = "W1"
+component = "routing (axum Router built from the resolved keel-registry RoutePlan table)"
+baseline = "a simple reference matcher — not built"
+hardware = "n/a"
+measurement_boundary = "differential decision (status plus path parameters) over generated route tables"
+profile = "n/a"
+status = "not-applicable"
+reason = "measured 2026-10-29: no optimized router exists in the tree — routing is axum's own matcher over the resolved plan (platform/keel-registry/src/route_plan.rs), so there is no optimization whose equivalence could be tested. PERF-003 stays NOT RUN until an optimized matcher ships together with its reference implementation."
+
+[[entry]]
+id = "PERF-004-ZERO-ALLOCATION"
+gate = "PERF-004"
+workload = "W1"
+component = "minimal HTTP endpoint"
+baseline = "n/a"
+hardware = "n/a"
+measurement_boundary = "allocations per request with a counting global allocator"
+profile = "dev"
+status = "not-applicable"
+reason = "measured 2026-10-29: no zero-allocation claim is published anywhere in the tree — README.md, docs/*.md and docs/rust/*.md carry no zero-allocation or allocations-per-request statement (the only throughput figure is a future FHIR roadmap item, not a claim about this code). PERF-004 stays NOT RUN; any future claim must add allocator instrumentation on W1 and an entry here before it is quoted."

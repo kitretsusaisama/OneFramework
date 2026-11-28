@@ -1,0 +1,270 @@
+# The same schema as `application-plan.schema.json`, in TOML (W13).
+#
+# `keel-registry`'s `the_schema_files_describe_the_canonical_shape` parses both
+# files and fails unless they are structurally identical, so the pair cannot
+# drift apart. Keep the two in lockstep; the JSON file is the normative copy.
+"$schema" = "https://json-schema.org/draft/2020-12/schema"
+"$id" = "keel.application-plan/1"
+title = "Kelson Application Plan"
+description = "The canonical Application Plan document (W13). One schema token, one shape: any object outside `properties` is refused, so an unsupported critical field fails closed instead of being ignored (PLAN-002). The document carries no timestamp, host path, environment value or secret. `application-plan.schema.toml` is the same schema in TOML; `keel-registry`'s `the_schema_files_describe_the_canonical_shape` fails if the pair, or either file, drifts from the Rust types."
+type = "object"
+additionalProperties = false
+required = ["schema", "module_abi", "modules", "routes", "services"]
+
+[properties.schema]
+description = "The one schema token this document version understands."
+const = "keel.application-plan/1"
+
+[properties.module_abi]
+description = "Guest ABI generation the plan was compiled against (MODULE_ABI)."
+type = "integer"
+const = 1
+
+[properties.modules]
+description = "Module entries, sorted by name so discovery order cannot change the bytes."
+type = "array"
+
+[properties.modules.items]
+"$ref" = "#/$defs/module"
+
+[properties.routes]
+description = "Resolved route plans, sorted by (module, method, path, operation)."
+type = "array"
+
+[properties.routes.items]
+"$ref" = "#/$defs/route"
+
+[properties.services]
+description = "The operation dispatch table: one entry per declared capability, route-less operations included, sorted by (qualified, module)."
+type = "array"
+
+[properties.services.items]
+"$ref" = "#/$defs/service"
+
+["$defs".execution_profile]
+description = "ExecutionProfileKind token."
+enum = ["READ", "COMMAND", "FINANCIAL", "INVENTORY", "WORKFLOW", "BATCH", "REPORT", "SYSTEM", "REPLAY"]
+
+["$defs".module]
+type = "object"
+additionalProperties = false
+required = ["name", "api", "version", "maturity", "plane"]
+
+["$defs".module.properties.name]
+type = "string"
+
+["$defs".module.properties.api]
+type = "integer"
+
+["$defs".module.properties.version]
+type = "string"
+
+["$defs".module.properties.maturity]
+description = "MaturityLevel token."
+enum = ["L0", "L1", "L2", "L3", "L4"]
+
+["$defs".module.properties.plane]
+description = "ModulePlane token."
+enum = ["edge", "platform", "tenant"]
+
+["$defs".route]
+type = "object"
+additionalProperties = false
+required = [
+  "module",
+  "method",
+  "path",
+  "operation",
+  "qualified",
+  "profile",
+  "plane",
+  "route_plane",
+  "group",
+  "public",
+  "deprecated",
+  "response",
+  "chain",
+  "bindings",
+  "validation",
+  "name",
+  "inject_page",
+  "constraints",
+  "fallback",
+  "view",
+  "view_model",
+  "domain",
+  "subdomain",
+]
+
+["$defs".route.properties.module]
+type = "string"
+
+["$defs".route.properties.method]
+type = "string"
+
+["$defs".route.properties.path]
+type = "string"
+
+["$defs".route.properties.operation]
+type = "string"
+
+["$defs".route.properties.qualified]
+type = "string"
+
+["$defs".route.properties.profile]
+"$ref" = "#/$defs/execution_profile"
+
+["$defs".route.properties.plane]
+description = "SecurityPlane token the module runs on."
+enum = ["edge", "platform", "tenant"]
+
+["$defs".route.properties.route_plane]
+description = "RoutePlane token: `api` answers JSON envelopes, `web` renders views."
+enum = ["api", "web"]
+
+["$defs".route.properties.group]
+type = ["string", "null"]
+
+["$defs".route.properties.public]
+type = "boolean"
+
+["$defs".route.properties.deprecated]
+type = "boolean"
+
+["$defs".route.properties.response]
+description = "ResponseKind token."
+enum = ["json", "html", "redirect", "download", "stream", "no_content"]
+
+["$defs".route.properties.chain]
+description = "Resolved middleware chain, first = outermost."
+type = "array"
+
+["$defs".route.properties.chain.items]
+"$ref" = "#/$defs/middleware"
+
+["$defs".route.properties.bindings]
+type = "array"
+
+["$defs".route.properties.bindings.items]
+"$ref" = "#/$defs/binding"
+
+["$defs".route.properties.validation]
+type = "array"
+
+["$defs".route.properties.validation.items]
+"$ref" = "#/$defs/validation"
+
+["$defs".route.properties.name]
+type = ["string", "null"]
+
+["$defs".route.properties.inject_page]
+type = "boolean"
+
+["$defs".route.properties.constraints]
+type = "array"
+
+["$defs".route.properties.constraints.items]
+"$ref" = "#/$defs/constraint"
+
+["$defs".route.properties.fallback]
+type = "boolean"
+
+["$defs".route.properties.view]
+type = ["string", "null"]
+
+["$defs".route.properties.view_model]
+type = ["string", "null"]
+
+["$defs".route.properties.domain]
+type = ["string", "null"]
+
+["$defs".route.properties.subdomain]
+type = ["string", "null"]
+
+["$defs".service]
+description = "One declared operation (the service table). `qualified` is `module.operation`."
+type = "object"
+additionalProperties = false
+required = ["qualified", "module", "profile"]
+
+["$defs".service.properties.qualified]
+type = "string"
+
+["$defs".service.properties.module]
+type = "string"
+
+["$defs".service.properties.profile]
+"$ref" = "#/$defs/execution_profile"
+
+["$defs".middleware]
+description = "One resolved builtin middleware. `group` is present only for `throttle`."
+type = "object"
+additionalProperties = false
+required = ["kind"]
+
+["$defs".middleware.properties.kind]
+enum = ["auth", "verified", "confirmed", "signed", "throttle"]
+
+["$defs".middleware.properties.group]
+type = "string"
+
+["$defs".binding]
+type = "object"
+additionalProperties = false
+required = ["param", "model", "with_trashed"]
+
+["$defs".binding.properties.param]
+type = "string"
+
+["$defs".binding.properties.model]
+type = "string"
+
+["$defs".binding.properties.with_trashed]
+type = "boolean"
+
+["$defs".validation]
+type = "object"
+additionalProperties = false
+required = ["operation", "field", "rules", "custom", "attribute", "messages"]
+
+["$defs".validation.properties.operation]
+type = "string"
+
+["$defs".validation.properties.field]
+type = "string"
+
+["$defs".validation.properties.rules]
+type = "array"
+
+["$defs".validation.properties.rules.items]
+type = "string"
+
+["$defs".validation.properties.custom]
+type = ["string", "null"]
+
+["$defs".validation.properties.attribute]
+type = ["string", "null"]
+
+["$defs".validation.properties.messages]
+description = "Message overrides keyed by rule name."
+type = "object"
+
+["$defs".validation.properties.messages.additionalProperties]
+type = "string"
+
+["$defs".constraint]
+type = "object"
+additionalProperties = false
+required = ["param", "kind"]
+
+["$defs".constraint.properties.param]
+type = "string"
+
+["$defs".constraint.properties.kind]
+description = "ConstraintKind token."
+enum = ["number", "alpha", "alpha_num", "uuid", "ulid", "slug", "pattern"]
+
+["$defs".constraint.properties.pattern]
+description = "Resolved pattern AST (`source` + parsed `terms`); present iff kind == pattern."
+type = "object"
+additionalProperties = true

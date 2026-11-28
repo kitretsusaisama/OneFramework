@@ -1,0 +1,68 @@
+case_id,workstream,scenario,setup,expected_result,evidence_required,priority
+RF01-001,RF01,All workspace members resolve,Parse root Cargo.toml and inspect every member path,79 declared members have manifests,Static audit and later cargo metadata,P0
+RF01-002,RF01,Orphan package manifest,Add an unclassified Cargo.toml under source tree,Pre-Cargo audit blocks,Auditor unit test,P0
+RF01-003,RF01,Missing path dependency,Point a local dependency at absent path,Pre-Cargo audit blocks,Auditor unit test,P0
+RF01-004,RF01,Duplicate package identity,Create two manifests with same package identity,Audit blocks ambiguous package inventory,Auditor unit test,P0
+RF01-005,RF01,Workspace exclusion correctness,Inspect fixtures and templates,Every non-member package is intentionally excluded or classified,Static audit,P0
+RF01-006,RF01,Source fingerprint repeatability,Run audit twice without source changes,Identical source fingerprint,Audit output comparison,P0
+RF01-007,RF01,Build package restored,Inspect crates/build and xtask consumers,No current missing-build blocker,Current KF00 report,P0
+RF01-008,RF01,Cargo effective graph,Run cargo metadata --locked,All local path dependencies resolve and graph is captured,Cargo metadata JSON,P0
+RF02-001,RF02,Unratified constitution,Set status RATIFIED without evidence,Guard blocks,Architecture guard test,P0
+RF02-002,RF02,Owner approval without approver,Mark owner approved with blank approval evidence,Guard blocks,Architecture guard test,P0
+RF02-003,RF02,Canonicality without ADR,Mark package canonical without decision evidence,Guard blocks,Architecture guard test,P0
+RF02-004,RF02,Unreviewed internal dependency,Add unapproved internal edge,Guard blocks,Architecture guard test,P0
+RF02-005,RF02,Dependency cycle,Add cycle across internal packages,Graph guard blocks,Architecture guard test,P0
+RF02-006,RF02,Class matrix drift,Change package topology class without analyzer approval,Conformance fails,Rust analyzer test,P0
+RF02-007,RF02,Control-plane boundary violation,Serving runtime imports mutable control-plane authority,Architecture gate blocks,Dependency and source test,P0
+RF03-001,RF03,Package ownership coverage,Compare ownership rows with workspace members,Exactly one row per member,CSV reconciliation,P0
+RF03-002,RF03,Package disposition not approved,Proposal row says proposal-only,No approval metric increments,Static guard,P0
+RF03-003,RF03,Package deletion with consumers,Delete package before migrating consumers,Consumer/compile gate fails,Upgrade fixture and Cargo build,P0
+RF03-004,RF03,Feature-gated consumer,Remove package used only under optional feature,All-feature build fails before retirement,Feature matrix build,P0
+RF03-005,RF03,Public API migration,Move exported item without compatibility bridge,Consumer fixture fails,Out-of-tree host fixture,P0
+RF03-006,RF03,Schema owner migration,Move repository without migration ownership,Database compatibility gate fails,DB migration tests,P0
+RF03-007,RF03,Duplicate implementation claim,Two packages claim same capability,Ownership guard requires one canonical owner,Ownership register test,P0
+RF04-001,RF04,Kernel dependency boundary,Add SQLx/Tokio/Axum/Wasmtime to kernel,Architecture gate fails,Manifest guard,P0
+RF04-002,RF04,Canonical identity re-export,Use TenantId across kernel and keel-core,Same type identity,Compile-time Rust test,P0
+RF04-003,RF04,Duplicate identity definition,Add a second canonical TenantId,Guard fails,Source analyzer test,P0
+RF04-004,RF04,Public error serialization,Serialize AppError,Only safe PublicError projection appears,Unit and serialization tests,P0
+RF04-005,RF04,Hostile error payload,Deserialize attacker-controlled message/metadata,Untrusted wording not promoted to public output,Adversarial test,P0
+RF04-006,RF04,Wall clock vs monotonic deadline,Attempt to substitute legacy wall-clock deadline,Type/API boundary rejects unsafe substitution,Compile-fail test,P0
+RF04-007,RF04,Active context from wire,Deserialize active trusted context,Rejected or downgraded pending verifier,Security test,P0
+RF04-008,RF04,Unsafe code drift,Introduce unsafe outside approved inventory,CI fails,Unsafe inventory gate,P0
+RF05-001,RF05,Provider boot order,Register providers with dependencies,Deterministic dependency order,Lifecycle integration test,P0
+RF05-002,RF05,Partial boot failure,Provider fails during init/boot,Prior resources/providers roll back in reverse order,Fault-injection test,P0
+RF05-003,RF05,Optional provider failure,Optional provider fails,Degraded state is explicit and readiness policy correct,Integration test,P0
+RF05-004,RF05,Drain admission race,Submit work concurrently with drain,No new permits after drain boundary,Concurrency test,P0
+RF05-005,RF05,Generation request pinning,Start request during generation transition,Request remains on one generation,Concurrency test,P0
+RF05-006,RF05,Stale fencing token,Complete activation with old token,Mutation rejected,DB-backed adversarial test,P0
+RF05-007,RF05,Duplicate activation,Two hosts activate same candidate concurrently,Exactly one committed transition,Multi-process test,P0
+RF05-008,RF05,Crash before commit,Crash before activation durable commit,Old generation remains active,Crash-recovery test,P0
+RF05-009,RF05,Crash after commit before ack,Crash after commit before response,Retry observes committed state idempotently,Crash-recovery test,P0
+RF05-010,RF05,Snapshot digest mismatch,Alter runtime snapshot bytes,Snapshot rejected,Integrity test,P0
+RF05-011,RF05,Control-plane outage,Control service unavailable during serving,Existing serving policy remains bounded; no unauthorized activation,Chaos test,P0
+RF05-012,RF05,Authority duplication,Two state stores claim generation authority,Conformance detects divergent truth,Integration test,P0
+RF06-001,RF06,Discover module under modules,Valid modules/<name>/module.toml,Plan contains exact module/version,New facade regression test,P0
+RF06-002,RF06,Discover module under applications,Valid applications/<name>/module.toml,Plan contains exact module,New facade regression test,P0
+RF06-003,RF06,Indexed package discovery,Valid packages.toml and sidecar,Indexed manifest appears once,Registry integration test,P0
+RF06-004,RF06,Malformed manifest,Invalid module TOML,prepare refuses with validation error,New facade regression test,P0
+RF06-005,RF06,Conflicting duplicate names,Same module name with different manifests,Graph compilation refuses,New facade regression test,P0
+RF06-006,RF06,Missing app root,Configure non-existent root,prepare refuses,New facade regression test,P0
+RF06-007,RF06,Missing indexed sidecar,Index references absent manifest,Discovery refuses,Registry test,P0
+RF06-008,RF06,Invalid graph cycle,Modules have cyclic dependencies,prepare refuses with graph code,Registry + facade test,P0
+RF06-009,RF06,Deterministic plan,Discover same modules in different filesystem order,Canonical plan/hash identical,Property test,P0
+RF06-010,RF06,Plan attached before boot,Prepare valid application,Host plan endpoint returns same digest,Host integration test,P0
+RF06-011,RF06,Provider failure,Provider init refuses,No ready host returned,Host integration test,P0
+RF06-012,RF06,Reserved route shadowing,App registers /healthz,Host reserved route wins,Host integration test,P0
+RF06-013,RF06,Application route fallback,App registers normal route,Route reaches application router,HTTP integration test,P0
+RF06-014,RF06,HTTP flag semantics,Toggle HTTP option,Actual ingress behavior matches option or API is removed/deprecated,API behavior test,P1
+RF06-015,RF06,Observability flag semantics,Toggle observability option,Actual telemetry provider behavior changes or API is removed/deprecated,Provider integration test,P1
+RF06-016,RF06,Generated app facade-only,Build generated consumer workspace,No direct internal crate dependency required,Out-of-tree cargo fixture,P0
+RF06-019,RF06,Module directory symlink escapes root,Create modules/<name> symlink to external directory,Discovery refuses with REGISTRY-PATH-ESCAPES-ROOT,Registry security test (Unix),P0
+RF06-020,RF06,Route file symlink escapes root,Create routes/console.toml symlink to external file,Discovery refuses with REGISTRY-PATH-ESCAPES-ROOT,Registry security test (Unix),P0
+
+RF07-001,RF07,Dependency edge review completeness,Compare all original KF01 dependency blockers with edge register,Exactly 22 unique blocker edges have explicit evidence and disposition,RF07 CSV source references and static guard,P0
+RF07-002,RF07,Forbidden adapter-to-application edge,Inspect adapters dependency and exact allowlist,Dependency is absent from adapter manifest and allowlist; persistence ports are provided by keel-contracts,Static KF01 audit plus topology analyzer,P0
+RF07-003,RF07,Unused crypto dependency removal,Inspect release manifest and source references,No direct ring dependency remains in release,Manifest/source guard and cargo tree,P1
+RF07-004,RF07,Retained direct dependencies are source-backed,Review all allowlisted edge evidence,Each allowlisted edge has source usage and class-matrix rationale,RF07 review CSV; Rust analyzer and cargo metadata,P0
+RF07-005,RF07,Foundation-owned key-agent persistence contracts,Inspect contracts exports and both adapter implementations,Adapters implement the same persistence traits from keel-contracts without runtime-control dependency,Feature-specific Rust compilation plus static source checks,P0
+RF07-006,RF07,Peer-scope non-authority,Attempt malformed scope construction and inspect service projection,Invalid identity fields are rejected; scope documentation explicitly states it is not authentication proof,Contract unit tests and service integration tests,P0

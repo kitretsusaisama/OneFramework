@@ -1,0 +1,35 @@
+[package]
+name = "keel-agents"
+description = "Kelson agent runtime (item 33, L48): agent -> tool -> execution. Agents run under the caller's principal; capability/scope/policy apply unchanged."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "keel_ai_agents"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+keel-ai = { workspace = true }
+keel-ai-tools = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+keel-identity = { workspace = true }
+keel-policy = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

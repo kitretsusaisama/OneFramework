@@ -1,0 +1,27 @@
+[package]
+name = "keel-codegen"
+description = "Kelson codegen: module scaffolding templates (kelson make:module, 11-SPEC §8 module tree)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
+[lib]
+name = "keel_codegen"
+
+[dependencies]
+keel-registry = { workspace = true }
+keel-validation = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,57 @@
+{
+  "phase": "KF06",
+  "increment": "CONT-05-03-02-01",
+  "title": "Bounded Timer Worker, Timer Suspension/Resume and Workflow Deadline Sweeps",
+  "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN",
+  "evidence": {
+    "source_conformance": {
+      "passed": 50,
+      "failed": 0,
+      "total": 50,
+      "status": "PASS",
+      "command": "python scripts/kf06_cont05_03_02_01_guard.py --root ."
+    },
+    "previous_approval_conformance": {
+      "passed": 30,
+      "failed": 0,
+      "total": 30,
+      "status": "PASS",
+      "command": "python scripts/kf06_cont05_03_01_guard.py --root ."
+    },
+    "python_regression": {
+      "passed": 90,
+      "failed": 0,
+      "status": "PASS",
+      "command": "python -m pytest -q scripts/tests"
+    },
+    "python_compileall": "PASS",
+    "acceptance_contract_json": "PASS",
+    "migration_manifest_toml": "PASS",
+    "root_migration_mirrors": "PASS"
+  },
+  "not_run": {
+    "rust_compile": true,
+    "rustfmt": true,
+    "clippy": true,
+    "tokio_unit_and_doc_tests": true,
+    "postgresql_live_migrations_rls_and_concurrency": true,
+    "mysql_live_migrations_and_concurrency": true,
+    "host_loop_integration": true,
+    "multi_process_chaos": true,
+    "performance_benchmarks": true
+  },
+  "open_scope": [
+    "CONT-05-03-02-02 durable event-wait registration and signal matching",
+    "Production timer-loop host composition",
+    "KF05 resource-specific fencing across workflows",
+    "Native Rust qualification",
+    "Live PostgreSQL and MySQL migration/locking/race qualification",
+    "Multi-process chaos and measured performance/SLO qualification"
+  ],
+  "release_decision": "NOT_ACCEPTED_BLOCKED",
+  "limitations": [
+    "Source conformance checks authored source invariants only; it is not Rust compiler or runtime proof.",
+    "Python regression tests do not execute the Rust implementation or SQL against a database.",
+    "No production release or runtime acceptance is claimed."
+  ]
+}

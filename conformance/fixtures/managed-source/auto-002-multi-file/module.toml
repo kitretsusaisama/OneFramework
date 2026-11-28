@@ -1,0 +1,20 @@
+# AUTO-002 canonical route contract. The user source has no route registration.
+[module]
+name = "managed-source-auto-002"
+api = 1
+version = "0.1.0"
+maturity = "L0"
+plane = "edge"
+description = "AUTO-002: multi-file managed-source app"
+
+[capabilities]
+hello = { profile = "READ" }
+
+[dependencies]
+contracts = []
+
+[[routes]]
+method = "GET"
+path = "/hello"
+operation = "hello"
+capability = "hello"

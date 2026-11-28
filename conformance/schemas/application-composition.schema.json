@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Keel Application Composition Manifest (keel.application/v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "application", "capabilities", "adapters", "security"],
+  "properties": {
+    "schema": { "type": "string", "const": "keel.application/v1" },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "profile"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "profile": { "type": "string", "enum": ["starter", "saas", "business", "enterprise"] }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required"],
+      "properties": {
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["http", "validation", "persistence", "migrations", "identity", "tenancy", "authorization", "sessions", "audit", "limits", "workflow", "policy", "documents"]
+          }
+        }
+      }
+    },
+    "domain_packs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "adapters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["persistence"],
+      "properties": {
+        "persistence": { "type": "object", "required": ["provider"], "properties": { "provider": { "type": "string" } }, "additionalProperties": false },
+        "cache": { "type": "object", "required": ["provider"], "properties": { "provider": { "type": "string" } }, "additionalProperties": false },
+        "mail": { "type": "object", "required": ["provider"], "properties": { "provider": { "type": "string" } }, "additionalProperties": false },
+        "storage": { "type": "object", "required": ["provider"], "properties": { "provider": { "type": "string" } }, "additionalProperties": false },
+        "messaging": { "type": "object", "required": ["provider"], "properties": { "provider": { "type": "string" } }, "additionalProperties": false }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tenant_isolation"],
+      "properties": {
+        "tenant_isolation": {
+          "type": "string",
+          "enum": ["database-rls-and-application-scope", "query-scope-only"]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "routes_bundle": { "type": "string" },
+        "policy_bundle": { "type": "string" },
+        "config_bundle": { "type": "string" },
+        "staleness_deadline_secs": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "secret_references": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "topology": { "type": "string" },
+        "availability_class": { "type": "string" }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hooks": { "type": "array", "items": { "type": "object" } },
+        "custom_fields": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}
+

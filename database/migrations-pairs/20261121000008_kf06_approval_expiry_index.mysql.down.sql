@@ -1,0 +1,1 @@
+DROP INDEX ix_kf06_approval_expiry_due ON platform_workflow_approval_gates;

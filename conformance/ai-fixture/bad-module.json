@@ -1,0 +1,4 @@
+{
+  "module": "../escape",
+  "fields": [{ "name": "email", "rules": ["required", "email"] }]
+}

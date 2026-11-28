@@ -1,0 +1,32 @@
+# The live workspace ignores its own build/runtime output even when the
+# parent tree's rules are not present (e.g. the project extracted as its
+# own repository). The parent `platform/.gitignore` is not a substitute:
+# one `git add -A` from a repo rooted here must not stage a secret.
+target/
+**/*.rs.bk
+*.log
+
+# Secrets: config/.env carries a real base64 app key.
+.env
+
+# Runtime state: boot-pinning caches, compiled views, uploads, framework
+# artifacts. Nothing here is source; all of it is regenerated on boot.
+/storage/
+examples/keel-host-demo/storage/
+
+# Generated supply-chain outputs (CI uploads them as artifacts).
+/sbom.cdx.json
+/provenance.json
+
+# The kit bundle (`cargo xtask kit`): an output of the tree, never a committed
+# snapshot of it. Its checksums and manifests are regenerated, and a committed
+# payload would rot against the generators that produced it.
+/dist
+/graphify-out
+
+# Python-based repository verification tooling.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

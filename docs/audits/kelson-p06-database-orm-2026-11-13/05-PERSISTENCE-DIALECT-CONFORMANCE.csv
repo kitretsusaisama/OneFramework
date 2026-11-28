@@ -1,0 +1,14 @@
+dialect,feature,implementation_mechanism,injection_prevention,tenant_isolation_strategy,status
+PostgreSQL,Parameterized Queries,Dollar-placeholders ($1..$N),ParameterizedQueryBuilder,RLS + SET LOCAL app.current_tenant_id,PASSED
+MySQL,Parameterized Queries,Positional question marks (?),ParameterizedQueryBuilder,Repository WHERE tenant_id = ? scope,PASSED
+PostgreSQL,Transactional DDL,BEGIN ... DDL ... COMMIT,Full rollback on failure,Isolated schema / table locks,PASSED
+MySQL,Non-Transactional DDL,Implicit commit per statement,Compensation script in .down.sql,Composite unique keys per tenant,PASSED
+PostgreSQL,Savepoints,SAVEPOINT sp_N / ROLLBACK TO sp_N,Nested transaction interception,Connection-bound depth counter,PASSED
+MySQL,Savepoints,SAVEPOINT sp_N / ROLLBACK TO sp_N,Nested transaction interception,InnoDB session depth counter,PASSED
+PostgreSQL,Connection Pool Sanitization,DISCARD ALL on pool return,Zero state leakage,app.current_tenant_id reset on checkout,PASSED
+MySQL,Connection Pool Sanitization,SET @current_tenant_id = NULL,Zero state leakage,Session user variables cleared on checkout,PASSED
+PostgreSQL,Reversible Migrations,24 .up.sql / .down.sql pairs,cargo xtask migration-pairs,DDL rollback verification,PASSED
+MySQL,Reversible Migrations,24 .up.sql / .down.sql pairs,cargo xtask migration-pairs,Forward/reverse parity verification,PASSED
+PostgreSQL,Advisory Locks,pg_advisory_xact_lock(key),Transaction-scoped locks,Tenant-scoped 64-bit lock keys,PASSED
+MySQL,Advisory Locks,GET_LOCK(name, timeout),Session-scoped locks,Tenant-prefixed lock name strings,PASSED
+

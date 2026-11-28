@@ -1,0 +1,12 @@
+GateID,Domain,Requirement,Invariant,TestTarget,Status
+P15-BASE,Baseline,"Establish baseline and architecture","Zero regressions against Phase 14 baseline","docs/phase-15/",PASSED
+P15-GEN,Generation,"Runtime Generation Lifecycle","14-state machine, monotonic fencing token, authoritative commit point","crates/runtime/tests/runtime_generation_tests.rs",PASSED
+P15-NRB,NoRebuild,"No-Rebuild Evolution Engine","Change classification (NoRebuildEligible vs RebuildRequired) & fingerprint proof","crates/build/tests/no_rebuild_evolution_tests.rs",PASSED
+P15-REL,Release,"Release Intelligence & TrustRoot","Signed release manifests, TrustRoot cryptographic verification, revocation lists","crates/release/tests/release_governance_tests.rs",PASSED
+P15-FLEET,Fleet,"Fleet Governance & Rollout","Desired vs observed state reconciliation, target protocol, staged canary rollout","crates/control/tests/fleet_governance_tests.rs",PASSED
+P15-COMPAT,Compatibility,"Compatibility Engine & Graph","Structured evaluation (Compatible, Breaking, SecurityBlocked) with evidence","crates/release/tests/compatibility_engine_tests.rs",PASSED
+P15-RESOURCE,Capacity,"Capacity Admission & Rollback Headroom","Rollback capacity headroom checked and reserved before rollout begins","crates/platform-services/tests/capacity_admission_tests.rs",PASSED
+P15-DX,CLI,"CLI & Developer Experience","CLI commands for release, generation, rollout status & rollback","tooling/kelson-cli/tests/cli_tests.rs",PASSED
+P15-FORMAL,Formal,"State Machine Invariants","Executable safety and liveness invariant proofs for generation and rollout","crates/control/tests/state_machine_invariant_tests.rs",PASSED
+P15-ADV,Adversarial,"Adversarial Fleet Disaster Recovery","Survives split-brain, crash during cutover, revoked key, capacity surge","crates/control/tests/adversarial_fleet_disaster_tests.rs",PASSED
+P15-CERT,Certification,"Phase 15 Platform Certification","All 69 baseline gates, 25 claims, clean dep-rules, clean fuse","conformance/phase-15/",PASSED

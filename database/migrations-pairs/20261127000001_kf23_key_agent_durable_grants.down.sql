@@ -1,0 +1,73 @@
+-- KF23 down migration. Stop issuer/key-agent services and drain outstanding grants first.
+DROP POLICY IF EXISTS kf23_key_agent_activation_read ON keel_runtime_activation_heads;
+DROP POLICY IF EXISTS kf23_trust_verifier_activation_read ON keel_runtime_activation_heads;
+DROP POLICY IF EXISTS kf23_key_agent_activation_events_read ON keel_runtime_activation_events;
+DROP POLICY IF EXISTS kf23_trust_verifier_activation_events_read ON keel_runtime_activation_events;
+DROP POLICY IF EXISTS kf23_key_agent_fleet_heads_read ON keel_runtime_fleet_heads;
+DROP POLICY IF EXISTS kf23_trust_verifier_fleet_heads_read ON keel_runtime_fleet_heads;
+DROP POLICY IF EXISTS kf23_key_agent_fleet_head_events_read ON keel_runtime_fleet_head_events;
+DROP POLICY IF EXISTS kf23_trust_verifier_fleet_head_events_read ON keel_runtime_fleet_head_events;
+DROP POLICY IF EXISTS kf23_key_agent_fleet_member_events_read ON keel_runtime_fleet_member_events;
+DROP POLICY IF EXISTS kf23_trust_verifier_fleet_member_events_read ON keel_runtime_fleet_member_events;
+DROP POLICY IF EXISTS kf23_key_agent_serving_node_events_read ON keel_runtime_serving_node_events;
+DROP POLICY IF EXISTS kf23_trust_verifier_serving_node_events_read ON keel_runtime_serving_node_events;
+DROP POLICY IF EXISTS kf23_key_agent_fleet_members_read ON keel_runtime_fleet_members;
+DROP POLICY IF EXISTS kf23_key_agent_serving_nodes_read ON keel_runtime_serving_nodes;
+DROP POLICY IF EXISTS kf23_trust_verifier_serving_nodes_read ON keel_runtime_serving_nodes;
+DROP POLICY IF EXISTS kf23_key_agent_admission_leases_read ON keel_runtime_serving_admission_leases;
+DROP POLICY IF EXISTS kf23_key_agent_trust_policies_read ON keel_runtime_fleet_trust_policies;
+DROP POLICY IF EXISTS kf23_key_agent_expected_identity_read ON keel_runtime_fleet_expected_host_identities;
+DROP POLICY IF EXISTS kf23_key_agent_attestations_read ON keel_runtime_fleet_host_attestations;
+DROP POLICY IF EXISTS kf23_key_agent_consumed_challenge_read ON keel_runtime_fleet_attestation_challenges;
+REVOKE SELECT (authority_key,node_id,challenge_id,consumed_at)
+  ON keel_runtime_fleet_attestation_challenges FROM kelson_key_agent;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_fleet_host_attestations;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_fleet_trust_policies;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_fleet_expected_host_identities;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_fleet_heads;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_fleet_members;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_activation_heads;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_serving_nodes;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_serving_admission_leases;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_hpke_peer_certificates;
+DROP POLICY IF EXISTS kf23_key_agent_lock_only ON keel_runtime_hpke_recipient_keys;
+DROP POLICY IF EXISTS kf23_trust_verifier_lock_only ON keel_runtime_fleet_host_attestations;
+DROP POLICY IF EXISTS kf23_trust_verifier_lock_only ON keel_runtime_fleet_heads;
+DROP POLICY IF EXISTS kf23_trust_verifier_lock_only ON keel_runtime_fleet_members;
+DROP POLICY IF EXISTS kf23_trust_verifier_lock_only ON keel_runtime_activation_heads;
+DROP POLICY IF EXISTS kf23_trust_verifier_lock_only ON keel_runtime_serving_nodes;
+DROP POLICY IF EXISTS kf23_trust_verifier_lock_only ON keel_runtime_serving_admission_leases;
+
+REVOKE SELECT ON keel_runtime_activation_heads,keel_runtime_activation_events,
+  keel_runtime_fleet_heads,keel_runtime_fleet_members,keel_runtime_fleet_member_events,
+  keel_runtime_fleet_head_events,keel_runtime_serving_nodes,keel_runtime_serving_node_events,
+  keel_runtime_serving_admission_leases,keel_runtime_fleet_trust_policies,
+  keel_runtime_fleet_expected_host_identities,keel_runtime_fleet_host_attestations
+  FROM kelson_key_agent;
+REVOKE SELECT ON keel_runtime_activation_heads,keel_runtime_activation_events,
+  keel_runtime_fleet_heads,keel_runtime_fleet_member_events,keel_runtime_fleet_head_events,
+  keel_runtime_serving_nodes,keel_runtime_serving_node_events FROM kelson_trust_verifier;
+REVOKE UPDATE (attestation_id) ON keel_runtime_fleet_host_attestations FROM kelson_key_agent,kelson_trust_verifier;
+REVOKE UPDATE (policy_epoch) ON keel_runtime_fleet_trust_policies FROM kelson_key_agent;
+REVOKE UPDATE (identity_epoch) ON keel_runtime_fleet_expected_host_identities FROM kelson_key_agent;
+REVOKE UPDATE (authority_key) ON keel_runtime_fleet_heads FROM kelson_key_agent,kelson_trust_verifier;
+REVOKE UPDATE (membership_epoch) ON keel_runtime_fleet_members FROM kelson_key_agent,kelson_trust_verifier;
+REVOKE UPDATE (active_generation) ON keel_runtime_activation_heads FROM kelson_key_agent,kelson_trust_verifier;
+REVOKE UPDATE (state_sequence) ON keel_runtime_serving_nodes FROM kelson_key_agent,kelson_trust_verifier;
+REVOKE UPDATE (lease_expires_at) ON keel_runtime_serving_admission_leases FROM kelson_key_agent,kelson_trust_verifier;
+REVOKE SELECT ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys,
+  keel_runtime_hpke_key_agent_grants FROM kelson_key_agent;
+REVOKE UPDATE (certificate_epoch) ON keel_runtime_hpke_peer_certificates FROM kelson_key_agent;
+REVOKE UPDATE (key_epoch) ON keel_runtime_hpke_recipient_keys FROM kelson_key_agent;
+REVOKE SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys FROM kelson_trust_verifier;
+REVOKE SELECT,INSERT ON keel_runtime_hpke_key_agent_grants FROM kelson_trust_verifier;
+REVOKE UPDATE (consumed_at) ON keel_runtime_hpke_key_agent_grants FROM kelson_key_agent;
+REVOKE INSERT ON keel_runtime_hpke_key_agent_audit FROM kelson_key_agent;
+REVOKE SELECT ON keel_runtime_hpke_key_agent_audit FROM kelson_platform;
+
+DROP TABLE IF EXISTS keel_runtime_hpke_key_agent_audit;
+DROP TABLE IF EXISTS keel_runtime_hpke_key_agent_grants;
+DROP TABLE IF EXISTS keel_runtime_hpke_recipient_keys;
+DROP TABLE IF EXISTS keel_runtime_hpke_peer_certificates;
+DROP FUNCTION IF EXISTS kf23_key_agent_audit_immutable();
+DROP FUNCTION IF EXISTS kf23_grant_consume_once();

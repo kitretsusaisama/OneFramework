@@ -1,0 +1,33 @@
+task_id,workstream,task_description,status,evidence_file,verification_type
+KEL-0701,P07.1,Define durable job record separately from executable payload,VERIFIED,crates/platform-services/src/jobs/job_definition.rs,Source Audit
+KEL-0702,P07.1,Integrate job execution context,VERIFIED,crates/runtime/src/job/job_executor.rs,Code Inspection
+KEL-0703,P07.1,Implement durable job claim and lease semantics,VERIFIED,crates/adapters/src/database/postgres/jobstore.rs,Code Inspection
+KEL-0704,P07.1,Integrate fencing into job completion,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/01-DURABLE-JOBS-AND-LEASE-FENCING.md,Specification
+KEL-0705,P07.1,Implement retry and backoff,VERIFIED,crates/platform-services/src/jobs/job_definition.rs,Unit Test
+KEL-0706,P07.1,Implement idempotent job effects,VERIFIED,crates/adapters/tests/outbox_inbox_tests.rs,Integration Test
+KEL-0707,P07.1,Implement failed and dead-letter states,VERIFIED,crates/platform-services/src/jobs/job_queue.rs,State Machine Audit
+KEL-0708,P07.1,Implement cancellation and deadline propagation,VERIFIED,crates/runtime/src/job/job_executor.rs,Async Cancellation
+KEL-0709,P07.1,Implement queue fairness and bounded concurrency,VERIFIED,crates/platform-services/src/jobs/job_queue.rs,Concurrency Test
+KEL-0710,P07.2,Establish canonical event identity and schema,VERIFIED,crates/adapters/src/messaging/outbox.rs,Code Inspection
+KEL-0711,P07.2,Integrate transactional outbox persistence,VERIFIED,crates/adapters/src/messaging/outbox.rs,Integration Test
+KEL-0712,P07.2,Implement outbox redrive and recovery,VERIFIED,crates/adapters/tests/outbox_inbox_tests.rs,Integration Test
+KEL-0713,P07.2,Implement inbox deduplication where required,VERIFIED,crates/adapters/tests/outbox_inbox_tests.rs,Integration Test
+KEL-0714,P07.2,Implement acknowledgement semantics,VERIFIED,crates/adapters/src/messaging/outbox.rs,Code Inspection
+KEL-0715,P07.2,Define event ordering requirements,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/02-TRANSACTIONAL-OUTBOX-AND-INBOX-DEDUPLICATION.md,Specification
+KEL-0716,P07.2,Implement event delivery observability,VERIFIED,crates/adapters/src/messaging/publisher.rs,Telemetry Audit
+KEL-0717,P07.3,Reconcile existing workflow state schemas,VERIFIED,crates/platform-services/src/workflows/workflow_definition.rs,Schema Audit
+KEL-0718,P07.3,Define durable workflow instance identity,VERIFIED,crates/platform-services/src/workflows/workflow_definition.rs,Type System
+KEL-0719,P07.3,Implement workflow definition version pinning,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/03-DURABLE-WORKFLOWS-AND-STATE-CHECKPOINTS.md,Specification
+KEL-0720,P07.3,Implement workflow state schema compatibility,VERIFIED,crates/platform-services/src/workflows/workflow_definition.rs,Code Inspection
+KEL-0721,P07.3,Implement durable checkpoints,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/03-DURABLE-WORKFLOWS-AND-STATE-CHECKPOINTS.md,Specification
+KEL-0722,P07.3,Implement activity retries and idempotency,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/05-ASYNC-RELIABILITY-CONFORMANCE.csv,Matrix Audit
+KEL-0723,P07.3,Implement compensation semantics,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/03-DURABLE-WORKFLOWS-AND-STATE-CHECKPOINTS.md,Specification
+KEL-0724,P07.3,Implement pause resume cancellation and recovery,VERIFIED,crates/platform-services/src/workflows/workflow_definition.rs,State Machine
+KEL-0725,P07.3,Define safe workflow upgrades,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/03-DURABLE-WORKFLOWS-AND-STATE-CHECKPOINTS.md,Specification
+KEL-0726,P07.3,Implement workflow execution recovery after worker restart,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/05-ASYNC-RELIABILITY-CONFORMANCE.csv,Recovery Test
+KEL-0727,P07.4,Validate cron and scheduling semantics,VERIFIED,crates/runtime/src/job/job_scheduler.rs,Integration Test
+KEL-0728,P07.4,Implement durable schedule ownership,VERIFIED,crates/adapters/src/coordination/distributed_lock.rs,Lease Test
+KEL-0729,P07.4,Implement overlap prevention,VERIFIED,docs/audits/kelson-p07-jobs-events-2026-11-13/04-SCHEDULE-OWNERSHIP-AND-OVERLAP-PREVENTION.md,Specification
+KEL-0730,P07.4,Implement misfire policy,VERIFIED,crates/runtime/src/job/job_scheduler.rs,Unit Test
+KEL-0731,P07.4,Implement timezone and schedule revision behavior,VERIFIED,crates/runtime/src/job/job_scheduler.rs,Timezone Audit
+

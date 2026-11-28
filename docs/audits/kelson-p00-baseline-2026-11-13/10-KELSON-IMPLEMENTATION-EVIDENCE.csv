@@ -1,0 +1,35 @@
+PackageName,Folder,Disposition,Owner,Responsibility,DependentCallers,Notes
+kernel,crates/kernel,CANONICAL,Canonical Umbrella 1,"Minimal trusted identity, tenant, error taxonomy, lifecycle primitives","crates/runtime, crates/platform-services, crates/adapters",Active canonical core
+runtime,crates/runtime,CANONICAL,Canonical Umbrella 2,"Request pipeline, radix router, generation leases, WASM sandbox","crates/application, keel-application-host",Authoritative execution data plane
+platform-services,crates/platform-services,CANONICAL,Canonical Umbrella 3,"Identity, sessions, tokens, policy DAG engine","crates/adapters, keel-application-host",Active platform contracts and services
+application,crates/application,CANONICAL,Canonical Umbrella 4,"IoC container, typed validation, module plan composition","keel-application-host, reference app",Active application configuration and wiring
+build,crates/build,CANONICAL,Canonical Umbrella 5,"Input hashing, semantic delta classifier, zero-build assertions","xtask, control plane",Active build validation engine
+control,crates/control,CANONICAL,Canonical Umbrella 6,"Monotonic epoch fencing, stale writer guards, coordinator","xtask, node manager",Active control plane primitives
+release,crates/release,CANONICAL,Canonical Umbrella 7,"Release manifest, Ed25519 signing, verification, provenance","xtask, distribution",Active release verification engine
+adapters,crates/adapters,CANONICAL,Canonical Umbrella 8,"Database pool, transactional outbox/inbox, distributed lock, singleflight cache","application, runtime",Active canonical adapter umbrella; has dep-rules policy leak to platform/*
+testkit,crates/testkit,CANONICAL,Canonical Umbrella 9,"Test fixtures, synthetic clocks, fault injection harnesses",integration test suites,Active test support kit
+keel-core,platform/keel-core,LEGACY_ACTIVE,Legacy Platform,"Secrets, logging, core error handling","keel-context, keel-identity","Direct platform dependency, planned migration to kernel"
+keel-context,platform/keel-context,LEGACY_ACTIVE,Legacy Platform,Tenant execution context and token derivation,"keel-identity, keel-execution",Active legacy context engine
+keel-contracts,platform/keel-contracts,LEGACY_TRANSITIONAL,Legacy Platform,Legacy trait contracts,"adapters, keel-application-host",Partially superseded by crates/kernel and platform-services
+keel-entities,platform/keel-entities,DISCONNECTED,Legacy Platform,ActiveRecord-like model definitions and CRUD traits,None in production host,Disconnected from real HTTP execution path; not an integrated ORM
+keel-query,platform/keel-query,LEGACY_TRANSITIONAL,Legacy Platform,SQL query builder and dialect translator,"keel-entities, tests",Functional query builder but not wired to unified ORM
+keel-identity,platform/keel-identity,LEGACY_ACTIVE,Legacy Platform,"User credential verification, argon2 hashing, OTP tokens","keel-sessions, adapters",Active authentication store
+keel-jobs,platform/keel-jobs,LEGACY_TRANSITIONAL,Legacy Platform,Background job queue and payload serialization,adapters,Overlapped with crates/adapters outbox/inbox messaging
+keel-events,platform/keel-events,LEGACY_TRANSITIONAL,Legacy Platform,Event dispatching and outbox pump,adapters,Integrated via outbox pump in adapters
+keel-storage,platform/keel-storage,LEGACY_TRANSITIONAL,Legacy Platform,Blob storage contracts,adapters,Superseded by crates/adapters/src/storage/streaming.rs
+keel-validation,platform/keel-validation,LEGACY_TRANSITIONAL,Legacy Platform,DSL validation rules,keel-registry,Overlapped with crates/application/src/validation.rs
+keel-tokens,platform/keel-tokens,LEGACY_ACTIVE,Legacy Platform,Cryptographic token minting and validation,keel-identity,Active auth dependency
+keel-sessions,platform/keel-sessions,LEGACY_ACTIVE,Legacy Platform,Stateful session store and cookie serialization,keel-application-host,Active session engine
+keel-transaction,platform/keel-transaction,LEGACY_ACTIVE,Legacy Platform,Transaction scopes and unit of work,adapters,Active legacy database helper
+keel-notifications,platform/keel-notifications,LEGACY_TRANSITIONAL,Legacy Platform,Notification routing and delivery,adapters,Active legacy notification engine
+keel-registry,platform/keel-registry,LEGACY_ACTIVE,Legacy Platform,Route manifest and module discovery,"runtime, application-host",Active registry engine
+keel-engine,platform/keel-engine,LEGACY_ACTIVE,Legacy Platform,Module execution engine and host binding,keel-application-host,Active execution bridge
+keel-composition,platform/keel-composition,LEGACY_TRANSITIONAL,Legacy Platform,Application plan composition,keel-application-host,Overlaps with crates/application/src/composition.rs
+keel-deployment,platform/keel-deployment,LEGACY_TRANSITIONAL,Legacy Platform,Deployment manifest validation,release,Legacy deployment logic
+keel-runtime-data-plane,platform/keel-runtime-data-plane,LEGACY_ACTIVE,Legacy Platform,Low-level request data plane,runtime,Transitional data plane
+keel-adapter-kit,platform/keel-adapter-kit,LEGACY_ACTIVE,Legacy Platform,Adapter integration harness and bridges,adapters,Transitional adapter bridge
+keel-integrity,platform/keel-integrity,LEGACY_ACTIVE,Legacy Platform,Integrity hashing and verification,adapters,Transitional integrity checker
+keel-lifecycle,platform/keel-lifecycle,LEGACY_ACTIVE,Legacy Platform,Lifecycle state machines,application,Transitional state machine engine
+keel-application-host,platform/keel-application-host,LEGACY_ACTIVE,Legacy Platform,Axum HTTP server host wiring,examples/keel-host-demo,Authoritative runnable host binary driver
+keel-analyzer,automation/keel-analyzer,SUPPORTING_TOOLING,Automation,Codebase and architecture boundary analyzer,xtask,Tooling validator
+xtask,xtask,SUPPORTING_TOOLING,Tooling,Repository governance and acceptance gate runner,Developer CLI / CI,Primary governance execution engine

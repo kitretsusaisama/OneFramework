@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Book an appointment</title>
+</head>
+<body>
+  @vm
+  <main class="book-appointment">
+    <h1>Book an appointment</h1>
+    <p class="date">{{ vm.date }}</p>
+    <p class="booked">{{ vm.appointments_booked }}</p>
+
+    @guest<span class="guest">guest</span>@endguest
+
+    <!-- MVA-004/MVA-007: the command lane is for signed-in callers. A
+         command form ALWAYS carries the CSRF token, and a guest has no
+         session to mint one from — so the framework refuses an ungated
+         command directive on a guest page. The auth directive gates it
+         honestly: signed-in callers get the forms, guests get the
+         sign-in hint. -->
+    @auth
+    <!-- The command directive renders a CSRF-carrying form bound
+         to an operation the route graph declared. "book" is the POST
+         /api/v1/appointments command; the directive owns the endpoint and
+         the token. (Never name an at-directive inside an HTML comment —
+         the parser scans comments like any other text.) -->
+    @command("book", label="Quick book")
+
+    <!-- The real booking round-trip: a hand-written form that carries the
+         body fields the book operation's validation requires. The csrf
+         directive emits the hidden token input; the action is the declared
+         endpoint. -->
+    <form method="POST" action="/api/v1/appointments" class="book-form">
+      @csrf
+      <label>Patient <input name="patient" type="text"></label>
+      <label>Slot <input name="slot" type="text"></label>
+      <button type="submit">Book</button>
+    </form>
+    @else
+    <p class="sign-in">Sign in to book an appointment.</p>
+    @endauth
+  </main>
+</body>
+</html>

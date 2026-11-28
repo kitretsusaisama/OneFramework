@@ -1,0 +1,100 @@
+[package]
+name = "adapters"
+description = "Kelson infrastructure adapters: database, message broker, object storage, telemetry, and external integrations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "adapters"
+
+[features]
+default = []
+identity = ["dep:keel-identity"]
+postgres = [
+    "dep:sqlx",
+    "dep:keel-elevation",
+    "dep:keel-context",
+    "dep:keel-contracts",
+    "dep:keel-execution",
+    "dep:keel-transaction",
+    "dep:keel-event",
+    "dep:keel-models",
+    "dep:keel-query",
+    "dep:keel-jobs",
+    "dep:keel-tokens",
+    "dep:keel-session",
+    "dep:keel-identity",
+    "dep:keel-integrity",
+    "dep:keel-notifications",
+    "dep:keel-caching",
+    "dep:keel-storage",
+]
+mysql = [
+    "dep:sqlx",
+    "dep:keel-elevation",
+    "dep:keel-context",
+    "dep:keel-contracts",
+    "dep:keel-execution",
+    "dep:keel-transaction",
+    "dep:keel-event",
+    "dep:keel-models",
+    "dep:keel-query",
+    "dep:keel-jobs",
+    "dep:keel-tokens",
+    "dep:keel-session",
+    "dep:keel-identity",
+    "dep:keel-integrity",
+    "dep:keel-notifications",
+    "dep:keel-caching",
+    "dep:keel-storage",
+]
+redis = ["dep:redis"]
+# KF23 encrypted-artifact key-agent persistence adapters. The stable persistence
+# ports live in keel-contracts; mTLS and key-agent orchestration stay in runtime-control.
+kf23-key-agent-postgres = ["postgres"]
+kf23-key-agent-mysql = ["mysql"]
+
+[dependencies]
+kernel = { workspace = true }
+platform-services = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+sqlx = { workspace = true, optional = true }
+redis = { workspace = true, optional = true }
+keel-foundation = { workspace = true }
+keel-scheduling = { workspace = true }
+keel-elevation = { workspace = true, optional = true }
+keel-adapter-kit = { workspace = true }
+keel-context = { workspace = true, optional = true }
+keel-contracts = { workspace = true, optional = true }
+keel-execution = { workspace = true, optional = true }
+keel-transaction = { workspace = true, optional = true }
+keel-event = { workspace = true, optional = true }
+keel-models = { workspace = true, optional = true }
+keel-query = { workspace = true, optional = true }
+keel-jobs = { workspace = true, optional = true }
+keel-tokens = { workspace = true, optional = true }
+keel-session = { workspace = true, optional = true }
+keel-identity = { workspace = true, optional = true }
+keel-integrity = { workspace = true, optional = true }
+keel-notifications = { workspace = true, optional = true }
+keel-caching = { workspace = true, optional = true, features = ["tenant-ports"] }
+keel-storage = { workspace = true, optional = true, features = ["tenant-ports"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,28 @@
+[package]
+name = "keel-contract"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+publish = false
+description = "The module seam's data contract: argument shapes, the reply envelope, and the one dispatcher both sides of the WASM import world agree on (ADR 0020)."
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-identity = { workspace = true }
+keel-models = { workspace = true }
+keel-tokens = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_module_contract"
+# P1.2.5: crate tests re-enabled for ABI/envelope smoke checks.
+
+[lints]
+workspace = true

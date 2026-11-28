@@ -1,0 +1,39 @@
+{
+  "increment": "CONT-05-02",
+  "not_run": {
+    "application_resource_adapter_fencing": "APPLICATION_ADAPTER_INTEGRATION_REQUIRED",
+    "keel_host_worker_composition": "NOT_INTEGRATED",
+    "multi_process_lease_turnover": "NOT_RUN",
+    "mysql_resource_fence_integration": "ENDPOINT_UNAVAILABLE",
+    "postgres_resource_fence_integration": "ENDPOINT_UNAVAILABLE",
+    "process_crash_during_external_compensation": "NOT_RUN",
+    "provider_idempotency_lost_response": "NOT_RUN",
+    "rust_build": "TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy_tokio_unit_tests": "TOOLCHAIN_UNAVAILABLE",
+    "saga_final_state_transition_after_all_compensations": "NOT_IMPLEMENTED_IN_THIS_INCREMENT"
+  },
+  "phase": "KF06",
+  "production_acceptance": "BLOCKED",
+  "python_regression": {
+    "failed": 0,
+    "passed": 87,
+    "total": 87
+  },
+  "source_checks": {
+    "failed": 0,
+    "passed": 375,
+    "total": 375
+  },
+  "status": "SOURCE_REGRESSION_PASS_RUNTIME_NOT_RUN",
+  "suite_breakdown": {
+    "KF04_outbox": 66,
+    "KF06_CONT01": 33,
+    "KF06_CONT02": 54,
+    "KF06_CONT03": 55,
+    "KF06_CONT04_01": 43,
+    "KF06_CONT04_02": 27,
+    "KF06_CONT04_03": 39,
+    "KF06_CONT05_01": 27,
+    "KF06_CONT05_02": 31
+  }
+}

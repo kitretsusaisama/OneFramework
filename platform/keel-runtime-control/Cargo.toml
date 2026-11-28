@@ -1,0 +1,79 @@
+[package]
+name = "keel-runtime-control"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson runtime control plane: candidate validation, activation journal, rollout state (ADR 0028)."
+
+# ADR 0028/D-90: the control plane named by ADR 0022 §2. Class `application`
+# because it reads `keel-configuration` and `keel-registry` state and projects it
+# into the data plane's value types; the edge is strictly control -> data plane.
+[lib]
+name = "keel_runtime_control"
+
+[features]
+default = []
+# KDEF B4: the single-authority bridge to the canonical runtime serving plane.
+# Feature-gated so the default control crate stays free of the execution engine
+# (and its Wasmtime weight); only a host that serves requests through the
+# canonical plane enables it. application -> execution/foundation is class-legal.
+serving-bridge = ["dep:runtime", "dep:kernel", "dep:keel-contracts", "dep:keel-foundation", "dep:uuid", "fleet-management"]
+fleet-management = ["dep:keel-contracts", "dep:keel-foundation", "dep:uuid"]
+# Process-local Activator/ServingBridge is retired from default KF19 builds.
+# It remains available only for controlled legacy migration/test binaries.
+legacy-serving-bridge = ["serving-bridge"]
+# B4 live-serving proof: the bridge driving the canonical plane over a real TCP
+# socket. Adds only runtime's `http` feature (axum + tokio/net); the control ->
+# runtime edge is unchanged, so no new shipped dependency is introduced.
+serving-bridge-http = ["legacy-serving-bridge", "runtime/http", "dep:reqwest"]
+# KF20: challenge-bound serving-host trust enforcement using the reviewed Ed25519 trust root.
+fleet-trust-enforcement = ["fleet-management", "dep:keel-integrity", "dep:sha2"]
+# KF21 native-evidence broker: strict provider evidence orchestration plus remote KMS/HSM signing port.
+fleet-attestation-broker = ["fleet-trust-enforcement", "dep:tokio"]
+# KF22: TPM 2.0 quote verification through a digest-pinned tpm2-tools executable.
+fleet-attestation-tpm2 = ["fleet-attestation-broker", "dep:base64", "dep:sha1"]
+# KF23: attestation-gated decryption for immutable, signed encrypted artifacts.
+encrypted-artifacts = ["fleet-attestation-tpm2", "dep:base64", "dep:reqwest", "dep:zeroize"]
+# KF23: mandatory-mTLS HTTP/1.1 listener for the protected key-agent service.
+key-agent-server = ["encrypted-artifacts", "dep:bytes", "dep:http-body-util", "dep:hyper", "dep:hyper-util", "dep:rustls", "dep:tokio-rustls", "dep:tokio"]
+
+[dependencies]
+keel-runtime-data-plane = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+runtime = { workspace = true, optional = true }
+kernel = { workspace = true, optional = true }
+keel-contracts = { workspace = true, optional = true }
+keel-foundation = { workspace = true, optional = true }
+uuid = { workspace = true, optional = true }
+keel-integrity = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["net", "io-util"], optional = true }
+base64 = { workspace = true, optional = true }
+sha1 = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+zeroize = { workspace = true, optional = true }
+bytes = { version = "=1.12.1", optional = true }
+http-body-util = { version = "=0.1.5", optional = true }
+hyper = { version = "=1.12.0", features = ["server", "http1"], optional = true }
+hyper-util = { version = "=0.1.21", features = ["tokio"], optional = true }
+rustls = { version = "=0.23.46", optional = true }
+tokio-rustls = { version = "=0.26.6", optional = true }
+
+# Tokio is an optional production dependency for KF21's broker-enforced async
+# deadlines and bounded concurrency. Reqwest is feature-gated for the KF23 mTLS
+# key-agent client and the live-socket ServingBridge qualification.
+[dev-dependencies]
+keel-foundation = { workspace = true }
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
+

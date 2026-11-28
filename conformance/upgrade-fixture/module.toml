@@ -1,0 +1,19 @@
+[module]
+name = "upgrade_fixture"
+api = 1
+version = "0.1.0"
+maturity = "L0"
+plane = "tenant"
+description = "SDK-006 upgrade fixture"
+
+[capabilities]
+ping = { profile = "READ" }
+
+[dependencies]
+contracts = []
+
+[[routes]]
+method = "GET"
+path = "/api/v1/upgrade_fixture/ping"
+operation = "ping"
+capability = "ping"

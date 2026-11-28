@@ -1,0 +1,41 @@
+[package]
+name = "platform-services"
+description = "Kelson platform services: tenancy, identity, authorization, configuration, routing, persistence, events, jobs, and workflows."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "platform_services"
+
+[features]
+default = []
+
+[dependencies]
+kernel = { workspace = true }
+keel-foundation = { workspace = true }
+keel-elevation = { workspace = true }
+keel-identity = { workspace = true }
+keel-contracts = { workspace = true }
+keel-context = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+toml = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+ring = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
+

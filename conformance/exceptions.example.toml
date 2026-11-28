@@ -1,0 +1,8 @@
+class = "<fault lane class>"   # keys tooling/keel-xtask/src/fault.rs LANES
+gate = "<ID>"                 # cross-refs acceptance-matrix.csv
+class-note = "optional"
+owner = "<§11.5 role>"        # who must close it
+expires = "YYYY-MM-DD"        # <= 90 days out; an expired BLOCKED demotes to FAIL
+rationale = "<why the environment refuses here>"
+compensating = "<what runs instead to carry the evidence>"
+scope = "<where the exception applies>"

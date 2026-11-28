@@ -1,0 +1,49 @@
+{
+  "checks": {
+    "failed": 0,
+    "passed": 27,
+    "results": {
+      "approval_and_timer_ledgers_remain_in_cont03": true,
+      "architecture_document_distinguishes_source_and_runtime": true,
+      "backlog_records_cont05_increment_and_remaining_gates": true,
+      "duplicate_start_is_event_digest_bound": true,
+      "execution_lease_is_verified_before_instance_lock": true,
+      "instance_state_and_run_generation_are_checked": true,
+      "only_intent_or_retryable_failure_can_start": true,
+      "outcome_commit_does_not_increment_attempt_counter": true,
+      "outcome_digest_binds_replay_payload": true,
+      "outcome_event_and_wakeup_are_atomic": true,
+      "outcome_requires_running_record": true,
+      "outcome_uses_same_lock_order_as_start": true,
+      "pending_and_reconciliation_results_are_bounded_and_ordered": true,
+      "pending_query_excludes_ambiguous_outcomes": true,
+      "pending_query_is_current_run_and_compensating_state_only": true,
+      "plan_rejects_duplicate_source_steps": true,
+      "reconciliation_query_includes_running_and_indeterminate": true,
+      "record_event_digest_is_backward_compatible": true,
+      "retry_wakeup_only_allowed_for_retryable_failure": true,
+      "reverse_ordinal_dependencies_are_enforced": true,
+      "runbook_has_reconciliation_do_not_replay_policy": true,
+      "running_transition_emits_atomic_event": true,
+      "running_transition_increments_attempt_before_call": true,
+      "start_commit_binds_scope_instance_and_lease": true,
+      "start_commit_contract_is_exported": true,
+      "store_uses_fenced_mark_running": true,
+      "unsafe_unleased_record_intent_port_removed": true
+    },
+    "total": 27
+  },
+  "increment": "CONT-05-01",
+  "phase": "KF06",
+  "runtime_gates": {
+    "approval_expiry_and_timer_sweeps": "PERSISTENCE_EXISTS_OPERATIONAL_POLICY_PENDING",
+    "mysql_compensation_race_tests": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "postgres_compensation_race_tests": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "process_crash_after_external_acceptance": "NOT_RUN",
+    "production_release_acceptance": "BLOCKED",
+    "resource_side_fencing": "HANDLER_CONTRACT_REQUIRED_IN_CONT05_02",
+    "rust_build": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy_unit_tests": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

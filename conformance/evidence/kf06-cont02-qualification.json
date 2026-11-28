@@ -1,0 +1,51 @@
+{
+  "cont01_regression_guard": {
+    "passed": 33,
+    "report": "conformance/evidence/kf06-cont01-source.json",
+    "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+    "total": 33
+  },
+  "contract_id": "KF06-CONT-02-QUALIFICATION-v1",
+  "increment": "CONT-02",
+  "infrastructure_validation": {
+    "docker_or_podman": "UNAVAILABLE",
+    "mysql_client_or_server": "UNAVAILABLE",
+    "postgresql_client_or_server": "UNAVAILABLE",
+    "redis_server": "UNAVAILABLE",
+    "status": "NOT_RUN"
+  },
+  "native_validation": {
+    "cargo": "UNAVAILABLE",
+    "clippy": "NOT_RUN",
+    "rust_unit_and_tokio_tests": "NOT_RUN",
+    "rustc": "UNAVAILABLE",
+    "rustfmt": "UNAVAILABLE",
+    "status": "NOT_RUN"
+  },
+  "non_claims": [
+    "No Rust compilation or native Rust test execution is claimed.",
+    "No live PostgreSQL/MySQL/Redis acceptance is claimed.",
+    "In-memory definition registry is not durable and does not survive process restart.",
+    "Source conformance does not establish transaction isolation, lease fencing or production correctness.",
+    "KF06 remains not production accepted."
+  ],
+  "phase": "KF-06",
+  "python_regression": {
+    "command": "python -m pytest scripts/tests -q",
+    "failed": 0,
+    "passed": 80,
+    "status": "PASSED"
+  },
+  "repository_blockers": [
+    "Root Cargo workspace declares crates/build, but crates/build/Cargo.toml is absent.",
+    "CONT-02 defines persistence ports and a process-local reference definition registry only; durable PostgreSQL/MySQL adapters are CONT-03.",
+    "Reusable cross-adapter conformance fixtures remain open until CONT-03 adapters exist."
+  ],
+  "source_conformance": {
+    "passed": 54,
+    "report": "conformance/evidence/kf06-cont02-source.json",
+    "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+    "total": 54
+  },
+  "status": "SOURCE_PASS_RUNTIME_NOT_RUN"
+}

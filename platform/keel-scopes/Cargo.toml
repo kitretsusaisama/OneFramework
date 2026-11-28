@@ -1,0 +1,26 @@
+[package]
+name = "keel-scopes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson security: scope graph + effective-scope computation."
+
+[lib]
+name = "keel_scope"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+serde = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

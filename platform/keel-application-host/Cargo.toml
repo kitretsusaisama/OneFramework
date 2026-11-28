@@ -1,0 +1,29 @@
+[package]
+name = "keel-application-host"
+description = "The public boot path: ApplicationHost::builder() over keel-lifecycle, the Application Plan carrier and the reserved host routes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["kelson", "framework", "host"]
+
+[lib]
+name = "keel_application_host"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-registry = { workspace = true }
+axum = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+tower = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

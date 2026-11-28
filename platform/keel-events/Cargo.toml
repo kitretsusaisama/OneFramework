@@ -1,0 +1,34 @@
+[package]
+name = "keel-events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson framework: event model + listener declarations + outbox contract."
+
+[lib]
+name = "keel_event"
+
+[dependencies]
+tracing = { workspace = true }
+keel-foundation = { workspace = true }
+keel-contracts = { workspace = true }
+# §5.2 idempotency keys: SHA-256 over canonical JSON via the registry’s
+# config_hash primitive (Async -> Application is matrix-legal).
+keel-registry = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

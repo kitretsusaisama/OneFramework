@@ -1,0 +1,22 @@
+CapabilityName,EcosystemLevel,OfficialOwner,Repository,License,CommercialStatus,MaintenanceStatus,PrimaryResponsibility,KELSONEquivalent
+Eloquent ORM & Query Builder,L1 - Core framework,Laravel LLC,laravel/framework,MIT,Free / Open Source,Active,"Relational database access, active record, migrations",crates/adapters/src/database + keel-query
+Artisan CLI & Console,L1 - Core framework,Laravel LLC,laravel/framework,MIT,Free / Open Source,Active,"Console command runner, generators, cron scheduler",tooling/keel-console
+Queue & Worker System,L1 - Core framework,Laravel LLC,laravel/framework,MIT,Free / Open Source,Active,"Async background jobs, retries, worker daemon",crates/adapters/src/messaging/outbox_inbox.rs
+Routing & Middleware Pipeline,L1 - Core framework,Laravel LLC,laravel/framework,MIT,Free / Open Source,Active,"Fast radix routing, pipeline middleware, request dispatch",crates/runtime/src/routing/radix_router.rs
+Blade Templating Engine,L1 - Core framework,Laravel LLC,laravel/framework,MIT,Free / Open Source,Active,Server-rendered HTML templates and components,platform/keel-views (Partial)
+Laravel Horizon,L2 - Official first-party package,Laravel LLC,laravel/horizon,MIT,Free / Open Source,Active,"Redis queue dashboard, metrics, worker autoscale",None (Missing)
+Laravel Octane,L2 - Official first-party package,Laravel LLC,laravel/octane,MIT,Free / Open Source,Active,High-performance application server (FrankenPHP / Swoole),Native Tokio / Hyper Host (Built-in KELSON)
+Laravel Sanctum,L2 - Official first-party package,Laravel LLC,laravel/sanctum,MIT,Free / Open Source,Active,Lightweight API token and SPA session authentication,crates/platform-services/src/identity.rs
+Laravel Passport,L2 - Official first-party package,Laravel LLC,laravel/passport,MIT,Free / Open Source,Active,Full OAuth2 server implementation,None (Missing)
+Laravel Cashier,L2 - Official first-party package,Laravel LLC,laravel/cashier-stripe,MIT,Free / Open Source,Active,Subscription billing management (Stripe / Paddle),None (Missing)
+Laravel Scout,L2 - Official first-party package,Laravel LLC,laravel/scout,MIT,Free / Open Source,Active,"Full-text search driver integration (Meilisearch, Algolia)",platform/keel-search (Orphaned)
+Laravel Reverb,L2 - Official first-party package,Laravel LLC,laravel/reverb,MIT,Free / Open Source,Active,High-speed native WebSocket server for broadcasting,platform/keel-realtime (Disconnected)
+Laravel Socialite,L2 - Official first-party package,Laravel LLC,laravel/socialite,MIT,Free / Open Source,Active,"OAuth social authentication (GitHub, Google, Facebook)",None (Missing)
+Laravel Pulse,L2 - Official first-party package,Laravel LLC,laravel/pulse,MIT,Free / Open Source,Active,Real-time application performance and health monitoring,None (Missing)
+Laravel Telescope,L2 - Official first-party package,Laravel LLC,laravel/telescope,MIT,Free / Open Source,Active,Local development debug assistant and query inspector,tooling/keel-analyzer (Partial)
+Laravel Pennant,L2 - Official first-party package,Laravel LLC,laravel/pennant,MIT,Free / Open Source,Active,Feature flags and A/B testing driver,platform/keel-feature-flags (Orphaned)
+Laravel Forge,L3 - Official managed/commercial product,Laravel LLC,Managed Cloud,Proprietary,Commercial SaaS,Active,Server provisioning and deployment automation,crates/control + crates/release
+Laravel Vapor,L3 - Official managed/commercial product,Laravel LLC,Managed Cloud,Proprietary,Commercial SaaS,Active,Serverless deployment platform on AWS Lambda,None (Missing)
+Laravel Cloud,L3 - Official managed/commercial product,Laravel LLC,Managed Cloud,Proprietary,Commercial SaaS,Active,Fully managed cloud infrastructure platform,None (Missing)
+Livewire,L4 - Third-party ecosystem,Caleb Porzio,livewire/livewire,MIT,Free / Open Source,Active,Full-stack reactive component framework for Laravel,None (WASM target planned)
+Inertia.js,L4 - Third-party ecosystem,Inertia.js Team,inertiajs/inertia-laravel,MIT,Free / Open Source,Active,"Modern monolith bridge for Vue, React and Svelte",None (Missing)

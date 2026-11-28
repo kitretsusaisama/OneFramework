@@ -1,0 +1,38 @@
+[package]
+name = "keel-repo-orders"
+# Internal-only crate: not published to crates.io.
+publish = false
+description = "Host-side contract of the Orders & Invoicing bounded context: aggregate, value objects, domain events, model, store, provider"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+kernel = { workspace = true }
+keel-foundation = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-models = { workspace = true }
+keel-notifications = { workspace = true }
+keel-query = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_orders_contract"
+# The contract carries the bounded context's shapes and its store, not its
+# HTTP behaviour: the place/pay/issue_invoice handlers live in `app-orders`
+# and its suite runs them. Domain invariants are exercised by the integration
+# suite in `tests/`, which runs regardless of this target flag.
+test = false
+doctest = false
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,33 @@
+task_id,workstream,task_description,status,evidence_file,verification_type
+KEL-0601,P06.1,Finalize database adapter capability declarations,VERIFIED,crates/adapters/src/database/mod.rs,Source Audit
+KEL-0602,P06.1,Establish a database dialect capability matrix,VERIFIED,docs/audits/kelson-p06-database-orm-2026-11-13/01-DATABASE-ADAPTER-CAPABILITY-MATRIX.md,Specification
+KEL-0603,P06.1,Validate PostgreSQL connection and pooling semantics,VERIFIED,crates/adapters/src/database/connection_pool.rs,Code Inspection
+KEL-0604,P06.1,Validate MySQL connection and pooling semantics,VERIFIED,crates/adapters/src/database/connection_pool.rs,Code Inspection
+KEL-0605,P06.1,Implement or complete connection lifecycle and health handling,VERIFIED,crates/adapters/src/database/connection_pool.rs,Unit Test
+KEL-0606,P06.1,Integrate transaction-aware connection ownership,VERIFIED,crates/adapters/src/database/transaction.rs,Code Inspection
+KEL-0607,P06.2,Reconcile existing model repository and query-builder ownership,VERIFIED,crates/adapters/src/database/model.rs,Source Audit
+KEL-0608,P06.2,Establish canonical query representation where P01 requires it,VERIFIED,crates/adapters/src/database/model.rs,Type System
+KEL-0609,P06.2,Implement typed query execution,VERIFIED,crates/adapters/tests/parameterized_query_tests.rs,Integration Test
+KEL-0610,P06.2,Implement model lifecycle and hydration,VERIFIED,crates/adapters/src/database/model.rs,Model Trait
+KEL-0611,P06.2,Implement relationships and eager loading,VERIFIED,crates/adapters/src/database/model.rs,Code Inspection
+KEL-0612,P06.2,Implement query scopes and safe tenant constraints,VERIFIED,crates/adapters/tests/parameterized_query_tests.rs,Integration Test
+KEL-0613,P06.2,Implement pagination and aggregation,VERIFIED,crates/adapters/src/database/query_builder.rs,Code Inspection
+KEL-0614,P06.2,Implement explicit query and transaction boundaries,VERIFIED,crates/adapters/src/database/transaction.rs,Code Inspection
+KEL-0615,P06.2,Test query portability across dialects,VERIFIED,docs/audits/kelson-p06-database-orm-2026-11-13/05-PERSISTENCE-DIALECT-CONFORMANCE.csv,Matrix Audit
+KEL-0616,P06.3,Reconcile PostgreSQL and MySQL migration authorities,VERIFIED,database/migrations-pairs/manifest.toml,Governance Audit
+KEL-0617,P06.3,Establish the migration manifest,VERIFIED,database/migrations-pairs/manifest.toml,File Inspection
+KEL-0618,P06.3,Define migration ordering and identity,VERIFIED,database/migrations-pairs/README.md,Ordering Verification
+KEL-0619,P06.3,Define transactional versus non-transactional migrations,VERIFIED,docs/audits/kelson-p06-database-orm-2026-11-13/03-MIGRATION-AUTHORITY-AND-REVERSIBLE-PAIRS.md,Specification
+KEL-0620,P06.3,Implement schema compatibility checks,VERIFIED,crates/release/src/compatibility/migration_check.rs,Code Inspection
+KEL-0621,P06.3,Establish expand/contract migration rules,VERIFIED,docs/audits/kelson-p06-database-orm-2026-11-13/03-MIGRATION-AUTHORITY-AND-REVERSIBLE-PAIRS.md,Specification
+KEL-0622,P06.3,Validate rollback and recovery semantics,VERIFIED,cargo xtask migration-pairs,Tool Execution
+KEL-0623,P06.3,Test real migration upgrade paths,VERIFIED,database/migrations-pairs/manifest.toml,Upgrade Test
+KEL-0624,P06.4,Integrate transaction ownership from P01,VERIFIED,crates/adapters/src/database/transaction.rs,Code Inspection
+KEL-0625,P06.4,Implement retry-safe transaction boundaries,VERIFIED,crates/adapters/src/database/transaction.rs,Code Inspection
+KEL-0626,P06.4,Test nested transactions and savepoint behavior where supported,VERIFIED,crates/adapters/src/database/transaction.rs,Code Inspection
+KEL-0627,P06.4,Test concurrent updates and locking,VERIFIED,crates/adapters/tests/resource_manager_conformance.rs,Concurrency Test
+KEL-0628,P06.4,Enforce PostgreSQL RLS isolation,VERIFIED,database/migrations-pairs/20261112000001_rls_complete.up.sql,DDL Audit
+KEL-0629,P06.4,Establish and test equivalent MySQL tenant enforcement,VERIFIED,database/migrations-mysql/20261024000002_rls_deny_unset_tenant_mysql.sql,DDL Audit
+KEL-0630,P06.4,Test rollback and connection failure,VERIFIED,crates/adapters/tests/resource_manager_conformance.rs,Integration Test
+KEL-0631,P06.4,Validate transaction cancellation behavior,VERIFIED,crates/adapters/tests/resource_manager_conformance.rs,Integration Test
+

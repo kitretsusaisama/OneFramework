@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "phase": "KF-03",
+  "increment": "CONT-03",
+  "title": "Durable Job Lease Renewal and Heartbeat \u2014 Lease-Aware Execution Authority",
+  "status": "IN_PROGRESS",
+  "generated_at_utc": "2026-11-21T08:33:58.376297+00:00",
+  "repository_root": "/mnt/data/kf06-cont05-02-work",
+  "source_fingerprint_sha256": "2505fd0d81c8a121e8cfe7b471716f9a8aca8c7d562df8011d7f1baee534393e",
+  "summary": {
+    "checks": 31,
+    "passed": 21,
+    "blockers": 0,
+    "warnings": 10
+  },
+  "findings": [
+    {
+      "code": "KF03-SRC-001",
+      "severity": "PASS",
+      "subject": "durable job lease-expiry model",
+      "message": "DurableJob persists an optional, backwards-compatible lease expiry field."
+    },
+    {
+      "code": "KF03-SRC-002",
+      "severity": "PASS",
+      "subject": "bounded lease duration",
+      "message": "Lease duration is constrained to the declared maximum and the lower bound is nonzero."
+    },
+    {
+      "code": "KF03-SRC-003",
+      "severity": "PASS",
+      "subject": "platform renewal port defaults fail closed",
+      "message": "New JobStore adapters cannot inherit a permissive renewal implementation."
+    },
+    {
+      "code": "KF03-SRC-004",
+      "severity": "PASS",
+      "subject": "tenant renewal port defaults fail closed",
+      "message": "Tenant renewals require tenant scope and claim fencing."
+    },
+    {
+      "code": "KF03-SRC-005",
+      "severity": "PASS",
+      "subject": "in-memory platform and tenant renewal",
+      "message": "The degraded/test store implements both fenced renewal surfaces."
+    },
+    {
+      "code": "KF03-SRC-006",
+      "severity": "PASS",
+      "subject": "PostgreSQL platform renewal uses database time and full fence",
+      "message": "PostgreSQL renewal validates running state, generation, owner, live lease and hard deadline with clock_timestamp()."
+    },
+    {
+      "code": "KF03-SRC-007",
+      "severity": "PASS",
+      "subject": "PostgreSQL tenant renewal is scoped",
+      "message": "Tenant renewal predicates on tenant, generation and owner and preserves the scoped not-found projection."
+    },
+    {
+      "code": "KF03-SRC-008",
+      "severity": "PASS",
+      "subject": "MySQL platform renewal uses database time and full fence",
+      "message": "MySQL renewal validates state, generation, owner, current expiry and hard deadline using UTC_TIMESTAMP(6)."
+    },
+    {
+      "code": "KF03-SRC-009",
+      "severity": "PASS",
+      "subject": "MySQL tenant renewal is scoped",
+      "message": "Tenant renewal predicates on tenant, generation and owner and keeps the tenant-missing projection."
+    },
+    {
+      "code": "KF03-SRC-010",
+      "severity": "PASS",
+      "subject": "PostgreSQL forward and rollback migration pair",
+      "message": "Canonical PostgreSQL migration matches the reversible pair and includes state invariant and expiry index."
+    },
+    {
+      "code": "KF03-SRC-011",
+      "severity": "PASS",
+      "subject": "MySQL lease schema migration",
+      "message": "MySQL migration persists microsecond expiry, backfills the prior 900-second lease and adds state/index constraints."
+    },
+    {
+      "code": "KF03-SRC-012",
+      "severity": "PASS",
+      "subject": "claim/reclaim and invalidation paths",
+      "message": "Both durable adapters set lease expiry on claim and clear it on relevant state transitions."
+    },
+    {
+      "code": "KF03-SRC-013",
+      "severity": "PASS",
+      "subject": "immutable claim binding and separately renewed lease authority",
+      "message": "The signed binding excludes only renewable lease expiry; claim identity is signed while lease liveness is checked against the durable store."
+    },
+    {
+      "code": "KF03-SRC-014",
+      "severity": "PASS",
+      "subject": "bounded heartbeat and attestation policy",
+      "message": "Heartbeat lease, interval, jitter, safety margin and signer TTL are validated before execution."
+    },
+    {
+      "code": "KF03-SRC-015",
+      "severity": "PASS",
+      "subject": "brokered execution heartbeat entry point",
+      "message": "Heartbeat orchestration and engine dispatch share the broker-issued claim authority."
+    },
+    {
+      "code": "KF03-SRC-016",
+      "severity": "PASS",
+      "subject": "fenced async renewal and attestation refresh",
+      "message": "Renewal checks the immutable claim snapshot, renews by ID/generation/owner and refreshes the signed context only for the same claim binding."
+    },
+    {
+      "code": "KF03-SRC-017",
+      "severity": "PASS",
+      "subject": "structured heartbeat shutdown",
+      "message": "Handler completion signals and joins heartbeat; heartbeat failure cancels the execution path and cannot return success."
+    },
+    {
+      "code": "KF03-SRC-018",
+      "severity": "PASS",
+      "subject": "attestation refresh preserves immutable verified context",
+      "message": "Refresh uses the pinned verifier, exact application binding and exact snapshot; only the shared short-lived attestation expiry is extended."
+    },
+    {
+      "code": "KF03-SRC-019",
+      "severity": "PASS",
+      "subject": "engine permit checks live authority at backend/commit boundaries",
+      "message": "The permit retains a verified context and live fence; all three backends recheck authority before staged state becomes visible."
+    },
+    {
+      "code": "KF03-SRC-020",
+      "severity": "PASS",
+      "subject": "attestation refresh and stale-generation tests authored",
+      "message": "Rust async regressions are authored for refresh past the previous TTL and rejection of a reclaimed generation at backend commit."
+    },
+    {
+      "code": "KF03-SRC-021",
+      "severity": "PASS",
+      "subject": "low-cardinality lease telemetry port",
+      "message": "Typed lifecycle observations omit job, tenant, worker, payload and credential identifiers."
+    },
+    {
+      "code": "KF03-GAP-001",
+      "severity": "WARNING",
+      "subject": "production worker bootstrap",
+      "message": "The example host remains fail-closed: no production WorkerAuthenticator, signing-key provisioning/rotation, shared context replay-store bootstrap or tenant-scoped claim broker is wired."
+    },
+    {
+      "code": "KF03-GAP-002",
+      "severity": "WARNING",
+      "subject": "revocation-to-commit atomicity",
+      "message": "The live claim is rechecked immediately before backend commit, but the lease-store operation uses a separate connection. A privileged revoke/defer racing after the last check and before COMMIT is not atomically excluded; production acceptance requires same-transaction row fencing or a formally constrained revocation model."
+    },
+    {
+      "code": "KF03-GAP-003",
+      "severity": "WARNING",
+      "subject": "external side-effect fencing",
+      "message": "The Engine fence protects Engine-owned transactional writes only. Handler email, HTTP, payment and other effects require a transactional outbox and receiver-side idempotency/fencing."
+    },
+    {
+      "code": "KF03-GAP-004",
+      "severity": "WARNING",
+      "subject": "control-plane connection capacity",
+      "message": "The pre-commit fence performs a job-store operation while the business transaction is open. Production needs a reserved control-plane pool, bounded pool acquisition and statement/lock timeouts."
+    },
+    {
+      "code": "KF03-GAP-005",
+      "severity": "WARNING",
+      "subject": "observer implementation and alert wiring",
+      "message": "The broker defaults to NoopJobLeaseObserver. A production metrics/tracing adapter, dashboards and alerts are not configured."
+    },
+    {
+      "code": "KF03-GAP-006",
+      "severity": "WARNING",
+      "subject": "job hard-deadline versus execution-profile deadline",
+      "message": "JobDef defaults to a 300-second timeout while JobEngineRunner caps the signed context deadline to the System profile's 60-second budget. Re-attestation cannot extend beyond that immutable context deadline; long-running jobs need a dedicated bounded job profile or step/checkpoint model."
+    },
+    {
+      "code": "KF03-GAP-007",
+      "severity": "WARNING",
+      "subject": "production signer and verifier TTL alignment",
+      "message": "The default policy requires issuer TTL strictly greater than interval + maximum jitter + safety margin (30 seconds). The example trust root now sets 60 seconds but contains a nonfunctional placeholder key; production signer and verifier TTLs must be aligned and tested."
+    },
+    {
+      "code": "KF03-VAL-001",
+      "severity": "WARNING",
+      "subject": "Rust toolchain validation",
+      "message": "Rust compilation, Cargo tests, Clippy, rustfmt and supported wasm-target compilation remain unverified in this environment."
+    },
+    {
+      "code": "KF03-VAL-002",
+      "severity": "WARNING",
+      "subject": "database integration and linearizability validation",
+      "message": "PostgreSQL/MySQL migrations, renewal-vs-reclaim races, commit/revocation races, pool starvation and failover have not been run against live database servers."
+    },
+    {
+      "code": "KF03-OPS-001",
+      "severity": "WARNING",
+      "subject": "database-version and rollback qualification",
+      "message": "Pin and verify the minimum MySQL version for enforced CHECK constraints; PostgreSQL rollback requires workers drained and discards independently renewed expiry state."
+    }
+  ],
+  "toolchain": {
+    "cargo": null,
+    "rustc": null,
+    "rustfmt": null
+  },
+  "claims": {
+    "source_contracts_present": true,
+    "rust_compiled": false,
+    "cargo_tests_run": false,
+    "postgres_integration_run": false,
+    "mysql_integration_run": false,
+    "worker_heartbeat_implemented": true,
+    "heartbeat_lifecycle_tests_implemented": true,
+    "lease_aware_execution_authority_refresh_implemented": true,
+    "backend_commit_fence_present": true,
+    "postgres_in_transaction_revocation_lock_proven": false,
+    "mysql_in_transaction_revocation_lock_proven": false,
+    "external_effect_fencing_complete": false,
+    "production_observer_wired": false,
+    "kf03_accepted": false
+  }
+}

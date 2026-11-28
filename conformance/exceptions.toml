@@ -1,0 +1,25 @@
+# W9 exception register — the owner + expiry behind every BLOCKED gate.
+#
+# A lane `cargo xtask fault` cannot attempt because the *environment* refuses it
+# (a required service is not offered here) reports BLOCKED, not FAIL and not
+# silently-skipped. Each entry names who owns closing it and by when.
+#
+# Rules enforced downstream (xtask validation, later W9 step):
+#   - `owner` is a role from the §11.5 role enum (the register's Owner role column).
+#   - `expires` is ISO `YYYY-MM-DD`, at most 90 days out from being recorded.
+#   - an expired BLOCKED auto-demotes to FAIL on the next run (see fault.rs).
+#   - `class` keys the `cargo xtask fault` lane class (fault.rs LANES).
+#   - `gate` cross-references the canonical `acceptance-matrix.csv` Gate ID.
+#
+# This register is advisory metadata at load time: a refused lane with NO entry
+# still reports BLOCKED with owner `unassigned` and never expires silently — so
+# the absence of a row is visible, not a pass.
+
+[[exception]]
+class = "persistence"
+gate = "DATA-001"
+owner = "DB/platform-infra"
+expires = "2027-01-15"
+rationale = "No Docker on the authoring host and PostgreSQL is unavailable locally (init 0xC0000142); the pg-http lane cannot be attempted here."
+compensating = "The postgres/mysql matrices run in CI (webproj/.github/workflows/keel.yml); the containerised lane is the real evidence source."
+scope = "local-authoring-host"

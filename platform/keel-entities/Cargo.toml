@@ -1,0 +1,33 @@
+[package]
+name = "keel-entities"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson framework: data model + relationship contracts (blueprint L15/L16)."
+
+[lib]
+name = "keel_models"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-identity = { workspace = true }
+keel-query = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+async-trait = "0.1.68"
+
+[dev-dependencies]
+# Real AES-GCM proof for the `encrypted` cast (Data -> Security edge, cycle-free).
+keel-tokens = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

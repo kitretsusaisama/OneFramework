@@ -1,0 +1,48 @@
+[package]
+name = "keel-testkit"
+description = "Kelson testkit v1: TestApp harness, fakes, time control, factory primitives (item 28, L58)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
+[lib]
+name = "keel_testkit"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-registry = { workspace = true }
+keel-application-host = { workspace = true }
+keel-execution = { workspace = true }
+keel-jobs = { workspace = true }
+keel-event = { workspace = true }
+keel-storage = { workspace = true }
+keel-search = { workspace = true }
+keel-caching = { workspace = true }
+keel-http = { workspace = true }
+keel-http-client = { workspace = true }
+keel-models = { workspace = true }
+keel-notifications = { workspace = true }
+keel-scheduling = { workspace = true }
+keel-session = { workspace = true }
+keel-views = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

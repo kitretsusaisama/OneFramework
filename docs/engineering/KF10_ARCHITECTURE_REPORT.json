@@ -1,0 +1,1576 @@
+{
+  "evidence_policy": {
+    "cargo_compile_or_runtime_claims_made": false,
+    "class_matrix_authority": "automation/keel-analyzer/src/lib.rs; not duplicated by this preflight",
+    "historical_csv_is_not_current_runtime_proof": true,
+    "source_of_truth": [
+      "Cargo.toml member manifests",
+      "deps-policy.toml",
+      "current source files"
+    ],
+    "unassigned_owners_are_not_treated_as_approved": true
+  },
+  "facts": {
+    "accountable_owner_coverage": 0.0,
+    "approved_canonicality_coverage": 0.0,
+    "architecture_policy_status": "DRAFT_NOT_RATIFIED",
+    "cargo_available": false,
+    "class_matrix_authority": "automation/keel-analyzer/src/lib.rs",
+    "dependency_cycle_count": 0,
+    "dependency_edge_count": 689,
+    "external_dependency_edge_count": 359,
+    "finding_disposition_count": 7,
+    "historical_findings_decided": 0,
+    "internal_dependency_edge_count": 330,
+    "missing_member_manifests": [
+      "crates/build"
+    ],
+    "package_registry_count": 79,
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "policy_entry_count": 79,
+    "present_member_manifests": 78,
+    "python_version": "3.13.5",
+    "rustc_available": false,
+    "transitional_exception_count": 16,
+    "transitional_exceptions_approved": 0,
+    "unclassified_source_manifests": [],
+    "unreviewed_external_dependency_count": 3,
+    "unreviewed_internal_dependency_count": 3,
+    "workspace_exclude_count": 20,
+    "workspace_member_count": 79
+  },
+  "findings": [
+    {
+      "actual": "not listed",
+      "code": "KF01-DEPENDENCY-EDGE-UNREVIEWED",
+      "expected": "listed in allow.platform",
+      "message": "Shipped internal dependency `platform-services` is not declared in this package's deps-policy allowlist.",
+      "severity": "BLOCKER",
+      "subject": "keel-host-demo->platform-services"
+    },
+    {
+      "actual": "not listed",
+      "code": "KF01-DEPENDENCY-EDGE-UNREVIEWED",
+      "expected": "listed in allow.platform",
+      "message": "Shipped internal dependency `platform-services` is not declared in this package's deps-policy allowlist.",
+      "severity": "BLOCKER",
+      "subject": "keel-host-worker->platform-services"
+    },
+    {
+      "actual": "not listed",
+      "code": "KF01-DEPENDENCY-EDGE-UNREVIEWED",
+      "expected": "listed in allow.platform",
+      "message": "Shipped internal dependency `keel-identity` is not declared in this package's deps-policy allowlist.",
+      "severity": "BLOCKER",
+      "subject": "keel-policies->keel-identity"
+    },
+    {
+      "actual": "missing",
+      "code": "KF01-DEPENDENCY-TARGET-MISSING",
+      "expected": "crates/build",
+      "message": "Local dependency target is missing: crates/build.",
+      "severity": "BLOCKER",
+      "subject": "xtask:build"
+    },
+    {
+      "actual": "not listed",
+      "code": "KF01-EXTERNAL-DEPENDENCY-UNREVIEWED",
+      "expected": "listed in allow.externals",
+      "message": "Shipped external dependency `serde_json` is not declared in this package's deps-policy allowlist.",
+      "severity": "BLOCKER",
+      "subject": "keel-identity->serde_json"
+    },
+    {
+      "actual": "not listed",
+      "code": "KF01-EXTERNAL-DEPENDENCY-UNREVIEWED",
+      "expected": "listed in allow.externals",
+      "message": "Shipped external dependency `tokio` is not declared in this package's deps-policy allowlist.",
+      "severity": "BLOCKER",
+      "subject": "keel-jobs->tokio"
+    },
+    {
+      "actual": "not listed",
+      "code": "KF01-EXTERNAL-DEPENDENCY-UNREVIEWED",
+      "expected": "listed in allow.externals",
+      "message": "Shipped external dependency `uuid` is not declared in this package's deps-policy allowlist.",
+      "severity": "BLOCKER",
+      "subject": "keel-scheduler->uuid"
+    },
+    {
+      "actual": null,
+      "code": "KF01-MEMBER-SOURCE-MISSING",
+      "expected": null,
+      "message": "Workspace member has no source Cargo.toml; ownership cannot be finalized.",
+      "severity": "BLOCKER",
+      "subject": "crates/build"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "adapters"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "application"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "build"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "control"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-adapter-kit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-agents"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-analyzer"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-application-host"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-arch-validation"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-audit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-buffer"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-cache"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-client"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-codegen"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-command"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-composition"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-configuration"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-console"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-context"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-contract"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-contracts"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-core"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-deployment"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-elevation"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-engine"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-entities"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-events"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-export"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-feature-flags"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-host-demo"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-host-worker"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-http"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-http-client"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-identity"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-integrity"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-jobs"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-lifecycle"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-logging"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-mcp"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-metrics"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-module-marker"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-notifications"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-ownership"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-pipeline"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-policies"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-query"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-realtime"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-registry"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-repo-appointments"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-repo-consents"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-repo-oauth2"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-repo-orders"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-runtime-control"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-runtime-data-plane"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-scheduler"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-scopes"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-sdk"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-search"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-sessions"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-storage"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-telemetry"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-templates"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-tenancy"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-testkit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-tokens"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-tools"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-tracing"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-transaction"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-validation"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-views"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "keel-wasm"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "kelson-cli"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "kernel"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "platform-services"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "release"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "runtime"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "testkit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-CANONICALITY-UNASSESSED",
+      "expected": null,
+      "message": "Canonical/facade/adapter/bridge disposition has not been approved.",
+      "severity": "WARNING",
+      "subject": "xtask"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-001"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-002"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-003"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-004"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-005"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-006"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-007"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-008"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-009"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-010"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-011"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-012"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-013"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-014"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-015"
+    },
+    {
+      "actual": null,
+      "code": "KF01-EXCEPTION-APPROVAL-PENDING",
+      "expected": null,
+      "message": "Transitional edge is recorded but is not owner-approved.",
+      "severity": "WARNING",
+      "subject": "KF01-EXC-016"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "DISC-01"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "DISC-02"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "DUP-01"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "DUP-02"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "DUP-03"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "LEAK-01"
+    },
+    {
+      "actual": null,
+      "code": "KF01-FINDING-DECISION-PENDING",
+      "expected": null,
+      "message": "Historical finding has a proposal but no approved architecture-board decision.",
+      "severity": "WARNING",
+      "subject": "ORPH-01"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "adapters"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "application"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "build"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "control"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-adapter-kit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-agents"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-analyzer"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-application-host"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-arch-validation"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-audit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-buffer"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-cache"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-client"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-codegen"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-command"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-composition"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-configuration"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-console"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-context"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-contract"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-contracts"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-core"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-deployment"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-elevation"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-engine"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-entities"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-events"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-export"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-feature-flags"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-host-demo"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-host-worker"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-http"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-http-client"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-identity"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-integrity"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-jobs"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-lifecycle"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-logging"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-mcp"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-metrics"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-module-marker"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-notifications"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-ownership"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-pipeline"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-policies"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-query"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-realtime"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-registry"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-repo-appointments"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-repo-consents"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-repo-oauth2"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-repo-orders"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-runtime-control"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-runtime-data-plane"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-scheduler"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-scopes"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-sdk"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-search"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-sessions"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-storage"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-telemetry"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-templates"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-tenancy"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-testkit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-tokens"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-tools"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-tracing"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-transaction"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-validation"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-views"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "keel-wasm"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "kelson-cli"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "kernel"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "platform-services"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "release"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "runtime"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "testkit"
+    },
+    {
+      "actual": null,
+      "code": "KF01-OWNER-UNASSIGNED",
+      "expected": null,
+      "message": "No accountable package owner has been explicitly assigned.",
+      "severity": "WARNING",
+      "subject": "xtask"
+    }
+  ],
+  "generated_at_utc": "2026-11-22T18:36:55.161272+00:00",
+  "phase": "KF-01",
+  "repository_root": "/mnt/data/kf10-current/kf10-work",
+  "schema_version": 1,
+  "source_fingerprint_sha256": "16fa18f6123321e3768696c029c4ce23ed37225f20e1ce02037e69fc311460b1",
+  "status": "BLOCKED",
+  "summary": {
+    "actual_package_manifests": 78,
+    "blockers": 8,
+    "dependency_edges": 689,
+    "package_registry_rows": 79,
+    "warnings": 181
+  },
+  "title": "Architecture Constitution, Package Ownership and Dependency Governance",
+  "warning_counts": {
+    "KF01-CANONICALITY-UNASSESSED": 79,
+    "KF01-EXCEPTION-APPROVAL-PENDING": 16,
+    "KF01-FINDING-DECISION-PENDING": 7,
+    "KF01-OWNER-UNASSIGNED": 79
+  }
+}

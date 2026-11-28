@@ -1,0 +1,18 @@
+{
+  "acceptance": "AI generated authoring passes the same gates as hand-written and no bypass path exists",
+  "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
+  "evidence_required": "Generated-app gate report",
+  "gate": "SDK-008",
+  "gate_def_sha256": "c492aa4133f7dfa6412905c5d211ffb75a3bbd093c954fb32d5b01a2373cb05e",
+  "git_commit": "924f96b984fcc0a6330f8dd81f287d0126dc3200",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "method": "Generated-app fixture",
+  "outcome": "PASS",
+  "report": "conformance/ai-gate.md",
+  "report_sha256": "465cb828b60fbeb9206b5c66477d9b8683974f3c2456ace5f69a5de41656c3de",
+  "row_status": "PASSED",
+  "schema": "keel-evidence/1",
+  "timestamp": "2026-11-16T14:21:46.1508246Z",
+  "tool": "xtask 0.1.0"
+}

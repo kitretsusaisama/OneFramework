@@ -1,0 +1,31 @@
+[package]
+name = "keel-notifications"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson framework: notification ports — SMS / mail / push."
+
+[lib]
+name = "keel_notifications"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-storage = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

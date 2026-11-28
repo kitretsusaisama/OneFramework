@@ -1,0 +1,104 @@
+name: KF22 TPM 2.0 Root-of-Trust Qualification
+
+on:
+  pull_request:
+    paths:
+      - 'platform/keel-contracts/**'
+      - 'platform/keel-runtime-control/**'
+      - 'platform/keel-integrity/**'
+      - 'trust/**'
+      - 'scripts/kf2*'
+      - 'docs/architecture/KF22-*'
+      - 'docs/operations/KF22-*'
+      - '.github/workflows/kf22-tpm2-qualification.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  push:
+    branches: [main]
+    paths:
+      - 'platform/keel-contracts/**'
+      - 'platform/keel-runtime-control/**'
+      - 'platform/keel-integrity/**'
+      - 'trust/**'
+      - 'scripts/kf2*'
+      - '.github/workflows/kf22-tpm2-qualification.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kf22-tpm2-qualification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-contracts:
+    name: Source contracts and predecessor invariants
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install enrollment test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.4
+      - name: KF22 TPM source guard
+        run: python scripts/kf22_source_guard.py
+      - name: KF21 provenance guard
+        run: python scripts/kf21_source_guard.py
+      - name: KF20 trust guard
+        run: python scripts/kf20_source_guard.py
+      - name: KF19 fleet guard
+        run: python scripts/kf19_source_guard.py
+      - name: KF18 serving activation guard
+        run: python scripts/kf18_source_guard.py
+      - name: Python syntax checks
+        run: python -m py_compile scripts/kf22_source_guard.py scripts/kf22_tpm2_qualifying_data.py scripts/kf22_tpm2_identity_digest.py scripts/kf22_tpm2_ek_enroll.py scripts/test_kf22_tpm2_ek_enroll.py
+      - name: EK enrollment unit tests
+        run: python -m unittest discover -s scripts -p 'test_kf22_tpm2_ek_enroll.py' -v
+      - name: Shell syntax checks
+        run: bash -n scripts/kf22_tpm2_swtpm_qualification.sh scripts/kf22_tpm2_ek_swtpm_qualification.sh
+      - name: Qualifying-data fixed vector
+        run: |
+          actual="$(python scripts/kf22_tpm2_qualifying_data.py \
+            --authority-key authority-22 --node-id node-22 --identity-epoch 9 \
+            --challenge-nonce abababababababababababababababab \
+            --serving-key-id serving-key \
+            --serving-public-key-sha256 cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd \
+            --boot-session-id 12121212121212121212121212121212 \
+            --issued-at-unix-ms 1800000000000)"
+          test "$actual" = "a78d5b82058706f85ae630467c101cc6215ad5a80779733aa26ae08508b7ae43"
+
+  native-rust-and-swtpm:
+    name: Native Rust and software TPM qualification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install TPM userspace tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y swtpm swtpm-tools tpm2-tools
+      - name: Set up Python enrollment dependencies
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install enrollment test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.4
+      - name: Rust format
+        run: cargo fmt --all -- --check
+      - name: Compile TPM provider and all targets
+        run: cargo check --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets
+      - name: Unit and integration-test compilation
+        run: cargo test --locked -p keel-runtime-control --features fleet-attestation-tpm2
+      - name: Clippy TPM provider
+        run: cargo clippy --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets -- -D warnings
+      - name: End-to-end software TPM quote qualification
+        run: scripts/kf22_tpm2_swtpm_qualification.sh
+      - name: EK certificate and ActivateCredential software TPM qualification
+        run: scripts/kf22_tpm2_ek_swtpm_qualification.sh

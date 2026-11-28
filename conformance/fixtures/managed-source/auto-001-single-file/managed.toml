@@ -1,0 +1,5 @@
+# The W12 spike app shape. This names the user file and its injected service;
+# it is not route registration (module.toml owns that).
+[managed]
+source = "src/app.rs"
+service = "GreetingService"

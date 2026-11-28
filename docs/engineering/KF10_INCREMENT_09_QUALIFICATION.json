@@ -1,0 +1,123 @@
+{
+  "schema": "kelson.kf10.increment-09-qualification.v1",
+  "phase": "KF10",
+  "increment": "KF10.09",
+  "status": "CANDIDATE_NOT_ACCEPTED",
+  "source_root": "kf10-work",
+  "evidence": {
+    "kf10_static_guard": {
+      "status": "PASS",
+      "passed": 80,
+      "failed": 0,
+      "total": 80,
+      "scope": "Python static source-contract inspection only; includes direct file-transfer route and multipart fail-closed assertions"
+    },
+    "python_regression_suite": {
+      "status": "PASS",
+      "passed": 166,
+      "failed": 0,
+      "command": "python -m pytest scripts/tests -q"
+    },
+    "toml_parse": {
+      "status": "PASS",
+      "passed": 6,
+      "total": 6,
+      "files": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/adapters/Cargo.toml",
+        "deps-policy.toml",
+        "examples/keel-host-demo/Cargo.toml",
+        "database/tenant-migrations-mysql/manifest.toml"
+      ]
+    },
+    "kf00": {
+      "status": "BLOCKED",
+      "blockers": 4,
+      "warnings": 3,
+      "primary_cause": "crates/build source manifest missing"
+    },
+    "kf01": {
+      "status": "BLOCKED",
+      "blockers": 2,
+      "warnings": 181,
+      "primary_cause": "crates/build source manifest/target missing",
+      "new_dependency_edges_allowlisted": [
+        "adapters->keel-caching",
+        "adapters->keel-storage"
+      ]
+    },
+    "rust": {
+      "status": "NOT_RUN",
+      "reason": "cargo, rustc and rustfmt are unavailable in the execution environment"
+    },
+    "live_databases": {
+      "status": "NOT_RUN",
+      "reason": "mysql and psql clients/services are unavailable in the execution environment"
+    }
+  },
+  "implemented": [
+    "Verified-context MySQL tenant pool, model store, read-model store and transaction handles",
+    "Tenant queue fa\u00e7ade with operation-specific enqueue/worker capabilities and principal-derived worker identity",
+    "VerifiedTenantCacheResolver and VerifiedTenantCacheHandle using TenantCacheShard",
+    "VerifiedTenantStorageResolver and VerifiedTenantStorageHandle using TenantStorageShard",
+    "Host provider registration for cache and storage resolvers",
+    "Adapter dependency-policy allowlisting for keel-caching and keel-storage",
+    "KF10 source guard extended to validate cache/storage resolver boundaries",
+    "Tenant-plane graph downloads now fail closed before dereferencing platform StoragePort; platform-plane downloads remain available",
+    "Tenant upload route no longer touches DiskRegistry/physical StoragePort and returns NOT_IMPLEMENTED until verified tenant ingress is wired",
+    "HTTP maps ERR_NOT_IMPLEMENTED to 501 and has a Rust regression assertion authored",
+    "Tenant-plane graph multipart is rejected before request body buffering; platform-only compatibility path remains available"
+  ],
+  "critical_open_gaps": [
+    {
+      "severity": "P0",
+      "id": "HTTP_CONTEXT_ATTESTATION",
+      "evidence": "examples/keel-host-demo/src/graph_routes.rs constructs a builder-issued ExecutionContext and calls deprecated raw CommandBus::dispatch; verified dispatch is not wired, so tenant storage resolvers cannot safely be consumed from HTTP ingress."
+    },
+    {
+      "severity": "P0",
+      "id": "TENANT_FILE_TRANSFER_DISABLED",
+      "evidence": "Tenant-plane graph download, dedicated upload and graph multipart now fail closed with HTTP 501 before physical storage access/body buffering. Functional tenant file transfer remains disabled pending verified HTTP ingress, context-bound storage resolver and durable quota/cleanup."
+    },
+    {
+      "severity": "P0",
+      "id": "MODEL_READMODEL_CONSUMER_MIGRATION",
+      "evidence": "Host publishes the MySQL tenant pool resolver, but tenant application model/read-model consumers have not adopted the bound stores"
+    },
+    {
+      "severity": "P0",
+      "id": "WORKER_TRUST_BOOTSTRAP",
+      "evidence": "examples/keel-host-worker disables execution until authenticated JobClaimBroker bootstrap is configured; the registered tenant queue resolver is not consumed"
+    },
+    {
+      "severity": "P0",
+      "id": "CACHE_STORAGE_CONSUMER_MIGRATION",
+      "evidence": "Host publishes verified-context resolvers, but existing app consumers are not migrated; physical platform ports remain available to trusted platform code"
+    },
+    {
+      "severity": "P0",
+      "id": "UNQUALIFIED_RESOURCE_SURFACES",
+      "evidence": "Event/outbox, idempotency, search, read replicas, audit/analytics, query/vector and platform administration still require complete tenant ownership classification and adapters"
+    },
+    {
+      "severity": "P0",
+      "id": "MYSQL_RELATION_COVERAGE",
+      "evidence": "Static migration-derived inventory counts 64 unique relations: 11 shipped in the tenant schema profile and 53 still outside pending ownership/dependency review; not a live catalog count"
+    },
+    {
+      "severity": "P1",
+      "id": "KF00_KF01_BUILD_PACKAGE",
+      "evidence": "crates/build is a declared workspace/local dependency but its Cargo.toml/source is absent; KF00 has 4 blockers and KF01 has 2 blockers"
+    },
+    {
+      "severity": "P1",
+      "id": "NATIVE_AND_DATABASE_QUALIFICATION",
+      "evidence": "Rust compilation/unit tests and live PostgreSQL/MySQL adversarial tests were not run"
+    }
+  ],
+  "acceptance": {
+    "kf10_accepted": false,
+    "reason": "Context-bound adapters exist and unsafe physical-storage file-transfer fallbacks were removed, but HTTP context attestation, functional tenant upload/download, route/worker consumer adoption, complete resource coverage and native/live database qualification remain outstanding."
+  }
+}

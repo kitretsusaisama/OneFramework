@@ -1,0 +1,32 @@
+[package]
+name = "keel-composition"
+description = "Kelson Application Composition Manifest (ACM), deterministic resolver, C0-C5 extension precedence, and delta graphs (P8, L-10)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-contracts = { workspace = true }
+keel-registry = { workspace = true }
+keel-adapter-kit = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+toml = { workspace = true }
+
+[dev-dependencies]
+axum = { workspace = true }
+keel-application-host = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

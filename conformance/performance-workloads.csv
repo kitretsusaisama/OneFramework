@@ -1,0 +1,7 @@
+Workload ID,Scenario,Primary purpose,Measures required,Security controls that remain enabled,Status
+W1,Minimal HTTP endpoint,Isolate router middleware and framework overhead,p50/p95/p99/p99.9; throughput; CPU; RSS; allocations; route mix; hardware; build profile,Request/body limits and normal router validation,NOT RUN
+W2,Authenticated CRUD against PostgreSQL,Representative business request,p50/p95/p99; throughput; query count; pool wait; DB timings; CPU; memory; telemetry cost,Authentication authorization validation transaction boundaries,NOT RUN
+W3,Tenant-aware authorized paginated read,Measure tenant and policy costs without weakening isolation,p50/p95/p99; throughput; policy time; cache behavior; pool wait; memory,Tenant context authorization and data isolation,NOT RUN
+W4,Queue producer/consumer with transactional outbox,Measure reliable distributed-work throughput,Jobs/sec; outbox lag; oldest event; retries; duplicate handling; CPU; memory,Idempotency tenant context audit and bounded retries,NOT RUN
+W5,Mixed load beyond capacity,Verify backpressure and recovery,Latency percentiles; rejection rate; queue age; recovery time; resource ceiling,Admission control auth and tenant quotas,NOT RUN
+W6,Clean/warm/one-file-edit/test-rebuild/CI build,Measure developer and CI feedback loop,Clean time; incremental time; analyzer time; cache hit; CPU/memory; artifact size; toolchain and cache state,Dependency policy and compile checks remain enabled,NOT RUN

@@ -1,0 +1,47 @@
+{
+  "cross_increment_source_checks": {
+    "failed": 0,
+    "passed": 317,
+    "suites": {
+      "KF04_outbox": 66,
+      "KF06_CONT01": 33,
+      "KF06_CONT02": 54,
+      "KF06_CONT03": 55,
+      "KF06_CONT04_01": 43,
+      "KF06_CONT04_02": 27,
+      "KF06_CONT04_03": 39
+    },
+    "total": 317
+  },
+  "increment": "CONT-04-03",
+  "known_blockers": [
+    "Cargo, rustc and rustfmt are unavailable in this execution environment.",
+    "The root workspace declares crates/build but that package directory is absent.",
+    "PostgreSQL and MySQL live endpoints are unavailable.",
+    "Application-specific immutable workflow handler bindings remain a host extension point and must be registered before readiness.",
+    "Outbox acknowledgement-loss, process-crash and multi-worker runtime tests remain unexecuted."
+  ],
+  "native_rust_tests": {
+    "authored": 2,
+    "executed": 0,
+    "status": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "phase": "KF06",
+  "repository_python_tests": {
+    "failed": 0,
+    "passed": 85,
+    "total": 85
+  },
+  "runtime_gates": {
+    "migration_upgrade_rollback": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "multi_worker_re_pump_and_job_claim": "NOT_RUN",
+    "mysql_transactional_handoff": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "outbox_ack_loss_and_process_crash": "NOT_RUN",
+    "postgresql_transactional_handoff": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "production_release_acceptance": "BLOCKED",
+    "rust_build": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy_tokio": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "workflow_handler_module_registration": "HOST_EXTENSION_POINT_ONLY"
+  },
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

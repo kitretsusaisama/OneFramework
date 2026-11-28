@@ -1,0 +1,86 @@
+[package]
+name = "keel"
+description = "Kelson framework umbrella: the one dependency an application needs - re-exports the published framework surface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["kelson", "framework", "umbrella"]
+categories = ["web-programming"]
+
+# The umbrella is a re-export surface only: no logic, no new dependencies.
+# D-62 (external dependency budget, 25/25) is untouched by this crate.
+# Stable distribution feature names. Generated projects write these names into
+# their one `kelson` line; the fused package exposes the same aliases, so a
+# manifest works unchanged against either resolution.
+[features]
+default = []
+realtime = ["keel-views/live-transport"]
+experimental-ai = ["dep:keel-ai", "dep:keel-ai-tools", "dep:keel-ai-agents", "dep:keel-ai-mcp"]
+
+[lib]
+name = "keel_framework"
+
+[dependencies]
+# W18 (ADR 0031): ports, contracts and app-facing types only. Persistence
+# engines (keel-postgres, keel-mysql) and operator internals (keel-integrity,
+# keel-telemetry) are deliberately absent - an application selects an engine
+# through an adapter, never through the facade.
+#
+# `adapters` used to be declared here with no `pub use` behind it, so the
+# database engine was linked into every one-dependency project for nothing and
+# the facade's own doc comment was not true of its manifest. `cargo xtask
+# surface` reports that as SURFACE-ENGINE-LEAK; the dependency is gone rather
+# than the leak being allow-listed.
+keel-foundation = { workspace = true }
+kernel = { workspace = true }
+keel-context = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-application-host = { workspace = true }
+keel-config = { workspace = true }
+keel-execution = { workspace = true }
+keel-registry = { workspace = true }
+keel-http = { workspace = true }
+keel-http-client = { workspace = true }
+keel-jobs = { workspace = true }
+keel-event = { workspace = true }
+keel-caching = { workspace = true }
+keel-consents = { workspace = true }
+keel-elevation = { workspace = true }
+keel-notifications = { workspace = true }
+keel-ownership = { workspace = true }
+keel-scope = { workspace = true }
+keel-tokens = { workspace = true }
+keel-scheduling = { workspace = true }
+keel-storage = { workspace = true }
+keel-search = { workspace = true }
+keel-realtime = { workspace = true }
+keel-session = { workspace = true }
+keel-identity = { workspace = true }
+keel-policy = { workspace = true }
+keel-feature-flags = { workspace = true }
+keel-tenancy = { workspace = true }
+keel-deployment = { workspace = true }
+keel-views = { workspace = true }
+keel-models = { workspace = true }
+keel-wasm = { workspace = true }
+# P4.3.5: experimental AI cluster (stub provider only), unreachable under default = [].
+keel-ai = { workspace = true, optional = true }
+keel-ai-tools = { workspace = true, optional = true }
+keel-ai-agents = { workspace = true, optional = true }
+keel-ai-mcp = { workspace = true, optional = true }
+# The one-dependency surface also carries the third-party crates a generated
+# project's sources name through the facade: the exact versions the framework
+# was built and tested against (axum/tower are the app-facing web crates).
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+
+[lints]
+workspace = true

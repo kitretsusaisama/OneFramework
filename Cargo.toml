@@ -1,0 +1,329 @@
+[workspace]
+resolver = "2"
+# Workspace topology is explicit: every real source package must be a
+# member, so every one is buildable and testable from the root. Before this, 63
+# packages were neither member nor exclude and Cargo refused them outright
+# ("current package believes it's in a workspace when it's not") - including
+# framework/keel, the published facade, platform/keel-runtime-control, the
+# activation authority ADR 0047 names, and conformance/keel-arch-validation, the
+# architecture gate whose own tests nothing could run. 1,074 #[test] functions sat
+# behind that wall.
+#
+# The list is EXPLICIT, not globbed, for two reasons, and both are load-bearing:
+#   1. `cargo xtask dep-rules`, `classes`, `surface`, `unsafe-inventory` and
+#      `keel-analyzer::parse_members` read `[workspace].members` as literal paths
+#      and do not expand globs - `"platform/*"` reaches them as a directory name.
+#   2. A new crate that must be added here is a new crate that gets reviewed,
+#      which makes every new package an explicit governance decision.
+# Membership makes a crate verifiable; it does NOT publish it. The published
+# surface stays framework/keel plus platform/keel-contracts/api-registry.toml,
+# guarded by `cargo xtask surface`.
+members = [
+  # the nine intended umbrella integration packages (not disposition approvals)
+  "crates/kernel",
+  "crates/runtime",
+  "crates/platform-services",
+  "crates/application",
+  "crates/build",
+  "crates/control",
+  "crates/release",
+  "crates/adapters",
+  "crates/testkit",
+  # the guard entry point
+  "xtask",
+  # the published facade
+  "framework/keel",
+  # the stepping stones ADR 0051 retires only as they are replaced and verified
+  "platform/keel-adapter-kit",
+  "platform/keel-agents",
+  "platform/keel-application-host",
+  "platform/keel-audit",
+  "platform/keel-buffer",
+  "platform/keel-cache",
+  "platform/keel-client",
+  "platform/keel-command",
+  "platform/keel-composition",
+  "platform/keel-configuration",
+  "platform/keel-context",
+  "platform/keel-contract",
+  "platform/keel-contracts",
+  "platform/keel-core",
+  "platform/keel-deployment",
+  "platform/keel-elevation",
+  "platform/keel-engine",
+  "platform/keel-entities",
+  "platform/keel-events",
+  "platform/keel-export",
+  "platform/keel-feature-flags",
+  "platform/keel-http",
+  "platform/keel-http-client",
+  "platform/keel-identity",
+  "platform/keel-integrity",
+  "platform/keel-jobs",
+  "platform/keel-lifecycle",
+  "platform/keel-logging",
+  "platform/keel-mcp",
+  "platform/keel-metrics",
+  "platform/keel-notifications",
+  "platform/keel-ownership",
+  "platform/keel-pipeline",
+  "platform/keel-policies",
+  "platform/keel-query",
+  "platform/keel-realtime",
+  "platform/keel-registry",
+  "platform/keel-repo-appointments",
+  "platform/keel-repo-consents",
+  "platform/keel-repo-oauth2",
+  "platform/keel-repo-orders",
+  "platform/keel-runtime-control",
+  "platform/keel-runtime-data-plane",
+  "platform/keel-scheduler",
+  "platform/keel-scopes",
+  "platform/keel-sdk",
+  "platform/keel-search",
+  "platform/keel-sessions",
+  "platform/keel-storage",
+  "platform/keel-telemetry",
+  "platform/keel-tenancy",
+  "platform/keel-tokens",
+  "platform/keel-tools",
+  "platform/keel-tracing",
+  "platform/keel-transaction",
+  "platform/keel-validation",
+  "platform/keel-views",
+  "platform/keel-wasm",
+  # operator and developer tooling (privileged deps: ADR 0046)
+  "tooling/keel-console",
+  "tooling/keel-module-marker",
+  "tooling/keel-templates",
+  "tooling/keel-testkit",
+  "tooling/kelson-cli",
+  "automation/keel-analyzer",
+  "automation/keel-codegen",
+  # the architecture gate
+  "conformance/keel-arch-validation",
+  # host binaries
+  "examples/keel-host-demo",
+  "examples/keel-host-worker",
+]
+
+# Every entry carries an explicit category. `cargo xtask graph-coverage` fails
+# on a package that is neither a member nor listed here, so the third state -
+# on disk, buildable by nobody, citable by anything - cannot come back silently.
+#
+# W18 (ADR 0031 §4): the out-of-tree proof is not a member - it depends on
+# the facade alone and is built by `cargo xtask host-fixture`.
+# W23 (SDK-006): the upgrade fixture is a consumer project on the previous
+# minor, built only by `cargo xtask upgrade-fixture` after the upgrader
+# rewrites its dependency.
+exclude = [
+  # out-of-tree-proof: deliberately compiled against the facade from outside
+  "conformance/host-fixture", "conformance/sdk-fixture",
+  "conformance/upgrade-fixture",
+  # fixture: compile-fail corpus, and the managed-source AUTO-00x fixtures (each
+  # carries its own [workspace], so it resolves standalone)
+  "conformance/fixtures/compile-fail",
+  "conformance/fixtures/managed-source/auto-001-single-file",
+  "conformance/fixtures/managed-source/auto-002-multi-file",
+  "conformance/fixtures/managed-source/auto-003-diagnostics",
+  "conformance/fixtures/managed-source/runner",
+  # fixture: cargo-fuzz needs a nightly toolchain and its own target dir
+  "fuzz",
+  # consumer-app: the generated project, a standalone workspace with its own
+  # Cargo.lock - that separateness IS the SDK-001 claim under test
+  "your-app",
+  # guest: wasm32 module artifacts and the host applications that load them.
+  # Built by `cargo xtask host-fixture` / `wasm-sync`, never by the root closure.
+  "examples/keel-example-minimal", "examples/keel-example-reference",
+  "examples/app-appointments", "examples/app-counter", "examples/app-echo",
+  "examples/app-oauth2", "examples/app-orders", "examples/multi-tenant-saas",
+  # template: code-generation scaffolding. Both manifests name `__PROJECT_CRATE__`,
+  # which is not a package name - `kelson new` rewrites it at materialisation time.
+  "tooling/keel-templates/project-template",
+  "tooling/keel-templates/starter-template",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kitretsusaisama/kelson"
+readme = "README.md"
+keywords = ["kelson", "framework"]
+
+[workspace.lints.rust]
+# SEC-002 / threat T4 (ADR 0029 §3): the backstop under
+# conformance/unsafe-inventory.toml. `forbid` is the one level a source-level
+# #![allow(unsafe_code)] cannot walk back - cargo answers E0453 instead. A member
+# opts in with `[lints] workspace = true`; the four registered crates declare
+# their exemption by hand, because cargo refuses a member that inherits the
+# workspace `forbid` and then overrides it.
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+# --- canonical umbrella packages ---
+kernel = { version = "0.1.0", path = "crates/kernel" }
+runtime = { version = "0.1.0", path = "crates/runtime" }
+platform-services = { version = "0.1.0", path = "crates/platform-services" }
+application = { version = "0.1.0", path = "crates/application" }
+build = { version = "0.1.0", path = "crates/build" }
+control = { version = "0.1.0", path = "crates/control" }
+release = { version = "0.1.0", path = "crates/release" }
+adapters = { version = "0.1.0", path = "crates/adapters" }
+testkit = { version = "0.1.0", path = "crates/testkit" }
+# --- internal (FOUNDATION) ---
+keel-foundation = { package = "keel-core", version = "0.1.0", path = "platform/keel-core" }
+keel-context = { package = "keel-context", version = "0.1.0", path = "platform/keel-context" }
+keel-contracts = { package = "keel-contracts", version = "0.1.0", path = "platform/keel-contracts" }
+keel-adapter-kit = { package = "keel-adapter-kit", version = "0.1.0", path = "platform/keel-adapter-kit" }
+keel-lifecycle = { package = "keel-lifecycle", version = "0.1.0", path = "platform/keel-lifecycle" }
+keel-validation = { package = "keel-validation", version = "0.1.0", path = "platform/keel-validation" }
+# --- internal (EXECUTION) ---
+keel-execution = { package = "keel-engine", version = "0.1.0", path = "platform/keel-engine" }
+keel-command = { package = "keel-command", version = "0.1.0", path = "platform/keel-command" }
+keel-query = { package = "keel-query", version = "0.1.0", path = "platform/keel-query" }
+keel-transaction = { package = "keel-transaction", version = "0.1.0", path = "platform/keel-transaction" }
+# --- internal (APPLICATION) ---
+keel-registry = { package = "keel-registry", version = "0.1.0", path = "platform/keel-registry" }
+keel-composition = { package = "keel-composition", version = "0.1.0", path = "platform/keel-composition" }
+# W18 (ADR 0031): the public boot path over keel-lifecycle.
+keel-application-host = { package = "keel-application-host", version = "0.1.0", path = "platform/keel-application-host" }
+keel-config = { package = "keel-configuration", version = "0.1.0", path = "platform/keel-configuration" }
+# --- internal (WEB) ---
+keel-http = { package = "keel-http", version = "0.1.0", path = "platform/keel-http" }
+keel-views = { package = "keel-views", version = "0.1.0", path = "platform/keel-views" }
+# --- internal (SECURITY) ---
+keel-identity = { package = "keel-identity", version = "0.1.0", path = "platform/keel-identity" }
+keel-scope = { package = "keel-scopes", version = "0.1.0", path = "platform/keel-scopes" }
+keel-ownership = { package = "keel-ownership", version = "0.1.0", path = "platform/keel-ownership" }
+keel-policy = { package = "keel-policies", version = "0.1.0", path = "platform/keel-policies" }
+keel-elevation = { package = "keel-elevation", version = "0.1.0", path = "platform/keel-elevation" }
+keel-tokens = { package = "keel-tokens", version = "0.1.0", path = "platform/keel-tokens" }
+keel-session = { package = "keel-sessions", version = "0.1.0", path = "platform/keel-sessions" }
+keel-integrity = { package = "keel-integrity", version = "0.1.0", path = "platform/keel-integrity" }
+# --- internal (DATA) ---
+keel-postgres = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["postgres"] }
+keel-mysql = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["mysql"] }
+keel-models = { package = "keel-entities", version = "0.1.0", path = "platform/keel-entities" }
+# MNC-022: the consent ledger the notification hub's dispatch gate consults.
+keel-consents = { package = "keel-repo-consents", version = "0.1.0", path = "platform/keel-repo-consents" }
+# --- internal (ASYNC) ---
+keel-event = { package = "keel-events", version = "0.1.0", path = "platform/keel-events" }
+keel-jobs = { package = "keel-jobs", version = "0.1.0", path = "platform/keel-jobs" }
+keel-scheduling = { package = "keel-scheduler", version = "0.1.0", path = "platform/keel-scheduler" }
+# --- internal (SERVICES) ---
+keel-caching = { package = "keel-cache", version = "0.1.0", path = "platform/keel-cache" }
+keel-storage = { package = "keel-storage", version = "0.1.0", path = "platform/keel-storage" }
+keel-notifications = { package = "keel-notifications", version = "0.1.0", path = "platform/keel-notifications" }
+keel-http-client = { package = "keel-http-client", version = "0.1.0", path = "platform/keel-http-client" }
+keel-search = { package = "keel-search", version = "0.1.0", path = "platform/keel-search" }
+keel-ai = { package = "keel-client", version = "0.1.0", path = "platform/keel-client" }
+keel-ai-tools = { package = "keel-tools", version = "0.1.0", path = "platform/keel-tools" }
+keel-ai-agents = { package = "keel-agents", version = "0.1.0", path = "platform/keel-agents" }
+keel-ai-mcp = { package = "keel-mcp", version = "0.1.0", path = "platform/keel-mcp" }
+keel-realtime = { package = "keel-realtime", version = "0.1.0", path = "platform/keel-realtime" }
+# --- internal (ENTERPRISE) ---
+keel-tenancy = { package = "keel-tenancy", version = "0.1.0", path = "platform/keel-tenancy" }
+keel-feature-flags = { package = "keel-feature-flags", version = "0.1.0", path = "platform/keel-feature-flags" }
+keel-deployment = { package = "keel-deployment", version = "0.1.0", path = "platform/keel-deployment" }
+keel-runtime-data-plane = { package = "keel-runtime-data-plane", version = "0.1.0", path = "platform/keel-runtime-data-plane" }
+keel-runtime-control = { package = "keel-runtime-control", version = "0.1.0", path = "platform/keel-runtime-control" }
+# --- internal (EXTENSION) ---
+keel-wasm = { package = "keel-wasm", version = "0.1.0", path = "platform/keel-wasm" }
+# --- internal (MODULE) ---
+# The WASM application-module layer: the seam's data contract (shared by the
+# host and every guest) and the guest-side SDK (used by modules only).
+keel-module-contract = { package = "keel-contract", version = "0.1.0", path = "platform/keel-contract" }
+keel-module-sdk = { package = "keel-sdk", version = "0.1.0", path = "platform/keel-sdk" }
+# --- internal (OBSERVABILITY) ---
+keel-observability = { package = "keel-logging", version = "0.1.0", path = "platform/keel-logging" }
+keel-telemetry = { package = "keel-telemetry", version = "0.1.0", path = "platform/keel-telemetry" }
+keel-tracing = { package = "keel-tracing", version = "0.1.0", path = "platform/keel-tracing" }
+keel-metrics = { package = "keel-metrics", version = "0.1.0", path = "platform/keel-metrics" }
+keel-audit = { package = "keel-audit", version = "0.1.0", path = "platform/keel-audit" }
+keel-pipeline = { package = "keel-pipeline", version = "0.1.0", path = "platform/keel-pipeline" }
+keel-buffer = { package = "keel-buffer", version = "0.1.0", path = "platform/keel-buffer" }
+keel-export = { package = "keel-export", version = "0.1.0", path = "platform/keel-export" }
+# --- internal (TESTING) ---
+keel-testkit = { package = "keel-testkit", version = "0.1.0", path = "tooling/keel-testkit" }
+# --- internal (TOOLS) ---
+keel-analyzer = { package = "keel-analyzer", version = "0.1.0", path = "automation/keel-analyzer" }
+keel-codegen = { package = "keel-codegen", version = "0.1.0", path = "automation/keel-codegen" }
+keel-templates = { package = "keel-templates", version = "0.1.0", path = "tooling/keel-templates" }
+# --- adapters (collapsed into crates/adapters) ---
+keel-persistence-postgres = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["postgres"] }
+keel-persistence-mysql = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["mysql"] }
+keel-messaging-redis-streams = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
+keel-cache-memory = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-cache-redis = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
+keel-ratelimit-redis = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
+keel-session-redis = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
+keel-sms-msg91 = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-mail-smtp = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-storage-s3 = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-storage-local = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-push-fcm = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-webhooks = { package = "adapters", version = "0.1.0", path = "crates/adapters" }
+keel-search-pgvector = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["postgres"] }
+# --- umbrella + reference application modules (merged from keel-kernel) ---
+keel-framework = { package = "keel", version = "0.1.0", path = "framework/keel" }
+# Stage C.2: the module's host half (record, model, store, binding resolver,
+# notifications, provider) is a contract the kernel links; the behaviour that
+# consumes it ships as the `applications/*` guest artifact.
+keel-appointments-contract = { package = "keel-repo-appointments", version = "0.1.0", path = "platform/keel-repo-appointments" }
+keel-mod-appointments = { package = "app-appointments", version = "0.1.0", path = "examples/app-appointments" }
+# Stage C.2: the module's host half (client record, client store, bundle
+# carrier, provider) is a contract the kernel links; the RFC 6749 handlers
+# that consume it ship as the `applications/*` guest artifact.
+keel-oauth2-contract = { package = "keel-repo-oauth2", version = "0.1.0", path = "platform/keel-repo-oauth2" }
+keel-mod-oauth2 = { package = "app-oauth2", version = "0.1.0", path = "examples/app-oauth2" }
+# Orders & Invoicing bounded context: the host half (aggregate, value objects,
+# domain events, model, store, provider) is a contract the kernel links; the
+# place/pay/issue_invoice handlers that consume it ship as the guest artifact.
+keel-orders-contract = { package = "keel-repo-orders", version = "0.1.0", path = "platform/keel-repo-orders" }
+keel-mod-orders = { package = "app-orders", version = "0.1.0", path = "examples/app-orders" }
+# --- external (budget: policy v2 D-62, cap 27; see deps-policy.toml) ---
+# ADR 0034 (D-99): ring promoted from the transitive rustls graph to a direct
+# dependency (Ed25519 attestation verification), cap 26 -> 27.
+ring = "0.17"
+axum = { version = "=0.8.6", features = ["ws", "multipart"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["trace", "cors", "catch-panic"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "mysql", "uuid", "time", "json", "macros", "migrate"] }
+uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+moka = { version = "0.12", features = ["future", "sync"] }
+clap = { version = "4", features = ["derive"] }
+toml = "0.8"
+argon2 = "0.5"
+anyhow = "1"
+rand = "0.8"
+sha1 = "0.10"
+sha2 = "0.10"
+base64 = "=0.22.1"
+semver = "1.0.28"
+regex = "1.10"
+aes-gcm = "0.10"
+zeroize = "1.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking", "stream"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "rustls-tls"] }
+redis = { version = "0.27", default-features = false, features = ["script", "tokio-comp"] }
+# MNC-009: exact pin to the audit-proven patched release — a range would let
+# `cargo update` move runtime code inside the TCB without a review.
+wasmtime = { version = "=36.0.19", default-features = false, features = ["cranelift", "runtime", "wat", "std"] }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

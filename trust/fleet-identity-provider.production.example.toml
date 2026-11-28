@@ -1,0 +1,13 @@
+# TEMPLATE ONLY — deliberately unusable until replaced by the provider-broker key ceremony.
+# This key signs canonical provider-identity statements only after the broker
+# independently verifies native cloud identity / TPM / confidential-compute evidence.
+[policy]
+mode = "enforce"
+revoked_keys = []
+
+[roles]
+host-identity = ["REPLACE_WITH_REVIEWED_PROVIDER_BROKER_KEY_ID"]
+
+[[key]]
+id = "REPLACE_WITH_REVIEWED_PROVIDER_BROKER_KEY_ID"
+public_key = "REPLACE_WITH_64_LOWERCASE_HEX_ED25519_PUBLIC_KEY"

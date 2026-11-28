@@ -1,0 +1,34 @@
+[package]
+name = "release"
+description = "Kelson release & trust: release manifests, artifact verification, compatibility, signatures, and provenance."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "release"
+
+[features]
+default = []
+
+[dependencies]
+kernel = { workspace = true }
+keel-integrity = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+time = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
+

@@ -1,0 +1,11 @@
+InvariantID,Name,FormalStatement,SystemScope,Severity,VerificationMethod
+INV-REQ-01,Single Execution Manifest per Operation,"forall op: Operation, exists! m: Manifest: op.manifest = m",System 3 (Runtime),CRITICAL,Runtime Assertion & Lease Counter
+INV-REQ-02,Atomic Ingress Authority,forall r: Request: ingress(r) in RadixRouter.routes,System 3 (Runtime),CRITICAL,Integration Conformance Test
+INV-ACT-01,Candidate Isolation Pre-Commit,state(Candidate) != EXECUTING until Commit(Candidate),System 4 (Control),CRITICAL,Control State Machine Verification
+INV-ACT-02,Zero Torn Hot-Swap,forall r: InFlight: lease(r).generation == r.target_generation,System 3 (Runtime),CRITICAL,ArcSwap & Lease Drain Conformance
+INV-SEC-01,Derived Tenant Identity,forall r: Request: tenant(r) derived_from verified_credential(r),System 1 (Kernel),CRITICAL,Security DAG Negative Unit Tests
+INV-SEC-02,Fail-Closed Policy Expiry,now() > policy.deadline => eval(policy) = REJECT,System 3 (Runtime),CRITICAL,Synthetic Clock Fault Injection
+INV-FNC-01,Monotonic Fencing Guard,fencing_token < current_epoch => write_refused(),System 4 (Control),CRITICAL,StaleWriterGuard Conformance Suite
+INV-MSG-01,Transactional Outbox Atomicity,db_commit(tx) <=> outbox_persist(events),System 5 (Adapters),CRITICAL,DB Unit of Work Mock & Real Harness
+INV-RES-01,Protected Resource Lifetime,lease_count(res) > 0 => physical_deletion_blocked(res),System 1 (Kernel),CRITICAL,Resource Manager Drain Tests
+INV-API-01,Zero Direct Platform Leak in Adapters,adapters.dependencies intersect platform/* == empty,System 5 (Adapters),HIGH,cargo xtask dep-rules Enforcement

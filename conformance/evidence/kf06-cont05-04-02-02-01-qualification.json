@@ -1,0 +1,58 @@
+{
+  "contract_id": "KF06-CONT-05-04-02-02-01-QUALIFICATION-v1",
+  "phase": "KF06",
+  "increment": "CONT-05-04-02-02-01",
+  "source_status": "IMPLEMENTED_CANDIDATE",
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "evidence": {
+    "source_conformance": {
+      "passed": 26,
+      "failed": 0,
+      "total": 26,
+      "status": "PASS",
+      "artifact": "conformance/evidence/kf06-cont05-04-02-02-01-source.json"
+    },
+    "python_regression": {
+      "passed": 98,
+      "failed": 0,
+      "command": "python3 -m pytest -q scripts/tests",
+      "status": "PASS"
+    },
+    "migration_dry_run_data_binding": {
+      "status": "SOURCE_CHECKED",
+      "requirement": "Approved dry-run proof must contain input_digest and output_digest equal to recomputed digests of the exact migrated input and output."
+    }
+  },
+  "not_run": {
+    "rustfmt": true,
+    "rust_compile": true,
+    "rust_unit_tests": true,
+    "rust_doc_tests": true,
+    "clippy": true,
+    "postgres_live_source_reads": true,
+    "mysql_live_source_reads": true,
+    "postgres_atomic_commit_store": true,
+    "mysql_atomic_commit_store": true,
+    "multi_process_chaos": true,
+    "database_failover": true,
+    "provider_idempotency_lost_ack": true,
+    "host_supervised_heartbeat_and_cancellation": true,
+    "performance_benchmarks": true
+  },
+  "blockers": [
+    "Rust toolchain is unavailable in the execution environment.",
+    "No PostgreSQL or MySQL live endpoints were configured.",
+    "WorkflowRecoveryOperationCommitStore has no PostgreSQL or MySQL implementation in this increment.",
+    "Atomic domain mutation, workflow event, KF04 outbox, recovery audit and execution terminalization are not yet implemented as one database transaction.",
+    "Host-supervised execution heartbeat and cancellation are not integrated.",
+    "Production provider replay and authenticated quarantine evidence adapters are contracts only.",
+    "The current recovery resource-fence subjects identify workflow-runtime targets; application-specific shared business entities need their own canonical resource identity and KF05 fence."
+  ],
+  "limitations": [
+    "Source conformance is source inspection, not Rust compilation or runtime proof.",
+    "Python regressions validate repository guard behavior and existing scripts, not database adapter behavior.",
+    "No database migration was needed for this contract/source-read increment.",
+    "No exactly-once guarantee is made for arbitrary external side effects."
+  ],
+  "release_decision": "NOT_ACCEPTED_BLOCKED"
+}

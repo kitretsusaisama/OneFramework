@@ -1,0 +1,37 @@
+[package]
+name = "keel-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson TCB: ExecutionPlan, execution engine, ports, in-memory backend."
+
+[lib]
+name = "keel_execution"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-contracts = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+# MNC-033: the async lease gate is the engine's only runtime dependency
+# (`tokio::sync` only). Declared directly rather than `workspace = true` so
+# the guest build inherits no host-only features: wasm32 supports only
+# sync/macros/io-util/rt/time, while the workspace entry carries signal and
+# rt-multi-thread for the runtime bins.
+tokio = { version = "1", default-features = false, features = ["sync"] }
+[dev-dependencies]
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

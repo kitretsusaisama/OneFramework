@@ -1,0 +1,23 @@
+{
+  "phase": "Phase 2.0",
+  "status": "COMPLETE",
+  "timestamp": "2026-11-13T00:53:20+05:30",
+  "target_package": "crates/kernel",
+  "package_name": "kernel",
+  "lib_name": "kernel",
+  "modules": [
+    "cancellation",
+    "clock",
+    "digest",
+    "error",
+    "identity",
+    "lifecycle",
+    "limits",
+    "version"
+  ],
+  "zero_io_purity": "PASS (0 matches for tokio/async_trait/reqwest/sqlx/axum)",
+  "zero_prefix_check": "PASS (0 matches for keel_/keel-/kelson_/kelson-/prefix_)",
+  "compilation_check": "PASS",
+  "members_count": 90
+}
+

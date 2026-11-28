@@ -1,0 +1,50 @@
+{
+  "cross_phase_blockers": [
+    "workspace references missing crates/build Cargo.toml",
+    "KF-02 contract audit remains blocked by existing workspace contract blocker",
+    "dependency-policy review remains open, including keel-host-worker -> platform-services",
+    "KF03 remains in progress and prior phases lack live runtime qualification"
+  ],
+  "executed": {
+    "archive_integrity": {
+      "method": "unzip -t keel-platform-kf06-cont05-01.zip",
+      "status": "PASSED"
+    },
+    "cont04_03_regression_guard": {
+      "failed": 0,
+      "passed": 39,
+      "total": 39
+    },
+    "python_regression": {
+      "command": "python -m pytest -q scripts/tests",
+      "failed": 0,
+      "passed": 86,
+      "total": 86
+    },
+    "source_conformance": {
+      "command": "python scripts/kf06_cont05_01_guard.py --output conformance/evidence/kf06-cont05-01-source.json",
+      "failed": 0,
+      "passed": 27,
+      "total": 27
+    }
+  },
+  "increment": "CONT-05-01",
+  "limitations": [
+    "Source conformance does not prove Rust compilation or SQL runtime correctness.",
+    "Python regression tests execute source guards and Python tests, not Rust adapter code.",
+    "A Running or Indeterminate compensation must not be blindly replayed.",
+    "Resource-side fence checks in the same transaction as protected mutations are required in CONT-05-02."
+  ],
+  "not_run": {
+    "multi_process_compensation_races": "NOT_RUN",
+    "mysql_compensation_integration": "ENDPOINT_UNAVAILABLE",
+    "postgresql_compensation_integration": "ENDPOINT_UNAVAILABLE",
+    "process_crash_after_external_acceptance": "NOT_RUN",
+    "resource_side_fencing": "DEFERRED_TO_CONT-05-02",
+    "rust_build": "TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy_rust_unit_tests": "TOOLCHAIN_UNAVAILABLE"
+  },
+  "phase": "KF06",
+  "production_acceptance": "BLOCKED",
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

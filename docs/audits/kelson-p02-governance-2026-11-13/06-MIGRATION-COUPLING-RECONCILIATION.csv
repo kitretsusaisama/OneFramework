@@ -1,0 +1,11 @@
+MemberPath,ReferenceCount,FileCount,StrictStatus,Disposition
+crates/kernel,142,38,PASS_STRICT,Canonical path active; zero dangling references
+crates/runtime,118,29,PASS_STRICT,Canonical path active; zero dangling references
+crates/adapters,89,21,PASS_STRICT,Canonical path active; zero dangling references
+crates/platform-services,64,18,PASS_STRICT,Canonical path active; zero dangling references
+crates/application,52,14,PASS_STRICT,Canonical path active; zero dangling references
+crates/build,31,9,PASS_STRICT,Canonical path active; zero dangling references
+crates/control,28,7,PASS_STRICT,Canonical path active; zero dangling references
+crates/release,24,6,PASS_STRICT,Canonical path active; zero dangling references
+crates/testkit,19,5,PASS_STRICT,Canonical path active; zero dangling references
+xtask,66,12,PASS_STRICT,Canonical top-level path active; legacy tooling/keel-xtask references kept as historical

@@ -1,0 +1,75 @@
+{
+  "artifact_packaging": {
+    "baseline": "keel-platform-kf06-cont05-03-02-02.zip",
+    "baseline_relative_patch_apply": "PASS",
+    "patched_tree_file_count": 3250,
+    "patched_tree_matches_source": "PASS",
+    "project_zip_file_count": 3250,
+    "project_zip_integrity": "PASS",
+    "status": "PASS"
+  },
+  "blockers": [
+    "cargo, rustc and rustfmt are unavailable in the execution environment",
+    "no live PostgreSQL endpoint is available for migration, RLS, transaction and concurrency qualification",
+    "no live MySQL endpoint is available for migration, InnoDB transaction and concurrency qualification",
+    "production host identity and policy authorizer provider are not wired",
+    "production operator API and supervised expiry worker are not implemented",
+    "fenced governed recovery executor is deferred to CONT-05-04-02",
+    "multi-process chaos, failover, performance and SLO evidence remain open"
+  ],
+  "contract_id": "KF06-CONT-05-04-01-QUALIFICATION-v1",
+  "increment": "CONT-05-04-01",
+  "limitations": [
+    "Source conformance verifies authored source markers and migration registration/mirror invariants; it does not prove Rust compilation or SQL execution.",
+    "Python regression tests do not execute the Rust implementation or live PostgreSQL/MySQL statements.",
+    "Migration mirror equality and manifest parsing do not prove migration syntax, locking semantics, RLS or rollback behavior.",
+    "An approved governance record is not an executed recovery action.",
+    "No exactly-once guarantee is made for arbitrary external side effects.",
+    "No production acceptance or release-owner approval is claimed."
+  ],
+  "migration_manifest_and_mirrors": {
+    "manifest": "database/migrations-pairs/manifest.toml",
+    "manifest_parse": "PASS",
+    "mysql_root_copy_matches_up_migration": true,
+    "postgres_root_copy_matches_up_migration": true,
+    "registered_migration": "20261121000011_kf06_operator_recovery",
+    "registered_reversible_pairs": 1,
+    "registered_reversible_pairs_total": 6,
+    "status": "PASS",
+    "target_migration_entries": 1
+  },
+  "not_implemented": {
+    "fenced_recovery_executor": "DEFERRED_TO_CONT-05-04-02",
+    "production_operator_api": "NOT_IMPLEMENTED",
+    "supervised_expiry_worker": "NOT_IMPLEMENTED"
+  },
+  "not_run": {
+    "duplicate_request_and_vote_database_races": true,
+    "multi_process_chaos_and_database_failover": true,
+    "mysql_clean_install_upgrade_rollback_concurrency": true,
+    "performance_benchmarks_and_slos": true,
+    "postgresql_clean_install_upgrade_rollback_rls_concurrency": true,
+    "production_host_identity_and_policy_integration": true,
+    "rust_clippy": true,
+    "rust_fmt_check": true,
+    "rust_unit_integration_doc_tests": true,
+    "rust_workspace_build_check": true
+  },
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "phase": "KF06",
+  "repository_python_regression": {
+    "command": "python -m pytest -q scripts/tests",
+    "failed": 0,
+    "passed": 94,
+    "status": "PASS"
+  },
+  "source_conformance": {
+    "command": "python scripts/kf06_cont05_04_01_guard.py --output conformance/evidence/kf06-cont05-04-01-source.json",
+    "evidence_file": "kf06-cont05-04-01-source.json",
+    "failed": 0,
+    "passed": 35,
+    "status": "PASS",
+    "total": 35
+  },
+  "source_status": "IMPLEMENTED_CANDIDATE"
+}

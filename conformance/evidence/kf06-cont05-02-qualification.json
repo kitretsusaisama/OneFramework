@@ -1,0 +1,65 @@
+{
+  "cross_phase_blockers": [
+    "workspace references missing crates/build/Cargo.toml",
+    "KF-01 architecture governance preflight remains blocked by missing workspace member and unresolved ownership/policy decisions",
+    "KF-02 contract guard remains blocked; KF-03 remains in progress",
+    "no live PostgreSQL or MySQL endpoints and no Rust toolchain were available in this environment"
+  ],
+  "executed": {
+    "archive_integrity": {
+      "method": "unzip -t keel-platform-kf06-cont05-02.zip",
+      "status": "PASSED"
+    },
+    "cross_increment_source_guards": {
+      "failed": 0,
+      "passed": 375,
+      "suites": {
+        "KF04_outbox": 66,
+        "KF06_CONT01": 33,
+        "KF06_CONT02": 54,
+        "KF06_CONT03": 55,
+        "KF06_CONT04_01": 43,
+        "KF06_CONT04_02": 27,
+        "KF06_CONT04_03": 39,
+        "KF06_CONT05_01": 27,
+        "KF06_CONT05_02": 31
+      },
+      "total": 375
+    },
+    "python_regression": {
+      "command": "python3 -m pytest -q scripts/tests",
+      "failed": 0,
+      "passed": 87,
+      "total": 87
+    },
+    "source_conformance": {
+      "command": "python3 scripts/kf06_cont05_02_guard.py --output conformance/evidence/kf06-cont05-02-source.json",
+      "failed": 0,
+      "passed": 31,
+      "total": 31
+    }
+  },
+  "increment": "CONT-05-02",
+  "limitations": [
+    "Source conformance and Python tests do not prove Rust compilation or Rust Tokio test execution.",
+    "The runner is exported from platform-services but is not mounted into keel-host-worker readiness/drain.",
+    "The workflow lease fence protects one workflow instance only; every shared business resource still requires a KF05 resource-specific token checked in the same transaction as its mutation.",
+    "Provider idempotency is a handler contract; concrete provider adapters and lost-response behavior are not qualified here.",
+    "Application-specific resource adapters are not all instrumented, and end-to-end saga finalization remains outside CONT-05-02."
+  ],
+  "not_run": {
+    "application_resource_adapter_fencing": "APPLICATION_ADAPTER_INTEGRATION_REQUIRED",
+    "keel_host_worker_composition": "NOT_INTEGRATED",
+    "multi_process_lease_turnover": "NOT_RUN",
+    "mysql_resource_fence_integration": "ENDPOINT_UNAVAILABLE",
+    "postgres_resource_fence_integration": "ENDPOINT_UNAVAILABLE",
+    "process_crash_during_external_compensation": "NOT_RUN",
+    "provider_idempotency_lost_response": "NOT_RUN",
+    "rust_build": "TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy_tokio_unit_tests": "TOOLCHAIN_UNAVAILABLE",
+    "saga_final_state_transition_after_all_compensations": "NOT_IMPLEMENTED_IN_THIS_INCREMENT"
+  },
+  "phase": "KF06",
+  "production_acceptance": "BLOCKED",
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

@@ -1,0 +1,26 @@
+[package]
+name = "keel-elevation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson security: elevation leases (P4/P5) — explicit, time-bounded, audited cross-plane access."
+
+[lib]
+name = "keel_elevation"
+
+[dependencies]
+keel-foundation = { workspace = true }
+serde = { workspace = true }
+time = { workspace = true }
+
+[dev-dependencies]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

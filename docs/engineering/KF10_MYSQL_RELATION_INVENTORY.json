@@ -1,0 +1,629 @@
+{
+  "schema": "kelson.kf10.mysql-relation-inventory.v1",
+  "evidence_kind": "static_migration_source_inventory",
+  "relation_count": 64,
+  "shipped_relation_count": 12,
+  "not_shipped_relation_count": 52,
+  "limitations": [
+    "This is not a live information_schema or privilege audit.",
+    "tenant_id columns are signals, not proof that the relation is safe to copy into a tenant schema.",
+    "Repository/query call-site coverage and runtime connection routing are not inferred from migration DDL.",
+    "Every not-shipped relation requires explicit ownership, identity-dependency, lifecycle and access-path review before shipment."
+  ],
+  "relations": [
+    {
+      "name": "appointments",
+      "migration_sources": [
+        "database/migrations-mysql/20260822000002_appointments.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "appointments_daily",
+      "migration_sources": [
+        "database/migrations-mysql/20261026000004_read_model_materialisation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "audit_records",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "auth_tokens",
+      "migration_sources": [
+        "database/migrations-mysql/20260820000002_services.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "authorization_audit_events",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000004_kf09_authorization_grants.sql",
+        "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "authorization_role_capabilities",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000004_kf09_authorization_grants.sql",
+        "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "authorization_roles",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000004_kf09_authorization_grants.sql",
+        "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "capability_grants",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "consent_records",
+      "migration_sources": [
+        "database/migrations-mysql/20261026000003_phi_and_consent_schema.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "consents",
+      "migration_sources": [
+        "database/migrations-mysql/20261027000001_consents_mysql.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "credentials",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "delegation_grants",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000003_delegation_grants.sql",
+        "database/migrations-pairs/20261122000003_delegation_grants.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "delta_stones",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "delta_streams",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "diag_chain",
+      "migration_sources": [
+        "database/migrations-mysql/20260820000002_services.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "elevation_lease_events",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+        "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "elevation_leases",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "http_sessions",
+      "migration_sources": [
+        "database/migrations-mysql/20260822000001_http_sessions.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "idempotency_keys",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "invoices",
+      "migration_sources": [
+        "database/migrations-mysql/20261116000001_orders.sql",
+        "database/migrations-pairs/20261116000001_orders.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "job_batches",
+      "migration_sources": [
+        "database/migrations-mysql/20261001000002_job_batches.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "jobs_queue",
+      "migration_sources": [
+        "database/migrations-mysql/20260820000002_services.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "jwt_subject_revocations",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000002_jwt_subject_revocations.sql",
+        "database/migrations-pairs/20261122000002_jwt_subject_revocations.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "jwt_token_revocations",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000001_jwt_token_revocations.sql",
+        "database/migrations-pairs/20261122000001_jwt_token_revocations.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "keel_coordination_fence_counters",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000004_kf05_fencing.sql",
+        "database/migrations-pairs/20261121000004_kf05_fencing.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "keel_resource_fences",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000004_kf05_fencing.sql",
+        "database/migrations-pairs/20261121000004_kf05_fencing.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "membership_role_assignments",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000004_kf09_authorization_grants.sql",
+        "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "memberships",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "notifications",
+      "migration_sources": [
+        "database/migrations-mysql/20261001000001_notifications.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "oauth_clients",
+      "migration_sources": [
+        "database/migrations-mysql/20260826000001_oauth2.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "order_lines",
+      "migration_sources": [
+        "database/migrations-mysql/20261116000001_orders.sql",
+        "database/migrations-pairs/20261116000001_orders.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "orders",
+      "migration_sources": [
+        "database/migrations-mysql/20261116000001_orders.sql",
+        "database/migrations-pairs/20261116000001_orders.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "outbox",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_inbox",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000002_kf04_durable_inbox.sql",
+        "database/migrations-pairs/20261121000002_kf04_durable_inbox.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_outbox",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000001_kf04_durable_outbox.sql",
+        "database/migrations-pairs/20261121000001_kf04_durable_outbox.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "shipped"
+    },
+    {
+      "name": "platform_workflow_approval_gates",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_approvals",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_checkpoints",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_compensations",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_definitions",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_event_waits",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000010_kf06_event_wait_signals.sql",
+        "database/migrations-pairs/20261121000010_kf06_event_wait_signals.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_events",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_execution_leases",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_instances",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_recovery_actions",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000011_kf06_operator_recovery.sql",
+        "database/migrations-pairs/20261121000011_kf06_operator_recovery.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_recovery_approvals",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000011_kf06_operator_recovery.sql",
+        "database/migrations-pairs/20261121000011_kf06_operator_recovery.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_recovery_audit",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000011_kf06_operator_recovery.sql",
+        "database/migrations-pairs/20261121000011_kf06_operator_recovery.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_recovery_execution_attempts",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000012_kf06_recovery_execution.sql",
+        "database/migrations-pairs/20261122000012_kf06_recovery_execution.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_recovery_executions",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000012_kf06_recovery_execution.sql",
+        "database/migrations-pairs/20261122000012_kf06_recovery_execution.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_signals",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000010_kf06_event_wait_signals.sql",
+        "database/migrations-pairs/20261121000010_kf06_event_wait_signals.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_step_attempts",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_timers",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "platform_workflow_wakeups",
+      "migration_sources": [
+        "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+        "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "principals",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "revisions",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "scope_grants",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "scope_nodes",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "sessions",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "tenant_db_binding_events",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+        "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "tenant_db_bindings",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+        "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "tenant_lifecycle_events",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+        "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "tenant_lifecycle_idempotency",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+        "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "tenant_lifecycle_records",
+      "migration_sources": [
+        "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+        "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+      ],
+      "ddl_has_tenant_id": true,
+      "ddl_references_tenant_anchor": true,
+      "tenant_schema_disposition": "not_shipped_requires_review"
+    },
+    {
+      "name": "tenants",
+      "migration_sources": [
+        "database/migrations-mysql/20260819000001_foundation.sql"
+      ],
+      "ddl_has_tenant_id": false,
+      "ddl_references_tenant_anchor": false,
+      "tenant_schema_disposition": "shipped"
+    }
+  ]
+}

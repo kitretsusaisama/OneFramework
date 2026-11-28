@@ -1,0 +1,50 @@
+{
+  "schema": "kelson.zero-build-trace/v1",
+  "status": "not_run",
+  "provider": "{22FB2CD6-0E7B-422B-A0C7-2FAD1FD0E716}",
+  "keyword": "0x10",
+  "level": "0x4",
+  "host": "x86_64-windows",
+  "privileged_session": false,
+  "live": false,
+  "events_observed": 0,
+  "compiler_invocations": null,
+  "wrapper_invocations": null,
+  "layers_agree": false,
+  "violating_images": [],
+  "zero_build_guarantee": false,
+  "reason": "layer 2 (kernel process tracing) did not produce a trace, so the lane is unverified even though layer 1 counted 0 rustc launch(es): a single layer cannot establish the no-rebuild contract (ADR 0052 §4)",
+  "generated_at": "2026-11-17T16:29:24.9937852Z",
+  "classification_cases": [
+    {
+      "target_path": "config/tenants/alpha.toml",
+      "classification": "RuntimeD0TypedData",
+      "zero_build_expected": true,
+      "basis": "SemanticChangeClassifier::classify_path"
+    },
+    {
+      "target_path": "routes/api_v1.json",
+      "classification": "RuntimeD0TypedData",
+      "zero_build_expected": true,
+      "basis": "SemanticChangeClassifier::classify_path"
+    },
+    {
+      "target_path": "policies/abac_rules.policy",
+      "classification": "RuntimeD1DeclarativePlan",
+      "zero_build_expected": true,
+      "basis": "SemanticChangeClassifier::classify_path"
+    },
+    {
+      "target_path": "plugins/auth_filter.wasm",
+      "classification": "ExtensionD2WasmComponent",
+      "zero_build_expected": true,
+      "basis": "SemanticChangeClassifier::classify_path"
+    },
+    {
+      "target_path": "src/main.rs",
+      "classification": "NativeD3CargoCompilation",
+      "zero_build_expected": false,
+      "basis": "SemanticChangeClassifier::classify_path"
+    }
+  ]
+}

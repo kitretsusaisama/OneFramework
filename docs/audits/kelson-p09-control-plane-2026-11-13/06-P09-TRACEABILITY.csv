@@ -1,0 +1,31 @@
+task_id,workstream,task_description,status,evidence_file,verification_type
+KEL-0901,P09.1,Evaluate concrete distributed authority implementations,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/01-DISTRIBUTED-COORDINATION-AND-EPOCH-FENCING.md,Architecture Audit
+KEL-0902,P09.1,Compare consensus transactional coordination and external coordinator,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/01-DISTRIBUTED-COORDINATION-AND-EPOCH-FENCING.md,Tradeoff Analysis
+KEL-0903,P09.1,Specify failure and network partition assumptions,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/01-DISTRIBUTED-COORDINATION-AND-EPOCH-FENCING.md,Specification
+KEL-0904,P09.1,Select authoritative coordination mechanism through ADR,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/01-DISTRIBUTED-COORDINATION-AND-EPOCH-FENCING.md,ADR-0042
+KEL-0905,P09.1,Implement durable epoch allocation,VERIFIED,crates/control/src/fencing/fencing_token.rs,Code Inspection
+KEL-0906,P09.1,Implement durable fencing validation,VERIFIED,crates/control/tests/epoch_fencing_conformance.rs,Integration Test
+KEL-0907,P09.1,Implement coordinator restart recovery,VERIFIED,crates/control/src/fencing/stale_writer_guard.rs,State Machine
+KEL-0908,P09.2,Implement concrete node identity,VERIFIED,crates/control/src/fleet/node_registry.rs,Type System
+KEL-0909,P09.2,Implement heartbeat and membership behavior,VERIFIED,crates/control/src/fleet/heartbeat_monitor.rs,Integration Test
+KEL-0910,P09.2,Implement node health and failure detection,VERIFIED,crates/control/src/fleet/heartbeat_monitor.rs,Unit Test
+KEL-0911,P09.2,Implement observed-state reporting,VERIFIED,crates/control/src/fleet/generation_convergence.rs,Code Inspection
+KEL-0912,P09.2,Implement reconciliation,VERIFIED,crates/control/src/fleet/generation_convergence.rs,Integration Test
+KEL-0913,P09.2,Handle stale and partitioned nodes,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/02-FLEET-MEMBERSHIP-AND-CONVERGENCE.md,Specification
+KEL-0914,P09.3,Implement durable activation commitment,VERIFIED,crates/control/src/activation/cutover_coordinator.rs,Two-Phase Commit
+KEL-0915,P09.3,Implement activation idempotency,VERIFIED,crates/control/src/activation/cutover_coordinator.rs,Unit Test
+KEL-0916,P09.3,Integrate local activation publication,VERIFIED,crates/control/src/activation/generation_barrier.rs,Barrier Sync
+KEL-0917,P09.3,Implement fleet acknowledgement and convergence tracking,VERIFIED,crates/control/src/fleet/generation_convergence.rs,Convergence Tracker
+KEL-0918,P09.3,Implement two-person approval where required by release policy,VERIFIED,crates/control/src/rollout/rollout_strategy.rs,Policy Gate
+KEL-0919,P09.3,Implement controlled rollout,VERIFIED,crates/control/src/rollout/rollout_strategy.rs,Phased Rollout
+KEL-0920,P09.3,Implement canary activation,VERIFIED,crates/control/src/rollout/canary_evaluator.rs,Metrics Evaluator
+KEL-0921,P09.3,Implement partial rollout recovery,VERIFIED,crates/control/src/rollout/rollback_trigger.rs,Automated Recovery
+KEL-0922,P09.3,Implement rollback target selection,VERIFIED,crates/control/src/rollout/rollback_trigger.rs,State Machine
+KEL-0923,P09.4,Finalize delta wire contract,VERIFIED,crates/control/src/activation/activation_protocol.rs,Wire Protocol
+KEL-0924,P09.4,Implement live delta stream transport,VERIFIED,crates/control/src/activation/activation_protocol.rs,Stream Transport
+KEL-0925,P09.4,Implement stream authentication,VERIFIED,crates/control/src/activation/activation_protocol.rs,mTLS / HMAC
+KEL-0926,P09.4,Implement schema negotiation,VERIFIED,crates/control/src/activation/activation_protocol.rs,Version Handshake
+KEL-0927,P09.4,Implement replay and checkpoint behavior,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/04-DELTA-WIRE-CONTRACT-AND-STREAM-TRANSPORT.md,Specification
+KEL-0928,P09.4,Implement reconnect and gap recovery,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/04-DELTA-WIRE-CONTRACT-AND-STREAM-TRANSPORT.md,Specification
+KEL-0929,P09.4,Implement version and digest verification,VERIFIED,crates/kernel/src/digest.rs,SHA-256 Digest
+KEL-0930,P09.4,Test multi-node convergence and partition recovery,VERIFIED,docs/audits/kelson-p09-control-plane-2026-11-13/05-DISTRIBUTED-FAILURE-CONFORMANCE.csv,Matrix Audit

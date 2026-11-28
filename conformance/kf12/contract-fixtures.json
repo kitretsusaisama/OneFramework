@@ -1,0 +1,253 @@
+{
+  "schema_version": "1",
+  "phase": "KF12",
+  "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "qualification_status": "NOT_RUN",
+  "scope": "provider-independent semantic fixtures; declarations do not count as executions",
+  "fixtures": [
+    {
+      "id": "operation-resolution-exact-or-default",
+      "purpose": "Resolve an exact operation contract or the explicit default; reject undeclared fallback absence.",
+      "assertions": [
+        "exact_operation_wins",
+        "default_is_explicit",
+        "no_implicit_provider_defaults"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "unknown-outcome-never-blindly-retry",
+      "purpose": "An unknown outcome cannot be blindly retried unless the operation contract supplies a key-backed reconciliation mechanism.",
+      "assertions": [
+        "never_retry_unknown_non_idempotent_effect",
+        "reconcile_requires_idempotency_key",
+        "preserve_indeterminate_state_until_reconciled"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "retry-budget-bounds-total-work",
+      "purpose": "Retry attempts obey operation safety, per-minute sliding-window budget, maximum elapsed budget and caller deadline.",
+      "assertions": [
+        "no_retry_when_semantics_forbid",
+        "no_retry_after_total_budget",
+        "no_retry_after_caller_deadline",
+        "budget_is_shared_within_process"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "circuit-breaker-single-half-open-probe",
+      "purpose": "Only one half-open probe is admitted and late completions from an older breaker epoch cannot mutate the current state.",
+      "assertions": [
+        "threshold_opens_breaker",
+        "one_half_open_probe",
+        "stale_epoch_completion_rejected"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "bulkhead-bounds-concurrency",
+      "purpose": "In-flight work is bounded and saturation fails fast without an unbounded waiter queue.",
+      "assertions": [
+        "permit_limit_enforced",
+        "saturation_rejected",
+        "permit_released_on_drop"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "lifecycle-start-readiness-health",
+      "purpose": "Construction and configuration remain local; start, readiness and health have independent finite deadlines.",
+      "assertions": [
+        "no_network_io_in_constructor_or_configure",
+        "start_timeout_enforced",
+        "readiness_timeout_enforced",
+        "health_timeout_enforced"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "lifecycle-failed-start-drain-before-close",
+      "purpose": "Any attempted start may allocate resources; failed or timed-out startup must drain before close.",
+      "assertions": [
+        "partial_start_failure_marks_resources_possible",
+        "drain_required_before_close",
+        "close_rejected_before_successful_drain"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "lifecycle-drain-preserves-durable-intent",
+      "purpose": "Drain completes accepted work and preserves durable intent; incomplete drain is a failed transition.",
+      "assertions": [
+        "accepted_work_accounted",
+        "timeout_is_failure",
+        "durable_outbox_or_queue_intent_not_dropped"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "credential-prepare-validate-swap",
+      "purpose": "A candidate credential is validated through readiness before activation; failure leaves the active generation unchanged.",
+      "assertions": [
+        "candidate_not_visible_before_readiness",
+        "readiness_timeout_rejects_candidate",
+        "generation_increases_monotonically"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "credential-overlap-and-revocation",
+      "purpose": "Old leases remain valid only within configured overlap and are rejected after expiry or revocation, including already-issued leases.",
+      "assertions": [
+        "overlap_bounded",
+        "lease_checks_use_time",
+        "revocation_invalidates_existing_lease"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "credential-diagnostic-redaction",
+      "purpose": "Debug/diagnostic/error surfaces never reveal secret material, tokens or raw provider credentials.",
+      "assertions": [
+        "secret_canary_absent_from_debug",
+        "secret_canary_absent_from_error_context",
+        "opaque_lease_debug_redacted"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "provider-failure-mode-adversarial-corpus",
+      "purpose": "Each concrete provider is exercised for outage, throttling, partial response, timeout, TLS failure, expired credentials and connection reset.",
+      "assertions": [
+        "outage",
+        "throttling",
+        "partial_response",
+        "timeout",
+        "tls_failure",
+        "credential_expired",
+        "connection_reset"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-requires-ready-lifecycle",
+      "purpose": "The common operation executor refuses provider calls until configure, start, readiness and health have completed successfully.",
+      "assertions": [
+        "constructed_adapter_rejected",
+        "configured_but_not_started_rejected",
+        "ready_adapter_admitted"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-composes-bulkhead-and-breaker",
+      "purpose": "Every provider attempt acquires bounded concurrency and a circuit-breaker permit; cancellation or panic cannot strand a permit or half-open probe.",
+      "assertions": [
+        "bulkhead_admission_precedes_provider_call",
+        "open_breaker_rejects_provider_call",
+        "dropped_execution_marks_dependency_failure"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-enforces-one-end-to-end-deadline",
+      "purpose": "The minimum of the caller deadline and manifest operation timeout bounds all attempts and backoff as one operation budget.",
+      "assertions": [
+        "caller_deadline_is_absolute",
+        "manifest_timeout_is_total_not_per_attempt",
+        "deadline_prevents_late_retry"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-retries-only-contract-safe-failures",
+      "purpose": "The shared executor uses operation-level retry classification, a shared process retry budget and caller-supplied idempotency material without retrying ambiguous effects blindly.",
+      "assertions": [
+        "safe_read_retries_within_budget",
+        "retry_budget_shared_by_runtime_clones",
+        "missing_required_key_rejected_before_side_effect"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-ambiguous-outcome-reconciliation-handoff",
+      "purpose": "An ambiguous operation with a key-backed reconciliation contract yields a reconciliation hand-off and is never automatically replayed.",
+      "assertions": [
+        "reconciliation_requires_key",
+        "ambiguous_call_invoked_once",
+        "caller_receives_reconciliation_required"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-diagnostic-redaction",
+      "purpose": "Attempt context and runtime event surfaces do not expose caller idempotency keys, tenant identifiers, payloads or credential material.",
+      "assertions": [
+        "attempt_context_debug_redacts_key",
+        "event_schema_has_no_payload_or_tenant_fields",
+        "operation_error_debug_omits_internal_provider_diagnostics",
+        "operation_error_display_omits_internal_provider_diagnostics"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-reconciles-ambiguous-final-attempt",
+      "purpose": "An ambiguous write on the final configured attempt still emits a reconciliation hand-off; retry ceilings and retry budgets do not suppress outcome reconciliation.",
+      "assertions": [
+        "ambiguous_outcome_precedes_retry_attempt_ceiling",
+        "reconciliation_does_not_consume_retry_budget",
+        "ambiguous_non_retryable_provider_error_still_reconciles",
+        "provider_operation_is_not_replayed"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "managed-runtime-drain-closes-admission-and-waits-for-accepted-work",
+      "description": "An operation admitted before drain is allowed to complete; once drain closes the admission gate, every new operation is rejected and provider drain starts only after all accepted operation leases are released.",
+      "category": "lifecycle-shutdown",
+      "status": "NOT_RUN",
+      "assertions": [
+        "admission close and operation lease acquisition are serialized by the same gate",
+        "new operations fail with AdmissionClosed after drain begins",
+        "drain waits for in-flight operation leases",
+        "provider drain uses the remaining manifest drain deadline"
+      ]
+    },
+    {
+      "id": "managed-runtime-close-waits-for-accepted-work-before-provider-close",
+      "description": "A direct host close request closes admission, waits for accepted operations, drains the provider lifecycle when a start was attempted, and only then closes provider resources.",
+      "category": "lifecycle-shutdown",
+      "status": "NOT_RUN",
+      "assertions": [
+        "close rejects new operations before waiting",
+        "provider close is not invoked while an operation lease is active",
+        "accepted work releases its lease on success/error/cancellation",
+        "provider close occurs after the drain contract succeeds"
+      ]
+    },
+    {
+      "id": "host-startup-registration-order-and-reverse-shutdown",
+      "category": "host-supervision",
+      "description": "Host supervisor starts adapters in registration order and closes them in reverse order after successful startup.",
+      "assertions": [
+        "registration_order_is_start_order",
+        "shutdown_order_is_reverse_registration_order",
+        "shutdown_continues_across_adapters"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "host-startup-failure-rolls-back-partial-and-prior-adapters",
+      "category": "host-supervision",
+      "description": "A failed adapter start is treated as potentially partially allocated; the failing adapter is drained/closed and previously started adapters roll back in reverse order.",
+      "assertions": [
+        "failing_start_is_drained_before_close",
+        "previously_started_adapters_roll_back_reverse_order",
+        "host_requires_explicit_shutdown_retry_after_rollback_failure"
+      ],
+      "status": "NOT_RUN"
+    }
+  ]
+}

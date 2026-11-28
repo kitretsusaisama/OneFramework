@@ -1,0 +1,12 @@
+GateID,Description,HistoricalStatus,CurrentStatus,ImplementationSource,TestEvidence,ParityVerdict
+K-GATE-01,Radix Router parameter extraction and static matching,VERIFIED,VERIFIED_EXISTING,crates/runtime/src/routing/radix_router.rs,tests/radix_router_tests.rs,GREEN (906 tests pass)
+K-GATE-02,Middleware pipeline decorator execution,VERIFIED,VERIFIED_EXISTING,crates/runtime/src/request_pipeline.rs,tests/request_pipeline_tests.rs,GREEN
+K-GATE-03,Argon2id credential verification and hashing,VERIFIED,VERIFIED_EXISTING,platform/keel-identity/src/lib.rs,platform/keel-identity tests,GREEN
+K-GATE-04,Multi-tenant execution context derivation,VERIFIED,VERIFIED_EXISTING,crates/platform-services/src/policy.rs,tests/policy_dag_conformance.rs,GREEN
+K-GATE-05,Monotonic epoch fencing and split-brain protection,VERIFIED,VERIFIED_EXISTING,crates/control/src/lib.rs,tests/epoch_fencing_conformance.rs,GREEN
+K-GATE-06,Transactional outbox/inbox messaging and deduplication,VERIFIED,VERIFIED_EXISTING,crates/adapters/src/messaging/outbox_inbox.rs,tests/outbox_inbox_tests.rs,GREEN
+K-GATE-07,Zero-build tracer and semantic delta classifier,VERIFIED,VERIFIED_EXISTING,crates/build/src/lib.rs,tests/semantic_classifier_conformance.rs,GREEN
+K-GATE-08,RFC 7807 problem details validation engine,VERIFIED,VERIFIED_EXISTING,crates/application/src/validation.rs,tests/container_and_validation_tests.rs,GREEN
+K-GATE-09,Dependency rules governance conformance,FAILING,BROKEN,deps-policy.toml,cargo xtask dep-rules,RED (16 violations in adapters)
+K-GATE-10,Citation audit ledger integrity,FAILING,BROKEN,xtask/src/cite_audit.rs,cargo xtask cite-audit --ledger,RED (60+ line drift errors)
+K-GATE-11,Complete ActiveRecord / ORM integration,CLAIMED,DISCONNECTED,platform/keel-entities/src/models.rs,None in real HTTP host,YELLOW (Disconnected from pipeline)

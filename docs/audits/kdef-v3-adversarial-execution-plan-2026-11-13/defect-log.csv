@@ -1,0 +1,2 @@
+Gate ID,Priority,Area,Criterion,Classification,Notes
+GOV-002,P2,Governance,Deprecations exceptions and support docs meet policy,DEFECT,DEFECT-02: 89 citation failures out of 402 citations in cite-audit - FIXED (0 failures over 398 citations; trace traces/cite-audit-ledger-2026-11-13.log, record conformance/evidence/cite-audit.json)

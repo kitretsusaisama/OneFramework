@@ -1,0 +1,33 @@
+[package]
+name = "keel-integrity"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson audit hash-chain primitives (sha2) + HMAC batch signing; consumable by data/execution layers (D-74)."
+
+[lib]
+name = "keel_integrity"
+
+[dependencies]
+keel-foundation = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+aes-gcm = { workspace = true }
+zeroize = { workspace = true }
+time = { workspace = true }
+toml = { workspace = true }
+uuid = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ring = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

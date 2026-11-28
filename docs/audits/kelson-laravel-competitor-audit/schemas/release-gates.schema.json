@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/kelson-laravel-audit/release-gates.schema.json",
+  "title": "Kelson production release gate report",
+  "type": "object",
+  "required": ["commit_sha", "profile", "laravel_baseline", "verdict", "gates"],
+  "properties": {
+    "commit_sha": {"type": "string", "minLength": 7},
+    "profile": {"type": "string"},
+    "laravel_baseline": {"type": "string"},
+    "audit_date": {"type": "string", "format": "date"},
+    "verdict": {"enum": ["PRODUCTION_READY", "CONDITIONALLY_READY", "NOT_PRODUCTION_READY", "INSUFFICIENT_EVIDENCE"]},
+    "gates": {"type": "array", "items": {"type": "object", "required": ["gate_id", "status", "evidence"], "properties": {"gate_id": {"type": "string"}, "status": {"enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "UNKNOWN", "ACCEPTED_RISK"]}, "evidence": {"type": "array", "items": {"type": "string"}}, "notes": {"type": "string"}}, "additionalProperties": true}},
+    "unresolved_s0_s1": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "metrics": {"type": "object"}
+  },
+  "additionalProperties": true
+}

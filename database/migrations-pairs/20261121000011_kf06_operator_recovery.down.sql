@@ -1,0 +1,5 @@
+DROP TRIGGER IF EXISTS trg_kf06_recovery_audit_append_only ON platform_workflow_recovery_audit;
+DROP TRIGGER IF EXISTS trg_kf06_recovery_approvals_append_only ON platform_workflow_recovery_approvals;
+DROP TABLE IF EXISTS platform_workflow_recovery_audit;
+DROP TABLE IF EXISTS platform_workflow_recovery_approvals;
+DROP TABLE IF EXISTS platform_workflow_recovery_actions;

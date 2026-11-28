@@ -1,0 +1,83 @@
+{
+  "schema": "Draft 2020-12",
+  "manifest_count": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "manifest": "adapters/keel-cache-memory/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-cache-redis/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-mail-smtp/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-messaging-redis-streams/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-persistence-mysql/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-persistence-postgres/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-push-fcm/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-ratelimit-redis/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-search-pgvector/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-session-redis/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-sms-msg91/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-storage-local/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-storage-memory/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-storage-s3/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "manifest": "adapters/keel-webhooks/adapter.toml",
+      "result": "PASS",
+      "errors": []
+    }
+  ]
+}

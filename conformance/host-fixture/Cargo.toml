@@ -1,0 +1,18 @@
+# W18 (ADR 0031 §4): the out-of-tree proof of the consumable surface.
+#
+# This crate is excluded from the workspace (root Cargo.toml) on purpose: it
+# depends on the facade and nothing else, so it is a consumer, not a member.
+# `cargo xtask host-fixture` scans these sources and runs the tests below.
+
+[package]
+name = "keel-host-fixture"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The tree above `keel-platform` is itself a workspace; the empty table makes
+# this package its own workspace root instead of a stray member of either.
+[workspace]
+
+[dependencies]
+keel = { path = "../../framework/keel" }

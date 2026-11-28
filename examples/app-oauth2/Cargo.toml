@@ -1,0 +1,51 @@
+[package]
+name = "app-oauth2"
+# Internal-only crate: not published to crates.io.
+publish = false
+description = "OAuth2 authorization server: authorize, token, revoke, client registry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+# The host half of this module. The guest is the only consumer.
+keel-oauth2-contract = { workspace = true }
+# ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
+# host-backed `HostModelStore`/`HostTokenStore`, which is how the handlers
+# reach rows and tokens without the kernel ever linking this crate.
+keel-module-sdk = { workspace = true }
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-models = { workspace = true }
+keel-tokens = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_mod_oauth2"
+# Wave 8 P5 (B-21): every oauth2 test lives in an EXISTING suite (the
+# kelson-demo http_integration suite drives the whole code flow over the real
+# edge), so this crate opts out of its own test target — `cargo test
+# --workspace` keeps its suite count unchanged.
+test = false
+doctest = false
+# A module ships as an artifact the host loads, not as a library other crates
+# link. The host-target build is what `cargo clippy --workspace` lints; the
+# artifact itself comes from:
+#
+#   cargo build --release --target wasm32-wasip1 -p app-oauth2
+crate-type = ["cdylib"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

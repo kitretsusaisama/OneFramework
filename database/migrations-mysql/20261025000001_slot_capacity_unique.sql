@@ -1,0 +1,23 @@
+-- MySQL 8 dialect twin of database/migrations/20261025000001_slot_capacity_unique.sql.
+-- MNC-011 (S-011b): the base guard keyed the double-booking index on
+-- (tenant, patient, slot), so two DIFFERENT patients booking one clinician's
+-- one instant neither tripped the probe nor violated the index. The key
+-- becomes (tenant, slot) over live BOOKED rows.
+--
+-- The predicate already lives in the STORED generated columns of the base
+-- migration, so the realignment is a key change only: cancelled and
+-- soft-deleted rows keep yielding NULL in every part, and a MySQL UNIQUE
+-- index permits repeated NULLs. `patient_active` stays declared - it is a
+-- column, not a constraint, and dropping a STORED generated column rebuilds
+-- the table for no protective gain.
+--
+-- MySQL has no DROP INDEX IF EXISTS; the base migration always creates this
+-- index and sqlx runs each file exactly once, so the drop is unconditional.
+--
+-- Operator note: on a database that ALREADY double-booked one slot (the defect
+-- this migration closes), the CREATE fails with 1062 by design. Resolve the
+-- offending rows - keep the earlier booking, cancel the rest - and re-run;
+-- `SELECT tenant_id_active, slot_active, COUNT(*) FROM appointments GROUP BY
+-- 1,2 HAVING COUNT(*) > 1` lists them.
+DROP INDEX ux_appointments_booked_slot ON appointments;
+CREATE UNIQUE INDEX ux_appointments_booked_slot ON appointments (tenant_id_active, slot_active);

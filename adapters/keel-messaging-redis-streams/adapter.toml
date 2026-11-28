@@ -1,0 +1,94 @@
+schema_version = "2"
+
+[adapter]
+id = "keel.messaging.redis-streams"
+version = "0.1.0"
+modes = ["live"]
+implements = [{ port = "keel.port.messaging", since = "0.1", guarantees = ["at-least-once", "per-stream-ordering"] }]
+
+[capabilities]
+delivery = "at-least-once"
+ordering = "per-stream"
+durability = "aof-dependent"
+dlq = true
+tenant_qualified_streams = true
+
+[limits]
+max_stream_len = 100000
+
+[lifecycle]
+readiness = "provider-probe"
+start_timeout_ms = 15000
+readiness_timeout_ms = 5000
+
+health_timeout_ms = 3000
+close_timeout_ms = 10000
+drain_secs = 15
+drain_timeout_ms = 15000
+reconnect = "backoff(default-retry-policy)"
+
+[conformance]
+harness = "messaging@1"
+declared_cases = ["at_least_once_delivery", "duplicate_replay_single_effect", "tenant_isolation", "dlq_routing"]
+skipped_cases = []
+
+[security]
+tenant_isolation = "stream-key-prefix"
+secret_handling = "never-logged"
+[operations.default]
+timeout_ms = 5000
+consistency = "strong"
+ordering = "per-stream"
+durability = "conditional"
+idempotency = "consumer-deduplication"
+cancellation = "unknown-after-submit"
+retry_safety = "reconcile-after-ambiguous"
+failure_modes = ["timeout", "connection-reset", "unavailable", "unknown-outcome", "throttled"]
+
+[resilience]
+max_attempts = 1
+initial_backoff_ms = 0
+max_backoff_ms = 0
+retry_budget_per_minute = 0
+total_retry_budget_ms = 0
+breaker_failure_threshold = 5
+breaker_cooldown_ms = 15000
+max_in_flight = 64
+
+[credentials]
+source = "secret-provider"
+strategy = "reconnect"
+overlap_secs = 30
+refresh_timeout_ms = 5000
+revocation_timeout_secs = 10
+require_readiness_before_swap = true
+
+[operations.publish]
+timeout_ms = 5000
+consistency = "strong"
+ordering = "per-stream"
+durability = "conditional"
+idempotency = "consumer-deduplication"
+cancellation = "unknown-after-submit"
+retry_safety = "reconcile-after-ambiguous"
+failure_modes = ["timeout", "connection-reset", "unavailable", "unknown-outcome", "throttled"]
+
+[operations.ack]
+timeout_ms = 5000
+consistency = "strong"
+ordering = "per-stream"
+durability = "conditional"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable"]
+
+[operations.claim]
+timeout_ms = 5000
+consistency = "strong"
+ordering = "per-stream"
+durability = "conditional"
+idempotency = "none"
+cancellation = "unknown-after-submit"
+retry_safety = "never"
+failure_modes = ["timeout", "connection-reset", "unavailable", "unknown-outcome"]

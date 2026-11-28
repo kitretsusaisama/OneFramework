@@ -1,0 +1,102 @@
+{
+  "schema": "kelson.kf13.test-evidence.v1",
+  "phase": "KF13",
+  "as_of": "2026-11-24",
+  "source_archive": "KELSON-KF13-FULL-IMPLEMENTATION-CANDIDATE.zip",
+  "commands": [
+    {
+      "command": "python3 scripts/kf13_async_execution_guard.py --report conformance/evidence/kf13-full-13-01-to-13-07-source.json",
+      "exit_code": 0,
+      "result": "PASS",
+      "passed": 27,
+      "failed": 0,
+      "total": 27,
+      "evidence_class": "SOURCE_STATIC_ONLY"
+    },
+    {
+      "command": "python3 scripts/kf06_cont05_04_02_02_01_guard.py --output conformance/evidence/kf06-recovery-commit-full-kf13-source.json",
+      "exit_code": 0,
+      "result": "SOURCE_CONFORMANCE_ONLY",
+      "passed": 27,
+      "failed": 0,
+      "total": 27,
+      "evidence_class": "SOURCE_STATIC_ONLY"
+    },
+    {
+      "command": "python3 scripts/kf06_cont04_03_guard.py",
+      "exit_code": 0,
+      "result": "SOURCE_CONFORMANCE_ONLY",
+      "passed": 39,
+      "failed": 0,
+      "total": 39,
+      "evidence_class": "SOURCE_STATIC_ONLY"
+    },
+    {
+      "command": "python3 -m pytest -q scripts/tests/test_kf08_persistence_gate.py",
+      "exit_code": 0,
+      "result": "PASS",
+      "passed": 38,
+      "failed": 0,
+      "total": 38,
+      "evidence_class": "PYTHON_MIGRATION_PACKAGE_REGRESSION"
+    },
+    {
+      "command": "python3 -m pytest -q scripts/tests",
+      "exit_code": 0,
+      "result": "PASS",
+      "passed": 196,
+      "failed": 0,
+      "total": 196,
+      "evidence_class": "PYTHON_REGRESSION"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -v",
+      "exit_code": 0,
+      "result": "PASS",
+      "passed": 99,
+      "failed": 0,
+      "total": 99,
+      "evidence_class": "PYTHON_UNITTEST_REGRESSION"
+    },
+    {
+      "command": "python3 scripts/kf06_closure_audit.py --report conformance/evidence/kf06-closure-audit-kf13-full.json",
+      "exit_code": 2,
+      "result": "NOT_ACCEPTED_BLOCKED",
+      "evidence_class": "SOURCE_STATIC_AUDIT",
+      "blocker_count": 4
+    }
+  ],
+  "rust_tests_authored_not_run": [
+    "PostgreSQL and MySQL ordered inbox aggregate-sequencing integration tests in crates/adapters/tests/kf04_durable_inbox_tests.rs",
+    "PostgreSQL and MySQL job-state-machine database tests in crates/adapters/tests/kf13_job_state_machine_tests.rs",
+    "PostgreSQL and MySQL immutable-version/checkpoint restart tests in crates/adapters/tests/kf13_workflow_version_checkpoint_tests.rs",
+    "Thread-safe schedule catalog registration/revision and tenant hook-scope tests in platform/keel-scheduler/src/lib.rs",
+    "Worker supervisor panic/restart/cooperative-stop test in examples/keel-host-worker/src/main.rs"
+  ],
+  "not_run": [
+    "cargo fmt --all -- --check",
+    "cargo metadata --locked --format-version 1",
+    "cargo check --workspace --all-targets",
+    "cargo test --workspace --all-features",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo doc --workspace --all-features --no-deps",
+    "all new and existing native Rust unit/integration/doc tests",
+    "PostgreSQL and MySQL migration up/down execution and all live adapter tests",
+    "RLS, ordered inbox concurrency, duplicate/reorder/replay and cross-tenant isolation under live databases",
+    "recovery commit double-submit/lost-ack/receipt replay under both live drivers",
+    "scheduler multi-process occurrence claims, fencing, DST/misfire and kill/restart tests",
+    "workflow checkpoint replay, mixed-version rollout and saga compensation crash recovery",
+    "multi-process worker kill, network partition, database failover and broker/outbox acknowledgement loss",
+    "performance, capacity, SLO, observability and production security review"
+  ],
+  "environment_blockers": [
+    "cargo, rustc and rustfmt are unavailable in this environment.",
+    "No live PostgreSQL or MySQL endpoint is available.",
+    "No multi-process deployment harness or production-like broker/Redis infrastructure is available."
+  ],
+  "related_audits": {
+    "kf06_closure": "NOT_ACCEPTED_BLOCKED: native toolchain; six host-supervised services not wired; shared cross-adapter fixture corpus missing; six CONT-06 checklist items open.",
+    "kf02_build_package": "REVIEW_REQUIRED: build crate source is restored; native toolchain and KF02 gate G03 remain review blockers."
+  },
+  "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED"
+}

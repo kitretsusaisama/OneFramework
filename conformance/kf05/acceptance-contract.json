@@ -1,0 +1,32 @@
+{
+  "contract_id": "KF05-DISTRIBUTED-COORDINATION-v1",
+  "phase": "KF-05",
+  "title": "Distributed Coordination and Fenced Locks",
+  "status": "IN_PROGRESS_NOT_ACCEPTED",
+  "baseline": "2026-11-21",
+  "increments": [
+    "CONT-01-baseline-audit-and-reference-lock-hardening",
+    "CONT-02-canonical-lease-contract-and-durable-fencing-authority",
+    "CONT-03-redis-adapter-correctness-and-lifecycle",
+    "CONT-04-cache-unique-job-and-scheduler-integration",
+    "CONT-05-leader-election-and-singleflight-lifecycle",
+    "CONT-06-security-tenancy-resilience-and-performance",
+    "KF05-FINAL-release-acceptance"
+  ],
+  "non_claims": [
+    "Redis-local INCR is not universally durable across failover",
+    "A lease token does not fence protected resource writes without resource-side comparison",
+    "In-memory coordination is process-local",
+    "KF05 has not been runtime-qualified or production-certified"
+  ],
+  "mandatory_final_gates": [
+    "rust-native-feature-matrix",
+    "redis-live-contract-and-failover-tests",
+    "durable-monotonic-fencing-authority",
+    "resource-side-fence-checks",
+    "unique-job-and-scheduler-exact-lease-release",
+    "leader-election-and-singleflight-cancellation-tests",
+    "tenant-isolation-chaos-and-load-evidence",
+    "operational-runbooks-and-release-approval"
+  ]
+}

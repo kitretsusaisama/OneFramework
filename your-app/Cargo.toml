@@ -1,0 +1,76 @@
+[workspace]
+resolver = "2"
+members = [
+  "modules/*",
+  "apps/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/7d7s/axomarc"
+keywords = ["kelson", "app"]
+
+[workspace.dependencies]
+# Framework umbrella (re-exports the published framework surface).
+# Local path sources for dev; switch to registry sources for release.
+kelson-framework = { package = "keel", version = "0.1", path = "../framework/keel" }
+
+# Framework crates (direct deps for modules that need them)
+kelson-jobs = { package = "keel-jobs", version = "0.1", path = "../platform/keel-jobs" }
+kelson-event = { package = "keel-events", version = "0.1", path = "../platform/keel-events" }
+kelson-wasm = { package = "keel-wasm", version = "0.1", path = "../platform/keel-wasm" }
+kelson-caching = { package = "keel-cache", version = "0.1", path = "../platform/keel-cache" }
+kelson-scheduling = { package = "keel-scheduler", version = "0.1", path = "../platform/keel-scheduler" }
+kelson-storage = { package = "keel-storage", version = "0.1", path = "../platform/keel-storage" }
+kelson-search = { package = "keel-search", version = "0.1", path = "../platform/keel-search" }
+kelson-realtime = { package = "keel-realtime", version = "0.1", path = "../platform/keel-realtime" }
+kelson-deployment = { package = "keel-deployment", version = "0.1", path = "../platform/keel-deployment" }
+# Both fabrics are declared: the driver itself is chosen at runtime by
+# the host (`match cfg.database()` -> DbPool::Postgres | DbPool::MySql),
+# so an application module may reach for either store directly instead of
+# inheriting a Postgres-only assumption from this list.
+kelson-postgres = { package = "adapters", version = "0.1", path = "../crates/adapters", features = ["postgres"] }
+kelson-mysql = { package = "adapters", version = "0.1", path = "../crates/adapters", features = ["mysql"] }
+kelson-feature-flags = { package = "keel-feature-flags", version = "0.1", path = "../platform/keel-feature-flags" }
+kelson-session = { package = "keel-sessions", version = "0.1", path = "../platform/keel-sessions" }
+kelson-identity = { package = "keel-identity", version = "0.1", path = "../platform/keel-identity" }
+kelson-policy = { package = "keel-policies", version = "0.1", path = "../platform/keel-policies" }
+kelson-integrity = { package = "keel-integrity", version = "0.1", path = "../platform/keel-integrity" }
+kelson-observability = { package = "keel-logging", version = "0.1", path = "../platform/keel-logging" }
+kelson-telemetry = { package = "keel-telemetry", version = "0.1", path = "../platform/keel-telemetry" }
+kelson-tenancy = { package = "keel-tenancy", version = "0.1", path = "../platform/keel-tenancy" }
+kelson-execution = { package = "keel-engine", version = "0.1", path = "../platform/keel-engine" }
+kelson-config = { package = "keel-configuration", version = "0.1", path = "../platform/keel-configuration" }
+kelson-registry = { package = "keel-registry", version = "0.1", path = "../platform/keel-registry" }
+kelson-http = { package = "keel-http", version = "0.1", path = "../platform/keel-http" }
+
+# External
+axum = { version = "=0.8.6", features = ["ws", "multipart"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["trace", "cors"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "mysql", "uuid", "time", "json", "macros", "migrate"] }
+uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+clap = { version = "4", features = ["derive"] }
+toml = "0.8"
+anyhow = "1"
+rand = "0.8"
+sha2 = "0.10"
+aes-gcm = "0.10"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "rustls-tls"] }
+redis = { version = "0.27", default-features = false, features = ["script"] }
+wasmtime = { version = "36", default-features = false, features = ["cranelift", "runtime", "wat", "std"] }
+
+[profile.dev]
+debug = 1

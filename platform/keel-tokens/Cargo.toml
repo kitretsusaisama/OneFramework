@@ -1,0 +1,37 @@
+[package]
+name = "keel-tokens"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson security: hashed single-use TTL tokens (api/reset/verify) + password reset flows."
+
+[lib]
+name = "keel_tokens"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-identity = { workspace = true }
+keel-integrity = { workspace = true }
+aes-gcm = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+sha2 = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+# 1 `unsafe` site(s) here are reviewed and frozen on
+# conformance/unsafe-inventory.toml (SEC-002 / threat T4, ADR 0029 §1). This
+# crate therefore sits outside the workspace `forbid` on purpose: cargo will not
+# load a member that inherits `[workspace.lints]` and overrides it, so the
+# exemption is spelled out rather than inherited-and-relaxed. What holds this
+# surface is the register's frozen count (`cargo xtask unsafe-inventory`), not
+# the absence of a lint.
+[lints.rust]
+unsafe_code = "allow"

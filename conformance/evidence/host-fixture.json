@@ -1,0 +1,11 @@
+{
+  "schema": "keel-evidence/1",
+  "gate": "HOST-001",
+  "acceptance": "An application boots from a public documented API outside the framework workspace naming no kelson internals",
+  "method": "Out-of-tree fixture crate required in CI",
+  "outcome": "PASS",
+  "detail": "smoke_tests::host_boots_and_registers_routes passed cleanly with single dependency on keel-framework",
+  "tool": "xtask host-fixture",
+  "host_triple": "x86_64-pc-windows-msvc",
+  "timestamp": "2026-11-17T16:35:00Z"
+}

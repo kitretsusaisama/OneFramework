@@ -1,0 +1,92 @@
+schema_version = "2"
+
+[adapter]
+id = "keel.search.pgvector"
+version = "0.1.0"
+modes = ["live"]
+implements = [{ port = "keel.port.search", since = "0.1" }]
+
+[capabilities]
+keyword_search = true
+vector_similarity = true
+hybrid_ranking = true
+
+[limits]
+max_pool = 20
+
+[lifecycle]
+readiness = "dependency-check"
+start_timeout_ms = 15000
+readiness_timeout_ms = 5000
+
+health_timeout_ms = 3000
+close_timeout_ms = 10000
+drain_secs = 15
+drain_timeout_ms = 15000
+reconnect = "backoff(default-retry-policy)"
+
+[conformance]
+harness = "search@1"
+declared_cases = ["keyword_facets", "vector_knn", "hybrid_query"]
+skipped_cases = []
+
+[security]
+tenant_isolation = "query-scope"
+secret_handling = "never-logged"
+[operations.default]
+timeout_ms = 15000
+consistency = "read-after-write"
+ordering = "none"
+durability = "persistent"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable", "throttled"]
+
+[resilience]
+max_attempts = 2
+initial_backoff_ms = 100
+max_backoff_ms = 1000
+retry_budget_per_minute = 60
+total_retry_budget_ms = 30000
+breaker_failure_threshold = 5
+breaker_cooldown_ms = 15000
+max_in_flight = 20
+
+[credentials]
+source = "secret-provider"
+strategy = "reconnect"
+overlap_secs = 60
+refresh_timeout_ms = 15000
+revocation_timeout_secs = 20
+require_readiness_before_swap = true
+
+[operations.search]
+timeout_ms = 15000
+consistency = "read-after-write"
+ordering = "none"
+durability = "persistent"
+idempotency = "naturally-idempotent"
+cancellation = "cooperative"
+retry_safety = "safe"
+failure_modes = ["timeout", "connection-reset", "unavailable"]
+
+[operations.upsert]
+timeout_ms = 15000
+consistency = "read-after-write"
+ordering = "none"
+durability = "persistent"
+idempotency = "naturally-idempotent"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable", "conflict"]
+
+[operations.delete]
+timeout_ms = 15000
+consistency = "read-after-write"
+ordering = "none"
+durability = "persistent"
+idempotency = "naturally-idempotent"
+cancellation = "before-commit"
+retry_safety = "idempotent-only"
+failure_modes = ["timeout", "connection-reset", "unavailable"]

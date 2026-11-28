@@ -1,0 +1,18 @@
+{
+  "phase": "6.0",
+  "crate": "crates/build",
+  "package_name": "build",
+  "lib_name": "build",
+  "member_count": 94,
+  "check_status": "ok",
+  "zero_prefix_violations": 0,
+  "submodules": [
+    "graph",
+    "discovery",
+    "planner",
+    "cache",
+    "analyzer"
+  ],
+  "timestamp": "2026-11-13T01:23:35+05:30"
+}
+

@@ -1,0 +1,13 @@
+# Copy to a protected operator-managed location; do not commit real public-key
+# inventories if they disclose internal issuer topology. Never put a private key
+# in this file. The public key below is a nonfunctional placeholder.
+schema_version = 1
+
+[[keys]]
+issuer_id = "host-ingress-prod"
+key_id = "host-ingress-2026-01"
+public_key_hex = "0000000000000000000000000000000000000000000000000000000000000000"
+audiences = ["keel-engine"]
+# Must be strictly greater than interval + jitter + safety margin for the default job heartbeat.
+max_ttl_ms = 60000
+revoked = false

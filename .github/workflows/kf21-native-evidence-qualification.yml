@@ -1,0 +1,147 @@
+name: KF21 Native Evidence and Provenance Qualification
+
+on:
+  pull_request:
+    paths:
+      - 'platform/keel-contracts/**'
+      - 'platform/keel-runtime-control/**'
+      - 'platform/keel-integrity/**'
+      - 'crates/adapters/**'
+      - 'database/migrations-pairs/**'
+      - 'database/migrations/**'
+      - 'database/migrations-mysql/**'
+      - 'trust/**'
+      - 'scripts/kf2*'
+      - '.github/workflows/kf21-native-evidence-qualification.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  push:
+    branches: [main]
+    paths:
+      - 'platform/keel-contracts/**'
+      - 'platform/keel-runtime-control/**'
+      - 'platform/keel-integrity/**'
+      - 'crates/adapters/**'
+      - 'database/migrations-pairs/**'
+      - 'database/migrations/**'
+      - 'database/migrations-mysql/**'
+      - 'trust/**'
+      - 'scripts/kf2*'
+      - '.github/workflows/kf21-native-evidence-qualification.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kf21-native-evidence-qualification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-contracts:
+    name: Source contracts and migration invariants
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: KF21 native-evidence and provenance checks
+        run: python scripts/kf21_source_guard.py
+      - name: KF20 trust enforcement compatibility checks
+        run: python scripts/kf20_source_guard.py
+      - name: KF19 compatibility checks
+        run: python scripts/kf19_source_guard.py
+      - name: KF18 compatibility checks
+        run: python scripts/kf18_source_guard.py
+      - name: Python syntax check
+        run: python -m py_compile scripts/kf20_source_guard.py scripts/kf21_source_guard.py
+      - name: Shell qualification syntax check
+        run: bash -n scripts/kf21_qualification.sh
+
+  native-rust:
+    name: Native compile, tests, format, lint and live SQL qualification
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: keel
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d keel"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: keel
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Provision restricted PostgreSQL runtime roles
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d keel -v ON_ERROR_STOP=1 \
+            -v owner_password=owner_test_pw \
+            -v platform_password=platform_test_pw \
+            -v report_password=report_test_pw \
+            -v trust_verifier_password=verifier_test_pw \
+            -v key_agent_password=key_agent_test_pw \
+            -f database/roles.sql
+      - name: Compile KF21 broker and KF20 trust feature
+        run: cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-attestation-broker
+      - name: Contracts, KF20 trust-manager and KF21 broker tests
+        run: |
+          cargo test --locked -p keel-contracts
+          cargo test --locked -p keel-runtime-control --features fleet-attestation-broker
+      - name: Compile PostgreSQL and MySQL adapters and integration tests
+        run: |
+          cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets
+          cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets
+      - name: Clippy broker and PostgreSQL/MySQL adapters
+        run: |
+          cargo clippy --locked -p keel-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings
+          cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings
+          cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings
+
+      - name: Live PostgreSQL migrations and KF21 provenance round-trip/race tests
+        env:
+          KF20_MIGRATIONS_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/keel
+          DATABASE_URL: postgres://kelson_platform:platform_test_pw@127.0.0.1:5432/keel
+          KF20_TRUST_DATABASE_URL: postgres://kelson_trust_verifier:verifier_test_pw@127.0.0.1:5432/keel
+          KF23_KEY_AGENT_POSTGRES_URL: postgres://kelson_key_agent:key_agent_test_pw@127.0.0.1:5432/keel
+        run: cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored
+      - name: Live MySQL migrations and KF21 provenance round-trip/race tests
+        env:
+          KF20_MIGRATIONS_MYSQL_URL: mysql://root:root@127.0.0.1:3306/keel
+          MYSQL_URL: mysql://kelson_platform:kf20_test_platform_only@127.0.0.1:3306/keel
+          KF20_TRUST_MYSQL_URL: mysql://kelson_trust_verifier:kf20_test_verifier_only@127.0.0.1:3306/keel
+          KF23_KEY_AGENT_MYSQL_URL: mysql://kelson_key_agent:key_agent_test_pw@127.0.0.1:3306/keel
+          KF23_KEY_AGENT_MYSQL_PASSWORD: key_agent_test_pw
+        run: cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored

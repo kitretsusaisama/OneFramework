@@ -1,0 +1,50 @@
+{
+  "increment": "CONT-04-01",
+  "known_repository_blocker": "Workspace declares crates/build but that crate directory is absent from the supplied repository.",
+  "limitations": [
+    "Source guards inspect source structure and authored tests only.",
+    "Python tests are repository regression checks, not Rust runtime or SQL integration evidence.",
+    "Do not claim production readiness or native compilation."
+  ],
+  "phase": "KF06",
+  "previous_source_guards": {
+    "cont01": {
+      "passed": 33,
+      "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+      "total": 33
+    },
+    "cont02": {
+      "passed": 54,
+      "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+      "total": 54
+    },
+    "cont03": {
+      "passed": 55,
+      "status": "SOURCE_CONFORMANCE_ONLY",
+      "total": 55
+    }
+  },
+  "python_regression": {
+    "command": "python -m pytest -q scripts/tests",
+    "failed": 0,
+    "passed": 83,
+    "total": 83
+  },
+  "runtime_gates": {
+    "global_workflow_runtime_deadline": "NOT_IMPLEMENTED",
+    "kf03_job_claim_integration": "NOT_IMPLEMENTED",
+    "kf04_inbox_handoff_and_wakeup_repump": "NOT_IMPLEMENTED",
+    "multi_process_crash_and_lease_chaos": "NOT_RUN",
+    "mysql": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "per_instance_parallelism": "NOT_IMPLEMENTED",
+    "postgresql": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "rust_build": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "source_conformance": {
+    "failed": 0,
+    "passed": 43,
+    "total": 43
+  },
+  "status": "NOT_ACCEPTED_BLOCKED"
+}

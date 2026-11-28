@@ -1,0 +1,126 @@
+{
+  "assessment_date": "2026-11-22",
+  "assessment_source": "keel-platform-kf06-cont05-04-02-02-01.zip",
+  "assessment_type": "STATIC_SOURCE_AUDIT_ONLY",
+  "baseline_python_regression": {
+    "command": "python3 -m pytest -q scripts/tests",
+    "failed": 0,
+    "passed": 101,
+    "status": "PASS"
+  },
+  "blocking_findings": [
+    {
+      "detail": "crates/build",
+      "id": "KF06-BLOCK-WORKSPACE-MISSING-MEMBER",
+      "severity": "CRITICAL",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "[{\"dependency\": \"build\", \"path\": \"crates/build\"}]",
+      "id": "KF06-BLOCK-WORKSPACE-PATH-DEPENDENCY",
+      "severity": "CRITICAL",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "build",
+      "id": "KF06-BLOCK-LOCKFILE-ORPHAN-PACKAGE",
+      "severity": "HIGH",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "Cargo/rustc/rustfmt are not all available in this execution environment.",
+      "id": "KF06-BLOCK-NATIVE-TOOLCHAIN",
+      "severity": "CRITICAL",
+      "status": "NOT_RUN"
+    },
+    {
+      "detail": "PostgreSQL implementation=False; MySQL implementation=False.",
+      "id": "KF06-BLOCK-RECOVERY-ATOMIC-COMMIT",
+      "severity": "CRITICAL",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "detail": "timer_worker, deadline_sweeper, approval_expiry_sweeper, event_wait_service, recovery_expiry_sweeper, recovery_executor, compensation_runner",
+      "id": "KF06-BLOCK-HOST-SUPERVISED-SERVICES",
+      "severity": "HIGH",
+      "status": "NOT_WIRED"
+    },
+    {
+      "detail": "No reusable conformance/kf06/fixtures corpus exists in this archive.",
+      "id": "KF06-BLOCK-CROSS-ADAPTER-FIXTURES",
+      "severity": "HIGH",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "detail": "6 CONT-06 checklist items remain unchecked.",
+      "id": "KF06-BLOCK-CONT06-QUALIFICATION",
+      "severity": "HIGH",
+      "status": "OPEN"
+    }
+  ],
+  "non_claims": [
+    "This script does not compile or execute Rust.",
+    "This script does not connect to PostgreSQL, MySQL or Redis.",
+    "Source presence does not prove transaction, isolation, failover or performance behavior.",
+    "The KF06 phase cannot be production accepted while any blocker remains."
+  ],
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "release_claim_permitted": false,
+  "required_waves": [
+    "W0_RESTORE_CANONICAL_BUILD_PACKAGE_OR_REVIEWED_RETIREMENT",
+    "W1_NATIVE_RUST_1_92_WORKSPACE_QUALIFICATION",
+    "W2_POSTGRES_MYSQL_CROSS_ADAPTER_PERSISTENCE_QUALIFICATION",
+    "W3_HOST_DISPATCH_TIMER_SIGNAL_APPROVAL_COMPENSATION_RECOVERY_LOOPS",
+    "W4_RECOVERY_ATOMIC_COMMIT_AND_RESOURCE_FENCING",
+    "W5_TENANT_ISOLATION_CHAOS_AND_DISASTER_RECOVERY",
+    "W6_PERFORMANCE_OBSERVABILITY_SLOS_AND_OPERATIONS",
+    "W7_FINAL_RELEASE_ACCEPTANCE"
+  ],
+  "runtime_qualification": {
+    "multi_process_chaos": "NOT_RUN",
+    "mysql_live": "NOT_RUN",
+    "native_rust": "NOT_RUN",
+    "performance_benchmarks": "NOT_RUN",
+    "postgresql_live": "NOT_RUN",
+    "production_observability": "NOT_QUALIFIED",
+    "redis_live": "NOT_RUN"
+  },
+  "schema": "kelson.kf06.end-to-end-closure.v1",
+  "workstreams": [
+    {
+      "id": "CONT-01",
+      "next_gate": "NATIVE_RUST_TESTS",
+      "status": "SOURCE_CANDIDATE"
+    },
+    {
+      "id": "CONT-02",
+      "next_gate": "CROSS_ADAPTER_CONFORMANCE_FIXTURES",
+      "status": "SOURCE_CANDIDATE"
+    },
+    {
+      "id": "CONT-03",
+      "next_gate": "LIVE_POSTGRES_MYSQL_MIGRATION_AND_RACE_TESTS",
+      "status": "SOURCE_CANDIDATE"
+    },
+    {
+      "id": "CONT-04",
+      "next_gate": "HOST_SUPERVISED_BACKGROUND_SERVICE_INTEGRATION",
+      "status": "SOURCE_CANDIDATE"
+    },
+    {
+      "id": "CONT-05",
+      "next_gate": "ATOMIC_RECOVERY_COMMIT_STORES_AND_HOST_AUTH_PROVIDER",
+      "status": "PARTIALLY_IMPLEMENTED_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "CONT-06",
+      "next_gate": "SECURITY_CHAOS_PERFORMANCE_OBSERVABILITY_AND_RESTORE",
+      "status": "OPEN"
+    },
+    {
+      "id": "KF06-FINAL",
+      "next_gate": "ALL_PRIOR_GATES_PLUS_RELEASE_OWNER_SIGNOFF",
+      "status": "BLOCKED"
+    }
+  ]
+}

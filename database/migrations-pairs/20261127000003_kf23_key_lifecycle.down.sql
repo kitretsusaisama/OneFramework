@@ -1,0 +1,15 @@
+DROP TRIGGER IF EXISTS trg_kf23_key_lifecycle_event_immutable ON keel_runtime_hpke_key_lifecycle_events;
+DROP FUNCTION IF EXISTS kf23_key_lifecycle_event_immutable();
+DROP TRIGGER IF EXISTS trg_kf23_recipient_key_lifecycle_immutable ON keel_runtime_hpke_recipient_keys;
+DROP FUNCTION IF EXISTS kf23_recipient_key_lifecycle_immutable();
+DROP TRIGGER IF EXISTS trg_kf23_peer_certificate_lifecycle_immutable ON keel_runtime_hpke_peer_certificates;
+DROP FUNCTION IF EXISTS kf23_peer_certificate_lifecycle_immutable();
+DROP TRIGGER IF EXISTS trg_kf23_recipient_key_epoch_guard ON keel_runtime_hpke_recipient_keys;
+DROP FUNCTION IF EXISTS kf23_recipient_key_epoch_guard();
+DROP TRIGGER IF EXISTS trg_kf23_peer_certificate_epoch_guard ON keel_runtime_hpke_peer_certificates;
+DROP FUNCTION IF EXISTS kf23_peer_certificate_epoch_guard();
+DROP TABLE IF EXISTS keel_runtime_hpke_key_lifecycle_events;
+REVOKE ALL ON keel_runtime_hpke_credential_epoch_counters FROM kelson_trust_verifier,kelson_platform,kelson_key_agent,kelson_tenant,PUBLIC;
+DROP TABLE IF EXISTS keel_runtime_hpke_credential_epoch_counters;
+DROP INDEX IF EXISTS uq_kf23_recipient_key_epoch;
+DROP INDEX IF EXISTS uq_kf23_peer_certificate_epoch;

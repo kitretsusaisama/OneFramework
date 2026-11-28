@@ -1,0 +1,10 @@
+{
+  "module": "patient",
+  "operation": "create",
+  "path": "/api/v1/patient",
+  "fields": [
+    { "name": "email", "rules": ["required", "email"] },
+    { "name": "patient", "rules": ["required", "max:120"] }
+  ],
+  "page": { "path": "/patient", "template": "pages.patient-form" }
+}

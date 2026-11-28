@@ -1,0 +1,17 @@
+{
+  "phase": "8.0",
+  "crate": "crates/release",
+  "package_name": "release",
+  "lib_name": "release",
+  "member_count": 96,
+  "check_status": "ok",
+  "zero_prefix_violations": 0,
+  "submodules": [
+    "manifest",
+    "signing",
+    "provenance",
+    "compatibility"
+  ],
+  "timestamp": "2026-11-13T01:30:10+05:30"
+}
+

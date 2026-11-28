@@ -1,0 +1,30 @@
+[package]
+name = "keel-analyzer"
+description = "Kelson architecture analyzer: dependency-matrix enforcement (11-SPEC §9, gate G07)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
+[lib]
+name = "keel_analyzer"
+
+[dependencies]
+toml = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# devloop unit/content digests: the analyzer cannot depend on kelson-deployment
+# (Tools may not reach Enterprise), so it hashes with the same reviewed SHA-256
+# crate the deployment digests use.
+sha2 = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

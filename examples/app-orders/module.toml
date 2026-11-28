@@ -1,0 +1,114 @@
+# module.toml — immutable contract shape (11-SPEC SS7). `kelson graph` compiles it.
+# Host-side review state (`abi`'s precedent): this module's handlers take no
+# `ctx` parameter, so the executing context travels inside each payload. It
+# is cleared before the guest/sidecar drift comparison - a guest cannot
+# declare whether its own handlers take one.
+envelope_context = true
+
+[module]
+name = "orders"
+api = 1
+version = "0.1.0"
+maturity = "L0"
+plane = "tenant"
+description = "Orders & Invoicing: place, pay, invoice, list, get"
+
+[capabilities]
+# `inputs` declares each operation's input shape — the GRAPH-VALIDATION-FIELD
+# gate refuses [[validation]] fields outside it. `id` is the {id} path param
+# the edge merges into the input (and the route binding resolves to an Order).
+place = { profile = "COMMAND", inputs = ["customer_email", "currency", "lines"] }
+pay = { profile = "COMMAND", inputs = ["id", "expected_version"] }
+issue_invoice = { profile = "COMMAND", inputs = ["id", "expected_version", "invoice_id"] }
+get = { profile = "READ", inputs = ["id"] }
+list = { profile = "READ", inputs = ["page"] }
+
+[dependencies]
+contracts = []
+
+# place: create a draft with its lines and commit it in one command. The
+# aggregate raises OrderPlaced; the guest drains it to the durable outbox.
+[[routes]]
+method = "POST"
+path = "/api/v1/orders"
+operation = "place"
+capability = "place"
+name = "place"
+
+# pay / invoice / get resolve {id} through the route.bindings registry
+# (tenant-scoped Order). Misses and cross-tenant lookups are 404 envelopes.
+# expected_version is the caller's optimistic-concurrency base: the store
+# compare-and-swaps orders.version against it, so a double-pay is a 409.
+[[routes]]
+method = "POST"
+path = "/api/v1/orders/{id}/pay"
+operation = "pay"
+capability = "pay"
+name = "pay"
+bindings = [{ param = "id", model = "Order" }]
+
+[[routes]]
+method = "POST"
+path = "/api/v1/orders/{id}/invoice"
+operation = "issue_invoice"
+capability = "issue_invoice"
+name = "invoice"
+bindings = [{ param = "id", model = "Order" }]
+
+[[routes]]
+method = "GET"
+path = "/api/v1/orders/{id}"
+operation = "get"
+capability = "get"
+name = "get"
+bindings = [{ param = "id", model = "Order" }]
+
+[[routes]]
+method = "GET"
+path = "/api/v1/orders"
+operation = "list"
+capability = "list"
+name = "list"
+
+[[events]]
+name = "order.placed"
+
+[[events]]
+name = "order.paid"
+
+[[events]]
+name = "invoice.issued"
+
+# Manifest validation enforced at the HTTP edge before CommandBus dispatch
+# (422 envelope with fields meta). Rule grammar:
+# kelson_validation::Rule::from_token (GRAPH-VALIDATION-RULE gate). The domain
+# value objects re-validate fail-closed inside the handler regardless.
+[[validation]]
+operation = "place"
+field = "customer_email"
+rules = ["required", "email", "max:254"]
+
+[[validation]]
+operation = "place"
+field = "currency"
+rules = ["required", "string", "max:3"]
+
+[[validation]]
+operation = "place"
+field = "lines"
+rules = ["required", "array"]
+
+[[validation]]
+operation = "pay"
+field = "expected_version"
+rules = ["required", "integer", "min:1"]
+
+[[validation]]
+operation = "issue_invoice"
+field = "expected_version"
+rules = ["required", "integer", "min:1"]
+
+[[validation]]
+operation = "issue_invoice"
+field = "invoice_id"
+rules = ["required", "string", "max:191"]

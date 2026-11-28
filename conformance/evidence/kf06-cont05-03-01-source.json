@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "failed": 0,
+    "passed": 30,
+    "results": {
+      "actor_identity_is_injected_from_verified_host_context": true,
+      "approval_operations_store_extends_durable_decision_store": true,
+      "approval_service_module_is_exported": true,
+      "decision_event_is_bounded_and_auditable": true,
+      "expiry_event_is_committed_with_state_and_gate": true,
+      "expiry_fails_only_waiting_for_approval_instances": true,
+      "expiry_sweeper_has_bounded_batch": true,
+      "final_decisions_emit_durable_wakeup": true,
+      "gate_snapshot_contains_database_clock_and_pinned_policy": true,
+      "idempotent_prior_decision_is_looked_up_and_exactly_matched": true,
+      "idempotent_retry_reauthorizes_before_returning_workflow_data": true,
+      "migration_is_registered": true,
+      "mysql_decision_lookup_is_scope_idempotency_qualified": true,
+      "mysql_expiry_index_is_reversible": true,
+      "mysql_expiry_uses_database_clock_and_instance_gate_lock_order": true,
+      "mysql_gate_snapshot_uses_scoped_count_and_db_clock": true,
+      "optimistic_retries_are_bounded": true,
+      "persisted_policy_version_is_compared_before_decision": true,
+      "policy_authorizer_is_required": true,
+      "postgres_decision_lookup_is_scope_idempotency_qualified": true,
+      "postgres_expiry_index_is_partial_and_reversible": true,
+      "postgres_expiry_uses_database_clock_and_instance_gate_lock_order": true,
+      "postgres_gate_snapshot_uses_scoped_count_and_db_clock": true,
+      "quorum_target_state_is_derived_from_authoritative_snapshot": true,
+      "request_does_not_accept_principal_or_scope_fields": true,
+      "runbook_and_qualification_separate_source_from_runtime": true,
+      "rust_unit_tests_cover_quorum_dual_control_and_expiry": true,
+      "snapshot_rejects_approved_votes_above_quorum": true,
+      "snapshot_validates_dual_control_minimum_and_distinctness": true,
+      "timers_event_waits_and_deadline_work_remain_explicitly_open": true
+    },
+    "total": 30
+  },
+  "increment": "CONT-05-03-01",
+  "phase": "KF06",
+  "runtime_gates": {
+    "host_authentication_and_authorizer_wiring": "NOT_INTEGRATED",
+    "mysql_approval_and_expiry_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "policy_rollover_and_dual_control_e2e": "NOT_RUN",
+    "postgres_approval_and_expiry_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "production_release_acceptance": "BLOCKED",
+    "rust_build_rustfmt_clippy_tokio": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "tenant_platform_adversarial_api_matrix": "NOT_RUN",
+    "timer_event_wait_suspension_resume_deadline": "DEFERRED_TO_CONT05_03_02"
+  },
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

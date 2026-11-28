@@ -1,0 +1,12 @@
+{
+  "schema": "kelson.evidence/v1",
+  "gate_id": "GOV-01",
+  "phase": "P0",
+  "status": "NOT_RUN",
+  "toolchain": "1.92.0",
+  "command": "bash tools/ci/repo-integrity.sh && bash tools/ci/secret-scan.sh --all",
+  "limitations": [
+    "Pre-CI local baseline; awaits P1 .github/workflows/ docs-scripts job per Standing Gate Rule."
+  ]
+}
+

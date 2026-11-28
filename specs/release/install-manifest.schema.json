@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.dev/schemas/install-manifest/v1.json",
+  "title": "Kelson Installer Manifest",
+  "description": "The schema-1 line-oriented manifest consumed by install.sh and install.ps1. The exact bytes must be signed by a pinned release-role Ed25519 key in install-manifest.json.sig.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "tag", "channel", "features", "capabilities", "external_budget", "sbom", "assets"],
+  "properties": {
+    "schema": { "const": 1 },
+    "version": { "type": "string", "minLength": 1, "pattern": "^[0-9A-Za-z.+-]+$" },
+    "tag": { "type": "string", "minLength": 1, "pattern": "^[0-9A-Za-z.+_-]+$" },
+    "channel": { "type": "string", "minLength": 1 },
+    "features": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+    },
+    "external_budget": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["used", "budget"],
+          "properties": { "used": { "type": "integer", "minimum": 0 }, "budget": { "type": "integer", "minimum": 0 } }
+        }
+      ]
+    },
+    "sbom": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["file", "sha256"],
+          "properties": {
+            "file": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$" },
+            "sha256": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      ]
+    },
+    "assets": {
+      "type": "array", "minItems": 7, "maxItems": 7,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["target", "kind", "url", "sha256", "size", "min_os", "binary"],
+        "properties": {
+          "target": { "enum": ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "aarch64-apple-darwin", "x86_64-pc-windows-msvc"] },
+          "kind": { "enum": ["tar.gz", "zip"] },
+          "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+          "sha256": { "$ref": "#/$defs/sha256" },
+          "size": { "type": "integer", "minimum": 1 },
+          "min_os": { "type": "string", "minLength": 1 },
+          "binary": { "enum": ["kelson", "kelson.exe"] },
+          "capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+        }
+      }
+    }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

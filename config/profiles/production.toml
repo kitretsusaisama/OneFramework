@@ -1,0 +1,36 @@
+# MNC-046 — production telemetry preset.
+#
+# Select it with `KEEL_APP_PROFILE=production` (or `app.profile = "production"`
+# in the deployment's config file). The profile layer fills only keys the
+# config file omits, so a base config that declares no exporters gets this
+# whole preset: JSON logs, an OTLP/HTTP collector sink for the log and trace
+# streams, and a durable file copy that survives a collector outage.
+#
+# The dev config (`config/dev.toml`) declares a console + file exporter and is
+# deliberately NOT production configuration: it writes pretty logs to stdout
+# and pins no collector. This profile is the shipped production answer.
+#
+# Metrics are not pushed over OTLP by this build — `kelson-export` ships
+# `/v1/logs` and `/v1/traces` only. The metrics export path is the scrape
+# endpoint `GET /metrics` (enable the `app.metrics` feature flag and scrape it
+# with a principal holding `ops.metrics`, or set `OPS_METRICS_PUBLIC=1` only on
+# a network boundary that is already authenticated). See docs/13-OPERATIONS.md.
+
+[telemetry]
+level = "info"
+format = "json"
+
+# OTLP/HTTP (JSON encoding) — the collector URL is the deployment's scrape
+# target; override it per environment with the profile in that deployment's
+# config tree rather than editing this file.
+[telemetry.exporters.otlp]
+kind = "otlp"
+target = "http://otel-collector.observability.svc.cluster.local:4318"
+critical = true
+
+# Durable local copy: a collector outage must not lose the audit trail. The
+# path is rebased against the workspace root at boot.
+[telemetry.exporters.file]
+kind = "file"
+target = "storage/framework/telemetry/logs/app.jsonl"
+critical = true

@@ -1,0 +1,78 @@
+# Orders & Invoicing guest module (ADR 0020 seam, ADR 0052 §2 named consumer of
+# the kernel DDD contracts).
+#
+# This crate is EXCLUDED from the platform workspace (root Cargo.toml) on
+# purpose: a module ships as an artifact the host loads, never as a library the
+# root closure links. It therefore follows the same standalone-consumer shape as
+# conformance/host-fixture and conformance/sdk-fixture - its own empty
+# `[workspace]` table, explicit package fields, and path dependencies - rather
+# than `.workspace = true` inheritance, which an excluded package cannot resolve
+# ("failed to find a workspace root").
+#
+# Host-target suite (the business regression):
+#   cargo test --manifest-path examples/app-orders/Cargo.toml --target-dir target
+# WASM artifact (the module the host loads):
+#   cargo build --release --manifest-path examples/app-orders/Cargo.toml \
+#     --target wasm32-wasip1 --target-dir target
+#
+# The profiles below mirror the root workspace exactly (debug = 0,
+# incremental = false) so a shared `--target-dir target` reuses the already
+# compiled dependency artifacts instead of rebuilding them with debuginfo.
+
+[package]
+name = "app-orders"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Orders & Invoicing: place, pay, invoice, list, get"
+
+# Makes this package its own workspace root instead of a stray member of the
+# platform workspace that excludes it.
+[workspace]
+
+[dependencies]
+# The host half of this module: the Order aggregate, value objects, domain
+# events, ModelStore-backed OrderStore, and the kernel DDD trait re-exports.
+keel-orders-contract = { package = "keel-repo-orders", path = "../../platform/keel-repo-orders" }
+# ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
+# host-backed `HostModelStore`, how the handlers reach rows without the kernel
+# ever linking this crate.
+keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
+keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
+keel-context = { package = "keel-context", path = "../../platform/keel-context" }
+keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
+keel-query = { package = "keel-query", path = "../../platform/keel-query" }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
+# The framework clock: domain events carry an occurred_at instant (millis).
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+
+[dev-dependencies]
+keel-lifecycle = { package = "keel-lifecycle", path = "../../platform/keel-lifecycle" }
+keel-identity = { package = "keel-identity", path = "../../platform/keel-identity" }
+keel-models = { package = "keel-entities", path = "../../platform/keel-entities" }
+keel-policy = { package = "keel-policies", path = "../../platform/keel-policies" }
+keel-registry = { package = "keel-registry", path = "../../platform/keel-registry" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+
+[lib]
+name = "kelson_mod_orders"
+# A module ships as an artifact the host loads, not as a library other crates
+# link. The host-target build runs this crate's own suite; the artifact itself
+# comes from the wasm32-wasip1 build above.
+crate-type = ["cdylib"]
+
+# The guest emits only safe `extern "C"` exports through `guest_entry!`; every
+# `unsafe` site lives inside keel-sdk, which carries its own frozen exemption
+# (conformance/unsafe-inventory.toml). This crate stays under the workspace
+# `forbid` posture (SEC-002 / threat T4, ADR 0029 §3).
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

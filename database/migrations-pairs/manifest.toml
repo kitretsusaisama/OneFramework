@@ -1,0 +1,393 @@
+# Migration-pairs manifest (P6.1.4a / ARC-027 / MNC-P6-3).
+# Every legacy single-file migration is frozen in the irreversible allowlist
+# below; any NEW forward migration without a reversible .up/.down pair fails
+# `cargo xtask migration-pairs`.
+
+schema_version = 1
+
+[allowlist_irreversible]
+owner = "data-platform"
+migrations = [
+    "20260819000001_foundation",
+    "20260820000002_services",
+    "20260822000001_http_sessions",
+    "20260822000002_appointments",
+    "20260823000001_audit_hash_chain",
+    "20260824000001_email_verification",
+    "20260826000001_oauth2",
+    "20261001000001_notifications",
+    "20261001000002_job_batches",
+    "20261005000001_jobs_queue_tenant",
+    "20261005000002_outbox_idempotency_key",
+    "20261005000003_jobs_queue_schema_version",
+    "20261005000004_jobs_queue_tenant_uuid_native",
+    "20261021000001_auth_token_abilities",
+    "20261024000001_memberships_unique_pair",
+    "20261024000002_rls_deny_unset_tenant",
+    "20261025000001_slot_capacity_unique",
+    "20261026000001_auth_scan_indexes",
+    "20261026000002_fk_delete_actions",
+    "20261026000003_phi_and_consent_schema",
+    "20261026000004_read_model_materialisation",
+    "20261026000005_fk_actions_explicit",
+    "20261027000001_consents",
+    "20261119000001_context_attestation_replay",
+]
+
+
+[[migration]]
+name = "20261121000006_kf06_workflow_runtime"
+up = "20261121000006_kf06_workflow_runtime.up.sql"
+down = "20261121000006_kf06_workflow_runtime.down.sql"
+mysql_up = "20261121000006_kf06_workflow_runtime.mysql.up.sql"
+mysql_down = "20261121000006_kf06_workflow_runtime.mysql.down.sql"
+
+[[migration]]
+name = "20261121000007_kf06_workflow_job_queue_indexes"
+up = "20261121000007_kf06_workflow_job_queue_indexes.up.sql"
+down = "20261121000007_kf06_workflow_job_queue_indexes.down.sql"
+mysql_up = "20261121000007_kf06_workflow_job_queue_indexes.mysql.up.sql"
+mysql_down = "20261121000007_kf06_workflow_job_queue_indexes.mysql.down.sql"
+
+[[migration]]
+name = "20261121000008_kf06_approval_expiry_index"
+up = "20261121000008_kf06_approval_expiry_index.up.sql"
+down = "20261121000008_kf06_approval_expiry_index.down.sql"
+mysql_up = "20261121000008_kf06_approval_expiry_index.mysql.up.sql"
+mysql_down = "20261121000008_kf06_approval_expiry_index.mysql.down.sql"
+
+[[migration]]
+name = "20261121000009_kf06_timer_deadline_control"
+up = "20261121000009_kf06_timer_deadline_control.up.sql"
+down = "20261121000009_kf06_timer_deadline_control.down.sql"
+mysql_up = "20261121000009_kf06_timer_deadline_control.mysql.up.sql"
+mysql_down = "20261121000009_kf06_timer_deadline_control.mysql.down.sql"
+
+[[migration]]
+name = "20261121000010_kf06_event_wait_signals"
+up = "20261121000010_kf06_event_wait_signals.up.sql"
+down = "20261121000010_kf06_event_wait_signals.down.sql"
+mysql_up = "20261121000010_kf06_event_wait_signals.mysql.up.sql"
+mysql_down = "20261121000010_kf06_event_wait_signals.mysql.down.sql"
+
+[[migration]]
+name = "20261121000011_kf06_operator_recovery"
+up = "20261121000011_kf06_operator_recovery.up.sql"
+down = "20261121000011_kf06_operator_recovery.down.sql"
+mysql_up = "20261121000011_kf06_operator_recovery.mysql.up.sql"
+mysql_down = "20261121000011_kf06_operator_recovery.mysql.down.sql"
+
+[[migration]]
+name = "20261122000012_kf06_recovery_execution"
+up = "20261122000012_kf06_recovery_execution.up.sql"
+down = "20261122000012_kf06_recovery_execution.down.sql"
+mysql_up = "20261122000012_kf06_recovery_execution.mysql.up.sql"
+mysql_down = "20261122000012_kf06_recovery_execution.mysql.down.sql"
+
+[[migration]]
+name = "20260819000001_foundation"
+up = "20260819000001_foundation.up.sql"
+down = "20260819000001_foundation.down.sql"
+
+[[migration]]
+name = "20260820000002_services"
+up = "20260820000002_services.up.sql"
+down = "20260820000002_services.down.sql"
+
+[[migration]]
+name = "20260822000001_http_sessions"
+up = "20260822000001_http_sessions.up.sql"
+down = "20260822000001_http_sessions.down.sql"
+
+[[migration]]
+name = "20260822000002_appointments"
+up = "20260822000002_appointments.up.sql"
+down = "20260822000002_appointments.down.sql"
+
+[[migration]]
+name = "20260823000001_audit_hash_chain"
+up = "20260823000001_audit_hash_chain.up.sql"
+down = "20260823000001_audit_hash_chain.down.sql"
+
+[[migration]]
+name = "20260824000001_email_verification"
+up = "20260824000001_email_verification.up.sql"
+down = "20260824000001_email_verification.down.sql"
+
+[[migration]]
+name = "20260826000001_oauth2"
+up = "20260826000001_oauth2.up.sql"
+down = "20260826000001_oauth2.down.sql"
+
+[[migration]]
+name = "20261001000001_notifications"
+up = "20261001000001_notifications.up.sql"
+down = "20261001000001_notifications.down.sql"
+
+[[migration]]
+name = "20261001000002_job_batches"
+up = "20261001000002_job_batches.up.sql"
+down = "20261001000002_job_batches.down.sql"
+
+[[migration]]
+name = "20261005000001_jobs_queue_tenant"
+up = "20261005000001_jobs_queue_tenant.up.sql"
+down = "20261005000001_jobs_queue_tenant.down.sql"
+
+[[migration]]
+name = "20261005000002_outbox_idempotency_key"
+up = "20261005000002_outbox_idempotency_key.up.sql"
+down = "20261005000002_outbox_idempotency_key.down.sql"
+
+[[migration]]
+name = "20261005000003_jobs_queue_schema_version"
+up = "20261005000003_jobs_queue_schema_version.up.sql"
+down = "20261005000003_jobs_queue_schema_version.down.sql"
+
+[[migration]]
+name = "20261005000004_jobs_queue_tenant_uuid_native"
+up = "20261005000004_jobs_queue_tenant_uuid_native.up.sql"
+down = "20261005000004_jobs_queue_tenant_uuid_native.down.sql"
+
+[[migration]]
+name = "20261021000001_auth_token_abilities"
+up = "20261021000001_auth_token_abilities.up.sql"
+down = "20261021000001_auth_token_abilities.down.sql"
+
+[[migration]]
+name = "20261024000001_memberships_unique_pair"
+up = "20261024000001_memberships_unique_pair.up.sql"
+down = "20261024000001_memberships_unique_pair.down.sql"
+
+[[migration]]
+name = "20261024000002_rls_deny_unset_tenant"
+up = "20261024000002_rls_deny_unset_tenant.up.sql"
+down = "20261024000002_rls_deny_unset_tenant.down.sql"
+
+[[migration]]
+name = "20261025000001_slot_capacity_unique"
+up = "20261025000001_slot_capacity_unique.up.sql"
+down = "20261025000001_slot_capacity_unique.down.sql"
+
+[[migration]]
+name = "20261026000001_auth_scan_indexes"
+up = "20261026000001_auth_scan_indexes.up.sql"
+down = "20261026000001_auth_scan_indexes.down.sql"
+
+[[migration]]
+name = "20261026000002_fk_delete_actions"
+up = "20261026000002_fk_delete_actions.up.sql"
+down = "20261026000002_fk_delete_actions.down.sql"
+
+[[migration]]
+name = "20261026000003_phi_and_consent_schema"
+up = "20261026000003_phi_and_consent_schema.up.sql"
+down = "20261026000003_phi_and_consent_schema.down.sql"
+
+[[migration]]
+name = "20261026000004_read_model_materialisation"
+up = "20261026000004_read_model_materialisation.up.sql"
+down = "20261026000004_read_model_materialisation.down.sql"
+
+[[migration]]
+name = "20261026000005_fk_actions_explicit"
+up = "20261026000005_fk_actions_explicit.up.sql"
+down = "20261026000005_fk_actions_explicit.down.sql"
+
+[[migration]]
+name = "20261027000001_consents"
+up = "20261027000001_consents.up.sql"
+down = "20261027000001_consents.down.sql"
+
+[[migration]]
+name = "20261112000001_rls_complete"
+up = "20261112000001_rls_complete.up.sql"
+down = "20261112000001_rls_complete.down.sql"
+mysql_up = "20261112000001_rls_complete.mysql.up.sql"
+mysql_down = "20261112000001_rls_complete.mysql.down.sql"
+
+[[migration]]
+name = "20261116000001_orders"
+up = "20261116000001_orders.up.sql"
+down = "20261116000001_orders.down.sql"
+mysql_up = "20261116000001_orders.mysql.up.sql"
+mysql_down = "20261116000001_orders.mysql.down.sql"
+
+[[migration]]
+name = "20261119000001_context_attestation_replay"
+up = "20261119000001_context_attestation_replay.up.sql"
+down = "20261119000001_context_attestation_replay.down.sql"
+
+[[migration]]
+name = "20261120000001_jobs_claim_generation"
+up = "20261120000001_jobs_claim_generation.up.sql"
+down = "20261120000001_jobs_claim_generation.down.sql"
+mysql_up = "20261120000001_jobs_claim_generation.mysql.up.sql"
+mysql_down = "20261120000001_jobs_claim_generation.mysql.down.sql"
+
+[[migration]]
+name = "20261120000002_durable_job_lease_expiry"
+up = "20261120000002_durable_job_lease_expiry.up.sql"
+down = "20261120000002_durable_job_lease_expiry.down.sql"
+mysql_up = "20261120000002_durable_job_lease_expiry.mysql.up.sql"
+mysql_down = "20261120000002_durable_job_lease_expiry.mysql.down.sql"
+
+[[migration]]
+name = "20261121000001_kf04_durable_outbox"
+up = "20261121000001_kf04_durable_outbox.up.sql"
+down = "20261121000001_kf04_durable_outbox.down.sql"
+mysql_up = "20261121000001_kf04_durable_outbox.mysql.up.sql"
+mysql_down = "20261121000001_kf04_durable_outbox.mysql.down.sql"
+
+[[migration]]
+name = "20261121000002_kf04_durable_inbox"
+up = "20261121000002_kf04_durable_inbox.up.sql"
+down = "20261121000002_kf04_durable_inbox.down.sql"
+mysql_up = "20261121000002_kf04_durable_inbox.mysql.up.sql"
+mysql_down = "20261121000002_kf04_durable_inbox.mysql.down.sql"
+
+[[migration]]
+name = "20261121000003_kf04_outbox_topic"
+up = "20261121000003_kf04_outbox_topic.up.sql"
+down = "20261121000003_kf04_outbox_topic.down.sql"
+mysql_up = "20261121000003_kf04_outbox_topic.mysql.up.sql"
+mysql_down = "20261121000003_kf04_outbox_topic.mysql.down.sql"
+
+[[migration]]
+name = "20261121000004_kf05_fencing"
+up = "20261121000004_kf05_fencing.up.sql"
+down = "20261121000004_kf05_fencing.down.sql"
+mysql_up = "20261121000004_kf05_fencing.mysql.up.sql"
+mysql_down = "20261121000004_kf05_fencing.mysql.down.sql"
+
+[[migration]]
+name = "20261121000005_kf05_fencing_lease_expiry"
+up = "20261121000005_kf05_fencing_lease_expiry.up.sql"
+down = "20261121000005_kf05_fencing_lease_expiry.down.sql"
+mysql_up = "20261121000005_kf05_fencing_lease_expiry.mysql.up.sql"
+mysql_down = "20261121000005_kf05_fencing_lease_expiry.mysql.down.sql"
+
+[[migration]]
+name = "20261122000001_jwt_token_revocations"
+up = "20261122000001_jwt_token_revocations.up.sql"
+down = "20261122000001_jwt_token_revocations.down.sql"
+mysql_up = "20261122000001_jwt_token_revocations.mysql.up.sql"
+mysql_down = "20261122000001_jwt_token_revocations.mysql.down.sql"
+
+[[migration]]
+name = "20261122000002_jwt_subject_revocations"
+up = "20261122000002_jwt_subject_revocations.up.sql"
+down = "20261122000002_jwt_subject_revocations.down.sql"
+mysql_up = "20261122000002_jwt_subject_revocations.mysql.up.sql"
+mysql_down = "20261122000002_jwt_subject_revocations.mysql.down.sql"
+
+[[migration]]
+name = "20261122000003_delegation_grants"
+up = "20261122000003_delegation_grants.up.sql"
+down = "20261122000003_delegation_grants.down.sql"
+mysql_up = "20261122000003_delegation_grants.mysql.up.sql"
+mysql_down = "20261122000003_delegation_grants.mysql.down.sql"
+
+[[migration]]
+name = "20261122000004_kf09_authorization_grants"
+up = "20261122000004_kf09_authorization_grants.up.sql"
+down = "20261122000004_kf09_authorization_grants.down.sql"
+mysql_up = "20261122000004_kf09_authorization_grants.mysql.up.sql"
+mysql_down = "20261122000004_kf09_authorization_grants.mysql.down.sql"
+
+[[migration]]
+name = "20261122000005_kf10_tenant_authority_isolation"
+up = "20261122000005_kf10_tenant_authority_isolation.up.sql"
+down = "20261122000005_kf10_tenant_authority_isolation.down.sql"
+mysql_up = "20261122000005_kf10_tenant_authority_isolation.mysql.up.sql"
+mysql_down = "20261122000005_kf10_tenant_authority_isolation.mysql.down.sql"
+
+[[migration]]
+name = "20261123000001_kf11_transactional_idempotency"
+up = "20261123000001_kf11_transactional_idempotency.up.sql"
+down = "20261123000001_kf11_transactional_idempotency.down.sql"
+mysql_up = "20261123000001_kf11_transactional_idempotency.mysql.up.sql"
+mysql_down = "20261123000001_kf11_transactional_idempotency.mysql.down.sql"
+[[migration]]
+name = "20261124000001_kf13_ordered_inbox"
+up = "20261124000001_kf13_ordered_inbox.up.sql"
+down = "20261124000001_kf13_ordered_inbox.down.sql"
+mysql_up = "20261124000001_kf13_ordered_inbox.mysql.up.sql"
+mysql_down = "20261124000001_kf13_ordered_inbox.mysql.down.sql"
+
+[[migration]]
+name = "20261124000002_kf13_recovery_commit_receipts"
+up = "20261124000002_kf13_recovery_commit_receipts.up.sql"
+down = "20261124000002_kf13_recovery_commit_receipts.down.sql"
+mysql_up = "20261124000002_kf13_recovery_commit_receipts.mysql.up.sql"
+mysql_down = "20261124000002_kf13_recovery_commit_receipts.mysql.down.sql"
+
+[[migration]]
+name = "20261124000003_kf13_persistent_scheduler"
+up = "20261124000003_kf13_persistent_scheduler.up.sql"
+down = "20261124000003_kf13_persistent_scheduler.down.sql"
+mysql_up = "20261124000003_kf13_persistent_scheduler.mysql.up.sql"
+mysql_down = "20261124000003_kf13_persistent_scheduler.mysql.down.sql"
+
+[[migration]]
+name = "20261126000001_kf17_runtime_activation_authority"
+up = "20261126000001_kf17_runtime_activation_authority.up.sql"
+down = "20261126000001_kf17_runtime_activation_authority.down.sql"
+mysql_up = "20261126000001_kf17_runtime_activation_authority.mysql.up.sql"
+mysql_down = "20261126000001_kf17_runtime_activation_authority.mysql.down.sql"
+
+[[migration]]
+name = "20261126000002_kf18_serving_nodes_and_admission_leases"
+up = "20261126000002_kf18_serving_nodes_and_admission_leases.up.sql"
+down = "20261126000002_kf18_serving_nodes_and_admission_leases.down.sql"
+mysql_up = "20261126000002_kf18_serving_nodes_and_admission_leases.mysql.up.sql"
+mysql_down = "20261126000002_kf18_serving_nodes_and_admission_leases.mysql.down.sql"
+
+[[migration]]
+name = "20261126000003_kf19_serving_fleet_membership"
+up = "20261126000003_kf19_serving_fleet_membership.up.sql"
+down = "20261126000003_kf19_serving_fleet_membership.down.sql"
+mysql_up = "20261126000003_kf19_serving_fleet_membership.mysql.up.sql"
+mysql_down = "20261126000003_kf19_serving_fleet_membership.mysql.down.sql"
+
+[[migration]]
+name = "20261126000004_kf20_fleet_host_trust"
+up = "20261126000004_kf20_fleet_host_trust.up.sql"
+down = "20261126000004_kf20_fleet_host_trust.down.sql"
+mysql_up = "20261126000004_kf20_fleet_host_trust.mysql.up.sql"
+mysql_down = "20261126000004_kf20_fleet_host_trust.mysql.down.sql"
+
+[[migration]]
+name = "20261126000005_kf21_provider_evidence_provenance"
+up = "20261126000005_kf21_provider_evidence_provenance.up.sql"
+down = "20261126000005_kf21_provider_evidence_provenance.down.sql"
+mysql_up = "20261126000005_kf21_provider_evidence_provenance.mysql.up.sql"
+mysql_down = "20261126000005_kf21_provider_evidence_provenance.mysql.down.sql"
+
+[[migration]]
+name = "20261127000001_kf23_key_agent_durable_grants"
+up = "20261127000001_kf23_key_agent_durable_grants.up.sql"
+down = "20261127000001_kf23_key_agent_durable_grants.down.sql"
+mysql_up = "20261127000001_kf23_key_agent_durable_grants.mysql.up.sql"
+mysql_down = "20261127000001_kf23_key_agent_durable_grants.mysql.down.sql"
+
+[[migration]]
+name = "20261127000002_kf23_issuer_claim_recovery"
+up = "20261127000002_kf23_issuer_claim_recovery.up.sql"
+down = "20261127000002_kf23_issuer_claim_recovery.down.sql"
+mysql_up = "20261127000002_kf23_issuer_claim_recovery.mysql.up.sql"
+mysql_down = "20261127000002_kf23_issuer_claim_recovery.mysql.down.sql"
+
+[[migration]]
+name = "20261127000003_kf23_key_lifecycle"
+up = "20261127000003_kf23_key_lifecycle.up.sql"
+down = "20261127000003_kf23_key_lifecycle.down.sql"
+mysql_up = "20261127000003_kf23_key_lifecycle.mysql.up.sql"
+mysql_down = "20261127000003_kf23_key_lifecycle.mysql.down.sql"
+
+[[migration]]
+name = "20261127000004_kf23_credential_privilege_narrowing"
+up = "20261127000004_kf23_credential_privilege_narrowing.up.sql"
+down = "20261127000004_kf23_credential_privilege_narrowing.down.sql"
+mysql_up = "20261127000004_kf23_credential_privilege_narrowing.mysql.up.sql"
+mysql_down = "20261127000004_kf23_credential_privilege_narrowing.mysql.down.sql"

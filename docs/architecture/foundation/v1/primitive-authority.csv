@@ -1,0 +1,20 @@
+primitive,canonical_owner,canonical_source,compatibility_surface,status,notes
+TenantId,kernel,crates/kernel/src/identity/tenant_id.rs,platform/keel-core/src/id.rs,CONSOLIDATED,keel-core re-exports the kernel type
+PrincipalId,kernel,crates/kernel/src/identity/principal.rs,platform/keel-core/src/id.rs,CONSOLIDATED,keel-core re-exports the kernel type
+ActorId,kernel,crates/kernel/src/identity/principal.rs,platform/keel-core/src/id.rs,CONSOLIDATED,keel-core re-exports the kernel type
+ExecutionId,kernel,crates/kernel/src/identity/principal.rs,platform/keel-core/src/id.rs,CONSOLIDATED,keel-core re-exports the kernel type
+CorrelationId,kernel,crates/kernel/src/identity/principal.rs,platform/keel-core/src/id.rs,CONSOLIDATED,keel-core re-exports the kernel type
+OperationId,kernel,crates/kernel/src/identity/operation_id.rs,platform/keel-core/src/id.rs,CONSOLIDATED,keel-core re-exports the kernel type; from_static now validates
+ErrorCategory,kernel,crates/kernel/src/error/classification.rs,platform/keel-core/src/error.rs,CONSOLIDATED,keel-core re-exports the kernel enum
+Severity,kernel,crates/kernel/src/error/classification.rs,platform/keel-core/src/error.rs,CONSOLIDATED,keel-core re-exports the kernel enum
+Retryability,kernel,crates/kernel/src/error/classification.rs,platform/keel-core/src/error.rs,CONSOLIDATED,keel-core re-exports the kernel enum
+AppError,kernel,crates/kernel/src/error/context.rs,platform/keel-core/src/error.rs,BRIDGE_OPEN,LegacyAppError remains a distinct compatibility payload type
+PublicError,kernel,crates/kernel/src/error/context.rs,HTTP and public transport adapters,CANONICAL,No diagnostic details or internal error message
+ExecutionContext,platform/keel-context,platform/keel-context/src/lib.rs,platform/keel-sdk/src/lib.rs,SECURITY_GATE_OPEN,Active context is non-Serde; WASM uses SnapshotV1 and explicit guest downgrade rejected by identified host backends; builder claims and host attestation remain unresolved
+RuntimeInvocationContext,crates/runtime,crates/runtime/src/engine/execution_context.rs,deprecated ExecutionContext alias,CONSOLIDATED,Runtime-local type no longer duplicates rich host struct name
+Clock,kernel and legacy keel-core,crates/kernel/src/clock/mod.rs;platform/keel-core/src/clock.rs,legacy platform consumers,MIGRATION_OPEN,Kernel wall+monotonic clock differs from old wall-only abstraction
+Deadline,kernel and legacy keel-core,crates/kernel/src/deadline.rs;platform/keel-core/src/locale.rs,legacy platform consumers,MIGRATION_OPEN,Kernel monotonic budget differs from persisted wall-clock deadline
+DeterministicClock,testkit,crates/testkit/src/clock/deterministic_clock.rs,tests and deterministic simulations,CANONICAL,Implements kernel Clock and advances wall and monotonic domains independently
+CancellationToken,kernel,crates/kernel/src/cancellation.rs,platform bridges,CANONICAL,Must be stress-tested under concurrent cancel/register
+ResourceBudget,kernel,crates/kernel/src/limits/budget.rs,runtime and wasm consumers,CANONICAL,Missing limit currently means unbounded
+ContentDigest,kernel,crates/kernel/src/digest.rs,artifact and generation consumers,CANONICAL,Cross-process canonical vectors still required

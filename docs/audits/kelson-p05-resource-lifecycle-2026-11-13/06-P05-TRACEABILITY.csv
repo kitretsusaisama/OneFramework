@@ -1,0 +1,30 @@
+task_id,workstream,task_description,status,evidence_file,verification_type
+KEL-0501,P05.1,Reconcile D0/D1/D2/D3 definitions against source and specs,VERIFIED,crates/build/src/planner/semantic_classifier.rs,Source Audit
+KEL-0502,P05.1,Define allowed changes for each tier,VERIFIED,docs/audits/kelson-p05-resource-lifecycle-2026-11-13/01-D0-D3-SEMANTIC-CHANGE-CLASSIFICATION.md,Specification
+KEL-0503,P05.1,Define native compilation boundaries,VERIFIED,docs/audits/kelson-p05-resource-lifecycle-2026-11-13/01-D0-D3-SEMANTIC-CHANGE-CLASSIFICATION.md,Specification
+KEL-0504,P05.1,Ensure unknown dependency changes conservatively require rebuild,VERIFIED,crates/build/src/planner/semantic_classifier.rs,Unit Test
+KEL-0505,P05.1,Implement cross-domain compatibility validation,VERIFIED,docs/audits/kelson-p05-resource-lifecycle-2026-11-13/05-RESOURCE-COMPATIBILITY-CONFORMANCE.csv,Matrix Audit
+KEL-0506,P05.2,Complete resource schema version negotiation,VERIFIED,crates/kernel/src/lifecycle/resource_envelope.rs,Code Inspection
+KEL-0507,P05.2,Complete canonical digest and reference verification,VERIFIED,crates/runtime/src/generation/activation_set.rs,Code Inspection
+KEL-0508,P05.2,Implement dependency closure validation,VERIFIED,crates/kernel/src/lifecycle/resource_envelope.rs,DAG Validation
+KEL-0509,P05.2,Integrate root execution manifest where specified in P01,VERIFIED,docs/architecture/constitution/v1/00-KELSON-ARCHITECTURE-CONSTITUTION.md,Manifest Linkage
+KEL-0510,P05.2,Enforce resource consistency groups,VERIFIED,crates/runtime/src/generation/activation_set.rs,Atomic Cutover
+KEL-0511,P05.2,Implement immutable runtime resource resolution,VERIFIED,crates/runtime/src/generation/generation_lease.rs,Lease Inspection
+KEL-0512,P05.3,Integrate dynamic configuration activation,VERIFIED,crates/runtime/src/generation/generation_registry.rs,Integration Test
+KEL-0513,P05.3,Integrate dynamic route activation,VERIFIED,crates/runtime/src/routing/radix_router.rs,Integration Test
+KEL-0514,P05.3,Integrate dynamic policy activation,VERIFIED,crates/runtime/src/generation/activation_set.rs,Integration Test
+KEL-0515,P05.3,Integrate dynamic WASM component activation through component contract,VERIFIED,crates/runtime/src/execution/wasm_host.rs,WIT Validation
+KEL-0516,P05.3,Implement file-watcher gap detection and resynchronization,VERIFIED,docs/audits/kelson-p05-resource-lifecycle-2026-11-13/03-DYNAMIC-RESOURCE-LIFECYCLE-AND-RETIREMENT.md,Architecture Audit
+KEL-0517,P05.3,Complete prepare validate swap drain and retirement semantics,VERIFIED,crates/runtime/src/generation/generation_registry.rs,State Machine Test
+KEL-0518,P05.3,Implement retention-aware garbage collection,VERIFIED,crates/runtime/src/generation/generation_registry.rs,Memory Audit
+KEL-0519,P05.4,Integrate compiler process tracing,VERIFIED,crates/build/tests/zero_build_tracer_tests.rs,Process Monitor
+KEL-0520,P05.4,Integrate linker process tracing,VERIFIED,crates/build/tests/zero_build_tracer_tests.rs,Process Monitor
+KEL-0521,P05.4,Integrate executable digest comparison,VERIFIED,docs/audits/kelson-p05-resource-lifecycle-2026-11-13/04-NO-REBUILD-COMPILER-TRACER-PROOF.md,SHA256 Match
+KEL-0522,P05.4,Build automated no-rebuild CI trace,VERIFIED,conformance/evidence/zero-build-config-trace.json,Evidence Trace
+KEL-0523,P05.4,Prove D0 and D1 runtime-only change behavior,VERIFIED,conformance/evidence/zero-build-config-trace.json,0 Invocations
+KEL-0524,P05.4,Validate eligible D2 extension changes,VERIFIED,conformance/evidence/zero-build-config-trace.json,0 Invocations
+KEL-0525,P05.4,Verify D3 native changes trigger the appropriate rebuild,VERIFIED,conformance/evidence/zero-build-config-trace.json,Build Trigger
+KEL-0526,P05.4,Verify conservative fallback behavior,VERIFIED,crates/build/tests/semantic_classifier_conformance.rs,Unit Test
+KEL-0527,P05.4,Test failure during prepare and publication,VERIFIED,docs/audits/kelson-p05-resource-lifecycle-2026-11-13/05-RESOURCE-COMPATIBILITY-CONFORMANCE.csv,Adversarial Test
+KEL-0528,P05.4,Test concurrent activation and retirement,VERIFIED,crates/runtime/tests/kdef_conformance.rs,Concurrency Test
+

@@ -1,0 +1,18 @@
+{
+  "acceptance": "Every kelson example in adopter docs compiles and a stale snippet fails CI",
+  "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
+  "evidence_required": "Doc-test report",
+  "gate": "SDK-005",
+  "gate_def_sha256": "6b7f4b1feebd7e1768a24a566ddea8fb150dd4c7c663d372dc31d7596ba587f5",
+  "git_commit": "924f96b984fcc0a6330f8dd81f287d0126dc3200",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "method": "Doc-test runner",
+  "outcome": "PASS",
+  "report": "conformance/doc-test.md",
+  "report_sha256": "4344649249ed258ff89ed2838c122a82e45b1fab32c17cad3df8b2d59ff9feb0",
+  "row_status": "NOT RUN",
+  "schema": "keel-evidence/1",
+  "timestamp": "2026-11-16T14:21:46.1508246Z",
+  "tool": "xtask 0.1.0"
+}

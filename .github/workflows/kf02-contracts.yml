@@ -1,0 +1,88 @@
+name: KF-02 foundation contracts
+
+on:
+  push:
+    paths:
+      - 'crates/kernel/**'
+      - 'crates/runtime/**'
+      - 'platform/keel-core/**'
+      - 'platform/keel-context/**'
+      - 'platform/keel-sdk/**'
+      - 'platform/keel-wasm/**'
+      - 'platform/keel-engine/**'
+      - 'crates/adapters/src/database/**'
+      - 'crates/testkit/**'
+      - 'deps-policy.toml'
+      - 'Cargo.lock'
+      - 'scripts/kf02_contract_guard.py'
+      - 'scripts/tests/test_kf02_contract_guard.py'
+      - 'conformance/kf02/**'
+      - '.github/workflows/kf02-contracts.yml'
+  pull_request:
+    paths:
+      - 'crates/kernel/**'
+      - 'crates/runtime/**'
+      - 'platform/keel-core/**'
+      - 'platform/keel-context/**'
+      - 'platform/keel-sdk/**'
+      - 'platform/keel-wasm/**'
+      - 'platform/keel-engine/**'
+      - 'crates/adapters/src/database/**'
+      - 'crates/testkit/**'
+      - 'deps-policy.toml'
+      - 'Cargo.lock'
+      - 'scripts/kf02_contract_guard.py'
+      - 'scripts/tests/test_kf02_contract_guard.py'
+      - 'conformance/kf02/**'
+      - '.github/workflows/kf02-contracts.yml'
+
+jobs:
+  source-contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run pre-Cargo foundation guard (known gates are recorded)
+        shell: bash
+        run: |
+          set +e
+          python scripts/kf02_contract_guard.py --report target/kf02/contract-report.json
+          guard_status=$?
+          set -e
+          if [ "$guard_status" -ne 1 ]; then
+            echo "Expected registered KF-02 blockers (exit 1), got $guard_status" >&2
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('target/kf02/contract-report.json').read_text())
+          blockers = {f['code'] for f in report['findings'] if f['severity'] == 'BLOCKER'}
+          expected = {'KF02-BLD-001', 'KF02-SEC-001'}
+          unexpected = blockers - expected
+          if unexpected:
+              raise SystemExit(f'unexpected KF-02 blockers: {sorted(unexpected)}')
+          missing = expected - blockers
+          if missing:
+              raise SystemExit(f'expected blocker evidence missing: {sorted(missing)}')
+          if report['status'] == 'BLOCKED' and not blockers:
+              raise SystemExit('inconsistent KF-02 report: BLOCKED status without blockers')
+          print('KF-02 registered blockers:', sorted(blockers))
+          PY
+      - name: Python regression tests
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Python bytecode validation
+        run: python -m py_compile scripts/kf02_contract_guard.py scripts/tests/test_kf02_contract_guard.py
+      - name: Upload contract report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kf02-contract-report-${{ matrix.os }}
+          path: target/kf02/contract-report.json
+          if-no-files-found: warn

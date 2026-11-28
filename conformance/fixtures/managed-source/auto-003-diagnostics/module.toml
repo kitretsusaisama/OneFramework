@@ -1,0 +1,21 @@
+# AUTO-003 canonical route contract. The source is intentionally broken after
+# this contract is generated.
+[module]
+name = "managed-source-auto-003"
+api = 1
+version = "0.1.0"
+maturity = "L0"
+plane = "edge"
+description = "AUTO-003: negative diagnostics for managed source"
+
+[capabilities]
+broken = { profile = "READ" }
+
+[dependencies]
+contracts = []
+
+[[routes]]
+method = "GET"
+path = "/broken"
+operation = "broken"
+capability = "broken"

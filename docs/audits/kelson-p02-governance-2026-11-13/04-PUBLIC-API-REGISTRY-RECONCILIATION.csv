@@ -1,0 +1,8 @@
+SymbolOrPackage,DeclaredInRegistry,ActualExportStatus,StabilityClassification,Disposition,Remediation
+keel_ai,No,Experimental / Internal,Experimental,INTERNAL_KEEP,Mark surface=internal in api-registry.toml
+keel_ai_agents,No,Experimental / Internal,Experimental,INTERNAL_KEEP,Mark surface=internal in api-registry.toml
+keel_ai_mcp,No,Experimental / Internal,Experimental,INTERNAL_KEEP,Mark surface=internal in api-registry.toml
+keel_ai_tools,No,Experimental / Internal,Experimental,INTERNAL_KEEP,Mark surface=internal in api-registry.toml
+kernel (crates/kernel),Yes,Public Framework Surface,Stable (V1),CANONICAL_PUBLIC,Verified in registry and facade
+runtime (crates/runtime),Yes,Public Framework Surface,Stable (V1),CANONICAL_PUBLIC,Verified in registry and facade
+adapters (crates/adapters),Yes,Public Adapter SPI,Stable (V1),CANONICAL_PUBLIC,Verified in registry and facade

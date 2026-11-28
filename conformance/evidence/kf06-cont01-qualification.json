@@ -1,0 +1,38 @@
+{
+  "contract_id": "KF06-CONT-01-QUALIFICATION-v1",
+  "phase": "KF-06",
+  "increment": "CONT-01",
+  "status": "SOURCE_QUALIFIED_RUNTIME_NOT_RUN",
+  "source_conformance": {
+    "status": "PASS",
+    "checks_passed": 33,
+    "checks_total": 33,
+    "artifact": "conformance/evidence/kf06-cont01-source.json"
+  },
+  "python_regression_suite": {
+    "command": "python -m pytest -q scripts/tests",
+    "status": "PASS",
+    "passed": 78,
+    "failed": 0
+  },
+  "rust_validation": {
+    "status": "NOT_RUN",
+    "reason": "cargo, rustc and rustfmt are unavailable in the environment"
+  },
+  "database_validation": {
+    "status": "NOT_RUN",
+    "reason": "PostgreSQL and MySQL live services are unavailable in the environment"
+  },
+  "production_acceptance": false,
+  "blockers": [
+    "native Rust compilation, formatting, Clippy, Tokio tests and feature matrix not executed",
+    "workflow instances remain process-local; durable store contract and SQL adapters are future increments",
+    "external side-effect intent/result reconciliation and durable compensation are not implemented",
+    "multi-process, DB failover, chaos, performance and operational SLO evidence not produced"
+  ],
+  "limitations": [
+    "Python source guards verify source structure and authored coverage; they are not a substitute for Rust execution",
+    "CONT-01 execution tokens coordinate only within one process",
+    "No claim of crash durability, exactly-once external effects or production readiness is made"
+  ]
+}

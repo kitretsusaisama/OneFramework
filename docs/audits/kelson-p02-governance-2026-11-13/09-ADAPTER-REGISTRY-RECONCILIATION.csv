@@ -1,0 +1,7 @@
+AdapterID,Family,ImplementationPath,DescriptorPath,SupportedEngine,ContractCompliance
+adapter.database.postgres,Database,crates/adapters/src/database/postgres,adapters/postgres/adapter.toml,PostgreSQL 14+,COMPLIANT_WITH_GATES
+adapter.database.mysql,Database,crates/adapters/src/database/mysql,adapters/mysql/adapter.toml,MySQL 8.0+ / MariaDB,COMPLIANT_WITH_GATES
+adapter.cache.redis,Cache,crates/adapters/src/cache/mod.rs,adapters/redis/adapter.toml,Redis 7.0+,COMPLIANT_WITH_GATES
+adapter.coordination.lock,Coordination,crates/adapters/src/coordination/distributed_lock.rs,adapters/redis-lock/adapter.toml,Redis / Postgres Advisory,COMPLIANT_WITH_GATES
+adapter.storage.streaming,Storage,crates/adapters/src/storage/streaming.rs,adapters/s3/adapter.toml,Local Disk / S3,COMPLIANT_WITH_GATES
+adapter.messaging.outbox,Messaging,crates/adapters/src/messaging/outbox_inbox.rs,adapters/outbox/adapter.toml,Postgres / MySQL / Redis,COMPLIANT_WITH_GATES

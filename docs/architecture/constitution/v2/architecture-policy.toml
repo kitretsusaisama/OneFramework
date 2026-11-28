@@ -1,0 +1,44 @@
+# KF-01 architecture governance policy. Draft until ratified.
+schema_version = 1
+policy_id = "KEEL-ARCH-CONSTITUTION-2"
+version = "2.0.0-draft"
+status = "DRAFT_NOT_RATIFIED"
+
+[authorities]
+workspace_manifest = "Cargo.toml"
+exact_dependency_allowlist = "deps-policy.toml"
+topology_class_matrix = "automation/keel-analyzer/src/lib.rs"
+public_api_registry = "platform/keel-contracts/api-registry.toml"
+package_ownership_registry = "docs/architecture/constitution/v2/package-ownership.csv"
+architecture_constitution = "docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md"
+finding_disposition_registry = "docs/architecture/constitution/v2/finding-disposition.csv"
+transitional_exception_registry = "docs/architecture/constitution/v2/transitional-edge-register.csv"
+pre_cargo_guard = "scripts/kf01_architecture_guard.py"
+rust_topology_analyzer = "automation/keel-analyzer/src/lib.rs"
+
+[enforcement]
+require_one_registry_row_per_workspace_member = true
+require_exact_policy_member_path = true
+require_shipped_dependencies_allowlisted = true
+require_acyclic_shipped_internal_graph = true
+require_historical_finding_mapping = true
+require_transitional_edge_register = true
+unassigned_owner_is_approved = false
+unassessed_canonicality_is_approved = false
+historical_pass_status_is_current_evidence = false
+class_matrix_is_duplicated_in_pre_cargo_guard = false
+require_owner_approval_evidence = true
+require_canonicality_approval_evidence = true
+require_exception_approval_evidence = true
+require_unique_exception_edge = true
+require_unique_finding_id = true
+
+[package_dispositions]
+allowed = ["CANONICAL", "FACADE", "ADAPTER", "MIGRATION_BRIDGE", "TEST_FIXTURE", "EXAMPLE", "DEPRECATED", "DELETE_CANDIDATE", "REVIEW_REQUIRED"]
+
+[dependency_exceptions]
+required_fields = ["exception_id", "from_package", "from_path", "to_dependency", "owner", "expiry_phase", "expiry_basis", "approval_state", "state", "removal_acceptance", "source_record"]
+approval_fields = ["approved_by", "approval_reference", "approved_at"]
+require_owner = true
+require_approval = true
+require_expiry_phase = true

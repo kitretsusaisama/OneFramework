@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.dev/schemas/sbom-policy/v1.json",
+  "title": "Kelson SBOM and Vulnerability Release Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "allowed_licenses",
+    "denied_licenses",
+    "unknown_license_policy",
+    "maximum_severity",
+    "maximum_database_age_seconds",
+    "exceptions",
+    "require_component_hashes"
+  ],
+  "properties": {
+    "allowed_licenses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "denied_licenses": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknown_license_policy": {
+      "enum": [
+        "deny",
+        "review",
+        "allow"
+      ]
+    },
+    "maximum_severity": {
+      "enum": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "maximum_database_age_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vulnerability_id",
+          "component_purl",
+          "reason",
+          "ticket",
+          "approved_by",
+          "expires_at_utc",
+          "approved_at_utc",
+          "approval_key_id",
+          "approval_signature"
+        ],
+        "properties": {
+          "vulnerability_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "component_purl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ticket": {
+            "type": "string",
+            "minLength": 1
+          },
+          "approved_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expires_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approved_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approval_key_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "approval_signature": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "alg",
+              "key_id",
+              "sig"
+            ],
+            "properties": {
+              "alg": {
+                "const": "ed25519"
+              },
+              "key_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sig": {
+                "type": "string",
+                "pattern": "^[A-Fa-f0-9]{128}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "require_component_hashes": {
+      "type": "boolean"
+    }
+  }
+}

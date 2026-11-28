@@ -1,0 +1,27 @@
+[package]
+name = "multi-tenant-saas"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Kelson Multi-Tenant SaaS Reference Application: Clinic Management System"
+
+[workspace]
+
+[dependencies]
+keel-framework = { package = "keel", path = "../../framework/keel" }
+keel-testkit = { path = "../../tooling/keel-testkit" }
+keel-realtime = { path = "../../platform/keel-realtime" }
+keel-feature-flags = { path = "../../platform/keel-feature-flags" }
+keel-views = { path = "../../platform/keel-views" }
+keel-validation = { path = "../../platform/keel-validation" }
+adapters = { path = "../../crates/adapters" }
+application = { path = "../../crates/application" }
+build = { path = "../../crates/build" }
+kernel = { path = "../../crates/kernel" }
+platform-services = { path = "../../crates/platform-services" }
+runtime = { path = "../../crates/runtime" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+time = { version = "0.3", features = ["formatting", "parsing", "serde"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }

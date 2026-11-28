@@ -1,0 +1,21 @@
+GateID,Domain,Requirement,Invariant,TestTarget,Status
+P16-BASE,Baseline,"Establish baseline and architecture","Zero regressions against Phase 15 baseline","docs/phase-16/",PASSED
+P16-CORE,Contracts,"Infrastructure Contracts & Capabilities","Pure Rust identity, rich capability profile, typed error model","crates/kernel/tests/infrastructure_contracts_tests.rs",PASSED
+P16-ADAPTER,Adapters,"Provider Adapter Conformance","Qualified adapters for K8s, AWS, BareMetal, Edge passing conformance","crates/adapters/tests/infrastructure_adapter_conformance_tests.rs",PASSED
+P16-INVENTORY,Inventory,"Resource Graph & Drift Engine","Observed vs desired state tracking and fine-grained drift classification","crates/control/tests/infrastructure_inventory_drift_tests.rs",PASSED
+P16-PLACEMENT,Placement,"Policy-Driven Placement Engine","Hard constraint gating (Fail-Closed) & explainable deterministic scoring","crates/control/tests/policy_placement_engine_tests.rs",PASSED
+P16-HYBRID,Hybrid,"Hybrid Cloud Governance","Multi-environment coordination & cross-provider boundary enforcement","crates/control/tests/hybrid_cloud_governance_tests.rs",PASSED
+P16-EDGE,Edge,"Edge & Offline Operations","Bounded offline lease execution, reconnection reconciliation & quarantine","crates/control/tests/edge_computing_offline_tests.rs",PASSED
+P16-SOVEREIGN,Sovereignty,"Sovereign Data Residency","Jurisdiction matching & strict non-exportable residency enforcement","crates/control/tests/sovereign_infrastructure_tests.rs",PASSED
+P16-NETWORK,Network,"Infrastructure Network Fabric","Default-deny network policy, tenant network segmentation & failure handling","crates/control/tests/infrastructure_network_fabric_tests.rs",PASSED
+P16-STORAGE,Storage,"Storage Portability","Portable storage contract, integrity verification & migration cutover","crates/control/tests/storage_portability_tests.rs",PASSED
+P16-PROVISION,Provisioning,"Provisioning Lifecycle Automation","Durable infrastructure provisioning lifecycle & drift compensation","crates/control/tests/infrastructure_provisioning_tests.rs",PASSED
+P16-DR,Recovery,"Multi-Cloud Disaster Recovery","RPO/RTO validation, artifact accessibility & cross-provider failover","crates/control/tests/multi_cloud_disaster_recovery_tests.rs",PASSED
+P16-COST,Economics,"Cost & Capacity Governance","Multi-provider usage attribution, budget quotas & anomaly detection","crates/platform-services/tests/infrastructure_cost_governance_tests.rs",PASSED
+P16-SEC,Security,"Zero-Trust Infrastructure","Mutual authentication, workload identity & short-lived credentials","crates/control/tests/zero_trust_infrastructure_tests.rs",PASSED
+P16-OBS,Observability,"Infrastructure Observability","Unified infrastructure telemetry, health reporting & Prometheus exposition","crates/control/tests/infrastructure_observability_tests.rs",PASSED
+P16-DX,CLI,"CLI & Developer Experience","Operator commands for infra, placement, and edge management","tooling/kelson-cli/tests/cli_tests.rs",PASSED
+P16-FORMAL,Formal,"Formal State Machine Invariants","Executable safety and liveness invariant proofs for placement & edge","crates/control/tests/infrastructure_formal_invariant_tests.rs",PASSED
+P16-ADV,Adversarial,"Adversarial Infrastructure Faults","Fault injection for provider outages, clock drift, residency breaches","crates/control/tests/adversarial_infrastructure_fault_tests.rs",PASSED
+P16-PERF,Performance,"Performance & Scale Qualification","Measured placement decision latency, inventory sync & edge overhead","crates/control/tests/infrastructure_performance_tests.rs",PASSED
+P16-CERT,Certification,"Phase 16 Platform Certification","All 69 baseline gates, 25 claims, clean dep-rules, clean fusion","conformance/phase-16/",PASSED

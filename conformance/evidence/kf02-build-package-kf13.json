@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "phase": "KF-02",
+  "title": "Canonical Kernel, Foundation, Type System and Error Contracts",
+  "status": "REVIEW_REQUIRED",
+  "generated_at_utc": "2026-11-24T06:32:53.611244+00:00",
+  "repository_root": "/mnt/data/kf13-full",
+  "source_fingerprint_sha256": "73d130b66df32f0976ea6c5a0fab18a5bff6e33abfe1f137369b449679d77281",
+  "gates": {
+    "KF-P02-G01": "PARTIAL",
+    "KF-P02-G02": "PARTIAL",
+    "KF-P02-G03": "BLOCKED",
+    "KF-P02-G04": "PARTIAL",
+    "KF-P02-G05": "PARTIAL"
+  },
+  "summary": {
+    "checks": 49,
+    "passed": 43,
+    "blockers": 0,
+    "warnings": 6
+  },
+  "findings": [
+    {
+      "code": "KF02-SRC-001",
+      "severity": "PASS",
+      "subject": "kernel::PublicError",
+      "message": "Kernel exposes an explicit public error projection."
+    },
+    {
+      "code": "KF02-SRC-002",
+      "severity": "PASS",
+      "subject": "kernel::AppError serialization",
+      "message": "Kernel AppError serializes only its public projection."
+    },
+    {
+      "code": "KF02-SRC-015",
+      "severity": "PASS",
+      "subject": "untrusted error deserialization",
+      "message": "Wire-provided messages do not become approved public wording during AppError deserialization."
+    },
+    {
+      "code": "KF02-SRC-003",
+      "severity": "PASS",
+      "subject": "kernel error exports",
+      "message": "PublicError is exported from the kernel error module."
+    },
+    {
+      "code": "KF02-SRC-004",
+      "severity": "PASS",
+      "subject": "HTTP error boundary",
+      "message": "HTTP renders only the safe public error projection."
+    },
+    {
+      "code": "KF02-SRC-005",
+      "severity": "PASS",
+      "subject": "foundation error classification",
+      "message": "Error classifications are re-exported from kernel."
+    },
+    {
+      "code": "KF02-SRC-006",
+      "severity": "PASS",
+      "subject": "legacy AppError compatibility",
+      "message": "Legacy payload is explicitly marked as a bridge, not a second struct named AppError."
+    },
+    {
+      "code": "KF02-SRC-007",
+      "severity": "PASS",
+      "subject": "foundation dependency direction",
+      "message": "keel-core depends downward on kernel; kernel does not depend on keel-core."
+    },
+    {
+      "code": "KF02-SRC-008",
+      "severity": "PASS",
+      "subject": "shared identity ownership",
+      "message": "The common UUID identities and OperationId are exact kernel re-exports."
+    },
+    {
+      "code": "KF02-SRC-016",
+      "severity": "PASS",
+      "subject": "duplicate canonical type definitions",
+      "message": "Canonical identity and error classification types have one source definition across crates and platform packages."
+    },
+    {
+      "code": "KF02-SRC-009",
+      "severity": "PASS",
+      "subject": "OperationId authority",
+      "message": "OperationId implementation lives in kernel."
+    },
+    {
+      "code": "KF02-SRC-010",
+      "severity": "PASS",
+      "subject": "runtime invocation naming",
+      "message": "Runtime-local invocation context has a distinct canonical name and deprecated alias."
+    },
+    {
+      "code": "KF02-SRC-011",
+      "severity": "PASS",
+      "subject": "deadline overflow",
+      "message": "Deadline offers a fallible checked constructor."
+    },
+    {
+      "code": "KF02-SRC-012",
+      "severity": "PASS",
+      "subject": "deterministic clock",
+      "message": "Existing testkit::DeterministicClock implements kernel Clock and supports independent wall-clock adjustment."
+    },
+    {
+      "code": "KF02-SRC-013",
+      "severity": "PASS",
+      "subject": "RegionId static constructor",
+      "message": "RegionId::from_static can no longer return an empty identifier."
+    },
+    {
+      "code": "KF02-SRC-017",
+      "severity": "PASS",
+      "subject": "active execution context serialization and construction",
+      "message": "The active host context is neither serializable nor deserializable and carries a private construction seal; versioned snapshots can only be downgraded to explicitly marked guest-local contexts."
+    },
+    {
+      "code": "KF02-SRC-018",
+      "severity": "PASS",
+      "subject": "WASM context trust downgrade",
+      "message": "The host emits only SnapshotV1; the SDK reconstructs an explicitly guest-origin context; the host engine and every checked backend require a live VerifiedHost attestation, which also rejects guest and builder-issued contexts."
+    },
+    {
+      "code": "KF02-SRC-014",
+      "severity": "PASS",
+      "subject": "append-only error-code registry",
+      "message": "The CSV registry must reconcile exactly to unique kernel error-code constants."
+    },
+    {
+      "code": "KF02-SRC-019",
+      "severity": "PASS",
+      "subject": "immutable execution-context authority view",
+      "message": "ExecutionContext stores its public read projection behind private Arc state and exposes Deref without DerefMut; Arc::get_mut no longer permits authority field mutation."
+    },
+    {
+      "code": "KF02-SRC-020",
+      "severity": "PASS",
+      "subject": "signed host context protocol",
+      "message": "Native host context verification binds the exact snapshot digest, Ed25519 key, issuer, audience, bounded expiry and one-time nonce reservation before creating a VerifiedHost context."
+    },
+    {
+      "code": "KF02-SRC-021",
+      "severity": "PASS",
+      "subject": "engine verified execution entrypoint",
+      "message": "The engine pins its verifier at trusted bootstrap, verifies once for bounded multi-operation requests, binds verified contexts to that exact verifier instance, and disables raw context execution."
+    },
+    {
+      "code": "KF02-SRC-022",
+      "severity": "PASS",
+      "subject": "signed runtime-generation pin",
+      "message": "Host SnapshotV2 signs and validates the exact RuntimeSnapshot and restores that same generation; the reduced guest SnapshotV1 remains a separate downgrade format."
+    },
+    {
+      "code": "KF02-SRC-023",
+      "severity": "PASS",
+      "subject": "strict nested snapshot parsing",
+      "message": "Nested authority-bearing context DTOs reject unknown fields; a test attempts to smuggle an ignored field into the principal object."
+    },
+    {
+      "code": "KF02-SRC-024",
+      "severity": "PASS",
+      "subject": "attestation lease retained across context clones",
+      "message": "VerifiedHost expiry is copied into the private immutable context; every engine and concrete backend entry checks the lease, and already-verified contexts cannot be re-signed to extend authority."
+    },
+    {
+      "code": "KF02-SRC-025",
+      "severity": "PASS",
+      "subject": "async fail-closed replay port",
+      "message": "Replay reservation is async; production verifier construction rejects process-local stores, while an explicitly named local-only constructor exists for tests/development."
+    },
+    {
+      "code": "KF02-SRC-026",
+      "severity": "PASS",
+      "subject": "PostgreSQL cluster-wide replay adapter",
+      "message": "The PostgreSQL adapter uses an atomic uniqueness reservation, bounded expiry cleanup and a forced platform-only RLS table migration."
+    },
+    {
+      "code": "KF02-BLD-001",
+      "severity": "PASS",
+      "subject": "inherited build crate source",
+      "message": "The previously missing workspace build package is now present; this is a source-presence check only and does not claim Cargo metadata/build success."
+    },
+    {
+      "code": "KF02-SEC-001",
+      "severity": "PASS",
+      "subject": "legacy unverified execution path",
+      "message": "The compatibility Engine::execute API unconditionally denies raw contexts; only a VerifiedExecutionContext bound to the Engine's exact pinned verifier can reach execute_inner."
+    },
+    {
+      "code": "KF02-SEC-002",
+      "severity": "WARNING",
+      "subject": "issuer ingress and replay deployment",
+      "message": "A PostgreSQL cluster-wide replay adapter exists, but production bootstrap must wire it to the primary platform-role pool. The new claim broker has an authenticator port but no production credential adapter; key provisioning, rotation, revocation and an equivalent shared MySQL replay adapter remain open."
+    },
+    {
+      "code": "KF02-SEC-004",
+      "severity": "WARNING",
+      "subject": "durable job claim provenance and fencing",
+      "message": "The signed DurableJob snapshot includes a monotonic claim_generation; PostgreSQL, MySQL and in-memory stores advance it independently from retry attempt and enforce worker/generation/live-lease checks. The JobClaimBroker is now the only job-adapter signing path; JobEngineRunner has no issuer or convenience signer APIs, and its attested execution entry is crate-private. The example worker explicitly refuses execution until a production credential authenticator and broker bootstrap are configured. Durable heartbeat and Rust/database qualification remain outstanding."
+    },
+    {
+      "code": "KF02-SEC-003",
+      "severity": "PASS",
+      "subject": "direct backend invocation boundary",
+      "message": "All concrete backends require a non-forgeable Engine-issued ExecutionPermit bound to the exact context and plan, validated before DB connection acquisition or in-memory unit construction."
+    },
+    {
+      "code": "KF02-SRC-027",
+      "severity": "PASS",
+      "subject": "non-forgeable backend execution permit",
+      "message": "Only the engine can mint a non-cloneable backend permit; every concrete backend validates the context/plan binding before any I/O."
+    },
+    {
+      "code": "KF02-SRC-028",
+      "severity": "PASS",
+      "subject": "verified command, jobs and agent adapters",
+      "message": "Command ingress supports one verification per bounded request and verified dispatch; jobs and agents use engine-bound verified contexts, with the durable execution identity checked for jobs."
+    },
+    {
+      "code": "KF02-SRC-029",
+      "severity": "PASS",
+      "subject": "application claim bound into host attestation",
+      "message": "The signed context carries a versioned digest of the complete DurableJob serialization; payload, attempt, worker, claim timestamp, tenant, deadline and execution identity must all match at verification."
+    },
+    {
+      "code": "KF02-SRC-030",
+      "severity": "PASS",
+      "subject": "durable job deadline cannot widen execution budget",
+      "message": "The active job context expires at the earliest of the persisted job deadline, System-profile timeout and claim lease minus a conservative clock-skew margin."
+    },
+    {
+      "code": "KF02-SRC-031",
+      "severity": "PASS",
+      "subject": "durable job claim generation is monotonic and independent",
+      "message": "PostgreSQL, MySQL and in-memory stores advance a dedicated generation on each claim; retry attempt refunds cannot recreate a prior worker token."
+    },
+    {
+      "code": "KF02-SRC-032",
+      "severity": "PASS",
+      "subject": "fenced job mutations reject expired leases",
+      "message": "Completion, failure, defer and kill require a current generation, matching worker and a live 900-second lease in durable stores and in-memory conformance."
+    },
+    {
+      "code": "KF02-SRC-033",
+      "severity": "PASS",
+      "subject": "job hard-deadline and lease-reclaim parity",
+      "message": "In-memory, PostgreSQL and MySQL claim paths expire jobs at their persisted hard deadline, reclaim only live-deadline jobs after lease expiry, and fence terminal mutations against both deadline and lease using store time."
+    },
+    {
+      "code": "KF02-SRC-034",
+      "severity": "PASS",
+      "subject": "unfenced durable-job mutation compatibility boundary",
+      "message": "ID-only completion, failure and defer methods fail closed; tenant helpers require the claim record; running cancellation requires a live fence; no worker environment switch bypasses the verified engine path."
+    },
+    {
+      "code": "KF02-SRC-035",
+      "severity": "PASS",
+      "subject": "authenticated durable-job claim broker",
+      "message": "A configured credential authenticator resolves worker identity and queue permission before the broker claims from the store; the broker validates store ownership, generation, status and lease margin before signing the exact claim snapshot."
+    },
+    {
+      "code": "KF02-SRC-036",
+      "severity": "PASS",
+      "subject": "broker claim execution encapsulation",
+      "message": "The brokered claim exposes a consuming execution operation; its signed context cannot be detached through a public parts accessor and paired with a caller-selected job."
+    },
+    {
+      "code": "KF02-SRC-037",
+      "severity": "PASS",
+      "subject": "fenced compensation for failed claim attestation",
+      "message": "Post-claim attestation failures attempt a fenced defer using the exact claim generation and authenticated owner; malformed or foreign claims fail closed and remain for lease recovery."
+    },
+    {
+      "code": "KF02-SRC-038",
+      "severity": "PASS",
+      "subject": "exclusive broker-owned execution attestation",
+      "message": "JobEngineRunner contains no signing key or convenience signing route; only JobClaimBroker signs the claim-bound context, while the verified runner entry is crate-private and reached through BrokeredJobClaim::execute."
+    },
+    {
+      "code": "KF02-SEC-005",
+      "severity": "PASS",
+      "subject": "legacy unfenced job mutations",
+      "message": "ID-only compatibility mutations fail closed; all running-job terminal transitions and defers require a live claim fence."
+    },
+    {
+      "code": "KF02-ERR-001",
+      "severity": "PASS",
+      "subject": "legacy error redaction",
+      "message": "LegacyAppError generic Serde output contains only five public contract fields; diagnostics are omitted on output and discarded on input."
+    },
+    {
+      "code": "KF02-ERR-002",
+      "severity": "WARNING",
+      "subject": "error boundary matrix",
+      "message": "HTTP is migrated to PublicError; worker, CLI, telemetry and WASM boundary mapping still require a complete matrix and transport-specific canary tests."
+    },
+    {
+      "code": "KF02-ERR-003",
+      "severity": "WARNING",
+      "subject": "error metadata policy",
+      "message": "Legacy metadata remains available in-process and HTTP has its own ErrorBody projection; every metadata key and custom renderer still needs a reviewed public-data policy."
+    },
+    {
+      "code": "KF02-CLK-001",
+      "severity": "WARNING",
+      "subject": "legacy wall-clock time API",
+      "message": "keel-core retains wall-clock Deadline/Clock semantics; they must not be aliased to monotonic kernel deadlines."
+    },
+    {
+      "code": "KF02-TEST-001",
+      "severity": "WARNING",
+      "subject": "Rust validation",
+      "message": "The build crate source has been restored, but Cargo, rustc and rustfmt must run before compilation can be claimed; source-level checks are not compilation evidence."
+    }
+  ],
+  "toolchain": {
+    "cargo": null,
+    "rustc": null,
+    "rustfmt": null
+  },
+  "claims": {
+    "rust_compiled": false,
+    "cargo_tests_run": false,
+    "static_source_review": true,
+    "active_execution_context_serde_disabled": true,
+    "wasm_context_uses_versioned_snapshot": true,
+    "guest_snapshot_rejected_by_checked_host_backends": true,
+    "verified_host_context_attestation_present": true,
+    "verified_engine_entrypoint_present": true,
+    "verified_command_job_agent_adapters_present": true,
+    "context_attestation_expiry_enforced_at_engine_and_backends": true,
+    "async_replay_port_requires_cluster_wide_store": true,
+    "postgres_cluster_wide_replay_adapter_present": true,
+    "host_snapshot_v2_preserves_runtime_generation": true,
+    "authority_view_immutable_to_downstream": true,
+    "legacy_unverified_execution_path_present": false,
+    "raw_context_engine_entry_disabled": true,
+    "engine_bound_verified_context_available": true,
+    "non_forgeable_backend_execution_permit": true,
+    "command_jobs_and_agents_have_verified_adapter_paths": true,
+    "job_execution_id_is_attested": true,
+    "job_full_snapshot_binding_present": true,
+    "job_payload_attempt_worker_claim_metadata_bound": true,
+    "job_lease_fencing_token_bound": true,
+    "job_claim_generation_monotonic": true,
+    "job_claim_lease_liveness_enforced": true,
+    "job_deadline_enforced_during_claim_and_mutation": true,
+    "legacy_unfenced_mutations_fail_closed": true,
+    "job_context_deadline_cannot_exceed_job_or_profile": true
+  }
+}

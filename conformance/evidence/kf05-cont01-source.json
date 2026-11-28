@@ -1,0 +1,36 @@
+{
+  "contract_id": "KF05-DISTRIBUTED-COORDINATION-v1",
+  "phase": "KF-05",
+  "increment": "CONT-01",
+  "status": "SOURCE_PASS",
+  "checks_passed": 20,
+  "checks_total": 20,
+  "checks": {
+    "lease_has_fencing_generation": true,
+    "lease_has_private_acquisition_token": true,
+    "lease_debug_redacts_token": true,
+    "in_memory_same_holder_reacquire_denied": true,
+    "release_compares_exact_lease_identity": true,
+    "renew_rejects_expired_lease": true,
+    "positive_ttl_validation": true,
+    "bounded_lock_and_holder_identifiers": true,
+    "redis_lock_admission_and_fence_atomic": true,
+    "redis_lock_and_fence_keys_share_cluster_hash_tag": true,
+    "redis_release_uses_acquisition_token": true,
+    "redis_stored_lease_binds_token_and_fence": true,
+    "redis_no_blocking_connection_mutex": true,
+    "redis_connection_is_async_multiplexed": true,
+    "redis_async_feature_enabled": true,
+    "integration_tests_authored": true,
+    "live_redis_test_authored_and_explicitly_gated": true,
+    "kf05_backlog_defined": true,
+    "kf05_rfc_present": true,
+    "baseline_threat_model_present": true
+  },
+  "limitations": [
+    "Source checks do not prove Rust compilation or test execution.",
+    "Redis integration and failover were not run by this guard.",
+    "The Redis counter is not claimed as a durable fence under arbitrary failover.",
+    "Resource-side fencing and UniqueLock/scheduler integrations remain open."
+  ]
+}

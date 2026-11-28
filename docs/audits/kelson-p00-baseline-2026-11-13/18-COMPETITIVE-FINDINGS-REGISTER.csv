@@ -1,0 +1,9 @@
+FindingID,Severity,AffectedComponent,LaravelComparison,KELSONSource,EvidenceLevel,RootCause,RecommendedDisposition,ProposedNextPhase
+FIND-01,CRITICAL,crates/adapters,Laravel allows any configured package; KELSON has strict dep-rules,crates/adapters/Cargo.toml,E5,crates/adapters has 16 unapproved dependencies on platform/* crates in deps-policy.toml,RECONCILE,P01
+FIND-02,CRITICAL,xtask cite-audit,Laravel uses standard PHP docblocks; KELSON enforces exact file:line citations,xtask/src/cite_audit.rs,E5,60+ citations in governance ledgers and changelog point to stale line numbers,REPOINT,P01
+FIND-03,CRITICAL,Database / ORM,Laravel Eloquent is deeply integrated and mature with relationships/events,platform/keel-entities/src/models.rs,E2,keel-entities is disconnected from the HTTP execution pipeline and lacks relationship hydration,REDESIGN,P01
+FIND-04,HIGH,Orphaned Crates,Laravel mono-repo manages all packages together in sync,Cargo.lock,E1,49 orphan crates exist on disk outside active build graph,RECONCILE,P01
+FIND-05,HIGH,Console Tooling & DX,"Laravel Artisan provides 100+ generators, stubs and live helpers",tooling/keel-console/src/main.rs,E2,keel-console has limited scaffolding commands compared to Laravel Artisan,EXTEND,P02
+FIND-06,HIGH,WASM Sandbox Integration,Laravel uses PHP extensions; KELSON uses WASM components,crates/runtime/src/wasm.rs,E3,WASM runtime works with synthetic wat fixtures but lacks production guest modules,EXTEND,P03
+FIND-07,MEDIUM,Distributed Fencing in Production,Laravel uses Redis locks with expiration; KELSON has monotonic epoch fencing,crates/control/src/lib.rs,E3,Epoch fencing logic is verified in unit tests but lacks multi-node network fault injection,VERIFY,P02
+FIND-08,MEDIUM,Full-Stack SSR / Blade,Laravel has rich Blade component system and Livewire ecosystem,platform/keel-views/src/lib.rs,E1,"keel-views is minimal and lacks component slots, directives, or reactivity",REDESIGN,P04

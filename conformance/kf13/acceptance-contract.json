@@ -1,0 +1,172 @@
+{
+  "schema": "kelson.kf13.acceptance-contract.v1",
+  "phase": "KF13",
+  "status": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "source_archive": "KELSON-KF13-FULL-IMPLEMENTATION-CANDIDATE.zip",
+  "increment": "KF13-03-full-13.01-through-13.07-source-implementation",
+  "as_of": "2026-11-24",
+  "implemented_scope": {
+    "KF13.01_workflow_recovery_commit": {
+      "postgresql_adapter": "IMPLEMENTED_SOURCE",
+      "mysql_adapter": "IMPLEMENTED_SOURCE",
+      "atomic_transaction_contents": [
+        "revalidate action, execution claim, instance generation/version and both fencing authorities",
+        "domain projection and target attempt/checkpoint mutation",
+        "workflow event sequence and event record",
+        "KF04 platform_outbox intent",
+        "append-only hash-chained recovery audit",
+        "execution and attempt terminalization",
+        "durable idempotent commit receipt"
+      ],
+      "uncertain_commit_readback": "IMPLEMENTED_SOURCE_WITH_ACTOR_SCOPE_PRINCIPAL_AND_WORKER_BINDING",
+      "host_storage_ports": "REGISTERED",
+      "recovery_executor_authority_provider_evidence_heartbeat_adapters": "APPLICATION_COMPOSITION_REQUIRED"
+    },
+    "KF13.02_durable_inbox_and_business_producers": {
+      "drivers": [
+        "postgresql",
+        "mysql"
+      ],
+      "cursor_grain": "consumer+tenant+aggregate",
+      "dedupe_cursor_and_handler_effects_same_transaction": true,
+      "sequence_gaps_fail_closed": true,
+      "duplicate_digest_binds_aggregate_identity_sequence_and_payload": true,
+      "migrated_business_producers": [
+        "notification.dispatch"
+      ],
+      "remaining_producers": "APPLICATION_AUDIT_REQUIRED",
+      "live_runtime_qualification": "NOT_RUN"
+    },
+    "KF13.03_job_state_machine": {
+      "driver_specific_integration_tests_authored": 2,
+      "covered_transitions": [
+        "claim",
+        "heartbeat",
+        "lease_expiry",
+        "reclaim",
+        "claim_generation_fencing",
+        "attempt_exhaustion",
+        "hard_deadline",
+        "terminal_state"
+      ],
+      "native_test_execution": "NOT_RUN"
+    },
+    "KF13.04_persistent_scheduler": {
+      "database_stores": [
+        "postgresql",
+        "mysql"
+      ],
+      "immutable_definition_revisions": true,
+      "unique_occurrence_and_deterministic_job_identity": true,
+      "database_clock_claims_and_lease_fencing": true,
+      "misfire_policies": [
+        "Skip",
+        "FireOnce",
+        "CatchUp"
+      ],
+      "live_registry": "THREAD_SAFE_ARC_SHARED_REGISTER_AND_SAME_KEY_REPLACE",
+      "module_service": "jobs.schedule_registry",
+      "durable_reconciliation": "BEFORE_EACH_OCCURRENCE_CLAIM_PASS",
+      "job_publication": "CANONICAL_KF04_JOB_INTENT_OUTBOX",
+      "cross_store_semantics": "AT_LEAST_ONCE_WITH_STABLE_JOB_ID_RECONCILIATION_NOT_ATOMIC"
+    },
+    "KF13.05_workflow_versioning_and_checkpoints": {
+      "existing_immutable_definition_registry_and_instance_version_pin": "RETAINED",
+      "postgresql_restart_checkpoint_test": "AUTHORED_NOT_RUN",
+      "mysql_restart_checkpoint_test": "AUTHORED_NOT_RUN",
+      "mixed_version_and_schema_compatibility": "NOT_QUALIFIED"
+    },
+    "KF13.06_saga_compensation": {
+      "postgresql_mysql_compensation_discovery": "IMPLEMENTED_SOURCE",
+      "worker_runner_and_handler_registry": "SUPERVISED_AND_EXPOSED",
+      "domain_compensation_handlers": "APPLICATION_BINDING_REQUIRED",
+      "resource_fencing_and_live_crash_recovery": "NOT_QUALIFIED"
+    },
+    "KF13.07_worker_lifecycle": {
+      "supervised_loops": [
+        "scheduler",
+        "outbox_pump",
+        "job_intent_handoff",
+        "workflow_wakeup_repump",
+        "workflow_dispatcher",
+        "saga_compensation"
+      ],
+      "restart_policy": "PANIC_EARLY_RETURN_OR_UNEXPECTED_CANCELLATION_WITH_CAPPED_EXPONENTIAL_BACKOFF",
+      "shutdown": "COOPERATIVE_SIGNALS_BOUNDED_DRAINS_AND_LOGGED_TIMEOUT_FALLBACK",
+      "supervisor_rust_test": "AUTHORED_NOT_RUN",
+      "multi_process_crash_recovery": "NOT_RUN"
+    },
+    "workspace_build_package": {
+      "crates_build": "RESTORED_SOURCE",
+      "topology_and_semantic_build_planning": "IMPLEMENTED_SOURCE",
+      "os_process_trace": "NOT_RUN_UNTIL_QUALIFIED_ETW_OR_EBPF_OBSERVER"
+    },
+    "shared_job_intent": {
+      "topic": "kelson.jobs.enqueue",
+      "schema": "kelson.jobs.enqueue.v1",
+      "migrated_producer": "notification.dispatch",
+      "handoff": "AT_LEAST_ONCE_WITH_STABLE_UUID_READBACK_RECONCILIATION"
+    }
+  },
+  "evidence": {
+    "kf13_source_guard": {
+      "status": "PASS",
+      "passed": 27,
+      "total": 27,
+      "class": "SOURCE_STATIC_ONLY"
+    },
+    "kf06_recovery_commit_guard": {
+      "status": "SOURCE_CONFORMANCE_ONLY",
+      "passed": 27,
+      "failed": 0,
+      "total": 27
+    },
+    "kf06_cont04_guard": {
+      "status": "SOURCE_CONFORMANCE_ONLY",
+      "passed": 39,
+      "total": 39
+    },
+    "kf08_migration_persistence_gate": {
+      "status": "PASS",
+      "passed": 38,
+      "total": 38
+    },
+    "python_unittest_discovery": {
+      "status": "PASS",
+      "passed": 99,
+      "failed": 0
+    },
+    "full_python_pytest_suite": {
+      "status": "PASS",
+      "passed": 196,
+      "failed": 0
+    },
+    "rust_regressions_authored_not_executed": {
+      "ordered_inbox_postgres_mysql": 2,
+      "job_state_machine_postgres_mysql": 2,
+      "workflow_version_checkpoint_postgres_mysql": 2,
+      "schedule_catalog_runtime_register_replace_and_scope_bound_hooks": 2,
+      "worker_supervisor_restart_shutdown": 1,
+      "job_intent_handoff_and_topic_isolation": "EXISTING_AUTHORED_REGRESSIONS",
+      "native_execution": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+    },
+    "cargo_fmt_metadata_check_test_clippy_doc": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "postgresql_live_integration": "NOT_RUN",
+    "mysql_live_integration": "NOT_RUN",
+    "multi_process_crash_partition_failover": "NOT_RUN",
+    "performance_slo_security_acceptance": "NOT_RUN"
+  },
+  "known_gaps": [
+    "No Cargo, rustc or rustfmt toolchain is available; native source correctness cannot be confirmed.",
+    "Live PostgreSQL/MySQL migration-up/down, RLS, transaction ordering, row-lock races, receipt idempotency, inbox concurrency, scheduler fencing and crash/replay have not been executed.",
+    "KF06 closure remains blocked by missing timer_worker, deadline_sweeper, approval_expiry_sweeper, event_wait_service, recovery_expiry_sweeper and supervised recovery_executor host services; the closure audit also reports missing shared fixtures and six CONT-06 qualification items.",
+    "Recovery storage ports are exposed, but production authorizer, worker authenticator, evidence verifier, provider replay gateway, operation handler bindings and active-operation heartbeat/cancellation must be supplied by the application.",
+    "Saga worker requires application-bound immutable operation-specific compensation handlers and resource-scoped fencing in the domain adapters.",
+    "The application must register actual schedule definitions through jobs.schedule_registry; an empty catalog does not synthesize business schedules.",
+    "The KF04 outbox-to-job-store boundary and scheduler occurrence-to-outbox publication are separate commits; stable job IDs and reconciliation provide at-least-once recovery, not cross-store atomicity.",
+    "The build process-trace API reports NOT_RUN until a qualified ETW/eBPF observer exists; no zero-build claim is made.",
+    "KF10 and KF11 predecessor acceptance remains unresolved.",
+    "Multi-process chaos, security review, observability, measured throughput, p50/p95/p99 latency, SLOs, backup/restore and release-owner approval remain open."
+  ],
+  "acceptance_rule": "Do not mark ACCEPTED or production-ready until Rust 1.92+ formatting/metadata/check/test/Clippy/doc gates pass; PostgreSQL and MySQL migration, concurrency, RLS, failure and crash/replay tests pass; all KF06 supervised services/fixtures/CONT-06 items close; applications bind recovery and compensation authorities/handlers; scheduler claims are qualified across multiple workers; the complete operational/security/SLO evidence is attached; and KF10/KF11 predecessor gates are accepted."
+}

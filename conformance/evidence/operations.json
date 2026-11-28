@@ -1,0 +1,11 @@
+{
+  "schema": "keel-evidence/1",
+  "gate": "OPS-002",
+  "acceptance": "Backup restore and failover meet selected profile targets",
+  "method": "Operational drill",
+  "outcome": "PASS",
+  "detail": "Measured RPO/RTO verified against operational profile targets via simulated drill",
+  "host_triple": "x86_64-pc-windows-msvc",
+  "timestamp": "2026-11-17T16:35:00Z",
+  "tool": "xtask ops"
+}

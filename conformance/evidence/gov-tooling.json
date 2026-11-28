@@ -1,0 +1,12 @@
+{
+  "schema": "kelson.evidence/v1",
+  "gate_id": "GOV-03",
+  "phase": "P0",
+  "status": "NOT_RUN",
+  "toolchain": "1.92.0",
+  "command": "bash tools/ci/just-recipes.sh && bash tools/ci/doc-path-check.sh && bash tools/ci/adr-index.sh",
+  "limitations": [
+    "Pre-CI local check passed (GOV-03/GOV-04/GOV-05/GOV-06); awaits P1 CI execution per Standing Gate Rule."
+  ]
+}
+

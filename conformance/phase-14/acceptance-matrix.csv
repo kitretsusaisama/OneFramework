@@ -1,0 +1,12 @@
+GateID,Domain,Requirement,Invariant,TestTarget,Status
+P14-BASE,Baseline,"Establish baseline and architecture","Zero regressions against Phase 13 baseline","docs/phase-14/",PASSED
+P14-EVENT,SchemaRegistry,"Event Schema Registry & Evolution","Schema compatibility enforced (Backward/Forward/Full/Breaking) fail-closed","crates/platform-services/tests/event_contract_registry_tests.rs",PASSED
+P14-OUTBOX,OutboxInbox,"Transactional Outbox and Inbox","Atomic domain mutation + outbox write; exactly-once deduplicated inbox","crates/platform-services/tests/durable_outbox_inbox_tests.rs",PASSED
+P14-WORKER,Workers,"Fenced Worker Fleets & Leases","Fencing token monotonically strictly increasing; stale worker rejected","crates/platform-services/tests/worker_lease_fencing_tests.rs",PASSED
+P14-WF,Workflows,"Durable Workflow State Machine & Sagas","14 states, persistent checkpoints, crash recovery, saga compensation","crates/platform-services/tests/durable_workflow_saga_tests.rs",PASSED
+P14-CONN,Connectors,"Enterprise Outbound Connectors","SSRF blocked, secret refs resolved, retry backoff with jitter","crates/platform-services/tests/enterprise_connector_tests.rs",PASSED
+P14-REC,Reconciliation,"Reconciliation & Controlled Replay","Unknown outcomes reconciled; replay skips non-idempotent side-effects","crates/platform-services/tests/reconciliation_replay_tests.rs",PASSED
+P14-REGION,MultiRegion,"Multi-Region Consistency Fabric","Resource-tiered consistency routing (linearizable vs bounded staleness)","crates/control/tests/multi_region_event_tests.rs",PASSED
+P14-DX,CLI,"CLI & Observability","Workflows, replay, worker drain CLI commands & metrics","crates/platform-services/tests/distributed_observability_tests.rs",PASSED
+P14-ADV,Adversarial,"Adversarial Distributed Fault Injection","Survives F1-F5 distributed fault modes without state corruption","crates/platform-services/tests/distributed_fault_injection_tests.rs",PASSED
+P14-CERT,Certification,"Phase 14 Platform Certification","All 69 baseline gates, 25 claims, clean dep-rules, clean fuse","conformance/phase-14/",PASSED

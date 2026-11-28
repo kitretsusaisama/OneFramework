@@ -1,0 +1,22 @@
+Symbol,Namespace,Type,Visibility,Responsibility,FrameworkPath,KELSONEquivalent,Parity
+Application,Illuminate\Foundation,Class,public,"Framework bootstrap, container host, service provider coordinator",src/Illuminate/Foundation/Application.php,crates/application/src/lib.rs,Partial
+Container,Illuminate\Container,Class,public,"IoC container, reflection resolution, lifecycle management",src/Illuminate/Container/Container.php,crates/application/src/composition.rs,Partial
+Router,Illuminate\Routing,Class,public,"HTTP routing, route matching, middleware pipeline runner",src/Illuminate/Routing/Router.php,crates/runtime/src/routing/radix_router.rs,Verified_Existing
+Route,Illuminate\Routing,Class,public,"Single route definition, parameter constraints, middleware binding",src/Illuminate/Routing/Route.php,crates/runtime/src/routing/radix_router.rs,Verified_Existing
+Request,Illuminate\Http,Class,public,"HTTP request abstraction, query/post parameters, header access",src/Illuminate/Http/Request.php,crates/runtime/src/request_pipeline.rs,Verified_Existing
+Response,Illuminate\Http,Class,public,"HTTP response wrapper, header setting, status code output",src/Illuminate/Http/Response.php,crates/runtime/src/request_pipeline.rs,Verified_Existing
+Pipeline,Illuminate\Pipeline,Class,public,Callable pipe executor for request & middleware flow,src/Illuminate/Pipeline/Pipeline.php,crates/runtime/src/request_pipeline.rs,Verified_Existing
+DatabaseManager,Illuminate\Database,Class,public,"Multi-connection resolver, factory for PDO driver connections",src/Illuminate/Database/DatabaseManager.php,crates/adapters/src/database/connection_pool.rs,Partial
+Connection,Illuminate\Database,Class,public,"Underlying PDO connection wrapper, transaction coordinator",src/Illuminate/Database/Connection.php,crates/adapters/src/database/repository.rs,Partial
+Builder,Illuminate\Database\Query,Class,public,"SQL query builder, where clause compiler, parameterized runner",src/Illuminate/Database/Query/Builder.php,platform/keel-query/src/lib.rs,Partial
+Model,Illuminate\Database\Eloquent,Class,public,"Active Record base model, attribute mutators, relationship loader",src/Illuminate/Database/Eloquent/Model.php,platform/keel-entities/src/models.rs,Disconnected
+QueueManager,Illuminate\Queue,Class,public,Queue connection resolver and driver dispatcher,src/Illuminate/Queue/QueueManager.php,platform/keel-jobs/src/lib.rs,Partial
+Worker,Illuminate\Queue,Class,public,"Queue worker daemon, timeout watcher, job runner",src/Illuminate/Queue/Worker.php,crates/adapters/src/messaging/outbox_inbox.rs,Partial
+Dispatcher,Illuminate\Events,Class,public,"Event dispatcher, listener resolver, queued event pusher",src/Illuminate/Events/Dispatcher.php,crates/platform-services/src/lib.rs,Partial
+Schedule,Illuminate\Console\Scheduling,Class,public,Cron task scheduler and overlap mutex manager,src/Illuminate/Console/Scheduling/Schedule.php,crates/adapters/src/coordination/distributed_lock.rs,Partial
+CacheManager,Illuminate\Cache,Class,public,"Multi-store cache manager, tagged cache, lock provider",src/Illuminate/Cache/CacheManager.php,crates/adapters/src/cache/mod.rs,Partial
+SessionManager,Illuminate\Session,Class,public,Session store resolver and cookie coordinator,src/Illuminate/Session/SessionManager.php,crates/platform-services/src/session.rs,Verified_Existing
+Gate,Illuminate\Auth\Access,Class,public,"Authorization gate, user capability checking, policy runner",src/Illuminate/Auth/Access/Gate.php,crates/platform-services/src/policy.rs,Verified_Existing
+Validator,Illuminate\Validation,Class,public,"Input validator against rules array, RFC 7807 problem details",src/Illuminate/Validation/Validator.php,crates/application/src/validation.rs,Verified_Existing
+Command,Illuminate\Console,Class,public,Base Artisan CLI command with argument/option definition,src/Illuminate/Console/Command.php,tooling/keel-console/src/main.rs,Partial
+Migration,Illuminate\Database\Migrations,Class,public,Schema definition migration base class with up/down hooks,src/Illuminate/Database/Migrations/Migration.php,crates/adapters/src/database/migration_runner.rs,Partial

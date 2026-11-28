@@ -1,0 +1,47 @@
+# KELSON RF08–RF18 — Implementation Status and Release Decision
+
+**Snapshot date:** 2026-11-28  
+**Disposition:** implementation increment with multiple open acceptance blockers; not complete and not production-qualified.
+
+## Workstream disposition
+
+| RF | Source work completed in this increment | Release status | Blocking evidence still required |
+|---|---|---|---|
+| RF08 | Package/dependency/reverse-consumer evidence generator; target override and workspace alias resolution; metadata false-positive tests; refreshed JSON/CSV inventory | `PASS_STATIC` / governance open | 79 owner assignments and 79 canonicality approvals; source-derived consumer graph reviewed by maintainers |
+| RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct | `OPEN` | Versioned lifecycle mapping, golden serialization vectors, deadline property tests and approved semantic owner |
+| RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring | `AUTHORED_NOT_RUN` | Rust compile/tests, optional-provider semantics, concurrency and graceful-drain qualification |
+| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication | `PARTIAL` | Generic facade-owned route-to-handler composition, generation-bound handler identity, real HTTP dispatch tests |
+| RF12 | Existing generation pinning and serving handler-table integrity reviewed | `OPEN` | Signed executable artifact manifest and verified handler-byte binding to generation identity |
+| RF13 | Control/serving authority split and existing bridge mapped | `OPEN` | Durable multi-store reconciliation, fencing proof, restart/crash injection and multi-host race tests |
+| RF14 | Outbox/inbox, adapter scopes, SQL structures and migration inventory reviewed | `OPEN` | Atomic domain+outbox and inbox transactions, least-privilege tenant tests, PG16/MySQL8 live conformance |
+| RF15 | Existing opaque `VerifiedExecutionContext` compared with serving principal boundary | `SECURITY_BLOCKER` | Remove publicly forgeable serving principal; verify auth, tenant, membership, scope, policy, expiry and generation at ingress |
+| RF16 | Facade module-manifest discovery, graph compile, ApplicationPlan attach and path containment wired | `PARTIAL` | Signed artifact loading/ABI/dependency/capability checks, hot activation without rebuild, drain and crash recovery |
+| RF17 | Existing compatibility engine and migration/version boundaries mapped | `OPEN` | API/schema/ABI/event/job checkpoint mixed-version upgrade/rollback matrix |
+| RF18 | P0 continuation CI job added; existing KF18–KF23 workflows/guards audited and guard/test drift corrected | `PARTIAL` | GitHub run tied to commit, pinned Rust build/test/clippy, real database/chaos/load tests, signed release evidence |
+
+## Verified checks
+
+| Evidence | Result |
+|---|---:|
+| RF08 package inventory | 79 packages / 79 manifests |
+| P0 source guard | 37/37 |
+| Focused Python regression selection | 134/134 |
+| KF18 source guard | 17/17 |
+| KF19 source guard | 48/48 |
+| KF20 source guard | 41/41 |
+| KF21 source guard | 46/46 |
+| KF22 source guard | 83/83 |
+| KF23 source guard | PASS; 102 manifests and 475 locked package/version tuples unchanged from RF07 baseline |
+| KF00 | PASS; 79 workspace members / 100 parsed manifests / 0 blockers / 3 warnings |
+| KF01 | REVIEW_REQUIRED; 721 edges / 0 dependency blockers / 181 governance warnings |
+| KF02 | REVIEW_REQUIRED; 43/49 / 0 blockers / 6 warnings |
+
+The authoritative current source fingerprint is recorded in the bundled KF00 JSON evidence report.
+
+## Non-negotiable limits
+
+This source snapshot has no Git metadata, Cargo, rustc or rustfmt. The Python tests and source guards do not compile Rust, run Rust tests or Clippy, execute SQL, start PostgreSQL/MySQL, test actual mTLS/HPKE over a listener, prove distributed crash recovery, qualify physical TPMs, or demonstrate live module activation without a rebuild.
+
+The RF10 and RF11 Rust changes have authored regression tests but remain uncompiled and unexecuted. Existing KF20/KF21/KF22/KF23 CI workflows are source-verified, not GitHub-executed. Six KF02 warnings and 181 KF01 governance warnings remain.
+
+**Release decision:** do not merge to production or claim RF08–RF18 complete on this evidence. RF15 is a security blocker; RF12–RF14 and RF16–RF17 still lack executable end-to-end proof. The next required environment is a canonical Git checkout with pinned Rust 1.92.0, PostgreSQL 16, MySQL 8.0 and the native TPM/HPKE test dependencies used by the existing CI workflows.

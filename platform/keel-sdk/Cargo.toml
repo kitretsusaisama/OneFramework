@@ -1,0 +1,37 @@
+[package]
+name = "keel-sdk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+publish = false
+description = "Guest-side SDK for WASM application modules: host-backed implementations of the contract traits plus the module entry scaffolding."
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+keel-module-contract = { workspace = true }
+keel-models = { workspace = true }
+keel-tokens = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[lib]
+name = "keel_module_sdk"
+# P1.2.5: crate tests re-enabled for ABI/type smoke checks.
+
+# 10 `unsafe` site(s) here are reviewed and frozen on
+# conformance/unsafe-inventory.toml (SEC-002 / threat T4, ADR 0029 §1). This
+# crate therefore sits outside the workspace `forbid` on purpose: cargo will not
+# load a member that inherits `[workspace.lints]` and overrides it, so the
+# exemption is spelled out rather than inherited-and-relaxed. What holds this
+# surface is the register's frozen count (`cargo xtask unsafe-inventory`), not
+# the absence of a lint.
+[lints.rust]
+unsafe_code = "allow"

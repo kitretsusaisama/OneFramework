@@ -1,0 +1,3 @@
+[managed]
+source = "src/app.rs"
+service = "BrokenService"

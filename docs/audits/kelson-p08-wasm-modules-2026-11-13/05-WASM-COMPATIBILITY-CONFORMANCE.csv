@@ -1,0 +1,13 @@
+test_vector,threat_category,security_invariant,enforcement_level,expected_behavior,status
+Truncated WASM Header,Malformed Bytecode,Module validation integrity,Wasmtime parser,AppError::validation rejected,PASSED
+Invalid Opcode Sequence,Bytecode Fuzzing,Instruction set safety,Cranelift compiler,Compilation rejected,PASSED
+Infinite Loop (Denial of Service),CPU Exhaustion,Fuel metering budget,Wasmtime Engine,Trap::OutOfFuel within 50ms,PASSED
+Deep Call Recursion,Stack Overflow,Call stack depth limits,Wasmtime Engine,Trap::StackOverflow trapped cleanly,PASSED
+Linear Memory Bomb (>64MB),Memory Exhaustion,max_memory_bytes == 64MB,ResourceLimits,memory.grow fails; OOM prevented,PASSED
+Unauthorized File Access,Ambient Authority Leak,Zero Ambient Authority,HostApi sandbox,No POSIX import symbols available,PASSED
+Unauthorized Socket Dial,Ambient Authority Leak,Zero Ambient Authority,HostApi sandbox,No network socket capabilities,PASSED
+Tenant Impersonation Attempt,Cross-Tenant Breach,Host-injected TenantId,HostApi trait,current_tenant() returns caller context,PASSED
+Mismatched WIT Interface,ABI Incompatibility,Interface versioning check,Import linker,Preparation aborted; active Gen untouched,PASSED
+Hot-Swap Component Upgrade,Zero-Rebuild Lifecycle,ActivationSet cutover,GenerationRegistry,New component active with 0 compiler calls,PASSED
+Component Drain & Deallocation,Memory Leakage,RAII GenerationLease drain,Arc deallocation,Old store dropped once in-flight reqs == 0,PASSED
+

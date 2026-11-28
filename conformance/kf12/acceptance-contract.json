@@ -1,0 +1,149 @@
+{
+  "schema_version": "1",
+  "phase": "KF12",
+  "title": "Infrastructure capability contracts and adapter ecosystem",
+  "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+  "as_of": "2026-11-23",
+  "source_contract": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md#kf12",
+  "scope": {
+    "adapter_manifests": 15,
+    "manifest_schema": "Draft 2020-12 / capability-manifest.v2.schema.json",
+    "operation_semantics": [
+      "consistency",
+      "ordering",
+      "durability",
+      "idempotency",
+      "timeout",
+      "cancellation",
+      "retry_safety",
+      "failure_modes"
+    ],
+    "lifecycle": [
+      "construct",
+      "validate/configure",
+      "start",
+      "readiness",
+      "health",
+      "drain",
+      "close"
+    ],
+    "resilience": [
+      "operation-aware retry",
+      "sliding-window retry budget",
+      "circuit breaker",
+      "bulkhead"
+    ],
+    "credentials": [
+      "generation-bound leases",
+      "bounded overlap",
+      "readiness-before-swap",
+      "expiry/revocation at use time",
+      "redacted diagnostics"
+    ],
+    "managed_runtime": [
+      "validated schema-v2 manifest and lifecycle deadline parity",
+      "readiness-gated operations",
+      "one end-to-end caller/operation deadline",
+      "bulkhead and circuit-breaker admission",
+      "shared process-local retry budget",
+      "operation-aware retry and ambiguous-outcome reconciliation hand-off",
+      "cancellation-safe breaker permit cleanup",
+      "low-cardinality observer events with redacted attempt context",
+      "atomic operation admission lease shared with drain/close",
+      "drain closes admission and awaits accepted operation leases under one deadline",
+      "close drains accepted operations and provider lifecycle before resource close",
+      "interrupted Draining state can resume an idempotent provider drain"
+    ],
+    "shared_contract_fixtures": 23,
+    "failure_mode_rows": 223,
+    "reference_adapter": {
+      "id": "keel.storage.memory",
+      "implementation": "crates/adapters/src/storage/managed.rs",
+      "kind": "process-local volatile reference adapter",
+      "not_a_claim": "not persistent; not a production local/S3 storage replacement",
+      "host_supervisor": "platform/keel-adapter-kit/src/host.rs"
+    }
+  },
+  "evidence": {
+    "kf12_source_guard": "42/42 PASS",
+    "python_regression_suite": "88/88 PASS (scripts/tests)",
+    "json_schema_validation": "15/15 PASS (Draft 2020-12)",
+    "kf10_static_guard": "80/80 PASS; 8 acceptance blockers remain",
+    "kf11_static_guard": "26/26 PASS; 7 acceptance blockers remain",
+    "python_compileall": "PASS",
+    "provider_contract_cases": "NOT_RUN",
+    "rust_native": "NOT_RUN (toolchain unavailable; crates/build workspace member missing)",
+    "live_provider_failure_modes": "NOT_RUN",
+    "shutdown_under_load": "NOT_RUN",
+    "managed_runtime_rust_tests": "20 AUTHORED / NOT_RUN",
+    "fixture_catalogue": "23 AUTHORED / NOT_RUN",
+    "failure_mode_matrix": "223 ROWS / NOT_RUN",
+    "kf10_increment_10_guard": "18/18 PASS; 8 acceptance blockers remain"
+  },
+  "acceptance_gates": [
+    {
+      "id": "native-rust-build-and-tests",
+      "status": "NOT_RUN",
+      "reason": "Rust toolchain unavailable and workspace references missing crates/build; twenty managed-runtime, host-supervisor and managed-storage Rust tests are authored but have not been compiled or run."
+    },
+    {
+      "id": "provider-independent-shared-contract-fixtures",
+      "status": "NOT_RUN",
+      "reason": "The 23-fixture catalogue is authored and versioned, but every fixture remains NOT_RUN; native execution and per-adapter attachment of immutable evidence are outstanding."
+    },
+    {
+      "id": "provider-specific-conformance",
+      "status": "NOT_RUN",
+      "reason": "No live external provider endpoints/credentials or provider test containers available; the memory reference adapter is process-local only."
+    },
+    {
+      "id": "failure-mode-adversarial-matrix",
+      "status": "NOT_RUN",
+      "reason": "The derived 223-row matrix covers every manifest operation/failure combination, but every row remains NOT_RUN; no live or hermetic provider fault campaign has executed."
+    },
+    {
+      "id": "adapter-lifecycle-integration",
+      "status": "PARTIAL",
+      "reason": "A host supervisor composes unique runtimes with ordered startup, reverse-order rollback and reverse-order shutdown. One process-local volatile memory storage reference adapter routes put/get/delete through the managed runtime. External provider factories and native/live qualification remain outstanding."
+    },
+    {
+      "id": "retry-breaker-bulkhead-operational-wiring",
+      "status": "PARTIAL",
+      "reason": "Generic primitives exist; retry budget is process-local and per-provider metrics/distributed coordination are not complete."
+    },
+    {
+      "id": "credential-rotation-connection-refresh",
+      "status": "PARTIAL",
+      "reason": "Generation registry and readiness-before-swap primitive exist; concrete SecretProvider refresh and pool/client replacement wiring remains outstanding."
+    },
+    {
+      "id": "drain-durable-intent-preservation",
+      "status": "NOT_RUN",
+      "reason": "Source-level operation admission/drain/close sequencing and host shutdown tests are authored. Durable-intent retention, shutdown-under-load and native runtime tests remain NOT_RUN."
+    },
+    {
+      "id": "predecessor-acceptance",
+      "status": "BLOCKED",
+      "reason": "KF10 and KF11 remain NOT_ACCEPTED; their authority, HTTP and persistence qualification blockers remain."
+    }
+  ],
+  "non_claims": [
+    "A manifest declaration is not proof that a provider implements or passes the capability.",
+    "No provider conformance, native Rust, live database, live secret rotation or shutdown-under-load test is claimed as passed.",
+    "The in-process retry budget is not a cluster-wide retry quota.",
+    "The credential generation registry does not itself revoke credentials at a provider or refresh an existing connection pool.",
+    "One process-local memory-storage reference adapter is wired through AdapterOperationRuntime and AdapterHostSupervisor; the remaining external-provider declarations are not live provider implementations or conformance passes."
+  ],
+  "implementation_summary": {
+    "adapter_manifests": 15,
+    "external_provider_manifests": 14,
+    "reference_adapters": 1,
+    "shared_contract_fixtures": 23,
+    "failure_mode_rows": 223,
+    "authored_rust_tests": 20,
+    "executed_native_rust_tests": 0,
+    "python_tests_passed": 88,
+    "kf12_source_guard_passed": 42,
+    "schema_manifests_passed": 15
+  }
+}

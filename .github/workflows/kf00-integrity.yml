@@ -1,0 +1,126 @@
+name: KF-00 Repository Integrity
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kf00-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-audit:
+    name: Static repository integrity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit the actual checkout
+        shell: bash
+        run: python scripts/kf00_repo_audit.py --report target/kf00/repository-audit.json
+      - name: Unit-test the repository auditor
+        if: always()
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kf00-repository-audit-${{ matrix.os }}
+          path: target/kf00/repository-audit.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  architecture-governance:
+    name: KF-01 architecture and package governance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run pre-Cargo architecture guard
+        id: architecture
+        run: >-
+          python scripts/kf01_architecture_guard.py
+          --report target/kf01/architecture-report.json
+          --dot target/kf01/dependency-graph.dot
+      - name: Compile governance tooling
+        if: always()
+        run: python -m py_compile scripts/kf01_architecture_guard.py scripts/tests/test_kf01_architecture_guard.py
+      - name: Run all repository audit regression tests
+        if: always()
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Upload architecture evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kf01-architecture-governance
+          path: |
+            target/kf01/architecture-report.json
+            target/kf01/dependency-graph.dot
+          if-no-files-found: ignore
+          retention-days: 30
+
+  cargo-workspace-closure:
+    name: Cargo workspace closure and source tests
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.92.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install declared MSRV toolchain
+        id: toolchain
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal --component rustfmt --component clippy --target wasm32-wasip1
+          rustup show active-toolchain
+      - name: Resolve the complete locked workspace
+        if: always() && steps.toolchain.outcome == 'success'
+        run: cargo metadata --locked --format-version 1
+      - name: Check formatting
+        if: always() && steps.toolchain.outcome == 'success'
+        run: cargo fmt --all -- --check
+      - name: Check all workspace targets
+        if: always() && steps.toolchain.outcome == 'success'
+        run: cargo check --workspace --all-targets --locked
+      - name: Run workspace tests
+        if: always() && steps.toolchain.outcome == 'success'
+        run: cargo test --workspace --all-features --locked
+      - name: Run Clippy
+        if: always() && steps.toolchain.outcome == 'success'
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+  p0-refactor-continuation:
+    name: P0 refactor continuation contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run RF01-RF18 source contract guard
+        run: python scripts/p0_refactor_contract_guard.py --report target/p0/refactor-contract-report.json
+      - name: Run focused package-evidence and P0 regressions
+        run: |
+          python -m unittest scripts.tests.test_p0_package_evidence -v
+          python -m unittest scripts.tests.test_p0_refactor_contracts -v
+      - name: Validate P0 governance tooling syntax
+        run: python -m py_compile scripts/p0_refactor_contract_guard.py scripts/p0_package_evidence.py scripts/tests/test_p0_refactor_contracts.py scripts/tests/test_p0_package_evidence.py
+      - name: Upload P0 continuation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-refactor-continuation
+          path: target/p0/refactor-contract-report.json
+          if-no-files-found: warn
+          retention-days: 30

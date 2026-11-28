@@ -1,0 +1,8 @@
+FindingID,Category,Description,AuthoritativeComponent,CompetingComponent,EvidenceLevel,Severity,RecommendedDisposition
+DUP-01,DUPLICATE,Validation Rule Engines duplicated across application and keel-validation,crates/application/src/validation.rs,platform/keel-validation/src/validator.rs,E3,MEDIUM,CONSOLIDATE into crates/application
+DUP-02,DUPLICATE,Composition and Module Plan logic duplicated across crates/application and keel-composition,crates/application/src/composition.rs,platform/keel-composition/src/plan.rs,E3,MEDIUM,CONSOLIDATE into crates/application
+DUP-03,DUPLICATE,Blob storage contracts exist in both keel-storage and crates/adapters,crates/adapters/src/storage/streaming.rs,platform/keel-storage/src/lib.rs,E3,LOW,DEPRECATE keel-storage
+DISC-01,DISCONNECTED,keel-entities ActiveRecord-style model store is completely disconnected from real HTTP request pipeline,crates/adapters/src/database/repository.rs,platform/keel-entities/src/models.rs,E2,CRITICAL,REDESIGN into unified KELSON ORM in P01
+DISC-02,DISCONNECTED,keel-realtime WebSocket server disconnected from Axum host entry point,platform/keel-application-host/src/lib.rs,platform/keel-realtime/src/lib.rs,E1,HIGH,INTEGRATE in P03
+ORPH-01,ORPHANED,49 orphan crates identified on disk outside active build graph,Cargo.lock (34 in-graph),"49 crates (keel-search, keel-feature-flags, etc.)",E1,HIGH,RECONCILE / EXCLUDE in root manifest or bring into graph
+LEAK-01,BOUNDARY_LEAK,crates/adapters has 16 unapproved dependencies on platform/* crates in deps-policy.toml,deps-policy.toml,crates/adapters/Cargo.toml,E5,CRITICAL,RECONCILE deps-policy.toml allowlist in P01

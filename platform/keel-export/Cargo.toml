@@ -1,0 +1,30 @@
+[package]
+name = "keel-export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson Sentinel: exporter fabric (console, file, OTLP/HTTP-JSON, HTTP, syslog) with circuit breakers and retry budgets."
+
+[lib]
+name = "keel_export"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-telemetry = { workspace = true }
+keel-buffer = { workspace = true }
+rand = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

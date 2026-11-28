@@ -1,0 +1,688 @@
+# Per-crate dependency policy (MVVC contract C16, gate E5).
+# Clean target architecture: 9 principal packages + xtask.
+
+[policy]
+external_cap = 27
+
+[allow."kernel"]
+member = "crates/kernel"
+class = "foundation"
+externals = ["serde", "serde_json", "sha2", "thiserror", "time", "uuid"]
+platform = []
+
+[allow."runtime"]
+member = "crates/runtime"
+class = "execution"
+# Wave 3 (B4): the `http` feature adds a live axum ingress bridge so a request
+# pins one generation at entry. axum is optional (feature-gated); the default
+# engine stays web-server-free. reqwest is a dev-only live-test HTTP client.
+externals = ["axum", "reqwest", "serde", "serde_json", "thiserror", "time", "tokio", "tracing", "uuid", "wasmtime"]
+platform = ["kernel"]
+
+[allow."platform-services"]
+member = "crates/platform-services"
+class = "services"
+externals = ["ring", "serde", "serde_json", "sha2", "thiserror", "time", "tokio", "toml", "tracing", "uuid"]
+platform = ["kernel", "keel-context", "keel-contracts", "keel-elevation", "keel-foundation", "keel-identity"]
+
+[allow."application"]
+member = "crates/application"
+class = "application"
+# tokio joins KAF-001 (ADR 0053 §1): the application engine owns the ASYNC half of
+# the lifecycle — staged boot with rollback, provider shutdown, scope disposal and
+# drain deadlines. crates/kernel stays async-free (ADR 0051), so the engine is the
+# lowest layer allowed to await. No new external crate: `tokio` was already in the
+# graph via runtime/platform-services, so external_cap is unchanged.
+externals = ["serde", "serde_json", "thiserror", "tokio", "toml", "tracing", "uuid"]
+# keel-lifecycle is the async `Provider` contract carrier (ADR 0053 §3): the layer
+# matrix allows application -> foundation but forbids foundation -> application, so
+# the contract the engine consumes cannot move upward into crates/application. This
+# is the only legal direction for a single, non-duplicated provider contract.
+platform = ["kernel", "keel-lifecycle"]
+
+[allow."build"]
+member = "crates/build"
+class = "tools"
+# semver parses declared module dependency version requirements in graph validation.
+externals = ["semver", "serde", "serde_json", "sha2", "thiserror", "time", "tracing", "uuid"]
+platform = ["kernel"]
+
+[allow."control"]
+member = "crates/control"
+class = "application"
+externals = ["serde", "serde_json", "thiserror", "time", "tokio", "tracing", "uuid"]
+# keel-integrity (class security): the canonical Ed25519 signer + trust root the
+# fleet delta transport verifies against (B6). Application -> Security is class-legal.
+platform = ["kernel", "keel-integrity"]
+
+[allow."release"]
+member = "crates/release"
+class = "security"
+externals = ["serde", "serde_json", "sha2", "thiserror", "time", "tracing", "uuid"]
+# Release manifests, SBOM verification and trust-root workflows use the canonical
+# cryptographic implementation; Security -> Security is class-legal.
+platform = ["kernel", "keel-integrity"]
+
+[allow."adapters"]
+member = "crates/adapters"
+class = "adapters"
+# sha2 backs KF10 lifecycle/elevation idempotency and immutable audit digests;
+# toml is already consumed by the adapter migration/tooling surfaces. The
+# cache/storage edges provide verified-context tenant-sharded facades over the
+# existing service ports; they do not move domain policy into the adapter layer.
+# keel-scheduling is the async contract consumed by the PostgreSQL and MySQL
+# durable scheduler stores; Adapters -> Async is class-legal.
+# keel-runtime-control remains deliberately absent: Application is not an allowed
+# dependency of Adapters. The KF23 persistence-port edge must be inverted.
+externals = ["redis", "serde", "serde_json", "sha2", "sqlx", "thiserror", "time", "tokio", "toml", "tracing", "uuid"]
+platform = [
+    "kernel",
+    "keel-elevation",
+    "platform-services",
+    "keel-adapter-kit",
+    "keel-caching",
+    "keel-context",
+    "keel-contracts",
+    "keel-event",
+    "keel-execution",
+    "keel-foundation",
+    "keel-identity",
+    "keel-integrity",
+    "keel-jobs",
+    "keel-models",
+    "keel-notifications",
+    "keel-query",
+    "keel-scheduling",
+    "keel-session",
+    "keel-storage",
+    "keel-tokens",
+    "keel-transaction",
+]
+
+[allow."testkit"]
+member = "crates/testkit"
+class = "testing"
+externals = ["serde", "serde_json", "thiserror", "time", "tokio", "tracing", "uuid"]
+platform = ["kernel"]
+
+[allow."xtask"]
+member = "xtask"
+class = "tools"
+# SHA-256 content digests bind delta classification to exact changed-file bytes.
+externals = ["serde", "serde_json", "sha2", "time", "toml"]
+platform = [
+    # ADR 0052 §3.2: declared because it is used. `cargo xtask delta classify` routes
+    # each changed path through build::planner::SemanticChangeClassifier, so the
+    # KDEF trust tiers have a live consumer instead of a dependency that only looked
+    # reviewed. Before this the edge existed in the manifest and nowhere else.
+    "build",
+    "keel-analyzer",
+    "keel-composition",
+    "keel-contracts",
+    "keel-deployment",
+    "keel-integrity",
+]
+
+# ---------------------------------------------------------------------------
+# ADR 0052 Wave 0: the 66 packages the last collapse left on disk but outside
+# the workspace had also been dropped from this ledger, so gate E5 saw ten
+# crates where 76 exist. These declarations are recovered from the reviewed
+# file at HEAD~1 (git show HEAD~1:deps-policy.toml) with one mechanical
+# translation and nothing invented: the retired `kelson_*` alias generation in
+# the `platform` lists is renamed to the `keel_*` workspace aliases the
+# manifests declare today (the ADR 0022 §3 rename window closed in P2.4.0).
+# Every `member` path already named the crate's current directory. Residual
+# drift the rename could not settle is fixed by hand and cited at the entry:
+# xtask gains `build` (a real edge now, see below), the facade gains `kernel`
+# and the experimental-ai quartet while losing its dead `adapters` link,
+# keel-events gains `keel-contracts`, keel-analyzer gains `serde_json`.
+# ---------------------------------------------------------------------------
+
+[allow."keel"]
+member = "framework/keel"
+class = "framework"
+# W18 (ADR 0031): the umbrella is the consumable surface - ports, contracts
+# and app-facing types only. Engines (keel-postgres, keel-mysql) and operator
+# internals (keel-integrity, keel-telemetry) are not dependencies of it. The
+# third-party half (serde/serde_json/time/tokio/uuid for generated sources,
+# axum/tower as the app-facing web pass-throughs) is version-pinned here so a
+# one-dependency manifest stays complete.
+externals = ["axum", "serde", "serde_json", "time", "tokio", "tower", "uuid"]
+# `kernel` is the one umbrella the facade publishes (AppError, TenantId); the AI
+# quartet is reachable only under the experimental-ai feature (ADR 0048 §4).
+# `adapters` is deliberately NOT here and was removed from the facade manifest: it
+# is the persistence engine, and ADR 0031 §2 keeps engines off the app-facing door.
+platform = ["keel-ai", "keel-ai-agents", "keel-ai-mcp", "keel-ai-tools", "kernel", "keel-application-host", "keel-caching", "keel-config", "keel-consents", "keel-context", "keel-deployment", "keel-elevation", "keel-event", "keel-execution", "keel-feature-flags", "keel-foundation", "keel-http", "keel-http-client", "keel-identity", "keel-jobs", "keel-lifecycle", "keel-models", "keel-notifications", "keel-ownership", "keel-policy", "keel-realtime", "keel-registry", "keel-scheduling", "keel-scope", "keel-search", "keel-session", "keel-storage", "keel-tenancy", "keel-tokens", "keel-views", "keel-wasm"]
+
+[allow."keel-adapter-kit"]
+member = "platform/keel-adapter-kit"
+class = "adapter-support"
+externals = ["serde", "serde_json", "tokio", "toml", "tracing"]
+platform = ["keel-foundation"]
+
+[allow."keel-agents"]
+member = "platform/keel-agents"
+class = "ai"
+externals = ["serde", "serde_json"]
+platform = ["keel-ai", "keel-ai-tools", "keel-context", "keel-execution", "keel-foundation"]
+
+[allow."keel-analyzer"]
+member = "automation/keel-analyzer"
+class = "tools"
+# sha2: devloop unit/content digests (D23). Same reviewed SHA-256 crate the
+# deployment crate hashes artifacts with; the analyzer cannot reach Enterprise.
+# serde_json: the class inventory and gate evidence the analyzer emits (E5/C16).
+externals = ["serde", "serde_json", "sha2", "toml"]
+platform = []
+
+[allow."keel-application-host"]
+member = "platform/keel-application-host"
+class = "application"
+externals = ["axum", "serde_json"]
+platform = ["keel-foundation", "keel-lifecycle", "keel-registry"]
+
+[allow."keel-arch-validation"]
+member = "conformance/keel-arch-validation"
+class = "tests"
+externals = []
+platform = []
+
+[allow."keel-audit"]
+member = "platform/keel-audit"
+class = "observability"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation", "keel-telemetry"]
+
+[allow."keel-buffer"]
+member = "platform/keel-buffer"
+class = "observability"
+externals = ["serde", "serde_json", "sha2", "time", "uuid"]
+platform = ["keel-foundation", "keel-telemetry"]
+
+[allow."keel-cache"]
+member = "platform/keel-cache"
+class = "services"
+externals = ["serde_json"]
+platform = ["keel-foundation"]
+
+[allow."keel-client"]
+member = "platform/keel-client"
+class = "ai"
+externals = ["serde", "serde_json"]
+platform = ["keel-foundation"]
+
+[allow."keel-codegen"]
+member = "automation/keel-codegen"
+class = "tools"
+externals = ["serde_json", "toml"]
+platform = ["keel-registry", "keel-validation"]
+
+# ADR-0046 exception (plan slot ADR-0044): tooling/* operator binary permitted direct sqlx + concrete adapters; scope frozen until P3.1.3.
+
+[allow."keel-command"]
+member = "platform/keel-command"
+class = "execution"
+externals = ["serde", "serde_json", "time"]
+platform = ["keel-context", "keel-execution", "keel-foundation"]
+
+[allow."keel-composition"]
+member = "platform/keel-composition"
+class = "application"
+externals = ["serde", "serde_json", "sha2", "toml"]
+platform = ["keel-adapter-kit", "keel-contracts", "keel-foundation", "keel-registry"]
+
+[allow."keel-configuration"]
+member = "platform/keel-configuration"
+class = "application"
+externals = ["rand", "serde", "serde_json", "toml"]
+platform = ["keel-contracts", "keel-foundation", "keel-registry"]
+
+[allow."keel-console"]
+member = "tooling/keel-console"
+class = "tools"
+# reqwest: `kelson new --fetch` pulls the reviewed archive named by an install
+# manifest (D18); the client is only constructed on that explicit path.
+externals = ["anyhow", "clap", "reqwest", "serde", "serde_json", "sqlx", "time", "tokio", "toml", "uuid"]
+platform = ["adapters", "keel-ai-mcp", "keel-ai-tools", "keel-analyzer", "keel-codegen", "keel-config", "keel-context", "keel-contracts", "keel-deployment", "keel-event", "keel-execution", "keel-feature-flags", "keel-foundation", "keel-http", "keel-identity", "keel-integrity", "keel-jobs", "keel-observability", "keel-policy", "keel-registry", "keel-runtime-control", "keel-runtime-data-plane", "keel-scheduling", "keel-templates", "keel-views"]
+
+[allow."keel-context"]
+member = "platform/keel-context"
+class = "foundation"
+# KF-02 trusted context attestation: SHA-256 snapshot binding, strict trust-root
+# TOML parsing, and native-only cryptographic verification (WASM uses DTO downgrade).
+externals = ["ring", "serde", "serde_json", "sha2", "time", "toml", "uuid"]
+# ADR 0028 §4 / D-90: the context carries the pinned runtime generation, so the
+# data plane must be foundation-class for the edge to be legal.
+platform = ["keel-foundation", "keel-runtime-data-plane"]
+
+[allow."keel-contract"]
+member = "platform/keel-contract"
+class = "module"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation", "keel-identity", "keel-models", "keel-tokens"]
+
+[allow."keel-contracts"]
+member = "platform/keel-contracts"
+class = "foundation"
+# SHA-256 digests are computed by runtime-serving and fleet-trust validators.
+externals = ["serde", "serde_json", "sha2", "time", "toml", "uuid"]
+platform = ["keel-context", "keel-foundation"]
+
+[allow."keel-core"]
+member = "platform/keel-core"
+class = "foundation"
+externals = ["rand", "serde", "serde_json", "time", "uuid"]
+# KF-02: foundation consolidation direction is one-way: keel-core re-exports
+# canonical primitive and classification types from kernel; kernel never imports keel-core.
+platform = ["kernel"]
+
+# ADR 0028/D-90: the data plane is `foundation` so `keel-context` (also
+# `foundation`) may legally carry the pinned generation on ExecutionContext.
+# Configuration and registry state therefore enter as value types, never as
+# imports of `application`-class crates.
+
+[allow."keel-deployment"]
+member = "platform/keel-deployment"
+class = "enterprise"
+externals = ["serde", "serde_json", "sha2", "time", "uuid"]
+platform = ["keel-foundation", "keel-integrity"]
+
+[allow."keel-elevation"]
+member = "platform/keel-elevation"
+class = "security"
+externals = ["serde", "time"]
+platform = ["keel-foundation"]
+
+[allow."keel-engine"]
+member = "platform/keel-engine"
+class = "execution"
+# tokio: the per-key concurrency port is async (MNC-033); sha2 binds engine
+# idempotency records to their canonical request digest.
+externals = ["serde", "serde_json", "sha2", "time", "tokio", "uuid"]
+platform = ["keel-context", "keel-contracts", "keel-foundation"]
+
+[allow."keel-entities"]
+member = "platform/keel-entities"
+class = "data"
+externals = ["async-trait", "serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation", "keel-identity", "keel-query"]
+
+[allow."keel-events"]
+member = "platform/keel-events"
+class = "async"
+externals = ["serde", "serde_json", "time", "tracing", "uuid"]
+platform = ["keel-contracts", "keel-foundation", "keel-registry"]
+
+[allow."keel-export"]
+member = "platform/keel-export"
+class = "observability"
+externals = ["rand", "reqwest", "serde", "serde_json", "time", "uuid"]
+platform = ["keel-buffer", "keel-foundation", "keel-telemetry"]
+
+[allow."keel-feature-flags"]
+member = "platform/keel-feature-flags"
+class = "enterprise"
+externals = ["serde", "serde_json", "sha2", "time", "uuid"]
+platform = ["keel-context", "keel-foundation"]
+
+[allow."keel-http"]
+member = "platform/keel-http"
+class = "web"
+# MNC-028: tokio is a reviewed lib dep — the admission request ceiling races
+# a handler against a deadline (`tokio::time::timeout`). tokio is already
+# ubiquitous (the demo, worker and every adapter allow it).
+externals = ["axum", "rand", "serde", "serde_json", "sha2", "time", "tokio", "tower-http", "tracing", "uuid"]
+platform = ["keel-command", "keel-context", "keel-foundation", "keel-registry", "keel-session", "keel-storage", "keel-tokens", "platform-services"]
+
+[allow."keel-http-client"]
+member = "platform/keel-http-client"
+class = "services"
+externals = ["reqwest", "serde", "serde_json", "time", "tokio"]
+platform = ["keel-foundation", "keel-storage"]
+
+[allow."keel-identity"]
+member = "platform/keel-identity"
+class = "security"
+externals = ["argon2", "rand", "serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-integrity"]
+member = "platform/keel-integrity"
+class = "security"
+# ring (ADR 0034 / D-99): Ed25519 attestation envelopes. The audited provider
+# ADR 0011 recorded; already in the lockfile via rustls. toml: the trust-root
+# file is parsed by the crate that enforces it (no new budget entry).
+externals = ["aes-gcm", "zeroize", "ring", "serde", "serde_json", "sha2", "time", "toml", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-jobs"]
+member = "platform/keel-jobs"
+class = "async"
+externals = ["serde", "serde_json", "time", "tokio", "uuid"]
+platform = ["keel-context", "keel-execution", "keel-foundation", "keel-runtime-data-plane"]
+
+[allow."keel-lifecycle"]
+member = "platform/keel-lifecycle"
+class = "foundation"
+externals = ["serde", "serde_json"]
+platform = ["keel-foundation"]
+
+[allow."keel-logging"]
+member = "platform/keel-logging"
+class = "observability"
+externals = ["moka", "serde", "serde_json", "time", "toml", "tracing", "tracing-subscriber", "uuid"]
+platform = ["keel-buffer", "keel-export", "keel-foundation", "keel-lifecycle", "keel-metrics", "keel-pipeline", "keel-telemetry", "keel-tracing"]
+
+[allow."keel-mcp"]
+member = "platform/keel-mcp"
+class = "ai"
+externals = ["serde_json"]
+platform = ["keel-ai-tools", "keel-foundation", "keel-registry"]
+
+[allow."keel-metrics"]
+member = "platform/keel-metrics"
+class = "observability"
+externals = ["moka", "serde", "serde_json", "time"]
+platform = ["keel-foundation"]
+
+[allow."keel-module-marker"]
+member = "tooling/keel-module-marker"
+class = "testing"
+externals = []
+platform = []
+
+[allow."keel-notifications"]
+member = "platform/keel-notifications"
+class = "services"
+externals = ["serde", "serde_json", "sha2", "time", "uuid"]
+platform = ["keel-foundation", "keel-storage"]
+
+[allow."keel-ownership"]
+member = "platform/keel-ownership"
+class = "security"
+externals = ["serde", "uuid"]
+platform = ["keel-context", "keel-foundation", "keel-scope"]
+
+[allow."keel-pipeline"]
+member = "platform/keel-pipeline"
+class = "observability"
+externals = ["moka", "serde", "serde_json", "sha2", "time"]
+platform = ["keel-foundation", "keel-telemetry"]
+
+[allow."keel-policies"]
+member = "platform/keel-policies"
+class = "security"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-context", "keel-contracts", "keel-foundation", "keel-identity"]
+
+[allow."keel-query"]
+member = "platform/keel-query"
+class = "execution"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-realtime"]
+member = "platform/keel-realtime"
+class = "services"
+externals = ["axum", "serde", "serde_json", "time", "tokio", "tokio-stream"]
+platform = ["keel-foundation"]
+
+[allow."keel-registry"]
+member = "platform/keel-registry"
+class = "application"
+externals = ["serde", "serde_json", "sha2", "toml"]
+platform = ["keel-foundation", "keel-integrity", "keel-validation"]
+
+# W18 (ADR 0031): the public boot path. It composes the lifecycle host and
+# carries the plan; it is not an adapter and reaches no engine.
+
+[allow."keel-repo-appointments"]
+member = "platform/keel-repo-appointments"
+class = "data"
+externals = ["serde", "serde_json", "uuid"]
+platform = ["keel-foundation", "keel-lifecycle", "keel-models", "keel-notifications", "keel-query", "keel-tokens"]
+
+# Orders & Invoicing bounded context. Mirrors keel-repo-appointments (class data)
+# and adds `kernel` (class foundation): the Order aggregate implements the kernel
+# DDD contracts (Entity/AggregateRoot/ValueObject/DomainEvent), giving those ports
+# their named production consumer (ADR 0052 §2). Data -> Foundation is class-legal.
+[allow."keel-repo-orders"]
+member = "platform/keel-repo-orders"
+class = "data"
+externals = ["serde", "serde_json", "uuid"]
+platform = ["keel-foundation", "keel-lifecycle", "keel-models", "keel-notifications", "keel-query", "kernel"]
+
+[allow."keel-repo-consents"]
+member = "platform/keel-repo-consents"
+class = "data"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation", "keel-models", "keel-notifications"]
+
+[allow."keel-repo-oauth2"]
+member = "platform/keel-repo-oauth2"
+class = "data"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-execution", "keel-foundation", "keel-identity", "keel-lifecycle", "keel-models", "keel-tokens"]
+
+[allow."keel-runtime-control"]
+member = "platform/keel-runtime-control"
+class = "application"
+# sha1 is used only to validate legacy TCG PCR-bank event digests; it is not
+# used for signatures, trust roots, identities, or security-policy decisions.
+# Feature-gated KF20-KF23 production paths: base64 for TPM/HPKE wire values;
+# bytes/http-body-util/hyper/hyper-util/rustls/tokio-rustls for the mTLS listener;
+# reqwest for the key-agent client/live bridge; sha2 for integrity digests; tokio
+# for async broker/listener work; uuid for fleet IDs; zeroize for key material.
+# These direct dependencies are all referenced by current feature-gated source.
+externals = ["base64", "bytes", "http-body-util", "hyper", "hyper-util", "reqwest", "rustls", "serde", "serde_json", "sha1", "sha2", "tokio", "tokio-rustls", "uuid", "zeroize"]
+# KDEF B4: the `serving-bridge` feature binds this control plane's Activator to the
+# canonical runtime serving plane (ServingActivation). runtime is class execution
+# and kernel is class foundation; application -> execution/foundation is class-legal.
+# Both are optional (feature-gated), so the default control crate ships neither.
+# This is the one class-legal home for the bridge: the Adapters class may not reach
+# execution/application, so crates/adapters cannot host it (keel-analyzer matrix).
+platform = ["keel-contracts", "keel-foundation", "keel-integrity", "keel-runtime-data-plane", "kernel", "runtime"]
+
+[allow."keel-runtime-data-plane"]
+member = "platform/keel-runtime-data-plane"
+class = "foundation"
+externals = ["serde", "serde_json", "sha2"]
+platform = ["keel-foundation"]
+
+# ADR 0028/D-90: the control plane sits at `application` because it reads
+# configuration and registry state and projects them into the data plane's value
+# types. Its only serving-side edge is the data plane's publish (one direction).
+
+[allow."keel-scheduler"]
+member = "platform/keel-scheduler"
+class = "async"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-scopes"]
+member = "platform/keel-scopes"
+class = "security"
+externals = ["serde", "time", "uuid"]
+platform = ["keel-context", "keel-foundation"]
+
+[allow."keel-sdk"]
+member = "platform/keel-sdk"
+class = "module"
+externals = ["serde", "serde_json", "time", "uuid"]
+platform = ["keel-context", "keel-execution", "keel-foundation", "keel-models", "keel-module-contract", "keel-tokens"]
+
+[allow."keel-search"]
+member = "platform/keel-search"
+class = "services"
+externals = ["serde", "serde_json"]
+platform = ["keel-foundation"]
+
+[allow."keel-sessions"]
+member = "platform/keel-sessions"
+class = "security"
+externals = ["rand", "serde", "serde_json", "sha2", "time", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-storage"]
+member = "platform/keel-storage"
+class = "services"
+externals = ["serde"]
+platform = ["keel-foundation"]
+
+[allow."keel-telemetry"]
+member = "platform/keel-telemetry"
+class = "observability"
+externals = ["serde", "serde_json", "sha2", "time", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-templates"]
+member = "tooling/keel-templates"
+class = "templates"
+externals = []
+platform = []
+
+[allow."keel-tenancy"]
+member = "platform/keel-tenancy"
+class = "enterprise"
+externals = ["serde", "serde_json", "thiserror", "time", "uuid"]
+platform = ["keel-caching", "keel-context", "keel-event", "keel-foundation", "keel-jobs", "keel-scheduling", "keel-storage"]
+
+[allow."keel-testkit"]
+member = "tooling/keel-testkit"
+class = "testing"
+externals = ["axum", "serde", "serde_json", "time", "tower", "uuid"]
+platform = ["keel-application-host", "keel-caching", "keel-event", "keel-execution", "keel-foundation", "keel-http", "keel-http-client", "keel-jobs", "keel-models", "keel-notifications", "keel-registry", "keel-scheduling", "keel-search", "keel-session", "keel-storage", "keel-views"]
+
+[allow."keel-tokens"]
+member = "platform/keel-tokens"
+class = "security"
+externals = ["aes-gcm", "rand", "serde", "sha2", "time", "uuid"]
+platform = ["keel-foundation", "keel-identity", "keel-integrity"]
+
+[allow."keel-tools"]
+member = "platform/keel-tools"
+class = "ai"
+externals = ["serde", "serde_json"]
+platform = ["keel-ai", "keel-contracts", "keel-foundation"]
+
+[allow."keel-tracing"]
+member = "platform/keel-tracing"
+class = "observability"
+externals = ["rand", "serde", "serde_json", "time", "uuid"]
+platform = ["keel-foundation", "keel-telemetry"]
+
+[allow."keel-transaction"]
+member = "platform/keel-transaction"
+class = "execution"
+externals = []
+platform = ["keel-foundation"]
+
+[allow."keel-validation"]
+member = "platform/keel-validation"
+class = "foundation"
+externals = ["serde_json", "time", "uuid"]
+platform = ["keel-foundation"]
+
+[allow."keel-views"]
+member = "platform/keel-views"
+class = "web"
+externals = ["regex", "serde", "serde_json", "sha2", "time", "toml"]
+platform = ["keel-foundation", "keel-http", "keel-realtime"]
+
+[allow."keel-wasm"]
+member = "platform/keel-wasm"
+class = "extension"
+externals = ["rand", "serde_json", "tokio", "tracing", "uuid", "wasmtime"]
+platform = ["keel-context", "keel-execution", "keel-foundation", "keel-module-contract", "keel-registry"]
+
+[allow."kelson-cli"]
+member = "tooling/kelson-cli"
+class = "tools"
+externals = ["serde", "serde_json", "sha2", "toml"]
+platform = ["keel", "keel-composition", "keel-deployment", "keel-integrity"]
+
+[allow."keel-host-demo"]
+member = "examples/keel-host-demo"
+class = "runtime"
+externals = [
+  "axum",
+  "hyper",
+  "hyper-util",
+  "serde",
+  "serde_json",
+  "time",
+  "tokio",
+  "tokio-stream",
+  "tower",
+  "tower-http",
+  "tracing",
+  "uuid",
+]
+platform = [
+  "adapters",
+  "keel-application-host",
+  "keel-appointments-contract",
+  "keel-caching",
+  "keel-command",
+  "keel-config",
+  "keel-consents",
+  "keel-context",
+  "keel-contracts",
+  "keel-execution",
+  "keel-feature-flags",
+  "keel-foundation",
+  "keel-http",
+  "keel-identity",
+  "keel-jobs",
+  "keel-lifecycle",
+  "keel-metrics",
+  "keel-models",
+  "keel-module-contract",
+  "keel-notifications",
+  "keel-oauth2-contract",
+  "keel-orders-contract",
+  "keel-observability",
+  "platform-services",
+  "keel-policy",
+  "keel-query",
+  "keel-realtime",
+  "keel-registry",
+  "keel-runtime-control",
+  "keel-runtime-data-plane",
+  "keel-scheduling",
+  "keel-scope",
+  "keel-session",
+  "keel-storage",
+  "keel-tenancy",
+  "keel-tokens",
+  "keel-validation",
+  "keel-views",
+  "keel-wasm",
+]
+
+[allow."keel-host-worker"]
+member = "examples/keel-host-worker"
+class = "runtime"
+externals = [
+  "clap",
+  "serde_json",
+  "time",
+  "tokio",
+  "tracing",
+]
+platform = [
+  "adapters",
+  "keel-caching",
+  "keel-config",
+  "keel-contracts",
+  "keel-event",
+  "keel-foundation",
+  "keel-jobs",
+  "keel-lifecycle",
+  "keel-notifications",
+  "keel-observability",
+  "keel-runtime-data-plane",
+  "keel-scheduling",
+  "keel-storage",
+  "platform-services",
+]

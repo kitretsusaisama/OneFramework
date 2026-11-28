@@ -1,0 +1,40 @@
+# conformance/unsafe-inventory.toml — the SEC-002 / threat-T4 reviewed
+# allowlist (ADR 0029 §1). GENERATED counts: `cargo xtask unsafe-inventory
+# --write`; `cargo xtask unsafe-inventory` refuses drift in either direction.
+# `review` is authored, never generated: `--write` carries it forward and
+# leaves a new crate's reason empty, which the schema rule refuses until a
+# person writes why the sites there are trustworthy.
+#
+# No entry is not "nothing to review": a crate that gains `unsafe` and is
+# absent here fails the gate at the commit that added it. Under the register sits
+# the compiler backstop — [workspace.lints.rust] unsafe_code = "forbid" (ADR 0029
+# §3) — which the crates listed below step out of by hand, member by member, and
+# which this same scan checks against the sites it found.
+
+schema = "keel-unsafe-inventory/1"
+sites = 16
+
+[[crate]]
+package = "keel-core"
+path = "platform/keel-core"
+sites = 2
+review = "ADR 0029 §1 - secret.rs: from_utf8_unchecked over bytes validated UTF-8 at construction, and write_volatile zeroing so the optimiser cannot elide the secret wipe (both carry a SAFETY note)"
+
+[[crate]]
+package = "keel-module-marker"
+path = "tooling/keel-module-marker"
+sites = 3
+review = "ADR 0029 §1 - the WASM guest marker's static-mut arena cursor and response buffer: one guest thread runs one call at a time inside its own instance, and every address handed back is bounded by arena_start()..+ARENA_LEN (SAFETY notes on all three)"
+
+[[crate]]
+package = "keel-sdk"
+path = "platform/keel-sdk"
+sites = 10
+review = "ADR 0029 §1 - the guest SDK seam: two static-mut arenas plus the extern-C / from_raw_parts pointer packing that carries JSON over the wasm imports. Single-threaded per instance, every region length-checked before it is read"
+
+[[crate]]
+package = "keel-tokens"
+path = "platform/keel-tokens"
+sites = 1
+review = "ADR 0029 §1 - seal.rs: write_volatile zeroing of the seal key so a release build cannot optimise the wipe away (SAFETY note)"
+

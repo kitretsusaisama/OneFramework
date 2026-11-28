@@ -1,0 +1,14 @@
+resource_type,source_path,trust_tier,validation_rule,zero_rebuild,compatibility_check,status
+Tenant Configuration,config/tenants/alpha.toml,D0,Schema SemVer 1.0.0 match,true,Validated against TOML serde schema,PASSED
+Global Route Manifest,routes/api_v1.json,D0,Valid HTTP path & verb tokens,true,Cross-checked against existing handlers,PASSED
+Authorization Policy,policies/abac_rules.policy,D1,Policy bytecode DAG acyclic,true,Entity attribute schema verified,PASSED
+Data Validation Schema,schemas/user_profile.json,D1,Draft-07 JSON Schema conformance,true,Compatible with active API routes,PASSED
+WASM Auth Filter,plugins/auth_filter.wasm,D2,WIT host ABI export match,true,Linear memory bounds <= 64MB,PASSED
+WASM Response Hook,plugins/response_tagger.wasm,D2,WIT host ABI export match,true,Linear memory bounds <= 32MB,PASSED
+Core Runtime Kernel,crates/kernel/src/lib.rs,D3,Rust 2021 edition syntax,false,Native cargo build required,PASSED
+Unclassified File,unknown/custom_ext.bin,Fallback,Conservative reject,false,Requires D3 native rebuild,PASSED
+Corrupt Policy Candidate,policies/corrupt.policy,D1,Syntax error in policy AST,true,Prepare rejected; zero impact on active Gen,PASSED
+Mismatched WASM ABI,plugins/bad_abi.wasm,D2,Missing WIT import `keel:env/log`,true,Validation rejected; active Gen untouched,PASSED
+Concurrent Activation,multiple resources,D0/D1/D2,Atomic ActivationSet cutover,true,Partitioned leases drain cleanly,PASSED
+Retention GC Sweep,retired generation,N/A,All partitioned leases == 0,true,Freed after 60s retention window,PASSED
+

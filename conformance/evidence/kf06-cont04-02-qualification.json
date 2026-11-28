@@ -1,0 +1,51 @@
+{
+  "blockers": [
+    "cargo, rustc, rustfmt and clippy-driver are not installed in this environment.",
+    "Cargo.toml declares crates/build, but crates/build/Cargo.toml is missing.",
+    "No PostgreSQL or MySQL client/endpoint is configured in this environment.",
+    "The WorkflowJobWorker adapter API is not yet composed or started by the production host; CONT-04-03 owns startup/readiness/drain wiring."
+  ],
+  "cont04_01_regression": {
+    "evidence": "conformance/evidence/kf06-cont04-01-source-regression.json",
+    "failed": 0,
+    "passed": 43,
+    "status": "PASSED_SOURCE_ONLY"
+  },
+  "increment": "CONT-04-02",
+  "migration": {
+    "execution": "NOT_RUN",
+    "manifest": "VALID_TOML_AND_REGISTERED",
+    "mysql_up_down": "PRESENT",
+    "name": "20261121000007_kf06_workflow_job_queue_indexes",
+    "postgres_up_down": "PRESENT",
+    "standalone_files_match_pair_up": "VERIFIED"
+  },
+  "phase": "KF06",
+  "production_acceptance": "NOT_ACHIEVED",
+  "python_regression": {
+    "evidence": "conformance/evidence/kf06-cont04-02-python-tests.txt",
+    "failed": 0,
+    "passed": 84,
+    "status": "PASSED"
+  },
+  "runtime_gates": {
+    "cargo_check": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "cargo_clippy": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "cargo_fmt": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "kf04_inbox_handoff_repump": "DEFERRED_TO_CONT_04_03",
+    "migration_upgrade_rollback_reapply": "NOT_RUN_REQUIRES_LIVE_DATABASE",
+    "multi_worker_crash_and_stale_claim": "NOT_RUN_REQUIRES_RUST_AND_DATABASE_RUNTIME",
+    "mysql_claim_renew_complete": "NOT_RUN_NO_CLIENT_OR_ENDPOINT",
+    "postgresql_claim_renew_complete": "NOT_RUN_NO_CLIENT_OR_ENDPOINT",
+    "production_host_lifecycle": "DEFERRED_TO_CONT_04_03",
+    "queue_index_query_plans": "NOT_RUN_REQUIRES_LIVE_DATABASE",
+    "rust_tokio_tests": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "source_conformance": {
+    "failed": 0,
+    "passed": 27,
+    "status": "PASSED_SOURCE_ONLY",
+    "total": 27
+  },
+  "status": "NOT_ACCEPTED_BLOCKED"
+}

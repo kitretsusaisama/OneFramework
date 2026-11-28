@@ -1,0 +1,98 @@
+{
+  "evidence_policy": {
+    "documentation_and_lockfile_are_not_source_substitutes": true,
+    "passing_status_requires_zero_blockers": true,
+    "runtime_or_compile_claims_made": false,
+    "source_of_truth": "files present in this checkout"
+  },
+  "facts": {
+    "cargo_available": false,
+    "expected_template_manifest_count": 2,
+    "expected_template_manifests": [
+      "tooling/keel-templates/project-template/Cargo.toml",
+      "tooling/keel-templates/starter-template/Cargo.toml"
+    ],
+    "git_metadata_available": false,
+    "manifest_parse_error_count": 0,
+    "orphan_lock_packages": [
+      "build@0.1.0"
+    ],
+    "parsed_manifest_count": 99,
+    "rustc_available": false,
+    "toolchain_channel": "1.92.0",
+    "workspace_exclude_count": 20,
+    "workspace_member_count": 79,
+    "workspace_msrv": "1.92"
+  },
+  "findings": [
+    {
+      "actual": null,
+      "code": "KF00-004",
+      "expected": "A valid package manifest at the declared path",
+      "message": "Declared workspace member is missing or invalid: file does not exist",
+      "path": "crates/build/Cargo.toml",
+      "severity": "BLOCKER"
+    },
+    {
+      "actual": "missing Cargo.toml",
+      "code": "KF00-011",
+      "expected": "/mnt/data/kf10-kf10.10/kf10-work/crates/build/Cargo.toml",
+      "message": "Local path dependency `build` in [workspace.dependencies] points to missing `crates/build`.",
+      "path": "Cargo.toml",
+      "severity": "BLOCKER"
+    },
+    {
+      "actual": "missing Cargo.toml",
+      "code": "KF00-011",
+      "expected": "/mnt/data/kf10-kf10.10/kf10-work/crates/build/Cargo.toml",
+      "message": "Local path dependency `build` in [dependencies] points to missing `../../crates/build`.",
+      "path": "examples/multi-tenant-saas/Cargo.toml",
+      "severity": "BLOCKER"
+    },
+    {
+      "actual": null,
+      "code": "KF00-019",
+      "expected": null,
+      "message": "Lockfile contains a local package with no matching manifest: `build@0.1.0`.",
+      "path": "Cargo.lock",
+      "severity": "BLOCKER"
+    },
+    {
+      "actual": null,
+      "code": "KF00-024",
+      "expected": null,
+      "message": "No Git metadata is present; commit-bound evidence cannot be generated from this archive.",
+      "path": ".git",
+      "severity": "WARNING"
+    },
+    {
+      "actual": null,
+      "code": "KF00-025",
+      "expected": null,
+      "message": "Cargo is unavailable in this execution environment; compilation and tests were not run.",
+      "path": "toolchain",
+      "severity": "WARNING"
+    },
+    {
+      "actual": null,
+      "code": "KF00-026",
+      "expected": null,
+      "message": "rustc is unavailable in this execution environment; compiler validation was not run.",
+      "path": "toolchain",
+      "severity": "WARNING"
+    }
+  ],
+  "generated_at_utc": "2026-11-23T07:49:57.215230+00:00",
+  "git_commit": null,
+  "phase": "KF-00",
+  "repository_root": "/mnt/data/kf10-kf10.10/kf10-work",
+  "schema_version": 1,
+  "source_fingerprint_sha256": "d4f77a10179290cdba1f25528282935048e2e0c2c0de057d351a36a4f638a516",
+  "status": "BLOCKED",
+  "summary": {
+    "blocker_count": 4,
+    "finding_count": 7,
+    "warning_count": 3
+  },
+  "title": "Repository Integrity and Evidence Reset"
+}

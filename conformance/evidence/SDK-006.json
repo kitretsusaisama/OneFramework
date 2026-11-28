@@ -1,0 +1,18 @@
+{
+  "acceptance": "kelson upgrade plan and kelson fix apply codemods that keep an app building across a minor bump",
+  "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
+  "evidence_required": "Codemod run report",
+  "gate": "SDK-006",
+  "gate_def_sha256": "e5b4dc7ab46e4718a9aa18880a44183db460a582237db8bce13b46d3c6743252",
+  "git_commit": "924f96b984fcc0a6330f8dd81f287d0126dc3200",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "method": "Prior-release fixture",
+  "outcome": "PASS",
+  "report": "conformance/codemod-run.md",
+  "report_sha256": "d20e70ea16694e44e000b06820988b02bbbe5487ad571f16e512f29913a4de76",
+  "row_status": "NOT RUN",
+  "schema": "keel-evidence/1",
+  "timestamp": "2026-11-16T14:21:46.1508246Z",
+  "tool": "xtask 0.1.0"
+}

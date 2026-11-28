@@ -1,0 +1,20 @@
+schema_version = 1
+profile = "kelson-tenant-data-plane-v2"
+
+[[migration]]
+version = 1
+name = "tenant_execution_core"
+file = "0001_tenant_execution_core.sql"
+sha256 = "50470c37b9abc20ba753e75a64e32fc17cc9b09f6367980dbe543c264e26f541"
+
+[[migration]]
+version = 2
+name = "tenant_business_domains"
+file = "0002_tenant_business_domains.sql"
+sha256 = "fb42f05133885a476817c4afd2ceb06c4184aaa50900199098c708cfbefb2ada"
+
+[[migration]]
+version = 3
+name = "kf11_transactional_idempotency"
+file = "0003_kf11_idempotency.sql"
+sha256 = "049d852f1c115d3cd71f7b03bcf3a6913abc0797e928e48717cdd9ae8c6c98b8"

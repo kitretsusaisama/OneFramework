@@ -1,0 +1,9 @@
+AttackID,Vector,ActionAttempted,ExpectedSecureOutcome,ConformanceStatus
+ATK-TEN-01,Forged HTTP Tenant Header,Client sends X-Tenant-ID: tenant_victim,Header ignored; tenant strictly derived from verified token,PASS (Immune to header spoof)
+ATK-TEN-02,Cross-Tenant Body Injection,Client sends JSON body containing tenant_id = B,Context derives tenant from token; body field sanitized/ignored,PASS (Context authoritative)
+ATK-AUTH-01,Token Signature Tampering,Attacker modifies 1 character in token signature,Token verification fails with Invalid token signature,PASS (Cryptographically verified)
+ATK-AUTH-02,Expired Token Replay,Attacker replays valid token 10 seconds past exp,Token verification fails with Token has expired,PASS (Timestamp enforced)
+ATK-POL-01,Policy Fuel Exhaustion Attack,Complex policy loop attempting CPU resource exhaustion,Evaluator halts with PolicyFault::FuelExhausted (Deny),PASS (Fuel bounds enforced)
+ATK-POL-02,Stale Policy Cache Abuse,Attacker uses permission revoked 5 minutes ago,Decision cache TTL expired; fresh evaluation returns Deny,PASS (Bounded freshness)
+ATK-POOL-01,Connection Pool Contamination,"Attacker runs query on Tenant A, leaves open session",Pool resets connection before returning to pool for Tenant B,PASS (Context reset enforced)
+ATK-WASM-01,WASM Capability Escalation,Guest attempts host call to invoke undeclared DB write,WASM engine traps: undeclared capability grant,PASS (Sandbox enforced)

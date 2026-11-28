@@ -1,0 +1,16 @@
+# SDK-006 upgrade fixture: a project on the previous minor (0.0.9).
+# `cargo xtask upgrade-fixture` copies it out of the tree, upgrades it against
+# the fused package, builds it, and proves `kelson fix` is a no-op. The pin is
+# deliberately a one-line inline table: that is the shape the upgrader rewrites.
+# No lockfile ships with the fixture: 0.0.9 was never published, so a lock for
+# it cannot exist; the upgraded copy regenerates one from the fused package.
+[workspace]
+
+[package]
+name = "upgrade-fixture"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+kelson = { version = "=0.0.9" }

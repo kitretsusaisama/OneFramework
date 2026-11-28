@@ -1,0 +1,109 @@
+{
+  "schema": "kelson.kf10.increment-10-guard.v1",
+  "passed": 18,
+  "failed": 0,
+  "total": 18,
+  "checks": [
+    {
+      "name": "production_secret_paths_are_validated_before_secret_fetch",
+      "result": "PASS",
+      "evidence": "production checks secret file path/type/permissions before SecretProvider opens signing material"
+    },
+    {
+      "name": "production_secret_files_are_bounded_private_and_non_symlink",
+      "result": "PASS",
+      "evidence": "secret directory is not group/world writable; files are regular, contained, <=4096 bytes and 0600-or-stricter"
+    },
+    {
+      "name": "production_signer_is_loaded_only_from_protected_file",
+      "result": "PASS",
+      "evidence": "environment and deterministic development key fallbacks are explicitly non-production only"
+    },
+    {
+      "name": "private_key_der_is_zeroed_after_key_import",
+      "result": "PASS",
+      "evidence": "temporary PKCS#8 DER buffer is cleared after the signer imports the key"
+    },
+    {
+      "name": "production_replay_database_uses_separate_postgres_pool_and_platform_role",
+      "result": "PASS",
+      "evidence": "Staging/Production require a separate PostgreSQL replay URL and validate its exact database role/table privileges"
+    },
+    {
+      "name": "production_verifier_rejects_process_local_replay_fallback",
+      "result": "PASS",
+      "evidence": "production selects a ClusterWideAtomic PostgreSQL replay guard; only Dev/Test use memory replay protection"
+    },
+    {
+      "name": "replay_startup_probe_validates_role_insert_update_and_rollback",
+      "result": "PASS",
+      "evidence": "startup exercises the actual expired-nonce conflict-update path under a rollback transaction"
+    },
+    {
+      "name": "replay_expiry_pruner_is_supervised_bounded_and_shutdown_owned",
+      "result": "PASS",
+      "evidence": "a JoinSet-owning supervisor restarts a failed bounded pruner; one pass is capped at 100k rows and host shutdown aborts/joins it"
+    },
+    {
+      "name": "replay_guard_declares_cluster_wide_atomic_and_uses_atomic_upsert",
+      "result": "PASS",
+      "evidence": "nonce reservation is a single cross-replica PostgreSQL upsert with expiry-gated reuse"
+    },
+    {
+      "name": "replay_table_is_platform_only_and_role_is_not_superuser_or_bypassrls",
+      "result": "PASS",
+      "evidence": "global replay relation is force-RLS restricted and the dedicated role has no RLS bypass"
+    },
+    {
+      "name": "host_engine_is_boot_pinned_to_configured_context_verifier",
+      "result": "PASS",
+      "evidence": "production Engine receives the single verifier created by the host security bootstrap"
+    },
+    {
+      "name": "dispatch_bus_pins_host_signer_and_identity_stores",
+      "result": "PASS",
+      "evidence": "the dispatch signer and live identity authorities are fixed at application composition"
+    },
+    {
+      "name": "every_dispatch_rechecks_identity_then_signs_verifies_and_executes_verified",
+      "result": "PASS",
+      "evidence": "final dispatch boundary no longer relies only on callers; it revalidates, signs, verifies replay and calls verified handler API"
+    },
+    {
+      "name": "identity_boundary_enforces_active_principal_and_plane_tenant_rules",
+      "result": "PASS",
+      "evidence": "inactive/missing principal, tenantless tenant execution, tenant-bound platform execution and missing active membership are denied"
+    },
+    {
+      "name": "graph_http_rechecks_identity_before_body_buffering_and_rejects_tenant_switch",
+      "result": "PASS",
+      "evidence": "graph request checks token tenant vs host tenant and live membership before buffering the request body"
+    },
+    {
+      "name": "console_and_shell_dispatch_use_shared_identity_gate",
+      "result": "PASS",
+      "evidence": "CLI and shell have early rechecks and regression coverage proves the dispatch boundary independently enforces the same rule"
+    },
+    {
+      "name": "context_signer_rejects_guest_or_already_verified_contexts",
+      "result": "PASS",
+      "evidence": "attestor only accepts builder-origin snapshots; guest snapshots cannot be promoted or re-signed"
+    },
+    {
+      "name": "worker_execution_remains_fail_closed_without_authenticated_claim_broker",
+      "result": "PASS",
+      "evidence": "no untrusted worker claim/execution path is enabled while WorkerAuthenticator and broker bootstrap remain absent"
+    }
+  ],
+  "acceptance_blockers": [
+    "Worker ingress is still disabled: the host does not yet bootstrap a production WorkerAuthenticator and JobClaimBroker with a tenant-scoped job-effect binding. The existing worker remains fail-closed.",
+    "Execution-context replay uses a dedicated PostgreSQL kelson_platform pool and a bounded supervised expiry pruner. Key rotation/overlap and independent trust-root distribution are not implemented; operational rotation procedure and secret-manager integration remain open.",
+    "Membership and principal state are re-read immediately before attestation, but this check is not atomically fenced with every protected database effect. KF05 transactional authorization/revocation fencing remains required to close the revocation race.",
+    "Edge callers with tenantless contexts receive only active-principal validation; endpoint-specific edge/session authority must remain enforced by route middleware and its own live session checks.",
+    "Functional tenant upload/download, multipart, search, event/outbox, idempotency, audit and other data-plane consumers remain incomplete or explicitly fail-closed from KF10.09.",
+    "Staging/Production require a deployed primary PostgreSQL replay database, a kelson_platform credential, migrated replay table, protected 0600 secret files and matching signing key; no live deployment was available to qualify this.",
+    "No Rust compiler, Cargo toolchain, psql or mysql client is available here. Native compilation, formatter, migration execution and cross-replica adversarial verification are not run.",
+    "Repository-wide KF00/KF01 blockers and 181 architecture review warnings remain from the missing crates/build target and pre-existing policy/ownership issues."
+  ],
+  "interpretation": "Static source inspection only; not Rust compilation, cryptographic runtime proof, SQL execution, multi-replica behavior or KF10 production acceptance."
+}

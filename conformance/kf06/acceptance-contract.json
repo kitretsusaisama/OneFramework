@@ -1,0 +1,304 @@
+{
+  "baseline": "2026-11-21",
+  "closure_assessment": {
+    "assessment_document": "docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md",
+    "assessment_type": "STATIC_SOURCE_AUDIT_ONLY",
+    "audit_report": "conformance/kf06/closure-audit.json",
+    "blockers": [
+      "crates/build is referenced but absent; restore exact source or approve complete retirement/migration",
+      "Rust 1.92 native toolchain matrix not executed",
+      "PostgreSQL/MySQL live integration and migration qualification not executed",
+      "WorkflowRecoveryOperationCommitStore is not implemented by either SQL adapter",
+      "Timer/deadline/approval-expiry/event-wait/compensation/recovery loops are not all host-supervised",
+      "Reusable cross-adapter conformance fixtures are absent",
+      "CONT-06 security, chaos, performance, observability, SLO and backup/restore evidence is open",
+      "KF06-FINAL release-owner sign-off is absent"
+    ],
+    "closure_matrix": "conformance/kf06/closure-matrix.json",
+    "python_regression_tests": {
+      "command": "python3 -m pytest -q scripts/tests",
+      "failed": 0,
+      "passed": 101,
+      "status": "PASS"
+    },
+    "release_claim_permitted": false,
+    "status": "NOT_ACCEPTED_BLOCKED"
+  },
+  "contract_id": "KF06-DURABLE-WORKFLOW-RUNTIME-v1",
+  "increment_status": {
+    "CONT-01": {
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN"
+    },
+    "CONT-02": {
+      "database_adapters": "DEFERRED_TO_CONT03",
+      "native_rust": "NOT_RUN",
+      "open_items": [
+        "native Rust formatting, compilation, Clippy and unit/Tokio tests",
+        "live PostgreSQL/MySQL adapter implementation and cross-adapter conformance fixtures in CONT-03",
+        "shared reusable persistence-port conformance fixtures",
+        "workspace member crates/build is referenced but absent from the supplied repository"
+      ],
+      "postgresql_mysql_integration": "NOT_RUN",
+      "python_regression_tests": {
+        "command": "python -m pytest scripts/tests -q",
+        "failed": 0,
+        "passed": 80
+      },
+      "qualification": "conformance/evidence/kf06-cont02-qualification.json",
+      "source_conformance_checks": {
+        "passed": 54,
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+        "total": 54
+      },
+      "source_contract": "conformance/evidence/kf06-cont02-source.json",
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN"
+    },
+    "CONT-03": {
+      "database_controls": [
+        "PostgreSQL RLS policies across all workflow ledger tables",
+        "PostgreSQL immutable definition/event triggers and runtime UPDATE/DELETE revocation",
+        "MySQL fixed adapter scope and explicit tenant predicates",
+        "MySQL immutable definition/event UPDATE/DELETE triggers"
+      ],
+      "native_rust": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+      "open_items": [
+        "native Rust formatting, compilation, Clippy and unit/Tokio tests",
+        "live PostgreSQL/MySQL migrations, RLS/trigger privileges, transactions, locking, failover and cascade purge qualification",
+        "cross-adapter persistence-port conformance fixtures",
+        "query plans, index review, lock-order/contention and transaction-bound review",
+        "migration clean-install, upgrade, rollback and reapply execution matrix",
+        "workspace member crates/build is referenced but absent from the supplied repository",
+        "application dispatcher and immutable handler-registry integration in CONT-04"
+      ],
+      "postgresql_mysql_adapters": [
+        "immutable versioned definition registry",
+        "workflow instance repository and optimistic transitions",
+        "execution lease acquire/renew/release with database time and fencing",
+        "step attempts and atomic checkpoint/event/wakeup completion",
+        "compensation intents and outcomes",
+        "policy-bound approval decisions with idempotent quorum tally",
+        "timer claim/renew/complete/cancel with SKIP LOCKED and fenced retries"
+      ],
+      "postgresql_mysql_integration": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+      "python_regression_tests": {
+        "command": "python -m pytest -q scripts/tests",
+        "failed": 0,
+        "passed": 82
+      },
+      "qualification": "conformance/evidence/kf06-cont03-qualification.json",
+      "source_conformance_checks": {
+        "failed": 0,
+        "passed": 55,
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+        "total": 55
+      },
+      "source_contract": "conformance/evidence/kf06-cont03-source.json",
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN"
+    },
+    "CONT-04-01": {
+      "capabilities": [
+        "bounded dispatcher admission and graceful drain",
+        "exact version-pinned handler bindings",
+        "database-authoritative workflow lease heartbeat and fencing",
+        "fenced Intent-to-Running transition with atomic started event",
+        "atomic outcome, checkpoint, event and outbox wake-up commit",
+        "handler deadline, panic/cancellation quarantine and retry wake-up"
+      ],
+      "open_items": [
+        "native Rust formatting, compilation, Clippy and Tokio tests",
+        "live PostgreSQL/MySQL attempt-start and completion transaction tests",
+        "stale-worker, process-kill, lease-loss and uncertain external outcome integration tests"
+      ],
+      "qualification": "conformance/evidence/kf06-cont04-01-qualification.json",
+      "source_conformance_checks": {
+        "failed": 0,
+        "passed": 43,
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+        "total": 43
+      },
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN"
+    },
+    "CONT-04-02": {
+      "durable_job_bridge": [
+        "deterministic UUIDv5 wake-up-to-job identity qualified by platform/tenant scope",
+        "versioned strict payload and duplicate-content verification",
+        "queue-specific claim operation with fail-closed default",
+        "InMemory/PostgreSQL/MySQL queue-filtered claim and queue-local housekeeping",
+        "fenced KF03 heartbeat, completion, retry and poison-job quarantine",
+        "paired PostgreSQL/MySQL claim, lease-expiry and deadline indexes"
+      ],
+      "open_items": [
+        "native Rust formatting, compilation, Clippy and Tokio tests",
+        "live PostgreSQL/MySQL queue claim, renew, completion, duplicate and queue-isolation tests",
+        "queue index query-plan and index-size review against representative cardinality",
+        "KF04 inbox-to-job atomic handoff and pending wake-up re-pump in CONT-04-03",
+        "multi-worker crash, stale-claim and lease-loss chaos tests",
+        "workspace member crates/build is referenced but absent from the supplied repository",
+        "production runtime host composition, readiness/health, bounded polling and graceful drain"
+      ],
+      "python_regression_tests": {
+        "command": "python -m pytest -q",
+        "failed": 0,
+        "passed": 84
+      },
+      "qualification": "conformance/evidence/kf06-cont04-02-qualification.json",
+      "runtime_gates": {
+        "host_lifecycle": "DEFERRED_TO_CONT_04_03",
+        "kf04_inbox_handoff": "DEFERRED_TO_CONT_04_03",
+        "multi_worker": "NOT_RUN",
+        "mysql": "NOT_RUN_NO_CLIENT_OR_ENDPOINT",
+        "postgresql": "NOT_RUN_NO_CLIENT_OR_ENDPOINT",
+        "rust_build": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+      },
+      "source_conformance_checks": {
+        "failed": 0,
+        "passed": 27,
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+        "total": 27
+      },
+      "source_contract": "conformance/evidence/kf06-cont04-02-source.json",
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN"
+    },
+    "CONT-05-03-01": {
+      "approval_operations": [
+        "authenticated actor capability; request payload does not accept principal or workflow scope",
+        "policy authorizer must return the exact immutable policy version pinned in the approval gate",
+        "idempotent retries match the original request/principal and re-authorize before returning workflow data",
+        "persisted prior decision policy version and expiry must match the immutable gate",
+        "database-clock quorum snapshot, bounded optimistic retries and explicit expiry/resolution race classification",
+        "PostgreSQL/MySQL bounded expiry sweep locks instance before gate and atomically closes gate, fails only WaitingForApproval, and appends the expiry event",
+        "reversible PostgreSQL partial and MySQL expiry-scan index migrations"
+      ],
+      "open_items": [
+        "native Rust formatting, compilation, Clippy, unit, Tokio, integration and doc tests",
+        "wire AuthenticatedWorkflowActor to the real host authentication/session context",
+        "wire production policy authorizer and prove policy rollover/revocation semantics",
+        "live PostgreSQL/MySQL approval-vs-expiry races, migration upgrade/rollback and RLS qualification",
+        "tenant/platform adversarial authorization and non-disclosure matrix",
+        "CONT-05-03-02 timer/deadline sub-increment 02-01 is a source candidate; event-wait signal registration/matching remains open in 02-02"
+      ],
+      "python_regression_tests": {
+        "command": "python3 -m pytest -q scripts/tests",
+        "failed": 0,
+        "passed": 88
+      },
+      "qualification": "conformance/evidence/kf06-cont05-03-01-qualification.json",
+      "runtime_gates": {
+        "host_authentication_and_authorizer_wiring": "NOT_INTEGRATED",
+        "mysql_approval_and_expiry_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+        "policy_rollover_and_dual_control_e2e": "NOT_RUN",
+        "postgres_approval_and_expiry_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+        "production_release_acceptance": "BLOCKED",
+        "rust_build_rustfmt_clippy_tokio": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+        "tenant_platform_adversarial_api_matrix": "NOT_RUN"
+      },
+      "source_conformance_checks": {
+        "failed": 0,
+        "passed": 30,
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+        "total": 30
+      },
+      "source_contract": "conformance/evidence/kf06-cont05-03-01-source.json",
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN"
+    },
+    "CONT-05-03-02-01": {
+      "open_items": [
+        "native Rust formatting, compilation, Tokio/unit/integration/doc tests and Clippy",
+        "live PostgreSQL clean-install/upgrade/rollback, RLS, row-lock ordering, skip-locked, timeout and race tests",
+        "live MySQL clean-install/upgrade/rollback, InnoDB locking, session-time-zone invariance and race tests",
+        "wire timer worker and deadline sweeper into keel-host-worker supervised loops, readiness, health, metrics, alerts and graceful drain",
+        "durable event-wait registration, signal idempotency and signal-before-wait/signal-after-wait matching in CONT-05-03-02-02",
+        "define timer poison/dead-letter and bounded deterministic builder-failure policy",
+        "run multi-process completion-vs-deadline, timer-claim turnover, suspension-vs-renewal, process-kill and DB failover chaos tests",
+        "benchmark timer lag, sweep throughput, p50/p95/p99 latency and set reviewed SLO thresholds",
+        "integrate KF05 resource-specific fencing for every resource shared across workflow instances"
+      ],
+      "python_regression_tests": {
+        "command": "python -m pytest -q scripts/tests",
+        "failed": 0,
+        "passed": 90
+      },
+      "qualification": "conformance/evidence/kf06-cont05-03-02-01-qualification.json",
+      "runtime_gates": {
+        "durable_event_wait_registration_and_signal_matching": "DEFERRED_TO_CONT05_03_02_02",
+        "multi_process_chaos_and_performance": "NOT_RUN",
+        "mysql_migrations_innodb_row_locks_and_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+        "postgresql_migrations_rls_row_locks_and_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+        "production_release_acceptance": "BLOCKED",
+        "production_timer_and_deadline_host_loops": "NOT_INTEGRATED",
+        "rust_build_rustfmt_clippy_tokio": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+        "timer_poison_dead_letter_policy": "NOT_DEFINED"
+      },
+      "source_conformance_checks": {
+        "failed": 0,
+        "passed": 50,
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN",
+        "total": 50
+      },
+      "source_contract": "conformance/evidence/kf06-cont05-03-02-01-source.json",
+      "status": "SOURCE_CANDIDATE_NATIVE_NOT_RUN",
+      "timer_deadline_operations": [
+        "bounded timer worker; claim acquisition, heartbeat renewal and completion calls have processing deadlines",
+        "exact timer claim lease, monotonic timer fence generation and deterministic UUIDv5 event identity",
+        "atomic timer fired transition, append-only event and KF04 wake-up/outbox transaction",
+        "PostgreSQL/MySQL timer claims use database clock and SKIP LOCKED; stale run, suspended, terminal and expired timers are retired or excluded",
+        "timer suspension/resume preserves remaining timer delay using database time; absolute workflow deadline is not paused",
+        "absolute workflow deadline is derived from the pinned immutable definition manifest max_runtime_ms",
+        "deadline sweeps use bounded unlocked candidate discovery, then execution lease -> workflow instance -> attempt -> timer/approval/event lock order",
+        "in-flight step/compensation work is marked indeterminate and workflow quarantined on deadline expiry",
+        "workflow lease acquire/renew, timer claim renew/complete and compensation resource-side authorization reject post-deadline authority",
+        "exact retry of an already-fired timer/event identity remains idempotent even after workflow deadline",
+        "reversible PostgreSQL/MySQL migration pair, deadline index, legacy lease-row backfill and rollback-safe remaining-delay conversion"
+      ]
+    }
+  },
+  "increments": [
+    "CONT-01-baseline-audit-and-reference-engine-safety",
+    "CONT-02-canonical-workflow-contracts-and-immutable-definition-registry",
+    "CONT-03-postgresql-mysql-durable-persistence",
+    "CONT-04-dispatcher-worker-lifecycle-and-kf03-kf04-kf05-integration",
+    "CONT-05-saga-compensation-approval-and-timers",
+    "CONT-06-security-resilience-performance-and-operations",
+    "KF06-FINAL-release-acceptance",
+    "CONT-05-03-01-authenticated-approval-operations-and-expiry-sweeps",
+    "CONT-05-03-02-01"
+  ],
+  "mandatory_final_gates": [
+    "native-rust-feature-matrix-format-clippy-and-tests",
+    "immutable-versioned-workflow-definition-registry",
+    "durable-postgres-and-mysql-instance-step-attempt-event-and-compensation-ledgers",
+    "same-transaction-checkpoint-and-outbox-commit",
+    "fenced-multi-worker-claim-renew-and-resource-side-checks",
+    "indeterminate-step-and-compensation-reconciliation",
+    "authenticated-policy-bound-human-approval",
+    "tenant-platform-isolation-and-payload-privacy",
+    "process-kill-network-partition-database-failover-and-broker-ack-loss-chaos",
+    "measured-performance-slos-dashboards-alerts-and-runbooks",
+    "migration-restore-replay-canary-and-release-owner-approval",
+    "kf03-queue-isolated-workflow-job-claim-renew-complete-and-quarantine",
+    "kf04-inbox-to-kf03-job-atomic-handoff-and-wakeup-repump",
+    "durable-timer-cancellation-suspension-and-resume",
+    "absolute-workflow-deadline-and-fenced-expiry-quarantine",
+    "durable-event-wait-registration-signal-deduplication-and-matching"
+  ],
+  "non_claims": [
+    "The existing DurableWorkflowEngine is process-local and does not survive process restart",
+    "The CONT-01 execution token is process-local and is not a distributed lease or fence",
+    "Checkpointing after an external side effect does not guarantee exactly-once effects",
+    "Compensation is not a database rollback and may itself be partial or indeterminate",
+    "Source-conformance checks do not establish Rust compilation or runtime correctness",
+    "KF06 is not production accepted",
+    "Checkpointing after an external side effect does not guarantee exactly-once side effects",
+    "CONT-04-02 enqueue helper is not an atomic KF04 inbox acknowledgement/handoff; CONT-04-03 is required",
+    "production host does not yet start the adapter WorkflowJobWorker; pump_once is an adapter API only",
+    "CONT-05-03-01 does not provision or integrate a real host authentication provider or production policy authorizer",
+    "approval idempotency keys are not authorization credentials; prior-result replay must re-authorize the actor",
+    "source conformance and Python regression tests do not prove Rust compilation, SQL semantics, live database concurrency or production safety",
+    "CONT-05-03-02-01 timer/deadline service APIs are source candidates only; native/live DB/host/multi-process qualification remains open, and CONT-05-03-02-02 event-wait signal matching remains open"
+  ],
+  "phase": "KF-06",
+  "phase_status": "IN_PROGRESS_SOURCE_CANDIDATE_NOT_ACCEPTED",
+  "phase_summary": "CONT-01 through CONT-04-03 source candidates are present. CONT-05-01/02 provide durable compensation lifecycle and a bounded compensation runner. CONT-05-03-01 adds authenticated approval operations and expiry sweeps (30/30 source checks; 88/88 Python regressions). CONT-05-03-02-01 adds bounded timer/deadline service APIs, suspension/resume and absolute deadline sweeps (50/50 source checks; 90/90 Python regressions). Native Rust/live DB qualification, host auth and worker-loop composition, CONT-05-03-02-02 event-wait signal matching, application-specific KF05 resource fences, operator recovery, chaos/performance and release acceptance remain open.",
+  "status": "IN_PROGRESS_SOURCE_CANDIDATE_NOT_ACCEPTED",
+  "title": "Durable Workflow Runtime and Saga Orchestration"
+}

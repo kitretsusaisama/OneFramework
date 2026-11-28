@@ -1,0 +1,6 @@
+FindingID,Category,Description,AuthoritativeImplementation,CompetingImplementation,Severity,Disposition
+FIND-DUP-01,DUPLICATE,Validation Rule Engines duplicated across crates/application and keel-validation,crates/application/src/validation.rs,platform/keel-validation/src/validator.rs,MEDIUM,CONSOLIDATE in P02
+FIND-DUP-02,DUPLICATE,Composition Plan logic duplicated across crates/application and keel-composition,crates/application/src/composition.rs,platform/keel-composition/src/plan.rs,MEDIUM,CONSOLIDATE in P02
+FIND-DISC-01,DISCONNECTED,keel-entities ActiveRecord-style model store disconnected from HTTP request pipeline,crates/adapters/src/database/repository.rs,platform/keel-entities/src/models.rs,CRITICAL,REDESIGN in P06 as Unified ORM
+FIND-DISC-02,DISCONNECTED,keel-realtime WebSocket server disconnected from Axum host entry point,platform/keel-application-host/src/lib.rs,platform/keel-realtime/src/lib.rs,HIGH,INTEGRATE in P03
+FIND-ORPH-01,ORPHANED,49 orphan crates on disk outside active build graph,Cargo.lock (34 in-graph),"49 crates (keel-search, keel-feature-flags, etc.)",HIGH,RECONCILE / EXCLUDE in P02

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "phase": "KF-00",
+  "title": "Repository Integrity and Evidence Reset",
+  "status_policy": {
+    "allowed_values": ["NOT_ASSESSED", "PASS", "FAIL", "BLOCKED", "NOT_RUN"],
+    "default_status": "NOT_ASSESSED",
+    "pass_requires_executed_evidence": true,
+    "historical_claims_are_not_evidence": true
+  },
+  "gates": [
+    {
+      "id": "KF00-AC-01",
+      "name": "Workspace membership closure",
+      "requirement": "Every declared workspace member resolves to a valid Cargo package manifest and target.",
+      "verification": ["python scripts/kf00_repo_audit.py", "cargo metadata --locked --format-version 1"],
+      "evidence": ["audit JSON", "Cargo metadata JSON", "source revision"]
+    },
+    {
+      "id": "KF00-AC-02",
+      "name": "Local path dependency closure",
+      "requirement": "Every local path dependency resolves and the referenced package name matches the manifest declaration.",
+      "verification": ["python scripts/kf00_repo_audit.py", "cargo metadata --locked --format-version 1"],
+      "evidence": ["audit JSON", "Cargo metadata JSON"]
+    },
+    {
+      "id": "KF00-AC-03",
+      "name": "Workspace inheritance closure",
+      "requirement": "Every workspace-inherited dependency and package field exists in the owning workspace manifest.",
+      "verification": ["python scripts/kf00_repo_audit.py"],
+      "evidence": ["audit JSON"]
+    },
+    {
+      "id": "KF00-AC-04",
+      "name": "Package documentation paths",
+      "requirement": "Every explicit and inherited Cargo package README path resolves to a file.",
+      "verification": ["python scripts/kf00_repo_audit.py"],
+      "evidence": ["audit JSON", "README files"]
+    },
+    {
+      "id": "KF00-AC-05",
+      "name": "Lockfile/source correspondence",
+      "requirement": "Every local package recorded in Cargo.lock corresponds to a real package manifest in this checkout.",
+      "verification": ["python scripts/kf00_repo_audit.py", "cargo metadata --locked --format-version 1"],
+      "evidence": ["audit JSON", "Cargo metadata JSON", "Cargo.lock digest"]
+    },
+    {
+      "id": "KF00-AC-06",
+      "name": "Manifest syntax and template classification",
+      "requirement": "All ordinary Cargo manifests parse; only explicitly excluded and documented template manifests may contain substitution placeholders.",
+      "verification": ["python scripts/kf00_repo_audit.py", "template materialization tests"],
+      "evidence": ["audit JSON", "template test output"]
+    },
+    {
+      "id": "KF00-AC-07",
+      "name": "MSRV/toolchain policy alignment",
+      "requirement": "workspace.package.rust-version and rust-toolchain.toml channel agree, and CI uses the declared MSRV lane.",
+      "verification": ["python scripts/kf00_repo_audit.py", "rustup show active-toolchain"],
+      "evidence": ["audit JSON", "rustup output"]
+    },
+    {
+      "id": "KF00-AC-08",
+      "name": "Formatting baseline",
+      "requirement": "All workspace Rust targets satisfy rustfmt under the declared toolchain.",
+      "verification": ["cargo fmt --all -- --check"],
+      "evidence": ["command and exit code", "toolchain version"]
+    },
+    {
+      "id": "KF00-AC-09",
+      "name": "All-target compile baseline",
+      "requirement": "Every declared workspace target compiles with the locked dependency graph.",
+      "verification": ["cargo check --workspace --all-targets --locked"],
+      "evidence": ["full command output", "Cargo.lock digest", "toolchain version"]
+    },
+    {
+      "id": "KF00-AC-10",
+      "name": "Workspace test baseline",
+      "requirement": "All workspace tests pass with all declared features enabled; unavailable external service lanes are separately reported NOT_RUN.",
+      "verification": ["cargo test --workspace --all-features --locked"],
+      "evidence": ["test output", "test counts", "environment and service matrix"]
+    },
+    {
+      "id": "KF00-AC-11",
+      "name": "Clippy baseline",
+      "requirement": "All workspace targets pass Clippy with warnings denied.",
+      "verification": ["cargo clippy --workspace --all-targets --all-features --locked -- -D warnings"],
+      "evidence": ["Clippy output", "toolchain version"]
+    },
+    {
+      "id": "KF00-AC-12",
+      "name": "Revision-bound evidence provenance",
+      "requirement": "The evidence bundle records the exact Git revision, source-tree fingerprint, operating system, tool versions and executed commands.",
+      "verification": ["git rev-parse HEAD", "python scripts/kf00_repo_audit.py --report target/kf00/repository-audit.json"],
+      "evidence": ["Git commit", "source fingerprint", "tool versions", "raw outputs", "artifact hashes"]
+    }
+  ]
+}

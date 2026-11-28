@@ -1,0 +1,55 @@
+# docker-compose.test.yml — Disposable databases for local testing
+# Usage: docker compose -f docker-compose.test.yml up -d
+#        run tests, then: docker compose -f docker-compose.test.yml down -v
+#
+# CI runs the same two engines as service containers (see the
+# `platform-mysql` and `platform-postgres` jobs in the root workflow).
+# Redis is here because the cache/rate-limit/session drivers have adapters
+# and no CI service yet; a local run is the only way to exercise them.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: keel
+      POSTGRES_PASSWORD: keel
+      POSTGRES_DB: keel
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+      - ./database/roles.sql:/etc/keel/roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: keel
+      MYSQL_USER: keel
+      MYSQL_PASSWORD: keel
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    tmpfs:
+      - /var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

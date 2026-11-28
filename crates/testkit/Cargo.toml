@@ -1,0 +1,35 @@
+[package]
+name = "testkit"
+description = "Kelson testkit: reusable test fixtures, deterministic clocks, fake providers, fault injection, and conformance utilities."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "testkit"
+
+[features]
+default = []
+# Opt-in browser E2E lane (Dusk-equivalent). Requires a Chrome binary; when
+# enabled the lane fails if Chrome is absent (fail-not-skip), never silent-pass.
+browser-e2e = []
+
+[dependencies]
+kernel = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

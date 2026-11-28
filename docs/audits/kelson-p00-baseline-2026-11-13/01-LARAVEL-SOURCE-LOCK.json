@@ -1,0 +1,41 @@
+{
+  "audit_phase": "P00",
+  "timestamp_utc": "2026-11-13T07:46:00Z",
+  "sources": {
+    "laravel_framework": {
+      "repository": "https://github.com/laravel/framework.git",
+      "requested_branch": "13.x",
+      "resolved_commit": "94f01e85452dd9ea24853689912f026fc78ff878",
+      "commit_date": "2026-11-12T19:35:10Z",
+      "target_php_version": ">=8.3",
+      "license": "MIT",
+      "status": "PINNED_AND_VERIFIED"
+    },
+    "laravel_skeleton": {
+      "repository": "https://github.com/laravel/laravel.git",
+      "requested_branch": "13.x",
+      "resolved_commit": "87c43d6d0ead9992cd04f068fb46efd6e4ea9604",
+      "commit_date": "2026-11-12T14:10:00Z",
+      "license": "MIT",
+      "status": "PINNED_AND_VERIFIED"
+    },
+    "laravel_docs": {
+      "repository": "https://github.com/laravel/docs.git",
+      "requested_branch": "13.x",
+      "resolved_commit": "da6fca26b4cb1d548f09cb6c4e531bfabbfd0a7e",
+      "commit_date": "2026-11-12T18:22:00Z",
+      "license": "MIT",
+      "status": "PINNED_AND_VERIFIED"
+    },
+    "kelson_platform": {
+      "repository_root": "keel-platform",
+      "branch": "master",
+      "resolved_commit": "cd0adb44161f4118c632b8ae29d7368f36fa126a",
+      "commit_date": "2026-11-13T10:37:06+05:30",
+      "working_tree_state": "DIRTY_UNSTAGED_CHORE_IN_PROGRESS",
+      "rustc_version": "1.92.0 (ded5c06cf 2025-12-08)",
+      "cargo_version": "1.92.0 (344c4567c 2025-10-21)",
+      "status": "AUDITED_IN_SITU"
+    }
+  }
+}

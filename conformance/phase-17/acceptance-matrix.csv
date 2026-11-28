@@ -1,0 +1,21 @@
+GateID,Domain,Requirement,Invariant,TestTarget,Status
+P17-BASE,Baseline,"Establish baseline and architecture","Zero regressions against Phase 16 baseline","docs/phase-17/",PASSED
+P17-CONTRACTS,Contracts,"Canonical Data Contracts","Strongly typed IDs, schemas, contracts and DataError","crates/kernel/tests/data_contracts_tests.rs",PASSED
+P17-ADAPTERS,Adapters,"Data Access Adapter SDK","Capability profile negotiation and reference adapter conformance","crates/adapters/tests/data_adapter_conformance_tests.rs",PASSED
+P17-CATALOG,Catalog,"Enterprise Data Catalog","Dataset, data product registration and lifecycle state tracking","crates/control/tests/data_catalog_registry_tests.rs",PASSED
+P17-EVOLUTION,Evolution,"Data Contract & Schema Evolution","Forward/backward compatibility and breaking-change detection","crates/control/tests/data_schema_evolution_tests.rs",PASSED
+P17-QUERY-FOUNDATION,Query,"Federated Query Foundation","Logical plans, typed operators, validation and explain plans","crates/runtime/tests/federated_query_foundation_tests.rs",PASSED
+P17-QUERY-GOV,Optimization,"Query Optimization & Resource Governance","Predicate pushdown, pre-join auth gating and bounded resource quotas","crates/runtime/tests/query_resource_governance_tests.rs",PASSED
+P17-KNOWLEDGE,Knowledge,"Enterprise Knowledge Graph","Entity relationship modeling, temporal edges and bounded traversals","crates/platform-services/tests/knowledge_graph_tests.rs",PASSED
+P17-RESOLUTION,Resolution,"Entity Resolution & Reconciliation","Confidence scoring, conflict detection and reversible merges","crates/platform-services/tests/entity_resolution_tests.rs",PASSED
+P17-RETRIEVAL,Retrieval,"Governed Search & Retrieval","Full-text, vector and hybrid retrieval with pre-ranking authorization","crates/platform-services/tests/governed_retrieval_tests.rs",PASSED
+P17-LINEAGE,Lineage,"Data Lineage & Impact Analysis","Source-to-consumer transformation graph and downstream impact analysis","crates/platform-services/tests/data_lineage_tests.rs",PASSED
+P17-QUALITY,Quality,"Data Quality & Validation","Declarative quality rules, automated checks and incident tracking","crates/platform-services/tests/data_quality_tests.rs",PASSED
+P17-LAKEHOUSE,Analytics,"Lakehouse & Analytical Integration","Columnar metadata, partition manifests and snapshot-aware scans","crates/adapters/tests/lakehouse_integration_tests.rs",PASSED
+P17-STREAMING,Streaming,"Streaming & Incremental Intelligence","CDC ingestion, watermarking, deduplication and replay-safe materialization","crates/platform-services/tests/streaming_intelligence_tests.rs",PASSED
+P17-SOVEREIGNTY,Sovereignty,"Data Sovereignty & Security","Residency boundary enforcement, default-deny access and spill encryption","crates/platform-services/tests/data_sovereignty_tests.rs",PASSED
+P17-LIFECYCLE,Lifecycle,"Data Lifecycle & Deletion Propagation","Multi-target deletion propagation and legal hold protection","crates/platform-services/tests/data_deletion_lifecycle_tests.rs",PASSED
+P17-CLI,CLI,"Operator & Developer Experience","CLI commands for catalog, contracts, query explain and lineage","tooling/kelson-cli/tests/cli_tests.rs",PASSED
+P17-OBSERVABILITY,Observability,"Observability & Cost Governance","Structured metrics, scan volume tracking and Prometheus exposition","crates/platform-services/tests/data_observability_tests.rs",PASSED
+P17-ADVERSARIAL,Adversarial,"Adversarial & Performance Qualification","Fault injection for tenant leakage, spill exhaustion and benchmark qualification","crates/runtime/tests/adversarial_data_fabric_tests.rs",PASSED
+P17-CERT,Certification,"Phase 17 Platform Certification","All 69 baseline gates, 25 claims, clean dep-rules, clean fusion","conformance/phase-17/",PASSED

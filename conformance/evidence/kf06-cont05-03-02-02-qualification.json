@@ -1,0 +1,83 @@
+{
+  "blockers": [
+    "cargo/rustc/rustfmt are unavailable in the execution environment",
+    "no live PostgreSQL endpoint is available for SQL/RLS/locking/rollback qualification",
+    "no live MySQL endpoint is available for InnoDB/locking/rollback qualification",
+    "host identity and policy-backed WorkflowSignalAuthorizer are interfaces only and are not wired to a production provider",
+    "signal expiry housekeeping service method is not wired into a supervised host loop",
+    "multi-process race/chaos tests and performance/SLO evidence remain open",
+    "MySQL fixed-scope adapter predicates are not equivalent to PostgreSQL RLS with a shared credential"
+  ],
+  "contract_id": "KF06-CONT-05-03-02-02-QUALIFICATION-v1",
+  "evidence": {
+    "migration_manifest_and_mirrors": {
+      "manifest_entries": 5,
+      "migration": "20261121000010_kf06_event_wait_signals",
+      "mysql_root_copy_matches_up_migration": true,
+      "postgres_root_copy_matches_up_migration": true,
+      "status": "PASS",
+      "target_migration_entries": 1,
+      "registered_reversible_pairs": 1
+    },
+    "python_compile": {
+      "files": [
+        "scripts/kf06_cont05_03_02_02_guard.py",
+        "scripts/tests/test_kf06_cont05_03_02_02_guard.py",
+        "scripts/kf06_cont05_03_01_guard.py"
+      ],
+      "status": "PASS"
+    },
+    "repository_python_regression": {
+      "command": "python -m pytest -q scripts/tests",
+      "failed": 0,
+      "passed": 92,
+      "status": "PASS"
+    },
+    "source_conformance": {
+      "failed": 0,
+      "passed": 38,
+      "scope": "source markers, exports, transaction/lock-order invariants, migration registration/mirrors and documentation",
+      "status": "PASS",
+      "total": 38
+    },
+    "artifact_packaging": {
+      "baseline": "keel-platform-kf06-cont05-03-02-01.zip",
+      "baseline_relative_patch_apply": "PASS",
+      "patched_tree_file_count": 3234,
+      "patched_tree_matches_source": "PASS",
+      "project_zip_file_count": 3234,
+      "project_zip_integrity": "PASS",
+      "status": "PASS"
+    }
+  },
+  "increment": "CONT-05-03-02-02",
+  "limitations": [
+    "Source guard validates authored source markers; it does not parse or compile Rust.",
+    "Python regression tests do not execute Rust or database code.",
+    "Migration mirrors and manifest parsing do not prove SQL syntax or live migration success.",
+    "Database transaction atomicity does not provide exactly-once semantics for arbitrary external side effects.",
+    "No production acceptance or release-owner approval is claimed."
+  ],
+  "not_run": {
+    "cross_tenant_adversarial_tests": true,
+    "host_authorizer_and_housekeeping_integration": true,
+    "multi_process_chaos": true,
+    "mysql_clean_install_upgrade_rollback_innodb_races": true,
+    "performance_benchmarks": true,
+    "postgresql_clean_install_upgrade_rollback_rls_races": true,
+    "rust_fmt_check_test_clippy_doc": true,
+    "timeout_signal_multi_process_race_tests": true
+  },
+  "overall_status": "NOT_ACCEPTED_BLOCKED",
+  "phase": "KF06",
+  "runtime_gates": {
+    "host_auth_signal_authorizer_and_housekeeping_loop": "NOT_INTEGRATED",
+    "multi_process_timeout_signal_suspension_chaos": "NOT_RUN",
+    "mysql_clean_upgrade_rollback_innodb_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "performance_benchmarks_and_slos": "NOT_RUN",
+    "postgresql_clean_upgrade_rollback_rls_races": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "production_release_acceptance": "BLOCKED",
+    "rust_fmt_check_test_clippy_doc": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "source_status": "IMPLEMENTED_CANDIDATE"
+}

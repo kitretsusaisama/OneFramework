@@ -1,0 +1,21 @@
+# The canonical contract. The generated wrapper parses this at compile time;
+# there is no hand-written route registration in the app source.
+[module]
+name = "managed-source-auto-001"
+api = 1
+version = "0.1.0"
+maturity = "L0"
+plane = "edge"
+description = "AUTO-001: import-free single-file managed-source app"
+
+[capabilities]
+greet = { profile = "READ" }
+
+[dependencies]
+contracts = []
+
+[[routes]]
+method = "GET"
+path = "/"
+operation = "greet"
+capability = "greet"

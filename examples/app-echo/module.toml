@@ -1,0 +1,29 @@
+# module.toml — immutable contract shape (11-SPEC §7).
+envelope_context = true
+
+[module]
+name = "echo"
+version = "0.1.0"
+api = 1
+maturity = "L0"
+plane = "tenant"
+description = "Echo module: returns input unchanged (Phase 5 proof)"
+
+[capabilities]
+# One read-only capability. The READ profile is the POWER gate: the host's
+# write imports are refused for every dispatch of this module (ADR 0033 §3).
+# The artifact still *imports* the write seam because the module SDK's import
+# set is static (its shared `emit` dispatches to both write functions), which
+# is why the link-time grant is module-level, not profile-keyed.
+echo = { profile = "READ", inputs = ["message"] }
+
+[dependencies]
+contracts = []
+
+[[routes]]
+method = "GET"
+path = "/api/v1/echo"
+operation = "echo"
+capability = "echo"
+name = "echo"
+public = true

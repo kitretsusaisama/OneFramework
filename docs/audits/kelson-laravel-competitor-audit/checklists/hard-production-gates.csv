@@ -1,0 +1,16 @@
+gate_id,domain,hard_gate,minimum_evidence,blocking_statuses,notes
+PG-001,scope,Declared profile and Laravel version are frozen,scope doc and versioned source inventory,UNKNOWN|NOT RUN,No post-hoc denominator changes
+PG-002,http,Manifest/route declarations reach live HTTP dispatcher,real HTTP end-to-end evidence,FAIL|BLOCKED|NOT RUN|UNKNOWN,CLI/OpenAPI emission alone is not dispatch
+PG-003,identity,Authentication and authorization behave correctly,positive and negative HTTP tests,FAIL|BLOCKED|NOT RUN|UNKNOWN,Security-critical paths
+PG-004,database,Least-privilege database role and RLS isolation are proven,real DB tests with role attributes documented,FAIL|BLOCKED|NOT RUN|UNKNOWN,Superuser/table-owner tests do not prove RLS enforcement
+PG-005,tenant,No unauthorized cross-tenant access across in-scope boundaries,adversarial path matrix,FAIL|BLOCKED|NOT RUN|UNKNOWN,Include pooled connection/cache/queue/session/module paths as applicable
+PG-006,persistence,Production-scope stores survive restart,real store/API restart test,FAIL|BLOCKED|NOT RUN|UNKNOWN,In-memory-only does not count as durable
+PG-007,queue,Queue retry/recovery/idempotency meet contract,worker crash/restart/duplicate delivery evidence,FAIL|BLOCKED|NOT RUN|UNKNOWN,Scope by actual supported driver
+PG-008,runtime,Runtime activation is atomic and stale commits rejected,real activation/concurrency evidence,FAIL|BLOCKED|NOT RUN|UNKNOWN,One generation per request/job
+PG-009,no-rebuild,Advertised config/route/policy/module changes do not rebuild kernel,process identity/digest/build logs/behavior,FAIL|BLOCKED|NOT RUN|UNKNOWN,Kernel changes are explicit exception
+PG-010,module-security,Module digest/ABI/capabilities/resources are enforced,malformed/incompatible/malicious module tests,FAIL|BLOCKED|NOT RUN|UNKNOWN,Apply only to claimed module model
+PG-011,secrets,Secrets and internal errors are redacted,negative logging/error tests,FAIL|BLOCKED|NOT RUN|UNKNOWN,No credentials/PII in artifacts
+PG-012,deploy,Clean build and deployment are reproducible,clean environment/CI/container build logs,FAIL|BLOCKED|NOT RUN|UNKNOWN,State platform scope
+PG-013,recovery,Rollback and schema compatibility are safe,failed rollout and migration recovery drills,FAIL|BLOCKED|NOT RUN|UNKNOWN,Do not confuse snapshot rollback with database rollback
+PG-014,observability,Health/readiness/metrics/logs/traces expose actionable redacted data,operational integration evidence,FAIL|BLOCKED|NOT RUN|UNKNOWN,Health checks must reflect serving dependencies
+PG-015,critical-findings,No unresolved S0/S1 release-scope blocker,findings register tied to gate results,FAIL|UNKNOWN,Accepted risks require documented owner/expiry and must not waive critical security requirements

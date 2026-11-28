@@ -1,0 +1,66 @@
+{
+  "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
+  "git_commit": "924f96b984fcc0a6330f8dd81f287d0126dc3200",
+  "git_dirty": true,
+  "host_triple": "x86_64-pc-windows-msvc",
+  "measured_at": "2026-11-17T16:37:06.9487618Z",
+  "not_measured": [
+    {
+      "platform": "linux",
+      "reason": "not measured: run `cargo xtask bench --baseline` on Linux and record its report"
+    },
+    {
+      "platform": "macos",
+      "reason": "not measured: run `cargo xtask bench --baseline` on macOS and record its report"
+    }
+  ],
+  "points": [
+    {
+      "detail": "not measured: pass --clean (it deletes target/ and pays the full workspace build)",
+      "id": "clean-build",
+      "label": "clean build",
+      "seconds": null,
+      "status": "skipped"
+    },
+    {
+      "detail": "one untimed warm-up, then cargo check --workspace --quiet",
+      "id": "warm-build",
+      "label": "warm build",
+      "seconds": 1.268,
+      "status": "measured"
+    },
+    {
+      "detail": "rewrote platform/keel-core/src/lib.rs with identical bytes (mtime only), then cargo check -p keel-host-demo --quiet",
+      "id": "one-file-edit",
+      "label": "one-file edit",
+      "seconds": 14.772,
+      "status": "measured"
+    },
+    {
+      "detail": "cargo test -p keel-http --no-run --quiet (test binaries rebuilt, not run)",
+      "id": "test-rebuild",
+      "label": "test rebuild",
+      "seconds": 31.286,
+      "status": "measured"
+    },
+    {
+      "detail": "demo exited during boot (exit code: 1); log C:\\Users\\Victo\\Downloads\\webproj\\KELSON\\keel-platform\\target\\dev-baseline\\demo-endpoint.log: Error: \"CONFIG-CACHE-STALE: config cache C:\\\\Users\\\\Victo\\\\Downloads\\\\webproj\\\\KELSON\\\\keel-platform\\\\storage\\\\framework\\\\config.json is stale (config file or environment drift); run kelson config:cache to rebuild or kelson config:clear to drop it\"",
+      "id": "minimal-endpoint",
+      "label": "minimal endpoint",
+      "seconds": null,
+      "status": "blocked"
+    },
+    {
+      "detail": "demo exited during boot (exit code: 1); log C:\\Users\\Victo\\Downloads\\webproj\\KELSON\\keel-platform\\target\\dev-baseline\\demo-endpoint.log: Error: \"CONFIG-CACHE-STALE: config cache C:\\\\Users\\\\Victo\\\\Downloads\\\\webproj\\\\KELSON\\\\keel-platform\\\\storage\\\\framework\\\\config.json is stale (config file or environment drift); run kelson config:cache to rebuild or kelson config:clear to drop it\"",
+      "id": "supervised-restart",
+      "label": "supervised restart",
+      "seconds": null,
+      "status": "blocked"
+    }
+  ],
+  "profile": "dev",
+  "schema": "keel-dev-baseline/1",
+  "source_sha256": "caa799d8b7c000d92ca18407949cb1eb6c6a65c39b70a8fbc1766bfb4eff183b",
+  "target_os": "windows",
+  "tool": "xtask 0.1.0"
+}

@@ -1,0 +1,30 @@
+//! # keel-adapter-kit
+//! Shared provider-agnostic adapter support:
+//! - strict, versioned infrastructure operation and capability contracts;
+//! - explicit configure/start/readiness/health/drain/close lifecycle;
+//! - operation-aware retry decisions, a shared retry budget, circuit breaker
+//!   and fail-fast bulkhead;
+//! - monotonic credential generations with redacted diagnostic handles;
+//! - deterministic conformance evidence that never treats declarations as passes.
+
+pub mod bridge;
+pub mod conformance;
+pub mod contract;
+pub mod credentials;
+pub mod lifecycle;
+pub mod host;
+pub mod manifest;
+pub mod resilience;
+pub mod runtime;
+pub mod seeders;
+
+pub use runtime::{
+    AdapterExecutionError, AdapterOperationRuntime, AdapterRuntimeEvent,
+    AdapterRuntimeEventKind, AdapterRuntimeObserver, AdapterRuntimeRejection,
+    AttemptContext, OperationFailure,
+};
+pub use host::{AdapterHostShutdownReport, AdapterHostState, AdapterHostSupervisor};
+pub use lifecycle::{
+    AdapterLifecycle, AdapterLifecycleController, AdapterState, DrainReport, HealthReport,
+    HealthStatus, LifecycleDeadlines, ReadinessReport,
+};

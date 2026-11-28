@@ -1,0 +1,152 @@
+{
+  "phase": "KF-04",
+  "scope": "CONT-03A through KF04-FINAL",
+  "generated_at_epoch_seconds": 1795202950,
+  "environment": {
+    "tools": {
+      "cargo": null,
+      "rustc": null,
+      "rustfmt": null,
+      "clippy-driver": null,
+      "psql": null,
+      "mysql": null
+    },
+    "database_endpoints_configured": {
+      "postgres": false,
+      "mysql": false
+    },
+    "missing_workspace_members": [
+      "crates/build"
+    ]
+  },
+  "summary": {
+    "total": 12,
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 9,
+    "NOT_RUN": 0,
+    "production_accepted": false
+  },
+  "checks": [
+    {
+      "id": "KF04-PY-001",
+      "title": "KF04 source guard tests",
+      "status": "PASS",
+      "returncode": 0,
+      "duration_seconds": 1.206,
+      "stdout_tail": "",
+      "stderr_tail": "test_all_kf04_source_contracts_pass (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_all_kf04_source_contracts_pass) ... ok\ntest_capability_defaults_fail_closed (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_capability_defaults_fail_closed) ... ok\ntest_database_gap_is_explicit (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_database_gap_is_explicit) ... ok\ntest_expiry_is_exclusive (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_expiry_is_exclusive) ... ok\ntest_indeterminate_is_not_delivery_claimable (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_indeterminate_is_not_delivery_claimable) ... ok\ntest_publisher_default_is_conservative (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_publisher_default_is_conservative) ... ok\ntest_worker_does_not_classify_error_text (scripts.tests.test_kf04_outbox_guard.Kf04OutboxGuardTests.test_worker_does_not_classify_error_text) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.005s\n\nOK\n",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "-m",
+        "unittest",
+        "scripts.tests.test_kf04_outbox_guard",
+        "-v"
+      ]
+    },
+    {
+      "id": "KF04-PY-002",
+      "title": "Full repository Python regression suite",
+      "status": "PASS",
+      "returncode": 0,
+      "duration_seconds": 3.025,
+      "stdout_tail": "",
+      "stderr_tail": "01_architecture_guard.Kf01ArchitectureGuardTests.test_valid_workspace_registry_and_policy_pass) ... ok\ntest_active_execution_context_is_not_deserializable (test_kf02_contract_guard.Kf02ContractGuardTests.test_active_execution_context_is_not_deserializable) ... ok\ntest_common_ids_and_operation_id_have_one_source (test_kf02_contract_guard.Kf02ContractGuardTests.test_common_ids_and_operation_id_have_one_source) ... ok\ntest_deadline_and_testkit_clock_are_deterministic (test_kf02_contract_guard.Kf02ContractGuardTests.test_deadline_and_testkit_clock_are_deterministic) ... ok\ntest_error_code_registry_matches_kernel_constants (test_kf02_contract_guard.Kf02ContractGuardTests.test_error_code_registry_matches_kernel_constants) ... ok\ntest_foundation_classifications_are_kernel_reexports (test_kf02_contract_guard.Kf02ContractGuardTests.test_foundation_classifications_are_kernel_reexports) ... ok\ntest_http_uses_public_projection (test_kf02_contract_guard.Kf02ContractGuardTests.test_http_uses_public_projection) ... ok\ntest_job_context_deadline_remains_bounded_while_attestation_refreshes (test_kf02_contract_guard.Kf02ContractGuardTests.test_job_context_deadline_remains_bounded_while_attestation_refreshes) ... ok\ntest_job_payload_attempt_and_worker_claim_are_signed (test_kf02_contract_guard.Kf02ContractGuardTests.test_job_payload_attempt_and_worker_claim_are_signed) ... ok\ntest_job_signing_is_exclusive_to_claim_broker (test_kf02_contract_guard.Kf02ContractGuardTests.test_job_signing_is_exclusive_to_claim_broker) ... ok\ntest_kernel_error_serialization_is_redacted (test_kf02_contract_guard.Kf02ContractGuardTests.test_kernel_error_serialization_is_redacted) ... ok\ntest_kernel_public_error_projection_exists (test_kf02_contract_guard.Kf02ContractGuardTests.test_kernel_public_error_projection_exists) ... ok\ntest_legacy_error_is_explicit_bridge (test_kf02_contract_guard.Kf02ContractGuardTests.test_legacy_error_is_explicit_bridge) ... ok\ntest_legacy_error_serialization_is_public_projection_only (test_kf02_contract_guard.Kf02ContractGuardTests.test_legacy_error_serialization_is_public_projection_only) ... ok\ntest_missing_build_crate_remains_blocked (test_kf02_contract_guard.Kf02ContractGuardTests.test_missing_build_crate_remains_blocked) ... ok\ntest_no_duplicate_canonical_type_definitions (test_kf02_contract_guard.Kf02ContractGuardTests.test_no_duplicate_canonical_type_definitions) ... ok\ntest_postgres_replay_store_is_atomic_and_platform_scoped (test_kf02_contract_guard.Kf02ContractGuardTests.test_postgres_replay_store_is_atomic_and_platform_scoped) ... ok\ntest_region_static_constructor_cannot_return_empty_value (test_kf02_contract_guard.Kf02ContractGuardTests.test_region_static_constructor_cannot_return_empty_value) ... ok\ntest_report_never_claims_rust_compilation (test_kf02_contract_guard.Kf02ContractGuardTests.test_report_never_claims_rust_compilation) ... ok\ntest_runtime_local_context_has_distinct_name (test_kf02_contract_guard.Kf02ContractGuardTests.test_runtime_local_context_has_distinct_name) ... ok\ntest_signed_context_protocol_and_execution_enforcement (test_kf02_contract_guard.Kf02ContractGuardTests.test_signed_context_protocol_and_execution_enforcement) ... ok\ntest_untrusted_wire_message_is_not_approved_on_deserialization (test_kf02_contract_guard.Kf02ContractGuardTests.test_untrusted_wire_message_is_not_approved_on_deserialization) ... ok\ntest_wasm_snapshot_is_downgraded_and_all_host_backends_reject_it (test_kf02_contract_guard.Kf02ContractGuardTests.test_wasm_snapshot_is_downgraded_and_all_host_backends_reject_it) ... ok\ntest_broker_binding_excludes_mutable_expiry_but_live_fence_checks_it (test_kf03_lease_guard.Kf03LeaseGuardTests.test_broker_binding_excludes_mutable_expiry_but_live_fence_checks_it) ... ok\ntest_execution_authority_and_runtime_qualification_gaps_remain_visible (test_kf03_lease_guard.Kf03LeaseGuardTests.test_execution_authority_and_runtime_qualification_gaps_remain_visible) ... ok\ntest_fail_closed_ports_and_in_memory_implementations (test_kf03_lease_guard.Kf03LeaseGuardTests.test_fail_closed_ports_and_in_memory_implementations) ... ok\ntest_heartbeat_orchestration_and_relevant_regressions_are_authored (test_kf03_lease_guard.Kf03LeaseGuardTests.test_heartbeat_orchestration_and_relevant_regressions_are_authored) ... ok\ntest_migrations_and_claim_state_transitions_are_present (test_kf03_lease_guard.Kf03LeaseGuardTests.test_migrations_and_claim_state_transitions_are_present) ... ok\ntest_mysql_renewal_is_fenced_and_tenant_scoped (test_kf03_lease_guard.Kf03LeaseGuardTests.test_mysql_renewal_is_fenced_and_tenant_scoped) ... ok\ntest_persisted_model_and_bounded_lease_contract (test_kf03_lease_guard.Kf03LeaseGuardTests.test_persisted_model_and_bounded_lease_contract) ... ok\ntest_phase_is_started_not_accepted (test_kf03_lease_guard.Kf03LeaseGuardTests.test_phase_is_started_not_accepted) ... ok\ntest_postgres_renewal_is_fenced_and_tenant_scoped (test_kf03_lease_guard.Kf03LeaseGuardTests.test_postgres_renewal_is_fenced_and_tenant_scoped) ... ok\ntest_all_kf04_source_contracts_pass (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_all_kf04_source_contracts_pass) ... ok\ntest_capability_defaults_fail_closed (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_capability_defaults_fail_closed) ... ok\ntest_database_gap_is_explicit (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_database_gap_is_explicit) ... ok\ntest_expiry_is_exclusive (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_expiry_is_exclusive) ... ok\ntest_indeterminate_is_not_delivery_claimable (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_indeterminate_is_not_delivery_claimable) ... ok\ntest_publisher_default_is_conservative (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_publisher_default_is_conservative) ... ok\ntest_worker_does_not_classify_error_text (test_kf04_outbox_guard.Kf04OutboxGuardTests.test_worker_does_not_classify_error_text) ... ok\n\n----------------------------------------------------------------------\nRan 75 tests in 2.059s\n\nOK\n",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-v"
+      ]
+    },
+    {
+      "id": "KF04-SOURCE-001",
+      "title": "KF04 source conformance guard",
+      "status": "PASS",
+      "returncode": 0,
+      "duration_seconds": 1.07,
+      "stdout_tail": "SS\",\n      \"detail\": \"Durable claim and fencing decisions use each database's clock\"\n    },\n    {\n      \"id\": \"KF04-SQL-004\",\n      \"status\": \"PASS\",\n      \"detail\": \"Fenced transitions lock the row and enforce the exclusive DB-clock expiry boundary\"\n    },\n    {\n      \"id\": \"KF04-SQL-005\",\n      \"status\": \"PASS\",\n      \"detail\": \"Caller-owned batch append rolls back its own partial prefix using savepoints\"\n    },\n    {\n      \"id\": \"KF04-SQL-006\",\n      \"status\": \"PASS\",\n      \"detail\": \"SQL idempotency uniqueness is tenant-scoped and consistent across both dialects\"\n    },\n    {\n      \"id\": \"KF04-SQL-007\",\n      \"status\": \"PASS\",\n      \"detail\": \"Tenant-scoped adapter operations carry explicit tenant authorization filters\"\n    },\n    {\n      \"id\": \"KF04-SQL-010\",\n      \"status\": \"PASS\",\n      \"detail\": \"PostgreSQL tenant scope is applied transaction-locally and conflicting caller context fails closed\"\n    },\n    {\n      \"id\": \"KF04-SQL-011\",\n      \"status\": \"PASS\",\n      \"detail\": \"Caller-owned PostgreSQL domain transactions must establish tenant authority before earlier writes\"\n    },\n    {\n      \"id\": \"KF04-SQL-008\",\n      \"status\": \"PASS\",\n      \"detail\": \"Durable lease recovery propagates database failures through the relay\"\n    },\n    {\n      \"id\": \"KF04-TEST-013\",\n      \"status\": \"PASS\",\n      \"detail\": \"Live PostgreSQL and MySQL tests cover claim order, expiry fencing and transaction rollback\"\n    },\n    {\n      \"id\": \"KF04-TEST-014\",\n      \"status\": \"PASS\",\n      \"detail\": \"Live DB tests prove failed caller-owned append cannot leave a prefix after outer commit\"\n    },\n    {\n      \"id\": \"KF04-TEST-015\",\n      \"status\": \"PASS\",\n      \"detail\": \"Live DB tests cover tenant isolation, scoped idempotency and disjoint ownership under concurrent claims\"\n    },\n    {\n      \"id\": \"KF04-TEST-016\",\n      \"status\": \"PASS\",\n      \"detail\": \"Both in-memory outbox implementations have direct tenant-scoped idempotency regression tests\"\n    },\n    {\n      \"id\": \"KF04-SQL-009\",\n      \"status\": \"PASS\",\n      \"detail\": \"New fenced adapters are separate from the legacy event-pump store API\"\n    },\n    {\n      \"id\": \"KF04-SQL-012\",\n      \"status\": \"PASS\",\n      \"detail\": \"Every first-party outbox storage implementation exposes fenced lease renewal\"\n    },\n    {\n      \"id\": \"KF04-SQL-013\",\n      \"status\": \"PASS\",\n      \"detail\": \"Expired publishing leases become Indeterminate rather than blindly retrying\"\n    },\n    {\n      \"id\": \"KF04-C04-001\",\n      \"status\": \"PASS\",\n      \"detail\": \"Relay concurrency is bounded and does not claim more leases than it can run immediately\"\n    },\n    {\n      \"id\": \"KF04-C04-002\",\n      \"status\": \"PASS\",\n      \"detail\": \"Every publish attempt has fenced heartbeat renewal and an ambiguity-safe hard deadline\"\n    },\n    {\n      \"id\": \"KF04-C04-005\",\n      \"status\": \"PASS\",\n      \"detail\": \"Worker regression test exercises lease renewal during a long-running publish\"\n    },\n    {\n      \"id\": \"KF04-C04-003\",\n      \"status\": \"PASS\",\n      \"detail\": \"Provider-neutral broker adapter carries stable event identity and explicit topic\"\n    },\n    {\n      \"id\": \"KF04-C04-004\",\n      \"status\": \"PASS\",\n      \"detail\": \"Event idempotency identity is stable and independent of business payload\"\n    },\n    {\n      \"id\": \"KF04-C03B-001\",\n      \"status\": \"PASS\",\n      \"detail\": \"PostgreSQL canonical execution path appends fenced outbox records in its authenticated tenant scope\"\n    },\n    {\n      \"id\": \"KF04-C03B-002\",\n      \"status\": \"PASS\",\n      \"detail\": \"MySQL canonical execution path appends fenced outbox records in its authenticated tenant scope\"\n    },\n    {\n      \"id\": \"KF04-C03B-004\",\n      \"status\": \"PASS\",\n      \"detail\": \"Platform-capable adapters require explicit tenant scope for tenant-owned caller-transaction appends\"\n    },\n    {\n      \"id\": \"KF04-C03B-003\",\n      \"status\": \"PASS\",\n      \"detail\": \"Broker routing topic is persisted and upgraded without losing legacy routes\"\n    },\n    {\n      \"id\": \"KF04-C05-001\",\n      \"status\": \"PASS\",\n      \"detail\": \"Durable inbox uses tenant-scoped unique event identity and payload/schema conflict checks\"\n    },\n    {\n      \"id\": \"KF04-C05-002\",\n      \"status\": \"PASS\",\n      \"detail\": \"Inbox handler, domain writes and outbox append share one transaction\"\n    },\n    {\n      \"id\": \"KF04-C05-003\",\n      \"status\": \"PASS\",\n      \"detail\": \"Inbox errors roll back and success requires exactly one terminal marker update\"\n    },\n    {\n      \"id\": \"KF04-TEST-017\",\n      \"status\": \"PASS\",\n      \"detail\": \"Environment-gated PostgreSQL/MySQL inbox integration tests cover duplicate, conflict and rollback paths\"\n    },\n    {\n      \"id\": \"KF04-TEST-018\",\n      \"status\": \"PASS\",\n      \"detail\": \"Relay worker regression test covers bounded concurrent publishing\"\n    }\n  ],\n  \"summary\": {\n    \"total\": 66,\n    \"passed\": 66,\n    \"failed\": 0\n  },\n  \"limitations\": [\n    \"Source checks do not replace Rust compilation, Clippy, or runtime tests.\",\n    \"PostgreSQL/MySQL live tests are environment-gated and must run against migrated servers.\",\n    \"The separate legacy keel_event::OutboxStore remains implemented by PgOutboxStore/MySqlOutboxStore; canonical PostgresBackend/MySqlBackend now append to platform_outbox.\",\n    \"Canonical caller-owned appends require explicit tenant scope; PostgreSQL additionally verifies the transaction-local tenant GUC.\",\n    \"MySQL tenant enforcement depends on adapter composition and dedicated credentials; the engine has no native RLS.\",\n    \"No concrete Kafka/NATS/RabbitMQ provider client exists in this repository; the broker transport contract is provider-neutral and requires a provider implementation plus live broker qualification.\",\n    \"No live PostgreSQL/MySQL endpoints, credentials, Rust toolchain or rustfmt/Clippy executables are available in this environment.\",\n    \"Performance, chaos, failover, query-plan, production telemetry and SLO acceptance require external runtime evidence; source checks cannot certify these.\"\n  ]\n}\n",
+      "stderr_tail": "",
+      "command": [
+        "/opt/pyvenv/bin/python",
+        "scripts/kf04_outbox_guard.py",
+        "--root",
+        "/mnt/data/kf04-cont03-work/keel-platform",
+        "--report",
+        "/mnt/data/kf04-cont03-work/keel-platform/conformance/evidence/kf04-cont-all-source.json"
+      ]
+    },
+    {
+      "id": "KF04-WS-001",
+      "title": "Workspace manifest member integrity",
+      "status": "BLOCKED",
+      "missing_members": [
+        "crates/build"
+      ],
+      "detail": "Workspace declares missing member paths; Cargo cannot validate the workspace until restored."
+    },
+    {
+      "id": "KF04-RUST-001",
+      "title": "Rust formatting",
+      "status": "BLOCKED",
+      "reason": "cargo executable is not installed in this environment"
+    },
+    {
+      "id": "KF04-RUST-002",
+      "title": "Platform services check",
+      "status": "BLOCKED",
+      "reason": "cargo executable is not installed in this environment"
+    },
+    {
+      "id": "KF04-RUST-003",
+      "title": "Adapters PostgreSQL+MySQL feature check",
+      "status": "BLOCKED",
+      "reason": "cargo executable is not installed in this environment"
+    },
+    {
+      "id": "KF04-RUST-004",
+      "title": "Platform services tests",
+      "status": "BLOCKED",
+      "reason": "cargo executable is not installed in this environment"
+    },
+    {
+      "id": "KF04-RUST-005",
+      "title": "KF04 PostgreSQL/MySQL adapter integration tests",
+      "status": "BLOCKED",
+      "reason": "cargo executable is not installed in this environment"
+    },
+    {
+      "id": "KF04-RUST-006",
+      "title": "Workspace Clippy",
+      "status": "BLOCKED",
+      "reason": "cargo executable is not installed in this environment"
+    },
+    {
+      "id": "KF04-DB-001",
+      "title": "PostgreSQL and MySQL live integration environment",
+      "status": "BLOCKED",
+      "reason": "Missing live endpoint(s): postgres, mysql",
+      "endpoints_configured": {
+        "postgres": false,
+        "mysql": false
+      }
+    },
+    {
+      "id": "KF04-BROKER-001",
+      "title": "Concrete broker transport implementation",
+      "status": "BLOCKED",
+      "implementations": [],
+      "reason": "Only the provider-neutral BrokerTransport contract exists; no concrete provider client is wired."
+    }
+  ],
+  "release_decision": "NOT_ACCEPTED_BLOCKED",
+  "limitations": [
+    "Python source tests verify repository-authored invariants only; they do not compile or execute Rust.",
+    "No production acceptance can be asserted while Rust, PostgreSQL, MySQL and selected broker runtime gates remain blocked.",
+    "A provider-neutral transport contract does not prove broker-specific acceptance, idempotency or lost-ack behavior.",
+    "Performance, multi-process chaos, failover, telemetry, SLO and operational rehearsals require real deployment-like infrastructure."
+  ]
+}

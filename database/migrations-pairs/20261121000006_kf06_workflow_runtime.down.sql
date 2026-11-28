@@ -1,0 +1,14 @@
+DROP TRIGGER IF EXISTS trg_kf06_workflow_events_append_only ON platform_workflow_events;
+DROP TRIGGER IF EXISTS trg_kf06_workflow_definitions_immutable ON platform_workflow_definitions;
+DROP FUNCTION IF EXISTS kf06_reject_workflow_history_update();
+DROP TABLE IF EXISTS platform_workflow_timers CASCADE;
+DROP TABLE IF EXISTS platform_workflow_approvals CASCADE;
+DROP TABLE IF EXISTS platform_workflow_approval_gates CASCADE;
+DROP TABLE IF EXISTS platform_workflow_compensations CASCADE;
+DROP TABLE IF EXISTS platform_workflow_checkpoints CASCADE;
+DROP TABLE IF EXISTS platform_workflow_step_attempts CASCADE;
+DROP TABLE IF EXISTS platform_workflow_execution_leases CASCADE;
+DROP TABLE IF EXISTS platform_workflow_wakeups CASCADE;
+DROP TABLE IF EXISTS platform_workflow_events CASCADE;
+DROP TABLE IF EXISTS platform_workflow_instances CASCADE;
+DROP TABLE IF EXISTS platform_workflow_definitions CASCADE;

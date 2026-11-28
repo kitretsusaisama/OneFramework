@@ -1,0 +1,14 @@
+[package]
+name = "managed-source-runner"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Standalone runner for the W12 managed-source fixtures"
+
+# Deliberately outside the main workspace: this is an explicit evidence runner,
+# never a workspace-wide build member.
+[workspace]
+
+[[bin]]
+name = "managed-source-runner"
+path = "src/main.rs"

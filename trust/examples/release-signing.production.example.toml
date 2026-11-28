@@ -1,0 +1,56 @@
+# NON-DEPLOYABLE TEMPLATE.
+# Replace every REPLACE_* value using hardware-backed/KMS-generated key material.
+# This example intentionally fails trust-root key parsing until provisioned.
+# Never copy development signing keys into this file.
+
+[policy]
+mode = "enforce"
+min_version = "1.0.0"
+revoked_keys = []
+
+[roles]
+root = ["REPLACE_ROOT_KEY_ID"]
+release = ["REPLACE_RELEASE_KEY_ID"]
+security-scanner = ["REPLACE_SCANNER_KEY_ID"]
+security-exception = ["REPLACE_EXCEPTION_APPROVER_KEY_ID"]
+timestamp = ["REPLACE_TUF_TIMESTAMP_KEY_ID"]
+snapshot = ["REPLACE_TUF_SNAPSHOT_KEY_ID"]
+targets = ["REPLACE_TUF_TARGETS_KEY_ID"]
+uninstall = ["REPLACE_UNINSTALL_KEY_ID"]
+channel-approval = ["REPLACE_CHANNEL_APPROVER_KEY_ID"]
+
+[[key]]
+id = "REPLACE_ROOT_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_RELEASE_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_SCANNER_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_EXCEPTION_APPROVER_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_TUF_TIMESTAMP_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_TUF_SNAPSHOT_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_TUF_TARGETS_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_UNINSTALL_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"
+
+[[key]]
+id = "REPLACE_CHANNEL_APPROVER_KEY_ID"
+public_key = "REPLACE_WITH_64_HEX_CHAR_ED25519_PUBLIC_KEY"

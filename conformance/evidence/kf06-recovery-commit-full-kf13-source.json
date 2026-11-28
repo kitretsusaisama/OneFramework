@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "failed": 0,
+    "passed": 27,
+    "results": {
+      "atomic_commit_contract_requires_domain_event_outbox_audit_and_terminalization": true,
+      "atomic_commit_lock_order_separates_execution_and_resource_fences": true,
+      "backlog_tracks_recovery_handlers_and_kf13_commit_adapter_closure": true,
+      "commit_command_binds_actor_event_and_stable_outbox_identity": true,
+      "definition_manifest_digest_is_recomputed": true,
+      "execution_service_reauthorizes_existing_claim": true,
+      "handler_module_is_public_and_types_are_exported": true,
+      "handler_results_are_payload_bounded_and_digest_checked": true,
+      "migration_binding_is_forward_same_scope_same_workflow": true,
+      "migration_proof_payloads_are_hashed_against_approved_digests": true,
+      "mysql_attempt_source_read_uses_all_scope_keys": true,
+      "mysql_event_source_read_uses_all_scope_keys": true,
+      "mysql_source_reader_uses_explicit_scope_without_nonexistent_rls_helper": true,
+      "operation_handlers_do_not_receive_sql_transaction": true,
+      "postgres_attempt_source_read_uses_all_scope_keys": true,
+      "postgres_event_source_read_uses_all_scope_keys": true,
+      "postgres_mysql_atomic_commit_adapters_and_uncertain_ack_receipts_exist": true,
+      "prepared_mutations_reject_wrong_target_state_and_bad_evidence": true,
+      "provider_replay_reuses_exact_effect_digest_and_idempotency_key": true,
+      "provider_uncertainty_is_not_misreported_as_success": true,
+      "quarantine_release_requires_indeterminate_exact_attempt_and_effect": true,
+      "registry_keys_bind_exact_definition_digest_and_handler": true,
+      "runbook_rejects_approval_only_execution_and_unfenced_writes": true,
+      "source_candidate_and_runtime_gates_are_explicit": true,
+      "source_reads_are_scope_instance_and_record_bound": true,
+      "stable_resource_fence_ids_are_separate_by_resource_type": true,
+      "worker_host_exposes_all_recovery_storage_ports": true
+    },
+    "total": 27
+  },
+  "increment": "CONT-05-04-02-02-01+02",
+  "phase": "KF06",
+  "runtime_gates": {
+    "host_recovery_store_port_registration": "WIRED_APPLICATION_EXECUTOR_AND_AUTHORITY_BINDING_REQUIRED",
+    "host_supervised_execution_heartbeat_and_cancellation": "NOT_INTEGRATED",
+    "measured_performance_and_slos": "NOT_RUN",
+    "multi_process_chaos_and_failover": "NOT_RUN",
+    "mysql_live_source_reads_and_atomic_commit": "NOT_RUN_LIVE_ENDPOINT_REQUIRED",
+    "postgres_live_source_reads_and_atomic_commit": "NOT_RUN_LIVE_ENDPOINT_REQUIRED",
+    "postgres_mysql_atomic_commit_store_adapters": "IMPLEMENTED_SOURCE_NOT_RUN",
+    "production_release_acceptance": "BLOCKED",
+    "provider_adapter_idempotency_and_lost_ack": "CONTRACT_ONLY_ADAPTER_NOT_INTEGRATED",
+    "rustfmt_compile_unit_doc_clippy": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

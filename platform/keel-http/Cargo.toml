@@ -1,0 +1,44 @@
+[package]
+name = "keel-http"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson framework: MVVM presentation adapter — axum, envelope, problem+json, view models."
+
+[lib]
+name = "keel_http"
+
+[dependencies]
+keel-foundation = { workspace = true }
+platform-services = { workspace = true }
+keel-context = { workspace = true }
+keel-command = { workspace = true }
+keel-registry = { workspace = true }
+keel-session = { workspace = true }
+keel-storage = { workspace = true }
+keel-tokens = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
+# MNC-028: the admission request ceiling races a handler against a deadline
+# (`tokio::time::timeout`), so tokio is a lib dependency (it was dev-only).
+tokio = { workspace = true }
+rand = { workspace = true }
+sha2 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tower = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

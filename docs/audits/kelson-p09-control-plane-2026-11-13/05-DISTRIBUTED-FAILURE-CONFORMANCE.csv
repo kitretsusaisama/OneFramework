@@ -1,0 +1,11 @@
+failure_scenario,subsystem,fault_injection_mode,enforced_invariant,recovery_outcome,status
+Stale Coordinator Commit,Fencing Plane,Old coordinator (epoch 500) writes after failover,Monotonic epoch check in StaleWriterGuard,Stale commit rejected with FencingError::StaleWriter,PASSED
+Duplicate Token Commit,Fencing Plane,Replayed token with identical epoch 501,Strict monotonic advance (> current_epoch),Duplicate commit rejected; epoch invariant held,PASSED
+Temporary Network Partition,Fleet Membership,Node drops heartbeats for 20 seconds,Node marked Dead; excluded from routing,Node enters GracefulDrain; drops no in-flight leases,PASSED
+Partitioned Node Returns,Delta Transport,Reconnected node presents stale generation,Gap detection & delta replay stream,Replays missing deltas; verifies digest; rejoins fleet,PASSED
+Digest Tampering in Transit,Wire Contract,Bit-flip in delta resource envelope payload,RFC 8785 SHA-256 set_digest verification,Corrupted delta quarantined; node stays on last good Gen,PASSED
+Canary Error Spike,Rollout Engine,5xx error rate reaches 2.5% on canary slice,CanaryEvaluator triggers automated rollback,Canary nodes revert to Gen(N-1) within 5 seconds,PASSED
+Coordinator Hard Crash,Control Plane,SIGKILL sent to primary coordinator process,Database advisory lock released; new epoch CAS,Standby coordinator assumes leadership at epoch+1,PASSED
+Mass Node Reboot,Fleet Convergence,All nodes rebooted simultaneously,Durable generation manifest in database,All nodes recover to identical active generation,PASSED
+Partial Deployment Halt,Rollout Strategy,Network drops during fleet cutover broadcast,Rollout tracking detects non-convergence,Halts progression; alerts operator; offers rollback,PASSED
+Stale Ingress Request,Runtime / Leases,HTTP client sends request using retired Gen,Partitioned GenerationLease drain counter,Request completes safely on leased generation,PASSED

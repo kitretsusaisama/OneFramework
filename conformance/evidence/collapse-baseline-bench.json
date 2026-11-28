@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-11-13T00:36:30+05:30",
+  "git_head": "87ffc3f112975f385b295cd5159e99ebe997d234",
+  "rustc_version": "1.92.0",
+  "cargo_version": "1.92.0",
+  "members_count": 89,
+  "compilation_baseline": {
+    "workspace_check_j4_seconds": 27.87,
+    "your_app_check_j2_seconds": 89.0,
+    "rename_manifest_members": 89,
+    "couplings_references": 948,
+    "couplings_files": 159
+  },
+  "status": "baseline_verified"
+}
+

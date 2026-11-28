@@ -1,0 +1,71 @@
+# Package index (Wave 8 B-24, docs/19): local-path packages merged into graph
+# compile (kelson graph/check/boot) and boot config defaults ([config] in the
+# package manifest). Maintained by `kelson pkg:add` / `pkg:list`.
+#
+# Six `[[wasm]]` entries: the Stage C marker module, plus the five application
+# modules (`appointments`, `oauth2`, `echo`, `counter`, `orders`). They are here rather than left to an
+# operator's scratch directory because the activation path only means
+# something against a module the process already has loaded -- `load_wasm_plugins`
+# runs at boot from this index, and every generation-swap commit that follows
+# starts from the generation this entry produced.
+#
+# `appointments` and `oauth2` are why `kelson-demo` no longer links
+# `kelson-mod-appointments`/`kelson-mod-oauth2`: their handlers cross the ADR
+# 0020 seam instead of being statically linked into the kernel, so these bytes
+# are the only path from a route to a handler. The manifest each guest
+# declares in `guest_entry!` must normalize to the reviewed sidecar below.
+#
+# Both paths resolve against the workspace root (the process's working
+# directory, `PackageIndex::resolve_path`), so booting from anywhere else loads
+# no module and changes nothing -- the same posture as every other discovery
+# gate in this file. Rebuild and sync all 6 artifacts with:
+#
+#   cargo xtask wasm-sync
+#   cargo xtask wasm-sync --check
+#
+# The reviewed sidecar is `tooling/keel-module-marker/module.toml`; the guest's own
+# `kelson_manifest()` must normalize to the identical document or the load is
+# refused with `WasmError::Drift` before a single request reaches it.
+
+[[wasm]]
+name = "marker"
+version = "0.1.0"
+path = "tooling/keel-module-marker/artifact/keel_module_marker.wasm"
+manifest = "tooling/keel-module-marker/module.toml"
+
+# Stage C.2: the appointments module, ported to the seam. `path` is the
+# artifact and `manifest` the reviewed sidecar; `name` must equal the
+# sidecar's `[module] name` or `PackageIndex::wasm_manifest` refuses the
+# entry before anything is compiled.
+[[wasm]]
+name = "appointments"
+version = "0.1.0"
+path = "examples/app-appointments/artifact/kelson_mod_appointments.wasm"
+manifest = "examples/app-appointments/module.toml"
+
+[[wasm]]
+name = "oauth2"
+version = "0.1.0"
+path = "examples/app-oauth2/artifact/kelson_mod_oauth2.wasm"
+manifest = "examples/app-oauth2/module.toml"
+
+[[wasm]]
+name = "echo"
+version = "0.1.0"
+path = "examples/app-echo/artifact/kelson_mod_echo.wasm"
+manifest = "examples/app-echo/module.toml"
+
+[[wasm]]
+name = "counter"
+version = "0.1.0"
+path = "examples/app-counter/artifact/kelson_mod_counter.wasm"
+manifest = "examples/app-counter/module.toml"
+
+# Orders & Invoicing bounded context: the place/pay/issue_invoice handlers cross
+# the ADR 0020 seam; the host half (aggregate, store, provider) is the contract
+# the kernel links. `name` must equal the sidecar's `[module] name`.
+[[wasm]]
+name = "orders"
+version = "0.1.0"
+path = "examples/app-orders/artifact/kelson_mod_orders.wasm"
+manifest = "examples/app-orders/module.toml"

@@ -1,0 +1,34 @@
+{
+  "phase": "9.0",
+  "crates": [
+    "crates/adapters",
+    "crates/testkit"
+  ],
+  "adapters": {
+    "package_name": "adapters",
+    "lib_name": "adapters",
+    "submodules": [
+      "database",
+      "messaging",
+      "storage",
+      "coordination"
+    ],
+    "check_status": "ok"
+  },
+  "testkit": {
+    "package_name": "testkit",
+    "lib_name": "testkit",
+    "submodules": [
+      "fixtures",
+      "clock",
+      "fakes",
+      "faults",
+      "conformance"
+    ],
+    "check_status": "ok"
+  },
+  "member_count": 98,
+  "zero_prefix_violations": 0,
+  "timestamp": "2026-11-13T01:36:20+05:30"
+}
+

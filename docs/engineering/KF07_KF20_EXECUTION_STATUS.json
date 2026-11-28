@@ -1,0 +1,666 @@
+{
+  "schema": "kelson.kf07-kf20.execution-status.v1",
+  "source_archive": "KELSON-KF13-DURABLE-ASYNC-EXECUTION-CANDIDATE.zip",
+  "as_of": "2026-11-24",
+  "overall_status": "IN_PROGRESS_NOT_RELEASE_QUALIFIED",
+  "phase_completion": {
+    "KF07": "NOT_ACCEPTED",
+    "KF08": "NOT_ACCEPTED",
+    "KF09": "NOT_ACCEPTED",
+    "KF10": "NOT_ACCEPTED",
+    "KF11": "NOT_ACCEPTED",
+    "KF12": "NOT_ACCEPTED",
+    "KF13": "NOT_ACCEPTED",
+    "KF14": "NOT_ACCEPTED",
+    "KF15": "NOT_ACCEPTED",
+    "KF16": "NOT_ACCEPTED",
+    "KF17": "NOT_ACCEPTED",
+    "KF18": "NOT_ACCEPTED",
+    "KF19": "NOT_ACCEPTED",
+    "KF20": "NOT_ACCEPTED"
+  },
+  "source_changes": [
+    {
+      "phase": "KF14",
+      "file": "crates/platform-services/src/ai/tool_sandbox.rs",
+      "change": "Tenant/tool/version-scoped local idempotency key; per-key in-process single-flight lock; current invocation ID on replay."
+    },
+    {
+      "phase": "KF14",
+      "file": "crates/platform-services/tests/tool_sandbox_tests.rs",
+      "change": "Regression tests for cross-tenant isolation, concurrent duplicate calls, and replay correlation ID."
+    },
+    {
+      "phase": "KF20",
+      "file": "platform/keel-metrics/src/slo.rs",
+      "change": "SLO missing-metric status is NoData; exports kelson_slo_data_available gauge; regression coverage."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/pair_manifest.rs",
+      "change": "Manifest-authoritative closed-world migration inventory; exact PostgreSQL/MySQL pair selection; validates both variants, filenames, duplicate numeric versions, symlinks, empty SQL, unknown root/entry keys and unreferenced files; SHA-256 pair digest."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/postgres/mod.rs",
+      "change": "Merges SQLx-owned irreversible migrations and reversible pair migrations into one numeric-version event stream; pre-adopts authenticated legacy pairs and reserves a single pair batch per migration invocation."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/mysql/mod.rs",
+      "change": "Same unified numeric-version migration stream for MySQL, with pre-adoption and a single reserved pair batch per migration invocation."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/postgres/pairs.rs",
+      "change": "SHA-384 authenticated adoption of legacy SQLx pair rows; selected migration application; checksum checks; rollback blocks crossing later forward-only SQLx migrations; orchestrator reserves one shared batch for all new pair events in a run."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/mysql/pairs.rs",
+      "change": "SHA-384 authenticated SQLx adoption; durable attempt journal; rollback blocks crossing later forward-only SQLx migrations; orchestrator reserves one shared batch for all new pair events in a run."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/postgres/modelstore.rs",
+      "change": "Transaction-bound ORM session with transaction-local tenant GUC, row locks, identity map, insert/update/delete, CAS, commit/rollback."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/src/database/mysql/modelstore.rs",
+      "change": "Transaction-bound ORM session; same-connection readback helpers; explicit target-aware upsert transaction; CAS miss returns no write result."
+    },
+    {
+      "phase": "KF08",
+      "file": "platform/keel-query/src/select.rs",
+      "change": "Single-source raw-read validation rejects joins, CTEs, derived sources, set branches, raw expressions and nested subqueries; hard row and offset caps at adapter boundary."
+    },
+    {
+      "phase": "KF08",
+      "file": "platform/keel-query/src/dialect.rs",
+      "change": "Generic MySQL DO UPDATE no longer emits ON DUPLICATE KEY semantics for an explicit target it cannot honor; builder returns a fail-closed unsupported result."
+    },
+    {
+      "phase": "KF08",
+      "file": "crates/adapters/tests/kf08_sql_adapter_conformance.rs",
+      "change": "Added environment-gated PostgreSQL platform/tenant-role and MySQL adapter contract/transaction/row-lock test lane; not executed in this environment."
+    },
+    {
+      "phase": "KF08",
+      "file": "scripts/tests/test_kf08_persistence_gate.py",
+      "change": "Static regression guards for migration ownership/order, dialect selection, transaction sessions, tenant scope, raw query bounds, SQLx adoption, rollback safety and adapter test lane."
+    },
+    {
+      "phase": "KF10",
+      "file": "platform/keel-ownership/src/lib.rs",
+      "change": "Tenant-qualified ownership lookups; canonical path validation; duplicate tenant/resource ownership rejection; cross-tenant regression tests."
+    },
+    {
+      "phase": "KF10",
+      "file": "platform/keel-scopes/src/lib.rs",
+      "change": "Tenant-qualified scope graph lookup and membership; single-tenant effective grants; canonical bounded path grammar; snapshot tenant binding."
+    },
+    {
+      "phase": "KF10",
+      "file": "platform/keel-context/src/lib.rs",
+      "change": "Execution scope snapshots are tenant-bound; malformed/duplicate/unbound non-empty scope nodes are rejected; verified host tenant accessors enforce plane and tenant identity."
+    },
+    {
+      "phase": "KF10",
+      "file": "platform/keel-tenancy/src/lib.rs",
+      "change": "Generic metadata upsert cannot rewrite tenant identity or lifecycle-controlled fields; quarantined tenants are not executable; lock poisoning fails closed."
+    },
+    {
+      "phase": "KF10",
+      "file": "crates/platform-services/src/tenancy/lifecycle.rs",
+      "change": "Expanded lifecycle states and checked resource quotas; duplicate create rejection; quarantine cannot be downgraded to ordinary suspension; durable release/persistence remains open."
+    },
+    {
+      "phase": "KF10",
+      "file": "crates/adapters/src/database/postgres/",
+      "change": "Session-user-to-tenant principal binding; transaction-local tenant GUC; context-bound guarded transaction; pool hygiene and principal comparison."
+    },
+    {
+      "phase": "KF10",
+      "file": "crates/adapters/src/database/mysql/",
+      "change": "Tenant pool registry validates deterministic schema/principal, grants and matched non-wildcard account host; execution backend rejects shared-pool fallback for tenant plane."
+    },
+    {
+      "phase": "KF10",
+      "file": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.*.sql",
+      "change": "Reversible PostgreSQL and MySQL tenant binding/lifecycle/elevation DDL; PostgreSQL restrictive RLS and RLS/ACL rollback snapshots; append-only governance event ledgers."
+    },
+    {
+      "phase": "KF10",
+      "file": "database/provisioning/",
+      "change": "Per-tenant PostgreSQL login provisioning and MySQL schema/account provisioning with bounded grants and credential inputs supplied out of band."
+    },
+    {
+      "phase": "KF10",
+      "file": "scripts/kf10_tenant_guard.py",
+      "change": "23 static source-contract checks; reports acceptance blockers explicitly; not a compiler or live database test."
+    },
+    {
+      "phase": "KF10",
+      "file": "docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md",
+      "change": "Phase report, rollout/rollback controls, threat coverage matrix, explicit incomplete areas and acceptance disposition."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-http/src/ingress.rs",
+      "change": "Added bounded raw request target/path/query/header/body metadata checks; duplicate security and conditional headers; strict request ID/traceparent; path/query ambiguity rejection; content-type/framing checks; explicit API version/deprecation policy and response metadata; typed idempotency-key extension."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-http/src/middleware.rs",
+      "change": "Integrated ingress into admission ordering, capped ingress body budget by host body limit, enforced declared multipart and non-multipart sizes before parsing, and retained timeout/body/CORS/maintenance/rate/panic ordering."
+    },
+    {
+      "phase": "KF11",
+      "file": "examples/keel-host-demo/src/lib.rs",
+      "change": "Confirmed custom TCP serving path attaches actual peer ConnectInfo before router execution, enabling trusted-proxy-aware client key resolution."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-validation/src/validator.rs",
+      "change": "Added iterative JSON value budget validation for nesting, node count, collection width, string bytes, schema field count and field-path complexity before rule evaluation."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-http/src/cache.rs",
+      "change": "Added grammar-aware entity-tag list parsing, weak If-None-Match evaluation, strong If-Match evaluation and separate required/failed precondition results; atomic persistence predicate remains endpoint responsibility."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-http/src/pagination.rs",
+      "change": "Rejects duplicate page/per_page/cursor selectors, saturates offset arithmetic and bounds cursor size/anchor identifiers while preserving constant-time MAC verification."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-http/src/upload.rs",
+      "change": "Adds cumulative decoded multipart byte budget across field and file streams and rollback of already stored objects on later failure."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-configuration/src/lib.rs",
+      "change": "Adds explicit [files].max_total_bytes configuration with a 64 MiB default and schema validation."
+    },
+    {
+      "phase": "KF11",
+      "file": "automation/keel-codegen/src/openapi.rs",
+      "change": "Documents stable success/error envelopes and expected HTTP boundary statuses, including request header fields too large (431), plus Kelson metadata extensions."
+    },
+    {
+      "phase": "KF11",
+      "file": "scripts/kf11_ingress_guard.py",
+      "change": "Adds 17 static source-contract checks and explicit release blockers; does not substitute for native compile, live HTTP, fuzz or database concurrency evidence."
+    },
+    {
+      "phase": "KF11",
+      "file": "docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md",
+      "change": "Records implementation map, effective middleware order, defaults, evidence, non-atomic idempotency/If-Match gaps, DTO and runtime limitations, and release acceptance criteria."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-engine/src/idempotency.rs",
+      "change": "Replaced check/store execution contract with SHA-256 request fingerprinting, fenced durable claim outcomes, and token-scoped abandonment; `_bindings` are excluded while `_preconditions` remain part of request identity."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-engine/src/engine.rs",
+      "change": "Engine reserves before handler execution; failed backend execution abandons only its own still-reserved claim; SQL backends complete the receipt transactionally, while the in-memory reference backend records after its local commit."
+    },
+    {
+      "phase": "KF11",
+      "file": "crates/adapters/src/database/postgres/tx.rs",
+      "change": "PostgreSQL execution locks and validates the exact tenant/operation/key/hash/token claim before handler execution and completes the replay receipt in the same transaction as delta, audit and outbox writes before COMMIT."
+    },
+    {
+      "phase": "KF11",
+      "file": "crates/adapters/src/database/mysql/tx.rs",
+      "change": "MySQL execution performs the same claim lock/fence and same-transaction receipt completion; tenant execution uses the tenant-pool registry and tenant-local receipt relation."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-entities/src/runtime.rs",
+      "change": "Added update_if_version and tracked variant; pins the caller-supplied revision in the persistence update predicate and returns PRECONDITION_FAILED on compare-and-swap miss."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-http/src/cache.rs",
+      "change": "Added model/id/revision-bound strong version ETags and revision_from_if_match parser; original revision is preserved through idempotency fingerprinting so completed retries can replay before handler CAS."
+    },
+    {
+      "phase": "KF11",
+      "file": "platform/keel-registry/src/lib.rs",
+      "change": "Versioned binding metadata validates version_column against a bounded identifier grammar; require_if_match is restricted to PUT/PATCH/DELETE and requires a version column."
+    },
+    {
+      "phase": "KF11",
+      "file": "examples/app-appointments/src/lib.rs",
+      "change": "Appointment GET returns an explicit public field allowlist; conditional cancel takes the host-injected original revision and calls the atomic model CAS path; authored replay/stale-key tests."
+    },
+    {
+      "phase": "KF11",
+      "file": "automation/keel-codegen/src/openapi.rs",
+      "change": "OpenAPI documents versioned If-Match request grammar and ETag/304 response headers; CORS allows conditional request headers and exposes ETag."
+    },
+    {
+      "phase": "KF11",
+      "file": "docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md",
+      "change": "Updated with transaction-bound idempotency, token-fenced cleanup, version ETag/CAS route evidence, replay-before-binding limitation, exact validation results and remaining acceptance blockers."
+    },
+    {
+      "phase": "KF12",
+      "file": "platform/keel-adapter-kit/src/contract.rs",
+      "change": "Typed operation semantics and validation for consistency, ordering, durability, idempotency, cancellation, retry safety, failure modes and bounded retry budgets."
+    },
+    {
+      "phase": "KF12",
+      "file": "platform/keel-adapter-kit/src/lifecycle.rs",
+      "change": "Explicit serialized adapter lifecycle controller with per-stage deadlines; attempted startup, including failed/timeout start, must drain before close."
+    },
+    {
+      "phase": "KF12",
+      "file": "platform/keel-adapter-kit/src/resilience.rs",
+      "change": "Operation-aware retry policy, sliding-window retry budget, single half-open probe/epoch-fenced circuit breaker and fail-fast bulkhead primitives."
+    },
+    {
+      "phase": "KF12",
+      "file": "platform/keel-adapter-kit/src/credentials.rs",
+      "change": "Monotonic credential generations, readiness-before-swap, bounded overlap, use-time expiry/revocation and redacted lease diagnostics."
+    },
+    {
+      "phase": "KF12",
+      "file": "adapters/*/adapter.toml and conformance/schemas/capability-manifest.v2.schema.json",
+      "change": "All 14 adapters upgraded to strict schema-v2 operation contracts, lifecycle deadlines, resilience budgets and credential rotation policy."
+    },
+    {
+      "phase": "KF12",
+      "file": "conformance/kf12/adapter-capability-matrix.json",
+      "change": "Versioned source-declaration matrix; capabilities are labelled declared_capabilities and every unexecuted case/provider qualification remains NOT_RUN."
+    },
+    {
+      "phase": "KF12",
+      "file": "conformance/kf12/contract-fixtures.json and failure-mode-matrix.csv",
+      "change": "Added 12 provider-independent fixture definitions and 215 operation/failure-mode rows, all clearly marked NOT_RUN."
+    },
+    {
+      "phase": "KF12",
+      "file": "scripts/kf12_adapter_contract_guard.py",
+      "change": "28 source-contract checks now verify schema-v2 manifests, semantic retry safety, lifecycle, credential, matrix terminology and unexecuted fixture/failure inventory."
+    },
+    {
+      "phase": "KF13",
+      "file": "examples/keel-host-worker/src/job_handoff.rs",
+      "change": "Adds a versioned local job-intent outbox envelope, exact-topic PostgreSQL/MySQL/in-memory claim fencing, stable job UUID handoff, read-back reconciliation for ambiguous enqueue commits, and host-published jobs.intent_publisher service. At-least-once bridge only; no cross-store atomic transaction."
+    }
+  ],
+  "tests": {
+    "python_scripts_pytest": {
+      "command": "python -m pytest -q scripts/tests",
+      "result": "PASS",
+      "passed": 178,
+      "failed": 0,
+      "scope": "Python regression tests and source guards only; does not compile Rust or execute SQL/provider integrations."
+    },
+    "rust_native": {
+      "result": "NOT_RUN",
+      "reason": "cargo, rustc and rustfmt are unavailable; changed Rust source and authored Rust tests have not been compiled, executed or formatted."
+    },
+    "postgresql_live": {
+      "result": "NOT_RUN",
+      "reason": "No PostgreSQL client/server tooling available; migration syntax, install/rollback, roles, RLS and adversarial policy behavior are unverified."
+    },
+    "mysql_live": {
+      "result": "NOT_RUN",
+      "reason": "No MySQL client/server tooling available; migration syntax, account matching, grants, schema isolation and rollback are unverified."
+    },
+    "multi_process_chaos": {
+      "result": "NOT_RUN"
+    },
+    "kf10_static_guard": {
+      "command": "python scripts/kf10_tenant_guard.py --report target/kf12/kf10-guard.json",
+      "result": "PASS",
+      "passed": 80,
+      "failed": 0,
+      "scope": "Static source-contract assertions only; does not establish runtime tenant isolation or accept KF10."
+    },
+    "migration_inventory": {
+      "result": "PASS",
+      "registered_migrations": 45,
+      "mysql_dialect_pairs": 21,
+      "kf10_migration": "20261122000005_kf10_tenant_authority_isolation",
+      "checks": "All registered PostgreSQL up/down scripts exist; optional MySQL variants are paired; SQLx mirrors are byte-identical where present."
+    },
+    "kf11_static_guard": {
+      "command": "python scripts/kf11_ingress_guard.py --report target/kf12/kf11-guard.json",
+      "result": "PASS",
+      "passed": 26,
+      "failed": 0,
+      "scope": "Static source-contract assertions only; not native Rust, live HTTP, fuzz or database evidence."
+    },
+    "kf10_increment_10_guard": {
+      "command": "python3 scripts/kf10_increment_10_guard.py",
+      "result": "PASS",
+      "passed": 18,
+      "failed": 0,
+      "scope": "Static KF10.10 trusted-ingress/context-attestation guard only."
+    },
+    "mysql_tenant_relation_inventory": {
+      "command": "python3 scripts/kf10_mysql_relation_inventory.py",
+      "result": "PASS",
+      "registered_relations": 64,
+      "shipped": 12,
+      "requires_review": 52,
+      "scope": "Repository-derived migration inventory, not live MySQL schema qualification."
+    },
+    "python_compileall": {
+      "command": "python -m compileall -q scripts",
+      "result": "PASS"
+    },
+    "kf11_tenant_migration_checksum": {
+      "file": "database/tenant-migrations-mysql/0003_kf11_idempotency.sql",
+      "sha256": "049d852f1c115d3cd71f7b03bcf3a6913abc0797e928e48717cdd9ae8c6c98b8",
+      "result": "PASS",
+      "scope": "Local file digest matches tenant-migration manifest entry; not proof migration executes on MySQL."
+    },
+    "kf12_static_guard": {
+      "command": "python3 scripts/kf12_adapter_contract_guard.py --write-evidence --report target/kf12/adapter-contract-guard.json",
+      "result": "PASS",
+      "passed": 28,
+      "failed": 0,
+      "scope": "Static source/manifest/evidence assertions only; does not prove Rust compilation or provider execution.",
+      "report": "conformance/kf12/static-guard-report.json"
+    },
+    "kf12_schema_validation": {
+      "result": "PASS",
+      "validated_manifests": 14,
+      "schema": "conformance/schemas/capability-manifest.v2.schema.json",
+      "scope": "Draft 2020-12 schema validation of parsed adapter.toml manifests; not provider runtime evidence."
+    },
+    "kf12_contract_inventory": {
+      "result": "PASS",
+      "operation_entries": 54,
+      "named_operations": 40,
+      "shared_fixtures": 12,
+      "failure_mode_rows": 215,
+      "qualification": "NOT_RUN",
+      "scope": "Source-derived inventory only; no fixture/provider execution is claimed."
+    }
+  },
+  "blockers": [
+    {
+      "id": "KF00_WORKSPACE_BUILD_CRATE_MISSING",
+      "severity": "CRITICAL",
+      "detail": "crates/build is named as workspace member and local dependency but directory is absent; Cargo.lock contains orphan package."
+    },
+    {
+      "id": "KF00_NATIVE_TOOLCHAIN_UNAVAILABLE",
+      "severity": "CRITICAL",
+      "detail": "Rust 1.92.0 native qualification unavailable."
+    },
+    {
+      "id": "KF06_NOT_ACCEPTED_BLOCKED",
+      "severity": "CRITICAL",
+      "detail": "PostgreSQL/MySQL recovery commit stores not implemented; required workflow host services not wired; cross-adapter fixtures and CONT-06 evidence open."
+    },
+    {
+      "id": "NO_GIT_METADATA",
+      "severity": "HIGH",
+      "detail": "Uploaded source archive has no .git metadata; exact commit ancestry cannot be established."
+    },
+    {
+      "id": "KF08_RUST_QUALIFICATION_UNAVAILABLE",
+      "severity": "CRITICAL",
+      "detail": "Rust 1.92.0 cargo/rustc/rustfmt are absent; newly changed Rust code is uncompiled and unformatted by rustfmt in this execution environment."
+    },
+    {
+      "id": "KF08_LIVE_DATABASE_QUALIFICATION_UNAVAILABLE",
+      "severity": "CRITICAL",
+      "detail": "No PostgreSQL/MySQL server/tooling is available; clean install, upgrade, rollback, restricted-role RLS, transaction races, query plans and lock behavior are unverified."
+    },
+    {
+      "id": "KF08_MYSQL_NON_INSTANT_DDL_UNSUPPORTED",
+      "severity": "CRITICAL",
+      "detail": "Unsafe shadow-copy path is disabled. Only the narrow ALGORITHM=INSTANT ADD COLUMN form is allowed; non-INSTANT ALTER migrations fail closed until an explicitly qualified blocking-maintenance or write-capture protocol exists."
+    },
+    {
+      "id": "KF08_ORM_UNIT_OF_WORK_PARTIAL",
+      "severity": "HIGH",
+      "detail": "Adapter-specific transaction sessions exist, but ModelRuntime/create_many, hooks, audit and outbox are not yet unified under a general cross-adapter unit-of-work contract."
+    },
+    {
+      "id": "KF08_MYSQL_QUERY_DEADLINE_PARTIAL",
+      "severity": "HIGH",
+      "detail": "MySQL SELECT max_execution_time and lock-wait timeout are bounded, but general DML/DDL cancellation/deadline enforcement is not implemented."
+    },
+    {
+      "id": "KF08_MIGRATION_PROVENANCE_PARTIAL",
+      "severity": "HIGH",
+      "detail": "SHA-256 per dialect pair, SQLx SHA-384 adoption and MySQL attempt records exist; manifest dependency/version constraints, signed actor/build provenance, backup/restore and deterministic operator reconciliation remain incomplete."
+    },
+    {
+      "id": "KF08_ADAPTER_TESTS_NOT_EXECUTED",
+      "severity": "CRITICAL",
+      "detail": "PostgreSQL/MySQL shared ModelStore and transaction concurrency integration lane has been authored but not compiled or executed."
+    },
+    {
+      "id": "KF10_LIFECYCLE_PERSISTENCE_NOT_WIRED",
+      "severity": "CRITICAL",
+      "detail": "TenantLifecycleService still uses process-local storage. Lifecycle records/events/idempotency DDL is not wired to one atomic durable repository transaction or crash recovery."
+    },
+    {
+      "id": "KF10_SUPPORT_ELEVATION_PERSISTENCE_NOT_WIRED",
+      "severity": "CRITICAL",
+      "detail": "Elevation issuance/lookup/revocation remains process-local; SQL revocation columns and append-only events are not authoritative at runtime."
+    },
+    {
+      "id": "KF10_MYSQL_TENANT_SURFACE_INCOMPLETE",
+      "severity": "CRITICAL",
+      "detail": "Dedicated MySQL pool enforcement currently covers the execution backend path, not every MySql*Store, worker, cache, event, storage, search, replica and administrative route."
+    },
+    {
+      "id": "KF10_RESOURCE_THREAT_MATRIX_INCOMPLETE",
+      "severity": "HIGH",
+      "detail": "Complete tenant-owned resource inventory and positive/negative integration tests for every provider and HTTP/queue/tool/admin boundary remain open."
+    },
+    {
+      "id": "KF10_QUARANTINE_RELEASE_NOT_IMPLEMENTED",
+      "severity": "HIGH",
+      "detail": "Quarantine is fail-closed and cannot be cleared through ordinary state transitions; independently approved durable release workflow remains unimplemented."
+    },
+    {
+      "id": "KF11_NATIVE_AND_LIVE_HTTP_QUALIFICATION_NOT_RUN",
+      "severity": "CRITICAL",
+      "detail": "Rust compile/tests/formatting/Clippy, reverse-proxy HTTP tests and fuzz/property campaigns were not run because the Rust toolchain and live test infrastructure are unavailable."
+    },
+    {
+      "id": "KF11_REPLAY_PRECEDES_BINDING_RESOLUTION",
+      "severity": "CRITICAL",
+      "detail": "Graph route binding resolution still occurs before the Engine idempotency replay gate. A retry whose resource no longer resolves (for example, hard deletion) can return 404 before a completed receipt is consulted. The appointment cancellation example retains its row and does not prove this case."
+    },
+    {
+      "id": "KF11_IF_MATCH_ROUTE_COVERAGE_INCOMPLETE",
+      "severity": "HIGH",
+      "detail": "The versioned appointment cancellation path is wired from strong revision ETag through If-Match to ModelRuntime update_if_version CAS. Other versioned mutation handlers have not yet had a complete route-by-route proof that they consume the injected revision and use atomic persistence predicates."
+    },
+    {
+      "id": "KF11_RESPONSE_DTO_AUDIT_INCOMPLETE",
+      "severity": "HIGH",
+      "detail": "The appointment show route now uses an explicit public response allowlist, but the full public handler surface has not been audited for internal-field/secret exposure, unbounded collections or response-schema compatibility."
+    },
+    {
+      "id": "KF11_NATIVE_AND_LIVE_QUALIFICATION_NOT_RUN",
+      "severity": "CRITICAL",
+      "detail": "Rust 1.92.0 compile/tests/formatting/Clippy, live PostgreSQL/MySQL migrations and concurrency/fault injection, mounted HTTP/1.1/HTTP/2 proxy tests and parser fuzz/property campaigns were not run. Toolchain and live infrastructure are unavailable."
+    },
+    {
+      "id": "KF11_KF10_PREDECESSOR_NOT_ACCEPTED",
+      "severity": "CRITICAL",
+      "detail": "KF10 remains NOT_ACCEPTED. Durable tenant lifecycle/elevation persistence, complete MySQL tenant data-plane isolation and live authority verification remain predecessor blockers; 52 of 64 MySQL tenant relations still require review."
+    },
+    {
+      "id": "KF12_RUST_NATIVE_QUALIFICATION_NOT_RUN",
+      "severity": "CRITICAL",
+      "detail": "Rust 1.92.0 formatting, cargo metadata/check, tests, Clippy and doc tests have not run; this environment lacks the Rust toolchain and the workspace references missing crates/build."
+    },
+    {
+      "id": "KF12_PROVIDER_CONFORMANCE_NOT_RUN",
+      "severity": "CRITICAL",
+      "detail": "All 14 adapter manifests declare v2 contracts, but the shared provider-independent fixture suite and provider-specific deviation tests have not executed."
+    },
+    {
+      "id": "KF12_FAILURE_MODE_MATRIX_NOT_RUN",
+      "severity": "HIGH",
+      "detail": "215 operation/failure-mode inventory rows are source-derived and NOT_RUN; outage, throttling, partial response, timeout, TLS, credential expiry, connection reset and unknown-outcome tests need live/hermetic providers."
+    },
+    {
+      "id": "KF12_ADAPTER_RUNTIME_WIRING_INCOMPLETE",
+      "severity": "HIGH",
+      "detail": "Lifecycle, retry, breaker, bulkhead and credential generation primitives are not wired through every concrete adapter and host supervisor."
+    },
+    {
+      "id": "KF12_CREDENTIAL_POOL_ROTATION_NOT_QUALIFIED",
+      "severity": "HIGH",
+      "detail": "Credential generation leases do not yet prove SecretProvider event ingestion, provider credential revocation, live pool/client replacement, overlap draining or rollback for each adapter."
+    },
+    {
+      "id": "KF12_SHUTDOWN_UNDER_LOAD_NOT_RUN",
+      "severity": "CRITICAL",
+      "detail": "No live shutdown-under-load test proves accepted work drains within budgets and durable outbox/queue intent is not dropped."
+    },
+    {
+      "id": "KF12_RETRY_BUDGET_IS_PROCESS_LOCAL",
+      "severity": "HIGH",
+      "detail": "The current sliding-window retry budget is process-local; multi-replica deployments need distributed coordination or a documented and measured per-replica retry envelope."
+    }
+  ],
+  "limitations": [
+    "KF14 local single-flight cache is process-local, not durable or cross-process safe.",
+    "No claim that any KF07-KF20 phase is complete.",
+    "Rust source modifications have not been compiled or executed.",
+    "KF08 remains NOT_ACCEPTED: static source guards do not validate Rust types, SQL syntax or database behavior.",
+    "MySQL online schema change is intentionally fail-closed for non-INSTANT DDL; this is safe refusal, not completed online migration support.",
+    "Transaction-bound ORM sessions are adapter-specific; cross-adapter ORM unit-of-work integration with runtime hooks/audit/outbox is still open.",
+    "Migration ledger provenance, dependency constraints and restore/repair operations remain incomplete.",
+    "KF10 is an implementation candidate, not an accepted or production-qualified phase.",
+    "PostgreSQL tenant GUC is transaction-local consistency metadata; identity derives from the login principal map. Live role/RLS verification remains outstanding.",
+    "MySQL dedicated schema/principal registry is not yet enforced by all tenant-facing persistence and infrastructure ports.",
+    "Tenant lifecycle and support-elevation runtimes remain process-local despite the presence of lifecycle/audit schema foundations.",
+    "Quarantine release intentionally fails closed until a separately approved durable release workflow exists.",
+    "The MySQL principal check rejects wildcard matched hosts in source code, but exact-host behavior has not been live-tested.",
+    "The graph multipart path buffers up to the host 1 MiB request body ceiling before multipart parsing; the configured multipart utility aggregate ceiling is not a live 64 MiB public endpoint allowance.",
+    "The public tenant upload route is fail-closed until a verified tenant storage capability and durable quota accounting are wired.",
+    "KF11 remains NOT_ACCEPTED: source/static evidence does not establish Rust type correctness, SQL execution or HTTP wire behavior.",
+    "SQL idempotency receipt completion is transactional with domain/audit/outbox writes only for effects performed inside those SQL transactions; arbitrary external side effects require transactional outbox and downstream idempotency.",
+    "Graph model binding resolution runs before the Engine replay gate; hard-deleted or unresolvable resources may fail before a completed idempotency replay is consulted.",
+    "Only the appointment cancellation path currently demonstrates version ETag \u2192 If-Match \u2192 original revision propagation \u2192 atomic model CAS. Other versioned mutation routes require audit.",
+    "The appointment show route has an explicit response allowlist; a complete legacy route response DTO and secret-exclusion audit is still open.",
+    "KF12 matrix represents manifest capability claims only; declared_capabilities are not provider conformance results.",
+    "KF12 retry budget is process-local and may multiply across replicas without shared coordination or an explicitly accepted per-replica policy.",
+    "KF12 lifecycle, retry, breaker, bulkhead and credential primitives have not been integrated into every concrete adapter/host composition.",
+    "KF12 credential generation registry does not itself fetch secrets, swap provider pools, revoke remote credentials or drain existing connections.",
+    "KF12 shared contract fixtures, provider failure matrix and shutdown-under-load suite are authored but NOT_RUN.",
+    "KF12 remains NOT_ACCEPTED; KF10 and KF11 predecessor phases also remain NOT_ACCEPTED."
+  ],
+  "repository_integrity_audit": {
+    "status": "BLOCKED",
+    "workspace_members": 79,
+    "parsed_manifests": 99,
+    "blockers": [
+      "Missing workspace member crates/build/Cargo.toml",
+      "Missing workspace path dependency crates/build from root Cargo.toml",
+      "Missing workspace path dependency ../../crates/build from examples/multi-tenant-saas/Cargo.toml",
+      "Orphan local Cargo.lock package build@0.1.0"
+    ],
+    "warnings": [
+      "No Git metadata; commit-bound evidence unavailable.",
+      "cargo unavailable.",
+      "rustc unavailable."
+    ]
+  },
+  "phase_reports": {
+    "KF10": {
+      "status": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+      "contract": "KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md#kf10",
+      "report": "docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md",
+      "static_guard_report": "docs/engineering/KF10_STATIC_GUARD_REPORT.json",
+      "static_guard": "80/80",
+      "python_suite": "172/172",
+      "acceptance_blockers": [
+        "durable lifecycle service/repository and atomic state+event+idempotency transactions",
+        "durable support-elevation issue/resolve/revoke enforcement and approval workflow",
+        "MySQL tenant registry enforced by all persistence and infrastructure ports",
+        "resource inventory and adversarial cross-surface tests",
+        "native Rust compilation/tests/Clippy/rustfmt",
+        "live PostgreSQL and MySQL migration, role, policy, pooling and rollback qualification",
+        "predecessor KF09/KF06 baseline remains not accepted"
+      ]
+    },
+    "KF11": {
+      "status": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+      "contract": "KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md#kf11",
+      "report": "docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md",
+      "static_guard_report": "docs/engineering/KF11_STATIC_GUARD_REPORT.json",
+      "static_guard": "26/26",
+      "python_suite": "84/84",
+      "acceptance_blockers": [
+        "native Rust 1.92.0 formatting, metadata/check, tests, Clippy and doc tests not run; workspace has a missing crates/build member/path dependency",
+        "live PostgreSQL/MySQL clean install, upgrade, rollback, RLS/tenant-schema, multi-replica idempotency race and crash/lost-ack qualification not run",
+        "graph binding resolution precedes the Engine idempotency replay gate; hard-deleted/unresolvable resources may fail before replay",
+        "only the appointment mutation has a demonstrated If-Match-to-database-CAS path; all versioned mutation routes need audit and coverage",
+        "complete response DTO/secret-exclusion and OpenAPI compatibility audit across public routes remains open",
+        "HTTP/1.1 and HTTP/2 reverse-proxy framing/request-smuggling/deadline tests and fuzz/property tests not run",
+        "KF10 remains NOT_ACCEPTED; tenant lifecycle/elevation persistence and full MySQL tenant surface (52/64 relations require review) remain predecessor blockers",
+        "non-database external effects must use transactional outbox/downstream idempotency; no general exactly-once external side-effect guarantee"
+      ],
+      "tenant_guard": "80/80",
+      "kf10_increment_10_guard": "18/18",
+      "mysql_tenant_relation_inventory": "64 total; 12 shipped; 52 require review"
+    },
+    "KF12": {
+      "status": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+      "contract": "KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md#kf12",
+      "report": "docs/engineering/KF12_INFRASTRUCTURE_CAPABILITY_CONTRACTS.md",
+      "static_guard_report": "conformance/kf12/static-guard-report.json",
+      "static_guard": "39/39",
+      "schema_validation": "14/14",
+      "adapter_count": 14,
+      "operation_contracts": "54 total; 14 default + 40 named",
+      "shared_contract_fixtures": "21 authored; NOT_RUN",
+      "failure_mode_matrix": "215 rows; all NOT_RUN",
+      "python_suite": "181/181",
+      "acceptance_blockers": [
+        "Rust 1.92.0 formatting, metadata/check, tests, Clippy and doc tests not run; workspace references missing crates/build and toolchain is unavailable",
+        "21 shared provider-independent fixtures are authored but not executed against concrete adapters",
+        "live provider conformance and outage/throttling/partial-response/timeout/TLS/expired-credential/connection-reset matrix not run",
+        "atomic admission/drain/close is implemented at the shared runtime boundary; concrete provider factories and host-worker registry still need wiring",
+        "retry budget is process-local and cluster-wide retry capacity/metrics/caller-deadline behavior need operational qualification",
+        "credential generation primitive is not wired into every SecretProvider-backed client/pool refresh and remote revocation path",
+        "provider shutdown-under-load and durable-intent preservation are not tested",
+        "KF10 and KF11 predecessor phases remain NOT_ACCEPTED"
+      ],
+      "managed_runtime_rust_tests": "13 authored; NOT_RUN",
+      "runtime_policy_review": "Ambiguous outcome reconciliation precedes retryability, attempt ceiling and retry-budget exhaustion; atomic admission leases close the Ready/drain race; drain/close wait for accepted operations. Two Rust concurrency tests authored but NOT_RUN."
+    }
+  },
+  "current_phase_evidence": {
+    "phase": "KF13",
+    "disposition": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
+    "source_guard": "18/18 PASS; source-static only",
+    "python_regression": "94/94 PASS",
+    "rust_tests_authored": 7,
+    "native_rust": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "database_integration": "NOT_RUN",
+    "multi_process_crash_recovery": "NOT_RUN",
+    "known_gaps": [
+      "WorkflowRecoveryOperationCommitStore has no PostgreSQL/MySQL implementation in the opened source archive.",
+      "Scheduler remains memory-backed and still enqueues directly into JobStore.",
+      "No existing business producer has been migrated to jobs.intent_publisher.",
+      "Durable inbox/aggregate sequence, durable schedule occurrence store, workflow checkpoint/versioning, full saga ledger and all required supervised loops remain incomplete or unqualified.",
+      "KF10/KF11 predecessors remain NOT_ACCEPTED; crates/build is missing; cargo/rustc/rustfmt unavailable.",
+      "The secondary adapters::messaging::InMemoryOutboxStore now isolates the local topic too, but its two Rust regressions are authored and not natively executed."
+    ]
+  }
+}

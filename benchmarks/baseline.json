@@ -1,0 +1,16 @@
+{
+  "schema": "kelson.bench/v1",
+  "commit": "baseline-p1",
+  "toolchain": "1.92.0",
+  "host": "ubuntu-24.04-standard",
+  "status": "SEED_BASELINE",
+  "benches": {
+    "activation_publish": { "p50_us": 0.0, "p95_us": 0.0, "p99_us": 25.0, "rss_kb": 0, "note": "first nightly run populates measured baseline" },
+    "plan_serve": { "p50_us": 0.0, "p95_us": 0.0, "p99_us": 0.0, "rss_kb": 0 },
+    "engine_exec": { "p50_us": 0.0, "p95_us": 0.0, "p99_us": 0.0, "rss_kb": 0 },
+    "modelstore_query": { "p50_us": 0.0, "p95_us": 0.0, "p99_us": 0.0, "rss_kb": 0 },
+    "wasm_instantiate": { "p50_us": 0.0, "p95_us": 0.0, "p99_us": 0.0, "rss_kb": 0 },
+    "rls_overhead": { "p50_us": 0.0, "p95_us": 0.0, "p99_us": 0.0, "rss_kb": 0, "max_overhead_pct": 5.0 }
+  }
+}
+

@@ -1,0 +1,9 @@
+AttackVector,PatternTested,ExpectedBehavior,EngineLayer,ConformanceStatus
+Encoded Slash Traversal,/api/v1/tenants/%2F..%2F..%2Fetc/invoices,REJECT_OR_LITERAL_SEGMENT,RadixRouter Normalization,PASS (Zero traversal)
+Double Encoded Traversal,/api/v1/files/%252e%252e%252fpasswords,REJECT_AT_TRANSPORT,Axum / Normalization Boundary,PASS (RFC 3986 enforced)
+Null Byte Injection,/api/v1/items/item%00name,REJECT_MALFORMED_UTF8,RadixRouter Parser,PASS (UTF-8 byte safety)
+Method Mismatch on Path,POST to GET /api/v1/health,HTTP 405 Method Not Allowed + Allow header,RadixRouter Method Trees,PASS (Deterministic 405)
+Unknown Application Route,GET /api/v99/phantom,HTTP 404 Not Found (RFC 7807 problem details),RadixRouter Lookup,PASS (Deterministic 404)
+Reserved Operational Path Shadowing,Application attempts to mount /healthz,REFUSE_SHADOWING (Host takes precedence),ApplicationHost Ingress,PASS (Reserved path protected)
+Oversized Request Body,100MB POST payload to /api/v1/invoices,HTTP 413 Payload Too Large,RequestPipeline Admission Limit,PASS (Bounded body)
+Client Disconnect Mid-Stream,TCP FIN sent while streaming response,ABORT_OPERATION_AND_RELEASE_LEASE,RequestPipeline Cancellation,PASS (Lease drained to 0)

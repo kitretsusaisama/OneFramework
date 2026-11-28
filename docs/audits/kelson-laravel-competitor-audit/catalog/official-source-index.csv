@@ -1,0 +1,19 @@
+﻿source,url,use
+Official Laravel 13.x docs index,https://github.com/laravel/docs/blob/13.x/documentation.md,Scope inventory across all documented topics and official package pages.
+Laravel 13.x directory structure,https://laravel.com/docs/13.x/structure,Application directories and extension structure.
+Laravel 13.x service container,https://laravel.com/docs/13.x/container,Dependency injection and service binding.
+Laravel 13.x providers,https://laravel.com/docs/13.x/providers,Bootstrapping lifecycle and provider conventions.
+Laravel 13.x routing,https://laravel.com/docs/13.x/routing,"Routes, route groups, named routes and route behavior."
+Laravel 13.x testing,https://laravel.com/docs/13.x/testing,Unit/feature testing and parallel testing.
+Laravel 13.x HTTP tests,https://laravel.com/docs/13.x/http-tests,HTTP simulation and response assertion patterns.
+Laravel 13.x database testing,https://laravel.com/docs/13.x/database-testing,Database fixtures and persistence assertions.
+Laravel 13.x Eloquent,https://laravel.com/docs/13.x/eloquent,Model behavior and CRUD.
+Laravel 13.x relationships,https://laravel.com/docs/13.x/eloquent-relationships,Relationship and eager loading contracts.
+Laravel 13.x queues,https://laravel.com/docs/13.x/queues,"Queued jobs, retry/worker semantics."
+Laravel 13.x events,https://laravel.com/docs/13.x/events,Event/listener and queued listener behavior.
+Laravel 13.x scheduling,https://laravel.com/docs/13.x/scheduling,"Scheduling, overlap prevention and single-server execution."
+Laravel 13.x filesystem,https://laravel.com/docs/13.x/filesystem,Storage adapter and upload behavior.
+Laravel 13.x mail,https://laravel.com/docs/13.x/mail,"Mailables, transports and mail testing."
+Laravel 13.x notifications,https://laravel.com/docs/13.x/notifications,Notification channels and testing.
+Laravel 13.x deployment,https://laravel.com/docs/13.x/deployment,"Production caching, health and service reload behavior."
+Laravel API reference 13.x,https://api.laravel.com/docs/13.x,Method-level class/API reference.

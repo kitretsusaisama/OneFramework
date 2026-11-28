@@ -1,0 +1,7 @@
+schema = "keel.application/v1"
+required_top_keys = ["schema", "application", "capabilities", "adapters", "security"]
+allowed_top_keys = ["schema", "application", "capabilities", "domain_packs", "adapters", "security", "runtime", "secret_references", "deployment", "extensions"]
+profiles = ["starter", "saas", "business", "enterprise"]
+capabilities = ["http", "validation", "persistence", "migrations", "identity", "tenancy", "authorization", "sessions", "audit", "limits", "workflow", "policy", "documents"]
+tenant_isolation = ["database-rls-and-application-scope", "query-scope-only"]
+

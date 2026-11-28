@@ -1,0 +1,21 @@
+-- MNC-017 (set-symmetry twin): the PostgreSQL set carries
+-- migrations/20261024000002_rls_deny_unset_tenant.sql, which rewrote the RLS
+-- policies so an UNSET tenant GUC matches NOTHING (MNC-010/S0: the final
+-- containment barrier must not vanish exactly when the application
+-- misbehaves). The MySQL set had no twin, so the two single sets were
+-- asymmetric by one version prefix each way and parity could not be a
+-- machine check.
+--
+-- MySQL has no row-level security, so there is no policy to rewrite: the
+-- same guarantee on this engine is code, not DDL -- every tenant-scoped port
+-- binds `tenant_id = ?` explicitly in the statement itself (see the scoped
+-- job port) so an unset scope is a failed bind, never a wildcard scan, and
+-- the generated-column family in 20260819000001_foundation.sql mirrors the
+-- tenant key into each tenant-scoped row. An ALTER here would fake a
+-- guarantee the server does not enforce, so this file deliberately applies
+-- no DDL.
+--
+-- It exists so both single sets carry the same version prefix (MNC-017
+-- parity is a machine check), and `SELECT 1` keeps it a valid, checksummed,
+-- no-op statement in every MySQL deployment's migration history.
+SELECT 1;

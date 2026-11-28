@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "failed": 0,
+    "passed": 27,
+    "results": {
+      "adapter_bridge_is_feature_gated": true,
+      "backlog_records_job_bridge_and_runtime_gates": true,
+      "canonical_wakeup_payload_is_exported": true,
+      "claim_loss_cancels_dispatch_and_owned_tasks": true,
+      "durable_job_uses_authoritative_due_time_and_tenant_scope": true,
+      "enqueue_duplicate_is_content_checked": true,
+      "host_lifecycle_is_composed_in_cont_04_03": true,
+      "in_memory_claim_filters_queue_during_selection_and_sweeps": true,
+      "in_memory_duplicate_and_queue_sweep_regressions_exist": true,
+      "in_memory_enqueue_enforces_primary_key": true,
+      "inbox_handoff_and_repump_are_completed_by_cont_04_03": true,
+      "invalid_job_payload_is_quarantined_with_fenced_kill": true,
+      "job_completion_and_retry_are_claim_fenced": true,
+      "job_identity_is_stable_and_scope_qualified": true,
+      "job_identity_tests_cover_scope_and_validation": true,
+      "mysql_claim_and_housekeeping_are_queue_scoped": true,
+      "mysql_index_migration_matches_pair": true,
+      "payload_has_explicit_versioned_schema": true,
+      "payload_rejects_unknown_schema_fields": true,
+      "payload_validates_scope_event_instance_and_delay": true,
+      "postgres_claim_and_housekeeping_are_queue_scoped": true,
+      "postgres_index_migration_matches_pair": true,
+      "queue_claim_port_fails_closed_by_default": true,
+      "queue_index_migration_is_registered_and_reversible": true,
+      "worker_and_dispatcher_share_exact_worker_identity": true,
+      "worker_heartbeat_uses_claim_generation_and_owner": true,
+      "workflow_worker_claims_only_the_workflow_queue": true
+    },
+    "total": 27
+  },
+  "increment": "CONT-04-02",
+  "phase": "KF06",
+  "runtime_gates": {
+    "kf04_inbox_handoff_and_wakeup_repump": "SOURCE_IMPLEMENTED_CONT_04_03_RUNTIME_NOT_RUN",
+    "multi_worker_claim_renew_complete": "NOT_RUN",
+    "mysql_job_claim": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "postgresql_job_claim": "NOT_RUN_ENDPOINT_UNAVAILABLE",
+    "rust_build": "NOT_RUN_TOOLCHAIN_UNAVAILABLE",
+    "rustfmt_clippy_tokio": "NOT_RUN_TOOLCHAIN_UNAVAILABLE"
+  },
+  "status": "SOURCE_CONFORMANCE_ONLY"
+}

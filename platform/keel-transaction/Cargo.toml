@@ -1,0 +1,22 @@
+[package]
+name = "keel-transaction"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson execution contracts: transaction options/isolation, Tx ports, advisory + FOR UPDATE lock helpers (SQL lives in data/postgres)."
+
+[lib]
+name = "keel_transaction"
+
+[dependencies]
+keel-foundation = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

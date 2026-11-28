@@ -1,0 +1,55 @@
+[package]
+name = "keel-host-worker"
+description = "Kelson worker host: durable job runner (claim loop, handlers, outbox pump)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[[bin]]
+name = "kelson-worker"
+path = "src/main.rs"
+
+[dependencies]
+# ADR 0051 collapsed the adapter packages into `crates/adapters`. Cargo forbids
+# one crate depending on the same package under several aliases, so the
+# pre-collapse `keel-cache-redis`, `keel-cache-memory`, `keel-mail-smtp`,
+# `keel-storage-local`, `keel-postgres` and `keel-mysql` aliases are replaced by
+# one `adapters` dependency.
+#
+# The feature set is what THIS crate's source resolves to today: the Postgres and
+# MySQL adapter modules under `adapters::database::*`. `redis` is deliberately
+# not enabled, because the ADR 0051 collapse deleted the Redis cache / Redis
+# job-store / SMTP mail / local-disk adapters without re-homing them into
+# `crates/adapters`, so no symbol behind that feature exists (see the
+# `keel_cache_redis::`, `keel_mail_smtp::` and `keel_storage_local::` call sites
+# that still name the retired crates). When those adapters land, add `redis` here
+# and repoint those call sites.
+adapters = { workspace = true, features = ["postgres", "mysql"] }
+keel-caching = { workspace = true }
+keel-foundation = { workspace = true }
+keel-contracts = { workspace = true }
+keel-config = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-jobs = { workspace = true }
+keel-event = { workspace = true }
+keel-notifications = { workspace = true }
+keel-storage = { workspace = true }
+keel-scheduling = { workspace = true }
+keel-observability = { workspace = true }
+keel-runtime-data-plane = { workspace = true }
+platform-services = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+DROP TRIGGER IF EXISTS trg_kf06_workflow_definitions_no_update;
+DROP TRIGGER IF EXISTS trg_kf06_workflow_definitions_no_delete;
+DROP TRIGGER IF EXISTS trg_kf06_workflow_events_no_update;
+DROP TRIGGER IF EXISTS trg_kf06_workflow_events_no_delete;
+DROP TABLE IF EXISTS platform_workflow_timers;
+DROP TABLE IF EXISTS platform_workflow_approvals;
+DROP TABLE IF EXISTS platform_workflow_approval_gates;
+DROP TABLE IF EXISTS platform_workflow_compensations;
+DROP TABLE IF EXISTS platform_workflow_checkpoints;
+DROP TABLE IF EXISTS platform_workflow_step_attempts;
+DROP TABLE IF EXISTS platform_workflow_execution_leases;
+DROP TABLE IF EXISTS platform_workflow_wakeups;
+DROP TABLE IF EXISTS platform_workflow_events;
+DROP TABLE IF EXISTS platform_workflow_instances;
+DROP TABLE IF EXISTS platform_workflow_definitions;

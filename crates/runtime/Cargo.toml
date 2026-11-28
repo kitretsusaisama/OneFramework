@@ -1,0 +1,46 @@
+[package]
+name = "runtime"
+description = "Kelson runtime engine: request, job, component, and generation execution."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[lib]
+name = "runtime"
+
+[features]
+default = []
+# Live HTTP ingress bridge. Keeps the default engine free of axum so Wasm
+# guests and embedded consumers do not pull a web server.
+http = ["dep:axum", "tokio/net"]
+
+[dependencies]
+kernel = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+wasmtime = { workspace = true }
+axum = { workspace = true, optional = true }
+
+[dev-dependencies]
+application = { workspace = true }
+reqwest = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[[example]]
+name = "serving_demo"
+required-features = ["http"]
+
+[lints]
+workspace = true
+

@@ -1,0 +1,635 @@
+//! Live serving plane: one generation pin per request (KDEF Wave 3 / B4).
+//!
+//! This is the ingress authority that connects the engine's generation
+//! machinery to real request execution. A request acquires exactly one
+//! [`GenerationLease`] at entry and resolves its route, authorization policy,
+//! configuration and feature flags through that same pin. A hot activation
+//! publishes a new generation; new requests pin the new behaviour while
+//! in-flight requests complete on the generation they started on (K-001).
+//!
+//! The plane fails closed: a generation without resolved behaviour, an
+//! unroutable path, or a missing capability all reject rather than degrade.
+
+pub mod port;
+
+mod context;
+
+#[cfg(feature = "http")]
+pub mod http;
+
+pub use context::ServingContext;
+pub use port::ServingActivation;
+
+use crate::engine::RuntimeInvocationContext;
+use crate::generation::{Generation, GenerationLease, GenerationRegistry};
+use kernel::identity::GenerationId;
+use kernel::cancellation::CancellationToken;
+use kernel::error::AppError;
+use kernel::identity::{CorrelationId, ExecutionId, PrincipalId, TenantId};
+use kernel::limits::ResourceBudget;
+use kernel::{Deadline, MonotonicInstant};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
+use std::time::{Duration, Instant, SystemTime};
+
+/// A principal whose identity and capabilities were verified upstream.
+///
+/// The serving plane never derives tenancy from an untrusted request field;
+/// the resolver that builds this value is responsible for authentication and
+/// membership verification (AGENTS.md §7).
+#[derive(Debug, Clone)]
+pub struct VerifiedPrincipal {
+    pub tenant_id: TenantId,
+    pub principal_id: PrincipalId,
+    pub capabilities: BTreeSet<String>,
+}
+
+impl VerifiedPrincipal {
+    pub fn new(tenant_id: TenantId, principal_id: PrincipalId) -> Self {
+        Self {
+            tenant_id,
+            principal_id,
+            capabilities: BTreeSet::new(),
+        }
+    }
+
+    pub fn with_capability(mut self, capability: impl Into<String>) -> Self {
+        self.capabilities.insert(capability.into());
+        self
+    }
+
+    pub fn has(&self, capability: &str) -> bool {
+        self.capabilities.contains(capability)
+    }
+
+    pub fn execution_context(&self) -> RuntimeInvocationContext {
+        RuntimeInvocationContext::new(self.tenant_id, self.principal_id)
+    }
+}
+
+/// Inbound request after transport parsing, before route resolution.
+#[derive(Debug, Clone)]
+pub struct ServingRequest {
+    pub method: String,
+    pub path: String,
+    pub params: BTreeMap<String, String>,
+    pub query: BTreeMap<String, String>,
+    pub body: Value,
+    pub principal: Option<VerifiedPrincipal>,
+    pub accepts_html: bool,
+}
+
+impl ServingRequest {
+    pub fn param(&self, key: &str) -> Option<&str> {
+        self.params.get(key).map(String::as_str)
+    }
+
+    pub fn principal(&self) -> Result<&VerifiedPrincipal, AppError> {
+        self.principal
+            .as_ref()
+            .ok_or_else(|| AppError::unauthorized("Authentication required"))
+    }
+}
+
+/// Rendered response body. Presentation choice lives at the serving edge.
+#[derive(Debug, Clone)]
+pub enum ResponseBody {
+    Json(Value),
+    Html(String),
+    Redirect(String),
+    Empty,
+}
+
+/// A response bound to the generation that produced it.
+#[derive(Debug, Clone)]
+pub struct ServingResponse {
+    pub status: u16,
+    pub body: ResponseBody,
+    pub generation: u64,
+    pub correlation_id: Option<CorrelationId>,
+}
+
+impl ServingResponse {
+    pub fn json(value: Value) -> Self {
+        Self {
+            status: 200,
+            body: ResponseBody::Json(value),
+            generation: 0,
+            correlation_id: None,
+        }
+    }
+
+    pub fn html(markup: impl Into<String>) -> Self {
+        Self {
+            status: 200,
+            body: ResponseBody::Html(markup.into()),
+            generation: 0,
+            correlation_id: None,
+        }
+    }
+
+    pub fn redirect(location: impl Into<String>) -> Self {
+        Self {
+            status: 302,
+            body: ResponseBody::Redirect(location.into()),
+            generation: 0,
+            correlation_id: None,
+        }
+    }
+
+    pub fn with_status(mut self, status: u16) -> Self {
+        self.status = status;
+        self
+    }
+}
+
+pub type ServingFuture = Pin<Box<dyn Future<Output = Result<ServingResponse, AppError>> + Send>>;
+/// A controller. It receives the request, the pinned lease (so every behaviour
+/// read goes through the same generation), and the explicit per-request
+/// [`ServingContext`] carrying identity, tenancy, capabilities, deadline,
+/// cancellation and budget.
+pub type ServingHandler =
+    Arc<dyn Fn(ServingRequest, Arc<GenerationLease>, Arc<ServingContext>) -> ServingFuture + Send + Sync>;
+
+/// Immutable executable handler table pinned by generation identity.
+type HandlerTable = Arc<HashMap<String, ServingHandler>>;
+
+/// Conservative local projection of a database-issued admission lease.
+///
+/// The creator MUST call `from_ttl_before_rpc` immediately before the lease
+/// request. The monotonic and wall-clock deadlines both expire ingress; a
+/// discrepancy larger than `max_clock_skew` (including host suspend or a wall
+/// clock jump) also fails closed. The deadline intentionally subtracts the
+/// RPC budget, request timeout, database/host clock-skew bound and safety margin
+/// from the DB lease TTL. Hosts must keep their database clock offset within the
+/// configured bound; exceeding the bound invalidates the deployment's lease proof.
+#[derive(Debug, Clone)]
+pub struct AdmissionLeaseDeadline {
+    issued_monotonic: Instant,
+    issued_wall: SystemTime,
+    monotonic_expires_at: Instant,
+    wall_expires_at: SystemTime,
+    max_clock_skew: Duration,
+}
+
+impl AdmissionLeaseDeadline {
+    pub fn from_ttl_before_rpc(
+        ttl: Duration,
+        rpc_budget: Duration,
+        request_timeout: Duration,
+        safety_margin: Duration,
+        max_clock_skew: Duration,
+    ) -> Result<Self, AppError> {
+        let reserve = rpc_budget.checked_add(request_timeout)
+            .and_then(|value| value.checked_add(max_clock_skew))
+            .and_then(|value| value.checked_add(safety_margin))
+            .ok_or_else(|| AppError::validation("admission lease safety reserve overflow"))?;
+        let usable = ttl.checked_sub(reserve)
+            .filter(|value| !value.is_zero())
+            .ok_or_else(|| AppError::validation("admission lease TTL must exceed RPC budget + request timeout + database/host clock-skew bound + safety margin"))?;
+        let issued_monotonic = Instant::now();
+        let issued_wall = SystemTime::now();
+        let monotonic_expires_at = issued_monotonic.checked_add(usable)
+            .ok_or_else(|| AppError::validation("admission lease monotonic deadline overflow"))?;
+        let wall_expires_at = issued_wall.checked_add(usable)
+            .ok_or_else(|| AppError::validation("admission lease wall deadline overflow"))?;
+        Ok(Self { issued_monotonic, issued_wall, monotonic_expires_at, wall_expires_at, max_clock_skew })
+    }
+
+    pub fn is_expired(&self) -> bool {
+        self.is_expired_at(Instant::now(), SystemTime::now())
+    }
+
+    fn is_expired_at(&self, now_monotonic: Instant, now_wall: SystemTime) -> bool {
+        if now_monotonic >= self.monotonic_expires_at || now_wall >= self.wall_expires_at {
+            return true;
+        }
+        let monotonic_elapsed = now_monotonic.saturating_duration_since(self.issued_monotonic);
+        let wall_elapsed = match now_wall.duration_since(self.issued_wall) {
+            Ok(value) => value,
+            Err(_) => return true,
+        };
+        let skew = if monotonic_elapsed >= wall_elapsed {
+            monotonic_elapsed - wall_elapsed
+        } else {
+            wall_elapsed - monotonic_elapsed
+        };
+        skew > self.max_clock_skew
+    }
+}
+
+/// Read-only diagnostic view. It intentionally does not expose the underlying
+/// GenerationRegistry, so callers cannot publish around the handler-bundle gate.
+pub struct ServingRegistryView<'a> {
+    plane: &'a ServingPlane,
+}
+
+impl ServingRegistryView<'_> {
+    pub fn current_sequence(&self) -> u64 {
+        self.plane.registry.current_sequence()
+    }
+
+    pub fn in_flight(&self) -> u64 {
+        self.plane.registry.in_flight()
+    }
+
+    pub fn publication_count(&self) -> u64 {
+        self.plane.registry.publication_count()
+    }
+
+    pub fn draining(&self) -> Vec<u64> {
+        self.plane.registry.draining()
+    }
+
+    pub fn prune_drained(&self) -> usize {
+        self.plane.prune_drained()
+    }
+}
+
+/// The serving plane: generation registry plus immutable, generation-bound controllers.
+pub struct ServingPlane {
+    registry: Arc<GenerationRegistry>,
+    handlers: RwLock<HashMap<GenerationId, HandlerTable>>,
+    /// Serializes bootstrap registration, request pin+bundle lookup, publication,
+    /// and handler cleanup. The hot handler execution path holds no such lock.
+    publication_lock: Mutex<()>,
+    registration_closed: AtomicBool,
+    /// Once claimed, only the opaque controller handle returned to the control
+    /// plane may publish generations. Direct ServingPlane publication remains
+    /// available for standalone hosts/tests before the claim.
+    publisher_claimed: AtomicBool,
+    admission_blocked: AtomicBool,
+    admission_lease_deadline: Mutex<Option<AdmissionLeaseDeadline>>,
+    shutdown: CancellationToken,
+    request_timeout: Duration,
+}
+
+impl ServingPlane {
+    pub fn new(initial: Generation) -> Self {
+        let initial_id = initial.id;
+        Self {
+            registry: Arc::new(GenerationRegistry::from_generation(initial)),
+            handlers: RwLock::new(HashMap::from([(initial_id, Arc::new(HashMap::new()))])),
+            publication_lock: Mutex::new(()),
+            registration_closed: AtomicBool::new(false),
+            publisher_claimed: AtomicBool::new(false),
+            admission_blocked: AtomicBool::new(false),
+            admission_lease_deadline: Mutex::new(None),
+            shutdown: CancellationToken::new(),
+            request_timeout: Duration::from_secs(30),
+        }
+    }
+
+    /// Links every request's cancellation token downward from `token`, so an
+    /// application shutdown cancels in-flight work. Downward-only: a request
+    /// cancelling cannot tear down the plane (kernel `CancellationToken::child`).
+    pub fn with_shutdown_token(mut self, token: CancellationToken) -> Self {
+        self.shutdown = token;
+        self
+    }
+
+    /// Sets the per-request deadline budget. A handler that outlives it is cut
+    /// off at the boundary and the request fails closed with `DEADLINE_EXCEEDED`.
+    pub fn with_request_timeout(mut self, timeout: Duration) -> Self {
+        self.request_timeout = timeout;
+        self
+    }
+
+    /// Returns the exact request deadline budget used by `handle`.
+    pub(crate) fn request_timeout(&self) -> Duration {
+        self.request_timeout
+    }
+
+    /// The plane-level shutdown token; cancelling it cancels every in-flight
+    /// request's child token.
+    pub fn shutdown_token(&self) -> &CancellationToken {
+        &self.shutdown
+    }
+
+    pub fn registry(&self) -> ServingRegistryView<'_> {
+        ServingRegistryView { plane: self }
+    }
+
+    /// Registers a controller only during process bootstrap, before the first
+    /// request or generation publication. Live code changes must arrive as a new
+    /// generation bundle via `publish_with_handlers`.
+    pub fn register<F>(&self, handler_id: impl Into<String>, handler: F)
+    where
+        F: Fn(ServingRequest, Arc<GenerationLease>, Arc<ServingContext>) -> ServingFuture
+            + Send
+            + Sync
+            + 'static,
+    {
+        self.try_register(handler_id, Arc::new(handler))
+            .unwrap_or_else(|error| panic!("serving handler bootstrap registration failed: {error}"));
+    }
+
+    /// Fallible bootstrap registration for hosts that must not panic on setup errors.
+    pub fn try_register(&self, handler_id: impl Into<String>, handler: ServingHandler) -> Result<(), AppError> {
+        let _gate = self.publication_lock.lock().unwrap();
+        if self.registration_closed.load(Ordering::Acquire) {
+            return Err(AppError::conflict(
+                "ERR_HANDLER_REGISTRY_SEALED: register executable handlers in a new generation bundle",
+            ));
+        }
+        let generation_id = self.registry.current_id();
+        let mut all = self.handlers.write().unwrap();
+        let mut next = all
+            .get(&generation_id)
+            .map(|table| (**table).clone())
+            .unwrap_or_default();
+        let handler_id = handler_id.into();
+        if next.contains_key(&handler_id) {
+            return Err(AppError::conflict(format!("ERR_DUPLICATE_HANDLER: {handler_id}")));
+        }
+        next.insert(handler_id, handler);
+        all.insert(generation_id, Arc::new(next));
+        Ok(())
+    }
+
+    /// Publishes a new generation while reusing the incumbent executable bundle.
+    /// This is appropriate for route/config/policy-only changes that keep handler
+    /// implementations stable. Code/module evolution uses `publish_with_handlers`.
+    pub fn publish(&self, candidate: Generation) -> Result<u64, AppError> {
+        let _gate = self.publication_lock.lock().unwrap();
+        if self.publisher_claimed.load(Ordering::Acquire) {
+            return Err(AppError::conflict(
+                "ERR_SERVING_PUBLISHER_CLAIMED: generation publication belongs to the control-plane authority",
+            ));
+        }
+        let active_id = self.registry.current_id();
+        let handlers = self.handlers.read().unwrap().get(&active_id).cloned().unwrap_or_else(|| Arc::new(HashMap::new()));
+        self.publish_locked(candidate, handlers)
+    }
+
+    /// Publishes a complete executable bundle alongside the immutable generation.
+    /// The bundle is inserted before the active generation pointer is swapped; a
+    /// request can therefore observe either the old generation+old handlers or
+    /// the new generation+new handlers, never a cross-generation combination.
+    pub fn publish_with_handlers(
+        &self,
+        candidate: Generation,
+        handlers: HashMap<String, ServingHandler>,
+    ) -> Result<u64, AppError> {
+        let _gate = self.publication_lock.lock().unwrap();
+        if self.publisher_claimed.load(Ordering::Acquire) {
+            return Err(AppError::conflict(
+                "ERR_SERVING_PUBLISHER_CLAIMED: generation publication belongs to the control-plane authority",
+            ));
+        }
+        self.publish_locked(candidate, Arc::new(handlers))
+    }
+
+    /// Publication entry points available only to the opaque control-plane
+    /// handle. Both check the claim under the same publication gate used by
+    /// direct publication and ingress, preventing claim/publish TOCTOU races.
+    pub(crate) fn publish_via_controller(&self, candidate: Generation) -> Result<u64, AppError> {
+        let _gate = self.publication_lock.lock().unwrap();
+        if !self.publisher_claimed.load(Ordering::Acquire) {
+            return Err(AppError::conflict("ERR_SERVING_PUBLISHER_NOT_CLAIMED"));
+        }
+        let active_id = self.registry.current_id();
+        let handlers = self.handlers.read().unwrap().get(&active_id).cloned()
+            .unwrap_or_else(|| Arc::new(HashMap::new()));
+        self.publish_locked(candidate, handlers)
+    }
+
+    pub(crate) fn publish_with_handlers_via_controller(
+        &self,
+        candidate: Generation,
+        handlers: HashMap<String, ServingHandler>,
+    ) -> Result<u64, AppError> {
+        let _gate = self.publication_lock.lock().unwrap();
+        if !self.publisher_claimed.load(Ordering::Acquire) {
+            return Err(AppError::conflict("ERR_SERVING_PUBLISHER_NOT_CLAIMED"));
+        }
+        self.publish_locked(candidate, Arc::new(handlers))
+    }
+
+    fn publish_locked(&self, candidate: Generation, handlers: HandlerTable) -> Result<u64, AppError> {
+        let behaviour = candidate
+            .behaviour
+            .as_ref()
+            .ok_or_else(|| AppError::validation("ERR_GENERATION_BEHAVIOUR_MISSING"))?;
+        let missing: Vec<String> = behaviour
+            .router
+            .handler_ids()
+            .into_iter()
+            .filter(|handler_id| !handlers.contains_key(handler_id))
+            .collect();
+        if !missing.is_empty() {
+            return Err(AppError::validation(format!(
+                "ERR_GENERATION_HANDLER_CLOSURE_INCOMPLETE: missing handler(s): {}",
+                missing.join(", ")
+            )));
+        }
+
+        let generation_id = candidate.id;
+        {
+            let mut all = self.handlers.write().unwrap();
+            if all.contains_key(&generation_id) {
+                return Err(AppError::conflict(format!("ERR_HANDLER_BUNDLE_ID_REUSE: {generation_id}")));
+            }
+            all.insert(generation_id, handlers);
+        }
+
+        match self.registry.promote_generation(candidate) {
+            Ok(lease) => {
+                self.registration_closed.store(true, Ordering::Release);
+                Ok(lease.sequence())
+            }
+            Err(error) => {
+                self.handlers.write().unwrap().remove(&generation_id);
+                Err(error)
+            }
+        }
+    }
+
+    /// Retires handler bundles only after the registry confirms their exact
+    /// generation has no live lease and is no longer retained as retired state.
+    pub fn prune_drained(&self) -> usize {
+        let _gate = self.publication_lock.lock().unwrap();
+        let removed = self.registry.prune_drained_ids();
+        if !removed.is_empty() {
+            let mut handlers = self.handlers.write().unwrap();
+            for id in &removed {
+                handlers.remove(id);
+            }
+        }
+        removed.len()
+    }
+
+    pub fn current_generation(&self) -> u64 {
+        self.registry.current_sequence()
+    }
+
+    pub fn current_generation_id(&self) -> GenerationId {
+        self.registry.current_id()
+    }
+
+    /// Blocks new request admission while a control/serving activation is
+    /// uncertain. Existing requests retain their already-pinned generation.
+    pub(crate) fn set_admission_blocked(&self, blocked: bool) {
+        // Serialize the gate transition with the exact critical section that
+        // admits a request and registers its generation lease. When this method
+        // returns after setting `true`, every earlier admission has completed
+        // lease registration and every later admission observes the block.
+        let _gate = self.publication_lock.lock().unwrap();
+        self.admission_blocked.store(blocked, Ordering::Release);
+    }
+
+    /// Installs the conservative local deadline for a database-issued serving
+    /// lease. Requests check this deadline inside the same admission critical
+    /// section used to pin the generation; expiration atomically closes ingress.
+    pub(crate) fn set_admission_lease_deadline(&self, deadline: AdmissionLeaseDeadline) {
+        let _gate = self.publication_lock.lock().unwrap();
+        *self.admission_lease_deadline.lock().unwrap() = Some(deadline);
+    }
+
+    /// Executes one request under a single generation pin.
+    pub async fn handle(&self, mut request: ServingRequest) -> Result<ServingResponse, AppError> {
+        // Pin the generation and its executable handler table under the same
+        // publication gate. Handler execution itself is lock-free afterwards.
+        let (lease, handler_table) = {
+            let _gate = self.publication_lock.lock().unwrap();
+            let lease_expired = self.admission_lease_deadline.lock().unwrap()
+                .as_ref().is_some_and(AdmissionLeaseDeadline::is_expired);
+            if lease_expired {
+                self.admission_blocked.store(true, Ordering::Release);
+            }
+            if self.admission_blocked.load(Ordering::Acquire) {
+                return Err(AppError::conflict("ERR_SERVING_ADMISSION_BLOCKED: activation reconciliation or a valid admission lease is required"));
+            }
+            self.registration_closed.store(true, Ordering::Release);
+            let lease = Arc::new(self.registry.acquire_lease());
+            let generation_id = lease.generation().generation.id;
+            let handlers = self.handlers.read().unwrap().get(&generation_id).cloned()
+                .ok_or_else(|| AppError::internal("Active generation has no executable handler bundle"))?;
+            (lease, handlers)
+        };
+        let behaviour = lease
+            .behaviour()
+            .ok_or_else(|| AppError::internal("Active generation carries no resolved behaviour"))?;
+
+        let route = behaviour
+            .router
+            .lookup(&request.method, &request.path)
+            .ok_or_else(|| AppError::not_found(format!("{} {}", request.method, request.path)))?;
+
+        // Authorization at the operation boundary, through the pinned policy set.
+        if let Some(required) = behaviour.required_capability(&route.handler_id) {
+            match &request.principal {
+                Some(p) if p.has(required) => {}
+                Some(_) => {
+                    return Err(AppError::denied(format!(
+                        "Missing capability '{required}' for {}",
+                        route.handler_id
+                    )));
+                }
+                None => return Err(AppError::unauthorized("Authentication required")),
+            }
+        }
+
+        for param in &route.params {
+            request
+                .params
+                .insert(param.key.clone(), param.value.to_string());
+        }
+
+        let handler = handler_table
+            .get(&route.handler_id)
+            .cloned()
+            .ok_or_else(|| AppError::not_found(format!("Handler {}", route.handler_id)))?;
+
+        // Build the explicit execution context once, on the pinned generation.
+        // Tenancy and capabilities derive only from the verified principal.
+        let now = MonotonicInstant::now();
+        let (tenant_id, principal_id, capabilities) = match &request.principal {
+            Some(p) => (
+                Some(p.tenant_id),
+                Some(p.principal_id),
+                Arc::new(p.capabilities.clone()),
+            ),
+            None => (None, None, Arc::new(BTreeSet::new())),
+        };
+        let ctx = Arc::new(ServingContext {
+            execution_id: ExecutionId::new(),
+            correlation_id: CorrelationId::new(),
+            tenant_id,
+            principal_id,
+            generation: lease.sequence(),
+            capabilities,
+            deadline: Deadline::from_timeout(now, self.request_timeout),
+            cancellation: self.shutdown.child(),
+            budget: ResourceBudget::new(),
+        });
+
+        // Bridge the kernel's sync cancellation token into an async wake without
+        // adding an async dependency to the kernel (ADR-0051). notify_one stores a
+        // permit, so a cancellation that fires before we first poll is still seen.
+        let notify = Arc::new(tokio::sync::Notify::new());
+        let bridge = Arc::clone(&notify);
+        ctx.cancellation.register(move || bridge.notify_one());
+
+        let handler_fut = handler(request, Arc::clone(&lease), Arc::clone(&ctx));
+        tokio::pin!(handler_fut);
+        let cancelled = notify.notified();
+        tokio::pin!(cancelled);
+        let sleep = tokio::time::sleep(ctx.deadline.remaining(MonotonicInstant::now()));
+        tokio::pin!(sleep);
+
+        let outcome = tokio::select! {
+            res = &mut handler_fut => res,
+            _ = &mut cancelled => {
+                ctx.cancellation.cancel();
+                Err(ctx.cancelled_error())
+            }
+            _ = &mut sleep => {
+                ctx.cancellation.cancel();
+                Err(ctx.deadline_error())
+            }
+        };
+
+        let mut response = outcome?;
+        response.generation = lease.sequence();
+        response.correlation_id = Some(ctx.correlation_id);
+        Ok(response)
+        // lease drops here: the in-flight counter decrements after the response
+        // is fully produced (or cut off) on the pinned generation.
+    }
+}
+
+#[cfg(test)]
+mod admission_lease_deadline_tests {
+    use super::AdmissionLeaseDeadline;
+    use std::time::{Duration, Instant, SystemTime};
+
+    #[test]
+    fn local_deadline_reserves_rpc_request_clock_skew_and_safety_budgets() {
+        let ttl = Duration::from_secs(60);
+        let deadline = AdmissionLeaseDeadline::from_ttl_before_rpc(
+            ttl, Duration::from_secs(2), Duration::from_secs(30),
+            Duration::from_secs(3), Duration::from_secs(1),
+        ).expect("lease TTL leaves a bounded local serving window");
+        assert!(!deadline.is_expired());
+        assert!(AdmissionLeaseDeadline::from_ttl_before_rpc(
+            Duration::from_secs(36), Duration::from_secs(2), Duration::from_secs(30),
+            Duration::from_secs(3), Duration::from_secs(1),
+        ).is_err(), "a TTL equal to the full reserve has no safe serving interval");
+    }
+
+    #[test]
+    fn wall_clock_jump_or_host_suspend_fails_closed() {
+        let deadline = AdmissionLeaseDeadline::from_ttl_before_rpc(
+            Duration::from_secs(30), Duration::from_secs(1), Duration::from_secs(5),
+            Duration::from_secs(1), Duration::from_millis(250),
+        ).unwrap();
+        let mono_later = deadline.issued_monotonic + Duration::from_secs(1);
+        let wall_later = deadline.issued_wall + Duration::from_secs(3);
+        assert!(deadline.is_expired_at(mono_later, wall_later));
+    }
+}

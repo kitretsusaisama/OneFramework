@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "phase": "KF-02",
+  "title": "Canonical Kernel, Foundation, Type System and Error Contracts",
+  "status": "BLOCKED",
+  "inherited_blockers": [
+    {
+      "id": "KF00-BUILD-001",
+      "subject": "crates/build",
+      "reason": "Missing workspace package remains referenced by workspace dependencies, examples and xtask consumers. Cargo metadata/build cannot validate this phase."
+    }
+  ],
+  "gates": [
+    {
+      "id": "KF-P02-G01",
+      "title": "Single canonical type graph",
+      "status": "PARTIAL",
+      "evidence": [
+        "kernel owns shared UUID identity types and OperationId; keel-core re-exports exact definitions",
+        "kernel owns shared error classification enums; keel-core re-exports them",
+        "legacy AppError remains an explicitly named LegacyAppError compatibility payload with safe generic Serde projection",
+        "active ExecutionContext is non-Serde, carries a private construction seal, and stores authority state behind a private Arc view with immutable Deref only",
+        "ContextBuilder remains a public local construction API and does not authenticate identity or membership claims"
+      ],
+      "remaining": [
+        "LegacyAppError remains a distinct compatibility payload and complete migration is not done",
+        "Cargo compile/compile-fail evidence unavailable because crates/build is missing and Rust tooling is not installed",
+        "builder-issued provenance remains an untrusted local state until a trusted ingress signs a verified context"
+      ]
+    },
+    {
+      "id": "KF-P02-G02",
+      "title": "Stable error contract and exhaustive boundary mappings",
+      "status": "PARTIAL",
+      "evidence": [
+        "PublicError introduced",
+        "kernel AppError serialization emits only PublicError",
+        "HTTP error response uses to_public",
+        "append-only code registry reconciled to kernel constants",
+        "kernel AppError deserialization discards wire-provided message wording instead of treating it as approved",
+        "LegacyAppError generic Serde projection emits only five public fields and discards diagnostics on input"
+      ],
+      "remaining": [
+        "worker, CLI, telemetry and WASM boundary conversion matrix not fully audited",
+        "category/retryability/transport mappings in the source code registry remain unapproved",
+        "Cargo snapshots unavailable",
+        "HTTP ErrorBody metadata and custom renderer outputs still need a reviewed public-data allowlist",
+        "worker, CLI, telemetry and WASM mapping/canary matrix remains incomplete"
+      ]
+    },
+    {
+      "id": "KF-P02-G03",
+      "title": "Trusted execution context cannot be forged by deserialization",
+      "status": "BLOCKED",
+      "evidence": [
+        "active ExecutionContext is non-Serde, privately sealed and immutable through a private Arc view",
+        "WASM SnapshotV1 is a reduced guest DTO and reconstructs only GuestSnapshot provenance",
+        "host SnapshotV2 signs the complete authority payload and exact RuntimeSnapshot with Ed25519",
+        "ContextVerifier checks trust-root key, issuer, audience, validity, deadline, shape, digest, signature and one-time replay reservation",
+        "Engine pins its ContextVerifier, verifies once for bounded requests, and binds VerifiedExecutionContext to the exact verifier instance",
+        "legacy raw Engine::execute exists only as a deprecated fail-closed method and never enters the execution pipeline",
+        "ExecutionBackend requires a non-cloneable crate-issued ExecutionPermit; PostgreSQL, MySQL and in-memory backends verify it before any I/O or state construction",
+        "CommandBus exposes verify_context and verified dispatch APIs; agent and job adapters execute through engine-bound verified contexts",
+        "job attestation adds a versioned application-binding digest over the complete serialized DurableJob; verifier recomputes it before dispatch",
+        "PostgreSQL cluster-wide replay adapter and platform-only RLS migration exist; production bootstrap wiring and cross-replica qualification remain unproven",
+        "job context deadline is capped by the minimum of the persisted job deadline and System-profile execution budget",
+        "durable jobs carry an independent monotonic claim_generation; PostgreSQL, MySQL and in-memory claim/reclaim paths advance it independently of retry attempt",
+        "fenced complete/fail/defer/kill operations check generation, worker identity, live lease and persisted hard deadline; claim/reclaim sweeps expire deadline-past jobs using store/database time",
+        "ID-only complete/fail/tenant complete_for/fail_for/defer compatibility methods fail closed; unfenced administrative kill is restricted to unclaimed pending/failed jobs",
+        "tenant-scoped completion/failure helpers require the claimed DurableJob record and delegate to generation-fenced store methods",
+        "worker environment-variable direct-handler bypass was removed; the worker path fails closed when no trusted issuer is configured"
+      ],
+      "remaining": [
+        "authenticated external HTTP/CLI ingress and signer isolation behind membership/scope resolution are not demonstrated end-to-end",
+        "production bootstrap has not proven every replica uses PgContextReplayGuard against the primary database through a dedicated kelson_platform pool; MySQL replay adapter is absent",
+        "signing-key provisioning, HSM/KMS integration, rotation and revocation propagation remain incomplete",
+        "monotonic claim_generation, 900-second lease-liveness checks and hard-deadline predicates are implemented in source; qualify PostgreSQL/MySQL migrations and adapter behavior against live databases",
+        "JobEngineRunner still has a convenience signing path that can sign a caller-supplied DurableJob; remove it and isolate signing behind an authenticated broker that reloads and validates the live store claim",
+        "JobEngineRunner convenience signing must be isolated behind an authenticated durable-claim broker so callers cannot self-assert a durable claim",
+        "request-size limits before Serde and shared-store cross-replica race tests remain outstanding",
+        "Rust compile, test, Clippy and native/WASM adapter qualification are unavailable in this environment and the workspace is missing crates/build"
+      ]
+    },
+    {
+      "id": "KF-P02-G04",
+      "title": "Secret redaction across public boundaries",
+      "status": "PARTIAL",
+      "evidence": [
+        "kernel AppError serializer projects safe public fields",
+        "category defaults do not expose internal message/details",
+        "secret-canary unit tests added",
+        "LegacyAppError generic Serde projection omits internal, meta and correlation fields",
+        "Rust canary tests added for serialized and injected legacy diagnostic values"
+      ],
+      "remaining": [
+        "SQL, worker, CLI and telemetry surfaces need full canary sweep",
+        "HTTP ErrorBody/custom metadata and public_message dynamic-value canary sweep incomplete",
+        "SQL, worker, CLI and telemetry boundary canary sweep incomplete"
+      ]
+    },
+    {
+      "id": "KF-P02-G05",
+      "title": "Primitive conformance under deterministic time and serialization",
+      "status": "PARTIAL",
+      "evidence": [
+        "existing testkit::DeterministicClock upgraded to implement kernel Clock",
+        "wall-clock correction leaves monotonic time unchanged",
+        "deadline overflow has a fallible API",
+        "deterministic deadline tests added",
+        "RegionId static constructor fixed",
+        "native host attestation V2 preserves the signed RuntimeSnapshot generation and bounds module-pin cardinality"
+      ],
+      "remaining": [
+        "cross-platform/property-based tests",
+        "cancellation concurrency stress",
+        "budget and digest canonical vectors",
+        "Rust compilation and tests",
+        "host runtime snapshot and context conformance tests are implemented in Rust source but not run in this environment"
+      ]
+    }
+  ],
+  "implementation_claims": {
+    "rust_compiled": false,
+    "cargo_tests_run": false,
+    "static_source_checks_run": true,
+    "python_regression_tests_run": true,
+    "host_context_security_gate_passed": false,
+    "legacy_error_contract_fully_unified": false,
+    "legacy_error_generic_serde_redacted": true,
+    "active_execution_context_serde_disabled": true,
+    "wasm_context_uses_versioned_snapshot": true,
+    "guest_snapshot_rejected_by_host_execution_backends": true,
+    "verified_host_context_attestation_present": true,
+    "authority_view_immutable_to_downstream": true,
+    "host_snapshot_v2_preserves_runtime_generation": true,
+    "legacy_unverified_engine_execution_path_present": false,
+    "direct_backend_verified_origin_enforcement_complete": true,
+    "production_shared_replay_guard_wired": false,
+    "host_ingress_signing_wired": false,
+    "raw_context_engine_entry_disabled": true,
+    "non_forgeable_backend_execution_permit": true,
+    "verified_command_job_agent_adapters_present": true,
+    "job_execution_id_is_attested": true,
+    "postgres_cluster_wide_replay_adapter_implemented": true,
+    "job_full_snapshot_binding_present": true,
+    "job_payload_attempt_worker_claim_metadata_bound": true,
+    "job_lease_fencing_token_bound": true,
+    "job_context_deadline_cannot_exceed_job_or_profile": true,
+    "job_claim_generation_monotonic": true,
+    "job_claim_lease_liveness_enforced": true,
+    "job_deadline_enforced_during_claim_and_mutation": true,
+    "legacy_unfenced_mutations_fail_closed": true,
+    "job_worker_environment_bypass_removed": true,
+    "job_claim_broker_implemented": false,
+    "job_runner_caller_snapshot_signing_path_present": true
+  },
+  "known_blockers": [
+    {
+      "id": "KF00-BUILD-001",
+      "subject": "crates/build",
+      "reason": "Missing workspace build package blocks Cargo metadata, compile, Rust tests and Clippy verification. The missing package remains referenced by workspace members, dependencies, examples and xtask consumers; no stub or silent removal was introduced."
+    }
+  ],
+  "warnings": [
+    {
+      "id": "KF02-SEC-002",
+      "subject": "production signer and replay deployment",
+      "reason": "A PostgreSQL cluster-wide replay adapter exists, but production bootstrap, primary-database wiring, authenticated issuer ingress, key provisioning, rotation and revocation are not qualified; MySQL has no shared replay adapter."
+    },
+    {
+      "id": "KF02-SEC-004",
+      "subject": "durable job claim provenance and fencing",
+      "reason": "The signed host context binds the full versioned DurableJob snapshot, including claim_generation. PostgreSQL, MySQL and in-memory stores advance the generation on claim/reclaim and enforce generation, owner, live-lease and hard-deadline checks. Deadline sweeps are store-time based. Legacy ID-only mutations now fail closed and running-job administrative kill requires the fence. The JobEngineRunner convenience signer can still sign a caller-supplied job snapshot; an authenticated broker that reloads a live store claim is not yet implemented. Live database and Rust qualification remain outstanding."
+    },
+    {
+      "id": "KF02-ERR-002",
+      "subject": "error boundary matrix",
+      "reason": "Worker, CLI, telemetry and WASM error mapping remains incomplete."
+    },
+    {
+      "id": "KF02-ERR-003",
+      "subject": "error metadata policy",
+      "reason": "HTTP metadata and custom renderer outputs still need a reviewed public-data allowlist."
+    },
+    {
+      "id": "KF02-CLK-001",
+      "subject": "legacy deadline API",
+      "reason": "Legacy wall-clock Deadline remains distinct from kernel monotonic Deadline and still needs migration."
+    },
+    {
+      "id": "KF02-TEST-001",
+      "subject": "Rust validation",
+      "reason": "Cargo, rustc and rustfmt are unavailable in this execution environment, and the inherited crates/build package is missing; Rust formatting/build/tests/Clippy and native/WASM/adapter suites were not run."
+    }
+  ],
+  "verification": {
+    "source_snapshot": "keel-platform-kf02-lease-fencing.zip",
+    "python_regression_suite": {
+      "tests": 58,
+      "passed": 58,
+      "failed": 0
+    },
+    "kf02_contract_audit": {
+      "checks": 45,
+      "passed": 38,
+      "blockers": 1,
+      "warnings": 6,
+      "status": "BLOCKED"
+    },
+    "rust_toolchain": {
+      "cargo": false,
+      "rustc": false,
+      "rustfmt": false
+    },
+    "live_postgresql_tests": false,
+    "live_mysql_tests": false,
+    "powershell_runner": false
+  }
+}

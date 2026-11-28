@@ -1,0 +1,123 @@
+[package]
+name = "keel-host-demo"
+description = "Kelson API host: boots the ApplicationHost, serves health/readiness and the first routes"
+# Demo/dev API host (renamed to kelson-demo): hard-wires the Sentinel#
+# metrics layer, which does not ship to crates.io (Wave 2 publish-dry
+# triage). The application modules are NOT linked in - Stage C.2 moved
+# their handlers behind the ADR 0020 seam, so this kernel reaches them
+# only through their artifacts at boot.
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[[bin]]
+name = "kelson-demo"
+path = "src/main.rs"
+
+[features]
+# ADR 0019 §4 opt-in, forwarded so the component fixture cases in the existing
+# `wasm_tests` suite can be compiled and run explicitly (`--features
+# component-model`). Off by default: no mandated gate passes `--all-features`.
+component-model = ["keel-wasm/component-model"]
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
+[lib]
+name = "keel_demo"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-contracts = { workspace = true }
+keel-execution = { workspace = true }
+keel-lifecycle = { workspace = true }
+keel-application-host = { workspace = true }
+keel-registry = { workspace = true }
+keel-command = { workspace = true }
+keel-query = { workspace = true }
+keel-http = { workspace = true }
+keel-validation = { workspace = true }
+keel-config = { workspace = true }
+keel-caching = { workspace = true }
+# ADR 0051 collapsed the adapter packages into `crates/adapters`. Enable the
+# database engines and Redis coordination backend used by this host. Redis is
+# required for the shared production rate limiter; Staging/Prod boot refuses
+# to proceed when it is not configured.
+adapters = { workspace = true, features = ["postgres", "mysql", "redis"] }
+keel-metrics = { workspace = true }
+keel-policy = { workspace = true }
+keel-scope = { workspace = true }
+keel-models = { workspace = true }
+keel-jobs = { workspace = true }
+keel-scheduling = { workspace = true }
+keel-observability = { workspace = true }
+keel-notifications = { workspace = true }
+keel-feature-flags = { workspace = true }
+keel-session = { workspace = true }
+keel-realtime = { workspace = true }
+keel-tokens = { workspace = true }
+# ADR 0020: the seam contract. The harness reaches the modules' behaviour only
+# over the seam, but the contract's *shapes* - the stores, the argument structs,
+# and now the notification request the fifth import carries - are host-side data
+# this kernel both seeds and reads, so it is linked normally. The contract sets
+# `test = false`: an argument shape is only meaningful against a live dispatch,
+# and `wasm_tests` is where the seam is exercised end to end anyway. Its
+# assertions ride that suite, so the count stays 150 (oauth2 precedent).
+keel-module-contract = { workspace = true }
+keel-tenancy = { workspace = true }
+keel-identity = { workspace = true }
+keel-storage = { workspace = true }
+keel-views = { workspace = true, features = ["live-transport"] }
+# Stage C.2: the modules' CONTRACT halves, statically linked into the
+# kernel. The behaviour lives in the guests and reaches this process only
+# over the seam; what is linked here is the schema, the store and the
+# resolver - the data the harness seeds and reads.
+keel-appointments-contract = { workspace = true }
+keel-oauth2-contract = { workspace = true }
+keel-orders-contract = { workspace = true }
+# MNC-022: the consent ledger the notify hub's dispatch gate consults; boot
+# builds it over the platform model store and registers it as a service.
+keel-consents = { workspace = true }
+# Wave 9 B-30: the WASM plugin runtime (internal-only, publish = false — the
+# publish set stays 61; only this runtime hosts plugins, never the console).
+keel-wasm = { workspace = true }
+keel-runtime-data-plane = { workspace = true }
+keel-runtime-control = { workspace = true, features = ["encrypted-artifacts"] }
+platform-services = { workspace = true }
+axum = { workspace = true }
+# MNC-036: the connection loop is owned here instead of delegated to
+# `axum::serve`, because axum spawns its connection tasks without handles —
+# its graceful signal lets an in-flight response finish, but nothing can
+# abort one when the drain ceiling expires. These are the same hyper crates
+# axum serves through (lock: hyper 1.11.1, hyper-util 0.1.21); the features
+# mirror axum's http1-only set so the lock does not move.
+hyper = { version = "1.11", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["server", "service", "tokio", "http1"] }
+# MNC-036: "sync" (the drain-ceiling signal) is asked for explicitly rather
+# than inherited from tokio-stream's feature unification.
+tokio = { workspace = true, features = ["sync"] }
+tokio-stream = { workspace = true }
+tower-http = { workspace = true }
+tower = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dev-dependencies]
+keel-policy = { workspace = true }
+keel-foundation = { workspace = true }
+testkit = { workspace = true, features = ["browser-e2e"] }
+wasmtime = { workspace = true }
+
+[lints]
+workspace = true

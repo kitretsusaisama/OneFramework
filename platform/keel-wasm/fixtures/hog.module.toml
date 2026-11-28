@@ -1,0 +1,25 @@
+# EXT-001 fixture: a guest that outgrows its linear-memory cap.
+#
+# Pairs with hog.wat, whose kelson_manifest() declares name "hog", version
+# "0.1.0" and the "hog" READ capability and nothing else — so those here must
+# match exactly, or the drift check refuses the load before the budget is ever
+# read. [budget] is the only section the guest does not echo back.
+#
+# max_memory_mb = 1 is a TIGHTEN: the metering tests build the host at a 2 MiB
+# ceiling, so the effective store cap is the manifest's 1 MiB. hog.wat asks for
+# 16 pages (1 MiB) per `memory.grow` from a 1-page initial memory, so its FIRST
+# attempt overshoots. The number is deliberately the smallest legal one a single
+# grow step crosses: the space refusal must be immediate and unambiguous, rather
+# than the tail of a long growth sequence that fuel or the deadline could claim
+# first and mis-attribute the leg.
+
+[module]
+name = "hog"
+version = "0.1.0"
+api = 1
+
+[capabilities.hog]
+profile = "READ"
+
+[budget]
+max_memory_mb = 1

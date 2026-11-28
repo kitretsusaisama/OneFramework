@@ -1,0 +1,17 @@
+Crate,Dependency,RuleCode,Category,RootCause,Disposition,NextPhaseAction
+crates/adapters,keel-adapter-kit,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy bridge adapter helper used directly,TRANSITIONAL_ALLOWLIST,Decouple in P06 into pure kernel traits
+crates/adapters,keel-context,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy tenant context imported instead of kernel::TenantId,TRANSITIONAL_ALLOWLIST,Decouple in P04 into platform-services
+crates/adapters,keel-contracts,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy trait contracts imported instead of canonical umbrellas,TRANSITIONAL_ALLOWLIST,Decouple in P06 into adapters internal contracts
+crates/adapters,keel-event,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy event publisher used in outbox pump,TRANSITIONAL_ALLOWLIST,Decouple in P07 into canonical outbox traits
+crates/adapters,keel-execution,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy execution context imported,TRANSITIONAL_ALLOWLIST,Decouple in P03 into runtime ExecutionContext
+crates/adapters,keel-foundation,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy foundation errors and helpers imported,TRANSITIONAL_ALLOWLIST,Decouple in P02 into crates/kernel
+crates/adapters,keel-identity,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy user identity imported in DB repository,TRANSITIONAL_ALLOWLIST,Decouple in P04 into platform-services
+crates/adapters,keel-integrity,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy integrity hashing imported,TRANSITIONAL_ALLOWLIST,Decouple in P05 into kernel canonical digests
+crates/adapters,keel-jobs,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy job serialization used in outbox,TRANSITIONAL_ALLOWLIST,Decouple in P07 into canonical job traits
+crates/adapters,keel-models,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy entity models imported in repository,TRANSITIONAL_ALLOWLIST,Decouple in P06 into Unified ORM
+crates/adapters,keel-notifications,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy notification routing imported,TRANSITIONAL_ALLOWLIST,Decouple in P10 into framework notifications
+crates/adapters,keel-query,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy query builder imported,TRANSITIONAL_ALLOWLIST,Decouple in P06 into adapters/database/query
+crates/adapters,keel-session,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy session store imported,TRANSITIONAL_ALLOWLIST,Decouple in P04 into platform-services/session
+crates/adapters,keel-tokens,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy token minting imported,TRANSITIONAL_ALLOWLIST,Decouple in P04 into platform-services/tokens
+crates/adapters,keel-transaction,DEP-CLASS-POSTURE,LEGACY_COUPLING,Legacy transaction unit-of-work imported,TRANSITIONAL_ALLOWLIST,Decouple in P06 into adapters/transaction
+crates/adapters,platform-services,DEP-CLASS-POSTURE,ARCHITECTURAL_BOUNDARY,Layer 1 dependency present in Layer 2 adapter,TRANSITIONAL_ALLOWLIST,Decouple in P06 via port-and-adapter inversion

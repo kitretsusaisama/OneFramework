@@ -1,0 +1,51 @@
+# module.toml — immutable contract shape (11-SPEC §7).
+envelope_context = true
+
+[module]
+name = "counter"
+version = "0.1.0"
+api = 1
+maturity = "L0"
+plane = "tenant"
+description = "Counter module: increment, decrement, get with storage and notifications"
+
+[capabilities]
+get = { profile = "READ", inputs = ["key"] }
+increment = { profile = "COMMAND", inputs = ["key", "amount"] }
+decrement = { profile = "COMMAND", inputs = ["key", "amount"] }
+reset = { profile = "COMMAND", inputs = ["key"] }
+
+[dependencies]
+contracts = []
+
+[[routes]]
+method = "GET"
+path = "/api/v1/counter"
+operation = "get"
+capability = "get"
+name = "get"
+public = true
+
+[[routes]]
+method = "POST"
+path = "/api/v1/counter/increment"
+operation = "increment"
+capability = "increment"
+name = "increment"
+
+[[routes]]
+method = "POST"
+path = "/api/v1/counter/decrement"
+operation = "decrement"
+capability = "decrement"
+name = "decrement"
+
+[[routes]]
+method = "POST"
+path = "/api/v1/counter/reset"
+operation = "reset"
+capability = "reset"
+name = "reset"
+
+[[events]]
+name = "counter.changed"

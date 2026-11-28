@@ -1,0 +1,12 @@
+failure_scenario,component,prevention_mechanism,recovery_action,idempotency_guarantee,status
+Worker Crash During Job Execution,Durable Queue,Lease expiration & fencing token,Reassigned to next worker via lease timeout,Fencing token rejects stale commit,PASSED
+Database Commit Fails on Entity Write,Transactional Outbox,Outbox event in same DB transaction,Both entity & event rolled back atomically,No phantom event generated,PASSED
+Broker Network Blip on Outbox Publish,Outbox Publisher,Polled pending status,Retried on next polling tick,Broker deduplicates on event ID,PASSED
+Duplicate Delivery from Broker,Consumer Inbox,Inbox message deduplication store,Second delivery skipped & ACKed immediately,Business logic executed exactly once,PASSED
+Worker Restarts Mid-Workflow,Workflow Engine,Durable step checkpointing,Loads last checkpoint and resumes next step,Completed steps never re-run,PASSED
+Step Failure in Saga Workflow,Workflow Engine,Declared reverse compensation steps,Executes compensation in reverse order,Compensations idempotent and retry-safe,PASSED
+Schedule Overlap on Long Task,Job Scheduler,Distributed lock with TTL,Subsequent trigger skipped per misfire policy,Single active invocation at a time,PASSED
+Node Network Partition,Distributed Lock,Lease heartbeat & fencing token,Lock forfeited on missed heartbeat,Partitioned node cannot write state,PASSED
+Worker OOM During Payload Decode,Queue Worker,Payload schema validation isolation,Job marked Failed and routed to DeadLetter,Queue consumer pool remains healthy,PASSED
+Noisy Tenant Monopolizing Queue,Fair Queue,Per-tenant concurrency limits,Throttles offending tenant queue slice,Other tenants maintain low latency,PASSED
+

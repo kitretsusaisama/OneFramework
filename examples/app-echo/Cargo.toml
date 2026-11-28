@@ -1,0 +1,35 @@
+[package]
+name = "app-echo"
+publish = false
+description = "Echo module: returns input unchanged (Phase 5 third-party module proof)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+# ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
+# host-backed implementations.
+keel-module-sdk = { workspace = true }
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lib]
+name = "keel_mod_echo"
+# A module ships as an artifact the host loads, not as a library other crates
+# link. The artifact comes from:
+#
+#   cargo build --release --target wasm32-wasip1 -p app-echo
+crate-type = ["cdylib"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

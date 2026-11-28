@@ -1,0 +1,14 @@
+[package]
+name = "__PROJECT_CRATE__"
+description = "__PROJECT_DESCRIPTION__"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+
+# One dependency. `kelson new` renders the marker line below for the chosen
+# layout: version-pinned for an installed binary, a single path for a
+# contributor checkout. Every source file imports through `kelson::`, so the
+# manifest can never drift into a multi-crate graph.
+[dependencies]
+__KELSON_DEPENDENCY__

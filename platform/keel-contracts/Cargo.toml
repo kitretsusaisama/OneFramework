@@ -1,0 +1,31 @@
+[package]
+name = "keel-contracts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+description = "Kelson TCB: public contract traits — Command, Query, Event, Job, Resource, authorization ports."
+
+# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# stays pinned for the W11-W12 window so `use kelson_contracts::...` keeps resolving.
+[lib]
+name = "keel_contracts"
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+toml = { workspace = true }
+uuid = { workspace = true }
+sha2 = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true

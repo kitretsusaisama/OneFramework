@@ -1,0 +1,47 @@
+[package]
+name = "keel-wasm"
+# Wave 9 B-30 (docs/19): internal-only — never published to crates.io, so
+# the publish set stays at 61. kelson-console (Tools) does not link this crate;
+# only the runtime (kelson-demo) hosts plugins.
+publish = false
+description = "WASM plugin runtime: fuel-metered wasmtime sandbox, kelson_manifest()/kelson_call() guest ABI, fail-closed import surface."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+
+[dependencies]
+keel-foundation = { workspace = true }
+keel-context = { workspace = true }
+keel-execution = { workspace = true }
+# ADR 0020 + STAGE-0-SPEC §3: the two store traits reach this crate through
+# the seam's re-export, never directly. `Extension` may not depend on the
+# `Data` or `Security` classes, and this list is where an attempt to change
+# that would show up as DEP-CLASS.
+keel-module-contract = { workspace = true }
+keel-registry = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+rand = { workspace = true }
+wasmtime = { workspace = true }
+
+[features]
+# ADR 0019 §4: the Component Model is an opt-in cargo feature, off by default,
+# so the workspace dependency at platform/keel-platform/Cargo.toml:202 keeps its
+# `default-features = false, features = ["cranelift", "runtime", "wat", "std"]`
+# and nothing changes for a default build. A feature on an existing dependency
+# adds no `[workspace.dependencies]` entry, so the external cap stays 25/25.
+default = []
+component-model = ["wasmtime/component-model"]
+
+[lib]
+name = "keel_wasm"
+# P1.2.5: lib tests re-enabled; demo wasm_tests remain until P9a.1 parity sign-off.
+
+[lints]
+workspace = true

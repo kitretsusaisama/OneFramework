@@ -1,0 +1,12 @@
+[package]
+name = "kelson-compile-fail-fixtures"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dev-dependencies]
+trybuild = "1"
+keel = { path = "../../../framework/keel" }
+

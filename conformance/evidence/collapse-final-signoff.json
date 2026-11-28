@@ -1,0 +1,36 @@
+{
+  "phase": "11.4",
+  "program": "KELSON Enterprise-Grade Target Folder & File Architecture",
+  "status": "PARTIAL",
+  "adr": "ADR 0051",
+  "canonical_nine_packages": [
+    "kernel",
+    "runtime",
+    "platform-services",
+    "application",
+    "build",
+    "control",
+    "release",
+    "adapters",
+    "testkit"
+  ],
+  "zero_prefix_invariant": {
+    "target_crates": "IN_PROGRESS",
+    "legacy_prefix_keel_removed": false,
+    "forbidden_patterns_count": 57
+  },
+  "conformance_planes": {
+    "contracts": "ESTABLISHED",
+    "runtime": "ESTABLISHED",
+    "security": "ESTABLISHED",
+    "tenancy": "ESTABLISHED",
+    "compatibility": "ESTABLISHED",
+    "build": "ESTABLISHED",
+    "deployment": "ESTABLISHED",
+    "recovery": "ESTABLISHED",
+    "performance": "ESTABLISHED"
+  },
+  "canary_verification": "PASS",
+  "sign_off_timestamp": "2026-11-13T01:44:40+05:30"
+}
+

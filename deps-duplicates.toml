@@ -1,0 +1,141 @@
+# Reviewed Lockfile Duplicate Allowlist (TST-12 / MNC-P1-11)
+# Enforced by tools/ci/duplicates-check.sh (`cargo tree --duplicates --depth 0`).
+# Any new duplicate crate not listed here fails PR-fast (`security-static`).
+# Rule (MNC-P1-11): Never modify `wasmtime = "=36.0.19"` to satisfy a dedup gate.
+
+[allow.base64]
+reason = "Transitive split (0.21/0.22/0.23) across sqlx, reqwest, and wasmtime ecosystem"
+owner = "Platform architect"
+
+[allow.cranelift-bitset]
+reason = "Pinned transitively by wasmtime =36.0.19 (MNC-P1-11)"
+owner = "Runtime owner"
+
+[allow.deranged]
+reason = "Transitive split in time crate ecosystem"
+owner = "Platform architect"
+
+[allow.either]
+reason = "Transitive split across sqlx and itertools"
+owner = "Platform architect"
+
+[allow.futures-channel]
+reason = "Transitive feature/version split across async ecosystem"
+owner = "Platform architect"
+
+[allow.futures-sink]
+reason = "Transitive feature/version split across async ecosystem"
+owner = "Platform architect"
+
+[allow.futures-util]
+reason = "Transitive feature/version split across async ecosystem"
+owner = "Platform architect"
+
+[allow.getrandom]
+reason = "Transitive 0.2/0.3/0.4 split across rand, ring, and wasmtime"
+owner = "Security owner"
+
+[allow.hashbrown]
+reason = "Transitive split across indexmap and wasmtime"
+owner = "Platform architect"
+
+[allow.indexmap]
+reason = "Transitive 1.x/2.x split across toml and wasmtime"
+owner = "Platform architect"
+
+[allow.itertools]
+reason = "Transitive split across cranelift and sqlx"
+owner = "Platform architect"
+
+[allow.log]
+reason = "Transitive feature/version split"
+owner = "Platform architect"
+
+[allow.num-integer]
+reason = "Transitive split across chrono and time"
+owner = "Platform architect"
+
+[allow.pulley-interpreter]
+reason = "Pinned transitively by wasmtime =36.0.19 (MNC-P1-11)"
+owner = "Runtime owner"
+
+[allow.rand]
+reason = "0.8/0.9/0.10 split across sqlx/rsa/argon2 and workspace; tracked for P2/P7 cleanup"
+owner = "Security owner"
+
+[allow.rand_chacha]
+reason = "Follows rand 0.3/0.9 transitive split"
+owner = "Security owner"
+
+[allow.rand_core]
+reason = "Follows rand 0.6/0.9 transitive split"
+owner = "Security owner"
+
+[allow.rustls]
+reason = "Transitive TLS split across reqwest, sqlx, and tokio-rustls"
+owner = "Security owner"
+
+[allow.sha1]
+reason = "Transitive split across tungstenite and sqlx-mysql"
+owner = "Security owner"
+
+[allow.smallvec]
+reason = "Transitive split across wasmtime and tokio/tracing"
+owner = "Platform architect"
+
+[allow.sqlx-core]
+reason = "Transitive feature/version split across sqlx-postgres/sqlx-mysql"
+owner = "Persistence owner"
+
+[allow.sqlx-mysql]
+reason = "Transitive feature/version split"
+owner = "Persistence owner"
+
+[allow.sqlx-postgres]
+reason = "Transitive feature/version split"
+owner = "Persistence owner"
+
+[allow.syn]
+reason = "Proc-macro ecosystem 2.x/3.x split"
+owner = "Platform architect"
+
+[allow.time]
+reason = "Transitive split across sqlx and workspace"
+owner = "Platform architect"
+
+[allow.tokio]
+reason = "Transitive feature/version split"
+owner = "Runtime owner"
+
+[allow.tokio-stream]
+reason = "Transitive feature/version split"
+owner = "Runtime owner"
+
+[allow.tower-http]
+reason = "0.6.11 vs 0.7.1 split between axum/tower ecosystem and workspace"
+owner = "Framework owner"
+
+[allow.uuid]
+reason = "Transitive feature/version split"
+owner = "Platform architect"
+
+[allow.wasm-encoder]
+reason = "Pinned transitively by wasmtime =36.0.19 (MNC-P1-11)"
+owner = "Runtime owner"
+
+[allow.webpki-roots]
+reason = "Transitive 0.26/1.0 split across reqwest and rustls"
+owner = "Security owner"
+
+[allow.windows_x86_64_msvc]
+reason = "Windows target ABI crate split across ring/windows-sys"
+owner = "Platform architect"
+
+[allow.windows-sys]
+reason = "Windows-sys 0.48/0.60/0.61 ecosystem split"
+owner = "Platform architect"
+
+[allow.windows-targets]
+reason = "Windows-targets 0.48/0.53 ecosystem split"
+owner = "Platform architect"
+

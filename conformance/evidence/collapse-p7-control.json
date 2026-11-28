@@ -1,0 +1,18 @@
+{
+  "phase": "7.0",
+  "crate": "crates/control",
+  "package_name": "control",
+  "lib_name": "control",
+  "member_count": 95,
+  "check_status": "ok",
+  "zero_prefix_violations": 0,
+  "submodules": [
+    "activation",
+    "fencing",
+    "rollout",
+    "fleet",
+    "cli"
+  ],
+  "timestamp": "2026-11-13T01:26:55+05:30"
+}
+

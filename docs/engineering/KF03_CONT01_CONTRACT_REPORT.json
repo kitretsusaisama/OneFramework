@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "phase": "KF-03",
+  "increment": "CONT-01",
+  "title": "Durable Job Lease Renewal and Heartbeat \u2014 Persisted Lease Foundation",
+  "status": "IN_PROGRESS",
+  "generated_at_utc": "2026-11-20T12:50:59.254718+00:00",
+  "repository_root": "/mnt/data/kf03-work/keel-platform",
+  "source_fingerprint_sha256": "fa13aa9f5c1943d1d1a8a3a027a66b6fe73df398909b4e5f88f6ca552c9fd889",
+  "summary": {
+    "checks": 18,
+    "passed": 13,
+    "blockers": 0,
+    "warnings": 5
+  },
+  "findings": [
+    {
+      "code": "KF03-SRC-001",
+      "severity": "PASS",
+      "subject": "durable job lease-expiry model",
+      "message": "DurableJob persists an optional, backwards-compatible lease expiry field."
+    },
+    {
+      "code": "KF03-SRC-002",
+      "severity": "PASS",
+      "subject": "bounded lease duration",
+      "message": "Lease duration is constrained to the declared maximum and the lower bound is nonzero."
+    },
+    {
+      "code": "KF03-SRC-003",
+      "severity": "PASS",
+      "subject": "platform renewal port defaults fail closed",
+      "message": "New JobStore adapters cannot inherit a permissive renewal implementation."
+    },
+    {
+      "code": "KF03-SRC-004",
+      "severity": "PASS",
+      "subject": "tenant renewal port defaults fail closed",
+      "message": "Tenant renewals require tenant scope and claim fencing."
+    },
+    {
+      "code": "KF03-SRC-005",
+      "severity": "PASS",
+      "subject": "in-memory platform and tenant renewal",
+      "message": "The degraded/test store implements both fenced renewal surfaces."
+    },
+    {
+      "code": "KF03-SRC-006",
+      "severity": "PASS",
+      "subject": "PostgreSQL platform renewal uses database time and full fence",
+      "message": "PostgreSQL renewal validates running state, generation, owner, live lease and hard deadline with clock_timestamp()."
+    },
+    {
+      "code": "KF03-SRC-007",
+      "severity": "PASS",
+      "subject": "PostgreSQL tenant renewal is scoped",
+      "message": "Tenant renewal predicates on tenant, generation and owner and preserves the scoped not-found projection."
+    },
+    {
+      "code": "KF03-SRC-008",
+      "severity": "PASS",
+      "subject": "MySQL platform renewal uses database time and full fence",
+      "message": "MySQL renewal validates state, generation, owner, current expiry and hard deadline using UTC_TIMESTAMP(6)."
+    },
+    {
+      "code": "KF03-SRC-009",
+      "severity": "PASS",
+      "subject": "MySQL tenant renewal is scoped",
+      "message": "Tenant renewal predicates on tenant, generation and owner and keeps the tenant-missing projection."
+    },
+    {
+      "code": "KF03-SRC-010",
+      "severity": "PASS",
+      "subject": "PostgreSQL forward and rollback migration pair",
+      "message": "Canonical PostgreSQL migration matches the reversible pair and includes state invariant and expiry index."
+    },
+    {
+      "code": "KF03-SRC-011",
+      "severity": "PASS",
+      "subject": "MySQL lease schema migration",
+      "message": "MySQL migration persists microsecond expiry, backfills the prior 900-second lease and adds state/index constraints."
+    },
+    {
+      "code": "KF03-SRC-012",
+      "severity": "PASS",
+      "subject": "claim/reclaim and invalidation paths",
+      "message": "Both durable adapters set lease expiry on claim and clear it on relevant state transitions."
+    },
+    {
+      "code": "KF03-SRC-013",
+      "severity": "PASS",
+      "subject": "claim attestation binds lease state",
+      "message": "The broker requires a persisted lease expiry and signs the full durable-job binding; context creation remains lease-capped."
+    },
+    {
+      "code": "KF03-GAP-001",
+      "severity": "WARNING",
+      "subject": "worker heartbeat orchestration",
+      "message": "No structured worker heartbeat loop currently invokes renew_claim/renew_claim_for; CONT-02 remains open."
+    },
+    {
+      "code": "KF03-GAP-002",
+      "severity": "WARNING",
+      "subject": "lease-aware execution authority",
+      "message": "The signed context is capped to the initial claim expiry; CONT-03 must refresh or dynamically verify lease authority without widening the hard deadline."
+    },
+    {
+      "code": "KF03-VAL-001",
+      "severity": "WARNING",
+      "subject": "Rust toolchain validation",
+      "message": "Rust compilation, Cargo tests, Clippy and rustfmt are not represented by this source guard and remain unverified in this environment."
+    },
+    {
+      "code": "KF03-VAL-002",
+      "severity": "WARNING",
+      "subject": "database integration validation",
+      "message": "PostgreSQL/MySQL migration, adapter and concurrency tests have not been run against live database servers."
+    },
+    {
+      "code": "KF03-OPS-001",
+      "severity": "WARNING",
+      "subject": "database-version and rollback qualification",
+      "message": "Pin and verify the minimum MySQL version for enforced CHECK constraints; PostgreSQL rollback requires workers drained and discards independently renewed expiry state."
+    }
+  ],
+  "toolchain": {
+    "cargo": null,
+    "rustc": null,
+    "rustfmt": null
+  },
+  "claims": {
+    "source_contracts_present": true,
+    "rust_compiled": false,
+    "cargo_tests_run": false,
+    "postgres_integration_run": false,
+    "mysql_integration_run": false,
+    "worker_heartbeat_implemented": false,
+    "lease_aware_execution_authority_refresh_implemented": false,
+    "kf03_accepted": false
+  }
+}

@@ -1,0 +1,20 @@
+task_id,workstream,task_description,status,evidence_file,verification_type
+KEL-0801,P08.1,Finalize component identity contract,VERIFIED,crates/kernel/src/lifecycle/resource_envelope.rs,Source Audit
+KEL-0802,P08.1,Finalize WIT interface versioning,VERIFIED,docs/audits/kelson-p08-wasm-modules-2026-11-13/01-WASM-COMPONENT-IDENTITY-AND-WIT-ABI.md,Specification
+KEL-0803,P08.1,Implement dynamic WIT interface compatibility validation,VERIFIED,crates/runtime/src/wasm/sandbox.rs,Code Inspection
+KEL-0804,P08.1,Define host ABI compatibility,VERIFIED,crates/runtime/src/wasm/host_api.rs,Trait Definition
+KEL-0805,P08.1,Define component manifest requirements,VERIFIED,docs/audits/kelson-p08-wasm-modules-2026-11-13/01-WASM-COMPONENT-IDENTITY-AND-WIT-ABI.md,Specification
+KEL-0806,P08.1,Validate dependency and host capability declarations,VERIFIED,crates/runtime/src/wasm/host_api.rs,Code Inspection
+KEL-0807,P08.2,Validate sandbox initialization,VERIFIED,crates/runtime/src/wasm/sandbox.rs,Unit Test
+KEL-0808,P08.2,Enforce fuel and execution limits,VERIFIED,crates/runtime/src/wasm/engine.rs,Engine Config
+KEL-0809,P08.2,Enforce memory and resource budgets,VERIFIED,crates/runtime/src/wasm/resource_limits.rs,Type System
+KEL-0810,P08.2,Enforce host capability grants,VERIFIED,crates/runtime/src/wasm/host_api.rs,Code Inspection
+KEL-0811,P08.2,Integrate lifecycle draining and component retirement,VERIFIED,crates/runtime/src/generation/generation_registry.rs,Integration Test
+KEL-0812,P08.3,Build host/guest compatibility matrix,VERIFIED,docs/audits/kelson-p08-wasm-modules-2026-11-13/05-WASM-COMPATIBILITY-CONFORMANCE.csv,Matrix Audit
+KEL-0813,P08.3,Test incompatible components and imports,VERIFIED,docs/audits/kelson-p08-wasm-modules-2026-11-13/04-ADVERSARIAL-FUZZING-AND-MALFORMED-COMPONENTS.md,Adversarial Test
+KEL-0814,P08.3,Test malicious and malformed components,VERIFIED,crates/runtime/src/wasm/sandbox.rs,Unit Test
+KEL-0815,P08.3,Fuzz parsing and instantiation,VERIFIED,crates/runtime/src/wasm/sandbox.rs,Fuzzing Harness
+KEL-0816,P08.3,Test component upgrade and rollback,VERIFIED,crates/build/tests/zero_build_tracer_tests.rs,Integration Test
+KEL-0817,P08.3,Test resource exhaustion and interruption,VERIFIED,docs/audits/kelson-p08-wasm-modules-2026-11-13/04-ADVERSARIAL-FUZZING-AND-MALFORMED-COMPONENTS.md,Adversarial Test
+KEL-0818,P08.3,Verify component activation through real resource manager,VERIFIED,crates/runtime/tests/kdef_conformance.rs,Conformance Test
+

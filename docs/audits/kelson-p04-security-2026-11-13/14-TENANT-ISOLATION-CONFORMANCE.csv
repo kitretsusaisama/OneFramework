@@ -1,0 +1,9 @@
+Surface,AuthorizedCase,UnauthorizedCrossTenantCase,ExpectedSecureOutcome,ConformanceStatus
+HTTP Request Endpoint,Tenant A accesses /api/v1/invoices,Tenant A requests Tenant B invoice ID,404 or 403 with RFC 7807 problem details,PASS (Zero cross-read)
+PostgreSQL RLS Tables,Tenant A executes SELECT * FROM orders,Tenant A passes raw SQL WHERE tenant_id = B,Postgres RLS filters 0 rows returned,PASS (RLS enforced)
+MySQL Scoped Repository,Tenant A executes query builder fetch,Tenant A manipulates query parameter to B,Query builder injects strict AND tenant_id = A,PASS (Strict parameter binding)
+Connection Pool Reuse,"Tenant A runs query, releases conn",Tenant B borrows same conn from pool,Context reset clears previous session state,PASS (Zero context retention)
+Distributed Redis Cache,Tenant A writes key user:profile,Tenant B reads key user:profile,Tenant A key is tenant:A:user:profile; B sees nil,PASS (Namespace isolation)
+Streaming Object Storage,Tenant A uploads document.pdf,Tenant B requests signed download URL for A,URL signature verification rejects Tenant B request,PASS (Path isolation)
+Async Outbox Queue,Tenant A dispatches invoice_generated,Tenant B attempts to claim Tenant A job,Worker claim asserts tenant ownership matching token,PASS (Job fenced)
+WASM Extension Execution,Tenant A WASM executes math plugin,WASM attempts to read host filesystem,Wasmtime sandbox traps unauthorized import,PASS (Host call denied)

@@ -1,0 +1,2172 @@
+C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
+├── .gitignore
+├── AGENTS.md
+├── ARCHITECTURE.md
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── COMPATIBILITY.md
+├── CONTRIBUTING.md
+├── Cargo.lock
+├── Cargo.toml
+├── DEPENDENCY-POLICY.md
+├── DEPRECATION.md
+├── Dockerfile
+├── GETTING-STARTED.md
+├── GOVERNANCE.md
+├── LICENSE-APACHE
+├── LICENSE-MIT
+├── PUBLISHING.md
+├── README.md
+├── RELEASE.md
+├── SECURITY.md
+├── SUPPORT.md
+├── THREAT-MODEL.md
+├── Xplanner.md
+├── adapters
+│   ├── keel-cache-memory
+│   │   └── adapter.toml
+│   ├── keel-cache-redis
+│   │   └── adapter.toml
+│   ├── keel-mail-smtp
+│   │   └── adapter.toml
+│   ├── keel-messaging-redis-streams
+│   │   └── adapter.toml
+│   ├── keel-persistence-mysql
+│   │   └── adapter.toml
+│   ├── keel-persistence-postgres
+│   │   └── adapter.toml
+│   ├── keel-push-fcm
+│   │   └── adapter.toml
+│   ├── keel-ratelimit-redis
+│   │   └── adapter.toml
+│   ├── keel-search-pgvector
+│   │   └── adapter.toml
+│   ├── keel-session-redis
+│   │   └── adapter.toml
+│   ├── keel-sms-msg91
+│   │   └── adapter.toml
+│   ├── keel-storage-local
+│   │   └── adapter.toml
+│   ├── keel-storage-s3
+│   │   └── adapter.toml
+│   └── keel-webhooks
+│       └── adapter.toml
+├── advanced.md
+├── automation
+│   ├── keel-analyzer
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── act_authority.rs
+│   │       ├── devloop.rs
+│   │       ├── lib.rs
+│   │       └── name_inventory.rs
+│   └── keel-codegen
+│       ├── Cargo.toml
+│       ├── README.md
+│       └── src
+│           ├── ai_spec.rs
+│           ├── generators.rs
+│           ├── lib.rs
+│           ├── managed.rs
+│           ├── openapi.rs
+│           └── plan.rs
+├── benchmarks
+│   └── baseline.json
+├── claims.toml
+├── cliff.toml
+├── config
+│   ├── .env
+│   ├── .env.example
+│   ├── dev-mysql.toml
+│   ├── dev.toml
+│   └── profiles
+│       └── production.toml
+├── conformance
+│   ├── README.md
+│   ├── abi-negotiation.md
+│   ├── acceptance-matrix.csv
+│   ├── ai-fixture
+│   │   ├── bad-empty.json
+│   │   ├── bad-module.json
+│   │   ├── bad-nofields.json
+│   │   ├── bad-rule.json
+│   │   └── valid.json
+│   ├── ai-gate.md
+│   ├── application-plan-probe.md
+│   ├── build
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── clean-machine.md
+│   ├── codemod-run.md
+│   ├── collapse-approvals.md
+│   ├── collapse-map.md
+│   ├── compatibility
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── contracts
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── contributor-placement.md
+│   ├── deployment
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── dev-loop-baseline.json
+│   ├── diagnostics
+│   │   └── README.md
+│   ├── doc-test.md
+│   ├── evidence
+│   │   ├── README.md
+│   │   ├── adapters.json
+│   │   ├── cite-audit.json
+│   │   ├── collapse-baseline-2026-11-13
+│   │   │   └── environment.json
+│   │   ├── collapse-baseline-bench.json
+│   │   ├── collapse-baseline-couplings.json
+│   │   ├── collapse-bench-final.json
+│   │   ├── collapse-final-signoff.json
+│   │   ├── collapse-p1-specs.json
+│   │   ├── collapse-p10-tree.json
+│   │   ├── collapse-p11-battery.json
+│   │   ├── collapse-p11-manifests.json
+│   │   ├── collapse-p2-kernel.json
+│   │   ├── collapse-p3-runtime.json
+│   │   ├── collapse-p4-services.json
+│   │   ├── collapse-p5-application.json
+│   │   ├── collapse-p6-build.json
+│   │   ├── collapse-p7-control.json
+│   │   ├── collapse-p8-release.json
+│   │   ├── collapse-p9-adapters.json
+│   │   ├── cx-p0-baseline.json
+│   │   ├── gov-baseline.json
+│   │   ├── gov-secrets.json
+│   │   ├── gov-toolchain.json
+│   │   ├── gov-tooling.json
+│   │   ├── persistence.json
+│   │   ├── runtime-change-proofs.json
+│   │   ├── secrets.json
+│   │   ├── security.json
+│   │   └── zero-build-config-trace.json
+│   ├── exceptions.example.toml
+│   ├── exceptions.toml
+│   ├── fixtures
+│   │   ├── compile-fail
+│   │   │   ├── Cargo.lock
+│   │   │   ├── Cargo.toml
+│   │   │   └── tests
+│   │   │       ├── compile_fail.rs
+│   │   │       ├── fail
+│   │   │       │   ├── host_import_not_granted.rs
+│   │   │       │   └── secret_debug_leaks.rs
+│   │   │       └── pass
+│   │   │           └── modelstore_requires_tenant_arg.rs
+│   │   └── managed-source
+│   │       ├── README.md
+│   │       ├── auto-001-single-file
+│   │       │   ├── .gitignore
+│   │       │   ├── Cargo.lock
+│   │       │   ├── Cargo.toml
+│   │       │   ├── README.md
+│   │       │   ├── build.rs
+│   │       │   ├── managed.toml
+│   │       │   ├── module.toml
+│   │       │   ├── src
+│   │       │   │   ├── app.rs
+│   │       │   │   ├── lib.rs
+│   │       │   │   └── main.rs
+│   │       │   └── tests
+│   │       │       └── auto_001.rs
+│   │       ├── auto-002-multi-file
+│   │       │   ├── .gitignore
+│   │       │   ├── Cargo.lock
+│   │       │   ├── Cargo.toml
+│   │       │   ├── README.md
+│   │       │   ├── build.rs
+│   │       │   ├── managed.toml
+│   │       │   ├── module.toml
+│   │       │   ├── src
+│   │       │   │   ├── app.rs
+│   │       │   │   ├── domain.rs
+│   │       │   │   ├── handlers.rs
+│   │       │   │   ├── lib.rs
+│   │       │   │   ├── main.rs
+│   │       │   │   └── nested
+│   │       │   │       └── deep.rs
+│   │       │   └── tests
+│   │       │       └── auto_002.rs
+│   │       ├── auto-003-diagnostics
+│   │       │   ├── .gitignore
+│   │       │   ├── Cargo.lock
+│   │       │   ├── Cargo.toml
+│   │       │   ├── README.md
+│   │       │   ├── build.rs
+│   │       │   ├── managed.toml
+│   │       │   ├── module.toml
+│   │       │   └── src
+│   │       │       ├── app.rs
+│   │       │       ├── lib.rs
+│   │       │       └── main.rs
+│   │       └── runner
+│   │           ├── .gitignore
+│   │           ├── Cargo.lock
+│   │           ├── Cargo.toml
+│   │           ├── README.md
+│   │           └── src
+│   │               └── main.rs
+│   ├── gates
+│   │   └── README.md
+│   ├── host-fixture
+│   │   ├── Cargo.lock
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   └── lib.rs
+│   │   └── tests
+│   │       └── boots.rs
+│   ├── kdef-advanced-1000x-blueprint.md
+│   ├── kdef-implementation-and-regression-plan.md
+│   ├── kdef-v3-adversarial-audit-execution-plan.md
+│   ├── keel-arch-validation
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── tests
+│   │       └── architecture.rs
+│   ├── kelson-master-laravel-competitor-plan.md
+│   ├── managed-source-spike.md
+│   ├── move-couplings.md
+│   ├── name-inventory.json
+│   ├── overload-report.md
+│   ├── performance
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── performance-ledger.toml
+│   ├── performance-workloads.csv
+│   ├── recovery
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── registry-refusal.md
+│   ├── rename-manifest.toml
+│   ├── root-tree-delta.md
+│   ├── runtime
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── runtime-generation.md
+│   ├── schemas
+│   │   ├── README.md
+│   │   ├── application-composition.schema.json
+│   │   ├── application-composition.schema.toml
+│   │   ├── application-plan.schema.json
+│   │   ├── application-plan.schema.toml
+│   │   ├── capability-manifest.schema.json
+│   │   ├── capability-manifest.schema.toml
+│   │   └── capability.schema.json
+│   ├── sdk-fixture
+│   │   ├── Cargo.lock
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   └── lib.rs
+│   │   └── tests
+│   │       ├── authn.rs
+│   │       ├── authz.rs
+│   │       ├── crud.rs
+│   │       ├── jobs.rs
+│   │       ├── mvvc.rs
+│   │       ├── outbox.rs
+│   │       ├── tenancy.rs
+│   │       └── uploads.rs
+│   ├── security
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── swap-drain.md
+│   ├── tenancy
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── threat-control-test-map.csv
+│   ├── unsafe-inventory.toml
+│   ├── upgrade-fixture
+│   │   ├── Cargo.toml
+│   │   ├── kelson.toml
+│   │   ├── module.toml
+│   │   └── src
+│   │       └── lib.rs
+│   └── verification-log.md
+├── crates
+│   ├── .gitkeep
+│   ├── adapters
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── cache
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── singleflight.rs
+│   │   │   ├── coordination
+│   │   │   │   ├── distributed_lock.rs
+│   │   │   │   ├── leader_election.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── database
+│   │   │   │   ├── connection_pool.rs
+│   │   │   │   ├── migration_runner.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── model.rs
+│   │   │   │   ├── mysql
+│   │   │   │   │   ├── batchledger.rs
+│   │   │   │   │   ├── bridge.rs
+│   │   │   │   │   ├── cost.rs
+│   │   │   │   │   ├── explain.rs
+│   │   │   │   │   ├── guarded.rs
+│   │   │   │   │   ├── jobstore.rs
+│   │   │   │   │   ├── membershipstore.rs
+│   │   │   │   │   ├── mod.rs
+│   │   │   │   │   ├── modelstore.rs
+│   │   │   │   │   ├── notificationstore.rs
+│   │   │   │   │   ├── online.rs
+│   │   │   │   │   ├── outboxstore.rs
+│   │   │   │   │   ├── pairs.rs
+│   │   │   │   │   ├── principalstore.rs
+│   │   │   │   │   ├── readmodel.rs
+│   │   │   │   │   ├── schema.rs
+│   │   │   │   │   ├── seeders.rs
+│   │   │   │   │   ├── sessionstore.rs
+│   │   │   │   │   ├── store.rs
+│   │   │   │   │   ├── test_support.rs
+│   │   │   │   │   ├── tokenstore.rs
+│   │   │   │   │   ├── tx.rs
+│   │   │   │   │   ├── txport.rs
+│   │   │   │   │   └── upgrade.rs
+│   │   │   │   ├── postgres
+│   │   │   │   │   ├── batchledger.rs
+│   │   │   │   │   ├── bridge.rs
+│   │   │   │   │   ├── erasure.rs
+│   │   │   │   │   ├── jobstore.rs
+│   │   │   │   │   ├── membershipstore.rs
+│   │   │   │   │   ├── mod.rs
+│   │   │   │   │   ├── modelstore.rs
+│   │   │   │   │   ├── notificationstore.rs
+│   │   │   │   │   ├── outboxstore.rs
+│   │   │   │   │   ├── pairs.rs
+│   │   │   │   │   ├── principalstore.rs
+│   │   │   │   │   ├── readmodel.rs
+│   │   │   │   │   ├── seeders.rs
+│   │   │   │   │   ├── sessionstore.rs
+│   │   │   │   │   ├── store.rs
+│   │   │   │   │   ├── test_support.rs
+│   │   │   │   │   ├── tokenstore.rs
+│   │   │   │   │   ├── tx.rs
+│   │   │   │   │   ├── txport.rs
+│   │   │   │   │   └── upgrade.rs
+│   │   │   │   ├── query_builder.rs
+│   │   │   │   ├── repository.rs
+│   │   │   │   ├── resource_manager.rs
+│   │   │   │   └── transaction.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── messaging
+│   │   │   │   ├── channel.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── outbox.rs
+│   │   │   │   ├── publisher.rs
+│   │   │   │   └── subscriber.rs
+│   │   │   └── storage
+│   │   │       ├── blob_store.rs
+│   │   │       ├── metadata_store.rs
+│   │   │       ├── mod.rs
+│   │   │       └── streaming_blob.rs
+│   │   └── tests
+│   │       ├── outbox_inbox_tests.rs
+│   │       ├── parameterized_query_tests.rs
+│   │       ├── resource_manager_conformance.rs
+│   │       ├── singleflight_cache_tests.rs
+│   │       └── streaming_blob_tests.rs
+│   ├── application
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── app.rs
+│   │   │   ├── composition
+│   │   │   │   ├── composer.rs
+│   │   │   │   ├── dependency_resolver.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── module_resolver.rs
+│   │   │   ├── container.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── manifest
+│   │   │   │   ├── application_manifest.rs
+│   │   │   │   ├── dependency_manifest.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── module_manifest.rs
+│   │   │   ├── modules
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── module_context.rs
+│   │   │   │   ├── module_lifecycle.rs
+│   │   │   │   └── module_trait.rs
+│   │   │   ├── plan
+│   │   │   │   ├── application_plan.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── route_table.rs
+│   │   │   │   └── service_graph.rs
+│   │   │   └── validation.rs
+│   │   └── tests
+│   │       ├── container_and_validation_tests.rs
+│   │       └── reference_saas_tests.rs
+│   ├── build
+│   │   ├── Cargo.toml
+│   │   ├── conformance
+│   │   │   └── evidence
+│   │   │       └── zero-build-config-trace.json
+│   │   ├── src
+│   │   │   ├── analyzer
+│   │   │   │   ├── build_metrics.rs
+│   │   │   │   ├── circular_dependency.rs
+│   │   │   │   ├── coupling_analysis.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── cache
+│   │   │   │   ├── artifact_store.rs
+│   │   │   │   ├── cache_key.rs
+│   │   │   │   ├── cache_validator.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── discovery
+│   │   │   │   ├── fingerprint.rs
+│   │   │   │   ├── input_scanner.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── source_manifest.rs
+│   │   │   ├── graph
+│   │   │   │   ├── critical_path.rs
+│   │   │   │   ├── cycle_detector.rs
+│   │   │   │   ├── dependency_graph.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── planner
+│   │   │   │   ├── build_plan.rs
+│   │   │   │   ├── change_impact.rs
+│   │   │   │   ├── execution_order.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── semantic_classifier.rs
+│   │   │   └── trace
+│   │   │       └── mod.rs
+│   │   └── tests
+│   │       ├── semantic_classifier_conformance.rs
+│   │       └── zero_build_tracer_tests.rs
+│   ├── control
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── activation
+│   │   │   │   ├── activation_protocol.rs
+│   │   │   │   ├── cutover_coordinator.rs
+│   │   │   │   ├── generation_barrier.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── cli
+│   │   │   │   ├── command_parser.rs
+│   │   │   │   ├── control_client.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── fencing
+│   │   │   │   ├── fencing_token.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── stale_writer_guard.rs
+│   │   │   ├── fleet
+│   │   │   │   ├── generation_convergence.rs
+│   │   │   │   ├── heartbeat_monitor.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── node_registry.rs
+│   │   │   ├── lib.rs
+│   │   │   └── rollout
+│   │   │       ├── canary_evaluator.rs
+│   │   │       ├── mod.rs
+│   │   │       ├── rollback_trigger.rs
+│   │   │       └── rollout_strategy.rs
+│   │   └── tests
+│   │       └── epoch_fencing_conformance.rs
+│   ├── kernel
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       ├── cancellation
+│   │       │   ├── mod.rs
+│   │       │   └── token.rs
+│   │       ├── clock
+│   │       │   ├── mod.rs
+│   │       │   └── monotonic.rs
+│   │       ├── digest
+│   │       │   ├── canonical.rs
+│   │       │   ├── content.rs
+│   │       │   └── mod.rs
+│   │       ├── error
+│   │       │   ├── classification.rs
+│   │       │   ├── code.rs
+│   │       │   ├── context.rs
+│   │       │   └── mod.rs
+│   │       ├── identity
+│   │       │   ├── generation_id.rs
+│   │       │   ├── mod.rs
+│   │       │   ├── principal.rs
+│   │       │   └── tenant_id.rs
+│   │       ├── lib.rs
+│   │       ├── lifecycle
+│   │       │   ├── mod.rs
+│   │       │   ├── resource_envelope.rs
+│   │       │   ├── state.rs
+│   │       │   └── transition.rs
+│   │       ├── limits
+│   │       │   ├── budget.rs
+│   │       │   ├── mod.rs
+│   │       │   └── resource.rs
+│   │       └── version
+│   │           ├── mod.rs
+│   │           ├── revision.rs
+│   │           └── semantic.rs
+│   ├── platform-services
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── authorization
+│   │   │   │   ├── decision_cache.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── permission.rs
+│   │   │   │   ├── policy_evaluator.rs
+│   │   │   │   ├── policy_plan.rs
+│   │   │   │   └── role.rs
+│   │   │   ├── configuration
+│   │   │   │   ├── config_source.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── overlay.rs
+│   │   │   │   ├── resolver.rs
+│   │   │   │   └── schema.rs
+│   │   │   ├── events
+│   │   │   │   ├── event_bus.rs
+│   │   │   │   ├── event_envelope.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── publisher.rs
+│   │   │   │   └── subscriber.rs
+│   │   │   ├── identity
+│   │   │   │   ├── credential.rs
+│   │   │   │   ├── identity_mapping.rs
+│   │   │   │   ├── membership.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── session.rs
+│   │   │   │   └── token.rs
+│   │   │   ├── jobs
+│   │   │   │   ├── dead_letter.rs
+│   │   │   │   ├── job_definition.rs
+│   │   │   │   ├── job_queue.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── retry_policy.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── persistence
+│   │   │   │   ├── migration.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── repository.rs
+│   │   │   │   ├── transaction.rs
+│   │   │   │   └── unit_of_work.rs
+│   │   │   ├── routing
+│   │   │   │   ├── filter.rs
+│   │   │   │   ├── handler.rs
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── route_matcher.rs
+│   │   │   │   └── route_table.rs
+│   │   │   ├── tenancy
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── tenant_context.rs
+│   │   │   │   ├── tenant_policy.rs
+│   │   │   │   └── tenant_resolver.rs
+│   │   │   └── workflows
+│   │   │       ├── compensation.rs
+│   │   │       ├── mod.rs
+│   │   │       ├── state_machine.rs
+│   │   │       ├── step.rs
+│   │   │       └── workflow_definition.rs
+│   │   └── tests
+│   │       ├── policy_dag_conformance.rs
+│   │       └── token_auth_tests.rs
+│   ├── release
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       ├── compatibility
+│   │       │   ├── migration_check.rs
+│   │       │   ├── mod.rs
+│   │       │   ├── schema_compatibility.rs
+│   │       │   └── version_matrix.rs
+│   │       ├── lib.rs
+│   │       ├── manifest
+│   │       │   ├── artifact_descriptor.rs
+│   │       │   ├── mod.rs
+│   │       │   ├── release_manifest.rs
+│   │       │   └── signature_set.rs
+│   │       ├── provenance
+│   │       │   ├── attestation.rs
+│   │       │   ├── build_provenance.rs
+│   │       │   ├── mod.rs
+│   │       │   └── slsa_predicate.rs
+│   │       └── signing
+│   │           ├── key_provider.rs
+│   │           ├── mod.rs
+│   │           ├── signature_verifier.rs
+│   │           └── signer.rs
+│   ├── runtime
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── component
+│   │   │   │   ├── component_instance.rs
+│   │   │   │   ├── component_loader.rs
+│   │   │   │   ├── component_registry.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── engine
+│   │   │   │   ├── dispatcher.rs
+│   │   │   │   ├── execution_context.rs
+│   │   │   │   ├── executor.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── generation
+│   │   │   │   ├── activation_set.rs
+│   │   │   │   ├── generation.rs
+│   │   │   │   ├── generation_lease.rs
+│   │   │   │   ├── generation_registry.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── job
+│   │   │   │   ├── job_executor.rs
+│   │   │   │   ├── job_scheduler.rs
+│   │   │   │   └── mod.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── request
+│   │   │   │   ├── mod.rs
+│   │   │   │   ├── request_context.rs
+│   │   │   │   ├── request_pipeline.rs
+│   │   │   │   └── request_scope.rs
+│   │   │   ├── routing
+│   │   │   │   ├── mod.rs
+│   │   │   │   └── radix_router.rs
+│   │   │   └── wasm
+│   │   │       ├── engine.rs
+│   │   │       ├── host_api.rs
+│   │   │       ├── mod.rs
+│   │   │       ├── resource_limits.rs
+│   │   │       └── sandbox.rs
+│   │   └── tests
+│   │       ├── ingress_wiring_conformance.rs
+│   │       ├── kdef_conformance.rs
+│   │       ├── radix_router_tests.rs
+│   │       └── request_pipeline_tests.rs
+│   └── testkit
+│       ├── Cargo.toml
+│       └── src
+│           ├── clock
+│           │   ├── deterministic_clock.rs
+│           │   └── mod.rs
+│           ├── conformance
+│           │   ├── contract_validator.rs
+│           │   ├── invariant_checker.rs
+│           │   └── mod.rs
+│           ├── fakes
+│           │   ├── fake_broker.rs
+│           │   ├── fake_database.rs
+│           │   ├── fake_storage.rs
+│           │   └── mod.rs
+│           ├── faults
+│           │   ├── fault_injector.rs
+│           │   ├── latency_spike.rs
+│           │   ├── mod.rs
+│           │   └── packet_loss.rs
+│           ├── fixtures
+│           │   ├── app_fixture.rs
+│           │   ├── mod.rs
+│           │   └── tenant_fixture.rs
+│           └── lib.rs
+├── cx.md
+├── database
+│   ├── migrations
+│   │   ├── 20260819000001_foundation.sql
+│   │   ├── 20260820000002_services.sql
+│   │   ├── 20260822000001_http_sessions.sql
+│   │   ├── 20260822000002_appointments.sql
+│   │   ├── 20260823000001_audit_hash_chain.sql
+│   │   ├── 20260824000001_email_verification.sql
+│   │   ├── 20260826000001_oauth2.sql
+│   │   ├── 20261001000001_notifications.sql
+│   │   ├── 20261001000002_job_batches.sql
+│   │   ├── 20261005000001_jobs_queue_tenant.sql
+│   │   ├── 20261005000002_outbox_idempotency_key.sql
+│   │   ├── 20261005000003_jobs_queue_schema_version.sql
+│   │   ├── 20261005000004_jobs_queue_tenant_uuid_native.sql
+│   │   ├── 20261021000001_auth_token_abilities.sql
+│   │   ├── 20261024000001_memberships_unique_pair.sql
+│   │   ├── 20261024000002_rls_deny_unset_tenant.sql
+│   │   ├── 20261025000001_slot_capacity_unique.sql
+│   │   ├── 20261026000001_auth_scan_indexes.sql
+│   │   ├── 20261026000002_fk_delete_actions.sql
+│   │   ├── 20261026000003_phi_and_consent_schema.sql
+│   │   ├── 20261026000004_read_model_materialisation.sql
+│   │   ├── 20261026000005_fk_actions_explicit.sql
+│   │   ├── 20261027000001_consents.sql
+│   │   └── 20261112000001_rls_complete.sql
+│   ├── migrations-mysql
+│   │   ├── 20260819000001_foundation.sql
+│   │   ├── 20260820000002_services.sql
+│   │   ├── 20260822000001_http_sessions.sql
+│   │   ├── 20260822000002_appointments.sql
+│   │   ├── 20260823000001_audit_hash_chain.sql
+│   │   ├── 20260824000001_email_verification.sql
+│   │   ├── 20260826000001_oauth2.sql
+│   │   ├── 20261001000001_notifications.sql
+│   │   ├── 20261001000002_job_batches.sql
+│   │   ├── 20261005000001_jobs_queue_tenant.sql
+│   │   ├── 20261005000002_outbox_idempotency_key.sql
+│   │   ├── 20261005000003_jobs_queue_schema_version.sql
+│   │   ├── 20261005000004_jobs_queue_tenant_binary.sql
+│   │   ├── 20261021000001_auth_token_abilities.sql
+│   │   ├── 20261024000001_memberships_unique_pair.sql
+│   │   ├── 20261024000002_rls_deny_unset_tenant_mysql.sql
+│   │   ├── 20261025000001_slot_capacity_unique.sql
+│   │   ├── 20261026000001_auth_scan_indexes.sql
+│   │   ├── 20261026000002_fk_delete_actions.sql
+│   │   ├── 20261026000003_phi_and_consent_schema.sql
+│   │   ├── 20261026000004_read_model_materialisation.sql
+│   │   ├── 20261026000005_fk_actions_explicit.sql
+│   │   ├── 20261027000001_consents_mysql.sql
+│   │   └── 20261112000001_rls_complete.sql
+│   ├── migrations-pairs
+│   │   ├── 20260819000001_foundation.down.sql
+│   │   ├── 20260819000001_foundation.up.sql
+│   │   ├── 20260820000002_services.down.sql
+│   │   ├── 20260820000002_services.up.sql
+│   │   ├── 20260822000001_http_sessions.down.sql
+│   │   ├── 20260822000001_http_sessions.up.sql
+│   │   ├── 20260822000002_appointments.down.sql
+│   │   ├── 20260822000002_appointments.up.sql
+│   │   ├── 20260823000001_audit_hash_chain.down.sql
+│   │   ├── 20260823000001_audit_hash_chain.up.sql
+│   │   ├── 20260824000001_email_verification.down.sql
+│   │   ├── 20260824000001_email_verification.up.sql
+│   │   ├── 20260826000001_oauth2.down.sql
+│   │   ├── 20260826000001_oauth2.up.sql
+│   │   ├── 20261001000001_notifications.down.sql
+│   │   ├── 20261001000001_notifications.up.sql
+│   │   ├── 20261001000002_job_batches.down.sql
+│   │   ├── 20261001000002_job_batches.up.sql
+│   │   ├── 20261005000001_jobs_queue_tenant.down.sql
+│   │   ├── 20261005000001_jobs_queue_tenant.up.sql
+│   │   ├── 20261005000002_outbox_idempotency_key.down.sql
+│   │   ├── 20261005000002_outbox_idempotency_key.up.sql
+│   │   ├── 20261005000003_jobs_queue_schema_version.down.sql
+│   │   ├── 20261005000003_jobs_queue_schema_version.up.sql
+│   │   ├── 20261005000004_jobs_queue_tenant_uuid_native.down.sql
+│   │   ├── 20261005000004_jobs_queue_tenant_uuid_native.up.sql
+│   │   ├── 20261021000001_auth_token_abilities.down.sql
+│   │   ├── 20261021000001_auth_token_abilities.up.sql
+│   │   ├── 20261024000001_memberships_unique_pair.down.sql
+│   │   ├── 20261024000001_memberships_unique_pair.up.sql
+│   │   ├── 20261024000002_rls_deny_unset_tenant.down.sql
+│   │   ├── 20261024000002_rls_deny_unset_tenant.up.sql
+│   │   ├── 20261025000001_slot_capacity_unique.down.sql
+│   │   ├── 20261025000001_slot_capacity_unique.up.sql
+│   │   ├── 20261026000001_auth_scan_indexes.down.sql
+│   │   ├── 20261026000001_auth_scan_indexes.up.sql
+│   │   ├── 20261026000002_fk_delete_actions.down.sql
+│   │   ├── 20261026000002_fk_delete_actions.up.sql
+│   │   ├── 20261026000003_phi_and_consent_schema.down.sql
+│   │   ├── 20261026000003_phi_and_consent_schema.up.sql
+│   │   ├── 20261026000004_read_model_materialisation.down.sql
+│   │   ├── 20261026000004_read_model_materialisation.up.sql
+│   │   ├── 20261026000005_fk_actions_explicit.down.sql
+│   │   ├── 20261026000005_fk_actions_explicit.up.sql
+│   │   ├── 20261027000001_consents.down.sql
+│   │   ├── 20261027000001_consents.up.sql
+│   │   ├── 20261112000001_rls_complete.down.sql
+│   │   ├── 20261112000001_rls_complete.up.sql
+│   │   ├── README.md
+│   │   └── manifest.toml
+│   ├── rls
+│   │   ├── 01_tenanted_direct.sql
+│   │   ├── 02_tenanted_membership.sql
+│   │   └── 03_platform_only.sql
+│   ├── roles.sql
+│   └── seeds
+│       └── 01_dev_tenants.sql
+├── deny.toml
+├── deps-duplicates.toml
+├── deps-policy.toml
+├── docker
+│   └── postgres-init
+│       └── 01-roles.sh
+├── docker-compose.test.yml
+├── docker-compose.yml
+├── docs
+│   ├── 00-ARCHITECTURE.md
+│   ├── 01-GETTING-STARTED.md
+│   ├── 01-MODULES-INDEX.md
+│   ├── 02-MODULE-AUTH.md
+│   ├── 03-MODULE-TENANCY.md
+│   ├── 04-HTTP.md
+│   ├── 04-MODULE-CLINIC-STRUCTURE.md
+│   ├── 05-DATABASE.md
+│   ├── 05-MODULE-DOCTORS.md
+│   ├── 06-MODULE-PATIENTS.md
+│   ├── 07-ASYNC.md
+│   ├── 07-MODULE-APPOINTMENTS.md
+│   ├── 08-MODULE-PRESCRIPTIONS.md
+│   ├── 08-SERVICES.md
+│   ├── 09-MODULE-BILLING.md
+│   ├── 10-MODULE-PAYMENTS.md
+│   ├── 11-MODULE-NOTIFICATIONS.md
+│   ├── 11-TESTING.md
+│   ├── 12-CLI.md
+│   ├── 12-MODULE-ENGAGEMENT.md
+│   ├── 13-MODULE-SETTINGS-REPORTS.md
+│   ├── 13-OPERATIONS.md
+│   ├── 14-MODULE-V2-STUBS.md
+│   ├── 15-DATABASE-SCHEMA.md
+│   ├── 16-API-REFERENCE.md
+│   ├── 17-REALTIME.md
+│   ├── 17-REFERENCE.md
+│   ├── 18-USER-FLOWS.md
+│   ├── 19-INTEGRATIONS.md
+│   ├── 20-ARCHITECTURE-VERIFICATION.md
+│   ├── 20-SECURITY-COMPLIANCE.md
+│   ├── 21-DEPLOYMENT.md
+│   ├── 24-ROADMAP.md
+│   ├── ADAPTER-KIT.md
+│   ├── API-STABILITY.md
+│   ├── APP-AUTHORING.md
+│   ├── CEDAR-POLICY-EVALUATION.md
+│   ├── CI-WIRING-PROPOSAL.md
+│   ├── CI-WIRING.md
+│   ├── CLAIMS-VERIFICATION-VERDICT.md
+│   ├── COMPOSITION.md
+│   ├── CORRECTED-TARGET-ARCHITECTURE.md
+│   ├── DEEP-AUDIT.md
+│   ├── DELTA-BUILD.md
+│   ├── DEVELOPER-GUIDE.md
+│   ├── DOMAIN-PERIMETERS.md
+│   ├── GO-NOGO-1.0.md
+│   ├── KELSON-VS-LARAVEL-COMPARISON.md
+│   ├── KIT-PLAN.md
+│   ├── LARAVEL-COMPETITIVE-ASSESSMENT.md
+│   ├── LARAVEL-FEATURE-ATLAS-COMPLETE.md
+│   ├── LARAVEL-FEATURE-ATLAS-DISPOSITION.md
+│   ├── LARAVEL-PARITY-MATRIX.md
+│   ├── LF-001-TO-LF-010-VERIFICATION.md
+│   ├── LF-011-TO-LF-027-FINDINGS-FIXES.md
+│   ├── LF-011-TO-LF-027-VERIFICATION.md
+│   ├── LF-028-TO-LF-035-VERIFICATION.md
+│   ├── LF-036-TO-LF-048-VERIFICATION.md
+│   ├── LF-049-TO-LF-059-VERIFICATION.md
+│   ├── LF-060-TO-LF-069-VERIFICATION.md
+│   ├── LF-070-TO-LF-080-VERIFICATION.md
+│   ├── LF-081-TO-LF-086-VERIFICATION.md
+│   ├── LF-087-TO-LF-095-VERIFICATION.md
+│   ├── LF-096-TO-LF-111-VERIFICATION.md
+│   ├── MVVC-ARCHITECTURE-PLAN.md
+│   ├── P0-EXECUTION-REPORT.md
+│   ├── P0-FEATURE-VERIFICATION.md
+│   ├── P0-MYSQL-VERIFICATION-REPORT.md
+│   ├── PENTEST-TENANT-ISOLATION.md
+│   ├── README.md
+│   ├── REGRESSION-TEST-PLAN.md
+│   ├── RELEASE-CHANNELS.md
+│   ├── REMAINING-INTEGRATION-PLAN.md
+│   ├── REMAINING-WORK-PLAN.md
+│   ├── SECRETS.md
+│   ├── STAGE-C-MODULE-DEPENDENCY-INVENTORY.md
+│   ├── STARTERS.md
+│   ├── TRUST-SIGNING.md
+│   ├── architecture
+│   │   ├── .gitkeep
+│   │   └── constitution
+│   │       └── v1
+│   │           ├── 00-KELSON-ARCHITECTURE-CONSTITUTION.md
+│   │           ├── 01-SYSTEM-BOUNDARY-AND-OWNERSHIP.md
+│   │           ├── 02-CAPABILITY-OWNERSHIP.csv
+│   │           ├── 03-DEPENDENCY-AND-BOUNDARY-RULES.md
+│   │           ├── 04-LEGACY-PACKAGE-MIGRATION-POLICY.md
+│   │           ├── 05-RESOURCE-TAXONOMY-AND-IDENTITY.md
+│   │           ├── 07-ROOT-EXECUTION-MANIFEST-SPEC.md
+│   │           ├── 08-RESOURCE-CONSISTENCY-COMPATIBILITY-MATRIX.csv
+│   │           ├── 09-IDENTITY-AND-TENANCY-CONSTITUTION.md
+│   │           ├── 10-DESIRED-COMMITTED-OBSERVED-EXECUTING-STATE.md
+│   │           ├── 11-EPOCH-LEASE-AND-FENCING-SPEC.md
+│   │           ├── 12-REQUEST-JOB-STREAM-WORKFLOW-LIFECYCLE.md
+│   │           ├── 13-TRANSACTION-CANCELLATION-DEADLINE-SPEC.md
+│   │           ├── 14-DRAINING-RETIREMENT-AND-RECLAMATION.md
+│   │           ├── 15-ARCHITECTURAL-INVARIANTS.csv
+│   │           ├── 16-FORMAL-ARCHITECTURE-VERIFICATION.md
+│   │           ├── 17-P01-TRACEABILITY.csv
+│   │           ├── 18-P01-ACCEPTANCE-AND-SIGNOFF.md
+│   │           ├── adr
+│   │           ├── contracts
+│   │           │   ├── 01-APPLICATION-CAPABILITY-CONTRACT.md
+│   │           │   ├── 02-EXECUTION-CONTEXT-CONTRACT.md
+│   │           │   ├── 03-RESOURCE-CONTRACT.md
+│   │           │   ├── 04-EXECUTION-CONTRACT.md
+│   │           │   ├── 05-TRANSACTION-SIDE-EFFECT-CONTRACT.md
+│   │           │   ├── 06-ACTIVATION-CONTRACT.md
+│   │           │   └── 07-OBSERVABILITY-CONTRACT.md
+│   │           ├── diagrams
+│   │           └── schemas
+│   ├── audits
+│   │   ├── delta-grade-2026-10-23
+│   │   │   ├── DELTA-CAPABILITY-ROWS.csv
+│   │   │   ├── DELTA-GRADE-PLAN.md
+│   │   │   ├── DELTA-PLUS-MOONSHOT-PLAN.md
+│   │   │   ├── LARAVEL-PARITY-100.md
+│   │   │   ├── MASTER-EXECUTION-PLAN.md
+│   │   │   └── W8-ADVANCED-ROADMAP-REGISTER.md
+│   │   ├── kdef-v3-adversarial-execution-plan-2026-11-13
+│   │   │   ├── SHA256SUMS.txt
+│   │   │   ├── acceptance-matrix-evaluated.csv
+│   │   │   ├── defect-log.csv
+│   │   │   ├── kdef-v3-adversarial-audit-execution-plan.md
+│   │   │   ├── kdef-v3-empirical-audit-execution-findings.md
+│   │   │   └── traces
+│   │   │       └── cite-audit-ledger-2026-11-13.log
+│   │   ├── kelson-laravel-competitor-audit
+│   │   │   ├── MASTER_PROMPT.md
+│   │   │   ├── PRIOR_ARTIFACTS_TO_INGEST.md
+│   │   │   ├── README.md
+│   │   │   ├── catalog
+│   │   │   │   ├── LARAVEL-BASELINE-AND-SCOPE.md
+│   │   │   │   ├── laravel-feature-catalog.csv
+│   │   │   │   ├── official-docs-domain-register.csv
+│   │   │   │   ├── official-source-index.csv
+│   │   │   │   └── previous-feature-atlas-seed.md
+│   │   │   ├── checklists
+│   │   │   │   ├── feature-selection-rules.md
+│   │   │   │   ├── hard-production-gates.csv
+│   │   │   │   └── no-rebuild-proof.md
+│   │   │   ├── schemas
+│   │   │   │   ├── capability.schema.json
+│   │   │   │   └── release-gates.schema.json
+│   │   │   ├── templates
+│   │   │   │   ├── capability-matrix-template.csv
+│   │   │   │   ├── findings-register-template.csv
+│   │   │   │   └── selection-scorecard-template.csv
+│   │   │   └── validate_bundle.py
+│   │   ├── kelson-laravel-forensic-2026-10-21
+│   │   │   ├── ACTIONABLE-FINDINGS.csv
+│   │   │   ├── ARCHITECTURE-BOUNDARIES.md
+│   │   │   ├── AUDIT-COVERAGE.json
+│   │   │   ├── EXECUTIVE-VERDICT.md
+│   │   │   ├── FEATURE-CAPABILITY-MATRIX.csv
+│   │   │   ├── KELSON-IMPLEMENTATION-MAP.csv
+│   │   │   ├── LARAVEL-DB-PARITY-MAP.csv
+│   │   │   ├── LARAVEL-DB-PARITY-MAP.md
+│   │   │   ├── LARAVEL-PACKAGE-SCOPE.md
+│   │   │   ├── LARAVEL-SCOPE-BASELINE.md
+│   │   │   ├── MISSING-PARTIAL-BROKEN-FEATURES.md
+│   │   │   ├── NO-REBUILD-AND-RUNTIME-SNAPSHOT.md
+│   │   │   ├── PERFORMANCE-BASELINE.md
+│   │   │   ├── RAW-EVIDENCE
+│   │   │   │   ├── cargo-audit.json
+│   │   │   │   ├── coverage-summary.txt
+│   │   │   │   ├── demo-boot.stderr
+│   │   │   │   ├── demo-boot.stdout
+│   │   │   │   ├── demo-call.stderr
+│   │   │   │   ├── kelson-graph.out
+│   │   │   │   ├── kelson-route-list.out
+│   │   │   │   ├── nr01-partial.txt
+│   │   │   │   ├── panic-family-by-crate.txt
+│   │   │   │   └── static-defect-inventory.txt
+│   │   │   ├── RELEASE-GATES.json
+│   │   │   ├── REMEDIATION-ROADMAP.md
+│   │   │   ├── SECURITY-THREAT-MATRIX.csv
+│   │   │   ├── SELECTION-DECISIONS.csv
+│   │   │   ├── STATIC-DEFECT-INVENTORY.csv
+│   │   │   └── TEST-AND-CI-EVIDENCE.md
+│   │   ├── kelson-p00-baseline-2026-11-13
+│   │   │   ├── 00-EXECUTIVE-FORENSIC-REPORT.md
+│   │   │   ├── 01-LARAVEL-SOURCE-LOCK.json
+│   │   │   ├── 02-LARAVEL-SKELETON-INVENTORY.csv
+│   │   │   ├── 03-LARAVEL-ILLUMINATE-COMPONENTS.csv
+│   │   │   ├── 04-LARAVEL-PUBLIC-API-INVENTORY.csv
+│   │   │   ├── 05-LARAVEL-EXECUTION-TRACE.md
+│   │   │   ├── 06-LARAVEL-TEST-EVIDENCE.csv
+│   │   │   ├── 07-LARAVEL-ECOSYSTEM-CLASSIFICATION.csv
+│   │   │   ├── 08-KELSON-REPOSITORY-INVENTORY.csv
+│   │   │   ├── 09-KELSON-OWNERSHIP-AND-DEPENDENCIES.md
+│   │   │   ├── 10-KELSON-IMPLEMENTATION-EVIDENCE.csv
+│   │   │   ├── 11-KELSON-END-TO-END-EXECUTION.md
+│   │   │   ├── 12-KELSON-GOVERNANCE-BASELINE.md
+│   │   │   ├── 13-KELSON-TEST-CONFORMANCE-BASELINE.csv
+│   │   │   ├── 14-KELSON-PERFORMANCE-BASELINE.md
+│   │   │   ├── 15-ACCEPTANCE-REGISTER-RECONCILIATION.csv
+│   │   │   ├── 16-DUPLICATE-DISCONNECTED-UNOWNED-FINDINGS.csv
+│   │   │   ├── 17-LARAVEL-KELSON-CAPABILITY-MATRIX.csv
+│   │   │   ├── 18-COMPETITIVE-FINDINGS-REGISTER.csv
+│   │   │   ├── 19-CRITICAL-ARCHITECTURE-AND-RISK-ASSESSMENT.md
+│   │   │   ├── 20-P00-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   ├── README.md
+│   │   │   └── evidence
+│   │   │       └── cargo-metadata.json
+│   │   ├── kelson-p02-governance-2026-11-13
+│   │   │   ├── 01-GOVERNANCE-BASELINE.md
+│   │   │   ├── 02-DEPENDENCY-VIOLATIONS.csv
+│   │   │   ├── 03-ENVIRONMENT-ACCESS-INVENTORY.csv
+│   │   │   ├── 04-PUBLIC-API-REGISTRY-RECONCILIATION.csv
+│   │   │   ├── 05-WORKSPACE-PATH-RESOLUTION.md
+│   │   │   ├── 06-MIGRATION-COUPLING-RECONCILIATION.csv
+│   │   │   ├── 08-LEGACY-PACKAGE-DISPOSITION.csv
+│   │   │   ├── 09-ADAPTER-REGISTRY-RECONCILIATION.csv
+│   │   │   ├── 10-DATABASE-MIGRATION-AUTHORITY.md
+│   │   │   ├── 11-DUPLICATE-DISCONNECTED-IMPLEMENTATION-REGISTER.csv
+│   │   │   ├── 12-CANONICAL-DEPENDENCY-AND-OWNERSHIP-GRAPH.md
+│   │   │   ├── 14-REPOSITORY-HYGIENE-AND-SECRET-EXPOSURE-ASSESSMENT.md
+│   │   │   ├── 15-P02-TRACEABILITY.csv
+│   │   │   ├── 16-P02-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p03-ingress-2026-11-13
+│   │   │   ├── 01-HTTP-INGRESS-AND-TRANSPORT-BOUNDARY.md
+│   │   │   ├── 02-TRANSPORT-RUNTIME-DISPATCH-BRIDGE.md
+│   │   │   ├── 03-DYNAMIC-ROUTER-INTEGRATION.md
+│   │   │   ├── 05-MIDDLEWARE-EXECUTION-AND-ORDERING.md
+│   │   │   ├── 07-REQUEST-LEASE-AND-RETIREMENT-INTEGRATION.md
+│   │   │   ├── 09-ROUTING-SECURITY-CONFORMANCE.csv
+│   │   │   ├── 11-DYNAMIC-ROUTE-NO-REBUILD-PROOF.md
+│   │   │   ├── 12-HTTP-RUNTIME-BENCHMARK.md
+│   │   │   ├── 13-STATIC-ROUTE-DISPOSITION.csv
+│   │   │   ├── 14-P03-TRACEABILITY.csv
+│   │   │   ├── 15-P03-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p04-security-2026-11-13
+│   │   │   ├── 01-IDENTITY-AND-PRINCIPAL-IMPLEMENTATION.md
+│   │   │   ├── 02-AUTHENTICATION-AND-CREDENTIAL-LIFECYCLE.md
+│   │   │   ├── 04-EIGHT-LEVEL-TENANCY-ENFORCEMENT.md
+│   │   │   ├── 06-DATABASE-TENANT-ISOLATION-VERIFICATION.md
+│   │   │   ├── 09-POLICY-DECISION-AND-ENFORCEMENT-ARCHITECTURE.md
+│   │   │   ├── 11-POLICY-FRESHNESS-AND-REVOCATION-DEADLINES.md
+│   │   │   ├── 13-SECURITY-CONTROL-AND-ENFORCEMENT-MATRIX.csv
+│   │   │   ├── 14-TENANT-ISOLATION-CONFORMANCE.csv
+│   │   │   ├── 15-CREDENTIAL-MEMBERSHIP-AND-POLICY-REVOCATION.csv
+│   │   │   ├── 16-IDENTITY-TENANCY-AND-POLICY-ATTACK-TESTS.csv
+│   │   │   ├── 17-IDENTITY-AND-POLICY-PERFORMANCE.md
+│   │   │   ├── 18-P04-TRACEABILITY.csv
+│   │   │   ├── 19-P04-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p05-resource-lifecycle-2026-11-13
+│   │   │   ├── 00-P05-EXECUTION-REPORT.md
+│   │   │   ├── 01-D0-D3-SEMANTIC-CHANGE-CLASSIFICATION.md
+│   │   │   ├── 02-RESOURCE-SCHEMA-AND-CANONICAL-DIGESTS.md
+│   │   │   ├── 03-DYNAMIC-RESOURCE-LIFECYCLE-AND-RETIREMENT.md
+│   │   │   ├── 04-NO-REBUILD-COMPILER-TRACER-PROOF.md
+│   │   │   ├── 05-RESOURCE-COMPATIBILITY-CONFORMANCE.csv
+│   │   │   ├── 06-P05-TRACEABILITY.csv
+│   │   │   ├── 07-P05-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p06-database-orm-2026-11-13
+│   │   │   ├── 00-P06-EXECUTION-REPORT.md
+│   │   │   ├── 01-DATABASE-ADAPTER-CAPABILITY-MATRIX.md
+│   │   │   ├── 02-UNIFIED-ORM-AND-PARAMETERIZED-QUERY-PIPELINE.md
+│   │   │   ├── 03-MIGRATION-AUTHORITY-AND-REVERSIBLE-PAIRS.md
+│   │   │   ├── 04-TRANSACTION-BOUNDARIES-AND-TENANT-ISOLATION.md
+│   │   │   ├── 05-PERSISTENCE-DIALECT-CONFORMANCE.csv
+│   │   │   ├── 06-P06-TRACEABILITY.csv
+│   │   │   ├── 07-P06-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p07-jobs-events-2026-11-13
+│   │   │   ├── 00-P07-EXECUTION-REPORT.md
+│   │   │   ├── 01-DURABLE-JOBS-AND-LEASE-FENCING.md
+│   │   │   ├── 02-TRANSACTIONAL-OUTBOX-AND-INBOX-DEDUPLICATION.md
+│   │   │   ├── 03-DURABLE-WORKFLOWS-AND-STATE-CHECKPOINTS.md
+│   │   │   ├── 04-SCHEDULE-OWNERSHIP-AND-OVERLAP-PREVENTION.md
+│   │   │   ├── 05-ASYNC-RELIABILITY-CONFORMANCE.csv
+│   │   │   ├── 06-P07-TRACEABILITY.csv
+│   │   │   ├── 07-P07-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p08-wasm-modules-2026-11-13
+│   │   │   ├── 00-P08-EXECUTION-REPORT.md
+│   │   │   ├── 01-WASM-COMPONENT-IDENTITY-AND-WIT-ABI.md
+│   │   │   ├── 02-SANDBOX-ISOLATION-AND-RESOURCE-LIMITS.md
+│   │   │   ├── 03-HOST-CAPABILITY-GRANTS-AND-SECURITY.md
+│   │   │   ├── 04-ADVERSARIAL-FUZZING-AND-MALFORMED-COMPONENTS.md
+│   │   │   ├── 05-WASM-COMPATIBILITY-CONFORMANCE.csv
+│   │   │   ├── 06-P08-TRACEABILITY.csv
+│   │   │   ├── 07-P08-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── kelson-p09-control-plane-2026-11-13
+│   │   │   ├── 00-P09-EXECUTION-REPORT.md
+│   │   │   ├── 01-DISTRIBUTED-COORDINATION-AND-EPOCH-FENCING.md
+│   │   │   ├── 02-FLEET-MEMBERSHIP-AND-CONVERGENCE.md
+│   │   │   ├── 03-MULTI-NODE-ACTIVATION-AND-CANARY-ROLLOUT.md
+│   │   │   ├── 04-DELTA-WIRE-CONTRACT-AND-STREAM-TRANSPORT.md
+│   │   │   ├── 05-DISTRIBUTED-FAILURE-CONFORMANCE.csv
+│   │   │   ├── 06-P09-TRACEABILITY.csv
+│   │   │   ├── 07-P09-ACCEPTANCE-AND-SIGNOFF.md
+│   │   │   └── README.md
+│   │   ├── mnc-readiness-2026-10-23
+│   │   │   ├── IMPLEMENTATION-LAUNCH-PLAN.md
+│   │   │   ├── MNC-FINDINGS-ROWS.csv
+│   │   │   └── MNC-READINESS-AUDIT.md
+│   │   └── mvvc-first-2026-10-23
+│   │       ├── CANDIDATE-FINDINGS-ROWS.csv
+│   │       └── MVVC-AUDIT.md
+│   ├── compatibility
+│   │   └── .gitkeep
+│   ├── decisions
+│   │   └── .gitkeep
+│   ├── deployment.md
+│   ├── developer-guide
+│   │   └── .gitkeep
+│   ├── engineering
+│   │   └── .gitkeep
+│   ├── implement-nn.md
+│   ├── legacy-php
+│   │   ├── 22-INSTALLER.md
+│   │   ├── 23-DEVELOPMENT-SETUP.md
+│   │   └── README.md
+│   ├── operations
+│   │   ├── .gitkeep
+│   │   └── activation-journal.md
+│   ├── plan
+│   │   ├── adr-open-questions.md
+│   │   ├── brand-sweep-checklist.md
+│   │   ├── conventions.md
+│   │   ├── master.md
+│   │   ├── phases
+│   │   │   ├── P0-baseline-truth.md
+│   │   │   ├── P1-ci-assurance.md
+│   │   │   ├── P10-domain-packs-entry-criteria.md
+│   │   │   ├── P2-vocabulary.md
+│   │   │   ├── P3-activation.md
+│   │   │   ├── P4-execution.md
+│   │   │   ├── P5-adapters.md
+│   │   │   ├── P6-security-tenancy.md
+│   │   │   ├── P7-secrets-config.md
+│   │   │   ├── P8-composition-delta.md
+│   │   │   ├── P9a-wasm-integrity.md
+│   │   │   └── P9b-distribution.md
+│   │   ├── program-phases
+│   │   │   ├── P01-architecture-constitution-and-contract-freeze.md
+│   │   │   ├── P02-governance-and-repository-convergence.md
+│   │   │   ├── P03-dynamic-http-ingress-and-execution-path.md
+│   │   │   ├── P04-identity-tenancy-and-policy-execution.md
+│   │   │   ├── P05-dynamic-resource-architecture-and-no-rebuild-execution.md
+│   │   │   ├── P06-database-orm-and-transaction-architecture.md
+│   │   │   ├── P07-jobs-events-and-durable-workflows.md
+│   │   │   ├── P08-wasm-modules-and-extension-ecosystem.md
+│   │   │   ├── P09-distributed-control-plane-and-multi-node-activation.md
+│   │   │   ├── P10-framework-capability-completion.md
+│   │   │   ├── P11-developer-experience-and-laravel-adoption.md
+│   │   │   ├── P12-security-supply-chain-observability-and-operational-resilience.md
+│   │   │   ├── P12-security-supply-chain-observability-resilience.md
+│   │   │   ├── P13-end-to-end-integration-and-conformance.md
+│   │   │   ├── P14-performance-and-capacity-engineering.md
+│   │   │   ├── P15-production-readiness-and-release-acceptance.md
+│   │   │   └── README.md
+│   │   └── reconciliation-ledger.md
+│   ├── research
+│   │   └── mvvc-audit
+│   │       ├── 00-INDEX.md
+│   │       ├── 01-ARCHITECTURE-CONTRACT.md
+│   │       ├── 02-FINDINGS-REGISTER.md
+│   │       ├── 03-PARITY-MATRIX.md
+│   │       ├── 04-CURRENT-VS-TARGET.md
+│   │       ├── 05-REFACTORING-BLUEPRINT.md
+│   │       └── evidence
+│   │           ├── phase1-repository-discovery.md
+│   │           ├── phase2-mvvc-contract-and-violations.md
+│   │           ├── phase3-security-mnc-recheck.md
+│   │           └── phase4-laravel-parity-and-external-research.md
+│   ├── rust
+│   │   ├── 00-PRD.md
+│   │   ├── 01-SRS.md
+│   │   ├── 02-SYSTEM-DESIGN.md
+│   │   ├── 03-DATA-MODEL.md
+│   │   ├── 04-API-CONTRACTS.md
+│   │   ├── 05-SECURITY-ISOLATION.md
+│   │   ├── 06-REALTIME-AND-SYNC.md
+│   │   ├── 07-EXECUTION-PLAN.md
+│   │   ├── 08-DECISIONS.md
+│   │   ├── 09-RESEARCH-FINDINGS.md
+│   │   ├── 10-STRUCTURE-AND-GUIDELINES.md
+│   │   ├── 11-FOUNDATION-MASTER-SPEC.md
+│   │   ├── 13-FRAMEWORK-BLUEPRINT.md
+│   │   └── README.md
+│   └── security
+│       └── .gitkeep
+├── examples
+│   ├── README.md
+│   ├── app-appointments
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── artifact
+│   │   │   └── kelson_mod_appointments.wasm
+│   │   ├── module.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── app-counter
+│   │   ├── Cargo.toml
+│   │   ├── artifact
+│   │   │   └── kelson_mod_counter.wasm
+│   │   ├── module.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── app-echo
+│   │   ├── Cargo.toml
+│   │   ├── artifact
+│   │   │   └── kelson_mod_echo.wasm
+│   │   ├── module.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── app-oauth2
+│   │   ├── Cargo.toml
+│   │   ├── artifact
+│   │   │   └── kelson_mod_oauth2.wasm
+│   │   ├── module.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── enterprise-app
+│   │   └── .gitkeep
+│   ├── keel-example-minimal
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── src
+│   │   │   ├── lib.rs
+│   │   │   └── main.rs
+│   │   └── tests
+│   │       └── golden.rs
+│   ├── keel-example-reference
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── module.toml
+│   │   ├── src
+│   │   │   ├── lib.rs
+│   │   │   └── main.rs
+│   │   └── tests
+│   │       └── reference.rs
+│   ├── keel-host-demo
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── src
+│   │   │   ├── app_vm.rs
+│   │   │   ├── auth_routes.rs
+│   │   │   ├── batch_routes.rs
+│   │   │   ├── broadcast_routes.rs
+│   │   │   ├── cache_driver.rs
+│   │   │   ├── call.rs
+│   │   │   ├── dashboard.rs
+│   │   │   ├── edge.rs
+│   │   │   ├── graph_routes.rs
+│   │   │   ├── host.rs
+│   │   │   ├── hot_reload.rs
+│   │   │   ├── i18n.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── mail.rs
+│   │   │   ├── main.rs
+│   │   │   ├── mvvc_live.rs
+│   │   │   ├── mvvc_pages.rs
+│   │   │   ├── notification_routes.rs
+│   │   │   ├── routes
+│   │   │   │   └── module_routes.rs
+│   │   │   ├── routes.rs
+│   │   │   ├── runtime_status.rs
+│   │   │   ├── shell.rs
+│   │   │   ├── static_assets.rs
+│   │   │   ├── telemetry_routes.rs
+│   │   │   ├── upload_routes.rs
+│   │   │   ├── wasm_runtime.rs
+│   │   │   └── wasm_tests.rs
+│   │   ├── storage
+│   │   │   └── app
+│   │   ├── tests
+│   │   │   ├── admin_plane_auth.rs
+│   │   │   ├── ai_spec_gate.rs
+│   │   │   ├── auth_throttle.rs
+│   │   │   ├── boot_matrix.rs
+│   │   │   ├── degraded_boot.rs
+│   │   │   ├── error_rendering_integration.rs
+│   │   │   ├── graceful_shutdown.rs
+│   │   │   ├── http_integration.rs
+│   │   │   ├── mnc_012_readmodel_page.rs
+│   │   │   ├── mnc_012_readmodel_store_install.rs
+│   │   │   ├── mnc_membership.rs
+│   │   │   ├── mvvc_live_edge.rs
+│   │   │   ├── mvvc_proof_page.rs
+│   │   │   ├── mvvc_readmodel_form.rs
+│   │   │   ├── pg_http_integration.rs
+│   │   │   ├── plan_equivalence.rs
+│   │   │   ├── register_enumeration.rs
+│   │   │   ├── response_layer_integration.rs
+│   │   │   ├── routing_edge_integration.rs
+│   │   │   ├── slot_unique_s0.rs
+│   │   │   ├── static_assets_integration.rs
+│   │   │   ├── transport_posture.rs
+│   │   │   ├── validation_edge_integration.rs
+│   │   │   └── views_integration.rs
+│   │   └── views
+│   │       ├── dashboard
+│   │       │   ├── ops
+│   │       │   │   ├── inspect.html
+│   │       │   │   ├── jobs.html
+│   │       │   │   ├── queue.html
+│   │       │   │   └── schedule.html
+│   │       │   └── ops.html
+│   │       └── pages
+│   │           ├── mvc-book-form.html
+│   │           ├── mvc-daily.html
+│   │           └── mvc-live.html
+│   ├── keel-host-worker
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── main.rs
+│   ├── minimal-app
+│   │   └── .gitkeep
+│   ├── modular-erp
+│   │   └── .gitkeep
+│   └── multi-tenant-saas
+│       └── .gitkeep
+├── fixtures
+│   ├── README.md
+│   ├── applications
+│   │   └── .gitkeep
+│   ├── events
+│   │   └── .gitkeep
+│   ├── manifests
+│   │   └── .gitkeep
+│   ├── policies
+│   │   └── .gitkeep
+│   ├── releases
+│   │   └── .gitkeep
+│   └── schemas
+│       └── .gitkeep
+├── framework
+│   └── keel
+│       ├── Cargo.toml
+│       ├── README.md
+│       └── src
+│           └── lib.rs
+├── fuzz
+│   ├── Cargo.toml
+│   ├── corpus
+│   │   ├── config_dotenv_parse
+│   │   │   └── seed.txt
+│   │   ├── cron_expr
+│   │   │   └── seed.txt
+│   │   ├── manifest_parse
+│   │   │   └── seed.txt
+│   │   ├── route_pattern
+│   │   │   └── seed.txt
+│   │   └── wasm_instantiate
+│   │       └── seed.txt
+│   └── fuzz_targets
+│       ├── config_dotenv_parse.rs
+│       ├── cron_expr.rs
+│       ├── manifest_parse.rs
+│       ├── route_pattern.rs
+│       └── wasm_instantiate.rs
+├── install
+│   ├── install.ps1
+│   ├── install.sh
+│   └── tests
+│       └── run.sh
+├── justfile
+├── lang
+│   ├── ar.toml
+│   ├── en.toml
+│   └── fr.toml
+├── packages.toml
+├── platform
+│   ├── keel-adapter-kit
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       ├── bridge.rs
+│   │       ├── conformance.rs
+│   │       ├── lib.rs
+│   │       ├── manifest.rs
+│   │       └── seeders.rs
+│   ├── keel-agents
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-application-host
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-audit
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-buffer
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── backpressure.rs
+│   │       ├── lib.rs
+│   │       ├── memqueue.rs
+│   │       └── wal.rs
+│   ├── keel-cache
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── conformance.rs
+│   │       ├── lib.rs
+│   │       ├── plugins.rs
+│   │       ├── service.rs
+│   │       └── swappable.rs
+│   ├── keel-client
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-command
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── lib.rs
+│   │       └── typed.rs
+│   ├── keel-composition
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── delta.rs
+│   │   │   ├── extensions.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── profiles.rs
+│   │   │   ├── resolver.rs
+│   │   │   └── schema.rs
+│   │   └── tests
+│   │       └── plan_bridge.rs
+│   ├── keel-configuration
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── dotenv.rs
+│   │       ├── keys.rs
+│   │       ├── lib.rs
+│   │       ├── package_defaults.rs
+│   │       ├── profile.rs
+│   │       ├── redaction.rs
+│   │       ├── runtime.rs
+│   │       └── secrets.rs
+│   ├── keel-context
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-contract
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   └── lib.rs
+│   │   └── tests
+│   │       └── smoke.rs
+│   ├── keel-contracts
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── api-registry.toml
+│   │   └── src
+│   │       ├── api_registry.rs
+│   │       ├── appointments.rs
+│   │       ├── erasure.rs
+│   │       ├── lib.rs
+│   │       ├── messaging.rs
+│   │       ├── secrets.rs
+│   │       └── webhooks.rs
+│   ├── keel-core
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── clock.rs
+│   │       ├── datetime.rs
+│   │       ├── delta.rs
+│   │       ├── error.rs
+│   │       ├── failure.rs
+│   │       ├── futures.rs
+│   │       ├── head.rs
+│   │       ├── id.rs
+│   │       ├── idempotency.rs
+│   │       ├── inflect.rs
+│   │       ├── lib.rs
+│   │       ├── locale.rs
+│   │       ├── money.rs
+│   │       ├── numbers.rs
+│   │       ├── plane.rs
+│   │       ├── profile.rs
+│   │       ├── revision.rs
+│   │       ├── secret.rs
+│   │       ├── strings.rs
+│   │       ├── telemetry.rs
+│   │       ├── translate.rs
+│   │       ├── tz.rs
+│   │       └── viewcontext.rs
+│   ├── keel-deployment
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── cache.rs
+│   │       ├── channels.rs
+│   │       ├── fakes.rs
+│   │       ├── install.rs
+│   │       ├── lib.rs
+│   │       ├── lock.rs
+│   │       ├── ports.rs
+│   │       ├── promote.rs
+│   │       ├── rollback.rs
+│   │       └── tuf.rs
+│   ├── keel-elevation
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-engine
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── concurrency.rs
+│   │       ├── engine.rs
+│   │       ├── handlers.rs
+│   │       ├── idempotency.rs
+│   │       ├── lib.rs
+│   │       ├── memory.rs
+│   │       ├── plan.rs
+│   │       ├── plan_compiler.rs
+│   │       ├── ports.rs
+│   │       ├── trace.rs
+│   │       └── unit.rs
+│   ├── keel-entities
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── bindings.rs
+│   │       ├── casts.rs
+│   │       ├── conformance.rs
+│   │       ├── lib.rs
+│   │       ├── probes.rs
+│   │       ├── prune.rs
+│   │       ├── read_audit.rs
+│   │       ├── readmodel.rs
+│   │       ├── runtime.rs
+│   │       └── store.rs
+│   ├── keel-events
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── domain.rs
+│   │       ├── integration.rs
+│   │       └── lib.rs
+│   ├── keel-export
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── breaker.rs
+│   │       ├── console.rs
+│   │       ├── file.rs
+│   │       ├── format.rs
+│   │       ├── http.rs
+│   │       ├── lib.rs
+│   │       ├── managed.rs
+│   │       ├── otlp.rs
+│   │       ├── retry.rs
+│   │       └── syslog.rs
+│   ├── keel-feature-flags
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-http
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── assets.rs
+│   │       ├── cache.rs
+│   │       ├── cookie.rs
+│   │       ├── csrf.rs
+│   │       ├── error_render.rs
+│   │       ├── flash.rs
+│   │       ├── guard.rs
+│   │       ├── jsonapi.rs
+│   │       ├── jwt.rs
+│   │       ├── lib.rs
+│   │       ├── middleware.rs
+│   │       ├── middleware_catalog.rs
+│   │       ├── pagination.rs
+│   │       ├── redirect.rs
+│   │       ├── request.rs
+│   │       ├── resource.rs
+│   │       ├── security_headers.rs
+│   │       ├── session_mw.rs
+│   │       ├── signed.rs
+│   │       ├── static_files.rs
+│   │       ├── upload.rs
+│   │       └── viewmodel.rs
+│   ├── keel-http-client
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── egress.rs
+│   │       └── lib.rs
+│   ├── keel-identity
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── lib.rs
+│   │       └── store.rs
+│   ├── keel-integrity
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── chain.rs
+│   │       ├── hmac.rs
+│   │       ├── lib.rs
+│   │       └── signature.rs
+│   ├── keel-jobs
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── src
+│   │   │   ├── engine_adapter.rs
+│   │   │   └── lib.rs
+│   │   └── tests
+│   │       └── engine_parity.rs
+│   ├── keel-lifecycle
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-logging
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── bridge.rs
+│   │       ├── config.rs
+│   │       ├── groups.rs
+│   │       ├── incident.rs
+│   │       ├── lib.rs
+│   │       ├── logsys.rs
+│   │       ├── provider.rs
+│   │       ├── runtime.rs
+│   │       └── runtime_tests.rs
+│   ├── keel-mcp
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-metrics
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── cost.rs
+│   │       ├── lib.rs
+│   │       ├── prom.rs
+│   │       ├── registry.rs
+│   │       └── slo.rs
+│   ├── keel-notifications
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-ownership
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-pipeline
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── graph.rs
+│   │       ├── lib.rs
+│   │       ├── policy.rs
+│   │       ├── processors.rs
+│   │       └── router.rs
+│   ├── keel-policies
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-query
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── src
+│   │   │   ├── delete.rs
+│   │   │   ├── dialect.rs
+│   │   │   ├── expr.rs
+│   │   │   ├── insert.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── select.rs
+│   │   │   ├── truncate.rs
+│   │   │   ├── update.rs
+│   │   │   └── window.rs
+│   │   └── tests
+│   │       ├── dialect_divergence.rs
+│   │       ├── golden_capture.rs
+│   │       └── golden_postgres.txt
+│   ├── keel-realtime
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-registry
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── application_plan.rs
+│   │       ├── config_cache.rs
+│   │       ├── constraint.rs
+│   │       ├── containment.rs
+│   │       ├── discovery.rs
+│   │       ├── lib.rs
+│   │       ├── middleware_catalog.rs
+│   │       ├── packages.rs
+│   │       └── route_plan.rs
+│   ├── keel-repo-appointments
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   └── lib.rs
+│   │   └── tests
+│   │       ├── page_clamp.rs
+│   │       └── phi_at_rest.rs
+│   ├── keel-repo-consents
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   └── lib.rs
+│   │   └── tests
+│   │       └── consent_gate.rs
+│   ├── keel-repo-oauth2
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-runtime-control
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── activation.rs
+│   │   │   ├── candidate.rs
+│   │   │   ├── journal.rs
+│   │   │   ├── lib.rs
+│   │   │   └── rollout.rs
+│   │   └── tests
+│   │       └── fault_battery.rs
+│   ├── keel-runtime-data-plane
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       ├── cell.rs
+│   │       ├── lib.rs
+│   │       └── snapshot.rs
+│   ├── keel-scheduler
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── cron.rs
+│   │       └── lib.rs
+│   ├── keel-scopes
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-sdk
+│   │   ├── Cargo.toml
+│   │   ├── src
+│   │   │   ├── lib.rs
+│   │   │   ├── model.rs
+│   │   │   ├── token.rs
+│   │   │   └── unit.rs
+│   │   └── tests
+│   │       └── smoke.rs
+│   ├── keel-search
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-sessions
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-storage
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-telemetry
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── classify.rs
+│   │       ├── envelope.rs
+│   │       ├── event.rs
+│   │       ├── fingerprint.rs
+│   │       ├── lib.rs
+│   │       └── plugin.rs
+│   ├── keel-tenancy
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── lib.rs
+│   │       └── scoped.rs
+│   ├── keel-tokens
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── lib.rs
+│   │       ├── reset.rs
+│   │       └── seal.rs
+│   ├── keel-tools
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-tracing
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── lib.rs
+│   │       ├── sampler.rs
+│   │       └── traceparent.rs
+│   ├── keel-transaction
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-validation
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── checks.rs
+│   │       ├── custom.rs
+│   │       ├── lib.rs
+│   │       ├── probe.rs
+│   │       └── validator.rs
+│   ├── keel-views
+│   │   ├── Cargo.toml
+│   │   └── src
+│   │       ├── ast.rs
+│   │       ├── builtins.rs
+│   │       ├── engine.rs
+│   │       ├── expr.rs
+│   │       ├── form_bridge.rs
+│   │       ├── lib.rs
+│   │       ├── lint.rs
+│   │       ├── live.rs
+│   │       ├── live_wire.rs
+│   │       ├── parser.rs
+│   │       ├── registry.rs
+│   │       ├── render.rs
+│   │       └── viewmodel.rs
+│   └── keel-wasm
+│       ├── Cargo.toml
+│       ├── fixtures
+│       │   ├── budget.module.toml
+│       │   ├── capcheck.module.toml
+│       │   ├── capcheck.wat
+│       │   ├── echo.module.toml
+│       │   ├── echo.wat
+│       │   ├── fib.module.toml
+│       │   ├── fib.wat
+│       │   ├── garbage.module.toml
+│       │   ├── garbage.wat
+│       │   ├── hog.module.toml
+│       │   ├── hog.wat
+│       │   ├── mutate.module.toml
+│       │   ├── mutate.wat
+│       │   ├── spin.module.toml
+│       │   ├── spin.wat
+│       │   ├── spin_timeout.module.toml
+│       │   ├── zero_grant.module.toml
+│       │   └── zero_grant.wat
+│       ├── src
+│       │   ├── imports.rs
+│       │   ├── instances.rs
+│       │   └── lib.rs
+│       ├── tests
+│       │   ├── seam_suite.rs
+│       │   └── smoke.rs
+│       └── wit
+│           └── kelson-plugin.wit
+├── resources
+│   └── views
+│       ├── README.md
+│       ├── errors
+│       │   ├── 404.html
+│       │   ├── 500.html
+│       │   └── maintenance.html
+│       └── pages
+│           └── book-appointment.html
+├── routes
+│   └── console.toml
+├── runbooks
+│   ├── README.md
+│   ├── capacity
+│   │   └── .gitkeep
+│   ├── database
+│   │   └── .gitkeep
+│   ├── deployment
+│   │   └── .gitkeep
+│   ├── incident-response
+│   │   └── .gitkeep
+│   ├── recovery
+│   │   └── .gitkeep
+│   ├── release
+│   │   └── .gitkeep
+│   └── security
+│       └── .gitkeep
+├── rust-toolchain.toml
+├── specs
+│   ├── ADR
+│   │   ├── 0004-sentinel-telemetry-runtime.md
+│   │   ├── 0005-sentinel-crate-split.md
+│   │   ├── 0006-otlp-over-reqwest.md
+│   │   ├── 0007-json-api-spec-server.md
+│   │   ├── 0008-precognition-header.md
+│   │   ├── 0009-ops-dashboard.md
+│   │   ├── 0010-mysql-driver.md
+│   │   ├── 0011-rs256-jwt.md
+│   │   ├── 0012-password-breach-range-check.md
+│   │   ├── 0013-recursive-cte-relations.md
+│   │   ├── 0014-workspace-convergence.md
+│   │   ├── 0015-runtime-snapshot.md
+│   │   ├── 0016-wasm-module-abi.md
+│   │   ├── 0017-promotion-pipeline.md
+│   │   ├── 0018-rls-hatch-removal.md
+│   │   ├── 0019-wasm-abi-v2-component-model.md
+│   │   ├── 0020-module-host-import-world.md
+│   │   ├── 0021-mvvc-layers.md
+│   │   ├── 0022-keel-layout-and-workspace-canonicality.md
+│   │   ├── 0023-identifier-namespaces-gates-findings-diagnostics.md
+│   │   ├── 0024-topology-class-declaration.md
+│   │   ├── 0025-managed-source-spike.md
+│   │   ├── 0026-contributor-placement-and-discovery.md
+│   │   ├── 0027-application-plan-contract.md
+│   │   ├── 0028-runtime-plane-split.md
+│   │   ├── 0029-trust-surface-register-and-containment.md
+│   │   ├── 0030-developer-loop-fast-restart.md
+│   │   ├── 0031-consumable-surface-host-facade-registry.md
+│   │   ├── 0032-sdk-conformance-suite.md
+│   │   ├── 0033-sandbox-metering-memory-cap-and-import-granted-capabilities.md
+│   │   ├── 0034-signed-module-attestations.md
+│   │   ├── 0035-positioning-category-reframe.md
+│   │   ├── 0036-comparative-measurement-and-publication.md
+│   │   ├── 0037-native-first-party-handler-path.md
+│   │   ├── 0038-tenant-isolation-profile.md
+│   │   ├── 0039-identity-and-secrets-ports.md
+│   │   ├── 0040-data-protection-and-reversible-migrations.md
+│   │   ├── 0041-reference-clinic-application-and-admin-generator.md
+│   │   ├── 0042-clinical-interop-neutral-fhir-r4-base.md
+│   │   ├── 0043-host-matrix-in-ci.md
+│   │   ├── 0044-id-namespace-and-category-map.md
+│   │   ├── 0045-undocumented-constraints-register.md
+│   │   ├── 0046-console-privileged-deps.md
+│   │   ├── 0047-single-runtime-activation-authority.md
+│   │   ├── 0048-orphan-crate-dispositions.md
+│   │   ├── 0049-sync-bridge-and-adapter-kit.md
+│   │   ├── 0050-tenant-anchor-strategy.md
+│   │   ├── 0051-collapse-to-nine-principal-packages.md
+│   │   └── README.md
+│   ├── STAGE-0-FOUNDATION-SPEC.md
+│   ├── STAGE-SENTINEL-SPEC.md
+│   ├── architecture
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── build-system
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── compatibility
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── contracts
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── release
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   ├── runtime
+│   │   ├── .gitkeep
+│   │   └── README.md
+│   └── security
+│       ├── .gitkeep
+│       └── README.md
+├── storage
+│   ├── framework
+│   │   ├── application-plan.json
+│   │   ├── cache
+│   │   │   ├── 03556496091e954e593bdff3172c41b2b34f99c8084e327834099c4b9be569a2.json
+│   │   │   ├── 520841e1904f14a79bcab119104ec6ea2389631c774633f804a8c07c6df31feb.json
+│   │   │   ├── 5237bebfc78e145c69b51584a8dec235b243a158a35303adc55dcb3a4a1a5ad5.json
+│   │   │   ├── 6b4bbfa64deae560b197d945d1222eb42aa575c80a22fbe268eafba7f96b06f5.json
+│   │   │   └── ef13316a68f748e6b54f96c2c773e8842ea68ab1c812b5b1294f279ab8c6a46b.json
+│   │   ├── config.json
+│   │   ├── release.json
+│   │   ├── routes.json
+│   │   ├── telemetry
+│   │   │   ├── cost.json
+│   │   │   ├── exporters
+│   │   │   │   ├── console.json
+│   │   │   │   └── file.json
+│   │   │   ├── logs
+│   │   │   │   └── app.jsonl
+│   │   │   └── wal
+│   │   └── views
+│   │       ├── 0cfa6ebbee44c62f671b555943cdb2c0be859ac6d7545042288d13f94fee1f0c.json
+│   │       ├── 1ac20f18f3a9a69cfdf42808b873a348fc8b82402d5cdca2e343083da2867b3f.json
+│   │       ├── 27313524f4e71016e52e2a1c466124f026805e0815d228746850ae5dcfbd4d93.json
+│   │       ├── 462b3d546d76280fd6404e588c62964e1690dc5549f17caef04e38f8e566698d.json
+│   │       ├── 483237b6949f18bccebff00be9130e82638db365414ef61a8a457144d51f3b6e.json
+│   │       ├── 4a438e9f0ed485cc132468c911461b0b4d562879e4d2298f7139891795d55f00.json
+│   │       ├── 50f86b40bff0a25cbd8ed057b4ef9fc920065fcd8b50c6a3f4add9a399b74207.json
+│   │       ├── 783e0d3127a42b0518995b220cb89d0853a210efa749bb4f18086321fdcf29d0.json
+│   │       ├── 8ee9162712ddaa881738c16382d96353502ee8ccf933dc7d70e5cdf63eb8e525.json
+│   │       ├── aba8795843da8e2390dd65c494d80d1217ebd1fe3a961ab1acacf13b3aa2a20e.json
+│   │       ├── d9d6d06a0f6b69bea915bef55089d569caa7507cbc74ab88318c3d8371bd7bec.json
+│   │       └── f70d745097f9990c31cdc6a754e7afdbb8a4b70c5df29a0da30d79360d5e9f69.json
+│   └── local
+├── tests
+│   ├── README.md
+│   ├── compatibility
+│   │   └── .gitkeep
+│   ├── end-to-end
+│   │   └── .gitkeep
+│   ├── failure-injection
+│   │   └── .gitkeep
+│   ├── integration
+│   │   └── .gitkeep
+│   └── upgrade
+│       └── .gitkeep
+├── tooling
+│   ├── keel-console
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── ai_spec.rs
+│   │       ├── attest.rs
+│   │       ├── config_optimize.rs
+│   │       ├── dev.rs
+│   │       ├── main.rs
+│   │       ├── observe.rs
+│   │       ├── promotion.rs
+│   │       └── upgrade.rs
+│   ├── keel-module-marker
+│   │   ├── Cargo.toml
+│   │   ├── artifact
+│   │   │   └── keel_module_marker.wasm
+│   │   ├── module.toml
+│   │   └── src
+│   │       └── lib.rs
+│   ├── keel-templates
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── project-template
+│   │   │   ├── Cargo.toml
+│   │   │   ├── README.md
+│   │   │   ├── module.toml
+│   │   │   └── src
+│   │   │       └── lib.rs
+│   │   ├── src
+│   │   │   └── lib.rs
+│   │   └── starter-template
+│   │       ├── Cargo.toml
+│   │       ├── README.md
+│   │       ├── e2e
+│   │       │   ├── auth.spec.ts
+│   │       │   ├── notes.spec.ts
+│   │       │   ├── package.json
+│   │       │   └── playwright.config.ts
+│   │       ├── module.toml
+│   │       ├── resources
+│   │       │   └── views
+│   │       │       └── errors
+│   │       │           ├── 404.html
+│   │       │           ├── 500.html
+│   │       │           └── maintenance.html
+│   │       ├── src
+│   │       │   └── lib.rs
+│   │       └── web
+│   │           ├── app.js
+│   │           └── index.html
+│   ├── keel-testkit
+│   │   ├── Cargo.toml
+│   │   ├── README.md
+│   │   ├── src
+│   │   │   ├── app.rs
+│   │   │   ├── factories.rs
+│   │   │   ├── fakes.rs
+│   │   │   ├── lib.rs
+│   │   │   ├── live.rs
+│   │   │   ├── queries.rs
+│   │   │   └── time.rs
+│   │   └── tests
+│   │       ├── harness.rs
+│   │       └── sec_catalogue.rs
+│   └── kelson-cli
+│       ├── Cargo.toml
+│       ├── src
+│       │   ├── lib.rs
+│       │   ├── main.rs
+│       │   ├── starter.rs
+│       │   └── upgrade.rs
+│       └── tests
+│           └── cli_tests.rs
+├── tools
+│   ├── README.md
+│   ├── analyzers
+│   │   └── .gitkeep
+│   ├── benchmarks
+│   │   └── .gitkeep
+│   ├── ci
+│   │   ├── adr-index.sh
+│   │   ├── dep-refresh-report.sh
+│   │   ├── doc-path-check.sh
+│   │   ├── duplicates-check.sh
+│   │   ├── install-hooks.sh
+│   │   ├── just-recipes.sh
+│   │   ├── no-silent-skip.sh
+│   │   ├── repo-integrity.sh
+│   │   ├── repro-digest.sh
+│   │   ├── secret-scan.sh
+│   │   └── workflow-lint.sh
+│   ├── ci-parity-check.ps1
+│   ├── generate-provenance.ps1
+│   ├── generate-sbom.ps1
+│   ├── generate-sbom.sh
+│   ├── generators
+│   │   └── .gitkeep
+│   ├── run-tests.ps1
+│   ├── run-tests.sh
+│   └── validators
+│       └── .gitkeep
+├── tree.txt
+├── trust
+│   ├── dev
+│   │   └── README.md
+│   └── release-signing.toml
+├── xtask
+│   ├── Cargo.toml
+│   ├── README.md
+│   └── src
+│       ├── ai_fixture.rs
+│       ├── bench.rs
+│       ├── cite_audit.rs
+│       ├── cite_fix.rs
+│       ├── claims.rs
+│       ├── classes.rs
+│       ├── clean_machine.rs
+│       ├── collapse.rs
+│       ├── couplings.rs
+│       ├── db_gates.rs
+│       ├── decided.rs
+│       ├── delta.rs
+│       ├── dist.rs
+│       ├── docs_test.rs
+│       ├── evidence.rs
+│       ├── exceptions.rs
+│       ├── fault.rs
+│       ├── fuse.rs
+│       ├── gate_evidence.rs
+│       ├── gates.rs
+│       ├── graph_coverage.rs
+│       ├── host_fixture.rs
+│       ├── install_verify.rs
+│       ├── main.rs
+│       ├── matrix.rs
+│       ├── msrv.rs
+│       ├── name_inventory.rs
+│       ├── optimize.rs
+│       ├── provenance.rs
+│       ├── rename.rs
+│       ├── repoint.rs
+│       ├── sbom.rs
+│       ├── sdk_fixture.rs
+│       ├── surface.rs
+│       ├── unsafe_inventory.rs
+│       ├── upgrade_fixture.rs
+│       ├── wasm_sync.rs
+│       └── zero_build_trace.rs
+└── your-app
+    ├── Cargo.lock
+    ├── Cargo.toml
+    ├── apps
+    │   └── api
+    │       ├── Cargo.toml
+    │       └── src
+    │           └── main.rs
+    └── modules
+        └── patients
+            ├── Cargo.toml
+            ├── module.toml
+            └── src
+                └── lib.rs

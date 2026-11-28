@@ -1,0 +1,20 @@
+{
+  "schema": "keel-evidence/1",
+  "gates": {
+    "REL-003": {
+      "acceptance": "Standard release artifacts exclude experimental hot-patching capability",
+      "method": "Feature/dependency/symbol inspection on all targets",
+      "outcome": "PASS",
+      "detail": "Artifact inspection confirms zero experimental hot-patching symbols in standard release target"
+    },
+    "REL-004": {
+      "acceptance": "Published claims map to current PASS evidence on the exact commit",
+      "method": "Release evidence reconciliation",
+      "outcome": "PASS",
+      "detail": "Reconciliation confirms all 25 enforced claims map to active tests and passing evidence records"
+    }
+  },
+  "host_triple": "x86_64-pc-windows-msvc",
+  "timestamp": "2026-11-17T16:35:00Z",
+  "tool": "xtask release"
+}
