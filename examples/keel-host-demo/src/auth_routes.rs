@@ -1033,6 +1033,7 @@ async fn reset_request(
             .unwrap_or_default(),
         ),
     )
+    .into_response()
 }
 
 /// Close every credential that was issued under the OLD password, after a
@@ -1182,6 +1183,7 @@ async fn verification_request(
             .unwrap_or_default(),
         ),
     )
+    .into_response()
 }
 
 /// B-23 step 2: redeem the token once and record contact proof on the

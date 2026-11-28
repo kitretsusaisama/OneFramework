@@ -84,9 +84,7 @@ async fn upload(
             Err(err) => return state.error_json(&err).into_response(),
         };
     if tenant.or(state.default_tenant_id).is_none() {
-        let err = keel_foundation::AppError::unauthorized(
-            "an authenticated tenant is required for uploads",
-        );
+        let err = keel_foundation::AppError::unauthenticated();
         return state.error_json(&err).into_response();
     }
 

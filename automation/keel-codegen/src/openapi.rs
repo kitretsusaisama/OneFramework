@@ -334,7 +334,7 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
                     .and_then(serde_json::Value::as_object_mut)
                     .expect("the base OpenAPI response contract includes 200");
                 let response_headers = response_200
-                    .entry("headers".into())
+                    .entry("headers")
                     .or_insert_with(|| json!({}))
                     .as_object_mut()
                     .expect("OpenAPI response headers are an object");

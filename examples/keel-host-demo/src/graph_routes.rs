@@ -2212,7 +2212,7 @@ async fn graph_dispatch(
             .unwrap_or_default()
             .to_string();
         let multipart_req = Request::builder()
-            .method(method)
+            .method(method.clone())
             .uri(uri.clone())
             .header(header::CONTENT_TYPE, content_type)
             .body(Body::from(body))
