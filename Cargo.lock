@@ -7,10 +7,11 @@ name = "adapters"
 version = "0.1.0"
 dependencies = [
  "keel-adapter-kit",
+ "keel-cache",
  "keel-context",
  "keel-contracts",
- "keel-elevation",
  "keel-core",
+ "keel-elevation",
  "keel-engine",
  "keel-entities",
  "keel-events",
@@ -19,7 +20,9 @@ dependencies = [
  "keel-jobs",
  "keel-notifications",
  "keel-query",
+ "keel-scheduler",
  "keel-sessions",
+ "keel-storage",
  "keel-tokens",
  "keel-transaction",
  "kernel",
@@ -27,10 +30,12 @@ dependencies = [
  "redis",
  "serde",
  "serde_json",
+ "sha2",
  "sqlx",
  "thiserror",
  "time",
  "tokio",
+ "toml",
  "tracing",
  "uuid",
 ]
@@ -238,6 +243,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "aws-lc-rs"
+version = "1.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53"
+dependencies = [
+ "aws-lc-sys",
+ "zeroize",
+]
+
+[[package]]
+name = "aws-lc-sys"
+version = "0.47.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8bfbe32ac36b3c428696ce315464181bc4029d689fd58e3f2a4e58c252242f52"
+dependencies = [
+ "cc",
+ "cmake",
+ "dunce",
+ "fs_extra",
+ "pkg-config",
+]
+
+[[package]]
 name = "axum"
 version = "0.8.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -343,14 +371,11 @@ name = "build"
 version = "0.1.0"
 dependencies = [
  "kernel",
+ "semver",
  "serde",
  "serde_json",
- "semver",
- "sha2",
  "thiserror",
  "time",
- "tracing",
- "uuid",
 ]
 
 [[package]]
@@ -381,6 +406,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ff2a8126fff0f8c839080d619675a585e61720bb12d2baceae45769fd66f155"
 dependencies = [
  "find-msvc-tools",
+ "jobserver",
+ "libc",
  "shlex",
 ]
 
@@ -458,6 +485,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
 
 [[package]]
+name = "cmake"
+version = "0.1.58"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "cobs"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -479,7 +515,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfc320937d09e6de266b31b9afb480f197d7a861be86be7cb2ea7e5d1bfffc5e"
 dependencies = [
  "bytes",
+ "futures-core",
  "memchr",
+ "pin-project-lite",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]
@@ -798,6 +838,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
+name = "dunce"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+
+[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -916,6 +962,12 @@ checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
 ]
+
+[[package]]
+name = "fs_extra"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
 name = "futures-channel"
@@ -1409,6 +1461,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
+name = "jobserver"
+version = "0.1.35"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+dependencies = [
+ "getrandom 0.4.3",
+ "libc",
+]
+
+[[package]]
 name = "js-sys"
 version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1677,6 +1739,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "time",
+ "tokio",
  "toml",
  "uuid",
 ]
@@ -1703,6 +1766,7 @@ dependencies = [
  "keel-core",
  "serde",
  "serde_json",
+ "sha2",
  "time",
  "toml",
  "uuid",
@@ -1752,6 +1816,7 @@ dependencies = [
  "keel-core",
  "serde",
  "serde_json",
+ "sha2",
  "time",
  "tokio",
  "uuid",
@@ -1860,6 +1925,7 @@ dependencies = [
  "keel-validation",
  "keel-views",
  "keel-wasm",
+ "platform-services",
  "serde",
  "serde_json",
  "testkit",
@@ -1891,6 +1957,7 @@ dependencies = [
  "keel-runtime-data-plane",
  "keel-scheduler",
  "keel-storage",
+ "platform-services",
  "serde_json",
  "time",
  "tokio",
@@ -1943,6 +2010,7 @@ dependencies = [
  "keel-core",
  "rand 0.8.8",
  "serde",
+ "serde_json",
  "time",
  "uuid",
 ]
@@ -1951,6 +2019,7 @@ dependencies = [
 name = "keel-integrity"
 version = "0.1.0"
 dependencies = [
+ "aes-gcm",
  "keel-core",
  "ring",
  "serde",
@@ -1959,6 +2028,7 @@ dependencies = [
  "time",
  "toml",
  "uuid",
+ "zeroize",
 ]
 
 [[package]]
@@ -2078,6 +2148,7 @@ dependencies = [
  "keel-context",
  "keel-contracts",
  "keel-core",
+ "keel-identity",
  "serde",
  "serde_json",
  "time",
@@ -2195,7 +2266,6 @@ dependencies = [
  "hyper-util",
  "keel-contracts",
  "keel-core",
- "keel-foundation",
  "keel-integrity",
  "keel-runtime-data-plane",
  "kernel",
@@ -2858,9 +2928,9 @@ name = "platform-services"
 version = "0.1.0"
 dependencies = [
  "keel-context",
- "keel-elevation",
  "keel-contracts",
  "keel-core",
+ "keel-elevation",
  "keel-identity",
  "kernel",
  "ring",
@@ -3130,13 +3200,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09d8f99a4090c89cc489a94833c901ead69bfbf3877b4867d5482e321ee875bc"
 dependencies = [
  "arc-swap",
+ "async-trait",
+ "bytes",
  "combine",
+ "futures-util",
  "itertools 0.13.0",
  "itoa",
  "num-bigint",
  "percent-encoding",
+ "pin-project-lite",
  "ryu",
  "sha1_smol",
+ "tokio",
+ "tokio-util",
  "url",
 ]
 
@@ -3246,12 +3322,14 @@ dependencies = [
  "sync_wrapper",
  "tokio",
  "tokio-rustls",
+ "tokio-util",
  "tower",
  "tower-http 0.6.11",
  "tower-service",
  "url",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "wasm-streams",
  "web-sys",
  "webpki-roots 1.0.12",
 ]
@@ -3333,6 +3411,8 @@ version = "0.23.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
 dependencies = [
+ "aws-lc-rs",
+ "log",
  "once_cell",
  "ring",
  "rustls-pki-types",
@@ -3357,6 +3437,7 @@ version = "0.103.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
 dependencies = [
+ "aws-lc-rs",
  "ring",
  "rustls-pki-types",
  "untrusted",
@@ -4027,6 +4108,7 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-sink",
+ "libc",
  "pin-project-lite",
  "tokio",
 ]
@@ -4469,6 +4551,19 @@ checksum = "0b883a26aea02eaabe2d2c3fba7eb039ef5cdcb5d5201ae5551e73d5e251a81f"
 dependencies = [
  "leb128fmt",
  "wasmparser 0.263.0",
+]
+
+[[package]]
+name = "wasm-streams"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "15053d8d85c7eccdbefef60f06769760a563c7f0a9d6902a13d35c7800b0ad65"
+dependencies = [
+ "futures-util",
+ "js-sys",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]

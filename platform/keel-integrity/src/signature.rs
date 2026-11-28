@@ -734,7 +734,7 @@ pub fn verify_attestation(
         )
     })?;
     let actual = sha256_hex(&artifact);
-    if !subject.digest.sha256 == actual {
+    if subject.digest.sha256 != actual {
         return Err(AttestationError::new(
             SUBJECT_MISMATCH,
             format!(
@@ -799,7 +799,7 @@ pub fn verify_attestation(
             )
         })?;
         let actual = sha256_hex(&bytes);
-        if !sbom.sha256 == actual {
+        if sbom.sha256 != actual {
             return Err(AttestationError::new(
                 SBOM_MISMATCH,
                 format!(

@@ -84,7 +84,7 @@ pub fn encrypt_reader<R: Read, W: Write>(
         let nonce_bytes = make_nonce(&prefix, chunk_index);
         let aad = make_chunk_aad(context, chunk_index, length as u32, plaintext_size);
         let mut encrypted = Zeroizing::new(buffer[..length].to_vec());
-        cipher.encrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut encrypted)
+        cipher.encrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut *encrypted)
             .map_err(|_| ArtifactCryptoError::AuthenticationFailed)?;
         let frame_len = u32::try_from(encrypted.len()).map_err(|_| ArtifactCryptoError::InvalidBounds)?;
         output.write_all(&frame_len.to_be_bytes())?;
@@ -150,7 +150,7 @@ pub fn decrypt_reader<R: Read, W: Write>(
         ciphertext_size = ciphertext_size.saturating_add(4 + frame_len as u64);
         let nonce_bytes = make_nonce(&header.nonce_prefix, chunk_index);
         let aad = make_chunk_aad(context, chunk_index, plain_len as u32, header.plaintext_size);
-        cipher.decrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut frame)
+        cipher.decrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut *frame)
             .map_err(|_| ArtifactCryptoError::AuthenticationFailed)?;
         plain_hash.update(&frame);
         output.write_all(&frame)?;
