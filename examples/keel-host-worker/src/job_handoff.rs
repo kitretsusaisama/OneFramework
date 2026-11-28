@@ -332,6 +332,7 @@ mod tests {
     use super::*;
     use keel_jobs::{build_from_def, InMemoryJobStore, JobDef, JobStoreAdmin};
     use platform_services::events::InMemoryOutboxStore;
+    use serde_json::json;
     use time::OffsetDateTime;
 
     fn sample_job() -> DurableJob {

@@ -160,25 +160,35 @@ struct WorkflowWakeupListener {
 }
 
 impl ListenerHandler for WorkflowWakeupListener {
-    fn handle<'a>(&'a self, event: &'a OutboxEvent) -> keel_event::BoxFuture<'a, Result<(), AppError>> {
+    fn handle(&self, event: &OutboxEvent) -> keel_event::BoxFuture<'_, Result<(), AppError>> {
+        // Own every event-derived value before constructing the future. The
+        // ListenerHandler contract ties the returned future to `self`, not to
+        // the independent `event` borrow.
+        let event_type = event.event.clone();
+        let topic = event.topic.clone();
+        let event_id = event.id;
+        let tenant_id = event.tenant_id;
+        let payload = serde_json::to_vec(&event.payload)
+            .map_err(|_| AppError::validation("workflow wake-up outbox payload could not be encoded"));
+        let handoff = self.handoff.clone();
+
         Box::pin(async move {
-            if event.event != adapters::workflow_job_bridge::WORKFLOW_WAKEUP_OUTBOX_SCHEMA
-                || event.topic != "kelson.workflow.wakeup"
+            if event_type != adapters::workflow_job_bridge::WORKFLOW_WAKEUP_OUTBOX_SCHEMA
+                || topic != "kelson.workflow.wakeup"
             {
                 return Err(AppError::validation("workflow wake-up listener received an unexpected event envelope"));
             }
-            let payload = serde_json::to_vec(&event.payload)
-                .map_err(|_| AppError::validation("workflow wake-up outbox payload could not be encoded"))?;
+            let payload = payload?;
             let decoded = adapters::workflow_job_bridge::WorkflowWakeupOutboxEvent::parse(&payload)
                 .map_err(|_| AppError::validation("workflow wake-up outbox payload failed schema validation"))?;
-            if decoded.event_id != event.id
-                || decoded.tenant_id != event.tenant_id.map(|tenant| *tenant.as_uuid())
+            if decoded.event_id != event_id
+                || decoded.tenant_id != tenant_id.map(|tenant| *tenant.as_uuid())
             {
                 return Err(AppError::denied("workflow wake-up outbox metadata does not match its payload identity"));
             }
             // Return success only after inbox receipt + durable job + wake-up
             // consumption have committed in one database transaction.
-            self.handoff.consume_outbox_payload(&payload).await
+            handoff.consume_outbox_payload(&payload).await
         })
     }
 }
@@ -442,7 +452,7 @@ impl Provider for KernelProvider {
             r.insert("outbox.pump", pump.clone())?;
         }
         if let Some(job_intents) = &self.job_intents {
-            r.insert("jobs.intent_publisher", job_intents.clone())?;
+            r.insert("jobs.intent_publisher", Arc::new(job_intents.clone()))?;
         }
         r.insert("jobs.batches", self.batches.clone())?;
         r.insert("jobs.chains", self.chains.clone())?;
@@ -488,10 +498,10 @@ impl Provider for ModulesProvider {
             r.insert("workflow.handler_registry", workflow_handlers.clone())?;
         }
         if let Some(workflow_definitions) = &self.workflow_definitions {
-            r.insert("workflow.definition_registry", workflow_definitions.clone())?;
+            r.insert("workflow.definition_registry", Arc::new(workflow_definitions.clone()))?;
         }
         if let Some(workflow_repository) = &self.workflow_repository {
-            r.insert("workflow.repository", workflow_repository.clone())?;
+            r.insert("workflow.repository", Arc::new(workflow_repository.clone()))?;
         }
         if let Some(workflow_dispatcher) = &self.workflow_dispatcher {
             r.insert("workflow.dispatcher", workflow_dispatcher.clone())?;
@@ -506,16 +516,16 @@ impl Provider for ModulesProvider {
             r.insert("workflow.compensation_runner", runner.clone())?;
         }
         if let Some(store) = &self.workflow_recovery_governance {
-            r.insert("workflow.recovery.governance_store", store.clone())?;
+            r.insert("workflow.recovery.governance_store", Arc::new(store.clone()))?;
         }
         if let Some(store) = &self.workflow_recovery_executions {
-            r.insert("workflow.recovery.execution_store", store.clone())?;
+            r.insert("workflow.recovery.execution_store", Arc::new(store.clone()))?;
         }
         if let Some(store) = &self.workflow_recovery_sources {
-            r.insert("workflow.recovery.source_store", store.clone())?;
+            r.insert("workflow.recovery.source_store", Arc::new(store.clone()))?;
         }
         if let Some(store) = &self.workflow_recovery_commits {
-            r.insert("workflow.recovery.commit_store", store.clone())?;
+            r.insert("workflow.recovery.commit_store", Arc::new(store.clone()))?;
         }
         Ok(())
     }
@@ -984,7 +994,7 @@ impl DispatchCtx<'_> {
         // finish (or burn a retry on) a job another worker now owns. The token
         // is (epoch, owner): `defer` hands an attempt back, so the epoch alone
         // could repeat for a deferred job that is later re-claimed.
-        let claim_attempt = job.attempt;
+        let claim_generation = job.claim_generation;
         let claim_owner = worker_name.to_string();
         // Phase 3 §5.1 (KEEL-005): the claimed row may predate the
         // handler's schema — migrate BEFORE admission and dispatch. A
@@ -996,7 +1006,7 @@ impl DispatchCtx<'_> {
             Err(e) => {
                 let next =
                     self.store
-                        .fail_claim(id, claim_attempt, &claim_owner, &e.public_message)?;
+                        .fail_claim(id, claim_generation, &claim_owner, &e.public_message)?;
                 if next == JobStatus::Dead {
                     if let Some(run) = self.batches.finish_by_job(id, true)? {
                         tracing::warn!(batch_id = %run.id, batch = %run.name, ok = run.ok(), "batch finished with dead member");
@@ -1047,7 +1057,7 @@ impl DispatchCtx<'_> {
             Ok(Control::Hold(delay)) => {
                 let at = OffsetDateTime::now_utc() + delay;
                 self.admin
-                    .defer_claim(id, claim_attempt, &claim_owner, at)?;
+                    .defer_claim(id, claim_generation, &claim_owner, at)?;
                 tracing::info!(
                     job_id = %id,
                     job = %name,
@@ -1058,7 +1068,7 @@ impl DispatchCtx<'_> {
             }
             Ok(Control::Abort(reason)) => {
                 self.admin
-                    .kill_claim(id, claim_attempt, &claim_owner, reason)?;
+                    .kill_claim(id, claim_generation, &claim_owner, reason)?;
                 // Terminal, like a dead failure: close the batch/chain books.
                 if let Some(run) = self.batches.finish_by_job(id, true)? {
                     tracing::warn!(batch_id = %run.id, batch = %run.name, "batch member killed by admission");
@@ -1081,7 +1091,7 @@ impl DispatchCtx<'_> {
         };
         match outcome {
             Ok(()) => {
-                self.store.complete_claim(id, claim_attempt, &claim_owner)?;
+                self.store.complete_claim(id, claim_generation, &claim_owner)?;
                 if let Some(run) = self.batches.finish_by_job(id, false)? {
                     tracing::info!(batch_id = %run.id, batch = %run.name, "batch finished");
                 }
@@ -1100,7 +1110,7 @@ impl DispatchCtx<'_> {
             Err(e) => {
                 let next =
                     self.store
-                        .fail_claim(id, claim_attempt, &claim_owner, &e.public_message)?;
+                        .fail_claim(id, claim_generation, &claim_owner, &e.public_message)?;
                 if next == JobStatus::Dead {
                     if let Some(run) = self.batches.finish_by_job(id, true)? {
                         tracing::warn!(batch_id = %run.id, batch = %run.name, ok = run.ok(), "batch finished with dead member");
@@ -1789,12 +1799,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                         if stop.load(Ordering::SeqCst) { break; }
                                         match runner.run_next(scope, instance_id).await {
                                             Ok(report) => tracing::info!(
-                                                instance = %report.instance.id,
+                                                instance = ?report.instance.id,
                                                 outcome = ?report.outcome,
                                                 "workflow compensation pass"
                                             ),
                                             Err(error) => tracing::error!(
-                                                instance = %instance_id,
+                                                instance = ?instance_id,
                                                 error = %error,
                                                 "workflow compensation execution failed; durable ledger retained for retry or reconciliation"
                                             ),
