@@ -203,6 +203,7 @@ impl AuthorizationGrantStore for MySqlAuthorizationGrantStore {
     fn revoke_role_capability(&self, tenant: TenantId, grant_id: Uuid, actor: PrincipalId, reason: &str) -> Result<bool, AppError> {
         keel_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
+        let reason = reason.trim().to_owned();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
             require_active_actor_membership(&mut tx, tenant, actor).await?;
@@ -221,6 +222,7 @@ impl AuthorizationGrantStore for MySqlAuthorizationGrantStore {
     fn revoke_role_assignment(&self, tenant: TenantId, assignment_id: Uuid, actor: PrincipalId, reason: &str) -> Result<bool, AppError> {
         keel_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
+        let reason = reason.trim().to_owned();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
             require_active_actor_membership(&mut tx, tenant, actor).await?;
@@ -275,6 +277,7 @@ impl AuthorizationGrantStore for MySqlAuthorizationGrantStore {
     fn revoke_capability(&self, tenant: TenantId, grant_id: Uuid, actor: PrincipalId, reason: &str) -> Result<bool, AppError> {
         keel_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
+        let reason = reason.trim().to_owned();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
             require_active_actor_membership(&mut tx, tenant, actor).await?;

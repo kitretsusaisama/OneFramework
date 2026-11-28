@@ -850,7 +850,7 @@ impl StepAttemptStore for PgWorkflowStorage {
                  WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 FOR UPDATE",
             ).bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id.0)
              .fetch_optional(&mut *tx).await.map_err(pg_error)?.ok_or(WorkflowPortError::NotFound)?;
-            let instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+            let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
             if instance.scope != *scope || instance.state != WorkflowState::Running {
                 tx.rollback().await.map_err(pg_error)?;
                 return Err(WorkflowPortError::IllegalTransition);
@@ -1068,7 +1068,7 @@ impl CompensationStore for PgWorkflowStorage {
             )
             .bind(cols.kind).bind(cols.tenant_scope_id).bind(command.instance_id.0)
             .fetch_optional(&mut *tx).await.map_err(pg_error)?.ok_or(WorkflowPortError::NotFound)?;
-            let instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+            let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
             if instance.state != WorkflowState::Compensating || instance.run_generation != command.run_generation {
                 tx.rollback().await.map_err(pg_error)?;
                 return Err(WorkflowPortError::VersionConflict);
@@ -1179,7 +1179,7 @@ impl CompensationStore for PgWorkflowStorage {
             )
             .bind(cols.kind).bind(cols.tenant_scope_id).bind(outcome.instance_id.0)
             .fetch_optional(&mut *tx).await.map_err(pg_error)?.ok_or(WorkflowPortError::NotFound)?;
-            let instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+            let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
             if instance.state != WorkflowState::Compensating || instance.run_generation != outcome.run_generation {
                 tx.rollback().await.map_err(pg_error)?;
                 return Err(WorkflowPortError::VersionConflict);
@@ -1686,7 +1686,7 @@ impl TimerStore for PgWorkflowStorage {
             let instance_payload: serde_json::Value = instance_row.try_get("record_payload").map_err(pg_error)?;
             let deadline_live: bool = instance_row.try_get("deadline_live").map_err(pg_error)?;
             let persisted_state: String = instance_row.try_get("state").map_err(pg_error)?;
-            let instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
+            let mut instance: WorkflowInstanceRecord = serde_json::from_value(instance_payload).map_err(json_error)?;
             if instance.scope != claim.timer.scope { tx.rollback().await.map_err(pg_error)?; return Err(WorkflowPortError::ScopeMismatch); }
             let timer_row = sqlx::query(
                 "SELECT status,fired_event_id FROM platform_workflow_timers WHERE scope_kind=$1 AND tenant_scope_id=$2 AND timer_id=$3 AND instance_id=$4 FOR UPDATE",

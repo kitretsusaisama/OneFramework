@@ -1091,7 +1091,7 @@ pub fn verify_install_release_strict(
     manifest.validate()?;
     if trust.policy_mode() != signature::TrustPolicyMode::Enforce {
         return Err(AppError::validation(
-            "strict release acceptance requires trust policy mode="enforce"; record-only trust roots are diagnostic only",
+            "strict release acceptance requires trust policy mode=\"enforce\"; record-only trust roots are diagnostic only",
         ));
     }
     if manifest.sbom.is_none() {

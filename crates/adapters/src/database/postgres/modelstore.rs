@@ -638,7 +638,7 @@ impl PgModelTransaction {
             .map_err(pg)?;
         match row {
             Some(row) => {
-                self.locked_rows.insert((model.table.clone(), id));
+                self.locked_rows.insert(identity_key.clone());
                 let record = row_to_record(&row, model)?;
                 self.identity_map.insert(identity_key, record.clone());
                 Ok(Some(record))
@@ -885,7 +885,7 @@ impl ModelStore for PgModelStore {
                 let row: PgRow = query.fetch_one(&mut *tx).await.map_err(pg)?;
                 let count = row.try_get::<i64, usize>(0).map_err(pg)?;
                 tx.commit().await.map_err(pg)?;
-                Ok(count)
+                Ok::<i64, AppError>(count)
             })?;
             count.max(0) as u64
         } else {

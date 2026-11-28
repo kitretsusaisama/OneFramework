@@ -184,7 +184,9 @@ impl WorkflowOperatorRecoveryStore for MySqlWorkflowStorage {
             }
             if existing.audit_sequence==0 {
                 record=existing;
-                append_audit(&mut tx,cols,&mut record,"requested",Some(command.requested_by),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
+                let audit_approved_count = record.approved_count;
+            let audit_required_approvals = record.required_approvals;
+            append_audit(&mut tx,cols,&mut record,"requested",Some(command.requested_by),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
                     "operation_kind":command.operation.kind_key(),"request_digest":command.request_digest,
                     "expected_state":super::state_key(command.expected_state),"expected_version":command.expected_instance_version.get(),
                     "expected_run_generation":command.expected_run_generation.get(),"required_approvals":command.required_approvals,
@@ -267,7 +269,7 @@ impl WorkflowOperatorRecoveryStore for MySqlWorkflowStorage {
                 else {WorkflowRecoveryActionStatus::AwaitingApproval};
             append_audit(&mut tx,cols,&mut record,if command.approved{"approved"}else{"rejected"},Some(command.principal),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
                 "approval_id":command.approval_id.0,"decision_digest":command.decision_digest,"approved":command.approved,
-                "approved_count":record.approved_count,"required_approvals":record.required_approvals,"policy_version":command.policy_version.as_str(),
+                "approved_count":audit_approved_count,"required_approvals":audit_required_approvals,"policy_version":command.policy_version.as_str(),
             })).await?;
             tx.commit().await.map_err(|e|WorkflowPortError::Adapter(format!("MySQL recovery decision commit: {e}")))?;
             Ok(record)

@@ -1,5 +1,4 @@
 //! PostgreSQL durable operator recovery governance ledger (KF06 CONT-05-04-01).
-use platform_services::WorkflowInstanceId;
 use platform_services::workflows::{
     PrincipalId,
     WorkflowOperatorRecoveryStore, WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus,
@@ -207,6 +206,8 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
                 }
                 return Ok(prior);
             }
+            let audit_approved_count = record.approved_count;
+            let audit_required_approvals = record.required_approvals;
             append_audit(&mut tx,cols,&mut record,"requested",Some(command.requested_by),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
                 "operation_kind":command.operation.kind_key(),"request_digest":command.request_digest,
                 "expected_state":super::state_key(command.expected_state),"expected_version":command.expected_instance_version.get(),
@@ -294,7 +295,7 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
                 else {WorkflowRecoveryActionStatus::AwaitingApproval};
             append_audit(&mut tx,cols,&mut record,if command.approved{"approved"}else{"rejected"},Some(command.principal),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
                 "approval_id":command.approval_id.0,"decision_digest":command.decision_digest,
-                "approved":command.approved,"approved_count":record.approved_count,"required_approvals":record.required_approvals,
+                "approved":command.approved,"approved_count":audit_approved_count,"required_approvals":audit_required_approvals,
                 "policy_version":command.policy_version.as_str(),
             })).await?;
             tx.commit().await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery decision commit: {e}")))?;

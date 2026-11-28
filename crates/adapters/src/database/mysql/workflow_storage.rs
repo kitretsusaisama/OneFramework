@@ -13,7 +13,6 @@ use platform_services::workflows::{
     StepAttemptStore, OutcomeCertainty, FailureClass, WorkflowCheckpointRecord, WorkflowCheckpointStore,
     WorkflowDefinitionManifest, WorkflowDefinitionRegistry, WorkflowEvent, WorkflowEventStore,
     WorkflowExecutionLeaseStore, DurableWorkflowExecutionLeaseStore, WorkflowDeadlineExpiryRecord, WorkflowDeadlineStore, WorkflowInstanceId, WorkflowInstanceRecord, StepCompletionCommit,
-    WorkflowCompensationWorkDiscovery,
     TimerClaimCompletion, TimerStore, WorkflowLease, WorkflowPortError, WorkflowPortFuture, WorkflowRepository, WorkflowScope,
     WorkflowState, WorkflowTimer, WorkflowTimerClaim, WorkflowTransitionCommit, WorkflowWakeup, WorkflowEventType, WorkerId,
     EventWaitRegistration, WorkflowEventWaitRecord, WorkflowEventWaitRegistrationResult, WorkflowEventWaitStatus,
@@ -519,7 +518,7 @@ impl StepAttemptStore for MySqlWorkflowStorage {
             // The started event and Intent -> Running transition are atomic.
             let instance_payload:serde_json::Value=sqlx::query_scalar("SELECT record_payload FROM platform_workflow_instances WHERE scope_kind=? AND tenant_scope_id=? AND instance_id=? FOR UPDATE")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id.0).fetch_optional(&mut *tx).await.map_err(mysql_error)?.ok_or(WorkflowPortError::NotFound)?;
-            let instance:WorkflowInstanceRecord=serde_json::from_value(instance_payload).map_err(json_error)?;
+            let mut instance:WorkflowInstanceRecord=serde_json::from_value(instance_payload).map_err(json_error)?;
             if instance.scope!=*scope||instance.state!=WorkflowState::Running{tx.rollback().await.map_err(mysql_error)?;return Err(WorkflowPortError::IllegalTransition);}
             let payload:serde_json::Value=sqlx::query_scalar("SELECT record_payload FROM platform_workflow_step_attempts WHERE scope_kind=? AND tenant_scope_id=? AND instance_id=? AND attempt_id=? FOR UPDATE")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id.0).bind(attempt_id.0).fetch_optional(&mut *tx).await.map_err(mysql_error)?.ok_or(WorkflowPortError::NotFound)?;
@@ -1228,7 +1227,7 @@ impl TimerStore for MySqlWorkflowStorage {
             let instance_payload:serde_json::Value=instance_row.try_get("record_payload").map_err(mysql_error)?;
             let deadline_live:bool=instance_row.try_get("deadline_live").map_err(mysql_error)?;
             let persisted_state:String=instance_row.try_get("state").map_err(mysql_error)?;
-            let instance:WorkflowInstanceRecord=serde_json::from_value(instance_payload).map_err(json_error)?;
+            let mut instance:WorkflowInstanceRecord=serde_json::from_value(instance_payload).map_err(json_error)?;
             if instance.scope!=claim.timer.scope {tx.rollback().await.map_err(mysql_error)?;return Err(WorkflowPortError::ScopeMismatch);}
             let timer_row=sqlx::query("SELECT status,fired_event_id FROM platform_workflow_timers WHERE scope_kind=? AND tenant_scope_id=? AND timer_id=? AND instance_id=? FOR UPDATE")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(claim.timer.timer_id).bind(claim.timer.instance_id.0)

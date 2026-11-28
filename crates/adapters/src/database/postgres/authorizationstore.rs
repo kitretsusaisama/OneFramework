@@ -238,6 +238,7 @@ impl AuthorizationGrantStore for PgAuthorizationGrantStore {
     fn revoke_role_capability(&self, tenant: TenantId, grant_id: Uuid, actor: PrincipalId, reason: &str) -> Result<bool, AppError> {
         keel_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
+        let reason = reason.trim().to_owned();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
             set_tenant(&mut tx, tenant).await?;
@@ -257,6 +258,7 @@ impl AuthorizationGrantStore for PgAuthorizationGrantStore {
     fn revoke_role_assignment(&self, tenant: TenantId, assignment_id: Uuid, actor: PrincipalId, reason: &str) -> Result<bool, AppError> {
         keel_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
+        let reason = reason.trim().to_owned();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
             set_tenant(&mut tx, tenant).await?;
@@ -315,6 +317,7 @@ impl AuthorizationGrantStore for PgAuthorizationGrantStore {
     fn revoke_capability(&self, tenant: TenantId, grant_id: Uuid, actor: PrincipalId, reason: &str) -> Result<bool, AppError> {
         keel_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
+        let reason = reason.trim().to_owned();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
             set_tenant(&mut tx, tenant).await?;

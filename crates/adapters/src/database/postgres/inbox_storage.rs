@@ -38,7 +38,7 @@ impl PgInboxStorage {
         handler: F,
     ) -> Result<(ConsumerOutcome, Option<serde_json::Value>), InboxError>
     where
-        F: for<'a> FnOnce(&'a mut Transaction<'_, Postgres>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>> + Send,
+        F: for<'a> FnOnce(&'a mut Transaction<'_, Postgres>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>> + Send + 'static,
     {
         validate_request(consumer_id, schema_id)?;
         self.validate_scope(tenant_id)?;
@@ -148,20 +148,20 @@ impl PgInboxStorage {
     /// A gap or stale sequence rolls back the inbox insert and never runs the
     /// handler. Identical already-processed deliveries are returned by the
     /// ordinary inbox deduplication path before the sequence cursor is touched.
-    pub async fn execute_once_ordered<'a, F>(
-        &'a self,
-        consumer_id: &'a str,
+    pub async fn execute_once_ordered<F>(
+        &self,
+        consumer_id: &str,
         tenant_id: Option<Uuid>,
         event_id: Uuid,
-        schema_id: &'a str,
-        payload_bytes: &'a [u8],
-        aggregate_type: &'a str,
-        aggregate_id: &'a str,
+        schema_id: &str,
+        payload_bytes: &[u8],
+        aggregate_type: &str,
+        aggregate_id: &str,
         event_sequence: u64,
         handler: F,
     ) -> Result<(ConsumerOutcome, Option<serde_json::Value>), InboxError>
     where
-        F: for<'tx> FnOnce(&'tx mut Transaction<'_, Postgres>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'tx>> + Send + 'a,
+        F: for<'a> FnOnce(&'a mut Transaction<'_, Postgres>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>> + Send + 'static,
     {
         validate_ordered_request(aggregate_type, aggregate_id, event_sequence)?;
         // The inbox event identity must bind ordering metadata as well as the

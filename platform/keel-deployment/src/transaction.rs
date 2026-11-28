@@ -272,7 +272,7 @@ impl InstallJournalStore for FileInstallJournalStore {
             }
             let bytes = serde_json::to_vec_pretty(&journal).map_err(|e| AppError::internal(format!("serialize install journal: {e}")))?;
             let temp = self.root.join(format!(".{}.{}.tmp", journal.transaction_id, Uuid::new_v4()));
-            let write_result = (|| {
+            let write_result: Result<(), AppError> = (|| {
                 let mut file = OpenOptions::new().write(true).create_new(true).open(&temp)
                     .map_err(|e| AppError::persistence(format!("create install journal temp: {e}")))?;
                 file.write_all(&bytes).and_then(|_| file.sync_all())

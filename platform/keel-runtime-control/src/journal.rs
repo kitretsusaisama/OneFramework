@@ -562,7 +562,7 @@ impl Journal {
         // is vulnerable to an uncooperative writer growing the file between
         // metadata() and read(), turning recovery into an unbounded allocation.
         let mut bytes = Vec::with_capacity(initial_len as usize);
-        file.by_ref().take(MAX_JOURNAL_BYTES + 1).read_to_end(&mut bytes)?;
+        std::io::Read::by_ref(&mut file).take(MAX_JOURNAL_BYTES + 1).read_to_end(&mut bytes)?;
         if bytes.len() as u64 > MAX_JOURNAL_BYTES {
             return Err(JournalError::TooLarge { bytes: bytes.len() as u64, maximum: MAX_JOURNAL_BYTES });
         }
@@ -598,7 +598,7 @@ impl Journal {
             return Err(JournalError::TooLarge { bytes: existing_len, maximum: MAX_JOURNAL_BYTES });
         }
         let mut existing = Vec::with_capacity(existing_len as usize);
-        file.by_ref().take(MAX_JOURNAL_BYTES + 1).read_to_end(&mut existing)?;
+        std::io::Read::by_ref(&mut file).take(MAX_JOURNAL_BYTES + 1).read_to_end(&mut existing)?;
         if existing.len() as u64 > MAX_JOURNAL_BYTES {
             return Err(JournalError::TooLarge { bytes: existing.len() as u64, maximum: MAX_JOURNAL_BYTES });
         }
