@@ -408,14 +408,14 @@ fn package_fingerprint(
     Ok((format!("sha256:{digest}"), opaque))
 }
 
-fn dependency_tables<'a>(manifest: &'a toml::Value, out: &mut Vec<&'a toml::Value>) {
+fn dependency_tables<'a>(manifest: &'a toml::Value, out: &mut Vec<&'a toml::value::Table>) {
     // This graph models the package's production compile closure. Dev-dependencies
     // belong to the separate test/bench graph: Cargo permits dev-dependency cycles
     // (e.g. mutually testing crates), which are not production artifact edges.
     // Their declarations still live in the package Cargo.toml fingerprint, and
     // the no-rebuild qualification lane observes actual rustc calls while tests run.
     for section in ["dependencies", "build-dependencies"] {
-        if let Some(table) = manifest.get(section) {
+        if let Some(table) = manifest.get(section).and_then(toml::Value::as_table) {
             out.push(table);
         }
     }
@@ -686,8 +686,8 @@ pub fn run_rustc_counter(args: &[String]) -> ExitCode {
         eprintln!("rustc-counter: {error}");
         return ExitCode::FAILURE;
     }
-    drop(file);
-
+    // The ledger file is owned and closed by append_rustc_counter_record;
+    // returning from that helper releases its OS file lock before rustc starts.
     match Command::new(real_rustc).args(rustc_args).status() {
         Ok(status) if status.success() => ExitCode::SUCCESS,
         // ExitCode is an 8-bit process result. Preserve failure rather than

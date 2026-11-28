@@ -139,6 +139,7 @@ pub mod prelude {
 // application needs and could not reach before (ADR 0021, F-11).
 #[cfg(test)]
 mod tests {
+    use crate::Kelson;
     /// The view layer is part of the published framework surface: an
     /// application takes this one dependency and reaches the view model,
     /// the view registry and the field schema through it.
