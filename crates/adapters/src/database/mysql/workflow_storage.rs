@@ -13,6 +13,7 @@ use platform_services::workflows::{
     StepAttemptStore, OutcomeCertainty, FailureClass, WorkflowCheckpointRecord, WorkflowCheckpointStore,
     WorkflowDefinitionManifest, WorkflowDefinitionRegistry, WorkflowEvent, WorkflowEventStore,
     WorkflowExecutionLeaseStore, DurableWorkflowExecutionLeaseStore, WorkflowDeadlineExpiryRecord, WorkflowDeadlineStore, WorkflowInstanceId, WorkflowInstanceRecord, StepCompletionCommit,
+    WorkflowCompensationWorkDiscovery,
     TimerClaimCompletion, TimerStore, WorkflowLease, WorkflowPortError, WorkflowPortFuture, WorkflowRepository, WorkflowScope,
     WorkflowState, WorkflowTimer, WorkflowTimerClaim, WorkflowTransitionCommit, WorkflowWakeup, WorkflowEventType, WorkerId,
     EventWaitRegistration, WorkflowEventWaitRecord, WorkflowEventWaitRegistrationResult, WorkflowEventWaitStatus,

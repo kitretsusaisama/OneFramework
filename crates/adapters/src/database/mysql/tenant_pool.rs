@@ -14,9 +14,9 @@ use keel_contracts::{SecretProvider, SecretRef};
 use keel_foundation::{AppError, PrincipalId, TenantId};
 use sha2::{Digest, Sha256};
 use sqlx::{
-    mysql::{MySql, MySqlConnectOptions, MySqlConnection, MySqlSslMode},
+    mysql::{MySql, MySqlConnectOptions, MySqlConnection, MySqlPoolOptions, MySqlSslMode},
     pool::PoolConnection,
-    MySqlPool, MySqlPoolOptions,
+    MySqlPool,
 };
 use std::str::FromStr;
 

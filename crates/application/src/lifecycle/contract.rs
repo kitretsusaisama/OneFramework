@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use kernel::lifecycle::state::AppState;
 
-use crate::lifecycle::errors::LifecycleError;
+use crate::lifecycle::errors::{DisposeFailure, LifecycleError};
 use crate::lifecycle::stage::Stage;
 
 /// Owned async future carrier.
@@ -137,6 +137,29 @@ pub fn lifecycle_error_from_boot(provider: &str, stage: Stage, error: keel_lifec
         B::NotBooted => LifecycleError::InvalidTransition {
             from: AppState::Initializing,
             to: AppState::Ready,
+        },
+        B::AlreadyBooted => LifecycleError::BootAlreadyAttempted,
+        B::Stopped => LifecycleError::HostStopped,
+        B::ShutdownFailures(failures) => LifecycleError::Disposal {
+            failures: failures
+                .into_iter()
+                .map(|failure| {
+                    let (target, reason) = failure
+                        .split_once(": ")
+                        .map(|(target, reason)| (target.to_owned(), reason.to_owned()))
+                        .unwrap_or_else(|| (provider.to_owned(), failure));
+                    DisposeFailure { target, stage, reason }
+                })
+                .collect(),
+        },
+        B::DynamicPhaseRegression {
+            provider,
+            phase,
+            latest_started_phase,
+        } => LifecycleError::DynamicPhaseRegression {
+            provider,
+            phase,
+            latest_started_phase,
         },
     }
 }

@@ -1,4 +1,5 @@
 //! PostgreSQL durable operator recovery governance ledger (KF06 CONT-05-04-01).
+use platform_services::WorkflowInstanceId;
 use platform_services::workflows::{
     PrincipalId,
     WorkflowOperatorRecoveryStore, WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus,

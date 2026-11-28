@@ -554,7 +554,7 @@ impl MySqlTenantReadModelStore {
     }
 
     fn denied_all_tenant_refresh(
-    ) -> Pin<Box<dyn Future<Output = Result<ReadModelRefreshResult, AppError>> + Send + '_>> {
+    ) -> Pin<Box<dyn Future<Output = Result<ReadModelRefreshResult, AppError>> + Send + 'static>> {
         Box::pin(async {
             Err(AppError::denied(
                 "tenant-bound MySQL read-model store cannot refresh all tenants",

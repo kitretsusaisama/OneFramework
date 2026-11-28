@@ -1,5 +1,3 @@
-#[cfg(feature = "kf23-key-agent-postgres")]
-pub mod hpke_key_agent;
 //! # kelson-postgres
 //! The resource fabric for PostgreSQL (11-SPEC §5): pool + migrations + the
 //! transaction engine + delta/audit/outbox writers + execution-level idempotency.
@@ -10,6 +8,9 @@ pub mod hpke_key_agent;
 //! - events dispatch only after commit (D-53)
 //! - per-stream monotonic delta sequences
 //! - runtime role never owns tables (see ../../database/roles.sql)
+
+#[cfg(feature = "kf23-key-agent-postgres")]
+pub mod hpke_key_agent;
 
 pub mod batchledger;
 pub mod authorizationstore;

@@ -62,6 +62,7 @@ pub enum ActivationError {
     },
     /// The serving plane's immutable generation UUID is not derived from the
     /// active control snapshot digest.
+    #[cfg(feature = "legacy-serving-bridge")]
     ServingIdentity {
         expected: kernel::identity::GenerationId,
         found: kernel::identity::GenerationId,
@@ -107,6 +108,7 @@ impl fmt::Display for ActivationError {
                 f,
                 "readiness result belongs to generation {expected}, but generation {active} is active"
             ),
+            #[cfg(feature = "legacy-serving-bridge")]
             ActivationError::ServingIdentity { expected, found } => write!(
                 f,
                 "serving generation identity {found} does not match the content-derived control identity {expected}"

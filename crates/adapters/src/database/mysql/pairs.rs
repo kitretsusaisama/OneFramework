@@ -136,8 +136,8 @@ pub async fn install<'e, E>(exec: E) -> Result<(), AppError>
 where
     E: sqlx::Executor<'e, Database = sqlx::MySql>,
 {
-    let ddl = format!(
-        "CREATE TABLE IF NOT EXISTS {PAIRS_TABLE} (
+    const INSTALL_DDL: &str = r#"
+        CREATE TABLE IF NOT EXISTS keel_migrations (
              migration VARCHAR(255) PRIMARY KEY,
              batch INT NOT NULL,
              applied_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
@@ -170,9 +170,9 @@ where
              INDEX idx_keel_migration_attempt_state (state, id),
              CONSTRAINT chk_keel_migration_attempt_direction CHECK (direction IN ('up', 'down')),
              CONSTRAINT chk_keel_migration_attempt_state CHECK (state IN ('started', 'completed', 'failed'))
-         );"
-    );
-    sqlx::raw_sql(&ddl)
+         );
+    "#;
+    sqlx::raw_sql(INSTALL_DDL)
         .execute(exec)
         .await
         .map_err(|e| AppError::persistence(format!("migrate:install: {e}")))?;

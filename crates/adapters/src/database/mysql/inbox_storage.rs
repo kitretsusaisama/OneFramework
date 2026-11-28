@@ -151,20 +151,20 @@ impl MySqlInboxStorage {
     /// and transactional outbox append all participate in this InnoDB
     /// transaction. Sequence numbers start at one; gaps and stale deliveries
     /// roll back without invoking the handler.
-    pub async fn execute_once_ordered<F>(
-        &self,
-        consumer_id: &str,
+    pub async fn execute_once_ordered<'a, F>(
+        &'a self,
+        consumer_id: &'a str,
         tenant_id: Option<Uuid>,
         event_id: Uuid,
-        schema_id: &str,
-        payload_bytes: &[u8],
-        aggregate_type: &str,
-        aggregate_id: &str,
+        schema_id: &'a str,
+        payload_bytes: &'a [u8],
+        aggregate_type: &'a str,
+        aggregate_id: &'a str,
         event_sequence: u64,
         handler: F,
     ) -> Result<(ConsumerOutcome, Option<serde_json::Value>), InboxError>
     where
-        F: for<'a> FnOnce(&'a mut Transaction<'_, MySql>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>> + Send,
+        F: for<'tx> FnOnce(&'tx mut Transaction<'_, MySql>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'tx>> + Send + 'a,
     {
         validate_ordered_request(aggregate_type, aggregate_id, event_sequence)?;
         // The inbox event identity must bind ordering metadata as well as the

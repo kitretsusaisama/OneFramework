@@ -986,6 +986,30 @@ async fn boot_error_variants_keep_their_identity_through_the_mapping() {
 
     let duplicate = lifecycle_error_from_boot("p", Stage::Register, BootError::DuplicateProvider("x".into()));
     assert!(matches!(duplicate, LifecycleError::Duplicate { .. }));
+
+    let already_booted = lifecycle_error_from_boot("p", Stage::Start, BootError::AlreadyBooted);
+    assert!(matches!(already_booted, LifecycleError::BootAlreadyAttempted));
+
+    let stopped = lifecycle_error_from_boot("p", Stage::Stop, BootError::Stopped);
+    assert!(matches!(stopped, LifecycleError::HostStopped));
+
+    let shutdown = lifecycle_error_from_boot(
+        "p",
+        Stage::Stop,
+        BootError::ShutdownFailures(vec!["provider-a: shutdown failed".into()]),
+    );
+    assert!(matches!(shutdown, LifecycleError::Disposal { failures } if failures.len() == 1 && failures[0].target == "provider-a"));
+
+    let phase_regression = lifecycle_error_from_boot(
+        "p",
+        Stage::Register,
+        BootError::DynamicPhaseRegression {
+            provider: "late-foundation".into(),
+            phase: Phase::Foundation,
+            latest_started_phase: Phase::Platform,
+        },
+    );
+    assert!(matches!(phase_regression, LifecycleError::DynamicPhaseRegression { .. }));
 }
 
 // ---- policy --------------------------------------------------------------

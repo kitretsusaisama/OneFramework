@@ -10,8 +10,8 @@ pub mod cron;
 pub mod durable;
 
 pub use durable::{
-    occurrence_identity, DurableScheduleStore, MisfirePolicy, ScheduleOccurrenceClaim,
-    ScheduleRegistration, ScheduleStoreError,
+    materialize_due, occurrence_identity, DurableScheduleStore, MisfirePolicy, ScheduleFuture,
+    ScheduleOccurrenceClaim, ScheduleRegistration, ScheduleStoreError,
 };
 pub use cron::{daily, daily_at, every_minutes, hourly, monthly, weekly, CronExpr};
 pub use keel_foundation::timezone_offset_secs;

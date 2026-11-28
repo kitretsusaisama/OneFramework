@@ -638,7 +638,7 @@ impl PgModelTransaction {
             .map_err(pg)?;
         match row {
             Some(row) => {
-                self.locked_rows.insert(identity_key.clone());
+                self.locked_rows.insert((model.table.clone(), id));
                 let record = row_to_record(&row, model)?;
                 self.identity_map.insert(identity_key, record.clone());
                 Ok(Some(record))

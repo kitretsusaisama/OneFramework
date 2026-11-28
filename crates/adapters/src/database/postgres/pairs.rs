@@ -86,8 +86,8 @@ pub async fn install<'e, E>(exec: E) -> Result<(), AppError>
 where
     E: sqlx::Executor<'e, Database = sqlx::Postgres>,
 {
-    let ddl = format!(
-        "CREATE TABLE IF NOT EXISTS {PAIRS_TABLE} (
+    const INSTALL_DDL: &str = r#"
+        CREATE TABLE IF NOT EXISTS keel_migrations (
              migration text PRIMARY KEY,
              batch integer NOT NULL,
              applied_at timestamptz NOT NULL DEFAULT now()
@@ -105,9 +105,9 @@ where
              state text NOT NULL CHECK (state IN ('adopted', 'rolled_back', 'reapplied')),
              adopted_at timestamptz NOT NULL DEFAULT now(),
              updated_at timestamptz NOT NULL DEFAULT now()
-         );"
-    );
-    sqlx::raw_sql(&ddl)
+         );
+    "#;
+    sqlx::raw_sql(INSTALL_DDL)
         .execute(exec)
         .await
         .map_err(|e| AppError::persistence(format!("migrate:install: {e}")))?;

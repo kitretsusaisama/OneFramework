@@ -13,7 +13,7 @@ use std::time::Duration;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 use keel_contracts::{
-    RuntimeFleetAttestationChallenge, RuntimeFleetTrustPolicy,
+    RuntimeFleetAttestationChallenge, RuntimeFleetAttestationClock, RuntimeFleetTrustPolicy,
     RuntimeFleetExpectedHostIdentityBinding, RuntimeHostIdentityProof,
     RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest,
     RuntimeNativeHostEvidenceVerifier, RuntimeFleetRemoteSigner,

@@ -26,6 +26,19 @@ pub enum LifecycleError {
     #[error("illegal application state transition from {from:?} to {to:?}")]
     InvalidTransition { from: AppState, to: AppState },
 
+    #[error("application boot was already attempted; lifecycle hosts are one-shot")]
+    BootAlreadyAttempted,
+
+    #[error("lifecycle host is stopped and cannot accept further operations")]
+    HostStopped,
+
+    #[error("provider `{provider}` phase {phase:?} regresses behind already-started phase {latest_started_phase:?}")]
+    DynamicPhaseRegression {
+        provider: String,
+        phase: keel_lifecycle::Phase,
+        latest_started_phase: keel_lifecycle::Phase,
+    },
+
     #[error("provider `{provider}` cannot move component state {from:?} to {to:?}")]
     ComponentTransition {
         provider: String,
@@ -185,6 +198,21 @@ impl From<LifecycleError> for AppError {
             LifecycleError::InvalidTransition { .. } => {
                 ("ERR_LIFECYCLE_TRANSITION", ErrorCategory::Conflict, Severity::High)
             }
+            LifecycleError::BootAlreadyAttempted => (
+                "ERR_LIFECYCLE_BOOT_REPLAY",
+                ErrorCategory::Conflict,
+                Severity::High,
+            ),
+            LifecycleError::HostStopped => (
+                "ERR_LIFECYCLE_HOST_STOPPED",
+                ErrorCategory::Conflict,
+                Severity::Critical,
+            ),
+            LifecycleError::DynamicPhaseRegression { .. } => (
+                "ERR_LIFECYCLE_PHASE_REGRESSION",
+                ErrorCategory::Conflict,
+                Severity::Critical,
+            ),
             LifecycleError::ComponentTransition { .. } => (
                 "ERR_LIFECYCLE_COMPONENT",
                 ErrorCategory::Conflict,

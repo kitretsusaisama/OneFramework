@@ -1,5 +1,3 @@
-#[cfg(feature = "kf23-key-agent-mysql")]
-pub mod hpke_key_agent;
 //! # kelson-mysql
 //! The resource fabric for MySQL 8.0.19+ (Wave 9 B-31, docs/19): pool +
 //! SQL-first migrations + the second driver behind the existing store ports.
@@ -21,6 +19,9 @@ pub mod hpke_key_agent;
 //!   (see [`pairs`] for the whole divergence list);
 //! - uuid columns are `BINARY(16)` (sqlx's MySQL `Uuid` codec is binary),
 //!   timestamps are `DATETIME(6)` (sqlx stores `OffsetDateTime` as UTC).
+
+#[cfg(feature = "kf23-key-agent-mysql")]
+pub mod hpke_key_agent;
 
 pub mod batchledger;
 pub mod authorizationstore;
