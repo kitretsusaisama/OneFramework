@@ -3,7 +3,7 @@ use platform_services::workflows::{
     PrincipalId,
     WorkflowOperatorRecoveryStore, WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus,
     WorkflowRecoveryAuditRecord, WorkflowRecoveryDecisionCommand, WorkflowRecoverySubmitCommand,
-    WorkflowScope, WorkflowPortError, WorkflowPortFuture, WorkflowRecoveryActionId,
+    WorkflowScope, WorkflowPortError, WorkflowPortFuture, WorkflowRecoveryActionId, WorkflowInstanceId,
     RecoveryEvidenceReference, WorkflowRecoveryReasonCode, WorkflowRecoveryDecisionRecord,
     MIN_OPERATOR_RECOVERY_APPROVALS,
     MAX_OPERATOR_RECOVERY_APPROVALS,
@@ -293,6 +293,8 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
             record.status=if !command.approved {WorkflowRecoveryActionStatus::Rejected}
                 else if record.approved_count>=record.required_approvals {WorkflowRecoveryActionStatus::Approved}
                 else {WorkflowRecoveryActionStatus::AwaitingApproval};
+            let audit_approved_count = record.approved_count;
+            let audit_required_approvals = record.required_approvals;
             append_audit(&mut tx,cols,&mut record,if command.approved{"approved"}else{"rejected"},Some(command.principal),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
                 "approval_id":command.approval_id.0,"decision_digest":command.decision_digest,
                 "approved":command.approved,"approved_count":audit_approved_count,"required_approvals":audit_required_approvals,

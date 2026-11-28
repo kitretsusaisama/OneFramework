@@ -17,6 +17,7 @@ use platform_services::workflows::{
     WorkflowState, WorkflowTimer, WorkflowTimerClaim, WorkflowTransitionCommit, WorkflowWakeup, WorkflowEventType, WorkerId,
     EventWaitRegistration, WorkflowEventWaitRecord, WorkflowEventWaitRegistrationResult, WorkflowEventWaitStatus,
     WorkflowEventWaitStore, WorkflowSignalCommand, WorkflowSignalRecord, WorkflowSignalAcceptance, WorkflowSignalStatus,
+    WorkflowCompensationWorkDiscovery,
 };
 use crate::database::workflow_scope::{db_i64, from_db_i64, WorkflowAccessScope};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
