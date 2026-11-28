@@ -116,15 +116,23 @@ impl BrokeredJobClaim {
             heartbeat_loop(heartbeat_fence, heartbeat_verified, stop_rx).await
         });
 
-        let execution = runner.run_claimed_verified(&self.job, handler, &verified, execution_fence);
+        let result_job = self.job.clone();
+        let execution = runner.run_claimed_verified(
+            &self.job,
+            handler,
+            &verified,
+            execution_fence,
+        );
         tokio::pin!(execution);
         tokio::select! {
             result = &mut execution => {
                 let _ = stop_tx.send(true);
                 match heartbeat.await {
-                    Ok(Ok(())) => result.map(|outcome| (self.job, outcome)),
+                    Ok(Ok(())) => result.map(|outcome| (result_job, outcome)),
                     Ok(Err(error)) => Err(error),
-                    Err(_) => Err(AppError::internal("job heartbeat task failed; claim outcome is not trusted")),
+                    Err(_) => Err(AppError::internal(
+                        "job heartbeat task failed; claim outcome is not trusted"
+                    )),
                 }
             }
             heartbeat_result = &mut heartbeat => {
@@ -331,7 +339,7 @@ impl ExecutionFence for LeaseExecutionFence {
                 Ok::<_, AppError>(latest)
             }).await.map_err(|_| AppError::internal("job lease renewal worker panicked"))?;
 
-            let mut renewed_job = match renewed {
+            let renewed_job = match renewed {
                 Ok(job) => job,
                 Err(error) => {
                     self.observer.observe(JobLeaseObservation {
@@ -468,9 +476,9 @@ impl JobClaimBroker {
         worker_id: &str,
         job: DurableJob,
     ) -> Result<(SignedExecutionContextV2, Arc<ExecutionContext>), AppError> {
-        let claimed_at = job.claimed_at.ok_or_else(|| {
-            AppError::denied("job store returned a claim without a claim timestamp")
-        })?;
+        job.claimed_at.ok_or_else(|| {
+    AppError::denied("job store returned a claim without a claim timestamp")
+})?;
         let now = OffsetDateTime::now_utc();
         let lease_expires_at = job.lease_expires_at.ok_or_else(|| {
             AppError::denied("job store returned a claim without a persisted lease expiry")

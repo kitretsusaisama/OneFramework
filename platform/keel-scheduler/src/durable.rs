@@ -106,7 +106,7 @@ pub fn materialize_due(
         if next_ms <= cursor { return Err(ScheduleStoreError::new("schedule next-run function did not advance")); }
         cursor = next_ms;
     }
-    let mut emit = match item.misfire_policy {
+    let mut emit: Vec<u64> = match item.misfire_policy {
         MisfirePolicy::Skip { grace_ms } => due.into_iter().filter(|at| now_ms.saturating_sub(*at) <= grace_ms).collect(),
         MisfirePolicy::FireOnce => due.last().copied().into_iter().collect(),
         MisfirePolicy::CatchUp { max_occurrences } => due.into_iter().take(max_occurrences as usize).collect(),

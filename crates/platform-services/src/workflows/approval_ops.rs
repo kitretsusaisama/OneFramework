@@ -167,15 +167,15 @@ impl WorkflowApprovalService {
                 })
             } else { None };
             let decision = ApprovalDecision {
-                scope: scope.clone(),
-                instance_id,
-                gate_id: request.gate_id.clone(),
-                idempotency_id: request.idempotency_id,
-                principal: principal_id.clone(),
-                policy_version: grant.policy_version,
-                approved: request.approved,
-                evidence_reference: request.evidence_reference.clone(),
-            };
+            scope: scope.clone(),
+            instance_id,
+            gate_id: request.gate_id.clone(),
+            idempotency_id: request.idempotency_id,
+            principal: principal_id.clone(),
+            policy_version: grant.policy_version.clone(),
+            approved: request.approved,
+            evidence_reference: request.evidence_reference.clone(),
+             };
             let command = ApprovalDecisionCommit {
                 decision,
                 expected_instance_version: instance.version,

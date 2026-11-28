@@ -480,8 +480,15 @@ pub(crate) async fn ingress_fn(
     if let Some(version) = version.clone() {
         request.extensions_mut().insert(version);
     }
-    if let Some(key) = request.headers().get("idempotency-key").and_then(|v| v.to_str().ok()) {
-        request.extensions_mut().insert(RequestIdempotencyKey(key.to_owned()));
+    let idempotency_key = request
+    .headers()
+    .get("idempotency-key")
+    .and_then(|value| value.to_str().ok())
+    .map(str::to_owned);
+    if let Some(key) = idempotency_key {
+        request
+            .extensions_mut()
+            .insert(RequestIdempotencyKey(key));
     }
     let mut response = next.run(request).await;
     if let Some(version) = version {

@@ -1,10 +1,14 @@
+
+// Copyright (c) KELSON. All rights reserved.
+
+//! # kelson-storage
+//!
+//! Storage port (11-SPEC §45). The domain never touches S3/MinIO directly;
+//! adapters implement this port.
+
 pub mod artifact;
 
 pub use artifact::{EncryptedArtifactDescriptor, EncryptedArtifactStorage};
-
-//! # kelson-storage
-//! Storage port (11-SPEC §45). The domain never touches S3/MinIO directly;
-//! adapters implement this port.
 
 use keel_foundation::AppError;
 #[cfg(feature = "tenant-ports")]

@@ -830,8 +830,8 @@ pub struct QueueSnapshot {
     pub oldest_pending: Option<OffsetDateTime>,
 }
 
+
 /// Degraded-boot store (D-52): same semantics, no durability.
-#[derive(Debug, Default)]
 fn validate_lease_request(lease_secs: u64) -> Result<(), AppError> {
     if lease_secs == 0 || lease_secs > MAX_CLAIM_LEASE_SECS {
         return Err(AppError::validation(format!(
@@ -841,6 +841,7 @@ fn validate_lease_request(lease_secs: u64) -> Result<(), AppError> {
     Ok(())
 }
 
+#[derive(Debug, Default)]
 pub struct InMemoryJobStore {
     jobs: Mutex<Vec<DurableJob>>,
 }
