@@ -37,5 +37,7 @@ impl std::fmt::Display for ArtifactCryptoError {
 impl std::error::Error for ArtifactCryptoError {}
 
 impl From<std::io::Error> for ArtifactCryptoError {
-    fn from(_: std::io::Error) -> Self { Self::Io }
+    fn from(_: std::io::Error) -> Self {
+        Self::Io
+    }
 }

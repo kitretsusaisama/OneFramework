@@ -21,14 +21,16 @@ async fn test_multi_tier_cache_basic_put_get() {
     };
 
     cache
-        .put("clinic:doc-101:schedule", &schedule, &["appointments"], Some(Duration::from_secs(60)))
+        .put(
+            "clinic:doc-101:schedule",
+            &schedule,
+            &["appointments"],
+            Some(Duration::from_secs(60)),
+        )
         .await
         .unwrap();
 
-    let fetched: Option<ClinicSchedule> = cache
-        .get("clinic:doc-101:schedule")
-        .await
-        .unwrap();
+    let fetched: Option<ClinicSchedule> = cache.get("clinic:doc-101:schedule").await.unwrap();
 
     assert_eq!(fetched, Some(schedule));
 }
@@ -39,11 +41,21 @@ async fn test_tagged_cache_invalidation_isolation() {
 
     // 1. Store appointments and billing records tagged appropriately
     cache
-        .put("appts:1", &"AppointmentData1", &["tenant:1", "appointments"], None)
+        .put(
+            "appts:1",
+            &"AppointmentData1",
+            &["tenant:1", "appointments"],
+            None,
+        )
         .await
         .unwrap();
     cache
-        .put("appts:2", &"AppointmentData2", &["tenant:1", "appointments"], None)
+        .put(
+            "appts:2",
+            &"AppointmentData2",
+            &["tenant:1", "appointments"],
+            None,
+        )
         .await
         .unwrap();
     cache

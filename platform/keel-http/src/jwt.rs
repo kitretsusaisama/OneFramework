@@ -19,8 +19,8 @@ use std::collections::BTreeMap;
 
 use keel_foundation::AppError;
 use keel_tokens::{InMemoryJwtRevocationStore, JwtRevocationStore};
-use std::sync::Arc;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 use time::OffsetDateTime;
 
 const MAX_JWT_BYTES: usize = 16 * 1024;
@@ -94,15 +94,27 @@ impl JwtValidationPolicy {
 
     fn validate(&self) -> Result<(), AppError> {
         if self.clock_skew_seconds < 0 || self.clock_skew_seconds > 300 {
-            return Err(AppError::validation("JWT clock skew must be between 0 and 300 seconds"));
+            return Err(AppError::validation(
+                "JWT clock skew must be between 0 and 300 seconds",
+            ));
         }
         if self.max_lifetime_seconds <= 0 || self.max_lifetime_seconds > 86_400 * 30 {
-            return Err(AppError::validation("JWT maximum lifetime is outside the supported range"));
+            return Err(AppError::validation(
+                "JWT maximum lifetime is outside the supported range",
+            ));
         }
-        if self.expected_issuer.as_ref().is_some_and(|value| value.trim().is_empty() || value.len() > 512)
-            || self.expected_audience.as_ref().is_some_and(|value| value.trim().is_empty() || value.len() > 256)
+        if self
+            .expected_issuer
+            .as_ref()
+            .is_some_and(|value| value.trim().is_empty() || value.len() > 512)
+            || self
+                .expected_audience
+                .as_ref()
+                .is_some_and(|value| value.trim().is_empty() || value.len() > 256)
         {
-            return Err(AppError::validation("JWT issuer/audience is blank or exceeds its configured bound"));
+            return Err(AppError::validation(
+                "JWT issuer/audience is blank or exceeds its configured bound",
+            ));
         }
         Ok(())
     }
@@ -137,13 +149,22 @@ impl JwtHs256 {
         validation.validate()?;
         let active_kid = active_kid.into();
         if !valid_kid(&active_kid) || keys.is_empty() || keys.len() > 16 {
-            return Err(AppError::validation("JWT key ring has an invalid active kid or key count"));
+            return Err(AppError::validation(
+                "JWT key ring has an invalid active kid or key count",
+            ));
         }
         if !keys.contains_key(&active_kid) {
-            return Err(AppError::validation("JWT active kid is absent from the key ring"));
+            return Err(AppError::validation(
+                "JWT active kid is absent from the key ring",
+            ));
         }
-        if keys.iter().any(|(kid, key)| !valid_kid(kid) || key.len() < MIN_HMAC_KEY_BYTES) {
-            return Err(AppError::validation("JWT key ids or HMAC key material are invalid"));
+        if keys
+            .iter()
+            .any(|(kid, key)| !valid_kid(kid) || key.len() < MIN_HMAC_KEY_BYTES)
+        {
+            return Err(AppError::validation(
+                "JWT key ids or HMAC key material are invalid",
+            ));
         }
         Ok(Self {
             keys,
@@ -178,16 +199,18 @@ impl JwtHs256 {
         let issuer = self.validation.expected_issuer.as_deref().ok_or_else(|| {
             AppError::validation("subject-wide JWT revocation requires a configured issuer")
         })?;
-        let threshold = OffsetDateTime::now_utc()
-            .unix_timestamp()
-            .saturating_add(1);
+        let threshold = OffsetDateTime::now_utc().unix_timestamp().saturating_add(1);
         self.revocations.revoke_subject(issuer, subject, threshold)
     }
 
     pub fn revoke(&self, claims: &JwtClaims) -> Result<(), AppError> {
-        let jti = claims.jti.as_deref().filter(|value| {
-            !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
-        }).ok_or_else(AppError::unauthenticated)?;
+        let jti = claims
+            .jti
+            .as_deref()
+            .filter(|value| {
+                !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
+            })
+            .ok_or_else(AppError::unauthenticated)?;
         let issuer = claims.iss.as_deref().unwrap_or("");
         if issuer.len() > 512 || issuer.chars().any(char::is_control) {
             return Err(AppError::unauthenticated());
@@ -214,7 +237,9 @@ impl JwtHs256 {
         let payload_b64 = b64url_encode(&serde_json::to_vec(claims).expect("claims serialize"));
         let signing_input = format!("{header_b64}.{payload_b64}");
         let tag = crate::signed::hmac_sha256(
-            self.keys.get(&self.active_kid).expect("active key validated"),
+            self.keys
+                .get(&self.active_kid)
+                .expect("active key validated"),
             signing_input.as_bytes(),
         );
         format!("{signing_input}.{}", b64url_encode(&tag))
@@ -238,7 +263,10 @@ impl JwtHs256 {
         let header: serde_json::Value =
             serde_json::from_slice(&header_bytes).map_err(|_| AppError::unauthenticated())?;
         if header.get("alg").and_then(|v| v.as_str()) != Some("HS256")
-            || header.get("typ").and_then(|v| v.as_str()).is_some_and(|typ| !typ.eq_ignore_ascii_case("JWT"))
+            || header
+                .get("typ")
+                .and_then(|v| v.as_str())
+                .is_some_and(|typ| !typ.eq_ignore_ascii_case("JWT"))
             || header.get("crit").is_some()
             || header.get("b64").and_then(|v| v.as_bool()) == Some(false)
         {
@@ -246,7 +274,9 @@ impl JwtHs256 {
         }
         let kid = match header.get("kid").and_then(|value| value.as_str()) {
             Some(kid) => kid,
-            None if self.keys.len() == 1 => self.keys.keys().next().map(String::as_str).unwrap_or(""),
+            None if self.keys.len() == 1 => {
+                self.keys.keys().next().map(String::as_str).unwrap_or("")
+            }
             None => return Err(AppError::unauthenticated()),
         };
         let key = self.keys.get(kid).ok_or_else(AppError::unauthenticated)?;
@@ -264,7 +294,10 @@ impl JwtHs256 {
         let now = OffsetDateTime::now_utc();
         self.validate_claims(&claims, now.unix_timestamp())?;
         let issuer = claims.iss.as_deref().unwrap_or("");
-        let jti = claims.jti.as_deref().ok_or_else(AppError::unauthenticated)?;
+        let jti = claims
+            .jti
+            .as_deref()
+            .ok_or_else(AppError::unauthenticated)?;
         // Storage failures propagate as an infrastructure error and are never
         // interpreted as a clean revocation lookup. This is fail-closed.
         if self.revocations.is_revoked(issuer, jti, now)?
@@ -282,9 +315,13 @@ impl JwtHs256 {
     fn validate_claims(&self, claims: &JwtClaims, now: i64) -> Result<(), AppError> {
         let skew = self.validation.clock_skew_seconds;
         let iat = claims.iat.ok_or_else(AppError::unauthenticated)?;
-        let jti = claims.jti.as_deref().filter(|value| {
-            !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
-        }).ok_or_else(AppError::unauthenticated)?;
+        let jti = claims
+            .jti
+            .as_deref()
+            .filter(|value| {
+                !value.is_empty() && value.len() <= 128 && !value.chars().any(char::is_control)
+            })
+            .ok_or_else(AppError::unauthenticated)?;
         if claims.sub.is_empty() || claims.sub.len() > 128 || claims.sub.chars().any(char::is_control)
             || claims.iss.as_ref().is_some_and(|issuer| issuer.len() > 512 || issuer.chars().any(char::is_control))
             || claims.aud.as_ref().is_some_and(|audience| match audience {
@@ -309,7 +346,11 @@ impl JwtHs256 {
             }
         }
         if let Some(expected) = &self.validation.expected_audience {
-            if !claims.aud.as_ref().is_some_and(|audience| audience.contains(expected)) {
+            if !claims
+                .aud
+                .as_ref()
+                .is_some_and(|audience| audience.contains(expected))
+            {
                 return Err(AppError::unauthenticated());
             }
         }
@@ -320,7 +361,9 @@ impl JwtHs256 {
 fn valid_kid(kid: &str) -> bool {
     !kid.is_empty()
         && kid.len() <= 64
-        && kid.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
+        && kid
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
 }
 
 // ------------------------------------------------------------- base64url
@@ -468,15 +511,22 @@ mod tests {
     #[test]
     fn strict_issuer_and_audience_are_enforced() {
         let mut keys = BTreeMap::new();
-        keys.insert("primary".to_string(), b"strict-jwt-secret-32-bytes-minimum".to_vec());
+        keys.insert(
+            "primary".to_string(),
+            b"strict-jwt-secret-32-bytes-minimum".to_vec(),
+        );
         let strict = JwtHs256::new_with_keyring(
             "primary",
             keys,
             JwtValidationPolicy::strict("https://issuer.example.test", "kelson-api"),
-        ).unwrap();
+        )
+        .unwrap();
         let mut valid = claims(Duration::minutes(5));
         valid.iss = Some("https://issuer.example.test".into());
-        valid.aud = Some(JwtAudience::Many(vec!["other-api".into(), "kelson-api".into()]));
+        valid.aud = Some(JwtAudience::Many(vec![
+            "other-api".into(),
+            "kelson-api".into(),
+        ]));
         assert!(strict.verify(&strict.sign(&valid)).is_ok());
 
         let mut wrong_issuer = valid.clone();
@@ -490,14 +540,26 @@ mod tests {
     #[test]
     fn key_rotation_accepts_old_key_until_removed() {
         let mut old_keys = BTreeMap::new();
-        old_keys.insert("old".to_string(), b"old-jwt-key-material-32-bytes-minimum".to_vec());
-        let old = JwtHs256::new_with_keyring("old", old_keys, JwtValidationPolicy::default()).unwrap();
+        old_keys.insert(
+            "old".to_string(),
+            b"old-jwt-key-material-32-bytes-minimum".to_vec(),
+        );
+        let old =
+            JwtHs256::new_with_keyring("old", old_keys, JwtValidationPolicy::default()).unwrap();
         let old_token = old.sign(&claims(Duration::minutes(5)));
 
         let mut rotated_keys = BTreeMap::new();
-        rotated_keys.insert("old".to_string(), b"old-jwt-key-material-32-bytes-minimum".to_vec());
-        rotated_keys.insert("new".to_string(), b"new-jwt-key-material-32-bytes-minimum".to_vec());
-        let rotated = JwtHs256::new_with_keyring("new", rotated_keys, JwtValidationPolicy::default()).unwrap();
+        rotated_keys.insert(
+            "old".to_string(),
+            b"old-jwt-key-material-32-bytes-minimum".to_vec(),
+        );
+        rotated_keys.insert(
+            "new".to_string(),
+            b"new-jwt-key-material-32-bytes-minimum".to_vec(),
+        );
+        let rotated =
+            JwtHs256::new_with_keyring("new", rotated_keys, JwtValidationPolicy::default())
+                .unwrap();
         assert!(rotated.verify(&old_token).is_ok());
         let newly_issued = rotated.sign(&claims(Duration::minutes(5)));
         let header = b64url_decode(newly_issued.split('.').next().unwrap()).unwrap();
@@ -505,15 +567,24 @@ mod tests {
         assert_eq!(header.get("kid").and_then(|v| v.as_str()), Some("new"));
 
         let mut retired_keys = BTreeMap::new();
-        retired_keys.insert("new".to_string(), b"new-jwt-key-material-32-bytes-minimum".to_vec());
-        let retired = JwtHs256::new_with_keyring("new", retired_keys, JwtValidationPolicy::default()).unwrap();
+        retired_keys.insert(
+            "new".to_string(),
+            b"new-jwt-key-material-32-bytes-minimum".to_vec(),
+        );
+        let retired =
+            JwtHs256::new_with_keyring("new", retired_keys, JwtValidationPolicy::default())
+                .unwrap();
         assert!(retired.verify(&old_token).is_err());
     }
 
     #[test]
     fn unknown_kid_and_bad_key_material_are_rejected() {
         let signer = signer();
-        let mut token_parts: Vec<String> = signer.sign(&claims(Duration::minutes(5))).split('.').map(str::to_string).collect();
+        let mut token_parts: Vec<String> = signer
+            .sign(&claims(Duration::minutes(5)))
+            .split('.')
+            .map(str::to_string)
+            .collect();
         let header = b64url_encode(br#"{"alg":"HS256","typ":"JWT","kid":"unknown"}"#);
         let signing_input = format!("{header}.{}", token_parts[1]);
         let signature = crate::signed::hmac_sha256(
@@ -526,7 +597,9 @@ mod tests {
 
         let mut weak = BTreeMap::new();
         weak.insert("primary".into(), b"short".to_vec());
-        assert!(JwtHs256::new_with_keyring("primary", weak, JwtValidationPolicy::default()).is_err());
+        assert!(
+            JwtHs256::new_with_keyring("primary", weak, JwtValidationPolicy::default()).is_err()
+        );
     }
 
     #[test]
@@ -587,7 +660,13 @@ mod tests {
             fn is_revoked(&self, _: &str, _: &str, _: OffsetDateTime) -> Result<bool, AppError> {
                 Err(AppError::persistence("revocation store unavailable"))
             }
-            fn revoke(&self, _: &str, _: &str, _: OffsetDateTime, _: OffsetDateTime) -> Result<(), AppError> {
+            fn revoke(
+                &self,
+                _: &str,
+                _: &str,
+                _: OffsetDateTime,
+                _: OffsetDateTime,
+            ) -> Result<(), AppError> {
                 Err(AppError::persistence("revocation store unavailable"))
             }
             fn is_subject_revoked(&self, _: &str, _: &str, _: i64) -> Result<bool, AppError> {
@@ -641,7 +720,10 @@ mod tests {
     #[test]
     fn subject_revocation_invalidates_pre_reset_tokens() {
         let mut keys = BTreeMap::new();
-        keys.insert("primary".to_string(), b"strict-jwt-secret-32-bytes-minimum".to_vec());
+        keys.insert(
+            "primary".to_string(),
+            b"strict-jwt-secret-32-bytes-minimum".to_vec(),
+        );
         let jwt = JwtHs256::new_with_keyring(
             "primary",
             keys,
@@ -652,8 +734,8 @@ mod tests {
         old_claims.iss = Some("https://issuer.example.test".into());
         old_claims.aud = Some(JwtAudience::One("kelson-api".into()));
         let old = jwt.sign(&old_claims);
-        jwt.revoke_subject("11111111-1111-7111-8111-111111111111").unwrap();
+        jwt.revoke_subject("11111111-1111-7111-8111-111111111111")
+            .unwrap();
         assert!(jwt.verify(&old).is_err());
     }
-
 }

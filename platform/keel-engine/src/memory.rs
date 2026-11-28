@@ -12,8 +12,8 @@ use time::OffsetDateTime;
 use crate::idempotency::IdempotencyClaim;
 use crate::plan::ExecutionPlan;
 use crate::unit::{
-    guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit,
-    ExecutionUnit, HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
+    guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit, ExecutionUnit,
+    HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
 };
 use keel_context::ExecutionContext;
 

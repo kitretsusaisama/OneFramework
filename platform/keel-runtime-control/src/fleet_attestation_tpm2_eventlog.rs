@@ -48,11 +48,25 @@ struct HashSpec {
 
 fn hash_spec(algorithm: u16) -> Result<HashSpec, AppError> {
     match algorithm {
-        0x0004 => Ok(HashSpec { name: "sha1", digest_size: 20 }),
-        0x000b => Ok(HashSpec { name: "sha256", digest_size: 32 }),
-        0x000c => Ok(HashSpec { name: "sha384", digest_size: 48 }),
-        0x000d => Ok(HashSpec { name: "sha512", digest_size: 64 }),
-        _ => Err(AppError::denied("TCG event log contains an unsupported hash algorithm")),
+        0x0004 => Ok(HashSpec {
+            name: "sha1",
+            digest_size: 20,
+        }),
+        0x000b => Ok(HashSpec {
+            name: "sha256",
+            digest_size: 32,
+        }),
+        0x000c => Ok(HashSpec {
+            name: "sha384",
+            digest_size: 48,
+        }),
+        0x000d => Ok(HashSpec {
+            name: "sha512",
+            digest_size: 64,
+        }),
+        _ => Err(AppError::denied(
+            "TCG event log contains an unsupported hash algorithm",
+        )),
     }
 }
 
@@ -62,7 +76,11 @@ fn hash_payload(algorithm: u16, bytes: &[u8]) -> Result<Vec<u8>, AppError> {
         0x000b => Sha256::digest(bytes).to_vec(),
         0x000c => Sha384::digest(bytes).to_vec(),
         0x000d => Sha512::digest(bytes).to_vec(),
-        _ => return Err(AppError::denied("TCG event log contains an unsupported hash algorithm")),
+        _ => {
+            return Err(AppError::denied(
+                "TCG event log contains an unsupported hash algorithm",
+            ))
+        }
     };
     Ok(digest)
 }
@@ -73,13 +91,19 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(bytes: &'a [u8]) -> Self { Self { bytes, offset: 0 } }
+    fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, offset: 0 }
+    }
 
     fn take(&mut self, length: usize, field: &'static str) -> Result<&'a [u8], AppError> {
-        let end = self.offset.checked_add(length)
+        let end = self
+            .offset
+            .checked_add(length)
             .ok_or_else(|| AppError::validation("TCG event-log offset overflow"))?;
         if end > self.bytes.len() {
-            return Err(AppError::validation(format!("TCG event log is truncated while reading {field}")));
+            return Err(AppError::validation(format!(
+                "TCG event log is truncated while reading {field}"
+            )));
         }
         let value = &self.bytes[self.offset..end];
         self.offset = end;
@@ -100,7 +124,9 @@ impl<'a> Reader<'a> {
         Ok(u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
     }
 
-    fn remaining(&self) -> usize { self.bytes.len().saturating_sub(self.offset) }
+    fn remaining(&self) -> usize {
+        self.bytes.len().saturating_sub(self.offset)
+    }
 }
 
 /// Validates a crypto-agile PC Client event log before invoking native PCR replay.
@@ -112,7 +138,9 @@ pub fn validate_pc_client_event_log_payloads(
     event_log: &[u8],
 ) -> Result<TcgEventLogValidationSummary, AppError> {
     if event_log.len() < 32 || event_log.len() > 60 * 1024 {
-        return Err(AppError::validation("TCG event log is empty, too short or exceeds the strict 60 KiB bound"));
+        return Err(AppError::validation(
+            "TCG event log is empty, too short or exceeds the strict 60 KiB bound",
+        ));
     }
 
     // TCG_PCR_EVENT legacy header which carries the Spec ID Event03 descriptor.
@@ -121,16 +149,25 @@ pub fn validate_pc_client_event_log_payloads(
     let first_type = reader.u32("Spec ID event type")?;
     let first_digest = reader.take(20, "Spec ID legacy digest")?;
     let spec_size = reader.u32("Spec ID event size")? as usize;
-    if first_pcr != 0 || first_type != TCG_EV_NO_ACTION || first_digest.iter().any(|byte| *byte != 0) {
-        return Err(AppError::denied("TCG event log does not begin with a valid EV_NO_ACTION Spec ID record"));
+    if first_pcr != 0
+        || first_type != TCG_EV_NO_ACTION
+        || first_digest.iter().any(|byte| *byte != 0)
+    {
+        return Err(AppError::denied(
+            "TCG event log does not begin with a valid EV_NO_ACTION Spec ID record",
+        ));
     }
     if spec_size > reader.remaining() || spec_size < 33 {
-        return Err(AppError::validation("TCG Spec ID descriptor size is invalid"));
+        return Err(AppError::validation(
+            "TCG Spec ID descriptor size is invalid",
+        ));
     }
     let spec_bytes = reader.take(spec_size, "Spec ID descriptor")?;
     let mut spec = Reader::new(spec_bytes);
     if spec.take(16, "Spec ID signature")? != b"Spec ID Event03\0" {
-        return Err(AppError::denied("TCG event log is not the required crypto-agile Spec ID Event03 format"));
+        return Err(AppError::denied(
+            "TCG event log is not the required crypto-agile Spec ID Event03 format",
+        ));
     }
     let _platform_class = spec.u32("platform class")?;
     let _minor = spec.u8("Spec ID minor version")?;
@@ -138,11 +175,15 @@ pub fn validate_pc_client_event_log_payloads(
     let _errata = spec.u8("Spec ID errata")?;
     let uintn_size = spec.u8("Spec ID UINTN size")?;
     if major != 2 || !matches!(uintn_size, 1 | 2) {
-        return Err(AppError::denied("TCG Spec ID version or UINTN size is outside the supported TPM 2.0 profile"));
+        return Err(AppError::denied(
+            "TCG Spec ID version or UINTN size is outside the supported TPM 2.0 profile",
+        ));
     }
     let algorithm_count = spec.u32("Spec ID algorithm count")? as usize;
     if algorithm_count == 0 || algorithm_count > KF22_TPM2_MAX_SPEC_ALGORITHMS {
-        return Err(AppError::validation("TCG Spec ID algorithm count is outside strict bounds"));
+        return Err(AppError::validation(
+            "TCG Spec ID algorithm count is outside strict bounds",
+        ));
     }
     let mut algorithms = BTreeMap::new();
     for _ in 0..algorithm_count {
@@ -150,13 +191,17 @@ pub fn validate_pc_client_event_log_payloads(
         let size = spec.u16("Spec ID digest size")? as usize;
         let expected = hash_spec(algorithm)?;
         if size != expected.digest_size || algorithms.insert(algorithm, expected).is_some() {
-            return Err(AppError::denied("TCG Spec ID contains a duplicate algorithm or non-standard digest size"));
+            return Err(AppError::denied(
+                "TCG Spec ID contains a duplicate algorithm or non-standard digest size",
+            ));
         }
     }
     let vendor_size = spec.u8("Spec ID vendor-info size")? as usize;
     spec.take(vendor_size, "Spec ID vendor-info")?;
     if spec.remaining() != 0 {
-        return Err(AppError::validation("TCG Spec ID descriptor contains trailing bytes"));
+        return Err(AppError::validation(
+            "TCG Spec ID descriptor contains trailing bytes",
+        ));
     }
 
     let mut event_count = 0usize;
@@ -167,60 +212,90 @@ pub fn validate_pc_client_event_log_payloads(
     while reader.remaining() > 0 {
         event_count = event_count.saturating_add(1);
         if event_count > KF22_TPM2_MAX_EVENT_COUNT {
-            return Err(AppError::validation("TCG event log exceeds the maximum event count"));
+            return Err(AppError::validation(
+                "TCG event log exceeds the maximum event count",
+            ));
         }
         let pcr_index = reader.u32("event PCR index")?;
         let event_type = reader.u32("event type")?;
         if pcr_index >= 24 {
-            return Err(AppError::denied("TCG PC Client event references a PCR outside 0..23"));
+            return Err(AppError::denied(
+                "TCG PC Client event references a PCR outside 0..23",
+            ));
         }
         let digest_count = reader.u32("event digest count")? as usize;
         if digest_count == 0 || digest_count > algorithms.len() {
-            return Err(AppError::validation("TCG event digest count is outside the Spec ID algorithm set"));
+            return Err(AppError::validation(
+                "TCG event digest count is outside the Spec ID algorithm set",
+            ));
         }
         let mut digests = Vec::with_capacity(digest_count);
         let mut seen_algorithms = BTreeSet::new();
         for _ in 0..digest_count {
             let algorithm = reader.u16("event digest algorithm")?;
-            let spec = algorithms.get(&algorithm)
-                .ok_or_else(|| AppError::denied("TCG event uses an algorithm absent from the Spec ID descriptor"))?;
+            let spec = algorithms.get(&algorithm).ok_or_else(|| {
+                AppError::denied("TCG event uses an algorithm absent from the Spec ID descriptor")
+            })?;
             if !seen_algorithms.insert(algorithm) {
-                return Err(AppError::denied("TCG event contains a duplicate digest algorithm"));
+                return Err(AppError::denied(
+                    "TCG event contains a duplicate digest algorithm",
+                ));
             }
             let digest = reader.take(spec.digest_size, "event digest")?.to_vec();
             digests.push((algorithm, digest));
         }
         let event_size = reader.u32("event data size")? as usize;
         if event_size > reader.remaining() {
-            return Err(AppError::validation("TCG event data size exceeds the remaining log bytes"));
+            return Err(AppError::validation(
+                "TCG event data size exceeds the remaining log bytes",
+            ));
         }
         let event_data = reader.take(event_size, "event data")?;
 
         match event_type {
             TCG_EV_NO_ACTION => {
                 no_action_events = no_action_events.saturating_add(1);
-                if pcr_index != 0 || digests.iter().any(|(_, digest)| digest.iter().any(|byte| *byte != 0)) {
-                    return Err(AppError::denied("TCG EV_NO_ACTION event has a non-zero digest or invalid PCR index"));
+                if pcr_index != 0
+                    || digests
+                        .iter()
+                        .any(|(_, digest)| digest.iter().any(|byte| *byte != 0))
+                {
+                    return Err(AppError::denied(
+                        "TCG EV_NO_ACTION event has a non-zero digest or invalid PCR index",
+                    ));
                 }
             }
             TCG_EV_SEPARATOR => {
                 if pcr_index > 7 {
-                    return Err(AppError::denied("TCG EV_SEPARATOR is only valid for PCR0..PCR7"));
+                    return Err(AppError::denied(
+                        "TCG EV_SEPARATOR is only valid for PCR0..PCR7",
+                    ));
                 }
                 let expected_error_digest = digests.iter().all(|(algorithm, recorded)| {
-                    hash_payload(*algorithm, &[1, 0, 0, 0]).map(|calculated| calculated.as_slice() == recorded.as_slice()).unwrap_or(false)
+                    hash_payload(*algorithm, &[1, 0, 0, 0])
+                        .map(|calculated| calculated.as_slice() == recorded.as_slice())
+                        .unwrap_or(false)
                 });
                 if expected_error_digest {
-                    return Err(AppError::denied("TCG EV_SEPARATOR records the platform error condition"));
+                    return Err(AppError::denied(
+                        "TCG EV_SEPARATOR records the platform error condition",
+                    ));
                 }
-                if event_data.len() != 4 || !(matches!(event_data, [0, 0, 0, 0]) || matches!(event_data, [0xff, 0xff, 0xff, 0xff])) {
-                    return Err(AppError::denied("TCG EV_SEPARATOR payload is neither 00000000h nor FFFFFFFFh"));
+                if event_data.len() != 4
+                    || !(matches!(event_data, [0, 0, 0, 0])
+                        || matches!(event_data, [0xff, 0xff, 0xff, 0xff]))
+                {
+                    return Err(AppError::denied(
+                        "TCG EV_SEPARATOR payload is neither 00000000h nor FFFFFFFFh",
+                    ));
                 }
                 verify_raw_event_payload(&digests, event_data, &mut payload_digest_checked_events)?;
             }
             TCG_EV_S_CRTM_VERSION => {
                 if pcr_index != 0 {
-                    return Err(AppError::denied("TCG EV_S_CRTM_VERSION is only valid for PCR0"));
+                    return Err(AppError::denied(
+                        "TCG EV_S_CRTM_VERSION is only valid for PCR0",
+                    ));
                 }
                 verify_raw_event_payload(&digests, event_data, &mut payload_digest_checked_events)?;
             }
@@ -232,7 +307,9 @@ pub fn validate_pc_client_event_log_payloads(
             }
             TCG_EV_EFI_GPT_EVENT => {
                 if pcr_index != 5 {
-                    return Err(AppError::denied("TCG EV_EFI_GPT_EVENT is only valid for PCR5"));
+                    return Err(AppError::denied(
+                        "TCG EV_EFI_GPT_EVENT is only valid for PCR5",
+                    ));
                 }
                 verify_raw_event_payload(&digests, event_data, &mut payload_digest_checked_events)?;
             }
@@ -242,7 +319,9 @@ pub fn validate_pc_client_event_log_payloads(
                 // There is no portable PCR8/PCR12 extraction rule; loader-specific
                 // semantics require a signed event profile/RIM.
                 if matches!(pcr_index, 0 | 1 | 2 | 3 | 5 | 6 | 7) {
-                    return Err(AppError::denied("TCG EV_IPL is not permitted in PCR0..PCR3 or PCR5..PCR7"));
+                    return Err(AppError::denied(
+                        "TCG EV_IPL is not permitted in PCR0..PCR3 or PCR5..PCR7",
+                    ));
                 }
                 unappraised_events = unappraised_events.saturating_add(1);
             }
@@ -257,14 +336,20 @@ pub fn validate_pc_client_event_log_payloads(
     }
 
     let event_log_sha256 = Sha256::digest(event_log);
-    let hash_algorithms = algorithms.values().map(|spec| spec.name.to_owned()).collect();
+    let hash_algorithms = algorithms
+        .values()
+        .map(|spec| spec.name.to_owned())
+        .collect();
     Ok(TcgEventLogValidationSummary {
         event_count: event_count + 1,
         payload_digest_checked_events,
         unappraised_events,
         no_action_events: no_action_events + 1,
         hash_algorithms,
-        event_log_sha256: event_log_sha256.iter().map(|byte| format!("{byte:02x}")).collect(),
+        event_log_sha256: event_log_sha256
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect(),
     })
 }
 
@@ -276,7 +361,9 @@ fn verify_raw_event_payload(
     for (algorithm, recorded) in digests {
         let calculated = hash_payload(*algorithm, payload)?;
         if calculated.as_slice() != recorded.as_slice() {
-            return Err(AppError::denied("TCG event digest does not match its directly measurable EventData payload"));
+            return Err(AppError::denied(
+                "TCG event digest does not match its directly measurable EventData payload",
+            ));
         }
     }
     *checked_events = checked_events.saturating_add(1);
@@ -297,7 +384,8 @@ mod tests {
             &0x000bu16.to_le_bytes(),
             &32u16.to_le_bytes(),
             &[0],
-        ].concat();
+        ]
+        .concat();
         log.extend_from_slice(&0u32.to_le_bytes());
         log.extend_from_slice(&TCG_EV_NO_ACTION.to_le_bytes());
         log.extend_from_slice(&[0u8; 20]);
@@ -323,7 +411,12 @@ mod tests {
     #[test]
     fn verifies_all_supported_crypto_agile_digest_banks() {
         let payload = b"multi-bank firmware version";
-        let banks = [(0x0004u16, 20usize), (0x000bu16, 32usize), (0x000cu16, 48usize), (0x000du16, 64usize)];
+        let banks = [
+            (0x0004u16, 20usize),
+            (0x000bu16, 32usize),
+            (0x000cu16, 48usize),
+            (0x000du16, 64usize),
+        ];
         let mut spec = Vec::new();
         spec.extend_from_slice(b"Spec ID Event03\0");
         spec.extend_from_slice(&0u32.to_le_bytes());
@@ -352,7 +445,15 @@ mod tests {
 
         let summary = validate_pc_client_event_log_payloads(&log).unwrap();
         assert_eq!(summary.payload_digest_checked_events, 1);
-        assert_eq!(summary.hash_algorithms, vec!["sha1".to_owned(), "sha256".to_owned(), "sha384".to_owned(), "sha512".to_owned()]);
+        assert_eq!(
+            summary.hash_algorithms,
+            vec![
+                "sha1".to_owned(),
+                "sha256".to_owned(),
+                "sha384".to_owned(),
+                "sha512".to_owned()
+            ]
+        );
     }
 
     #[test]
@@ -366,7 +467,10 @@ mod tests {
 
     #[test]
     fn accepts_canonical_no_action_and_action_payloads() {
-        let log = build_log(&[(0, TCG_EV_NO_ACTION, b"informational".to_vec()), (0, TCG_EV_S_CRTM_VERSION, b"firmware-version-1".to_vec())]);
+        let log = build_log(&[
+            (0, TCG_EV_NO_ACTION, b"informational".to_vec()),
+            (0, TCG_EV_S_CRTM_VERSION, b"firmware-version-1".to_vec()),
+        ]);
         let summary = validate_pc_client_event_log_payloads(&log).unwrap();
         assert_eq!(summary.event_count, 3);
         assert_eq!(summary.payload_digest_checked_events, 1);
@@ -376,14 +480,22 @@ mod tests {
 
     #[test]
     fn rejects_event_data_tampering_even_if_pcr_digest_is_left_unchanged() {
-        let mut log = build_log(&[(0, TCG_EV_S_CRTM_VERSION, b"approved firmware version".to_vec())]);
+        let mut log = build_log(&[(
+            0,
+            TCG_EV_S_CRTM_VERSION,
+            b"approved firmware version".to_vec(),
+        )]);
         let changed = b"tampered firmware version";
         // The Action EventData begins after the 32-byte legacy header, 37-byte
         // Spec ID descriptor, then the event header and 34-byte digest tuple.
         let spec_size = u32::from_le_bytes(log[28..32].try_into().unwrap()) as usize;
         let event_data_size_offset = 32 + spec_size + 4 + 4 + 4 + 2 + 32;
         let event_data_offset = event_data_size_offset + 4;
-        let old_size = u32::from_le_bytes(log[event_data_size_offset..event_data_size_offset + 4].try_into().unwrap()) as usize;
+        let old_size = u32::from_le_bytes(
+            log[event_data_size_offset..event_data_size_offset + 4]
+                .try_into()
+                .unwrap(),
+        ) as usize;
         assert_eq!(old_size, changed.len());
         log[event_data_offset..event_data_offset + old_size].copy_from_slice(changed);
         assert!(validate_pc_client_event_log_payloads(&log).is_err());
@@ -422,17 +534,36 @@ mod tests {
 
     #[test]
     fn enforces_tcg_pcr_placement_for_direct_event_types() {
-        let variable = build_log(&[(3, TCG_EV_EFI_VARIABLE_DRIVER_CONFIG, b"uefi-variable-data".to_vec())]);
-        assert_eq!(validate_pc_client_event_log_payloads(&variable).unwrap().payload_digest_checked_events, 1);
-        let variable_wrong_pcr = build_log(&[(2, TCG_EV_EFI_VARIABLE_DRIVER_CONFIG, b"uefi-variable-data".to_vec())]);
+        let variable = build_log(&[(
+            3,
+            TCG_EV_EFI_VARIABLE_DRIVER_CONFIG,
+            b"uefi-variable-data".to_vec(),
+        )]);
+        assert_eq!(
+            validate_pc_client_event_log_payloads(&variable)
+                .unwrap()
+                .payload_digest_checked_events,
+            1
+        );
+        let variable_wrong_pcr = build_log(&[(
+            2,
+            TCG_EV_EFI_VARIABLE_DRIVER_CONFIG,
+            b"uefi-variable-data".to_vec(),
+        )]);
         assert!(validate_pc_client_event_log_payloads(&variable_wrong_pcr).is_err());
 
         let gpt = build_log(&[(5, TCG_EV_EFI_GPT_EVENT, b"uefi-gpt-data".to_vec())]);
-        assert_eq!(validate_pc_client_event_log_payloads(&gpt).unwrap().payload_digest_checked_events, 1);
+        assert_eq!(
+            validate_pc_client_event_log_payloads(&gpt)
+                .unwrap()
+                .payload_digest_checked_events,
+            1
+        );
         let gpt_wrong_pcr = build_log(&[(4, TCG_EV_EFI_GPT_EVENT, b"uefi-gpt-data".to_vec())]);
         assert!(validate_pc_client_event_log_payloads(&gpt_wrong_pcr).is_err());
 
-        let version_wrong_pcr = build_log(&[(1, TCG_EV_S_CRTM_VERSION, b"firmware-version".to_vec())]);
+        let version_wrong_pcr =
+            build_log(&[(1, TCG_EV_S_CRTM_VERSION, b"firmware-version".to_vec())]);
         assert!(validate_pc_client_event_log_payloads(&version_wrong_pcr).is_err());
     }
 

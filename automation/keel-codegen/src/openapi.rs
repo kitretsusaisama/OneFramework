@@ -215,10 +215,12 @@ fn path_parameters(path: &str) -> Vec<serde_json::Value> {
 /// explicit status list makes generated clients handle expected boundary
 /// failures without treating them as undocumented transport accidents.
 fn responses() -> serde_json::Value {
-    let error = |description: &str| json!({
-        "description": description,
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } },
-    });
+    let error = |description: &str| {
+        json!({
+            "description": description,
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } },
+        })
+    };
     json!({
         "200": {
             "description": "Success envelope { ok: true, data: ... }",
@@ -268,14 +270,23 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
             operation.insert("summary".into(), json!(qualified_operation));
             operation.insert("tags".into(), json!([module.name().to_string()]));
             operation.insert("x-kelson-capability".into(), json!(route.capability));
-            operation.insert("x-kelson-plane".into(), json!(route.plane.as_deref().unwrap_or("api")));
+            operation.insert(
+                "x-kelson-plane".into(),
+                json!(route.plane.as_deref().unwrap_or("api")),
+            );
             operation.insert("x-kelson-public".into(), json!(route.public));
             if let Some(sunset) = route.sunset.as_deref() {
                 operation.insert("x-kelson-sunset".into(), json!(sunset));
             }
             let mut parameters = path_parameters(&route.path);
-            let requires_if_match = route.bindings.iter().any(|binding| binding.require_if_match);
-            let has_versioned_binding = route.bindings.iter().any(|binding| binding.version_column.is_some());
+            let requires_if_match = route
+                .bindings
+                .iter()
+                .any(|binding| binding.require_if_match);
+            let has_versioned_binding = route
+                .bindings
+                .iter()
+                .any(|binding| binding.version_column.is_some());
             if requires_if_match {
                 parameters.push(json!({
                     "name": "If-Match",
@@ -342,10 +353,13 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
                 response_contract
                     .as_object_mut()
                     .expect("the OpenAPI response contract is an object")
-                    .insert("304".into(), json!({
-                        "description": "The current representation matches If-None-Match.",
-                        "headers": { "ETag": etag_header },
-                    }));
+                    .insert(
+                        "304".into(),
+                        json!({
+                            "description": "The current representation matches If-None-Match.",
+                            "headers": { "ETag": etag_header },
+                        }),
+                    );
             }
             operation.insert("responses".into(), response_contract);
             paths
@@ -497,8 +511,14 @@ bindings = [{ param = "id", model = "Appointment", version_column = "version", r
         let graph = PlatformGraph::compile(vec![manifest]).expect("conditional graph compiles");
         let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
         let show = &doc["paths"]["/api/v1/appointments/{id}"]["get"];
-        assert_eq!(show["responses"]["200"]["headers"]["ETag"]["schema"]["type"], "string");
-        assert_eq!(show["responses"]["304"]["headers"]["ETag"]["schema"]["type"], "string");
+        assert_eq!(
+            show["responses"]["200"]["headers"]["ETag"]["schema"]["type"],
+            "string"
+        );
+        assert_eq!(
+            show["responses"]["304"]["headers"]["ETag"]["schema"]["type"],
+            "string"
+        );
         let cancel = &doc["paths"]["/api/v1/appointments/{id}"]["delete"];
         let params = cancel["parameters"].as_array().expect("parameters");
         assert!(params.iter().any(|parameter| {
@@ -667,12 +687,23 @@ rules = ["string", "max:16"]
         let graph = PlatformGraph::compile(vec![manifest()]).expect("graph compiles");
         let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
         let responses = &doc["paths"]["/api/v1/appointments"]["post"]["responses"];
-        for status in ["400", "401", "403", "409", "412", "413", "414", "422", "428", "429", "431", "503", "504"] {
+        for status in [
+            "400", "401", "403", "409", "412", "413", "414", "422", "428", "429", "431", "503",
+            "504",
+        ] {
             assert!(responses[status].is_object(), "missing response {status}");
-            assert_eq!(responses[status]["content"]["application/json"]["schema"]["$ref"], "#/components/schemas/ErrorEnvelope");
+            assert_eq!(
+                responses[status]["content"]["application/json"]["schema"]["$ref"],
+                "#/components/schemas/ErrorEnvelope"
+            );
         }
-        assert_eq!(doc["components"]["schemas"]["ErrorBody"]["required"], json!(["code", "message", "retryable"]));
-        assert_eq!(doc["components"]["schemas"]["ErrorEnvelope"]["properties"]["ok"]["const"], false);
+        assert_eq!(
+            doc["components"]["schemas"]["ErrorBody"]["required"],
+            json!(["code", "message", "retryable"])
+        );
+        assert_eq!(
+            doc["components"]["schemas"]["ErrorEnvelope"]["properties"]["ok"]["const"],
+            false
+        );
     }
-
 }

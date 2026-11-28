@@ -46,13 +46,18 @@ pub trait InfrastructureAdapter: Send + Sync {
     fn capabilities(&self) -> &ProviderCapabilityProfile;
 
     /// Discovers currently observed active resources.
-    fn discover_resources(&self) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError>;
+    fn discover_resources(
+        &self,
+    ) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError>;
 
     /// Pre-validates a resource specification against provider capability and quota constraints.
     fn validate_spec(&self, spec: &InfrastructureResourceSpec) -> Result<(), InfrastructureError>;
 
     /// Provisions the specified resource idempotently.
-    fn provision(&self, spec: &InfrastructureResourceSpec) -> Result<ProvisioningReceipt, InfrastructureError>;
+    fn provision(
+        &self,
+        spec: &InfrastructureResourceSpec,
+    ) -> Result<ProvisioningReceipt, InfrastructureError>;
 
     /// Initiates graceful draining and decommissioning of an allocated resource.
     fn drain_and_decommission(&self, resource_id: &str) -> Result<(), InfrastructureError>;

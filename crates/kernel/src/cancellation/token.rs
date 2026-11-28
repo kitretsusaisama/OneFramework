@@ -130,7 +130,10 @@ impl CancellationToken {
         // `run`), so poisoning here means an unrelated panic left the vec
         // structurally intact. Recovering the guard keeps cancellation available
         // after a panic instead of permanently breaking teardown (P2-23).
-        self.inner.callbacks.lock().unwrap_or_else(|e| e.into_inner())
+        self.inner
+            .callbacks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
     }
 
     fn run(pending: Vec<Callback>) {
@@ -138,7 +141,8 @@ impl CancellationToken {
         for callback in pending {
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(callback));
             if outcome.is_err() && panicked.is_none() {
-                panicked = Some(Box::new(CancellationCallbackPanic) as Box<dyn std::any::Any + Send>);
+                panicked =
+                    Some(Box::new(CancellationCallbackPanic) as Box<dyn std::any::Any + Send>);
             }
         }
         if let Some(payload) = panicked {

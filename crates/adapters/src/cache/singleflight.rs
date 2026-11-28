@@ -26,7 +26,12 @@ impl CompositeCacheKey {
         scope_id: impl Into<String>,
         user_key: impl Into<String>,
     ) -> Self {
-        Self { epoch, tenant_id: tenant_id.into(), scope_id: scope_id.into(), user_key: user_key.into() }
+        Self {
+            epoch,
+            tenant_id: tenant_id.into(),
+            scope_id: scope_id.into(),
+            user_key: user_key.into(),
+        }
     }
 
     pub fn to_storage_key(&self) -> String {
@@ -35,9 +40,12 @@ impl CompositeCacheKey {
         format!(
             "kdef:e{}:t{}:{}:s{}:{}:u{}:{}",
             self.epoch,
-            self.tenant_id.len(), self.tenant_id,
-            self.scope_id.len(), self.scope_id,
-            self.user_key.len(), self.user_key,
+            self.tenant_id.len(),
+            self.tenant_id,
+            self.scope_id.len(),
+            self.scope_id,
+            self.user_key.len(),
+            self.user_key,
         )
     }
 }
@@ -60,12 +68,16 @@ pub struct SingleFlight<V: Clone + Send + Sync + 'static> {
 }
 
 impl<V: Clone + Send + Sync + 'static> Default for SingleFlight<V> {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl<V: Clone + Send + Sync + 'static> SingleFlight<V> {
     pub fn new() -> Self {
-        Self { in_flight: Arc::new(Mutex::new(HashMap::new())) }
+        Self {
+            in_flight: Arc::new(Mutex::new(HashMap::new())),
+        }
     }
 
     pub async fn execute<F, Fut>(&self, key: &str, loader: F) -> Result<V, String>
@@ -93,7 +105,8 @@ impl<V: Clone + Send + Sync + 'static> SingleFlight<V> {
         if follower_wait_timeout.is_zero() {
             return Err("singleflight follower wait timeout must be positive".into());
         }
-        self.execute_inner(key, Some(follower_wait_timeout), loader).await
+        self.execute_inner(key, Some(follower_wait_timeout), loader)
+            .await
     }
 
     async fn execute_inner<F, Fut>(
@@ -112,7 +125,9 @@ impl<V: Clone + Send + Sync + 'static> SingleFlight<V> {
         let mut loader = Some(loader);
         loop {
             let (mut receiver, leader, sender) = {
-                let mut map = self.in_flight.lock()
+                let mut map = self
+                    .in_flight
+                    .lock()
                     .map_err(|_| "singleflight registry poisoned".to_string())?;
                 if let Some(existing) = map.get(key) {
                     (existing.sender.subscribe(), false, None)
@@ -125,8 +140,11 @@ impl<V: Clone + Send + Sync + 'static> SingleFlight<V> {
 
             if leader {
                 let tx = sender.expect("leader always owns a sender");
-                let mut guard = LeaderGuard::new(self.in_flight.clone(), key.to_string(), tx.clone());
-                let run = loader.take().expect("FnOnce loader is consumed only by elected leader");
+                let mut guard =
+                    LeaderGuard::new(self.in_flight.clone(), key.to_string(), tx.clone());
+                let run = loader
+                    .take()
+                    .expect("FnOnce loader is consumed only by elected leader");
                 let result = run().await;
                 tx.send_replace(Some(FlightResult::Completed(result.clone())));
                 guard.complete();
@@ -175,12 +193,22 @@ impl<V: Clone + Send + Sync + 'static> LeaderGuard<V> {
         registry: Arc<Mutex<HashMap<String, FlightEntry<V>>>>,
         key: String,
         sender: watch::Sender<Option<FlightResult<V>>>,
-    ) -> Self { Self { registry, key, sender, completed: false } }
+    ) -> Self {
+        Self {
+            registry,
+            key,
+            sender,
+            completed: false,
+        }
+    }
 
     fn complete(&mut self) {
         self.completed = true;
         if let Ok(mut map) = self.registry.lock() {
-            if map.get(&self.key).is_some_and(|entry| entry.sender.same_channel(&self.sender)) {
+            if map
+                .get(&self.key)
+                .is_some_and(|entry| entry.sender.same_channel(&self.sender))
+            {
                 map.remove(&self.key);
             }
         }
@@ -189,10 +217,15 @@ impl<V: Clone + Send + Sync + 'static> LeaderGuard<V> {
 
 impl<V: Clone + Send + Sync + 'static> Drop for LeaderGuard<V> {
     fn drop(&mut self) {
-        if self.completed { return; }
+        if self.completed {
+            return;
+        }
         self.sender.send_replace(Some(FlightResult::Cancelled));
         if let Ok(mut map) = self.registry.lock() {
-            if map.get(&self.key).is_some_and(|entry| entry.sender.same_channel(&self.sender)) {
+            if map
+                .get(&self.key)
+                .is_some_and(|entry| entry.sender.same_channel(&self.sender))
+            {
                 map.remove(&self.key);
             }
         }
@@ -225,10 +258,13 @@ mod tests {
                     c.fetch_add(1, Ordering::SeqCst);
                     tokio::time::sleep(Duration::from_millis(25)).await;
                     Ok(42)
-                }).await
+                })
+                .await
             }));
         }
-        for task in tasks { assert_eq!(task.await.unwrap().unwrap(), 42); }
+        for task in tasks {
+            assert_eq!(task.await.unwrap().unwrap(), 42);
+        }
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
@@ -240,14 +276,23 @@ mod tests {
             f.execute("cancelled", || async {
                 tokio::time::sleep(Duration::from_secs(30)).await;
                 Ok(1)
-            }).await
+            })
+            .await
         });
         tokio::task::yield_now().await;
         let f = flight.clone();
-        let follower = tokio::spawn(async move { f.execute("cancelled", || async { Ok(7) }).await });
+        let follower =
+            tokio::spawn(async move { f.execute("cancelled", || async { Ok(7) }).await });
         tokio::time::sleep(Duration::from_millis(10)).await;
         leader.abort();
-        assert_eq!(tokio::time::timeout(Duration::from_secs(1), follower).await.unwrap().unwrap().unwrap(), 7);
+        assert_eq!(
+            tokio::time::timeout(Duration::from_secs(1), follower)
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap(),
+            7
+        );
         assert!(flight.in_flight.lock().unwrap().is_empty());
     }
 
@@ -256,18 +301,21 @@ mod tests {
         let flight = SingleFlight::<usize>::new();
         let leader_flight = flight.clone();
         let leader = tokio::spawn(async move {
-            leader_flight.execute("bounded", || async {
-                tokio::time::sleep(Duration::from_millis(60)).await;
-                Ok(9)
-            }).await
+            leader_flight
+                .execute("bounded", || async {
+                    tokio::time::sleep(Duration::from_millis(60)).await;
+                    Ok(9)
+                })
+                .await
         });
         tokio::task::yield_now().await;
-        let follower = flight.execute_with_follower_timeout(
-            "bounded",
-            Duration::from_millis(5),
-            || async { Ok(10) },
-        ).await;
-        assert_eq!(follower.unwrap_err(), "singleflight follower wait timed out");
+        let follower = flight
+            .execute_with_follower_timeout("bounded", Duration::from_millis(5), || async { Ok(10) })
+            .await;
+        assert_eq!(
+            follower.unwrap_err(),
+            "singleflight follower wait timed out"
+        );
         assert_eq!(leader.await.unwrap().unwrap(), 9);
     }
 
@@ -275,6 +323,12 @@ mod tests {
     async fn loader_error_is_shared_and_key_is_validated() {
         let flight = SingleFlight::<usize>::new();
         assert!(flight.execute(" ", || async { Ok(1) }).await.is_err());
-        assert_eq!(flight.execute("bad", || async { Err("load failed".into()) }).await.unwrap_err(), "load failed");
+        assert_eq!(
+            flight
+                .execute("bad", || async { Err("load failed".into()) })
+                .await
+                .unwrap_err(),
+            "load failed"
+        );
     }
 }

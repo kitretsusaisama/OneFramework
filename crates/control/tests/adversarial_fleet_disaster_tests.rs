@@ -94,7 +94,10 @@ fn test_disaster_canary_storm_and_failback() {
     );
 
     match step2 {
-        FleetRolloutStatus::AbortedRollback { reason, rollback_generation } => {
+        FleetRolloutStatus::AbortedRollback {
+            reason,
+            rollback_generation,
+        } => {
             assert_eq!(rollback_generation, baseline);
             assert!(reason.contains("breached thresholds"));
         }

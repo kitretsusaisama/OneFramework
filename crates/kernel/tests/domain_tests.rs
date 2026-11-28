@@ -151,7 +151,11 @@ fn test_entity_id_and_equality() {
         quantity: 2,
     };
 
-    assert_eq!(item1.id(), item2.id(), "Entities with same ID match identity");
+    assert_eq!(
+        item1.id(),
+        item2.id(),
+        "Entities with same ID match identity"
+    );
     assert_ne!(item1.id(), item3.id(), "Entities with different ID differ");
 }
 
@@ -171,7 +175,10 @@ fn test_value_object_validation_and_equality() {
     assert!(err.to_string().contains("3-letter ISO code"));
 
     let money_clone = valid_money.clone();
-    assert_eq!(valid_money, money_clone, "Value objects compare by structural value");
+    assert_eq!(
+        valid_money, money_clone,
+        "Value objects compare by structural value"
+    );
 }
 
 #[test]
@@ -188,7 +195,11 @@ fn test_aggregate_root_versioning_and_concurrency() {
     // Stale write rejection (expected version 1, current is 2)
     let stale_err = order.add_item(1, "SKU-2", 1, 500).unwrap_err();
     assert!(stale_err.to_string().contains("Stale aggregate mutation"));
-    assert_eq!(order.version(), 2, "Failed concurrent write does not mutate version");
+    assert_eq!(
+        order.version(),
+        2,
+        "Failed concurrent write does not mutate version"
+    );
 }
 
 #[test]
@@ -235,18 +246,14 @@ fn test_specification_composite_logic() {
     assert!(high_val.is_satisfied_by(&rich_order));
 
     // AND composite
-    let high_val_and_has_items = AndSpecification::new(
-        Box::new(HighValueOrderSpec),
-        Box::new(HasItemsSpec),
-    );
+    let high_val_and_has_items =
+        AndSpecification::new(Box::new(HighValueOrderSpec), Box::new(HasItemsSpec));
     assert!(!high_val_and_has_items.is_satisfied_by(&empty_order));
     assert!(high_val_and_has_items.is_satisfied_by(&rich_order));
 
     // OR composite
-    let high_val_or_has_items = OrSpecification::new(
-        Box::new(HighValueOrderSpec),
-        Box::new(HasItemsSpec),
-    );
+    let high_val_or_has_items =
+        OrSpecification::new(Box::new(HighValueOrderSpec), Box::new(HasItemsSpec));
     assert!(!high_val_or_has_items.is_satisfied_by(&empty_order));
 
     empty_order.add_item(1, "SKU-CHEAP", 1, 100).unwrap();
@@ -284,7 +291,11 @@ fn test_event_buffer_staged_lifecycle_and_retention() {
     buffer.retain(batch_1);
     assert_eq!(buffer.state(), BufferState::Retained);
     assert_eq!(buffer.len(), 2, "Events must not be dropped on rollback");
-    assert_eq!(buffer.events()[0].event_id(), ev1_id, "Event identity must be stable");
+    assert_eq!(
+        buffer.events()[0].event_id(),
+        ev1_id,
+        "Event identity must be stable"
+    );
 
     // 3. Retry transaction: stage events under batch_id_2
     let batch_2 = uuid::Uuid::now_v7();
@@ -296,10 +307,16 @@ fn test_event_buffer_staged_lifecycle_and_retention() {
     let wrong_batch = uuid::Uuid::now_v7();
     let err = buffer.acknowledge(wrong_batch);
     assert!(err.is_err(), "Mismatch batch acknowledgement must fail");
-    assert_eq!(buffer.len(), 2, "Events must remain until correct batch ack");
+    assert_eq!(
+        buffer.len(),
+        2,
+        "Events must remain until correct batch ack"
+    );
 
     // 5. Successful transaction commit: acknowledge with batch_id_2
-    buffer.acknowledge(batch_2).expect("Correct batch acknowledgement must succeed");
+    buffer
+        .acknowledge(batch_2)
+        .expect("Correct batch acknowledgement must succeed");
     assert_eq!(buffer.state(), BufferState::Acknowledged);
     assert!(buffer.is_empty(), "Events must be cleared only post-commit");
 }

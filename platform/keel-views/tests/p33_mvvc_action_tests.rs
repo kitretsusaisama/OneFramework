@@ -37,22 +37,20 @@ fn test_p33_typed_action_dispatch_and_revision_advancement() {
     let mut registry = ActionRegistry::new();
 
     // Register typed action 'increment'
-    registry.register(
+    registry.register("counter", "increment", None, |state, payload| {
+        let amount = payload.get("amount").and_then(|v| v.as_i64()).unwrap_or(1);
+        let current = state.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
+        state["count"] = json!(current + amount);
+        Ok(json!({"status": "incremented"}))
+    });
+
+    let session = LiveSession::new(
         "counter",
-        "increment",
-        None,
-        |state, payload| {
-            let amount = payload.get("amount").and_then(|v| v.as_i64()).unwrap_or(1);
-            let current = state.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
-            state["count"] = json!(current + amount);
-            Ok(json!({"status": "incremented"}))
+        CounterVm {
+            count: 10,
+            label: "Clicks".to_string(),
         },
     );
-
-    let session = LiveSession::new("counter", CounterVm {
-        count: 10,
-        label: "Clicks".to_string(),
-    });
     assert_eq!(session.revision(), 0);
 
     let action = MvvcAction {
@@ -85,10 +83,13 @@ fn test_p33_typed_action_dispatch_and_revision_advancement() {
 fn test_p33_unregistered_action_refusal() {
     let registry = ActionRegistry::new(); // Empty registry
 
-    let session = LiveSession::new("counter", CounterVm {
-        count: 0,
-        label: "Clicks".to_string(),
-    });
+    let session = LiveSession::new(
+        "counter",
+        CounterVm {
+            count: 0,
+            label: "Clicks".to_string(),
+        },
+    );
 
     let malicious_action = MvvcAction {
         action_id: "act-exploit".to_string(),
@@ -105,7 +106,11 @@ fn test_p33_unregistered_action_refusal() {
 
     assert_eq!(err.code, ACTION_UNREGISTERED);
     assert!(err.message.contains("not registered"));
-    assert_eq!(session.revision(), 0, "Revision must not advance on rejected action");
+    assert_eq!(
+        session.revision(),
+        0,
+        "Revision must not advance on rejected action"
+    );
     assert_eq!(session.state_value().unwrap()["count"], json!(0));
 }
 
@@ -124,10 +129,13 @@ fn test_p33_per_action_authorization_enforcement() {
         },
     );
 
-    let session = LiveSession::new("counter", CounterVm {
-        count: 42,
-        label: "Clicks".to_string(),
-    });
+    let session = LiveSession::new(
+        "counter",
+        CounterVm {
+            count: 42,
+            label: "Clicks".to_string(),
+        },
+    );
 
     let action = MvvcAction {
         action_id: "act-reset".to_string(),
@@ -146,7 +154,9 @@ fn test_p33_per_action_authorization_enforcement() {
         .unwrap_err();
 
     assert_eq!(authz_err.code, ACTION_UNAUTHORIZED);
-    assert!(authz_err.message.contains("missing required capability 'admin:reset'"));
+    assert!(authz_err
+        .message
+        .contains("missing required capability 'admin:reset'"));
     assert_eq!(session.revision(), 0);
 
     // 2. Privileged caller with 'admin:reset': succeeds
@@ -171,10 +181,13 @@ fn test_p33_monotonic_revision_cas_stale_rejection() {
         Ok(json!({}))
     });
 
-    let session = LiveSession::new("counter", CounterVm {
-        count: 0,
-        label: "Clicks".to_string(),
-    });
+    let session = LiveSession::new(
+        "counter",
+        CounterVm {
+            count: 0,
+            label: "Clicks".to_string(),
+        },
+    );
 
     // Action 1 on revision 0 succeeds -> session moves to revision 1
     let act1 = MvvcAction {
@@ -202,8 +215,14 @@ fn test_p33_monotonic_revision_cas_stale_rejection() {
         .unwrap_err();
 
     assert_eq!(stale_err.code, ACTION_STALE_REVISION);
-    assert!(stale_err.message.contains("expected revision 0, current revision is 1"));
-    assert_eq!(session.revision(), 1, "State must not be corrupted by stale update");
+    assert!(stale_err
+        .message
+        .contains("expected revision 0, current revision is 1"));
+    assert_eq!(
+        session.revision(),
+        1,
+        "State must not be corrupted by stale update"
+    );
 
     // Action 3 with valid current revision 1 succeeds -> moves to revision 2
     let act3 = MvvcAction {

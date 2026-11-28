@@ -1,5 +1,5 @@
-use kernel::version::SemanticVersion;
 use keel_integrity::signature::SigningKey;
+use kernel::version::SemanticVersion;
 use release::manifest::{ArtifactDescriptor, ReleaseManifest, ReleaseSignature};
 use release::trust_root::{PinnedKey, TrustRoot};
 use std::collections::BTreeMap;
@@ -9,7 +9,11 @@ pub fn key(seed: u8) -> SigningKey {
 }
 
 pub fn pin(trust: &mut TrustRoot, key_id: &str, key: &SigningKey) {
-    trust.add_key(PinnedKey::active(key_id, "ed25519", key.public_key_hex()).with_roles(["release".to_string()]))
+    trust
+        .add_key(
+            PinnedKey::active(key_id, "ed25519", key.public_key_hex())
+                .with_roles(["release".to_string()]),
+        )
         .expect("unique valid Ed25519 key pin");
 }
 
@@ -19,21 +23,24 @@ pub fn trust(key_id: &str, key: &SigningKey) -> TrustRoot {
     root
 }
 
-pub fn manifest(application: &str, artifact_name: &str, path: &str, bytes: &[u8]) -> ReleaseManifest {
+pub fn manifest(
+    application: &str,
+    artifact_name: &str,
+    path: &str,
+    bytes: &[u8],
+) -> ReleaseManifest {
     let mut manifest = ReleaseManifest::new(
         application,
         SemanticVersion::new(1, 0, 0),
         "2026-11-18T12:00:00Z",
     );
-    manifest.add_artifact(
-        ArtifactDescriptor::new(
-            artifact_name,
-            path,
-            kernel::digest::ContentDigest::of_bytes(bytes).to_hex(),
-            bytes.len() as u64,
-            "application/octet-stream",
-        ),
-    );
+    manifest.add_artifact(ArtifactDescriptor::new(
+        artifact_name,
+        path,
+        kernel::digest::ContentDigest::of_bytes(bytes).to_hex(),
+        bytes.len() as u64,
+        "application/octet-stream",
+    ));
     manifest
 }
 
@@ -48,7 +55,12 @@ pub fn sign(manifest: &mut ReleaseManifest, key_id: &str, key: &SigningKey) {
     });
 }
 
-pub fn full_v2_manifest(application: &str, artifact_name: &str, path: &str, bytes: &[u8]) -> ReleaseManifest {
+pub fn full_v2_manifest(
+    application: &str,
+    artifact_name: &str,
+    path: &str,
+    bytes: &[u8],
+) -> ReleaseManifest {
     use release::manifest::{EvidenceReference, MigrationCompatibility};
     let mut manifest = manifest(application, artifact_name, path, bytes);
     manifest.use_schema_v2(
@@ -89,7 +101,9 @@ pub fn provenance_predicate(
 ) -> release::provenance::SlsaPredicate {
     use release::provenance::{SlsaBuilder, SlsaPredicate, SlsaRecipe};
     SlsaPredicate {
-        builder: SlsaBuilder { id: "https://ci.example/kelson".into() },
+        builder: SlsaBuilder {
+            id: "https://ci.example/kelson".into(),
+        },
         recipe: SlsaRecipe {
             r#type: "https://slsa.dev/provenance/v1".into(),
             entry_point: "cargo build --locked --release".into(),
@@ -105,7 +119,10 @@ pub fn provenance_predicate(
             ("cargo".into(), "cargo 1.92.0".into()),
         ]),
         dependency_digests: BTreeMap::from([("Cargo.lock".into(), "d".repeat(64))]),
-        build_steps: vec!["cargo metadata --locked".into(), "cargo build --locked --release".into()],
+        build_steps: vec![
+            "cargo metadata --locked".into(),
+            "cargo build --locked --release".into(),
+        ],
         artifact_digests: BTreeMap::from([(subject_name.into(), subject_sha256.into())]),
         reproducible_claim: false,
     }

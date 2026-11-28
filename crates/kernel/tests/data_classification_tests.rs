@@ -23,9 +23,13 @@ fn test_data_classification_hierarchy_invariants() {
 #[test]
 fn test_data_resource_construction_and_metadata() {
     let tenant_id = TenantId::new();
-    let resource = DataResource::new("patients/record-9981", tenant_id, DataClassification::Regulated)
-        .with_labels(vec!["phi".to_string(), "hipaa".to_string()])
-        .with_residency("us-east-1");
+    let resource = DataResource::new(
+        "patients/record-9981",
+        tenant_id,
+        DataClassification::Regulated,
+    )
+    .with_labels(vec!["phi".to_string(), "hipaa".to_string()])
+    .with_residency("us-east-1");
 
     assert_eq!(resource.resource_id, "patients/record-9981");
     assert_eq!(resource.tenant_id, tenant_id);
@@ -38,10 +42,19 @@ fn test_data_resource_construction_and_metadata() {
 fn test_data_access_decision_types() {
     let allow = DataAccessDecision::allow(DataClassification::Confidential);
     assert!(allow.allowed);
-    assert_eq!(allow.max_classification_permitted, DataClassification::Confidential);
+    assert_eq!(
+        allow.max_classification_permitted,
+        DataClassification::Confidential
+    );
 
-    let deny = DataAccessDecision::deny("Resource is RESTRICTED but principal only cleared for INTERNAL", DataClassification::Internal);
+    let deny = DataAccessDecision::deny(
+        "Resource is RESTRICTED but principal only cleared for INTERNAL",
+        DataClassification::Internal,
+    );
     assert!(!deny.allowed);
     assert!(deny.reason.contains("RESTRICTED"));
-    assert_eq!(deny.max_classification_permitted, DataClassification::Internal);
+    assert_eq!(
+        deny.max_classification_permitted,
+        DataClassification::Internal
+    );
 }

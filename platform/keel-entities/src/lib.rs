@@ -24,6 +24,11 @@ pub mod readmodel;
 pub mod runtime;
 pub mod store;
 
+pub use self::runtime::{
+    json_to_bind, json_value_to_bind, parse_timestamp, record_to_columns, record_to_columns_for,
+    EagerConstraint, ModelEvent, ModelObserver, ModelPhase, ModelRuntime, PivotSync,
+    PrunePredicate, RecordChanges,
+};
 pub use bindings::{resolve_binding, RouteBindingRegistry, RouteBindingResolver, RouteBindingsRef};
 pub use casts::{Cast, EncryptedCast, ENCRYPTED_CAST};
 pub use probes::{ModelProbe, ProbeRegistry, ProbeRegistryRef, StoreProbe};
@@ -32,11 +37,6 @@ pub use read_audit::{ReadAudit, ReadRecord, UnauditedReads};
 pub use readmodel::{
     ReadModelData, ReadModelDef, ReadModelRefreshResult, ReadModelRegistry, ReadModelStaleness,
     ReadModelState, ReadModelStore, RefreshPolicy,
-};
-pub use self::runtime::{
-    json_to_bind, json_value_to_bind, parse_timestamp, record_to_columns, record_to_columns_for,
-    EagerConstraint, ModelEvent, ModelObserver, ModelPhase, ModelRuntime, PivotSync,
-    PrunePredicate, RecordChanges,
 };
 pub use store::{
     json_sorts_after, json_sorts_before, keyset_predicate, now_rfc3339, AggregateOp, ExistsFilter,

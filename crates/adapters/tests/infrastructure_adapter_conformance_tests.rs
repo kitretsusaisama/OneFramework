@@ -21,9 +21,13 @@ fn test_kubernetes_adapter_conformance() {
     };
 
     // 1. Valid provision
-    let receipt = adapter.provision(&spec).expect("K8s provision should succeed");
+    let receipt = adapter
+        .provision(&spec)
+        .expect("K8s provision should succeed");
     assert_eq!(receipt.resource_id, "order-worker-01");
-    assert!(receipt.provider_native_id.contains("k8s:production:pod-order-worker-01"));
+    assert!(receipt
+        .provider_native_id
+        .contains("k8s:production:pod-order-worker-01"));
     assert!(receipt.endpoint.unwrap().contains(".svc.cluster.local"));
 
     // 2. Discover observed resources
@@ -35,7 +39,10 @@ fn test_kubernetes_adapter_conformance() {
     // 3. Rejection of unsupported architecture (Armv7 on K8s cluster profile)
     spec.architecture = HardwareArchitecture::Armv7;
     let unsupported_res = adapter.provision(&spec);
-    assert!(matches!(unsupported_res, Err(InfrastructureError::UnsupportedCapability { .. })));
+    assert!(matches!(
+        unsupported_res,
+        Err(InfrastructureError::UnsupportedCapability { .. })
+    ));
 
     // 4. Drain & decommission
     let drain_res = adapter.drain_and_decommission("order-worker-01");
@@ -65,8 +72,12 @@ fn test_aws_adapter_conformance_and_vpc_isolation() {
 
     // Passes with network isolation
     spec.network_isolated = true;
-    let receipt = adapter.provision(&spec).expect("AWS provision should succeed");
-    assert!(receipt.provider_native_id.starts_with("arn:aws:ecs:us-east-1:task/"));
+    let receipt = adapter
+        .provision(&spec)
+        .expect("AWS provision should succeed");
+    assert!(receipt
+        .provider_native_id
+        .starts_with("arn:aws:ecs:us-east-1:task/"));
 }
 
 #[test]
@@ -84,14 +95,21 @@ fn test_bare_metal_adapter_conformance() {
         tags: HashMap::new(),
     };
 
-    let receipt = adapter.provision(&spec).expect("Bare metal provision should succeed");
-    assert!(receipt.provider_native_id.contains("baremetal:rack-dc-frankfurt-01:slot-"));
+    let receipt = adapter
+        .provision(&spec)
+        .expect("Bare metal provision should succeed");
+    assert!(receipt
+        .provider_native_id
+        .contains("baremetal:rack-dc-frankfurt-01:slot-"));
     assert!(receipt.endpoint.unwrap().starts_with("ipc:///"));
 
     // Rejects non-x86 architecture
     spec.architecture = HardwareArchitecture::Aarch64;
     let err = adapter.provision(&spec).unwrap_err();
-    assert!(matches!(err, InfrastructureError::UnsupportedCapability { .. }));
+    assert!(matches!(
+        err,
+        InfrastructureError::UnsupportedCapability { .. }
+    ));
 }
 
 #[test]
@@ -111,18 +129,28 @@ fn test_linux_edge_adapter_conformance_and_offline_lease() {
         tags: HashMap::new(),
     };
 
-    let receipt = adapter.provision(&spec).expect("Edge provision should succeed");
-    assert!(receipt.provider_native_id.contains("edge:edge-gateway-turbine-09:proc-"));
+    let receipt = adapter
+        .provision(&spec)
+        .expect("Edge provision should succeed");
+    assert!(receipt
+        .provider_native_id
+        .contains("edge:edge-gateway-turbine-09:proc-"));
 
     // 2. Memory limit safeguard (> 4096 MB rejected)
     spec.memory_mb = 8192;
     let quota_err = adapter.provision(&spec).unwrap_err();
-    assert!(matches!(quota_err, InfrastructureError::QuotaExceeded { .. }));
+    assert!(matches!(
+        quota_err,
+        InfrastructureError::QuotaExceeded { .. }
+    ));
 
     // 3. Offline authorization lease validity
     assert!(adapter.assert_lease_validity(1700004000).is_ok());
 
     // Expired lease fails closed with StaleEdgeAuthority
     let stale_err = adapter.assert_lease_validity(1700006000).unwrap_err();
-    assert!(matches!(stale_err, InfrastructureError::StaleEdgeAuthority { .. }));
+    assert!(matches!(
+        stale_err,
+        InfrastructureError::StaleEdgeAuthority { .. }
+    ));
 }

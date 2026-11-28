@@ -27,7 +27,8 @@ impl PgFencingAuthority {
         if millis == 0 {
             return Err("fencing lease TTL must be at least one millisecond".into());
         }
-        i64::try_from(millis).map_err(|_| "fencing lease TTL exceeds PostgreSQL interval range".into())
+        i64::try_from(millis)
+            .map_err(|_| "fencing lease TTL exceeds PostgreSQL interval range".into())
     }
 
     async fn set_tenant_context(
@@ -38,7 +39,9 @@ impl PgFencingAuthority {
             let parsed = uuid::Uuid::parse_str(tenant_id)
                 .map_err(|_| "PostgreSQL tenant fencing scope must be a tenant UUID".to_string())?;
             if tenant_id != &parsed.to_string() {
-                return Err("PostgreSQL tenant fencing scope must use canonical lowercase UUID form".into());
+                return Err(
+                    "PostgreSQL tenant fencing scope must use canonical lowercase UUID form".into(),
+                );
             }
             sqlx::query_scalar::<_, String>("SELECT set_config('kelson.tenant_id', $1, true)")
                 .bind(parsed.to_string())
@@ -200,14 +203,20 @@ impl PgFencingAuthority {
                     .await
                     .map_err(|e| format!("read PostgreSQL fencing role: {e}"))?;
                 if role != "kelson_platform" {
-                    return Err("platform fencing requires the kelson_platform database role".into());
+                    return Err(
+                        "platform fencing requires the kelson_platform database role".into(),
+                    );
                 }
             }
             CoordinationScope::Tenant(tenant_id) => {
-                let parsed = uuid::Uuid::parse_str(tenant_id)
-                    .map_err(|_| "PostgreSQL tenant fencing scope must be a tenant UUID".to_string())?;
+                let parsed = uuid::Uuid::parse_str(tenant_id).map_err(|_| {
+                    "PostgreSQL tenant fencing scope must be a tenant UUID".to_string()
+                })?;
                 if tenant_id != &parsed.to_string() {
-                    return Err("PostgreSQL tenant fencing scope must use canonical lowercase UUID form".into());
+                    return Err(
+                        "PostgreSQL tenant fencing scope must use canonical lowercase UUID form"
+                            .into(),
+                    );
                 }
                 let current: Option<String> = sqlx::query_scalar(
                     "SELECT NULLIF(current_setting('kelson.tenant_id', true), '')",
@@ -217,7 +226,10 @@ impl PgFencingAuthority {
                 .map_err(|e| format!("read PostgreSQL transaction tenant context: {e}"))?;
                 let expected = parsed.to_string();
                 if current.as_deref() != Some(expected.as_str()) {
-                    return Err("PostgreSQL fencing transaction tenant context is absent or mismatched".into());
+                    return Err(
+                        "PostgreSQL fencing transaction tenant context is absent or mismatched"
+                            .into(),
+                    );
                 }
             }
         }
@@ -232,11 +244,16 @@ impl FencingTokenAuthority for PgFencingAuthority {
         lock_id: &str,
         ttl: Duration,
     ) -> Result<Option<FencingToken>, String> {
-        let mut tx = self.pool.begin().await
+        let mut tx = self
+            .pool
+            .begin()
+            .await
             .map_err(|e| format!("begin PostgreSQL fence transaction: {e}"))?;
         Self::set_tenant_context(&mut tx, scope).await?;
         let token = Self::allocate_in_transaction(&mut tx, scope, lock_id, ttl).await?;
-        tx.commit().await.map_err(|e| format!("commit PostgreSQL fence lease: {e}"))?;
+        tx.commit()
+            .await
+            .map_err(|e| format!("commit PostgreSQL fence lease: {e}"))?;
         Ok(token)
     }
 
@@ -247,11 +264,16 @@ impl FencingTokenAuthority for PgFencingAuthority {
         token: FencingToken,
         ttl: Duration,
     ) -> Result<bool, String> {
-        let mut tx = self.pool.begin().await
+        let mut tx = self
+            .pool
+            .begin()
+            .await
             .map_err(|e| format!("begin PostgreSQL fence renewal: {e}"))?;
         Self::set_tenant_context(&mut tx, scope).await?;
         let renewed = Self::renew_in_transaction(&mut tx, scope, lock_id, token, ttl).await?;
-        tx.commit().await.map_err(|e| format!("commit PostgreSQL fence renewal: {e}"))?;
+        tx.commit()
+            .await
+            .map_err(|e| format!("commit PostgreSQL fence renewal: {e}"))?;
         Ok(renewed)
     }
 
@@ -261,11 +283,16 @@ impl FencingTokenAuthority for PgFencingAuthority {
         lock_id: &str,
         token: FencingToken,
     ) -> Result<bool, String> {
-        let mut tx = self.pool.begin().await
+        let mut tx = self
+            .pool
+            .begin()
+            .await
             .map_err(|e| format!("begin PostgreSQL fence release: {e}"))?;
         Self::set_tenant_context(&mut tx, scope).await?;
         let released = Self::release_in_transaction(&mut tx, scope, lock_id, token).await?;
-        tx.commit().await.map_err(|e| format!("commit PostgreSQL fence release: {e}"))?;
+        tx.commit()
+            .await
+            .map_err(|e| format!("commit PostgreSQL fence release: {e}"))?;
         Ok(released)
     }
 }

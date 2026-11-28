@@ -37,7 +37,11 @@ impl SessionId {
     }
 
     pub fn parse(raw: &str) -> Result<Self, AppError> {
-        if raw.len() == 64 && raw.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) {
+        if raw.len() == 64
+            && raw
+                .bytes()
+                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+        {
             Ok(Self(raw.to_string()))
         } else {
             Err(AppError::validation("malformed session id"))
@@ -281,7 +285,9 @@ impl SessionStore for InMemorySessionStore {
             .get_mut(&session.id)
             .ok_or_else(|| AppError::validation("session no longer exists"))?;
         if current.principal != session.principal || current.tenant != session.tenant {
-            return Err(AppError::validation("session identity binding is immutable"));
+            return Err(AppError::validation(
+                "session identity binding is immutable",
+            ));
         }
         current.data = session.data.clone();
         if session.last_seen > current.last_seen {
@@ -302,7 +308,9 @@ impl SessionStore for InMemorySessionStore {
         policy: &SessionPolicy,
     ) -> Result<Option<Session>, AppError> {
         let mut map = self.inner.write().unwrap();
-        let Some(session) = map.get_mut(id) else { return Ok(None) };
+        let Some(session) = map.get_mut(id) else {
+            return Ok(None);
+        };
         if session.expired(now, policy) {
             map.remove(id);
             return Ok(None);
@@ -321,7 +329,9 @@ impl SessionStore for InMemorySessionStore {
         policy: &SessionPolicy,
     ) -> Result<Option<Session>, AppError> {
         let mut map = self.inner.write().unwrap();
-        let Some(mut session) = map.get(id).cloned() else { return Ok(None) };
+        let Some(mut session) = map.get(id).cloned() else {
+            return Ok(None);
+        };
         if session.expired(now, policy) {
             map.remove(id);
             return Ok(None);
@@ -330,7 +340,9 @@ impl SessionStore for InMemorySessionStore {
             return Err(AppError::validation("rotated session identifier collision"));
         }
         session.id = new_id.clone();
-        if now > session.last_seen { session.last_seen = now; }
+        if now > session.last_seen {
+            session.last_seen = now;
+        }
         map.remove(id);
         map.insert(new_id, session.clone());
         Ok(Some(session))
@@ -364,7 +376,9 @@ impl SessionStore for InMemorySessionStore {
         policy: &SessionPolicy,
     ) -> Result<Option<serde_json::Value>, AppError> {
         let mut map = self.inner.write().unwrap();
-        let Some(session) = map.get_mut(id) else { return Ok(None) };
+        let Some(session) = map.get_mut(id) else {
+            return Ok(None);
+        };
         if session.expired(now, policy) {
             map.remove(id);
             return Ok(None);
@@ -383,7 +397,9 @@ impl SessionStore for InMemorySessionStore {
             .filter(|(_, session)| session.principal == principal)
             .map(|(id, _)| id.clone())
             .collect();
-        for id in &doomed { map.remove(id); }
+        for id in &doomed {
+            map.remove(id);
+        }
         Ok(doomed.len())
     }
 
@@ -395,7 +411,9 @@ impl SessionStore for InMemorySessionStore {
             .map(|(id, _)| id.clone())
             .collect();
         let count = dead.len();
-        for id in dead { map.remove(&id); }
+        for id in dead {
+            map.remove(&id);
+        }
         Ok(count)
     }
 }
@@ -417,7 +435,8 @@ impl SessionManager {
         policy: SessionPolicy,
         secret: impl AsRef<[u8]>,
     ) -> Self {
-        Self::try_new(store, policy, secret).expect("session CSRF secret must contain at least 32 bytes")
+        Self::try_new(store, policy, secret)
+            .expect("session CSRF secret must contain at least 32 bytes")
     }
 
     pub fn try_new(
@@ -437,7 +456,9 @@ impl SessionManager {
             ));
         }
         if policy.remember_ttl == 0 {
-            return Err(AppError::validation("remember-me cookie TTL must be positive"));
+            return Err(AppError::validation(
+                "remember-me cookie TTL must be positive",
+            ));
         }
         Ok(Self {
             store,
@@ -480,7 +501,8 @@ impl SessionManager {
         id: &SessionId,
         now: OffsetDateTime,
     ) -> Result<Option<Session>, AppError> {
-        self.store.rotate(id, SessionId::generate(), now, &self.policy)
+        self.store
+            .rotate(id, SessionId::generate(), now, &self.policy)
     }
 
     /// Write session data (small, PHI-free).
@@ -568,7 +590,6 @@ mod tests {
         PrincipalId::new()
     }
 
-
     #[test]
     fn hmac_sha256_matches_rfc_4231_test_case() {
         assert_eq!(
@@ -583,12 +604,18 @@ mod tests {
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
             b"short",
-        ).is_err());
+        )
+        .is_err());
         assert!(SessionManager::try_new(
             InMemorySessionStore::shared(),
-            SessionPolicy { idle_secs: 0, absolute_secs: 0, ..SessionPolicy::default() },
+            SessionPolicy {
+                idle_secs: 0,
+                absolute_secs: 0,
+                ..SessionPolicy::default()
+            },
             b"a-sufficiently-long-session-secret-value",
-        ).is_err());
+        )
+        .is_err());
     }
 
     #[test]
@@ -792,18 +819,29 @@ mod tests {
         manager.put(&session.id, "x", serde_json::json!(1)).unwrap();
         let rotated = manager.regenerate(&session.id, now).unwrap().unwrap();
         assert!(manager.touch(&session.id, now).unwrap().is_none());
-        assert_eq!(manager.take(&rotated.id, "x", now).unwrap(), Some(serde_json::json!(1)));
+        assert_eq!(
+            manager.take(&rotated.id, "x", now).unwrap(),
+            Some(serde_json::json!(1))
+        );
     }
 
     #[test]
     fn idle_and_absolute_expiry_are_inclusive_at_the_deadline() {
         let now = OffsetDateTime::now_utc();
-        let idle_policy = SessionPolicy { idle_secs: 60, absolute_secs: 0, ..SessionPolicy::default() };
+        let idle_policy = SessionPolicy {
+            idle_secs: 60,
+            absolute_secs: 0,
+            ..SessionPolicy::default()
+        };
         let idle_session = Session::new(principal(), None, now);
         assert!(!idle_session.expired(now + Duration::seconds(59), &idle_policy));
         assert!(idle_session.expired(now + Duration::seconds(60), &idle_policy));
 
-        let absolute_policy = SessionPolicy { idle_secs: 0, absolute_secs: 3_600, ..SessionPolicy::default() };
+        let absolute_policy = SessionPolicy {
+            idle_secs: 0,
+            absolute_secs: 3_600,
+            ..SessionPolicy::default()
+        };
         let absolute_session = Session::new(principal(), None, now);
         assert!(!absolute_session.expired(now + Duration::seconds(3_599), &absolute_policy));
         assert!(absolute_session.expired(now + Duration::seconds(3_600), &absolute_policy));
@@ -811,10 +849,13 @@ mod tests {
 
     #[test]
     fn oversized_session_ttl_does_not_wrap_negative() {
-        let policy = SessionPolicy { idle_secs: u64::MAX, absolute_secs: u64::MAX, ..SessionPolicy::default() };
+        let policy = SessionPolicy {
+            idle_secs: u64::MAX,
+            absolute_secs: u64::MAX,
+            ..SessionPolicy::default()
+        };
         let now = OffsetDateTime::now_utc();
         let session = Session::new(principal(), None, now);
         assert!(!session.expired(now + Duration::seconds(60), &policy));
     }
-
 }

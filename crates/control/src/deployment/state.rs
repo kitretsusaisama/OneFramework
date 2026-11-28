@@ -67,7 +67,10 @@ impl DeploymentState {
     pub fn is_terminal(&self) -> bool {
         matches!(
             self,
-            Self::Succeeded { .. } | Self::RolledBack { .. } | Self::Cancelled { .. } | Self::Failed { .. }
+            Self::Succeeded { .. }
+                | Self::RolledBack { .. }
+                | Self::Cancelled { .. }
+                | Self::Failed { .. }
         )
     }
 

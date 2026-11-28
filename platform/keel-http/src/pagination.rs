@@ -46,7 +46,9 @@ impl PageQuery {
         let mut seen = std::collections::BTreeSet::new();
         for (key, raw) in pairs {
             if matches!(key, "page" | "per_page" | "cursor") && !seen.insert(key) {
-                return Err(AppError::validation(format!("{key} must not appear more than once")));
+                return Err(AppError::validation(format!(
+                    "{key} must not appear more than once"
+                )));
             }
             match key {
                 "page" => {
@@ -138,11 +140,15 @@ impl Cursor {
 /// Only simple dotted identifiers are eligible as keyset anchors. Raw
 /// request values are never promoted to SQL column syntax.
 fn valid_cursor_column(column: &str) -> bool {
-    !column.is_empty() && column.len() <= 128 && column.split('.').all(|part| {
-        let mut chars = part.chars();
-        chars.next().is_some_and(|first| first == '_' || first.is_ascii_alphabetic())
-            && chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
-    })
+    !column.is_empty()
+        && column.len() <= 128
+        && column.split('.').all(|part| {
+            let mut chars = part.chars();
+            chars
+                .next()
+                .is_some_and(|first| first == '_' || first.is_ascii_alphabetic())
+                && chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
+        })
 }
 
 /// Constant-time byte comparison (the cursor's MAC check must not leak where
@@ -328,7 +334,6 @@ mod tests {
     }
 }
 
-
 #[cfg(test)]
 mod kf11_pagination_tests {
     use super::*;
@@ -342,7 +347,8 @@ mod kf11_pagination_tests {
 
     #[test]
     fn offset_saturates_instead_of_overflowing() {
-        let query = PageQuery::from_pairs([("page", "18446744073709551615"), ("per_page", "100")]).unwrap();
+        let query =
+            PageQuery::from_pairs([("page", "18446744073709551615"), ("per_page", "100")]).unwrap();
         assert_eq!(query.offset(), u64::MAX);
     }
 

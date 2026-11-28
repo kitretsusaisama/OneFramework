@@ -45,9 +45,7 @@ impl WorkflowState {
         match self {
             WorkflowState::Created => matches!(
                 target,
-                WorkflowState::Validating
-                    | WorkflowState::Cancelled
-                    | WorkflowState::Quarantined
+                WorkflowState::Validating | WorkflowState::Cancelled | WorkflowState::Quarantined
             ),
             WorkflowState::Validating => matches!(
                 target,
@@ -58,15 +56,11 @@ impl WorkflowState {
             ),
             WorkflowState::Authorized => matches!(
                 target,
-                WorkflowState::Scheduled
-                    | WorkflowState::Cancelled
-                    | WorkflowState::Quarantined
+                WorkflowState::Scheduled | WorkflowState::Cancelled | WorkflowState::Quarantined
             ),
             WorkflowState::Scheduled => matches!(
                 target,
-                WorkflowState::Running
-                    | WorkflowState::Cancelled
-                    | WorkflowState::Quarantined
+                WorkflowState::Running | WorkflowState::Cancelled | WorkflowState::Quarantined
             ),
             WorkflowState::Running => matches!(
                 target,
@@ -109,10 +103,9 @@ impl WorkflowState {
                     | WorkflowState::Failed
                     | WorkflowState::Quarantined
             ),
-            WorkflowState::Compensating => matches!(
-                target,
-                WorkflowState::Failed | WorkflowState::Quarantined
-            ),
+            WorkflowState::Compensating => {
+                matches!(target, WorkflowState::Failed | WorkflowState::Quarantined)
+            }
             _ => false,
         }
     }

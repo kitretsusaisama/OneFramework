@@ -18,7 +18,9 @@ use kernel::identity::{PrincipalId, TenantId};
 use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::routing::RadixRouter;
 use runtime::serving::http::{spawn, HeaderMap, PrincipalResolver};
-use runtime::serving::{ServingContext, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal};
+use runtime::serving::{
+    ServingContext, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
+};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
@@ -95,8 +97,14 @@ impl PrincipalResolver for DemoDirectory {
             .ok()?
             .strip_prefix("Bearer ")?;
         let (tenant, caps): (TenantId, &[&str]) = match token {
-            "clinic-a-token" => (self.tenant_a, &["appointments.read", "appointments.confirm"]),
-            "clinic-b-token" => (self.tenant_b, &["appointments.read", "appointments.confirm"]),
+            "clinic-a-token" => (
+                self.tenant_a,
+                &["appointments.read", "appointments.confirm"],
+            ),
+            "clinic-b-token" => (
+                self.tenant_b,
+                &["appointments.read", "appointments.confirm"],
+            ),
             "admin-token" => (self.tenant_a, &["admin", "appointments.read"]),
             _ => return None,
         };
@@ -279,25 +287,30 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
         Box::pin(async move {
             let pinned = lease.sequence();
             tokio::time::sleep(Duration::from_secs(5)).await;
-            Ok(ServingResponse::json(json!({"pinned_generation": pinned, "slept": true})))
+            Ok(ServingResponse::json(
+                json!({"pinned_generation": pinned, "slept": true}),
+            ))
         })
     });
 
     // Reads the explicit per-request execution context: verified identity, tenant,
     // pinned generation, capabilities and the live deadline budget.
-    plane.register("api.whoami", |_req: ServingRequest, _lease, ctx: Arc<ServingContext>| {
-        Box::pin(async move {
-            let tenant = ctx.tenant()?;
-            Ok(ServingResponse::json(json!({
-                "tenant": tenant.as_uuid().to_string(),
-                "principal": ctx.principal_id.map(|p| p.as_uuid().to_string()),
-                "generation": ctx.generation(),
-                "capabilities": ctx.capabilities.iter().collect::<Vec<_>>(),
-                "deadline_remaining_ms": ctx.remaining().as_millis() as u64,
-                "cancelled": ctx.is_cancelled(),
-            })))
-        })
-    });
+    plane.register(
+        "api.whoami",
+        |_req: ServingRequest, _lease, ctx: Arc<ServingContext>| {
+            Box::pin(async move {
+                let tenant = ctx.tenant()?;
+                Ok(ServingResponse::json(json!({
+                    "tenant": tenant.as_uuid().to_string(),
+                    "principal": ctx.principal_id.map(|p| p.as_uuid().to_string()),
+                    "generation": ctx.generation(),
+                    "capabilities": ctx.capabilities.iter().collect::<Vec<_>>(),
+                    "deadline_remaining_ms": ctx.remaining().as_millis() as u64,
+                    "cancelled": ctx.is_cancelled(),
+                })))
+            })
+        },
+    );
 
     // Weak handle avoids a plane<->handler reference cycle.
     let weak = Arc::downgrade(plane);
@@ -307,12 +320,15 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
             let current = lease.sequence();
             let next = current + 1;
             let banner = format!("Kelson Clinic · hot-cutover gen {next}");
-            let gen = Generation::new(next, format!("cutover-{next}")).with_behaviour(behaviour(&banner, next));
+            let gen = Generation::new(next, format!("cutover-{next}"))
+                .with_behaviour(behaviour(&banner, next));
             let plane = weak
                 .upgrade()
                 .ok_or_else(|| kernel::error::AppError::internal("plane gone"))?;
             let published = plane.publish(gen)?;
-            Ok(ServingResponse::json(json!({"published_generation": published})))
+            Ok(ServingResponse::json(
+                json!({"published_generation": published}),
+            ))
         })
     });
 }
@@ -330,13 +346,32 @@ async fn main() {
 
     let repo = Arc::new(InMemoryRepo {
         rows: Mutex::new(vec![
-            Appointment { id: "a1".into(), tenant: tenant_a, patient: "Alice (Clinic A)".into(), state: "Scheduled".into(), version: 1 },
-            Appointment { id: "a2".into(), tenant: tenant_a, patient: "Bob (Clinic A)".into(), state: "Scheduled".into(), version: 1 },
-            Appointment { id: "b1".into(), tenant: tenant_b, patient: "Carol (Clinic B)".into(), state: "Scheduled".into(), version: 1 },
+            Appointment {
+                id: "a1".into(),
+                tenant: tenant_a,
+                patient: "Alice (Clinic A)".into(),
+                state: "Scheduled".into(),
+                version: 1,
+            },
+            Appointment {
+                id: "a2".into(),
+                tenant: tenant_a,
+                patient: "Bob (Clinic A)".into(),
+                state: "Scheduled".into(),
+                version: 1,
+            },
+            Appointment {
+                id: "b1".into(),
+                tenant: tenant_b,
+                patient: "Carol (Clinic B)".into(),
+                state: "Scheduled".into(),
+                version: 1,
+            },
         ]),
     });
 
-    let gen1 = Generation::new(1, "boot").with_behaviour(behaviour("Kelson Clinic · generation 1", 1));
+    let gen1 =
+        Generation::new(1, "boot").with_behaviour(behaviour("Kelson Clinic · generation 1", 1));
     // A short request deadline makes the boundary cutoff observable live: /api/slow
     // sleeps 5s and is cut off at 2s with DEADLINE_EXCEEDED (504).
     let plane = Arc::new(ServingPlane::new(gen1).with_request_timeout(Duration::from_secs(2)));

@@ -1,0 +1,528 @@
+{
+  "layer_dependency_matrix": [
+    {
+      "from_layer": "application",
+      "to_layer": "application",
+      "edge_count": 5
+    },
+    {
+      "from_layer": "application",
+      "to_layer": "developer_tooling",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "application",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 6
+    },
+    {
+      "from_layer": "application",
+      "to_layer": "security_and_governance",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "application",
+      "to_layer": "unclassified",
+      "edge_count": 3
+    },
+    {
+      "from_layer": "developer_tooling",
+      "to_layer": "application",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "developer_tooling",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "developer_tooling",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "developer_tooling",
+      "to_layer": "security_and_governance",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "developer_tooling",
+      "to_layer": "unclassified",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "documentation",
+      "to_layer": "domain",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "documentation",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "documentation",
+      "to_layer": "operations_and_observability",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "documentation",
+      "to_layer": "security_and_governance",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "developer_tooling",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "documentation",
+      "edge_count": 5
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 142
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "integration_and_extensions",
+      "edge_count": 4
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "operations_and_observability",
+      "edge_count": 3
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 9
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "security_and_governance",
+      "edge_count": 31
+    },
+    {
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "unclassified",
+      "edge_count": 61
+    },
+    {
+      "from_layer": "integration_and_extensions",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 3
+    },
+    {
+      "from_layer": "integration_and_extensions",
+      "to_layer": "security_and_governance",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "integration_and_extensions",
+      "to_layer": "unclassified",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "operations_and_observability",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 6
+    },
+    {
+      "from_layer": "operations_and_observability",
+      "to_layer": "integration_and_extensions",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "operations_and_observability",
+      "to_layer": "operations_and_observability",
+      "edge_count": 19
+    },
+    {
+      "from_layer": "operations_and_observability",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "operations_and_observability",
+      "to_layer": "security_and_governance",
+      "edge_count": 6
+    },
+    {
+      "from_layer": "operations_and_observability",
+      "to_layer": "unclassified",
+      "edge_count": 13
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "application",
+      "edge_count": 3
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "documentation",
+      "edge_count": 4
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 9
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "integration_and_extensions",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "operations_and_observability",
+      "edge_count": 6
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 71
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "security_and_governance",
+      "edge_count": 22
+    },
+    {
+      "from_layer": "runtime_and_platform",
+      "to_layer": "unclassified",
+      "edge_count": 49
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "developer_tooling",
+      "edge_count": 3
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "documentation",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 24
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "integration_and_extensions",
+      "edge_count": 3
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "operations_and_observability",
+      "edge_count": 6
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 24
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "security_and_governance",
+      "edge_count": 96
+    },
+    {
+      "from_layer": "security_and_governance",
+      "to_layer": "unclassified",
+      "edge_count": 61
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "application",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "developer_tooling",
+      "edge_count": 4
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "documentation",
+      "edge_count": 5
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "infrastructure_and_persistence",
+      "edge_count": 21
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "integration_and_extensions",
+      "edge_count": 1
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "interface",
+      "edge_count": 2
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "operations_and_observability",
+      "edge_count": 14
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "runtime_and_platform",
+      "edge_count": 18
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "security_and_governance",
+      "edge_count": 28
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "unclassified",
+      "edge_count": 469
+    },
+    {
+      "from_layer": "unclassified",
+      "to_layer": "verification",
+      "edge_count": 5
+    },
+    {
+      "from_layer": "verification",
+      "to_layer": "unclassified",
+      "edge_count": 18
+    },
+    {
+      "from_layer": "verification",
+      "to_layer": "verification",
+      "edge_count": 21
+    }
+  ],
+  "candidate_direction_violations": [
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/composition/mod.rs",
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/container.rs",
+      "from_layer": "application",
+      "to_layer": "security_and_governance",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/lifecycle/mod.rs",
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/manifest/mod.rs",
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/modules/mod.rs",
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/outbox.rs",
+      "from_layer": "application",
+      "to_layer": "infrastructure_and_persistence",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/lib.rs",
+      "to": "file:crates/application/src/sdk/mod.rs",
+      "from_layer": "application",
+      "to_layer": "developer_tooling",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/plan/mod.rs",
+      "to": "file:crates/application/src/plan/application_plan.rs",
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/application/src/plan/mod.rs",
+      "to": "file:crates/application/src/plan/route_table.rs",
+      "from_layer": "application",
+      "to_layer": "runtime_and_platform",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:crates/kernel/src/infra/mod.rs",
+      "to": "file:crates/kernel/src/infra/placement.rs",
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:examples/keel-host-demo/src/lib.rs",
+      "to": "file:examples/keel-host-demo/src/i18n.rs",
+      "from_layer": "runtime_and_platform",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:platform/keel-http/src/lib.rs",
+      "to": "file:platform/keel-http/src/jsonapi.rs",
+      "from_layer": "security_and_governance",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:platform/keel-registry/src/lib.rs",
+      "to": "file:platform/keel-registry/src/constraint.rs",
+      "from_layer": "security_and_governance",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:platform/keel-repo-orders/src/lib.rs",
+      "to": "file:platform/keel-repo-orders/src/specifications.rs",
+      "from_layer": "runtime_and_platform",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:xtask/src/main.rs",
+      "to": "file:xtask/src/docs_test.rs",
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:xtask/src/main.rs",
+      "to": "file:xtask/src/graph_coverage.rs",
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:xtask/src/main.rs",
+      "to": "file:xtask/src/repoint.rs",
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:xtask/src/main.rs",
+      "to": "file:xtask/src/sbom.rs",
+      "from_layer": "infrastructure_and_persistence",
+      "to_layer": "documentation",
+      "relation": "source_module_dependency",
+      "evidence": "rust_mod",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:packages.toml",
+      "to": "file:examples/app-echo/module.toml",
+      "from_layer": "runtime_and_platform",
+      "to_layer": "documentation",
+      "relation": "declared_path_dependency",
+      "evidence": "examples/app-echo/module.toml",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "file:packages.toml",
+      "to": "file:examples/app-counter/module.toml",
+      "from_layer": "runtime_and_platform",
+      "to_layer": "documentation",
+      "relation": "declared_path_dependency",
+      "evidence": "examples/app-counter/module.toml",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    },
+    {
+      "from": "package:application",
+      "to": "package:adapters",
+      "from_layer": "application",
+      "to_layer": "infrastructure_and_persistence",
+      "relation": "depends_on",
+      "evidence": "Cargo path dependency",
+      "severity": "review",
+      "note": "Candidate dependency-direction violation; validate intended ports/adapters and actual compile graph."
+    }
+  ],
+  "dependency_cycles": [
+    [
+      "package:application",
+      "package:runtime"
+    ]
+  ],
+  "policy": "Heuristic architectural fitness signals; not a substitute for compiler-resolved dependency graphs or reviewed architecture rules."
+}

@@ -3,16 +3,16 @@
 //! everything else stays crate-private until proven.
 
 pub mod api_registry;
-pub mod key_agent;
 pub mod appointments;
 pub mod erasure;
+pub mod key_agent;
 pub mod messaging;
+pub mod runtime_activation;
+pub mod runtime_fleet_trust;
+pub mod runtime_serving_fleet;
+pub mod runtime_serving_node;
 pub mod secrets;
 pub mod webhooks;
-pub mod runtime_activation;
-pub mod runtime_serving_node;
-pub mod runtime_serving_fleet;
-pub mod runtime_fleet_trust;
 
 pub use appointments::{
     Appointment, AppointmentRepository, AppointmentStatus, InMemoryAppointmentRepository,
@@ -20,13 +20,13 @@ pub use appointments::{
 pub use erasure::{ErasurePort, ErasureReport};
 pub use messaging::{MessagingDelivery, MessagingEnvelope, MessagingPort, PublishReceipt};
 pub use runtime_activation::{
-    RuntimeActivationAuthority, RuntimeActivationIntent, RuntimeActivationState,
-    RuntimeActivationStatus, RuntimeGenerationRef, validate_authority_key,
+    validate_authority_key, RuntimeActivationAuthority, RuntimeActivationIntent,
+    RuntimeActivationState, RuntimeActivationStatus, RuntimeGenerationRef,
 };
 pub use secrets::{
-    ProviderId, RotationEvent, SecretError, SecretMetadata, SecretProvider, SecretRef,
-    SecretVersion, StalePolicy, WatchHandle, DynamicSecretProvider, LeasedSecret,
-    SecretLeaseHandle, SecretLeaseId, SecretLeaseRequest,
+    DynamicSecretProvider, LeasedSecret, ProviderId, RotationEvent, SecretError, SecretLeaseHandle,
+    SecretLeaseId, SecretLeaseRequest, SecretMetadata, SecretProvider, SecretRef, SecretVersion,
+    StalePolicy, WatchHandle,
 };
 pub use webhooks::{WebhookStore, WebhookSubscription};
 
@@ -127,9 +127,9 @@ pub trait IdempotencyGate: Send + Sync {
 }
 
 pub use runtime_serving_node::{
-    RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease, RuntimeServingNodeIdentity,
-    RuntimeServingNodeLedger, RuntimeServingNodeRecord, RuntimeServingNodeStatus,
-    RuntimeServingNodeTransition, validate_node_transition,
+    validate_node_transition, RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease,
+    RuntimeServingNodeIdentity, RuntimeServingNodeLedger, RuntimeServingNodeRecord,
+    RuntimeServingNodeStatus, RuntimeServingNodeTransition,
 };
 
 pub use runtime_serving_fleet::{
@@ -139,26 +139,25 @@ pub use runtime_serving_fleet::{
 };
 
 pub use runtime_fleet_trust::{
-    RuntimeFleetTrustPolicy, RuntimeFleetAttestationChallenge, RuntimeHostAttestationStatement,
-    RuntimeFleetHostAttestationReceipt, RuntimeFleetExpectedHostIdentityBinding,
-    RuntimeFleetTrustLedger, RuntimeHostIdentityProof,
-    RuntimeVerifiedHostIdentity, RuntimeHostIdentityEvidenceVerifier,
-    RuntimeFleetTrustAdminAction, RuntimeFleetTrustAdminContext, RuntimeFleetTrustAdminAuthorizer,
-    RuntimeProviderIdentityStatement, RuntimeProviderEvidenceReceipt,
-    RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest,
-    RuntimeVerifiedNativeHostEvidence, RuntimeNativeHostEvidenceVerifier,
-    RuntimeFleetAttestationClock, RuntimeFleetRemoteSigner,
-    KF20_HOST_ATTESTATION_SCHEMA, KF20_PROVIDER_IDENTITY_SCHEMA, KF20_MIN_SERVING_PROTOCOL_VERSION,
-    KF21_PROVIDER_IDENTITY_SCHEMA, KF21_MAX_NATIVE_EVIDENCE_BYTES,
-    KF21_MAX_CONCURRENT_NATIVE_EVIDENCE, KF21_PROVIDER_VERIFY_TIMEOUT_MS,
-    KF21_REMOTE_SIGN_TIMEOUT_MS,
+    RuntimeFleetAttestationChallenge, RuntimeFleetAttestationClock,
+    RuntimeFleetExpectedHostIdentityBinding, RuntimeFleetHostAttestationReceipt,
+    RuntimeFleetRemoteSigner, RuntimeFleetTrustAdminAction, RuntimeFleetTrustAdminAuthorizer,
+    RuntimeFleetTrustAdminContext, RuntimeFleetTrustLedger, RuntimeFleetTrustPolicy,
+    RuntimeHostAttestationStatement, RuntimeHostIdentityEvidenceVerifier, RuntimeHostIdentityProof,
+    RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest, RuntimeNativeHostEvidenceVerifier,
+    RuntimeProviderEvidenceReceipt, RuntimeProviderIdentityStatement, RuntimeVerifiedHostIdentity,
+    RuntimeVerifiedNativeHostEvidence, KF20_HOST_ATTESTATION_SCHEMA,
+    KF20_MIN_SERVING_PROTOCOL_VERSION, KF20_PROVIDER_IDENTITY_SCHEMA,
+    KF21_MAX_CONCURRENT_NATIVE_EVIDENCE, KF21_MAX_NATIVE_EVIDENCE_BYTES,
+    KF21_PROVIDER_IDENTITY_SCHEMA, KF21_PROVIDER_VERIFY_TIMEOUT_MS, KF21_REMOTE_SIGN_TIMEOUT_MS,
 };
 
 pub use key_agent::{
     validate_hpke_key_lifecycle_command, ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit,
-    ArtifactKeyAgentGrantRegistrar, ArtifactKeyAgentReplayLedger, ArtifactReleaseCapabilityClaimsV1,
-    HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation, HpkeKeyLifecycleReceipt,
-    KeyAgentAuditEvent, KeyAgentAuditOutcome, KeyAgentPeerIdentityResolver, KeyAgentPeerScope,
-    KeyAgentServiceError, ResolvedKeyAgentPeerIdentity, KF23_KEY_AGENT_AUDIENCE,
-    KF23_KEY_AGENT_CAPABILITY_SCHEMA, KF23_KEY_AGENT_HPKE_SUITE,
+    ArtifactKeyAgentGrantRegistrar, ArtifactKeyAgentReplayLedger,
+    ArtifactReleaseCapabilityClaimsV1, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
+    HpkeKeyLifecycleReceipt, KeyAgentAuditEvent, KeyAgentAuditOutcome,
+    KeyAgentPeerIdentityResolver, KeyAgentPeerScope, KeyAgentServiceError,
+    ResolvedKeyAgentPeerIdentity, KF23_KEY_AGENT_AUDIENCE, KF23_KEY_AGENT_CAPABILITY_SCHEMA,
+    KF23_KEY_AGENT_HPKE_SUITE,
 };

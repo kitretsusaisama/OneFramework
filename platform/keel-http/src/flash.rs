@@ -24,7 +24,11 @@ pub fn flash_take(
     id: &SessionId,
     key: &str,
 ) -> Result<Option<Json>, AppError> {
-    manager.take(id, &format!("{FLASH_PREFIX}{key}"), time::OffsetDateTime::now_utc())
+    manager.take(
+        id,
+        &format!("{FLASH_PREFIX}{key}"),
+        time::OffsetDateTime::now_utc(),
+    )
 }
 
 #[cfg(test)]

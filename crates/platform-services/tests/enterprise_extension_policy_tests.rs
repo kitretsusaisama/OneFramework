@@ -31,7 +31,9 @@ fn test_enterprise_extension_certification_policy() {
         digest.clone(),
     );
 
-    let cert = engine.certify_extension(&valid_manifest).expect("certification granted");
+    let cert = engine
+        .certify_extension(&valid_manifest)
+        .expect("certification granted");
     assert!(cert.as_str().starts_with("cert-"));
 
     // Untrusted publisher must fail certification
@@ -44,5 +46,8 @@ fn test_enterprise_extension_certification_policy() {
     );
     let rejected = engine.certify_extension(&unapproved_manifest);
     assert!(rejected.is_err());
-    assert!(rejected.unwrap_err().to_string().contains("is not in the enterprise approved"));
+    assert!(rejected
+        .unwrap_err()
+        .to_string()
+        .contains("is not in the enterprise approved"));
 }

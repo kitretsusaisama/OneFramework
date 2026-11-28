@@ -273,8 +273,16 @@ pub fn check_migration_pairs(root: &Path) -> Result<(usize, usize), String> {
                 insert_unique(&mut downs, stem.clone(), "MNC-P6-3 rollback-pair inventory")?;
                 down_bodies.insert(stem, body);
             }
-            (true, true) => insert_unique(&mut mysql_ups, stem, "MNC-P6-3 MySQL forward-pair inventory")?,
-            (true, false) => insert_unique(&mut mysql_downs, stem, "MNC-P6-3 MySQL rollback-pair inventory")?,
+            (true, true) => insert_unique(
+                &mut mysql_ups,
+                stem,
+                "MNC-P6-3 MySQL forward-pair inventory",
+            )?,
+            (true, false) => insert_unique(
+                &mut mysql_downs,
+                stem,
+                "MNC-P6-3 MySQL rollback-pair inventory",
+            )?,
         }
     }
 
@@ -330,30 +338,44 @@ pub fn check_migration_pairs(root: &Path) -> Result<(usize, usize), String> {
     let mut expected_mysql = BTreeSet::new();
     for entry in &manifest.migration {
         validate_stem(&entry.name, "MNC-P6-3 migration manifest")?;
-        insert_unique(&mut manifest_names, entry.name.clone(), "MNC-P6-3 migration manifest")?;
+        insert_unique(
+            &mut manifest_names,
+            entry.name.clone(),
+            "MNC-P6-3 migration manifest",
+        )?;
         if entry.up != format!("{}.up.sql", entry.name)
             || entry.down != format!("{}.down.sql", entry.name)
         {
-            return Err(format!("MNC-P6-3: migration {} has invalid PostgreSQL filenames", entry.name));
+            return Err(format!(
+                "MNC-P6-3: migration {} has invalid PostgreSQL filenames",
+                entry.name
+            ));
         }
         match (&entry.mysql_up, &entry.mysql_down) {
             (Some(up), Some(down)) => {
                 if up != &format!("{}.mysql.up.sql", entry.name)
                     || down != &format!("{}.mysql.down.sql", entry.name)
                 {
-                    return Err(format!("MNC-P6-3: migration {} has invalid MySQL filenames", entry.name));
+                    return Err(format!(
+                        "MNC-P6-3: migration {} has invalid MySQL filenames",
+                        entry.name
+                    ));
                 }
                 expected_mysql.insert(entry.name.clone());
             }
             (None, None) if allowlist.contains(&entry.name) => {}
-            (None, None) => return Err(format!(
-                "MNC-P6-3: reversible migration {} lacks explicit MySQL dialect files",
-                entry.name
-            )),
-            _ => return Err(format!(
-                "MNC-P6-3: migration {} must declare mysql_up and mysql_down together",
-                entry.name
-            )),
+            (None, None) => {
+                return Err(format!(
+                    "MNC-P6-3: reversible migration {} lacks explicit MySQL dialect files",
+                    entry.name
+                ))
+            }
+            _ => {
+                return Err(format!(
+                    "MNC-P6-3: migration {} must declare mysql_up and mysql_down together",
+                    entry.name
+                ))
+            }
         }
     }
     if manifest_names != singles {

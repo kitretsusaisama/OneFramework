@@ -8,7 +8,10 @@ use uuid::Uuid;
 #[derive(Debug, Error, PartialEq, Eq, Clone)]
 pub enum DelegationError {
     #[error("DELEGATION_ESCALATION: Child requested authority '{requested}' which exceeds parent grant '{granted:?}'")]
-    AuthorityEscalationAttempt { requested: String, granted: Vec<String> },
+    AuthorityEscalationAttempt {
+        requested: String,
+        granted: Vec<String>,
+    },
 
     #[error("DELEGATION_DEPTH_EXCEEDED: Maximum delegation depth of {max} exceeded at depth {attempted}")]
     DepthExceeded { max: u32, attempted: u32 },
@@ -25,7 +28,9 @@ pub enum DelegationError {
     #[error("DELEGATION_INVALID_EXPIRY: Grant '{0}' has an invalid RFC3339 expiry")]
     InvalidExpiry(String),
 
-    #[error("DELEGATION_CHILD_EXPIRY_EXCEEDS_PARENT: Child grant expiry exceeds parent grant '{0}'")]
+    #[error(
+        "DELEGATION_CHILD_EXPIRY_EXCEEDS_PARENT: Child grant expiry exceeds parent grant '{0}'"
+    )]
     ChildExpiryExceedsParent(String),
 
     #[error("DELEGATION_PARENT_MISSING: Required parent grant '{0}' is missing")]
@@ -120,8 +125,12 @@ impl DelegationGrant {
         expires_at_utc: impl Into<String>,
     ) -> Result<Self, DelegationError> {
         self.create_child_grant_at(
-            child_grant_id, child_agent, requested_capabilities, requested_tools,
-            expires_at_utc, time::OffsetDateTime::now_utc(),
+            child_grant_id,
+            child_agent,
+            requested_capabilities,
+            requested_tools,
+            expires_at_utc,
+            time::OffsetDateTime::now_utc(),
         )
     }
 
@@ -141,12 +150,13 @@ impl DelegationGrant {
         self.validate_at(now)?;
 
         // 2. Check maximum delegation depth without integer overflow.
-        let next_depth = self.current_depth.checked_add(1).ok_or_else(|| {
-            DelegationError::DepthExceeded {
-                max: self.max_delegation_depth,
-                attempted: u32::MAX,
-            }
-        })?;
+        let next_depth =
+            self.current_depth
+                .checked_add(1)
+                .ok_or_else(|| DelegationError::DepthExceeded {
+                    max: self.max_delegation_depth,
+                    attempted: u32::MAX,
+                })?;
         if next_depth > self.max_delegation_depth {
             return Err(DelegationError::DepthExceeded {
                 max: self.max_delegation_depth,
@@ -177,7 +187,9 @@ impl DelegationGrant {
             ));
         }
         if child_expiry > parent_expiry {
-            return Err(DelegationError::ChildExpiryExceedsParent(self.grant_id.clone()));
+            return Err(DelegationError::ChildExpiryExceedsParent(
+                self.grant_id.clone(),
+            ));
         }
 
         // 5. Attenuation check on tools: T_child ⊆ T_parent
@@ -255,7 +267,6 @@ impl DelegationGrant {
         self.is_revoked = true;
     }
 }
-
 
 /// Runtime-facing resolver for the authoritative, durable grant state.
 /// Implementations must validate the complete parent chain and fail closed on

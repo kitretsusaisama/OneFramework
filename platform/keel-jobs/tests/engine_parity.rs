@@ -11,13 +11,15 @@ use keel_execution::{
     AuthorizationPort, AuthzDecision, AuthzRequest, Engine, InMemoryBackend, InMemoryIdempotency,
 };
 use keel_foundation::{AppError, AuthorizationRevision, ExecutionId, FeatureRevision, TenantId};
+use keel_jobs::claim_broker::{
+    HeartbeatPolicy, JobClaimBroker, WorkerAuthenticator, WorkerPrincipal,
+};
 use keel_jobs::{
     backoff_delay, BatchRuntime, BatchSpec, BoxFuture, ChainRuntime, ChainSpec, Control,
     DurableJob, InMemoryJobStore, JobDef, JobEngineRunner, JobExecutionTrace, JobHandler,
     JobMiddlewareStacks, JobRegistry, JobStatus, JobStore, JobStoreAdmin, MemoryUniqueLock,
     WorkerRegistry,
 };
-use keel_jobs::claim_broker::{HeartbeatPolicy, JobClaimBroker, WorkerAuthenticator, WorkerPrincipal};
 use keel_runtime_data_plane::{
     ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot, SnapshotCell,
 };
@@ -52,7 +54,6 @@ impl JobHandler for FnHandler {
     }
 }
 
-
 struct SlowHandler {
     name: &'static str,
     calls: Arc<AtomicUsize>,
@@ -60,7 +61,9 @@ struct SlowHandler {
 }
 
 impl JobHandler for SlowHandler {
-    fn name(&self) -> &str { self.name }
+    fn name(&self) -> &str {
+        self.name
+    }
 
     fn handle<'a>(&'a self, _job: &'a DurableJob) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
@@ -78,7 +81,9 @@ struct BlockingHandler {
 }
 
 impl JobHandler for BlockingHandler {
-    fn name(&self) -> &str { self.name }
+    fn name(&self) -> &str {
+        self.name
+    }
 
     fn handle<'a>(&'a self, _job: &'a DurableJob) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
@@ -148,13 +153,17 @@ fn test_context_attestor() -> (Arc<ContextIssuer>, Arc<ContextVerifier>) {
 
 fn test_context_attestor_with_ttl(ttl_ms: i64) -> (Arc<ContextIssuer>, Arc<ContextVerifier>) {
     let mut pkcs8 = vec![
-        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-        0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
     ];
     pkcs8.extend_from_slice(&[0x72; 32]);
     let issuer = Arc::new(
         ContextIssuer::from_pkcs8_der(
-            "jobs-test-issuer", "jobs-test-key", "keel-engine", ttl_ms, &pkcs8,
+            "jobs-test-issuer",
+            "jobs-test-key",
+            "keel-engine",
+            ttl_ms,
+            &pkcs8,
         )
         .expect("test issuer"),
     );
@@ -211,7 +220,10 @@ fn brokered_runner_with_ttl(
     (runner, broker)
 }
 
-fn broker_claim(broker: &JobClaimBroker, worker: &str) -> keel_jobs::claim_broker::BrokeredJobClaim {
+fn broker_claim(
+    broker: &JobClaimBroker,
+    worker: &str,
+) -> keel_jobs::claim_broker::BrokeredJobClaim {
     broker
         .claim_and_attest(worker.as_bytes())
         .expect("broker claim succeeds")
@@ -224,9 +236,8 @@ async fn heartbeat_renews_live_claim_while_handler_runs_and_joins_on_exit() {
     let mut job = new_job("demo.heartbeat");
     job.deadline = OffsetDateTime::now_utc() + Duration::hours(1);
     let id = store.enqueue(job).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(SlowHandler {
         name: "demo.heartbeat",
@@ -241,12 +252,17 @@ async fn heartbeat_renews_live_claim_while_handler_runs_and_joins_on_exit() {
         max_jitter_secs: 0,
         safety_margin_secs: 30,
     };
-    let (claimed, outcome) = claim.execute_with_heartbeat(&runner, handler, policy).await.unwrap();
+    let (claimed, outcome) = claim
+        .execute_with_heartbeat(&runner, handler, policy)
+        .await
+        .unwrap();
     assert_eq!(outcome.result["status"], "succeeded");
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     let stored = store.get(id).unwrap().unwrap();
     assert!(stored.lease_expires_at.unwrap() > initial_expiry);
-    store.complete_claim(id, claimed.claim_generation, "heartbeat-worker").unwrap();
+    store
+        .complete_claim(id, claimed.claim_generation, "heartbeat-worker")
+        .unwrap();
 }
 
 #[tokio::test]
@@ -256,7 +272,10 @@ async fn heartbeat_reissues_attestation_before_the_previous_ttl_expires() {
     job.deadline = OffsetDateTime::now_utc() + Duration::minutes(4);
     let id = store.enqueue(job).unwrap();
     let (runner, broker) = brokered_runner_with_ttl(
-        store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz), 3_000,
+        store.clone(),
+        None,
+        Arc::new(keel_jobs::SystemJobAuthz),
+        3_000,
     );
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(SlowHandler {
@@ -272,20 +291,24 @@ async fn heartbeat_reissues_attestation_before_the_previous_ttl_expires() {
         max_jitter_secs: 0,
         safety_margin_secs: 1,
     };
-    let (claimed, outcome) = claim.execute_with_heartbeat(&runner, handler, policy).await.unwrap();
+    let (claimed, outcome) = claim
+        .execute_with_heartbeat(&runner, handler, policy)
+        .await
+        .unwrap();
     assert_eq!(outcome.result["status"], "succeeded");
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert!(store.get(id).unwrap().unwrap().lease_expires_at.unwrap() > initial_expiry);
-    store.complete_claim(id, claimed.claim_generation, "refresh-worker").unwrap();
+    store
+        .complete_claim(id, claimed.claim_generation, "refresh-worker")
+        .unwrap();
 }
 
 #[tokio::test]
 async fn stale_generation_is_rejected_at_transaction_commit_boundary() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.stale_commit")).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let started = Arc::new(tokio::sync::Notify::new());
     let release = Arc::new(tokio::sync::Notify::new());
     let handler: Arc<dyn JobHandler> = Arc::new(BlockingHandler {
@@ -301,30 +324,34 @@ async fn stale_generation_is_rejected_at_transaction_commit_boundary() {
         max_jitter_secs: 0,
         safety_margin_secs: 5,
     };
-    let execution = tokio::spawn(async move {
-        claim.execute_with_heartbeat(&runner, handler, policy).await
-    });
+    let execution =
+        tokio::spawn(async move { claim.execute_with_heartbeat(&runner, handler, policy).await });
 
     started.notified().await;
-    store.defer_claim(id, old_generation, "old-worker", OffsetDateTime::now_utc()).unwrap();
+    store
+        .defer_claim(id, old_generation, "old-worker", OffsetDateTime::now_utc())
+        .unwrap();
     let reclaimed = store.claim("new-worker").unwrap().unwrap();
     assert!(reclaimed.claim_generation > old_generation);
     release.notify_one();
 
     let result = execution.await.unwrap();
-    assert!(result.is_err(), "stale execution must not produce a successful outcome");
-    assert_eq!(store.get(id).unwrap().unwrap().claimed_by.as_deref(), Some("new-worker"));
+    assert!(
+        result.is_err(),
+        "stale execution must not produce a successful outcome"
+    );
+    assert_eq!(
+        store.get(id).unwrap().unwrap().claimed_by.as_deref(),
+        Some("new-worker")
+    );
 }
 
 #[tokio::test]
 async fn parity_01_success_executes_only_after_broker_attestation_and_completes() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.ok")).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
 
     let calls = Arc::new(AtomicUsize::new(0));
     let effects = Arc::new(Mutex::new(Vec::new()));
@@ -340,7 +367,9 @@ async fn parity_01_success_executes_only_after_broker_attestation_and_completes(
         .await
         .unwrap();
     assert_eq!(outcome.result["status"], "succeeded");
-    store.complete_claim(id, claimed.claim_generation, "w1").unwrap();
+    store
+        .complete_claim(id, claimed.claim_generation, "w1")
+        .unwrap();
 
     let trace = JobExecutionTrace {
         job_id: id,
@@ -361,11 +390,8 @@ async fn parity_01_success_executes_only_after_broker_attestation_and_completes(
 async fn parity_02_handler_failure_preserves_fenced_backoff_state() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.retry")).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.retry",
@@ -393,11 +419,8 @@ async fn parity_03_retry_budget_exhaustion_reaches_dead() {
     let mut job = new_job("demo.dead");
     job.max_attempts = 1;
     let id = store.enqueue(job).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.dead",
         calls: Arc::new(AtomicUsize::new(0)),
@@ -418,11 +441,8 @@ async fn parity_03_retry_budget_exhaustion_reaches_dead() {
 async fn parity_04_running_claim_cannot_be_dispatched_twice_through_broker() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.duplicate")).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.duplicate",
@@ -437,7 +457,9 @@ async fn parity_04_running_claim_cannot_be_dispatched_twice_through_broker() {
     assert!(broker.claim_and_attest(b"w1").unwrap().is_none());
     let (claimed, outcome) = claim.execute(&runner, handler).await.unwrap();
     assert_eq!(outcome.result["status"], "succeeded");
-    store.complete_claim(id, claimed.claim_generation, "w1").unwrap();
+    store
+        .complete_claim(id, claimed.claim_generation, "w1")
+        .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
 
@@ -467,11 +489,7 @@ async fn parity_06_expired_deadline_is_not_admitted_by_durable_store() {
     let mut job = new_job("demo.deadline");
     job.deadline = OffsetDateTime::now_utc() - Duration::hours(2);
     store.enqueue(job).unwrap();
-    let (_runner, broker) = brokered_runner(
-        store,
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (_runner, broker) = brokered_runner(store, None, Arc::new(keel_jobs::SystemJobAuthz));
     assert!(broker.claim_and_attest(b"w1").unwrap().is_none());
 }
 
@@ -481,13 +499,15 @@ async fn parity_07_lease_reclaim_fences_stale_worker_and_same_worker_aba() {
     let id = store.enqueue(new_job("demo.lease")).unwrap();
     let stale_claim = store.claim("w1").unwrap().unwrap();
     store
-        .defer_claim(id, stale_claim.claim_generation, "w1", OffsetDateTime::now_utc())
+        .defer_claim(
+            id,
+            stale_claim.claim_generation,
+            "w1",
+            OffsetDateTime::now_utc(),
+        )
         .unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let claim = broker_claim(&broker, "w2");
     let handler = Arc::new(FnHandler {
         name: "demo.lease",
@@ -497,41 +517,50 @@ async fn parity_07_lease_reclaim_fences_stale_worker_and_same_worker_aba() {
     });
     let (fresh_claim, _) = claim.execute(&runner, handler).await.unwrap();
     assert!(fresh_claim.claim_generation > stale_claim.claim_generation);
-    store.complete_claim(id, fresh_claim.claim_generation, "w2").unwrap();
-    assert!(store.complete_claim(id, stale_claim.claim_generation, "w1").is_err());
+    store
+        .complete_claim(id, fresh_claim.claim_generation, "w2")
+        .unwrap();
+    assert!(store
+        .complete_claim(id, stale_claim.claim_generation, "w1")
+        .is_err());
 
     let same_id = store.enqueue(new_job("demo.same-worker-aba")).unwrap();
     let same_worker = store.claim("w1").unwrap().unwrap();
     assert_eq!(same_worker.id, same_id);
-    store.defer_claim(
-        same_id,
-        same_worker.claim_generation,
-        "w1",
-        OffsetDateTime::now_utc(),
-    ).unwrap();
+    store
+        .defer_claim(
+            same_id,
+            same_worker.claim_generation,
+            "w1",
+            OffsetDateTime::now_utc(),
+        )
+        .unwrap();
     let same_worker_reclaim = store.claim("w1").unwrap().unwrap();
     assert_eq!(same_worker_reclaim.id, same_id);
     assert_eq!(same_worker_reclaim.attempt, same_worker.attempt);
     assert!(same_worker_reclaim.claim_generation > same_worker.claim_generation);
-    assert!(store.complete_claim(same_id, same_worker.claim_generation, "w1").is_err());
-    store.complete_claim(same_id, same_worker_reclaim.claim_generation, "w1").unwrap();
+    assert!(store
+        .complete_claim(same_id, same_worker.claim_generation, "w1")
+        .is_err());
+    store
+        .complete_claim(same_id, same_worker_reclaim.claim_generation, "w1")
+        .unwrap();
 }
 
 #[tokio::test]
 async fn parity_08_batch_child_chaining_completes_on_brokered_engine_runs() {
     let store = Arc::new(InMemoryJobStore::new());
     let batches = BatchRuntime::new(store.clone());
-    let batch_id = batches.dispatch(BatchSpec {
-        id: Uuid::new_v4(),
-        name: "demo-batch".to_string(),
-        jobs: vec![new_job("demo.b1"), new_job("demo.b2")],
-        on_complete: None,
-    }).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let batch_id = batches
+        .dispatch(BatchSpec {
+            id: Uuid::new_v4(),
+            name: "demo-batch".to_string(),
+            jobs: vec![new_job("demo.b1"), new_job("demo.b2")],
+            on_complete: None,
+        })
+        .unwrap();
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let mut reg = WorkerRegistry::new();
     for name in ["demo.b1", "demo.b2"] {
         reg.register(Arc::new(FnHandler {
@@ -539,15 +568,20 @@ async fn parity_08_batch_child_chaining_completes_on_brokered_engine_runs() {
             calls: Arc::new(AtomicUsize::new(0)),
             effects: Arc::new(Mutex::new(Vec::new())),
             fail_until: 0,
-        })).unwrap();
+        }))
+        .unwrap();
     }
 
     while let Some(claim) = broker.claim_and_attest(b"w1").unwrap() {
         let name = claim.job().name.clone();
         let handler = reg.get(&name).unwrap();
         let (claimed, _) = claim.execute(&runner, handler).await.unwrap();
-        store.complete_claim(claimed.id, claimed.claim_generation, "w1").unwrap();
-        batches.member_finished(batch_id, claimed.id, false).unwrap();
+        store
+            .complete_claim(claimed.id, claimed.claim_generation, "w1")
+            .unwrap();
+        batches
+            .member_finished(batch_id, claimed.id, false)
+            .unwrap();
     }
     let state = batches.run(batch_id).unwrap();
     assert!(state.finished() && state.ok());
@@ -560,12 +594,14 @@ async fn parity_09_chain_runtime_advances_after_brokered_engine_execution() {
     let chain_id = Uuid::new_v4();
     let j1 = new_job("demo.c1");
     let first_id = j1.id;
-    chains.dispatch(ChainSpec { id: chain_id, jobs: vec![j1, new_job("demo.c2")] }).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    chains
+        .dispatch(ChainSpec {
+            id: chain_id,
+            jobs: vec![j1, new_job("demo.c2")],
+        })
+        .unwrap();
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
 
     let claim = broker_claim(&broker, "w1");
     assert_eq!(claim.job().id, first_id);
@@ -576,7 +612,9 @@ async fn parity_09_chain_runtime_advances_after_brokered_engine_execution() {
         fail_until: 0,
     });
     let (claimed, _) = claim.execute(&runner, handler).await.unwrap();
-    store.complete_claim(claimed.id, claimed.claim_generation, "w1").unwrap();
+    store
+        .complete_claim(claimed.id, claimed.claim_generation, "w1")
+        .unwrap();
     assert!(chains.step_finished(chain_id, true).unwrap().is_some());
 }
 
@@ -594,10 +632,17 @@ async fn parity_10_unique_lock_contention_holds_second_job() {
         unique_ttl_secs: Some(60),
         rate_limit: None,
         retry_limit: None,
-    }).unwrap();
+    })
+    .unwrap();
     let stack = stacks.for_job("demo.uniq", defs.get("demo.uniq"));
-    assert_eq!(stack.before(&new_job("demo.uniq")).await.unwrap(), Control::Proceed);
-    assert!(matches!(stack.before(&new_job("demo.uniq")).await.unwrap(), Control::Hold(_)));
+    assert_eq!(
+        stack.before(&new_job("demo.uniq")).await.unwrap(),
+        Control::Proceed
+    );
+    assert!(matches!(
+        stack.before(&new_job("demo.uniq")).await.unwrap(),
+        Control::Hold(_)
+    ));
 }
 
 #[tokio::test]
@@ -612,12 +657,22 @@ async fn parity_11_token_bucket_shed_holds_excess_job() {
         timeout_secs: 60,
         unique_key: None,
         unique_ttl_secs: None,
-        rate_limit: Some(keel_jobs::RateLimit { capacity: 1, refill_per_sec: 0.01 }),
+        rate_limit: Some(keel_jobs::RateLimit {
+            capacity: 1,
+            refill_per_sec: 0.01,
+        }),
         retry_limit: None,
-    }).unwrap();
+    })
+    .unwrap();
     let stack = stacks.for_job("demo.rate", defs.get("demo.rate"));
-    assert_eq!(stack.before(&new_job("demo.rate")).await.unwrap(), Control::Proceed);
-    assert!(matches!(stack.before(&new_job("demo.rate")).await.unwrap(), Control::Hold(_)));
+    assert_eq!(
+        stack.before(&new_job("demo.rate")).await.unwrap(),
+        Control::Proceed
+    );
+    assert!(matches!(
+        stack.before(&new_job("demo.rate")).await.unwrap(),
+        Control::Hold(_)
+    ));
 }
 
 #[tokio::test]
@@ -626,11 +681,8 @@ async fn parity_12_tenant_job_failure_retains_claim_fence_for_store_transition()
     let mut job = new_job("demo.tenant");
     job.tenant_id = Some(TenantId::new());
     let id = store.enqueue(job).unwrap();
-    let (runner, broker) = brokered_runner(
-        store.clone(),
-        None,
-        Arc::new(keel_jobs::SystemJobAuthz),
-    );
+    let (runner, broker) =
+        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.tenant",
@@ -642,7 +694,9 @@ async fn parity_12_tenant_job_failure_retains_claim_fence_for_store_transition()
     let claimed = claim.job().clone();
     assert_eq!(claimed.tenant_id, store.get(id).unwrap().unwrap().tenant_id);
     assert!(claim.execute(&runner, handler).await.is_err());
-    let next = store.fail_claim(id, claimed.claim_generation, "w1", "tenant handler failed").unwrap();
+    let next = store
+        .fail_claim(id, claimed.claim_generation, "w1", "tenant handler failed")
+        .unwrap();
     assert_eq!(next, JobStatus::Pending);
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
@@ -653,19 +707,29 @@ fn p4_1_2_context_builder_pins_snapshot_generation_across_activation() {
     let cell = Arc::new(SnapshotCell::new(snap1).unwrap());
     let runner = JobEngineRunner::default_in_memory(Some(Arc::clone(&cell)));
     let job1 = new_job("demo.pin1");
-    let ctx1 = runner.context_for_job(&job1, OffsetDateTime::now_utc()).unwrap();
+    let ctx1 = runner
+        .context_for_job(&job1, OffsetDateTime::now_utc())
+        .unwrap();
     assert_eq!(ctx1.generation(), Generation::FIRST);
 
     let snap2 = Arc::new(RuntimeSnapshot::new(
         Generation::new(2),
-        RouteRevision { manifests_hash: "m2".repeat(32), artifact_digest: "a2".repeat(32) },
-        ConfigRevision { version: 2, hash: "c2".repeat(32) },
+        RouteRevision {
+            manifests_hash: "m2".repeat(32),
+            artifact_digest: "a2".repeat(32),
+        },
+        ConfigRevision {
+            version: 2,
+            hash: "c2".repeat(32),
+        },
         FeatureRevision(2),
         AuthorizationRevision(2),
         ModulePins::default(),
     ));
     cell.publish(snap2).unwrap();
     assert_eq!(ctx1.generation(), Generation::FIRST);
-    let ctx2 = runner.context_for_job(&new_job("demo.pin2"), OffsetDateTime::now_utc()).unwrap();
+    let ctx2 = runner
+        .context_for_job(&new_job("demo.pin2"), OffsetDateTime::now_utc())
+        .unwrap();
     assert_eq!(ctx2.generation(), Generation::new(2));
 }

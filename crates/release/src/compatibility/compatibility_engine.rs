@@ -1,6 +1,8 @@
 //! Enterprise compatibility graph and multi-dimensional contract evolution engine (P15.5).
 
-use super::schema_compatibility::{CompatibilityMode, SchemaCompatibilityChecker, SchemaDefinition};
+use super::schema_compatibility::{
+    CompatibilityMode, SchemaCompatibilityChecker, SchemaDefinition,
+};
 use super::version_matrix::VersionCompatibilityRule;
 use kernel::version::SemanticVersion;
 use serde::{Deserialize, Serialize};
@@ -9,9 +11,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CompatibilityStatus {
     /// Fully compatible across binary, API, and storage contracts.
-    FullyCompatible {
-        evidence: String,
-    },
+    FullyCompatible { evidence: String },
     /// Compatible provided an expand migration is executed prior to runtime activation.
     CompatibleWithMigration {
         migration_version: String,
@@ -95,7 +95,8 @@ impl CompatibilityEngine {
         // 3. Schema compatibility evaluation
         if let (Some(cand_s), Some(act_s)) = (candidate_schema, active_schema) {
             // Check backward compatibility
-            let is_backward_compat = SchemaCompatibilityChecker::check(act_s, cand_s, CompatibilityMode::Backward);
+            let is_backward_compat =
+                SchemaCompatibilityChecker::check(act_s, cand_s, CompatibilityMode::Backward);
             if !is_backward_compat {
                 return CompatibilityStatus::BreakingChange {
                     reason: format!(

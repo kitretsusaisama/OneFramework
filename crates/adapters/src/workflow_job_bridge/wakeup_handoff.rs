@@ -7,8 +7,8 @@
 
 use kernel::digest::content::ContentDigest;
 use platform_services::workflows::{
-    WakeupReason, WorkflowScope, WorkflowWakeup, WorkflowInstanceId,
-    WORKFLOW_DISPATCH_JOB_NAME, WORKFLOW_DISPATCH_QUEUE,
+    WakeupReason, WorkflowInstanceId, WorkflowScope, WorkflowWakeup, WORKFLOW_DISPATCH_JOB_NAME,
+    WORKFLOW_DISPATCH_QUEUE,
 };
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -87,7 +87,8 @@ impl WorkflowWakeupOutboxEvent {
 
     pub fn canonical_bytes(&self) -> Result<Vec<u8>, String> {
         self.validate()?;
-        serde_json::to_vec(self).map_err(|_| "workflow wake-up event canonicalization failed".into())
+        serde_json::to_vec(self)
+            .map_err(|_| "workflow wake-up event canonicalization failed".into())
     }
 }
 
@@ -104,7 +105,10 @@ pub struct WorkflowWakeupRepumpReport {
     pub duplicates: u64,
 }
 
-fn build_job(event: &WorkflowWakeupOutboxEvent, available_at: OffsetDateTime) -> Result<DurableJob, String> {
+fn build_job(
+    event: &WorkflowWakeupOutboxEvent,
+    available_at: OffsetDateTime,
+) -> Result<DurableJob, String> {
     let wakeup = event.wakeup()?;
     durable_job_for_workflow_wakeup_at(wakeup, available_at)
         .map_err(|_| "workflow wake-up cannot be converted to a durable job".to_string())
@@ -116,11 +120,17 @@ fn job_payload_matches(existing: &serde_json::Value, expected: &serde_json::Valu
     }
     // Compatibility with CONT-04-02 jobs produced before `available_at` became
     // the sole scheduling authority: ignore only the serialized delay field.
-    let Some(mut old) = existing.as_object().cloned() else { return false; };
-    let Some(mut new) = expected.as_object().cloned() else { return false; };
+    let Some(mut old) = existing.as_object().cloned() else {
+        return false;
+    };
+    let Some(mut new) = expected.as_object().cloned() else {
+        return false;
+    };
     if let (Some(old_wakeup), Some(new_wakeup)) = (
-        old.get_mut("wakeup").and_then(serde_json::Value::as_object_mut),
-        new.get_mut("wakeup").and_then(serde_json::Value::as_object_mut),
+        old.get_mut("wakeup")
+            .and_then(serde_json::Value::as_object_mut),
+        new.get_mut("wakeup")
+            .and_then(serde_json::Value::as_object_mut),
     ) {
         old_wakeup.insert("not_before_delay_ms".into(), serde_json::json!(0));
         new_wakeup.insert("not_before_delay_ms".into(), serde_json::json!(0));
@@ -176,9 +186,12 @@ mod postgres {
             let status: String = row.try_get("status").map_err(pg_error)?;
             let available_at: OffsetDateTime = row.try_get("available_at").map_err(pg_error)?;
             if reason != event.reason {
-                return Err("workflow outbox event does not match the durable wake-up reason".into());
+                return Err(
+                    "workflow outbox event does not match the durable wake-up reason".into(),
+                );
             }
-            let outcome = Self::handoff_locked(&mut tx, columns, &event, &status, available_at).await?;
+            let outcome =
+                Self::handoff_locked(&mut tx, columns, &event, &status, available_at).await?;
             tx.commit().await.map_err(pg_error)?;
             Ok(outcome)
         }
@@ -186,9 +199,14 @@ mod postgres {
         /// Re-pump every pending wake-up in a bounded, locked batch. Future
         /// wake-ups are also handed off now; their exact `available_at` is copied
         /// to `jobs_queue`, so no work can run before its persisted due time.
-        pub async fn repump_pending(&self, limit: u16) -> Result<WorkflowWakeupRepumpReport, String> {
+        pub async fn repump_pending(
+            &self,
+            limit: u16,
+        ) -> Result<WorkflowWakeupRepumpReport, String> {
             if limit == 0 || limit > MAX_REPUMP_BATCH {
-                return Err(format!("re-pump limit must be between 1 and {MAX_REPUMP_BATCH}"));
+                return Err(format!(
+                    "re-pump limit must be between 1 and {MAX_REPUMP_BATCH}"
+                ));
             }
             let mut tx = self.pool.begin().await.map_err(pg_error)?;
             let rows = match self.access_scope {
@@ -223,15 +241,26 @@ mod postgres {
             Ok(report)
         }
 
-        fn authorize(&self, event: &WorkflowWakeupOutboxEvent) -> Result<WorkflowScopeColumns, String> {
+        fn authorize(
+            &self,
+            event: &WorkflowWakeupOutboxEvent,
+        ) -> Result<WorkflowScopeColumns, String> {
             let scope = event.scope()?;
-            self.access_scope.authorize(&scope).map_err(|_| "workflow wake-up is outside adapter scope".into())
+            self.access_scope
+                .authorize(&scope)
+                .map_err(|_| "workflow wake-up is outside adapter scope".into())
         }
 
-        async fn set_tenant_context(tx: &mut Transaction<'_, Postgres>, tenant: Option<Uuid>) -> Result<(), String> {
+        async fn set_tenant_context(
+            tx: &mut Transaction<'_, Postgres>,
+            tenant: Option<Uuid>,
+        ) -> Result<(), String> {
             if let Some(tenant) = tenant {
                 let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id',$1,true)")
-                    .bind(tenant.to_string()).fetch_one(&mut **tx).await.map_err(pg_error)?;
+                    .bind(tenant.to_string())
+                    .fetch_one(&mut **tx)
+                    .await
+                    .map_err(pg_error)?;
             }
             Ok(())
         }
@@ -244,7 +273,9 @@ mod postgres {
             available_at: OffsetDateTime,
         ) -> Result<WorkflowWakeupHandoffOutcome, String> {
             if !matches!(wakeup_status, "pending" | "consumed") {
-                return Err(format!("workflow wake-up is in non-handoff state '{wakeup_status}'"));
+                return Err(format!(
+                    "workflow wake-up is in non-handoff state '{wakeup_status}'"
+                ));
             }
             let canonical = event.canonical_bytes()?;
             let digest = ContentDigest::of_bytes(&canonical);
@@ -271,13 +302,20 @@ mod postgres {
                 let inbox = sqlx::query(
                     "SELECT payload_digest,status FROM platform_inbox
                      WHERE tenant_scope_id=$1 AND consumer_id=$2 AND event_id=$3 FOR UPDATE",
-                ).bind(columns.tenant_scope_id).bind(WORKFLOW_WAKEUP_CONSUMER_ID).bind(event.event_id)
-                 .fetch_optional(&mut **tx).await.map_err(pg_error)?
-                 .ok_or_else(|| "workflow inbox duplicate row disappeared".to_string())?;
+                )
+                .bind(columns.tenant_scope_id)
+                .bind(WORKFLOW_WAKEUP_CONSUMER_ID)
+                .bind(event.event_id)
+                .fetch_optional(&mut **tx)
+                .await
+                .map_err(pg_error)?
+                .ok_or_else(|| "workflow inbox duplicate row disappeared".to_string())?;
                 let recorded: Vec<u8> = inbox.try_get("payload_digest").map_err(pg_error)?;
                 let status: String = inbox.try_get("status").map_err(pg_error)?;
                 if recorded.as_slice() != digest.as_bytes().as_slice() {
-                    return Err("workflow inbox event identity was reused with a different payload".into());
+                    return Err(
+                        "workflow inbox event identity was reused with a different payload".into(),
+                    );
                 }
                 if status != "processed" {
                     return Err("workflow inbox contains a non-terminal marker".into());
@@ -291,24 +329,32 @@ mod postgres {
                      WHERE scope_kind=$1 AND tenant_scope_id=$2 AND event_id=$3 AND status='pending'",
                 ).bind(columns.kind).bind(columns.tenant_scope_id).bind(event.event_id)
                  .execute(&mut **tx).await.map_err(pg_error)?.rows_affected();
-                if changed != 1 { return Err("workflow wake-up consumption lost its row lock".into()); }
+                if changed != 1 {
+                    return Err("workflow wake-up consumption lost its row lock".into());
+                }
             }
             if inserted {
-                let response = serde_json::json!({"job_id": job.id, "available_at": job.available_at});
+                let response =
+                    serde_json::json!({"job_id": job.id, "available_at": job.available_at});
                 let changed = sqlx::query(
                     "UPDATE platform_inbox SET status='processed',response_payload=$1,
                        processed_at_epoch_ms=floor(extract(epoch FROM clock_timestamp())*1000)::bigint
                      WHERE tenant_scope_id=$2 AND consumer_id=$3 AND event_id=$4 AND status='processing'",
                 ).bind(response).bind(columns.tenant_scope_id).bind(WORKFLOW_WAKEUP_CONSUMER_ID).bind(event.event_id)
                  .execute(&mut **tx).await.map_err(pg_error)?.rows_affected();
-                if changed != 1 { return Err("workflow inbox finalization did not affect exactly one row".into()); }
+                if changed != 1 {
+                    return Err("workflow inbox finalization did not affect exactly one row".into());
+                }
                 Ok(WorkflowWakeupHandoffOutcome::Enqueued)
             } else {
                 Ok(WorkflowWakeupHandoffOutcome::SkippedDuplicate)
             }
         }
 
-        async fn insert_or_verify_job(tx: &mut Transaction<'_, Postgres>, job: &DurableJob) -> Result<(), String> {
+        async fn insert_or_verify_job(
+            tx: &mut Transaction<'_, Postgres>,
+            job: &DurableJob,
+        ) -> Result<(), String> {
             let tenant_id = job.tenant_id.map(|tenant| *tenant.as_uuid());
             let payload = job.payload.clone();
             sqlx::query(
@@ -323,12 +369,19 @@ mod postgres {
             Self::verify_existing_job(tx, job).await
         }
 
-        async fn verify_existing_job(tx: &mut Transaction<'_, Postgres>, job: &DurableJob) -> Result<(), String> {
+        async fn verify_existing_job(
+            tx: &mut Transaction<'_, Postgres>,
+            job: &DurableJob,
+        ) -> Result<(), String> {
             let row = sqlx::query(
                 "SELECT execution_id,name,payload,queue,tenant_id,schema_version,available_at
                  FROM jobs_queue WHERE id=$1 FOR UPDATE",
-            ).bind(job.id).fetch_optional(&mut **tx).await.map_err(pg_error)?
-             .ok_or_else(|| "durable workflow job is missing after handoff".to_string())?;
+            )
+            .bind(job.id)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(pg_error)?
+            .ok_or_else(|| "durable workflow job is missing after handoff".to_string())?;
             let execution: Uuid = row.try_get("execution_id").map_err(pg_error)?;
             let name: String = row.try_get("name").map_err(pg_error)?;
             let payload: serde_json::Value = row.try_get("payload").map_err(pg_error)?;
@@ -336,9 +389,13 @@ mod postgres {
             let tenant: Option<Uuid> = row.try_get("tenant_id").map_err(pg_error)?;
             let schema: Option<i32> = row.try_get("schema_version").map_err(pg_error)?;
             let due: OffsetDateTime = row.try_get("available_at").map_err(pg_error)?;
-            if execution != *job.execution_id.as_uuid() || name != WORKFLOW_DISPATCH_JOB_NAME
-                || queue != WORKFLOW_DISPATCH_QUEUE || tenant != job.tenant_id.map(|t| *t.as_uuid())
-                || schema.unwrap_or(1) != 1 || !job_payload_matches(&payload, &job.payload) || due != job.available_at
+            if execution != *job.execution_id.as_uuid()
+                || name != WORKFLOW_DISPATCH_JOB_NAME
+                || queue != WORKFLOW_DISPATCH_QUEUE
+                || tenant != job.tenant_id.map(|t| *t.as_uuid())
+                || schema.unwrap_or(1) != 1
+                || !job_payload_matches(&payload, &job.payload)
+                || due != job.available_at
             {
                 return Err("workflow job deterministic identity is already bound to different content or schedule".into());
             }
@@ -403,15 +460,25 @@ mod mysql {
             let reason: String = row.try_get("reason").map_err(my_error)?;
             let status: String = row.try_get("status").map_err(my_error)?;
             let available_at: OffsetDateTime = row.try_get("available_at").map_err(my_error)?;
-            if reason != event.reason { return Err("workflow outbox event does not match the durable wake-up reason".into()); }
-            let outcome = Self::handoff_locked(&mut tx, columns, &event, &status, available_at).await?;
+            if reason != event.reason {
+                return Err(
+                    "workflow outbox event does not match the durable wake-up reason".into(),
+                );
+            }
+            let outcome =
+                Self::handoff_locked(&mut tx, columns, &event, &status, available_at).await?;
             tx.commit().await.map_err(my_error)?;
             Ok(outcome)
         }
 
-        pub async fn repump_pending(&self, limit: u16) -> Result<WorkflowWakeupRepumpReport, String> {
+        pub async fn repump_pending(
+            &self,
+            limit: u16,
+        ) -> Result<WorkflowWakeupRepumpReport, String> {
             if limit == 0 || limit > MAX_REPUMP_BATCH {
-                return Err(format!("re-pump limit must be between 1 and {MAX_REPUMP_BATCH}"));
+                return Err(format!(
+                    "re-pump limit must be between 1 and {MAX_REPUMP_BATCH}"
+                ));
             }
             let mut tx = self.pool.begin().await.map_err(my_error)?;
             let rows = match self.access_scope {
@@ -443,16 +510,26 @@ mod mysql {
             Ok(report)
         }
 
-        fn authorize(&self, event: &WorkflowWakeupOutboxEvent) -> Result<WorkflowScopeColumns, String> {
-            self.access_scope.authorize(&event.scope()?).map_err(|_| "workflow wake-up is outside adapter scope".into())
+        fn authorize(
+            &self,
+            event: &WorkflowWakeupOutboxEvent,
+        ) -> Result<WorkflowScopeColumns, String> {
+            self.access_scope
+                .authorize(&event.scope()?)
+                .map_err(|_| "workflow wake-up is outside adapter scope".into())
         }
 
         async fn handoff_locked(
-            tx: &mut Transaction<'_, MySql>, columns: WorkflowScopeColumns,
-            event: &WorkflowWakeupOutboxEvent, wakeup_status: &str, available_at: OffsetDateTime,
+            tx: &mut Transaction<'_, MySql>,
+            columns: WorkflowScopeColumns,
+            event: &WorkflowWakeupOutboxEvent,
+            wakeup_status: &str,
+            available_at: OffsetDateTime,
         ) -> Result<WorkflowWakeupHandoffOutcome, String> {
             if !matches!(wakeup_status, "pending" | "consumed") {
-                return Err(format!("workflow wake-up is in non-handoff state '{wakeup_status}'"));
+                return Err(format!(
+                    "workflow wake-up is in non-handoff state '{wakeup_status}'"
+                ));
             }
             let digest = ContentDigest::of_bytes(&event.canonical_bytes()?);
             let inserted = match sqlx::query(
@@ -470,28 +547,50 @@ mod mysql {
 
             let job = build_job(event, available_at)?;
             if inserted {
-                if wakeup_status == "pending" { Self::insert_or_verify_job(tx, &job).await?; }
-                else { Self::verify_existing_job(tx, &job).await?; }
+                if wakeup_status == "pending" {
+                    Self::insert_or_verify_job(tx, &job).await?;
+                } else {
+                    Self::verify_existing_job(tx, &job).await?;
+                }
             } else {
                 let inbox = sqlx::query(
                     "SELECT payload_digest,status FROM platform_inbox
                      WHERE tenant_scope_id=? AND consumer_id=? AND event_id=? FOR UPDATE",
-                ).bind(columns.tenant_scope_id).bind(WORKFLOW_WAKEUP_CONSUMER_ID).bind(event.event_id)
-                 .fetch_optional(&mut **tx).await.map_err(my_error)?
-                 .ok_or_else(|| "workflow inbox duplicate row disappeared".to_string())?;
+                )
+                .bind(columns.tenant_scope_id)
+                .bind(WORKFLOW_WAKEUP_CONSUMER_ID)
+                .bind(event.event_id)
+                .fetch_optional(&mut **tx)
+                .await
+                .map_err(my_error)?
+                .ok_or_else(|| "workflow inbox duplicate row disappeared".to_string())?;
                 let recorded: Vec<u8> = inbox.try_get("payload_digest").map_err(my_error)?;
                 let status: String = inbox.try_get("status").map_err(my_error)?;
-                if recorded.as_slice() != digest.as_bytes().as_slice() { return Err("workflow inbox event identity was reused with a different payload".into()); }
-                if status != "processed" { return Err("workflow inbox contains a non-terminal marker".into()); }
+                if recorded.as_slice() != digest.as_bytes().as_slice() {
+                    return Err(
+                        "workflow inbox event identity was reused with a different payload".into(),
+                    );
+                }
+                if status != "processed" {
+                    return Err("workflow inbox contains a non-terminal marker".into());
+                }
                 Self::verify_existing_job(tx, &job).await?;
             }
             if wakeup_status == "pending" {
                 let changed = sqlx::query(
                     "UPDATE platform_workflow_wakeups SET status='consumed'
                      WHERE scope_kind=? AND tenant_scope_id=? AND event_id=? AND status='pending'",
-                ).bind(columns.kind).bind(columns.tenant_scope_id).bind(event.event_id)
-                 .execute(&mut **tx).await.map_err(my_error)?.rows_affected();
-                if changed != 1 { return Err("workflow wake-up consumption lost its row lock".into()); }
+                )
+                .bind(columns.kind)
+                .bind(columns.tenant_scope_id)
+                .bind(event.event_id)
+                .execute(&mut **tx)
+                .await
+                .map_err(my_error)?
+                .rows_affected();
+                if changed != 1 {
+                    return Err("workflow wake-up consumption lost its row lock".into());
+                }
             }
             if inserted {
                 let response = serde_json::json!({"job_id":job.id,"available_at":job.available_at});
@@ -501,12 +600,19 @@ mod mysql {
                      WHERE tenant_scope_id=? AND consumer_id=? AND event_id=? AND status='processing'",
                 ).bind(response).bind(columns.tenant_scope_id).bind(WORKFLOW_WAKEUP_CONSUMER_ID).bind(event.event_id)
                  .execute(&mut **tx).await.map_err(my_error)?.rows_affected();
-                if changed != 1 { return Err("workflow inbox finalization did not affect exactly one row".into()); }
+                if changed != 1 {
+                    return Err("workflow inbox finalization did not affect exactly one row".into());
+                }
                 Ok(WorkflowWakeupHandoffOutcome::Enqueued)
-            } else { Ok(WorkflowWakeupHandoffOutcome::SkippedDuplicate) }
+            } else {
+                Ok(WorkflowWakeupHandoffOutcome::SkippedDuplicate)
+            }
         }
 
-        async fn insert_or_verify_job(tx: &mut Transaction<'_, MySql>, job: &DurableJob) -> Result<(), String> {
+        async fn insert_or_verify_job(
+            tx: &mut Transaction<'_, MySql>,
+            job: &DurableJob,
+        ) -> Result<(), String> {
             let tenant_id = job.tenant_id.map(|tenant| *tenant.as_uuid());
             let result = sqlx::query(
                 "INSERT INTO jobs_queue
@@ -524,12 +630,19 @@ mod mysql {
             Self::verify_existing_job(tx, job).await
         }
 
-        async fn verify_existing_job(tx: &mut Transaction<'_, MySql>, job: &DurableJob) -> Result<(), String> {
+        async fn verify_existing_job(
+            tx: &mut Transaction<'_, MySql>,
+            job: &DurableJob,
+        ) -> Result<(), String> {
             let row = sqlx::query(
                 "SELECT execution_id,name,payload,queue,tenant_id,schema_version,available_at
                  FROM jobs_queue WHERE id=? FOR UPDATE",
-            ).bind(job.id).fetch_optional(&mut **tx).await.map_err(my_error)?
-             .ok_or_else(|| "durable workflow job is missing after handoff".to_string())?;
+            )
+            .bind(job.id)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(my_error)?
+            .ok_or_else(|| "durable workflow job is missing after handoff".to_string())?;
             let execution: Uuid = row.try_get("execution_id").map_err(my_error)?;
             let name: String = row.try_get("name").map_err(my_error)?;
             let payload: serde_json::Value = row.try_get("payload").map_err(my_error)?;
@@ -537,15 +650,23 @@ mod mysql {
             let tenant: Option<Uuid> = row.try_get("tenant_id").map_err(my_error)?;
             let schema: Option<i32> = row.try_get("schema_version").map_err(my_error)?;
             let due: OffsetDateTime = row.try_get("available_at").map_err(my_error)?;
-            if execution != *job.execution_id.as_uuid() || name != WORKFLOW_DISPATCH_JOB_NAME
-                || queue != WORKFLOW_DISPATCH_QUEUE || tenant != job.tenant_id.map(|t| *t.as_uuid())
-                || schema.unwrap_or(1) != 1 || !job_payload_matches(&payload, &job.payload) || due != job.available_at
-            { return Err("workflow job deterministic identity is already bound to different content or schedule".into()); }
+            if execution != *job.execution_id.as_uuid()
+                || name != WORKFLOW_DISPATCH_JOB_NAME
+                || queue != WORKFLOW_DISPATCH_QUEUE
+                || tenant != job.tenant_id.map(|t| *t.as_uuid())
+                || schema.unwrap_or(1) != 1
+                || !job_payload_matches(&payload, &job.payload)
+                || due != job.available_at
+            {
+                return Err("workflow job deterministic identity is already bound to different content or schedule".into());
+            }
             Ok(())
         }
     }
 
-    fn event_from_mysql_row(row: &sqlx::mysql::MySqlRow) -> Result<WorkflowWakeupOutboxEvent, String> {
+    fn event_from_mysql_row(
+        row: &sqlx::mysql::MySqlRow,
+    ) -> Result<WorkflowWakeupOutboxEvent, String> {
         let event = WorkflowWakeupOutboxEvent {
             schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(),
             event_id: row.try_get("event_id").map_err(my_error)?,
@@ -565,10 +686,10 @@ mod mysql {
     pub use MySqlWorkflowWakeupHandoff as Adapter;
 }
 
-#[cfg(feature = "postgres")]
-pub use postgres::Adapter as PgWorkflowWakeupHandoff;
 #[cfg(feature = "mysql")]
 pub use mysql::Adapter as MySqlWorkflowWakeupHandoff;
+#[cfg(feature = "postgres")]
+pub use postgres::Adapter as PgWorkflowWakeupHandoff;
 
 #[cfg(test)]
 mod tests {
@@ -597,41 +718,67 @@ mod tests {
     #[test]
     fn canonical_event_round_trip_uses_same_digest() {
         let event = WorkflowWakeupOutboxEvent {
-            schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(), event_id: Uuid::now_v7(),
-            scope_kind: "P".into(), tenant_id: None, instance_id: Uuid::now_v7(),
+            schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(),
+            event_id: Uuid::now_v7(),
+            scope_kind: "P".into(),
+            tenant_id: None,
+            instance_id: Uuid::now_v7(),
             reason: "workflow.step.ready".into(),
         };
         let first = event.canonical_bytes().unwrap();
         let decoded = WorkflowWakeupOutboxEvent::parse(&first).unwrap();
-        assert_eq!(digest_bytes(&event).unwrap(), digest_bytes(&decoded).unwrap());
+        assert_eq!(
+            digest_bytes(&event).unwrap(),
+            digest_bytes(&decoded).unwrap()
+        );
         assert_eq!(decoded.scope().unwrap(), WorkflowScope::Platform);
-        assert_ne!(event.scope().unwrap(), WorkflowScope::Tenant(TenantId(Uuid::now_v7())));
+        assert_ne!(
+            event.scope().unwrap(),
+            WorkflowScope::Tenant(TenantId(Uuid::now_v7()))
+        );
     }
 
     #[test]
     fn strict_event_parser_rejects_unknown_fields_and_oversized_payloads() {
         let event = WorkflowWakeupOutboxEvent {
-            schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(), event_id: Uuid::now_v7(),
-            scope_kind: "P".into(), tenant_id: None, instance_id: Uuid::now_v7(),
+            schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(),
+            event_id: Uuid::now_v7(),
+            scope_kind: "P".into(),
+            tenant_id: None,
+            instance_id: Uuid::now_v7(),
             reason: "workflow.step.ready".into(),
         };
         let mut value = serde_json::to_value(&event).unwrap();
-        value.as_object_mut().unwrap().insert("unexpected".into(), serde_json::json!(true));
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("unexpected".into(), serde_json::json!(true));
         let unknown = serde_json::to_vec(&value).unwrap();
         assert!(WorkflowWakeupOutboxEvent::parse(&unknown).is_err());
-        assert!(WorkflowWakeupOutboxEvent::parse(&vec![b' '; MAX_WORKFLOW_WAKEUP_EVENT_BYTES + 1]).is_err());
+        assert!(
+            WorkflowWakeupOutboxEvent::parse(&vec![b' '; MAX_WORKFLOW_WAKEUP_EVENT_BYTES + 1])
+                .is_err()
+        );
     }
 
     #[test]
     fn repump_job_preserves_database_due_time_without_reapplying_delay() {
         let event = WorkflowWakeupOutboxEvent {
-            schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(), event_id: Uuid::now_v7(),
-            scope_kind: "P".into(), tenant_id: None, instance_id: Uuid::now_v7(),
+            schema: WORKFLOW_WAKEUP_OUTBOX_SCHEMA.into(),
+            event_id: Uuid::now_v7(),
+            scope_kind: "P".into(),
+            tenant_id: None,
+            instance_id: Uuid::now_v7(),
             reason: "workflow.step.ready".into(),
         };
         let due = OffsetDateTime::now_utc() + time::Duration::hours(3);
         let job = build_job(&event, due).unwrap();
         assert_eq!(job.available_at, due);
-        assert_eq!(job.payload.pointer("/wakeup/not_before_delay_ms").and_then(serde_json::Value::as_u64), Some(0));
+        assert_eq!(
+            job.payload
+                .pointer("/wakeup/not_before_delay_ms")
+                .and_then(serde_json::Value::as_u64),
+            Some(0)
+        );
     }
 }

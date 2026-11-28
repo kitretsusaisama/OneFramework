@@ -39,9 +39,7 @@ fn classify(args: &[String]) -> ExitCode {
         .map(PathBuf::from)
         .collect();
     if paths.is_empty() {
-        eprintln!(
-            "usage: cargo xtask delta classify [--expect-zero-rebuild] <path>..."
-        );
+        eprintln!("usage: cargo xtask delta classify [--expect-zero-rebuild] <path>...");
         return ExitCode::FAILURE;
     }
 
@@ -221,7 +219,8 @@ fn collect_package_files(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), Str
     let entries = fs::read_dir(dir)
         .map_err(|e| format!("cannot enumerate package directory {}: {e}", dir.display()))?;
     for entry in entries {
-        let entry = entry.map_err(|e| format!("cannot read directory entry in {}: {e}", dir.display()))?;
+        let entry =
+            entry.map_err(|e| format!("cannot read directory entry in {}: {e}", dir.display()))?;
         let path = entry.path();
         let file_type = entry
             .file_type()
@@ -278,8 +277,12 @@ fn collect_global_build_inputs(root: &Path) -> Result<Vec<(String, Vec<u8>)>, St
 
     let mut inputs = Vec::new();
     for path in paths {
-        let bytes = fs::read(&path)
-            .map_err(|error| format!("cannot read global Cargo/toolchain input {}: {error}", path.display()))?;
+        let bytes = fs::read(&path).map_err(|error| {
+            format!(
+                "cannot read global Cargo/toolchain input {}: {error}",
+                path.display()
+            )
+        })?;
         let label = path
             .strip_prefix(root)
             .map(|relative| relative.to_string_lossy().replace('\\', "/"))
@@ -307,9 +310,18 @@ fn toolchain_environment_inputs() -> Result<Vec<(String, Vec<u8>)>, String> {
         let output = Command::new(&program)
             .args(&args)
             .output()
-            .map_err(|error| format!("cannot inspect {} version: {error}", PathBuf::from(&program).display()))?;
+            .map_err(|error| {
+                format!(
+                    "cannot inspect {} version: {error}",
+                    PathBuf::from(&program).display()
+                )
+            })?;
         if !output.status.success() {
-            return Err(format!("{} version command failed with {}", PathBuf::from(&program).display(), output.status));
+            return Err(format!(
+                "{} version command failed with {}",
+                PathBuf::from(&program).display(),
+                output.status
+            ));
         }
         inputs.push((label.to_string(), output.stdout));
     }
@@ -334,12 +346,17 @@ fn toolchain_environment_inputs() -> Result<Vec<(String, Vec<u8>)>, String> {
     for (key, value) in environment {
         hash_field(&mut env_hasher, key.as_bytes(), value.as_bytes());
     }
-    inputs.push(("process-environment-sha256".to_string(), env_hasher.finalize().to_vec()));
+    inputs.push((
+        "process-environment-sha256".to_string(),
+        env_hasher.finalize().to_vec(),
+    ));
     Ok(inputs)
 }
 
 fn package_has_build_script(package_dir: &Path, manifest: &toml::Value) -> bool {
-    let build_setting = manifest.get("package").and_then(|package| package.get("build"));
+    let build_setting = manifest
+        .get("package")
+        .and_then(|package| package.get("build"));
     match build_setting {
         // Cargo explicitly disables build-script execution.
         Some(toml::Value::Boolean(false)) => false,
@@ -363,7 +380,11 @@ fn package_fingerprint(
     files.sort();
 
     let mut hasher = Sha256::new();
-    hash_field(&mut hasher, b"compile-graph-schema", &COMPILE_GRAPH_SCHEMA_VERSION.to_be_bytes());
+    hash_field(
+        &mut hasher,
+        b"compile-graph-schema",
+        &COMPILE_GRAPH_SCHEMA_VERSION.to_be_bytes(),
+    );
     let mut opaque = package_has_build_script(package_dir, manifest);
 
     for (label, bytes) in global_inputs {
@@ -384,9 +405,16 @@ fn package_fingerprint(
             // These compile-time inputs may resolve outside the package file set
             // or depend on process environment. Until they are explicitly
             // modelled, a changed package using them forces a workspace build.
-            if ["include!", "include_str!", "include_bytes!", "env!", "option_env!", "OUT_DIR"]
-                .iter()
-                .any(|needle| source.contains(needle))
+            if [
+                "include!",
+                "include_str!",
+                "include_bytes!",
+                "env!",
+                "option_env!",
+                "OUT_DIR",
+            ]
+            .iter()
+            .any(|needle| source.contains(needle))
             {
                 opaque = true;
             }
@@ -397,14 +425,24 @@ fn package_fingerprint(
     // environment/files. Hashing build.rs is necessary, but not sufficient to
     // model its full input surface; keep it opaque until a declared-input model
     // exists.
-    if manifest.get("package").and_then(|p| p.get("links")).is_some()
-        || manifest.get("lib").and_then(|lib| lib.get("proc-macro")).and_then(toml::Value::as_bool) == Some(true)
+    if manifest
+        .get("package")
+        .and_then(|p| p.get("links"))
+        .is_some()
+        || manifest
+            .get("lib")
+            .and_then(|lib| lib.get("proc-macro"))
+            .and_then(toml::Value::as_bool)
+            == Some(true)
     {
         opaque = true;
     }
 
     let digest = hasher.finalize();
-    let digest = digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let digest = digest
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     Ok((format!("sha256:{digest}"), opaque))
 }
 
@@ -475,8 +513,12 @@ pub fn build_workspace_compile_graph(root: &Path) -> Result<CompileGraph, String
     let mut global_inputs = Vec::new();
     for relative in ["Cargo.toml", "Cargo.lock"] {
         let path = root.join(relative);
-        let bytes = fs::read(&path)
-            .map_err(|e| format!("cannot read required workspace compile input {}: {e}", path.display()))?;
+        let bytes = fs::read(&path).map_err(|e| {
+            format!(
+                "cannot read required workspace compile input {}: {e}",
+                path.display()
+            )
+        })?;
         global_inputs.push((relative.to_string(), bytes));
     }
     global_inputs.extend(collect_global_build_inputs(&root)?);
@@ -484,35 +526,52 @@ pub fn build_workspace_compile_graph(root: &Path) -> Result<CompileGraph, String
     // Cargo patch/replace sources can live outside workspace.members. Until
     // their resolved source trees are independently fingerprinted, the graph
     // is opaque rather than claiming a no-op when patched code changes.
-    let has_untracked_workspace_override = parsed.get("patch").is_some() || parsed.get("replace").is_some();
+    let has_untracked_workspace_override =
+        parsed.get("patch").is_some() || parsed.get("replace").is_some();
 
     let mut packages_by_path = HashMap::<PathBuf, String>::new();
     let mut package_data = Vec::<(String, PathBuf, toml::Value)>::new();
     for member in members {
-        let rel = member.as_str().ok_or_else(|| "workspace member path is not a string".to_string())?;
+        let rel = member
+            .as_str()
+            .ok_or_else(|| "workspace member path is not a string".to_string())?;
         if rel.contains('*') || rel.contains('?') {
-            return Err(format!("workspace member glob `{rel}` is unsupported by the explicit compile graph"));
+            return Err(format!(
+                "workspace member glob `{rel}` is unsupported by the explicit compile graph"
+            ));
         }
         let member_dir = root.join(rel);
         let canonical_dir = member_dir
             .canonicalize()
             .map_err(|e| format!("workspace member `{rel}` is missing or unreadable: {e}"))?;
         if !canonical_dir.starts_with(&root) {
-            return Err(format!("workspace member `{rel}` escapes the workspace root"));
+            return Err(format!(
+                "workspace member `{rel}` escapes the workspace root"
+            ));
         }
         let manifest_path = canonical_dir.join("Cargo.toml");
-        let member_raw = fs::read_to_string(&manifest_path)
-            .map_err(|e| format!("cannot read workspace member manifest {}: {e}", manifest_path.display()))?;
-        let member_manifest: toml::Value = member_raw
-            .parse()
-            .map_err(|e| format!("cannot parse workspace member manifest {}: {e}", manifest_path.display()))?;
+        let member_raw = fs::read_to_string(&manifest_path).map_err(|e| {
+            format!(
+                "cannot read workspace member manifest {}: {e}",
+                manifest_path.display()
+            )
+        })?;
+        let member_manifest: toml::Value = member_raw.parse().map_err(|e| {
+            format!(
+                "cannot parse workspace member manifest {}: {e}",
+                manifest_path.display()
+            )
+        })?;
         let name = member_manifest
             .get("package")
             .and_then(|p| p.get("name"))
             .and_then(toml::Value::as_str)
             .ok_or_else(|| format!("workspace member `{rel}` has no [package].name"))?
             .to_string();
-        if packages_by_path.insert(canonical_dir.clone(), name.clone()).is_some() {
+        if packages_by_path
+            .insert(canonical_dir.clone(), name.clone())
+            .is_some()
+        {
             return Err(format!("workspace contains duplicate member path `{rel}`"));
         }
         package_data.push((name, canonical_dir, member_manifest));
@@ -523,16 +582,15 @@ pub fn build_workspace_compile_graph(root: &Path) -> Result<CompileGraph, String
         let relative_package = package_dir
             .strip_prefix(&root)
             .map_err(|_| format!("package {} escapes workspace root", package_dir.display()))?;
-        let (src_digest, mut opaque) = package_fingerprint(
-            &root,
-            &package_dir,
-            &global_inputs,
-            &member_manifest,
-        )?;
+        let (src_digest, mut opaque) =
+            package_fingerprint(&root, &package_dir, &global_inputs, &member_manifest)?;
         opaque |= has_untracked_workspace_override;
 
         let mut features = Vec::new();
-        if let Some(table) = member_manifest.get("features").and_then(toml::Value::as_table) {
+        if let Some(table) = member_manifest
+            .get("features")
+            .and_then(toml::Value::as_table)
+        {
             features.extend(table.keys().cloned());
             features.sort();
         }
@@ -542,24 +600,38 @@ pub fn build_workspace_compile_graph(root: &Path) -> Result<CompileGraph, String
         dependency_tables(&member_manifest, &mut tables);
         for table in tables {
             for (alias, spec) in table {
-                let Some((path_spec, inherited_from_workspace)) = dependency_path_spec(alias, spec, workspace_dependencies)? else {
+                let Some((path_spec, inherited_from_workspace)) =
+                    dependency_path_spec(alias, spec, workspace_dependencies)?
+                else {
                     continue;
                 };
                 let Some(path_value) = path_spec.get("path").and_then(toml::Value::as_str) else {
                     // Inherited crates.io dependency: not a workspace package edge.
                     continue;
                 };
-                let dependency_base = if inherited_from_workspace { &root } else { &package_dir };
-                let dependency_dir = dependency_base
-                    .join(path_value)
-                    .canonicalize()
-                    .map_err(|e| format!("local path dependency `{alias}` from `{}` is missing: {e}", relative_package.display()))?;
+                let dependency_base = if inherited_from_workspace {
+                    &root
+                } else {
+                    &package_dir
+                };
+                let dependency_dir =
+                    dependency_base
+                        .join(path_value)
+                        .canonicalize()
+                        .map_err(|e| {
+                            format!(
+                                "local path dependency `{alias}` from `{}` is missing: {e}",
+                                relative_package.display()
+                            )
+                        })?;
                 if !dependency_dir.starts_with(&root) {
                     opaque = true;
                     continue;
                 }
                 if let Some(package_name) = packages_by_path.get(&dependency_dir) {
-                    if let Some(expected_name) = path_spec.get("package").and_then(toml::Value::as_str) {
+                    if let Some(expected_name) =
+                        path_spec.get("package").and_then(toml::Value::as_str)
+                    {
                         if expected_name != package_name {
                             return Err(format!(
                                 "dependency alias `{alias}` expects package `{expected_name}` but path resolves to `{package_name}`"
@@ -593,11 +665,16 @@ pub fn build_workspace_compile_graph(root: &Path) -> Result<CompileGraph, String
     // this graph must be closed enough to reason about local reverse dependencies.
     for (key, node) in &nodes {
         if key != &node.crate_name {
-            return Err(format!("compile graph key `{key}` does not match package `{}`", node.crate_name));
+            return Err(format!(
+                "compile graph key `{key}` does not match package `{}`",
+                node.crate_name
+            ));
         }
         for dependency in &node.dependencies {
             if !nodes.contains_key(dependency) {
-                return Err(format!("package `{key}` references missing workspace dependency `{dependency}`"));
+                return Err(format!(
+                    "package `{key}` references missing workspace dependency `{dependency}`"
+                ));
             }
         }
     }
@@ -615,15 +692,29 @@ fn append_rustc_counter_record(log_path: &Path, crate_name: &str) -> Result<(), 
         .append(true)
         .read(true)
         .open(log_path)
-        .map_err(|error| format!("cannot open invocation ledger {}: {error}", log_path.display()))?;
+        .map_err(|error| {
+            format!(
+                "cannot open invocation ledger {}: {error}",
+                log_path.display()
+            )
+        })?;
     // Cargo can launch many rustc wrappers concurrently. Serialize the complete
     // NDJSON record on the ledger inode so two partial writes can never interleave
     // into one malformed line. The OS releases this lock if a wrapper crashes.
-    file.lock()
-        .map_err(|error| format!("cannot lock invocation ledger {}: {error}", log_path.display()))?;
+    file.lock().map_err(|error| {
+        format!(
+            "cannot lock invocation ledger {}: {error}",
+            log_path.display()
+        )
+    })?;
     file.write_all(record.as_bytes())
         .and_then(|_| file.sync_data())
-        .map_err(|error| format!("cannot durably record compiler invocation in {}: {error}", log_path.display()))?;
+        .map_err(|error| {
+            format!(
+                "cannot durably record compiler invocation in {}: {error}",
+                log_path.display()
+            )
+        })?;
     Ok(())
 }
 
@@ -645,11 +736,17 @@ pub fn run_rustc_counter(args: &[String]) -> ExitCode {
             let record: serde_json::Value = match serde_json::from_str(line) {
                 Ok(value) => value,
                 Err(error) => {
-                    eprintln!("rustc-counter: malformed ledger record at line {}: {error}", index + 1);
+                    eprintln!(
+                        "rustc-counter: malformed ledger record at line {}: {error}",
+                        index + 1
+                    );
                     return ExitCode::FAILURE;
                 }
             };
-            if record.get("crate").and_then(serde_json::Value::as_str).is_none()
+            if record
+                .get("crate")
+                .and_then(serde_json::Value::as_str)
+                .is_none()
                 || record.get("rustc").and_then(serde_json::Value::as_u64) != Some(1)
             {
                 eprintln!("rustc-counter: invalid ledger record at line {}", index + 1);
@@ -707,7 +804,10 @@ mod tests {
 
     #[test]
     fn concurrent_rustc_wrapper_records_remain_complete_and_distinct() {
-        let log = std::env::temp_dir().join(format!("kelson-rustc-counter-{}.ndjson", std::process::id()));
+        let log = std::env::temp_dir().join(format!(
+            "kelson-rustc-counter-{}.ndjson",
+            std::process::id()
+        ));
         let _ = fs::remove_file(&log);
         let workers: Vec<_> = (0..64usize)
             .map(|index| {
@@ -741,9 +841,14 @@ mod tests {
         let root = std::env::temp_dir().join(format!("kelson-build-script-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
-        let custom: toml::Value = "[package]\nname = \"fixture\"\nbuild = \"tools/build-entry.rs\"\n".parse().unwrap();
+        let custom: toml::Value =
+            "[package]\nname = \"fixture\"\nbuild = \"tools/build-entry.rs\"\n"
+                .parse()
+                .unwrap();
         assert!(package_has_build_script(&root, &custom));
-        let disabled: toml::Value = "[package]\nname = \"fixture\"\nbuild = false\n".parse().unwrap();
+        let disabled: toml::Value = "[package]\nname = \"fixture\"\nbuild = false\n"
+            .parse()
+            .unwrap();
         assert!(!package_has_build_script(&root, &disabled));
         let default: toml::Value = "[package]\nname = \"fixture\"\n".parse().unwrap();
         assert!(!package_has_build_script(&root, &default));
@@ -766,7 +871,10 @@ mod tests {
         let graph = build_workspace_compile_graph(root).expect("compile graph must build");
         let runtime = graph.nodes.get("runtime").expect("runtime package");
         assert!(runtime.src_digest.starts_with("sha256:"));
-        assert!(runtime.dependencies.iter().any(|dependency| dependency == "kernel"));
+        assert!(runtime
+            .dependencies
+            .iter()
+            .any(|dependency| dependency == "kernel"));
         assert!(!runtime.src_digest.starts_with("crate:"));
     }
 
@@ -775,7 +883,11 @@ mod tests {
         let temp = std::env::temp_dir().join(format!("kelson-delta-{}", std::process::id()));
         let _ = fs::remove_dir_all(&temp);
         fs::create_dir_all(temp.join("member")).unwrap();
-        fs::write(temp.join("Cargo.toml"), "[workspace]\nmembers = [\"member\"]\n[workspace.dependencies]\n").unwrap();
+        fs::write(
+            temp.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"member\"]\n[workspace.dependencies]\n",
+        )
+        .unwrap();
         fs::write(temp.join("Cargo.lock"), "version = 3\n").unwrap();
         let error = build_workspace_compile_graph(&temp).unwrap_err();
         assert!(error.contains("member"));

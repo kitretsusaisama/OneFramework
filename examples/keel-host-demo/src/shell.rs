@@ -208,16 +208,20 @@ fn login(state: &AppState, session: &mut ShellSession, args: Vec<&str>) -> Outco
             Some(found) => found,
             None => {
                 // Equalized timing, same as the HTTP login handler.
-                let _ =
-                    keel_identity::verify_password(&CredentialValue::new(password), &dummy_hash(state));
+                let _ = keel_identity::verify_password(
+                    &CredentialValue::new(password),
+                    &dummy_hash(state),
+                );
                 return Err(AppError::unauthenticated());
             }
         };
         let credential = match state.credentials.password_for(principal.id)? {
             Some(found) => found,
             None => {
-                let _ =
-                    keel_identity::verify_password(&CredentialValue::new(password), &dummy_hash(state));
+                let _ = keel_identity::verify_password(
+                    &CredentialValue::new(password),
+                    &dummy_hash(state),
+                );
                 return Err(AppError::unauthenticated());
             }
         };
@@ -284,12 +288,9 @@ async fn run_operation(state: &AppState, session: &ShellSession, line: &str) -> 
         return Outcome::Reply("no tenant resolved for this session".to_string());
     };
     let plan = handler.plan();
-    if let Err(err) = crate::routes::require_live_execution_identity(
-        state,
-        plan.plane,
-        principal,
-        tenant,
-    ) {
+    if let Err(err) =
+        crate::routes::require_live_execution_identity(state, plan.plane, principal, tenant)
+    {
         return Outcome::Reply(format!("{err}"));
     }
     let ctx = match build_context(plan.plane, plan.profile.kind, principal, tenant) {
@@ -436,10 +437,7 @@ mod tests {
     use super::*;
     use keel_identity::{hash_password, Credential, CredentialKind, Principal, PrincipalStatus};
 
-    fn harness() -> (
-        AppState,
-        Arc<keel_appointments_contract::AppointmentStore>,
-    ) {
+    fn harness() -> (AppState, Arc<keel_appointments_contract::AppointmentStore>) {
         let dir = std::env::temp_dir().join(format!("kelson-shell-{}", uuid::Uuid::now_v7()));
         let (state, _graph, store) = crate::build_app_state(&dir, false, true);
         (state, store)

@@ -37,7 +37,8 @@ struct LifecycleApprovedEventMaterial<'a> {
 }
 
 pub fn payload_hash<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
-    let bytes = serde_json::to_vec(value).map_err(|error| format!("serialize lifecycle request: {error}"))?;
+    let bytes = serde_json::to_vec(value)
+        .map_err(|error| format!("serialize lifecycle request: {error}"))?;
     Ok(Sha256::digest(bytes).to_vec())
 }
 
@@ -103,13 +104,27 @@ pub fn apply_database_time(
     now: OffsetDateTime,
 ) -> TenantLifecycleState {
     match state {
-        TenantLifecycleState::Suspended { reason, .. } => TenantLifecycleState::Suspended { reason, at: now },
-        TenantLifecycleState::Quarantined { reason, .. } => TenantLifecycleState::Quarantined { reason, at: now },
-        TenantLifecycleState::Migrating { target_region, .. } => TenantLifecycleState::Migrating { target_region, started_at: now },
-        TenantLifecycleState::Exporting { target, .. } => TenantLifecycleState::Exporting { target, started_at: now },
-        TenantLifecycleState::Deleting { .. } => TenantLifecycleState::Deleting { requested_at: now },
+        TenantLifecycleState::Suspended { reason, .. } => {
+            TenantLifecycleState::Suspended { reason, at: now }
+        }
+        TenantLifecycleState::Quarantined { reason, .. } => {
+            TenantLifecycleState::Quarantined { reason, at: now }
+        }
+        TenantLifecycleState::Migrating { target_region, .. } => TenantLifecycleState::Migrating {
+            target_region,
+            started_at: now,
+        },
+        TenantLifecycleState::Exporting { target, .. } => TenantLifecycleState::Exporting {
+            target,
+            started_at: now,
+        },
+        TenantLifecycleState::Deleting { .. } => {
+            TenantLifecycleState::Deleting { requested_at: now }
+        }
         TenantLifecycleState::Deleted { .. } => TenantLifecycleState::Deleted { at: now },
-        TenantLifecycleState::Restoring { .. } => TenantLifecycleState::Restoring { started_at: now },
+        TenantLifecycleState::Restoring { .. } => {
+            TenantLifecycleState::Restoring { started_at: now }
+        }
         TenantLifecycleState::Terminated { .. } => TenantLifecycleState::Terminated { at: now },
         other => other,
     }

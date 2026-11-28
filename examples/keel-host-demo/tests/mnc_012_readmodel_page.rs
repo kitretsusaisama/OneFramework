@@ -66,16 +66,18 @@ async fn mnc_012_the_clinic_day_page_answers_from_the_materialised_table() {
         &dir,
         true,
         true,
-        Arc::new(adapters::database::postgres::PgModelStore::new(pool.clone())),
+        Arc::new(adapters::database::postgres::PgModelStore::new(
+            pool.clone(),
+        )),
     );
     // ...and the read-model registry installed the way a POOL-BACKED boot
     // installs it (MNC-012's third fix): the dialect's SQL store, never the
     // in-memory demo projection.
     state.read_models = Arc::new(keel_demo::mvvc_pages::demo_read_models(
         None,
-        Some(Arc::new(adapters::database::postgres::PostgresReadModelStore::new(
-            pool.clone(),
-        ))),
+        Some(Arc::new(
+            adapters::database::postgres::PostgresReadModelStore::new(pool.clone()),
+        )),
     ));
 
     // A source row, booked through the REAL contract store: the patient

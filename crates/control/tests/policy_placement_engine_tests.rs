@@ -1,6 +1,4 @@
-use control::infrastructure::{
-    PlacementCandidateHost, PlacementDecision, PolicyPlacementEngine,
-};
+use control::infrastructure::{PlacementCandidateHost, PlacementDecision, PolicyPlacementEngine};
 use kernel::infra::{
     ClusterId, ComputeKind, HardwareArchitecture, HostId, Jurisdiction, PlacementHardConstraints,
     PlacementSoftPreferences, ProviderId, WorkloadId, WorkloadPlacementRequest,
@@ -71,7 +69,10 @@ fn test_placement_hard_constraint_gating_fail_closed() {
         &[host_us.clone(), host_arm.clone(), host_tight.clone()],
     );
     match decision_none {
-        PlacementDecision::Rejected { reason, violated_constraint } => {
+        PlacementDecision::Rejected {
+            reason,
+            violated_constraint,
+        } => {
             assert_eq!(violated_constraint, "hard_constraints_unsatisfied");
             assert!(reason.contains("hard constraints"));
         }
@@ -97,7 +98,13 @@ fn test_placement_hard_constraint_gating_fail_closed() {
         &[host_us, host_arm, host_tight, host_valid.clone()],
     );
     match decision_ok {
-        PlacementDecision::Admitted { host_id, cluster_id, explanation, reserved_headroom_mb, .. } => {
+        PlacementDecision::Admitted {
+            host_id,
+            cluster_id,
+            explanation,
+            reserved_headroom_mb,
+            ..
+        } => {
             assert_eq!(host_id, host_valid.host_id);
             assert_eq!(cluster_id, host_valid.cluster_id);
             assert_eq!(reserved_headroom_mb, 2048);
@@ -153,7 +160,11 @@ fn test_placement_explainable_scoring_optimization() {
         &[low_latency_host.clone(), cheap_host.clone()],
     );
     match res_fast {
-        PlacementDecision::Admitted { host_id, explanation, .. } => {
+        PlacementDecision::Admitted {
+            host_id,
+            explanation,
+            ..
+        } => {
             assert_eq!(host_id, low_latency_host.host_id);
             assert!(explanation.contains("host-fast-edge"));
         }
@@ -164,12 +175,14 @@ fn test_placement_explainable_scoring_optimization() {
     req.soft_preferences.cost_weight = 0.9;
     req.soft_preferences.latency_weight = 0.05;
 
-    let res_cheap = PolicyPlacementEngine::evaluate_placement(
-        &req,
-        &[low_latency_host, cheap_host.clone()],
-    );
+    let res_cheap =
+        PolicyPlacementEngine::evaluate_placement(&req, &[low_latency_host, cheap_host.clone()]);
     match res_cheap {
-        PlacementDecision::Admitted { host_id, explanation, .. } => {
+        PlacementDecision::Admitted {
+            host_id,
+            explanation,
+            ..
+        } => {
             assert_eq!(host_id, cheap_host.host_id);
             assert!(explanation.contains("host-cheap-cloud"));
         }

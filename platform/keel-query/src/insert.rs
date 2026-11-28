@@ -332,7 +332,9 @@ mod tests {
             .on_conflict(vec![id("email")], ConflictPolicy::DoUpdate)
             .build(&crate::dialect::MYSQL)
             .expect_err("MySQL must not claim explicit conflict-target semantics");
-        assert!(error.public_message.contains("explicit upsert conflict target"));
+        assert!(error
+            .public_message
+            .contains("explicit upsert conflict target"));
     }
 
     #[test]

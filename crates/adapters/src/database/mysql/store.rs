@@ -4,13 +4,13 @@
 //! and completes an acquired reservation in the same transaction as domain,
 //! audit and outbox writes.
 
+use super::tenant_pool::MySqlTenantPoolRegistry;
 use keel_context::ExecutionContext;
 use keel_execution::ports::{ClaimOutcome, IdempotencyClaim, IdempotencyKey, IdempotencyPort};
 use keel_execution::BoxFuture;
 use keel_foundation::{AppError, OperationId, SecurityPlane, TenantId};
 use serde_json::Value;
 use sqlx::mysql::MySqlPool;
-use super::tenant_pool::MySqlTenantPoolRegistry;
 use uuid::Uuid;
 
 const RESERVATION_LEASE_SECONDS: i64 = 120;
@@ -26,16 +26,24 @@ pub struct MySqlIdempotency {
 
 impl MySqlIdempotency {
     pub fn new(pool: MySqlPool) -> Self {
-        Self { pool, tenant_pools: None }
+        Self {
+            pool,
+            tenant_pools: None,
+        }
     }
 
     pub fn with_tenant_pools(pool: MySqlPool, tenant_pools: MySqlTenantPoolRegistry) -> Self {
-        Self { pool, tenant_pools: Some(tenant_pools) }
+        Self {
+            pool,
+            tenant_pools: Some(tenant_pools),
+        }
     }
 }
 
 fn tenant_scope(tenant: Option<TenantId>) -> Uuid {
-    tenant.map(|value| *value.as_uuid()).unwrap_or(PLATFORM_TENANT_SCOPE)
+    tenant
+        .map(|value| *value.as_uuid())
+        .unwrap_or(PLATFORM_TENANT_SCOPE)
 }
 
 fn verified_tenant(ctx: &ExecutionContext) -> Result<Option<TenantId>, AppError> {
@@ -61,14 +69,17 @@ impl IdempotencyPort for MySqlIdempotency {
             let scope = tenant_scope(tenant);
             let token = Uuid::now_v7();
             let mut conn = match tenant {
-                Some(_) => self
-                    .tenant_pools
-                    .as_ref()
-                    .ok_or_else(|| AppError::denied(
+                Some(_) => {
+                    self.tenant_pools
+                        .as_ref()
+                        .ok_or_else(|| {
+                            AppError::denied(
                         "tenant idempotency requires the authenticated tenant pool registry",
-                    ))?
-                    .acquire_for_execution(ctx)
-                    .await?,
+                    )
+                        })?
+                        .acquire_for_execution(ctx)
+                        .await?
+                }
                 None => self.pool.acquire().await.map_err(|error| {
                     AppError::persistence(format!("MySQL platform idempotency connection: {error}"))
                 })?,
@@ -76,7 +87,9 @@ impl IdempotencyPort for MySqlIdempotency {
             let mut tx: sqlx::Transaction<'_, sqlx::MySql> =
                 sqlx::Transaction::begin(&mut *conn, None)
                     .await
-                    .map_err(|error| AppError::persistence(format!("MySQL idempotency reserve begin: {error}")))?;
+                    .map_err(|error| {
+                        AppError::persistence(format!("MySQL idempotency reserve begin: {error}"))
+                    })?;
 
             sqlx::query(
                 r"INSERT INTO idempotency_keys
@@ -96,7 +109,9 @@ impl IdempotencyPort for MySqlIdempotency {
             .bind(RESERVATION_LEASE_SECONDS)
             .execute(&mut *tx)
             .await
-            .map_err(|error| AppError::persistence(format!("MySQL idempotency reserve insert: {error}")))?;
+            .map_err(|error| {
+                AppError::persistence(format!("MySQL idempotency reserve insert: {error}"))
+            })?;
 
             let row: Option<(String, String, Option<Value>, Option<Uuid>, i64)> = sqlx::query_as(
                 r"SELECT payload_hash, status, result, claim_token,
@@ -110,7 +125,9 @@ impl IdempotencyPort for MySqlIdempotency {
             .bind(&key.0)
             .fetch_optional(&mut *tx)
             .await
-            .map_err(|error| AppError::persistence(format!("MySQL idempotency reserve lock: {error}")))?;
+            .map_err(|error| {
+                AppError::persistence(format!("MySQL idempotency reserve lock: {error}"))
+            })?;
 
             let outcome = match row {
                 None => {
@@ -119,14 +136,21 @@ impl IdempotencyPort for MySqlIdempotency {
                     ));
                 }
                 Some((stored_hash, _status, _result, _owner, _lease_live))
-                    if stored_hash != payload_hash => ClaimOutcome::HashConflict,
+                    if stored_hash != payload_hash =>
+                {
+                    ClaimOutcome::HashConflict
+                }
                 Some((_stored_hash, status, Some(result), _, _)) if status == "completed" => {
                     ClaimOutcome::Replay(result)
                 }
                 Some((_stored_hash, status, None, Some(owner), lease_live))
-                    if status == "reserved" && owner != token && lease_live != 0 => ClaimOutcome::InProgress,
+                    if status == "reserved" && owner != token && lease_live != 0 =>
+                {
+                    ClaimOutcome::InProgress
+                }
                 Some((_stored_hash, status, None, Some(owner), _))
-                    if status == "reserved" && owner == token => {
+                    if status == "reserved" && owner == token =>
+                {
                     ClaimOutcome::Acquired(IdempotencyClaim {
                         tenant_id: tenant,
                         operation: operation.clone(),
@@ -150,7 +174,11 @@ impl IdempotencyPort for MySqlIdempotency {
                     .bind(&key.0)
                     .execute(&mut *tx)
                     .await
-                    .map_err(|error| AppError::persistence(format!("MySQL idempotency reservation reclaim: {error}")))?;
+                    .map_err(|error| {
+                        AppError::persistence(format!(
+                            "MySQL idempotency reservation reclaim: {error}"
+                        ))
+                    })?;
                     ClaimOutcome::Acquired(IdempotencyClaim {
                         tenant_id: tenant,
                         operation: operation.clone(),
@@ -193,23 +221,33 @@ impl IdempotencyPort for MySqlIdempotency {
         Box::pin(async move {
             let tenant = verified_tenant(ctx)?;
             if tenant != claim.tenant_id {
-                return Err(AppError::denied("MySQL idempotency abandon tenant does not match the claim"));
+                return Err(AppError::denied(
+                    "MySQL idempotency abandon tenant does not match the claim",
+                ));
             }
             let mut conn = match tenant {
                 Some(_) => self
                     .tenant_pools
                     .as_ref()
-                    .ok_or_else(|| AppError::denied("tenant idempotency requires the authenticated tenant pool registry"))?
+                    .ok_or_else(|| {
+                        AppError::denied(
+                            "tenant idempotency requires the authenticated tenant pool registry",
+                        )
+                    })?
                     .acquire_for_execution(ctx)
                     .await?,
                 None => self.pool.acquire().await.map_err(|error| {
-                    AppError::persistence(format!("MySQL platform idempotency abandon connection: {error}"))
+                    AppError::persistence(format!(
+                        "MySQL platform idempotency abandon connection: {error}"
+                    ))
                 })?,
             };
             let mut tx: sqlx::Transaction<'_, sqlx::MySql> =
                 sqlx::Transaction::begin(&mut *conn, None)
                     .await
-                    .map_err(|error| AppError::persistence(format!("MySQL idempotency abandon begin: {error}")))?;
+                    .map_err(|error| {
+                        AppError::persistence(format!("MySQL idempotency abandon begin: {error}"))
+                    })?;
             sqlx::query(
                 "DELETE FROM idempotency_keys WHERE tenant_scope = ? AND operation = ? AND `key` = ? AND payload_hash = ? AND claim_token = ? AND status = 'reserved'",
             )

@@ -7,15 +7,16 @@
 //! Optional inbound HS256 JWT interoperability is enabled only by the
 //! explicit `app.jwt` host feature and requires durable revocation storage.
 
-
 use axum::extract::State;
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_foundation::{AppError, FeatureRevision, ModuleRevision, PrincipalId, TenantId};
+use keel_foundation::{AppError, PrincipalId, TenantId};
 use keel_http::{Envelope, ResolvedSession};
-use keel_identity::{hash_password_with, verify_credential, CredentialValue, Principal, PrincipalStatus};
+use keel_identity::{
+    hash_password_with, verify_credential, CredentialValue, Principal, PrincipalStatus,
+};
 use keel_policy::AccessSnapshot;
 use serde::{Deserialize, Serialize};
 use time::{Duration, OffsetDateTime};
@@ -51,17 +52,26 @@ fn throttle_client(
 /// never downgrade to process-local state. The source IP is derived from the
 /// accepted socket; forwarding headers are trusted only from a configured
 /// immediate proxy peer.
-fn credential_throttle_dimensions(source_identity: &str, identifier: &str) -> [(String, u32, f64); 3] {
+fn credential_throttle_dimensions(
+    source_identity: &str,
+    identifier: &str,
+) -> [(String, u32, f64); 3] {
     let normalized_identifier = identifier.to_lowercase();
     let pair_material = format!("{source_identity}|{normalized_identifier}");
     [
         (
-            format!("auth:identity:v1:{}", keel_tokens::sha256_hex(&normalized_identifier)),
+            format!(
+                "auth:identity:v1:{}",
+                keel_tokens::sha256_hex(&normalized_identifier)
+            ),
             IDENTITY_CREDENTIAL_BURST,
             IDENTITY_CREDENTIAL_REFILL_PER_SEC,
         ),
         (
-            format!("auth:source:v1:{}", keel_tokens::sha256_hex(source_identity)),
+            format!(
+                "auth:source:v1:{}",
+                keel_tokens::sha256_hex(source_identity)
+            ),
             SOURCE_CREDENTIAL_BURST,
             SOURCE_CREDENTIAL_REFILL_PER_SEC,
         ),
@@ -83,20 +93,33 @@ pub(crate) async fn credential_throttle_allowed(
         || identifier.len() > MAX_LOGIN_IDENTIFIER_BYTES
         || identifier.chars().any(char::is_control)
     {
-        return Err(envelope(state, &AppError::validation("invalid credential throttle identity")).into_response());
+        return Err(envelope(
+            state,
+            &AppError::validation("invalid credential throttle identity"),
+        )
+        .into_response());
     }
     let source_identity = throttle_client(headers, &state.trusted_proxies, peer);
     // Three independent dimensions prevent source rotation from bypassing
     // account controls and prevent an attacker from exhausting one account's
     // quota from consuming the source-wide budget for every other account.
     // No raw address, email, token or principal identifier reaches Redis.
-    for (key, capacity, refill_per_sec) in credential_throttle_dimensions(&source_identity, identifier) {
-        match state.throttle_store.take(&key, capacity, refill_per_sec).await {
+    for (key, capacity, refill_per_sec) in
+        credential_throttle_dimensions(&source_identity, identifier)
+    {
+        match state
+            .throttle_store
+            .take(&key, capacity, refill_per_sec)
+            .await
+        {
             Ok(true) => {}
             Ok(false) => return Ok(false),
             Err(error) => {
                 tracing::error!(error = %error, "credential throttle backend failed closed");
-                let (_, body) = envelope(state, &AppError::persistence("rate-limit service is temporarily unavailable"));
+                let (_, body) = envelope(
+                    state,
+                    &AppError::persistence("rate-limit service is temporarily unavailable"),
+                );
                 return Err((StatusCode::SERVICE_UNAVAILABLE, body).into_response());
             }
         }
@@ -193,7 +216,10 @@ fn resolve_registration_tenant(
     default_tenant: Option<TenantId>,
     raw: Option<&str>,
 ) -> Result<TenantId, AppError> {
-    if !matches!(env, keel_config::Environment::Dev | keel_config::Environment::Test) {
+    if !matches!(
+        env,
+        keel_config::Environment::Dev | keel_config::Environment::Test
+    ) {
         return Err(AppError::denied(
             "public self-service registration cannot grant tenant membership outside dev/test; use a tenant-issued invitation",
         ));
@@ -201,8 +227,9 @@ fn resolve_registration_tenant(
     match raw.map(str::trim).filter(|value| !value.is_empty()) {
         None => default_tenant
             .ok_or_else(|| AppError::validation("tenant is required in this environment")),
-        Some("dev") => default_tenant
-            .ok_or_else(|| AppError::validation("tenant 'dev' is not configured in this environment")),
+        Some("dev") => default_tenant.ok_or_else(|| {
+            AppError::validation("tenant 'dev' is not configured in this environment")
+        }),
         Some(value) => uuid::Uuid::parse_str(value)
             .map(TenantId::from_uuid)
             .map_err(|_| AppError::validation("tenant must be a uuid or 'dev'")),
@@ -222,7 +249,10 @@ pub(crate) fn install_access_snapshot(
     principal: PrincipalId,
     tenant: TenantId,
 ) -> Result<(), AppError> {
-    if matches!(state.env, keel_config::Environment::Dev | keel_config::Environment::Test) {
+    if matches!(
+        state.env,
+        keel_config::Environment::Dev | keel_config::Environment::Test
+    ) {
         return install_snapshot_fields(
             &state.policy,
             &state.granted_capabilities,
@@ -231,7 +261,9 @@ pub(crate) fn install_access_snapshot(
             tenant,
         );
     }
-    let hydrator = state.authorization_hydrator.as_ref()
+    let hydrator = state
+        .authorization_hydrator
+        .as_ref()
         .ok_or_else(|| AppError::persistence("durable authorization hydrator is not configured"))?;
     hydrator.hydrate(principal, tenant).map(|_| ())
 }
@@ -410,9 +442,8 @@ fn finish_login(
                 // Bag first: the cookie value is id-only, so ordering is free.
                 mw.manager
                     .put(&session.id, "remember", serde_json::json!(true))?;
-                cookie = Some(
-                    mw.issue_cookie_with_max_age(&session, mw.manager.policy().remember_ttl)?,
-                );
+                cookie =
+                    Some(mw.issue_cookie_with_max_age(&session, mw.manager.policy().remember_ttl)?);
             } else {
                 cookie = Some(mw.issue_cookie(&session)?);
             }
@@ -540,11 +571,7 @@ fn queue_verification_mail(state: &AppState, email: &str, principal: PrincipalId
 async fn register(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<RegisterBody>,
 ) -> impl IntoResponse {
     if !state.registration_open {
@@ -555,9 +582,22 @@ async fn register(
     // keyed per email. Without it, `/auth/register` ran one Argon2 hash per
     // unauthenticated request — a free CPU-DoS amplifier (and an account-
     // creation spawner). Throttled attempts never reach the hash.
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &body.email).await {
-        Ok(true) => {},
-        Ok(false) => return envelope(&state, &AppError::cap_limit("too many registration attempts; retry later")).into_response(),
+    match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &body.email,
+    )
+    .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return envelope(
+                &state,
+                &AppError::cap_limit("too many registration attempts; retry later"),
+            )
+            .into_response()
+        }
         Err(response) => return response,
     }
     let accepted = (|| -> Result<PrincipalId, AppError> {
@@ -577,7 +617,10 @@ async fn register(
         // under the CURRENT `[identity]` factors). What remains after the
         // branch is store work — milliseconds against Argon2's, and the
         // same kind on both sides.
-        let hash = hash_password_with(&state.password_params, &CredentialValue::new(&body.password))?;
+        let hash = hash_password_with(
+            &state.password_params,
+            &CredentialValue::new(&body.password),
+        )?;
         tracing::debug!(
             target: "auth::register",
             mode = body.mode.as_deref().unwrap_or("session"),
@@ -646,18 +689,27 @@ async fn register(
 async fn login(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     session: Option<axum::extract::Extension<ResolvedSession>>,
     Json(body): Json<LoginBody>,
 ) -> impl IntoResponse {
     let identifier = body.identifier.trim().to_lowercase();
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &identifier).await {
-        Ok(true) => {},
-        Ok(false) => return envelope(&state, &AppError::cap_limit("too many login attempts; retry later")).into_response(),
+    match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &identifier,
+    )
+    .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return envelope(
+                &state,
+                &AppError::cap_limit("too many login attempts; retry later"),
+            )
+            .into_response()
+        }
         Err(response) => return response,
     }
     let result = (|| -> Result<(AuthData, Option<axum::http::HeaderValue>), AppError> {
@@ -734,12 +786,12 @@ async fn login(
         // same healing step.
         if let Some(stored) = keel_identity::password_params_of(credential.secret_hash.expose()) {
             if stored != state.password_params {
-                let healed =
-                    hash_password_with(&state.password_params, &CredentialValue::new(&body.password))
-                        .map(CredentialValue::new)
-                        .and_then(|fresh| {
-                            state.credentials.replace_password_hash(principal.id, fresh)
-                        });
+                let healed = hash_password_with(
+                    &state.password_params,
+                    &CredentialValue::new(&body.password),
+                )
+                .map(CredentialValue::new)
+                .and_then(|fresh| state.credentials.replace_password_hash(principal.id, fresh));
                 if let Err(err) = healed {
                     tracing::warn!(
                         %err,
@@ -818,7 +870,10 @@ async fn logout(
                                 jwt_error.category,
                                 keel_foundation::ErrorCategory::Authentication
                                     | keel_foundation::ErrorCategory::Authorization
-                            ) => Ok(()),
+                            ) =>
+                        {
+                            Ok(())
+                        }
                         Err(jwt_error) => Err(jwt_error),
                     },
                     None => Ok(()),
@@ -907,11 +962,7 @@ struct ConfirmBody {
 async fn confirm(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     session: Option<axum::extract::Extension<ResolvedSession>>,
     Json(body): Json<ConfirmBody>,
 ) -> impl IntoResponse {
@@ -920,9 +971,22 @@ async fn confirm(
         return envelope(&state, &err).into_response();
     };
     let throttle_identity = resolved_session.session.principal.to_string();
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &throttle_identity).await {
-        Ok(true) => {},
-        Ok(false) => return envelope(&state, &AppError::cap_limit("too many confirmation attempts; retry later")).into_response(),
+    match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &throttle_identity,
+    )
+    .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return envelope(
+                &state,
+                &AppError::cap_limit("too many confirmation attempts; retry later"),
+            )
+            .into_response()
+        }
         Err(response) => return response,
     }
     let result = (|| -> Result<serde_json::Value, AppError> {
@@ -1002,42 +1066,45 @@ async fn deliver_token_mail(state: &AppState, to: &str, subject: &str, body: &st
 async fn reset_request(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<ResetRequestBody>,
 ) -> impl IntoResponse {
     let email = body.email.trim().to_lowercase();
     let mut dev_token = None;
     // Enumeration-safe and email-bomb resistant: throttled and unknown
     // identities produce the same public response.
-    let allowed = match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &email).await {
+    let allowed = match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &email,
+    )
+    .await
+    {
         Ok(allowed) => allowed,
         Err(response) => return response,
     };
     if allowed {
-      if let Ok(Some(principal)) = state.principals.by_email(&email) {
-        if let Ok(issued) = state.tokens.issue(
-            principal.id,
-            keel_tokens::TokenPurpose::Reset,
-            RESET_TTL,
-            None,
-        ) {
-            let body_text = format!(
-                "Someone requested a password reset for this address.\n\n\
+        if let Ok(Some(principal)) = state.principals.by_email(&email) {
+            if let Ok(issued) = state.tokens.issue(
+                principal.id,
+                keel_tokens::TokenPurpose::Reset,
+                RESET_TTL,
+                None,
+            ) {
+                let body_text = format!(
+                    "Someone requested a password reset for this address.\n\n\
                  Reset token (single use, valid {} minutes):\n\n{}\n\n\
                  If you did not request this, ignore this message.",
-                RESET_TTL.whole_minutes(),
-                issued.plaintext
-            );
-            deliver_token_mail(&state, &email, "Reset your password", &body_text).await;
-            if !state.env.is_prod() && !matches!(state.env, keel_config::Environment::Staging) {
-                dev_token = Some(issued.plaintext);
+                    RESET_TTL.whole_minutes(),
+                    issued.plaintext
+                );
+                deliver_token_mail(&state, &email, "Reset your password", &body_text).await;
+                if !state.env.is_prod() && !matches!(state.env, keel_config::Environment::Staging) {
+                    dev_token = Some(issued.plaintext);
+                }
             }
         }
-      }
     }
     (
         StatusCode::OK,
@@ -1049,7 +1116,7 @@ async fn reset_request(
             .unwrap_or_default(),
         ),
     )
-    .into_response()
+        .into_response()
 }
 
 /// Close every credential that was issued under the OLD password, after a
@@ -1084,7 +1151,10 @@ fn revoke_credentials_after_reset(
         jwt.revoke_subject(&principal.to_string())?;
     }
     if let Some(sessions) = &state.sessions {
-        sessions.manager.store().delete_principal_sessions(principal)?;
+        sessions
+            .manager
+            .store()
+            .delete_principal_sessions(principal)?;
     }
     Ok(())
 }
@@ -1092,17 +1162,26 @@ fn revoke_credentials_after_reset(
 async fn reset_complete(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<ResetCompleteBody>,
 ) -> impl IntoResponse {
     let throttle_key = format!("reset:{}", keel_tokens::sha256_hex(&body.token));
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &throttle_key).await {
-        Ok(true) => {},
-        Ok(false) => return envelope(&state, &AppError::cap_limit("too many password reset attempts; retry later")).into_response(),
+    match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &throttle_key,
+    )
+    .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return envelope(
+                &state,
+                &AppError::cap_limit("too many password reset attempts; retry later"),
+            )
+            .into_response()
+        }
         Err(response) => return response,
     }
     let result = (|| -> Result<serde_json::Value, AppError> {
@@ -1113,7 +1192,10 @@ async fn reset_complete(
         let token = state
             .tokens
             .consume(keel_tokens::TokenPurpose::Reset, &body.token)?;
-        let hash = hash_password_with(&state.password_params, &CredentialValue::new(&body.password))?;
+        let hash = hash_password_with(
+            &state.password_params,
+            &CredentialValue::new(&body.password),
+        )?;
         // Revoke old bearer credentials and sessions before committing the
         // replacement password. If revocation fails, the password remains
         // unchanged and the caller must obtain a fresh reset token. This is
@@ -1161,41 +1243,44 @@ struct VerifyRequestData {
 async fn verification_request(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<VerifyRequestBody>,
 ) -> impl IntoResponse {
     let email = body.email.trim().to_lowercase();
     let mut dev_token = None;
     // Verification requests can otherwise be used to flood an address with
     // email. The same public response is retained for throttled identities.
-    let allowed = match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &email).await {
+    let allowed = match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &email,
+    )
+    .await
+    {
         Ok(allowed) => allowed,
         Err(response) => return response,
     };
     if allowed {
-      if let Ok(Some(principal)) = state.principals.by_email(&email) {
-        if let Ok(issued) = state.tokens.issue(
-            principal.id,
-            keel_tokens::TokenPurpose::Verify,
-            VERIFY_TTL,
-            None,
-        ) {
-            let body_text = format!(
-                "Confirm this address is yours.\n\n\
+        if let Ok(Some(principal)) = state.principals.by_email(&email) {
+            if let Ok(issued) = state.tokens.issue(
+                principal.id,
+                keel_tokens::TokenPurpose::Verify,
+                VERIFY_TTL,
+                None,
+            ) {
+                let body_text = format!(
+                    "Confirm this address is yours.\n\n\
                  Verification token (single use, valid {} minutes):\n\n{}",
-                VERIFY_TTL.whole_minutes(),
-                issued.plaintext
-            );
-            deliver_token_mail(&state, &email, "Verify your email address", &body_text).await;
-            if !state.env.is_prod() && !matches!(state.env, keel_config::Environment::Staging) {
-                dev_token = Some(issued.plaintext);
+                    VERIFY_TTL.whole_minutes(),
+                    issued.plaintext
+                );
+                deliver_token_mail(&state, &email, "Verify your email address", &body_text).await;
+                if !state.env.is_prod() && !matches!(state.env, keel_config::Environment::Staging) {
+                    dev_token = Some(issued.plaintext);
+                }
             }
         }
-      }
     }
     (
         StatusCode::OK,
@@ -1207,7 +1292,7 @@ async fn verification_request(
             .unwrap_or_default(),
         ),
     )
-    .into_response()
+        .into_response()
 }
 
 /// B-23 step 2: redeem the token once and record contact proof on the
@@ -1215,17 +1300,26 @@ async fn verification_request(
 async fn verification_confirm(
     State(state): State<AppState>,
     headers: HeaderMap,
-    peer: Option<
-    axum::extract::Extension<
-        axum::extract::ConnectInfo<std::net::SocketAddr>
-    >
->,
+    peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<VerifyConfirmBody>,
 ) -> impl IntoResponse {
     let throttle_key = format!("verify:{}", keel_tokens::sha256_hex(&body.token));
-    match credential_throttle_allowed(&state, &headers, peer.map(|value| value.0.0.ip()), &throttle_key).await {
-        Ok(true) => {},
-        Ok(false) => return envelope(&state, &AppError::cap_limit("too many verification attempts; retry later")).into_response(),
+    match credential_throttle_allowed(
+        &state,
+        &headers,
+        peer.map(|value| value.0 .0.ip()),
+        &throttle_key,
+    )
+    .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return envelope(
+                &state,
+                &AppError::cap_limit("too many verification attempts; retry later"),
+            )
+            .into_response()
+        }
         Err(response) => return response,
     }
     let result = (|| -> Result<serde_json::Value, AppError> {
@@ -1245,7 +1339,6 @@ async fn verification_confirm(
     }
 }
 
-
 #[cfg(test)]
 mod kf09_registration_tenant_tests {
     use super::*;
@@ -1253,14 +1346,24 @@ mod kf09_registration_tenant_tests {
     #[test]
     fn production_self_service_registration_cannot_grant_tenant_membership() {
         let tenant = TenantId::new();
-        for requested in [None, Some("dev"), Some("00000000-0000-7000-8000-000000000001")] {
+        for requested in [
+            None,
+            Some("dev"),
+            Some("00000000-0000-7000-8000-000000000001"),
+        ] {
             assert!(
-                resolve_registration_tenant(&keel_config::Environment::Prod, Some(tenant), requested).is_err(),
+                resolve_registration_tenant(
+                    &keel_config::Environment::Prod,
+                    Some(tenant),
+                    requested
+                )
+                .is_err(),
                 "production registration must require an invitation-backed enrollment path",
             );
         }
         assert!(
-            resolve_registration_tenant(&keel_config::Environment::Staging, Some(tenant), None).is_err(),
+            resolve_registration_tenant(&keel_config::Environment::Staging, Some(tenant), None)
+                .is_err(),
             "staging must not use the development self-enrollment path",
         );
     }
@@ -1268,14 +1371,30 @@ mod kf09_registration_tenant_tests {
     #[test]
     fn credential_throttle_dimensions_are_independent_and_privacy_preserving() {
         let first = credential_throttle_dimensions("peer:192.0.2.10", "Alice@example.test");
-        let same_identity = credential_throttle_dimensions("peer:198.51.100.7", "alice@example.test");
+        let same_identity =
+            credential_throttle_dimensions("peer:198.51.100.7", "alice@example.test");
         let same_source = credential_throttle_dimensions("peer:192.0.2.10", "bob@example.test");
 
-        assert_eq!(first[0].0, same_identity[0].0, "account identity bucket survives source rotation");
-        assert_ne!(first[1].0, same_identity[1].0, "source bucket remains source-specific");
-        assert_ne!(first[2].0, same_identity[2].0, "pair bucket binds source and identity");
-        assert_eq!(first[1].0, same_source[1].0, "source bucket is shared across sprayed account names");
-        assert_ne!(first[0].0, same_source[0].0, "different account identities remain separate");
+        assert_eq!(
+            first[0].0, same_identity[0].0,
+            "account identity bucket survives source rotation"
+        );
+        assert_ne!(
+            first[1].0, same_identity[1].0,
+            "source bucket remains source-specific"
+        );
+        assert_ne!(
+            first[2].0, same_identity[2].0,
+            "pair bucket binds source and identity"
+        );
+        assert_eq!(
+            first[1].0, same_source[1].0,
+            "source bucket is shared across sprayed account names"
+        );
+        assert_ne!(
+            first[0].0, same_source[0].0,
+            "different account identities remain separate"
+        );
         for (key, _, _) in first {
             assert!(!key.contains("192.0.2.10"));
             assert!(!key.contains("Alice@example.test"));
@@ -1286,16 +1405,23 @@ mod kf09_registration_tenant_tests {
     fn development_registration_is_bound_to_the_configured_tenant() {
         let tenant = TenantId::new();
         assert_eq!(
-            resolve_registration_tenant(&keel_config::Environment::Dev, Some(tenant), None).unwrap(),
+            resolve_registration_tenant(&keel_config::Environment::Dev, Some(tenant), None)
+                .unwrap(),
             tenant,
         );
         assert_eq!(
-            resolve_registration_tenant(&keel_config::Environment::Test, Some(tenant), Some("dev")).unwrap(),
+            resolve_registration_tenant(&keel_config::Environment::Test, Some(tenant), Some("dev"))
+                .unwrap(),
             tenant,
         );
         let explicit = uuid::Uuid::now_v7();
         assert_eq!(
-            resolve_registration_tenant(&keel_config::Environment::Test, Some(tenant), Some(&explicit.to_string())).unwrap(),
+            resolve_registration_tenant(
+                &keel_config::Environment::Test,
+                Some(tenant),
+                Some(&explicit.to_string())
+            )
+            .unwrap(),
             TenantId::from_uuid(explicit),
         );
     }

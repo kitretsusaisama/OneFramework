@@ -131,12 +131,7 @@ impl EpochRegistry {
         let mut guard = self.active_set.write().unwrap();
         if self
             .current_epoch
-            .compare_exchange(
-                expected_epoch,
-                seq,
-                Ordering::SeqCst,
-                Ordering::SeqCst,
-            )
+            .compare_exchange(expected_epoch, seq, Ordering::SeqCst, Ordering::SeqCst)
             .is_ok()
         {
             *guard = Arc::new(new_set);

@@ -124,7 +124,10 @@ pub trait TenantScopedJobs: TenantJobStore {
         if claimed.tenant_id != Some(ctx.id) {
             return Err(AppError::not_found("job"));
         }
-        let owner = claimed.claimed_by.as_deref().ok_or_else(|| AppError::not_found("job"))?;
+        let owner = claimed
+            .claimed_by
+            .as_deref()
+            .ok_or_else(|| AppError::not_found("job"))?;
         self.complete_claim_for(ctx.id, claimed.id, claimed.claim_generation, owner)
     }
 
@@ -138,7 +141,10 @@ pub trait TenantScopedJobs: TenantJobStore {
         if claimed.tenant_id != Some(ctx.id) {
             return Err(AppError::not_found("job"));
         }
-        let owner = claimed.claimed_by.as_deref().ok_or_else(|| AppError::not_found("job"))?;
+        let owner = claimed
+            .claimed_by
+            .as_deref()
+            .ok_or_else(|| AppError::not_found("job"))?;
         self.fail_claim_for(ctx.id, claimed.id, claimed.claim_generation, owner, error)
     }
 }
@@ -452,7 +458,7 @@ mod tests {
         );
 
         let clean = build_from_def(&def, body, OffsetDateTime::now_utc());
-        let id = store.enqueue_scoped(&a, clean).unwrap();
+        let _id = store.enqueue_scoped(&a, clean).unwrap();
         assert!(
             store.claim_scoped(&b, "worker").unwrap().is_none(),
             "hop 2: B never sees the job A enqueued"

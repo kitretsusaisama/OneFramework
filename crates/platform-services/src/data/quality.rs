@@ -60,13 +60,11 @@ impl DataQualityEngine {
 
             for record in records {
                 match &rule.rule_type {
-                    QualityRuleType::Completeness { field } => {
-                        match record.get(field) {
-                            None | Some(DataValue::Null) => violations += 1,
-                            Some(DataValue::String(s)) if s.trim().is_empty() => violations += 1,
-                            _ => {}
-                        }
-                    }
+                    QualityRuleType::Completeness { field } => match record.get(field) {
+                        None | Some(DataValue::Null) => violations += 1,
+                        Some(DataValue::String(s)) if s.trim().is_empty() => violations += 1,
+                        _ => {}
+                    },
                     QualityRuleType::Range { field, min, max } => {
                         if let Some(val) = record.get(field) {
                             let num = match val {

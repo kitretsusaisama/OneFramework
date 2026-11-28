@@ -40,7 +40,12 @@ impl MySqlTenantJobStore {
         execution: Arc<ExecutionContext>,
         authorization: Arc<dyn AuthorizationPort>,
     ) -> Self {
-        Self { inner, tenant_id, execution, authorization }
+        Self {
+            inner,
+            tenant_id,
+            execution,
+            authorization,
+        }
     }
 
     /// The immutable tenant selected by the verified execution context.
@@ -113,12 +118,16 @@ impl MySqlTenantJobStore {
                     && claimed.claim_generation > 0
                     && claimed.claimed_by.as_deref() == Some(worker_id.as_str())
             }) {
-                if self.inner.defer_claim(
-                    claimed.id,
-                    claimed.claim_generation,
-                    &worker_id,
-                    OffsetDateTime::now_utc(),
-                ).is_err() {
+                if self
+                    .inner
+                    .defer_claim(
+                        claimed.id,
+                        claimed.claim_generation,
+                        &worker_id,
+                        OffsetDateTime::now_utc(),
+                    )
+                    .is_err()
+                {
                     return Err(AppError::internal(
                         "tenant worker attestation expired after claim and fenced claim release failed; lease recovery is required",
                     ));
@@ -167,21 +176,13 @@ impl MySqlTenantJobStore {
         self.validate_claimed_job(claimed)?;
         self.require_capability("jobs.tenant.worker")?;
         let owner = self.worker_id();
-        self.inner.complete_claim_for(
-            self.tenant_id,
-            claimed.id,
-            claimed.claim_generation,
-            &owner,
-        )
+        self.inner
+            .complete_claim_for(self.tenant_id, claimed.id, claimed.claim_generation, &owner)
     }
 
     /// Fail only a claim owned by this authenticated worker and protected by
     /// the same durable claim fence.
-    pub fn fail_claim(
-        &self,
-        claimed: &DurableJob,
-        error: &str,
-    ) -> Result<JobStatus, AppError> {
+    pub fn fail_claim(&self, claimed: &DurableJob, error: &str) -> Result<JobStatus, AppError> {
         self.validate_claimed_job(claimed)?;
         self.require_capability("jobs.tenant.worker")?;
         let owner = self.worker_id();
@@ -222,11 +223,11 @@ impl std::fmt::Debug for MySqlTenantJobStoreResolver {
 }
 
 impl MySqlTenantJobStoreResolver {
-    pub fn new(
-        inner: MySqlJobStore,
-        authorization: Arc<dyn AuthorizationPort>,
-    ) -> Self {
-        Self { inner, authorization }
+    pub fn new(inner: MySqlJobStore, authorization: Arc<dyn AuthorizationPort>) -> Self {
+        Self {
+            inner,
+            authorization,
+        }
     }
 
     pub fn resolve_for_execution(
@@ -323,12 +324,8 @@ mod tests {
         let tenant_b = TenantId::new();
         let execution = context_for(tenant_a);
         let worker = execution.principal.id.as_uuid().to_string();
-        let store = MySqlTenantJobStore::new_bound(
-            lazy_store(),
-            tenant_a,
-            execution,
-            Arc::new(DenyAuthz),
-        );
+        let store =
+            MySqlTenantJobStore::new_bound(lazy_store(), tenant_a, execution, Arc::new(DenyAuthz));
         let mut foreign_tenant = pending_job(Some(tenant_b));
         foreign_tenant.claim_generation = 1;
         foreign_tenant.claimed_by = Some(worker.clone());

@@ -129,7 +129,10 @@ impl WorkerFleetCoordinator {
                 .ok_or_else(|| FleetError::WorkerNotFound(worker_id.to_string()))?;
 
             if info.status != WorkerStatus::Active {
-                return Err(FleetError::WorkerNotActive(worker_id.to_string(), info.status));
+                return Err(FleetError::WorkerNotActive(
+                    worker_id.to_string(),
+                    info.status,
+                ));
             }
         }
 

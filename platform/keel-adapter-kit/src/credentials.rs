@@ -47,13 +47,23 @@ pub struct CredentialLease<T> {
 }
 
 impl<T> CredentialLease<T> {
-    pub fn generation(&self) -> u64 { self.generation }
-    pub fn version(&self) -> &str { &self.version }
-    pub fn expires_at_epoch_ms(&self) -> u64 { self.expires_at_epoch_ms }
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+    pub fn expires_at_epoch_ms(&self) -> u64 {
+        self.expires_at_epoch_ms
+    }
 
     /// Exposes credential material only while this generation is valid.
     /// The callback is synchronous: do not return borrowed bytes or retain a raw pointer.
-    pub fn with_value<R>(&self, now_epoch_ms: u64, use_value: impl FnOnce(&T) -> R) -> Result<R, AppError> {
+    pub fn with_value<R>(
+        &self,
+        now_epoch_ms: u64,
+        use_value: impl FnOnce(&T) -> R,
+    ) -> Result<R, AppError> {
         if !self.control.allows(now_epoch_ms, self.expires_at_epoch_ms) {
             return Err(AppError::denied("credential lease is expired or revoked"));
         }
@@ -110,8 +120,14 @@ impl<T> CredentialGenerationRegistry<T> {
         value: T,
     ) -> Result<Self, AppError> {
         let version = version.into();
-        if generation == 0 || version.trim().is_empty() || version.len() > 128 || expires_at_epoch_ms == 0 {
-            return Err(AppError::validation("invalid initial credential generation metadata"));
+        if generation == 0
+            || version.trim().is_empty()
+            || version.len() > 128
+            || expires_at_epoch_ms == 0
+        {
+            return Err(AppError::validation(
+                "invalid initial credential generation metadata",
+            ));
         }
         Ok(Self {
             state: RwLock::new(RotationState {
@@ -133,8 +149,13 @@ impl<T> CredentialGenerationRegistry<T> {
 
     pub fn current(&self, now_epoch_ms: u64) -> Result<CredentialLease<T>, AppError> {
         let state = self.state.read().unwrap_or_else(|p| p.into_inner());
-        let active = state.active.as_ref().ok_or_else(|| AppError::denied("active credential has been revoked"))?;
-        if !active.control.allows(now_epoch_ms, active.expires_at_epoch_ms)
+        let active = state
+            .active
+            .as_ref()
+            .ok_or_else(|| AppError::denied("active credential has been revoked"))?;
+        if !active
+            .control
+            .allows(now_epoch_ms, active.expires_at_epoch_ms)
             || state.revoked.contains(&active.generation)
         {
             return Err(AppError::denied("active credential is revoked or expired"));
@@ -166,8 +187,11 @@ impl<T> CredentialGenerationRegistry<T> {
         F: FnOnce(Arc<T>) -> Fut,
         Fut: Future<Output = Result<(), AppError>>,
     {
-        if validation_timeout.is_zero() || validation_timeout > std::time::Duration::from_secs(300) {
-            return Err(AppError::validation("credential readiness validation timeout is out of bounds"));
+        if validation_timeout.is_zero() || validation_timeout > std::time::Duration::from_secs(300)
+        {
+            return Err(AppError::validation(
+                "credential readiness validation timeout is out of bounds",
+            ));
         }
         let version = version.into();
         if generation == 0
@@ -176,27 +200,49 @@ impl<T> CredentialGenerationRegistry<T> {
             || expires_at_epoch_ms <= now_epoch_ms
             || overlap_ms > MAX_OVERLAP_MS
         {
-            return Err(AppError::validation("invalid candidate credential metadata or overlap"));
+            return Err(AppError::validation(
+                "invalid candidate credential metadata or overlap",
+            ));
         }
         {
             let state = self.state.read().unwrap_or_else(|p| p.into_inner());
-            let current_generation = state.active.as_ref().map(|item| item.generation).unwrap_or(0);
-            let version_in_use = state.active.as_ref().map(|item| item.version.as_str()) == Some(version.as_str())
-                || state.previous.values().any(|(item, _)| item.version == version);
+            let current_generation = state
+                .active
+                .as_ref()
+                .map(|item| item.generation)
+                .unwrap_or(0);
+            let version_in_use = state.active.as_ref().map(|item| item.version.as_str())
+                == Some(version.as_str())
+                || state
+                    .previous
+                    .values()
+                    .any(|(item, _)| item.version == version);
             if generation <= current_generation || state.revoked.contains(&generation) {
-                return Err(AppError::conflict("credential generation must increase monotonically"));
+                return Err(AppError::conflict(
+                    "credential generation must increase monotonically",
+                ));
             }
             if version_in_use {
-                return Err(AppError::conflict("credential version is already active or in overlap"));
+                return Err(AppError::conflict(
+                    "credential version is already active or in overlap",
+                ));
             }
         }
         let prepared = Arc::new(value);
-        match tokio::time::timeout(validation_timeout, validate_ready(Arc::clone(&prepared))).await {
+        match tokio::time::timeout(validation_timeout, validate_ready(Arc::clone(&prepared))).await
+        {
             Ok(Ok(())) => {}
             Ok(Err(error)) => return Err(error),
             Err(_) => return Err(AppError::timeout()),
         }
-        self.activate(generation, version, expires_at_epoch_ms, now_epoch_ms, overlap_ms, prepared)
+        self.activate(
+            generation,
+            version,
+            expires_at_epoch_ms,
+            now_epoch_ms,
+            overlap_ms,
+            prepared,
+        )
     }
 
     /// Existing leases are bounded by the overlap window and invalidated immediately on revoke.
@@ -216,26 +262,47 @@ impl<T> CredentialGenerationRegistry<T> {
             || expires_at_epoch_ms <= now_epoch_ms
             || overlap_ms > MAX_OVERLAP_MS
         {
-            return Err(AppError::validation("invalid candidate credential metadata or overlap"));
+            return Err(AppError::validation(
+                "invalid candidate credential metadata or overlap",
+            ));
         }
         let mut state = self.state.write().unwrap_or_else(|p| p.into_inner());
-        let current_generation = state.active.as_ref().map(|item| item.generation).unwrap_or(0);
+        let current_generation = state
+            .active
+            .as_ref()
+            .map(|item| item.generation)
+            .unwrap_or(0);
         if generation <= current_generation || state.revoked.contains(&generation) {
-            return Err(AppError::conflict("credential generation must increase monotonically"));
+            return Err(AppError::conflict(
+                "credential generation must increase monotonically",
+            ));
         }
-        let version_in_use = state.active.as_ref().map(|item| item.version.as_str()) == Some(version.as_str())
-            || state.previous.values().any(|(item, _)| item.version == version);
+        let version_in_use = state.active.as_ref().map(|item| item.version.as_str())
+            == Some(version.as_str())
+            || state
+                .previous
+                .values()
+                .any(|(item, _)| item.version == version);
         if version_in_use {
-            return Err(AppError::conflict("credential version is already active or in overlap"));
+            return Err(AppError::conflict(
+                "credential version is already active or in overlap",
+            ));
         }
         let previous_valid_until_epoch_ms = state.active.as_ref().map(|item| {
-            now_epoch_ms.saturating_add(overlap_ms).min(item.expires_at_epoch_ms)
+            now_epoch_ms
+                .saturating_add(overlap_ms)
+                .min(item.expires_at_epoch_ms)
         });
         let previous_generation = state.active.as_ref().map(|item| item.generation);
         if let Some(previous) = state.active.take() {
             let until = previous_valid_until_epoch_ms.unwrap_or(now_epoch_ms);
-            previous.control.valid_until_epoch_ms.store(until, Ordering::Release);
-            state.previous.insert(previous.generation, (previous, until));
+            previous
+                .control
+                .valid_until_epoch_ms
+                .store(until, Ordering::Release);
+            state
+                .previous
+                .insert(previous.generation, (previous, until));
         }
         let control = Arc::new(GenerationControl {
             revoked: AtomicBool::new(false),
@@ -256,21 +323,36 @@ impl<T> CredentialGenerationRegistry<T> {
                 }
             }
         }
-        Ok(RotationReceipt { previous_generation, active_generation: generation, previous_valid_until_epoch_ms })
+        Ok(RotationReceipt {
+            previous_generation,
+            active_generation: generation,
+            previous_valid_until_epoch_ms,
+        })
     }
 
     /// A generation is accepted only while its overlap, expiry and revocation gates permit it.
     pub fn permits_generation(&self, generation: u64, now_epoch_ms: u64) -> bool {
         let state = self.state.read().unwrap_or_else(|p| p.into_inner());
-        if state.revoked.contains(&generation) { return false; }
+        if state.revoked.contains(&generation) {
+            return false;
+        }
         if let Some(active) = state.active.as_ref() {
             if active.generation == generation {
-                return active.control.allows(now_epoch_ms, active.expires_at_epoch_ms);
+                return active
+                    .control
+                    .allows(now_epoch_ms, active.expires_at_epoch_ms);
             }
         }
-        state.previous.get(&generation).map(|(previous, valid_until)| {
-            now_epoch_ms < *valid_until && previous.control.allows(now_epoch_ms, previous.expires_at_epoch_ms)
-        }).unwrap_or(false)
+        state
+            .previous
+            .get(&generation)
+            .map(|(previous, valid_until)| {
+                now_epoch_ms < *valid_until
+                    && previous
+                        .control
+                        .allows(now_epoch_ms, previous.expires_at_epoch_ms)
+            })
+            .unwrap_or(false)
     }
 
     pub fn revoke(&self, generation: u64) -> Result<(), AppError> {
@@ -300,53 +382,125 @@ mod tests {
 
     #[tokio::test]
     async fn rotation_is_monotonic_and_old_generation_expires_after_overlap() {
-        let registry = CredentialGenerationRegistry::new(1, "v1", 10_000, "CANARY_SECRET_V1").unwrap();
+        let registry =
+            CredentialGenerationRegistry::new(1, "v1", 10_000, "CANARY_SECRET_V1").unwrap();
         let old_lease = registry.current(500).unwrap();
-        let receipt = registry.prepare_and_rotate(2, "v2", 20_000, 1_000, 500, std::time::Duration::from_secs(1), "CANARY_SECRET_V2", |_| async { Ok(()) }).await.unwrap();
+        let receipt = registry
+            .prepare_and_rotate(
+                2,
+                "v2",
+                20_000,
+                1_000,
+                500,
+                std::time::Duration::from_secs(1),
+                "CANARY_SECRET_V2",
+                |_| async { Ok(()) },
+            )
+            .await
+            .unwrap();
         assert_eq!(receipt.previous_generation, Some(1));
         assert!(registry.permits_generation(1, 1_499));
         assert!(!registry.permits_generation(1, 1_500));
-        assert!(old_lease.with_value(1_499, |v| v.as_str()).is_ok());
-        assert!(old_lease.with_value(1_500, |v| v.as_str()).is_err());
+        assert!(old_lease.with_value(1_499, |v| *v).is_ok());
+        assert!(old_lease.with_value(1_500, |v| *v).is_err());
         assert!(registry.permits_generation(2, 1_500));
-        assert!(registry.rotate(2, "v3", 30_000, 2_000, 0, "v3").is_err());
+        assert!(registry
+            .prepare_and_rotate(
+                2,
+                "v3",
+                30_000,
+                2_000,
+                0,
+                std::time::Duration::from_secs(1),
+                "v3",
+                |_| async { Ok(()) },
+            )
+            .await
+            .is_err());
     }
 
     #[test]
     fn revoked_generation_invalidates_already_issued_leases() {
-        let registry = CredentialGenerationRegistry::new(1, "v1", 10_000, "CANARY_SECRET_V1").unwrap();
+        let registry =
+            CredentialGenerationRegistry::new(1, "v1", 10_000, "CANARY_SECRET_V1").unwrap();
         let lease = registry.current(1_000).unwrap();
         registry.revoke(1).unwrap();
         assert!(registry.current(1_000).is_err());
         assert!(!registry.permits_generation(1, 1_000));
-        assert!(lease.with_value(1_000, |v| v.as_str()).is_err());
+        assert!(lease.with_value(1_000, |v| *v).is_err());
     }
 
     #[test]
     fn credential_diagnostic_handles_redact_material() {
-        let registry = CredentialGenerationRegistry::new(1, "v1", 10_000, "CANARY_SECRET_V1").unwrap();
+        let registry =
+            CredentialGenerationRegistry::new(1, "v1", 10_000, "CANARY_SECRET_V1").unwrap();
         let lease = registry.current(1_000).unwrap();
         let rendered = format!("{lease:?}");
         assert!(!rendered.contains("CANARY_SECRET_V1"));
         assert!(rendered.contains("[REDACTED]"));
-        assert_eq!(lease.with_value(1_000, |v| v.as_str()).unwrap(), "CANARY_SECRET_V1");
+        assert_eq!(lease.with_value(1_000, |v| *v).unwrap(), "CANARY_SECRET_V1");
     }
 
     #[tokio::test]
     async fn rejects_unbounded_overlap_and_reused_previous_version() {
         let registry = CredentialGenerationRegistry::new(1, "v1", 100_000_000, "v1-value").unwrap();
         let validate = |_| async { Ok(()) };
-        assert!(registry.prepare_and_rotate(2, "v2", 100_000_000, 1_000, MAX_OVERLAP_MS + 1, std::time::Duration::from_secs(1), "v2-value", validate).await.is_err());
-        registry.prepare_and_rotate(2, "v2", 100_000_000, 1_000, 10_000, std::time::Duration::from_secs(1), "v2-value", |_| async { Ok(()) }).await.unwrap();
-        assert!(registry.prepare_and_rotate(3, "v1", 100_000_000, 2_000, 0, std::time::Duration::from_secs(1), "v1-again", |_| async { Ok(()) }).await.is_err());
+        assert!(registry
+            .prepare_and_rotate(
+                2,
+                "v2",
+                100_000_000,
+                1_000,
+                MAX_OVERLAP_MS + 1,
+                std::time::Duration::from_secs(1),
+                "v2-value",
+                validate
+            )
+            .await
+            .is_err());
+        registry
+            .prepare_and_rotate(
+                2,
+                "v2",
+                100_000_000,
+                1_000,
+                10_000,
+                std::time::Duration::from_secs(1),
+                "v2-value",
+                |_| async { Ok(()) },
+            )
+            .await
+            .unwrap();
+        assert!(registry
+            .prepare_and_rotate(
+                3,
+                "v1",
+                100_000_000,
+                2_000,
+                0,
+                std::time::Duration::from_secs(1),
+                "v1-again",
+                |_| async { Ok(()) }
+            )
+            .await
+            .is_err());
     }
 
     #[tokio::test]
     async fn failed_readiness_does_not_activate_candidate() {
         let registry = CredentialGenerationRegistry::new(1, "v1", 100_000, "v1-value").unwrap();
-        let result = registry.prepare_and_rotate(2, "v2", 100_000, 1_000, 0, std::time::Duration::from_secs(1), "v2-value", |_| async {
-            Err(AppError::external("provider", "readiness failed"))
-        }).await;
+        let result = registry
+            .prepare_and_rotate(
+                2,
+                "v2",
+                100_000,
+                1_000,
+                0,
+                std::time::Duration::from_secs(1),
+                "v2-value",
+                |_| async { Err(AppError::external("provider", "readiness failed")) },
+            )
+            .await;
         assert!(result.is_err());
         assert_eq!(registry.current(1_000).unwrap().generation(), 1);
     }

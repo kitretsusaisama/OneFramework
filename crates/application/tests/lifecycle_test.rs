@@ -3,9 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use application::app::ApplicationBuilder;
 use application::container::{Container, InjectionError, ScopeGuard};
-use application::lifecycle::{
-    validate_transition, ApplicationState, TransactionalBootCoordinator,
-};
+use application::lifecycle::{validate_transition, ApplicationState, TransactionalBootCoordinator};
 use application::provider::ServiceProvider;
 use kernel::error::AppError;
 use kernel::TenantId;
@@ -84,7 +82,9 @@ fn test_invalid_transition_refusal() {
 
     // Self transitions are illegal
     assert!(validate_transition(ApplicationState::Ready, ApplicationState::Ready).is_err());
-    assert!(validate_transition(ApplicationState::Configuring, ApplicationState::Configuring).is_err());
+    assert!(
+        validate_transition(ApplicationState::Configuring, ApplicationState::Configuring).is_err()
+    );
 
     // Explicit error check
     let err = validate_transition(ApplicationState::Created, ApplicationState::Ready).unwrap_err();

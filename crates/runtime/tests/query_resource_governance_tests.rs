@@ -1,8 +1,6 @@
 //! Tests for Query Optimizer, Pre-Join Auth, and Resource Governance (P17.6).
 
-use kernel::data::{
-    DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId,
-};
+use kernel::data::{DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId};
 use kernel::identity::TenantId;
 use runtime::query::{
     JoinType, LogicalPlan, QueryContext, QueryOptimizer, QueryResourceBudget, QueryResourceTracker,

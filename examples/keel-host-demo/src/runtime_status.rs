@@ -76,7 +76,13 @@ impl RuntimeStatus {
         let journal_root =
             std::env::temp_dir().join(format!("kelson-demo-runtime-{process_instance_id}"));
         let _ = std::fs::remove_dir_all(&journal_root);
-        Self::at_boot_in(&journal_root, process_instance_id, manifest_digest, boot_config_hash, artifact_digest)
+        Self::at_boot_in(
+            &journal_root,
+            process_instance_id,
+            manifest_digest,
+            boot_config_hash,
+            artifact_digest,
+        )
     }
 
     /// Build the boot-time status wired to `root/storage/framework/activation-journal.jsonl`.
@@ -163,7 +169,9 @@ impl RuntimeStatus {
         let next_gen = activator
             .activate(&candidate)
             .expect("activator accepts sequential config activation");
-        let readiness = activator.readiness_token().expect("activation readiness target");
+        let readiness = activator
+            .readiness_token()
+            .expect("activation readiness target");
         activator
             .mark_converged(&readiness)
             .expect("synchronous demo readiness acknowledgement");
@@ -601,8 +609,8 @@ pub(crate) fn artifacts_digest(root: &std::path::Path) -> String {
             // An entry that will not resolve (SEC-003) reads as no artifact:
             // the documented rule here is that an unusable one contributes an
             // empty digest rather than taking the health edge down.
-            let path = keel_registry::PackageIndex::resolve_path(root, &entry.path)
-                .unwrap_or_default();
+            let path =
+                keel_registry::PackageIndex::resolve_path(root, &entry.path).unwrap_or_default();
             let digest = std::fs::read(&path)
                 .map(|bytes| hex_digest(&bytes))
                 .unwrap_or_default();
@@ -653,7 +661,9 @@ impl RuntimeStatus {
         .map_err(|e| e.to_string())?;
         let next_gen = activator.activate(&candidate).map_err(|e| e.to_string())?;
         let readiness = activator.readiness_token().map_err(|e| e.to_string())?;
-        activator.mark_converged(&readiness).map_err(|e| e.to_string())?;
+        activator
+            .mark_converged(&readiness)
+            .map_err(|e| e.to_string())?;
         tracing::info!(
             generation = next_gen.value(),
             "module activation published to the status surface"

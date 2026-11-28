@@ -97,10 +97,14 @@ where
         };
         let transport = Arc::clone(&self.transport);
         Box::pin(async move {
-            transport.publish(request).await.map(|_| ()).map_err(|failure| PublishFailure {
-                error: failure.error,
-                kind: failure.certainty,
-            })
+            transport
+                .publish(request)
+                .await
+                .map(|_| ())
+                .map_err(|failure| PublishFailure {
+                    error: failure.error,
+                    kind: failure.certainty,
+                })
         })
     }
 }
@@ -127,7 +131,11 @@ mod tests {
     async fn broker_request_uses_stable_event_id_not_payload_derived_key() {
         let transport = Arc::new(CaptureTransport::default());
         let publisher = BrokerEventPublisher::new(Arc::clone(&transport));
-        let event = EventEnvelope::new("invoice.paid", TenantId::new(), serde_json::json!({"invoice": 7}));
+        let event = EventEnvelope::new(
+            "invoice.paid",
+            TenantId::new(),
+            serde_json::json!({"invoice": 7}),
+        );
         let event_id = event.id.0;
 
         publisher.publish_with_outcome(event).await.unwrap();

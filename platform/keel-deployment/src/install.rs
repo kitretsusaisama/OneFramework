@@ -181,14 +181,21 @@ impl InstallManifest {
     /// Structural release validation. This does not cryptographically verify
     /// signatures; use `verify_install_release_strict` for release acceptance.
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.schema != INSTALL_MANIFEST_SCHEMA || !release_id_ok(&self.version)
-            || !release_id_ok(&self.tag) || self.channel.trim().is_empty() || self.assets.is_empty()
+        if self.schema != INSTALL_MANIFEST_SCHEMA
+            || !release_id_ok(&self.version)
+            || !release_id_ok(&self.tag)
+            || self.channel.trim().is_empty()
+            || self.assets.is_empty()
         {
-            return Err(AppError::validation("install manifest schema, identity, channel or asset set is invalid"));
+            return Err(AppError::validation(
+                "install manifest schema, identity, channel or asset set is invalid",
+            ));
         }
         if let Some(budget) = &self.external_budget {
             if budget.used > budget.budget {
-                return Err(AppError::validation("install manifest external dependency budget is invalid or exceeded"));
+                return Err(AppError::validation(
+                    "install manifest external dependency budget is invalid or exceeded",
+                ));
             }
         }
         let mut targets = std::collections::BTreeSet::new();
@@ -196,37 +203,65 @@ impl InstallManifest {
         evidence_names.insert(INSTALL_MANIFEST_FILE.to_string());
         for asset in &self.assets {
             if install_target(&asset.target).is_none() || !targets.insert(asset.target.as_str()) {
-                return Err(AppError::validation(format!("unsupported or duplicate install target {:?}", asset.target)));
+                return Err(AppError::validation(format!(
+                    "unsupported or duplicate install target {:?}",
+                    asset.target
+                )));
             }
             if asset.url.trim().is_empty()
                 || !(asset.url.starts_with("https://") || asset.url.starts_with("http://"))
-                || asset.url.bytes().any(|b| b.is_ascii_control() || matches!(b, b' ' | b'\"' | b'\\'))
+                || asset
+                    .url
+                    .bytes()
+                    .any(|b| b.is_ascii_control() || matches!(b, b' ' | b'\"' | b'\\'))
             {
-                return Err(AppError::validation(format!("asset URL for {:?} is invalid", asset.target)));
+                return Err(AppError::validation(format!(
+                    "asset URL for {:?} is invalid",
+                    asset.target
+                )));
             }
             if asset.sha256.len() != 64
-                || !asset.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                || !asset
+                    .sha256
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
                 || asset.size == 0
                 || asset.min_os.trim().is_empty()
             {
-                return Err(AppError::validation(format!("asset digest/size/platform metadata for {:?} is invalid", asset.target)));
+                return Err(AppError::validation(format!(
+                    "asset digest/size/platform metadata for {:?} is invalid",
+                    asset.target
+                )));
             }
             let expected = install_target(&asset.target).expect("validated target");
             let expected_name = asset_file_name(&self.version, &asset.target, asset.kind);
             if !evidence_names.insert(expected_name.clone()) {
-                return Err(AppError::validation(format!("duplicate release evidence filename {expected_name:?}")));
+                return Err(AppError::validation(format!(
+                    "duplicate release evidence filename {expected_name:?}"
+                )));
             }
-            if asset.kind != expected.kind || asset.binary != asset.kind.binary()
+            if asset.kind != expected.kind
+                || asset.binary != asset.kind.binary()
                 || !asset.url.ends_with(&format!("/{expected_name}"))
             {
-                return Err(AppError::validation(format!("archive/binary/URL identity mismatch for {:?}", asset.target)));
+                return Err(AppError::validation(format!(
+                    "archive/binary/URL identity mismatch for {:?}",
+                    asset.target
+                )));
             }
             if !asset.capabilities.is_empty() && asset.capabilities != self.features {
-                return Err(AppError::validation(format!("asset capability declaration differs from manifest features for {:?}", asset.target)));
+                return Err(AppError::validation(format!(
+                    "asset capability declaration differs from manifest features for {:?}",
+                    asset.target
+                )));
             }
-            let unique_capabilities: std::collections::BTreeSet<_> = asset.capabilities.iter().collect();
+            let unique_capabilities: std::collections::BTreeSet<_> =
+                asset.capabilities.iter().collect();
             if unique_capabilities.len() != asset.capabilities.len() {
-                return Err(AppError::validation(format!("duplicate asset capabilities for {:?}", asset.target)));
+                return Err(AppError::validation(format!(
+                    "duplicate asset capabilities for {:?}",
+                    asset.target
+                )));
             }
         }
         if targets.len() != SUPPORTED_TARGETS.len() {
@@ -237,26 +272,46 @@ impl InstallManifest {
         }
         if let Some(sbom) = &self.sbom {
             if !evidence_names.insert(sbom.file.clone()) {
-                return Err(AppError::validation(format!("duplicate release evidence filename {:?}", sbom.file)));
+                return Err(AppError::validation(format!(
+                    "duplicate release evidence filename {:?}",
+                    sbom.file
+                )));
             }
             if sbom.file.is_empty()
                 || !sbom.file.as_bytes()[0].is_ascii_alphanumeric()
                 || sbom.file.contains(['/', '\\'])
-                || !sbom.file.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'+' | b'-'))
+                || !sbom
+                    .file
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'+' | b'-'))
                 || sbom.sha256.len() != 64
-                || !sbom.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+                || !sbom
+                    .sha256
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             {
-                return Err(AppError::validation("install manifest SBOM reference is invalid"));
+                return Err(AppError::validation(
+                    "install manifest SBOM reference is invalid",
+                ));
             }
         }
         let unique_features: std::collections::BTreeSet<_> = self.features.iter().collect();
-        if unique_features.len() != self.features.len() || self.features.iter().any(|v| v.trim().is_empty()) {
-            return Err(AppError::validation("install manifest feature set is empty/duplicated"));
+        if unique_features.len() != self.features.len()
+            || self.features.iter().any(|v| v.trim().is_empty())
+        {
+            return Err(AppError::validation(
+                "install manifest feature set is empty/duplicated",
+            ));
         }
         for (name, values) in &self.capabilities {
             let unique: std::collections::BTreeSet<_> = values.iter().collect();
-            if name.trim().is_empty() || unique.len() != values.len() || values.iter().any(|v| v.trim().is_empty()) {
-                return Err(AppError::validation(format!("install manifest capability group {name:?} is invalid")));
+            if name.trim().is_empty()
+                || unique.len() != values.len()
+                || values.iter().any(|v| v.trim().is_empty())
+            {
+                return Err(AppError::validation(format!(
+                    "install manifest capability group {name:?} is invalid"
+                )));
             }
         }
         Ok(())
@@ -702,7 +757,9 @@ impl<'de> Deserialize<'de> for StrictJsonValue {
                 let mut values = serde_json::Map::new();
                 while let Some(key) = object.next_key::<String>()? {
                     if values.contains_key(&key) {
-                        return Err(de::Error::custom(format!("duplicate JSON object member {key:?}")));
+                        return Err(de::Error::custom(format!(
+                            "duplicate JSON object member {key:?}"
+                        )));
                     }
                     let value = object.next_value::<StrictJsonValue>()?;
                     values.insert(key, value.0);
@@ -754,7 +811,9 @@ fn validate_slsa_statement(
         .get("buildDefinition")
         .and_then(serde_json::Value::as_object)
         .ok_or_else(|| "SLSA predicate has no buildDefinition object".to_string())?;
-    let build_type = build_definition.get("buildType").and_then(serde_json::Value::as_str);
+    let build_type = build_definition
+        .get("buildType")
+        .and_then(serde_json::Value::as_str);
     if build_type != Some("https://kelson.dev/buildtypes/fused-release/v1") {
         return Err("SLSA provenance buildType is missing or unsupported".into());
     }
@@ -770,50 +829,87 @@ fn validate_slsa_statement(
         .get("resolvedDependencies")
         .and_then(serde_json::Value::as_array)
         .ok_or_else(|| "SLSA buildDefinition has no resolvedDependencies array".to_string())?;
-    if external.get("version").and_then(serde_json::Value::as_str) != Some(manifest.version.as_str())
+    if external.get("version").and_then(serde_json::Value::as_str)
+        != Some(manifest.version.as_str())
         || external.get("tag").and_then(serde_json::Value::as_str) != Some(manifest.tag.as_str())
-        || external.get("channel").and_then(serde_json::Value::as_str) != Some(manifest.channel.as_str())
+        || external.get("channel").and_then(serde_json::Value::as_str)
+            != Some(manifest.channel.as_str())
         || external.get("features") != Some(&serde_json::json!(manifest.features))
         || external.get("capabilities") != Some(&serde_json::json!(manifest.capabilities))
     {
-        return Err("SLSA external release identity/features do not match the signed installer manifest".into());
+        return Err(
+            "SLSA external release identity/features do not match the signed installer manifest"
+                .into(),
+        );
     }
 
-    let sbom = manifest.sbom.as_ref()
+    let sbom = manifest
+        .sbom
+        .as_ref()
         .ok_or_else(|| "signed installer manifest does not declare an SBOM".to_string())?;
-    let internal_manifest = internal.get("installManifest")
+    let internal_manifest = internal
+        .get("installManifest")
         .and_then(serde_json::Value::as_object)
         .ok_or_else(|| "SLSA internalParameters has no installManifest reference".to_string())?;
-    if internal_manifest.get("file").and_then(serde_json::Value::as_str) != Some(INSTALL_MANIFEST_FILE)
-        || internal_manifest.get("sha256").and_then(serde_json::Value::as_str) != Some(manifest_sha)
+    if internal_manifest
+        .get("file")
+        .and_then(serde_json::Value::as_str)
+        != Some(INSTALL_MANIFEST_FILE)
+        || internal_manifest
+            .get("sha256")
+            .and_then(serde_json::Value::as_str)
+            != Some(manifest_sha)
     {
-        return Err("SLSA internal install-manifest reference does not match the signed manifest".into());
+        return Err(
+            "SLSA internal install-manifest reference does not match the signed manifest".into(),
+        );
     }
-    let internal_sbom = internal.get("sbom")
+    let internal_sbom = internal
+        .get("sbom")
         .and_then(serde_json::Value::as_object)
         .ok_or_else(|| "SLSA internalParameters has no SBOM reference".to_string())?;
-    if internal_sbom.get("file").and_then(serde_json::Value::as_str) != Some(sbom.file.as_str())
-        || internal_sbom.get("sha256").and_then(serde_json::Value::as_str) != Some(sbom.sha256.as_str())
+    if internal_sbom
+        .get("file")
+        .and_then(serde_json::Value::as_str)
+        != Some(sbom.file.as_str())
+        || internal_sbom
+            .get("sha256")
+            .and_then(serde_json::Value::as_str)
+            != Some(sbom.sha256.as_str())
     {
         return Err("SLSA internal SBOM reference does not match the signed manifest".into());
     }
 
     let mut dependency_map = BTreeMap::new();
     for dependency in dependencies {
-        let dependency = dependency.as_object()
+        let dependency = dependency
+            .as_object()
             .ok_or_else(|| "SLSA resolvedDependencies entries must be objects".to_string())?;
-        let name = dependency.get("name").and_then(serde_json::Value::as_str)
+        let name = dependency
+            .get("name")
+            .and_then(serde_json::Value::as_str)
             .ok_or_else(|| "SLSA resolvedDependencies entry has no name".to_string())?;
-        let uri = dependency.get("uri").and_then(serde_json::Value::as_str)
+        let uri = dependency
+            .get("uri")
+            .and_then(serde_json::Value::as_str)
             .ok_or_else(|| format!("SLSA dependency {name:?} has no URI"))?;
-        let digest = dependency.get("digest").and_then(serde_json::Value::as_object)
+        let digest = dependency
+            .get("digest")
+            .and_then(serde_json::Value::as_object)
             .ok_or_else(|| format!("SLSA dependency {name:?} has no digest object"))?;
         if digest.len() != 1 || uri != format!("file:{name}") {
-            return Err(format!("SLSA dependency {name:?} has an unexpected URI or digest algorithm"));
+            return Err(format!(
+                "SLSA dependency {name:?} has an unexpected URI or digest algorithm"
+            ));
         }
-        let sha = digest.get("sha256").and_then(serde_json::Value::as_str)
+        let sha = digest
+            .get("sha256")
+            .and_then(serde_json::Value::as_str)
             .ok_or_else(|| format!("SLSA dependency {name:?} has no sha256 digest"))?;
-        if dependency_map.insert(name.to_string(), sha.to_string()).is_some() {
+        if dependency_map
+            .insert(name.to_string(), sha.to_string())
+            .is_some()
+        {
             return Err(format!("SLSA resolvedDependencies repeats {name:?}"));
         }
     }
@@ -825,22 +921,44 @@ fn validate_slsa_statement(
         return Err("SLSA resolvedDependencies do not match the signed manifest and SBOM".into());
     }
 
-    let run_details = statement.predicate.get("runDetails")
+    let run_details = statement
+        .predicate
+        .get("runDetails")
         .and_then(serde_json::Value::as_object)
         .ok_or_else(|| "SLSA predicate has no runDetails object".to_string())?;
-    let builder = run_details.get("builder").and_then(serde_json::Value::as_object)
+    let builder = run_details
+        .get("builder")
+        .and_then(serde_json::Value::as_object)
         .ok_or_else(|| "SLSA runDetails has no builder object".to_string())?;
-    if builder.get("id").and_then(serde_json::Value::as_str).map(str::trim).filter(|v| !v.is_empty()).is_none() {
+    if builder
+        .get("id")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .is_none()
+    {
         return Err("SLSA runDetails has no builder identity".into());
     }
-    let metadata = run_details.get("metadata").and_then(serde_json::Value::as_object)
+    let metadata = run_details
+        .get("metadata")
+        .and_then(serde_json::Value::as_object)
         .ok_or_else(|| "SLSA runDetails has no metadata object".to_string())?;
     for field in ["invocationId", "startedOn", "finishedOn"] {
-        if metadata.get(field).and_then(serde_json::Value::as_str).map(str::trim).filter(|v| !v.is_empty()).is_none() {
+        if metadata
+            .get(field)
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .is_none()
+        {
             return Err(format!("SLSA runDetails metadata is missing {field}"));
         }
     }
-    if run_details.get("byproducts").and_then(serde_json::Value::as_array).is_none() {
+    if run_details
+        .get("byproducts")
+        .and_then(serde_json::Value::as_array)
+        .is_none()
+    {
         return Err("SLSA runDetails byproducts must be an array".into());
     }
 
@@ -861,10 +979,19 @@ fn validate_slsa_statement(
                 .bytes()
                 .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
         {
-            return Err(format!("provenance subject {:?} has an invalid sha256 digest", subject.name));
+            return Err(format!(
+                "provenance subject {:?} has an invalid sha256 digest",
+                subject.name
+            ));
         }
-        if actual.insert(subject.name.clone(), digest.clone()).is_some() {
-            return Err(format!("provenance repeats subject name {:?}", subject.name));
+        if actual
+            .insert(subject.name.clone(), digest.clone())
+            .is_some()
+        {
+            return Err(format!(
+                "provenance repeats subject name {:?}",
+                subject.name
+            ));
         }
     }
 
@@ -930,14 +1057,19 @@ pub fn verify_install_release(
                         match envelope.verify(trust, &manifest_bytes) {
                             Ok(()) => EvidenceStatus::Verified,
                             Err(error) => EvidenceStatus::Mismatch {
-                                expected: "valid Ed25519 install-manifest signature from release role".into(),
+                                expected:
+                                    "valid Ed25519 install-manifest signature from release role"
+                                        .into(),
                                 actual: error.to_string(),
                             },
                         }
                     }
                     Ok(envelope) => EvidenceStatus::Mismatch {
                         expected: "manifest signer authorized for release role".into(),
-                        actual: format!("key {:?} is not assigned to release role", envelope.key_id),
+                        actual: format!(
+                            "key {:?} is not assigned to release role",
+                            envelope.key_id
+                        ),
                     },
                     Err(error) => EvidenceStatus::Mismatch {
                         expected: "valid detached manifest signature envelope".into(),
@@ -998,7 +1130,6 @@ pub fn verify_install_release(
         },
     });
 
-    let mut sbom_subject = None;
     if let Some(sbom) = &manifest.sbom {
         let path = dist.join(&sbom.file);
         let status = match std::fs::read(&path) {
@@ -1015,7 +1146,6 @@ pub fn verify_install_release(
             }
             Err(_) => EvidenceStatus::Missing,
         };
-        sbom_subject = Some((sbom.file.clone(), sbom.sha256.clone(), status.clone()));
         subjects.push(SubjectVerdict {
             name: sbom.file.clone(),
             kind: SubjectKind::Sbom,
@@ -1041,9 +1171,13 @@ pub fn verify_install_release(
                             let envelope = std::fs::read_to_string(&sig_path).map_err(|e| {
                                 format!("no signature at {}: {e}", sig_path.display())
                             })?;
-                            let envelope = SignatureEnvelope::parse(&envelope).map_err(|e| e.to_string())?;
+                            let envelope =
+                                SignatureEnvelope::parse(&envelope).map_err(|e| e.to_string())?;
                             if !trust.is_authorized_for_role("release", &envelope.key_id) {
-                                return Err(format!("key {:?} is not assigned to release role", envelope.key_id));
+                                return Err(format!(
+                                    "key {:?} is not assigned to release role",
+                                    envelope.key_id
+                                ));
                             }
                             envelope.verify(trust, &bytes).map_err(|e| e.to_string())
                         });
@@ -1095,10 +1229,18 @@ pub fn verify_install_release_strict(
         ));
     }
     if manifest.sbom.is_none() {
-        return Err(AppError::validation("strict release acceptance requires an SBOM reference"));
+        return Err(AppError::validation(
+            "strict release acceptance requires an SBOM reference",
+        ));
     }
-    if manifest.assets.iter().any(|asset| !asset.url.starts_with("https://")) {
-        return Err(AppError::validation("strict release acceptance requires HTTPS asset URLs"));
+    if manifest
+        .assets
+        .iter()
+        .any(|asset| !asset.url.starts_with("https://"))
+    {
+        return Err(AppError::validation(
+            "strict release acceptance requires HTTPS asset URLs",
+        ));
     }
     let evidence = verify_install_release(dist, manifest_path, manifest, Some(trust))?;
     if !evidence.signature_checked || !evidence.provenance_verified || !evidence.is_complete(true) {
@@ -1343,7 +1485,10 @@ mod tests {
         let dist = populated_dist("0.1.0");
         let manifest = generate_install_manifest(&dist, &inputs("0.1.0")).unwrap();
         let mut value = serde_json::to_value(&manifest).unwrap();
-        value.as_object_mut().unwrap().insert("unsigned_override".into(), serde_json::json!(true));
+        value
+            .as_object_mut()
+            .unwrap()
+            .insert("unsigned_override".into(), serde_json::json!(true));
         let raw = serde_json::to_string(&value).unwrap();
         let err = parse_install_manifest(&raw).unwrap_err();
         assert!(err.to_string().contains("unknown field"), "{err}");
@@ -1360,19 +1505,40 @@ mod tests {
     fn manifest_validation_rejects_budget_and_capability_drift() {
         let dist = populated_dist("0.1.0");
         let mut manifest = generate_install_manifest(&dist, &inputs("0.1.0")).unwrap();
-        manifest.external_budget = Some(ExternalBudget { used: 27, budget: 26 });
-        assert!(manifest.validate().unwrap_err().to_string().contains("budget"));
+        manifest.external_budget = Some(ExternalBudget {
+            used: 27,
+            budget: 26,
+        });
+        assert!(manifest
+            .validate()
+            .unwrap_err()
+            .to_string()
+            .contains("budget"));
 
         let mut manifest = generate_install_manifest(&dist, &inputs("0.1.0")).unwrap();
-        manifest.assets[0].capabilities.push("unreviewed-capability".into());
-        assert!(manifest.validate().unwrap_err().to_string().contains("differs from manifest features"));
+        manifest.assets[0]
+            .capabilities
+            .push("unreviewed-capability".into());
+        assert!(manifest
+            .validate()
+            .unwrap_err()
+            .to_string()
+            .contains("differs from manifest features"));
 
         let mut manifest = generate_install_manifest(&dist, &inputs("0.1.0")).unwrap();
         manifest.sbom = Some(EvidenceRef {
-            file: asset_file_name(&manifest.version, &manifest.assets[0].target, manifest.assets[0].kind),
+            file: asset_file_name(
+                &manifest.version,
+                &manifest.assets[0].target,
+                manifest.assets[0].kind,
+            ),
             sha256: "a".repeat(64),
         });
-        assert!(manifest.validate().unwrap_err().to_string().contains("duplicate release evidence filename"));
+        assert!(manifest
+            .validate()
+            .unwrap_err()
+            .to_string()
+            .contains("duplicate release evidence filename"));
         std::fs::remove_dir_all(&dist).unwrap();
     }
 
@@ -1612,7 +1778,9 @@ mod tests {
     #[test]
     fn nested_duplicate_slsa_object_members_are_rejected() {
         let release = Release::build("0.1.0");
-        let path = release.dist.join(format!("kelson-{}.intoto.json", release.manifest.version));
+        let path = release
+            .dist
+            .join(format!("kelson-{}.intoto.json", release.manifest.version));
         let raw = std::fs::read_to_string(&path).unwrap();
         let marker = "\"buildType\": \"https://kelson.dev/buildtypes/fused-release/v1\"";
         assert!(raw.contains(marker), "fixture marker must exist");
@@ -1620,8 +1788,11 @@ mod tests {
         std::fs::write(&path, duplicated).unwrap();
         let evidence = release.verify(true, None);
         assert!(!evidence.provenance_verified);
-        let provenance = evidence.subjects.iter()
-            .find(|subject| subject.kind == SubjectKind::Provenance).unwrap();
+        let provenance = evidence
+            .subjects
+            .iter()
+            .find(|subject| subject.kind == SubjectKind::Provenance)
+            .unwrap();
         assert!(matches!(provenance.status, EvidenceStatus::Mismatch { .. }));
     }
 
@@ -1743,8 +1914,11 @@ mod tests {
             .find(|subject| subject.kind == SubjectKind::Provenance)
             .unwrap();
         assert!(matches!(provenance.status, EvidenceStatus::Mismatch { .. }));
-        let unsigned_manifest = unsigned.subjects.iter()
-            .find(|subject| subject.kind == SubjectKind::Manifest).unwrap();
+        let unsigned_manifest = unsigned
+            .subjects
+            .iter()
+            .find(|subject| subject.kind == SubjectKind::Manifest)
+            .unwrap();
         assert!(matches!(unsigned_manifest.status, EvidenceStatus::Missing));
 
         // Sign the exact installer manifest and statement bytes: both are
@@ -1752,7 +1926,9 @@ mod tests {
         let manifest_bytes = std::fs::read(&release.manifest_path).unwrap();
         std::fs::write(
             signature_path(&release.manifest_path),
-            signing.sign("release-test", &manifest_bytes).to_json_pretty(),
+            signing
+                .sign("release-test", &manifest_bytes)
+                .to_json_pretty(),
         )
         .unwrap();
         let bytes = std::fs::read(&statement).unwrap();
@@ -1771,9 +1947,15 @@ mod tests {
         tampered_manifest.extend_from_slice(b"\n ");
         std::fs::write(&release.manifest_path, &tampered_manifest).unwrap();
         let manifest_tamper = release.verify(true, Some(&trust));
-        let manifest_verdict = manifest_tamper.subjects.iter()
-            .find(|subject| subject.kind == SubjectKind::Manifest).unwrap();
-        assert!(matches!(manifest_verdict.status, EvidenceStatus::Mismatch { .. }));
+        let manifest_verdict = manifest_tamper
+            .subjects
+            .iter()
+            .find(|subject| subject.kind == SubjectKind::Manifest)
+            .unwrap();
+        assert!(matches!(
+            manifest_verdict.status,
+            EvidenceStatus::Mismatch { .. }
+        ));
         std::fs::write(&release.manifest_path, &manifest_bytes).unwrap();
 
         // A signature from a key outside the root is refused.

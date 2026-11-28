@@ -415,9 +415,15 @@ mod tests {
         let mut event = log_event(fields);
         Redact::new(Vec::new()).process(&mut event);
         let out = serde_json::to_string(&event).expect("the event serializes");
-        assert!(!out.contains("Jane Doe"), "the patient reached the event: {out}");
+        assert!(
+            !out.contains("Jane Doe"),
+            "the patient reached the event: {out}"
+        );
         assert!(out.contains("slot"), "got: {out}");
-        assert!(out.contains("report.pdf"), "a file name is not a patient: {out}");
+        assert!(
+            out.contains("report.pdf"),
+            "a file name is not a patient: {out}"
+        );
     }
 
     /// MNC-042: the mask reaches a nested envelope — the notification

@@ -93,7 +93,9 @@ impl RecoveryPlanner {
         manifest.verify_manifest_integrity()?;
 
         match &manifest.scope {
-            BackupScope::Organization { organization_id, .. } => {
+            BackupScope::Organization {
+                organization_id, ..
+            } => {
                 if organization_id != &target_org {
                     return Err(RecoveryError::IncompatibleRestoreScope {
                         reason: format!(
@@ -104,8 +106,9 @@ impl RecoveryPlanner {
             }
             BackupScope::Tenant { .. } => {
                 return Err(RecoveryError::IncompatibleRestoreScope {
-                    reason: "Cannot perform organization restore from a tenant-scoped backup manifest"
-                        .to_string(),
+                    reason:
+                        "Cannot perform organization restore from a tenant-scoped backup manifest"
+                            .to_string(),
                 });
             }
         }

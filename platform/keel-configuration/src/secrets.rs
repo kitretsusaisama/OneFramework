@@ -37,7 +37,9 @@ impl EnvProvider {
 
     fn resolve_key(r: &SecretRef) -> Result<String, SecretError> {
         if r.name.trim().is_empty() {
-            return Err(SecretError::InvalidRef("secret name must not be empty".into()));
+            return Err(SecretError::InvalidRef(
+                "secret name must not be empty".into(),
+            ));
         }
         let base = r.name.to_ascii_uppercase().replace('-', "_");
         Ok(match r.tenant_scope {
@@ -51,7 +53,11 @@ impl SecretProvider for EnvProvider {
     fn fetch(&self, r: &SecretRef) -> Result<Secret, SecretError> {
         let key = Self::resolve_key(r)?;
         let prefixed = format!("KEEL_SECRET_{key}");
-        if let Some(v) = self.overlay.get(&prefixed).or_else(|| self.overlay.get(&key)) {
+        if let Some(v) = self
+            .overlay
+            .get(&prefixed)
+            .or_else(|| self.overlay.get(&key))
+        {
             return Ok(Secret::new(v.clone()));
         }
         if self.allow_process_env {
@@ -103,7 +109,10 @@ impl FileProvider {
     }
 
     fn secret_path(&self, r: &SecretRef) -> Result<PathBuf, SecretError> {
-        if r.name.is_empty() || r.name.contains("..") || r.name.contains('/') || r.name.contains('\\')
+        if r.name.is_empty()
+            || r.name.contains("..")
+            || r.name.contains('/')
+            || r.name.contains('\\')
         {
             return Err(SecretError::InvalidRef(format!(
                 "invalid secret filename {}",
@@ -155,9 +164,9 @@ impl SecretProvider for FileProvider {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
                 Err(SecretError::NotFound(format!("file secret {}", r.name)))
             }
-            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
-                Err(SecretError::PermissionDenied(format!("file secret {}", r.name)))
-            }
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => Err(
+                SecretError::PermissionDenied(format!("file secret {}", r.name)),
+            ),
             Err(e) => Err(SecretError::Unavailable(format!(
                 "file secret {}: {e}",
                 r.name
@@ -312,11 +321,7 @@ impl CompositeProvider {
         Self::default()
     }
 
-    pub fn register(
-        mut self,
-        id: impl Into<String>,
-        provider: Arc<dyn SecretProvider>,
-    ) -> Self {
+    pub fn register(mut self, id: impl Into<String>, provider: Arc<dyn SecretProvider>) -> Self {
         self.providers.insert(ProviderId::new(id), provider);
         self
     }
@@ -324,10 +329,9 @@ impl CompositeProvider {
 
 impl SecretProvider for CompositeProvider {
     fn fetch(&self, r: &SecretRef) -> Result<Secret, SecretError> {
-        let p = self
-            .providers
-            .get(&r.provider)
-            .ok_or_else(|| SecretError::InvalidRef(format!("unknown provider '{}'", r.provider.0)))?;
+        let p = self.providers.get(&r.provider).ok_or_else(|| {
+            SecretError::InvalidRef(format!("unknown provider '{}'", r.provider.0))
+        })?;
         p.fetch(r)
     }
 
@@ -462,7 +466,10 @@ mod tests {
         assert!(file_p.fetch(&r_lkg).is_ok());
         file_p.set_unavailable(true);
         assert_eq!(file_p.fetch(&r_lkg).unwrap().expose(), "file-secret-value");
-        assert!(matches!(file_p.fetch(&r_fc), Err(SecretError::Unavailable(_))));
+        assert!(matches!(
+            file_p.fetch(&r_fc),
+            Err(SecretError::Unavailable(_))
+        ));
         file_p.set_unavailable(false);
 
         // 6. Watch fires once-per-rotation and is idempotent on duplicate version
@@ -476,14 +483,18 @@ mod tests {
 
         // 7. RotationCoordinator keeps old active when validation fails
         let coord = RotationCoordinator::new("pool-v1".to_string());
-        let err = coord.rotate(|| Ok("pool-v2-bad".to_string()), |_| Err(SecretError::Unavailable("health failed".into())));
+        let err = coord.rotate(
+            || Ok("pool-v2-bad".to_string()),
+            |_| Err(SecretError::Unavailable("health failed".into())),
+        );
         assert!(err.is_err());
         assert_eq!(coord.current().as_str(), "pool-v1");
-        let old = coord.rotate(|| Ok("pool-v2-good".to_string()), |_| Ok(())).unwrap();
+        let old = coord
+            .rotate(|| Ok("pool-v2-good".to_string()), |_| Ok(()))
+            .unwrap();
         assert_eq!(old.as_str(), "pool-v1");
         assert_eq!(coord.current().as_str(), "pool-v2-good");
 
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
-

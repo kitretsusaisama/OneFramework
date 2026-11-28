@@ -10,14 +10,13 @@ use std::sync::Arc;
 use thiserror::Error;
 use uuid::Uuid;
 
-use super::contracts::{
-    EventWaitRegistration, WorkflowEventType, WorkflowEventWaitRegistrationResult,
-    WorkflowEventWaitStore, WorkflowInstanceId, WorkflowPortError, WorkflowPortFuture,
-    WorkflowScope, WorkflowSignalAcceptance, WorkflowSignalCommand,
-    WorkflowLease, RunGeneration, PrincipalId, MAX_EVENT_WAIT_TIMEOUT_MS,
-    MAX_SIGNAL_RETENTION_MS,
-};
 use super::approval_ops::AuthenticatedWorkflowActor;
+use super::contracts::{
+    EventWaitRegistration, PrincipalId, RunGeneration, WorkflowEventType,
+    WorkflowEventWaitRegistrationResult, WorkflowEventWaitStore, WorkflowInstanceId, WorkflowLease,
+    WorkflowPortError, WorkflowPortFuture, WorkflowScope, WorkflowSignalAcceptance,
+    WorkflowSignalCommand, MAX_EVENT_WAIT_TIMEOUT_MS, MAX_SIGNAL_RETENTION_MS,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkflowEventWaitRegistrationRequest {
@@ -119,7 +118,9 @@ impl WorkflowEventWaitService {
             correlation_key: request.correlation_key,
             timeout_after_ms: request.timeout_after_ms,
         };
-        registration.validate().map_err(|_| WorkflowEventWaitError::InvalidRequest)?;
+        registration
+            .validate()
+            .map_err(|_| WorkflowEventWaitError::InvalidRequest)?;
         Ok(self.store.register_wait(registration).await?)
     }
 
@@ -134,7 +135,9 @@ impl WorkflowEventWaitService {
     ) -> Result<WorkflowSignalAcceptance, WorkflowEventWaitError> {
         let scope = actor.workflow_scope().clone();
         let producer_id = actor.principal_id();
-        scope.validate().map_err(|_| WorkflowEventWaitError::ScopeMismatch)?;
+        scope
+            .validate()
+            .map_err(|_| WorkflowEventWaitError::ScopeMismatch)?;
         if instance_id.0.is_nil() || producer_id.0.is_nil() {
             return Err(WorkflowEventWaitError::ScopeMismatch);
         }
@@ -152,16 +155,23 @@ impl WorkflowEventWaitService {
             payload: request.payload,
             retention_ms: request.retention_ms,
         };
-        command.validate().map_err(|_| WorkflowEventWaitError::InvalidRequest)?;
-        let auth = self.authorizer.authorize(WorkflowSignalAuthorizationRequest {
-            scope,
-            instance_id,
-            run_generation,
-            event_type: command.event_type.clone(),
-            correlation_key: command.correlation_key.clone(),
-            producer_id,
-        }).await?;
-        if !auth.allowed { return Err(WorkflowEventWaitError::Unauthorized); }
+        command
+            .validate()
+            .map_err(|_| WorkflowEventWaitError::InvalidRequest)?;
+        let auth = self
+            .authorizer
+            .authorize(WorkflowSignalAuthorizationRequest {
+                scope,
+                instance_id,
+                run_generation,
+                event_type: command.event_type.clone(),
+                correlation_key: command.correlation_key.clone(),
+                producer_id,
+            })
+            .await?;
+        if !auth.allowed {
+            return Err(WorkflowEventWaitError::Unauthorized);
+        }
         Ok(self.store.accept_signal(command).await?)
     }
 
@@ -172,7 +182,9 @@ impl WorkflowEventWaitService {
         scope: &WorkflowScope,
         limit: usize,
     ) -> Result<usize, WorkflowEventWaitError> {
-        scope.validate().map_err(|_| WorkflowEventWaitError::ScopeMismatch)?;
+        scope
+            .validate()
+            .map_err(|_| WorkflowEventWaitError::ScopeMismatch)?;
         Ok(self.store.expire_due_signals(scope, limit).await?)
     }
 }
@@ -180,13 +192,20 @@ impl WorkflowEventWaitService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::workflows::contracts::{FenceGeneration, WorkflowSignalStatus, WorkerId};
+    use crate::workflows::contracts::{FenceGeneration, WorkerId, WorkflowSignalStatus};
     use uuid::Uuid;
 
-    struct Actor { scope: WorkflowScope, principal: PrincipalId }
+    struct Actor {
+        scope: WorkflowScope,
+        principal: PrincipalId,
+    }
     impl AuthenticatedWorkflowActor for Actor {
-        fn workflow_scope(&self) -> &WorkflowScope { &self.scope }
-        fn principal_id(&self) -> PrincipalId { self.principal.clone() }
+        fn workflow_scope(&self) -> &WorkflowScope {
+            &self.scope
+        }
+        fn principal_id(&self) -> PrincipalId {
+            self.principal.clone()
+        }
     }
 
     #[test]

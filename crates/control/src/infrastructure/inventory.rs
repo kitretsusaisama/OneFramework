@@ -41,9 +41,7 @@ pub enum ResourceDriftKind {
         desired_memory: u64,
     },
     /// Resource exists in provider telemetry without any authoritative desired state or lease.
-    Orphaned {
-        observed_status: String,
-    },
+    Orphaned { observed_status: String },
     /// Resource properties (CPU, RAM, networking) have drifted from specification.
     ConfigurationDrift {
         field: String,
@@ -97,7 +95,11 @@ impl InfrastructureInventory {
     }
 
     /// Evaluates desired vs observed topology and produces fine-grained drift classifications.
-    pub fn detect_drift(&self, current_epoch_ms: u64, heartbeat_threshold_ms: u64) -> Vec<DriftReport> {
+    pub fn detect_drift(
+        &self,
+        current_epoch_ms: u64,
+        heartbeat_threshold_ms: u64,
+    ) -> Vec<DriftReport> {
         let desired = self.desired.read().unwrap();
         let observed = self.observed.read().unwrap();
         let mut reports = Vec::new();
@@ -106,7 +108,9 @@ impl InfrastructureInventory {
         for (id, d) in desired.iter() {
             if let Some(obs) = observed.get(id) {
                 // Heartbeat freshness check
-                if current_epoch_ms.saturating_sub(obs.last_heartbeat_epoch_ms) > heartbeat_threshold_ms {
+                if current_epoch_ms.saturating_sub(obs.last_heartbeat_epoch_ms)
+                    > heartbeat_threshold_ms
+                {
                     reports.push(DriftReport {
                         resource_id: id.clone(),
                         drift_kind: ResourceDriftKind::StaleHeartbeat {

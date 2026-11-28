@@ -12,68 +12,68 @@
 #[cfg(feature = "kf23-key-agent-postgres")]
 pub mod hpke_key_agent;
 
-pub mod batchledger;
 pub mod authorizationstore;
+pub mod batchledger;
 pub mod bridge;
 pub mod context_replay;
 pub mod delegationstore;
+pub mod elevationstore;
 pub mod erasure;
 pub mod fencing;
+pub mod inbox_storage;
 pub mod jobstore;
 pub mod jwt_revocation_store;
 pub mod membershipstore;
 pub mod modelstore;
 pub mod notificationstore;
-pub mod outboxstore;
 pub mod outbox_storage;
-pub mod inbox_storage;
+pub mod outboxstore;
 pub mod pairs;
 pub mod principalstore;
 pub mod readmodel;
-pub mod scheduler_store;
 pub mod runtime_activation;
-pub mod runtime_serving_node;
+pub mod runtime_fleet_trust;
 pub mod runtime_serving_admission;
 pub mod runtime_serving_fleet;
-pub mod runtime_fleet_trust;
+pub mod runtime_serving_node;
+pub mod scheduler_store;
 pub mod seeders;
 pub mod sessionstore;
 pub mod store;
+pub mod tenant_lifecycle;
 pub mod test_support;
 pub mod tokenstore;
-pub mod tenant_lifecycle;
-pub mod elevationstore;
 pub mod tx;
 pub mod txport;
 pub mod upgrade;
 pub mod workflow_storage;
 
-pub use batchledger::PgBatchLedger;
 pub use authorizationstore::PgAuthorizationGrantStore;
+pub use batchledger::PgBatchLedger;
 pub use context_replay::PgContextReplayGuard;
 pub use delegationstore::PgDelegationGrantStore;
-pub use fencing::PgFencingAuthority;
-pub use runtime_activation::PgRuntimeActivationAuthority;
-pub use runtime_serving_node::PgRuntimeServingNodeLedger;
-pub use runtime_serving_admission::PgRuntimeServingAdmissionAuthority;
-pub use runtime_serving_fleet::PgRuntimeServingFleetAuthority;
-pub use runtime_fleet_trust::PgRuntimeFleetTrustLedger;
-#[cfg(feature = "kf23-key-agent-postgres")]
-pub use hpke_key_agent::PgHpkeKeyAgentStore;
 pub use erasure::{
     ErasureReport, PgErasureJob, RetentionReport, RetentionSchedule, RetentionTable,
     ERASURE_ACTION, ERASURE_AUTHORITY,
 };
+pub use fencing::PgFencingAuthority;
+#[cfg(feature = "kf23-key-agent-postgres")]
+pub use hpke_key_agent::PgHpkeKeyAgentStore;
+pub use inbox_storage::PgInboxStorage;
 pub use jobstore::PgJobStore;
 pub use jwt_revocation_store::PgJwtRevocationStore;
 pub use membershipstore::PgMembershipStore;
 pub use modelstore::{PgModelStore, PgModelTransaction};
 pub use notificationstore::PgNotificationStore;
-pub use outboxstore::PgOutboxStore;
 pub use outbox_storage::PgOutboxStorage;
-pub use inbox_storage::PgInboxStorage;
+pub use outboxstore::PgOutboxStore;
 pub use principalstore::{PgCredentialStore, PgPrincipalStore};
 pub use readmodel::PostgresReadModelStore;
+pub use runtime_activation::PgRuntimeActivationAuthority;
+pub use runtime_fleet_trust::PgRuntimeFleetTrustLedger;
+pub use runtime_serving_admission::PgRuntimeServingAdmissionAuthority;
+pub use runtime_serving_fleet::PgRuntimeServingFleetAuthority;
+pub use runtime_serving_node::PgRuntimeServingNodeLedger;
 pub use seeders::{DevTenantSeeder, SeedReport, Seeder, SeederRegistry};
 pub use sessionstore::PgSessionStore;
 pub use sqlx::postgres::{PgPool, PgPoolOptions};
@@ -82,14 +82,14 @@ pub use tokenstore::PgTokenStore;
 pub use tx::PostgresBackend;
 pub use txport::{PgTxHandle, PostgresTransactions};
 // MNC-031: the schema-version contract, the Postgres twin of the MySQL one.
+pub use scheduler_store::PgScheduleStore;
 pub use upgrade::{assert_current, schema_state, SchemaState};
 pub use workflow_storage::PgWorkflowStorage;
-pub use scheduler_store::PgScheduleStore;
 
-use keel_foundation::AppError;
 use keel_context::ExecutionContext;
-use std::collections::BTreeSet;
+use keel_foundation::AppError;
 use sqlx::Acquire;
+use std::collections::BTreeSet;
 use uuid::Uuid;
 
 /// MNC-016: the pool posture every deployment inherits.
@@ -227,10 +227,12 @@ fn active_pair_versions(root: &std::path::Path) -> Result<BTreeSet<i64>, AppErro
                 .migration
                 .split_once('_')
                 .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-                .ok_or_else(|| AppError::persistence(format!(
-                    "migrate: invalid pair migration version {}",
-                    pair.migration
-                )))?;
+                .ok_or_else(|| {
+                    AppError::persistence(format!(
+                        "migrate: invalid pair migration version {}",
+                        pair.migration
+                    ))
+                })?;
             Ok(version)
         })
         .collect()
@@ -275,7 +277,10 @@ pub(crate) fn singles_migrator(
             continue; // an empty directory is not a migration set.
         }
         let migrations = filter_pair_owned_migrations(
-            resolved.into_iter().map(|(migration, _)| migration).collect(),
+            resolved
+                .into_iter()
+                .map(|(migration, _)| migration)
+                .collect(),
             &pair_versions,
         );
         return Ok(sqlx::migrate::Migrator {
@@ -347,9 +352,16 @@ pub async fn run_migrations_held(
         events.push((migration.version, Event::Single(migration)));
     }
     for pair in pair_migrations {
-        let version = pair.migration.split_once('_')
+        let version = pair
+            .migration
+            .split_once('_')
             .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-            .ok_or_else(|| AppError::persistence(format!("migrate: invalid pair migration version {}", pair.migration)))?;
+            .ok_or_else(|| {
+                AppError::persistence(format!(
+                    "migrate: invalid pair migration version {}",
+                    pair.migration
+                ))
+            })?;
         events.push((version, Event::Pair(pair)));
     }
     events.sort_by_key(|(version, _)| *version);
@@ -357,7 +369,9 @@ pub async fn run_migrations_held(
     let mut applied_pairs = Vec::new();
     for (version, event) in events {
         if !seen_versions.insert(version) {
-            return Err(AppError::persistence(format!("migrate: duplicate migration version {version} across SQLx and pair inventories")));
+            return Err(AppError::persistence(format!(
+                "migrate: duplicate migration version {version} across SQLx and pair inventories"
+            )));
         }
         match event {
             Event::Single(migration) => {
@@ -365,11 +379,18 @@ pub async fn run_migrations_held(
                     migrations: std::borrow::Cow::Owned(vec![migration]),
                     ..sqlx::migrate::Migrator::DEFAULT
                 };
-                one.run(&mut *conn).await
-                    .map_err(|error| AppError::persistence(format!("migrate: SQLx migration {version}: {error}")))?;
+                one.run(&mut *conn).await.map_err(|error| {
+                    AppError::persistence(format!("migrate: SQLx migration {version}: {error}"))
+                })?;
             }
             Event::Pair(pair) => {
-                let mut done = pairs::apply_selected(&mut *conn, std::slice::from_ref(&pair), &all_pair_migrations, Some(pair_batch)).await?;
+                let mut done = pairs::apply_selected(
+                    &mut *conn,
+                    std::slice::from_ref(&pair),
+                    &all_pair_migrations,
+                    Some(pair_batch),
+                )
+                .await?;
                 applied_pairs.append(&mut done);
             }
         }
@@ -408,8 +429,9 @@ pub struct TenantGuardedPool {
 /// Boxed async task bound to a borrowed transaction: the callback passed to
 /// [`TenantGuardedPool::with_tenant`] / [`TenantGuardedPool::platform`] returns
 /// this so queries can `.await` inside while the transaction is alive.
-pub type TxnTask<'a, T> =
-    std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, kernel::error::AppError>> + Send + 'a>>;
+pub type TxnTask<'a, T> = std::pin::Pin<
+    Box<dyn std::future::Future<Output = Result<T, kernel::error::AppError>> + Send + 'a>,
+>;
 
 impl TenantGuardedPool {
     /// Create the pools from separate connection strings. `tenant_url` MUST
@@ -482,12 +504,15 @@ impl TenantGuardedPool {
         // The tenant identity comes from the authenticated PostgreSQL login,
         // not from this caller-controlled function argument or a mutable GUC.
         // A shared tenant login has no mapping and fails closed here.
-        let bound_tenant: Option<String> = sqlx::query_scalar(
-            "SELECT public.kelson_session_tenant()::text",
-        )
-        .fetch_one(&mut *conn)
-        .await
-        .map_err(|e| kernel::error::AppError::persistence(format!("tenant principal binding lookup: {e}")))?;
+        let bound_tenant: Option<String> =
+            sqlx::query_scalar("SELECT public.kelson_session_tenant()::text")
+                .fetch_one(&mut *conn)
+                .await
+                .map_err(|e| {
+                    kernel::error::AppError::persistence(format!(
+                        "tenant principal binding lookup: {e}"
+                    ))
+                })?;
         if bound_tenant.as_deref() != Some(tenant_id.to_string().as_str()) {
             return Err(kernel::error::AppError::denied(
                 "database login is not bound to the requested tenant",
@@ -544,11 +569,10 @@ impl TenantGuardedPool {
         F: for<'a, 'b> FnOnce(&'a mut sqlx::Transaction<'b, sqlx::Postgres>) -> TxnTask<'a, T>
             + Send,
     {
-        let mut conn = self
-            .platform_pool
-            .acquire()
-            .await
-            .map_err(|e| kernel::error::AppError::persistence(format!("platform acquire: {e}")))?;
+        let mut conn =
+            self.platform_pool.acquire().await.map_err(|e| {
+                kernel::error::AppError::persistence(format!("platform acquire: {e}"))
+            })?;
 
         let mut tx = conn
             .begin()
@@ -565,7 +589,9 @@ impl TenantGuardedPool {
         sqlx::query("DISCARD ALL")
             .execute(&mut *conn)
             .await
-            .map_err(|e| kernel::error::AppError::persistence(format!("platform discard all: {e}")))?;
+            .map_err(|e| {
+                kernel::error::AppError::persistence(format!("platform discard all: {e}"))
+            })?;
 
         Ok(result)
     }
@@ -594,7 +620,11 @@ pub struct RolePrivilegeStatus {
 impl RolePrivilegeStatus {
     /// Fails closed if the runtime connection is superuser, `BYPASSRLS`, or `kelson_owner`.
     pub fn ensure_non_privileged(&self) -> Result<(), AppError> {
-        if self.is_superuser || self.bypass_rls || self.role_name == "kelson_owner" || self.role_name == "kelson_tenant" {
+        if self.is_superuser
+            || self.bypass_rls
+            || self.role_name == "kelson_owner"
+            || self.role_name == "kelson_tenant"
+        {
             return Err(AppError::validation(format!(
                 "MNC-P6-2: application runtime must not connect as privileged/owner role '{}' \
                  (rolsuper={}, rolbypassrls={}); use kelson_tenant or kelson_platform via DATABASE_URL \
@@ -713,5 +743,5 @@ mod mnc_016_pool_posture {
     }
 }
 
-pub use tenant_lifecycle::PgTenantLifecycleRepository;
 pub use elevationstore::PgElevationRepository;
+pub use tenant_lifecycle::PgTenantLifecycleRepository;

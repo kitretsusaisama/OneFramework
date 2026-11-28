@@ -18,7 +18,9 @@ pub use aad::encode_aad;
 #[cfg(not(target_arch = "wasm32"))]
 pub use chunked_aead::{decrypt_bytes, decrypt_reader, encrypt_reader, ArtifactCryptoSummary};
 pub use error::ArtifactCryptoError;
-pub use key_provider::{ArtifactKeyContext, ArtifactKeyProvider, GeneratedArtifactKey, WrappedDataKey};
+pub use key_provider::{
+    ArtifactKeyContext, ArtifactKeyProvider, GeneratedArtifactKey, WrappedDataKey,
+};
 pub use manifest::ArtifactEncryptionManifestV1;
 pub use policy::{ArtifactCryptoPolicy, PROFILE_AES256_GCM_CHUNKED_V1};
 pub use secure_buffer::{ArtifactKey, ArtifactPlaintext};

@@ -45,10 +45,7 @@ pub const DECIDED_FILE: &str = "xtask/src/decided.rs";
 pub const DECIDED: &[Decision] = &[
     Decision {
         file: "automation/keel-analyzer/src/lib.rs",
-        words: &[
-            "crates",
-            "xtask",
-        ],
+        words: &["crates", "xtask"],
         reason: "`Class::as_str()` is the class vocabulary a `deps-policy.toml` \
                  declaration is written in (ADR 0024 §2) and \
                  `Class::from_member_path` is the pre-move folder derivation \
@@ -166,11 +163,7 @@ mod tests {
     /// Two files cannot share one word's answer: the table is per site.
     #[test]
     fn a_decision_answers_only_its_own_file() {
-        assert!(!covers(&hit(
-            "some/other/file.json",
-            "xtask",
-            "xtask"
-        )));
+        assert!(!covers(&hit("some/other/file.json", "xtask", "xtask")));
         assert!(covers(&hit(
             "conformance/evidence/persistence.json",
             "xtask",

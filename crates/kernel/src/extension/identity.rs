@@ -61,7 +61,11 @@ pub struct ExtensionVersion {
 
 impl ExtensionVersion {
     pub fn new(major: u32, minor: u32, patch: u32) -> Self {
-        Self { major, minor, patch }
+        Self {
+            major,
+            minor,
+            patch,
+        }
     }
 
     pub fn is_compatible_with(&self, req: &ExtensionVersion) -> bool {

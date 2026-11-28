@@ -1,8 +1,8 @@
 use kernel::infra::{
     ClusterId, ComputeKind, ConsistencyModel, HardwareArchitecture, HardwareSecurityLevel, HostId,
-    InfrastructureAccountId, InfrastructureError, Jurisdiction, NetworkId, PlacementHardConstraints,
-    PlacementSoftPreferences, ProviderCapabilityProfile, ProviderId, StorageVolumeId, WorkloadId,
-    WorkloadPlacementRequest,
+    InfrastructureAccountId, InfrastructureError, Jurisdiction, NetworkId,
+    PlacementHardConstraints, PlacementSoftPreferences, ProviderCapabilityProfile, ProviderId,
+    StorageVolumeId, WorkloadId, WorkloadPlacementRequest,
 };
 
 #[test]
@@ -89,7 +89,10 @@ fn test_placement_request_and_hard_constraints() {
         },
     };
 
-    assert_eq!(req.hard_constraints.required_jurisdiction, Some(Jurisdiction::EuGdpr));
+    assert_eq!(
+        req.hard_constraints.required_jurisdiction,
+        Some(Jurisdiction::EuGdpr)
+    );
     assert_eq!(req.hard_constraints.min_cpu_cores, 4);
     assert_eq!(req.hard_constraints.min_memory_mb, 8192);
     assert_eq!(req.hard_constraints.required_rollback_headroom_mb, 2048);
@@ -112,5 +115,7 @@ fn test_infrastructure_error_display_and_serialization() {
         edge_node_id: "edge-node-77".to_string(),
         lease_expired_at: 1700000000,
     };
-    assert!(edge_err.to_string().contains("KSN_INFRA_STALE_EDGE_AUTHORITY"));
+    assert!(edge_err
+        .to_string()
+        .contains("KSN_INFRA_STALE_EDGE_AUTHORITY"));
 }

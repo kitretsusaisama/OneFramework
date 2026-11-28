@@ -1,0 +1,5912 @@
+[
+  {
+    "control": "rls",
+    "path": "BACKLOG.md",
+    "node_id": "security-control:f14f4c3acdd3"
+  },
+  {
+    "control": "key rotation",
+    "path": "BACKLOG.md",
+    "node_id": "security-control:58185e2f6870"
+  },
+  {
+    "control": "revocation",
+    "path": "BACKLOG.md",
+    "node_id": "security-control:e8b8d30c1e80"
+  },
+  {
+    "control": "fencing",
+    "path": "BACKLOG.md",
+    "node_id": "security-control:ddd7ea4d4e8d"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "BACKLOG.md",
+    "node_id": "security-control:a447c44ba2dd"
+  },
+  {
+    "control": "attestation",
+    "path": "BACKLOG.md",
+    "node_id": "security-control:149e8a55be67"
+  },
+  {
+    "control": "attestation",
+    "path": "Cargo.toml",
+    "node_id": "security-control:7b03a0c11f8e"
+  },
+  {
+    "control": "revocation",
+    "path": "KF18-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:462133b5ebe7"
+  },
+  {
+    "control": "fencing",
+    "path": "KF18-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:7dc89926967b"
+  },
+  {
+    "control": "rls",
+    "path": "KF18-SHA256-MANIFEST.txt",
+    "node_id": "security-control:9ca6305d4d0c"
+  },
+  {
+    "control": "revocation",
+    "path": "KF18-SHA256-MANIFEST.txt",
+    "node_id": "security-control:772ba3044d9d"
+  },
+  {
+    "control": "fencing",
+    "path": "KF18-SHA256-MANIFEST.txt",
+    "node_id": "security-control:4fc52f2faa8c"
+  },
+  {
+    "control": "attestation",
+    "path": "KF18-SHA256-MANIFEST.txt",
+    "node_id": "security-control:6a8452a6de25"
+  },
+  {
+    "control": "revocation",
+    "path": "KF18-SOURCE-AUDIT-REPORT.md",
+    "node_id": "security-control:3a5836fe685e"
+  },
+  {
+    "control": "rls",
+    "path": "KF19-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:557b65fc13de"
+  },
+  {
+    "control": "revocation",
+    "path": "KF19-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:f811c6846787"
+  },
+  {
+    "control": "attestation",
+    "path": "KF19-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:ed869f6d128d"
+  },
+  {
+    "control": "rls",
+    "path": "KF19-SHA256-MANIFEST.txt",
+    "node_id": "security-control:bb3f18f3ab9a"
+  },
+  {
+    "control": "revocation",
+    "path": "KF19-SHA256-MANIFEST.txt",
+    "node_id": "security-control:a45ac5c7eee5"
+  },
+  {
+    "control": "fencing",
+    "path": "KF19-SHA256-MANIFEST.txt",
+    "node_id": "security-control:aa2e13f48e76"
+  },
+  {
+    "control": "attestation",
+    "path": "KF19-SHA256-MANIFEST.txt",
+    "node_id": "security-control:0ec385baf1ef"
+  },
+  {
+    "control": "rls",
+    "path": "KF20-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:84bfc647391f"
+  },
+  {
+    "control": "attestation",
+    "path": "KF20-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:b73485409b0a"
+  },
+  {
+    "control": "rls",
+    "path": "KF20-SHA256-MANIFEST.txt",
+    "node_id": "security-control:db0a43fea1a7"
+  },
+  {
+    "control": "revocation",
+    "path": "KF20-SHA256-MANIFEST.txt",
+    "node_id": "security-control:c9c5894b5df7"
+  },
+  {
+    "control": "fencing",
+    "path": "KF20-SHA256-MANIFEST.txt",
+    "node_id": "security-control:00e94af87ab6"
+  },
+  {
+    "control": "attestation",
+    "path": "KF20-SHA256-MANIFEST.txt",
+    "node_id": "security-control:771d611f3b9b"
+  },
+  {
+    "control": "key rotation",
+    "path": "KF21-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:0813788b3cff"
+  },
+  {
+    "control": "revocation",
+    "path": "KF21-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:3e0d6ea4fe3c"
+  },
+  {
+    "control": "attestation",
+    "path": "KF21-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:91ec1f5386b6"
+  },
+  {
+    "control": "rls",
+    "path": "KF21-SHA256-MANIFEST.txt",
+    "node_id": "security-control:68dd857211a5"
+  },
+  {
+    "control": "revocation",
+    "path": "KF21-SHA256-MANIFEST.txt",
+    "node_id": "security-control:4ecfa29ed1ea"
+  },
+  {
+    "control": "fencing",
+    "path": "KF21-SHA256-MANIFEST.txt",
+    "node_id": "security-control:becc794430c8"
+  },
+  {
+    "control": "attestation",
+    "path": "KF21-SHA256-MANIFEST.txt",
+    "node_id": "security-control:4daa6eba7123"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "KF22-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:c38e57f96765"
+  },
+  {
+    "control": "revocation",
+    "path": "KF22-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:23210924e5c7"
+  },
+  {
+    "control": "attestation",
+    "path": "KF22-IMPLEMENTATION-REPORT.md",
+    "node_id": "security-control:63dc2a18af97"
+  },
+  {
+    "control": "attestation",
+    "path": "KF22-PATCH-INSTRUCTIONS.md",
+    "node_id": "security-control:171c4d11bfc9"
+  },
+  {
+    "control": "rls",
+    "path": "KF22-SHA256-MANIFEST.txt",
+    "node_id": "security-control:d10cce3ad387"
+  },
+  {
+    "control": "revocation",
+    "path": "KF22-SHA256-MANIFEST.txt",
+    "node_id": "security-control:c4a0cc15b605"
+  },
+  {
+    "control": "fencing",
+    "path": "KF22-SHA256-MANIFEST.txt",
+    "node_id": "security-control:ecd3c824785a"
+  },
+  {
+    "control": "attestation",
+    "path": "KF22-SHA256-MANIFEST.txt",
+    "node_id": "security-control:65db0f4cc8b7"
+  },
+  {
+    "control": "rls",
+    "path": "KF23-DB-ADVERSARIAL-TEST-PLAN.md",
+    "node_id": "security-control:c766f3db8d6d"
+  },
+  {
+    "control": "attestation",
+    "path": "KF23-DB-ADVERSARIAL-TEST-PLAN.md",
+    "node_id": "security-control:00ae618d8353"
+  },
+  {
+    "control": "key rotation",
+    "path": "KF23-HPKE-KEY-AGENT-PROTOCOL.md",
+    "node_id": "security-control:a0e513c8a43d"
+  },
+  {
+    "control": "revocation",
+    "path": "KF23-HPKE-KEY-AGENT-PROTOCOL.md",
+    "node_id": "security-control:7af716bd4dd2"
+  },
+  {
+    "control": "fencing",
+    "path": "KF23-HPKE-KEY-AGENT-PROTOCOL.md",
+    "node_id": "security-control:d5dfc8430a7e"
+  },
+  {
+    "control": "attestation",
+    "path": "KF23-HPKE-KEY-AGENT-PROTOCOL.md",
+    "node_id": "security-control:b558084a7d90"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "KF23-IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:a20c7c25e91e"
+  },
+  {
+    "control": "key release",
+    "path": "KF23-IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:f0a8b9c643dd"
+  },
+  {
+    "control": "key rotation",
+    "path": "KF23-IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:cff22fcdaf6e"
+  },
+  {
+    "control": "revocation",
+    "path": "KF23-IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:386b30413cbe"
+  },
+  {
+    "control": "fencing",
+    "path": "KF23-IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:7c70a2cf0224"
+  },
+  {
+    "control": "attestation",
+    "path": "KF23-IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:f507c99e01d2"
+  },
+  {
+    "control": "key release",
+    "path": "KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md",
+    "node_id": "security-control:6e9933420670"
+  },
+  {
+    "control": "key rotation",
+    "path": "KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md",
+    "node_id": "security-control:d590224a2b03"
+  },
+  {
+    "control": "revocation",
+    "path": "KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md",
+    "node_id": "security-control:17b94445eab8"
+  },
+  {
+    "control": "fencing",
+    "path": "KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md",
+    "node_id": "security-control:5ec84c1dfc6a"
+  },
+  {
+    "control": "attestation",
+    "path": "KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md",
+    "node_id": "security-control:d6bf970b627c"
+  },
+  {
+    "control": "rls",
+    "path": "KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md",
+    "node_id": "security-control:410e931a134e"
+  },
+  {
+    "control": "revocation",
+    "path": "KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md",
+    "node_id": "security-control:e04e8567bce4"
+  },
+  {
+    "control": "rls",
+    "path": "README.md",
+    "node_id": "security-control:893fd786bf51"
+  },
+  {
+    "control": "key rotation",
+    "path": "README.md",
+    "node_id": "security-control:7583d3e7e11d"
+  },
+  {
+    "control": "fencing",
+    "path": "README.md",
+    "node_id": "security-control:8f3e4e8af19e"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "README.md",
+    "node_id": "security-control:fd0d7a610d3f"
+  },
+  {
+    "control": "secure boot",
+    "path": "README.md",
+    "node_id": "security-control:1ec0ebb0edf9"
+  },
+  {
+    "control": "attestation",
+    "path": "README.md",
+    "node_id": "security-control:fe12ad67f971"
+  },
+  {
+    "control": "fencing",
+    "path": "cargo-check-out.txt",
+    "node_id": "security-control:2c3991e65066"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "cargo-check-out.txt",
+    "node_id": "security-control:d090150d5ad5"
+  },
+  {
+    "control": "attestation",
+    "path": "cargo-check-out.txt",
+    "node_id": "security-control:a47a9f3fabba"
+  },
+  {
+    "control": "attestation",
+    "path": "claims.toml",
+    "node_id": "security-control:564e84f5cf88"
+  },
+  {
+    "control": "attestation",
+    "path": "deps-policy.toml",
+    "node_id": "security-control:8c850ea9122c"
+  },
+  {
+    "control": "default deny",
+    "path": "main.py",
+    "node_id": "security-control:0f831ccfd52a"
+  },
+  {
+    "control": "zero trust",
+    "path": "main.py",
+    "node_id": "security-control:bacd34bcba34"
+  },
+  {
+    "control": "row level security",
+    "path": "main.py",
+    "node_id": "security-control:6b3738c78f5f"
+  },
+  {
+    "control": "rls",
+    "path": "main.py",
+    "node_id": "security-control:a0887ca835a2"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "main.py",
+    "node_id": "security-control:48130c1570f6"
+  },
+  {
+    "control": "anti rollback",
+    "path": "main.py",
+    "node_id": "security-control:ee741472b5ce"
+  },
+  {
+    "control": "tamper-evident",
+    "path": "main.py",
+    "node_id": "security-control:9321273f14c4"
+  },
+  {
+    "control": "tamper evident",
+    "path": "main.py",
+    "node_id": "security-control:0a29b5e83012"
+  },
+  {
+    "control": "key release",
+    "path": "main.py",
+    "node_id": "security-control:506cdd6bc93e"
+  },
+  {
+    "control": "key rotation",
+    "path": "main.py",
+    "node_id": "security-control:e2d5f619e6fa"
+  },
+  {
+    "control": "revocation",
+    "path": "main.py",
+    "node_id": "security-control:bc06ff8f3818"
+  },
+  {
+    "control": "fencing",
+    "path": "main.py",
+    "node_id": "security-control:d31a13fe4fdb"
+  },
+  {
+    "control": "signed policy",
+    "path": "main.py",
+    "node_id": "security-control:de2a1b3a64d5"
+  },
+  {
+    "control": "execution-bound grant",
+    "path": "main.py",
+    "node_id": "security-control:3ac9f2f66fff"
+  },
+  {
+    "control": "credential lease",
+    "path": "main.py",
+    "node_id": "security-control:53612eb4a9ab"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "main.py",
+    "node_id": "security-control:f4bb9fd68a76"
+  },
+  {
+    "control": "secure boot",
+    "path": "main.py",
+    "node_id": "security-control:d429b2c554c6"
+  },
+  {
+    "control": "attestation",
+    "path": "main.py",
+    "node_id": "security-control:1a9266601a41"
+  },
+  {
+    "control": "encryption at rest",
+    "path": "main.py",
+    "node_id": "security-control:ae516ba04094"
+  },
+  {
+    "control": "egress broker",
+    "path": "main.py",
+    "node_id": "security-control:a2ea3a4d6183"
+  },
+  {
+    "control": "default deny",
+    "path": "oneframework.txt",
+    "node_id": "security-control:a8dcda053fd0"
+  },
+  {
+    "control": "rls",
+    "path": "oneframework.txt",
+    "node_id": "security-control:e8c6431abe5b"
+  },
+  {
+    "control": "key release",
+    "path": "oneframework.txt",
+    "node_id": "security-control:9cbc508780d4"
+  },
+  {
+    "control": "key rotation",
+    "path": "oneframework.txt",
+    "node_id": "security-control:0ff69549c776"
+  },
+  {
+    "control": "revocation",
+    "path": "oneframework.txt",
+    "node_id": "security-control:fd4d33c0f655"
+  },
+  {
+    "control": "fencing",
+    "path": "oneframework.txt",
+    "node_id": "security-control:8b2aedfa2ced"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "oneframework.txt",
+    "node_id": "security-control:0a1907979af9"
+  },
+  {
+    "control": "attestation",
+    "path": "oneframework.txt",
+    "node_id": "security-control:88f057a0ce23"
+  },
+  {
+    "control": "rls",
+    "path": "tree.txt",
+    "node_id": "security-control:9682d0b4769b"
+  },
+  {
+    "control": "revocation",
+    "path": "tree.txt",
+    "node_id": "security-control:0e04cfe5c041"
+  },
+  {
+    "control": "fencing",
+    "path": "tree.txt",
+    "node_id": "security-control:7f157ec5c6b7"
+  },
+  {
+    "control": "attestation",
+    "path": "tree.txt",
+    "node_id": "security-control:fdaf1648687c"
+  },
+  {
+    "control": "attestation",
+    "path": ".github/workflows/kf21-native-evidence-qualification.yml",
+    "node_id": "security-control:1604af1bde4f"
+  },
+  {
+    "control": "attestation",
+    "path": ".github/workflows/kf22-tpm2-qualification.yml",
+    "node_id": "security-control:617a396f69bf"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-cache-memory/adapter.toml",
+    "node_id": "security-control:7211265f8e7c"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-cache-redis/adapter.toml",
+    "node_id": "security-control:1f03a7e2eef4"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-mail-smtp/adapter.toml",
+    "node_id": "security-control:2c319e5b76cb"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-messaging-redis-streams/adapter.toml",
+    "node_id": "security-control:1300c785fac5"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-persistence-mysql/adapter.toml",
+    "node_id": "security-control:91145fe30f23"
+  },
+  {
+    "control": "rls",
+    "path": "adapters/keel-persistence-postgres/adapter.toml",
+    "node_id": "security-control:be4ea306c9d7"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-persistence-postgres/adapter.toml",
+    "node_id": "security-control:e2deb29ad00b"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-push-fcm/adapter.toml",
+    "node_id": "security-control:fa3a55498f20"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-ratelimit-redis/adapter.toml",
+    "node_id": "security-control:51c48f5e689f"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-search-pgvector/adapter.toml",
+    "node_id": "security-control:54d19efbfa72"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-session-redis/adapter.toml",
+    "node_id": "security-control:8c3d3b1548bc"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-sms-msg91/adapter.toml",
+    "node_id": "security-control:44ae8b789c7e"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-storage-local/adapter.toml",
+    "node_id": "security-control:23ae225f4422"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-storage-memory/adapter.toml",
+    "node_id": "security-control:c9aeab846026"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-storage-s3/adapter.toml",
+    "node_id": "security-control:4cc12e6c7ced"
+  },
+  {
+    "control": "revocation",
+    "path": "adapters/keel-webhooks/adapter.toml",
+    "node_id": "security-control:b555ec228319"
+  },
+  {
+    "control": "rls",
+    "path": "benchmarks/baseline.json",
+    "node_id": "security-control:34190ca6ca8f"
+  },
+  {
+    "control": "rls",
+    "path": "config/dev-mysql.toml",
+    "node_id": "security-control:87417f7beb36"
+  },
+  {
+    "control": "rls",
+    "path": "config/dev.toml",
+    "node_id": "security-control:a2723afd4899"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/adapters.json",
+    "node_id": "security-control:4af975f93346"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/evidence/adapters.json",
+    "node_id": "security-control:4b2a1585416e"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/collapse-p7-control.json",
+    "node_id": "security-control:a4d82e3601c7"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf02-build-package-kf13.json",
+    "node_id": "security-control:599818dd8798"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/evidence/kf02-build-package-kf13.json",
+    "node_id": "security-control:644f4cb60d74"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf02-build-package-kf13.json",
+    "node_id": "security-control:15ae47658581"
+  },
+  {
+    "control": "attestation",
+    "path": "conformance/evidence/kf02-build-package-kf13.json",
+    "node_id": "security-control:e726fff30555"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf02-contract-source.json",
+    "node_id": "security-control:3ad2da5bd022"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/evidence/kf02-contract-source.json",
+    "node_id": "security-control:2c0e5a17f7da"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf02-contract-source.json",
+    "node_id": "security-control:c0682cb47dde"
+  },
+  {
+    "control": "attestation",
+    "path": "conformance/evidence/kf02-contract-source.json",
+    "node_id": "security-control:7e70e857d992"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/evidence/kf03-lease-source.json",
+    "node_id": "security-control:640faec6c04b"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf03-lease-source.json",
+    "node_id": "security-control:9d5db95e4325"
+  },
+  {
+    "control": "attestation",
+    "path": "conformance/evidence/kf03-lease-source.json",
+    "node_id": "security-control:fad2d69ad858"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf04-cont-all-source.json",
+    "node_id": "security-control:1b49d022a20e"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf04-cont-all-source.json",
+    "node_id": "security-control:f45dfea54224"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf04-cont-all-source.json",
+    "node_id": "security-control:ee45c1a401b2"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf04-cont03-source.json",
+    "node_id": "security-control:fa10e6f52d4c"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf04-cont03-source.json",
+    "node_id": "security-control:f23b2b87f1d9"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf04-cont03-source.json",
+    "node_id": "security-control:69a5d9686a07"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf04-final-qualification.json",
+    "node_id": "security-control:5c74e53bb9a6"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf04-final-qualification.json",
+    "node_id": "security-control:524fb160d963"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf04-final-qualification.json",
+    "node_id": "security-control:12cdb6dadf0e"
+  },
+  {
+    "control": "attestation",
+    "path": "conformance/evidence/kf04-final-qualification.json",
+    "node_id": "security-control:fcd24a382c76"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf04-outbox-source.json",
+    "node_id": "security-control:5155e09145ec"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf04-outbox-source.json",
+    "node_id": "security-control:8ed3673f9770"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf04-outbox-source.json",
+    "node_id": "security-control:674b931272f2"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf05-cont01-qualification.json",
+    "node_id": "security-control:1703e3520995"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf05-cont01-source.json",
+    "node_id": "security-control:934b0fa9d2a8"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf05-cont02-06-qualification.json",
+    "node_id": "security-control:85eab278f837"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf05-cont02-06-qualification.json",
+    "node_id": "security-control:c5125391e19b"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf05-cont02-06-source.json",
+    "node_id": "security-control:f1dacb1c9738"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf05-cont02-06-source.json",
+    "node_id": "security-control:f64b4a6b23ca"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf05-cont02-06-source.json",
+    "node_id": "security-control:36694456a837"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf05-coordination-source.json",
+    "node_id": "security-control:149fc9b7397d"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont01-source.json",
+    "node_id": "security-control:f7612ac6bc10"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont02-qualification.json",
+    "node_id": "security-control:3689d34d5ea8"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont03-qualification.json",
+    "node_id": "security-control:fa5c90ebe018"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont03-qualification.json",
+    "node_id": "security-control:c5e6ea417d05"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont03-source.json",
+    "node_id": "security-control:d63a7a949e7c"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont03-source.json",
+    "node_id": "security-control:8c889cfef2e2"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont05-01-qualification.json",
+    "node_id": "security-control:2947bbef7612"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont05-01-source.json",
+    "node_id": "security-control:4f0ac7f5b4dd"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont05-02-cross-increment.json",
+    "node_id": "security-control:8b8e7eb84032"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont05-02-qualification.json",
+    "node_id": "security-control:858053ab2264"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-03-02-01-qualification.json",
+    "node_id": "security-control:2e4abc2726bb"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont05-03-02-01-qualification.json",
+    "node_id": "security-control:3106a5d30f78"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-03-02-01-source.json",
+    "node_id": "security-control:d76528ec52f9"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-03-02-02-qualification.json",
+    "node_id": "security-control:045ac9704128"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-03-02-02-source.json",
+    "node_id": "security-control:a214d1d9c85c"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-04-01-qualification.json",
+    "node_id": "security-control:b08177213bfa"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-04-01-source.json",
+    "node_id": "security-control:3de7d385e939"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-04-02-01-qualification.json",
+    "node_id": "security-control:c2ef8feb1760"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/evidence/kf06-cont05-04-02-01-qualification.json",
+    "node_id": "security-control:5dec8ceb1902"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-04-02-01-source.json",
+    "node_id": "security-control:ed5d01f66126"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf06-cont05-04-02-01-source.json",
+    "node_id": "security-control:454aec93b226"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-cont05-04-02-02-01-source.json",
+    "node_id": "security-control:8aed68ef7d67"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-recovery-commit-full-kf13-source.json",
+    "node_id": "security-control:4774723a6365"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/kf06-recovery-commit-kf13-source.json",
+    "node_id": "security-control:09147d4ab9ab"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf13-continuation-02-source.json",
+    "node_id": "security-control:75d8ae3d5c77"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf13-continuation-03-source.json",
+    "node_id": "security-control:6f880c84336c"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/evidence/kf13-full-13-01-to-13-07-source.json",
+    "node_id": "security-control:3be021f6d81d"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/evidence/security.json",
+    "node_id": "security-control:40d96db96017"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/evidence/security.json",
+    "node_id": "security-control:d0b48bf82aa4"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/kf02/acceptance-contract.json",
+    "node_id": "security-control:5ba2573d5665"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf02/acceptance-contract.json",
+    "node_id": "security-control:d306c441684b"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/kf02/acceptance-contract.json",
+    "node_id": "security-control:3048417f01e6"
+  },
+  {
+    "control": "attestation",
+    "path": "conformance/kf02/acceptance-contract.json",
+    "node_id": "security-control:1e6aa2287ce3"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/kf05/acceptance-contract.json",
+    "node_id": "security-control:70cde54bfae1"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/kf06/acceptance-contract.json",
+    "node_id": "security-control:1bbd4a049d6c"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf06/acceptance-contract.json",
+    "node_id": "security-control:36657e70e796"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/kf06/acceptance-contract.json",
+    "node_id": "security-control:953fe3a8566e"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/kf06/closure-matrix.json",
+    "node_id": "security-control:a93dc3c7157f"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/kf09/identity-audit.json",
+    "node_id": "security-control:4a9f956b0fef"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf09/identity-audit.json",
+    "node_id": "security-control:2df1056628e7"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf12/acceptance-contract.json",
+    "node_id": "security-control:37bd00362dd3"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/kf12/adapter-capability-matrix.json",
+    "node_id": "security-control:04cd0b99652a"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf12/adapter-capability-matrix.json",
+    "node_id": "security-control:dedaed59d10e"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf12/contract-fixtures.json",
+    "node_id": "security-control:d61b1a5a37b6"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/kf12/static-guard-report.json",
+    "node_id": "security-control:75be9141dba3"
+  },
+  {
+    "control": "credential lease",
+    "path": "conformance/kf12/static-guard-report.json",
+    "node_id": "security-control:e915a5a1358f"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/kf13/acceptance-contract.json",
+    "node_id": "security-control:a12ab40b7b8d"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/kf13/acceptance-contract.json",
+    "node_id": "security-control:bcfe3a4ae5e3"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/kf13/test-evidence.json",
+    "node_id": "security-control:d2b92302090c"
+  },
+  {
+    "control": "fencing",
+    "path": "conformance/kf13/test-evidence.json",
+    "node_id": "security-control:c91e9d48525c"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "conformance/kf13/test-evidence.json",
+    "node_id": "security-control:fa747ee2989b"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/schemas/application-composition.schema.json",
+    "node_id": "security-control:23322d56a2c8"
+  },
+  {
+    "control": "rls",
+    "path": "conformance/schemas/application-composition.schema.toml",
+    "node_id": "security-control:75b46659eacd"
+  },
+  {
+    "control": "revocation",
+    "path": "conformance/schemas/capability-manifest.v2.schema.json",
+    "node_id": "security-control:49e5e0e84731"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/lib.rs",
+    "node_id": "security-control:21f9f53ec0f2"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/cache/verified_tenant.rs",
+    "node_id": "security-control:91d79caf26e9"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/coordination/distributed_lock.rs",
+    "node_id": "security-control:c092a2d43b66"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/coordination/fencing.rs",
+    "node_id": "security-control:74572343dc30"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/coordination/leader_election.rs",
+    "node_id": "security-control:3c0057db8666"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/coordination/mod.rs",
+    "node_id": "security-control:ea7decbb4e9e"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/adapters/src/database/model.rs",
+    "node_id": "security-control:2d9debf0b64f"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/outbox_scope.rs",
+    "node_id": "security-control:ca8763c171be"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/workflow_scope.rs",
+    "node_id": "security-control:a4ed69b84be0"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/authorizationstore.rs",
+    "node_id": "security-control:b76429d06e73"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/mysql/authorizationstore.rs",
+    "node_id": "security-control:0861273c388b"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/mysql/delegationstore.rs",
+    "node_id": "security-control:f69a16df5aa2"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/mysql/elevationstore.rs",
+    "node_id": "security-control:3527de4179bc"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/fencing.rs",
+    "node_id": "security-control:9b7dde3d9965"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/guarded.rs",
+    "node_id": "security-control:e21616b349b1"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/hpke_key_agent.rs",
+    "node_id": "security-control:33c90daacfab"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/hpke_key_agent.rs",
+    "node_id": "security-control:475e5e586c0c"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/jobstore.rs",
+    "node_id": "security-control:3b8273388369"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/mysql/jwt_revocation_store.rs",
+    "node_id": "security-control:41090408fe7e"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/mod.rs",
+    "node_id": "security-control:e827f20158cf"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/mysql/mod.rs",
+    "node_id": "security-control:b7c5c6a33a85"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/mod.rs",
+    "node_id": "security-control:dd203d8f974e"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/adapters/src/database/mysql/mod.rs",
+    "node_id": "security-control:1ac365c4fe48"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/modelstore.rs",
+    "node_id": "security-control:57267d16e784"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/adapters/src/database/mysql/modelstore.rs",
+    "node_id": "security-control:46131ab60f21"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/notificationstore.rs",
+    "node_id": "security-control:016cf95ca45e"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/outbox_storage.rs",
+    "node_id": "security-control:8a988a1123ad"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/principalstore.rs",
+    "node_id": "security-control:3c7accc91511"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/runtime_activation.rs",
+    "node_id": "security-control:b555cf1287dd"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/runtime_activation.rs",
+    "node_id": "security-control:7e7a66078a04"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/runtime_fleet_trust.rs",
+    "node_id": "security-control:8c56f33e591f"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/runtime_serving_admission.rs",
+    "node_id": "security-control:a1cfd85f9ee5"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/runtime_serving_admission.rs",
+    "node_id": "security-control:a03c7832a538"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/runtime_serving_fleet.rs",
+    "node_id": "security-control:58f197445cfa"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/runtime_serving_node.rs",
+    "node_id": "security-control:3a71137c8dda"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/scheduler_store.rs",
+    "node_id": "security-control:d1a8a5e97a27"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/tenant_jobstore.rs",
+    "node_id": "security-control:3da1de519bb3"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/mysql/tenant_pool.rs",
+    "node_id": "security-control:66fa3f7715c5"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/tokenstore.rs",
+    "node_id": "security-control:590cbb9e88e6"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/tx.rs",
+    "node_id": "security-control:61fa7462c371"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/adapters/src/database/mysql/tx.rs",
+    "node_id": "security-control:06f84ca28506"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/mysql/workflow_storage.rs",
+    "node_id": "security-control:34ec5a6a8806"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/workflow_storage.rs",
+    "node_id": "security-control:7b1203e7e175"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/workflow_storage/operator_recovery.rs",
+    "node_id": "security-control:18f4dbebc54a"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/mysql/workflow_storage/operator_recovery/commit.rs",
+    "node_id": "security-control:915189124970"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/authorizationstore.rs",
+    "node_id": "security-control:fa4e2b2af8b9"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/postgres/authorizationstore.rs",
+    "node_id": "security-control:52548ea67dd2"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/context_replay.rs",
+    "node_id": "security-control:c4de7458433c"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/context_replay.rs",
+    "node_id": "security-control:f467e45a0f3e"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/postgres/delegationstore.rs",
+    "node_id": "security-control:1ddc02a19f51"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/postgres/elevationstore.rs",
+    "node_id": "security-control:a28486d52c64"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/fencing.rs",
+    "node_id": "security-control:13a49b419a00"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/hpke_key_agent.rs",
+    "node_id": "security-control:950833f1ca38"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/hpke_key_agent.rs",
+    "node_id": "security-control:a90a91f11f73"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/postgres/jwt_revocation_store.rs",
+    "node_id": "security-control:006f3601455f"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/membershipstore.rs",
+    "node_id": "security-control:0f591f54185b"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/mod.rs",
+    "node_id": "security-control:dd90c389c54e"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/src/database/postgres/mod.rs",
+    "node_id": "security-control:69daba6e9397"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/mod.rs",
+    "node_id": "security-control:eddcb1501d4e"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/modelstore.rs",
+    "node_id": "security-control:fdb420ab21f3"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/adapters/src/database/postgres/modelstore.rs",
+    "node_id": "security-control:8739c6199f05"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/outbox_storage.rs",
+    "node_id": "security-control:0667216c1095"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/readmodel.rs",
+    "node_id": "security-control:85a157196cce"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/runtime_activation.rs",
+    "node_id": "security-control:1a67cc0aa04f"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/runtime_activation.rs",
+    "node_id": "security-control:0a790889567a"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/runtime_fleet_trust.rs",
+    "node_id": "security-control:e2ba37d3cc9b"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/runtime_serving_admission.rs",
+    "node_id": "security-control:8e18cd215a82"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/runtime_serving_admission.rs",
+    "node_id": "security-control:5abb807a44ce"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/runtime_serving_fleet.rs",
+    "node_id": "security-control:c005bcd1118e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/runtime_serving_node.rs",
+    "node_id": "security-control:246ef28472d8"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/scheduler_store.rs",
+    "node_id": "security-control:287897afc880"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/src/database/postgres/tx.rs",
+    "node_id": "security-control:056600d9e925"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/src/database/postgres/tx.rs",
+    "node_id": "security-control:79e094f2f67e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/workflow_storage.rs",
+    "node_id": "security-control:4156aa0d9824"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/workflow_storage/operator_recovery.rs",
+    "node_id": "security-control:f3c367fc1c65"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/database/postgres/workflow_storage/operator_recovery/commit.rs",
+    "node_id": "security-control:19332ec04ade"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/src/messaging/outbox.rs",
+    "node_id": "security-control:7ace24a686cf"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf05_distributed_lock_tests.rs",
+    "node_id": "security-control:e3378dac5a9e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf05_fencing_authority_tests.rs",
+    "node_id": "security-control:dd22656174fb"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf05_redis_lock_tests.rs",
+    "node_id": "security-control:b3da072841bf"
+  },
+  {
+    "control": "rls",
+    "path": "crates/adapters/tests/kf08_sql_adapter_conformance.rs",
+    "node_id": "security-control:633abb28e86e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf13_job_state_machine_tests.rs",
+    "node_id": "security-control:534b873cbff3"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf17_runtime_activation_authority_tests.rs",
+    "node_id": "security-control:b2d6a5f0315d"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf18_distributed_serving_tests.rs",
+    "node_id": "security-control:9715f98df6ff"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf19_serving_fleet_tests.rs",
+    "node_id": "security-control:9e944190e065"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/tests/kf19_serving_fleet_tests.rs",
+    "node_id": "security-control:c8c5692e5622"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/adapters/tests/kf20_fleet_trust_tests.rs",
+    "node_id": "security-control:d7f6cc5746c8"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/kf20_fleet_trust_tests.rs",
+    "node_id": "security-control:6b8e3ad7b72c"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/adapters/tests/kf20_fleet_trust_tests.rs",
+    "node_id": "security-control:fd3d923cdff2"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/adapters/tests/outbox_inbox_tests.rs",
+    "node_id": "security-control:1d40a82e00e1"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/application/src/sdk/client.rs",
+    "node_id": "security-control:0a15c07d2f87"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/application/tests/lifecycle_test.rs",
+    "node_id": "security-control:0d272994afb0"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/application/tests/reference_saas_tests.rs",
+    "node_id": "security-control:31e08a7d6ac3"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/lib.rs",
+    "node_id": "security-control:caf54d8bfcd4"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/lib.rs",
+    "node_id": "security-control:a8440f641dbf"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/control/src/activation/delta_transport.rs",
+    "node_id": "security-control:7486b497ada8"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/activation/durable_recovery.rs",
+    "node_id": "security-control:a9dfce911e30"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/extension/mod.rs",
+    "node_id": "security-control:de73dc58dfd7"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/extension/revocation.rs",
+    "node_id": "security-control:7d17b3125a5d"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/control/src/extension/tenant.rs",
+    "node_id": "security-control:912386b36f57"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/fencing/fencing_token.rs",
+    "node_id": "security-control:f6124ce401e0"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/fencing/mod.rs",
+    "node_id": "security-control:c2396d4db45e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/fencing/stale_writer_guard.rs",
+    "node_id": "security-control:d9646d4292fc"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/fleet/fleet_reconciler.rs",
+    "node_id": "security-control:126db33202b1"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/infrastructure/security.rs",
+    "node_id": "security-control:ccdeb6fb4069"
+  },
+  {
+    "control": "encryption at rest",
+    "path": "crates/control/src/infrastructure/sovereignty.rs",
+    "node_id": "security-control:44ad4f6182b1"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/marketplace/catalog.rs",
+    "node_id": "security-control:3c4534fd6ad0"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/marketplace/distribution.rs",
+    "node_id": "security-control:1826c866bf3c"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/marketplace/mod.rs",
+    "node_id": "security-control:54e5bfa3eea6"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/src/marketplace/publisher.rs",
+    "node_id": "security-control:97916d106fdb"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/regions/command.rs",
+    "node_id": "security-control:de9fb262bdd8"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/src/regions/coordinator.rs",
+    "node_id": "security-control:4b9726f5beb1"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/adversarial_fleet_disaster_tests.rs",
+    "node_id": "security-control:11440341cfe8"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/tests/adversarial_infrastructure_fault_tests.rs",
+    "node_id": "security-control:8190e45edd20"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/control/tests/data_catalog_registry_tests.rs",
+    "node_id": "security-control:f2f075df7349"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/tests/delta_transport_tests.rs",
+    "node_id": "security-control:c89fac0ab1ab"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/durable_recovery_tests.rs",
+    "node_id": "security-control:3e63a71f77dd"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/tests/enterprise_conformance_certification_e2e.rs",
+    "node_id": "security-control:59decd107cfb"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/epoch_fencing_conformance.rs",
+    "node_id": "security-control:e60a7478d5ab"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/tests/extension_revocation_tests.rs",
+    "node_id": "security-control:c63328c9ffdf"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/fleet_convergence_tests.rs",
+    "node_id": "security-control:4be024af4127"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/fleet_governance_tests.rs",
+    "node_id": "security-control:ae5fd87725f4"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/tests/marketplace_and_distribution_tests.rs",
+    "node_id": "security-control:b699a5b8d77c"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/multi_region_control_tests.rs",
+    "node_id": "security-control:2ae440e9fd9e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/resilience_and_fencing_tests.rs",
+    "node_id": "security-control:97f07763de0d"
+  },
+  {
+    "control": "encryption at rest",
+    "path": "crates/control/tests/sovereign_infrastructure_tests.rs",
+    "node_id": "security-control:1a0a04825d0f"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/control/tests/state_machine_invariant_tests.rs",
+    "node_id": "security-control:4ed1137277d9"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/control/tests/zero_trust_infrastructure_tests.rs",
+    "node_id": "security-control:4d3a019f458a"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/kernel/src/agent/delegation.rs",
+    "node_id": "security-control:791f6b7a73e4"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/kernel/src/infra/capability.rs",
+    "node_id": "security-control:8606a723b379"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/platform-services/src/ai/retrieval.rs",
+    "node_id": "security-control:d0ac7126e35d"
+  },
+  {
+    "control": "tamper-evident",
+    "path": "crates/platform-services/src/compliance/audit_chain.rs",
+    "node_id": "security-control:05ae02198a84"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/events/fleet.rs",
+    "node_id": "security-control:fe47e5edf03d"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/events/outbox.rs",
+    "node_id": "security-control:6286cbf89e8a"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/events/worker.rs",
+    "node_id": "security-control:50c5be8efb5f"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/platform-services/src/identity/authorization.rs",
+    "node_id": "security-control:752481affefc"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/platform-services/src/identity/delegation.rs",
+    "node_id": "security-control:20a6f8b14bca"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/platform-services/src/identity/federation.rs",
+    "node_id": "security-control:9c1af17623f2"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/jobs/job_queue.rs",
+    "node_id": "security-control:d7f659c21122"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/platform-services/src/recovery/restore_planner.rs",
+    "node_id": "security-control:79772a44d78e"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/platform-services/src/tenancy/elevation_admin.rs",
+    "node_id": "security-control:ddb3042c4613"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/tenancy/elevation_admin.rs",
+    "node_id": "security-control:d6eca5f0f5e6"
+  },
+  {
+    "control": "rls",
+    "path": "crates/platform-services/src/tenancy/tenant_resolver.rs",
+    "node_id": "security-control:0339b3e9d2b8"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/workflows/compensation_runner.rs",
+    "node_id": "security-control:ce9cb5cf3af2"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/platform-services/src/workflows/contracts.rs",
+    "node_id": "security-control:33c7ccbb2776"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/workflows/contracts.rs",
+    "node_id": "security-control:5ee705bba4a9"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/workflows/dispatcher.rs",
+    "node_id": "security-control:f885923afd56"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/workflows/operator_recovery_execution.rs",
+    "node_id": "security-control:be1ac51092c1"
+  },
+  {
+    "control": "rls",
+    "path": "crates/platform-services/src/workflows/operator_recovery_ops.rs",
+    "node_id": "security-control:cd037bd11fec"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/src/workflows/operator_recovery_ops.rs",
+    "node_id": "security-control:b194c70a07f6"
+  },
+  {
+    "control": "default deny",
+    "path": "crates/platform-services/tests/adversarial_agent_assurance_tests.rs",
+    "node_id": "security-control:390a7bacd552"
+  },
+  {
+    "control": "tamper-evident",
+    "path": "crates/platform-services/tests/audit_chain_compliance_tests.rs",
+    "node_id": "security-control:0baaf19ed2a4"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/tests/distributed_fault_injection_tests.rs",
+    "node_id": "security-control:51be923ae1ab"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/tests/durable_outbox_tests.rs",
+    "node_id": "security-control:379420d87768"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/tests/e2e_async_worker_loop_tests.rs",
+    "node_id": "security-control:c84c5f9191d0"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/tests/job_queue_and_leasing_tests.rs",
+    "node_id": "security-control:c706bdbf10d8"
+  },
+  {
+    "control": "rls",
+    "path": "crates/platform-services/tests/tenant_authority_tests.rs",
+    "node_id": "security-control:f08601b9744e"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/platform-services/tests/worker_lease_fencing_tests.rs",
+    "node_id": "security-control:67c1f041a65d"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/release/src/lib.rs",
+    "node_id": "security-control:e1027ca1b9b2"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/src/lib.rs",
+    "node_id": "security-control:bf415954587e"
+  },
+  {
+    "control": "rls",
+    "path": "crates/release/src/sbom.rs",
+    "node_id": "security-control:2bab75ae3d9b"
+  },
+  {
+    "control": "rls",
+    "path": "crates/release/src/trust_root.rs",
+    "node_id": "security-control:3b5c7e41bcec"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/release/src/trust_root.rs",
+    "node_id": "security-control:fe5932aae8f1"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/src/trust_root.rs",
+    "node_id": "security-control:a133edb136a2"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/src/provenance/attestation.rs",
+    "node_id": "security-control:1fcc4a1c2a06"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/src/provenance/mod.rs",
+    "node_id": "security-control:eb84cd3554d7"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/tests/ai_artifact_provenance_tests.rs",
+    "node_id": "security-control:fe7c3e56b810"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/tests/provenance_conformance.rs",
+    "node_id": "security-control:fcad6061d38b"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/release/tests/release_governance_tests.rs",
+    "node_id": "security-control:efc06a45bfe5"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/tests/release_governance_tests.rs",
+    "node_id": "security-control:d3c8c85950d9"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/release/tests/security_and_operational_resilience_tests.rs",
+    "node_id": "security-control:752994192c15"
+  },
+  {
+    "control": "attestation",
+    "path": "crates/release/tests/security_and_operational_resilience_tests.rs",
+    "node_id": "security-control:461910ff4c93"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/src/agent/checkpoint.rs",
+    "node_id": "security-control:11dab4c98696"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/src/agent/execution.rs",
+    "node_id": "security-control:af0932dc161b"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/src/generation/generation_registry.rs",
+    "node_id": "security-control:9e00676415c2"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/src/generation/lifecycle.rs",
+    "node_id": "security-control:9be9ff00bbd7"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/src/serving/port.rs",
+    "node_id": "security-control:b665b3fd2972"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/runtime/src/wasm/governance.rs",
+    "node_id": "security-control:8e76bdd05570"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/runtime/tests/agent_execution_tests.rs",
+    "node_id": "security-control:8944a8a2279a"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/tests/agent_execution_tests.rs",
+    "node_id": "security-control:c2ba93d1323f"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/tests/chaos_fault_injection_tests.rs",
+    "node_id": "security-control:5aafe2092289"
+  },
+  {
+    "control": "rls",
+    "path": "crates/runtime/tests/e2e_enterprise_wiring_tests.rs",
+    "node_id": "security-control:dcfd24fcbb72"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/runtime/tests/e2e_enterprise_wiring_tests.rs",
+    "node_id": "security-control:13fc995cf1c2"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/runtime/tests/extension_capability_tests.rs",
+    "node_id": "security-control:cc8607c10dea"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/runtime/tests/extension_capability_tests.rs",
+    "node_id": "security-control:1ca35b3c367b"
+  },
+  {
+    "control": "revocation",
+    "path": "crates/runtime/tests/extension_governance_tests.rs",
+    "node_id": "security-control:8ae87a2e0fd0"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/tests/generation_cutover_tests.rs",
+    "node_id": "security-control:037e59615157"
+  },
+  {
+    "control": "fencing",
+    "path": "crates/runtime/tests/runtime_generation_tests.rs",
+    "node_id": "security-control:a719a84bb2df"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "crates/testkit/src/conformance/invariant_checker.rs",
+    "node_id": "security-control:c4f75574e0a0"
+  },
+  {
+    "control": "rls",
+    "path": "database/roles.sql",
+    "node_id": "security-control:86763e729d7d"
+  },
+  {
+    "control": "attestation",
+    "path": "database/roles.sql",
+    "node_id": "security-control:8271c9795331"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20260819000001_foundation.sql",
+    "node_id": "security-control:4d4e00b86eb3"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20260819000001_foundation.sql",
+    "node_id": "security-control:750abc6b393d"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261024000002_rls_deny_unset_tenant.sql",
+    "node_id": "security-control:23cde5745d5d"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261026000003_phi_and_consent_schema.sql",
+    "node_id": "security-control:d71250daa575"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261026000003_phi_and_consent_schema.sql",
+    "node_id": "security-control:525b8e9f971f"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261026000003_phi_and_consent_schema.sql",
+    "node_id": "security-control:3372a411802a"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261026000004_read_model_materialisation.sql",
+    "node_id": "security-control:b07bb53f1032"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261027000001_consents.sql",
+    "node_id": "security-control:e652e56d8362"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261027000001_consents.sql",
+    "node_id": "security-control:a53521f7000f"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261027000001_consents.sql",
+    "node_id": "security-control:91dfe79fd640"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations/20261027000001_consents.sql",
+    "node_id": "security-control:3e66b6f30a5e"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261112000001_rls_complete.sql",
+    "node_id": "security-control:cb351972a976"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261112000001_rls_complete.sql",
+    "node_id": "security-control:5d20edef18e0"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261116000001_orders.sql",
+    "node_id": "security-control:14374735e819"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261116000001_orders.sql",
+    "node_id": "security-control:78b866855a6a"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations/20261116000001_orders.sql",
+    "node_id": "security-control:c9ae93f6b1dc"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261119000001_context_attestation_replay.sql",
+    "node_id": "security-control:422d197189b4"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations/20261119000001_context_attestation_replay.sql",
+    "node_id": "security-control:f26c3693e567"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261121000001_kf04_durable_outbox.sql",
+    "node_id": "security-control:7bdd71d362c1"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261121000002_kf04_durable_inbox.sql",
+    "node_id": "security-control:abe552215931"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261121000004_kf05_fencing.sql",
+    "node_id": "security-control:37aa0eefe0d7"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations/20261121000004_kf05_fencing.sql",
+    "node_id": "security-control:8b9eb897d52f"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261121000006_kf06_workflow_runtime.sql",
+    "node_id": "security-control:9ba893d789c4"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261121000010_kf06_event_wait_signals.sql",
+    "node_id": "security-control:563f6badf76d"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261121000010_kf06_event_wait_signals.sql",
+    "node_id": "security-control:8c25d9b6befe"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261121000011_kf06_operator_recovery.sql",
+    "node_id": "security-control:009a6b3362ad"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261122000001_jwt_token_revocations.sql",
+    "node_id": "security-control:fff271ea98f2"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261122000002_jwt_subject_revocations.sql",
+    "node_id": "security-control:20eea0d71cf4"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261122000003_delegation_grants.sql",
+    "node_id": "security-control:b6e0aa318e8b"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261122000003_delegation_grants.sql",
+    "node_id": "security-control:e21bf111789e"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261122000004_kf09_authorization_grants.sql",
+    "node_id": "security-control:0f1d8f57984f"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261122000004_kf09_authorization_grants.sql",
+    "node_id": "security-control:aec03ad48d43"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261122000004_kf09_authorization_grants.sql",
+    "node_id": "security-control:7d43f5d61c1c"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261122000005_kf10_tenant_authority_isolation.sql",
+    "node_id": "security-control:5a4af77d1de4"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261122000005_kf10_tenant_authority_isolation.sql",
+    "node_id": "security-control:0f2f387a42a0"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261122000005_kf10_tenant_authority_isolation.sql",
+    "node_id": "security-control:8ab35ec903ca"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261122000012_kf06_recovery_execution.sql",
+    "node_id": "security-control:3a17d8b54a72"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations/20261123000001_kf11_transactional_idempotency.sql",
+    "node_id": "security-control:883172e54f95"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261124000001_kf13_ordered_inbox.sql",
+    "node_id": "security-control:ce77b68d4b6e"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261124000002_kf13_recovery_commit_receipts.sql",
+    "node_id": "security-control:670b5464c704"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261124000003_kf13_persistent_scheduler.sql",
+    "node_id": "security-control:f263aa8d4513"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261126000001_kf17_runtime_activation_authority.sql",
+    "node_id": "security-control:a515b9b980cb"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261126000001_kf17_runtime_activation_authority.sql",
+    "node_id": "security-control:d046745f4e36"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations/20261126000001_kf17_runtime_activation_authority.sql",
+    "node_id": "security-control:ce75090532fc"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261126000002_kf18_serving_nodes_and_admission_leases.sql",
+    "node_id": "security-control:f87774150983"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations/20261126000002_kf18_serving_nodes_and_admission_leases.sql",
+    "node_id": "security-control:f2826a50eb09"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261126000003_kf19_serving_fleet_membership.sql",
+    "node_id": "security-control:9e4276acd477"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations/20261126000003_kf19_serving_fleet_membership.sql",
+    "node_id": "security-control:a2f4bd04b125"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261126000004_kf20_fleet_host_trust.sql",
+    "node_id": "security-control:9cb7604d949c"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations/20261126000004_kf20_fleet_host_trust.sql",
+    "node_id": "security-control:d8639cb2ac40"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations/20261126000004_kf20_fleet_host_trust.sql",
+    "node_id": "security-control:968b050ffc7b"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations/20261126000005_kf21_provider_evidence_provenance.sql",
+    "node_id": "security-control:0c26a3c2ba02"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations/20261127000001_kf23_key_agent_durable_grants.down.sql",
+    "node_id": "security-control:24e8fbf38360"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261127000001_kf23_key_agent_durable_grants.sql",
+    "node_id": "security-control:46c14731feb5"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations/20261127000001_kf23_key_agent_durable_grants.sql",
+    "node_id": "security-control:e0b3ffd0c54f"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations/20261127000001_kf23_key_agent_durable_grants.sql",
+    "node_id": "security-control:bcd2a82eb2cc"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations/20261127000003_kf23_key_lifecycle.sql",
+    "node_id": "security-control:62f23947c63f"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations/20261127000003_kf23_key_lifecycle.sql",
+    "node_id": "security-control:7d3425a409ec"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20260819000001_foundation.sql",
+    "node_id": "security-control:55d85788ba96"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-mysql/20260819000001_foundation.sql",
+    "node_id": "security-control:c56b06049899"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261024000002_rls_deny_unset_tenant_mysql.sql",
+    "node_id": "security-control:fb0b0ca73104"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261026000003_phi_and_consent_schema.sql",
+    "node_id": "security-control:77ae9d444c99"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261026000003_phi_and_consent_schema.sql",
+    "node_id": "security-control:b0ad43f808be"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-mysql/20261026000003_phi_and_consent_schema.sql",
+    "node_id": "security-control:064cb9b5bf1a"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261026000004_read_model_materialisation.sql",
+    "node_id": "security-control:6aa7329281f2"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-mysql/20261026000004_read_model_materialisation.sql",
+    "node_id": "security-control:b185e01b831f"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261027000001_consents_mysql.sql",
+    "node_id": "security-control:cd8bb753d590"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261027000001_consents_mysql.sql",
+    "node_id": "security-control:deb735a192d1"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-mysql/20261027000001_consents_mysql.sql",
+    "node_id": "security-control:925cd0dfb317"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261121000001_kf04_durable_outbox.sql",
+    "node_id": "security-control:713a67172155"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261121000002_kf04_durable_inbox.sql",
+    "node_id": "security-control:21cab09bf662"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-mysql/20261121000004_kf05_fencing.sql",
+    "node_id": "security-control:504bdf635772"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-mysql/20261121000005_kf05_fencing_lease_expiry.sql",
+    "node_id": "security-control:1ac022bd6036"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql",
+    "node_id": "security-control:7eaa0baaf122"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261121000009_kf06_timer_deadline_control.sql",
+    "node_id": "security-control:286f6fd88457"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261121000010_kf06_event_wait_signals.sql",
+    "node_id": "security-control:a92c696baebb"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261122000001_jwt_token_revocations.sql",
+    "node_id": "security-control:9e387e15e453"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261122000002_jwt_subject_revocations.sql",
+    "node_id": "security-control:cfb4a831ab14"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261122000003_delegation_grants.sql",
+    "node_id": "security-control:97a2bf63c4c0"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261122000004_kf09_authorization_grants.sql",
+    "node_id": "security-control:1e4743335389"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261122000004_kf09_authorization_grants.sql",
+    "node_id": "security-control:c4bb65686fea"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql",
+    "node_id": "security-control:8815676531bb"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261122000012_kf06_recovery_execution.sql",
+    "node_id": "security-control:5b3ecae73e68"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-mysql/20261124000001_kf13_ordered_inbox.sql",
+    "node_id": "security-control:ccd749bf1e90"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-mysql/20261126000001_kf17_runtime_activation_authority.sql",
+    "node_id": "security-control:0fe06ed50556"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-mysql/20261126000002_kf18_serving_nodes_and_admission_leases.sql",
+    "node_id": "security-control:c98cddeacdab"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-mysql/20261126000004_kf20_fleet_host_trust.sql",
+    "node_id": "security-control:70e590504284"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-mysql/20261126000005_kf21_provider_evidence_provenance.sql",
+    "node_id": "security-control:3f13053f0c8f"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.down.sql",
+    "node_id": "security-control:362a91e1fc1e"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.sql",
+    "node_id": "security-control:c63ecef752cc"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.sql",
+    "node_id": "security-control:0865a3d0098a"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-mysql/20261127000003_kf23_key_lifecycle.sql",
+    "node_id": "security-control:84a7508a32b8"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20260819000001_foundation.up.sql",
+    "node_id": "security-control:31bfd8594832"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20260819000001_foundation.up.sql",
+    "node_id": "security-control:9d564b0e340a"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261024000002_rls_deny_unset_tenant.down.sql",
+    "node_id": "security-control:19756b6e979a"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261024000002_rls_deny_unset_tenant.up.sql",
+    "node_id": "security-control:31dc1ea3d080"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261026000003_phi_and_consent_schema.up.sql",
+    "node_id": "security-control:4264f2fe3024"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261026000003_phi_and_consent_schema.up.sql",
+    "node_id": "security-control:10e391259e0c"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261026000003_phi_and_consent_schema.up.sql",
+    "node_id": "security-control:84c89ff1dd48"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261026000004_read_model_materialisation.up.sql",
+    "node_id": "security-control:4abacc96480d"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261027000001_consents.up.sql",
+    "node_id": "security-control:6716b4a651f3"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261027000001_consents.up.sql",
+    "node_id": "security-control:b4cba1f71f7c"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261027000001_consents.up.sql",
+    "node_id": "security-control:54feb21b765b"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-pairs/20261027000001_consents.up.sql",
+    "node_id": "security-control:5709bdd9c16a"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261112000001_rls_complete.down.sql",
+    "node_id": "security-control:ad1276b9fc33"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261112000001_rls_complete.down.sql",
+    "node_id": "security-control:662830b3ec19"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-pairs/20261112000001_rls_complete.mysql.down.sql",
+    "node_id": "security-control:a63e0e1ed873"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261112000001_rls_complete.up.sql",
+    "node_id": "security-control:3f119506f0de"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261112000001_rls_complete.up.sql",
+    "node_id": "security-control:0b354fbaa13c"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261116000001_orders.down.sql",
+    "node_id": "security-control:9cda9af39b9a"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261116000001_orders.up.sql",
+    "node_id": "security-control:ffdad021d4bc"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261116000001_orders.up.sql",
+    "node_id": "security-control:a77bcfe0ac8d"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "database/migrations-pairs/20261116000001_orders.up.sql",
+    "node_id": "security-control:d2a16aeda09e"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261119000001_context_attestation_replay.up.sql",
+    "node_id": "security-control:798356f3e690"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261119000001_context_attestation_replay.up.sql",
+    "node_id": "security-control:fbbf9f374aee"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261121000001_kf04_durable_outbox.mysql.up.sql",
+    "node_id": "security-control:9f2540fa4fad"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261121000001_kf04_durable_outbox.up.sql",
+    "node_id": "security-control:c0b0dd5937e2"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261121000002_kf04_durable_inbox.mysql.up.sql",
+    "node_id": "security-control:3c7e723c3754"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261121000002_kf04_durable_inbox.up.sql",
+    "node_id": "security-control:555e157f2692"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261121000004_kf05_fencing.down.sql",
+    "node_id": "security-control:e70409740982"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261121000004_kf05_fencing.mysql.down.sql",
+    "node_id": "security-control:4763b7785f0e"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261121000004_kf05_fencing.mysql.up.sql",
+    "node_id": "security-control:9f03fef1f4ae"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261121000004_kf05_fencing.up.sql",
+    "node_id": "security-control:9a4b16fa46a1"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261121000004_kf05_fencing.up.sql",
+    "node_id": "security-control:eaabb15d3874"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261121000005_kf05_fencing_lease_expiry.mysql.up.sql",
+    "node_id": "security-control:1d14625f7fc5"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql",
+    "node_id": "security-control:ea7899da0b8b"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261121000006_kf06_workflow_runtime.up.sql",
+    "node_id": "security-control:025a4c754401"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261121000009_kf06_timer_deadline_control.mysql.up.sql",
+    "node_id": "security-control:0fee3ae0c2ed"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261121000010_kf06_event_wait_signals.mysql.up.sql",
+    "node_id": "security-control:45c7201ec4f8"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261121000010_kf06_event_wait_signals.up.sql",
+    "node_id": "security-control:b8adefc2491c"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261121000010_kf06_event_wait_signals.up.sql",
+    "node_id": "security-control:b59816077a5a"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261121000011_kf06_operator_recovery.up.sql",
+    "node_id": "security-control:6bf38b151bf1"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000001_jwt_token_revocations.down.sql",
+    "node_id": "security-control:94363acac99f"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000001_jwt_token_revocations.mysql.down.sql",
+    "node_id": "security-control:c298e7961cb2"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000001_jwt_token_revocations.mysql.up.sql",
+    "node_id": "security-control:f8e2c5f3dad0"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000001_jwt_token_revocations.up.sql",
+    "node_id": "security-control:b8f920a5a6c8"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000002_jwt_subject_revocations.down.sql",
+    "node_id": "security-control:95e176aafbdd"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000002_jwt_subject_revocations.mysql.down.sql",
+    "node_id": "security-control:471252db23d9"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000002_jwt_subject_revocations.mysql.up.sql",
+    "node_id": "security-control:9a92d5fbd8d5"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000002_jwt_subject_revocations.up.sql",
+    "node_id": "security-control:cc36e33841f1"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000003_delegation_grants.mysql.up.sql",
+    "node_id": "security-control:c000dd3d43f1"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261122000003_delegation_grants.up.sql",
+    "node_id": "security-control:859363ae9cd3"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000003_delegation_grants.up.sql",
+    "node_id": "security-control:f8c989e8bae4"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.down.sql",
+    "node_id": "security-control:eb97374385fe"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.down.sql",
+    "node_id": "security-control:0a97efcf8a8e"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql",
+    "node_id": "security-control:f369698f3570"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql",
+    "node_id": "security-control:fefa756da5fe"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql",
+    "node_id": "security-control:2555fe6050bc"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql",
+    "node_id": "security-control:d9238dcd8be0"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql",
+    "node_id": "security-control:ba55c1f857df"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.down.sql",
+    "node_id": "security-control:26d884f83849"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.down.sql",
+    "node_id": "security-control:f7598e73c3e1"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.down.sql",
+    "node_id": "security-control:4135ad99b350"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.down.sql",
+    "node_id": "security-control:f1b30db1808b"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql",
+    "node_id": "security-control:874a72ab3a24"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.up.sql",
+    "node_id": "security-control:abcd9adb4109"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.up.sql",
+    "node_id": "security-control:dd1d48a81c2d"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.up.sql",
+    "node_id": "security-control:476dbaa47267"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261122000012_kf06_recovery_execution.mysql.up.sql",
+    "node_id": "security-control:85bb764eacba"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261122000012_kf06_recovery_execution.up.sql",
+    "node_id": "security-control:23b29a1a82fd"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261123000001_kf11_transactional_idempotency.up.sql",
+    "node_id": "security-control:cceda9e5e5ff"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261124000001_kf13_ordered_inbox.mysql.up.sql",
+    "node_id": "security-control:995a88c256a4"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261124000001_kf13_ordered_inbox.up.sql",
+    "node_id": "security-control:8b55f01df528"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261124000002_kf13_recovery_commit_receipts.up.sql",
+    "node_id": "security-control:f23a4a9fecf2"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261124000003_kf13_persistent_scheduler.up.sql",
+    "node_id": "security-control:a8e701580f67"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.down.sql",
+    "node_id": "security-control:1cf23353f5b1"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.mysql.up.sql",
+    "node_id": "security-control:d3354e2b3310"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.up.sql",
+    "node_id": "security-control:d5ebf7b55828"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.up.sql",
+    "node_id": "security-control:c9ec641929cc"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.up.sql",
+    "node_id": "security-control:d72dc5982edd"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261126000002_kf18_serving_nodes_and_admission_leases.mysql.up.sql",
+    "node_id": "security-control:6887522a947e"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261126000002_kf18_serving_nodes_and_admission_leases.up.sql",
+    "node_id": "security-control:842c6a1147a3"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261126000002_kf18_serving_nodes_and_admission_leases.up.sql",
+    "node_id": "security-control:3de7cfa433ef"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261126000003_kf19_serving_fleet_membership.up.sql",
+    "node_id": "security-control:00acaf8b0db7"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000003_kf19_serving_fleet_membership.up.sql",
+    "node_id": "security-control:93d203b93a2b"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000004_kf20_fleet_host_trust.down.sql",
+    "node_id": "security-control:c83422173651"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000004_kf20_fleet_host_trust.mysql.down.sql",
+    "node_id": "security-control:ca4016637428"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000004_kf20_fleet_host_trust.mysql.up.sql",
+    "node_id": "security-control:a0abfbca154c"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261126000004_kf20_fleet_host_trust.up.sql",
+    "node_id": "security-control:05fd10f2c4af"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/20261126000004_kf20_fleet_host_trust.up.sql",
+    "node_id": "security-control:0789ba122d57"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000004_kf20_fleet_host_trust.up.sql",
+    "node_id": "security-control:07cd1895009b"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.down.sql",
+    "node_id": "security-control:51bae21e307a"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.mysql.down.sql",
+    "node_id": "security-control:5589d12be6e6"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.mysql.up.sql",
+    "node_id": "security-control:441540243563"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.up.sql",
+    "node_id": "security-control:8c3a71944a47"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.down.sql",
+    "node_id": "security-control:50415973ccca"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.mysql.down.sql",
+    "node_id": "security-control:d44ee534b4ef"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.mysql.up.sql",
+    "node_id": "security-control:7378f85ccab3"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.mysql.up.sql",
+    "node_id": "security-control:fcd63c231c2d"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.up.sql",
+    "node_id": "security-control:d9f22c1fddc2"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.up.sql",
+    "node_id": "security-control:4369b4d3ca7b"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.up.sql",
+    "node_id": "security-control:b31949401816"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261127000003_kf23_key_lifecycle.mysql.up.sql",
+    "node_id": "security-control:1aac118625de"
+  },
+  {
+    "control": "row level security",
+    "path": "database/migrations-pairs/20261127000003_kf23_key_lifecycle.up.sql",
+    "node_id": "security-control:27365a78c6e8"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/20261127000003_kf23_key_lifecycle.up.sql",
+    "node_id": "security-control:64ecebf098ab"
+  },
+  {
+    "control": "rls",
+    "path": "database/migrations-pairs/manifest.toml",
+    "node_id": "security-control:a597e7ef0931"
+  },
+  {
+    "control": "revocation",
+    "path": "database/migrations-pairs/manifest.toml",
+    "node_id": "security-control:9007c9cfe369"
+  },
+  {
+    "control": "fencing",
+    "path": "database/migrations-pairs/manifest.toml",
+    "node_id": "security-control:3ddbff2c30a4"
+  },
+  {
+    "control": "attestation",
+    "path": "database/migrations-pairs/manifest.toml",
+    "node_id": "security-control:94f9ec49eef1"
+  },
+  {
+    "control": "attestation",
+    "path": "database/provisioning/mysql_kf20_trust_verifier.sql",
+    "node_id": "security-control:64e6ba2e6932"
+  },
+  {
+    "control": "rls",
+    "path": "database/provisioning/mysql_kf23_key_agent.sql",
+    "node_id": "security-control:0a72fd0b5599"
+  },
+  {
+    "control": "attestation",
+    "path": "database/provisioning/mysql_kf23_key_agent.sql",
+    "node_id": "security-control:e0c5915e2899"
+  },
+  {
+    "control": "row level security",
+    "path": "database/rls/01_tenanted_direct.sql",
+    "node_id": "security-control:6a0bdf1288e7"
+  },
+  {
+    "control": "rls",
+    "path": "database/rls/01_tenanted_direct.sql",
+    "node_id": "security-control:e36c5c40cd59"
+  },
+  {
+    "control": "row level security",
+    "path": "database/rls/02_tenanted_membership.sql",
+    "node_id": "security-control:515b659740e9"
+  },
+  {
+    "control": "rls",
+    "path": "database/rls/02_tenanted_membership.sql",
+    "node_id": "security-control:d3323a8fd2ba"
+  },
+  {
+    "control": "row level security",
+    "path": "database/rls/03_platform_only.sql",
+    "node_id": "security-control:1bf104f40fb2"
+  },
+  {
+    "control": "rls",
+    "path": "database/rls/03_platform_only.sql",
+    "node_id": "security-control:552ffdc30d7a"
+  },
+  {
+    "control": "rls",
+    "path": "docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md",
+    "node_id": "security-control:3094292ab00a"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md",
+    "node_id": "security-control:321fabae1278"
+  },
+  {
+    "control": "rls",
+    "path": "docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md",
+    "node_id": "security-control:7e7c02ab2bcd"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md",
+    "node_id": "security-control:066d17c72685"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md",
+    "node_id": "security-control:f1d2fb608ee2"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md",
+    "node_id": "security-control:a6bef9b6daf2"
+  },
+  {
+    "control": "rls",
+    "path": "docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md",
+    "node_id": "security-control:1a89f2cf5d12"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md",
+    "node_id": "security-control:5fec70c83741"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md",
+    "node_id": "security-control:47924aa93967"
+  },
+  {
+    "control": "rls",
+    "path": "docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md",
+    "node_id": "security-control:e204684a4d73"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md",
+    "node_id": "security-control:9568385f8059"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md",
+    "node_id": "security-control:e4eb383d98b4"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md",
+    "node_id": "security-control:60dc184a31d5"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md",
+    "node_id": "security-control:7ae7b556f9ee"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md",
+    "node_id": "security-control:bd4c28e837da"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md",
+    "node_id": "security-control:18b0d03c3763"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md",
+    "node_id": "security-control:3f14fed862da"
+  },
+  {
+    "control": "signed policy",
+    "path": "docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md",
+    "node_id": "security-control:49600db8cea1"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md",
+    "node_id": "security-control:73c0f5245c7e"
+  },
+  {
+    "control": "rls",
+    "path": "docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md",
+    "node_id": "security-control:00135f642e46"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md",
+    "node_id": "security-control:279794f8f70b"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md",
+    "node_id": "security-control:4134c8aef458"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md",
+    "node_id": "security-control:1c4cce997f94"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/foundation/v1/TYPE_OWNERSHIP.md",
+    "node_id": "security-control:9079bea50648"
+  },
+  {
+    "control": "rls",
+    "path": "docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md",
+    "node_id": "security-control:a8f0cecb279f"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md",
+    "node_id": "security-control:5e2b231d7ed5"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md",
+    "node_id": "security-control:9d245fc949a1"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md",
+    "node_id": "security-control:a128858704c9"
+  },
+  {
+    "control": "rls",
+    "path": "docs/audits/kelson-laravel-forensic-2026-10-21/RELEASE-GATES.json",
+    "node_id": "security-control:0a94f9a2d214"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02-JOB-CLAIM-FENCING.md",
+    "node_id": "security-control:2518df484ede"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF02_CONT02_VERIFICATION.md",
+    "node_id": "security-control:49ca579c2ca0"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02_CONT02_VERIFICATION.md",
+    "node_id": "security-control:e18c43c7407a"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json",
+    "node_id": "security-control:6f5251446bb9"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json",
+    "node_id": "security-control:e0315e1a43f7"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json",
+    "node_id": "security-control:d516d2c6c928"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json",
+    "node_id": "security-control:16e4d04a3e64"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02_CONT03C_FENCED_COMPENSATION.md",
+    "node_id": "security-control:32dacbedcb6c"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF02_CONT03C_FENCED_COMPENSATION.md",
+    "node_id": "security-control:55cf22d69788"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF02_CONT03D_BROKER_ONLY_SIGNING.md",
+    "node_id": "security-control:ca2c0229a838"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json",
+    "node_id": "security-control:c9200436483e"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json",
+    "node_id": "security-control:21a2efd958fe"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json",
+    "node_id": "security-control:9d64aa451b0f"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json",
+    "node_id": "security-control:42400c01e00f"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF02_CONT03_CONTRACT_REPORT.json",
+    "node_id": "security-control:c9f2d155502c"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF02_CONT03_CONTRACT_REPORT.json",
+    "node_id": "security-control:0a1d09b4dc4d"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02_CONT03_CONTRACT_REPORT.json",
+    "node_id": "security-control:03b83e39e061"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF02_CONT03_CONTRACT_REPORT.json",
+    "node_id": "security-control:b25b7e938e8f"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF02_CONT03_VERIFICATION.md",
+    "node_id": "security-control:f7e3eb13406c"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF02_IMPLEMENTATION_REPORT.md",
+    "node_id": "security-control:2bf32a1f63fd"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF02_IMPLEMENTATION_REPORT.md",
+    "node_id": "security-control:0ae6ba982717"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF02_IMPLEMENTATION_REPORT.md",
+    "node_id": "security-control:f8a7b03344bc"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF03_CONT01_CONTRACT_REPORT.json",
+    "node_id": "security-control:78bdab40e546"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_CONT01_CONTRACT_REPORT.json",
+    "node_id": "security-control:eb6a9f68522c"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF03_CONT01_VERIFICATION.md",
+    "node_id": "security-control:cbc29d7c58b4"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_CONT01_VERIFICATION.md",
+    "node_id": "security-control:b1a4b40524f7"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF03_CONT02_CONTRACT_REPORT.json",
+    "node_id": "security-control:1f7cb2da09e0"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_CONT02_CONTRACT_REPORT.json",
+    "node_id": "security-control:45a9246f1803"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_CONT02_HEARTBEAT.md",
+    "node_id": "security-control:63e729ad3bb1"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md",
+    "node_id": "security-control:9973536e8633"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md",
+    "node_id": "security-control:85f5fc08e927"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md",
+    "node_id": "security-control:2b7de1afacd0"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md",
+    "node_id": "security-control:dcf6ec6c7f09"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF03_CONT04_QUALIFICATION.md",
+    "node_id": "security-control:f4facdd8d624"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF03_CONT04_QUALIFICATION.md",
+    "node_id": "security-control:676289a53c1a"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF03_CONT05_OPERATIONS.md",
+    "node_id": "security-control:d0aaaa6bdfcc"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF03_CONT05_OPERATIONS.md",
+    "node_id": "security-control:eeb0ec95291d"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF03_CONT05_OPERATIONS.md",
+    "node_id": "security-control:c1315999f01b"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_CONT05_OPERATIONS.md",
+    "node_id": "security-control:18fa9bf9a916"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md",
+    "node_id": "security-control:8a7a143bc07c"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md",
+    "node_id": "security-control:b3f275dadd7f"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md",
+    "node_id": "security-control:81e6730e932a"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF04_CONT02_OUTBOX_CORRECTNESS.md",
+    "node_id": "security-control:98ad2ed15673"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF04_CONT03A_QUALIFICATION.md",
+    "node_id": "security-control:26dee813c78c"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md",
+    "node_id": "security-control:d0e27947584b"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md",
+    "node_id": "security-control:caa156dc86a9"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md",
+    "node_id": "security-control:6d2e1ceed2db"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF04_CONT05_DURABLE_INBOX.md",
+    "node_id": "security-control:a2ae4e99f651"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF04_CONT05_DURABLE_INBOX.md",
+    "node_id": "security-control:461d4bbfeb67"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF04_FINAL_ACCEPTANCE.md",
+    "node_id": "security-control:8f21e177fd95"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF05_CONT01_BASELINE_AUDIT.md",
+    "node_id": "security-control:e1e4f6a96ab9"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF05_CONT02_06_COMPLETION.md",
+    "node_id": "security-control:cb4da0f5b388"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF05_CONT02_06_COMPLETION.md",
+    "node_id": "security-control:af3eb1d40e17"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF05_CONT02_06_COMPLETION.md",
+    "node_id": "security-control:a4c785b7097a"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md",
+    "node_id": "security-control:80d5cee075e5"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md",
+    "node_id": "security-control:89d441f95df8"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md",
+    "node_id": "security-control:2306b599cc23"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF05_DISTRIBUTED_COORDINATION.md",
+    "node_id": "security-control:820b0720b7c3"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF05_DISTRIBUTED_COORDINATION.md",
+    "node_id": "security-control:c5d5f350437a"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF05_DISTRIBUTED_COORDINATION.md",
+    "node_id": "security-control:86ca5cc73731"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT01_BASELINE_AUDIT.md",
+    "node_id": "security-control:2925274edca9"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT02_CANONICAL_CONTRACTS.md",
+    "node_id": "security-control:d059b89082e0"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT02_CANONICAL_CONTRACTS.md",
+    "node_id": "security-control:306aed64e546"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT03_DURABLE_PERSISTENCE.md",
+    "node_id": "security-control:12cdb0fd7962"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT03_DURABLE_PERSISTENCE.md",
+    "node_id": "security-control:03f172c4ed61"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT04_02_KF03_JOB_BRIDGE.md",
+    "node_id": "security-control:907ae8394606"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT04_02_QUALIFICATION.md",
+    "node_id": "security-control:5f0282cec142"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT04_02_QUALIFICATION.md",
+    "node_id": "security-control:447dceef0b7e"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_CONT04_02_QUALIFICATION.md",
+    "node_id": "security-control:42b5ca8ff174"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT04_03_INBOX_HANDOFF.md",
+    "node_id": "security-control:618d7e9ce12b"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT04_03_QUALIFICATION.md",
+    "node_id": "security-control:cea5abab12d7"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT04_03_QUALIFICATION.md",
+    "node_id": "security-control:4a4323b46147"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT04_DISPATCHER.md",
+    "node_id": "security-control:ff34cf44680d"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_01_QUALIFICATION.md",
+    "node_id": "security-control:62080f48397b"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_01_SAGA_COMPENSATION_LIFECYCLE.md",
+    "node_id": "security-control:73b2233148cb"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_02_COMPENSATION_RUNNER.md",
+    "node_id": "security-control:50810d9ad97e"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_03_01_APPROVAL_OPERATIONS.md",
+    "node_id": "security-control:2849d03e594d"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_03_01_QUALIFICATION.md",
+    "node_id": "security-control:ccd96b103a31"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_03_02_01_QUALIFICATION.md",
+    "node_id": "security-control:5b25d0b7b0bb"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF06_CONT05_03_02_01_QUALIFICATION.md",
+    "node_id": "security-control:b1a408951d54"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md",
+    "node_id": "security-control:1c11cff48ea1"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md",
+    "node_id": "security-control:c33481f360e6"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_03_02_02_EVENT_WAIT_SIGNAL_OPERATIONS.md",
+    "node_id": "security-control:9d7b8d568e28"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_03_02_02_QUALIFICATION.md",
+    "node_id": "security-control:9d787c3124e6"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_CONT05_03_02_02_QUALIFICATION.md",
+    "node_id": "security-control:8f4e914e0ef6"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_04_01_GOVERNED_OPERATOR_RECOVERY.md",
+    "node_id": "security-control:fe76c56460fc"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_CONT05_04_01_GOVERNED_OPERATOR_RECOVERY.md",
+    "node_id": "security-control:8dea1d72e32e"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_04_01_QUALIFICATION.md",
+    "node_id": "security-control:1ea8851926a9"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_04_01_QUALIFICATION.md",
+    "node_id": "security-control:142d785d2dc1"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md",
+    "node_id": "security-control:43e2f1722f66"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md",
+    "node_id": "security-control:554488127b99"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md",
+    "node_id": "security-control:5029db8850ad"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_04_02_01_QUALIFICATION.md",
+    "node_id": "security-control:1cb016202064"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_CONT05_04_02_01_QUALIFICATION.md",
+    "node_id": "security-control:37ef8c07d1fe"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_CONT05_04_02_02_01_OPERATION_HANDLERS.md",
+    "node_id": "security-control:1243f084a739"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_04_02_02_01_OPERATION_HANDLERS.md",
+    "node_id": "security-control:4c60c1166386"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_CONT05_04_02_02_01_QUALIFICATION.md",
+    "node_id": "security-control:b706effed632"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_DURABLE_WORKFLOW_RUNTIME.md",
+    "node_id": "security-control:4ade75bd79f8"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_DURABLE_WORKFLOW_RUNTIME.md",
+    "node_id": "security-control:8b155428c36d"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md",
+    "node_id": "security-control:bd2de0c8bc45"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md",
+    "node_id": "security-control:2f467deb0642"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md",
+    "node_id": "security-control:bf476b617864"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md",
+    "node_id": "security-control:c1eb0d76fd5b"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF07_KF20_EXECUTION_STATUS.json",
+    "node_id": "security-control:f7e6811a80e3"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF07_KF20_EXECUTION_STATUS.json",
+    "node_id": "security-control:25172dd26b27"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF07_KF20_EXECUTION_STATUS.json",
+    "node_id": "security-control:4d01c1f41051"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF07_KF20_EXECUTION_STATUS.json",
+    "node_id": "security-control:301730dfa8c4"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF07_KF20_EXECUTION_STATUS.json",
+    "node_id": "security-control:ed6b46e18b55"
+  },
+  {
+    "control": "default deny",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:e562caac44e1"
+  },
+  {
+    "control": "row level security",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:c52e4f383937"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:8ae1a4bae9bb"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:1a54a06c87b1"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:41454606720e"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:b8ceb2481b48"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:d76e43c10c12"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md",
+    "node_id": "security-control:2e68292c167f"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md",
+    "node_id": "security-control:50ed231b3540"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md",
+    "node_id": "security-control:c47ef94c4250"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md",
+    "node_id": "security-control:e62b4a650caf"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md",
+    "node_id": "security-control:80f3be2dcb49"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md",
+    "node_id": "security-control:3a36f096328e"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md",
+    "node_id": "security-control:aa9a46863d8e"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md",
+    "node_id": "security-control:b88c92990760"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md",
+    "node_id": "security-control:ebb99696065f"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md",
+    "node_id": "security-control:92787a8a945d"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_07_QUALIFICATION.json",
+    "node_id": "security-control:d918a63fdfb0"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_08_QUALIFICATION.json",
+    "node_id": "security-control:5962d598400b"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_08_QUALIFICATION.json",
+    "node_id": "security-control:89e433ceaa2b"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF10_INCREMENT_08_QUALIFICATION.json",
+    "node_id": "security-control:d51ddc4690fa"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md",
+    "node_id": "security-control:c384d38e973e"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md",
+    "node_id": "security-control:bd8c8f0b40fd"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md",
+    "node_id": "security-control:b536b8bf9642"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_INCREMENT_09_QUALIFICATION.json",
+    "node_id": "security-control:c1e9103a5ed9"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_09_QUALIFICATION.md",
+    "node_id": "security-control:f9cd4e25208f"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json",
+    "node_id": "security-control:e50bc01ee19b"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json",
+    "node_id": "security-control:3527a73af0ef"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json",
+    "node_id": "security-control:3a12daab9f76"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json",
+    "node_id": "security-control:c12e3e8776ee"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json",
+    "node_id": "security-control:d07365943282"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json",
+    "node_id": "security-control:af68530edddc"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json",
+    "node_id": "security-control:663a6cd5ceab"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json",
+    "node_id": "security-control:93b224ba34b6"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json",
+    "node_id": "security-control:014dff578289"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json",
+    "node_id": "security-control:208175b16255"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json",
+    "node_id": "security-control:8410316edc9d"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json",
+    "node_id": "security-control:aca58a251970"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_10_QUALIFICATION.md",
+    "node_id": "security-control:87d9145bdc26"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md",
+    "node_id": "security-control:b5e286ca37ae"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md",
+    "node_id": "security-control:3c50f0427e63"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md",
+    "node_id": "security-control:027c165ea670"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md",
+    "node_id": "security-control:f54ca987726d"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md",
+    "node_id": "security-control:7390d912d5c9"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json",
+    "node_id": "security-control:f4e97ee5c400"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json",
+    "node_id": "security-control:56251bcf5ff2"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json",
+    "node_id": "security-control:5c3b6ce25917"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json",
+    "node_id": "security-control:b9f52c1e88fc"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json",
+    "node_id": "security-control:8bcac72522e1"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_MYSQL_RELATION_INVENTORY.json",
+    "node_id": "security-control:848d467b0a16"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_MYSQL_RELATION_INVENTORY.json",
+    "node_id": "security-control:d74f276b8b6c"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_STATIC_GUARD_REPORT.json",
+    "node_id": "security-control:a1ba855ac5c3"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_STATIC_GUARD_REPORT.json",
+    "node_id": "security-control:c2bccc231038"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_STATIC_GUARD_REPORT.json",
+    "node_id": "security-control:d83d1d6a213c"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF10_STATIC_GUARD_REPORT.json",
+    "node_id": "security-control:fff530e5d2f2"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md",
+    "node_id": "security-control:83db0253b840"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md",
+    "node_id": "security-control:12f18b6055ee"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md",
+    "node_id": "security-control:b53d43081108"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md",
+    "node_id": "security-control:52e5300c634e"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md",
+    "node_id": "security-control:7ae3edc28666"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF11_STATIC_GUARD_REPORT.json",
+    "node_id": "security-control:5a7aa20f45ad"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF11_STATIC_GUARD_REPORT.json",
+    "node_id": "security-control:9ab78a4ec859"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF12_INFRASTRUCTURE_CAPABILITY_CONTRACTS.md",
+    "node_id": "security-control:c072905017b2"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF13_CONTINUATION_01_LOCAL_JOB_OUTBOX_HANDOFF.md",
+    "node_id": "security-control:ff4d14d67327"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/engineering/KF13_CONTINUATION_01_LOCAL_JOB_OUTBOX_HANDOFF.md",
+    "node_id": "security-control:b93f23380af5"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF13_CONTINUATION_02_ORDERED_INBOX_PRODUCER_AND_QUALIFICATION.md",
+    "node_id": "security-control:228ca172efe0"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md",
+    "node_id": "security-control:69f37019faaf"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/engineering/KF13_SCOPE_RECONCILIATION.md",
+    "node_id": "security-control:817119bdad81"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/engineering/KF15_CONTINUATION_03_VALIDATION.md",
+    "node_id": "security-control:21e6d91a227e"
+  },
+  {
+    "control": "rls",
+    "path": "docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md",
+    "node_id": "security-control:19d16377a4f1"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md",
+    "node_id": "security-control:1737bb7c1158"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md",
+    "node_id": "security-control:ec3c6b20e891"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/01-project-overview.md",
+    "node_id": "security-control:d15dcc0e92e5"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/01-project-overview.md",
+    "node_id": "security-control:c93ddfa90925"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/02-architecture-and-data-flow.md",
+    "node_id": "security-control:7080809e4997"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/02-architecture-and-data-flow.md",
+    "node_id": "security-control:ceae962889e5"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/06-runtime-execution.md",
+    "node_id": "security-control:a27736673769"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/07-identity-authorization-and-tenancy.md",
+    "node_id": "security-control:dc86c34cd7a5"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/07-identity-authorization-and-tenancy.md",
+    "node_id": "security-control:13e14e5683bc"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/handbook/07-identity-authorization-and-tenancy.md",
+    "node_id": "security-control:0294609ae186"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/08-data-and-adapters.md",
+    "node_id": "security-control:e4d072b85de5"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/08-data-and-adapters.md",
+    "node_id": "security-control:b50ed3ca6664"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/08-data-and-adapters.md",
+    "node_id": "security-control:6c7defcf79dc"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/handbook/08-data-and-adapters.md",
+    "node_id": "security-control:166af9272e06"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/08-data-and-adapters.md",
+    "node_id": "security-control:4dccb9655f42"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/09-http-api-and-presentation.md",
+    "node_id": "security-control:1b9b7d812883"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/09-http-api-and-presentation.md",
+    "node_id": "security-control:0b6f0e1bca31"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/10-modules-extensions-and-wasm.md",
+    "node_id": "security-control:e9dbac08ea40"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/12-control-plane-and-runtime-generations.md",
+    "node_id": "security-control:95f6d0244d09"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/12-control-plane-and-runtime-generations.md",
+    "node_id": "security-control:31f869667c78"
+  },
+  {
+    "control": "key release",
+    "path": "docs/handbook/13-build-release-and-supply-chain.md",
+    "node_id": "security-control:e602afc602aa"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/13-build-release-and-supply-chain.md",
+    "node_id": "security-control:7d617fcd1819"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/13-build-release-and-supply-chain.md",
+    "node_id": "security-control:fab643651b3e"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/14-operations-and-deployment.md",
+    "node_id": "security-control:2234e636f51d"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "docs/handbook/14-operations-and-deployment.md",
+    "node_id": "security-control:46ba84a376af"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/handbook/14-operations-and-deployment.md",
+    "node_id": "security-control:07f5103ea772"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/14-operations-and-deployment.md",
+    "node_id": "security-control:8a06949cc6f3"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/14-operations-and-deployment.md",
+    "node_id": "security-control:0bea99c3393d"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/15-security-model-and-threat-boundaries.md",
+    "node_id": "security-control:9bd886775533"
+  },
+  {
+    "control": "tamper-evident",
+    "path": "docs/handbook/15-security-model-and-threat-boundaries.md",
+    "node_id": "security-control:26ff50fba69c"
+  },
+  {
+    "control": "key release",
+    "path": "docs/handbook/15-security-model-and-threat-boundaries.md",
+    "node_id": "security-control:ce1aa04e950d"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/15-security-model-and-threat-boundaries.md",
+    "node_id": "security-control:5193df593d94"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/15-security-model-and-threat-boundaries.md",
+    "node_id": "security-control:1a873eb92a8a"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/15-security-model-and-threat-boundaries.md",
+    "node_id": "security-control:58b3f2130968"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/16-testing-and-qualification.md",
+    "node_id": "security-control:3d852a09fb9c"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/16-testing-and-qualification.md",
+    "node_id": "security-control:3545001c88e6"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/16-testing-and-qualification.md",
+    "node_id": "security-control:d3420d4ea473"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/17-cli-and-engineering-workflows.md",
+    "node_id": "security-control:f3bcc7586479"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/18-engineering-milestones.md",
+    "node_id": "security-control:3775c8802c7c"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/18-engineering-milestones.md",
+    "node_id": "security-control:175d451a9838"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/handbook/18-engineering-milestones.md",
+    "node_id": "security-control:3981486c6f4a"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/18-engineering-milestones.md",
+    "node_id": "security-control:cca3438889e6"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/19-configuration-reference.md",
+    "node_id": "security-control:68088349f7b3"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/20-workspace-package-catalogue.md",
+    "node_id": "security-control:d55e5d4965e0"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/20-workspace-package-catalogue.md",
+    "node_id": "security-control:d39f3907d4fe"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/20-workspace-package-catalogue.md",
+    "node_id": "security-control:36a38e28c3a6"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "docs/handbook/21-kf23-encrypted-artifacts.md",
+    "node_id": "security-control:cb6729caa49c"
+  },
+  {
+    "control": "key release",
+    "path": "docs/handbook/21-kf23-encrypted-artifacts.md",
+    "node_id": "security-control:f233d65bda6d"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/21-kf23-encrypted-artifacts.md",
+    "node_id": "security-control:5ab32349d5e9"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/21-kf23-encrypted-artifacts.md",
+    "node_id": "security-control:511b97008874"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/handbook/22-user-journeys-and-roles.md",
+    "node_id": "security-control:43a068cbc64e"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/22-user-journeys-and-roles.md",
+    "node_id": "security-control:77d62683d1d9"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/23-glossary-and-troubleshooting.md",
+    "node_id": "security-control:d7b348d46650"
+  },
+  {
+    "control": "key release",
+    "path": "docs/handbook/23-glossary-and-troubleshooting.md",
+    "node_id": "security-control:b71be0ea8286"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/handbook/23-glossary-and-troubleshooting.md",
+    "node_id": "security-control:1625278d2d8f"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/23-glossary-and-troubleshooting.md",
+    "node_id": "security-control:f7b194a1f887"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/handbook/23-glossary-and-troubleshooting.md",
+    "node_id": "security-control:c0666739b093"
+  },
+  {
+    "control": "rls",
+    "path": "docs/handbook/24-subsystem-integration-map.md",
+    "node_id": "security-control:89d848f1cd1c"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/24-subsystem-integration-map.md",
+    "node_id": "security-control:f98a42816070"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/handbook/DOCUMENTATION-COMPLETION-REPORT.md",
+    "node_id": "security-control:5cc5c498e64d"
+  },
+  {
+    "control": "rls",
+    "path": "docs/operations/KF18-SERVING-NODE-INTEGRATION.md",
+    "node_id": "security-control:71ed8c344f3f"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF18-SERVING-NODE-INTEGRATION.md",
+    "node_id": "security-control:2ffc53adfe8a"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF18-VERIFICATION-RESULTS.md",
+    "node_id": "security-control:0f92a4394340"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF19-ROLLOUT-AND-LEGACY-RETIREMENT.md",
+    "node_id": "security-control:2106d58a0218"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/operations/KF20-PRODUCTION-QUALIFICATION.md",
+    "node_id": "security-control:88a989d8ea86"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF20-PRODUCTION-QUALIFICATION.md",
+    "node_id": "security-control:7862e1a7beb8"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF20-SECURITY-OPERATIONS.md",
+    "node_id": "security-control:51919cdbeb42"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF20-SECURITY-OPERATIONS.md",
+    "node_id": "security-control:338ec2f39403"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/operations/KF20-TRUST-BOOTSTRAP-AND-ROLLOUT.md",
+    "node_id": "security-control:85c242b726cd"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF20-TRUST-BOOTSTRAP-AND-ROLLOUT.md",
+    "node_id": "security-control:ca5062caaddd"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF20-TRUST-BOOTSTRAP-AND-ROLLOUT.md",
+    "node_id": "security-control:faa10fb6ddd0"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/operations/KF21-KMS-HSM-SIGNER-CONTRACT.md",
+    "node_id": "security-control:c633aac6645f"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF21-KMS-HSM-SIGNER-CONTRACT.md",
+    "node_id": "security-control:fb1db1af0e3c"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md",
+    "node_id": "security-control:6eedcf02dc3c"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md",
+    "node_id": "security-control:98b705d87a0a"
+  },
+  {
+    "control": "secure boot",
+    "path": "docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md",
+    "node_id": "security-control:c4cb13283d26"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md",
+    "node_id": "security-control:e65678ee3355"
+  },
+  {
+    "control": "key rotation",
+    "path": "docs/operations/KF21-QUALIFICATION-MATRIX.md",
+    "node_id": "security-control:d84de9f06130"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF21-QUALIFICATION-MATRIX.md",
+    "node_id": "security-control:d7afd69ad4ab"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF21-QUALIFICATION-MATRIX.md",
+    "node_id": "security-control:020d28d625a4"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF22-11-EVENTLOG-REPLAY.md",
+    "node_id": "security-control:095c5250a496"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF22-12-EK-ACTIVATE-CREDENTIAL.md",
+    "node_id": "security-control:f31083a9522f"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md",
+    "node_id": "security-control:533ed81bc441"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md",
+    "node_id": "security-control:42c7ca659a8c"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md",
+    "node_id": "security-control:c9fa7f8457bf"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md",
+    "node_id": "security-control:972b9cb19042"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md",
+    "node_id": "security-control:c30d9ab010d4"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:c8c3b7663e38"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/refactor/P0/IMPLEMENTATION-STATUS.md",
+    "node_id": "security-control:b272cc4782fb"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF08-RF18-FINAL-STATUS.md",
+    "node_id": "security-control:7057885ebda0"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/refactor/P0/RF08-RF18-INTEGRATION-PLAN.md",
+    "node_id": "security-control:2431ccf5e78a"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF02/ARCHITECTURE-CONSTITUTION-V3-DRAFT.md",
+    "node_id": "security-control:75dd484cff91"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF02/ADRs/ADR-P0-06-control-plane-and-generation.md",
+    "node_id": "security-control:64711fc5f8f9"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/refactor/P0/RF02/ADRs/ADR-P0-08-compatibility-and-migration.md",
+    "node_id": "security-control:38d1e5d5ff4b"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF05/RUNTIME-AUTHORITY.md",
+    "node_id": "security-control:62679d3ffad2"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF07/README.md",
+    "node_id": "security-control:218a7ee458db"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/refactor/P0/RF08/PACKAGE-EVIDENCE.json",
+    "node_id": "security-control:d5ee2b129782"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/refactor/P0/RF12/README.md",
+    "node_id": "security-control:8cc5ddef860e"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF13/README.md",
+    "node_id": "security-control:e42dcf142fbd"
+  },
+  {
+    "control": "rls",
+    "path": "docs/refactor/P0/RF14/README.md",
+    "node_id": "security-control:ef0ece131a24"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/refactor/P0/RF14/README.md",
+    "node_id": "security-control:f9f2a1a7629d"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/refactor/P0/RF14/README.md",
+    "node_id": "security-control:f3abebecabda"
+  },
+  {
+    "control": "rls",
+    "path": "docs/refactor/P0/RF15/README.md",
+    "node_id": "security-control:6d2b369fe4dc"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/refactor/P0/RF15/README.md",
+    "node_id": "security-control:5c709a1bc441"
+  },
+  {
+    "control": "revocation",
+    "path": "docs/refactor/P0/RF16/README.md",
+    "node_id": "security-control:b076542e1c43"
+  },
+  {
+    "control": "attestation",
+    "path": "docs/refactor/P0/RF18/README.md",
+    "node_id": "security-control:069d350a3a00"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF05_COORDINATION_OPERATIONS.md",
+    "node_id": "security-control:36fc9bc31aeb"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/runbooks/KF05_COORDINATION_OPERATIONS.md",
+    "node_id": "security-control:8d11032c8569"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/runbooks/KF05_COORDINATION_OPERATIONS.md",
+    "node_id": "security-control:b53e1bc1650d"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF06_APPROVAL_OPERATIONS.md",
+    "node_id": "security-control:b3738d544882"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF06_EVENT_WAIT_OPERATIONS.md",
+    "node_id": "security-control:c6b83ff7e13a"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF06_OPERATOR_RECOVERY.md",
+    "node_id": "security-control:69da7f27f9d8"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/runbooks/KF06_OPERATOR_RECOVERY.md",
+    "node_id": "security-control:79dbf846c7d9"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF06_RECOVERY_EXECUTION.md",
+    "node_id": "security-control:90d36dc55c12"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "docs/runbooks/KF06_RECOVERY_EXECUTION.md",
+    "node_id": "security-control:65fad28b7199"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/runbooks/KF06_SAGA_COMPENSATION.md",
+    "node_id": "security-control:48b225f15501"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF06_TIMER_OPERATIONS.md",
+    "node_id": "security-control:a1be67a12824"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/runbooks/KF06_TIMER_OPERATIONS.md",
+    "node_id": "security-control:2ef451b7b929"
+  },
+  {
+    "control": "rls",
+    "path": "docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md",
+    "node_id": "security-control:e25584983aa4"
+  },
+  {
+    "control": "fencing",
+    "path": "docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md",
+    "node_id": "security-control:7844a48051ca"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "examples/app-appointments/src/lib.rs",
+    "node_id": "security-control:219c3f5591c0"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/app-oauth2/src/lib.rs",
+    "node_id": "security-control:37f09f2a0152"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "examples/app-orders/src/lib.rs",
+    "node_id": "security-control:8c724b3a87f3"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/keel-host-demo/src/auth_routes.rs",
+    "node_id": "security-control:321d518dacbc"
+  },
+  {
+    "control": "attestation",
+    "path": "examples/keel-host-demo/src/context_security.rs",
+    "node_id": "security-control:671925fe73c6"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-demo/src/graph_routes.rs",
+    "node_id": "security-control:ebcf627bb414"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/keel-host-demo/src/graph_routes.rs",
+    "node_id": "security-control:db4b506a44d4"
+  },
+  {
+    "control": "attestation",
+    "path": "examples/keel-host-demo/src/graph_routes.rs",
+    "node_id": "security-control:e19d0d53711e"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-demo/src/lib.rs",
+    "node_id": "security-control:f16aacc0e713"
+  },
+  {
+    "control": "key release",
+    "path": "examples/keel-host-demo/src/lib.rs",
+    "node_id": "security-control:5a9999ef8026"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/keel-host-demo/src/lib.rs",
+    "node_id": "security-control:39660ef5b94d"
+  },
+  {
+    "control": "attestation",
+    "path": "examples/keel-host-demo/src/lib.rs",
+    "node_id": "security-control:99fa2039908f"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-demo/src/local_disk.rs",
+    "node_id": "security-control:8c3178b9b466"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-demo/src/routes.rs",
+    "node_id": "security-control:0d303bb8834b"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/keel-host-demo/src/routes.rs",
+    "node_id": "security-control:9060c89c11bd"
+  },
+  {
+    "control": "attestation",
+    "path": "examples/keel-host-demo/src/secure_wasm.rs",
+    "node_id": "security-control:ec368e0c6f4c"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "examples/keel-host-demo/src/upload_routes.rs",
+    "node_id": "security-control:e9db65b478ff"
+  },
+  {
+    "control": "attestation",
+    "path": "examples/keel-host-demo/src/wasm_tests.rs",
+    "node_id": "security-control:0ad56c91ac54"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/keel-host-demo/tests/http_integration.rs",
+    "node_id": "security-control:ff2f85b7d01d"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "examples/keel-host-demo/tests/pg_http_integration.rs",
+    "node_id": "security-control:041bc45b9345"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-demo/tests/routing_edge_integration.rs",
+    "node_id": "security-control:ce8ac991ec8b"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-demo/tests/static_assets_integration.rs",
+    "node_id": "security-control:44678a28117c"
+  },
+  {
+    "control": "rls",
+    "path": "examples/keel-host-worker/src/local_disk.rs",
+    "node_id": "security-control:a09193262e48"
+  },
+  {
+    "control": "key release",
+    "path": "examples/keel-host-worker/src/main.rs",
+    "node_id": "security-control:fb0fcd894117"
+  },
+  {
+    "control": "fencing",
+    "path": "examples/keel-host-worker/src/main.rs",
+    "node_id": "security-control:be141cdbe34c"
+  },
+  {
+    "control": "rls",
+    "path": "examples/multi-tenant-saas/src/lib.rs",
+    "node_id": "security-control:33330789c8a7"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/multi-tenant-saas/src/lib.rs",
+    "node_id": "security-control:f8b6d6f47965"
+  },
+  {
+    "control": "fencing",
+    "path": "examples/multi-tenant-saas/src/lib.rs",
+    "node_id": "security-control:8195f3c48051"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "examples/multi-tenant-saas/src/lib.rs",
+    "node_id": "security-control:e819bd4053a7"
+  },
+  {
+    "control": "rls",
+    "path": "examples/multi-tenant-saas/tests/saas_reference_tests.rs",
+    "node_id": "security-control:0acadb9da90e"
+  },
+  {
+    "control": "revocation",
+    "path": "examples/multi-tenant-saas/tests/saas_reference_tests.rs",
+    "node_id": "security-control:03943414da34"
+  },
+  {
+    "control": "fencing",
+    "path": "examples/multi-tenant-saas/tests/saas_reference_tests.rs",
+    "node_id": "security-control:7a2a9ac1f1d5"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "examples/multi-tenant-saas/tests/saas_reference_tests.rs",
+    "node_id": "security-control:463cf53a91fc"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-adapter-kit/src/contract.rs",
+    "node_id": "security-control:1be8acd1be42"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-adapter-kit/src/credentials.rs",
+    "node_id": "security-control:9160a2e9c9b2"
+  },
+  {
+    "control": "credential lease",
+    "path": "platform/keel-adapter-kit/src/credentials.rs",
+    "node_id": "security-control:03f13cc88fc6"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-cache/src/lib.rs",
+    "node_id": "security-control:5dd9e8f2d085"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-composition/src/profiles.rs",
+    "node_id": "security-control:210501ce75ca"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-composition/src/resolver.rs",
+    "node_id": "security-control:f6ee26dbc2c0"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-composition/src/schema.rs",
+    "node_id": "security-control:48ff5bcaed39"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-configuration/src/lib.rs",
+    "node_id": "security-control:18bb6310769b"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-configuration/src/redaction.rs",
+    "node_id": "security-control:600b48afc4f7"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-configuration/src/secret_manager.rs",
+    "node_id": "security-control:7904f361b6e6"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-context/src/attestation.rs",
+    "node_id": "security-control:5c15b44b78a6"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-context/src/lib.rs",
+    "node_id": "security-control:6b3a4fcdaaba"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-contracts/src/key_agent.rs",
+    "node_id": "security-control:f76426afbf67"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-contracts/src/key_agent.rs",
+    "node_id": "security-control:0a0c6a2cf5e5"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-contracts/src/key_agent.rs",
+    "node_id": "security-control:502579c05e3f"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-contracts/src/lib.rs",
+    "node_id": "security-control:bc19f065892c"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-contracts/src/runtime_activation.rs",
+    "node_id": "security-control:840fbf900f73"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-contracts/src/runtime_fleet_trust.rs",
+    "node_id": "security-control:f657a489e0fd"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-contracts/src/runtime_serving_fleet.rs",
+    "node_id": "security-control:deef7950a9c8"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-contracts/src/runtime_serving_node.rs",
+    "node_id": "security-control:18df744b26c9"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-deployment/src/install.rs",
+    "node_id": "security-control:77ace3e269b5"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "platform/keel-deployment/src/tuf.rs",
+    "node_id": "security-control:c107a1fff5b1"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-deployment/src/tuf.rs",
+    "node_id": "security-control:2de68989b18e"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-elevation/src/lib.rs",
+    "node_id": "security-control:48df74c6a13c"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-engine/src/engine.rs",
+    "node_id": "security-control:e5c2ac5eb3dc"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-engine/src/lib.rs",
+    "node_id": "security-control:1032219c519b"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-entities/src/conformance.rs",
+    "node_id": "security-control:c0cadb533055"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-entities/src/store.rs",
+    "node_id": "security-control:ba3f509cd4c0"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-events/src/lib.rs",
+    "node_id": "security-control:d124a19aed43"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-http/src/assets.rs",
+    "node_id": "security-control:143abe2ff386"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-http/src/guard.rs",
+    "node_id": "security-control:ee0ae8324662"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-http/src/jwt.rs",
+    "node_id": "security-control:4e0196f30c6b"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-http/src/lib.rs",
+    "node_id": "security-control:3c98480615ab"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-http/src/middleware_catalog.rs",
+    "node_id": "security-control:89a5f80b581d"
+  },
+  {
+    "control": "tamper-evident",
+    "path": "platform/keel-http/src/pagination.rs",
+    "node_id": "security-control:447ee8877409"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-http/src/signed.rs",
+    "node_id": "security-control:39642adecc66"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-identity/src/authorization.rs",
+    "node_id": "security-control:67418ca595bd"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-integrity/src/lib.rs",
+    "node_id": "security-control:c0772e47a4d1"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-integrity/src/signature.rs",
+    "node_id": "security-control:b216ef1fffb1"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-integrity/src/signature.rs",
+    "node_id": "security-control:85f647ba9b82"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-jobs/src/claim_broker.rs",
+    "node_id": "security-control:6d7be6bc4cd4"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-jobs/src/claim_broker.rs",
+    "node_id": "security-control:695427ed049a"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-jobs/src/engine_adapter.rs",
+    "node_id": "security-control:16e71da18489"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-jobs/src/lib.rs",
+    "node_id": "security-control:d55e2922cd5e"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-jobs/src/lib.rs",
+    "node_id": "security-control:2eb800a89164"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-jobs/src/lib.rs",
+    "node_id": "security-control:5d0d613d7f3e"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-jobs/tests/engine_parity.rs",
+    "node_id": "security-control:31d9f7b6b650"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-logging/src/runtime.rs",
+    "node_id": "security-control:b40db1f43bc0"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-notifications/src/lib.rs",
+    "node_id": "security-control:774ae78f5da9"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-query/src/delete.rs",
+    "node_id": "security-control:f665786064ef"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-query/src/update.rs",
+    "node_id": "security-control:6f5c8d4ac533"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-registry/src/lib.rs",
+    "node_id": "security-control:f7079f8b238c"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-registry/src/lib.rs",
+    "node_id": "security-control:e4a03a1199b9"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-registry/src/packages.rs",
+    "node_id": "security-control:412813be2cc0"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-repo-consents/Cargo.toml",
+    "node_id": "security-control:8f21d57ac544"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-repo-consents/src/lib.rs",
+    "node_id": "security-control:8ebb24876a64"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-repo-consents/src/lib.rs",
+    "node_id": "security-control:9a549bebd71c"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-repo-consents/tests/consent_gate.rs",
+    "node_id": "security-control:e8a5f5b7a309"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/Cargo.toml",
+    "node_id": "security-control:28ed9b1a83ea"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-runtime-control/src/activation.rs",
+    "node_id": "security-control:2d17a7c51118"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-runtime-control/src/distributed_serving.rs",
+    "node_id": "security-control:430b851af226"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-runtime-control/src/distributed_serving.rs",
+    "node_id": "security-control:c62860a6bda3"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/fleet_attestation_broker.rs",
+    "node_id": "security-control:32a853fae9c3"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "platform/keel-runtime-control/src/fleet_attestation_tpm2.rs",
+    "node_id": "security-control:528b2ed82c1b"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-runtime-control/src/fleet_attestation_tpm2.rs",
+    "node_id": "security-control:d79ec1cc84cb"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/fleet_attestation_tpm2.rs",
+    "node_id": "security-control:532910d4cbbb"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/fleet_management.rs",
+    "node_id": "security-control:69703d6ad2e3"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/fleet_trust.rs",
+    "node_id": "security-control:9b84e8576ea4"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-runtime-control/src/hpke_key_agent.rs",
+    "node_id": "security-control:a7bf7df95929"
+  },
+  {
+    "control": "key release",
+    "path": "platform/keel-runtime-control/src/hpke_key_agent_server.rs",
+    "node_id": "security-control:d4f3e6662b78"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-runtime-control/src/hpke_key_agent_server.rs",
+    "node_id": "security-control:a587aa6900f2"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-runtime-control/src/hpke_key_agent_server.rs",
+    "node_id": "security-control:6d75401dcce1"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-runtime-control/src/journal.rs",
+    "node_id": "security-control:44ce5d47d160"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/lib.rs",
+    "node_id": "security-control:759ecd1d1d1d"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "platform/keel-runtime-control/src/secure_artifact.rs",
+    "node_id": "security-control:7abd2937cd55"
+  },
+  {
+    "control": "key release",
+    "path": "platform/keel-runtime-control/src/secure_artifact.rs",
+    "node_id": "security-control:74ddedb89261"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-runtime-control/src/secure_artifact.rs",
+    "node_id": "security-control:c80a2911a07c"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/secure_artifact.rs",
+    "node_id": "security-control:286766132290"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/src/serving_bridge.rs",
+    "node_id": "security-control:e369d23d7532"
+  },
+  {
+    "control": "attestation",
+    "path": "platform/keel-runtime-control/tests/kf22_tpm2_live_tests.rs",
+    "node_id": "security-control:a0f6c6232bf4"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-scheduler/src/durable.rs",
+    "node_id": "security-control:0fef240f7371"
+  },
+  {
+    "control": "fencing",
+    "path": "platform/keel-scheduler/src/lib.rs",
+    "node_id": "security-control:1aabb08759c1"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-scheduler/src/lib.rs",
+    "node_id": "security-control:29d029117afb"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-storage/src/lib.rs",
+    "node_id": "security-control:b79e57bafefa"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "platform/keel-storage/src/lib.rs",
+    "node_id": "security-control:ba2ed694ddc8"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-tenancy/src/lib.rs",
+    "node_id": "security-control:b52a2d855bfc"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-tokens/src/jwt_revocation.rs",
+    "node_id": "security-control:479cdf8c2e07"
+  },
+  {
+    "control": "revocation",
+    "path": "platform/keel-tokens/src/lib.rs",
+    "node_id": "security-control:b22d8e1a5ba7"
+  },
+  {
+    "control": "encryption at rest",
+    "path": "platform/keel-tokens/src/seal.rs",
+    "node_id": "security-control:3840fdd49024"
+  },
+  {
+    "control": "rls",
+    "path": "platform/keel-views/tests/p32_views_security_tests.rs",
+    "node_id": "security-control:4bacf8c09744"
+  },
+  {
+    "control": "fencing",
+    "path": "reports/kf11_ingress_guard.json",
+    "node_id": "security-control:5d01acd71502"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "reports/kf11_ingress_guard.json",
+    "node_id": "security-control:8cff4664a80b"
+  },
+  {
+    "control": "key rotation",
+    "path": "runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md",
+    "node_id": "security-control:f2b200392e30"
+  },
+  {
+    "control": "revocation",
+    "path": "runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md",
+    "node_id": "security-control:21cd3ca24080"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf02_contract_guard.py",
+    "node_id": "security-control:e81b71abe513"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf02_contract_guard.py",
+    "node_id": "security-control:6dd20d818f3d"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf02_contract_guard.py",
+    "node_id": "security-control:c3c82bf61e5e"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf02_contract_guard.py",
+    "node_id": "security-control:c242a02157a8"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf02_contract_guard.py",
+    "node_id": "security-control:ba32f671da90"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf03_lease_guard.py",
+    "node_id": "security-control:2ad7c1ea1321"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf03_lease_guard.py",
+    "node_id": "security-control:8c9b26eb3ea4"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf03_lease_guard.py",
+    "node_id": "security-control:54350f14c837"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf04_outbox_guard.py",
+    "node_id": "security-control:433ee122577d"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf04_outbox_guard.py",
+    "node_id": "security-control:6494af7858bb"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "scripts/kf04_outbox_guard.py",
+    "node_id": "security-control:c69dba9a9511"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf05_cont02_06_guard.py",
+    "node_id": "security-control:b0f2fc3cf713"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf05_cont02_06_guard.py",
+    "node_id": "security-control:5a7561de9cdf"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf05_cont02_06_guard.py",
+    "node_id": "security-control:095b964aecdc"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "scripts/kf05_cont02_06_guard.py",
+    "node_id": "security-control:0d189e19797c"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf05_coordination_guard.py",
+    "node_id": "security-control:997f625b41dd"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf06_cont03_guard.py",
+    "node_id": "security-control:6d7ba12fa793"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont03_guard.py",
+    "node_id": "security-control:2781ab185642"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf06_cont03_guard.py",
+    "node_id": "security-control:97cda392415b"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont04_guard.py",
+    "node_id": "security-control:bca68f199eca"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf06_cont05_01_guard.py",
+    "node_id": "security-control:ab6d6e0304b2"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf06_cont05_02_guard.py",
+    "node_id": "security-control:bdf286d993d5"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont05_03_02_01_guard.py",
+    "node_id": "security-control:3800f319a1f5"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf06_cont05_03_02_02_guard.py",
+    "node_id": "security-control:898e138870cf"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont05_03_02_02_guard.py",
+    "node_id": "security-control:6307dde24b66"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf06_cont05_04_01_guard.py",
+    "node_id": "security-control:25527589c13b"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont05_04_01_guard.py",
+    "node_id": "security-control:1791093cd9d4"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf06_cont05_04_02_01_guard.py",
+    "node_id": "security-control:51001d289eb7"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont05_04_02_01_guard.py",
+    "node_id": "security-control:9e24a76619c6"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf06_cont05_04_02_01_guard.py",
+    "node_id": "security-control:b2bf0adb9c32"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf06_cont05_04_02_02_01_guard.py",
+    "node_id": "security-control:0a9e1487cf76"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf06_workflow_guard.py",
+    "node_id": "security-control:fdfc713e4392"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf09_identity_guard.py",
+    "node_id": "security-control:c02708240843"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf09_identity_guard.py",
+    "node_id": "security-control:7ecc14c65897"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf09_identity_guard.py",
+    "node_id": "security-control:d508aed402be"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf10_increment_10_guard.py",
+    "node_id": "security-control:d9f3a38ce065"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf10_increment_10_guard.py",
+    "node_id": "security-control:e848fe75eb0a"
+  },
+  {
+    "control": "key rotation",
+    "path": "scripts/kf10_increment_10_guard.py",
+    "node_id": "security-control:39b6620073f3"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf10_increment_10_guard.py",
+    "node_id": "security-control:e9d59f876473"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf10_increment_10_guard.py",
+    "node_id": "security-control:62c240b5c296"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf10_increment_10_guard.py",
+    "node_id": "security-control:9e51cfeaf576"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf10_tenant_guard.py",
+    "node_id": "security-control:78b6c1cef3d4"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf10_tenant_guard.py",
+    "node_id": "security-control:3a74e4f742e4"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf10_tenant_guard.py",
+    "node_id": "security-control:2dc0dfc4a206"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf10_tenant_guard.py",
+    "node_id": "security-control:b4c10e1a1eb6"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf10_tenant_guard.py",
+    "node_id": "security-control:dea23f2f4e2b"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf11_ingress_guard.py",
+    "node_id": "security-control:2308ead791cf"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "scripts/kf11_ingress_guard.py",
+    "node_id": "security-control:c3d1b74f2852"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf12_adapter_contract_guard.py",
+    "node_id": "security-control:054cfd87a7e6"
+  },
+  {
+    "control": "credential lease",
+    "path": "scripts/kf12_adapter_contract_guard.py",
+    "node_id": "security-control:63ac895e83a5"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf13_async_execution_guard.py",
+    "node_id": "security-control:85ef3698bc5e"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "scripts/kf15_release_guard.py",
+    "node_id": "security-control:f70e77929b9f"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf15_release_guard.py",
+    "node_id": "security-control:82b1cc12ee7d"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf19_source_guard.py",
+    "node_id": "security-control:da1eb40c7e91"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf19_source_guard.py",
+    "node_id": "security-control:8dc86270ee6f"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf19_source_guard.py",
+    "node_id": "security-control:f596f6ad1bf6"
+  },
+  {
+    "control": "row level security",
+    "path": "scripts/kf20_source_guard.py",
+    "node_id": "security-control:72765e31ab8f"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/kf20_source_guard.py",
+    "node_id": "security-control:69a569f1e4df"
+  },
+  {
+    "control": "key rotation",
+    "path": "scripts/kf20_source_guard.py",
+    "node_id": "security-control:dcdeed9172ba"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf20_source_guard.py",
+    "node_id": "security-control:97ed92416942"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf21_qualification.sh",
+    "node_id": "security-control:e48b2a5a76ca"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf21_source_guard.py",
+    "node_id": "security-control:58bf87ecc600"
+  },
+  {
+    "control": "anti-rollback",
+    "path": "scripts/kf22_source_guard.py",
+    "node_id": "security-control:feb6a8845a7a"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf22_source_guard.py",
+    "node_id": "security-control:6e2604dc439e"
+  },
+  {
+    "control": "signed policy",
+    "path": "scripts/kf22_source_guard.py",
+    "node_id": "security-control:34a3a4201a47"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf22_source_guard.py",
+    "node_id": "security-control:c2a4c0eb4c13"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf22_tpm2_ek_enroll.py",
+    "node_id": "security-control:9d52afb6fbe4"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf22_tpm2_identity_digest.py",
+    "node_id": "security-control:8e0829bf6c4d"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf22_tpm2_swtpm_qualification.sh",
+    "node_id": "security-control:55f54022554e"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/kf23_source_guard.py",
+    "node_id": "security-control:dffd639b771c"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/kf23_source_guard.py",
+    "node_id": "security-control:811ff65ea73e"
+  },
+  {
+    "control": "credential lease",
+    "path": "scripts/kf23_source_guard.py",
+    "node_id": "security-control:4cf0c0714b44"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/kf23_source_guard.py",
+    "node_id": "security-control:5b30cc839dcb"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/tests/test_kf02_contract_guard.py",
+    "node_id": "security-control:822e701c89c0"
+  },
+  {
+    "control": "attestation",
+    "path": "scripts/tests/test_kf02_contract_guard.py",
+    "node_id": "security-control:289477bee79d"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/tests/test_kf03_lease_guard.py",
+    "node_id": "security-control:d70e2d9b74ef"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/tests/test_kf06_cont05_04_02_01_guard.py",
+    "node_id": "security-control:750c376796e0"
+  },
+  {
+    "control": "rls",
+    "path": "scripts/tests/test_kf08_persistence_gate.py",
+    "node_id": "security-control:70ad11f9012d"
+  },
+  {
+    "control": "fencing",
+    "path": "scripts/tests/test_kf23_issuer_uncertain_commit.py",
+    "node_id": "security-control:bb1d25016d4e"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/tests/test_kf23_key_lifecycle.py",
+    "node_id": "security-control:f24240e9464b"
+  },
+  {
+    "control": "revocation",
+    "path": "scripts/tests/test_kf23_mtls_listener.py",
+    "node_id": "security-control:174fd450bdd0"
+  },
+  {
+    "control": "fencing",
+    "path": "target/debug/.fingerprint/adapters-6c020740c58a078d/test-integration-test-kf05_fencing_authority_tests.json",
+    "node_id": "security-control:9b5823283ba5"
+  },
+  {
+    "control": "rls",
+    "path": "target/debug/.fingerprint/adapters-a5381fbba0b0b85a/test-integration-test-tenant_rls_test.json",
+    "node_id": "security-control:1a3c63c55928"
+  },
+  {
+    "control": "revocation",
+    "path": "target/debug/.fingerprint/control-8e224ac65d36ba3a/test-integration-test-extension_revocation_tests.json",
+    "node_id": "security-control:db60c4dac4c0"
+  },
+  {
+    "control": "fencing",
+    "path": "target/debug/.fingerprint/control-a0bd3518fcd94d0f/test-integration-test-resilience_and_fencing_tests.json",
+    "node_id": "security-control:e67750462cce"
+  },
+  {
+    "control": "fencing",
+    "path": "target/debug/.fingerprint/control-f39cd5783eb794d0/test-integration-test-epoch_fencing_conformance.json",
+    "node_id": "security-control:958a5130f792"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-2fd7b271c9c3886c/test-integration-test-serving_bridge_live_tests.json",
+    "node_id": "security-control:4310cab66c4f"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-3795097485da9e47/lib-keel_runtime_control.json",
+    "node_id": "security-control:c445ef4e1087"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-3b65bb882e422d8c/test-integration-test-serving_bridge_tests.json",
+    "node_id": "security-control:c0f2dc929d8d"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-450d261261ac992d/test-integration-test-kf22_tpm2_live_tests.json",
+    "node_id": "security-control:c9d5f2a4fac5"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-5ca0ff3ed96dd831/test-integration-test-fault_battery.json",
+    "node_id": "security-control:aff3b5a811c3"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-c1c8bb2c36371e20/lib-keel_runtime_control.json",
+    "node_id": "security-control:5720a4e8faf7"
+  },
+  {
+    "control": "attestation",
+    "path": "target/debug/.fingerprint/keel-runtime-control-d943c86afb074569/test-lib-keel_runtime_control.json",
+    "node_id": "security-control:a02c0e4d07f2"
+  },
+  {
+    "control": "fencing",
+    "path": "target/debug/.fingerprint/platform-services-1381f8f441c6701c/test-integration-test-worker_lease_fencing_tests.json",
+    "node_id": "security-control:36dccc9ae7f1"
+  },
+  {
+    "control": "attestation",
+    "path": "tooling/keel-console/src/attest.rs",
+    "node_id": "security-control:01b67157bd46"
+  },
+  {
+    "control": "rls",
+    "path": "tooling/keel-console/src/main.rs",
+    "node_id": "security-control:e30b5aa4532d"
+  },
+  {
+    "control": "attestation",
+    "path": "tooling/keel-console/src/main.rs",
+    "node_id": "security-control:bed31389d4ce"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "tooling/keel-templates/project-template/README.md",
+    "node_id": "security-control:c185e45b787b"
+  },
+  {
+    "control": "fencing",
+    "path": "tooling/keel-testkit/src/factories.rs",
+    "node_id": "security-control:df3ff869c5a9"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "tooling/keel-testkit/src/fakes.rs",
+    "node_id": "security-control:b9e2151d9035"
+  },
+  {
+    "control": "rls",
+    "path": "tooling/keel-testkit/src/live.rs",
+    "node_id": "security-control:e5a1f9cebca0"
+  },
+  {
+    "control": "row level security",
+    "path": "tooling/kelson-cli/src/generator.rs",
+    "node_id": "security-control:3b7c9b848a34"
+  },
+  {
+    "control": "tenant isolation",
+    "path": "tooling/kelson-cli/src/generator.rs",
+    "node_id": "security-control:de439b68bdb8"
+  },
+  {
+    "control": "revocation",
+    "path": "tooling/kelson-cli/src/lib.rs",
+    "node_id": "security-control:c1859d4c4917"
+  },
+  {
+    "control": "fencing",
+    "path": "tooling/kelson-cli/src/lib.rs",
+    "node_id": "security-control:1b5b73fe25b1"
+  },
+  {
+    "control": "row level security",
+    "path": "tooling/kelson-cli/tests/cli_tests.rs",
+    "node_id": "security-control:2269ece7a392"
+  },
+  {
+    "control": "row level security",
+    "path": "xtask/src/db_gates.rs",
+    "node_id": "security-control:ff2abf98c63a"
+  },
+  {
+    "control": "rls",
+    "path": "xtask/src/db_gates.rs",
+    "node_id": "security-control:ef1a433fae36"
+  },
+  {
+    "control": "attestation",
+    "path": "xtask/src/install_verify.rs",
+    "node_id": "security-control:7bc3676e572d"
+  },
+  {
+    "control": "rls",
+    "path": "xtask/src/main.rs",
+    "node_id": "security-control:9f4c2188d938"
+  },
+  {
+    "control": "rls",
+    "path": "xtask/src/matrix.rs",
+    "node_id": "security-control:32316393eae0"
+  },
+  {
+    "control": "rls",
+    "path": "xtask/src/surface.rs",
+    "node_id": "security-control:b22950604f8d"
+  },
+  {
+    "control": "rls",
+    "path": "your-app/apps/api/src/main.rs",
+    "node_id": "security-control:c77ffb50f451"
+  },
+  {
+    "control": "rls",
+    "path": "your-app/modules/patients/module.toml",
+    "node_id": "security-control:25729cee2532"
+  },
+  {
+    "control": "rls",
+    "path": "your-app/modules/patients/src/lib.rs",
+    "node_id": "security-control:53ca2c92ee2b"
+  }
+]

@@ -64,16 +64,19 @@ impl MultiCloudDisasterRecoveryCoordinator {
         now_epoch_ms: u64,
     ) -> Result<String, InfrastructureError> {
         let mut map = self.plans.write().unwrap();
-        let record = map.get_mut(plan_id).ok_or_else(|| {
-            InfrastructureError::ResourceNotFound {
+        let record = map
+            .get_mut(plan_id)
+            .ok_or_else(|| InfrastructureError::ResourceNotFound {
                 resource_id: plan_id.to_string(),
-            }
-        })?;
+            })?;
 
         // 1. DR target capacity must be pre-verified
         if !record.plan.dr_capacity_verified {
             return Err(InfrastructureError::PermissionDenied {
-                reason: format!("DR provider '{}' does not have pre-verified capacity headroom", record.plan.dr_provider),
+                reason: format!(
+                    "DR provider '{}' does not have pre-verified capacity headroom",
+                    record.plan.dr_provider
+                ),
             });
         }
 
@@ -95,7 +98,10 @@ impl MultiCloudDisasterRecoveryCoordinator {
 
         Ok(format!(
             "Successfully failed over plan '{}' from '{}' to '{}' (RPO lag: {}s)",
-            plan_id, record.plan.primary_provider, record.plan.dr_provider, measured_rpo_lag_seconds
+            plan_id,
+            record.plan.primary_provider,
+            record.plan.dr_provider,
+            measured_rpo_lag_seconds
         ))
     }
 

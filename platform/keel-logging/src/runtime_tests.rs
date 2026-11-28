@@ -478,8 +478,7 @@ fn a_breached_slo_pages_once_and_a_healthy_slo_never_pages() {
     use crate::runtime::AlertKind;
     let base = temp_dir("slo-alert");
     let cfg = base_config(&base, &base.join("app.jsonl"));
-    let runtime =
-        ObservabilityRuntime::new(cfg, ServiceIdentity::new("slo", "test"), &[]).unwrap();
+    let runtime = ObservabilityRuntime::new(cfg, ServiceIdentity::new("slo", "test"), &[]).unwrap();
     let sink = Arc::new(RecordingAlertSink::default());
     runtime.set_alert_sink(sink.clone());
 
@@ -492,9 +491,11 @@ fn a_breached_slo_pages_once_and_a_healthy_slo_never_pages() {
 
     // Breach: telemetry.error_rate is declared AtMost 0.05 over 5m; 0.5
     // misses it. The alert carries the declaration, not just the number.
-    runtime
-        .metrics()
-        .set_gauge("telemetry_error_rate", std::collections::BTreeMap::new(), 0.5);
+    runtime.metrics().set_gauge(
+        "telemetry_error_rate",
+        std::collections::BTreeMap::new(),
+        0.5,
+    );
     let alerts = runtime.check_slos();
     assert_eq!(alerts.len(), 1, "{alerts:?}");
     let alert = &alerts[0];
@@ -515,13 +516,17 @@ fn a_breached_slo_pages_once_and_a_healthy_slo_never_pages() {
     assert_eq!(sink.alerts.lock().unwrap().len(), 1);
 
     // Recovery is visible in the report, not paged; a later breach re-arms.
-    runtime
-        .metrics()
-        .set_gauge("telemetry_error_rate", std::collections::BTreeMap::new(), 0.0);
+    runtime.metrics().set_gauge(
+        "telemetry_error_rate",
+        std::collections::BTreeMap::new(),
+        0.0,
+    );
     assert!(runtime.check_slos().is_empty(), "recovery is not paged");
-    runtime
-        .metrics()
-        .set_gauge("telemetry_error_rate", std::collections::BTreeMap::new(), 0.9);
+    runtime.metrics().set_gauge(
+        "telemetry_error_rate",
+        std::collections::BTreeMap::new(),
+        0.9,
+    );
     assert_eq!(runtime.check_slos().len(), 1);
 
     let _ = std::fs::remove_dir_all(&base);
@@ -541,7 +546,8 @@ fn a_matched_policy_alert_reaches_the_sink_and_a_non_matching_event_does_not() {
         when: "level >= error".into(),
         actions: vec!["alert".into()],
     });
-    let runtime = ObservabilityRuntime::new(cfg, ServiceIdentity::new("policy", "test"), &[]).unwrap();
+    let runtime =
+        ObservabilityRuntime::new(cfg, ServiceIdentity::new("policy", "test"), &[]).unwrap();
     let sink = Arc::new(RecordingAlertSink::default());
     runtime.set_alert_sink(sink.clone());
     runtime.start().unwrap();
@@ -550,10 +556,7 @@ fn a_matched_policy_alert_reaches_the_sink_and_a_non_matching_event_does_not() {
     runtime.error("page the on-call", crate::fields!());
     runtime.shutdown(Duration::from_secs(2));
 
-    let alerts = sink
-        .alerts
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
+    let alerts = sink.alerts.lock().unwrap_or_else(|e| e.into_inner());
     assert_eq!(alerts.len(), 1, "{alerts:?}");
     assert_eq!(alerts[0].kind, AlertKind::Policy);
     assert_eq!(alerts[0].level, "error");

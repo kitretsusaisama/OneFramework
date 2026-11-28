@@ -153,15 +153,22 @@ mod tests {
     }
 
     fn engine() -> (Arc<Engine>, keel_context::ContextIssuer) {
-        use keel_context::{ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard};
+        use keel_context::{
+            ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
+        };
         let mut pkcs8 = vec![
-            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-            0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+            0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x24; 32]);
         let issuer = keel_context::ContextIssuer::from_pkcs8_der(
-            "typed-test-issuer", "typed-test-key", "keel-engine", 30_000, &pkcs8,
-        ).expect("test signing key");
+            "typed-test-issuer",
+            "typed-test-key",
+            "keel-engine",
+            30_000,
+            &pkcs8,
+        )
+        .expect("test signing key");
         let trust = ContextTrustRoot {
             schema_version: ContextTrustRoot::VERSION,
             keys: vec![ContextTrustKey {
@@ -174,14 +181,23 @@ mod tests {
             }],
         };
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
-        let verifier = Arc::new(keel_context::ContextVerifier::new_local_for_development(
-            trust, "keel-engine", 1_000, replay,
-        ).expect("test verifier"));
-        let engine = Arc::new(Engine::new(
-            Arc::new(AllowAll),
-            Arc::new(InMemoryBackend::new()),
-            Arc::new(InMemoryIdempotency::new()),
-        ).with_context_verifier(verifier));
+        let verifier = Arc::new(
+            keel_context::ContextVerifier::new_local_for_development(
+                trust,
+                "keel-engine",
+                1_000,
+                replay,
+            )
+            .expect("test verifier"),
+        );
+        let engine = Arc::new(
+            Engine::new(
+                Arc::new(AllowAll),
+                Arc::new(InMemoryBackend::new()),
+                Arc::new(InMemoryIdempotency::new()),
+            )
+            .with_context_verifier(verifier),
+        );
         (engine, issuer)
     }
 
@@ -227,14 +243,11 @@ mod tests {
     #[tokio::test]
     async fn typed_handler_roundtrips_through_the_engine() {
         let (engine, issuer) = engine();
-        let signed = issuer.sign_context(&context()).expect("signed test context");
+        let signed = issuer
+            .sign_context(&context())
+            .expect("signed test context");
         let outcome = engine
-            .execute_attested(
-                signed,
-                &handler(),
-                serde_json::json!({ "msg": "hi" }),
-                None,
-            )
+            .execute_attested(signed, &handler(), serde_json::json!({ "msg": "hi" }), None)
             .await
             .unwrap();
         assert_eq!(outcome.result, serde_json::json!({ "echoed": "hi" }));
@@ -243,14 +256,11 @@ mod tests {
     #[tokio::test]
     async fn typed_handler_rejects_bad_shapes_with_validation_errors() {
         let (engine, issuer) = engine();
-        let signed = issuer.sign_context(&context()).expect("signed test context");
+        let signed = issuer
+            .sign_context(&context())
+            .expect("signed test context");
         let err = engine
-            .execute_attested(
-                signed,
-                &handler(),
-                serde_json::json!({ "nope": 1 }),
-                None,
-            )
+            .execute_attested(signed, &handler(), serde_json::json!({ "nope": 1 }), None)
             .await
             .unwrap_err();
         assert_eq!(err.code, codes::VALIDATION);

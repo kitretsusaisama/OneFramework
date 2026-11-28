@@ -68,14 +68,18 @@ impl Keel {
 
     /// HTTP ingress is enabled by the current application host by default.
     /// This compatibility method does not change host composition.
-    #[deprecated(note = "HTTP ingress is already enabled by the current host; this method is a no-op")]
+    #[deprecated(
+        note = "HTTP ingress is already enabled by the current host; this method is a no-op"
+    )]
     pub fn with_http(self) -> Self {
         self
     }
 
     /// This compatibility method does not register telemetry providers.
     /// Register concrete `Provider` implementations with `with_provider` instead.
-    #[deprecated(note = "This method does not install observability providers; register providers explicitly")]
+    #[deprecated(
+        note = "This method does not install observability providers; register providers explicitly"
+    )]
     pub fn with_observability(self) -> Self {
         self
     }
@@ -118,7 +122,12 @@ impl Keel {
         } else if let Some(ref path) = self.config_path {
             if path.exists() {
                 PlatformConfig::load(Some(path))
-                    .map_err(|e| AppError::internal(format!("failed to load config at {}: {e}", path.display())))?
+                    .map_err(|e| {
+                        AppError::internal(format!(
+                            "failed to load config at {}: {e}",
+                            path.display()
+                        ))
+                    })?
                     .freeze()
             } else {
                 PlatformConfig::load(None)
@@ -140,11 +149,13 @@ impl Keel {
                 self.application_root.display()
             )));
         }
-        let manifests = keel_registry::discover_manifests(&self.application_root)
-            .map_err(|error| AppError::validation(format!(
-                "application module discovery failed at {}: {error}",
-                self.application_root.display()
-            )))?;
+        let manifests =
+            keel_registry::discover_manifests(&self.application_root).map_err(|error| {
+                AppError::validation(format!(
+                    "application module discovery failed at {}: {error}",
+                    self.application_root.display()
+                ))
+            })?;
         let graph = PlatformGraph::compile(manifests).map_err(|violations| {
             let details = violations
                 .iter()
@@ -153,8 +164,10 @@ impl Keel {
                 .join("; ");
             AppError::validation(format!("application module graph rejected: {details}"))
         })?;
-        let plan = ApplicationPlan::from_graph(&graph, &MiddlewareCatalog::builtin())
-            .map_err(|e| AppError::internal(format!("failed to generate application plan: {e:?}")))?;
+        let plan =
+            ApplicationPlan::from_graph(&graph, &MiddlewareCatalog::builtin()).map_err(|e| {
+                AppError::internal(format!("failed to generate application plan: {e:?}"))
+            })?;
 
         let mut host_builder = ApplicationHost::builder();
         host_builder.with_plan(plan);
@@ -223,7 +236,8 @@ impl PreparedKeelApplication {
     /// Build the combined router while retaining this application as the
     /// lifecycle owner. After the external server stops, call `shutdown()`.
     pub fn router(&self) -> Router {
-        self.host.router_with(self.routes.clone().unwrap_or_default())
+        self.host
+            .router_with(self.routes.clone().unwrap_or_default())
     }
 
     /// Transfer the composed router and the lifecycle owner together. The
@@ -244,8 +258,9 @@ impl PreparedKeelApplication {
     /// Stop all providers in reverse startup order when an external server has
     /// finished using the router returned by `router()`.
     pub async fn shutdown(mut self) -> Result<(), AppError> {
-        self.host.shutdown().await
-            .map_err(|error| AppError::internal(format!("application host shutdown failed: {error}")))
+        self.host.shutdown().await.map_err(|error| {
+            AppError::internal(format!("application host shutdown failed: {error}"))
+        })
     }
 
     /// Mount an application router and start accepting HTTP requests.
@@ -290,15 +305,20 @@ impl PreparedKeelApplication {
                     "invalid listen address '{listen_address}' in config: {error}"
                 ))
             })?;
-            let listener = tokio::net::TcpListener::bind(&addr).await.map_err(|error| {
-                AppError::internal(format!("failed to bind TCP listener on {addr}: {error}"))
-            })?;
+            let listener = tokio::net::TcpListener::bind(&addr)
+                .await
+                .map_err(|error| {
+                    AppError::internal(format!("failed to bind TCP listener on {addr}: {error}"))
+                })?;
             axum::serve(listener, router)
                 .with_graceful_shutdown(shutdown)
                 .await
-                .map_err(|error| AppError::internal(format!("HTTP server terminated with error: {error}")))?;
+                .map_err(|error| {
+                    AppError::internal(format!("HTTP server terminated with error: {error}"))
+                })?;
             Ok(())
-        }.await;
+        }
+        .await;
 
         let shutdown_result = host.shutdown().await.map_err(|error| {
             AppError::internal(format!("application host shutdown failed: {error}"))

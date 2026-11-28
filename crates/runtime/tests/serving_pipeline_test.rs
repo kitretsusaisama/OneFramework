@@ -43,7 +43,11 @@ async fn test_serving_pipeline_typed_validation_rfc7807() {
         "role": "admin"
     });
     let err = pipeline
-        .execute(ctx.clone(), bad_schema_payload, |_c, p| async move { Ok(p) })
+        .execute(
+            ctx.clone(),
+            bad_schema_payload,
+            |_c, p| async move { Ok(p) },
+        )
         .await
         .expect_err("Should fail on missing field 'email'");
     assert_eq!(err.code, code::VALIDATION);
@@ -98,7 +102,11 @@ async fn test_serving_pipeline_tenant_boundary_fail_closed() {
     let ctx_valid = RequestContext::new(valid_tenant, PrincipalId::new());
 
     let ok = pipeline
-        .execute(ctx_valid, json!({"op": "test"}), |_c, p| async move { Ok(p) })
+        .execute(
+            ctx_valid,
+            json!({"op": "test"}),
+            |_c, p| async move { Ok(p) },
+        )
         .await
         .expect("Valid tenant must be accepted");
 
@@ -117,7 +125,11 @@ async fn test_serving_pipeline_capability_enforcement() {
     // Principal without capability fails closed
     let ctx_unauthorized = RequestContext::new(tenant.clone(), principal.clone());
     let err = pipeline
-        .execute(ctx_unauthorized, json!({"amount": 100}), |_c, p| async move { Ok(p) })
+        .execute(
+            ctx_unauthorized,
+            json!({"amount": 100}),
+            |_c, p| async move { Ok(p) },
+        )
         .await
         .expect_err("Should deny request without capability");
 
@@ -127,7 +139,9 @@ async fn test_serving_pipeline_capability_enforcement() {
     // Principal with capability succeeds
     let ctx_authorized = RequestContext::new(tenant, principal).with_capability("billing.manage");
     let ok = pipeline
-        .execute(ctx_authorized, json!({"amount": 100}), |_c, p| async move { Ok(p) })
+        .execute(ctx_authorized, json!({"amount": 100}), |_c, p| async move {
+            Ok(p)
+        })
         .await
         .expect("Authorized request must pass");
 

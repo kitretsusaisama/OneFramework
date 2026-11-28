@@ -13,26 +13,43 @@ async fn test_region_registration_and_health_monitoring() {
     let region_us = RegionId::new("us-east-1").unwrap();
     let region_eu = RegionId::new("eu-central-1").unwrap();
 
-    let rec_us = coordinator.register_region(region_us.clone()).await.unwrap();
+    let rec_us = coordinator
+        .register_region(region_us.clone())
+        .await
+        .unwrap();
     assert_eq!(rec_us.id, region_us);
     assert_eq!(rec_us.epoch, RegionEpoch::initial());
     assert_eq!(rec_us.status, RegionStatus::Active);
 
     // Duplicate registration rejected
     let dup = coordinator.register_region(region_us.clone()).await;
-    assert_eq!(dup, Err(ControlPlaneError::RegionAlreadyRegistered(region_us.clone())));
+    assert_eq!(
+        dup,
+        Err(ControlPlaneError::RegionAlreadyRegistered(
+            region_us.clone()
+        ))
+    );
 
     // Register second region
-    coordinator.register_region(region_eu.clone()).await.unwrap();
+    coordinator
+        .register_region(region_eu.clone())
+        .await
+        .unwrap();
 
     // Normal heartbeat keeps region active
-    coordinator.record_heartbeat(&region_us, 50, 4).await.unwrap();
+    coordinator
+        .record_heartbeat(&region_us, 50, 4)
+        .await
+        .unwrap();
     let health_us = coordinator.health(&region_us).await.unwrap();
     assert_eq!(health_us.status, RegionStatus::Active);
     assert_eq!(health_us.active_nodes, 4);
 
     // High replication lag degrades region status
-    coordinator.record_heartbeat(&region_eu, 800, 2).await.unwrap();
+    coordinator
+        .record_heartbeat(&region_eu, 800, 2)
+        .await
+        .unwrap();
     let health_eu = coordinator.health(&region_eu).await.unwrap();
     assert!(matches!(health_eu.status, RegionStatus::Degraded { .. }));
 }
@@ -265,5 +282,8 @@ async fn test_partition_fail_closed_and_reconciliation() {
 
     // Reconciliation report marks Partitioned
     let report = coordinator.reconcile(&region).await.unwrap();
-    assert!(matches!(report.status, control::regions::ReconciliationStatus::Partitioned));
+    assert!(matches!(
+        report.status,
+        control::regions::ReconciliationStatus::Partitioned
+    ));
 }

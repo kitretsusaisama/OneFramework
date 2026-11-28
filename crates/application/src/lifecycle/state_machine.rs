@@ -150,9 +150,9 @@ pub trait ApplicationLifecycle: Send + Sync {
 
 /// Compensating cleanup action registered during transactional boot.
 pub type Compensator = Box<
-    dyn FnOnce() -> std::pin::Pin<
-            Box<dyn std::future::Future<Output = Result<(), AppError>> + Send>,
-        > + Send,
+    dyn FnOnce()
+            -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), AppError>> + Send>>
+        + Send,
 >;
 
 /// Transactional coordinator for managing application boot and compensating rollback.

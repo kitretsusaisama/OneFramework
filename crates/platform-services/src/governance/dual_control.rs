@@ -54,7 +54,9 @@ pub struct CommandProposal {
 /// Specific errors for dual-control governance.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum GovernanceError {
-    #[error("PROPOSAL-001: Self-approval is strictly forbidden (proposer cannot approve own proposal)")]
+    #[error(
+        "PROPOSAL-001: Self-approval is strictly forbidden (proposer cannot approve own proposal)"
+    )]
     SelfApprovalDenied,
 
     #[error("PROPOSAL-002: Proposal {0} has already been executed")]
@@ -88,36 +90,56 @@ pub enum GovernanceError {
 impl From<GovernanceError> for AppError {
     fn from(err: GovernanceError) -> Self {
         match err {
-            GovernanceError::SelfApprovalDenied => {
-                AppError::new("GOV_SELF_APPROVAL_DENIED", err.to_string(), ErrorCategory::Authorization)
-            }
-            GovernanceError::ProposalAlreadyExecuted(_) => {
-                AppError::new("GOV_PROPOSAL_ALREADY_EXECUTED", err.to_string(), ErrorCategory::Conflict)
-            }
-            GovernanceError::ProposalExpired(_) => {
-                AppError::new("GOV_PROPOSAL_EXPIRED", err.to_string(), ErrorCategory::Workflow)
-            }
-            GovernanceError::ProposalNotFound(_) => {
-                AppError::new("GOV_PROPOSAL_NOT_FOUND", err.to_string(), ErrorCategory::NotFound)
-            }
-            GovernanceError::DuplicateApproval(_) => {
-                AppError::new("GOV_DUPLICATE_APPROVAL", err.to_string(), ErrorCategory::Conflict)
-            }
-            GovernanceError::InsufficientApprovals { .. } => {
-                AppError::new("GOV_INSUFFICIENT_APPROVALS", err.to_string(), ErrorCategory::Authorization)
-            }
-            GovernanceError::InvalidStateTransition { .. } => {
-                AppError::new("GOV_INVALID_TRANSITION", err.to_string(), ErrorCategory::Workflow)
-            }
-            GovernanceError::PayloadMismatch { .. } => {
-                AppError::new("GOV_PAYLOAD_MISMATCH", err.to_string(), ErrorCategory::Validation)
-            }
-            GovernanceError::TenantMismatch(_) => {
-                AppError::new("GOV_TENANT_MISMATCH", err.to_string(), ErrorCategory::Authorization)
-            }
-            GovernanceError::InvalidConfiguration(_) => {
-                AppError::new("GOV_INVALID_CONFIG", err.to_string(), ErrorCategory::Validation)
-            }
+            GovernanceError::SelfApprovalDenied => AppError::new(
+                "GOV_SELF_APPROVAL_DENIED",
+                err.to_string(),
+                ErrorCategory::Authorization,
+            ),
+            GovernanceError::ProposalAlreadyExecuted(_) => AppError::new(
+                "GOV_PROPOSAL_ALREADY_EXECUTED",
+                err.to_string(),
+                ErrorCategory::Conflict,
+            ),
+            GovernanceError::ProposalExpired(_) => AppError::new(
+                "GOV_PROPOSAL_EXPIRED",
+                err.to_string(),
+                ErrorCategory::Workflow,
+            ),
+            GovernanceError::ProposalNotFound(_) => AppError::new(
+                "GOV_PROPOSAL_NOT_FOUND",
+                err.to_string(),
+                ErrorCategory::NotFound,
+            ),
+            GovernanceError::DuplicateApproval(_) => AppError::new(
+                "GOV_DUPLICATE_APPROVAL",
+                err.to_string(),
+                ErrorCategory::Conflict,
+            ),
+            GovernanceError::InsufficientApprovals { .. } => AppError::new(
+                "GOV_INSUFFICIENT_APPROVALS",
+                err.to_string(),
+                ErrorCategory::Authorization,
+            ),
+            GovernanceError::InvalidStateTransition { .. } => AppError::new(
+                "GOV_INVALID_TRANSITION",
+                err.to_string(),
+                ErrorCategory::Workflow,
+            ),
+            GovernanceError::PayloadMismatch { .. } => AppError::new(
+                "GOV_PAYLOAD_MISMATCH",
+                err.to_string(),
+                ErrorCategory::Validation,
+            ),
+            GovernanceError::TenantMismatch(_) => AppError::new(
+                "GOV_TENANT_MISMATCH",
+                err.to_string(),
+                ErrorCategory::Authorization,
+            ),
+            GovernanceError::InvalidConfiguration(_) => AppError::new(
+                "GOV_INVALID_CONFIG",
+                err.to_string(),
+                ErrorCategory::Validation,
+            ),
         }
     }
 }
@@ -160,7 +182,11 @@ impl DualControlEngine {
 
         // Cap TTL at 24 hours (PROPOSAL-003)
         let max_ttl = Duration::from_secs(86_400);
-        let effective_ttl = if requested_ttl > max_ttl { max_ttl } else { requested_ttl };
+        let effective_ttl = if requested_ttl > max_ttl {
+            max_ttl
+        } else {
+            requested_ttl
+        };
 
         let now = SystemTime::now();
         let expires_at = now + effective_ttl;
@@ -234,7 +260,11 @@ impl DualControlEngine {
         }
 
         // Check duplicate approval
-        if proposal.approvals.iter().any(|a| a.approver_id == approver_id) {
+        if proposal
+            .approvals
+            .iter()
+            .any(|a| a.approver_id == approver_id)
+        {
             return Err(GovernanceError::DuplicateApproval(approver_id));
         }
 
@@ -337,7 +367,10 @@ impl DualControlEngine {
     }
 
     /// Retrieves an immutable copy of a proposal by ID.
-    pub async fn get_proposal(&self, proposal_id: Uuid) -> Result<CommandProposal, GovernanceError> {
+    pub async fn get_proposal(
+        &self,
+        proposal_id: Uuid,
+    ) -> Result<CommandProposal, GovernanceError> {
         let lock = self.proposals.read().await;
         lock.get(&proposal_id)
             .cloned()

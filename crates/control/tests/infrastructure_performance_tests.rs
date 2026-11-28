@@ -16,7 +16,11 @@ fn test_infrastructure_placement_and_inventory_performance() {
         candidates.push(PlacementCandidateHost {
             host_id: HostId::new(format!("host-{:03}", i)),
             cluster_id: ClusterId::new(format!("cluster-{:02}", i % 5)),
-            provider_id: if i % 2 == 0 { ProviderId::kubernetes() } else { ProviderId::aws() },
+            provider_id: if i % 2 == 0 {
+                ProviderId::kubernetes()
+            } else {
+                ProviderId::aws()
+            },
             jurisdiction: Jurisdiction::EuGdpr,
             architecture: HardwareArchitecture::X86_64,
             compute_kind: ComputeKind::Container,
@@ -46,7 +50,10 @@ fn test_infrastructure_placement_and_inventory_performance() {
     let decision = PolicyPlacementEngine::evaluate_placement(&req, &candidates);
     let placement_duration = start_placement.elapsed();
 
-    assert!(matches!(decision, control::infrastructure::PlacementDecision::Admitted { .. }));
+    assert!(matches!(
+        decision,
+        control::infrastructure::PlacementDecision::Admitted { .. }
+    ));
     // Placement must complete in under 5ms (typically < 100 microseconds)
     assert!(
         placement_duration.as_millis() < 5,

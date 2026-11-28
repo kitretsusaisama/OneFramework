@@ -47,10 +47,7 @@ fn app() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-ops-auth-{}", uuid::Uuid::now_v7()));
     let (state, graph, _store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions

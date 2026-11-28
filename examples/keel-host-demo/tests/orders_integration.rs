@@ -28,10 +28,7 @@ fn app() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-orders-test-{}", Uuid::now_v7()));
     let (state, graph, _appt_store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -95,12 +92,7 @@ async fn send(app: &App, req: Request<Body>) -> Reply {
     }
 }
 
-fn json_req(
-    method: Method,
-    uri: &str,
-    body: Value,
-    cookie: Option<&str>,
-) -> Request<Body> {
+fn json_req(method: Method, uri: &str, body: Value, cookie: Option<&str>) -> Request<Body> {
     let mut builder = Request::builder().method(method).uri(uri);
     if let Some(c) = cookie {
         builder = builder.header(header::COOKIE, c);
@@ -122,15 +114,22 @@ async fn register_and_login(app: &App, email: &str) -> String {
         json_req(Method::POST, "/auth/register", reg_body, None),
     )
     .await;
-    assert_eq!(reg_res.status, StatusCode::ACCEPTED, "register failed: {:?}", reg_res.body);
+    assert_eq!(
+        reg_res.status,
+        StatusCode::ACCEPTED,
+        "register failed: {:?}",
+        reg_res.body
+    );
 
-    let login_body = json!({ "identifier": email, "password": "Correct-horse-99", "tenant": "dev" });
-    let login_res = send(
-        app,
-        json_req(Method::POST, "/auth/login", login_body, None),
-    )
-    .await;
-    assert_eq!(login_res.status, StatusCode::OK, "login failed: {:?}", login_res.body);
+    let login_body =
+        json!({ "identifier": email, "password": "Correct-horse-99", "tenant": "dev" });
+    let login_res = send(app, json_req(Method::POST, "/auth/login", login_body, None)).await;
+    assert_eq!(
+        login_res.status,
+        StatusCode::OK,
+        "login failed: {:?}",
+        login_res.body
+    );
     login_res
         .session_cookie()
         .expect("login returns session cookie")
@@ -162,10 +161,20 @@ async fn orders_full_lifecycle_e2e_over_http_and_wasm() {
     });
     let place_reply = send(
         &app,
-        json_req(Method::POST, "/api/v1/orders", place_payload, Some(&session)),
+        json_req(
+            Method::POST,
+            "/api/v1/orders",
+            place_payload,
+            Some(&session),
+        ),
     )
     .await;
-    assert_eq!(place_reply.status, StatusCode::OK, "place failed: {:?}", place_reply.body);
+    assert_eq!(
+        place_reply.status,
+        StatusCode::OK,
+        "place failed: {:?}",
+        place_reply.body
+    );
     let order_data = place_reply.data();
     let order_id = order_data["id"].as_str().expect("id returned");
     assert_eq!(order_data["status"], "placed");
@@ -175,10 +184,20 @@ async fn orders_full_lifecycle_e2e_over_http_and_wasm() {
     // 2. Fetch order via GET /api/v1/orders/{id}
     let get_reply = send(
         &app,
-        json_req(Method::GET, &format!("/api/v1/orders/{order_id}"), Value::Null, Some(&session)),
+        json_req(
+            Method::GET,
+            &format!("/api/v1/orders/{order_id}"),
+            Value::Null,
+            Some(&session),
+        ),
     )
     .await;
-    assert_eq!(get_reply.status, StatusCode::OK, "get failed: {:?}", get_reply.body);
+    assert_eq!(
+        get_reply.status,
+        StatusCode::OK,
+        "get failed: {:?}",
+        get_reply.body
+    );
     let fetched = get_reply.data();
     assert_eq!(fetched["id"], order_id);
     assert_eq!(fetched["status"], "placed");
@@ -191,10 +210,20 @@ async fn orders_full_lifecycle_e2e_over_http_and_wasm() {
     });
     let pay_reply = send(
         &app,
-        json_req(Method::POST, &format!("/api/v1/orders/{order_id}/pay"), pay_payload, Some(&session)),
+        json_req(
+            Method::POST,
+            &format!("/api/v1/orders/{order_id}/pay"),
+            pay_payload,
+            Some(&session),
+        ),
     )
     .await;
-    assert_eq!(pay_reply.status, StatusCode::OK, "pay failed: {:?}", pay_reply.body);
+    assert_eq!(
+        pay_reply.status,
+        StatusCode::OK,
+        "pay failed: {:?}",
+        pay_reply.body
+    );
     let paid_data = pay_reply.data();
     assert_eq!(paid_data["status"], "paid");
     assert_eq!(paid_data["version"], 5);
@@ -212,7 +241,8 @@ async fn orders_full_lifecycle_e2e_over_http_and_wasm() {
     .await;
     assert!(
         stale_pay.status == StatusCode::CONFLICT || stale_pay.status == StatusCode::BAD_REQUEST,
-        "stale CAS pay must be rejected, got: {:?}", stale_pay.status
+        "stale CAS pay must be rejected, got: {:?}",
+        stale_pay.status
     );
 
     // 5. Issue Invoice via POST /api/v1/orders/{id}/invoice
@@ -224,10 +254,20 @@ async fn orders_full_lifecycle_e2e_over_http_and_wasm() {
     });
     let invoice_reply = send(
         &app,
-        json_req(Method::POST, &format!("/api/v1/orders/{order_id}/invoice"), invoice_payload, Some(&session)),
+        json_req(
+            Method::POST,
+            &format!("/api/v1/orders/{order_id}/invoice"),
+            invoice_payload,
+            Some(&session),
+        ),
     )
     .await;
-    assert_eq!(invoice_reply.status, StatusCode::OK, "invoice failed: {:?}", invoice_reply.body);
+    assert_eq!(
+        invoice_reply.status,
+        StatusCode::OK,
+        "invoice failed: {:?}",
+        invoice_reply.body
+    );
     let invoiced_data = invoice_reply.data();
     assert_eq!(invoiced_data["status"], "invoiced");
     assert_eq!(invoiced_data["version"], 6);
@@ -239,17 +279,24 @@ async fn orders_full_lifecycle_e2e_over_http_and_wasm() {
         json_req(Method::GET, "/api/v1/orders", Value::Null, Some(&session)),
     )
     .await;
-    assert_eq!(list_reply.status, StatusCode::OK, "list failed: {:?}", list_reply.body);
+    assert_eq!(
+        list_reply.status,
+        StatusCode::OK,
+        "list failed: {:?}",
+        list_reply.body
+    );
     let list_data = list_reply.data();
     let orders_arr = list_data["orders"].as_array().expect("orders array");
-    assert!(orders_arr.iter().any(|o| o["id"] == order_id), "order must be in list");
+    assert!(
+        orders_arr.iter().any(|o| o["id"] == order_id),
+        "order must be in list"
+    );
 }
 
 #[test]
 fn client_side_headless_chrome_order_invoice_verification() {
-    let driver = BrowserDriver::locate().expect(
-        "client-side browser lane requires Chrome (fail-not-skip per AGENTS.md §9)",
-    );
+    let driver = BrowserDriver::locate()
+        .expect("client-side browser lane requires Chrome (fail-not-skip per AGENTS.md §9)");
 
     let temp_dir = std::env::temp_dir().join(format!("kelson-client-proof-{}", Uuid::now_v7()));
     std::fs::create_dir_all(&temp_dir).unwrap();
@@ -307,7 +354,10 @@ fn client_side_headless_chrome_order_invoice_verification() {
 </html>"#;
 
     std::fs::write(&html_path, html_content).unwrap();
-    let file_url = format!("file:///{}", html_path.display().to_string().replace('\\', "/"));
+    let file_url = format!(
+        "file:///{}",
+        html_path.display().to_string().replace('\\', "/")
+    );
 
     let opts = RenderOptions::default();
     let rendered = driver
@@ -317,9 +367,17 @@ fn client_side_headless_chrome_order_invoice_verification() {
     // Assert live DOM executed the client-side scripts
     rendered.assert_contains("PAID AND INVOICED").unwrap();
     rendered.assert_contains("$1,200.00").unwrap();
-    rendered.assert_contains("Verified by Kelson Dynamic Client Engine (1000x-WASM)").unwrap();
-    assert_eq!(rendered.text_of_id("status-badge").as_deref(), Some("PAID AND INVOICED"));
-    assert_eq!(rendered.text_of_id("total-display").as_deref(), Some("$1,200.00"));
+    rendered
+        .assert_contains("Verified by Kelson Dynamic Client Engine (1000x-WASM)")
+        .unwrap();
+    assert_eq!(
+        rendered.text_of_id("status-badge").as_deref(),
+        Some("PAID AND INVOICED")
+    );
+    assert_eq!(
+        rendered.text_of_id("total-display").as_deref(),
+        Some("$1,200.00")
+    );
 
     // Capture visual screenshot proof
     let screenshot_path = temp_dir.join("order_invoice_proof.png");

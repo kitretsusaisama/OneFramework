@@ -43,8 +43,16 @@ fn test_attenuating_child_grant_success() {
         principal,
         agent1,
         tenant,
-        vec!["compute:run".to_string(), "storage:read".to_string(), "storage:write".to_string()],
-        vec!["tool_a".to_string(), "tool_b".to_string(), "tool_c".to_string()],
+        vec![
+            "compute:run".to_string(),
+            "storage:read".to_string(),
+            "storage:write".to_string(),
+        ],
+        vec![
+            "tool_a".to_string(),
+            "tool_b".to_string(),
+            "tool_c".to_string(),
+        ],
         2,
         "2099-11-18T12:00:00Z",
     );
@@ -145,7 +153,13 @@ fn test_max_delegation_depth_exceeded_rejection() {
         )
         .unwrap_err();
 
-    assert!(matches!(err, DelegationError::DepthExceeded { max: 1, attempted: 2 }));
+    assert!(matches!(
+        err,
+        DelegationError::DepthExceeded {
+            max: 1,
+            attempted: 2
+        }
+    ));
 }
 
 #[test]
@@ -193,8 +207,13 @@ fn expired_or_malformed_grants_never_authorize() {
     let agent = AgentIdentity::new();
     let tenant = TenantId::new();
     let expired = DelegationGrant::root(
-        "expired", principal, agent, tenant,
-        vec!["read".into()], vec!["read_tool".into()], 1,
+        "expired",
+        principal,
+        agent,
+        tenant,
+        vec!["read".into()],
+        vec!["read_tool".into()],
+        1,
         "2000-01-01T00:00:00Z",
     );
     assert!(matches!(
@@ -203,8 +222,13 @@ fn expired_or_malformed_grants_never_authorize() {
     ));
 
     let malformed = DelegationGrant::root(
-        "malformed", principal, agent, tenant,
-        vec!["read".into()], vec!["read_tool".into()], 1,
+        "malformed",
+        principal,
+        agent,
+        tenant,
+        vec!["read".into()],
+        vec!["read_tool".into()],
+        1,
         "not-a-timestamp",
     );
     assert!(matches!(
@@ -216,14 +240,24 @@ fn expired_or_malformed_grants_never_authorize() {
 #[test]
 fn child_expiry_must_not_outlive_parent() {
     let parent = DelegationGrant::root(
-        "parent", PrincipalId::new(), AgentIdentity::new(), TenantId::new(),
-        vec!["read".into()], vec!["read_tool".into()], 2,
+        "parent",
+        PrincipalId::new(),
+        AgentIdentity::new(),
+        TenantId::new(),
+        vec!["read".into()],
+        vec!["read_tool".into()],
+        2,
         "2099-01-01T00:00:00Z",
     );
     let result = parent.create_child_grant(
-        "child", AgentIdentity::new(), vec!["read".into()], vec!["read_tool".into()],
+        "child",
+        AgentIdentity::new(),
+        vec!["read".into()],
+        vec!["read_tool".into()],
         "2099-02-01T00:00:00Z",
     );
-    assert!(matches!(result, Err(DelegationError::ChildExpiryExceedsParent(_))));
+    assert!(matches!(
+        result,
+        Err(DelegationError::ChildExpiryExceedsParent(_))
+    ));
 }
-

@@ -94,8 +94,8 @@ pub fn plan_delta(from: &CompileGraph, to: &CompileGraph) -> DeltaPlan {
     // change without changing this graph's recorded digest. Therefore even an
     // otherwise empty diff must take the conservative workspace build path.
     let graph_evidence_complete = compile_graph_is_closed(from) && compile_graph_is_closed(to);
-    let has_opaque_inputs = from.nodes.values().any(|node| node.opaque)
-        || to.nodes.values().any(|node| node.opaque);
+    let has_opaque_inputs =
+        from.nodes.values().any(|node| node.opaque) || to.nodes.values().any(|node| node.opaque);
 
     // First identify direct changes, including feature and dependency-edge
     // changes. Package addition/removal is a workspace-graph mutation and is
@@ -120,7 +120,12 @@ pub fn plan_delta(from: &CompileGraph, to: &CompileGraph) -> DeltaPlan {
 
     // A malformed/incomplete candidate graph cannot justify a subset build.
     for (name, node) in &to.nodes {
-        if name != &node.crate_name || node.dependencies.iter().any(|dependency| !to.nodes.contains_key(dependency)) {
+        if name != &node.crate_name
+            || node
+                .dependencies
+                .iter()
+                .any(|dependency| !to.nodes.contains_key(dependency))
+        {
             force_full = true;
         }
     }
@@ -132,7 +137,10 @@ pub fn plan_delta(from: &CompileGraph, to: &CompileGraph) -> DeltaPlan {
     let mut reverse: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for (consumer, node) in &to.nodes {
         for dependency in &node.dependencies {
-            reverse.entry(dependency.clone()).or_default().insert(consumer.clone());
+            reverse
+                .entry(dependency.clone())
+                .or_default()
+                .insert(consumer.clone());
         }
     }
     let mut queue: Vec<String> = dirty.iter().cloned().collect();
@@ -189,7 +197,10 @@ pub fn plan_delta(from: &CompileGraph, to: &CompileGraph) -> DeltaPlan {
     let cargo_invocations = if force_full {
         vec!["cargo build --workspace".to_string()]
     } else if !dirty.is_empty() {
-        let flags: Vec<String> = dirty.into_iter().map(|crate_name| format!("-p {crate_name}")).collect();
+        let flags: Vec<String> = dirty
+            .into_iter()
+            .map(|crate_name| format!("-p {crate_name}"))
+            .collect();
         vec![format!("cargo check {}", flags.join(" "))]
     } else {
         Vec::new()
@@ -222,7 +233,10 @@ fn compile_graph_is_closed(graph: &CompileGraph) -> bool {
                 return false;
             }
             *indegree.entry(consumer.clone()).or_default() += 1;
-            reverse.entry(dependency.clone()).or_default().push(consumer.clone());
+            reverse
+                .entry(dependency.clone())
+                .or_default()
+                .push(consumer.clone());
         }
     }
     let mut ready: Vec<String> = indegree
@@ -316,14 +330,25 @@ mod tests {
             nodes: BTreeMap::from([
                 ("kernel".into(), node("kernel", "v1", vec![])),
                 ("runtime".into(), node("runtime", "same", vec!["kernel"])),
-                ("application".into(), node("application", "same", vec!["runtime"])),
+                (
+                    "application".into(),
+                    node("application", "same", vec!["runtime"]),
+                ),
             ]),
         };
         let mut to = from.clone();
         to.nodes.get_mut("kernel").unwrap().src_digest = "v2".into();
         let plan = plan_delta(&from, &to);
-        let scheduled: BTreeSet<_> = plan.steps.iter().filter(|step| step.scheduled).map(|step| step.target.as_str()).collect();
-        assert_eq!(scheduled, BTreeSet::from(["kernel", "runtime", "application"]));
+        let scheduled: BTreeSet<_> = plan
+            .steps
+            .iter()
+            .filter(|step| step.scheduled)
+            .map(|step| step.target.as_str())
+            .collect();
+        assert_eq!(
+            scheduled,
+            BTreeSet::from(["kernel", "runtime", "application"])
+        );
         assert!(plan.cargo_invocations[0].contains("-p kernel"));
         assert!(plan.cargo_invocations[0].contains("-p runtime"));
         assert!(plan.cargo_invocations[0].contains("-p application"));
@@ -362,7 +387,13 @@ mod tests {
         };
         let to = CompileGraph {
             schema_version: 2,
-            nodes: BTreeMap::from([("a".into(), CompileNode { dependencies: vec![], ..node })]),
+            nodes: BTreeMap::from([(
+                "a".into(),
+                CompileNode {
+                    dependencies: vec![],
+                    ..node
+                },
+            )]),
         };
         let plan = plan_delta(&from, &to);
         assert_eq!(plan.cargo_invocations, vec!["cargo build --workspace"]);
@@ -379,13 +410,9 @@ mod tests {
         };
         let graph = CompileGraph {
             schema_version: 2,
-            nodes: BTreeMap::from([
-                ("a".into(), node("a", "b")),
-                ("b".into(), node("b", "a")),
-            ]),
+            nodes: BTreeMap::from([("a".into(), node("a", "b")), ("b".into(), node("b", "a"))]),
         };
         let plan = plan_delta(&graph, &graph);
         assert_eq!(plan.cargo_invocations, vec!["cargo build --workspace"]);
     }
-
 }

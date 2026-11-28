@@ -23,95 +23,95 @@
 #[cfg(feature = "kf23-key-agent-mysql")]
 pub mod hpke_key_agent;
 
-pub mod batchledger;
 pub mod authorizationstore;
+pub mod batchledger;
 pub mod bridge;
 pub mod cost;
 pub mod delegationstore;
+pub mod elevationstore;
 pub mod explain;
 pub mod fencing;
 pub mod guarded;
+pub mod inbox_storage;
 pub mod jobstore;
 pub mod jwt_revocation_store;
 pub mod membershipstore;
 pub mod modelstore;
 pub mod notificationstore;
 pub mod online;
-pub mod outboxstore;
 pub mod outbox_storage;
-pub mod plane_store;
-pub mod inbox_storage;
+pub mod outboxstore;
 pub mod pairs;
+pub mod plane_store;
 pub mod principalstore;
 pub mod readmodel;
-pub mod scheduler_store;
 pub mod runtime_activation;
-pub mod runtime_serving_node;
+pub mod runtime_fleet_trust;
 pub mod runtime_serving_admission;
 pub mod runtime_serving_fleet;
-pub mod runtime_fleet_trust;
+pub mod runtime_serving_node;
+pub mod scheduler_store;
 pub mod schema;
 pub mod seeders;
 pub mod sessionstore;
 pub mod store;
-pub mod test_support;
-pub mod tokenstore;
+pub mod tenant_jobstore;
 pub mod tenant_lifecycle;
 pub mod tenant_migrations;
-pub mod elevationstore;
 pub mod tenant_pool;
-pub mod tenant_jobstore;
 pub mod tenant_store;
+pub mod test_support;
+pub mod tokenstore;
 pub mod tx;
 pub mod txport;
 pub mod upgrade;
 pub mod workflow_storage;
 
-pub use batchledger::MySqlBatchLedger;
 pub use authorizationstore::MySqlAuthorizationGrantStore;
-pub use delegationstore::MySqlDelegationGrantStore;
+pub use batchledger::MySqlBatchLedger;
 pub use cost::{CostBudget, CostGuard, MySqlCostLedger, StatementCost, StatementKind, TenantCost};
-pub use fencing::MySqlFencingAuthority;
-pub use runtime_activation::MySqlRuntimeActivationAuthority;
-pub use runtime_serving_node::MySqlRuntimeServingNodeLedger;
-pub use runtime_serving_admission::MySqlRuntimeServingAdmissionAuthority;
-pub use runtime_serving_fleet::MySqlRuntimeServingFleetAuthority;
-pub use runtime_fleet_trust::MySqlRuntimeFleetTrustLedger;
-#[cfg(feature = "kf23-key-agent-mysql")]
-pub use hpke_key_agent::MySqlHpkeKeyAgentStore;
+pub use delegationstore::MySqlDelegationGrantStore;
 pub use explain::{explain_analyze, ExplainPlan};
+pub use fencing::MySqlFencingAuthority;
 pub use guarded::{
     apply_pair_guarded, auto_commits, checksum, split_statements, PairVerdict, StepRecord,
     STEPS_TABLE,
 };
+#[cfg(feature = "kf23-key-agent-mysql")]
+pub use hpke_key_agent::MySqlHpkeKeyAgentStore;
+pub use inbox_storage::MySqlInboxStorage;
 pub use jobstore::MySqlJobStore;
 pub use jwt_revocation_store::MySqlJwtRevocationStore;
 pub use membershipstore::MySqlMembershipStore;
 pub use modelstore::{MySqlModelStore, MySqlModelTransaction};
 pub use notificationstore::MySqlNotificationStore;
 pub use online::{apply_online, qualifies_for_instant, OnlineChange, OnlineReport, Strategy};
-pub use outboxstore::MySqlOutboxStore;
 pub use outbox_storage::MySqlOutboxStorage;
-pub use inbox_storage::MySqlInboxStorage;
-pub use principalstore::{MySqlCredentialStore, MySqlPrincipalStore};
+pub use outboxstore::MySqlOutboxStore;
 pub use plane_store::{MySqlControlPlaneModelStore, MySqlControlPlaneReadModelStore};
+pub use principalstore::{MySqlCredentialStore, MySqlPrincipalStore};
 pub use readmodel::MySqlReadModelStore;
+pub use runtime_activation::MySqlRuntimeActivationAuthority;
+pub use runtime_fleet_trust::MySqlRuntimeFleetTrustLedger;
+pub use runtime_serving_admission::MySqlRuntimeServingAdmissionAuthority;
+pub use runtime_serving_fleet::MySqlRuntimeServingFleetAuthority;
+pub use runtime_serving_node::MySqlRuntimeServingNodeLedger;
+pub use scheduler_store::MySqlScheduleStore;
 pub use seeders::{DevTenantSeeder, SeedReport, Seeder, SeederRegistry};
 pub use sessionstore::MySqlSessionStore;
 pub use sqlx::mysql::{MySqlPool, MySqlPoolOptions};
 pub use store::MySqlIdempotency;
-pub use tokenstore::MySqlTokenStore;
-pub use tenant_pool::{MySqlTenantPoolRegistry, MySqlTenantSchemaCoordinator};
 pub use tenant_jobstore::{MySqlTenantJobStore, MySqlTenantJobStoreResolver};
+pub use tenant_pool::{MySqlTenantPoolRegistry, MySqlTenantSchemaCoordinator};
 pub use tenant_store::{
     MySqlTenantModelStore, MySqlTenantModelTransaction, MySqlTenantPoolHandle,
     MySqlTenantReadModelStore,
 };
+pub use tokenstore::MySqlTokenStore;
 pub use tx::MySqlBackend;
 pub use txport::{MySqlTransactions, MySqlTxHandle};
 pub use upgrade::{assert_current, schema_state, upgrade_pairs, SchemaState};
 pub use workflow_storage::MySqlWorkflowStorage;
-pub use scheduler_store::MySqlScheduleStore;
 
 use keel_contracts::{ErasurePort, ErasureReport};
 use keel_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
@@ -342,10 +342,12 @@ fn active_pair_versions(root: &std::path::Path) -> Result<BTreeSet<i64>, AppErro
                 .migration
                 .split_once('_')
                 .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-                .ok_or_else(|| AppError::persistence(format!(
-                    "migrate: invalid pair migration version {}",
-                    pair.migration
-                )))?;
+                .ok_or_else(|| {
+                    AppError::persistence(format!(
+                        "migrate: invalid pair migration version {}",
+                        pair.migration
+                    ))
+                })?;
             Ok(version)
         })
         .collect()
@@ -392,7 +394,10 @@ pub(crate) fn singles_migrator(
             continue; // an empty directory is not a migration set.
         }
         let migrations = filter_pair_owned_migrations(
-            resolved.into_iter().map(|(migration, _)| migration).collect(),
+            resolved
+                .into_iter()
+                .map(|(migration, _)| migration)
+                .collect(),
             &pair_versions,
         );
         return Ok(sqlx::migrate::Migrator {
@@ -509,9 +514,16 @@ pub async fn run_migrations_held(
         events.push((migration.version, Event::Single(migration)));
     }
     for pair in pair_migrations {
-        let version = pair.migration.split_once('_')
+        let version = pair
+            .migration
+            .split_once('_')
             .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-            .ok_or_else(|| AppError::persistence(format!("migrate: invalid pair migration version {}", pair.migration)))?;
+            .ok_or_else(|| {
+                AppError::persistence(format!(
+                    "migrate: invalid pair migration version {}",
+                    pair.migration
+                ))
+            })?;
         events.push((version, Event::Pair(pair)));
     }
     events.sort_by_key(|(version, _)| *version);
@@ -519,7 +531,9 @@ pub async fn run_migrations_held(
     let mut applied_pairs = Vec::new();
     for (version, event) in events {
         if !seen_versions.insert(version) {
-            return Err(AppError::persistence(format!("migrate: duplicate migration version {version} across SQLx and pair inventories")));
+            return Err(AppError::persistence(format!(
+                "migrate: duplicate migration version {version} across SQLx and pair inventories"
+            )));
         }
         match event {
             Event::Single(migration) => {
@@ -527,11 +541,18 @@ pub async fn run_migrations_held(
                     migrations: std::borrow::Cow::Owned(vec![migration]),
                     ..sqlx::migrate::Migrator::DEFAULT
                 };
-                one.run(&mut *conn).await
-                    .map_err(|error| AppError::persistence(format!("migrate: SQLx migration {version}: {error}")))?;
+                one.run(&mut *conn).await.map_err(|error| {
+                    AppError::persistence(format!("migrate: SQLx migration {version}: {error}"))
+                })?;
             }
             Event::Pair(pair) => {
-                let mut done = upgrade::upgrade_pairs_selected_held(conn, std::slice::from_ref(&pair), &all_pair_migrations, Some(pair_batch)).await?;
+                let mut done = upgrade::upgrade_pairs_selected_held(
+                    conn,
+                    std::slice::from_ref(&pair),
+                    &all_pair_migrations,
+                    Some(pair_batch),
+                )
+                .await?;
                 applied_pairs.append(&mut done);
             }
         }
@@ -618,5 +639,5 @@ mod mnc_016_pool_posture {
     }
 }
 
-pub use tenant_lifecycle::MySqlTenantLifecycleRepository;
 pub use elevationstore::MySqlElevationRepository;
+pub use tenant_lifecycle::MySqlTenantLifecycleRepository;

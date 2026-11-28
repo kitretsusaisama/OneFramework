@@ -694,8 +694,7 @@ mod tests {
         assert_eq!(group, "platform");
         assert_eq!(pkg, "keel-runtime-data-plane");
         assert_eq!(stage, "R6");
-        let (group, pkg, stage) =
-            plan("crates/kernel/runtime-core/control").expect("control");
+        let (group, pkg, stage) = plan("crates/kernel/runtime-core/control").expect("control");
         assert_eq!(group, "platform");
         assert_eq!(pkg, "keel-runtime-control");
         assert_eq!(stage, "R6");
@@ -711,7 +710,10 @@ mod tests {
             target("crates/data/postgres"),
             "adapters/keel-persistence-postgres"
         );
-        assert_eq!(target("crates/data/mysql"), "adapters/keel-persistence-mysql");
+        assert_eq!(
+            target("crates/data/mysql"),
+            "adapters/keel-persistence-mysql"
+        );
         assert_eq!(target("crates/data/models"), "platform/keel-entities");
         assert_eq!(
             target("crates/data/appointments"),

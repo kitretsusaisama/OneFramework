@@ -1011,7 +1011,8 @@ impl NotifyHub {
                         payload,
                     ),
                     &ctx.origin,
-                ).await
+                )
+                .await
             }
             None => self.deliver_payload(payload).await,
         };
@@ -1077,7 +1078,8 @@ impl NotifyHub {
                         payload,
                     ),
                     &ctx.origin,
-                ).await?;
+                )
+                .await?;
             }
             None => self.deliver_payload(payload).await?,
         }
@@ -2108,10 +2110,11 @@ mod tests {
             origin: &'a DeliveryOrigin,
         ) -> BoxFuture<'a, Result<(), AppError>> {
             Box::pin(async move {
-                self.enqueued
-                    .lock()
-                    .unwrap()
-                    .push((job_type.to_string(), delivery.clone(), *origin));
+                self.enqueued.lock().unwrap().push((
+                    job_type.to_string(),
+                    delivery.clone(),
+                    *origin,
+                ));
                 Ok(())
             })
         }

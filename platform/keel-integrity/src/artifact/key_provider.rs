@@ -23,11 +23,14 @@ pub struct ArtifactKeyContext {
 
 impl ArtifactKeyContext {
     pub fn validate(&self) -> Result<(), ArtifactCryptoError> {
-        let fields = [&self.tenant_id, &self.artifact_id, &self.release_id, &self.profile_id];
+        let fields = [
+            &self.tenant_id,
+            &self.artifact_id,
+            &self.release_id,
+            &self.profile_id,
+        ];
         if fields.iter().any(|value| {
-            value.is_empty()
-                || value.len() > 512
-                || value.chars().any(char::is_control)
+            value.is_empty() || value.len() > 512 || value.chars().any(char::is_control)
         }) {
             return Err(ArtifactCryptoError::InvalidFormat);
         }

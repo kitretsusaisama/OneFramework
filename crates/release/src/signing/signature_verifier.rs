@@ -18,7 +18,8 @@ impl SignatureVerifier {
         let Some(public_key) = provider.get_public_key(&signature.key_id) else {
             return false;
         };
-        if !public_key.algorithm.eq_ignore_ascii_case("ed25519") || public_key.key_bytes.len() != 32 {
+        if !public_key.algorithm.eq_ignore_ascii_case("ed25519") || public_key.key_bytes.len() != 32
+        {
             return false;
         }
         let Some(signature_bytes) = decode_hex(&signature.signature_hex) else {

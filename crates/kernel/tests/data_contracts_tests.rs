@@ -31,7 +31,10 @@ fn test_schema_definition_and_classification() {
         .with_primary_key(vec!["id".to_string()]);
 
     assert_eq!(schema.version.to_string(), "v1.0.0");
-    assert_eq!(schema.highest_classification(), DataClassification::Restricted);
+    assert_eq!(
+        schema.highest_classification(),
+        DataClassification::Restricted
+    );
     assert_eq!(schema.field("account_name").unwrap().nullable, false);
 }
 

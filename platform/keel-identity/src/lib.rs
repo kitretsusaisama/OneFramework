@@ -2,12 +2,13 @@
 //! Identity model (11-SPEC §3): `Principal ≠ Actor ≠ Membership ≠ Credential ≠ Session`.
 //! No `user_id == principal_id == actor_id` shortcuts.
 
-pub mod store;
 pub mod authorization;
+pub mod store;
 
 pub use authorization::{
-    AuthorizationGrantStore, AuthorizationRevisionReader, AuthorizationRole, DirectCapabilityGrant, EffectiveAuthorization,
-    InMemoryAuthorizationGrantStore, MembershipRoleAssignment, RoleCapabilityGrant,
+    AuthorizationGrantStore, AuthorizationRevisionReader, AuthorizationRole, DirectCapabilityGrant,
+    EffectiveAuthorization, InMemoryAuthorizationGrantStore, MembershipRoleAssignment,
+    RoleCapabilityGrant,
 };
 
 pub use store::{

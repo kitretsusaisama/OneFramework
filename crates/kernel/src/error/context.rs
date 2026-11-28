@@ -178,7 +178,10 @@ impl AppError {
             category: self.category,
             severity: self.severity,
             retryability: self.retryability,
-            message: self.public_message.clone().unwrap_or_else(|| safe_message(self.category).to_string()),
+            message: self
+                .public_message
+                .clone()
+                .unwrap_or_else(|| safe_message(self.category).to_string()),
             correlation_id: self.correlation_id,
         }
     }
@@ -217,14 +220,18 @@ fn safe_message(category: ErrorCategory) -> &'static str {
 
 impl Serialize for AppError {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where S: serde::Serializer {
+    where
+        S: serde::Serializer,
+    {
         self.to_public().serialize(serializer)
     }
 }
 
 impl<'de> Deserialize<'de> for AppError {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where D: serde::Deserializer<'de> {
+    where
+        D: serde::Deserializer<'de>,
+    {
         let public = PublicError::deserialize(deserializer)?;
         // A wire-provided message is data from an untrusted boundary, not
         // evidence that the wording was approved by this process. Preserve the
@@ -242,7 +249,6 @@ impl<'de> Deserialize<'de> for AppError {
         })
     }
 }
-
 
 #[cfg(test)]
 mod tests {

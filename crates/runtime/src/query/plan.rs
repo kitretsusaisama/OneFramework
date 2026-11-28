@@ -54,37 +54,73 @@ impl LogicalPlan {
     fn explain_indent(&self, indent: usize) -> String {
         let pad = "  ".repeat(indent);
         match self {
-            Self::Scan { dataset_id, source_id, projections, filters, tenant_id } => {
-                let tenant_str = tenant_id.map(|t| t.to_string()).unwrap_or_else(|| "GLOBAL".to_string());
+            Self::Scan {
+                dataset_id,
+                source_id,
+                projections,
+                filters,
+                tenant_id,
+            } => {
+                let tenant_str = tenant_id
+                    .map(|t| t.to_string())
+                    .unwrap_or_else(|| "GLOBAL".to_string());
                 format!(
                     "{}Scan: dataset={} source={} tenant={} proj={:?} filters_count={}\n",
-                    pad, dataset_id, source_id, tenant_str, projections, filters.len()
+                    pad,
+                    dataset_id,
+                    source_id,
+                    tenant_str,
+                    projections,
+                    filters.len()
                 )
             }
             Self::Filter { input, condition } => {
                 format!(
                     "{}Filter: {} {:?}\n{}",
-                    pad, condition.field, condition.op, input.explain_indent(indent + 1)
+                    pad,
+                    condition.field,
+                    condition.op,
+                    input.explain_indent(indent + 1)
                 )
             }
             Self::Project { input, projections } => {
                 format!(
                     "{}Project: cols={:?}\n{}",
-                    pad, projections, input.explain_indent(indent + 1)
+                    pad,
+                    projections,
+                    input.explain_indent(indent + 1)
                 )
             }
-            Self::Join { left, right, left_key, right_key, join_type } => {
+            Self::Join {
+                left,
+                right,
+                left_key,
+                right_key,
+                join_type,
+            } => {
                 format!(
                     "{}Join: {:?} on {} = {}\n{}Left:\n{}{}Right:\n{}",
-                    pad, join_type, left_key, right_key,
-                    pad, left.explain_indent(indent + 1),
-                    pad, right.explain_indent(indent + 1)
+                    pad,
+                    join_type,
+                    left_key,
+                    right_key,
+                    pad,
+                    left.explain_indent(indent + 1),
+                    pad,
+                    right.explain_indent(indent + 1)
                 )
             }
-            Self::Limit { input, limit, offset } => {
+            Self::Limit {
+                input,
+                limit,
+                offset,
+            } => {
                 format!(
                     "{}Limit: count={} offset={}\n{}",
-                    pad, limit, offset, input.explain_indent(indent + 1)
+                    pad,
+                    limit,
+                    offset,
+                    input.explain_indent(indent + 1)
                 )
             }
         }
@@ -128,9 +164,9 @@ impl QueryValidator {
                 }
                 Ok(())
             }
-            LogicalPlan::Filter { input, .. } | LogicalPlan::Project { input, .. } | LogicalPlan::Limit { input, .. } => {
-                Self::validate(input, ctx)
-            }
+            LogicalPlan::Filter { input, .. }
+            | LogicalPlan::Project { input, .. }
+            | LogicalPlan::Limit { input, .. } => Self::validate(input, ctx),
             LogicalPlan::Join { left, right, .. } => {
                 Self::validate(left, ctx)?;
                 Self::validate(right, ctx)

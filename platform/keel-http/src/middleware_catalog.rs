@@ -125,16 +125,24 @@ pub async fn chain_middleware(
         match mw {
             BuiltinMw::Throttle { group } => {
                 let cfg = rt.throttle.get(group).cloned().unwrap_or_default();
-                let peer = req.extensions().get::<axum::extract::ConnectInfo<std::net::SocketAddr>>().map(|value| value.0.ip());
-                let key = format!("{group}|{}", client_key_with_peer(req.headers(), &rt.trusted_proxies, peer));
-                let allowed = match rt.rate_limit_store
+                let peer = req
+                    .extensions()
+                    .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+                    .map(|value| value.0.ip());
+                let key = format!(
+                    "{group}|{}",
+                    client_key_with_peer(req.headers(), &rt.trusted_proxies, peer)
+                );
+                let allowed = match rt
+                    .rate_limit_store
                     .take(&key, cfg.capacity, cfg.refill_per_sec)
                     .await
                 {
                     Ok(allowed) => allowed,
                     Err(error) => {
                         tracing::error!(error = %error, throttle_group = %group, "named throttle backend failed");
-                        let unavailable = AppError::persistence("rate-limit service is temporarily unavailable");
+                        let unavailable =
+                            AppError::persistence("rate-limit service is temporarily unavailable");
                         let mut response = error_response(&unavailable).into_response();
                         *response.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
                         return response;
@@ -297,7 +305,9 @@ mod tests {
                 .iter()
                 .map(|(g, c)| (g.to_string(), c.clone()))
                 .collect(),
-            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(crate::middleware::RateLimitConfig::default())),
+            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(
+                crate::middleware::RateLimitConfig::default(),
+            )),
             trusted_proxies: crate::middleware::TrustedProxies::default(),
             signed_urls: None,
         })
@@ -314,7 +324,9 @@ mod tests {
             require_verified_email: false,
             confirm_timeout_secs: 900,
             throttle: BTreeMap::new(),
-            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(crate::middleware::RateLimitConfig::default())),
+            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(
+                crate::middleware::RateLimitConfig::default(),
+            )),
             trusted_proxies: crate::middleware::TrustedProxies::default(),
             signed_urls: Some(port),
         })
@@ -384,7 +396,9 @@ mod tests {
             require_verified_email: true,
             confirm_timeout_secs: 900,
             throttle: BTreeMap::new(),
-            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(crate::middleware::RateLimitConfig::default())),
+            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(
+                crate::middleware::RateLimitConfig::default(),
+            )),
             trusted_proxies: crate::middleware::TrustedProxies::default(),
             signed_urls: None,
         });
@@ -401,7 +415,9 @@ mod tests {
             require_verified_email: true,
             confirm_timeout_secs: 900,
             throttle: BTreeMap::new(),
-            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(crate::middleware::RateLimitConfig::default())),
+            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(
+                crate::middleware::RateLimitConfig::default(),
+            )),
             trusted_proxies: crate::middleware::TrustedProxies::default(),
             signed_urls: None,
         });
@@ -418,7 +434,9 @@ mod tests {
             require_verified_email: false,
             confirm_timeout_secs: 900,
             throttle: BTreeMap::new(),
-            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(crate::middleware::RateLimitConfig::default())),
+            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(
+                crate::middleware::RateLimitConfig::default(),
+            )),
             trusted_proxies: crate::middleware::TrustedProxies::default(),
             signed_urls: None,
         });
@@ -440,7 +458,9 @@ mod tests {
             require_verified_email: false,
             confirm_timeout_secs: 900,
             throttle: BTreeMap::new(),
-            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(crate::middleware::RateLimitConfig::default())),
+            rate_limit_store: Arc::new(crate::middleware::InMemoryRateLimitStore::new(
+                crate::middleware::RateLimitConfig::default(),
+            )),
             trusted_proxies: crate::middleware::TrustedProxies::default(),
             signed_urls: None,
         });

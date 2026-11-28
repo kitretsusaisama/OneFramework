@@ -21,13 +21,13 @@ use crate::secure_artifact::KF23_HPKE_INFO;
 
 pub use keel_contracts::key_agent::{
     validate_hpke_key_lifecycle_command, ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit,
-    ArtifactKeyAgentGrantRegistrar, ArtifactKeyAgentReplayLedger, ArtifactReleaseCapabilityClaimsV1,
-    HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation, HpkeKeyLifecycleReceipt,
-    KeyAgentAuditEvent, KeyAgentAuditOutcome, KeyAgentPeerIdentityResolver, KeyAgentPeerScope,
-    KeyAgentServiceError, ResolvedKeyAgentPeerIdentity, KF23_KEY_AGENT_AUDIENCE,
-    KF23_KEY_AGENT_CAPABILITY_SCHEMA, KF23_KEY_AGENT_HPKE_SUITE,
+    ArtifactKeyAgentGrantRegistrar, ArtifactKeyAgentReplayLedger,
+    ArtifactReleaseCapabilityClaimsV1, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
+    HpkeKeyLifecycleReceipt, KeyAgentAuditEvent, KeyAgentAuditOutcome,
+    KeyAgentPeerIdentityResolver, KeyAgentPeerScope, KeyAgentServiceError,
+    ResolvedKeyAgentPeerIdentity, KF23_KEY_AGENT_AUDIENCE, KF23_KEY_AGENT_CAPABILITY_SCHEMA,
+    KF23_KEY_AGENT_HPKE_SUITE,
 };
-
 
 pub const KF23_KEY_AGENT_SIGNATURE_ROLE: &str = "artifact-key-release";
 pub const KF23_KEY_AGENT_REQUEST_SCHEMA: &str = "kelson.kf23.hpke-open.request.v1";
@@ -118,13 +118,15 @@ pub fn sign_artifact_release_capability_v1(
         || claims.issued_at_unix_seconds > now_unix_seconds.saturating_add(5)
         || claims.expires_at_unix_seconds <= now_unix_seconds
         || claims.expires_at_unix_seconds <= claims.issued_at_unix_seconds
-        || claims.expires_at_unix_seconds.saturating_sub(claims.issued_at_unix_seconds)
+        || claims
+            .expires_at_unix_seconds
+            .saturating_sub(claims.issued_at_unix_seconds)
             > MAX_GRANT_TTL_SECONDS
     {
         return Err(KeyAgentServiceError::BindingRejected);
     }
-    let claims_bytes = serde_json::to_vec(&claims)
-        .map_err(|_| KeyAgentServiceError::CapabilityRejected)?;
+    let claims_bytes =
+        serde_json::to_vec(&claims).map_err(|_| KeyAgentServiceError::CapabilityRejected)?;
     let signed = SignedArtifactReleaseCapabilityV1 {
         schema: KF23_KEY_AGENT_CAPABILITY_SCHEMA.into(),
         claims,
@@ -209,13 +211,10 @@ pub async fn register_and_sign_artifact_release_capability_v1(
 ) -> Result<Vec<u8>, KeyAgentServiceError> {
     // Validate caller input before it can create a durable reservation. This
     // signature is intentionally discarded and is never exposed pre-commit.
-    let _ = sign_artifact_release_capability_v1(
-        claims.clone(), key_id, signing_key, now_unix_seconds,
-    )?;
+    let _ =
+        sign_artifact_release_capability_v1(claims.clone(), key_id, signing_key, now_unix_seconds)?;
     let registered_claims = registrar.register_issued_grant(&claims).await?;
-    sign_artifact_release_capability_v1(
-        registered_claims, key_id, signing_key, now_unix_seconds,
-    )
+    sign_artifact_release_capability_v1(registered_claims, key_id, signing_key, now_unix_seconds)
 }
 
 /// Protected RFC 9180 implementation. The recipient private key must remain
@@ -296,7 +295,9 @@ impl ArtifactKeyAgentService {
         {
             return Err(KeyAgentServiceError::ConfigurationInvalid);
         }
-        let mut current = self.trust_root.write()
+        let mut current = self
+            .trust_root
+            .write()
             .map_err(|_| KeyAgentServiceError::ConfigurationInvalid)?;
         if !current.permits_successor(&candidate, KF23_KEY_AGENT_SIGNATURE_ROLE) {
             return Err(KeyAgentServiceError::ConfigurationInvalid);
@@ -309,7 +310,8 @@ impl ArtifactKeyAgentService {
     /// Report the currently installed trust-root generation for readiness and
     /// control-plane reconciliation. A poisoned lock is a service failure.
     pub fn trust_root_epoch(&self) -> Result<u64, KeyAgentServiceError> {
-        self.trust_root.read()
+        self.trust_root
+            .read()
             .map(|root| root.epoch())
             .map_err(|_| KeyAgentServiceError::ConfigurationInvalid)
     }
@@ -328,7 +330,8 @@ impl ArtifactKeyAgentService {
                 .duration_since(UNIX_EPOCH)
                 .map_err(|_| KeyAgentServiceError::ClockUnavailable)?
                 .as_secs();
-            self.open_json_at(peer, correlation_grant_id, body, now).await
+            self.open_json_at(peer, correlation_grant_id, body, now)
+                .await
         })
     }
 
@@ -344,7 +347,8 @@ impl ArtifactKeyAgentService {
         }
         let request: KeyAgentOpenRequestV1 =
             serde_json::from_slice(body).map_err(|_| KeyAgentServiceError::MalformedRequest)?;
-        if serde_json::to_vec(&request).map_err(|_| KeyAgentServiceError::MalformedRequest)? != body {
+        if serde_json::to_vec(&request).map_err(|_| KeyAgentServiceError::MalformedRequest)? != body
+        {
             return Err(KeyAgentServiceError::MalformedRequest);
         }
         if !valid_identifier(correlation_grant_id, 256)
@@ -372,10 +376,8 @@ impl ArtifactKeyAgentService {
             return Err(KeyAgentServiceError::MalformedRequest);
         }
 
-        let capability_bytes = decode_b64_bounded(
-            &request.signed_capability_b64,
-            MAX_CAPABILITY_BYTES,
-        )?;
+        let capability_bytes =
+            decode_b64_bounded(&request.signed_capability_b64, MAX_CAPABILITY_BYTES)?;
         let signed = self.verify_capability(&capability_bytes)?;
         let claims = signed.claims;
         self.validate_claims(&claims, &request, peer, now)?;
@@ -440,7 +442,8 @@ impl ArtifactKeyAgentService {
 
         // Do not release a key if the outcome cannot be committed. Dropping
         // `dek` zeroizes it on this path.
-        if let Err(error) = self.audit
+        if let Err(error) = self
+            .audit
             .record_success_if_current(
                 &claims,
                 audit_event(KeyAgentAuditOutcome::DecryptionSucceeded, &claims),
@@ -451,10 +454,13 @@ impl ArtifactKeyAgentService {
             // have changed after one-time consumption but before release. The
             // adapter's terminal check rejects success; record a rejected
             // terminal outcome independently and always withhold the DEK.
-            let _ = self.audit.record(audit_event(
-                KeyAgentAuditOutcome::DecryptionRejected,
-                &claims,
-            )).await;
+            let _ = self
+                .audit
+                .record(audit_event(
+                    KeyAgentAuditOutcome::DecryptionRejected,
+                    &claims,
+                ))
+                .await;
             return Err(error);
         }
         Ok(KeyAgentOpenResult(dek))
@@ -469,20 +475,20 @@ impl ArtifactKeyAgentService {
         }
         let signed: SignedArtifactReleaseCapabilityV1 = serde_json::from_slice(capability_bytes)
             .map_err(|_| KeyAgentServiceError::CapabilityRejected)?;
-        if serde_json::to_vec(&signed)
-            .map_err(|_| KeyAgentServiceError::CapabilityRejected)?
+        if serde_json::to_vec(&signed).map_err(|_| KeyAgentServiceError::CapabilityRejected)?
             != capability_bytes
             || signed.schema != KF23_KEY_AGENT_CAPABILITY_SCHEMA
             || signed.claims.schema != KF23_KEY_AGENT_CAPABILITY_SCHEMA
         {
             return Err(KeyAgentServiceError::CapabilityRejected);
         }
-        let trust_root = self.trust_root.read()
+        let trust_root = self
+            .trust_root
+            .read()
             .map_err(|_| KeyAgentServiceError::ConfigurationInvalid)?;
-        if !trust_root.is_authorized_for_role(
-            KF23_KEY_AGENT_SIGNATURE_ROLE,
-            &signed.signature.key_id,
-        ) {
+        if !trust_root
+            .is_authorized_for_role(KF23_KEY_AGENT_SIGNATURE_ROLE, &signed.signature.key_id)
+        {
             return Err(KeyAgentServiceError::CapabilityRejected);
         }
         let canonical_claims = serde_json::to_vec(&signed.claims)
@@ -577,10 +583,7 @@ fn decode_b64_bounded(value: &str, max: usize) -> Result<Vec<u8>, KeyAgentServic
     let decoded = BASE64_STANDARD
         .decode(value)
         .map_err(|_| KeyAgentServiceError::MalformedRequest)?;
-    if decoded.is_empty()
-        || decoded.len() > max
-        || BASE64_STANDARD.encode(&decoded) != value
-    {
+    if decoded.is_empty() || decoded.len() > max || BASE64_STANDARD.encode(&decoded) != value {
         return Err(KeyAgentServiceError::MalformedRequest);
     }
     Ok(decoded)
@@ -646,10 +649,10 @@ fn calculate_envelope_digest(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use keel_integrity::signature::SigningKey;
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Mutex;
-    use keel_integrity::signature::SigningKey;
 
     fn fixture_root(key: &SigningKey) -> String {
         format!(
@@ -719,7 +722,8 @@ mod tests {
             ciphertext: &'a [u8],
             info: &'a [u8],
             _aad: &'a [u8],
-        ) -> BoxFuture<'a, Result<Zeroizing<[u8; KF23_KEY_AGENT_DEK_BYTES]>, KeyAgentServiceError>> {
+        ) -> BoxFuture<'a, Result<Zeroizing<[u8; KF23_KEY_AGENT_DEK_BYTES]>, KeyAgentServiceError>>
+        {
             Box::pin(async move {
                 if authority_key != "authority-1"
                     || node_id != "node-1"
@@ -760,7 +764,10 @@ mod tests {
                 self.audit_events
                     .lock()
                     .expect("test audit lock")
-                    .push(audit_event(KeyAgentAuditOutcome::AuthorizationConsumed, claims));
+                    .push(audit_event(
+                        KeyAgentAuditOutcome::AuthorizationConsumed,
+                        claims,
+                    ));
                 Ok(())
             })
         }
@@ -828,25 +835,35 @@ mod tests {
     ) {
         let key = SigningKey::from_seed(&[7u8; 32]).expect("fixture signing key");
         let root = fixture_root(&key);
-        let provider = Arc::new(MockProvider { calls: AtomicUsize::new(0) });
+        let provider = Arc::new(MockProvider {
+            calls: AtomicUsize::new(0),
+        });
         let audit_events = Arc::new(Mutex::new(Vec::new()));
         let ledger = Arc::new(MockLedger {
             used: Mutex::new(HashSet::new()),
             calls: AtomicUsize::new(0),
             audit_events: audit_events.clone(),
         });
-        let audit = Arc::new(MockAudit { events: audit_events.clone() });
+        let audit = Arc::new(MockAudit {
+            events: audit_events.clone(),
+        });
         let service = ArtifactKeyAgentService::new(
             "kelson-release-authority".into(),
             &root,
             provider.clone(),
             ledger.clone(),
             audit.clone(),
-        ).expect("service configuration");
+        )
+        .expect("service configuration");
         let peer = AuthenticatedKeyAgentPeer::from_verified_mtls(
             "b".repeat(64),
-            ResolvedKeyAgentPeerIdentity { authority_key: "authority-1".into(), node_id: "node-1".into(), host_identity_sha256: "a".repeat(64) },
-        ).expect("verified peer");
+            ResolvedKeyAgentPeerIdentity {
+                authority_key: "authority-1".into(),
+                node_id: "node-1".into(),
+                host_identity_sha256: "a".repeat(64),
+            },
+        )
+        .expect("verified peer");
 
         let aad = b"KELSON-KELSA-TEST-AAD";
         let aad_sha256 = sha256_hex(aad);
@@ -864,12 +881,9 @@ mod tests {
         claims.expires_at_unix_seconds = now + 120;
         claims.envelope_sha256 = envelope_sha256.clone();
         claims.aad_sha256 = aad_sha256;
-        let capability_bytes = sign_artifact_release_capability_v1(
-            claims,
-            "release-key",
-            &key,
-            now,
-        ).expect("signed capability encode");
+        let capability_bytes =
+            sign_artifact_release_capability_v1(claims, "release-key", &key, now)
+                .expect("signed capability encode");
         let request = KeyAgentOpenRequestV1 {
             schema: KF23_KEY_AGENT_REQUEST_SCHEMA.into(),
             hpke_suite: KF23_KEY_AGENT_HPKE_SUITE.into(),
@@ -904,14 +918,19 @@ mod tests {
     async fn valid_capability_consumes_once_opens_hpke_and_audits_before_return() {
         let now = 1_800_000_000;
         let (service, peer, body, provider, ledger, audit) = service_and_body(now);
-        let result = service.open_json_at(&peer, "grant-0001", &body, now)
-            .await.expect("first key release");
+        let result = service
+            .open_json_at(&peer, "grant-0001", &body, now)
+            .await
+            .expect("first key release");
         assert_eq!(result.as_bytes(), &[42; KF23_KEY_AGENT_DEK_BYTES]);
         assert_eq!(provider.calls.load(Ordering::SeqCst), 1);
         assert_eq!(ledger.calls.load(Ordering::SeqCst), 1);
         let events = audit.events.lock().expect("audit events");
         assert_eq!(events.len(), 2);
-        assert_eq!(events[0].outcome, KeyAgentAuditOutcome::AuthorizationConsumed);
+        assert_eq!(
+            events[0].outcome,
+            KeyAgentAuditOutcome::AuthorizationConsumed
+        );
         assert_eq!(events[1].outcome, KeyAgentAuditOutcome::DecryptionSucceeded);
         assert_eq!(events[0].grant_id, "grant-0001");
 
@@ -929,9 +948,17 @@ mod tests {
         let (service, _peer, body, provider, ledger, _audit) = service_and_body(now);
         let wrong_peer = AuthenticatedKeyAgentPeer::from_verified_mtls(
             "f".repeat(64),
-            ResolvedKeyAgentPeerIdentity { authority_key: "authority-1".into(), node_id: "node-1".into(), host_identity_sha256: "a".repeat(64) },
-        ).expect("valid but mismatched peer");
-        let error = match service.open_json_at(&wrong_peer, "grant-0001", &body, now).await {
+            ResolvedKeyAgentPeerIdentity {
+                authority_key: "authority-1".into(),
+                node_id: "node-1".into(),
+                host_identity_sha256: "a".repeat(64),
+            },
+        )
+        .expect("valid but mismatched peer");
+        let error = match service
+            .open_json_at(&wrong_peer, "grant-0001", &body, now)
+            .await
+        {
             Err(error) => error,
             Ok(_) => panic!("certificate mismatch must fail"),
         };
@@ -947,7 +974,10 @@ mod tests {
         let mut request: KeyAgentOpenRequestV1 = serde_json::from_slice(&body).unwrap();
         request.aad_b64 = BASE64_STANDARD.encode(b"different AAD");
         let tampered_body = serde_json::to_vec(&request).unwrap();
-        let error = match service.open_json_at(&peer, "grant-0001", &tampered_body, now).await {
+        let error = match service
+            .open_json_at(&peer, "grant-0001", &tampered_body, now)
+            .await
+        {
             Err(error) => error,
             Ok(_) => panic!("AAD tampering must fail"),
         };
@@ -961,42 +991,63 @@ mod tests {
         let now = 1_800_000_000;
         let key = SigningKey::from_seed(&[7u8; 32]).expect("fixture signing key");
         let root = fixture_root(&key);
-        let provider = Arc::new(MockProvider { calls: AtomicUsize::new(0) });
+        let provider = Arc::new(MockProvider {
+            calls: AtomicUsize::new(0),
+        });
         let audit_events = Arc::new(Mutex::new(Vec::new()));
         let ledger = Arc::new(MockLedger {
             used: Mutex::new(HashSet::new()),
             calls: AtomicUsize::new(0),
             audit_events: audit_events.clone(),
         });
-        let audit = Arc::new(FailOnFirstAuditRecord { records: AtomicUsize::new(0) });
+        let audit = Arc::new(FailOnFirstAuditRecord {
+            records: AtomicUsize::new(0),
+        });
         let service = ArtifactKeyAgentService::new(
             "kelson-release-authority".into(),
             &root,
             provider.clone(),
             ledger,
             audit,
-        ).expect("service configuration");
+        )
+        .expect("service configuration");
         let (_fixture_service, peer, body, _provider, _ledger, _audit) = service_and_body(now);
         let result = service.open_json_at(&peer, "grant-0001", &body, now).await;
-        assert!(matches!(result, Err(KeyAgentServiceError::AuditUnavailable)));
+        assert!(matches!(
+            result,
+            Err(KeyAgentServiceError::AuditUnavailable)
+        ));
         assert_eq!(provider.calls.load(Ordering::SeqCst), 1);
         let events = audit_events.lock().expect("atomic authorization audit");
         assert_eq!(events.len(), 1);
-        assert_eq!(events[0].outcome, KeyAgentAuditOutcome::AuthorizationConsumed);
+        assert_eq!(
+            events[0].outcome,
+            KeyAgentAuditOutcome::AuthorizationConsumed
+        );
     }
 
     #[test]
     fn trust_root_reload_requires_monotonic_overlap_then_explicit_revocation() {
         let old_key = SigningKey::from_seed(&[7u8; 32]).expect("old key");
         let new_key = SigningKey::from_seed(&[8u8; 32]).expect("new key");
-        let old_root = fixture_root(&old_key).replace("mode = \"enforce\"", "mode = \"enforce\"\nepoch = 4");
-        let provider = Arc::new(MockProvider { calls: AtomicUsize::new(0) });
+        let old_root =
+            fixture_root(&old_key).replace("mode = \"enforce\"", "mode = \"enforce\"\nepoch = 4");
+        let provider = Arc::new(MockProvider {
+            calls: AtomicUsize::new(0),
+        });
         let events = Arc::new(Mutex::new(Vec::new()));
         let service = ArtifactKeyAgentService::new(
-            "kelson-release-authority".into(), &old_root, provider,
-            Arc::new(MockLedger { used: Mutex::new(HashSet::new()), calls: AtomicUsize::new(0), audit_events: events.clone() }),
+            "kelson-release-authority".into(),
+            &old_root,
+            provider,
+            Arc::new(MockLedger {
+                used: Mutex::new(HashSet::new()),
+                calls: AtomicUsize::new(0),
+                audit_events: events.clone(),
+            }),
             Arc::new(MockAudit { events }),
-        ).expect("initial service");
+        )
+        .expect("initial service");
         assert_eq!(service.trust_root_epoch().unwrap(), 4);
 
         let old_public = old_key.public_key_hex();
@@ -1006,7 +1057,10 @@ mod tests {
         );
         assert_eq!(service.reload_trust_root(&overlap).unwrap(), 5);
         assert_eq!(service.trust_root_epoch().unwrap(), 5);
-        assert!(service.reload_trust_root(&old_root).is_err(), "rollback is rejected");
+        assert!(
+            service.reload_trust_root(&old_root).is_err(),
+            "rollback is rejected"
+        );
 
         let revoked = format!(
             "[policy]\nmode=\"enforce\"\nepoch=6\nrevoked_keys=[\"release-key\"]\n\n[roles]\nartifact-key-release=[\"release-key-next\"]\n\n[[key]]\nid=\"release-key\"\npublic_key=\"{old_public}\"\n\n[[key]]\nid=\"release-key-next\"\npublic_key=\"{new_public}\"\n"
@@ -1015,14 +1069,19 @@ mod tests {
         let reintroduced = format!(
             "[policy]\nmode=\"enforce\"\nepoch=7\n\n[roles]\nartifact-key-release=[\"release-key-next\"]\n\n[[key]]\nid=\"release-key-next\"\npublic_key=\"{new_public}\"\n"
         );
-        assert!(service.reload_trust_root(&reintroduced).is_err(), "revocation is irreversible");
+        assert!(
+            service.reload_trust_root(&reintroduced).is_err(),
+            "revocation is irreversible"
+        );
     }
 
     #[test]
     fn enforcing_role_must_reference_an_active_trusted_key() {
         let key = SigningKey::from_seed(&[7u8; 32]).expect("fixture signing key");
-        let root = fixture_root(&key)
-            .replace("mode = \"enforce\"", "mode = \"enforce\"\nrevoked_keys = [\"release-key\"]");
+        let root = fixture_root(&key).replace(
+            "mode = \"enforce\"",
+            "mode = \"enforce\"\nrevoked_keys = [\"release-key\"]",
+        );
         let trust = TrustRoot::from_toml(&root).expect("trust root parses");
         assert!(trust.has_role(KF23_KEY_AGENT_SIGNATURE_ROLE));
         assert!(!trust.has_usable_key_for_role(KF23_KEY_AGENT_SIGNATURE_ROLE));
@@ -1047,10 +1106,34 @@ mod tests {
 
     #[test]
     fn envelope_digest_binds_recipient_enc_ciphertext_and_aad() {
-        let digest = calculate_envelope_digest("recipient", &"a".repeat(64), &[1; 32], &[2; 48], &"b".repeat(64));
+        let digest = calculate_envelope_digest(
+            "recipient",
+            &"a".repeat(64),
+            &[1; 32],
+            &[2; 48],
+            &"b".repeat(64),
+        );
         assert_eq!(digest.len(), 64);
-        assert_ne!(digest, calculate_envelope_digest("recipient", &"a".repeat(64), &[1; 32], &[3; 48], &"b".repeat(64)));
-        assert_ne!(digest, calculate_envelope_digest("recipient", &"a".repeat(64), &[1; 32], &[2; 48], &"c".repeat(64)));
+        assert_ne!(
+            digest,
+            calculate_envelope_digest(
+                "recipient",
+                &"a".repeat(64),
+                &[1; 32],
+                &[3; 48],
+                &"b".repeat(64)
+            )
+        );
+        assert_ne!(
+            digest,
+            calculate_envelope_digest(
+                "recipient",
+                &"a".repeat(64),
+                &[1; 32],
+                &[2; 48],
+                &"c".repeat(64)
+            )
+        );
     }
 
     #[test]

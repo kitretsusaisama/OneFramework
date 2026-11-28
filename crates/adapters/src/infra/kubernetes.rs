@@ -22,7 +22,10 @@ impl KubernetesAdapter {
     pub fn new(namespace: impl Into<String>) -> Self {
         let profile = ProviderCapabilityProfile {
             provider_id: ProviderId::kubernetes(),
-            supported_architectures: vec![HardwareArchitecture::X86_64, HardwareArchitecture::Aarch64],
+            supported_architectures: vec![
+                HardwareArchitecture::X86_64,
+                HardwareArchitecture::Aarch64,
+            ],
             supported_compute_kinds: vec![ComputeKind::Container, ComputeKind::WasmModule],
             supported_operations: vec![
                 "provision".to_string(),
@@ -52,7 +55,9 @@ impl InfrastructureAdapter for KubernetesAdapter {
         &self.profile
     }
 
-    fn discover_resources(&self) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
+    fn discover_resources(
+        &self,
+    ) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
         let lock = self.resources.read().unwrap();
         Ok(lock.values().cloned().collect())
     }
@@ -75,7 +80,10 @@ impl InfrastructureAdapter for KubernetesAdapter {
         Ok(())
     }
 
-    fn provision(&self, spec: &InfrastructureResourceSpec) -> Result<ProvisioningReceipt, InfrastructureError> {
+    fn provision(
+        &self,
+        spec: &InfrastructureResourceSpec,
+    ) -> Result<ProvisioningReceipt, InfrastructureError> {
         self.validate_spec(spec)?;
 
         let mut lock = self.resources.write().unwrap();
@@ -93,7 +101,10 @@ impl InfrastructureAdapter for KubernetesAdapter {
             resource_id: spec.resource_id.clone(),
             provider_native_id: format!("k8s:{}:pod-{}", self.namespace, spec.resource_id),
             provisioned_at_epoch_ms: 1700000000,
-            endpoint: Some(format!("http://{}.{}.svc.cluster.local", spec.resource_id, self.namespace)),
+            endpoint: Some(format!(
+                "http://{}.{}.svc.cluster.local",
+                spec.resource_id, self.namespace
+            )),
         })
     }
 

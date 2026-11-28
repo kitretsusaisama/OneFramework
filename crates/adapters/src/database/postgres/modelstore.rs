@@ -563,7 +563,11 @@ fn write_rows(
 }
 
 fn rls_tenant(model: &ModelDef, tenant: Option<TenantId>) -> Option<TenantId> {
-    if model.tenant_scoped { tenant } else { None }
+    if model.tenant_scoped {
+        tenant
+    } else {
+        None
+    }
 }
 
 fn map_rows(rows: Vec<PgRow>, model: &ModelDef) -> Result<Vec<Record>, AppError> {
@@ -586,10 +590,16 @@ pub struct PgModelTransaction {
 
 impl PgModelTransaction {
     fn transaction(&mut self) -> Result<&mut sqlx::Transaction<'static, sqlx::Postgres>, AppError> {
-        self.tx.as_mut().ok_or_else(|| pg("model transaction is already completed"))
+        self.tx
+            .as_mut()
+            .ok_or_else(|| pg("model transaction is already completed"))
     }
 
-    fn validate_tenant(&self, model: &ModelDef, requested: Option<TenantId>) -> Result<(), AppError> {
+    fn validate_tenant(
+        &self,
+        model: &ModelDef,
+        requested: Option<TenantId>,
+    ) -> Result<(), AppError> {
         if model.tenant_scoped && requested != self.tenant {
             return Err(AppError::validation(
                 "model transaction tenant does not match the model operation tenant",
@@ -612,7 +622,9 @@ impl PgModelTransaction {
         if let Some(cached) = self.identity_map.get(&identity_key) {
             if model.soft_deletes
                 && !include_deleted
-                && cached.get("deleted_at").is_some_and(|value| !value.is_null())
+                && cached
+                    .get("deleted_at")
+                    .is_some_and(|value| !value.is_null())
             {
                 return Ok(None);
             }
@@ -646,7 +658,7 @@ impl PgModelTransaction {
             None => {
                 self.identity_map.remove(&identity_key);
                 Ok(None)
-            },
+            }
         }
     }
 
@@ -665,15 +677,13 @@ impl PgModelTransaction {
         if changes.is_empty() {
             return self.find_for_update(model, id, tenant, false).await;
         }
-        if model.version_column.is_none()
-            && !self.locked_rows.contains(&(model.table.clone(), id))
+        if model.version_column.is_none() && !self.locked_rows.contains(&(model.table.clone(), id))
         {
             return Err(AppError::validation(
                 "unversioned update requires find_for_update in this transaction",
             ));
         }
-        let mut update = Update::table(ident(&model.table)?)
-            .where_eq(ident("id")?, Bind::Uuid(id));
+        let mut update = Update::table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
         if model.tenant_scoped {
             match tenant {
                 Some(value) => update = update.tenant_scope(ident("tenant_id")?, value),
@@ -696,9 +706,9 @@ impl PgModelTransaction {
             let expected = expected_version.ok_or_else(|| {
                 AppError::validation("versioned update requires expected_version")
             })?;
-            let next = expected.checked_add(1).ok_or_else(|| {
-                AppError::validation("version counter overflow")
-            })?;
+            let next = expected
+                .checked_add(1)
+                .ok_or_else(|| AppError::validation("version counter overflow"))?;
             update = update
                 .where_eq(ident(version_column)?, Bind::Int(expected))
                 .set(ident(version_column)?, Bind::Int(next));
@@ -716,9 +726,13 @@ impl PgModelTransaction {
             .map_err(write_error)?;
         let record = row.map(|row| row_to_record(&row, model)).transpose()?;
         if let Some(record) = &record {
-            self.identity_map.insert((model.name.clone(), model.table.clone(), id), record.clone());
+            self.identity_map.insert(
+                (model.name.clone(), model.table.clone(), id),
+                record.clone(),
+            );
         } else {
-            self.identity_map.remove(&(model.name.clone(), model.table.clone(), id));
+            self.identity_map
+                .remove(&(model.name.clone(), model.table.clone(), id));
         }
         Ok(record)
     }
@@ -729,18 +743,24 @@ impl PgModelTransaction {
         let tenant = if model.tenant_scoped {
             let value = TenantId::from_uuid(record_uuid(record, "tenant_id")?);
             if self.tenant != Some(value) {
-                return Err(AppError::validation("insert tenant does not match model transaction tenant"));
+                return Err(AppError::validation(
+                    "insert tenant does not match model transaction tenant",
+                ));
             }
             Some(value)
         } else {
             None
         };
         let (columns, params) = record_to_columns_for(record, model)?;
-        let mut insert = Insert::into_table(ident(&model.table)?).columns(columns).row(params);
+        let mut insert = Insert::into_table(ident(&model.table)?)
+            .columns(columns)
+            .row(params);
         if let Some(value) = tenant {
             insert = insert.tenant_scope(ident("tenant_id")?, value);
         }
-        let compiled = insert.returning(all_columns(model)?).build(&keel_query::POSTGRES)?;
+        let compiled = insert
+            .returning(all_columns(model)?)
+            .build(&keel_query::POSTGRES)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -752,7 +772,10 @@ impl PgModelTransaction {
         // locked so a subsequent unversioned update in this same unit of work
         // does not require a redundant SELECT FOR UPDATE.
         self.locked_rows.insert((model.table.clone(), id));
-        self.identity_map.insert((model.name.clone(), model.table.clone(), id), inserted.clone());
+        self.identity_map.insert(
+            (model.name.clone(), model.table.clone(), id),
+            inserted.clone(),
+        );
         Ok(inserted)
     }
 
@@ -770,45 +793,67 @@ impl PgModelTransaction {
         if model.soft_deletes {
             // Match the ModelStore delete contract: an already-trashed row is
             // a no-op and its original deletion timestamp is preserved.
-            if current.get("deleted_at").is_some_and(|value| !value.is_null()) {
+            if current
+                .get("deleted_at")
+                .is_some_and(|value| !value.is_null())
+            {
                 return Ok(false);
             }
             let mut changes = Record::new();
             changes.insert(
                 "deleted_at".to_string(),
-                Json::String(OffsetDateTime::now_utc()
-                    .format(&time::format_description::well_known::Rfc3339)
-                    .map_err(pg)?),
+                Json::String(
+                    OffsetDateTime::now_utc()
+                        .format(&time::format_description::well_known::Rfc3339)
+                        .map_err(pg)?,
+                ),
             );
-            let expected = model.version_column.as_ref().and_then(|column| current.get(column)).and_then(Json::as_i64);
-            return self.update_locked(model, id, tenant, expected, &changes).await.map(|row| row.is_some());
+            let expected = model
+                .version_column
+                .as_ref()
+                .and_then(|column| current.get(column))
+                .and_then(Json::as_i64);
+            return self
+                .update_locked(model, id, tenant, expected, &changes)
+                .await
+                .map(|row| row.is_some());
         }
-        let mut delete = Delete::from_table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
+        let mut delete =
+            Delete::from_table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
         if model.tenant_scoped {
             match tenant {
                 Some(value) => delete = delete.tenant_scope(ident("tenant_id")?, value),
                 None => delete = delete.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = delete.returning(vec![ident("id")?]).build(&keel_query::POSTGRES)?;
+        let compiled = delete
+            .returning(vec![ident("id")?])
+            .build(&keel_query::POSTGRES)?;
         let rows = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_all(&mut **self.transaction()?)
             .await
             .map_err(write_error)?;
-        self.identity_map.remove(&(model.name.clone(), model.table.clone(), id));
+        self.identity_map
+            .remove(&(model.name.clone(), model.table.clone(), id));
         self.locked_rows.remove(&(model.table.clone(), id));
         Ok(!rows.is_empty())
     }
 
     /// Commit the complete unit of work and release all row locks.
     pub async fn commit(mut self) -> Result<(), AppError> {
-        let tx = self.tx.take().ok_or_else(|| pg("model transaction is already completed"))?;
+        let tx = self
+            .tx
+            .take()
+            .ok_or_else(|| pg("model transaction is already completed"))?;
         tx.commit().await.map_err(pg)
     }
 
     /// Roll back the complete unit of work and release all row locks.
     pub async fn rollback(mut self) -> Result<(), AppError> {
-        let tx = self.tx.take().ok_or_else(|| pg("model transaction is already completed"))?;
+        let tx = self
+            .tx
+            .take()
+            .ok_or_else(|| pg("model transaction is already completed"))?;
         tx.rollback().await.map_err(pg)
     }
 }
@@ -913,7 +958,11 @@ impl ModelStore for PgModelStore {
         if model.soft_deletes && !include_deleted {
             select = select.where_null(ident("deleted_at")?);
         }
-        let rows = fetch_rows(&self.pool, &select.build(&keel_query::POSTGRES)?, rls_tenant(model, tenant))?;
+        let rows = fetch_rows(
+            &self.pool,
+            &select.build(&keel_query::POSTGRES)?,
+            rls_tenant(model, tenant),
+        )?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
 
@@ -930,7 +979,15 @@ impl ModelStore for PgModelStore {
         let compiled = insert
             .returning(all_columns(model)?)
             .build(&keel_query::POSTGRES)?;
-        let rows = write_rows(&self.pool, &compiled, if model.tenant_scoped { Some(TenantId::from_uuid(record_uuid(record, "tenant_id")?)) } else { None })?;
+        let rows = write_rows(
+            &self.pool,
+            &compiled,
+            if model.tenant_scoped {
+                Some(TenantId::from_uuid(record_uuid(record, "tenant_id")?))
+            } else {
+                None
+            },
+        )?;
         map_rows(rows, model)?
             .into_iter()
             .next()
@@ -1103,7 +1160,15 @@ impl ModelStore for PgModelStore {
         let compiled = insert
             .returning(all_columns(model)?)
             .build(&keel_query::POSTGRES)?;
-        let rows = write_rows(&self.pool, &compiled, if model.tenant_scoped { Some(TenantId::from_uuid(record_uuid(record, "tenant_id")?)) } else { None })?;
+        let rows = write_rows(
+            &self.pool,
+            &compiled,
+            if model.tenant_scoped {
+                Some(TenantId::from_uuid(record_uuid(record, "tenant_id")?))
+            } else {
+                None
+            },
+        )?;
         map_rows(rows, model)?
             .into_iter()
             .next()
@@ -1174,8 +1239,8 @@ impl ModelStore for PgModelStore {
         // This compatibility trait method cannot keep a lock alive after
         // returning the record. The real row-lock contract is exposed by the
         // async transaction-bound model session above.
-        let mut select = Select::from_table(ident(&model.table)?)
-            .where_eq(ident("id")?, Bind::Uuid(id));
+        let mut select =
+            Select::from_table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
         if model.tenant_scoped {
             match tenant {
                 Some(t) => select = select.tenant_scope(ident("tenant_id")?, t),
@@ -1210,7 +1275,15 @@ impl ModelStore for PgModelStore {
         let compiled = insert
             .returning(all_columns(model)?)
             .build(&keel_query::POSTGRES)?;
-        let rows = write_rows(&self.pool, &compiled, if model.tenant_scoped { Some(TenantId::from_uuid(record_uuid(record, "tenant_id")?)) } else { None })?;
+        let rows = write_rows(
+            &self.pool,
+            &compiled,
+            if model.tenant_scoped {
+                Some(TenantId::from_uuid(record_uuid(record, "tenant_id")?))
+            } else {
+                None
+            },
+        )?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
 

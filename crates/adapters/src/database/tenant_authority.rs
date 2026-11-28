@@ -13,16 +13,17 @@ use platform_services::{
 
 #[cfg(feature = "postgres")]
 pub struct PgTenantAuthorityServices {
-    pub lifecycle: TenantLifecycleAdministrationService<super::postgres::tenant_lifecycle::PgTenantLifecycleRepository>,
-    pub elevation: TenantElevationAdministrationService<super::postgres::elevationstore::PgElevationRepository>,
+    pub lifecycle: TenantLifecycleAdministrationService<
+        super::postgres::tenant_lifecycle::PgTenantLifecycleRepository,
+    >,
+    pub elevation: TenantElevationAdministrationService<
+        super::postgres::elevationstore::PgElevationRepository,
+    >,
 }
 
 #[cfg(feature = "postgres")]
 impl PgTenantAuthorityServices {
-    pub fn new(
-        pool: super::postgres::PgPool,
-        authorization: Arc<dyn AuthorizationPort>,
-    ) -> Self {
+    pub fn new(pool: super::postgres::PgPool, authorization: Arc<dyn AuthorizationPort>) -> Self {
         let lifecycle_repository = Arc::new(
             super::postgres::tenant_lifecycle::PgTenantLifecycleRepository::new(pool.clone()),
         );
@@ -44,16 +45,17 @@ impl PgTenantAuthorityServices {
 
 #[cfg(feature = "mysql")]
 pub struct MySqlTenantAuthorityServices {
-    pub lifecycle: TenantLifecycleAdministrationService<super::mysql::tenant_lifecycle::MySqlTenantLifecycleRepository>,
-    pub elevation: TenantElevationAdministrationService<super::mysql::elevationstore::MySqlElevationRepository>,
+    pub lifecycle: TenantLifecycleAdministrationService<
+        super::mysql::tenant_lifecycle::MySqlTenantLifecycleRepository,
+    >,
+    pub elevation: TenantElevationAdministrationService<
+        super::mysql::elevationstore::MySqlElevationRepository,
+    >,
 }
 
 #[cfg(feature = "mysql")]
 impl MySqlTenantAuthorityServices {
-    pub fn new(
-        pool: super::mysql::MySqlPool,
-        authorization: Arc<dyn AuthorizationPort>,
-    ) -> Self {
+    pub fn new(pool: super::mysql::MySqlPool, authorization: Arc<dyn AuthorizationPort>) -> Self {
         let lifecycle_repository = Arc::new(
             super::mysql::tenant_lifecycle::MySqlTenantLifecycleRepository::new(pool.clone()),
         );

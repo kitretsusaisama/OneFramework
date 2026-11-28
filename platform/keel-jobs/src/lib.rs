@@ -4,9 +4,9 @@
 //! verified `keel_execution::Engine` path via [`engine_adapter::JobEngineRunner`]
 //! (P4.1.1 / P4.1.2, parity-verified in `tests/engine_parity.rs`).
 
-pub mod engine_adapter;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod claim_broker;
+pub mod engine_adapter;
 pub use engine_adapter::{JobEngineRunner, JobExecutionTrace, SystemJobAuthz};
 
 use std::collections::HashMap;
@@ -160,7 +160,9 @@ impl DurableJob {
             || self.claimed_at.is_some()
             || self.lease_expires_at.is_some()
         {
-            return Err(AppError::validation("new jobs cannot supply claim ownership, generation, or lease expiry"));
+            return Err(AppError::validation(
+                "new jobs cannot supply claim ownership, generation, or lease expiry",
+            ));
         }
         Ok(())
     }
@@ -626,8 +628,14 @@ pub trait JobStore: Send + Sync {
     /// dedicated to a subsystem must never claim an unrelated job and fail or
     /// execute it under the wrong handler registry. Adapters must apply the
     /// queue predicate inside the same atomic claim operation as the fence.
-    fn claim_from_queue(&self, _worker: &str, _queue: &str) -> Result<Option<DurableJob>, AppError> {
-        Err(AppError::internal("JobStore::claim_from_queue must be implemented with an atomic queue predicate"))
+    fn claim_from_queue(
+        &self,
+        _worker: &str,
+        _queue: &str,
+    ) -> Result<Option<DurableJob>, AppError> {
+        Err(AppError::internal(
+            "JobStore::claim_from_queue must be implemented with an atomic queue predicate",
+        ))
     }
     /// Renew a live claim using its complete fence. The requested lease is
     /// bounded to `MAX_CLAIM_LEASE_SECS` and must not extend beyond the job's
@@ -639,20 +647,26 @@ pub trait JobStore: Send + Sync {
         _owner: &str,
         _lease_secs: u64,
     ) -> Result<OffsetDateTime, AppError> {
-        Err(AppError::internal("JobStore::renew_claim must be implemented with claim fencing and store time"))
+        Err(AppError::internal(
+            "JobStore::renew_claim must be implemented with claim fencing and store time",
+        ))
     }
     /// Legacy unfenced completion is retained for source compatibility only.
     /// It MUST NOT mutate a running job; callers must supply the store-issued
     /// `(claim_generation, owner)` pair through `complete_claim`.
     #[deprecated(note = "use complete_claim with the current claim_generation and owner")]
     fn complete(&self, _id: Uuid) -> Result<(), AppError> {
-        Err(AppError::denied("unfenced job completion is disabled; provide the current claim fence"))
+        Err(AppError::denied(
+            "unfenced job completion is disabled; provide the current claim fence",
+        ))
     }
 
     /// Legacy unfenced failure is retained for source compatibility only.
     #[deprecated(note = "use fail_claim with the current claim_generation and owner")]
     fn fail(&self, _id: Uuid, _error: &str) -> Result<JobStatus, AppError> {
-        Err(AppError::denied("unfenced job failure is disabled; provide the current claim fence"))
+        Err(AppError::denied(
+            "unfenced job failure is disabled; provide the current claim fence",
+        ))
     }
 
     /// P0 crash recovery: fenced completion. Only the holder of the CURRENT
@@ -668,8 +682,15 @@ pub trait JobStore: Send + Sync {
     /// not a substitute for the monotonic generation. Every store must
     /// implement this explicitly; the default is fail-closed so
     /// a new adapter cannot accidentally inherit an unfenced mutation.
-    fn complete_claim(&self, _id: Uuid, _claim_generation: u64, _owner: &str) -> Result<(), AppError> {
-        Err(AppError::internal("JobStore::complete_claim must be implemented with claim fencing"))
+    fn complete_claim(
+        &self,
+        _id: Uuid,
+        _claim_generation: u64,
+        _owner: &str,
+    ) -> Result<(), AppError> {
+        Err(AppError::internal(
+            "JobStore::complete_claim must be implemented with claim fencing",
+        ))
     }
 
     /// P0 crash recovery: fenced failure — see [`JobStore::complete_claim`].
@@ -682,7 +703,9 @@ pub trait JobStore: Send + Sync {
         _owner: &str,
         _error: &str,
     ) -> Result<JobStatus, AppError> {
-        Err(AppError::internal("JobStore::fail_claim must be implemented with claim fencing"))
+        Err(AppError::internal(
+            "JobStore::fail_claim must be implemented with claim fencing",
+        ))
     }
 }
 
@@ -713,7 +736,9 @@ pub trait TenantJobStore: Send + Sync {
         lease_secs: u64,
     ) -> Result<OffsetDateTime, AppError> {
         let _ = (tenant, id, claim_generation, owner, lease_secs);
-        Err(AppError::internal("TenantJobStore::renew_claim_for must be implemented with tenant and claim fencing"))
+        Err(AppError::internal(
+            "TenantJobStore::renew_claim_for must be implemented with tenant and claim fencing",
+        ))
     }
     /// ID-only compatibility mutation. Always returns the same not-found
     /// projection so it neither mutates nor becomes a cross-tenant existence
@@ -738,7 +763,9 @@ pub trait TenantJobStore: Send + Sync {
         owner: &str,
     ) -> Result<(), AppError> {
         let _ = (tenant, id, claim_generation, owner);
-        Err(AppError::internal("TenantJobStore::complete_claim_for must be implemented with claim fencing"))
+        Err(AppError::internal(
+            "TenantJobStore::complete_claim_for must be implemented with claim fencing",
+        ))
     }
 
     /// Fenced failure, tenant-scoped — see [`JobStore::fail_claim`].
@@ -751,7 +778,9 @@ pub trait TenantJobStore: Send + Sync {
         error: &str,
     ) -> Result<JobStatus, AppError> {
         let _ = (tenant, id, claim_generation, owner, error);
-        Err(AppError::internal("TenantJobStore::fail_claim_for must be implemented with claim fencing"))
+        Err(AppError::internal(
+            "TenantJobStore::fail_claim_for must be implemented with claim fencing",
+        ))
     }
 }
 
@@ -783,7 +812,9 @@ pub trait JobStoreAdmin: Send + Sync {
     /// to the queue with `defer_claim` and its current generation/owner fence.
     #[deprecated(note = "use defer_claim with the current claim_generation and owner")]
     fn defer(&self, _id: Uuid, _available_at: OffsetDateTime) -> Result<(), AppError> {
-        Err(AppError::denied("unfenced job defer is disabled; provide the current claim fence"))
+        Err(AppError::denied(
+            "unfenced job defer is disabled; provide the current claim fence",
+        ))
     }
     /// Administrative cancellation without a claim token is limited to
     /// unclaimed pending/failed work. Running jobs require `kill_claim`.
@@ -802,13 +833,23 @@ pub trait JobStoreAdmin: Send + Sync {
         available_at: OffsetDateTime,
     ) -> Result<(), AppError> {
         let _ = (id, claim_generation, owner, available_at);
-        Err(AppError::internal("JobStoreAdmin::defer_claim must be implemented with claim fencing"))
+        Err(AppError::internal(
+            "JobStoreAdmin::defer_claim must be implemented with claim fencing",
+        ))
     }
 
     /// P0 crash recovery: fenced kill — see [`JobStoreAdmin::defer_claim`].
-    fn kill_claim(&self, id: Uuid, claim_generation: u64, owner: &str, error: &str) -> Result<(), AppError> {
+    fn kill_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        error: &str,
+    ) -> Result<(), AppError> {
         let _ = (id, claim_generation, owner, error);
-        Err(AppError::internal("JobStoreAdmin::kill_claim must be implemented with claim fencing"))
+        Err(AppError::internal(
+            "JobStoreAdmin::kill_claim must be implemented with claim fencing",
+        ))
     }
 }
 
@@ -829,7 +870,6 @@ pub struct QueueSnapshot {
     /// Oldest pending job's enqueue time (age = now - this).
     pub oldest_pending: Option<OffsetDateTime>,
 }
-
 
 /// Degraded-boot store (D-52): same semantics, no durability.
 fn validate_lease_request(lease_secs: u64) -> Result<(), AppError> {
@@ -893,7 +933,8 @@ impl InMemoryJobStore {
                 && job.deadline <= now
         }) {
             job.status = JobStatus::Dead;
-            job.last_error.get_or_insert_with(|| "job deadline expired".to_string());
+            job.last_error
+                .get_or_insert_with(|| "job deadline expired".to_string());
             job.finished_at = Some(now);
             job.claimed_by = None;
             job.claimed_at = None;
@@ -907,10 +948,13 @@ impl InMemoryJobStore {
                 && queue_filter.is_none_or(|queue| job.queue == queue)
                 && job.status == JobStatus::Running
                 && job.attempt >= job.max_attempts
-                && job.lease_expires_at.is_none_or(|expires_at| expires_at <= now)
+                && job
+                    .lease_expires_at
+                    .is_none_or(|expires_at| expires_at <= now)
         }) {
             job.status = JobStatus::Dead;
-            job.last_error.get_or_insert_with(|| "claim lease expired; retries exhausted".to_string());
+            job.last_error
+                .get_or_insert_with(|| "claim lease expired; retries exhausted".to_string());
             job.finished_at = Some(now);
             job.claimed_by = None;
             job.claimed_at = None;
@@ -930,7 +974,9 @@ impl InMemoryJobStore {
                 let reclaimable_running = job.status == JobStatus::Running
                     && job.attempt < job.max_attempts
                     && job.deadline > now
-                    && job.lease_expires_at.is_none_or(|expires_at| expires_at <= now);
+                    && job
+                        .lease_expires_at
+                        .is_none_or(|expires_at| expires_at <= now);
                 visible && (due_pending || reclaimable_running)
             })
             .min_by(|(_, a), (_, b)| {
@@ -945,9 +991,12 @@ impl InMemoryJobStore {
         };
         let job = &mut jobs[idx];
         job.status = JobStatus::Running;
-        job.attempt = job.attempt.checked_add(1)
+        job.attempt = job
+            .attempt
+            .checked_add(1)
             .ok_or_else(|| AppError::internal("job attempt counter exhausted"))?;
-        job.claim_generation = job.claim_generation
+        job.claim_generation = job
+            .claim_generation
             .checked_add(1)
             .filter(|generation| *generation <= i64::MAX as u64)
             .ok_or_else(|| AppError::internal("job claim generation exhausted"))?;
@@ -974,7 +1023,9 @@ impl InMemoryJobStore {
             || job.claim_generation != generation
             || job.claimed_by.as_deref() != Some(owner)
             || job.deadline <= now
-            || job.lease_expires_at.is_none_or(|expires_at| expires_at <= now)
+            || job
+                .lease_expires_at
+                .is_none_or(|expires_at| expires_at <= now)
         {
             return Err(AppError::conflict(format!(
                 "job {id} claim generation {generation} is stale or no longer owned by {owner}"
@@ -982,7 +1033,6 @@ impl InMemoryJobStore {
         }
         Ok(idx)
     }
-
 }
 
 impl JobStore for InMemoryJobStore {
@@ -1020,12 +1070,11 @@ impl JobStore for InMemoryJobStore {
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
         let job = &mut jobs[idx];
-        let expires_at = std::cmp::min(
-            now + Duration::seconds(lease_secs as i64),
-            job.deadline,
-        );
+        let expires_at = std::cmp::min(now + Duration::seconds(lease_secs as i64), job.deadline);
         if expires_at <= now {
-            return Err(AppError::conflict("job deadline leaves no renewable claim lease"));
+            return Err(AppError::conflict(
+                "job deadline leaves no renewable claim lease",
+            ));
         }
         job.lease_expires_at = Some(expires_at);
         Ok(expires_at)
@@ -1044,7 +1093,13 @@ impl JobStore for InMemoryJobStore {
         Ok(())
     }
 
-    fn fail_claim(&self, id: Uuid, claim_generation: u64, owner: &str, error: &str) -> Result<JobStatus, AppError> {
+    fn fail_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        error: &str,
+    ) -> Result<JobStatus, AppError> {
         let mut jobs = self.jobs.lock().unwrap();
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
@@ -1054,7 +1109,11 @@ impl JobStore for InMemoryJobStore {
         job.status = next;
         match next {
             JobStatus::Pending => {
-                let delay = backoff_delay(job.attempt, Duration::seconds(DEFAULT_BACKOFF_BASE_SECS), Duration::seconds(DEFAULT_BACKOFF_MAX_SECS));
+                let delay = backoff_delay(
+                    job.attempt,
+                    Duration::seconds(DEFAULT_BACKOFF_BASE_SECS),
+                    Duration::seconds(DEFAULT_BACKOFF_MAX_SECS),
+                );
                 job.available_at = now + delay;
                 job.claimed_by = None;
                 job.claimed_at = None;
@@ -1065,7 +1124,7 @@ impl JobStore for InMemoryJobStore {
                 job.claimed_by = None;
                 job.claimed_at = None;
                 job.lease_expires_at = None;
-            },
+            }
             _ => {}
         }
         Ok(next)
@@ -1103,18 +1162,23 @@ impl TenantJobStore for InMemoryJobStore {
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, Some(tenant), id, claim_generation, owner, now)?;
         let job = &mut jobs[idx];
-        let expires_at = std::cmp::min(
-            now + Duration::seconds(lease_secs as i64),
-            job.deadline,
-        );
+        let expires_at = std::cmp::min(now + Duration::seconds(lease_secs as i64), job.deadline);
         if expires_at <= now {
-            return Err(AppError::conflict("job deadline leaves no renewable claim lease"));
+            return Err(AppError::conflict(
+                "job deadline leaves no renewable claim lease",
+            ));
         }
         job.lease_expires_at = Some(expires_at);
         Ok(expires_at)
     }
 
-    fn complete_claim_for(&self, tenant: TenantId, id: Uuid, claim_generation: u64, owner: &str) -> Result<(), AppError> {
+    fn complete_claim_for(
+        &self,
+        tenant: TenantId,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+    ) -> Result<(), AppError> {
         let mut jobs = self.jobs.lock().unwrap();
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, Some(tenant), id, claim_generation, owner, now)?;
@@ -1127,7 +1191,14 @@ impl TenantJobStore for InMemoryJobStore {
         Ok(())
     }
 
-    fn fail_claim_for(&self, tenant: TenantId, id: Uuid, claim_generation: u64, owner: &str, error: &str) -> Result<JobStatus, AppError> {
+    fn fail_claim_for(
+        &self,
+        tenant: TenantId,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        error: &str,
+    ) -> Result<JobStatus, AppError> {
         let mut jobs = self.jobs.lock().unwrap();
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, Some(tenant), id, claim_generation, owner, now)?;
@@ -1137,7 +1208,11 @@ impl TenantJobStore for InMemoryJobStore {
         job.status = next;
         match next {
             JobStatus::Pending => {
-                let delay = backoff_delay(job.attempt, Duration::seconds(DEFAULT_BACKOFF_BASE_SECS), Duration::seconds(DEFAULT_BACKOFF_MAX_SECS));
+                let delay = backoff_delay(
+                    job.attempt,
+                    Duration::seconds(DEFAULT_BACKOFF_BASE_SECS),
+                    Duration::seconds(DEFAULT_BACKOFF_MAX_SECS),
+                );
                 job.available_at = now + delay;
                 job.claimed_by = None;
                 job.claimed_at = None;
@@ -1148,7 +1223,7 @@ impl TenantJobStore for InMemoryJobStore {
                 job.claimed_by = None;
                 job.claimed_at = None;
                 job.lease_expires_at = None;
-            },
+            }
             _ => {}
         }
         Ok(next)
@@ -1250,7 +1325,13 @@ impl JobStoreAdmin for InMemoryJobStore {
         Ok(snap)
     }
 
-    fn defer_claim(&self, id: Uuid, claim_generation: u64, owner: &str, available_at: OffsetDateTime) -> Result<(), AppError> {
+    fn defer_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        available_at: OffsetDateTime,
+    ) -> Result<(), AppError> {
         let mut jobs = self.jobs.lock().unwrap();
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
@@ -1264,7 +1345,13 @@ impl JobStoreAdmin for InMemoryJobStore {
         Ok(())
     }
 
-    fn kill_claim(&self, id: Uuid, claim_generation: u64, owner: &str, error: &str) -> Result<(), AppError> {
+    fn kill_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        error: &str,
+    ) -> Result<(), AppError> {
         let mut jobs = self.jobs.lock().unwrap();
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
@@ -1282,10 +1369,7 @@ impl JobStoreAdmin for InMemoryJobStore {
         let mut jobs = self.jobs.lock().unwrap();
         let idx = Self::find_index(&jobs, id)?;
         let job = &mut jobs[idx];
-        if !matches!(
-            job.status,
-            JobStatus::Pending | JobStatus::Failed
-        ) {
+        if !matches!(job.status, JobStatus::Pending | JobStatus::Failed) {
             return Err(AppError::conflict(format!(
                 "job {id} is not an unclaimed pending/failed job; running jobs require kill_claim"
             )));
@@ -2017,13 +2101,18 @@ pub struct UniqueLockLease {
 
 impl UniqueLockLease {
     pub fn from_parts(key: String, token: String) -> Result<Self, AppError> {
-        if key.trim().is_empty() || token.trim().is_empty() || key.len() > 512 || token.len() > 256 {
+        if key.trim().is_empty() || token.trim().is_empty() || key.len() > 512 || token.len() > 256
+        {
             return Err(AppError::validation("invalid unique-lock lease identity"));
         }
         Ok(Self { key, token })
     }
-    pub fn key(&self) -> &str { &self.key }
-    pub fn token(&self) -> &str { &self.token }
+    pub fn key(&self) -> &str {
+        &self.key
+    }
+    pub fn token(&self) -> &str {
+        &self.token
+    }
 }
 
 impl std::fmt::Debug for UniqueLockLease {
@@ -2060,7 +2149,9 @@ pub struct MemoryUniqueLock {
 }
 
 impl MemoryUniqueLock {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 }
 
 impl UniqueLock for MemoryUniqueLock {
@@ -2068,22 +2159,46 @@ impl UniqueLock for MemoryUniqueLock {
         if key.trim().is_empty() || key.len() > 512 || ttl <= Duration::ZERO {
             return Err(AppError::validation("invalid unique-lock key or TTL"));
         }
-        let ttl = std::time::Duration::try_from(ttl)
-            .map_err(|_| AppError::validation("unique-lock TTL is outside the monotonic clock range"))?;
-        let mut held = self.held.lock().map_err(|_| AppError::internal("unique-lock state poisoned"))?;
+        let ttl = std::time::Duration::try_from(ttl).map_err(|_| {
+            AppError::validation("unique-lock TTL is outside the monotonic clock range")
+        })?;
+        let mut held = self
+            .held
+            .lock()
+            .map_err(|_| AppError::internal("unique-lock state poisoned"))?;
         let now = std::time::Instant::now();
         held.retain(|_, lease| lease.expires_at > now);
-        if held.contains_key(key) { return Ok(None); }
+        if held.contains_key(key) {
+            return Ok(None);
+        }
         let token = uuid::Uuid::new_v4().to_string();
-        let expires_at = now.checked_add(ttl).ok_or_else(|| AppError::validation("unique-lock TTL overflow"))?;
-        held.insert(key.to_string(), MemoryUniqueLease { token: token.clone(), expires_at });
-        Ok(Some(UniqueLockLease { key: key.to_string(), token }))
+        let expires_at = now
+            .checked_add(ttl)
+            .ok_or_else(|| AppError::validation("unique-lock TTL overflow"))?;
+        held.insert(
+            key.to_string(),
+            MemoryUniqueLease {
+                token: token.clone(),
+                expires_at,
+            },
+        );
+        Ok(Some(UniqueLockLease {
+            key: key.to_string(),
+            token,
+        }))
     }
 
     fn release(&self, lease: &UniqueLockLease) -> Result<bool, AppError> {
-        let mut held = self.held.lock().map_err(|_| AppError::internal("unique-lock state poisoned"))?;
-        let matches = held.get(&lease.key).is_some_and(|current| current.token == lease.token);
-        if matches { held.remove(&lease.key); }
+        let mut held = self
+            .held
+            .lock()
+            .map_err(|_| AppError::internal("unique-lock state poisoned"))?;
+        let matches = held
+            .get(&lease.key)
+            .is_some_and(|current| current.token == lease.token);
+        if matches {
+            held.remove(&lease.key);
+        }
         Ok(matches)
     }
 }
@@ -2107,24 +2222,37 @@ pub struct UniqueMiddleware {
 
 impl UniqueMiddleware {
     pub fn new(lock: Arc<dyn UniqueLock>, key: String, ttl: Duration, retry: Duration) -> Self {
-        Self { lock, key, ttl, retry, leases: Mutex::new(HashMap::new()) }
+        Self {
+            lock,
+            key,
+            ttl,
+            retry,
+            leases: Mutex::new(HashMap::new()),
+        }
     }
 }
 
 impl JobMiddleware for UniqueMiddleware {
-    fn name(&self) -> &str { "unique" }
+    fn name(&self) -> &str {
+        "unique"
+    }
 
     fn before<'a>(&'a self, job: &'a DurableJob) -> BoxFuture<'a, Result<Control, AppError>> {
         Box::pin(async move {
             let Some(lease) = self.lock.try_acquire(&self.key, self.ttl)? else {
                 return Ok(Control::Hold(self.retry));
             };
-            let ttl = std::time::Duration::try_from(self.ttl)
-                .map_err(|_| AppError::validation("unique-lock TTL is outside the monotonic clock range"))?;
-            let mut leases = self.leases.lock().map_err(|_| AppError::internal("unique middleware lease map poisoned"))?;
+            let ttl = std::time::Duration::try_from(self.ttl).map_err(|_| {
+                AppError::validation("unique-lock TTL is outside the monotonic clock range")
+            })?;
+            let mut leases = self
+                .leases
+                .lock()
+                .map_err(|_| AppError::internal("unique middleware lease map poisoned"))?;
             let now = std::time::Instant::now();
             leases.retain(|_, (_, expires_at)| *expires_at > now);
-            let expires_at = now.checked_add(ttl)
+            let expires_at = now
+                .checked_add(ttl)
                 .ok_or_else(|| AppError::validation("unique-lock TTL overflow"))?;
             // A retry after the prior lease TTL may replace its stale local
             // handle. The old token is never used to release the successor.
@@ -2133,16 +2261,24 @@ impl JobMiddleware for UniqueMiddleware {
         })
     }
 
-    fn after<'a>(&'a self, job: &'a DurableJob, result: &'a Result<(), AppError>) -> BoxFuture<'a, Result<(), AppError>> {
+    fn after<'a>(
+        &'a self,
+        job: &'a DurableJob,
+        result: &'a Result<(), AppError>,
+    ) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
             if result.is_ok() {
-                let lease = self.leases.lock()
+                let lease = self
+                    .leases
+                    .lock()
                     .map_err(|_| AppError::internal("unique middleware lease map poisoned"))?
                     .remove(&job.id);
                 if let Some((lease, _)) = lease {
                     let released = self.lock.release(&lease)?;
                     if !released {
-                        return Err(AppError::conflict("unique-job lease was lost or superseded before release"));
+                        return Err(AppError::conflict(
+                            "unique-job lease was lost or superseded before release",
+                        ));
                     }
                 }
             }
@@ -2416,22 +2552,28 @@ mod tests {
         foreign_expired.deadline = now - Duration::seconds(1);
 
         let ids = (expired_pending.id, expired_running.id, foreign_expired.id);
-        store.jobs.lock().unwrap().extend([
-            expired_pending,
-            expired_running,
-            foreign_expired,
-        ]);
+        store
+            .jobs
+            .lock()
+            .unwrap()
+            .extend([expired_pending, expired_running, foreign_expired]);
 
         assert!(store.claim_for(tenant_a, "worker-a").unwrap().is_none());
         let jobs = store.jobs.lock().unwrap();
         let find = |id| jobs.iter().find(|item| item.id == id).unwrap();
         assert_eq!(find(ids.0).status, JobStatus::Dead);
         assert_eq!(find(ids.1).status, JobStatus::Dead);
-        assert_eq!(find(ids.0).last_error.as_deref(), Some("job deadline expired"));
+        assert_eq!(
+            find(ids.0).last_error.as_deref(),
+            Some("job deadline expired")
+        );
         assert_eq!(find(ids.1).claimed_by, None);
         assert_eq!(find(ids.1).claimed_at, None);
-        assert_eq!(find(ids.2).status, JobStatus::Pending,
-            "tenant A's claim must not sweep tenant B's expired row");
+        assert_eq!(
+            find(ids.2).status,
+            JobStatus::Pending,
+            "tenant A's claim must not sweep tenant B's expired row"
+        );
     }
 
     #[test]
@@ -2454,13 +2596,20 @@ mod tests {
             row.lease_expires_at = Some(expired_at);
         }
 
-        let second = store.claim("worker-b").unwrap().expect("expired claim is reclaimed");
+        let second = store
+            .claim("worker-b")
+            .unwrap()
+            .expect("expired claim is reclaimed");
         assert_eq!(second.id, id);
         assert_eq!(second.attempt, 2);
         assert_eq!(second.claim_generation, 2);
         assert_eq!(second.claimed_by.as_deref(), Some("worker-b"));
-        assert!(store.complete_claim(id, first.claim_generation, "worker-a").is_err());
-        store.complete_claim(id, second.claim_generation, "worker-b").unwrap();
+        assert!(store
+            .complete_claim(id, first.claim_generation, "worker-a")
+            .is_err());
+        store
+            .complete_claim(id, second.claim_generation, "worker-b")
+            .unwrap();
         assert_eq!(store.get(id).unwrap().unwrap().status, JobStatus::Succeeded);
     }
 
@@ -2471,7 +2620,16 @@ mod tests {
         let id = queued.id;
         store.enqueue(queued.clone()).unwrap();
         assert!(store.enqueue(queued).is_err());
-        assert_eq!(store.jobs.lock().unwrap().iter().filter(|item| item.id == id).count(), 1);
+        assert_eq!(
+            store
+                .jobs
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|item| item.id == id)
+                .count(),
+            1
+        );
     }
 
     #[test]
@@ -2494,12 +2652,16 @@ mod tests {
             let deadline_job = jobs.iter_mut().find(|item| item.id == deadline_id).unwrap();
             deadline_job.status = JobStatus::Running;
             deadline_job.deadline = OffsetDateTime::now_utc() - Duration::seconds(1);
-            deadline_job.lease_expires_at = Some(OffsetDateTime::now_utc() + Duration::seconds(600));
+            deadline_job.lease_expires_at =
+                Some(OffsetDateTime::now_utc() + Duration::seconds(600));
             deadline_job.claimed_by = Some("unrelated-worker".to_owned());
             deadline_job.claimed_at = Some(OffsetDateTime::now_utc());
             deadline_job.claim_generation = 1;
 
-            let exhausted_job = jobs.iter_mut().find(|item| item.id == exhausted_id).unwrap();
+            let exhausted_job = jobs
+                .iter_mut()
+                .find(|item| item.id == exhausted_id)
+                .unwrap();
             exhausted_job.status = JobStatus::Running;
             exhausted_job.attempt = exhausted_job.max_attempts;
             exhausted_job.lease_expires_at = Some(OffsetDateTime::now_utc() - Duration::seconds(1));
@@ -2508,10 +2670,19 @@ mod tests {
             exhausted_job.claim_generation = 1;
         }
 
-        let claimed = store.claim_from_queue("workflow-worker", "workflow").unwrap().unwrap();
+        let claimed = store
+            .claim_from_queue("workflow-worker", "workflow")
+            .unwrap()
+            .unwrap();
         assert_eq!(claimed.id, workflow_id);
-        assert_eq!(store.get(deadline_id).unwrap().unwrap().status, JobStatus::Running);
-        assert_eq!(store.get(exhausted_id).unwrap().unwrap().status, JobStatus::Running);
+        assert_eq!(
+            store.get(deadline_id).unwrap().unwrap().status,
+            JobStatus::Running
+        );
+        assert_eq!(
+            store.get(exhausted_id).unwrap().unwrap().status,
+            JobStatus::Running
+        );
     }
 
     #[test]
@@ -2526,7 +2697,10 @@ mod tests {
         store.enqueue(application_job).unwrap();
         store.enqueue(workflow_job).unwrap();
 
-        let claimed = store.claim_from_queue("workflow-worker", "workflow").unwrap().unwrap();
+        let claimed = store
+            .claim_from_queue("workflow-worker", "workflow")
+            .unwrap()
+            .unwrap();
         assert_eq!(claimed.id, workflow_id);
         assert_eq!(claimed.queue, "workflow");
         assert_eq!(claimed.claim_generation, 1);
@@ -2547,14 +2721,30 @@ mod tests {
         let claimed = store.claim("worker-a").unwrap().unwrap();
 
         let renewed = store
-            .renew_claim(id, claimed.claim_generation, "worker-a", MAX_CLAIM_LEASE_SECS)
+            .renew_claim(
+                id,
+                claimed.claim_generation,
+                "worker-a",
+                MAX_CLAIM_LEASE_SECS,
+            )
             .unwrap();
-        assert_eq!(renewed, claimed.deadline, "lease is capped by the hard job deadline");
+        assert_eq!(
+            renewed, claimed.deadline,
+            "lease is capped by the hard job deadline"
+        );
         let renewed_job = store.get(id).unwrap().unwrap();
         assert_eq!(renewed_job.lease_expires_at, Some(renewed));
-        assert_eq!(renewed_job.attempt, claimed.attempt, "heartbeat must not consume retry budget");
-        assert_eq!(renewed_job.claim_generation, claimed.claim_generation, "heartbeat must not rotate claim generation");
-        assert!(store.complete_claim(id, claimed.claim_generation, "worker-a").is_ok());
+        assert_eq!(
+            renewed_job.attempt, claimed.attempt,
+            "heartbeat must not consume retry budget"
+        );
+        assert_eq!(
+            renewed_job.claim_generation, claimed.claim_generation,
+            "heartbeat must not rotate claim generation"
+        );
+        assert!(store
+            .complete_claim(id, claimed.claim_generation, "worker-a")
+            .is_ok());
         assert_eq!(store.get(id).unwrap().unwrap().lease_expires_at, None);
     }
 
@@ -2566,19 +2756,32 @@ mod tests {
         let id = store.enqueue(queued).unwrap();
         let claimed = store.claim("worker-a").unwrap().unwrap();
 
-        assert!(store.renew_claim(id, claimed.claim_generation, "worker-a", 0).is_err());
         assert!(store
-            .renew_claim(id, claimed.claim_generation, "worker-a", MAX_CLAIM_LEASE_SECS + 1)
+            .renew_claim(id, claimed.claim_generation, "worker-a", 0)
             .is_err());
-        assert!(store.renew_claim(id, claimed.claim_generation + 1, "worker-a", 60).is_err());
-        assert!(store.renew_claim(id, claimed.claim_generation, "worker-b", 60).is_err());
+        assert!(store
+            .renew_claim(
+                id,
+                claimed.claim_generation,
+                "worker-a",
+                MAX_CLAIM_LEASE_SECS + 1
+            )
+            .is_err());
+        assert!(store
+            .renew_claim(id, claimed.claim_generation + 1, "worker-a", 60)
+            .is_err());
+        assert!(store
+            .renew_claim(id, claimed.claim_generation, "worker-b", 60)
+            .is_err());
 
         {
             let mut jobs = store.jobs.lock().unwrap();
             let row = jobs.iter_mut().find(|item| item.id == id).unwrap();
             row.lease_expires_at = Some(OffsetDateTime::now_utc() - Duration::seconds(1));
         }
-        assert!(store.renew_claim(id, claimed.claim_generation, "worker-a", 60).is_err());
+        assert!(store
+            .renew_claim(id, claimed.claim_generation, "worker-a", 60)
+            .is_err());
     }
 
     #[test]
@@ -2592,7 +2795,13 @@ mod tests {
         let claimed = store.claim_for(tenant, "tenant-worker").unwrap().unwrap();
 
         assert!(store
-            .renew_claim_for(other_tenant, id, claimed.claim_generation, "tenant-worker", 60)
+            .renew_claim_for(
+                other_tenant,
+                id,
+                claimed.claim_generation,
+                "tenant-worker",
+                60
+            )
             .is_err());
         assert!(store
             .renew_claim_for(tenant, id, claimed.claim_generation, "tenant-worker", 60)
@@ -2611,7 +2820,9 @@ mod tests {
             let row = jobs.iter_mut().find(|item| item.id == id).unwrap();
             row.deadline = OffsetDateTime::now_utc() - Duration::seconds(1);
         }
-        assert!(store.complete_claim(id, claimed.claim_generation, "worker-a").is_err());
+        assert!(store
+            .complete_claim(id, claimed.claim_generation, "worker-a")
+            .is_err());
         assert_eq!(store.get(id).unwrap().unwrap().status, JobStatus::Running);
     }
 
@@ -2834,23 +3045,39 @@ mod tests {
     fn unfenced_compatibility_mutations_fail_closed_without_changing_claim() {
         let store = InMemoryJobStore::new();
         let now = OffsetDateTime::now_utc();
-        let id = store.enqueue(build_from_def(&JobDef::new("fence.test"), json!({}), now)).unwrap();
+        let id = store
+            .enqueue(build_from_def(&JobDef::new("fence.test"), json!({}), now))
+            .unwrap();
         let claimed = store.claim("worker-a").unwrap().unwrap();
 
-        assert_eq!(store.complete(id).unwrap_err().code, keel_foundation::codes::DENIED);
-        assert_eq!(store.fail(id, "forged failure").unwrap_err().code, keel_foundation::codes::DENIED);
-        assert_eq!(store.defer(id, now).unwrap_err().code, keel_foundation::codes::DENIED);
-        assert!(store.kill(id, "unfenced kill").is_err(), "running work requires kill_claim");
+        assert_eq!(
+            store.complete(id).unwrap_err().code,
+            keel_foundation::codes::DENIED
+        );
+        assert_eq!(
+            store.fail(id, "forged failure").unwrap_err().code,
+            keel_foundation::codes::DENIED
+        );
+        assert_eq!(
+            store.defer(id, now).unwrap_err().code,
+            keel_foundation::codes::DENIED
+        );
+        assert!(
+            store.kill(id, "unfenced kill").is_err(),
+            "running work requires kill_claim"
+        );
 
         let unchanged = store.get(id).unwrap().unwrap();
         assert_eq!(unchanged.status, JobStatus::Running);
         assert_eq!(unchanged.claim_generation, claimed.claim_generation);
         assert_eq!(unchanged.claimed_by, claimed.claimed_by);
-        store.complete_claim(
-            claimed.id,
-            claimed.claim_generation,
-            claimed.claimed_by.as_deref().unwrap(),
-        ).unwrap();
+        store
+            .complete_claim(
+                claimed.id,
+                claimed.claim_generation,
+                claimed.claimed_by.as_deref().unwrap(),
+            )
+            .unwrap();
     }
 
     #[test]
@@ -2869,12 +3096,14 @@ mod tests {
         assert_eq!(claimed.priority, 10, "higher priority claims first");
         assert_eq!(claimed.attempt, 1);
 
-        let status = store.fail_claim(
-            claimed.id,
-            claimed.claim_generation,
-            claimed.claimed_by.as_deref().unwrap(),
-            "boom",
-        ).unwrap();
+        let status = store
+            .fail_claim(
+                claimed.id,
+                claimed.claim_generation,
+                claimed.claimed_by.as_deref().unwrap(),
+                "boom",
+            )
+            .unwrap();
         assert_eq!(status, JobStatus::Pending);
         let after_fail = store.list(Some(JobStatus::Pending), 10).unwrap();
         assert!(after_fail
@@ -2885,11 +3114,13 @@ mod tests {
             .all(|j| j.available_at > OffsetDateTime::now_utc() - Duration::seconds(1)));
 
         let final_claim = store.claim("w1").unwrap().unwrap();
-        store.complete_claim(
-            final_claim.id,
-            final_claim.claim_generation,
-            final_claim.claimed_by.as_deref().unwrap(),
-        ).unwrap();
+        store
+            .complete_claim(
+                final_claim.id,
+                final_claim.claim_generation,
+                final_claim.claimed_by.as_deref().unwrap(),
+            )
+            .unwrap();
         let done = store.list(Some(JobStatus::Succeeded), 10).unwrap();
         assert_eq!(done.len(), 1);
     }
@@ -2912,7 +3143,9 @@ mod tests {
         let first = store.claim("w1").unwrap().unwrap();
         assert_eq!(first.attempt, 1, "the claim consumes an attempt");
         assert_eq!(
-            store.fail_claim(first.id, first.claim_generation, "w1", "boom").unwrap(),
+            store
+                .fail_claim(first.id, first.claim_generation, "w1", "boom")
+                .unwrap(),
             JobStatus::Pending,
             "a failure inside the budget is a RETRY, not a death"
         );
@@ -2940,7 +3173,9 @@ mod tests {
 
         // The budget is spent: the job dies for good.
         assert_eq!(
-            store.fail_claim(second.id, second.claim_generation, "w2", "boom again").unwrap(),
+            store
+                .fail_claim(second.id, second.claim_generation, "w2", "boom again")
+                .unwrap(),
             JobStatus::Dead,
             "the exhausted budget dead-letters the job"
         );
@@ -2968,12 +3203,14 @@ mod tests {
         j.status = JobStatus::Pending;
         let id = store.enqueue(j).unwrap();
         let claimed = store.claim("w1").unwrap().unwrap();
-        let status = store.fail_claim(
-            claimed.id,
-            claimed.claim_generation,
-            claimed.claimed_by.as_deref().unwrap(),
-            "fatal",
-        ).unwrap();
+        let status = store
+            .fail_claim(
+                claimed.id,
+                claimed.claim_generation,
+                claimed.claimed_by.as_deref().unwrap(),
+                "fatal",
+            )
+            .unwrap();
         assert_eq!(status, JobStatus::Dead, "attempt 1 of max 1 dies");
         assert!(claimed.finished() || store.list(Some(JobStatus::Dead), 10).unwrap().len() == 1);
         assert!(
@@ -3271,11 +3508,13 @@ mod tests {
         );
 
         let claimed = store.claim("worker").unwrap().expect("one claimable");
-        store.complete_claim(
-            claimed.id,
-            claimed.claim_generation,
-            claimed.claimed_by.as_deref().unwrap(),
-        ).unwrap();
+        store
+            .complete_claim(
+                claimed.id,
+                claimed.claim_generation,
+                claimed.claimed_by.as_deref().unwrap(),
+            )
+            .unwrap();
         let progress = ops.status(batch).unwrap();
         assert_eq!(
             (
@@ -3555,12 +3794,14 @@ mod tests {
         assert_eq!(claimed.attempt, 1, "claim consumes an attempt");
 
         // Hold into the past: the attempt comes back and the cycle restarts.
-        store.defer_claim(
-            claimed.id,
-            claimed.claim_generation,
-            claimed.claimed_by.as_deref().unwrap(),
-            now - Duration::seconds(1),
-        ).unwrap();
+        store
+            .defer_claim(
+                claimed.id,
+                claimed.claim_generation,
+                claimed.claimed_by.as_deref().unwrap(),
+                now - Duration::seconds(1),
+            )
+            .unwrap();
         let back = store.list(Some(JobStatus::Pending), 10).unwrap().remove(0);
         assert_eq!(back.attempt, 0, "Hold returns the attempt");
         assert!(back.claimed_by.is_none(), "claim cleared");
@@ -3569,12 +3810,14 @@ mod tests {
         // Hold into the future: invisible to claimers until it elapses.
         let again = store.claim("w1").unwrap().unwrap();
         assert_eq!(again.attempt, 1, "the cycle restarted at 1");
-        store.defer_claim(
-            again.id,
-            again.claim_generation,
-            again.claimed_by.as_deref().unwrap(),
-            now + Duration::seconds(30),
-        ).unwrap();
+        store
+            .defer_claim(
+                again.id,
+                again.claim_generation,
+                again.claimed_by.as_deref().unwrap(),
+                now + Duration::seconds(30),
+            )
+            .unwrap();
         assert!(
             store.claim("w1").unwrap().is_none(),
             "held job is not available yet"
@@ -3965,12 +4208,14 @@ mod tests {
             .unwrap()
             .expect("the owning tenant claims its member");
         assert_eq!(claimed.tenant_id, Some(a));
-        store.complete_claim_for(
-            a,
-            claimed.id,
-            claimed.claim_generation,
-            claimed.claimed_by.as_deref().unwrap(),
-        ).unwrap();
+        store
+            .complete_claim_for(
+                a,
+                claimed.id,
+                claimed.claim_generation,
+                claimed.claimed_by.as_deref().unwrap(),
+            )
+            .unwrap();
 
         // And the batch still completes through the runtime.
         assert!(
@@ -4090,12 +4335,14 @@ mod tests {
         );
 
         // A's own completion still works — B's attempts disturbed nothing.
-        store.complete_claim_for(
-            a,
-            job.id,
-            job.claim_generation,
-            job.claimed_by.as_deref().unwrap(),
-        ).unwrap();
+        store
+            .complete_claim_for(
+                a,
+                job.id,
+                job.claim_generation,
+                job.claimed_by.as_deref().unwrap(),
+            )
+            .unwrap();
     }
 
     /// Enqueue stamps the caller's tenant, refuses a mismatched pre-stamp,
@@ -4182,12 +4429,14 @@ mod tests {
         );
 
         // B's probing left the job intact: A still finishes it.
-        store.complete_claim_for(
-            a,
-            real.id,
-            real.claim_generation,
-            real.claimed_by.as_deref().unwrap(),
-        ).unwrap();
+        store
+            .complete_claim_for(
+                a,
+                real.id,
+                real.claim_generation,
+                real.claimed_by.as_deref().unwrap(),
+            )
+            .unwrap();
     }
 
     /// The worker string is unscoped BY DESIGN — the tenant argument is the
@@ -4428,9 +4677,15 @@ mod kf05_unique_lease_fencing_tests {
     #[tokio::test]
     async fn stale_unique_job_handle_cannot_release_successor() {
         let lock = MemoryUniqueLock::new();
-        let stale = lock.try_acquire("queue:unique:invoice:42", Duration::milliseconds(15)).unwrap().unwrap();
+        let stale = lock
+            .try_acquire("queue:unique:invoice:42", Duration::milliseconds(15))
+            .unwrap()
+            .unwrap();
         tokio::time::sleep(std::time::Duration::from_millis(30)).await;
-        let current = lock.try_acquire("queue:unique:invoice:42", Duration::seconds(5)).unwrap().unwrap();
+        let current = lock
+            .try_acquire("queue:unique:invoice:42", Duration::seconds(5))
+            .unwrap()
+            .unwrap();
         assert_ne!(stale.token(), current.token());
         assert!(!lock.release(&stale).unwrap());
         assert!(lock.release(&current).unwrap());
@@ -4439,8 +4694,14 @@ mod kf05_unique_lease_fencing_tests {
     #[tokio::test]
     async fn same_key_and_live_holder_are_not_reentrant() {
         let lock = MemoryUniqueLock::new();
-        let first = lock.try_acquire("queue:unique:report:one", Duration::seconds(5)).unwrap().unwrap();
-        assert!(lock.try_acquire("queue:unique:report:one", Duration::seconds(5)).unwrap().is_none());
+        let first = lock
+            .try_acquire("queue:unique:report:one", Duration::seconds(5))
+            .unwrap()
+            .unwrap();
+        assert!(lock
+            .try_acquire("queue:unique:report:one", Duration::seconds(5))
+            .unwrap()
+            .is_none());
         assert!(lock.release(&first).unwrap());
     }
 }

@@ -103,9 +103,7 @@ fn redaction_fields(config: &LogConfig) -> Arc<Vec<String>> {
 fn bare_key(line: &str, i: usize) -> &str {
     let bytes = line.as_bytes();
     let mut j = i;
-    while j < bytes.len()
-        && (bytes[j].is_ascii_alphanumeric() || matches!(bytes[j], b'_' | b'-'))
-    {
+    while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || matches!(bytes[j], b'_' | b'-')) {
         j += 1;
     }
     &line[i..j]

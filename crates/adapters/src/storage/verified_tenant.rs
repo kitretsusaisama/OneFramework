@@ -146,9 +146,10 @@ mod tests {
     fn resolver_rejects_unverified_context_before_storage_access() {
         let storage: Arc<dyn StoragePort> = Arc::new(FakeStorage);
         let resolver = VerifiedTenantStorageResolver::new(storage);
-        let context = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .build()
-            .expect("unverified test context builds");
+        let context =
+            ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .build()
+                .expect("unverified test context builds");
         assert!(resolver.resolve_for_execution(context).is_err());
     }
 

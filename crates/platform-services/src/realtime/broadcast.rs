@@ -158,9 +158,7 @@ impl RealtimeHub {
     /// Returns the current active subscriber count for a channel.
     pub async fn subscriber_count(&self, channel: &str) -> usize {
         let lock = self.channels.read().await;
-        lock.get(channel)
-            .map(|s| s.receiver_count())
-            .unwrap_or(0)
+        lock.get(channel).map(|s| s.receiver_count()).unwrap_or(0)
     }
 
     /// Records a participant joining a presence channel.

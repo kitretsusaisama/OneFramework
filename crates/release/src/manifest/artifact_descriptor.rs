@@ -1,5 +1,5 @@
-use serde::{Deserialize, Serialize};
 use keel_integrity::artifact::ArtifactEncryptionManifestV1;
+use serde::{Deserialize, Serialize};
 
 /// One immutable release payload. `target_triple` and `architecture` are
 /// optional only for schema-v1 manifests written before KF15.01.

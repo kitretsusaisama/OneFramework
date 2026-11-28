@@ -107,8 +107,15 @@ pub trait {name}Repository: Send + Sync {{
     let mut summary = write_artifact(target_dir, &path, "model", name, &content, dry_run)?;
 
     if with_migration {
-        let migration_res = generate_migration(target_dir, &format!("create_{}_table", name.to_lowercase()), dry_run)?;
-        summary.data.path.push_str(&format!("; {}", migration_res.data.path));
+        let migration_res = generate_migration(
+            target_dir,
+            &format!("create_{}_table", name.to_lowercase()),
+            dry_run,
+        )?;
+        summary
+            .data
+            .path
+            .push_str(&format!("; {}", migration_res.data.path));
     }
 
     Ok(summary)
@@ -664,11 +671,8 @@ async fn get_one(
         + lib_content.len();
 
     // Also generate database migration
-    let migration_res = generate_migration(
-        target_dir,
-        &format!("create_{}_table", name_lower),
-        dry_run,
-    )?;
+    let migration_res =
+        generate_migration(target_dir, &format!("create_{}_table", name_lower), dry_run)?;
     total_bytes += migration_res.data.bytes_written;
 
     Ok(CliOutput::ok(
@@ -898,8 +902,12 @@ pub fn generate_contract(
     dry_run: bool,
 ) -> Result<CliOutput<GeneratorSummary>, CliDiagnostic> {
     let name_lower = name.to_lowercase();
-    let rust_path = target_dir.join("contracts").join(format!("{name_lower}.rs"));
-    let ts_path = target_dir.join("contracts").join(format!("{name_lower}.ts"));
+    let rust_path = target_dir
+        .join("contracts")
+        .join(format!("{name_lower}.rs"));
+    let ts_path = target_dir
+        .join("contracts")
+        .join(format!("{name_lower}.ts"));
 
     let rust_content = format!(
         r#"//! {name} contract (canonical server-side validation).
@@ -1040,7 +1048,10 @@ pub fn generate_agent(
     let tools_list = if tools.is_empty() {
         "vec![]".to_string()
     } else {
-        let items: Vec<String> = tools.iter().map(|t| format!("\"{t}\".to_string()")).collect();
+        let items: Vec<String> = tools
+            .iter()
+            .map(|t| format!("\"{t}\".to_string()"))
+            .collect();
         format!("vec![{}]", items.join(", "))
     };
 
@@ -1183,8 +1194,11 @@ pub fn write_artifact_safe(
                 ),
                 file: Some(path.display().to_string()),
                 evidence: "ERR_PATH_TRAVERSAL".to_string(),
-                remedy: "Provide a relative name or path without '..' parent directory components".to_string(),
-                safe_remediation_list: vec!["Ensure the artifact name does not contain '..'".to_string()],
+                remedy: "Provide a relative name or path without '..' parent directory components"
+                    .to_string(),
+                safe_remediation_list: vec![
+                    "Ensure the artifact name does not contain '..'".to_string()
+                ],
             });
         }
     }
@@ -1193,7 +1207,8 @@ pub fn write_artifact_safe(
     if !dry_run && path.exists() && !force {
         return Err(CliDiagnostic {
             what: format!("File already exists: {}", path.display()),
-            why: "Refusing to overwrite existing file without explicit --force confirmation".to_string(),
+            why: "Refusing to overwrite existing file without explicit --force confirmation"
+                .to_string(),
             file: Some(path.display().to_string()),
             evidence: "ERR_FILE_EXISTS".to_string(),
             remedy: "Pass force = true or re-run command with --force".to_string(),

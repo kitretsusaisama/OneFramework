@@ -5,8 +5,8 @@
 //! release pipeline must supply scanner output whose signature is rooted in
 //! the security-scanner trust policy.
 
-use kernel::digest::ContentDigest;
 use keel_integrity::signature::{SignatureEnvelope, TrustRoot as SignatureTrustRoot};
+use kernel::digest::ContentDigest;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -83,24 +83,45 @@ impl VulnerabilityException {
             approval_key_id: &self.approval_key_id,
         };
         let mut bytes = b"KELSON-SBOM-EXCEPTION-APPROVAL-V1\0".to_vec();
-        bytes.extend(serde_json::to_vec(&payload).map_err(|e| SbomPolicyError::ExceptionInvalid(e.to_string()))?);
+        bytes.extend(
+            serde_json::to_vec(&payload)
+                .map_err(|e| SbomPolicyError::ExceptionInvalid(e.to_string()))?,
+        );
         Ok(bytes)
     }
 
-    fn verify(&self, trust: &SignatureTrustRoot, now: OffsetDateTime) -> Result<(), SbomPolicyError> {
-        if self.approval_key_id.trim().is_empty() || self.approval_signature.key_id != self.approval_key_id {
-            return Err(SbomPolicyError::ExceptionInvalid("approval key id is missing or does not match the signature".into()));
+    fn verify(
+        &self,
+        trust: &SignatureTrustRoot,
+        now: OffsetDateTime,
+    ) -> Result<(), SbomPolicyError> {
+        if self.approval_key_id.trim().is_empty()
+            || self.approval_signature.key_id != self.approval_key_id
+        {
+            return Err(SbomPolicyError::ExceptionInvalid(
+                "approval key id is missing or does not match the signature".into(),
+            ));
         }
         if !trust.is_authorized_for_role("security-exception", &self.approval_key_id) {
-            return Err(SbomPolicyError::ExceptionInvalid(format!("key {:?} is not authorized for security-exception role", self.approval_key_id)));
+            return Err(SbomPolicyError::ExceptionInvalid(format!(
+                "key {:?} is not authorized for security-exception role",
+                self.approval_key_id
+            )));
         }
-        let approved = parse_time(&self.approved_at_utc).map_err(SbomPolicyError::ExceptionInvalid)?;
-        let expires = parse_time(&self.expires_at_utc).map_err(SbomPolicyError::ExceptionInvalid)?;
+        let approved =
+            parse_time(&self.approved_at_utc).map_err(SbomPolicyError::ExceptionInvalid)?;
+        let expires =
+            parse_time(&self.expires_at_utc).map_err(SbomPolicyError::ExceptionInvalid)?;
         if approved > now + time::Duration::minutes(5) || expires <= approved {
-            return Err(SbomPolicyError::ExceptionInvalid("approval time is in the future or expiry does not follow approval".into()));
+            return Err(SbomPolicyError::ExceptionInvalid(
+                "approval time is in the future or expiry does not follow approval".into(),
+            ));
         }
-        self.approval_signature.verify(trust, &self.signing_bytes()?)
-            .map_err(|e| SbomPolicyError::ExceptionInvalid(format!("approval signature rejected: {e}")))
+        self.approval_signature
+            .verify(trust, &self.signing_bytes()?)
+            .map_err(|e| {
+                SbomPolicyError::ExceptionInvalid(format!("approval signature rejected: {e}"))
+            })
     }
 }
 
@@ -171,12 +192,29 @@ pub enum SbomPolicyError {
     InvalidSbom(String),
     InvalidReport(String),
     Signature(String),
-    DigestMismatch { expected: String, actual: String },
-    UnknownLicense { component: String },
-    DeniedLicense { component: String, license: String },
-    LicenseNotAllowed { component: String, license: String },
-    SeverityBlocked { vulnerability_id: String, severity: String },
-    StaleDatabase { age_seconds: i64, maximum_seconds: u64 },
+    DigestMismatch {
+        expected: String,
+        actual: String,
+    },
+    UnknownLicense {
+        component: String,
+    },
+    DeniedLicense {
+        component: String,
+        license: String,
+    },
+    LicenseNotAllowed {
+        component: String,
+        license: String,
+    },
+    SeverityBlocked {
+        vulnerability_id: String,
+        severity: String,
+    },
+    StaleDatabase {
+        age_seconds: i64,
+        maximum_seconds: u64,
+    },
     ExceptionInvalid(String),
 }
 
@@ -186,12 +224,34 @@ impl std::fmt::Display for SbomPolicyError {
             Self::InvalidSbom(m) => write!(f, "invalid SBOM: {m}"),
             Self::InvalidReport(m) => write!(f, "invalid scanner report: {m}"),
             Self::Signature(m) => write!(f, "scanner report signature rejected: {m}"),
-            Self::DigestMismatch { expected, actual } => write!(f, "SBOM digest mismatch: expected {expected}, actual {actual}"),
-            Self::UnknownLicense { component } => write!(f, "component {component:?} has no declared license"),
-            Self::DeniedLicense { component, license } => write!(f, "component {component:?} uses denied license {license:?}"),
-            Self::LicenseNotAllowed { component, license } => write!(f, "component {component:?} uses license {license:?} outside the allowlist"),
-            Self::SeverityBlocked { vulnerability_id, severity } => write!(f, "vulnerability {vulnerability_id:?} severity {severity:?} exceeds release policy"),
-            Self::StaleDatabase { age_seconds, maximum_seconds } => write!(f, "vulnerability database is stale: {age_seconds}s > {maximum_seconds}s"),
+            Self::DigestMismatch { expected, actual } => write!(
+                f,
+                "SBOM digest mismatch: expected {expected}, actual {actual}"
+            ),
+            Self::UnknownLicense { component } => {
+                write!(f, "component {component:?} has no declared license")
+            }
+            Self::DeniedLicense { component, license } => {
+                write!(f, "component {component:?} uses denied license {license:?}")
+            }
+            Self::LicenseNotAllowed { component, license } => write!(
+                f,
+                "component {component:?} uses license {license:?} outside the allowlist"
+            ),
+            Self::SeverityBlocked {
+                vulnerability_id,
+                severity,
+            } => write!(
+                f,
+                "vulnerability {vulnerability_id:?} severity {severity:?} exceeds release policy"
+            ),
+            Self::StaleDatabase {
+                age_seconds,
+                maximum_seconds,
+            } => write!(
+                f,
+                "vulnerability database is stale: {age_seconds}s > {maximum_seconds}s"
+            ),
             Self::ExceptionInvalid(m) => write!(f, "vulnerability exception invalid: {m}"),
         }
     }
@@ -209,20 +269,30 @@ pub fn verify_sbom_and_scan(
     now: OffsetDateTime,
 ) -> Result<SbomAudit, SbomPolicyError> {
     if scanner_trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
-        return Err(SbomPolicyError::Signature("scanner trust root must use policy mode=enforce".into()));
+        return Err(SbomPolicyError::Signature(
+            "scanner trust root must use policy mode=enforce".into(),
+        ));
     }
     let sbom_sha256 = ContentDigest::of_bytes(sbom_bytes).to_hex();
     let sbom: Value = serde_json::from_slice(sbom_bytes)
         .map_err(|e| SbomPolicyError::InvalidSbom(e.to_string()))?;
     let report = &signed_report.report;
     if report.schema != "kelson.vulnerability-scan/v1" {
-        return Err(SbomPolicyError::InvalidReport(format!("unsupported schema {:?}", report.schema)));
+        return Err(SbomPolicyError::InvalidReport(format!(
+            "unsupported schema {:?}",
+            report.schema
+        )));
     }
     if report.scanner.trim().is_empty() || report.scanner_version.trim().is_empty() {
-        return Err(SbomPolicyError::InvalidReport("scanner name and version are required".into()));
+        return Err(SbomPolicyError::InvalidReport(
+            "scanner name and version are required".into(),
+        ));
     }
     if report.sbom_sha256 != sbom_sha256 {
-        return Err(SbomPolicyError::DigestMismatch { expected: report.sbom_sha256.clone(), actual: sbom_sha256 });
+        return Err(SbomPolicyError::DigestMismatch {
+            expected: report.sbom_sha256.clone(),
+            actual: sbom_sha256,
+        });
     }
     if !scanner_trust.is_authorized_for_role("security-scanner", &signed_report.signature.key_id) {
         return Err(SbomPolicyError::Signature(format!(
@@ -231,13 +301,19 @@ pub fn verify_sbom_and_scan(
         )));
     }
     let report_payload = vulnerability_scan_signing_bytes(report)?;
-    signed_report.signature.verify(scanner_trust, &report_payload)
+    signed_report
+        .signature
+        .verify(scanner_trust, &report_payload)
         .map_err(|e| SbomPolicyError::Signature(e.to_string()))?;
 
     let generated = parse_time(&report.generated_at_utc).map_err(SbomPolicyError::InvalidReport)?;
-    let db_updated = parse_time(&report.database_updated_at_utc).map_err(SbomPolicyError::InvalidReport)?;
-    if generated > now + time::Duration::minutes(5) || db_updated > now + time::Duration::minutes(5) {
-        return Err(SbomPolicyError::InvalidReport("report/database timestamp is too far in the future".into()));
+    let db_updated =
+        parse_time(&report.database_updated_at_utc).map_err(SbomPolicyError::InvalidReport)?;
+    if generated > now + time::Duration::minutes(5) || db_updated > now + time::Duration::minutes(5)
+    {
+        return Err(SbomPolicyError::InvalidReport(
+            "report/database timestamp is too far in the future".into(),
+        ));
     }
     let age = now - db_updated;
     if age.whole_seconds() < 0 || age.whole_seconds() as u64 > policy.maximum_database_age_seconds {
@@ -248,58 +324,99 @@ pub fn verify_sbom_and_scan(
     }
 
     if sbom.get("bomFormat").and_then(Value::as_str) != Some("CycloneDX") {
-        return Err(SbomPolicyError::InvalidSbom("bomFormat must be CycloneDX".into()));
+        return Err(SbomPolicyError::InvalidSbom(
+            "bomFormat must be CycloneDX".into(),
+        ));
     }
-    let spec = sbom.get("specVersion").and_then(Value::as_str)
+    let spec = sbom
+        .get("specVersion")
+        .and_then(Value::as_str)
         .ok_or_else(|| SbomPolicyError::InvalidSbom("specVersion is missing".into()))?;
     if !matches!(spec, "1.4" | "1.5" | "1.6") {
-        return Err(SbomPolicyError::InvalidSbom(format!("unsupported CycloneDX specVersion {spec:?}")));
+        return Err(SbomPolicyError::InvalidSbom(format!(
+            "unsupported CycloneDX specVersion {spec:?}"
+        )));
     }
-    let components = sbom.get("components").and_then(Value::as_array)
+    let components = sbom
+        .get("components")
+        .and_then(Value::as_array)
         .ok_or_else(|| SbomPolicyError::InvalidSbom("components must be an array".into()))?;
     let mut refs = BTreeSet::new();
     let mut component_purls = BTreeSet::new();
     let mut observed_licenses = BTreeSet::new();
     let mut unknown_license_components = Vec::new();
     for component in components {
-        let name = component.get("name").and_then(Value::as_str)
+        let name = component
+            .get("name")
+            .and_then(Value::as_str)
             .filter(|v| !v.trim().is_empty())
             .ok_or_else(|| SbomPolicyError::InvalidSbom("component is missing name".into()))?;
-        let purl = component.get("purl").and_then(Value::as_str)
+        let purl = component
+            .get("purl")
+            .and_then(Value::as_str)
             .filter(|v| !v.trim().is_empty())
-            .ok_or_else(|| SbomPolicyError::InvalidSbom(format!("component {name:?} is missing purl")))?;
-        let bom_ref = component.get("bom-ref").and_then(Value::as_str).unwrap_or(purl);
+            .ok_or_else(|| {
+                SbomPolicyError::InvalidSbom(format!("component {name:?} is missing purl"))
+            })?;
+        let bom_ref = component
+            .get("bom-ref")
+            .and_then(Value::as_str)
+            .unwrap_or(purl);
         if !refs.insert(bom_ref.to_string()) {
-            return Err(SbomPolicyError::InvalidSbom(format!("duplicate component bom-ref {bom_ref:?}")));
+            return Err(SbomPolicyError::InvalidSbom(format!(
+                "duplicate component bom-ref {bom_ref:?}"
+            )));
         }
         if !component_purls.insert(purl.to_string()) {
-            return Err(SbomPolicyError::InvalidSbom(format!("duplicate component purl {purl:?}")));
+            return Err(SbomPolicyError::InvalidSbom(format!(
+                "duplicate component purl {purl:?}"
+            )));
         }
         if policy.require_component_hashes {
             let hashes = component.get("hashes").and_then(Value::as_array);
-            let has_sha256 = hashes.is_some_and(|entries| entries.iter().any(|entry| {
-                entry.get("alg").and_then(Value::as_str).is_some_and(|v| v.eq_ignore_ascii_case("SHA-256"))
-                    && entry.get("content").and_then(Value::as_str).is_some_and(valid_sha256)
-            }));
+            let has_sha256 = hashes.is_some_and(|entries| {
+                entries.iter().any(|entry| {
+                    entry
+                        .get("alg")
+                        .and_then(Value::as_str)
+                        .is_some_and(|v| v.eq_ignore_ascii_case("SHA-256"))
+                        && entry
+                            .get("content")
+                            .and_then(Value::as_str)
+                            .is_some_and(valid_sha256)
+                })
+            });
             if !has_sha256 {
-                return Err(SbomPolicyError::InvalidSbom(format!("component {name:?} has no valid SHA-256 content hash")));
+                return Err(SbomPolicyError::InvalidSbom(format!(
+                    "component {name:?} has no valid SHA-256 content hash"
+                )));
             }
         }
         let licenses = extract_licenses(component);
         if licenses.is_empty() {
             unknown_license_components.push(name.to_string());
             match policy.unknown_license_policy {
-                UnknownLicensePolicy::Deny => return Err(SbomPolicyError::UnknownLicense { component: name.to_string() }),
+                UnknownLicensePolicy::Deny => {
+                    return Err(SbomPolicyError::UnknownLicense {
+                        component: name.to_string(),
+                    })
+                }
                 UnknownLicensePolicy::Review | UnknownLicensePolicy::Allow => {}
             }
         }
         for license in licenses {
             observed_licenses.insert(license.clone());
             if policy.denied_licenses.contains(&license) {
-                return Err(SbomPolicyError::DeniedLicense { component: name.to_string(), license });
+                return Err(SbomPolicyError::DeniedLicense {
+                    component: name.to_string(),
+                    license,
+                });
             }
             if !policy.allowed_licenses.is_empty() && !policy.allowed_licenses.contains(&license) {
-                return Err(SbomPolicyError::LicenseNotAllowed { component: name.to_string(), license });
+                return Err(SbomPolicyError::LicenseNotAllowed {
+                    component: name.to_string(),
+                    license,
+                });
             }
         }
     }
@@ -309,16 +426,25 @@ pub fn verify_sbom_and_scan(
     let mut finding_ids = BTreeSet::new();
     for finding in &report.findings {
         if finding.id.trim().is_empty() || finding.component_purl.trim().is_empty() {
-            return Err(SbomPolicyError::InvalidReport("finding id and component_purl are required".into()));
+            return Err(SbomPolicyError::InvalidReport(
+                "finding id and component_purl are required".into(),
+            ));
         }
         if !finding_ids.insert((finding.id.as_str(), finding.component_purl.as_str())) {
-            return Err(SbomPolicyError::InvalidReport(format!("duplicate finding {} for {}", finding.id, finding.component_purl)));
+            return Err(SbomPolicyError::InvalidReport(format!(
+                "duplicate finding {} for {}",
+                finding.id, finding.component_purl
+            )));
         }
         if !component_purls.contains(&finding.component_purl) {
-            return Err(SbomPolicyError::InvalidReport(format!("finding {} references component absent from SBOM: {}", finding.id, finding.component_purl)));
+            return Err(SbomPolicyError::InvalidReport(format!(
+                "finding {} references component absent from SBOM: {}",
+                finding.id, finding.component_purl
+            )));
         }
-        let severity = VulnerabilitySeverity::parse(&finding.severity)
-            .ok_or_else(|| SbomPolicyError::InvalidReport(format!("unknown severity {:?}", finding.severity)))?;
+        let severity = VulnerabilitySeverity::parse(&finding.severity).ok_or_else(|| {
+            SbomPolicyError::InvalidReport(format!("unknown severity {:?}", finding.severity))
+        })?;
         if severity > policy.maximum_severity {
             if exceptions.contains(&(finding.id.clone(), finding.component_purl.clone())) {
                 excepted_findings.push(finding.id.clone());
@@ -355,14 +481,23 @@ fn active_exceptions(
             || exception.ticket.trim().is_empty()
             || exception.approved_by.trim().is_empty()
         {
-            return Err(SbomPolicyError::ExceptionInvalid("vulnerability, purl, reason, ticket and approver are required".into()));
+            return Err(SbomPolicyError::ExceptionInvalid(
+                "vulnerability, purl, reason, ticket and approver are required".into(),
+            ));
         }
-        let key = (exception.vulnerability_id.clone(), exception.component_purl.clone());
+        let key = (
+            exception.vulnerability_id.clone(),
+            exception.component_purl.clone(),
+        );
         if !seen.insert(key.clone()) {
-            return Err(SbomPolicyError::ExceptionInvalid(format!("duplicate exception for {} / {}", key.0, key.1)));
+            return Err(SbomPolicyError::ExceptionInvalid(format!(
+                "duplicate exception for {} / {}",
+                key.0, key.1
+            )));
         }
         exception.verify(trust, now)?;
-        let expires = parse_time(&exception.expires_at_utc).map_err(SbomPolicyError::ExceptionInvalid)?;
+        let expires =
+            parse_time(&exception.expires_at_utc).map_err(SbomPolicyError::ExceptionInvalid)?;
         if expires <= now {
             continue; // a correctly signed but expired exception cannot suppress findings
         }
@@ -376,7 +511,9 @@ pub fn vulnerability_scan_signing_bytes(
     report: &VulnerabilityScanReport,
 ) -> Result<Vec<u8>, SbomPolicyError> {
     let mut bytes = b"KELSON-VULNERABILITY-SCAN-REPORT-V1\0".to_vec();
-    bytes.extend(serde_json::to_vec(report).map_err(|e| SbomPolicyError::InvalidReport(e.to_string()))?);
+    bytes.extend(
+        serde_json::to_vec(report).map_err(|e| SbomPolicyError::InvalidReport(e.to_string()))?,
+    );
     Ok(bytes)
 }
 
@@ -397,11 +534,15 @@ fn extract_licenses(component: &Value) -> BTreeSet<String> {
 }
 
 fn parse_time(value: &str) -> Result<OffsetDateTime, String> {
-    OffsetDateTime::parse(value, &Rfc3339).map_err(|e| format!("invalid RFC3339 timestamp {value:?}: {e}"))
+    OffsetDateTime::parse(value, &Rfc3339)
+        .map_err(|e| format!("invalid RFC3339 timestamp {value:?}: {e}"))
 }
 
 fn valid_sha256(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 #[cfg(test)]
@@ -409,7 +550,12 @@ mod tests {
     use super::*;
     use keel_integrity::signature::SigningKey;
 
-    fn signed_report(sbom: &[u8], key: &SigningKey, key_id: &str, now: OffsetDateTime) -> SignedVulnerabilityScanReport {
+    fn signed_report(
+        sbom: &[u8],
+        key: &SigningKey,
+        key_id: &str,
+        now: OffsetDateTime,
+    ) -> SignedVulnerabilityScanReport {
         let report = VulnerabilityScanReport {
             schema: "kelson.vulnerability-scan/v1".into(),
             scanner: "grype".into(),
@@ -420,7 +566,10 @@ mod tests {
             findings: Vec::new(),
         };
         let bytes = vulnerability_scan_signing_bytes(&report).unwrap();
-        SignedVulnerabilityScanReport { signature: key.sign(key_id, &bytes), report }
+        SignedVulnerabilityScanReport {
+            signature: key.sign(key_id, &bytes),
+            report,
+        }
     }
 
     fn sbom() -> Vec<u8> {
@@ -440,8 +589,12 @@ mod tests {
         let bytes = sbom();
         let key = SigningKey::from_seed(&[42; 32]).unwrap();
         let report = signed_report(&bytes, &key, "scanner-1", now);
-        let policy = SbomPolicy { allowed_licenses: BTreeSet::from(["MIT".into()]), ..SbomPolicy::default() };
-        let audit = verify_sbom_and_scan(&bytes, &report, &trust(&key, "scanner-1"), &policy, now).unwrap();
+        let policy = SbomPolicy {
+            allowed_licenses: BTreeSet::from(["MIT".into()]),
+            ..SbomPolicy::default()
+        };
+        let audit =
+            verify_sbom_and_scan(&bytes, &report, &trust(&key, "scanner-1"), &policy, now).unwrap();
         assert_eq!(audit.component_count, 1);
         assert_eq!(audit.finding_count, 0);
     }
@@ -459,7 +612,14 @@ mod tests {
         let key = SigningKey::from_seed(&[43; 32]).unwrap();
         let mut report = signed_report(&bytes, &key, "scanner-1", now);
         report.report.sbom_sha256 = "0".repeat(64);
-        assert!(verify_sbom_and_scan(&bytes, &report, &trust(&key, "scanner-1"), &SbomPolicy::default(), now).is_err());
+        assert!(verify_sbom_and_scan(
+            &bytes,
+            &report,
+            &trust(&key, "scanner-1"),
+            &SbomPolicy::default(),
+            now
+        )
+        .is_err());
     }
 
     #[test]
@@ -491,7 +651,10 @@ mod tests {
         exception.approval_signature = key.sign("scanner-1", &exception.signing_bytes().unwrap());
         policy.exceptions.push(exception);
         let result = verify_sbom_and_scan(&bytes, &report, &trust(&key, "scanner-1"), &policy, now);
-        assert!(matches!(result, Err(SbomPolicyError::SeverityBlocked { .. })));
+        assert!(matches!(
+            result,
+            Err(SbomPolicyError::SeverityBlocked { .. })
+        ));
     }
     #[test]
     fn scanner_report_cannot_be_signed_by_a_key_without_scanner_role() {
@@ -500,8 +663,10 @@ mod tests {
         let key = SigningKey::from_seed(&[45; 32]).unwrap();
         let mut report = signed_report(&bytes, &key, "scanner-1", now);
         let trust = SignatureTrustRoot::from_toml(&format!(
-            "[[key]]\nid = \"scanner-1\"\npublic_key = \"{}\"\n", key.public_key_hex()
-        )).unwrap();
+            "[[key]]\nid = \"scanner-1\"\npublic_key = \"{}\"\n",
+            key.public_key_hex()
+        ))
+        .unwrap();
         let result = verify_sbom_and_scan(&bytes, &report, &trust, &SbomPolicy::default(), now);
         assert!(matches!(result, Err(SbomPolicyError::Signature(_))));
         report.report.findings.clear();
@@ -519,9 +684,17 @@ mod tests {
             severity: "low".into(),
             fixed_version: None,
         });
-        report.signature = key.sign("scanner-1", &vulnerability_scan_signing_bytes(&report.report).unwrap());
-        let result = verify_sbom_and_scan(&bytes, &report, &trust(&key, "scanner-1"), &SbomPolicy::default(), now);
+        report.signature = key.sign(
+            "scanner-1",
+            &vulnerability_scan_signing_bytes(&report.report).unwrap(),
+        );
+        let result = verify_sbom_and_scan(
+            &bytes,
+            &report,
+            &trust(&key, "scanner-1"),
+            &SbomPolicy::default(),
+            now,
+        );
         assert!(matches!(result, Err(SbomPolicyError::InvalidReport(_))));
     }
-
 }

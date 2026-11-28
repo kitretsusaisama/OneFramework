@@ -59,4 +59,3 @@ pub fn validate_edit_set(plan: &UpgradePlan, attempted_files: &[String]) -> Resu
     }
     Ok(())
 }
-

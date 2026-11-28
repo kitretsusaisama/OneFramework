@@ -17,7 +17,9 @@ fn test_deletion_propagation_and_legal_hold_enforcement() {
         .propagate_deletion("cust-record-404", &targets)
         .expect("deletion propagates");
     assert_eq!(deleted_count, 3);
-    assert!(coordinator.is_deleted_in_store(&GovernedStoreTarget::PrimaryDatabase, "cust-record-404"));
+    assert!(
+        coordinator.is_deleted_in_store(&GovernedStoreTarget::PrimaryDatabase, "cust-record-404")
+    );
     assert!(coordinator.is_deleted_in_store(&GovernedStoreTarget::SearchIndex, "cust-record-404"));
     assert!(coordinator.is_deleted_in_store(&GovernedStoreTarget::VectorStore, "cust-record-404"));
 
@@ -33,7 +35,9 @@ fn test_deletion_propagation_and_legal_hold_enforcement() {
     let blocked_result = coordinator.propagate_deletion("cust-record-777", &targets);
     assert!(blocked_result.is_err());
     let err_msg = blocked_result.unwrap_err().to_string();
-    assert!(err_msg.contains("Deletion blocked: Resource 'cust-record-777' is under active legal hold"));
+    assert!(
+        err_msg.contains("Deletion blocked: Resource 'cust-record-777' is under active legal hold")
+    );
 
     // 4. Release legal hold and retry -> succeeds
     coordinator.release_legal_hold("cust-record-777");

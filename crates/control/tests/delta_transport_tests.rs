@@ -73,11 +73,8 @@ fn test_kdef_005_bit_flip_tamper_trapped() {
     );
 
     // Coordinator must reject the tampered proposal.
-    let mut coordinator = DeltaTransportCoordinator::new(
-        100,
-        vec!["node-1".into(), "node-2".into()],
-        trust.clone(),
-    );
+    let mut coordinator =
+        DeltaTransportCoordinator::new(100, vec!["node-1".into(), "node-2".into()], trust.clone());
     let prop_err = coordinator.propose(envelope).unwrap_err();
     assert!(prop_err.to_string().contains("ERR_SIG_TAMPER"));
 }
@@ -235,14 +232,8 @@ fn test_b6_wrong_key_for_trusted_id_refused() {
 fn test_b6_tampered_payload_trapped() {
     let signing = key(7);
     let trust = trust_for(&[(KEY_ID, &signing)]);
-    let mut envelope = DeltaUpdateEnvelope::new(
-        "cs-tamper",
-        5,
-        6,
-        vec!["route.a".into()],
-        &signing,
-        KEY_ID,
-    );
+    let mut envelope =
+        DeltaUpdateEnvelope::new("cs-tamper", 5, 6, vec!["route.a".into()], &signing, KEY_ID);
     assert!(envelope.verify_integrity(&trust).is_ok());
 
     envelope.resources.push("route.evil".into());
@@ -267,14 +258,8 @@ fn test_b6_tampered_payload_trapped() {
 fn test_b6_tampered_signature_trapped() {
     let signing = key(7);
     let trust = trust_for(&[(KEY_ID, &signing)]);
-    let mut envelope = DeltaUpdateEnvelope::new(
-        "cs-sig",
-        5,
-        6,
-        vec!["route.a".into()],
-        &signing,
-        KEY_ID,
-    );
+    let mut envelope =
+        DeltaUpdateEnvelope::new("cs-sig", 5, 6, vec!["route.a".into()], &signing, KEY_ID);
 
     // Replace the real signature with an all-zero forgery (valid hex, wrong bytes).
     envelope.signature.sig = "00".repeat(64);
@@ -331,14 +316,8 @@ fn test_b6_revoked_key_refused() {
     );
     let trust = TrustRoot::from_toml(&toml).expect("trust root with revocation parses");
 
-    let envelope = DeltaUpdateEnvelope::new(
-        "cs-revoked",
-        1,
-        2,
-        vec!["route.a".into()],
-        &signing,
-        KEY_ID,
-    );
+    let envelope =
+        DeltaUpdateEnvelope::new("cs-revoked", 1, 2, vec!["route.a".into()], &signing, KEY_ID);
     let err = envelope.verify_integrity(&trust).unwrap_err();
     assert!(
         err.to_string().contains(REVOKED_KEY),

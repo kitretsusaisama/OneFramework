@@ -22,10 +22,15 @@ fn test_entity_resolution_and_conflict_handling() {
     let score = engine.calculate_match_score(&e1, &e2);
     assert!((score - (2.0 / 3.0)).abs() < 0.01);
 
-    let merge_res = engine.reconcile_and_merge(&e1, &e2).expect("reconciliation succeeds");
+    let merge_res = engine
+        .reconcile_and_merge(&e1, &e2)
+        .expect("reconciliation succeeds");
     assert_eq!(merge_res.conflicts.len(), 1);
     assert_eq!(merge_res.conflicts[0].property_name, "status");
     assert!(merge_res.conflicts[0].requires_manual_review);
-    assert_eq!(merge_res.merged_entity.classification, DataClassification::Confidential);
+    assert_eq!(
+        merge_res.merged_entity.classification,
+        DataClassification::Confidential
+    );
     assert!(merge_res.is_reversible);
 }

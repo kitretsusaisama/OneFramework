@@ -8,9 +8,17 @@ use std::sync::{Arc, RwLock};
 /// Operational tier classification of an infrastructure environment in a hybrid fabric.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HybridEnvironmentKind {
-    PublicCloud { provider: ProviderId, account_id: String },
-    PrivateOnPrem { datacenter: String, rack: String },
-    EdgeFleet { gateway_id: String },
+    PublicCloud {
+        provider: ProviderId,
+        account_id: String,
+    },
+    PrivateOnPrem {
+        datacenter: String,
+        rack: String,
+    },
+    EdgeFleet {
+        gateway_id: String,
+    },
 }
 
 /// Boundary governance policy defining permitted providers and cross-cloud migration rules.
@@ -48,11 +56,14 @@ impl HybridCloudCoordinator {
         to_provider: &ProviderId,
     ) -> Result<(), InfrastructureError> {
         let map = self.policies.read().unwrap();
-        let policy = map.get(environment_id).ok_or_else(|| {
-            InfrastructureError::PermissionDenied {
-                reason: format!("Environment '{}' is not registered in hybrid coordinator", environment_id),
-            }
-        })?;
+        let policy =
+            map.get(environment_id)
+                .ok_or_else(|| InfrastructureError::PermissionDenied {
+                    reason: format!(
+                        "Environment '{}' is not registered in hybrid coordinator",
+                        environment_id
+                    ),
+                })?;
 
         // 1. Target provider must be in allowed providers list
         if !policy.allowed_providers.contains(to_provider) {

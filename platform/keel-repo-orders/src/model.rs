@@ -20,7 +20,11 @@ pub fn order_model() -> ModelDef {
         .field(FieldDef::new("tenant_id", FieldType::Uuid).required())
         // Customer contact is PII: redacted in logs/projections unless an
         // elevated plane allows it. Not sealed at rest (no PHI lane here).
-        .field(FieldDef::new("customer_email", FieldType::Text).required().sensitive())
+        .field(
+            FieldDef::new("customer_email", FieldType::Text)
+                .required()
+                .sensitive(),
+        )
         .field(FieldDef::new("currency", FieldType::Text).required())
         .field(
             FieldDef::new(
@@ -38,9 +42,21 @@ pub fn order_model() -> ModelDef {
             .with_default("'draft'"),
         )
         .field(FieldDef::new("invoice_id", FieldType::Text))
-        .field(FieldDef::new("version", FieldType::Int64).required().with_default("1"))
-        .field(FieldDef::new("created_at", FieldType::Timestamp).required().with_default("now()"))
-        .field(FieldDef::new("updated_at", FieldType::Timestamp).required().with_default("now()"))
+        .field(
+            FieldDef::new("version", FieldType::Int64)
+                .required()
+                .with_default("1"),
+        )
+        .field(
+            FieldDef::new("created_at", FieldType::Timestamp)
+                .required()
+                .with_default("now()"),
+        )
+        .field(
+            FieldDef::new("updated_at", FieldType::Timestamp)
+                .required()
+                .with_default("now()"),
+        )
         .field(FieldDef::new("deleted_at", FieldType::Timestamp))
 }
 
@@ -50,7 +66,11 @@ pub fn order_line_model() -> ModelDef {
     ModelDef::new("OrderLine", "order_lines")
         .tenant_scoped()
         .field(FieldDef::new("id", FieldType::Uuid).required())
-        .field(FieldDef::new("order_id", FieldType::Uuid).required().indexed())
+        .field(
+            FieldDef::new("order_id", FieldType::Uuid)
+                .required()
+                .indexed(),
+        )
         .field(FieldDef::new("tenant_id", FieldType::Uuid).required())
         .field(FieldDef::new("line_no", FieldType::Int32).required())
         .field(FieldDef::new("line_key", FieldType::Text).required())
@@ -58,7 +78,11 @@ pub fn order_line_model() -> ModelDef {
         .field(FieldDef::new("quantity", FieldType::Int32).required())
         .field(FieldDef::new("unit_price_amount", FieldType::Int64).required())
         .field(FieldDef::new("unit_price_currency", FieldType::Text).required())
-        .field(FieldDef::new("created_at", FieldType::Timestamp).required().with_default("now()"))
+        .field(
+            FieldDef::new("created_at", FieldType::Timestamp)
+                .required()
+                .with_default("now()"),
+        )
         .field(FieldDef::new("deleted_at", FieldType::Timestamp))
 }
 
@@ -69,14 +93,26 @@ pub fn invoice_model() -> ModelDef {
     ModelDef::new("Invoice", "invoices")
         .tenant_scoped()
         .field(FieldDef::new("id", FieldType::Uuid).required())
-        .field(FieldDef::new("order_id", FieldType::Uuid).required().unique())
+        .field(
+            FieldDef::new("order_id", FieldType::Uuid)
+                .required()
+                .unique(),
+        )
         // The domain invoice identifier (e.g. "INV-2027-0001"); the row `id`
         // is a surrogate UUID, so the business key lives in its own column.
         .field(FieldDef::new("invoice_key", FieldType::Text).required())
         .field(FieldDef::new("tenant_id", FieldType::Uuid).required())
         .field(FieldDef::new("total_amount", FieldType::Int64).required())
         .field(FieldDef::new("total_currency", FieldType::Text).required())
-        .field(FieldDef::new("issued_at", FieldType::Timestamp).required().with_default("now()"))
-        .field(FieldDef::new("created_at", FieldType::Timestamp).required().with_default("now()"))
+        .field(
+            FieldDef::new("issued_at", FieldType::Timestamp)
+                .required()
+                .with_default("now()"),
+        )
+        .field(
+            FieldDef::new("created_at", FieldType::Timestamp)
+                .required()
+                .with_default("now()"),
+        )
         .field(FieldDef::new("deleted_at", FieldType::Timestamp))
 }

@@ -10,8 +10,8 @@ use std::sync::Arc;
 use adapters::database::postgres::{PgContextReplayGuard, PgPool};
 use keel_config::Environment;
 use keel_context::{
-    ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot,
-    ContextVerifier, InMemoryContextReplayGuard,
+    ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
+    InMemoryContextReplayGuard,
 };
 use keel_contracts::{SecretProvider, SecretRef};
 
@@ -56,21 +56,22 @@ impl HostContextSecurity {
         }
         let mut private_key_der = match secrets.fetch(&SecretRef::new("file", SIGNING_KEY_FILE)) {
             Ok(secret) => decode_hex(secret.expose().trim())?,
-            Err(_error) if !production => match secrets
-                .fetch(&SecretRef::new("env", "KEEL_CONTEXT_ATTESTATION_KEY_HEX"))
-            {
-                Ok(secret) => decode_hex(secret.expose().trim())?,
-                Err(_) => {
-                    tracing::warn!(
+            Err(_error) if !production => {
+                match secrets.fetch(&SecretRef::new("env", "KEEL_CONTEXT_ATTESTATION_KEY_HEX")) {
+                    Ok(secret) => decode_hex(secret.expose().trim())?,
+                    Err(_) => {
+                        tracing::warn!(
                         "using fixed development-only context attestation key; never valid outside Dev/Test"
                     );
-                    development_pkcs8_der()
+                        development_pkcs8_der()
+                    }
                 }
-            },
+            }
             Err(error) => {
                 return Err(format!(
                     "Staging/Production require {SIGNING_KEY_FILE} in KEEL_SECRETS_DIR: {error}"
-                ).into());
+                )
+                .into());
             }
         };
         let issuer_result = ContextIssuer::from_pkcs8_der(
@@ -107,14 +108,10 @@ impl HostContextSecurity {
                 })?;
             let url = replay_url.expose().trim();
             if !(url.starts_with("postgres://") || url.starts_with("postgresql://")) {
-                return Err(
-                    "context replay database credential must be a PostgreSQL URL".into(),
-                );
+                return Err("context replay database credential must be a PostgreSQL URL".into());
             }
             if !postgres_url_requires_verified_tls(url) {
-                return Err(
-                    "context replay database URL must set sslmode=verify-full".into(),
-                );
+                return Err("context replay database URL must set sslmode=verify-full".into());
             }
             let replay_pool: PgPool = adapters::database::postgres::create_pool(url, 2).await?;
             let replay = Arc::new(PgContextReplayGuard::new(replay_pool));
@@ -155,14 +152,8 @@ impl HostContextSecurity {
     pub fn development_only() -> Self {
         let pkcs8 = development_pkcs8_der();
         let issuer = Arc::new(
-            ContextIssuer::from_pkcs8_der(
-                ISSUER_ID,
-                KEY_ID,
-                AUDIENCE,
-                CONTEXT_TTL_MS,
-                &pkcs8,
-            )
-            .expect("static development context signing key"),
+            ContextIssuer::from_pkcs8_der(ISSUER_ID, KEY_ID, AUDIENCE, CONTEXT_TTL_MS, &pkcs8)
+                .expect("static development context signing key"),
         );
         let trust_root = ContextTrustRoot {
             schema_version: ContextTrustRoot::VERSION,
@@ -264,8 +255,8 @@ fn postgres_url_requires_verified_tls(url: &str) -> bool {
 fn development_pkcs8_der() -> Vec<u8> {
     // RFC 8410 Ed25519 PKCS#8 structure with a fixed test-only seed.
     let mut der = vec![
-        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-        0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
     ];
     der.extend_from_slice(&[0x42; 32]);
     der
@@ -287,7 +278,6 @@ fn decode_hex(value: &str) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
     }
     Ok(bytes)
 }
-
 
 #[cfg(unix)]
 fn require_private_secret_file(name: &str) -> Result<(), Box<dyn std::error::Error>> {
@@ -340,7 +330,10 @@ mod tests {
     async fn host_signing_is_verified_and_nonce_replay_is_rejected() {
         let runtime = HostContextSecurity::development_only();
         let context = crate::host::dev_context().expect("builder context");
-        let signed = runtime.issuer.sign_context(context.as_ref()).expect("signs");
+        let signed = runtime
+            .issuer
+            .sign_context(context.as_ref())
+            .expect("signs");
         let verified = runtime
             .verifier
             .verify_now(signed.clone())

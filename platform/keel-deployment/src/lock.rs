@@ -11,10 +11,10 @@ use std::fs::{self, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
+use crate::fs_guard::FileOperationGuard;
 use keel_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use crate::fs_guard::FileOperationGuard;
 
 use crate::ports::{BoxFuture, PromotionLease, PromotionLock, PromotionLockHolder};
 
@@ -56,7 +56,9 @@ impl FilePromotionLock {
         }
     }
 
-    pub fn path(&self) -> &Path { &self.path }
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
 
     pub fn holder(&self) -> Option<LockHolderInfo> {
         let record = read_record(&self.path).ok().flatten()?;
@@ -71,13 +73,19 @@ impl FilePromotionLock {
     /// The operation guard prevents an acquire/break TOCTOU race.
     pub fn break_expired(&self, now_epoch: i64) -> Result<bool, AppError> {
         let _guard = self.operation_guard()?;
-        let Some(record) = read_record(&self.path)? else { return Ok(false); };
-        if record.expires_epoch >= now_epoch { return Ok(false); }
+        let Some(record) = read_record(&self.path)? else {
+            return Ok(false);
+        };
+        if record.expires_epoch >= now_epoch {
+            return Ok(false);
+        }
         // Re-read under the guard immediately before unlinking. All lock-file
         // mutations are required to hold this same guard.
         let current = read_record(&self.path)?;
         if current.as_ref().map(|r| r.token.as_str()) != Some(record.token.as_str()) {
-            return Err(AppError::conflict("promotion lock changed during explicit lease break"));
+            return Err(AppError::conflict(
+                "promotion lock changed during explicit lease break",
+            ));
         }
         fs::remove_file(&self.path).map_err(|e| {
             AppError::persistence(format!("cannot break expired promotion lock: {e}"))
@@ -87,19 +95,28 @@ impl FilePromotionLock {
 
     fn operation_guard(&self) -> Result<FileOperationGuard, AppError> {
         if let Some(parent) = self.path.parent() {
-            fs::create_dir_all(parent).map_err(|e| AppError::persistence(format!("cannot create lock directory: {e}")))?;
+            fs::create_dir_all(parent)
+                .map_err(|e| AppError::persistence(format!("cannot create lock directory: {e}")))?;
         }
         FileOperationGuard::acquire(&self.guard_path)
     }
 }
 
-struct FileHolder { path: PathBuf, guard_path: PathBuf, token: String }
+struct FileHolder {
+    path: PathBuf,
+    guard_path: PathBuf,
+    token: String,
+}
 impl PromotionLockHolder for FileHolder {
     fn release(&self) {
         // Best effort, but ownership is checked under the cross-process guard.
         let guard = FileOperationGuard::acquire(&self.guard_path);
-        let Ok(_guard) = guard else { return; };
-        let Ok(Some(record)) = read_record(&self.path) else { return; };
+        let Ok(_guard) = guard else {
+            return;
+        };
+        let Ok(Some(record)) = read_record(&self.path) else {
+            return;
+        };
         if record.token == self.token {
             let _ = fs::remove_file(&self.path);
         }
@@ -110,16 +127,28 @@ fn read_record(path: &Path) -> Result<Option<LockRecord>, AppError> {
     let mut file = match OpenOptions::new().read(true).open(path) {
         Ok(file) => file,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(AppError::persistence(format!("cannot read promotion lock: {e}"))),
+        Err(e) => {
+            return Err(AppError::persistence(format!(
+                "cannot read promotion lock: {e}"
+            )))
+        }
     };
     let mut raw = String::new();
-    file.read_to_string(&mut raw).map_err(|e| AppError::persistence(format!("cannot read promotion lock: {e}")))?;
-    let record: LockRecord = serde_json::from_str(&raw)
-        .map_err(|e| AppError::persistence(format!("promotion lock is malformed and requires operator recovery: {e}")))?;
-    if record.schema != 1 || record.owner.trim().is_empty() || record.token.trim().is_empty()
+    file.read_to_string(&mut raw)
+        .map_err(|e| AppError::persistence(format!("cannot read promotion lock: {e}")))?;
+    let record: LockRecord = serde_json::from_str(&raw).map_err(|e| {
+        AppError::persistence(format!(
+            "promotion lock is malformed and requires operator recovery: {e}"
+        ))
+    })?;
+    if record.schema != 1
+        || record.owner.trim().is_empty()
+        || record.token.trim().is_empty()
         || record.expires_epoch < record.acquired_epoch
     {
-        return Err(AppError::persistence("promotion lock record is invalid and requires operator recovery"));
+        return Err(AppError::persistence(
+            "promotion lock record is invalid and requires operator recovery",
+        ));
     }
     Ok(Some(record))
 }
@@ -129,13 +158,18 @@ impl PromotionLock for FilePromotionLock {
         let owner = owner.to_string();
         Box::pin(async move {
             if owner.trim().is_empty() {
-                return Err(AppError::validation("promotion lock owner must not be empty"));
+                return Err(AppError::validation(
+                    "promotion lock owner must not be empty",
+                ));
             }
             let _guard = self.operation_guard()?;
             if let Some(existing) = read_record(&self.path)? {
                 let now = time::OffsetDateTime::now_utc().unix_timestamp();
                 return Err(AppError::conflict(if existing.expires_epoch >= now {
-                    format!("a promotion is already running (held by {} until {})", existing.owner, existing.expires_epoch)
+                    format!(
+                        "a promotion is already running (held by {} until {})",
+                        existing.owner, existing.expires_epoch
+                    )
                 } else {
                     format!("promotion lease held by {} expired at {}; an operator must explicitly break it", existing.owner, existing.expires_epoch)
                 }));
@@ -148,8 +182,12 @@ impl PromotionLock for FilePromotionLock {
                 acquired_epoch: now,
                 expires_epoch: now.saturating_add(self.lease_secs),
             };
-            let bytes = serde_json::to_vec(&record).map_err(|e| AppError::internal(format!("serialize promotion lock: {e}")))?;
-            let mut file = OpenOptions::new().write(true).create_new(true).open(&self.path)
+            let bytes = serde_json::to_vec(&record)
+                .map_err(|e| AppError::internal(format!("serialize promotion lock: {e}")))?;
+            let mut file = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&self.path)
                 .map_err(|e| {
                     if e.kind() == std::io::ErrorKind::AlreadyExists {
                         AppError::conflict("a promotion is already running")
@@ -159,7 +197,9 @@ impl PromotionLock for FilePromotionLock {
                 })?;
             if let Err(error) = file.write_all(&bytes).and_then(|_| file.sync_all()) {
                 let _ = fs::remove_file(&self.path);
-                return Err(AppError::persistence(format!("cannot persist promotion lock: {error}")));
+                return Err(AppError::persistence(format!(
+                    "cannot persist promotion lock: {error}"
+                )));
             }
             Ok(PromotionLease::new(Box::new(FileHolder {
                 path: self.path.clone(),
@@ -178,7 +218,10 @@ mod tests {
     fn scratch() -> PathBuf {
         static SEQ: AtomicU64 = AtomicU64::new(0);
         let seq = SEQ.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!("kelson-promotion-lock-{}-{seq}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "kelson-promotion-lock-{}-{seq}",
+            std::process::id()
+        ));
         fs::create_dir_all(&dir).expect("scratch dir");
         dir
     }
@@ -203,7 +246,10 @@ mod tests {
         let lock = FilePromotionLock::with_lease(&dir, 1);
         let lease = lock.try_acquire("release-a").await.unwrap();
         let expiry = lock.holder().unwrap().expires_epoch;
-        assert!(!lock.break_expired(expiry).unwrap(), "expiry boundary is not yet expired");
+        assert!(
+            !lock.break_expired(expiry).unwrap(),
+            "expiry boundary is not yet expired"
+        );
         assert!(lock.break_expired(expiry + 1).unwrap());
         drop(lease);
         fs::remove_dir_all(dir).ok();

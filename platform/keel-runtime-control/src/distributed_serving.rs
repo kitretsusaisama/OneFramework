@@ -11,12 +11,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use keel_contracts::{
-    RuntimeActivationAuthority, RuntimeActivationStatus, RuntimeGenerationRef,
-    RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease,
+    RuntimeActivationAuthority, RuntimeActivationStatus, RuntimeFleetMemberRecord,
+    RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition, RuntimeGenerationRef,
+    RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease, RuntimeServingFleetAuthority,
     RuntimeServingNodeIdentity, RuntimeServingNodeLedger, RuntimeServingNodeRecord,
-    RuntimeServingNodeStatus, RuntimeServingNodeTransition, RuntimeServingFleetAuthority,
-    RuntimeFleetMemberRecord, RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition,
-    KF19_SERVING_PROTOCOL_VERSION,
+    RuntimeServingNodeStatus, RuntimeServingNodeTransition, KF19_SERVING_PROTOCOL_VERSION,
 };
 use keel_foundation::{futures::BoxFuture, AppError};
 use keel_runtime_data_plane::RuntimeSnapshot;
@@ -46,14 +45,25 @@ impl VerifiedRuntimeArtifact {
     fn validate_for(&self, expected: &RuntimeGenerationRef) -> Result<String, AppError> {
         self.target.validate()?;
         if &self.target != expected {
-            return Err(AppError::conflict("artifact verifier returned a different KF17 generation identity"));
+            return Err(AppError::conflict(
+                "artifact verifier returned a different KF17 generation identity",
+            ));
         }
         validate_sha256("executable bundle digest", &self.executable_bundle_sha256)?;
-        if self.canonical_verification_report.is_empty() || self.canonical_verification_report.len() > Self::MAX_REPORT_BYTES {
-            return Err(AppError::validation("canonical artifact verification report must be 1..262144 bytes"));
+        if self.canonical_verification_report.is_empty()
+            || self.canonical_verification_report.len() > Self::MAX_REPORT_BYTES
+        {
+            return Err(AppError::validation(
+                "canonical artifact verification report must be 1..262144 bytes",
+            ));
         }
-        if self.artifact_handle.is_empty() || self.artifact_handle.len() > 512 || self.artifact_handle.bytes().any(|b| b.is_ascii_control()) {
-            return Err(AppError::validation("artifact materializer returned an invalid opaque staging handle"));
+        if self.artifact_handle.is_empty()
+            || self.artifact_handle.len() > 512
+            || self.artifact_handle.bytes().any(|b| b.is_ascii_control())
+        {
+            return Err(AppError::validation(
+                "artifact materializer returned an invalid opaque staging handle",
+            ));
         }
         let mut preimage = Vec::with_capacity(128 + self.canonical_verification_report.len());
         preimage.extend_from_slice(b"kelson-artifact-verification/v1\0");
@@ -117,13 +127,18 @@ impl RuntimeServingReadinessReport {
         activation_id: Uuid,
         serving_generation_id: kernel::identity::GenerationId,
     ) -> Result<String, AppError> {
-        if &self.target != target || self.activation_id != activation_id
+        if &self.target != target
+            || self.activation_id != activation_id
             || self.serving_generation_id != serving_generation_id
         {
-            return Err(AppError::conflict("readiness report is not bound to the exact KF17 activation and serving generation"));
+            return Err(AppError::conflict(
+                "readiness report is not bound to the exact KF17 activation and serving generation",
+            ));
         }
         if self.canonical_report.is_empty() || self.canonical_report.len() > Self::MAX_BYTES {
-            return Err(AppError::validation("canonical readiness report must be 1..262144 bytes"));
+            return Err(AppError::validation(
+                "canonical readiness report must be 1..262144 bytes",
+            ));
         }
         let mut preimage = Vec::with_capacity(128 + self.canonical_report.len());
         preimage.extend_from_slice(b"kelson-serving-readiness/v1\0");
@@ -165,9 +180,13 @@ impl DistributedServingConfig {
     pub fn validate(&self) -> Result<(), AppError> {
         let ttl_ms = self.admission_lease_ttl.as_millis();
         if !(1_000..=60_000).contains(&ttl_ms) {
-            return Err(AppError::validation("KF18 admission lease TTL must be between 1 and 60 seconds"));
+            return Err(AppError::validation(
+                "KF18 admission lease TTL must be between 1 and 60 seconds",
+            ));
         }
-        let reserve = self.admission_rpc_budget.checked_add(self.request_timeout)
+        let reserve = self
+            .admission_rpc_budget
+            .checked_add(self.request_timeout)
             .and_then(|v| v.checked_add(self.max_clock_skew))
             .and_then(|v| v.checked_add(self.admission_safety_margin))
             .ok_or_else(|| AppError::validation("KF18 admission deadline reserve overflow"))?;
@@ -175,16 +194,24 @@ impl DistributedServingConfig {
             return Err(AppError::validation("KF18 admission lease TTL must exceed combined DB RPC budget + request timeout + database clock-skew bound + safety margin"));
         }
         if self.request_timeout.is_zero() {
-            return Err(AppError::validation("KF18 request timeout must be greater than zero"));
+            return Err(AppError::validation(
+                "KF18 request timeout must be greater than zero",
+            ));
         }
         if self.admission_rpc_budget.is_zero() {
-            return Err(AppError::validation("KF18 admission RPC budget must be greater than zero"));
+            return Err(AppError::validation(
+                "KF18 admission RPC budget must be greater than zero",
+            ));
         }
         if self.admission_safety_margin.is_zero() {
-            return Err(AppError::validation("KF18 admission safety margin must be greater than zero"));
+            return Err(AppError::validation(
+                "KF18 admission safety margin must be greater than zero",
+            ));
         }
         if self.max_clock_skew.is_zero() {
-            return Err(AppError::validation("KF18 maximum database/host clock skew must be greater than zero"));
+            return Err(AppError::validation(
+                "KF18 maximum database/host clock skew must be greater than zero",
+            ));
         }
         Ok(())
     }
@@ -229,13 +256,19 @@ impl DistributedServingReconciler {
         config: DistributedServingConfig,
     ) -> Result<Self, AppError> {
         keel_contracts::validate_authority_key(&authority_key)?;
-        if node_id.is_empty() || node_id.len() > 128 || !node_id.is_ascii()
+        if node_id.is_empty()
+            || node_id.len() > 128
+            || !node_id.is_ascii()
             || node_id.bytes().any(|b| b.is_ascii_control() || b == b' ')
         {
-            return Err(AppError::validation("KF18 node id must be 1..128 printable non-space ASCII bytes"));
+            return Err(AppError::validation(
+                "KF18 node id must be 1..128 printable non-space ASCII bytes",
+            ));
         }
         if node_incarnation_id.is_nil() {
-            return Err(AppError::validation("KF18 node incarnation id must not be nil"));
+            return Err(AppError::validation(
+                "KF18 node incarnation id must not be nil",
+            ));
         }
         config.validate()?;
         if config.request_timeout != serving.request_timeout() {
@@ -245,21 +278,40 @@ impl DistributedServingReconciler {
         }
         serving.set_admission_blocked(true);
         Ok(Self {
-            authority_key, node_id, node_incarnation_id,
-            authority, nodes, admission, fleet, artifacts, readiness, serving, config,
+            authority_key,
+            node_id,
+            node_incarnation_id,
+            authority,
+            nodes,
+            admission,
+            fleet,
+            artifacts,
+            readiness,
+            serving,
+            config,
             local_lease: None,
             local_lease_deadline: None,
             local_serving_generation_id: None,
         })
     }
 
-    fn identity(&self, state: &keel_contracts::RuntimeActivationState) -> Result<RuntimeServingNodeIdentity, AppError> {
-        let generation = state.active.clone().ok_or_else(|| AppError::conflict("KF17 authority has no committed active generation"))?;
-        let activation_id = state.active_activation_id.ok_or_else(|| AppError::persistence("KF17 active generation is missing its activation id"))?;
+    fn identity(
+        &self,
+        state: &keel_contracts::RuntimeActivationState,
+    ) -> Result<RuntimeServingNodeIdentity, AppError> {
+        let generation = state.active.clone().ok_or_else(|| {
+            AppError::conflict("KF17 authority has no committed active generation")
+        })?;
+        let activation_id = state.active_activation_id.ok_or_else(|| {
+            AppError::persistence("KF17 active generation is missing its activation id")
+        })?;
         let identity = RuntimeServingNodeIdentity {
-            authority_key: self.authority_key.clone(), node_id: self.node_id.clone(),
-            node_incarnation_id: self.node_incarnation_id, activation_id,
-            authority_event_sequence: state.event_sequence, fencing_epoch: state.fencing_epoch,
+            authority_key: self.authority_key.clone(),
+            node_id: self.node_id.clone(),
+            node_incarnation_id: self.node_incarnation_id,
+            activation_id,
+            authority_event_sequence: state.event_sequence,
+            fencing_epoch: state.fencing_epoch,
             generation,
         };
         identity.validate()?;
@@ -292,9 +344,17 @@ impl DistributedServingReconciler {
     }
 
     async fn prepare_fleet_enrollment(&self) -> Result<(), AppError> {
-        let member = self.fleet.read_member(&self.authority_key, &self.node_id).await?
-            .ok_or_else(|| AppError::denied("KF19 serving node is absent from the authoritative expected-node inventory"))?;
-        if member.protocol_version < KF19_SERVING_PROTOCOL_VERSION || member.capabilities_sha256.is_none()
+        let member = self
+            .fleet
+            .read_member(&self.authority_key, &self.node_id)
+            .await?
+            .ok_or_else(|| {
+                AppError::denied(
+                    "KF19 serving node is absent from the authoritative expected-node inventory",
+                )
+            })?;
+        if member.protocol_version < KF19_SERVING_PROTOCOL_VERSION
+            || member.capabilities_sha256.is_none()
             || member.node_incarnation_id != Some(self.node_incarnation_id)
         {
             return Err(AppError::denied("KF19 fleet record does not authorize this process incarnation and capability profile"));
@@ -309,8 +369,15 @@ impl DistributedServingReconciler {
     }
 
     async fn ensure_fleet_serving(&self) -> Result<(), AppError> {
-        let member = self.fleet.read_member(&self.authority_key, &self.node_id).await?
-            .ok_or_else(|| AppError::denied("KF19 serving node is absent from the authoritative expected-node inventory"))?;
+        let member = self
+            .fleet
+            .read_member(&self.authority_key, &self.node_id)
+            .await?
+            .ok_or_else(|| {
+                AppError::denied(
+                    "KF19 serving node is absent from the authoritative expected-node inventory",
+                )
+            })?;
         if member.node_incarnation_id != Some(self.node_incarnation_id)
             || member.protocol_version < KF19_SERVING_PROTOCOL_VERSION
             || member.capabilities_sha256.is_none()
@@ -321,25 +388,39 @@ impl DistributedServingReconciler {
             RuntimeFleetMemberStatus::Serving => Ok(()),
             RuntimeFleetMemberStatus::Enrolled => {
                 let transition = RuntimeFleetMembershipTransition {
-                    authority_key: self.authority_key.clone(), node_id: self.node_id.clone(),
-                    operation_id: Uuid::new_v4(), expected_membership_epoch: Some(member.membership_epoch),
-                    next_status: RuntimeFleetMemberStatus::Serving, node_incarnation_id: Some(self.node_incarnation_id),
-                    protocol_version: member.protocol_version, capabilities_sha256: member.capabilities_sha256.clone(),
+                    authority_key: self.authority_key.clone(),
+                    node_id: self.node_id.clone(),
+                    operation_id: Uuid::new_v4(),
+                    expected_membership_epoch: Some(member.membership_epoch),
+                    next_status: RuntimeFleetMemberStatus::Serving,
+                    node_incarnation_id: Some(self.node_incarnation_id),
+                    protocol_version: member.protocol_version,
+                    capabilities_sha256: member.capabilities_sha256.clone(),
                     failure_code: None,
                 };
                 self.fleet.transition(transition).await?;
                 Ok(())
             }
-            _ => Err(AppError::denied("KF19 fleet member is not in an admission-eligible lifecycle state")),
+            _ => Err(AppError::denied(
+                "KF19 fleet member is not in an admission-eligible lifecycle state",
+            )),
         }
     }
 
-    async fn transition_fleet(&self, member: &RuntimeFleetMemberRecord, status: RuntimeFleetMemberStatus) -> Result<RuntimeFleetMemberRecord, AppError> {
+    async fn transition_fleet(
+        &self,
+        member: &RuntimeFleetMemberRecord,
+        status: RuntimeFleetMemberStatus,
+    ) -> Result<RuntimeFleetMemberRecord, AppError> {
         let transition = RuntimeFleetMembershipTransition {
-            authority_key: self.authority_key.clone(), node_id: self.node_id.clone(),
-            operation_id: Uuid::new_v4(), expected_membership_epoch: Some(member.membership_epoch),
-            next_status: status, node_incarnation_id: member.node_incarnation_id,
-            protocol_version: member.protocol_version, capabilities_sha256: member.capabilities_sha256.clone(),
+            authority_key: self.authority_key.clone(),
+            node_id: self.node_id.clone(),
+            operation_id: Uuid::new_v4(),
+            expected_membership_epoch: Some(member.membership_epoch),
+            next_status: status,
+            node_incarnation_id: member.node_incarnation_id,
+            protocol_version: member.protocol_version,
+            capabilities_sha256: member.capabilities_sha256.clone(),
             failure_code: None,
         };
         self.fleet.transition(transition).await
@@ -353,30 +434,45 @@ impl DistributedServingReconciler {
             Ok(Some(state)) => state,
             Ok(None) => {
                 self.serving.set_admission_blocked(true);
-                return Err(AppError::conflict("KF18 authority head has not been bootstrapped"));
+                return Err(AppError::conflict(
+                    "KF18 authority head has not been bootstrapped",
+                ));
             }
             Err(error) => {
                 // Preserve only the previously granted bounded lease. No new
                 // lease is inferred from cached local state during DB failure.
-                if self.local_lease.is_none() { self.serving.set_admission_blocked(true); }
+                if self.local_lease.is_none() {
+                    self.serving.set_admission_blocked(true);
+                }
                 return Err(error);
             }
         };
         if state.pending.is_some() || state.status == RuntimeActivationStatus::Prepared {
             let incumbent_lease_valid = self.local_lease.is_some()
-                && self.local_lease_deadline.as_ref().is_some_and(|deadline| !deadline.is_expired());
-            if !incumbent_lease_valid { self.serving.set_admission_blocked(true); }
+                && self
+                    .local_lease_deadline
+                    .as_ref()
+                    .is_some_and(|deadline| !deadline.is_expired());
+            if !incumbent_lease_valid {
+                self.serving.set_admission_blocked(true);
+            }
             return Err(AppError::conflict("KF17 has a prepared activation; the incumbent may serve only until its existing bounded lease expires"));
         }
         if state.status != RuntimeActivationStatus::Active {
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("KF18 serving requires a committed active KF17 generation"));
+            return Err(AppError::conflict(
+                "KF18 serving requires a committed active KF17 generation",
+            ));
         }
         if let Err(error) = self.prepare_fleet_enrollment().await {
             self.serving.set_admission_blocked(true);
             return Err(error);
         }
-        if let Err(error) = self.fleet.assert_node_eligible(&self.authority_key, &self.node_id, self.node_incarnation_id).await {
+        if let Err(error) = self
+            .fleet
+            .assert_node_eligible(&self.authority_key, &self.node_id, self.node_incarnation_id)
+            .await
+        {
             self.serving.set_admission_blocked(true);
             return Err(error);
         }
@@ -403,8 +499,14 @@ impl DistributedServingReconciler {
                 identity = previous.identity.clone();
             }
         }
-        if self.local_lease.as_ref().is_some_and(|lease| lease.identity == identity)
-            && self.local_lease_deadline.as_ref().is_some_and(|deadline| !deadline.is_expired())
+        if self
+            .local_lease
+            .as_ref()
+            .is_some_and(|lease| lease.identity == identity)
+            && self
+                .local_lease_deadline
+                .as_ref()
+                .is_some_and(|deadline| !deadline.is_expired())
             && self.serving.current_generation() == identity.generation.generation
             && self.local_serving_generation_id == Some(self.serving.current_generation_id())
         {
@@ -422,33 +524,65 @@ impl DistributedServingReconciler {
                 if previous.identity.activation_id != identity.activation_id
                     && previous.status != RuntimeServingNodeStatus::Superseded
                 {
-                    current = Some(self.transition(
-                        previous.identity.clone(), Some(&previous), RuntimeServingNodeStatus::Superseded,
-                        None, None, None, None, None,
-                    ).await?);
+                    current = Some(
+                        self.transition(
+                            previous.identity.clone(),
+                            Some(&previous),
+                            RuntimeServingNodeStatus::Superseded,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        .await?,
+                    );
                 }
-                let observed = self.transition(
-                    identity.clone(), current.as_ref(), RuntimeServingNodeStatus::Observed,
-                    None, None, None, None, None,
-                ).await?;
+                let observed = self
+                    .transition(
+                        identity.clone(),
+                        current.as_ref(),
+                        RuntimeServingNodeStatus::Observed,
+                        None,
+                        None,
+                        None,
+                        None,
+                        None,
+                    )
+                    .await?;
                 current = Some(observed);
                 self.local_lease = None;
                 self.local_lease_deadline = None;
                 self.local_serving_generation_id = None;
             }
         } else {
-            current = Some(self.transition(
-                identity.clone(), None, RuntimeServingNodeStatus::Observed,
-                None, None, None, None, None,
-            ).await?);
+            current = Some(
+                self.transition(
+                    identity.clone(),
+                    None,
+                    RuntimeServingNodeStatus::Observed,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await?,
+            );
         }
 
-        let mut record = current.ok_or_else(|| AppError::persistence("KF18 failed to create node observation"))?;
+        let mut record = current
+            .ok_or_else(|| AppError::persistence("KF18 failed to create node observation"))?;
         if record.identity != identity {
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("KF18 node projection is tied to a different activation or process incarnation"));
+            return Err(AppError::conflict(
+                "KF18 node projection is tied to a different activation or process incarnation",
+            ));
         }
-        if matches!(record.status, RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Superseded) {
+        if matches!(
+            record.status,
+            RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Superseded
+        ) {
             self.serving.set_admission_blocked(true);
             return Err(AppError::conflict("KF18 node record is terminal for this activation; publish a new generation to retry"));
         }
@@ -456,60 +590,145 @@ impl DistributedServingReconciler {
             // A durable Serving acknowledgement from a prior lease is not a
             // current health check. Rehydrate, publish/read back, and probe
             // again before reacquiring a lease after expiry or drain.
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Uncertain,
-                None, None, None, None, None).await?;
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Uncertain,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await?;
         }
 
-        if matches!(record.status, RuntimeServingNodeStatus::Observed | RuntimeServingNodeStatus::Uncertain) {
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Fetching,
-                None, None, None, None, None).await?;
+        if matches!(
+            record.status,
+            RuntimeServingNodeStatus::Observed | RuntimeServingNodeStatus::Uncertain
+        ) {
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Fetching,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await?;
         }
 
-        let (verified, verification_report_sha256) = match self.artifacts.fetch_and_verify(&identity.generation).await {
-            Ok(artifact) => match artifact.validate_for(&identity.generation) {
-                Ok(report_digest) => (artifact, report_digest),
+        let (verified, verification_report_sha256) =
+            match self.artifacts.fetch_and_verify(&identity.generation).await {
+                Ok(artifact) => match artifact.validate_for(&identity.generation) {
+                    Ok(report_digest) => (artifact, report_digest),
+                    Err(error) => {
+                        // The verifier returned a malformed, mismatched or
+                        // incomplete result. This is deterministic contract
+                        // failure, not a transient fetch outage; quarantine this
+                        // node/activation instead of retrying it as uncertain.
+                        let _ = self
+                            .transition(
+                                identity.clone(),
+                                Some(&record),
+                                RuntimeServingNodeStatus::Failed,
+                                None,
+                                None,
+                                None,
+                                None,
+                                Some("artifact_verification_contract_invalid".into()),
+                            )
+                            .await;
+                        self.serving.set_admission_blocked(true);
+                        return Err(error);
+                    }
+                },
                 Err(error) => {
-                    // The verifier returned a malformed, mismatched or
-                    // incomplete result. This is deterministic contract
-                    // failure, not a transient fetch outage; quarantine this
-                    // node/activation instead of retrying it as uncertain.
-                    let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Failed,
-                        None, None, None, None, Some("artifact_verification_contract_invalid".into())).await;
+                    let _ = self
+                        .transition(
+                            identity.clone(),
+                            Some(&record),
+                            RuntimeServingNodeStatus::Uncertain,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        .await;
                     self.serving.set_admission_blocked(true);
                     return Err(error);
                 }
-            },
-            Err(error) => {
-                let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Uncertain,
-                    None, None, None, None, None).await;
-                self.serving.set_admission_blocked(true);
-                return Err(error);
-            }
-        };
+            };
         if record.status == RuntimeServingNodeStatus::Fetching {
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Verified,
-                None, Some(verified.executable_bundle_sha256.clone()),
-                Some(verification_report_sha256.clone()), None, None).await?;
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Verified,
+                    None,
+                    Some(verified.executable_bundle_sha256.clone()),
+                    Some(verification_report_sha256.clone()),
+                    None,
+                    None,
+                )
+                .await?;
         }
 
         let materialized = match self.artifacts.materialize(verified.clone()).await {
             Ok(value) => value,
             Err(error) => {
-                let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Uncertain,
-                    None, None, None, None, None).await;
+                let _ = self
+                    .transition(
+                        identity.clone(),
+                        Some(&record),
+                        RuntimeServingNodeStatus::Uncertain,
+                        None,
+                        None,
+                        None,
+                        None,
+                        None,
+                    )
+                    .await;
                 self.serving.set_admission_blocked(true);
                 return Err(error);
             }
         };
-        if let Err(error) = materialized.snapshot.validate().map_err(|error| AppError::validation(format!("materialized runtime snapshot is invalid: {error}"))) {
-            let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Failed,
-                None, None, None, None, Some("invalid_runtime_snapshot".into())).await;
+        if let Err(error) = materialized.snapshot.validate().map_err(|error| {
+            AppError::validation(format!("materialized runtime snapshot is invalid: {error}"))
+        }) {
+            let _ = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Failed,
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some("invalid_runtime_snapshot".into()),
+                )
+                .await;
             self.serving.set_admission_blocked(true);
             return Err(error);
         }
         if materialized.snapshot.generation.value() != identity.generation.generation {
-            let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Failed,
-                None, None, None, None, Some("snapshot_generation_mismatch".into())).await;
+            let _ = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Failed,
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some("snapshot_generation_mismatch".into()),
+                )
+                .await;
             self.serving.set_admission_blocked(true);
             return Err(AppError::conflict("materialized runtime snapshot generation does not match the committed KF17 generation"));
         }
@@ -518,32 +737,59 @@ impl DistributedServingReconciler {
         // same executable and runtime snapshot identities. A materializer that
         // changes bytes under an unchanged manifest is an identity violation,
         // not a legitimate rebuild or a fresh readiness opportunity.
-        let identity_changed_on_retry = record.runtime_snapshot_sha256.as_ref()
+        let identity_changed_on_retry = record
+            .runtime_snapshot_sha256
+            .as_ref()
             .is_some_and(|previous| previous != &runtime_snapshot_sha256)
-            || record.executable_bundle_sha256.as_ref()
+            || record
+                .executable_bundle_sha256
+                .as_ref()
                 .is_some_and(|previous| previous != &verified.executable_bundle_sha256);
         if identity_changed_on_retry {
-            let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Failed,
-                None, None, None, None, Some("artifact_identity_changed_on_retry".into())).await;
+            let _ = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Failed,
+                    None,
+                    None,
+                    None,
+                    None,
+                    Some("artifact_identity_changed_on_retry".into()),
+                )
+                .await;
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("KF18 artifact identity changed across retries for the same committed generation"));
+            return Err(AppError::conflict(
+                "KF18 artifact identity changed across retries for the same committed generation",
+            ));
         }
         let binding = format!(
             "kelson-serving-materialization/v1\0{}\0{}\0{}",
-            identity.generation.sha256, runtime_snapshot_sha256,
-            verified.executable_bundle_sha256,
+            identity.generation.sha256, runtime_snapshot_sha256, verified.executable_bundle_sha256,
         );
         let generation = Generation::from_content_digest(
             identity.generation.generation,
             format!("KF18 activation {}", identity.activation_id),
             ContentDigest::of_bytes(binding.as_bytes()),
-        ).with_behaviour(materialized.behaviour);
+        )
+        .with_behaviour(materialized.behaviour);
 
-        if matches!(record.status, RuntimeServingNodeStatus::Verified | RuntimeServingNodeStatus::Uncertain) {
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Materialized,
-                Some(runtime_snapshot_sha256.clone()),
-                Some(verified.executable_bundle_sha256.clone()),
-                Some(verification_report_sha256.clone()), None, None).await?;
+        if matches!(
+            record.status,
+            RuntimeServingNodeStatus::Verified | RuntimeServingNodeStatus::Uncertain
+        ) {
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Materialized,
+                    Some(runtime_snapshot_sha256.clone()),
+                    Some(verified.executable_bundle_sha256.clone()),
+                    Some(verification_report_sha256.clone()),
+                    None,
+                    None,
+                )
+                .await?;
         }
 
         let current_sequence = self.serving.current_generation();
@@ -551,63 +797,147 @@ impl DistributedServingReconciler {
         if current_sequence == generation.sequence && current_id == generation.id {
             // Ambiguous publication acknowledgement: read back exact content identity.
         } else if current_sequence < generation.sequence {
-            if let Err(error) = self.serving.publish_with_handlers(generation.clone(), materialized.handlers) {
+            if let Err(error) = self
+                .serving
+                .publish_with_handlers(generation.clone(), materialized.handlers)
+            {
                 if self.serving.current_generation() != generation.sequence
                     || self.serving.current_generation_id() != generation.id
                 {
-                    let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Uncertain,
-                        None, None, None, None, None).await;
+                    let _ = self
+                        .transition(
+                            identity.clone(),
+                            Some(&record),
+                            RuntimeServingNodeStatus::Uncertain,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        .await;
                     self.serving.set_admission_blocked(true);
                     return Err(error);
                 }
             }
         } else {
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("local serving plane is ahead of the authoritative KF17 generation"));
+            return Err(AppError::conflict(
+                "local serving plane is ahead of the authoritative KF17 generation",
+            ));
         }
-        if self.serving.current_generation() != generation.sequence || self.serving.current_generation_id() != generation.id {
+        if self.serving.current_generation() != generation.sequence
+            || self.serving.current_generation_id() != generation.id
+        {
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("published serving identity does not match the verified KF18 materialization"));
+            return Err(AppError::conflict(
+                "published serving identity does not match the verified KF18 materialization",
+            ));
         }
 
-        if matches!(record.status, RuntimeServingNodeStatus::Materialized | RuntimeServingNodeStatus::Uncertain) {
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Published,
-                Some(runtime_snapshot_sha256.clone()),
-                Some(verified.executable_bundle_sha256.clone()),
-                Some(verification_report_sha256.clone()), None, None).await?;
+        if matches!(
+            record.status,
+            RuntimeServingNodeStatus::Materialized | RuntimeServingNodeStatus::Uncertain
+        ) {
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Published,
+                    Some(runtime_snapshot_sha256.clone()),
+                    Some(verified.executable_bundle_sha256.clone()),
+                    Some(verification_report_sha256.clone()),
+                    None,
+                    None,
+                )
+                .await?;
         }
         if record.status == RuntimeServingNodeStatus::Published {
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Probing,
-                None, None, None, None, None).await?;
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Probing,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await?;
         }
 
-        if matches!(record.status, RuntimeServingNodeStatus::Probing | RuntimeServingNodeStatus::Uncertain) {
-            let report = match self.readiness.probe(&identity.generation, identity.activation_id, generation.id).await {
+        if matches!(
+            record.status,
+            RuntimeServingNodeStatus::Probing | RuntimeServingNodeStatus::Uncertain
+        ) {
+            let report = match self
+                .readiness
+                .probe(&identity.generation, identity.activation_id, generation.id)
+                .await
+            {
                 Ok(report) => report,
                 Err(error) => {
-                    let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Uncertain,
-                        None, None, None, None, None).await;
+                    let _ = self
+                        .transition(
+                            identity.clone(),
+                            Some(&record),
+                            RuntimeServingNodeStatus::Uncertain,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                        .await;
                     self.serving.set_admission_blocked(true);
                     return Err(error);
                 }
             };
-            let report_digest = match report.digest_for(&identity.generation, identity.activation_id, generation.id) {
+            let report_digest = match report.digest_for(
+                &identity.generation,
+                identity.activation_id,
+                generation.id,
+            ) {
                 Ok(digest) => digest,
                 Err(error) => {
-                    let _ = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Failed,
-                        None, None, None, None, Some("invalid_readiness_evidence".into())).await;
+                    let _ = self
+                        .transition(
+                            identity.clone(),
+                            Some(&record),
+                            RuntimeServingNodeStatus::Failed,
+                            None,
+                            None,
+                            None,
+                            None,
+                            Some("invalid_readiness_evidence".into()),
+                        )
+                        .await;
                     self.serving.set_admission_blocked(true);
                     return Err(error);
                 }
             };
-            record = self.transition(identity.clone(), Some(&record), RuntimeServingNodeStatus::Ready,
-                Some(runtime_snapshot_sha256.clone()),
-                Some(verified.executable_bundle_sha256.clone()),
-                Some(verification_report_sha256.clone()), Some(report_digest), None).await?;
+            record = self
+                .transition(
+                    identity.clone(),
+                    Some(&record),
+                    RuntimeServingNodeStatus::Ready,
+                    Some(runtime_snapshot_sha256.clone()),
+                    Some(verified.executable_bundle_sha256.clone()),
+                    Some(verification_report_sha256.clone()),
+                    Some(report_digest),
+                    None,
+                )
+                .await?;
         }
-        if !matches!(record.status, RuntimeServingNodeStatus::Ready | RuntimeServingNodeStatus::Serving) {
+        if !matches!(
+            record.status,
+            RuntimeServingNodeStatus::Ready | RuntimeServingNodeStatus::Serving
+        ) {
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("KF18 node has not reached durable ready state"));
+            return Err(AppError::conflict(
+                "KF18 node has not reached durable ready state",
+            ));
         }
 
         self.acquire_and_open(identity, record, generation.id).await
@@ -647,25 +977,60 @@ impl DistributedServingReconciler {
         }
         let mut current = record;
         if current.status == RuntimeServingNodeStatus::Ready {
-            current = match self.transition(identity.clone(), Some(&current), RuntimeServingNodeStatus::Serving,
-                None, None, None, None, None).await {
+            current = match self
+                .transition(
+                    identity.clone(),
+                    Some(&current),
+                    RuntimeServingNodeStatus::Serving,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await
+            {
                 Ok(record) => record,
                 Err(error) => {
-                    let _ = self.admission.release(&identity.authority_key, &identity.node_id,
-                        identity.node_incarnation_id, lease.lease_id).await;
+                    let _ = self
+                        .admission
+                        .release(
+                            &identity.authority_key,
+                            &identity.node_id,
+                            identity.node_incarnation_id,
+                            lease.lease_id,
+                        )
+                        .await;
                     self.serving.set_admission_blocked(true);
                     return Err(error);
                 }
             };
         }
         if current.status != RuntimeServingNodeStatus::Serving {
-            let _ = self.admission.release(&identity.authority_key, &identity.node_id,
-                identity.node_incarnation_id, lease.lease_id).await;
+            let _ = self
+                .admission
+                .release(
+                    &identity.authority_key,
+                    &identity.node_id,
+                    identity.node_incarnation_id,
+                    lease.lease_id,
+                )
+                .await;
             self.serving.set_admission_blocked(true);
-            return Err(AppError::conflict("KF18 serving admission requires a durable serving acknowledgement"));
+            return Err(AppError::conflict(
+                "KF18 serving admission requires a durable serving acknowledgement",
+            ));
         }
         if let Err(error) = self.ensure_fleet_serving().await {
-            let _ = self.admission.release(&identity.authority_key, &identity.node_id, identity.node_incarnation_id, lease.lease_id).await;
+            let _ = self
+                .admission
+                .release(
+                    &identity.authority_key,
+                    &identity.node_id,
+                    identity.node_incarnation_id,
+                    lease.lease_id,
+                )
+                .await;
             self.serving.set_admission_blocked(true);
             return Err(error);
         }
@@ -674,8 +1039,15 @@ impl DistributedServingReconciler {
         // combined work overruns the budget, do not open ingress on a stale
         // local estimate; release the lease and let the next reconciliation retry.
         if deadline.is_expired() {
-            let _ = self.admission.release(&identity.authority_key, &identity.node_id,
-                identity.node_incarnation_id, lease.lease_id).await;
+            let _ = self
+                .admission
+                .release(
+                    &identity.authority_key,
+                    &identity.node_id,
+                    identity.node_incarnation_id,
+                    lease.lease_id,
+                )
+                .await;
             self.serving.set_admission_blocked(true);
             self.local_lease = None;
             self.local_lease_deadline = None;
@@ -694,15 +1066,28 @@ impl DistributedServingReconciler {
     /// leaves at least RPC budget + request timeout + safety margin before the
     /// old deadline. A rejected/ambiguous renewal closes ingress immediately.
     pub async fn renew_admission_lease(&mut self) -> Result<(), AppError> {
-        let lease = self.local_lease.clone().ok_or_else(|| AppError::conflict("node has no local admission lease to renew"))?;
-        let member = self.fleet.read_member(&self.authority_key, &self.node_id).await?
-            .ok_or_else(|| AppError::denied("KF19 serving member disappeared from fleet inventory"))?;
-        if member.status != RuntimeFleetMemberStatus::Serving || member.node_incarnation_id != Some(self.node_incarnation_id)
+        let lease = self
+            .local_lease
+            .clone()
+            .ok_or_else(|| AppError::conflict("node has no local admission lease to renew"))?;
+        let member = self
+            .fleet
+            .read_member(&self.authority_key, &self.node_id)
+            .await?
+            .ok_or_else(|| {
+                AppError::denied("KF19 serving member disappeared from fleet inventory")
+            })?;
+        if member.status != RuntimeFleetMemberStatus::Serving
+            || member.node_incarnation_id != Some(self.node_incarnation_id)
             || member.protocol_version < KF19_SERVING_PROTOCOL_VERSION
         {
             self.serving.set_admission_blocked(true);
-            self.local_lease = None; self.local_lease_deadline = None; self.local_serving_generation_id = None;
-            return Err(AppError::denied("KF19 fleet membership no longer authorizes serving lease renewal"));
+            self.local_lease = None;
+            self.local_lease_deadline = None;
+            self.local_serving_generation_id = None;
+            return Err(AppError::denied(
+                "KF19 fleet membership no longer authorizes serving lease renewal",
+            ));
         }
         let deadline = AdmissionLeaseDeadline::from_ttl_before_rpc(
             self.config.admission_lease_ttl,
@@ -720,12 +1105,21 @@ impl DistributedServingReconciler {
         }
         if deadline.is_expired() {
             self.serving.set_admission_blocked(true);
-            let _ = self.admission.release(&lease.identity.authority_key, &lease.identity.node_id,
-                lease.identity.node_incarnation_id, lease.lease_id).await;
+            let _ = self
+                .admission
+                .release(
+                    &lease.identity.authority_key,
+                    &lease.identity.node_id,
+                    lease.identity.node_incarnation_id,
+                    lease.lease_id,
+                )
+                .await;
             self.local_lease = None;
             self.local_lease_deadline = None;
             self.local_serving_generation_id = None;
-            return Err(AppError::conflict("KF18 lease renewal completed after its conservative local deadline"));
+            return Err(AppError::conflict(
+                "KF18 lease renewal completed after its conservative local deadline",
+            ));
         }
         self.serving.set_admission_lease_deadline(deadline.clone());
         self.local_lease_deadline = Some(deadline);
@@ -739,32 +1133,59 @@ impl DistributedServingReconciler {
         self.serving.set_admission_blocked(true);
         self.local_lease_deadline = None;
         self.local_serving_generation_id = None;
-        let member = self.fleet.read_member(&self.authority_key, &self.node_id).await?;
+        let member = self
+            .fleet
+            .read_member(&self.authority_key, &self.node_id)
+            .await?;
         let mut draining = if let Some(member) = member {
             if member.node_incarnation_id != Some(self.node_incarnation_id) {
                 return Err(AppError::conflict("KF19 drain refused because fleet member belongs to another process incarnation"));
             }
             match member.status {
-                RuntimeFleetMemberStatus::Serving | RuntimeFleetMemberStatus::Enrolled => Some(self.transition_fleet(&member, RuntimeFleetMemberStatus::Draining).await?),
+                RuntimeFleetMemberStatus::Serving | RuntimeFleetMemberStatus::Enrolled => Some(
+                    self.transition_fleet(&member, RuntimeFleetMemberStatus::Draining)
+                        .await?,
+                ),
                 RuntimeFleetMemberStatus::Draining => Some(member),
                 RuntimeFleetMemberStatus::Drained | RuntimeFleetMemberStatus::Retired => None,
-                _ => return Err(AppError::conflict("KF19 member cannot enter drain from its current state")),
+                _ => {
+                    return Err(AppError::conflict(
+                        "KF19 member cannot enter drain from its current state",
+                    ))
+                }
             }
-        } else { None };
+        } else {
+            None
+        };
         if let Some(lease) = self.local_lease.take() {
-            let released = self.admission.release(&lease.identity.authority_key, &lease.identity.node_id,
-                lease.identity.node_incarnation_id, lease.lease_id).await?;
-            if !released { return Err(AppError::conflict("serving admission lease was already replaced or absent")); }
+            let released = self
+                .admission
+                .release(
+                    &lease.identity.authority_key,
+                    &lease.identity.node_id,
+                    lease.identity.node_incarnation_id,
+                    lease.lease_id,
+                )
+                .await?;
+            if !released {
+                return Err(AppError::conflict(
+                    "serving admission lease was already replaced or absent",
+                ));
+            }
         }
         if let Some(member) = draining.take() {
-            self.transition_fleet(&member, RuntimeFleetMemberStatus::Drained).await?;
+            self.transition_fleet(&member, RuntimeFleetMemberStatus::Drained)
+                .await?;
         }
         Ok(())
     }
 
     pub fn is_locally_leased(&self) -> bool {
         self.local_lease.is_some()
-            && self.local_lease_deadline.as_ref().is_some_and(|deadline| !deadline.is_expired())
+            && self
+                .local_lease_deadline
+                .as_ref()
+                .is_some_and(|deadline| !deadline.is_expired())
     }
 }
 
@@ -785,12 +1206,17 @@ fn admission_lease_id(identity: &RuntimeServingNodeIdentity) -> Uuid {
 }
 
 fn validate_sha256(name: &str, value: &str) -> Result<(), AppError> {
-    if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return Err(AppError::validation(format!("{name} must be 64 lowercase hexadecimal characters")));
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(AppError::validation(format!(
+            "{name} must be 64 lowercase hexadecimal characters"
+        )));
     }
     Ok(())
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -811,34 +1237,56 @@ mod tests {
     #[test]
     fn admission_lease_id_is_stable_for_exact_identity_and_separated_by_incarnation() {
         let identity = RuntimeServingNodeIdentity {
-            authority_key: "prod".into(), node_id: "node-1".into(),
-            node_incarnation_id: Uuid::from_u128(1), activation_id: Uuid::from_u128(2),
-            authority_event_sequence: 9, fencing_epoch: 4,
-            generation: RuntimeGenerationRef { generation: 8, sha256: "a".repeat(64) },
+            authority_key: "prod".into(),
+            node_id: "node-1".into(),
+            node_incarnation_id: Uuid::from_u128(1),
+            activation_id: Uuid::from_u128(2),
+            authority_event_sequence: 9,
+            fencing_epoch: 4,
+            generation: RuntimeGenerationRef {
+                generation: 8,
+                sha256: "a".repeat(64),
+            },
         };
         assert_eq!(admission_lease_id(&identity), admission_lease_id(&identity));
         let mut restarted = identity.clone();
         restarted.node_incarnation_id = Uuid::from_u128(3);
-        assert_ne!(admission_lease_id(&identity), admission_lease_id(&restarted));
+        assert_ne!(
+            admission_lease_id(&identity),
+            admission_lease_id(&restarted)
+        );
         let mut next_activation = identity.clone();
         next_activation.activation_id = Uuid::from_u128(4);
-        assert_ne!(admission_lease_id(&identity), admission_lease_id(&next_activation));
+        assert_ne!(
+            admission_lease_id(&identity),
+            admission_lease_id(&next_activation)
+        );
     }
 
     #[test]
     fn verified_artifact_is_bound_to_exact_authority_generation() {
-        let expected = RuntimeGenerationRef { generation: 8, sha256: "a".repeat(64) };
+        let expected = RuntimeGenerationRef {
+            generation: 8,
+            sha256: "a".repeat(64),
+        };
         let exact = VerifiedRuntimeArtifact {
-            target: expected.clone(), executable_bundle_sha256: "b".repeat(64),
+            target: expected.clone(),
+            executable_bundle_sha256: "b".repeat(64),
             canonical_verification_report: b"signature_valid=true; signer=release-root-1".to_vec(),
             artifact_handle: "stage-1".into(),
         };
-        let report_digest = exact.validate_for(&expected).expect("verification report must be hashed");
+        let report_digest = exact
+            .validate_for(&expected)
+            .expect("verification report must be hashed");
         assert_eq!(report_digest.len(), 64);
-        let wrong = RuntimeGenerationRef { generation: 8, sha256: "d".repeat(64) };
+        let wrong = RuntimeGenerationRef {
+            generation: 8,
+            sha256: "d".repeat(64),
+        };
         assert!(exact.validate_for(&wrong).is_err());
         let mut oversized = exact.clone();
-        oversized.canonical_verification_report = vec![b'x'; VerifiedRuntimeArtifact::MAX_REPORT_BYTES + 1];
+        oversized.canonical_verification_report =
+            vec![b'x'; VerifiedRuntimeArtifact::MAX_REPORT_BYTES + 1];
         assert!(oversized.validate_for(&expected).is_err());
     }
 }

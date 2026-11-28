@@ -49,7 +49,10 @@ async fn test_tool_successful_execution_and_schema_validation() {
         idempotency_key: None,
     };
 
-    let res = sandbox.execute(req).await.expect("Execution should succeed");
+    let res = sandbox
+        .execute(req)
+        .await
+        .expect("Execution should succeed");
     assert_eq!(res.output["tax_due"], 8.0);
     assert_eq!(res.side_effect, ToolSideEffect::Deterministic);
     assert!(!res.cached_from_idempotency);
@@ -188,7 +191,6 @@ fn test_side_effect_risk_tiers() {
     assert!(ToolSideEffect::Financial.requires_approval());
 }
 
-
 #[tokio::test]
 async fn idempotency_tokens_are_isolated_between_tenants() {
     let sandbox = ToolExecutionSandbox::new();
@@ -287,7 +289,8 @@ async fn concurrent_same_tenant_tool_key_executes_only_once_in_process() {
         idempotency_key: key,
     };
 
-    let (first_result, second_result) = tokio::join!(sandbox.execute(first), sandbox.execute(second));
+    let (first_result, second_result) =
+        tokio::join!(sandbox.execute(first), sandbox.execute(second));
     first_result.expect("first concurrent request succeeds");
     second_result.expect("second concurrent request succeeds");
     assert_eq!(execution_counter.load(Ordering::SeqCst), 1);

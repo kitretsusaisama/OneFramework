@@ -4,8 +4,7 @@ use kernel::identity::TenantId;
 #[tokio::test]
 async fn test_sdk_tenant_scoped_invocation_and_retry() {
     let tenant_id = TenantId::new();
-    let config = SdkConfig::new("https://kelson.local")
-        .with_api_key("sk_test_valid_key_12345");
+    let config = SdkConfig::new("https://kelson.local").with_api_key("sk_test_valid_key_12345");
 
     let client = KelsonClient::new(config);
     assert!(client.health_check().is_ok());

@@ -1,10 +1,16 @@
-use std::io::Cursor;
 use keel_integrity::artifact::{
-    aad::encode_aad, decrypt_bytes, encrypt_reader, ArtifactKey, ArtifactCryptoError,
+    aad::encode_aad, decrypt_bytes, encrypt_reader, ArtifactCryptoError, ArtifactKey,
 };
+use std::io::Cursor;
 
 fn context() -> Vec<u8> {
-    encode_aad("tenant-a", "artifact-a", "release-7", "kelson.aes-256-gcm.chunked.v1").unwrap()
+    encode_aad(
+        "tenant-a",
+        "artifact-a",
+        "release-7",
+        "kelson.aes-256-gcm.chunked.v1",
+    )
+    .unwrap()
 }
 
 #[test]
@@ -19,7 +25,8 @@ fn kelsa_round_trip_authenticates_context_and_content() {
         &context(),
         plaintext.len() as u64,
         16 * 1024,
-    ).unwrap();
+    )
+    .unwrap();
 
     let (read, recovered) = decrypt_bytes(&encrypted, &key, &context(), 128 * 1024).unwrap();
     assert_eq!(recovered.as_slice(), plaintext.as_slice());
@@ -54,22 +61,48 @@ fn kelsa_rejects_wrong_context_tag_tamper_truncation_and_trailing_data() {
     let key = ArtifactKey::from_bytes(&[0x24; 32]).unwrap();
     let plaintext = vec![0x5a; 32 * 1024];
     let mut encrypted = Vec::new();
-    encrypt_reader(Cursor::new(&plaintext), &mut encrypted, &key, &context(), plaintext.len() as u64, 16 * 1024).unwrap();
+    encrypt_reader(
+        Cursor::new(&plaintext),
+        &mut encrypted,
+        &key,
+        &context(),
+        plaintext.len() as u64,
+        16 * 1024,
+    )
+    .unwrap();
 
-    let wrong_context = encode_aad("tenant-b", "artifact-a", "release-7", "kelson.aes-256-gcm.chunked.v1").unwrap();
-    assert_eq!(decrypt_bytes(&encrypted, &key, &wrong_context, 64 * 1024).unwrap_err(), ArtifactCryptoError::AuthenticationFailed);
+    let wrong_context = encode_aad(
+        "tenant-b",
+        "artifact-a",
+        "release-7",
+        "kelson.aes-256-gcm.chunked.v1",
+    )
+    .unwrap();
+    assert_eq!(
+        decrypt_bytes(&encrypted, &key, &wrong_context, 64 * 1024).unwrap_err(),
+        ArtifactCryptoError::AuthenticationFailed
+    );
 
     let mut tampered = encrypted.clone();
     let last = tampered.len() - 1;
     tampered[last] ^= 0x80;
-    assert_eq!(decrypt_bytes(&tampered, &key, &context(), 64 * 1024).unwrap_err(), ArtifactCryptoError::AuthenticationFailed);
+    assert_eq!(
+        decrypt_bytes(&tampered, &key, &context(), 64 * 1024).unwrap_err(),
+        ArtifactCryptoError::AuthenticationFailed
+    );
 
     let truncated = &encrypted[..encrypted.len() - 1];
-    assert_eq!(decrypt_bytes(truncated, &key, &context(), 64 * 1024).unwrap_err(), ArtifactCryptoError::Truncated);
+    assert_eq!(
+        decrypt_bytes(truncated, &key, &context(), 64 * 1024).unwrap_err(),
+        ArtifactCryptoError::Truncated
+    );
 
     let mut trailing = encrypted.clone();
     trailing.push(0);
-    assert_eq!(decrypt_bytes(&trailing, &key, &context(), 64 * 1024).unwrap_err(), ArtifactCryptoError::TrailingData);
+    assert_eq!(
+        decrypt_bytes(&trailing, &key, &context(), 64 * 1024).unwrap_err(),
+        ArtifactCryptoError::TrailingData
+    );
 }
 
 #[test]
@@ -79,14 +112,29 @@ fn kelsa_rejects_wrong_key_and_bounds() {
     let plaintext = b"short protected payload";
     let mut encrypted = Vec::new();
     assert_eq!(
-        encrypt_reader(Cursor::new(plaintext), &mut encrypted, &key, &context(), plaintext.len() as u64, 1024).unwrap_err(),
+        encrypt_reader(
+            Cursor::new(plaintext),
+            &mut encrypted,
+            &key,
+            &context(),
+            plaintext.len() as u64,
+            1024
+        )
+        .unwrap_err(),
         ArtifactCryptoError::InvalidBounds,
     );
-    encrypt_reader(Cursor::new(plaintext), &mut encrypted, &key, &context(), plaintext.len() as u64, 16 * 1024).unwrap();
+    encrypt_reader(
+        Cursor::new(plaintext),
+        &mut encrypted,
+        &key,
+        &context(),
+        plaintext.len() as u64,
+        16 * 1024,
+    )
+    .unwrap();
     assert!(decrypt_bytes(&encrypted, &wrong, &context(), 1024).is_err());
     assert!(decrypt_bytes(&encrypted, &key, &context(), 1).is_err());
 }
-
 
 fn lower_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()

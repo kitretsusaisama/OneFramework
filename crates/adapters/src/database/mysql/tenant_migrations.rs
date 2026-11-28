@@ -63,7 +63,9 @@ struct ValidatedShipment {
 
 fn expected_schema(tenant_id: TenantId) -> Result<String, AppError> {
     if tenant_id.is_system() {
-        return Err(AppError::denied("system tenant has no tenant application schema"));
+        return Err(AppError::denied(
+            "system tenant has no tenant application schema",
+        ));
     }
     let hex = tenant_id.to_string().replace('-', "").to_ascii_lowercase();
     if hex.len() != 32 || !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
@@ -73,32 +75,49 @@ fn expected_schema(tenant_id: TenantId) -> Result<String, AppError> {
 }
 
 fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
-    let canonical_root = std::fs::canonicalize(root)
-        .map_err(|error| AppError::validation(format!("tenant migration root cannot be resolved: {error}")))?;
+    let canonical_root = std::fs::canonicalize(root).map_err(|error| {
+        AppError::validation(format!("tenant migration root cannot be resolved: {error}"))
+    })?;
     if !canonical_root.is_dir() {
-        return Err(AppError::validation("tenant migration root must be a directory"));
+        return Err(AppError::validation(
+            "tenant migration root must be a directory",
+        ));
     }
     let manifest_path = canonical_root.join(MANIFEST_FILE);
-    let canonical_manifest = std::fs::canonicalize(&manifest_path)
-        .map_err(|error| AppError::validation(format!("tenant migration manifest cannot be resolved: {error}")))?;
+    let canonical_manifest = std::fs::canonicalize(&manifest_path).map_err(|error| {
+        AppError::validation(format!(
+            "tenant migration manifest cannot be resolved: {error}"
+        ))
+    })?;
     if !canonical_manifest.starts_with(&canonical_root) || !canonical_manifest.is_file() {
-        return Err(AppError::denied("tenant migration manifest escaped its configured root"));
+        return Err(AppError::denied(
+            "tenant migration manifest escaped its configured root",
+        ));
     }
-    let manifest_metadata = std::fs::metadata(&canonical_manifest)
-        .map_err(|error| AppError::persistence(format!("tenant migration manifest metadata failed: {error}")))?;
+    let manifest_metadata = std::fs::metadata(&canonical_manifest).map_err(|error| {
+        AppError::persistence(format!(
+            "tenant migration manifest metadata failed: {error}"
+        ))
+    })?;
     if manifest_metadata.len() == 0 || manifest_metadata.len() > MAX_MANIFEST_BYTES {
-        return Err(AppError::validation("tenant migration manifest must be between 1 byte and 64 KiB"));
+        return Err(AppError::validation(
+            "tenant migration manifest must be between 1 byte and 64 KiB",
+        ));
     }
-    let manifest_text = std::fs::read_to_string(&canonical_manifest)
-        .map_err(|error| AppError::persistence(format!("tenant migration manifest read failed: {error}")))?;
-    let shipment: Shipment = toml::from_str(&manifest_text)
-        .map_err(|error| AppError::validation(format!("tenant migration manifest is invalid: {error}")))?;
+    let manifest_text = std::fs::read_to_string(&canonical_manifest).map_err(|error| {
+        AppError::persistence(format!("tenant migration manifest read failed: {error}"))
+    })?;
+    let shipment: Shipment = toml::from_str(&manifest_text).map_err(|error| {
+        AppError::validation(format!("tenant migration manifest is invalid: {error}"))
+    })?;
     if shipment.schema_version != 1
         || shipment.profile != "kelson-tenant-data-plane-v2"
         || shipment.migrations.is_empty()
         || shipment.migrations.len() > MAX_MIGRATION_COUNT
     {
-        return Err(AppError::validation("unsupported or empty tenant schema migration profile"));
+        return Err(AppError::validation(
+            "unsupported or empty tenant schema migration profile",
+        ));
     }
 
     let mut seen_versions = BTreeSet::new();
@@ -119,51 +138,91 @@ fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
             || migration.name.is_empty()
             || migration.name.len() > 96
             || !migration.name.is_ascii()
-            || !migration.name.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
+            || !migration
+                .name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
             || !seen_names.insert(migration.name.clone())
             || migration.file.is_empty()
             || migration.file.len() > 128
             || !migration.file.is_ascii()
             || !migration.file.ends_with(".sql")
-            || !migration.file.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
+            || !migration
+                .file
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.'))
             || !seen_files.insert(migration.file.clone())
             || migration.sha256.len() != 64
-            || !migration.sha256.bytes().all(|byte| byte.is_ascii_hexdigit())
-            || migration.sha256.bytes().any(|byte| byte.is_ascii_uppercase())
+            || !migration
+                .sha256
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit())
+            || migration
+                .sha256
+                .bytes()
+                .any(|byte| byte.is_ascii_uppercase())
         {
-            return Err(AppError::validation("tenant migration manifest contains an invalid or duplicate entry"));
+            return Err(AppError::validation(
+                "tenant migration manifest contains an invalid or duplicate entry",
+            ));
         }
         previous_version = migration.version;
 
         let candidate = canonical_root.join(&migration.file);
-        let canonical_file = std::fs::canonicalize(&candidate)
-            .map_err(|error| AppError::validation(format!("tenant migration file {} cannot be resolved: {error}", migration.file)))?;
+        let canonical_file = std::fs::canonicalize(&candidate).map_err(|error| {
+            AppError::validation(format!(
+                "tenant migration file {} cannot be resolved: {error}",
+                migration.file
+            ))
+        })?;
         if !canonical_file.starts_with(&canonical_root) || !canonical_file.is_file() {
-            return Err(AppError::denied("tenant migration file escaped its configured root"));
+            return Err(AppError::denied(
+                "tenant migration file escaped its configured root",
+            ));
         }
-        let metadata = std::fs::metadata(&canonical_file)
-            .map_err(|error| AppError::persistence(format!("tenant migration metadata failed: {error}")))?;
+        let metadata = std::fs::metadata(&canonical_file).map_err(|error| {
+            AppError::persistence(format!("tenant migration metadata failed: {error}"))
+        })?;
         if metadata.len() == 0 || metadata.len() > MAX_MIGRATION_BYTES {
-            return Err(AppError::validation("tenant migration SQL must be between 1 byte and 1 MiB"));
+            return Err(AppError::validation(
+                "tenant migration SQL must be between 1 byte and 1 MiB",
+            ));
         }
         total_sql_bytes = total_sql_bytes.saturating_add(metadata.len());
         if total_sql_bytes > MAX_SHIPMENT_BYTES {
-            return Err(AppError::validation("tenant migration shipment exceeds the 16 MiB total SQL limit"));
+            return Err(AppError::validation(
+                "tenant migration shipment exceeds the 16 MiB total SQL limit",
+            ));
         }
-        let sql = std::fs::read_to_string(&canonical_file)
-            .map_err(|error| AppError::persistence(format!("tenant migration SQL read failed: {error}")))?;
+        let sql = std::fs::read_to_string(&canonical_file).map_err(|error| {
+            AppError::persistence(format!("tenant migration SQL read failed: {error}"))
+        })?;
         if sql.trim().is_empty() {
             return Err(AppError::validation("tenant migration SQL cannot be blank"));
         }
         let upper_sql = sql.to_ascii_uppercase();
-        for forbidden in ["GRANT ", "REVOKE ", "CREATE USER", "ALTER USER", "DROP USER", "CREATE DATABASE", "DROP DATABASE", "USE ", "SET GLOBAL", "SET PERSIST"] {
+        for forbidden in [
+            "GRANT ",
+            "REVOKE ",
+            "CREATE USER",
+            "ALTER USER",
+            "DROP USER",
+            "CREATE DATABASE",
+            "DROP DATABASE",
+            "USE ",
+            "SET GLOBAL",
+            "SET PERSIST",
+        ] {
             if upper_sql.contains(forbidden) {
                 return Err(AppError::denied(format!("tenant-only migration contains forbidden server/account operation: {forbidden}")));
             }
         }
         let checksum = format!("{:x}", Sha256::digest(sql.as_bytes()));
         if checksum != migration.sha256 {
-            return Err(AppError::denied(format!("tenant migration checksum mismatch for {}", migration.file)));
+            return Err(AppError::denied(format!(
+                "tenant migration checksum mismatch for {}",
+                migration.file
+            )));
         }
         digest.update(migration.version.to_be_bytes());
         digest.update(migration.name.as_bytes());
@@ -174,20 +233,30 @@ fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
 
     // SQL files are a closed set. An operator cannot add an unreviewed file
     // and have it silently applied by a wildcard scan.
-    for entry in std::fs::read_dir(&canonical_root)
-        .map_err(|error| AppError::persistence(format!("tenant migration root scan failed: {error}")))?
-    {
-        let entry = entry.map_err(|error| AppError::persistence(format!("tenant migration root entry failed: {error}")))?;
-        let file_type = entry.file_type().map_err(|error| AppError::persistence(format!("tenant migration entry type failed: {error}")))?;
+    for entry in std::fs::read_dir(&canonical_root).map_err(|error| {
+        AppError::persistence(format!("tenant migration root scan failed: {error}"))
+    })? {
+        let entry = entry.map_err(|error| {
+            AppError::persistence(format!("tenant migration root entry failed: {error}"))
+        })?;
+        let file_type = entry.file_type().map_err(|error| {
+            AppError::persistence(format!("tenant migration entry type failed: {error}"))
+        })?;
         if file_type.is_symlink() || file_type.is_dir() {
-            return Err(AppError::denied("tenant migration root cannot contain symlinks or subdirectories"));
+            return Err(AppError::denied(
+                "tenant migration root cannot contain symlinks or subdirectories",
+            ));
         }
         let name = entry.file_name().to_string_lossy().to_string();
         if name.ends_with(".sql") && !seen_files.contains(&name) {
-            return Err(AppError::denied(format!("unlisted tenant migration SQL file: {name}")));
+            return Err(AppError::denied(format!(
+                "unlisted tenant migration SQL file: {name}"
+            )));
         }
         if name != MANIFEST_FILE && !name.ends_with(".sql") && name != "README.md" {
-            return Err(AppError::denied(format!("unrecognized tenant migration shipment file: {name}")));
+            return Err(AppError::denied(format!(
+                "unrecognized tenant migration shipment file: {name}"
+            )));
         }
     }
 
@@ -208,7 +277,9 @@ async fn verify_database_identity(
         .map_err(|_| AppError::persistence("cannot inspect tenant migration database identity"))?;
     let expected = expected_schema(tenant_id)?;
     if actual.as_deref() != Some(expected.as_str()) {
-        return Err(AppError::denied("tenant migration connection selected an unexpected schema"));
+        return Err(AppError::denied(
+            "tenant migration connection selected an unexpected schema",
+        ));
     }
     Ok(expected)
 }
@@ -323,20 +394,32 @@ async fn validate_existing_ledger(
     let mut applied = BTreeMap::new();
     for (version, name, checksum) in ledger {
         let Some((expected_name, expected_checksum)) = manifest.get(&version) else {
-            return Err(AppError::conflict("tenant migration ledger contains a version absent from the approved manifest"));
+            return Err(AppError::conflict(
+                "tenant migration ledger contains a version absent from the approved manifest",
+            ));
         };
-        if name.as_str() != expected_name.as_str() || checksum.as_str() != expected_checksum.as_str() {
-            return Err(AppError::conflict("tenant migration ledger name/checksum differs from the approved manifest"));
+        if name.as_str() != expected_name.as_str()
+            || checksum.as_str() != expected_checksum.as_str()
+        {
+            return Err(AppError::conflict(
+                "tenant migration ledger name/checksum differs from the approved manifest",
+            ));
         }
         applied.insert(version, checksum);
     }
     let mut attempted_versions = BTreeSet::new();
     for (version, name, checksum, state) in attempts {
         let Some((expected_name, expected_checksum)) = manifest.get(&version) else {
-            return Err(AppError::conflict("tenant migration attempt contains a version absent from the approved manifest"));
+            return Err(AppError::conflict(
+                "tenant migration attempt contains a version absent from the approved manifest",
+            ));
         };
-        if name.as_str() != expected_name.as_str() || checksum.as_str() != expected_checksum.as_str() {
-            return Err(AppError::conflict("tenant migration attempt differs from the approved manifest"));
+        if name.as_str() != expected_name.as_str()
+            || checksum.as_str() != expected_checksum.as_str()
+        {
+            return Err(AppError::conflict(
+                "tenant migration attempt differs from the approved manifest",
+            ));
         }
         if state != "completed" || applied.get(&version) != Some(&checksum) {
             return Err(AppError::conflict(
@@ -346,10 +429,14 @@ async fn validate_existing_ledger(
         attempted_versions.insert(version);
     }
     if attempted_versions.len() != applied.len() {
-        return Err(AppError::conflict("tenant migration ledger row has no matching completed attempt receipt"));
+        return Err(AppError::conflict(
+            "tenant migration ledger row has no matching completed attempt receipt",
+        ));
     }
     if applied.len() != ledger_len_for_manifest_prefix(&applied, &shipment.migrations) {
-        return Err(AppError::persistence("tenant migration ledger prefix is inconsistent"));
+        return Err(AppError::persistence(
+            "tenant migration ledger prefix is inconsistent",
+        ));
     }
     Ok(applied)
 }
@@ -411,10 +498,9 @@ async fn apply_shipment(
             ));
         }
 
-        let mut tx = conn
-            .begin()
-            .await
-            .map_err(|_| AppError::persistence("failed to begin tenant migration ledger completion"))?;
+        let mut tx = conn.begin().await.map_err(|_| {
+            AppError::persistence("failed to begin tenant migration ledger completion")
+        })?;
         sqlx::query(
             "INSERT INTO kelson_tenant_migration_ledger (version, name, checksum_sha256, applied_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))",
         )
@@ -433,7 +519,9 @@ async fn apply_shipment(
         .await
         .map_err(|_| AppError::persistence("failed to complete tenant migration attempt"))?;
         if changed.rows_affected() != 1 {
-            return Err(AppError::conflict("tenant migration attempt changed while DDL was running"));
+            return Err(AppError::conflict(
+                "tenant migration attempt changed while DDL was running",
+            ));
         }
         tx.commit()
             .await
@@ -449,7 +537,9 @@ async fn verify_current_on_connection(
     reject_unknown_relations(conn).await?;
     let applied = validate_existing_ledger(conn, shipment).await?;
     if applied.len() != shipment.migrations.len() {
-        return Err(AppError::conflict("tenant schema is not at the current approved migration profile"));
+        return Err(AppError::conflict(
+            "tenant schema is not at the current approved migration profile",
+        ));
     }
     Ok(())
 }
@@ -479,7 +569,9 @@ pub async fn run_migrations(
         .await
         .map_err(|_| AppError::persistence("failed to acquire tenant schema migration lock"))?;
     if acquired != Some(1) {
-        return Err(AppError::conflict("tenant schema migration lock was not acquired"));
+        return Err(AppError::conflict(
+            "tenant schema migration lock was not acquired",
+        ));
     }
 
     let result = async {
@@ -489,18 +581,19 @@ pub async fn run_migrations(
         Ok::<(), AppError>(())
     }
     .await;
-    let released: Result<Option<i64>, sqlx::Error> =
-        sqlx::query_scalar("SELECT RELEASE_LOCK(?)")
-            .bind(&lock_name)
-            .fetch_one(&mut *conn)
-            .await;
+    let released: Result<Option<i64>, sqlx::Error> = sqlx::query_scalar("SELECT RELEASE_LOCK(?)")
+        .bind(&lock_name)
+        .fetch_one(&mut *conn)
+        .await;
     match (result, released) {
         (Err(error), _) => Err(error),
         (Ok(()), Ok(Some(1))) => Ok(shipment.digest),
         (Ok(()), Ok(value)) => Err(AppError::persistence(format!(
             "tenant schema migration lock release returned {value:?}"
         ))),
-        (Ok(()), Err(_)) => Err(AppError::persistence("tenant schema migration lock release failed")),
+        (Ok(()), Err(_)) => Err(AppError::persistence(
+            "tenant schema migration lock release failed",
+        )),
     }
 }
 
@@ -511,10 +604,9 @@ pub async fn assert_current(
     tenant_id: TenantId,
 ) -> Result<String, AppError> {
     let shipment = validate_shipment(root)?;
-    let mut conn = pool
-        .acquire()
-        .await
-        .map_err(|_| AppError::persistence("failed to acquire tenant schema verification connection"))?;
+    let mut conn = pool.acquire().await.map_err(|_| {
+        AppError::persistence("failed to acquire tenant schema verification connection")
+    })?;
     verify_database_identity(&mut conn, tenant_id).await?;
     reject_legacy_global_ledger(&mut conn).await?;
     reject_unknown_relations(&mut conn).await?;
@@ -524,7 +616,9 @@ pub async fn assert_current(
 
 /// Resolve the exact path used by the host composition.
 pub fn workspace_shipment_root(workspace_root: &Path) -> PathBuf {
-    workspace_root.join("database").join("tenant-migrations-mysql")
+    workspace_root
+        .join("database")
+        .join("tenant-migrations-mysql")
 }
 
 #[cfg(test)]

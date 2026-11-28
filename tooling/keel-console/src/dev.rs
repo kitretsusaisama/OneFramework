@@ -221,9 +221,7 @@ mod contract {
     impl std::error::Error for DevError {}
 
     use keel_foundation::{AuthorizationRevision, FeatureRevision};
-    use keel_runtime_control::{
-        Activator, Candidate, ControlEpoch, RiskLevel, ValidationReport,
-    };
+    use keel_runtime_control::{Activator, Candidate, ControlEpoch, RiskLevel, ValidationReport};
     use keel_runtime_data_plane::{
         ConfigRevision, Generation, ModulePins, RetiredGeneration, RouteRevision, RuntimeSnapshot,
     };
@@ -303,7 +301,11 @@ mod contract {
 
         /// Stage a change against the currently serving generation. Staging is
         /// read-only: nothing a request observes moves until [`Self::activate`].
-        pub fn stage(&self, _class: ChangeClass, apply: impl FnOnce(&mut RuntimeSnapshot)) -> Candidate {
+        pub fn stage(
+            &self,
+            _class: ChangeClass,
+            apply: impl FnOnce(&mut RuntimeSnapshot),
+        ) -> Candidate {
             let activator = self.activator.lock().unwrap();
             let active = activator.pin();
             let mut next = (*active).clone();
@@ -340,7 +342,9 @@ mod contract {
 
         pub fn stage_module(&self, module: &str, digest: &str) -> Candidate {
             self.stage(ChangeClass::ModuleSource, |s| {
-                s.modules.entries.insert(module.to_string(), digest.to_string());
+                s.modules
+                    .entries
+                    .insert(module.to_string(), digest.to_string());
             })
         }
 
@@ -1287,7 +1291,11 @@ mod tests {
             "examples/app-billing/Cargo.toml",
             "[package]\nname = \"kelson-mod-billing\"\nversion = \"0.1.0\"\n",
         );
-        write(&root, "examples/app-billing/src/lib.rs", "pub fn one() {}\n");
+        write(
+            &root,
+            "examples/app-billing/src/lib.rs",
+            "pub fn one() {}\n",
+        );
 
         let baseline = unit_digests(&root);
         let mut cache = baseline.clone();
@@ -1295,7 +1303,11 @@ mod tests {
 
         // The developer edits the module; the schedule pins the digest of the
         // tree the build is requested for.
-        write(&root, "examples/app-billing/src/lib.rs", "pub fn two() {}\n");
+        write(
+            &root,
+            "examples/app-billing/src/lib.rs",
+            "pub fn two() {}\n",
+        );
         let schedule = unit_schedule(&root, &cache);
         assert_eq!(schedule.scope, BuildScope::Modules);
         let scheduled = schedule
@@ -1318,7 +1330,11 @@ mod tests {
 
         // A second edit lands while the build was running. The successful
         // build records the digest it was requested for, not the newer tree.
-        write(&root, "examples/app-billing/src/lib.rs", "pub fn three() {}\n");
+        write(
+            &root,
+            "examples/app-billing/src/lib.rs",
+            "pub fn three() {}\n",
+        );
         let built: BTreeSet<String> = schedule.module_targets.iter().cloned().collect();
         let waiting = record_units(&root, &mut cache, &schedule, &built).unwrap();
         assert_eq!(waiting, 0);

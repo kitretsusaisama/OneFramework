@@ -349,11 +349,8 @@ fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
 }
 
 fn cmp_versions(a: &str, b: &str) -> Option<std::cmp::Ordering> {
-    keel_deployment::install::compare_versions(
-        a.trim_start_matches('='),
-        b.trim_start_matches('='),
-    )
-    .ok()
+    keel_deployment::install::compare_versions(a.trim_start_matches('='), b.trim_start_matches('='))
+        .ok()
 }
 
 fn change_class(from: Option<&str>, to: &str) -> String {
@@ -780,7 +777,11 @@ pub fn write_plan(root: &Path, plan: &UpgradePlan) -> Result<(), String> {
 /// but the dependency pin and the profile's framework line are held still —
 /// a fix run can only rewrite what a codemod addresses.
 pub fn fix_plan(root: &Path, options: &UpgradeOptions) -> Result<UpgradePlan, String> {
-    fix_plan_with_registry(root, options, &keel_contracts::api_registry::load_registry())
+    fix_plan_with_registry(
+        root,
+        options,
+        &keel_contracts::api_registry::load_registry(),
+    )
 }
 
 pub fn fix_plan_with_registry(
@@ -2631,13 +2632,12 @@ capability = "guest_read"
     #[test]
     fn a_fix_plan_holds_the_pin_and_profile_still_and_declares_only_codemod_dimensions() {
         let fx = Fixture::new("fix-plan", "0.1.0", "0.1.0");
-        let plan = fix_plan_with_registry(
-            fx.path(),
-            &to("0.2.0"),
-            &registry_with(neutral_rule()),
-        )
-        .unwrap();
-        assert!(!plan.manifest.changed, "fix never moves the dependency line");
+        let plan = fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(neutral_rule()))
+            .unwrap();
+        assert!(
+            !plan.manifest.changed,
+            "fix never moves the dependency line"
+        );
         assert!(!plan.profile.changed, "fix never moves the framework line");
         assert_eq!(plan.codemods.len(), 1);
         assert!(!plan.up_to_date);
@@ -2657,12 +2657,8 @@ capability = "guest_read"
         let fx = Fixture::new("fix-apply", "0.1.0", "0.1.0");
         let manifest_before = fs::read(fx.path().join("Cargo.toml")).unwrap();
         let profile_before = fs::read(fx.path().join("kelson.toml")).unwrap();
-        let plan = fix_plan_with_registry(
-            fx.path(),
-            &to("0.2.0"),
-            &registry_with(neutral_rule()),
-        )
-        .unwrap();
+        let plan = fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(neutral_rule()))
+            .unwrap();
         let report = apply(fx.path(), &plan, &ApplyOptions::default(), &ContractOnly).unwrap();
         assert_eq!(report.outcome, "applied");
         assert!(
@@ -2714,8 +2710,7 @@ capability = "guest_read"
             note: Some("route moved".into()),
         };
         let manifest_before = fs::read(fx.path().join("Cargo.toml")).unwrap();
-        let plan =
-            fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(rule)).unwrap();
+        let plan = fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(rule)).unwrap();
         let report = apply(fx.path(), &plan, &ApplyOptions::default(), &ContractOnly).unwrap();
         assert_eq!(report.outcome, "applied");
         assert!(report.accepted_delta.contains(&"routes".to_string()));
@@ -2740,8 +2735,7 @@ capability = "guest_read"
             dimension: None,
             note: None,
         };
-        let plan =
-            fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(rule)).unwrap();
+        let plan = fix_plan_with_registry(fx.path(), &to("0.2.0"), &registry_with(rule)).unwrap();
         let snap = snapshot(fx.path());
         let err = apply(fx.path(), &plan, &ApplyOptions::default(), &ContractOnly)
             .expect_err("an undeclared route move must be reverted");

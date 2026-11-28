@@ -71,21 +71,17 @@ async fn test_saga_workflow_compensation_on_step_failure() {
 
     // Step 2: Charge Payment (Fails)
     workflow.add_step(WorkflowStep::new("charge_payment", |_input| {
-        Box::pin(async move {
-            Err(AppError::validation("Card declined: Insufficient funds"))
-        })
+        Box::pin(async move { Err(AppError::validation("Card declined: Insufficient funds")) })
     }));
 
     let input = json!({"order_id": "ord-888"});
     let result = workflow.execute(input).await;
 
     assert!(result.is_err(), "Workflow must fail when a step fails");
-    assert!(
-        result
-            .unwrap_err()
-            .message
-            .contains("Card declined: Insufficient funds")
-    );
+    assert!(result
+        .unwrap_err()
+        .message
+        .contains("Card declined: Insufficient funds"));
 
     // Verify compensation ran for Step 1
     assert!(

@@ -139,4 +139,3 @@ fn sec_001_to_040_evidence_is_complete_and_honest() {
         assert!(seen.contains(&id), "missing {id} in security.json");
     }
 }
-

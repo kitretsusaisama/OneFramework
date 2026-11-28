@@ -132,14 +132,18 @@ mod tests {
 
     #[test]
     fn legacy_error_conversion_preserves_public_contract_only() {
-        let legacy = AppError::validation("email format is invalid").with_internal("raw parser dump");
+        let legacy =
+            AppError::validation("email format is invalid").with_internal("raw parser dump");
         let kernel_error: kernel::AppError = legacy.into();
         assert_eq!(kernel_error.to_public().message, "email format is invalid");
         assert!(kernel_error.details.is_some());
 
         let round_trip: AppError = kernel_error.into();
         assert_eq!(round_trip.public_message, "email format is invalid");
-        assert!(round_trip.internal.is_none(), "diagnostic details must not cross the legacy compatibility bridge");
+        assert!(
+            round_trip.internal.is_none(),
+            "diagnostic details must not cross the legacy compatibility bridge"
+        );
     }
 
     #[test]

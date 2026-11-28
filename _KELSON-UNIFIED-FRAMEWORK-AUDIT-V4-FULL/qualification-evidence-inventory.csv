@@ -1,0 +1,307 @@
+﻿signal,path,node_id
+qualification evidence,BACKLOG.md,qualification:1721a1b3b90f
+conformance test,BACKLOG.md,qualification:2a56c4b541d8
+chaos test,BACKLOG.md,qualification:8838e0cf11d3
+integration test,BACKLOG.md,qualification:1b5de53b49f5
+regression test,BACKLOG.md,qualification:499a500f5c74
+load test,BACKLOG.md,qualification:fb4d881b95e8
+stress test,BACKLOG.md,qualification:b5617a7e11b8
+recovery test,BACKLOG.md,qualification:4183c3cb97d5
+sbom,BACKLOG.md,qualification:c34ad216f6b2
+rollback test,KELSON_RIP_Exporter.py,qualification:44494ca75046
+integration test,KF18-IMPLEMENTATION-REPORT.md,qualification:5c363e9616dc
+regression test,KF18-IMPLEMENTATION-REPORT.md,qualification:f2ee7c9b7f5b
+sbom,KF18-SHA256-MANIFEST.txt,qualification:06d55bb87e65
+integration test,KF18-SOURCE-AUDIT-REPORT.md,qualification:ed821913867e
+regression test,KF18-SOURCE-AUDIT-REPORT.md,qualification:b70ade692afc
+chaos test,KF19-IMPLEMENTATION-REPORT.md,qualification:9aa55289f856
+integration test,KF19-IMPLEMENTATION-REPORT.md,qualification:cc4543c614af
+sbom,KF19-SHA256-MANIFEST.txt,qualification:b0396e3f07f7
+sbom,KF20-SHA256-MANIFEST.txt,qualification:8d80285b7710
+sbom,KF21-SHA256-MANIFEST.txt,qualification:b7409917d22b
+integration test,KF22-IMPLEMENTATION-REPORT.md,qualification:ef987dcdb2eb
+sbom,KF22-SHA256-MANIFEST.txt,qualification:2903e2301f63
+integration test,KF23-DB-ADVERSARIAL-TEST-PLAN.md,qualification:e507180bd8d3
+integration test,KF23-HPKE-KEY-AGENT-PROTOCOL.md,qualification:0eb4c191d3d1
+qualification evidence,KF23-IMPLEMENTATION-STATUS.md,qualification:ba8aa5e3ccb6
+integration test,KF23-IMPLEMENTATION-STATUS.md,qualification:f088885086b5
+regression test,KF23-IMPLEMENTATION-STATUS.md,qualification:60b00312562b
+load test,KF23-IMPLEMENTATION-STATUS.md,qualification:434342f4c79c
+recovery test,KF23-IMPLEMENTATION-STATUS.md,qualification:67202ff5dd80
+integration test,KF23-MTLS-LISTENER-IMPLEMENTATION-REPORT.md,qualification:fac61792541f
+regression test,KF23-MTLS-LISTENER-IMPLEMENTATION-REPORT.md,qualification:f808f7a5da51
+integration test,KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md,qualification:45911bd8b04e
+regression test,README.md,qualification:690ce0cf5a3b
+sbom,claims.toml,qualification:62f96716073d
+sbom,deps-policy.toml,qualification:f3b6414a3f4c
+qualification report,main.py,qualification:22fc8b968936
+qualification evidence,main.py,qualification:3133f5edc2c6
+conformance test,main.py,qualification:bb1eb7d987ff
+chaos test,main.py,qualification:87921eaf74e7
+acceptance test,main.py,qualification:c28e891b2a81
+integration test,main.py,qualification:3bb12b74e794
+regression test,main.py,qualification:ca96fe1e0bf0
+load test,main.py,qualification:74b90aa28bcf
+stress test,main.py,qualification:50d97370a7ba
+recovery test,main.py,qualification:4b557f5029c1
+rollback test,main.py,qualification:b3457d30f389
+installer test,main.py,qualification:26a86d318f5b
+sbom,main.py,qualification:ff474e61b808
+test report,main.py,qualification:89cc55a6be2c
+evidence pack,main.py,qualification:26955df506a3
+qualification report,oneframework.txt,qualification:749cc6f1e4c1
+qualification evidence,oneframework.txt,qualification:73fc85755c76
+conformance test,oneframework.txt,qualification:39debda54939
+integration test,oneframework.txt,qualification:60df265b84df
+regression test,oneframework.txt,qualification:15e052c87d9d
+sbom,oneframework.txt,qualification:6d9b49de6b83
+sbom,tree.txt,qualification:6a25fbadc8e4
+regression test,.github/workflows/kf00-integrity.yml,qualification:be1fba656cbf
+regression test,.github/workflows/kf02-contracts.yml,qualification:49c06cad2cd3
+sbom,.github/workflows/kf15-release-gates.yml,qualification:3d949c9f9852
+integration test,.github/workflows/kf20-production-qualification.yml,qualification:b2673fb2f6cd
+regression test,.github/workflows/kf20-production-qualification.yml,qualification:d12d4e72b18a
+integration test,.github/workflows/kf21-native-evidence-qualification.yml,qualification:6f916aa444f8
+test report,conformance/evidence/SDK-005.json,qualification:ac155b1ff3dc
+integration test,conformance/evidence/kf04-cont-all-source.json,qualification:55743b9e5ee7
+regression test,conformance/evidence/kf04-cont-all-source.json,qualification:ede230c954dc
+regression test,conformance/evidence/kf04-cont03-source.json,qualification:017e63243985
+integration test,conformance/evidence/kf04-final-qualification.json,qualification:4611dafd0f6a
+regression test,conformance/evidence/kf04-final-qualification.json,qualification:3f364538d299
+integration test,conformance/evidence/kf04-outbox-source.json,qualification:2662beeb2a31
+regression test,conformance/evidence/kf04-outbox-source.json,qualification:6316bcb4022c
+integration test,conformance/evidence/kf05-cont02-06-qualification.json,qualification:c8525b45be31
+integration test,conformance/evidence/kf05-cont02-06-source.json,qualification:d0f0eec32910
+regression test,conformance/evidence/kf06-cont05-01-qualification.json,qualification:81ae7f16122f
+regression test,conformance/evidence/kf06-cont05-03-01-qualification.json,qualification:491831832bc9
+regression test,conformance/evidence/kf06-cont05-03-02-01-qualification.json,qualification:1a50514b8aaf
+chaos test,conformance/evidence/kf06-cont05-03-02-02-qualification.json,qualification:f135a01df0f8
+regression test,conformance/evidence/kf06-cont05-03-02-02-qualification.json,qualification:25ccc65b2b88
+regression test,conformance/evidence/kf06-cont05-04-01-qualification.json,qualification:65b4d2ea12e5
+regression test,conformance/evidence/kf13-async-handoff-source.json,qualification:4d9b165fb038
+regression test,conformance/evidence/kf13-continuation-02-source.json,qualification:e2510c944313
+chaos test,conformance/evidence/kf13-continuation-03-source.json,qualification:1a78161cbb4e
+regression test,conformance/evidence/kf13-continuation-03-source.json,qualification:4bd2463278c0
+chaos test,conformance/evidence/kf13-full-13-01-to-13-07-source.json,qualification:586b7d2a848d
+regression test,conformance/evidence/kf13-full-13-01-to-13-07-source.json,qualification:a6b811ad659a
+sbom,conformance/evidence/security.json,qualification:bad849470008
+conformance test,conformance/kf01/acceptance-contract.json,qualification:51f4d0ffc937
+regression test,conformance/kf01/acceptance-contract.json,qualification:4c3d37a7ec28
+conformance test,conformance/kf02/acceptance-contract.json,qualification:06ece83ca457
+chaos test,conformance/kf06/acceptance-contract.json,qualification:76442bdc5bb3
+integration test,conformance/kf06/acceptance-contract.json,qualification:17cd19f8198e
+regression test,conformance/kf06/acceptance-contract.json,qualification:ab322836048e
+load test,conformance/kf12/acceptance-contract.json,qualification:fb7bc46ebc09
+chaos test,conformance/kf12/current-validation-summary.json,qualification:73f2d998408e
+regression test,conformance/kf12/static-guard-report.json,qualification:3fa903e4e845
+integration test,conformance/kf13/test-evidence.json,qualification:0cb62ae64255
+conformance test,crates/adapters/tests/data_adapter_conformance_tests.rs,qualification:ab7df578200b
+integration test,crates/adapters/tests/kf04_durable_inbox_tests.rs,qualification:f85d2f7cfaaf
+integration test,crates/adapters/tests/kf13_job_state_machine_tests.rs,qualification:84bbafda63a4
+integration test,crates/application/tests/outbox_coordinator_tests.rs,qualification:fd5ed54c4760
+integration test,crates/application/tests/reference_saas_tests.rs,qualification:68f906d17b26
+recovery test,crates/control/tests/adversarial_fleet_disaster_tests.rs,qualification:4fec99e21b31
+integration test,crates/control/tests/durable_recovery_tests.rs,qualification:fdb2244cdf2e
+rollback test,crates/control/tests/extension_upgrade_rollback_tests.rs,qualification:a36efaa469b0
+integration test,crates/control/tests/multi_region_event_tests.rs,qualification:ed5714e6e538
+integration test,crates/platform-services/tests/agentic_mcp_host_tests.rs,qualification:84e8c697f6df
+integration test,crates/platform-services/tests/ai_economics_tests.rs,qualification:dc17c758968c
+integration test,crates/platform-services/tests/ai_safety_tests.rs,qualification:fbba0090fb52
+integration test,crates/platform-services/tests/ai_telemetry_tests.rs,qualification:892dd17d9659
+integration test,crates/platform-services/tests/approval_tests.rs,qualification:5bf502b90a1e
+integration test,crates/platform-services/tests/audit_chain_compliance_tests.rs,qualification:32b79c8370b0
+integration test,crates/platform-services/tests/distributed_observability_tests.rs,qualification:6926522cb07f
+integration test,crates/platform-services/tests/durable_outbox_inbox_tests.rs,qualification:a6c82ed24881
+integration test,crates/platform-services/tests/durable_workflow_saga_tests.rs,qualification:6ecd2504a302
+integration test,crates/platform-services/tests/enterprise_connector_tests.rs,qualification:72ea637b12e8
+integration test,crates/platform-services/tests/enterprise_notification_tests.rs,qualification:df3e98eb0f7a
+integration test,crates/platform-services/tests/event_contract_registry_tests.rs,qualification:8beddd647ebc
+conformance test,crates/platform-services/tests/events_and_outbox_tests.rs,qualification:e2ebfe61194c
+integration test,crates/platform-services/tests/governance_dual_control_tests.rs,qualification:59dc3ee68613
+conformance test,crates/platform-services/tests/job_queue_and_leasing_tests.rs,qualification:7bd5cebb1efc
+integration test,crates/platform-services/tests/multi_tier_cache_tests.rs,qualification:3979d5975184
+integration test,crates/platform-services/tests/opentelemetry_observability_tests.rs,qualification:bee22fc98383
+integration test,crates/platform-services/tests/realtime_broadcast_tests.rs,qualification:c4f31ab28837
+integration test,crates/platform-services/tests/reconciliation_replay_tests.rs,qualification:a01e78bdb2b6
+integration test,crates/platform-services/tests/retrieval_tests.rs,qualification:1b6fc8e6b575
+integration test,crates/platform-services/tests/tenant_kill_switch_tests.rs,qualification:b18917185963
+integration test,crates/platform-services/tests/worker_lease_fencing_tests.rs,qualification:11511850360d
+conformance test,crates/platform-services/tests/workflow_saga_tests.rs,qualification:cbd7611c666d
+sbom,crates/release/src/lib.rs,qualification:7ebf3a395fdb
+sbom,crates/release/src/sbom.rs,qualification:fe2231328e5a
+sbom,crates/release/src/trust_root.rs,qualification:f5b57732f35e
+sbom,crates/release/src/manifest/release_manifest.rs,qualification:5ff3a2d6361e
+sbom,crates/release/src/provenance/attestation.rs,qualification:d6056758a354
+sbom,crates/release/tests/security_and_operational_resilience_tests.rs,qualification:41d0662faa9f
+sbom,crates/release/tests/common/mod.rs,qualification:ea6403be5f81
+integration test,crates/runtime/tests/agent_execution_tests.rs,qualification:57d3145a481b
+integration test,crates/runtime/tests/e2e_enterprise_wiring_tests.rs,qualification:35fcf8eef2b2
+integration test,crates/runtime/tests/rate_limiter_and_kill_switch_pipeline_tests.rs,qualification:27e2ed2eca85
+integration test,crates/runtime/tests/runtime_generation_tests.rs,qualification:6808a66c449f
+integration test,docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md,qualification:03279f6c5b46
+acceptance test,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,qualification:8a20cd4faba8
+integration test,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,qualification:66947bcc6a4d
+load test,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,qualification:a4b3a4fc43f8
+sbom,docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md,qualification:eb1bff975b45
+conformance test,docs/architecture/constitution/v2/README.md,qualification:437b08e45754
+conformance test,docs/architecture/constitution/v2/ADRs/ADR-KF01-0001-authoritative-policy-sources.md,qualification:1694208e9ff2
+acceptance test,docs/architecture/constitution/v2/ADRs/ADR-KF01-0003-transitional-dependency-exceptions.md,qualification:887cb1ed1f2a
+integration test,docs/architecture/constitution/v2/ADRs/ADR-KF01-0004-architecture-conformance-in-ci.md,qualification:c7aecc0f0cbe
+integration test,docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md,qualification:0e531217636e
+sbom,docs/audits/kdef-v3-adversarial-execution-plan-2026-11-13/SHA256SUMS.txt,qualification:b6fdd068a32d
+sbom,docs/audits/kelson-laravel-forensic-2026-10-21/RELEASE-GATES.json,qualification:442e1f9c46a1
+conformance test,docs/engineering/KF01-ARCHITECTURE-GOVERNANCE.md,qualification:c97926831e6a
+integration test,docs/engineering/KF02_CONT02_VERIFICATION.md,qualification:c1a158982413
+integration test,docs/engineering/KF02_CONT03D_BROKER_ONLY_SIGNING.md,qualification:bc6cea9af855
+integration test,docs/engineering/KF02_IMPLEMENTATION_REPORT.md,qualification:4801c6bd44fd
+load test,docs/engineering/KF03_CONT01_VERIFICATION.md,qualification:113cba39e844
+integration test,docs/engineering/KF03_CONT02_HEARTBEAT.md,qualification:f7258ff825ec
+integration test,docs/engineering/KF03_CONT02_VERIFICATION.md,qualification:e4241e957534
+regression test,docs/engineering/KF03_CONT04_QUALIFICATION.md,qualification:d34d154b2c50
+test report,docs/engineering/KF03_CONT04_QUALIFICATION.md,qualification:773815b003b6
+integration test,docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md,qualification:cbaddf3fceca
+regression test,docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md,qualification:59a4f71b1750
+qualification report,docs/engineering/KF04_COMPLETION_SUMMARY.md,qualification:6fb5ec993076
+regression test,docs/engineering/KF04_CONT02_OUTBOX_CORRECTNESS.md,qualification:30156bd29235
+rollback test,docs/engineering/KF04_CONT03A_QUALIFICATION.md,qualification:4a02378de8ca
+integration test,docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md,qualification:abf712bf805f
+acceptance test,docs/engineering/KF04_CONT04_PUBLISHER_CERTAINTY.md,qualification:3692667c3db3
+integration test,docs/engineering/KF04_FINAL_ACCEPTANCE.md,qualification:e8d007ab10f8
+integration test,docs/engineering/KF05_CONT02_06_COMPLETION.md,qualification:4ab83c92ac45
+integration test,docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md,qualification:6035b432f220
+integration test,docs/engineering/KF05_DISTRIBUTED_COORDINATION.md,qualification:a270141233f1
+regression test,docs/engineering/KF06_CONT01_IMPLEMENTATION.md,qualification:31015ebfb9c6
+chaos test,docs/engineering/KF06_CONT04_01_QUALIFICATION.md,qualification:ffd3a8887b39
+integration test,docs/engineering/KF06_CONT04_01_QUALIFICATION.md,qualification:71f3dc8b96b9
+integration test,docs/engineering/KF06_CONT04_02_KF03_JOB_BRIDGE.md,qualification:b97e6c8c5460
+integration test,docs/engineering/KF06_CONT04_DISPATCHER.md,qualification:4359568039a4
+chaos test,docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md,qualification:2dee1d7740ca
+regression test,docs/engineering/KF06_CONT05_04_02_02_01_QUALIFICATION.md,qualification:e1a51c3f14c9
+integration test,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,qualification:25c39987668d
+regression test,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,qualification:12dd7e0ad28e
+load test,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,qualification:a50410127a01
+regression test,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,qualification:c7f75da735a2
+recovery test,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,qualification:d53f441e659c
+sbom,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,qualification:38d342812b6f
+integration test,docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md,qualification:aeb3b5b6c7a8
+load test,docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md,qualification:6d8da1e6318e
+regression test,docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md,qualification:baa90975fcda
+integration test,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md,qualification:6fdc52da070a
+regression test,docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,qualification:41db026bae94
+integration test,docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md,qualification:1312aad059a9
+stress test,docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md,qualification:ca31930ffbf2
+integration test,docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md,qualification:5f222d3eca01
+regression test,docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md,qualification:d8e083c79785
+rollback test,docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md,qualification:295847e1d3bc
+integration test,docs/engineering/KF11_STATIC_GUARD_REPORT.json,qualification:5708abb918b8
+regression test,docs/engineering/KF12_INFRASTRUCTURE_CAPABILITY_CONTRACTS.md,qualification:439d542780b1
+regression test,docs/engineering/KF13_CONTINUATION_02_ORDERED_INBOX_PRODUCER_AND_QUALIFICATION.md,qualification:ac5126803e7f
+recovery test,docs/engineering/KF13_CONTINUATION_02_ORDERED_INBOX_PRODUCER_AND_QUALIFICATION.md,qualification:6ef74e5da2a0
+chaos test,docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,qualification:df7fcfedcb59
+integration test,docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,qualification:16eca6356373
+regression test,docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,qualification:22b0fe35fdc3
+integration test,docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,qualification:70b0ca61450f
+regression test,docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,qualification:794062a95af2
+sbom,docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,qualification:2a63b0818331
+integration test,docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,qualification:f4078160993f
+sbom,docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,qualification:1686cf1364cc
+qualification report,docs/handbook/01-project-overview.md,qualification:28cc437d990e
+sbom,docs/handbook/01-project-overview.md,qualification:b3c137ae052e
+sbom,docs/handbook/03-repository-map.md,qualification:4fb3ccbd3191
+integration test,docs/handbook/04-getting-started.md,qualification:09c7a4e18452
+recovery test,docs/handbook/08-data-and-adapters.md,qualification:5d24afef4a15
+conformance test,docs/handbook/10-modules-extensions-and-wasm.md,qualification:e26d1dae8a36
+sbom,docs/handbook/12-control-plane-and-runtime-generations.md,qualification:a0f683e04c21
+sbom,docs/handbook/13-build-release-and-supply-chain.md,qualification:22ef2153ce45
+integration test,docs/handbook/14-operations-and-deployment.md,qualification:0aa042e8e3a9
+sbom,docs/handbook/15-security-model-and-threat-boundaries.md,qualification:15ba415e5637
+qualification report,docs/handbook/18-engineering-milestones.md,qualification:ebb2e738f0a3
+sbom,docs/handbook/20-workspace-package-catalogue.md,qualification:134fb902eac0
+qualification evidence,docs/handbook/21-kf23-encrypted-artifacts.md,qualification:2c933cd8924b
+conformance test,docs/handbook/22-user-journeys-and-roles.md,qualification:b8faa19e6d92
+sbom,docs/handbook/22-user-journeys-and-roles.md,qualification:9e7838278da1
+integration test,docs/handbook/23-glossary-and-troubleshooting.md,qualification:36193b082847
+integration test,docs/handbook/DOCUMENTATION-COMPLETION-REPORT.md,qualification:c98afd880d91
+sbom,docs/handbook/DOCUMENTATION-COMPLETION-REPORT.md,qualification:ca13f6a88d4f
+integration test,docs/operations/KF18-SERVING-NODE-INTEGRATION.md,qualification:df36b9f7cb6b
+integration test,docs/operations/KF18-VERIFICATION-RESULTS.md,qualification:608beadcb590
+integration test,docs/operations/KF19-DISTRIBUTED-FAILURE-QUALIFICATION.md,qualification:54ee420c14f6
+integration test,docs/operations/KF19-VERIFICATION-RESULTS.md,qualification:81f6894fc0da
+qualification evidence,docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md,qualification:5f6ab555165c
+rollback test,docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md,qualification:16bb8ec0c566
+integration test,docs/operations/KF21-QUALIFICATION-MATRIX.md,qualification:601a5f9f33c5
+load test,docs/operations/KF21-QUALIFICATION-MATRIX.md,qualification:8540dbd4ec61
+integration test,docs/operations/KF22-12-EK-ACTIVATE-CREDENTIAL.md,qualification:37ca7c7ae8ea
+integration test,docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md,qualification:a08cccf834bb
+integration test,docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md,qualification:ca09bf0d44ea
+regression test,docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md,qualification:f8f52df8273c
+regression test,docs/refactor/P0/CHANGELOG.md,qualification:a14ea0a122de
+regression test,docs/refactor/P0/IMPLEMENTATION-STATUS.md,qualification:9ded58bc431a
+installer test,docs/refactor/P0/IMPLEMENTATION-STATUS.md,qualification:fa4818ab9bc3
+regression test,docs/refactor/P0/README.md,qualification:39e2d59d3354
+regression test,docs/refactor/P0/RF08-RF18-FINAL-STATUS.md,qualification:af04fea126a5
+load test,docs/refactor/P0/RF08-RF18-FINAL-STATUS.md,qualification:b9bd529cebee
+integration test,docs/refactor/P0/RF08-RF18-INTEGRATION-PLAN.md,qualification:0017506d5049
+regression test,docs/refactor/P0/RF08-RF18-INTEGRATION-PLAN.md,qualification:c17529b8f240
+integration test,docs/refactor/P0/RF02/ADRs/ADR-P0-01-unified-framework-and-monolith.md,qualification:153d24ef7373
+regression test,docs/refactor/P0/RF06/APPLICATION-COMPOSITION.md,qualification:bdb1d04421f4
+integration test,docs/refactor/P0/RF07/README.md,qualification:3a5bfc1e0f06
+regression test,docs/refactor/P0/RF10/README.md,qualification:751c8727b3dc
+regression test,docs/refactor/P0/RF11/README.md,qualification:ddf16fa5d9f2
+regression test,docs/refactor/P0/RF14/README.md,qualification:c5509c035acf
+sbom,docs/refactor/P0/RF17/README.md,qualification:a5e9d68a4027
+sbom,docs/refactor/P0/RF18/README.md,qualification:25c863d4e7de
+integration test,docs/runbooks/KF05_COORDINATION_OPERATIONS.md,qualification:0c118863a119
+integration test,examples/keel-host-demo/src/lib.rs,qualification:d7025e78a5ab
+integration test,examples/keel-host-demo/tests/http_integration.rs,qualification:7501b8ada803
+regression test,framework/keel/README.md,qualification:86b33e9ea283
+sbom,install/install.ps1,qualification:ed90581fa379
+sbom,install/install.sh,qualification:bb4f373da420
+sbom,install/verify-release-signature.py,qualification:ab540a16c10e
+sbom,install/tests/run.sh,qualification:424c9a50a5e1
+integration test,platform/keel-composition/tests/plan_bridge.rs,qualification:591c9f29f989
+chaos test,platform/keel-configuration/src/runtime.rs,qualification:a78d8fcb3a18
+load test,platform/keel-configuration/src/runtime.rs,qualification:53fc8b28e191
+sbom,platform/keel-deployment/src/channel_governance.rs,qualification:01a8df150459
+sbom,platform/keel-deployment/src/install.rs,qualification:adc929953891
+integration test,platform/keel-entities/src/readmodel.rs,qualification:e2cf378e1df2
+sbom,platform/keel-integrity/src/signature.rs,qualification:6f9c00fb1308
+integration test,platform/keel-jobs/tests/engine_parity.rs,qualification:57c5725f1c66
+integration test,reports/kf11_ingress_guard.json,qualification:13100a634711
+sbom,runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md,qualification:5e80f60041dd
+integration test,scripts/kf04_outbox_guard.py,qualification:6e389ca5733e
+regression test,scripts/kf04_outbox_guard.py,qualification:55bb06f00b9b
+integration test,scripts/kf04_qualification.py,qualification:abda7e7e61eb
+integration test,scripts/kf05_cont02_06_guard.py,qualification:e2f90dca78a5
+integration test,scripts/kf11_ingress_guard.py,qualification:da01cfb0ec36
+regression test,scripts/kf12_adapter_contract_guard.py,qualification:7634a5c539fd
+chaos test,scripts/kf13_async_execution_guard.py,qualification:aa044cd69483
+regression test,scripts/kf13_async_execution_guard.py,qualification:d29fe0c4f115
+sbom,scripts/kf15_release_guard.py,qualification:8e7fc1f1394a
+regression test,scripts/kf18_source_guard.py,qualification:ed57619ba051
+integration test,scripts/kf19_source_guard.py,qualification:269f20487cd5
+regression test,scripts/kf19_source_guard.py,qualification:f1ce458ff9c1
+integration test,scripts/kf22_source_guard.py,qualification:9057ad1b470c
+conformance test,scripts/tests/test_kf08_persistence_gate.py,qualification:8eed515b3ae5
+regression test,scripts/tests/test_kf10_mysql_tenant_shipment.py,qualification:d1e73a9a8bfb
+sbom,scripts/tests/test_kf15_installer_signature.py,qualification:94d520f480e0
+sbom,scripts/tests/test_kf15_release_guard.py,qualification:dbcc5a66021b
+sbom,specs/release/channel-promotion.schema.json,qualification:a1d5830db097
+sbom,specs/release/install-manifest.schema.json,qualification:28a883b8310c
+sbom,specs/release/release-manifest.schema.json,qualification:7c81f348ad21
+sbom,specs/release/sbom-policy.schema.json,qualification:e73b5d38b73b
+sbom,tooling/keel-console/src/main.rs,qualification:6ff21c827de1
+sbom,tooling/keel-console/src/upgrade.rs,qualification:2eae560b498b
+integration test,tooling/kelson-cli/src/generator.rs,qualification:6f764a12d006
+sbom,tools/generate-provenance.ps1,qualification:97720b9011fa
+sbom,tools/generate-sbom.ps1,qualification:91632a38f73c
+sbom,tools/generate-sbom.sh,qualification:ca216f9ec1e1
+sbom,xtask/src/bench.rs,qualification:beb254e11ae8
+sbom,xtask/src/dist.rs,qualification:363f66762afc
+sbom,xtask/src/evidence.rs,qualification:a4340ffcd5e7
+sbom,xtask/src/fault.rs,qualification:6056d68d258d
+sbom,xtask/src/gate_evidence.rs,qualification:36e4cfd7ccd9
+sbom,xtask/src/install_verify.rs,qualification:7f2ba03adf5d
+sbom,xtask/src/main.rs,qualification:84fe900c48a3
+sbom,xtask/src/provenance.rs,qualification:c1ea130b03ef
+sbom,xtask/src/sbom.rs,qualification:bd1a91359a7c

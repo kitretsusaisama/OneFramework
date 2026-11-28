@@ -6,24 +6,25 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use adapters::database::mysql::DbPool;
+use adapters::database::mysql::{MySqlTenantPoolRegistry, MySqlTenantSchemaCoordinator};
+use adapters::database::postgres::{PgIdempotency, PostgresBackend};
 use keel_command::CommandBus;
 use keel_config::FrozenConfig;
 use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use keel_contracts::SecretProvider;
 use keel_execution::{
-    AuthorizationPort, AuthzRequest, BoxFuture, ExecutionBackend, ExecutionPlan, ExecutionUnit, IdempotencyPort,
-    InMemoryBackend, InMemoryIdempotency, OperationHandler,
+    AuthorizationPort, AuthzRequest, BoxFuture, ExecutionBackend, ExecutionPlan, ExecutionUnit,
+    IdempotencyPort, InMemoryBackend, InMemoryIdempotency, OperationHandler,
 };
 use keel_foundation::{
-    AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, SecurityPlane, TenantId,
+    AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, SecurityPlane,
+    TenantId,
 };
 use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use adapters::database::mysql::DbPool;
 use keel_policy::{PlatformPolicyAuthz, PolicyAuthz, PolicyEngine};
-use adapters::database::postgres::{PgIdempotency, PostgresBackend};
-use adapters::database::mysql::{MySqlTenantPoolRegistry, MySqlTenantSchemaCoordinator};
-use keel_contracts::SecretProvider;
-use std::path::PathBuf;
 use serde_json::Value;
+use std::path::PathBuf;
 use time::OffsetDateTime;
 
 /// Dev-only fixed identities for the demo.echo golden path (never used in prod).
@@ -187,9 +188,7 @@ pub struct MySqlTenantDatabaseOrchestrator {
 }
 
 #[derive(Clone)]
-pub struct MySqlTenantDatabaseOrchestratorRef(
-    pub Option<Arc<MySqlTenantDatabaseOrchestrator>>,
-);
+pub struct MySqlTenantDatabaseOrchestratorRef(pub Option<Arc<MySqlTenantDatabaseOrchestrator>>);
 
 impl MySqlTenantDatabaseOrchestrator {
     pub fn new(
@@ -242,13 +241,16 @@ impl MySqlTenantDatabaseOrchestrator {
             ));
         }
         let attributes = serde_json::json!({ "target_tenant": target_tenant });
-        let decision = self.authorization.authorize(context, &AuthzRequest {
-            capability: Some(capability),
-            resource_owner_path: None,
-            resource_state: None,
-            module_enabled: Some(true),
-            attributes: Some(&attributes),
-        });
+        let decision = self.authorization.authorize(
+            context,
+            &AuthzRequest {
+                capability: Some(capability),
+                resource_owner_path: None,
+                resource_state: None,
+                module_enabled: Some(true),
+                attributes: Some(&attributes),
+            },
+        );
         if !decision.allowed {
             return Err(AppError::denied(format!(
                 "tenant database authorization denied: {}",
@@ -267,11 +269,8 @@ impl MySqlTenantDatabaseOrchestrator {
         target_tenant: TenantId,
         operation_key: &str,
     ) -> Result<String, AppError> {
-        let actor = self.require_platform_operator(
-            context,
-            target_tenant,
-            "tenant.database.migrate",
-        )?;
+        let actor =
+            self.require_platform_operator(context, target_tenant, "tenant.database.migrate")?;
         if self.registry.is_registered(target_tenant)? {
             return Err(AppError::conflict(
                 "tenant application pool must be lifecycle-fenced and drained before schema migration",
@@ -296,11 +295,8 @@ impl MySqlTenantDatabaseOrchestrator {
         context: &ExecutionContext,
         target_tenant: TenantId,
     ) -> Result<(), AppError> {
-        let _actor = self.require_platform_operator(
-            context,
-            target_tenant,
-            "tenant.database.enroll",
-        )?;
+        let _actor =
+            self.require_platform_operator(context, target_tenant, "tenant.database.enroll")?;
         self.registry
             .enroll_ready_binding_from_control_plane(
                 &self.control_pool,
@@ -320,11 +316,8 @@ impl MySqlTenantDatabaseOrchestrator {
         context: &ExecutionContext,
         target_tenant: TenantId,
     ) -> Result<bool, AppError> {
-        let _actor = self.require_platform_operator(
-            context,
-            target_tenant,
-            "tenant.database.drain",
-        )?;
+        let _actor =
+            self.require_platform_operator(context, target_tenant, "tenant.database.drain")?;
         self.registry
             .unregister_after_lifecycle_fence(&self.control_pool, target_tenant)
             .await
@@ -381,17 +374,20 @@ impl Provider for KernelProvider {
             engine: policy.clone(),
         });
         let tenant_authority = match &self.pool {
-            Some(DbPool::Postgres(pool)) => Some(Arc::new(
-                TenantAuthorityServiceBackend::Postgres(Arc::new(
+            Some(DbPool::Postgres(pool)) => {
+                Some(Arc::new(TenantAuthorityServiceBackend::Postgres(Arc::new(
                     adapters::PgTenantAuthorityServices::new(pool.clone(), platform_authz.clone()),
+                ))))
+            }
+            Some(DbPool::MySql(pool)) => Some(Arc::new(TenantAuthorityServiceBackend::MySql(
+                Arc::new(adapters::MySqlTenantAuthorityServices::new(
+                    pool.clone(),
+                    platform_authz.clone(),
                 )),
-            )),
-            Some(DbPool::MySql(pool)) => Some(Arc::new(
-                TenantAuthorityServiceBackend::MySql(Arc::new(
-                    adapters::MySqlTenantAuthorityServices::new(pool.clone(), platform_authz.clone()),
-                )),
-            )),
-            None if self.env.is_prod() || matches!(&self.env, keel_config::Environment::Staging) => {
+            ))),
+            None if self.env.is_prod()
+                || matches!(&self.env, keel_config::Environment::Staging) =>
+            {
                 return Err(BootError::ProviderFailed {
                     provider: self.name().into(),
                     source: "staging/production require durable KF10 lifecycle and elevation repositories".into(),
@@ -399,18 +395,21 @@ impl Provider for KernelProvider {
             }
             None => None,
         };
-        r.insert("tenant.authority", Arc::new(TenantAuthorityServicesRef(tenant_authority)))?;
+        r.insert(
+            "tenant.authority",
+            Arc::new(TenantAuthorityServicesRef(tenant_authority)),
+        )?;
         r.insert(
             "database.mysql_tenant_pools",
             Arc::new(MySqlTenantPoolRegistryRef(self.mysql_tenant_pools.clone())),
         )?;
         let mysql_tenant_jobs = match &self.pool {
-            Some(DbPool::MySql(pool)) => Some(
-                adapters::database::mysql::MySqlTenantJobStoreResolver::new(
+            Some(DbPool::MySql(pool)) => {
+                Some(adapters::database::mysql::MySqlTenantJobStoreResolver::new(
                     adapters::database::mysql::MySqlJobStore::new(pool.clone()),
                     authz.clone(),
-                ),
-            ),
+                ))
+            }
             _ => None,
         };
         r.insert(
@@ -454,11 +453,15 @@ impl Provider for KernelProvider {
                 ),
                 Some(DbPool::MySql(pool)) => (
                     Arc::new(adapters::database::mysql::MySqlBackend::with_tenant_pools(
-                        pool.clone(), self.mysql_tenant_pools.clone(),
+                        pool.clone(),
+                        self.mysql_tenant_pools.clone(),
                     )),
-                    Arc::new(adapters::database::mysql::MySqlIdempotency::with_tenant_pools(
-                        pool.clone(), self.mysql_tenant_pools.clone(),
-                    )),
+                    Arc::new(
+                        adapters::database::mysql::MySqlIdempotency::with_tenant_pools(
+                            pool.clone(),
+                            self.mysql_tenant_pools.clone(),
+                        ),
+                    ),
                 ),
                 None => (
                     Arc::new(InMemoryBackend::new()),
@@ -533,7 +536,10 @@ impl JobQueuePort {
         publisher: adapters::job_intent::JobIntentPublisher,
         registry: Arc<keel_jobs::JobRegistry>,
     ) -> Self {
-        Self { publisher, registry }
+        Self {
+            publisher,
+            registry,
+        }
     }
 }
 
@@ -547,9 +553,9 @@ impl keel_notifications::NotificationQueuePort for JobQueuePort {
         Box::pin(async move {
             let payload = serde_json::to_value(delivery)
                 .map_err(|e| AppError::validation(format!("notification.send payload: {e}")))?;
-            let mut job = self
-                .registry
-                .build(job_type, payload, time::OffsetDateTime::now_utc())?;
+            let mut job =
+                self.registry
+                    .build(job_type, payload, time::OffsetDateTime::now_utc())?;
             // Preserve tenant authority on the durable job envelope; the
             // handoff and every later claim remain scoped to this tenant.
             job.tenant_id = delivery.tenant_id;
@@ -627,7 +633,10 @@ impl Provider for PlatformProvider {
             hub = hub.with_view_renderer(Arc::new(ViewsNotificationRenderer(views.clone())));
         }
         if let Some((publisher, registry)) = &self.notification_queue {
-            hub = hub.with_queue(Box::new(JobQueuePort::new(publisher.clone(), registry.clone())));
+            hub = hub.with_queue(Box::new(JobQueuePort::new(
+                publisher.clone(),
+                registry.clone(),
+            )));
         }
         r.insert("notify.hub", Arc::new(hub))?;
         r.insert("consent.ledger", Arc::new(ledger))
@@ -936,10 +945,7 @@ impl Provider for RealtimeProvider {
         Phase::Platform
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
-        r.insert(
-            "realtime.hub",
-            Arc::new(keel_realtime::BroadcastHub::new()),
-        )
+        r.insert("realtime.hub", Arc::new(keel_realtime::BroadcastHub::new()))
     }
 }
 
@@ -981,7 +987,6 @@ pub struct CredentialStoreRef(pub Arc<dyn keel_identity::CredentialStore>);
 #[derive(Clone)]
 pub struct MembershipStoreRef(pub Arc<dyn keel_identity::MembershipStore>);
 
-
 /// Durable or dev/test identity authorization grant repository.
 #[derive(Clone)]
 pub struct AuthorizationGrantStoreRef(pub Arc<dyn keel_identity::AuthorizationGrantStore>);
@@ -1008,9 +1013,7 @@ pub struct StorageRef(pub Arc<dyn keel_storage::StoragePort>);
 
 /// Resolver for object-storage handles bound to verified tenant contexts.
 #[derive(Clone)]
-pub struct VerifiedTenantStorageResolverRef(
-    pub Arc<adapters::VerifiedTenantStorageResolver>,
-);
+pub struct VerifiedTenantStorageResolverRef(pub Arc<adapters::VerifiedTenantStorageResolver>);
 
 /// Wave 6 P2: the named-disk registry carrier — one registry per boot,
 /// built from `[storage]` by `crate::disk_registry`.
@@ -1023,9 +1026,7 @@ pub struct CachePortRef(pub Arc<dyn keel_caching::CachePort>);
 
 /// Resolver for cache handles bound to verified tenant execution contexts.
 #[derive(Clone)]
-pub struct VerifiedTenantCacheResolverRef(
-    pub Arc<adapters::VerifiedTenantCacheResolver>,
-);
+pub struct VerifiedTenantCacheResolverRef(pub Arc<adapters::VerifiedTenantCacheResolver>);
 
 /// Platform phase: identity + token services (S7 C2/B-02). Fabric-backed
 /// when the driver-selected pool is up; in-memory on degraded boot (D-52).
@@ -1089,14 +1090,26 @@ impl Provider for IdentityProvider {
             Arc<dyn keel_tokens::TokenStore>,
         ) = match &self.pool {
             Some(DbPool::Postgres(pool)) => (
-                Arc::new(adapters::database::postgres::PgPrincipalStore::new(pool.clone())),
-                Arc::new(adapters::database::postgres::PgCredentialStore::new(pool.clone())),
-                Arc::new(adapters::database::postgres::PgTokenStore::new(pool.clone())),
+                Arc::new(adapters::database::postgres::PgPrincipalStore::new(
+                    pool.clone(),
+                )),
+                Arc::new(adapters::database::postgres::PgCredentialStore::new(
+                    pool.clone(),
+                )),
+                Arc::new(adapters::database::postgres::PgTokenStore::new(
+                    pool.clone(),
+                )),
             ),
             Some(DbPool::MySql(pool)) => (
-                Arc::new(adapters::database::mysql::MySqlPrincipalStore::new(pool.clone())),
-                Arc::new(adapters::database::mysql::MySqlCredentialStore::new(pool.clone())),
-                Arc::new(adapters::database::mysql::MySqlTokenStore::new(pool.clone())),
+                Arc::new(adapters::database::mysql::MySqlPrincipalStore::new(
+                    pool.clone(),
+                )),
+                Arc::new(adapters::database::mysql::MySqlCredentialStore::new(
+                    pool.clone(),
+                )),
+                Arc::new(adapters::database::mysql::MySqlTokenStore::new(
+                    pool.clone(),
+                )),
             ),
             None => (
                 Arc::new(keel_identity::InMemoryPrincipalStore::new()),
@@ -1117,12 +1130,12 @@ impl Provider for IdentityProvider {
         // prod refuses it (a membership that vanishes on restart would
         // silently re-open the tenant gate).
         let memberships: Arc<dyn keel_identity::MembershipStore> = match &self.pool {
-            Some(DbPool::Postgres(pool)) => {
-                Arc::new(adapters::database::postgres::PgMembershipStore::new(pool.clone()))
-            }
-            Some(DbPool::MySql(pool)) => {
-                Arc::new(adapters::database::mysql::MySqlMembershipStore::new(pool.clone()))
-            }
+            Some(DbPool::Postgres(pool)) => Arc::new(
+                adapters::database::postgres::PgMembershipStore::new(pool.clone()),
+            ),
+            Some(DbPool::MySql(pool)) => Arc::new(
+                adapters::database::mysql::MySqlMembershipStore::new(pool.clone()),
+            ),
             None if self.env.is_prod() => {
                 return Err(BootError::ProviderFailed {
                     provider: "platform.identity".into(),
@@ -1141,17 +1154,21 @@ impl Provider for IdentityProvider {
         // Capability catalogue entries describe possible operations, not
         // principal grants. Staging/Prod must hydrate only durable direct and
         // role assignments from the selected SQL adapter.
-        let authorization_grants: Arc<dyn keel_identity::AuthorizationGrantStore> = match &self.pool {
-            Some(DbPool::Postgres(pool)) => Arc::new(
-                adapters::database::postgres::PgAuthorizationGrantStore::new(pool.clone()),
-            ),
-            Some(DbPool::MySql(pool)) => Arc::new(
-                adapters::database::mysql::MySqlAuthorizationGrantStore::new(pool.clone()),
-            ),
-            None if self.env.is_prod() || matches!(&self.env, keel_config::Environment::Staging) => {
+        let authorization_grants: Arc<dyn keel_identity::AuthorizationGrantStore> = match &self.pool
+        {
+            Some(DbPool::Postgres(pool)) => {
+                Arc::new(adapters::database::postgres::PgAuthorizationGrantStore::new(pool.clone()))
+            }
+            Some(DbPool::MySql(pool)) => {
+                Arc::new(adapters::database::mysql::MySqlAuthorizationGrantStore::new(pool.clone()))
+            }
+            None if self.env.is_prod()
+                || matches!(&self.env, keel_config::Environment::Staging) =>
+            {
                 return Err(BootError::ProviderFailed {
                     provider: "platform.identity".into(),
-                    source: "staging/production require durable per-principal authorization grants".into(),
+                    source: "staging/production require durable per-principal authorization grants"
+                        .into(),
                 });
             }
             None => Arc::new(keel_identity::InMemoryAuthorizationGrantStore::new()),
@@ -1162,9 +1179,8 @@ impl Provider for IdentityProvider {
             authorization_grants.clone(),
             policy.clone(),
         ));
-        let authorization: Arc<dyn keel_contracts::AuthorizationPort> = Arc::new(PolicyAuthz {
-            engine: policy,
-        });
+        let authorization: Arc<dyn keel_contracts::AuthorizationPort> =
+            Arc::new(PolicyAuthz { engine: policy });
         let authorization_admin = Arc::new(
             platform_services::identity::AuthorizationAdministrationService::new(
                 authorization_grants.clone(),
@@ -1278,7 +1294,8 @@ impl Provider for PersistenceProvider {
                 // Shared MySQL control-plane connections must never become a
                 // tenant ModelStore fallback. Tenant routes must resolve the
                 // request-bound handle from `database.mysql_tenant_pools`.
-                let store = adapters::database::mysql::MySqlControlPlaneModelStore::new(pool.clone());
+                let store =
+                    adapters::database::mysql::MySqlControlPlaneModelStore::new(pool.clone());
                 let store = match &self.read_pool {
                     Some(DbPool::MySql(read)) => store.with_read_pool(read.clone()),
                     _ => store,

@@ -72,9 +72,15 @@ impl RegionRecord {
             self.status = RegionStatus::Partitioned;
         } else if self.replication_lag_ms > max_lag_ms {
             self.status = RegionStatus::Degraded {
-                reason: format!("Replication lag {}ms exceeds ceiling {}ms", self.replication_lag_ms, max_lag_ms),
+                reason: format!(
+                    "Replication lag {}ms exceeds ceiling {}ms",
+                    self.replication_lag_ms, max_lag_ms
+                ),
             };
-        } else if matches!(self.status, RegionStatus::Partitioned | RegionStatus::Degraded { .. }) {
+        } else if matches!(
+            self.status,
+            RegionStatus::Partitioned | RegionStatus::Degraded { .. }
+        ) {
             self.status = RegionStatus::Active;
         }
         self.updated_at = now;

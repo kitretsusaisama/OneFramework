@@ -63,8 +63,16 @@ fn validate_new_record(record: &OutboxRecord) -> Result<(), OutboxStorageError> 
             "idempotency_key and event_type must be non-empty".to_string(),
         ));
     }
-    if record.tenant_id.as_deref().map(str::trim).map(str::is_empty).unwrap_or(false) {
-        return Err(OutboxStorageError::Conflict("tenant_id cannot be blank".to_string()));
+    if record
+        .tenant_id
+        .as_deref()
+        .map(str::trim)
+        .map(str::is_empty)
+        .unwrap_or(false)
+    {
+        return Err(OutboxStorageError::Conflict(
+            "tenant_id cannot be blank".to_string(),
+        ));
     }
     let aggregate_fields = [
         record.aggregate_type.is_some(),
@@ -79,8 +87,18 @@ fn validate_new_record(record: &OutboxRecord) -> Result<(), OutboxStorageError> 
             "aggregate_type, aggregate_id, aggregate_version and event_sequence must be supplied together".to_string(),
         ));
     }
-    if record.aggregate_type.as_deref().map(str::trim).map(str::is_empty).unwrap_or(false)
-        || record.aggregate_id.as_deref().map(str::trim).map(str::is_empty).unwrap_or(false)
+    if record
+        .aggregate_type
+        .as_deref()
+        .map(str::trim)
+        .map(str::is_empty)
+        .unwrap_or(false)
+        || record
+            .aggregate_id
+            .as_deref()
+            .map(str::trim)
+            .map(str::is_empty)
+            .unwrap_or(false)
     {
         return Err(OutboxStorageError::Conflict(
             "aggregate_type and aggregate_id cannot be blank".to_string(),
@@ -118,7 +136,10 @@ fn validate_active_lease(
     if record.delivery_status != DeliveryStatus::Leased
         || record.lease_token != Some(lease_token)
         || record.lease_owner.as_deref() != Some(worker_id)
-        || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+        || record
+            .lease_expires_at_epoch_ms
+            .map(|expiry| expiry <= now_epoch_ms)
+            .unwrap_or(true)
     {
         return Err(OutboxError::FencedWorker {
             worker_id: worker_id.to_string(),
@@ -166,7 +187,10 @@ impl InMemoryOutboxStore {
         let mut map = self.events.write().unwrap();
         let records = self.records.read().unwrap();
         if map.contains_key(&event.id) || records.contains_key(&event.id) {
-            return Err(OutboxError::Conflict(format!("Outbox record id already exists: {}", event.id)));
+            return Err(OutboxError::Conflict(format!(
+                "Outbox record id already exists: {}",
+                event.id
+            )));
         }
         idx.insert(scoped_key);
         map.insert(event.id, event);
@@ -184,10 +208,16 @@ impl InMemoryOutboxStore {
         let mut map = self.records.write().unwrap();
         let events = self.events.read().unwrap();
         if map.contains_key(&record.id) || events.contains_key(&record.id) {
-            return Err(OutboxError::Conflict(format!("Outbox record id already exists: {}", record.id)));
+            return Err(OutboxError::Conflict(format!(
+                "Outbox record id already exists: {}",
+                record.id
+            )));
         }
         if let Some(stream_key) = aggregate_sequence_key(&record) {
-            if map.values().any(|existing| aggregate_sequence_key(existing).as_ref() == Some(&stream_key)) {
+            if map
+                .values()
+                .any(|existing| aggregate_sequence_key(existing).as_ref() == Some(&stream_key))
+            {
                 return Err(OutboxError::Conflict(
                     "duplicate aggregate event_sequence for tenant and aggregate".to_string(),
                 ));
@@ -216,7 +246,10 @@ impl InMemoryOutboxStore {
         Ok(())
     }
 
-    fn enqueue_batch_atomic_sync(&self, records: Vec<OutboxRecord>) -> Result<(), OutboxStorageError> {
+    fn enqueue_batch_atomic_sync(
+        &self,
+        records: Vec<OutboxRecord>,
+    ) -> Result<(), OutboxStorageError> {
         let mut idx = self.idempotency_index.write().unwrap();
         let mut map = self.records.write().unwrap();
         let events = self.events.read().unwrap();
@@ -228,14 +261,24 @@ impl InMemoryOutboxStore {
             validate_new_record(record)?;
             let scoped_key = (record.tenant_id.clone(), record.idempotency_key.clone());
             if idx.contains(&scoped_key) || !keys_seen.insert(scoped_key) {
-                return Err(OutboxStorageError::DuplicateEvent(record.idempotency_key.clone()));
+                return Err(OutboxStorageError::DuplicateEvent(
+                    record.idempotency_key.clone(),
+                ));
             }
-            if map.contains_key(&record.id) || events.contains_key(&record.id) || !ids_seen.insert(record.id) {
-                return Err(OutboxStorageError::Conflict(format!("Outbox record id already exists: {}", record.id)));
+            if map.contains_key(&record.id)
+                || events.contains_key(&record.id)
+                || !ids_seen.insert(record.id)
+            {
+                return Err(OutboxStorageError::Conflict(format!(
+                    "Outbox record id already exists: {}",
+                    record.id
+                )));
             }
             if let Some(stream_key) = aggregate_sequence_key(record) {
                 if !stream_keys_seen.insert(stream_key.clone())
-                    || map.values().any(|existing| aggregate_sequence_key(existing).as_ref() == Some(&stream_key))
+                    || map.values().any(|existing| {
+                        aggregate_sequence_key(existing).as_ref() == Some(&stream_key)
+                    })
                 {
                     return Err(OutboxStorageError::Conflict(
                         "duplicate aggregate event_sequence for tenant and aggregate".to_string(),
@@ -266,40 +309,64 @@ impl InMemoryOutboxStore {
     ) -> Result<Vec<OutboxRecord>, OutboxError> {
         let mut map = self.records.write().unwrap();
         if worker_id.is_empty() || lease_duration_ms == 0 || limit == 0 {
-            return Err(OutboxError::Conflict("worker_id, lease_duration_ms and batch limit must be non-zero".to_string()));
+            return Err(OutboxError::Conflict(
+                "worker_id, lease_duration_ms and batch limit must be non-zero".to_string(),
+            ));
         }
         let snapshot: Vec<OutboxRecord> = map.values().cloned().collect();
-        let mut eligible: Vec<OutboxRecord> = snapshot.iter().filter(|record| {
-            let tenant_ok = tenant_id.map(|tenant| record.tenant_id.as_deref() == Some(tenant)).unwrap_or(true);
-            let status_ok = match record.delivery_status {
-                DeliveryStatus::Pending | DeliveryStatus::Retrying => record.available_at_epoch_ms <= now_epoch_ms,
-                DeliveryStatus::Leased => record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true),
-                DeliveryStatus::Published | DeliveryStatus::DeadLetter | DeliveryStatus::Indeterminate => false,
-            };
-            let stream_blocked = match (
-                record.aggregate_type.as_deref(),
-                record.aggregate_id.as_deref(),
-                record.event_sequence,
-            ) {
-                (Some(aggregate_type), Some(aggregate_id), Some(sequence)) => snapshot.iter().any(|prior| {
-                    prior.id != record.id
-                        && prior.tenant_id == record.tenant_id
-                        && prior.aggregate_type.as_deref() == Some(aggregate_type)
-                        && prior.aggregate_id.as_deref() == Some(aggregate_id)
-                        && prior.event_sequence.map(|prior_sequence| (prior_sequence, prior.id) < (sequence, record.id)).unwrap_or(false)
-                        && prior.delivery_status != DeliveryStatus::Published
-                }),
-                _ => false,
-            };
-            tenant_ok && status_ok && !stream_blocked && record.topic != LOCAL_JOB_ENQUEUE_TOPIC
-        }).cloned().collect();
-        eligible.sort_by_key(|record| (
-            record.created_at_epoch_ms,
-            record.aggregate_type.clone().unwrap_or_default(),
-            record.aggregate_id.clone().unwrap_or_default(),
-            record.event_sequence.unwrap_or(u64::MAX),
-            record.id,
-        ));
+        let mut eligible: Vec<OutboxRecord> = snapshot
+            .iter()
+            .filter(|record| {
+                let tenant_ok = tenant_id
+                    .map(|tenant| record.tenant_id.as_deref() == Some(tenant))
+                    .unwrap_or(true);
+                let status_ok = match record.delivery_status {
+                    DeliveryStatus::Pending | DeliveryStatus::Retrying => {
+                        record.available_at_epoch_ms <= now_epoch_ms
+                    }
+                    DeliveryStatus::Leased => record
+                        .lease_expires_at_epoch_ms
+                        .map(|expiry| expiry <= now_epoch_ms)
+                        .unwrap_or(true),
+                    DeliveryStatus::Published
+                    | DeliveryStatus::DeadLetter
+                    | DeliveryStatus::Indeterminate => false,
+                };
+                let stream_blocked = match (
+                    record.aggregate_type.as_deref(),
+                    record.aggregate_id.as_deref(),
+                    record.event_sequence,
+                ) {
+                    (Some(aggregate_type), Some(aggregate_id), Some(sequence)) => {
+                        snapshot.iter().any(|prior| {
+                            prior.id != record.id
+                                && prior.tenant_id == record.tenant_id
+                                && prior.aggregate_type.as_deref() == Some(aggregate_type)
+                                && prior.aggregate_id.as_deref() == Some(aggregate_id)
+                                && prior
+                                    .event_sequence
+                                    .map(|prior_sequence| {
+                                        (prior_sequence, prior.id) < (sequence, record.id)
+                                    })
+                                    .unwrap_or(false)
+                                && prior.delivery_status != DeliveryStatus::Published
+                        })
+                    }
+                    _ => false,
+                };
+                tenant_ok && status_ok && !stream_blocked && record.topic != LOCAL_JOB_ENQUEUE_TOPIC
+            })
+            .cloned()
+            .collect();
+        eligible.sort_by_key(|record| {
+            (
+                record.created_at_epoch_ms,
+                record.aggregate_type.clone().unwrap_or_default(),
+                record.aggregate_id.clone().unwrap_or_default(),
+                record.event_sequence.unwrap_or(u64::MAX),
+                record.id,
+            )
+        });
         eligible.truncate(limit);
 
         let mut claimed = Vec::new();
@@ -309,7 +376,8 @@ impl InMemoryOutboxStore {
                 record.delivery_status = DeliveryStatus::Leased;
                 record.lease_owner = Some(worker_id.to_string());
                 record.lease_token = Some(token);
-                record.lease_expires_at_epoch_ms = Some(now_epoch_ms.saturating_add(lease_duration_ms));
+                record.lease_expires_at_epoch_ms =
+                    Some(now_epoch_ms.saturating_add(lease_duration_ms));
                 record.attempt_count = record.attempt_count.saturating_add(1);
                 claimed.push(record.clone());
             }
@@ -338,7 +406,9 @@ impl InMemoryOutboxStore {
             });
         }
 
-        if record.lease_token != Some(lease_token) || record.lease_owner.as_deref() != Some(worker_id) {
+        if record.lease_token != Some(lease_token)
+            || record.lease_owner.as_deref() != Some(worker_id)
+        {
             return Err(OutboxError::FencedWorker {
                 worker_id: worker_id.to_string(),
                 expected_token: Some(lease_token),
@@ -346,7 +416,11 @@ impl InMemoryOutboxStore {
             });
         }
 
-        if record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true) {
+        if record
+            .lease_expires_at_epoch_ms
+            .map(|expiry| expiry <= now_epoch_ms)
+            .unwrap_or(true)
+        {
             return Err(OutboxError::FencedWorker {
                 worker_id: worker_id.to_string(),
                 expected_token: Some(lease_token),
@@ -410,7 +484,10 @@ impl InMemoryOutboxStore {
         let mut recovered = 0;
         for record in map.values_mut() {
             if record.delivery_status == DeliveryStatus::Leased
-                && record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+                && record
+                    .lease_expires_at_epoch_ms
+                    .map(|expiry| expiry <= now_epoch_ms)
+                    .unwrap_or(true)
             {
                 // Expired relay ownership does not prove broker non-acceptance.
                 // Park the event for explicit external reconciliation.
@@ -436,10 +513,7 @@ impl InMemoryOutboxStore {
 }
 
 impl OutboxStorage for InMemoryOutboxStore {
-    fn enqueue_record(
-        &self,
-        record: OutboxRecord,
-    ) -> OutboxFuture<Result<(), OutboxStorageError>> {
+    fn enqueue_record(&self, record: OutboxRecord) -> OutboxFuture<Result<(), OutboxStorageError>> {
         let res = self.enqueue_record(record).map_err(|e| match e {
             OutboxError::DuplicateEvent(k) => OutboxStorageError::DuplicateEvent(k),
             OutboxError::NotFound(id) => OutboxStorageError::NotFound(id),
@@ -465,10 +539,7 @@ impl OutboxStorage for InMemoryOutboxStore {
         Box::pin(std::future::ready(result))
     }
 
-    fn get_record(
-        &self,
-        id: Uuid,
-    ) -> OutboxFuture<Result<OutboxRecord, OutboxStorageError>> {
+    fn get_record(&self, id: Uuid) -> OutboxFuture<Result<OutboxRecord, OutboxStorageError>> {
         let result = self.get_record(id).ok_or(OutboxStorageError::NotFound(id));
         Box::pin(std::future::ready(result))
     }
@@ -497,38 +568,64 @@ impl OutboxStorage for InMemoryOutboxStore {
         now_epoch_ms: u64,
     ) -> OutboxFuture<Result<Vec<OutboxRecord>, OutboxStorageError>> {
         let result = (|| {
-            if worker_id.trim().is_empty() || worker_id.len() > 255
-                || lease_duration_ms == 0 || lease_duration_ms > 86_400_000
-                || limit == 0 || topic.trim().is_empty() || topic.len() > 255
+            if worker_id.trim().is_empty()
+                || worker_id.len() > 255
+                || lease_duration_ms == 0
+                || lease_duration_ms > 86_400_000
+                || limit == 0
+                || topic.trim().is_empty()
+                || topic.len() > 255
             {
-                return Err(OutboxStorageError::Conflict("worker, bounded lease, non-zero limit and topic are required".into()));
+                return Err(OutboxStorageError::Conflict(
+                    "worker, bounded lease, non-zero limit and topic are required".into(),
+                ));
             }
             let mut records = self.records.write().unwrap();
             let snapshot: Vec<OutboxRecord> = records.values().cloned().collect();
-            let mut eligible: Vec<OutboxRecord> = snapshot.iter().filter(|record| {
-                let tenant_ok = tenant_id.map(|tenant| record.tenant_id.as_deref() == Some(tenant)).unwrap_or(true);
-                let status_ok = match record.delivery_status {
-                    DeliveryStatus::Pending | DeliveryStatus::Retrying => record.available_at_epoch_ms <= now_epoch_ms,
-                    DeliveryStatus::Leased => record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true),
-                    DeliveryStatus::Published | DeliveryStatus::DeadLetter | DeliveryStatus::Indeterminate => false,
-                };
-                let stream_blocked = match (
-                    record.aggregate_type.as_deref(),
-                    record.aggregate_id.as_deref(),
-                    record.event_sequence,
-                ) {
-                    (Some(aggregate_type), Some(aggregate_id), Some(sequence)) => snapshot.iter().any(|prior| {
-                        prior.id != record.id
-                            && prior.tenant_id == record.tenant_id
-                            && prior.aggregate_type.as_deref() == Some(aggregate_type)
-                            && prior.aggregate_id.as_deref() == Some(aggregate_id)
-                            && prior.event_sequence.map(|prior_sequence| (prior_sequence, prior.id) < (sequence, record.id)).unwrap_or(false)
-                            && prior.delivery_status != DeliveryStatus::Published
-                    }),
-                    _ => false,
-                };
-                record.topic == topic && tenant_ok && status_ok && !stream_blocked
-            }).cloned().collect();
+            let mut eligible: Vec<OutboxRecord> = snapshot
+                .iter()
+                .filter(|record| {
+                    let tenant_ok = tenant_id
+                        .map(|tenant| record.tenant_id.as_deref() == Some(tenant))
+                        .unwrap_or(true);
+                    let status_ok = match record.delivery_status {
+                        DeliveryStatus::Pending | DeliveryStatus::Retrying => {
+                            record.available_at_epoch_ms <= now_epoch_ms
+                        }
+                        DeliveryStatus::Leased => record
+                            .lease_expires_at_epoch_ms
+                            .map(|expiry| expiry <= now_epoch_ms)
+                            .unwrap_or(true),
+                        DeliveryStatus::Published
+                        | DeliveryStatus::DeadLetter
+                        | DeliveryStatus::Indeterminate => false,
+                    };
+                    let stream_blocked = match (
+                        record.aggregate_type.as_deref(),
+                        record.aggregate_id.as_deref(),
+                        record.event_sequence,
+                    ) {
+                        (Some(aggregate_type), Some(aggregate_id), Some(sequence)) => {
+                            snapshot.iter().any(|prior| {
+                                prior.id != record.id
+                                    && prior.tenant_id == record.tenant_id
+                                    && prior.aggregate_type.as_deref() == Some(aggregate_type)
+                                    && prior.aggregate_id.as_deref() == Some(aggregate_id)
+                                    && prior
+                                        .event_sequence
+                                        .map(|prior_sequence| {
+                                            (prior_sequence, prior.id) < (sequence, record.id)
+                                        })
+                                        .unwrap_or(false)
+                                    && prior.delivery_status != DeliveryStatus::Published
+                            })
+                        }
+                        _ => false,
+                    };
+                    record.topic == topic && tenant_ok && status_ok && !stream_blocked
+                })
+                .cloned()
+                .collect();
             eligible.sort_by_key(|record| (record.created_at_epoch_ms, record.id));
             eligible.truncate(limit);
             let mut claimed = Vec::with_capacity(eligible.len());
@@ -537,7 +634,8 @@ impl OutboxStorage for InMemoryOutboxStore {
                     record.delivery_status = DeliveryStatus::Leased;
                     record.lease_owner = Some(worker_id.to_string());
                     record.lease_token = Some(Uuid::now_v7());
-                    record.lease_expires_at_epoch_ms = Some(now_epoch_ms.saturating_add(lease_duration_ms));
+                    record.lease_expires_at_epoch_ms =
+                        Some(now_epoch_ms.saturating_add(lease_duration_ms));
                     record.attempt_count = record.attempt_count.saturating_add(1);
                     claimed.push(record.clone());
                 }
@@ -557,22 +655,34 @@ impl OutboxStorage for InMemoryOutboxStore {
     ) -> OutboxFuture<Result<Vec<OutboxRecord>, OutboxStorageError>> {
         let result = (|| {
             if worker_id.is_empty() || lease_duration_ms == 0 || limit == 0 {
-                return Err(OutboxStorageError::Conflict("worker_id, lease_duration_ms and batch limit must be non-zero".to_string()));
+                return Err(OutboxStorageError::Conflict(
+                    "worker_id, lease_duration_ms and batch limit must be non-zero".to_string(),
+                ));
             }
             let mut records = self.records.write().unwrap();
-            let mut eligible: Vec<OutboxRecord> = records.values().filter(|record| {
-                record.delivery_status == DeliveryStatus::Indeterminate
-                    && record.topic != LOCAL_JOB_ENQUEUE_TOPIC
-                    && record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
-                    && tenant_id.map(|tenant| record.tenant_id.as_deref() == Some(tenant)).unwrap_or(true)
-            }).cloned().collect();
+            let mut eligible: Vec<OutboxRecord> = records
+                .values()
+                .filter(|record| {
+                    record.delivery_status == DeliveryStatus::Indeterminate
+                        && record.topic != LOCAL_JOB_ENQUEUE_TOPIC
+                        && record
+                            .lease_expires_at_epoch_ms
+                            .map(|expiry| expiry <= now_epoch_ms)
+                            .unwrap_or(true)
+                        && tenant_id
+                            .map(|tenant| record.tenant_id.as_deref() == Some(tenant))
+                            .unwrap_or(true)
+                })
+                .cloned()
+                .collect();
             eligible.sort_by_key(|record| (record.created_at_epoch_ms, record.id));
             let mut claimed = Vec::with_capacity(limit.min(eligible.len()));
             for candidate in eligible.into_iter().take(limit) {
                 if let Some(record) = records.get_mut(&candidate.id) {
                     record.lease_owner = Some(worker_id.to_string());
                     record.lease_token = Some(Uuid::now_v7());
-                    record.lease_expires_at_epoch_ms = Some(now_epoch_ms.saturating_add(lease_duration_ms));
+                    record.lease_expires_at_epoch_ms =
+                        Some(now_epoch_ms.saturating_add(lease_duration_ms));
                     claimed.push(record.clone());
                 }
             }
@@ -591,26 +701,42 @@ impl OutboxStorage for InMemoryOutboxStore {
         now_epoch_ms: u64,
     ) -> OutboxFuture<Result<Vec<OutboxRecord>, OutboxStorageError>> {
         let result = (|| {
-            if worker_id.trim().is_empty() || worker_id.len() > 255
-                || lease_duration_ms == 0 || lease_duration_ms > 86_400_000
-                || limit == 0 || topic.trim().is_empty() || topic.len() > 255
+            if worker_id.trim().is_empty()
+                || worker_id.len() > 255
+                || lease_duration_ms == 0
+                || lease_duration_ms > 86_400_000
+                || limit == 0
+                || topic.trim().is_empty()
+                || topic.len() > 255
             {
-                return Err(OutboxStorageError::Conflict("worker, bounded lease, non-zero limit and topic are required".into()));
+                return Err(OutboxStorageError::Conflict(
+                    "worker, bounded lease, non-zero limit and topic are required".into(),
+                ));
             }
             let mut records = self.records.write().unwrap();
-            let mut eligible: Vec<OutboxRecord> = records.values().filter(|record| {
-                record.topic == topic
-                    && record.delivery_status == DeliveryStatus::Indeterminate
-                    && record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
-                    && tenant_id.map(|tenant| record.tenant_id.as_deref() == Some(tenant)).unwrap_or(true)
-            }).cloned().collect();
+            let mut eligible: Vec<OutboxRecord> = records
+                .values()
+                .filter(|record| {
+                    record.topic == topic
+                        && record.delivery_status == DeliveryStatus::Indeterminate
+                        && record
+                            .lease_expires_at_epoch_ms
+                            .map(|expiry| expiry <= now_epoch_ms)
+                            .unwrap_or(true)
+                        && tenant_id
+                            .map(|tenant| record.tenant_id.as_deref() == Some(tenant))
+                            .unwrap_or(true)
+                })
+                .cloned()
+                .collect();
             eligible.sort_by_key(|record| (record.created_at_epoch_ms, record.id));
             let mut claimed = Vec::with_capacity(limit.min(eligible.len()));
             for candidate in eligible.into_iter().take(limit) {
                 if let Some(record) = records.get_mut(&candidate.id) {
                     record.lease_owner = Some(worker_id.to_string());
                     record.lease_token = Some(Uuid::now_v7());
-                    record.lease_expires_at_epoch_ms = Some(now_epoch_ms.saturating_add(lease_duration_ms));
+                    record.lease_expires_at_epoch_ms =
+                        Some(now_epoch_ms.saturating_add(lease_duration_ms));
                     claimed.push(record.clone());
                 }
             }
@@ -634,14 +760,23 @@ impl OutboxStorage for InMemoryOutboxStore {
                 ));
             }
             let mut records = self.records.write().unwrap();
-            let record = records.get_mut(&id).ok_or(OutboxStorageError::NotFound(id))?;
-            validate_active_lease(record, worker_id, lease_token, now_epoch_ms)
-                .map_err(|error| match error {
-                    OutboxError::FencedWorker { worker_id, expected_token, actual_token } => {
-                        OutboxStorageError::FencedWorker { worker_id, expected_token, actual_token }
-                    }
+            let record = records
+                .get_mut(&id)
+                .ok_or(OutboxStorageError::NotFound(id))?;
+            validate_active_lease(record, worker_id, lease_token, now_epoch_ms).map_err(
+                |error| match error {
+                    OutboxError::FencedWorker {
+                        worker_id,
+                        expected_token,
+                        actual_token,
+                    } => OutboxStorageError::FencedWorker {
+                        worker_id,
+                        expected_token,
+                        actual_token,
+                    },
                     other => OutboxStorageError::Conflict(other.to_string()),
-                })?;
+                },
+            )?;
             let expiry = now_epoch_ms.saturating_add(lease_duration_ms);
             record.lease_expires_at_epoch_ms = Some(expiry);
             Ok(expiry)
@@ -735,12 +870,23 @@ impl OutboxStorage for InMemoryOutboxStore {
     ) -> OutboxFuture<Result<(), OutboxStorageError>> {
         let result = (|| {
             let mut records = self.records.write().unwrap();
-            let record = records.get_mut(&id).ok_or(OutboxStorageError::NotFound(id))?;
-            validate_active_lease(record, worker_id, lease_token, now_epoch_ms)
-                .map_err(|err| match err {
-                    OutboxError::FencedWorker { worker_id, expected_token, actual_token } => OutboxStorageError::FencedWorker { worker_id, expected_token, actual_token },
+            let record = records
+                .get_mut(&id)
+                .ok_or(OutboxStorageError::NotFound(id))?;
+            validate_active_lease(record, worker_id, lease_token, now_epoch_ms).map_err(|err| {
+                match err {
+                    OutboxError::FencedWorker {
+                        worker_id,
+                        expected_token,
+                        actual_token,
+                    } => OutboxStorageError::FencedWorker {
+                        worker_id,
+                        expected_token,
+                        actual_token,
+                    },
                     other => OutboxStorageError::Conflict(other.to_string()),
-                })?;
+                }
+            })?;
             record.delivery_status = DeliveryStatus::Indeterminate;
             Ok(())
         })();
@@ -757,13 +903,20 @@ impl OutboxStorage for InMemoryOutboxStore {
     ) -> OutboxFuture<Result<(), OutboxStorageError>> {
         let result = (|| {
             let mut records = self.records.write().unwrap();
-            let record = records.get_mut(&id).ok_or(OutboxStorageError::NotFound(id))?;
+            let record = records
+                .get_mut(&id)
+                .ok_or(OutboxStorageError::NotFound(id))?;
             if record.delivery_status != DeliveryStatus::Indeterminate {
-                return Err(OutboxStorageError::Conflict("Cannot reconcile record that is not Indeterminate".to_string()));
+                return Err(OutboxStorageError::Conflict(
+                    "Cannot reconcile record that is not Indeterminate".to_string(),
+                ));
             }
             if record.lease_owner.as_deref() != Some(worker_id)
                 || record.lease_token != Some(lease_token)
-                || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+                || record
+                    .lease_expires_at_epoch_ms
+                    .map(|expiry| expiry <= now_epoch_ms)
+                    .unwrap_or(true)
             {
                 return Err(OutboxStorageError::FencedWorker {
                     worker_id: worker_id.to_string(),
@@ -771,8 +924,13 @@ impl OutboxStorage for InMemoryOutboxStore {
                     actual_token: record.lease_token,
                 });
             }
-            if !matches!(resolved, DeliveryStatus::Published | DeliveryStatus::Retrying | DeliveryStatus::DeadLetter) {
-                return Err(OutboxStorageError::Conflict("Invalid indeterminate resolution state".to_string()));
+            if !matches!(
+                resolved,
+                DeliveryStatus::Published | DeliveryStatus::Retrying | DeliveryStatus::DeadLetter
+            ) {
+                return Err(OutboxStorageError::Conflict(
+                    "Invalid indeterminate resolution state".to_string(),
+                ));
             }
             record.delivery_status = resolved;
             if resolved == DeliveryStatus::Published {
@@ -788,12 +946,14 @@ impl OutboxStorage for InMemoryOutboxStore {
         Box::pin(std::future::ready(result))
     }
 
-    fn recover_expired_leases(&self, now_epoch_ms: u64) -> OutboxFuture<Result<usize, OutboxStorageError>> {
+    fn recover_expired_leases(
+        &self,
+        now_epoch_ms: u64,
+    ) -> OutboxFuture<Result<usize, OutboxStorageError>> {
         let count = self.recover_expired_leases(now_epoch_ms);
         Box::pin(std::future::ready(Ok(count)))
     }
 }
-
 
 #[cfg(test)]
 mod kf13_local_topic_tests {
@@ -807,17 +967,23 @@ mod kf13_local_topic_tests {
             "test.event.v1",
             json!({"opaque": true}),
             1_700_000_000_000,
-        ).with_topic(topic)
+        )
+        .with_topic(topic)
     }
 
     #[tokio::test]
     async fn generic_relay_claims_exclude_local_job_topic() {
         let store = InMemoryOutboxStore::new();
-        store.enqueue_record(record("job-1", LOCAL_JOB_ENQUEUE_TOPIC)).unwrap();
-        store.enqueue_record(record("event-1", "billing.invoice.created.v1")).unwrap();
-        let claimed = OutboxStorage::claim_batch(
-            &store, "relay", 60_000, 10, None, 1_700_000_000_001,
-        ).await.unwrap();
+        store
+            .enqueue_record(record("job-1", LOCAL_JOB_ENQUEUE_TOPIC))
+            .unwrap();
+        store
+            .enqueue_record(record("event-1", "billing.invoice.created.v1"))
+            .unwrap();
+        let claimed =
+            OutboxStorage::claim_batch(&store, "relay", 60_000, 10, None, 1_700_000_000_001)
+                .await
+                .unwrap();
         assert_eq!(claimed.len(), 1);
         assert_eq!(claimed[0].topic, "billing.invoice.created.v1");
     }
@@ -825,22 +991,54 @@ mod kf13_local_topic_tests {
     #[tokio::test]
     async fn exact_topic_claims_and_reconciles_local_job_intents() {
         let store = InMemoryOutboxStore::new();
-        store.enqueue_record(record("job-2", LOCAL_JOB_ENQUEUE_TOPIC)).unwrap();
+        store
+            .enqueue_record(record("job-2", LOCAL_JOB_ENQUEUE_TOPIC))
+            .unwrap();
         let claimed = OutboxStorage::claim_topic_batch(
-            &store, "handoff", 60_000, 1, None, LOCAL_JOB_ENQUEUE_TOPIC, 1_700_000_000_001,
-        ).await.unwrap();
+            &store,
+            "handoff",
+            60_000,
+            1,
+            None,
+            LOCAL_JOB_ENQUEUE_TOPIC,
+            1_700_000_000_001,
+        )
+        .await
+        .unwrap();
         assert_eq!(claimed.len(), 1);
         let record = &claimed[0];
         OutboxStorage::mark_indeterminate_fenced(
-            &store, record.id, "handoff", record.lease_token.unwrap(), "uncertain", 1_700_000_000_002,
-        ).await.unwrap();
+            &store,
+            record.id,
+            "handoff",
+            record.lease_token.unwrap(),
+            "uncertain",
+            1_700_000_000_002,
+        )
+        .await
+        .unwrap();
         let generic = OutboxStorage::claim_indeterminate_batch(
-            &store, "reconciler", 60_000, 1, None, 1_700_000_060_003,
-        ).await.unwrap();
+            &store,
+            "reconciler",
+            60_000,
+            1,
+            None,
+            1_700_000_060_003,
+        )
+        .await
+        .unwrap();
         assert!(generic.is_empty());
         let local = OutboxStorage::claim_indeterminate_topic_batch(
-            &store, "handoff", 60_000, 1, None, LOCAL_JOB_ENQUEUE_TOPIC, 1_700_000_060_003,
-        ).await.unwrap();
+            &store,
+            "handoff",
+            60_000,
+            1,
+            None,
+            LOCAL_JOB_ENQUEUE_TOPIC,
+            1_700_000_060_003,
+        )
+        .await
+        .unwrap();
         assert_eq!(local.len(), 1);
         assert_eq!(local[0].delivery_status, DeliveryStatus::Indeterminate);
     }

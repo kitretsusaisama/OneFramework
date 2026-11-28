@@ -100,7 +100,11 @@ impl LifecyclePolicy {
 /// frozen-registry mutation were indistinguishable to a caller. Each variant now
 /// keeps its own identity, and `ProviderFailed` keeps its `source` text as the
 /// error chain rather than as prose.
-pub fn lifecycle_error_from_boot(provider: &str, stage: Stage, error: keel_lifecycle::BootError) -> LifecycleError {
+pub fn lifecycle_error_from_boot(
+    provider: &str,
+    stage: Stage,
+    error: keel_lifecycle::BootError,
+) -> LifecycleError {
     use keel_lifecycle::BootError as B;
     match error {
         B::MissingService(name) => LifecycleError::MissingDependency {
@@ -148,7 +152,11 @@ pub fn lifecycle_error_from_boot(provider: &str, stage: Stage, error: keel_lifec
                         .split_once(": ")
                         .map(|(target, reason)| (target.to_owned(), reason.to_owned()))
                         .unwrap_or_else(|| (provider.to_owned(), failure));
-                    DisposeFailure { target, stage, reason }
+                    DisposeFailure {
+                        target,
+                        stage,
+                        reason,
+                    }
                 })
                 .collect(),
         },

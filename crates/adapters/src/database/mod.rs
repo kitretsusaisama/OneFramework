@@ -1,23 +1,23 @@
-#[cfg(any(feature = "postgres", feature = "mysql"))]
-pub(crate) mod pair_manifest;
 pub mod connection_pool;
 pub mod migration_runner;
 pub mod model;
 pub mod outbox_scope;
+#[cfg(any(feature = "postgres", feature = "mysql"))]
+pub(crate) mod pair_manifest;
 pub use outbox_scope::OutboxAccessScope;
 #[cfg(feature = "mysql")]
 pub mod mysql;
 #[cfg(feature = "postgres")]
 pub mod postgres;
 pub mod query_builder;
+pub(crate) mod recovery_commit;
 pub mod repository;
 pub mod resource_manager;
-pub mod transaction;
-pub mod tenant_lifecycle;
 #[cfg(any(feature = "postgres", feature = "mysql"))]
 pub mod tenant_authority;
+pub mod tenant_lifecycle;
+pub mod transaction;
 pub mod workflow_scope;
-pub(crate) mod recovery_commit;
 pub use workflow_scope::WorkflowAccessScope;
 
 // ADR 0050 §2 is the contract `TenantGuardedPool` claims: a bound-parameter
@@ -28,8 +28,6 @@ pub use workflow_scope::WorkflowAccessScope;
 // `database::TenantGuardedPool` published, so every generated application copied
 // the non-conformant half. The inferior duplicate is gone rather than reconciled,
 // per the one-implementation-per-port rule ADR 0048 §2 already applies.
-#[cfg(feature = "postgres")]
-pub use postgres::TenantGuardedPool;
 pub use connection_pool::{ConnectionPool, InMemoryConnectionPool, PoolConfig};
 #[cfg(feature = "postgres")]
 pub use migration_runner::PostgresMigrationRunner;
@@ -38,6 +36,8 @@ pub use model::{
     DialectId, JoinClause, JoinType, Model, OrderDirection, ParameterizedQuery,
     ParameterizedQueryBuilder, SqlParam,
 };
+#[cfg(feature = "postgres")]
+pub use postgres::TenantGuardedPool;
 pub use query_builder::QueryBuilder;
 #[cfg(feature = "postgres")]
 pub use repository::PostgresEntityRepository;

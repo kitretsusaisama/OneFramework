@@ -13,8 +13,7 @@ use serde::{Deserialize, Serialize};
 /// Stable signed-capability and HPKE wire-contract identifiers.
 pub const KF23_KEY_AGENT_CAPABILITY_SCHEMA: &str = "kelson.kf23.hpke-release-capability.v1";
 pub const KF23_KEY_AGENT_AUDIENCE: &str = "kelson://key-agent/hpke-open";
-pub const KF23_KEY_AGENT_HPKE_SUITE: &str =
-    "DHKEM(X25519,HKDF-SHA256)/HKDF-SHA256/AES-128-GCM";
+pub const KF23_KEY_AGENT_HPKE_SUITE: &str = "DHKEM(X25519,HKDF-SHA256)/HKDF-SHA256/AES-128-GCM";
 
 /// Resolves a rustls-verified client certificate fingerprint to the current
 /// enrolled host identity. Implementations must consult authoritative,
@@ -126,13 +125,26 @@ impl KeyAgentPeerScope {
         {
             return Err(KeyAgentServiceError::UnauthenticatedPeer);
         }
-        Ok(Self { client_certificate_sha256, host_identity_sha256, authority_key, node_id })
+        Ok(Self {
+            client_certificate_sha256,
+            host_identity_sha256,
+            authority_key,
+            node_id,
+        })
     }
 
-    pub fn client_certificate_sha256(&self) -> &str { &self.client_certificate_sha256 }
-    pub fn host_identity_sha256(&self) -> &str { &self.host_identity_sha256 }
-    pub fn authority_key(&self) -> &str { &self.authority_key }
-    pub fn node_id(&self) -> &str { &self.node_id }
+    pub fn client_certificate_sha256(&self) -> &str {
+        &self.client_certificate_sha256
+    }
+    pub fn host_identity_sha256(&self) -> &str {
+        &self.host_identity_sha256
+    }
+    pub fn authority_key(&self) -> &str {
+        &self.authority_key
+    }
+    pub fn node_id(&self) -> &str {
+        &self.node_id
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -242,11 +254,16 @@ pub fn validate_hpke_key_lifecycle_command(
     fn valid_reason(value: &str) -> bool {
         !value.is_empty()
             && value.len() <= 64
-            && value.bytes().all(|byte| byte.is_ascii_lowercase()
-                || byte.is_ascii_digit() || matches!(byte, b'.' | b'_' | b'-'))
+            && value.bytes().all(|byte| {
+                byte.is_ascii_lowercase()
+                    || byte.is_ascii_digit()
+                    || matches!(byte, b'.' | b'_' | b'-')
+            })
     }
     fn valid_window(not_before: u64, not_after: u64, now: u64) -> bool {
-        not_before > 0 && not_after > not_before && not_after > now
+        not_before > 0
+            && not_after > not_before
+            && not_after > now
             && not_before <= now.saturating_add(90 * 24 * 60 * 60)
     }
     if !valid_identifier(&command.authority_key, 160)
@@ -259,34 +276,85 @@ pub fn validate_hpke_key_lifecycle_command(
     }
     let valid = match &command.mutation {
         HpkeKeyLifecycleMutation::EnrollPeerCertificate {
-            certificate_sha256, host_identity_sha256, not_before_unix_seconds, not_after_unix_seconds,
-        } => is_sha256(certificate_sha256) && is_sha256(host_identity_sha256)
-            && valid_window(*not_before_unix_seconds, *not_after_unix_seconds, now_unix_seconds),
+            certificate_sha256,
+            host_identity_sha256,
+            not_before_unix_seconds,
+            not_after_unix_seconds,
+        } => {
+            is_sha256(certificate_sha256)
+                && is_sha256(host_identity_sha256)
+                && valid_window(
+                    *not_before_unix_seconds,
+                    *not_after_unix_seconds,
+                    now_unix_seconds,
+                )
+        }
         HpkeKeyLifecycleMutation::RotatePeerCertificate {
-            current_certificate_sha256, expected_epoch, new_certificate_sha256, host_identity_sha256,
-            not_before_unix_seconds, not_after_unix_seconds,
-        } => is_sha256(current_certificate_sha256) && is_sha256(new_certificate_sha256)
-            && current_certificate_sha256 != new_certificate_sha256 && *expected_epoch > 0
-            && is_sha256(host_identity_sha256)
-            && valid_window(*not_before_unix_seconds, *not_after_unix_seconds, now_unix_seconds),
-        HpkeKeyLifecycleMutation::RevokePeerCertificate { certificate_sha256, expected_epoch } =>
-            is_sha256(certificate_sha256) && *expected_epoch > 0,
+            current_certificate_sha256,
+            expected_epoch,
+            new_certificate_sha256,
+            host_identity_sha256,
+            not_before_unix_seconds,
+            not_after_unix_seconds,
+        } => {
+            is_sha256(current_certificate_sha256)
+                && is_sha256(new_certificate_sha256)
+                && current_certificate_sha256 != new_certificate_sha256
+                && *expected_epoch > 0
+                && is_sha256(host_identity_sha256)
+                && valid_window(
+                    *not_before_unix_seconds,
+                    *not_after_unix_seconds,
+                    now_unix_seconds,
+                )
+        }
+        HpkeKeyLifecycleMutation::RevokePeerCertificate {
+            certificate_sha256,
+            expected_epoch,
+        } => is_sha256(certificate_sha256) && *expected_epoch > 0,
         HpkeKeyLifecycleMutation::EnrollRecipientKey {
-            recipient_key_id, public_key_sha256, not_before_unix_seconds, not_after_unix_seconds,
-        } => valid_identifier(recipient_key_id, 512) && is_sha256(public_key_sha256)
-            && valid_window(*not_before_unix_seconds, *not_after_unix_seconds, now_unix_seconds),
+            recipient_key_id,
+            public_key_sha256,
+            not_before_unix_seconds,
+            not_after_unix_seconds,
+        } => {
+            valid_identifier(recipient_key_id, 512)
+                && is_sha256(public_key_sha256)
+                && valid_window(
+                    *not_before_unix_seconds,
+                    *not_after_unix_seconds,
+                    now_unix_seconds,
+                )
+        }
         HpkeKeyLifecycleMutation::RotateRecipientKey {
-            current_recipient_key_id, expected_epoch, new_recipient_key_id, new_public_key_sha256,
-            not_before_unix_seconds, not_after_unix_seconds,
-        } => valid_identifier(current_recipient_key_id, 512)
-            && valid_identifier(new_recipient_key_id, 512)
-            && current_recipient_key_id != new_recipient_key_id && *expected_epoch > 0
-            && is_sha256(new_public_key_sha256)
-            && valid_window(*not_before_unix_seconds, *not_after_unix_seconds, now_unix_seconds),
-        HpkeKeyLifecycleMutation::RevokeRecipientKey { recipient_key_id, expected_epoch } =>
-            valid_identifier(recipient_key_id, 512) && *expected_epoch > 0,
+            current_recipient_key_id,
+            expected_epoch,
+            new_recipient_key_id,
+            new_public_key_sha256,
+            not_before_unix_seconds,
+            not_after_unix_seconds,
+        } => {
+            valid_identifier(current_recipient_key_id, 512)
+                && valid_identifier(new_recipient_key_id, 512)
+                && current_recipient_key_id != new_recipient_key_id
+                && *expected_epoch > 0
+                && is_sha256(new_public_key_sha256)
+                && valid_window(
+                    *not_before_unix_seconds,
+                    *not_after_unix_seconds,
+                    now_unix_seconds,
+                )
+        }
+        HpkeKeyLifecycleMutation::RevokeRecipientKey {
+            recipient_key_id,
+            expected_epoch,
+        } => valid_identifier(recipient_key_id, 512) && *expected_epoch > 0,
     };
-    if valid { Ok(()) } else { Err(KeyAgentServiceError::InvalidLifecycleCommand) }
+    if valid {
+        Ok(())
+    } else {
+        Err(KeyAgentServiceError::InvalidLifecycleCommand)
+    }
 }
 
 /// Durable administrator port for peer-certificate and recipient-key lifecycle.
@@ -396,14 +464,15 @@ impl std::fmt::Display for KeyAgentServiceError {
 
 impl std::error::Error for KeyAgentServiceError {}
 
-
 fn valid_identifier(value: &str, max_bytes: usize) -> bool {
     !value.is_empty() && value.len() <= max_bytes && !value.chars().any(char::is_control)
 }
 
 fn is_sha256(value: &str) -> bool {
     value.len() == 64
-        && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 #[cfg(test)]
@@ -413,8 +482,12 @@ mod tests {
     #[test]
     fn peer_scope_accepts_only_well_formed_identifiers() {
         let scope = KeyAgentPeerScope::new(
-            "a".repeat(64), "b".repeat(64), "authority-1".into(), "node-1".into(),
-        ).expect("well-formed scope");
+            "a".repeat(64),
+            "b".repeat(64),
+            "authority-1".into(),
+            "node-1".into(),
+        )
+        .expect("well-formed scope");
         assert_eq!(scope.client_certificate_sha256(), "a".repeat(64));
         assert_eq!(scope.host_identity_sha256(), "b".repeat(64));
         assert_eq!(scope.authority_key(), "authority-1");
@@ -424,10 +497,18 @@ mod tests {
     #[test]
     fn peer_scope_rejects_invalid_digest_and_control_characters() {
         assert!(KeyAgentPeerScope::new(
-            "not-a-digest".into(), "b".repeat(64), "authority-1".into(), "node-1".into(),
-        ).is_err());
+            "not-a-digest".into(),
+            "b".repeat(64),
+            "authority-1".into(),
+            "node-1".into(),
+        )
+        .is_err());
         assert!(KeyAgentPeerScope::new(
-            "a".repeat(64), "b".repeat(64), "authority\n1".into(), "node-1".into(),
-        ).is_err());
+            "a".repeat(64),
+            "b".repeat(64),
+            "authority\n1".into(),
+            "node-1".into(),
+        )
+        .is_err());
     }
 }

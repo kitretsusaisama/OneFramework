@@ -55,13 +55,13 @@ pub use candidate::{
     Candidate, CandidateError, CheckKind, ControlEpoch, RiskLevel, ValidationCheck,
     ValidationReport, REQUIRED_CHECKS,
 };
+#[cfg(feature = "fleet-management")]
+pub use fleet_management::RuntimeFleetManager;
 pub use journal::{
     Journal, JournalError, JournalEvent, JournalLog, JournalRecord, ACTIVATION_JOURNAL_PATH,
     JOURNAL_SCHEMA,
 };
 pub use rollout::{CandidateDigest, RolloutState, RolloutStatus, SnapshotDigest};
-#[cfg(feature = "fleet-management")]
-pub use fleet_management::RuntimeFleetManager;
 #[cfg(feature = "legacy-serving-bridge")]
 pub use serving_bridge::{serving_generation_for_snapshot, BridgeError, ServingBridge};
 
@@ -75,7 +75,9 @@ pub use distributed_serving::{
 #[cfg(feature = "fleet-trust-enforcement")]
 pub mod fleet_trust;
 #[cfg(feature = "fleet-trust-enforcement")]
-pub use fleet_trust::{host_identity_digest, PinnedProviderIdentityEvidenceVerifier, RuntimeFleetTrustManager};
+pub use fleet_trust::{
+    host_identity_digest, PinnedProviderIdentityEvidenceVerifier, RuntimeFleetTrustManager,
+};
 
 /// KF21 native evidence verification and remote broker-signing orchestration.
 #[cfg(feature = "fleet-attestation-broker")]
@@ -94,50 +96,47 @@ pub use fleet_attestation_tpm2_eventlog::{
 #[cfg(feature = "fleet-attestation-tpm2")]
 pub mod fleet_attestation_tpm2;
 #[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
-pub mod secure_artifact;
-#[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
 pub mod hpke_key_agent;
-#[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
-pub mod hpke_key_agent_server;
 #[cfg(all(feature = "key-agent-server", not(target_arch = "wasm32")))]
 pub mod hpke_key_agent_listener;
+#[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
+pub mod hpke_key_agent_server;
+#[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
+pub mod secure_artifact;
+#[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
+pub use hpke_key_agent::{MtlsArtifactHpkeOpener, MtlsArtifactHpkeOpenerConfig};
 #[cfg(all(feature = "key-agent-server", not(target_arch = "wasm32")))]
 pub use hpke_key_agent_listener::{
     spawn_key_agent_mtls_listener, KeyAgentMtlsListenerConfig, KeyAgentMtlsTlsConfig,
 };
 #[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
 pub use hpke_key_agent_server::{
-    ArtifactHpkeRecipientKeyProvider, ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit, ArtifactKeyAgentGrantRegistrar,
-    ArtifactKeyAgentReplayLedger,
-    ArtifactKeyAgentService, ArtifactReleaseCapabilityClaimsV1, AuthenticatedKeyAgentPeer,
-    KeyAgentPeerIdentityResolver, KeyAgentPeerScope, ResolvedKeyAgentPeerIdentity,
-    KeyAgentAuditEvent, KeyAgentAuditOutcome, KeyAgentOpenRequestV1, KeyAgentOpenResult,
-    HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation, HpkeKeyLifecycleReceipt,
-    validate_hpke_key_lifecycle_command,
-    KeyAgentServiceError, register_and_sign_artifact_release_capability_v1,
-    sign_artifact_release_capability_v1, KF23_KEY_AGENT_AUDIENCE,
-    KF23_KEY_AGENT_CAPABILITY_SCHEMA, KF23_KEY_AGENT_HPKE_SUITE,
-    KF23_KEY_AGENT_SIGNATURE_ROLE, KF23_KEY_AGENT_DEK_BYTES,
+    register_and_sign_artifact_release_capability_v1, sign_artifact_release_capability_v1,
+    validate_hpke_key_lifecycle_command, ArtifactHpkeKeyLifecycleAdmin,
+    ArtifactHpkeRecipientKeyProvider, ArtifactKeyAgentAudit, ArtifactKeyAgentGrantRegistrar,
+    ArtifactKeyAgentReplayLedger, ArtifactKeyAgentService, ArtifactReleaseCapabilityClaimsV1,
+    AuthenticatedKeyAgentPeer, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
+    HpkeKeyLifecycleReceipt, KeyAgentAuditEvent, KeyAgentAuditOutcome, KeyAgentOpenRequestV1,
+    KeyAgentOpenResult, KeyAgentPeerIdentityResolver, KeyAgentPeerScope, KeyAgentServiceError,
+    ResolvedKeyAgentPeerIdentity, KF23_KEY_AGENT_AUDIENCE, KF23_KEY_AGENT_CAPABILITY_SCHEMA,
+    KF23_KEY_AGENT_DEK_BYTES, KF23_KEY_AGENT_HPKE_SUITE, KF23_KEY_AGENT_SIGNATURE_ROLE,
 };
 #[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
 pub use secure_artifact::{
-    encrypt_artifact, ArtifactKeyReleaseAuthorizer, ArtifactKeyReleaseGrant,
-    ArtifactKeyReleaseRequest, ArtifactReleaseAudit, ArtifactReleaseAuditEvent,
-    ArtifactReleaseAuditOutcome, SecureArtifactError, ArtifactEncryptionManifestV1,
-    ArtifactKeyProvider, decrypt_verified_artifact_hpke, ArtifactHpkeEnvelope,
-    ArtifactHpkeOpener, ArtifactHpkeOpenContext, SignedArtifactReleaseCapability,
-    KF23_HPKE_INFO,
+    decrypt_verified_artifact_hpke, encrypt_artifact, ArtifactEncryptionManifestV1,
+    ArtifactHpkeEnvelope, ArtifactHpkeOpenContext, ArtifactHpkeOpener, ArtifactKeyProvider,
+    ArtifactKeyReleaseAuthorizer, ArtifactKeyReleaseGrant, ArtifactKeyReleaseRequest,
+    ArtifactReleaseAudit, ArtifactReleaseAuditEvent, ArtifactReleaseAuditOutcome,
+    SecureArtifactError, SignedArtifactReleaseCapability, KF23_HPKE_INFO,
 };
-#[cfg(all(feature = "encrypted-artifacts", not(target_arch = "wasm32")))]
-pub use hpke_key_agent::{MtlsArtifactHpkeOpener, MtlsArtifactHpkeOpenerConfig};
 
 #[cfg(feature = "fleet-attestation-tpm2")]
 pub use fleet_attestation_tpm2::{
-    Tpm2AkEnrollmentEntryV1, Tpm2AkEnrollmentManifestV1, Tpm2PcrReferenceManifestV1,
-    Tpm2QuoteEvidenceV2, Tpm2ToolsEvidenceVerifier, Tpm2ToolsEvidenceVerifierConfig,
-    tpm2_qualifying_data, tpm2_host_identity_digest, KF22_TPM2_EVIDENCE_SCHEMA,
-    KF22_TPM2_ENROLLMENT_SCHEMA, KF22_TPM2_ISSUER, KF22_TPM2_ENROLLMENT_ROLE,
-    KF22_TPM2_PCR_REFERENCE_ROLE, KF22_TPM2_PCR_REFERENCE_SCHEMA,
-    KF22_TPM2_PROVIDER_ID, KF22_TPM2_EVIDENCE_FORMAT, KF22_TPM2_VERIFIER_ID,
-    KF22_TPM2_MAX_CONCURRENT_QUOTES, KF22_TPM2_MAX_EVENT_LOG_BYTES,
+    tpm2_host_identity_digest, tpm2_qualifying_data, Tpm2AkEnrollmentEntryV1,
+    Tpm2AkEnrollmentManifestV1, Tpm2PcrReferenceManifestV1, Tpm2QuoteEvidenceV2,
+    Tpm2ToolsEvidenceVerifier, Tpm2ToolsEvidenceVerifierConfig, KF22_TPM2_ENROLLMENT_ROLE,
+    KF22_TPM2_ENROLLMENT_SCHEMA, KF22_TPM2_EVIDENCE_FORMAT, KF22_TPM2_EVIDENCE_SCHEMA,
+    KF22_TPM2_ISSUER, KF22_TPM2_MAX_CONCURRENT_QUOTES, KF22_TPM2_MAX_EVENT_LOG_BYTES,
+    KF22_TPM2_PCR_REFERENCE_ROLE, KF22_TPM2_PCR_REFERENCE_SCHEMA, KF22_TPM2_PROVIDER_ID,
+    KF22_TPM2_VERIFIER_ID,
 };

@@ -82,7 +82,8 @@ impl ZeroBuildTraceReport {
                 "kernel trace counted {kernel_count} compiler process(es), while RUSTC_WRAPPER counted {wrapper_count}; evidence layers disagree"
             ));
             if self.violating_images.is_empty() {
-                self.violating_images.push("measurement-layer-disagreement".to_string());
+                self.violating_images
+                    .push("measurement-layer-disagreement".to_string());
             }
             return self;
         }

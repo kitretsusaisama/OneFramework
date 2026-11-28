@@ -1,6 +1,8 @@
 //! Multi-region control plane coordinator enforcing fencing, monotonic sequencing, and deduplication.
 
-use super::command::{CommandReceipt, CommandStatus, ControlCommand, ControlCommandId, RegionEpoch};
+use super::command::{
+    CommandReceipt, CommandStatus, ControlCommand, ControlCommandId, RegionEpoch,
+};
 use super::error::ControlPlaneError;
 use super::reconciliation::ReconciliationReport;
 use super::region::{RegionRecord, RegionStatus};
@@ -25,7 +27,8 @@ pub trait RegionalControlPlane: Send + Sync {
         nodes: usize,
     ) -> Result<(), ControlPlaneError>;
 
-    async fn reconcile(&self, region: &RegionId) -> Result<ReconciliationReport, ControlPlaneError>;
+    async fn reconcile(&self, region: &RegionId)
+        -> Result<ReconciliationReport, ControlPlaneError>;
 
     async fn health(&self, region: &RegionId) -> Result<RegionRecord, ControlPlaneError>;
 }
@@ -54,7 +57,10 @@ impl MultiRegionCoordinator {
 
 impl RegionalControlPlane for MultiRegionCoordinator {
     async fn register_region(&self, id: RegionId) -> Result<RegionRecord, ControlPlaneError> {
-        let mut regions = self.regions.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        let mut regions = self
+            .regions
+            .write()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
         if regions.contains_key(&id) {
             return Err(ControlPlaneError::RegionAlreadyRegistered(id));
         }
@@ -63,7 +69,10 @@ impl RegionalControlPlane for MultiRegionCoordinator {
         let record = RegionRecord::new(id.clone(), now);
         regions.insert(id.clone(), record.clone());
 
-        let mut log = self.command_log.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        let mut log = self
+            .command_log
+            .write()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
         log.insert(id, Vec::new());
 
         Ok(record)
@@ -83,7 +92,10 @@ impl RegionalControlPlane for MultiRegionCoordinator {
 
         // 2. Deduplication check
         {
-            let dedup = self.applied_commands.read().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+            let dedup = self
+                .applied_commands
+                .read()
+                .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
             if dedup.contains(&command.id) {
                 return Ok(CommandReceipt {
                     command_id: command.id,
@@ -96,8 +108,13 @@ impl RegionalControlPlane for MultiRegionCoordinator {
         }
 
         // 3. Fencing, sequence, and partition check
-        let mut regions = self.regions.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
-        let region_record = regions.get_mut(&command.region).ok_or_else(|| ControlPlaneError::RegionNotFound(command.region.clone()))?;
+        let mut regions = self
+            .regions
+            .write()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        let region_record = regions
+            .get_mut(&command.region)
+            .ok_or_else(|| ControlPlaneError::RegionNotFound(command.region.clone()))?;
 
         // Health evaluation
         region_record.evaluate_health(self.heartbeat_timeout_seconds, self.max_lag_ceiling_ms, now);
@@ -128,12 +145,18 @@ impl RegionalControlPlane for MultiRegionCoordinator {
         region_record.updated_at = now;
 
         {
-            let mut dedup = self.applied_commands.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+            let mut dedup = self
+                .applied_commands
+                .write()
+                .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
             dedup.insert(command.id);
         }
 
         {
-            let mut log = self.command_log.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+            let mut log = self
+                .command_log
+                .write()
+                .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
             if let Some(entries) = log.get_mut(&command.region) {
                 entries.push(command.clone());
             }
@@ -149,8 +172,13 @@ impl RegionalControlPlane for MultiRegionCoordinator {
     }
 
     async fn advance_epoch(&self, region: &RegionId) -> Result<RegionEpoch, ControlPlaneError> {
-        let mut regions = self.regions.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
-        let record = regions.get_mut(region).ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))?;
+        let mut regions = self
+            .regions
+            .write()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        let record = regions
+            .get_mut(region)
+            .ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))?;
 
         let new_epoch = record.epoch.next();
         record.epoch = new_epoch;
@@ -167,8 +195,13 @@ impl RegionalControlPlane for MultiRegionCoordinator {
         nodes: usize,
     ) -> Result<(), ControlPlaneError> {
         let now = OffsetDateTime::now_utc();
-        let mut regions = self.regions.write().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
-        let record = regions.get_mut(region).ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))?;
+        let mut regions = self
+            .regions
+            .write()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        let record = regions
+            .get_mut(region)
+            .ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))?;
 
         record.last_heartbeat = now;
         record.replication_lag_ms = lag_ms;
@@ -178,10 +211,18 @@ impl RegionalControlPlane for MultiRegionCoordinator {
         Ok(())
     }
 
-    async fn reconcile(&self, region: &RegionId) -> Result<ReconciliationReport, ControlPlaneError> {
+    async fn reconcile(
+        &self,
+        region: &RegionId,
+    ) -> Result<ReconciliationReport, ControlPlaneError> {
         let now = OffsetDateTime::now_utc();
-        let regions = self.regions.read().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
-        let record = regions.get(region).ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))?;
+        let regions = self
+            .regions
+            .read()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        let record = regions
+            .get(region)
+            .ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))?;
 
         if matches!(record.status, RegionStatus::Partitioned) {
             return Ok(ReconciliationReport::new_partitioned(
@@ -201,7 +242,13 @@ impl RegionalControlPlane for MultiRegionCoordinator {
     }
 
     async fn health(&self, region: &RegionId) -> Result<RegionRecord, ControlPlaneError> {
-        let regions = self.regions.read().map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
-        regions.get(region).cloned().ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))
+        let regions = self
+            .regions
+            .read()
+            .map_err(|e| ControlPlaneError::Storage(e.to_string()))?;
+        regions
+            .get(region)
+            .cloned()
+            .ok_or_else(|| ControlPlaneError::RegionNotFound(region.clone()))
     }
 }

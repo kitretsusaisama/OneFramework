@@ -28,7 +28,9 @@ use build::trace::{KernelProcessSession, TraceError, TraceStatus, ZeroBuildTrace
 /// The lane's scratch: ETL, converted XML and the wrapper log. Deliberately under
 /// `target/`, so a measurement leaves no tracked file behind.
 fn session_dir(root: &Path, session_id: &str) -> PathBuf {
-    root.join("target").join("zero-build-trace").join(session_id)
+    root.join("target")
+        .join("zero-build-trace")
+        .join(session_id)
 }
 
 /// Layer 1's ledger for this lane. Each process gets an isolated directory so
@@ -42,10 +44,20 @@ static SESSION_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 fn safe_session_id(name: &str) -> String {
     let safe: String = name
         .chars()
-        .map(|character| if character.is_ascii_alphanumeric() || matches!(character, '-' | '_') { character } else { '_' })
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_') {
+                character
+            } else {
+                '_'
+            }
+        })
         .take(64)
         .collect();
-    let safe = if safe.is_empty() { "kelson-zerobuild" } else { safe.as_str() };
+    let safe = if safe.is_empty() {
+        "kelson-zerobuild"
+    } else {
+        safe.as_str()
+    };
     // PID isolates different processes; the monotonic in-process suffix also
     // isolates two concurrent invocations using the same human-readable name.
     let sequence = SESSION_SEQUENCE.fetch_add(1, Ordering::Relaxed);
@@ -66,12 +78,22 @@ fn count_wrapper(log: &Path) -> Result<usize, String> {
         if line.trim().is_empty() {
             continue;
         }
-        let record: serde_json::Value = serde_json::from_str(line)
-            .map_err(|error| format!("malformed wrapper ledger record at line {}: {error}", index + 1))?;
-        if record.get("crate").and_then(serde_json::Value::as_str).is_none()
+        let record: serde_json::Value = serde_json::from_str(line).map_err(|error| {
+            format!(
+                "malformed wrapper ledger record at line {}: {error}",
+                index + 1
+            )
+        })?;
+        if record
+            .get("crate")
+            .and_then(serde_json::Value::as_str)
+            .is_none()
             || record.get("rustc").and_then(serde_json::Value::as_u64) != Some(1)
         {
-            return Err(format!("invalid wrapper ledger record at line {}", index + 1));
+            return Err(format!(
+                "invalid wrapper ledger record at line {}",
+                index + 1
+            ));
         }
         count = count.saturating_add(1);
     }
@@ -79,7 +101,9 @@ fn count_wrapper(log: &Path) -> Result<usize, String> {
 }
 
 fn stamp() -> String {
-    let epoch = std::env::var("SOURCE_DATE_EPOCH").ok().and_then(|v| v.parse().ok());
+    let epoch = std::env::var("SOURCE_DATE_EPOCH")
+        .ok()
+        .and_then(|v| v.parse().ok());
     build::trace::timestamp(epoch)
 }
 
@@ -111,7 +135,9 @@ fn finish(report: ZeroBuildTraceReport, root: &Path, write: bool) -> ExitCode {
         TraceStatus::NotRun => {
             eprintln!(
                 "zero-build-trace: NOT_RUN — {}",
-                report.reason.unwrap_or_else(|| "no reason recorded".to_string())
+                report
+                    .reason
+                    .unwrap_or_else(|| "no reason recorded".to_string())
             );
             ExitCode::from(2)
         }
@@ -186,7 +212,10 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     if let Err(e) = std::fs::create_dir_all(&dir) {
         return finish(
             ZeroBuildTraceReport::not_run(
-                format!("cannot create the lane scratch directory {}: {e}", dir.display()),
+                format!(
+                    "cannot create the lane scratch directory {}: {e}",
+                    dir.display()
+                ),
                 stamp(),
             ),
             root,
@@ -308,7 +337,10 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         Ok(count) => count,
         Err(error) => {
             return finish(
-                ZeroBuildTraceReport::not_run(format!("wrapper evidence is unavailable: {error}"), stamp()),
+                ZeroBuildTraceReport::not_run(
+                    format!("wrapper evidence is unavailable: {error}"),
+                    stamp(),
+                ),
                 root,
                 write,
             );

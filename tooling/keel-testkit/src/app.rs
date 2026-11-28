@@ -546,10 +546,7 @@ impl TestResponse {
     /// a field the view model does not declare cannot be asserted at all,
     /// and a view that received the wrong shape fails here rather than
     /// quietly in a template.
-    pub fn assert_view_model<M: keel_views::ViewModel + DeserializeOwned>(
-        self,
-        key: &str,
-    ) -> Self {
+    pub fn assert_view_model<M: keel_views::ViewModel + DeserializeOwned>(self, key: &str) -> Self {
         let view = self.view.as_ref().unwrap_or_else(|| {
             panic!(
                 "no view rendered for this response; body: {}",

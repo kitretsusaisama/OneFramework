@@ -17,9 +17,13 @@ use keel_context::ExecutionContext;
 // app-facing surface, and an application that reaches the engine has to be able
 // to name what the engine answers with (ADR 0032 §3).
 pub use keel_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
-use keel_identity::{authorization::{AuthorizationGrantStore, AuthorizationRevisionReader}, store::MembershipStore};
 use keel_foundation::{
-    codes, AppError, AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId, SecurityPlane, TenantId,
+    codes, AppError, AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId,
+    SecurityPlane, TenantId,
+};
+use keel_identity::{
+    authorization::{AuthorizationGrantStore, AuthorizationRevisionReader},
+    store::MembershipStore,
 };
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -136,11 +140,7 @@ impl PolicyEngine {
 
     /// Pin the current feature/module authority revisions. A snapshot built
     /// against either older revision is denied until it is rehydrated.
-    pub fn set_runtime_revisions(
-        &self,
-        feature: FeatureRevision,
-        module: ModuleRevision,
-    ) {
+    pub fn set_runtime_revisions(&self, feature: FeatureRevision, module: ModuleRevision) {
         *self.feature_revision.write().unwrap() = feature;
         *self.module_revision.write().unwrap() = module;
     }
@@ -168,12 +168,17 @@ impl PolicyEngine {
         self.observe_authorization_revision(AuthorizationRevision(remote))
     }
 
-    pub fn observe_authorization_revision(&self, remote: AuthorizationRevision) -> Result<(), AppError> {
+    pub fn observe_authorization_revision(
+        &self,
+        remote: AuthorizationRevision,
+    ) -> Result<(), AppError> {
         let mut current = self.revision.write().unwrap();
         if remote.0 < current.0 {
             return Err(AppError::persistence("authoritative authorization revision regressed; cache must be restarted/reconciled"));
         }
-        if remote.0 > current.0 { *current = remote; }
+        if remote.0 > current.0 {
+            *current = remote;
+        }
         Ok(())
     }
 
@@ -259,7 +264,9 @@ impl PolicyEngine {
         if let Some(grant_paths) = snap.capability_condition_sets.get(input.capability) {
             if !grant_paths.is_empty() {
                 let grant_path_satisfied = grant_paths.iter().any(|branch| {
-                    branch.iter().all(|condition| condition_holds(condition, input.attributes))
+                    branch
+                        .iter()
+                        .all(|condition| condition_holds(condition, input.attributes))
                 });
                 if !grant_path_satisfied {
                     return AuthzDecision::deny(
@@ -375,7 +382,9 @@ impl AuthorizationPort for PolicyAuthz {
             return match self.engine.snapshot(ctx.principal.id, tenant.id) {
                 Some(snapshot)
                     if snapshot.membership_active
-                        && self.engine.snapshot_is_current(&snapshot, OffsetDateTime::now_utc()) =>
+                        && self
+                            .engine
+                            .snapshot_is_current(&snapshot, OffsetDateTime::now_utc()) =>
                 {
                     AuthzDecision::allow("policy.authenticated-only")
                 }
@@ -437,7 +446,9 @@ impl AuthorizationPort for PlatformPolicyAuthz {
             return match self.engine.snapshot(ctx.principal.id, authority_tenant) {
                 Some(snapshot)
                     if snapshot.membership_active
-                        && self.engine.snapshot_is_current(&snapshot, OffsetDateTime::now_utc()) =>
+                        && self
+                            .engine
+                            .snapshot_is_current(&snapshot, OffsetDateTime::now_utc()) =>
                 {
                     AuthzDecision::allow("policy.platform-authenticated-only")
                 }
@@ -478,22 +489,45 @@ impl AuthorizationSnapshotHydrator {
         engine: Arc<PolicyEngine>,
     ) -> Self {
         engine.set_revision_reader(grants.clone());
-        Self { memberships, grants, engine }
+        Self {
+            memberships,
+            grants,
+            engine,
+        }
     }
 
-    pub fn hydrate(&self, principal: PrincipalId, tenant: TenantId) -> Result<AccessSnapshot, AppError> {
-        let membership = self.memberships.active_for(principal, tenant)?
-            .ok_or_else(|| AppError::denied("authorization hydration requires active tenant membership"))?;
+    pub fn hydrate(
+        &self,
+        principal: PrincipalId,
+        tenant: TenantId,
+    ) -> Result<AccessSnapshot, AppError> {
+        let membership = self
+            .memberships
+            .active_for(principal, tenant)?
+            .ok_or_else(|| {
+                AppError::denied("authorization hydration requires active tenant membership")
+            })?;
         let effective = self.grants.hydrate(tenant, membership.id)?;
         let now = OffsetDateTime::now_utc();
         let mut condition_sets = BTreeMap::new();
         for (capability, branches) in effective.capabilities {
-            let parsed: Result<Vec<Vec<Condition>>, _> = branches.into_iter().map(|branch| {
-                branch.into_iter().map(serde_json::from_value::<Condition>).collect()
-            }).collect();
-            condition_sets.insert(capability, parsed.map_err(|error| {
-                AppError::persistence(format!("stored authorization condition is malformed: {error}"))
-            })?);
+            let parsed: Result<Vec<Vec<Condition>>, _> = branches
+                .into_iter()
+                .map(|branch| {
+                    branch
+                        .into_iter()
+                        .map(serde_json::from_value::<Condition>)
+                        .collect()
+                })
+                .collect();
+            condition_sets.insert(
+                capability,
+                parsed.map_err(|error| {
+                    AppError::persistence(format!(
+                        "stored authorization condition is malformed: {error}"
+                    ))
+                })?,
+            );
         }
         let snapshot = AccessSnapshot {
             principal_id: principal,
@@ -508,7 +542,8 @@ impl AuthorizationSnapshotHydrator {
             module_revision: self.engine.current_module_revision(),
             computed_at: now,
         };
-        self.engine.observe_authorization_revision(snapshot.authorization_revision)?;
+        self.engine
+            .observe_authorization_revision(snapshot.authorization_revision)?;
         self.engine.install_snapshot(snapshot.clone());
         Ok(snapshot)
     }
@@ -679,15 +714,29 @@ mod tests {
         let (principal, tenant) = ids();
         let engine = engine_with(principal, tenant, 0, &["invoice.read"], &["LE1"]);
         let mut snapshot = engine.snapshot(principal, tenant).unwrap();
-        snapshot.capability_condition_sets.insert("invoice.read".into(), vec![
-            vec![Condition { field: "department".into(), op: CondOp::Eq, value: json!("finance") }],
-            vec![Condition { field: "region".into(), op: CondOp::In, value: json!(["eu", "uk"]) }],
-        ]);
+        snapshot.capability_condition_sets.insert(
+            "invoice.read".into(),
+            vec![
+                vec![Condition {
+                    field: "department".into(),
+                    op: CondOp::Eq,
+                    value: json!("finance"),
+                }],
+                vec![Condition {
+                    field: "region".into(),
+                    op: CondOp::In,
+                    value: json!(["eu", "uk"]),
+                }],
+            ],
+        );
         engine.install_snapshot(snapshot);
         let attrs = json!({"department":"sales", "region":"eu"});
         let mut request = input(principal, tenant, "invoice.read", None);
         request.attributes = Some(&attrs);
-        assert!(engine.decide(&request).allowed, "the second independent grant path matches");
+        assert!(
+            engine.decide(&request).allowed,
+            "the second independent grant path matches"
+        );
         let missing = input(principal, tenant, "invoice.read", None);
         assert_eq!(engine.decide(&missing).via, "policy.grant-condition");
         let denied_attrs = json!({"department":"sales", "region":"apac"});
@@ -708,22 +757,33 @@ mod tests {
         let tenant = TenantId::new();
         let membership_id = keel_foundation::MembershipId::new();
         let memberships = Arc::new(InMemoryMembershipStore::new());
-        memberships.grant(Membership {
-            id: membership_id,
-            principal_id: principal,
-            tenant_id: tenant,
-            status: MembershipStatus::Active,
-            joined_at: OffsetDateTime::now_utc(),
-        }).unwrap();
+        memberships
+            .grant(Membership {
+                id: membership_id,
+                principal_id: principal,
+                tenant_id: tenant,
+                status: MembershipStatus::Active,
+                joined_at: OffsetDateTime::now_utc(),
+            })
+            .unwrap();
         let grants = Arc::new(InMemoryAuthorizationGrantStore::new());
         grants.set_membership_active(tenant, membership_id, true);
-        grants.grant_capability(DirectCapabilityGrant {
-            id: Uuid::now_v7(), tenant_id: tenant, membership_id,
-            capability: "invoice.read".into(), conditions: json!([]), granted_by: None,
-            granted_at: OffsetDateTime::now_utc(), expires_at: None, revoked_at: None,
-        }).unwrap();
+        grants
+            .grant_capability(DirectCapabilityGrant {
+                id: Uuid::now_v7(),
+                tenant_id: tenant,
+                membership_id,
+                capability: "invoice.read".into(),
+                conditions: json!([]),
+                granted_by: None,
+                granted_at: OffsetDateTime::now_utc(),
+                expires_at: None,
+                revoked_at: None,
+            })
+            .unwrap();
         let engine = Arc::new(PolicyEngine::new());
-        let hydrator = AuthorizationSnapshotHydrator::new(memberships, grants.clone(), engine.clone());
+        let hydrator =
+            AuthorizationSnapshotHydrator::new(memberships, grants.clone(), engine.clone());
         let snapshot = hydrator.hydrate(principal, tenant).unwrap();
         assert!(snapshot.capabilities.contains("invoice.read"));
         assert_eq!(snapshot.authorization_revision.0, 1);
@@ -737,10 +797,12 @@ mod tests {
         let (principal, tenant) = ids();
         let engine = engine_with(principal, tenant, 0, &["invoice.post"], &["LE1"]);
         let mut snapshot = engine.snapshot(principal, tenant).unwrap();
-        snapshot.computed_at = OffsetDateTime::now_utc() - time::Duration::seconds(MAX_SNAPSHOT_AGE_SECS + 1);
+        snapshot.computed_at =
+            OffsetDateTime::now_utc() - time::Duration::seconds(MAX_SNAPSHOT_AGE_SECS + 1);
         assert!(!engine.snapshot_is_current(&snapshot, OffsetDateTime::now_utc()));
 
-        snapshot.computed_at = OffsetDateTime::now_utc() + time::Duration::seconds(MAX_FUTURE_SNAPSHOT_SKEW_SECS + 1);
+        snapshot.computed_at =
+            OffsetDateTime::now_utc() + time::Duration::seconds(MAX_FUTURE_SNAPSHOT_SKEW_SECS + 1);
         assert!(!engine.snapshot_is_current(&snapshot, OffsetDateTime::now_utc()));
     }
 
@@ -811,7 +873,10 @@ mod tests {
             OffsetDateTime::now_utc(),
         )
         .plane(SecurityPlane::Platform)
-        .principal(PrincipalContext { id: principal, display: None })
+        .principal(PrincipalContext {
+            id: principal,
+            display: None,
+        })
         .build()
         .unwrap();
         let target = TenantId::new();
@@ -824,7 +889,10 @@ mod tests {
             attributes: Some(&attributes),
         };
         assert!(authz.authorize(&ctx, &request).allowed);
-        assert!(ctx.tenant.is_none(), "platform authority must not manufacture a tenant context");
+        assert!(
+            ctx.tenant.is_none(),
+            "platform authority must not manufacture a tenant context"
+        );
     }
 
     #[test]
@@ -834,13 +902,15 @@ mod tests {
         let engine = Arc::new(PolicyEngine::new());
         let authz = PlatformPolicyAuthz { engine };
         let now = OffsetDateTime::now_utc();
-        let platform_ctx = ExecutionContext::builder(
-            keel_foundation::ExecutionProfileKind::System, now,
-        )
-        .plane(SecurityPlane::Platform)
-        .principal(PrincipalContext { id: principal, display: None })
-        .build()
-        .unwrap();
+        let platform_ctx =
+            ExecutionContext::builder(keel_foundation::ExecutionProfileKind::System, now)
+                .plane(SecurityPlane::Platform)
+                .principal(PrincipalContext {
+                    id: principal,
+                    display: None,
+                })
+                .build()
+                .unwrap();
         let request = AuthzRequest {
             capability: Some("tenant.lifecycle.manage"),
             resource_owner_path: None,
@@ -850,16 +920,20 @@ mod tests {
         };
         assert!(!authz.authorize(&platform_ctx, &request).allowed);
 
-        let tenant_ctx = ExecutionContext::builder(
-            keel_foundation::ExecutionProfileKind::System, now,
-        )
-        .plane(SecurityPlane::Tenant)
-        .principal(PrincipalContext { id: principal, display: None })
-        .tenant(TenantContext {
-            id: TenantId::new(), slug: "customer".into(), plan: "standard".into(),
-        })
-        .build()
-        .unwrap();
+        let tenant_ctx =
+            ExecutionContext::builder(keel_foundation::ExecutionProfileKind::System, now)
+                .plane(SecurityPlane::Tenant)
+                .principal(PrincipalContext {
+                    id: principal,
+                    display: None,
+                })
+                .tenant(TenantContext {
+                    id: TenantId::new(),
+                    slug: "customer".into(),
+                    plan: "standard".into(),
+                })
+                .build()
+                .unwrap();
         let denied = authz.authorize(&tenant_ctx, &request);
         assert!(!denied.allowed);
         assert_eq!(denied.via, "policy.platform-plane");

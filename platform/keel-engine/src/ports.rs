@@ -7,4 +7,6 @@ pub use keel_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
 
 // Idempotency moved to its own engine module (S1 extraction); re-exports keep
 // the historical `keel_execution::ports::Idempotency*` paths stable for adapters.
-pub use crate::idempotency::{payload_hash, ClaimOutcome, IdempotencyClaim, IdempotencyKey, IdempotencyPort};
+pub use crate::idempotency::{
+    payload_hash, ClaimOutcome, IdempotencyClaim, IdempotencyKey, IdempotencyPort,
+};

@@ -44,15 +44,28 @@ fn test_transactional_outbox_enqueue_and_idempotency() {
 #[test]
 fn test_idempotency_keys_are_tenant_scoped() {
     let store = InMemoryOutboxStore::new();
-    assert!(store.enqueue(OutboxEvent::new(
-        "same-opaque-key", "tenant-a", "invoice.created", json!({"tenant": "a"}),
-    )).is_ok());
-    assert!(store.enqueue(OutboxEvent::new(
-        "same-opaque-key", "tenant-b", "invoice.created", json!({"tenant": "b"}),
-    )).is_ok());
+    assert!(store
+        .enqueue(OutboxEvent::new(
+            "same-opaque-key",
+            "tenant-a",
+            "invoice.created",
+            json!({"tenant": "a"}),
+        ))
+        .is_ok());
+    assert!(store
+        .enqueue(OutboxEvent::new(
+            "same-opaque-key",
+            "tenant-b",
+            "invoice.created",
+            json!({"tenant": "b"}),
+        ))
+        .is_ok());
     assert!(matches!(
         store.enqueue(OutboxEvent::new(
-            "same-opaque-key", "tenant-a", "invoice.created", json!({"tenant": "a"}),
+            "same-opaque-key",
+            "tenant-a",
+            "invoice.created",
+            json!({"tenant": "a"}),
         )),
         Err(OutboxError::DuplicateEvent(_))
     ));
@@ -103,7 +116,10 @@ fn test_outbox_lease_fencing_cas() {
         .expect("Worker 2 claim must succeed");
     assert_eq!(batch_w2.len(), 1);
     let token_w2 = batch_w2[0].lease_token.expect("Worker 2 lease token");
-    assert_ne!(token_w1, token_w2, "Lease tokens must be unique per assignment");
+    assert_ne!(
+        token_w1, token_w2,
+        "Lease tokens must be unique per assignment"
+    );
     assert_eq!(batch_w2[0].attempt_count, 2);
 
     // 3. Worker 1 wakes up late at t = 2600 and tries to complete publishing using token_w1
@@ -160,7 +176,10 @@ fn test_outbox_lease_recovery_and_retry() {
 
     // At t = 1500, record is not yet available (available_at = 2200)
     let empty_claim = store.claim_batch("worker-2", 500, 10, None, 1500).unwrap();
-    assert!(empty_claim.is_empty(), "Retrying record must not be claimable before delay");
+    assert!(
+        empty_claim.is_empty(),
+        "Retrying record must not be claimable before delay"
+    );
 
     // At t = 2300, record is now available for retry!
     let retried_batch = store.claim_batch("worker-2", 500, 10, None, 2300).unwrap();
@@ -174,20 +193,32 @@ fn test_adapter_fences_retry_and_deadletter_at_exact_lease_expiry() {
     use adapters::messaging::{DeliveryStatus, OutboxRecord};
 
     let store = InMemoryOutboxStore::new();
-    let retry_record = OutboxRecord::new("exp-retry", Some("tenant".into()), "retry", json!({}), 1000);
+    let retry_record =
+        OutboxRecord::new("exp-retry", Some("tenant".into()), "retry", json!({}), 1000);
     let retry_id = retry_record.id;
     store.enqueue_record(retry_record).unwrap();
     let retry_claim = store.claim_batch("w1", 1000, 1, None, 1000).unwrap();
     let retry_token = retry_claim[0].lease_token.unwrap();
     let retry_result = store.schedule_retry_fenced(retry_id, "w1", retry_token, 0, 2000);
-    assert!(matches!(retry_result, Err(OutboxError::FencedWorker { .. })));
-    assert_eq!(store.get_record(retry_id).unwrap().delivery_status, DeliveryStatus::Leased);
+    assert!(matches!(
+        retry_result,
+        Err(OutboxError::FencedWorker { .. })
+    ));
+    assert_eq!(
+        store.get_record(retry_id).unwrap().delivery_status,
+        DeliveryStatus::Leased
+    );
 
     let dead_record = OutboxRecord::new("exp-dead", Some("tenant".into()), "dead", json!({}), 1000);
     let dead_id = dead_record.id;
     store.enqueue_record(dead_record).unwrap();
     let dead_claim = store.claim_batch("w2", 1000, 1, None, 1000).unwrap();
-    let dead_token = dead_claim.iter().find(|item| item.id == dead_id).unwrap().lease_token.unwrap();
+    let dead_token = dead_claim
+        .iter()
+        .find(|item| item.id == dead_id)
+        .unwrap()
+        .lease_token
+        .unwrap();
     let dead_result = store.mark_dead_letter_fenced(dead_id, "w2", dead_token, 2000);
     assert!(matches!(dead_result, Err(OutboxError::FencedWorker { .. })));
 }
@@ -215,25 +246,59 @@ async fn test_adapter_reclaims_expired_indeterminate_with_reconciliation_fence()
     use platform_services::events::OutboxStorage;
 
     let store = InMemoryOutboxStore::new();
-    let record = OutboxRecord::new("adapter-indet", Some("tenant".into()), "payment", json!({}), 1000);
+    let record = OutboxRecord::new(
+        "adapter-indet",
+        Some("tenant".into()),
+        "payment",
+        json!({}),
+        1000,
+    );
     let id = record.id;
     store.enqueue_record(record).unwrap();
-    let original = OutboxStorage::claim_batch(&store, "relay", 1000, 1, None, 1000).await.unwrap();
+    let original = OutboxStorage::claim_batch(&store, "relay", 1000, 1, None, 1000)
+        .await
+        .unwrap();
     let original_token = original[0].lease_token.unwrap();
-    OutboxStorage::mark_indeterminate_fenced(&store, id, "relay", original_token, "lost ack", 1100).await.unwrap();
+    OutboxStorage::mark_indeterminate_fenced(&store, id, "relay", original_token, "lost ack", 1100)
+        .await
+        .unwrap();
 
-    let delivery = OutboxStorage::claim_batch(&store, "delivery-2", 1000, 1, None, 2000).await.unwrap();
-    assert!(delivery.is_empty(), "indeterminate delivery must not be blindly redelivered");
+    let delivery = OutboxStorage::claim_batch(&store, "delivery-2", 1000, 1, None, 2000)
+        .await
+        .unwrap();
+    assert!(
+        delivery.is_empty(),
+        "indeterminate delivery must not be blindly redelivered"
+    );
 
-    let reconciliation = OutboxStorage::claim_indeterminate_batch(&store, "reconciler", 1000, 1, Some("tenant"), 2000).await.unwrap();
+    let reconciliation = OutboxStorage::claim_indeterminate_batch(
+        &store,
+        "reconciler",
+        1000,
+        1,
+        Some("tenant"),
+        2000,
+    )
+    .await
+    .unwrap();
     assert_eq!(reconciliation.len(), 1);
     let new_token = reconciliation[0].lease_token.unwrap();
     assert_ne!(new_token, original_token);
 
     OutboxStorage::reconcile_indeterminate_fenced(
-        &store, id, "reconciler", new_token, DeliveryStatus::Published, 2100,
-    ).await.unwrap();
-    assert_eq!(store.get_record(id).unwrap().delivery_status, DeliveryStatus::Published);
+        &store,
+        id,
+        "reconciler",
+        new_token,
+        DeliveryStatus::Published,
+        2100,
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        store.get_record(id).unwrap().delivery_status,
+        DeliveryStatus::Published
+    );
 }
 
 #[test]
@@ -248,7 +313,10 @@ fn test_adapter_rejects_preseeded_lease_state_and_duplicate_aggregate_sequence()
     forged.lease_owner = Some("attacker".into());
     forged.lease_token = Some(Uuid::now_v7());
     forged.lease_expires_at_epoch_ms = Some(9999);
-    assert!(matches!(store.enqueue_record(forged), Err(OutboxError::Conflict(_))));
+    assert!(matches!(
+        store.enqueue_record(forged),
+        Err(OutboxError::Conflict(_))
+    ));
     assert!(store.get_record(forged_id).is_none());
 
     let first = OutboxRecord::new("adapter-seq-1", Some("t".into()), "one", json!({}), 1)
@@ -256,5 +324,8 @@ fn test_adapter_rejects_preseeded_lease_state_and_duplicate_aggregate_sequence()
     store.enqueue_record(first).unwrap();
     let second = OutboxRecord::new("adapter-seq-2", Some("t".into()), "two", json!({}), 1)
         .with_aggregate("Order", "42", 2, 1);
-    assert!(matches!(store.enqueue_record(second), Err(OutboxError::Conflict(_))));
+    assert!(matches!(
+        store.enqueue_record(second),
+        Err(OutboxError::Conflict(_))
+    ));
 }

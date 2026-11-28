@@ -392,12 +392,9 @@ impl From<kernel::AppError> for LegacyAppError {
 
 impl From<LegacyAppError> for kernel::AppError {
     fn from(error: LegacyAppError) -> Self {
-        let mut converted = kernel::AppError::new(
-            error.code,
-            error.public_message.clone(),
-            error.category,
-        )
-        .with_public_message(error.public_message);
+        let mut converted =
+            kernel::AppError::new(error.code, error.public_message.clone(), error.category)
+                .with_public_message(error.public_message);
         converted.severity = error.severity;
         converted.retryability = error.retryable;
         converted.correlation_id = error.correlation;

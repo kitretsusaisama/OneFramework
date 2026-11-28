@@ -93,7 +93,11 @@ pub struct TufState {
 /// previously observed state before advancing metadata versions and digests.
 pub trait TufStateStore: Send + Sync {
     fn load(&self) -> BoxFuture<'_, Result<Option<TufState>, TufError>>;
-    fn compare_and_swap(&self, expected: Option<TufState>, next: TufState) -> BoxFuture<'_, Result<(), TufError>>;
+    fn compare_and_swap(
+        &self,
+        expected: Option<TufState>,
+        next: TufState,
+    ) -> BoxFuture<'_, Result<(), TufError>>;
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -111,10 +115,14 @@ pub struct FileTufStateStore {
 
 impl FileTufStateStore {
     pub fn new(root: impl AsRef<Path>) -> Result<Self, TufError> {
-        fs::create_dir_all(root.as_ref()).map_err(|e| TufError::Untrusted(format!("create TUF state directory: {e}")))?;
-        let metadata = fs::symlink_metadata(root.as_ref()).map_err(|e| TufError::Untrusted(format!("inspect TUF state directory: {e}")))?;
+        fs::create_dir_all(root.as_ref())
+            .map_err(|e| TufError::Untrusted(format!("create TUF state directory: {e}")))?;
+        let metadata = fs::symlink_metadata(root.as_ref())
+            .map_err(|e| TufError::Untrusted(format!("inspect TUF state directory: {e}")))?;
         if metadata.file_type().is_symlink() || !metadata.is_dir() {
-            return Err(TufError::Untrusted("TUF state root must be a real directory, not a symlink".into()));
+            return Err(TufError::Untrusted(
+                "TUF state root must be a real directory, not a symlink".into(),
+            ));
         }
         let path = root.as_ref().join("tuf-client-state.json");
         let guard_path = root.as_ref().join("tuf-client-state.guard");
@@ -124,22 +132,32 @@ impl FileTufStateStore {
     fn read(&self) -> Result<Option<TufState>, TufError> {
         match fs::symlink_metadata(&self.path) {
             Ok(metadata) if metadata.file_type().is_symlink() || !metadata.is_file() => {
-                return Err(TufError::Untrusted("TUF state path must be a regular file, not a symlink".into()));
+                return Err(TufError::Untrusted(
+                    "TUF state path must be a regular file, not a symlink".into(),
+                ));
             }
             Ok(_) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(error) => return Err(TufError::Untrusted(format!("inspect TUF state path: {error}"))),
+            Err(error) => {
+                return Err(TufError::Untrusted(format!(
+                    "inspect TUF state path: {error}"
+                )))
+            }
         }
         match fs::read(&self.path) {
             Ok(bytes) => {
                 let persisted: PersistedTufState = serde_json::from_slice(&bytes)
                     .map_err(|e| TufError::Untrusted(format!("TUF state is corrupt: {e}")))?;
-                if persisted.schema != 1 { return Err(TufError::Untrusted("unsupported TUF state schema".into())); }
+                if persisted.schema != 1 {
+                    return Err(TufError::Untrusted("unsupported TUF state schema".into()));
+                }
                 validate_persisted_tuf_state(&persisted.state)?;
                 Ok(Some(persisted.state))
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-            Err(error) => Err(TufError::Untrusted(format!("read TUF client state: {error}"))),
+            Err(error) => Err(TufError::Untrusted(format!(
+                "read TUF client state: {error}"
+            ))),
         }
     }
 }
@@ -150,22 +168,39 @@ impl TufStateStore for FileTufStateStore {
         Box::pin(async move { result })
     }
 
-    fn compare_and_swap(&self, expected: Option<TufState>, next: TufState) -> BoxFuture<'_, Result<(), TufError>> {
+    fn compare_and_swap(
+        &self,
+        expected: Option<TufState>,
+        next: TufState,
+    ) -> BoxFuture<'_, Result<(), TufError>> {
         let result = (|| {
             validate_persisted_tuf_state(&next)?;
-            let _guard = FileOperationGuard::acquire(&self.guard_path)
-                .map_err(|e| TufError::Untrusted(format!("acquire TUF state guard: {}", e.public_message)))?;
+            let _guard = FileOperationGuard::acquire(&self.guard_path).map_err(|e| {
+                TufError::Untrusted(format!("acquire TUF state guard: {}", e.public_message))
+            })?;
             let current = self.read()?;
             if current != expected {
-                return Err(TufError::Untrusted("TUF state compare-and-swap conflict".into()));
+                return Err(TufError::Untrusted(
+                    "TUF state compare-and-swap conflict".into(),
+                ));
             }
             if let Some(previous) = &current {
                 for (role, old, new) in [
                     ("targets", previous.targets_version, next.targets_version),
                     ("snapshot", previous.snapshot_version, next.snapshot_version),
-                    ("timestamp", previous.timestamp_version, next.timestamp_version),
+                    (
+                        "timestamp",
+                        previous.timestamp_version,
+                        next.timestamp_version,
+                    ),
                 ] {
-                    if new < old { return Err(TufError::Rollback { role, expected_min: old, got: new }); }
+                    if new < old {
+                        return Err(TufError::Rollback {
+                            role,
+                            expected_min: old,
+                            got: new,
+                        });
+                    }
                     if new == old && old != 0 {
                         let digest_pair = match role {
                             "targets" => (&previous.targets_sha256, &next.targets_sha256),
@@ -173,16 +208,27 @@ impl TufStateStore for FileTufStateStore {
                             _ => (&previous.timestamp_sha256, &next.timestamp_sha256),
                         };
                         if digest_pair.0 != digest_pair.1 {
-                            return Err(TufError::MixAndMatch(format!("{role} metadata digest changed without a version increase")));
+                            return Err(TufError::MixAndMatch(format!(
+                                "{role} metadata digest changed without a version increase"
+                            )));
                         }
                     }
                 }
             }
-            let payload = PersistedTufState { schema: 1, state: next };
+            let payload = PersistedTufState {
+                schema: 1,
+                state: next,
+            };
             let temp = self.path.with_extension(format!("{}.tmp", Uuid::new_v4()));
-            let bytes = serde_json::to_vec_pretty(&payload).map_err(|e| TufError::Untrusted(e.to_string()))?;
-            let mut file = OpenOptions::new().write(true).create_new(true).open(&temp)
-                .map_err(|e| TufError::Untrusted(format!("create TUF state temporary file: {e}")))?;
+            let bytes = serde_json::to_vec_pretty(&payload)
+                .map_err(|e| TufError::Untrusted(e.to_string()))?;
+            let mut file = OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&temp)
+                .map_err(|e| {
+                    TufError::Untrusted(format!("create TUF state temporary file: {e}"))
+                })?;
             if let Err(error) = file.write_all(&bytes).and_then(|_| file.sync_all()) {
                 let _ = fs::remove_file(&temp);
                 return Err(TufError::Untrusted(format!("write TUF state: {error}")));
@@ -193,7 +239,10 @@ impl TufStateStore for FileTufStateStore {
             }
             #[cfg(unix)]
             if let Some(parent) = self.path.parent() {
-                OpenOptions::new().read(true).open(parent).and_then(|dir| dir.sync_all())
+                OpenOptions::new()
+                    .read(true)
+                    .open(parent)
+                    .and_then(|dir| dir.sync_all())
                     .map_err(|e| TufError::Untrusted(format!("sync TUF state directory: {e}")))?;
             }
             Ok(())
@@ -206,10 +255,16 @@ fn validate_persisted_tuf_state(state: &TufState) -> Result<(), TufError> {
     for (label, version, digest) in [
         ("targets", state.targets_version, &state.targets_sha256),
         ("snapshot", state.snapshot_version, &state.snapshot_sha256),
-        ("timestamp", state.timestamp_version, &state.timestamp_sha256),
+        (
+            "timestamp",
+            state.timestamp_version,
+            &state.timestamp_sha256,
+        ),
     ] {
         if (version == 0) != digest.is_none() {
-            return Err(TufError::Untrusted(format!("persisted TUF {label} version/digest state is inconsistent")));
+            return Err(TufError::Untrusted(format!(
+                "persisted TUF {label} version/digest state is inconsistent"
+            )));
         }
         if let Some(digest) = digest {
             validate_sha256(digest, &format!("persisted {label} digest"))?;
@@ -286,14 +341,18 @@ pub fn verify_tuf_bundle(
     targets: &TufSigned<TargetsMetadata>,
 ) -> Result<(), TufError> {
     if trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
-        return Err(TufError::Untrusted("TUF verification requires trust policy mode=enforce".into()));
+        return Err(TufError::Untrusted(
+            "TUF verification requires trust policy mode=enforce".into(),
+        ));
     }
     // Role substitution is rejected even when the signature itself is valid.
     if timestamp.signed.role != TufRole::Timestamp
         || snapshot.signed.role != TufRole::Snapshot
         || targets.signed.role != TufRole::Targets
     {
-        return Err(TufError::Untrusted("TUF metadata role does not match its envelope position".into()));
+        return Err(TufError::Untrusted(
+            "TUF metadata role does not match its envelope position".into(),
+        ));
     }
     verify_signed(trust, &timestamp.signed, &timestamp.signature, "timestamp")?;
     verify_signed(trust, &snapshot.signed, &snapshot.signature, "snapshot")?;
@@ -306,7 +365,11 @@ pub fn verify_tuf_bundle(
         ("targets", targets.signed.expires_epoch_secs),
     ] {
         if expires <= now_epoch_secs {
-            return Err(TufError::Expired { role, expires, now: now_epoch_secs });
+            return Err(TufError::Expired {
+                role,
+                expires,
+                now: now_epoch_secs,
+            });
         }
     }
 
@@ -317,36 +380,71 @@ pub fn verify_tuf_bundle(
     let snapshot_digest = sha256_serialized(&snapshot.signed)?;
     let targets_digest = sha256_serialized(&targets.signed)?;
     for (role, previous, got, previous_digest, got_digest) in [
-        ("timestamp", prev.timestamp_version, timestamp.signed.version, prev.timestamp_sha256.as_deref(), timestamp_digest.as_str()),
-        ("snapshot", prev.snapshot_version, snapshot.signed.version, prev.snapshot_sha256.as_deref(), snapshot_digest.as_str()),
-        ("targets", prev.targets_version, targets.signed.version, prev.targets_sha256.as_deref(), targets_digest.as_str()),
+        (
+            "timestamp",
+            prev.timestamp_version,
+            timestamp.signed.version,
+            prev.timestamp_sha256.as_deref(),
+            timestamp_digest.as_str(),
+        ),
+        (
+            "snapshot",
+            prev.snapshot_version,
+            snapshot.signed.version,
+            prev.snapshot_sha256.as_deref(),
+            snapshot_digest.as_str(),
+        ),
+        (
+            "targets",
+            prev.targets_version,
+            targets.signed.version,
+            prev.targets_sha256.as_deref(),
+            targets_digest.as_str(),
+        ),
     ] {
         if got < previous {
-            return Err(TufError::Rollback { role, expected_min: previous, got });
+            return Err(TufError::Rollback {
+                role,
+                expected_min: previous,
+                got,
+            });
         }
         if got == 0 {
-            return Err(TufError::Untrusted(format!("TUF {role} metadata version must be positive")));
+            return Err(TufError::Untrusted(format!(
+                "TUF {role} metadata version must be positive"
+            )));
         }
         if got == previous && previous != 0 && previous_digest != Some(got_digest) {
-            return Err(TufError::MixAndMatch(format!("TUF {role} metadata changed without a version increase")));
+            return Err(TufError::MixAndMatch(format!(
+                "TUF {role} metadata changed without a version increase"
+            )));
         }
     }
 
-    validate_sha256(&timestamp.signed.snapshot_sha256, "timestamp.snapshot_sha256")?;
+    validate_sha256(
+        &timestamp.signed.snapshot_sha256,
+        "timestamp.snapshot_sha256",
+    )?;
     validate_sha256(&snapshot.signed.targets_sha256, "snapshot.targets_sha256")?;
     if timestamp.signed.snapshot_version != snapshot.signed.version
         || timestamp.signed.snapshot_sha256 != sha256_serialized(&snapshot.signed)?
     {
-        return Err(TufError::MixAndMatch("timestamp does not match snapshot version/sha256".into()));
+        return Err(TufError::MixAndMatch(
+            "timestamp does not match snapshot version/sha256".into(),
+        ));
     }
     if snapshot.signed.targets_version != targets.signed.version
         || snapshot.signed.targets_sha256 != sha256_serialized(&targets.signed)?
     {
-        return Err(TufError::MixAndMatch("snapshot does not match targets version/sha256".into()));
+        return Err(TufError::MixAndMatch(
+            "snapshot does not match targets version/sha256".into(),
+        ));
     }
     for (name, target) in &targets.signed.targets {
         if name.trim().is_empty() || target.version.trim().is_empty() || target.length == 0 {
-            return Err(TufError::Untrusted(format!("target entry {name:?} has missing version or zero length")));
+            return Err(TufError::Untrusted(format!(
+                "target entry {name:?} has missing version or zero length"
+            )));
         }
         validate_sha256(&target.sha256, &format!("target {name:?} sha256"))?;
     }
@@ -366,7 +464,14 @@ pub async fn verify_tuf_bundle_and_persist(
 ) -> Result<TufState, TufError> {
     let previous = store.load().await?;
     let previous_state = previous.clone().unwrap_or_default();
-    verify_tuf_bundle(trust, &previous_state, now_epoch_secs, timestamp, snapshot, targets)?;
+    verify_tuf_bundle(
+        trust,
+        &previous_state,
+        now_epoch_secs,
+        timestamp,
+        snapshot,
+        targets,
+    )?;
     let next = TufState {
         targets_version: targets.signed.version,
         snapshot_version: snapshot.signed.version,
@@ -385,8 +490,14 @@ fn sha256_serialized<T: Serialize>(value: &T) -> Result<String, TufError> {
 }
 
 fn validate_sha256(value: &str, label: &str) -> Result<(), TufError> {
-    if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return Err(TufError::Untrusted(format!("{label} must be a 64-character lowercase SHA-256 digest")));
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(TufError::Untrusted(format!(
+            "{label} must be a 64-character lowercase SHA-256 digest"
+        )));
     }
     Ok(())
 }
@@ -403,7 +514,9 @@ pub fn verify_target_release<'a>(
         return Err(TufError::RevokedRelease(release_id.to_string()));
     }
     if entry.version.trim().is_empty() || entry.length == 0 {
-        return Err(TufError::Untrusted(format!("target {release_id:?} has invalid version or length")));
+        return Err(TufError::Untrusted(format!(
+            "target {release_id:?} has invalid version or length"
+        )));
     }
     validate_sha256(&entry.sha256, "target sha256")?;
     Ok(entry)
@@ -416,7 +529,10 @@ fn verify_signed<T: Serialize>(
     role: &str,
 ) -> Result<(), TufError> {
     if !trust.is_authorized_for_role(role, &sig.key_id) {
-        return Err(TufError::Untrusted(format!("key {:?} is not authorized for TUF role {role:?}", sig.key_id)));
+        return Err(TufError::Untrusted(format!(
+            "key {:?} is not authorized for TUF role {role:?}",
+            sig.key_id
+        )));
     }
     let bytes = serde_json::to_vec(signed).map_err(|e| TufError::Untrusted(e.to_string()))?;
     sig.verify(trust, &bytes)
@@ -570,7 +686,14 @@ mod tests {
         ts2.snapshot_sha256 = bad_snap_hash;
         let ts2_signed = sign_obj(&kp, "k1", ts2);
         assert!(matches!(
-            verify_tuf_bundle(&trust, &accepted_state, 1500, &ts2_signed, &bad_sn_signed, &tg),
+            verify_tuf_bundle(
+                &trust,
+                &accepted_state,
+                1500,
+                &ts2_signed,
+                &bad_sn_signed,
+                &tg
+            ),
             Err(TufError::MixAndMatch(_))
         ));
 
@@ -587,5 +710,4 @@ mod tests {
         assert!(validate_sha256(&"A".repeat(64), "test").is_err());
         assert!(validate_sha256(&"g".repeat(64), "test").is_err());
     }
-
 }

@@ -67,7 +67,11 @@ impl AiMetricsRecorder {
         self.registry
             .increment_counter(
                 "kelson_ai_tool_executions_total",
-                &[("tool", tool), ("side_effect", side_effect), ("status", status)],
+                &[
+                    ("tool", tool),
+                    ("side_effect", side_effect),
+                    ("status", status),
+                ],
                 1,
             )
             .await;

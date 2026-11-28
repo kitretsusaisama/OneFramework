@@ -21,9 +21,7 @@ use keel_foundation::AppError;
 use tokio::sync::{Mutex as AsyncMutex, Notify};
 use tokio::time::{sleep_until, Instant};
 
-use crate::contract::{
-    CancellationGuarantee, OperationSemantics, RetrySafety,
-};
+use crate::contract::{CancellationGuarantee, OperationSemantics, RetrySafety};
 use crate::lifecycle::{
     AdapterLifecycleController, AdapterState, DrainReport, HealthReport, LifecycleDeadlines,
 };
@@ -59,7 +57,10 @@ impl fmt::Debug for AttemptContext {
             .field("adapter_id", &self.adapter_id)
             .field("operation", &self.operation)
             .field("attempt", &self.attempt)
-            .field("idempotency_key", &self.idempotency_key.as_ref().map(|_| "[REDACTED]"))
+            .field(
+                "idempotency_key",
+                &self.idempotency_key.as_ref().map(|_| "[REDACTED]"),
+            )
             .finish()
     }
 }
@@ -76,7 +77,6 @@ pub struct OperationFailure {
     pub ambiguous_outcome: bool,
     pub breaker_failure: bool,
 }
-
 
 impl fmt::Debug for OperationFailure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -98,7 +98,12 @@ impl OperationFailure {
         ambiguous_outcome: bool,
         breaker_failure: bool,
     ) -> Self {
-        Self { error, retryable, ambiguous_outcome, breaker_failure }
+        Self {
+            error,
+            retryable,
+            ambiguous_outcome,
+            breaker_failure,
+        }
     }
 
     pub fn permanent(error: AppError) -> Self {
@@ -125,32 +130,46 @@ pub enum AdapterExecutionError {
     CallerOrOperationDeadlineExceeded,
     CircuitOpen,
     BulkheadSaturated,
-    RetryDenied { reason: RetryDenial, cause: AppError },
-    ReconciliationRequired { operation: String, cause: AppError },
+    RetryDenied {
+        reason: RetryDenial,
+        cause: AppError,
+    },
+    ReconciliationRequired {
+        operation: String,
+        cause: AppError,
+    },
     Operation(AppError),
 }
 
 impl fmt::Debug for AdapterExecutionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Configuration(error) => f.debug_tuple("Configuration").field(&error.category).finish(),
+            Self::Configuration(error) => f
+                .debug_tuple("Configuration")
+                .field(&error.category)
+                .finish(),
             Self::AdapterNotReady(state) => f.debug_tuple("AdapterNotReady").field(state).finish(),
             Self::AdmissionClosed => f.write_str("AdmissionClosed"),
             Self::UnknownOperation(_) => f.write_str("UnknownOperation"),
             Self::InvalidIdempotencyKey => f.write_str("InvalidIdempotencyKey"),
             Self::MissingIdempotencyKey => f.write_str("MissingIdempotencyKey"),
-            Self::CallerOrOperationDeadlineExceeded => f.write_str("CallerOrOperationDeadlineExceeded"),
+            Self::CallerOrOperationDeadlineExceeded => {
+                f.write_str("CallerOrOperationDeadlineExceeded")
+            }
             Self::CircuitOpen => f.write_str("CircuitOpen"),
             Self::BulkheadSaturated => f.write_str("BulkheadSaturated"),
-            Self::RetryDenied { reason, cause } => f.debug_struct("RetryDenied")
+            Self::RetryDenied { reason, cause } => f
+                .debug_struct("RetryDenied")
                 .field("reason", reason)
                 .field("cause_category", &cause.category)
                 .finish(),
-            Self::ReconciliationRequired { operation, cause } => f.debug_struct("ReconciliationRequired")
+            Self::ReconciliationRequired { operation, cause } => f
+                .debug_struct("ReconciliationRequired")
                 .field("operation", operation)
                 .field("cause_category", &cause.category)
                 .finish(),
-            Self::Operation(error) => f.debug_struct("Operation")
+            Self::Operation(error) => f
+                .debug_struct("Operation")
                 .field("cause_category", &error.category)
                 .finish(),
         }
@@ -168,13 +187,29 @@ impl fmt::Display for AdapterExecutionError {
             Self::AdmissionClosed => f.write_str("adapter is not accepting new operations"),
             Self::UnknownOperation(_) => f.write_str("adapter operation is not declared"),
             Self::InvalidIdempotencyKey => f.write_str("adapter idempotency key is invalid"),
-            Self::MissingIdempotencyKey => f.write_str("adapter operation requires an idempotency key"),
-            Self::CallerOrOperationDeadlineExceeded => f.write_str("adapter operation deadline exceeded"),
+            Self::MissingIdempotencyKey => {
+                f.write_str("adapter operation requires an idempotency key")
+            }
+            Self::CallerOrOperationDeadlineExceeded => {
+                f.write_str("adapter operation deadline exceeded")
+            }
             Self::CircuitOpen => f.write_str("adapter circuit breaker rejected the operation"),
             Self::BulkheadSaturated => f.write_str("adapter concurrency limit is saturated"),
-            Self::RetryDenied { reason, cause } => write!(f, "adapter retry denied ({reason:?}, category {:?})", cause.category),
-            Self::ReconciliationRequired { operation, cause } => write!(f, "adapter operation '{operation}' requires outcome reconciliation (category {:?})", cause.category),
-            Self::Operation(error) => write!(f, "adapter operation failed (category {:?})", error.category),
+            Self::RetryDenied { reason, cause } => write!(
+                f,
+                "adapter retry denied ({reason:?}, category {:?})",
+                cause.category
+            ),
+            Self::ReconciliationRequired { operation, cause } => write!(
+                f,
+                "adapter operation '{operation}' requires outcome reconciliation (category {:?})",
+                cause.category
+            ),
+            Self::Operation(error) => write!(
+                f,
+                "adapter operation failed (category {:?})",
+                error.category
+            ),
         }
     }
 }
@@ -186,9 +221,17 @@ impl std::error::Error for AdapterExecutionError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdapterRuntimeEventKind {
     AttemptStarted,
-    AttemptSucceeded { elapsed_ms: u64 },
-    AttemptFailed { elapsed_ms: u64, retryable: bool, ambiguous_outcome: bool },
-    RetryScheduled { delay_ms: u64 },
+    AttemptSucceeded {
+        elapsed_ms: u64,
+    },
+    AttemptFailed {
+        elapsed_ms: u64,
+        retryable: bool,
+        ambiguous_outcome: bool,
+    },
+    RetryScheduled {
+        delay_ms: u64,
+    },
     ReconciliationRequired,
     Rejected(AdapterRuntimeRejection),
 }
@@ -234,7 +277,10 @@ struct BreakerExecutionGuard {
 
 impl BreakerExecutionGuard {
     fn new(breaker: Arc<CircuitBreaker>, permit: BreakerPermit) -> Self {
-        Self { breaker, permit: Some(permit) }
+        Self {
+            breaker,
+            permit: Some(permit),
+        }
     }
 
     fn success(&mut self) {
@@ -275,11 +321,16 @@ struct OperationAdmissionGate {
 
 impl OperationAdmissionGate {
     fn new() -> Self {
-        Self { state: StdMutex::new(AdmissionState::default()), changed: Notify::new() }
+        Self {
+            state: StdMutex::new(AdmissionState::default()),
+            changed: Notify::new(),
+        }
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, AdmissionState> {
-        self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     fn open(&self) {
@@ -304,7 +355,9 @@ impl OperationAdmissionGate {
             return None;
         }
         state.in_flight = state.in_flight.checked_add(1)?;
-        Some(OperationAdmissionPermit { gate: Arc::clone(self) })
+        Some(OperationAdmissionPermit {
+            gate: Arc::clone(self),
+        })
     }
 
     async fn wait_until_idle(&self) {
@@ -330,7 +383,10 @@ impl Drop for OperationAdmissionPermit {
     fn drop(&mut self) {
         let became_idle = {
             let mut state = self.gate.lock();
-            debug_assert!(state.in_flight > 0, "operation admission lease released more than once");
+            debug_assert!(
+                state.in_flight > 0,
+                "operation admission lease released more than once"
+            );
             state.in_flight = state.in_flight.saturating_sub(1);
             state.in_flight == 0
         };
@@ -364,7 +420,9 @@ impl AdapterOperationRuntime {
         manifest: &AdapterManifest,
         lifecycle: Arc<AdapterLifecycleController>,
     ) -> Result<Self, AdapterExecutionError> {
-        manifest.validate().map_err(AdapterExecutionError::Configuration)?;
+        manifest
+            .validate()
+            .map_err(AdapterExecutionError::Configuration)?;
         if manifest.schema_version != "2" {
             return Err(AdapterExecutionError::Configuration(AppError::validation(
                 "managed adapter runtime requires capability manifest schema v2",
@@ -382,14 +440,14 @@ impl AdapterOperationRuntime {
                 "managed adapter runtime requires a resilience contract",
             ))
         })?;
-        let retry_policy = RetryPolicy::from_spec(resilience)
-            .map_err(AdapterExecutionError::Configuration)?;
-        let retry_budget = RetryBudget::from_spec(resilience)
-            .map_err(AdapterExecutionError::Configuration)?;
-        let breaker = CircuitBreaker::from_spec(resilience)
-            .map_err(AdapterExecutionError::Configuration)?;
-        let bulkhead = Bulkhead::from_spec(resilience)
-            .map_err(AdapterExecutionError::Configuration)?;
+        let retry_policy =
+            RetryPolicy::from_spec(resilience).map_err(AdapterExecutionError::Configuration)?;
+        let retry_budget =
+            RetryBudget::from_spec(resilience).map_err(AdapterExecutionError::Configuration)?;
+        let breaker =
+            CircuitBreaker::from_spec(resilience).map_err(AdapterExecutionError::Configuration)?;
+        let bulkhead =
+            Bulkhead::from_spec(resilience).map_err(AdapterExecutionError::Configuration)?;
 
         Ok(Self {
             adapter_id: Arc::from(manifest.adapter.id.as_str()),
@@ -413,8 +471,12 @@ impl AdapterOperationRuntime {
         self
     }
 
-    pub fn adapter_id(&self) -> &str { &self.adapter_id }
-    pub fn state(&self) -> AdapterState { self.lifecycle.state() }
+    pub fn adapter_id(&self) -> &str {
+        &self.adapter_id
+    }
+    pub fn state(&self) -> AdapterState {
+        self.lifecycle.state()
+    }
 
     pub async fn configure(&self) -> Result<(), AppError> {
         let _lifecycle = self.lifecycle_operation.lock().await;
@@ -455,7 +517,11 @@ impl AdapterOperationRuntime {
             .await
             .map_err(|_| AppError::timeout())?;
         if self.lifecycle.state() == AdapterState::Drained {
-            return Ok(DrainReport { in_flight_at_start: 0, completed: 0, timed_out: false });
+            return Ok(DrainReport {
+                in_flight_at_start: 0,
+                completed: 0,
+                timed_out: false,
+            });
         }
         tokio::time::timeout_at(deadline, self.lifecycle.drain())
             .await
@@ -509,26 +575,44 @@ impl AdapterOperationRuntime {
         Fut: Future<Output = Result<T, OperationFailure>> + Send,
     {
         if !valid_operation_identifier(operation) {
-            return Err(AdapterExecutionError::UnknownOperation(operation.chars().take(64).collect()));
+            return Err(AdapterExecutionError::UnknownOperation(
+                operation.chars().take(64).collect(),
+            ));
         }
-        let semantics = self.operations.get(operation)
+        let semantics = self
+            .operations
+            .get(operation)
             .or_else(|| self.operations.get("default"))
             .ok_or_else(|| AdapterExecutionError::UnknownOperation(operation.to_string()))?;
-        let operation_label: Arc<str> = Arc::from(
-            if self.operations.contains_key(operation) { operation } else { "default" },
-        );
+        let operation_label: Arc<str> = Arc::from(if self.operations.contains_key(operation) {
+            operation
+        } else {
+            "default"
+        });
         let key = match idempotency_key {
             Some(value) if valid_idempotency_key(value) => Some(Arc::<str>::from(value)),
             Some(_) => {
-                self.emit(&operation_label, 0, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::InvalidIdempotencyKey));
+                self.emit(
+                    &operation_label,
+                    0,
+                    AdapterRuntimeEventKind::Rejected(
+                        AdapterRuntimeRejection::InvalidIdempotencyKey,
+                    ),
+                );
                 return Err(AdapterExecutionError::InvalidIdempotencyKey);
             }
             None => None,
         };
-        if matches!(semantics.retry_safety, RetrySafety::IdempotencyKeyRequired | RetrySafety::ReconcileAfterAmbiguous)
-            && key.is_none()
+        if matches!(
+            semantics.retry_safety,
+            RetrySafety::IdempotencyKeyRequired | RetrySafety::ReconcileAfterAmbiguous
+        ) && key.is_none()
         {
-            self.emit(&operation_label, 0, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::MissingIdempotencyKey));
+            self.emit(
+                &operation_label,
+                0,
+                AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::MissingIdempotencyKey),
+            );
             return Err(AdapterExecutionError::MissingIdempotencyKey);
         }
 
@@ -540,18 +624,33 @@ impl AdapterOperationRuntime {
             None => {
                 let state = self.lifecycle.state();
                 if state != AdapterState::Ready {
-                    self.emit(&operation_label, 0, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::NotReady));
+                    self.emit(
+                        &operation_label,
+                        0,
+                        AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::NotReady),
+                    );
                     return Err(AdapterExecutionError::AdapterNotReady(state));
                 }
-                self.emit(&operation_label, 0, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::AdmissionClosed));
+                self.emit(
+                    &operation_label,
+                    0,
+                    AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::AdmissionClosed),
+                );
                 return Err(AdapterExecutionError::AdmissionClosed);
             }
         };
 
         let started = Instant::now();
-        let operation_deadline = (started + Duration::from_millis(semantics.timeout_ms)).min(caller_deadline);
+        let operation_deadline =
+            (started + Duration::from_millis(semantics.timeout_ms)).min(caller_deadline);
         if operation_deadline <= started {
-            self.emit(&operation_label, 0, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::CallerOrOperationDeadlineExceeded));
+            self.emit(
+                &operation_label,
+                0,
+                AdapterRuntimeEventKind::Rejected(
+                    AdapterRuntimeRejection::CallerOrOperationDeadlineExceeded,
+                ),
+            );
             return Err(AdapterExecutionError::CallerOrOperationDeadlineExceeded);
         }
 
@@ -559,22 +658,41 @@ impl AdapterOperationRuntime {
         let mut retry_started: Option<StdInstant> = None;
         loop {
             if Instant::now() >= operation_deadline {
-                self.emit(&operation_label, attempt, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::CallerOrOperationDeadlineExceeded));
+                self.emit(
+                    &operation_label,
+                    attempt,
+                    AdapterRuntimeEventKind::Rejected(
+                        AdapterRuntimeRejection::CallerOrOperationDeadlineExceeded,
+                    ),
+                );
                 return Err(AdapterExecutionError::CallerOrOperationDeadlineExceeded);
             }
 
             // Acquire the bounded concurrency permit before breaker admission.
             // If the breaker is open, the permit is immediately released.
             let bulkhead_permit: BulkheadPermit = self.bulkhead.try_acquire().map_err(|_| {
-                self.emit(&operation_label, attempt, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::BulkheadSaturated));
+                self.emit(
+                    &operation_label,
+                    attempt,
+                    AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::BulkheadSaturated),
+                );
                 AdapterExecutionError::BulkheadSaturated
             })?;
             let breaker_permit = self.breaker.try_acquire().map_err(|_| {
-                self.emit(&operation_label, attempt, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::CircuitOpen));
+                self.emit(
+                    &operation_label,
+                    attempt,
+                    AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::CircuitOpen),
+                );
                 AdapterExecutionError::CircuitOpen
             })?;
-            let mut breaker_guard = BreakerExecutionGuard::new(Arc::clone(&self.breaker), breaker_permit);
-            self.emit(&operation_label, attempt, AdapterRuntimeEventKind::AttemptStarted);
+            let mut breaker_guard =
+                BreakerExecutionGuard::new(Arc::clone(&self.breaker), breaker_permit);
+            self.emit(
+                &operation_label,
+                attempt,
+                AdapterRuntimeEventKind::AttemptStarted,
+            );
             let attempt_started = StdInstant::now();
             let context = AttemptContext {
                 adapter_id: Arc::clone(&self.adapter_id),
@@ -587,9 +705,13 @@ impl AdapterOperationRuntime {
             let failure = match result {
                 Ok(Ok(value)) => {
                     breaker_guard.success();
-                    self.emit(&operation_label, attempt, AdapterRuntimeEventKind::AttemptSucceeded {
-                        elapsed_ms: elapsed_millis(attempt_started),
-                    });
+                    self.emit(
+                        &operation_label,
+                        attempt,
+                        AdapterRuntimeEventKind::AttemptSucceeded {
+                            elapsed_ms: elapsed_millis(attempt_started),
+                        },
+                    );
                     drop(bulkhead_permit);
                     return Ok(value);
                 }
@@ -597,7 +719,10 @@ impl AdapterOperationRuntime {
                 Err(_) => OperationFailure::new(
                     AppError::timeout(),
                     true,
-                    !matches!(semantics.cancellation, CancellationGuarantee::BeforeCommit | CancellationGuarantee::NotApplicable),
+                    !matches!(
+                        semantics.cancellation,
+                        CancellationGuarantee::BeforeCommit | CancellationGuarantee::NotApplicable
+                    ),
                     true,
                 ),
             };
@@ -609,14 +734,20 @@ impl AdapterOperationRuntime {
                 // the dependency is reachable and releases a half-open probe.
                 breaker_guard.success();
             }
-            self.emit(&operation_label, attempt, AdapterRuntimeEventKind::AttemptFailed {
-                elapsed_ms: elapsed_millis(attempt_started),
-                retryable: failure.retryable,
-                ambiguous_outcome: failure.ambiguous_outcome,
-            });
+            self.emit(
+                &operation_label,
+                attempt,
+                AdapterRuntimeEventKind::AttemptFailed {
+                    elapsed_ms: elapsed_millis(attempt_started),
+                    retryable: failure.retryable,
+                    ambiguous_outcome: failure.ambiguous_outcome,
+                },
+            );
             drop(bulkhead_permit);
 
-            let retry_elapsed = retry_started.map(|instant| instant.elapsed()).unwrap_or(Duration::ZERO);
+            let retry_elapsed = retry_started
+                .map(|instant| instant.elapsed())
+                .unwrap_or(Duration::ZERO);
             match self.retry_policy.decide(
                 semantics,
                 attempt,
@@ -626,14 +757,21 @@ impl AdapterOperationRuntime {
                 retry_elapsed,
             ) {
                 RetryDecision::ReconcileFirst => {
-                    self.emit(&operation_label, attempt, AdapterRuntimeEventKind::ReconciliationRequired);
+                    self.emit(
+                        &operation_label,
+                        attempt,
+                        AdapterRuntimeEventKind::ReconciliationRequired,
+                    );
                     return Err(AdapterExecutionError::ReconciliationRequired {
                         operation: operation_label.to_string(),
                         cause: failure.error,
                     });
                 }
                 RetryDecision::Refuse(reason) => {
-                    return Err(AdapterExecutionError::RetryDenied { reason, cause: failure.error });
+                    return Err(AdapterExecutionError::RetryDenied {
+                        reason,
+                        cause: failure.error,
+                    });
                 }
                 RetryDecision::RetryAfter(delay) => {
                     let retry_start = *retry_started.get_or_insert_with(StdInstant::now);
@@ -646,12 +784,24 @@ impl AdapterOperationRuntime {
                     }
                     let wake_at = Instant::now() + delay;
                     if wake_at >= operation_deadline {
-                        self.emit(&operation_label, attempt, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::CallerOrOperationDeadlineExceeded));
+                        self.emit(
+                            &operation_label,
+                            attempt,
+                            AdapterRuntimeEventKind::Rejected(
+                                AdapterRuntimeRejection::CallerOrOperationDeadlineExceeded,
+                            ),
+                        );
                         return Err(AdapterExecutionError::CallerOrOperationDeadlineExceeded);
                     }
                     if let Some(budget) = self.retry_budget.as_ref() {
                         if !budget.try_take() {
-                            self.emit(&operation_label, attempt, AdapterRuntimeEventKind::Rejected(AdapterRuntimeRejection::RetryBudgetExhausted));
+                            self.emit(
+                                &operation_label,
+                                attempt,
+                                AdapterRuntimeEventKind::Rejected(
+                                    AdapterRuntimeRejection::RetryBudgetExhausted,
+                                ),
+                            );
                             return Err(AdapterExecutionError::RetryDenied {
                                 reason: RetryDenial::BudgetExhausted,
                                 cause: failure.error,
@@ -664,9 +814,13 @@ impl AdapterOperationRuntime {
                             "retryable adapter operation has no configured retry budget",
                         )));
                     }
-                    self.emit(&operation_label, attempt, AdapterRuntimeEventKind::RetryScheduled {
-                        delay_ms: delay.as_millis().min(u64::MAX as u128) as u64,
-                    });
+                    self.emit(
+                        &operation_label,
+                        attempt,
+                        AdapterRuntimeEventKind::RetryScheduled {
+                            delay_ms: delay.as_millis().min(u64::MAX as u128) as u64,
+                        },
+                    );
                     sleep_until(wake_at).await;
                     attempt = attempt.saturating_add(1);
                 }
@@ -679,7 +833,9 @@ fn valid_operation_identifier(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 64
         && value.as_bytes()[0].is_ascii_alphanumeric()
-        && value.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
 }
 
 fn valid_idempotency_key(value: &str) -> bool {
@@ -703,18 +859,42 @@ mod tests {
     struct FakeLifecycle;
 
     impl AdapterLifecycle for FakeLifecycle {
-        fn validate_config(&self) -> Result<(), AppError> { Ok(()) }
-        fn start(&self) -> BoxFuture<'_, Result<(), AppError>> { Box::pin(async { Ok(()) }) }
+        fn validate_config(&self) -> Result<(), AppError> {
+            Ok(())
+        }
+        fn start(&self) -> BoxFuture<'_, Result<(), AppError>> {
+            Box::pin(async { Ok(()) })
+        }
         fn readiness(&self) -> BoxFuture<'_, Result<ReadinessReport, AppError>> {
-            Box::pin(async { Ok(ReadinessReport { ready: true, reason_code: None }) })
+            Box::pin(async {
+                Ok(ReadinessReport {
+                    ready: true,
+                    reason_code: None,
+                })
+            })
         }
         fn health(&self) -> BoxFuture<'_, Result<HealthReport, AppError>> {
-            Box::pin(async { Ok(HealthReport { status: HealthStatus::Healthy, dependency_status: BTreeMap::new(), reason_codes: vec![], latency_ms: Some(0) }) })
+            Box::pin(async {
+                Ok(HealthReport {
+                    status: HealthStatus::Healthy,
+                    dependency_status: BTreeMap::new(),
+                    reason_codes: vec![],
+                    latency_ms: Some(0),
+                })
+            })
         }
         fn drain(&self, _timeout: Duration) -> BoxFuture<'_, Result<DrainReport, AppError>> {
-            Box::pin(async { Ok(DrainReport { in_flight_at_start: 0, completed: 0, timed_out: false }) })
+            Box::pin(async {
+                Ok(DrainReport {
+                    in_flight_at_start: 0,
+                    completed: 0,
+                    timed_out: false,
+                })
+            })
         }
-        fn close(&self) -> BoxFuture<'_, Result<(), AppError>> { Box::pin(async { Ok(()) }) }
+        fn close(&self) -> BoxFuture<'_, Result<(), AppError>> {
+            Box::pin(async { Ok(()) })
+        }
     }
 
     fn runtime(manifest_path: &str) -> (AdapterOperationRuntime, Arc<AdapterLifecycleController>) {
@@ -725,7 +905,11 @@ mod tests {
         manifest_path: &str,
         configure_manifest: impl FnOnce(&mut AdapterManifest),
     ) -> (AdapterOperationRuntime, Arc<AdapterLifecycleController>) {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap();
         let raw = std::fs::read_to_string(root.join(manifest_path)).unwrap();
         let mut manifest = AdapterManifest::parse_toml(&raw).unwrap();
         if let Some(resilience) = manifest.resilience.as_mut() {
@@ -734,8 +918,12 @@ mod tests {
         }
         configure_manifest(&mut manifest);
         let deadlines = LifecycleDeadlines::from_manifest(&manifest.lifecycle).unwrap();
-        let lifecycle = Arc::new(AdapterLifecycleController::new(Arc::new(FakeLifecycle), deadlines));
-        let runtime = AdapterOperationRuntime::from_manifest(&manifest, Arc::clone(&lifecycle)).unwrap();
+        let lifecycle = Arc::new(AdapterLifecycleController::new(
+            Arc::new(FakeLifecycle),
+            deadlines,
+        ));
+        let runtime =
+            AdapterOperationRuntime::from_manifest(&manifest, Arc::clone(&lifecycle)).unwrap();
         (runtime, lifecycle)
     }
 
@@ -748,11 +936,21 @@ mod tests {
     async fn operation_is_rejected_until_lifecycle_is_ready() {
         let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
         let calls = AtomicUsize::new(0);
-        let result = runtime.execute("read", None, Instant::now() + Duration::from_secs(1), |_| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            async { Ok::<_, OperationFailure>(()) }
-        }).await;
-        assert!(matches!(result, Err(AdapterExecutionError::AdapterNotReady(_))));
+        let result = runtime
+            .execute(
+                "read",
+                None,
+                Instant::now() + Duration::from_secs(1),
+                |_| {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    async { Ok::<_, OperationFailure>(()) }
+                },
+            )
+            .await;
+        assert!(matches!(
+            result,
+            Err(AdapterExecutionError::AdapterNotReady(_))
+        ));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
 
@@ -762,16 +960,27 @@ mod tests {
         ready(&runtime).await;
         let calls = Arc::new(AtomicUsize::new(0));
         let seen = Arc::clone(&calls);
-        let value = runtime.execute("read", None, Instant::now() + Duration::from_secs(3), move |_| {
-            let call = seen.fetch_add(1, Ordering::SeqCst) + 1;
-            async move {
-                if call < 3 {
-                    Err(OperationFailure::transient(AppError::external("test-provider", "temporary outage")))
-                } else {
-                    Ok(42usize)
-                }
-            }
-        }).await.unwrap();
+        let value = runtime
+            .execute(
+                "read",
+                None,
+                Instant::now() + Duration::from_secs(3),
+                move |_| {
+                    let call = seen.fetch_add(1, Ordering::SeqCst) + 1;
+                    async move {
+                        if call < 3 {
+                            Err(OperationFailure::transient(AppError::external(
+                                "test-provider",
+                                "temporary outage",
+                            )))
+                        } else {
+                            Ok(42usize)
+                        }
+                    }
+                },
+            )
+            .await
+            .unwrap();
         assert_eq!(value, 42);
         assert_eq!(calls.load(Ordering::SeqCst), 3);
     }
@@ -787,86 +996,190 @@ mod tests {
         ready(&runtime).await;
         let calls = Arc::new(AtomicUsize::new(0));
         let seen = Arc::clone(&calls);
-        let result = runtime.execute("put", None, Instant::now() + Duration::from_secs(2), move |_| {
-            seen.fetch_add(1, Ordering::SeqCst);
-            async { Err(OperationFailure::ambiguous(AppError::timeout())) }
-        }).await;
-        assert!(matches!(result, Err(AdapterExecutionError::RetryDenied { reason: RetryDenial::AmbiguousOutcome, .. })));
+        let result = runtime
+            .execute(
+                "put",
+                None,
+                Instant::now() + Duration::from_secs(2),
+                move |_| {
+                    seen.fetch_add(1, Ordering::SeqCst);
+                    async { Err::<(), _>(OperationFailure::ambiguous(AppError::timeout())) }
+                },
+            )
+            .await;
+        assert!(matches!(
+            result,
+            Err(AdapterExecutionError::RetryDenied {
+                reason: RetryDenial::AmbiguousOutcome,
+                ..
+            })
+        ));
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
     #[tokio::test]
     async fn caller_key_is_required_before_side_effect_for_keyed_operations() {
-        let (runtime, _) = runtime_with("adapters/keel-persistence-postgres/adapter.toml", |manifest| {
-            manifest.operations.get_mut("write").unwrap().retry_safety = RetrySafety::IdempotencyKeyRequired;
-        });
+        let (runtime, _) = runtime_with(
+            "adapters/keel-persistence-postgres/adapter.toml",
+            |manifest| {
+                manifest.operations.get_mut("write").unwrap().retry_safety =
+                    RetrySafety::IdempotencyKeyRequired;
+            },
+        );
         ready(&runtime).await;
         let calls = AtomicUsize::new(0);
-        let result = runtime.execute("write", None, Instant::now() + Duration::from_secs(1), |_| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            async { Ok::<_, OperationFailure>(()) }
-        }).await;
-        assert!(matches!(result, Err(AdapterExecutionError::MissingIdempotencyKey)));
+        let result = runtime
+            .execute(
+                "write",
+                None,
+                Instant::now() + Duration::from_secs(1),
+                |_| {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    async { Ok::<_, OperationFailure>(()) }
+                },
+            )
+            .await;
+        assert!(matches!(
+            result,
+            Err(AdapterExecutionError::MissingIdempotencyKey)
+        ));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
 
     #[tokio::test]
     async fn retry_budget_is_shared_across_runtime_clones() {
-        let (runtime, _) = runtime_with("adapters/keel-persistence-postgres/adapter.toml", |manifest| {
-            manifest.resilience.as_mut().unwrap().retry_budget_per_minute = 2;
-        });
+        let (runtime, _) = runtime_with(
+            "adapters/keel-persistence-postgres/adapter.toml",
+            |manifest| {
+                manifest
+                    .resilience
+                    .as_mut()
+                    .unwrap()
+                    .retry_budget_per_minute = 2;
+            },
+        );
         ready(&runtime).await;
         let clone = runtime.clone();
-        let fail = || async { Err::<(), _>(OperationFailure::transient(AppError::external("test-provider", "temporary outage"))) };
-        let first = runtime.execute("read", None, Instant::now() + Duration::from_secs(2), |_| fail()).await;
-        assert!(matches!(first, Err(AdapterExecutionError::RetryDenied { reason: RetryDenial::AttemptsExhausted, .. }) | Err(AdapterExecutionError::RetryDenied { reason: RetryDenial::BudgetExhausted, .. })));
+        let fail = || async {
+            Err::<(), _>(OperationFailure::transient(AppError::external(
+                "test-provider",
+                "temporary outage",
+            )))
+        };
+        let first = runtime
+            .execute(
+                "read",
+                None,
+                Instant::now() + Duration::from_secs(2),
+                |_| fail(),
+            )
+            .await;
+        assert!(matches!(
+            first,
+            Err(AdapterExecutionError::RetryDenied {
+                reason: RetryDenial::AttemptsExhausted,
+                ..
+            }) | Err(AdapterExecutionError::RetryDenied {
+                reason: RetryDenial::BudgetExhausted,
+                ..
+            })
+        ));
         // Each execution can retry, but both consume the same process-local budget.
-        let second = clone.execute("read", None, Instant::now() + Duration::from_secs(2), |_| fail()).await;
-        assert!(matches!(second, Err(AdapterExecutionError::RetryDenied { reason: RetryDenial::BudgetExhausted, .. })));
+        let second = clone
+            .execute(
+                "read",
+                None,
+                Instant::now() + Duration::from_secs(2),
+                |_| fail(),
+            )
+            .await;
+        assert!(matches!(
+            second,
+            Err(AdapterExecutionError::RetryDenied {
+                reason: RetryDenial::BudgetExhausted,
+                ..
+            })
+        ));
     }
-
 
     #[tokio::test]
     async fn ambiguous_write_with_reconciliation_contract_hands_off_without_retry() {
-        let (runtime, _) = runtime_with("adapters/keel-persistence-postgres/adapter.toml", |manifest| {
-            let write = manifest.operations.get_mut("write").unwrap();
-            write.idempotency = crate::contract::IdempotencyGuarantee::CallerKey;
-            write.cancellation = CancellationGuarantee::UnknownAfterSubmit;
-            write.retry_safety = RetrySafety::ReconcileAfterAmbiguous;
-            write.failure_modes.push(crate::contract::FailureMode::UnknownOutcome);
-        });
+        let (runtime, _) = runtime_with(
+            "adapters/keel-persistence-postgres/adapter.toml",
+            |manifest| {
+                let write = manifest.operations.get_mut("write").unwrap();
+                write.idempotency = crate::contract::IdempotencyGuarantee::CallerKey;
+                write.cancellation = CancellationGuarantee::UnknownAfterSubmit;
+                write.retry_safety = RetrySafety::ReconcileAfterAmbiguous;
+                write
+                    .failure_modes
+                    .push(crate::contract::FailureMode::UnknownOutcome);
+            },
+        );
         ready(&runtime).await;
         let calls = Arc::new(AtomicUsize::new(0));
         let seen = Arc::clone(&calls);
-        let result = runtime.execute("write", Some("receipt-001"), Instant::now() + Duration::from_secs(2), move |_| {
-            seen.fetch_add(1, Ordering::SeqCst);
-            async { Err(OperationFailure::ambiguous(AppError::timeout())) }
-        }).await;
-        assert!(matches!(result, Err(AdapterExecutionError::ReconciliationRequired { .. })));
+        let result = runtime
+            .execute(
+                "write",
+                Some("receipt-001"),
+                Instant::now() + Duration::from_secs(2),
+                move |_| {
+                    seen.fetch_add(1, Ordering::SeqCst);
+                    async { Err::<(), _>(OperationFailure::ambiguous(AppError::timeout())) }
+                },
+            )
+            .await;
+        assert!(matches!(
+            result,
+            Err(AdapterExecutionError::ReconciliationRequired { .. })
+        ));
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
     #[tokio::test]
     async fn ambiguous_write_hands_off_even_when_retry_ceiling_is_one() {
-        let (runtime, _) = runtime_with("adapters/keel-persistence-postgres/adapter.toml", |manifest| {
-            let resilience = manifest.resilience.as_mut().unwrap();
-            resilience.max_attempts = 1;
-            resilience.retry_budget_per_minute = 0;
-            resilience.total_retry_budget_ms = 0;
-            let write = manifest.operations.get_mut("write").unwrap();
-            write.idempotency = crate::contract::IdempotencyGuarantee::CallerKey;
-            write.cancellation = CancellationGuarantee::UnknownAfterSubmit;
-            write.retry_safety = RetrySafety::ReconcileAfterAmbiguous;
-            write.failure_modes.push(crate::contract::FailureMode::UnknownOutcome);
-        });
+        let (runtime, _) = runtime_with(
+            "adapters/keel-persistence-postgres/adapter.toml",
+            |manifest| {
+                let resilience = manifest.resilience.as_mut().unwrap();
+                resilience.max_attempts = 1;
+                resilience.retry_budget_per_minute = 0;
+                resilience.total_retry_budget_ms = 0;
+                let write = manifest.operations.get_mut("write").unwrap();
+                write.idempotency = crate::contract::IdempotencyGuarantee::CallerKey;
+                write.cancellation = CancellationGuarantee::UnknownAfterSubmit;
+                write.retry_safety = RetrySafety::ReconcileAfterAmbiguous;
+                write
+                    .failure_modes
+                    .push(crate::contract::FailureMode::UnknownOutcome);
+            },
+        );
         ready(&runtime).await;
         let calls = Arc::new(AtomicUsize::new(0));
         let seen = Arc::clone(&calls);
-        let result = runtime.execute("write", Some("receipt-final-attempt"), Instant::now() + Duration::from_secs(2), move |_| {
-            seen.fetch_add(1, Ordering::SeqCst);
-            async { Err(OperationFailure::new(AppError::timeout(), false, true, true)) }
-        }).await;
-        assert!(matches!(result, Err(AdapterExecutionError::ReconciliationRequired { .. })));
+        let result = runtime
+            .execute(
+                "write",
+                Some("receipt-final-attempt"),
+                Instant::now() + Duration::from_secs(2),
+                move |_| {
+                    seen.fetch_add(1, Ordering::SeqCst);
+                    async {
+                        Err::<(), _>(OperationFailure::new(
+                            AppError::timeout(),
+                            false,
+                            true,
+                            true,
+                        ))
+                    }
+                },
+            )
+            .await;
+        assert!(matches!(
+            result,
+            Err(AdapterExecutionError::ReconciliationRequired { .. })
+        ));
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
@@ -883,14 +1196,27 @@ mod tests {
         let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
         ready(&runtime).await;
         let calls = AtomicUsize::new(0);
-        let result = runtime.execute("read", None, Instant::now() + Duration::from_millis(10), |_| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            async {
-                tokio::time::sleep(Duration::from_millis(50)).await;
-                Ok::<_, OperationFailure>(())
-            }
-        }).await;
-        assert!(matches!(result, Err(AdapterExecutionError::RetryDenied { reason: RetryDenial::AmbiguousOutcome, .. })));
+        let result = runtime
+            .execute(
+                "read",
+                None,
+                Instant::now() + Duration::from_millis(10),
+                |_| {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    async {
+                        tokio::time::sleep(Duration::from_millis(50)).await;
+                        Ok::<_, OperationFailure>(())
+                    }
+                },
+            )
+            .await;
+        assert!(matches!(
+            result,
+            Err(AdapterExecutionError::RetryDenied {
+                reason: RetryDenial::AmbiguousOutcome,
+                ..
+            })
+        ));
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
@@ -904,20 +1230,22 @@ mod tests {
         let operation = tokio::spawn(async move {
             let mut finish_rx = Some(finish_rx);
             let mut started_tx = Some(started_tx);
-            operation_runtime.execute(
-                "read",
-                None,
-                Instant::now() + Duration::from_secs(3),
-                move |_| {
-                    let finish = finish_rx.take().expect("single-attempt test closure");
-                    let started = started_tx.take().map(|sender| sender.send(()));
-                    async move {
-                        let _ = started;
-                        let _ = finish.await;
-                        Ok::<_, OperationFailure>(())
-                    }
-                },
-            ).await
+            operation_runtime
+                .execute(
+                    "read",
+                    None,
+                    Instant::now() + Duration::from_secs(3),
+                    move |_| {
+                        let finish = finish_rx.take().expect("single-attempt test closure");
+                        let started = started_tx.take().map(|sender| sender.send(()));
+                        async move {
+                            let _ = started;
+                            let _ = finish.await;
+                            Ok::<_, OperationFailure>(())
+                        }
+                    },
+                )
+                .await
         });
         started_rx.await.unwrap();
 
@@ -927,20 +1255,34 @@ mod tests {
             while runtime.admission.is_accepting() {
                 tokio::task::yield_now().await;
             }
-        }).await.expect("drain must close admission before waiting");
+        })
+        .await
+        .expect("drain must close admission before waiting");
 
-        let rejected = runtime.execute(
-            "read", None, Instant::now() + Duration::from_secs(1), |_| async {
-                Ok::<_, OperationFailure>(())
-            },
-        ).await;
-        assert!(matches!(rejected, Err(AdapterExecutionError::AdmissionClosed)));
-        assert!(!drain.is_finished(), "drain must wait for the accepted operation lease");
+        let rejected = runtime
+            .execute(
+                "read",
+                None,
+                Instant::now() + Duration::from_secs(1),
+                |_| async { Ok::<_, OperationFailure>(()) },
+            )
+            .await;
+        assert!(matches!(
+            rejected,
+            Err(AdapterExecutionError::AdmissionClosed)
+        ));
+        assert!(
+            !drain.is_finished(),
+            "drain must wait for the accepted operation lease"
+        );
 
         finish_tx.send(()).unwrap();
         operation.await.unwrap().unwrap();
         let report = drain.await.unwrap().unwrap();
-        assert_eq!(report.in_flight_at_start, 0, "provider drain begins only after runtime operations finish");
+        assert_eq!(
+            report.in_flight_at_start, 0,
+            "provider drain begins only after runtime operations finish"
+        );
         assert_eq!(runtime.state(), AdapterState::Drained);
         assert_eq!(runtime.admission.in_flight(), 0);
     }
@@ -955,20 +1297,22 @@ mod tests {
         let operation = tokio::spawn(async move {
             let mut finish_rx = Some(finish_rx);
             let mut started_tx = Some(started_tx);
-            operation_runtime.execute(
-                "read",
-                None,
-                Instant::now() + Duration::from_secs(3),
-                move |_| {
-                    let finish = finish_rx.take().expect("single-attempt test closure");
-                    let started = started_tx.take().map(|sender| sender.send(()));
-                    async move {
-                        let _ = started;
-                        let _ = finish.await;
-                        Ok::<_, OperationFailure>(())
-                    }
-                },
-            ).await
+            operation_runtime
+                .execute(
+                    "read",
+                    None,
+                    Instant::now() + Duration::from_secs(3),
+                    move |_| {
+                        let finish = finish_rx.take().expect("single-attempt test closure");
+                        let started = started_tx.take().map(|sender| sender.send(()));
+                        async move {
+                            let _ = started;
+                            let _ = finish.await;
+                            Ok::<_, OperationFailure>(())
+                        }
+                    },
+                )
+                .await
         });
         started_rx.await.unwrap();
 
@@ -978,8 +1322,13 @@ mod tests {
             while runtime.admission.is_accepting() {
                 tokio::task::yield_now().await;
             }
-        }).await.expect("close must close admission before waiting");
-        assert!(!close.is_finished(), "close must not close provider resources while work is active");
+        })
+        .await
+        .expect("close must close admission before waiting");
+        assert!(
+            !close.is_finished(),
+            "close must not close provider resources while work is active"
+        );
 
         finish_tx.send(()).unwrap();
         operation.await.unwrap().unwrap();
@@ -1003,7 +1352,8 @@ mod tests {
         assert!(!format!("{execution_error}").contains(canary));
         assert!(format!("{execution_error}").contains("requires outcome reconciliation"));
 
-        let unknown_operation = AdapterExecutionError::UnknownOperation(format!("operation-{canary}"));
+        let unknown_operation =
+            AdapterExecutionError::UnknownOperation(format!("operation-{canary}"));
         assert!(!format!("{unknown_operation:?}").contains(canary));
         assert!(!format!("{unknown_operation}").contains(canary));
     }

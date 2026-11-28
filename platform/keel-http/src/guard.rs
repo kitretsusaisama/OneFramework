@@ -435,9 +435,7 @@ mod tests {
         let mut headers = HeaderMap::new();
         headers.insert(
             header::COOKIE,
-            "keel_session=abc; kelson_token=pat-value"
-                .parse()
-                .unwrap(),
+            "keel_session=abc; kelson_token=pat-value".parse().unwrap(),
         );
         let resolved = guard
             .resolve(&headers, None)
@@ -500,11 +498,8 @@ mod tests {
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
         let guarded = guarded_unchecked(principal, Some(tenant), GuardStrategy::Token);
-        let guard = BearerGuard::new(
-            Arc::new(Fixed(Some(guarded.clone()))),
-            GuardStrategy::Token,
-        )
-        .with_membership(Arc::new(MockMembership(true)));
+        let guard = BearerGuard::new(Arc::new(Fixed(Some(guarded.clone()))), GuardStrategy::Token)
+            .with_membership(Arc::new(MockMembership(true)));
 
         let resolved = guard
             .resolve(&headers_with_bearer("valid-token"), None)
@@ -517,11 +512,8 @@ mod tests {
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
         let guarded = guarded_unchecked(principal, Some(tenant), GuardStrategy::Token);
-        let guard = BearerGuard::new(
-            Arc::new(Fixed(Some(guarded))),
-            GuardStrategy::Token,
-        )
-        .with_membership(Arc::new(MockMembership(false)));
+        let guard = BearerGuard::new(Arc::new(Fixed(Some(guarded))), GuardStrategy::Token)
+            .with_membership(Arc::new(MockMembership(false)));
 
         let err = guard
             .resolve(&headers_with_bearer("valid-token"), None)

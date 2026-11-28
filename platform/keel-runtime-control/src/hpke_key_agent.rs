@@ -15,18 +15,15 @@ use keel_integrity::artifact::ArtifactKey;
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
-use crate::secure_artifact::{
-    ArtifactHpkeOpenContext, ArtifactHpkeOpener, SecureArtifactError,
-};
 use crate::hpke_key_agent_server::KeyAgentOpenRequestV1;
+use crate::secure_artifact::{ArtifactHpkeOpenContext, ArtifactHpkeOpener, SecureArtifactError};
 
 const KEY_AGENT_RESPONSE_MEDIA_TYPE: &str = "application/vnd.kelson.kf23.dek";
 const KEY_AGENT_ROUTE_MEDIA_TYPE: &str = "application/json";
 const KEY_AGENT_REQUEST_SCHEMA: &str = crate::hpke_key_agent_server::KF23_KEY_AGENT_REQUEST_SCHEMA;
 /// One fixed RFC 9180 suite per KF23 profile; the service must reject all
 /// alternate or client-selected suite identifiers.
-const KF23_HPKE_SUITE_ID: &str =
-    "DHKEM(X25519,HKDF-SHA256)/HKDF-SHA256/AES-128-GCM";
+const KF23_HPKE_SUITE_ID: &str = "DHKEM(X25519,HKDF-SHA256)/HKDF-SHA256/AES-128-GCM";
 const KF23_HPKE_MODE: &str = "base";
 const KEY_AGENT_MAX_REQUEST_BYTES: usize = 32 * 1024;
 const KEY_AGENT_DEK_BYTES: usize = 32;
@@ -140,7 +137,6 @@ fn validate_endpoint(value: &str) -> Result<reqwest::Url, SecureArtifactError> {
     Ok(endpoint)
 }
 
-
 impl ArtifactHpkeOpener for MtlsArtifactHpkeOpener {
     fn open<'a>(
         &'a self,
@@ -162,17 +158,22 @@ impl ArtifactHpkeOpener for MtlsArtifactHpkeOpener {
             if context.info != crate::secure_artifact::KF23_HPKE_INFO
                 || grant.grant_id.is_empty()
                 || grant.grant_id.len() > 256
-                || !grant.grant_id.bytes().all(|byte| matches!(
-                    byte,
-                    b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.'
-                ))
+                || !grant.grant_id.bytes().all(|byte| {
+                    matches!(
+                        byte,
+                        b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.'
+                    )
+                })
                 || grant.signed_capability.as_bytes().is_empty()
                 || grant.signed_capability.as_bytes().len()
                     > crate::secure_artifact::SignedArtifactReleaseCapability::MAX_BYTES
                 || grant.issued_at_unix_seconds > now.saturating_add(5)
                 || grant.expires_at_unix_seconds <= now
                 || grant.expires_at_unix_seconds <= grant.issued_at_unix_seconds
-                || grant.expires_at_unix_seconds.saturating_sub(grant.issued_at_unix_seconds) > 300
+                || grant
+                    .expires_at_unix_seconds
+                    .saturating_sub(grant.issued_at_unix_seconds)
+                    > 300
                 || grant.challenge_id != request.challenge_id
                 || grant.host_identity_sha256 != request.host_identity_sha256
                 || grant.evidence_receipt_id != request.evidence_receipt_id
@@ -221,8 +222,8 @@ impl ArtifactHpkeOpener for MtlsArtifactHpkeOpener {
                 hpke_info_b64: BASE64_STANDARD.encode(context.info),
                 aad_b64: BASE64_STANDARD.encode(context.aad),
             };
-            let body = serde_json::to_vec(&payload)
-                .map_err(|_| SecureArtifactError::KeyAgentRejected)?;
+            let body =
+                serde_json::to_vec(&payload).map_err(|_| SecureArtifactError::KeyAgentRejected)?;
             if body.is_empty() || body.len() > KEY_AGENT_MAX_REQUEST_BYTES {
                 return Err(SecureArtifactError::KeyAgentRejected);
             }
@@ -283,8 +284,7 @@ impl ArtifactHpkeOpener for MtlsArtifactHpkeOpener {
                 return Err(SecureArtifactError::KeyAgentRejected);
             }
 
-            ArtifactKey::from_bytes(&key_bytes)
-                .map_err(|_| SecureArtifactError::KeyAgentRejected)
+            ArtifactKey::from_bytes(&key_bytes).map_err(|_| SecureArtifactError::KeyAgentRejected)
         })
     }
 }

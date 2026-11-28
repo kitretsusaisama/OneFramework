@@ -99,7 +99,9 @@ fn test_organization_and_tenant_restore_boundaries() {
         BackupPolicy::default(),
         now,
         vec![BackupComponent {
-            component_type: BackupComponentType::TenantPartition { tenant_id: tenant_a },
+            component_type: BackupComponentType::TenantPartition {
+                tenant_id: tenant_a,
+            },
             size_bytes: 1024,
             checksum_sha256: ContentDigest::of_bytes(b"tenant_a_data").to_hex(),
             path_or_uri: "s3://backups/tenant_a.bin".to_string(),
@@ -108,14 +110,9 @@ fn test_organization_and_tenant_restore_boundaries() {
     );
 
     // 1. Attempting organization restore from tenant manifest fails fail-closed
-    let org_restore_err = RecoveryPlanner::plan_organization_restore(
-        &manifest_tenant_a,
-        org_id,
-        env_id,
-        None,
-        now,
-    )
-    .unwrap_err();
+    let org_restore_err =
+        RecoveryPlanner::plan_organization_restore(&manifest_tenant_a, org_id, env_id, None, now)
+            .unwrap_err();
     assert!(matches!(
         org_restore_err,
         RecoveryError::IncompatibleRestoreScope { .. }
@@ -193,12 +190,9 @@ fn test_point_in_time_recovery_drill_execution() {
         touched_tenant: Some(other_tenant),
     }];
 
-    let err = PointInTimeRecoveryDrill::execute_drill(
-        plan_contaminated,
-        &manifest,
-        &contaminated_data,
-    )
-    .unwrap_err();
+    let err =
+        PointInTimeRecoveryDrill::execute_drill(plan_contaminated, &manifest, &contaminated_data)
+            .unwrap_err();
     assert!(matches!(
         err,
         RecoveryError::CrossTenantContamination { .. }
@@ -331,11 +325,7 @@ async fn test_policy_exception_registry_governance_and_expiry() {
         granted_at: now,
         expires_at: now + Duration::from_secs(3600),
     };
-    registry
-        .write()
-        .await
-        .register_exception(valid_ex)
-        .unwrap();
+    registry.write().await.register_exception(valid_ex).unwrap();
 
     let engine = PolicyEngine::new(policy, registry.clone());
     let detected = vec![(
@@ -358,5 +348,7 @@ async fn test_policy_exception_registry_governance_and_expiry() {
         .unwrap();
     assert!(!res_future.is_compliant);
     assert_eq!(res_future.violations.len(), 1);
-    assert!(res_future.violations[0].message.contains("Expired exception"));
+    assert!(res_future.violations[0]
+        .message
+        .contains("Expired exception"));
 }

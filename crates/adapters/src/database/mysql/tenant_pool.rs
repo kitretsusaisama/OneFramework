@@ -55,7 +55,9 @@ impl MySqlTenantPoolRegistry {
         }
         let uuid = tenant_id.to_string().replace('-', "").to_ascii_lowercase();
         if uuid.len() != 32 || !uuid.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(AppError::validation("tenant id did not canonicalize to a UUID"));
+            return Err(AppError::validation(
+                "tenant id did not canonicalize to a UUID",
+            ));
         }
         let name = format!("kelson_t_{uuid}");
         Ok((name.clone(), name))
@@ -130,19 +132,26 @@ impl MySqlTenantPoolRegistry {
             ));
         }
         let binding: Option<(
-            String, String, String, String, String, Option<String>, String, String,
+            String,
+            String,
+            String,
+            String,
+            String,
+            Option<String>,
+            String,
+            String,
         )> = sqlx::query_as(
-                "SELECT b.schema_name, b.principal_name, b.account_host, \
+            "SELECT b.schema_name, b.principal_name, b.account_host, \
                  b.credential_secret_provider, b.credential_secret_name, b.schema_version, \
                  b.binding_state, l.state \
                  FROM tenant_db_bindings b \
                  JOIN tenant_lifecycle_records l ON l.tenant_id = b.tenant_id \
                  WHERE b.tenant_id = ?",
-            )
-            .bind(*tenant_id.as_uuid())
-            .fetch_optional(control_pool)
-            .await
-            .map_err(|_| AppError::persistence("failed to read tenant database binding"))?;
+        )
+        .bind(*tenant_id.as_uuid())
+        .fetch_optional(control_pool)
+        .await
+        .map_err(|_| AppError::persistence("failed to read tenant database binding"))?;
         let (
             schema,
             principal,
@@ -152,7 +161,8 @@ impl MySqlTenantPoolRegistry {
             schema_version,
             state,
             lifecycle_state,
-        ) = binding.ok_or_else(|| AppError::not_found("tenant database binding or lifecycle record"))?;
+        ) = binding
+            .ok_or_else(|| AppError::not_found("tenant database binding or lifecycle record"))?;
         let (expected_schema, expected_principal) = Self::binding_names(tenant_id)?;
         if schema != expected_schema || principal != expected_principal {
             return Err(AppError::denied(
@@ -177,10 +187,16 @@ impl MySqlTenantPoolRegistry {
         let secret_ref = SecretRef::new(provider_id, secret_name).with_tenant(tenant_id);
         let password = secrets.fetch(&secret_ref).map_err(AppError::from)?;
         if password.is_empty() {
-            return Err(AppError::denied("tenant database credential secret is empty"));
+            return Err(AppError::denied(
+                "tenant database credential secret is empty",
+            ));
         }
         let options = MySqlConnectOptions::from_str(control_database_url)
-            .map_err(|_| AppError::validation("control database URL cannot be used for tenant pool derivation"))?
+            .map_err(|_| {
+                AppError::validation(
+                    "control database URL cannot be used for tenant pool derivation",
+                )
+            })?
             .username(&principal)
             .password(password.expose())
             .database(&schema)
@@ -233,7 +249,8 @@ impl MySqlTenantPoolRegistry {
                     }
                     if !connection_grants_are_tenant_scoped(conn, &schema).await? {
                         return Err(sqlx::Error::Protocol(
-                            "new MySQL tenant connection has an out-of-schema or elevated grant".into(),
+                            "new MySQL tenant connection has an out-of-schema or elevated grant"
+                                .into(),
                         ));
                     }
                     if !tenant_binding_is_active(&control_pool, after_tenant_id).await? {
@@ -250,7 +267,8 @@ impl MySqlTenantPoolRegistry {
                 let principal = before_principal.clone();
                 let host = before_host.clone();
                 Box::pin(async move {
-                    let identity_ok = connection_identity_matches(conn, &schema, &principal, &host).await?;
+                    let identity_ok =
+                        connection_identity_matches(conn, &schema, &principal, &host).await?;
                     if !identity_ok {
                         return Ok(false);
                     }
@@ -264,13 +282,15 @@ impl MySqlTenantPoolRegistry {
             .await
             .map_err(|_| AppError::persistence("failed to connect tenant database pool"))?;
 
-        let schema_digest = super::tenant_migrations::assert_current(&pool, migration_root, tenant_id).await?;
+        let schema_digest =
+            super::tenant_migrations::assert_current(&pool, migration_root, tenant_id).await?;
         if schema_digest != schema_version.as_deref().unwrap_or_default() {
             return Err(AppError::conflict(
                 "tenant schema does not match the recorded ready isolated migration digest",
             ));
         }
-        self.register(control_pool, tenant_id, pool, &account_host).await
+        self.register(control_pool, tenant_id, pool, &account_host)
+            .await
     }
 
     /// Resolve a tenant-bound data-plane capability from verified execution
@@ -306,11 +326,13 @@ impl MySqlTenantPoolRegistry {
         // Re-check after all remote database checks. A request whose attestation
         // expired while resolution was in flight must not receive a capability.
         execution.ensure_verified_tenant_is(tenant_id)?;
-        Ok(super::tenant_store::MySqlTenantPoolHandle::from_verified_pool(
-            execution,
-            tenant_id,
-            binding.pool,
-        ))
+        Ok(
+            super::tenant_store::MySqlTenantPoolHandle::from_verified_pool(
+                execution,
+                tenant_id,
+                binding.pool,
+            ),
+        )
     }
 
     /// Acquire a connection only from the authenticated execution tenant's
@@ -365,15 +387,21 @@ impl MySqlTenantPoolRegistry {
         control_pool: &MySqlPool,
         tenant_id: TenantId,
     ) -> Result<bool, AppError> {
-        let state: Option<String> = sqlx::query_scalar(
-            "SELECT state FROM tenant_lifecycle_records WHERE tenant_id = ?",
-        )
-        .bind(*tenant_id.as_uuid())
-        .fetch_optional(control_pool)
-        .await
-        .map_err(|_| AppError::persistence("failed to inspect tenant lifecycle before MySQL pool drain"))?;
+        let state: Option<String> =
+            sqlx::query_scalar("SELECT state FROM tenant_lifecycle_records WHERE tenant_id = ?")
+                .bind(*tenant_id.as_uuid())
+                .fetch_optional(control_pool)
+                .await
+                .map_err(|_| {
+                    AppError::persistence(
+                        "failed to inspect tenant lifecycle before MySQL pool drain",
+                    )
+                })?;
         let state = state.ok_or_else(|| AppError::not_found("tenant lifecycle record"))?;
-        if !matches!(state.as_str(), "migrating" | "suspended" | "quarantined" | "deleting" | "deleted" | "terminated") {
+        if !matches!(
+            state.as_str(),
+            "migrating" | "suspended" | "quarantined" | "deleting" | "deleted" | "terminated"
+        ) {
             return Err(AppError::conflict(
                 "MySQL tenant pool drain requires a durable Migrating/Suspended/Quarantined/Deleting/Deleted/Terminated lifecycle state",
             ));
@@ -424,20 +452,22 @@ impl MySqlTenantSchemaCoordinator {
         tenant_schema_pool: &MySqlPool,
         tenant_id: TenantId,
     ) -> Result<(), AppError> {
-        let authoritative: Option<(String, String, String, String)> = sqlx::query_as(
-            "SELECT slug, name, status, plan FROM tenants WHERE id = ?",
-        )
-        .bind(*tenant_id.as_uuid())
-        .fetch_optional(&self.control_pool)
-        .await
-        .map_err(|_| AppError::persistence("failed to read authoritative tenant anchor from control plane"))?;
-        let (slug, name, status, plan) = authoritative
-            .ok_or_else(|| AppError::not_found("control-plane tenant anchor"))?;
+        let authoritative: Option<(String, String, String, String)> =
+            sqlx::query_as("SELECT slug, name, status, plan FROM tenants WHERE id = ?")
+                .bind(*tenant_id.as_uuid())
+                .fetch_optional(&self.control_pool)
+                .await
+                .map_err(|_| {
+                    AppError::persistence(
+                        "failed to read authoritative tenant anchor from control plane",
+                    )
+                })?;
+        let (slug, name, status, plan) =
+            authoritative.ok_or_else(|| AppError::not_found("control-plane tenant anchor"))?;
 
-        let mut tx = tenant_schema_pool
-            .begin()
-            .await
-            .map_err(|_| AppError::persistence("failed to begin local tenant anchor transaction"))?;
+        let mut tx = tenant_schema_pool.begin().await.map_err(|_| {
+            AppError::persistence("failed to begin local tenant anchor transaction")
+        })?;
         sqlx::query(
             "INSERT IGNORE INTO tenants (id, slug, name, status, plan) VALUES (?, ?, ?, ?, ?)",
         )
@@ -450,13 +480,12 @@ impl MySqlTenantSchemaCoordinator {
         .await
         .map_err(|_| AppError::persistence("failed to provision local tenant anchor"))?;
 
-        let local: Option<(String, String, String, String)> = sqlx::query_as(
-            "SELECT slug, name, status, plan FROM tenants WHERE id = ? FOR UPDATE",
-        )
-        .bind(*tenant_id.as_uuid())
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(|_| AppError::persistence("failed to verify local tenant anchor"))?;
+        let local: Option<(String, String, String, String)> =
+            sqlx::query_as("SELECT slug, name, status, plan FROM tenants WHERE id = ? FOR UPDATE")
+                .bind(*tenant_id.as_uuid())
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|_| AppError::persistence("failed to verify local tenant anchor"))?;
         if local.as_ref() != Some(&(slug, name, status, plan)) {
             return Err(AppError::conflict(
                 "tenant-local anchor is absent or differs from authoritative control-plane metadata",
@@ -493,9 +522,9 @@ impl MySqlTenantSchemaCoordinator {
         if operation_key.is_empty()
             || operation_key.len() > 128
             || !operation_key.is_ascii()
-            || !operation_key
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-'))
+            || !operation_key.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-')
+            })
         {
             return Err(AppError::validation(
                 "tenant schema migration operation key must be 1..128 ASCII identifier characters",
@@ -503,7 +532,15 @@ impl MySqlTenantSchemaCoordinator {
         }
 
         let binding: Option<(
-            String, String, String, String, String, String, String, i64, String,
+            String,
+            String,
+            String,
+            String,
+            String,
+            String,
+            String,
+            i64,
+            String,
         )> = sqlx::query_as(
             "SELECT b.schema_name, b.principal_name, b.account_host, \
              b.migration_principal_name, b.migration_secret_provider, b.migration_secret_name, \
@@ -526,9 +563,11 @@ impl MySqlTenantSchemaCoordinator {
             binding_state,
             binding_revision,
             lifecycle_state,
-        ) = binding.ok_or_else(|| AppError::not_found("tenant database binding or lifecycle record"))?;
+        ) = binding
+            .ok_or_else(|| AppError::not_found("tenant database binding or lifecycle record"))?;
 
-        let (expected_schema, expected_app_principal) = MySqlTenantPoolRegistry::binding_names(tenant_id)?;
+        let (expected_schema, expected_app_principal) =
+            MySqlTenantPoolRegistry::binding_names(tenant_id)?;
         let expected_migration_principal = format!(
             "kelson_m_{}",
             tenant_id.to_string().replace('-', "").to_ascii_lowercase()
@@ -555,14 +594,12 @@ impl MySqlTenantSchemaCoordinator {
         .bind(operation_key)
         .fetch_optional(&self.control_pool)
         .await
-        .map_err(|_| AppError::persistence("failed to inspect prior tenant DB migration receipt"))?;
+        .map_err(|_| {
+            AppError::persistence("failed to inspect prior tenant DB migration receipt")
+        })?;
         if let Some((prior_actor, prior_hash, prior_version)) = prior_receipt {
-            let expected_hash = tenant_binding_request_hash(
-                tenant_id,
-                actor,
-                operation_key,
-                &prior_version,
-            );
+            let expected_hash =
+                tenant_binding_request_hash(tenant_id, actor, operation_key, &prior_version);
             if prior_actor.as_slice() != actor.as_uuid().as_bytes()
                 || prior_hash.as_slice() != expected_hash.as_slice()
             {
@@ -589,7 +626,9 @@ impl MySqlTenantSchemaCoordinator {
         let secret_ref = SecretRef::new(secret_provider, secret_name).with_tenant(tenant_id);
         let password = secrets.fetch(&secret_ref).map_err(AppError::from)?;
         if password.is_empty() {
-            return Err(AppError::denied("tenant migration credential secret is empty"));
+            return Err(AppError::denied(
+                "tenant migration credential secret is empty",
+            ));
         }
         let options = MySqlConnectOptions::from_str(control_database_url)
             .map_err(|_| AppError::validation("control database URL cannot be used for tenant migration connection derivation"))?
@@ -661,17 +700,11 @@ impl MySqlTenantSchemaCoordinator {
         .await;
         migration_pool.close().await;
         let schema_version = migration_result?;
-        let request_hash = tenant_binding_request_hash(
-            tenant_id,
-            actor,
-            operation_key,
-            &schema_version,
-        );
-        let mut tx = self
-            .control_pool
-            .begin()
-            .await
-            .map_err(|_| AppError::persistence("failed to begin tenant binding readiness transaction"))?;
+        let request_hash =
+            tenant_binding_request_hash(tenant_id, actor, operation_key, &schema_version);
+        let mut tx = self.control_pool.begin().await.map_err(|_| {
+            AppError::persistence("failed to begin tenant binding readiness transaction")
+        })?;
         let locked: Option<(String, i64, String)> = sqlx::query_as(
             "SELECT b.binding_state, b.binding_revision, l.state \
              FROM tenant_db_bindings b \
@@ -682,8 +715,8 @@ impl MySqlTenantSchemaCoordinator {
         .fetch_optional(&mut *tx)
         .await
         .map_err(|_| AppError::persistence("failed to lock tenant binding readiness state"))?;
-        let (locked_binding_state, locked_revision, locked_lifecycle_state) =
-            locked.ok_or_else(|| AppError::not_found("tenant database binding or lifecycle record"))?;
+        let (locked_binding_state, locked_revision, locked_lifecycle_state) = locked
+            .ok_or_else(|| AppError::not_found("tenant database binding or lifecycle record"))?;
 
         let prior: Option<(Vec<u8>, String)> = sqlx::query_as(
             "SELECT request_hash, schema_version FROM tenant_db_binding_events \
@@ -693,22 +726,24 @@ impl MySqlTenantSchemaCoordinator {
         .bind(operation_key)
         .fetch_optional(&mut *tx)
         .await
-        .map_err(|_| AppError::persistence("failed to inspect tenant binding idempotency receipt"))?;
+        .map_err(|_| {
+            AppError::persistence("failed to inspect tenant binding idempotency receipt")
+        })?;
         if let Some((prior_hash, prior_version)) = prior {
             if prior_hash.as_slice() != request_hash.as_slice() || prior_version != schema_version {
                 return Err(AppError::conflict(
                     "tenant database migration operation key was reused with a different payload",
                 ));
             }
-            tx.commit()
-                .await
-                .map_err(|_| AppError::persistence("failed to close tenant binding idempotency replay"))?;
+            tx.commit().await.map_err(|_| {
+                AppError::persistence("failed to close tenant binding idempotency replay")
+            })?;
             return Ok(schema_version);
         }
 
-        let state_still_valid =
-            (locked_binding_state == "provisioning" && locked_lifecycle_state == "provisioning")
-                || (locked_binding_state == "ready" && locked_lifecycle_state == "migrating");
+        let state_still_valid = (locked_binding_state == "provisioning"
+            && locked_lifecycle_state == "provisioning")
+            || (locked_binding_state == "ready" && locked_lifecycle_state == "migrating");
         if !state_still_valid || locked_revision != binding_revision {
             return Err(AppError::conflict(
                 "tenant lifecycle or database binding changed while schema migration was running",
@@ -728,7 +763,9 @@ impl MySqlTenantSchemaCoordinator {
         let previous_hash = match (binding_revision, previous_head) {
             (0, None) => None,
             (expected_revision, Some((head_revision, hash)))
-                if expected_revision > 0 && head_revision == expected_revision && hash.len() == 32 =>
+                if expected_revision > 0
+                    && head_revision == expected_revision
+                    && hash.len() == 32 =>
             {
                 Some(hash)
             }
@@ -761,7 +798,9 @@ impl MySqlTenantSchemaCoordinator {
         .await
         .map_err(|_| AppError::persistence("failed to advance tenant DB binding readiness"))?;
         if changed.rows_affected() != 1 {
-            return Err(AppError::conflict("tenant DB binding revision changed during readiness commit"));
+            return Err(AppError::conflict(
+                "tenant DB binding revision changed during readiness commit",
+            ));
         }
         let event_id = uuid::Uuid::now_v7();
         sqlx::query(
@@ -831,7 +870,9 @@ async fn verify_effective_migration_grants(
         .await
         .map_err(|_| AppError::persistence("MySQL tenant migration grant inspection failed"))?;
     if grants.is_empty() {
-        return Err(AppError::denied("tenant migration account returned no effective grants"));
+        return Err(AppError::denied(
+            "tenant migration account returned no effective grants",
+        ));
     }
     for grant in &grants {
         if !grant_is_migration_scoped(grant, expected_schema) {
@@ -849,7 +890,10 @@ fn grant_is_migration_scoped(grant: &str, expected_schema: &str) -> bool {
     if upper.contains("WITH GRANT OPTION") {
         return false;
     }
-    let Some((privileges, remainder)) = upper.strip_prefix("GRANT ").and_then(|value| value.split_once(" ON ")) else {
+    let Some((privileges, remainder)) = upper
+        .strip_prefix("GRANT ")
+        .and_then(|value| value.split_once(" ON "))
+    else {
         return false;
     };
     let Some((target, _account)) = remainder.split_once(" TO ") else {
@@ -865,13 +909,28 @@ fn grant_is_migration_scoped(grant: &str, expected_schema: &str) -> bool {
         return false;
     }
     let allowed: std::collections::BTreeSet<&str> = [
-        "SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "ALTER", "DROP", "INDEX",
-        "REFERENCES", "CREATE TEMPORARY TABLES", "LOCK TABLES", "CREATE VIEW", "SHOW VIEW",
-        "TRIGGER", "EXECUTE",
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "CREATE",
+        "ALTER",
+        "DROP",
+        "INDEX",
+        "REFERENCES",
+        "CREATE TEMPORARY TABLES",
+        "LOCK TABLES",
+        "CREATE VIEW",
+        "SHOW VIEW",
+        "TRIGGER",
+        "EXECUTE",
     ]
     .into_iter()
     .collect();
-    !privilege_set.is_empty() && privilege_set.iter().all(|privilege| allowed.contains(privilege))
+    !privilege_set.is_empty()
+        && privilege_set
+            .iter()
+            .all(|privilege| allowed.contains(privilege))
 }
 
 async fn ensure_binding_active(
@@ -893,7 +952,9 @@ async fn ensure_binding_active(
         Some(_) => Err(AppError::denied(
             "tenant database binding or lifecycle state does not permit execution",
         )),
-        None => Err(AppError::not_found("tenant database binding or lifecycle record")),
+        None => Err(AppError::not_found(
+            "tenant database binding or lifecycle record",
+        )),
     }
 }
 
@@ -962,12 +1023,11 @@ async fn verify_connection_binding(
     expected_principal: &str,
     expected_account_host: &str,
 ) -> Result<(), AppError> {
-    let (schema, principal): (Option<String>, String) = sqlx::query_as(
-        "SELECT DATABASE(), CURRENT_USER()",
-    )
-    .fetch_one(pool)
-    .await
-    .map_err(|e| AppError::persistence(format!("MySQL tenant identity probe: {e}")))?;
+    let (schema, principal): (Option<String>, String) =
+        sqlx::query_as("SELECT DATABASE(), CURRENT_USER()")
+            .fetch_one(pool)
+            .await
+            .map_err(|e| AppError::persistence(format!("MySQL tenant identity probe: {e}")))?;
     verify_identity(
         schema.as_deref(),
         &principal,
@@ -983,12 +1043,13 @@ async fn verify_connection_binding_on_connection(
     expected_principal: &str,
     expected_account_host: &str,
 ) -> Result<(), AppError> {
-    let (schema, principal): (Option<String>, String) = sqlx::query_as(
-        "SELECT DATABASE(), CURRENT_USER()",
-    )
-    .fetch_one(&mut **conn)
-    .await
-    .map_err(|e| AppError::persistence(format!("MySQL tenant checkout identity probe: {e}")))?;
+    let (schema, principal): (Option<String>, String) =
+        sqlx::query_as("SELECT DATABASE(), CURRENT_USER()")
+            .fetch_one(&mut **conn)
+            .await
+            .map_err(|e| {
+                AppError::persistence(format!("MySQL tenant checkout identity probe: {e}"))
+            })?;
     verify_identity(
         schema.as_deref(),
         &principal,
@@ -1006,7 +1067,9 @@ fn verify_identity(
     expected_account_host: &str,
 ) -> Result<(), AppError> {
     let Some((matched_user, matched_host)) = principal.split_once('@') else {
-        return Err(AppError::denied("MySQL CURRENT_USER() returned an invalid account identity"));
+        return Err(AppError::denied(
+            "MySQL CURRENT_USER() returned an invalid account identity",
+        ));
     };
     // CURRENT_USER() reports the account row actually selected by MySQL.
     // Retain and validate the host component: stripping it would allow a
@@ -1048,7 +1111,9 @@ async fn verify_effective_grants(pool: &MySqlPool, expected_schema: &str) -> Res
         .await
         .map_err(|e| AppError::persistence(format!("MySQL tenant grant inspection: {e}")))?;
     if grants.is_empty() {
-        return Err(AppError::denied("MySQL tenant account returned no effective grants"));
+        return Err(AppError::denied(
+            "MySQL tenant account returned no effective grants",
+        ));
     }
     for grant in &grants {
         if !grant_is_tenant_scoped(grant, expected_schema) {
@@ -1067,7 +1132,10 @@ fn grant_is_tenant_scoped(grant: &str, expected_schema: &str) -> bool {
         return false;
     }
 
-    let Some((privileges, remainder)) = upper.strip_prefix("GRANT ").and_then(|value| value.split_once(" ON ")) else {
+    let Some((privileges, remainder)) = upper
+        .strip_prefix("GRANT ")
+        .and_then(|value| value.split_once(" ON "))
+    else {
         // Role grants and global administrative grants are never accepted.
         return false;
     };
@@ -1075,10 +1143,8 @@ fn grant_is_tenant_scoped(grant: &str, expected_schema: &str) -> bool {
         return false;
     };
 
-    let privilege_set: std::collections::BTreeSet<&str> = privileges
-        .split(',')
-        .map(str::trim)
-        .collect();
+    let privilege_set: std::collections::BTreeSet<&str> =
+        privileges.split(',').map(str::trim).collect();
     if target == "*.*" {
         // MySQL represents a password-only account with a global USAGE grant.
         // It is safe only when it is the sole, unprivileged global grant.
@@ -1090,17 +1156,29 @@ fn grant_is_tenant_scoped(grant: &str, expected_schema: &str) -> bool {
         return false;
     }
     let allowed: std::collections::BTreeSet<&str> = [
-        "SELECT", "INSERT", "UPDATE", "DELETE", "EXECUTE", "SHOW VIEW",
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "EXECUTE",
+        "SHOW VIEW",
     ]
     .into_iter()
     .collect();
-    !privilege_set.is_empty() && privilege_set.iter().all(|privilege| allowed.contains(privilege))
+    !privilege_set.is_empty()
+        && privilege_set
+            .iter()
+            .all(|privilege| allowed.contains(privilege))
 }
 
 fn redact_grant_identity(grant: &str) -> String {
     // Grant text includes the account name/host. It does not include passwords,
     // but keep logs low-sensitivity and bounded by omitting the TO identity.
-    grant.split(" TO ").next().unwrap_or("unparseable grant").to_string()
+    grant
+        .split(" TO ")
+        .next()
+        .unwrap_or("unparseable grant")
+        .to_string()
 }
 
 #[cfg(test)]
@@ -1118,17 +1196,38 @@ mod tests {
 
     #[test]
     fn wildcard_or_cross_schema_grants_are_rejected() {
-        assert!(grant_is_tenant_scoped("GRANT USAGE ON *.* TO `u`@`h`", "kelson_t_a"));
+        assert!(grant_is_tenant_scoped(
+            "GRANT USAGE ON *.* TO `u`@`h`",
+            "kelson_t_a"
+        ));
         assert!(grant_is_tenant_scoped(
             "GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW ON `kelson_t_a`.* TO `u`@`h`",
             "kelson_t_a"
         ));
-        assert!(!grant_is_tenant_scoped("GRANT ALL PRIVILEGES ON `kelson_t_a`.* TO `u`@`h`", "kelson_t_a"));
-        assert!(!grant_is_tenant_scoped("GRANT SELECT ON *.* TO `u`@`h`", "kelson_t_a"));
-        assert!(!grant_is_tenant_scoped("GRANT SELECT ON `kelson_t_b`.* TO `u`@`h`", "kelson_t_a"));
-        assert!(!grant_is_tenant_scoped("GRANT `admin`@`%` TO `u`@`h`", "kelson_t_a"));
-        assert!(!grant_is_tenant_scoped("GRANT USAGE ON *.* TO `u`@`h` WITH GRANT OPTION", "kelson_t_a"));
-        assert!(!grant_is_tenant_scoped("GRANT CREATE ON `kelson_t_a`.* TO `u`@`h`", "kelson_t_a"));
+        assert!(!grant_is_tenant_scoped(
+            "GRANT ALL PRIVILEGES ON `kelson_t_a`.* TO `u`@`h`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_tenant_scoped(
+            "GRANT SELECT ON *.* TO `u`@`h`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_tenant_scoped(
+            "GRANT SELECT ON `kelson_t_b`.* TO `u`@`h`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_tenant_scoped(
+            "GRANT `admin`@`%` TO `u`@`h`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_tenant_scoped(
+            "GRANT USAGE ON *.* TO `u`@`h` WITH GRANT OPTION",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_tenant_scoped(
+            "GRANT CREATE ON `kelson_t_a`.* TO `u`@`h`",
+            "kelson_t_a"
+        ));
     }
 
     #[test]
@@ -1137,20 +1236,74 @@ mod tests {
             "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER, EXECUTE ON `kelson_t_a`.* TO `kelson_m_a`@`10.0.0.12`",
             "kelson_t_a"
         ));
-        assert!(grant_is_migration_scoped("GRANT USAGE ON *.* TO `kelson_m_a`@`10.0.0.12`", "kelson_t_a"));
-        assert!(!grant_is_migration_scoped("GRANT CREATE ON *.* TO `kelson_m_a`@`10.0.0.12`", "kelson_t_a"));
-        assert!(!grant_is_migration_scoped("GRANT ALL PRIVILEGES ON `kelson_t_a`.* TO `kelson_m_a`@`10.0.0.12`", "kelson_t_a"));
-        assert!(!grant_is_migration_scoped("GRANT CREATE ON `kelson_t_b`.* TO `kelson_m_a`@`10.0.0.12`", "kelson_t_a"));
+        assert!(grant_is_migration_scoped(
+            "GRANT USAGE ON *.* TO `kelson_m_a`@`10.0.0.12`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_migration_scoped(
+            "GRANT CREATE ON *.* TO `kelson_m_a`@`10.0.0.12`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_migration_scoped(
+            "GRANT ALL PRIVILEGES ON `kelson_t_a`.* TO `kelson_m_a`@`10.0.0.12`",
+            "kelson_t_a"
+        ));
+        assert!(!grant_is_migration_scoped(
+            "GRANT CREATE ON `kelson_t_b`.* TO `kelson_m_a`@`10.0.0.12`",
+            "kelson_t_a"
+        ));
     }
 
     #[test]
     fn connection_identity_requires_both_schema_and_principal() {
-        assert!(verify_identity(Some("kelson_t_a"), "kelson_t_a@10.0.0.12", "kelson_t_a", "kelson_t_a", "10.0.0.12").is_ok());
-        assert!(verify_identity(Some("kelson_t_b"), "kelson_t_a@10.0.0.12", "kelson_t_a", "kelson_t_a", "10.0.0.12").is_err());
-        assert!(verify_identity(Some("kelson_t_a"), "shared_app@10.0.0.12", "kelson_t_a", "kelson_t_a", "10.0.0.12").is_err());
-        assert!(verify_identity(Some("kelson_t_a"), "kelson_t_a@%", "kelson_t_a", "kelson_t_a", "10.0.0.12").is_err());
-        assert!(verify_identity(Some("kelson_t_a"), "kelson_t_a@10.0.0._", "kelson_t_a", "kelson_t_a", "10.0.0.12").is_err());
-        assert!(verify_identity(Some("kelson_t_a"), "kelson_t_a@10.0.0.13", "kelson_t_a", "kelson_t_a", "10.0.0.12").is_err());
+        assert!(verify_identity(
+            Some("kelson_t_a"),
+            "kelson_t_a@10.0.0.12",
+            "kelson_t_a",
+            "kelson_t_a",
+            "10.0.0.12"
+        )
+        .is_ok());
+        assert!(verify_identity(
+            Some("kelson_t_b"),
+            "kelson_t_a@10.0.0.12",
+            "kelson_t_a",
+            "kelson_t_a",
+            "10.0.0.12"
+        )
+        .is_err());
+        assert!(verify_identity(
+            Some("kelson_t_a"),
+            "shared_app@10.0.0.12",
+            "kelson_t_a",
+            "kelson_t_a",
+            "10.0.0.12"
+        )
+        .is_err());
+        assert!(verify_identity(
+            Some("kelson_t_a"),
+            "kelson_t_a@%",
+            "kelson_t_a",
+            "kelson_t_a",
+            "10.0.0.12"
+        )
+        .is_err());
+        assert!(verify_identity(
+            Some("kelson_t_a"),
+            "kelson_t_a@10.0.0._",
+            "kelson_t_a",
+            "kelson_t_a",
+            "10.0.0.12"
+        )
+        .is_err());
+        assert!(verify_identity(
+            Some("kelson_t_a"),
+            "kelson_t_a@10.0.0.13",
+            "kelson_t_a",
+            "kelson_t_a",
+            "10.0.0.12"
+        )
+        .is_err());
         assert!(validate_account_host("db.internal.example").is_ok());
         assert!(validate_account_host("10.0.0.12").is_ok());
         assert!(validate_account_host("%").is_err());

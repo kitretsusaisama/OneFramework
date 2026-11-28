@@ -110,11 +110,11 @@ async fn the_booted_runtime_answers_to_the_application_plan() {
 
     // Internal agreement: a route's module and profile match the service row
     // for the same qualified operation.
-    let services_by_qualified: std::collections::HashMap<&str, &keel_registry::PlanService> =
-        plan.services
-            .iter()
-            .map(|s| (s.qualified.as_str(), s))
-            .collect();
+    let services_by_qualified: std::collections::HashMap<&str, &keel_registry::PlanService> = plan
+        .services
+        .iter()
+        .map(|s| (s.qualified.as_str(), s))
+        .collect();
     for route in &plan.routes {
         let service = services_by_qualified
             .get(route.qualified.as_str())

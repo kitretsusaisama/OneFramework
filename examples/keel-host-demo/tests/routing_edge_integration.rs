@@ -169,8 +169,7 @@ fn fixture() -> Fixture {
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest =
-        keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
         keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
     Fixture {

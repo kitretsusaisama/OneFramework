@@ -23,7 +23,9 @@ pub mod value_objects;
 pub use binding::OrderBindingResolver;
 pub use events::{InvoiceIssued, OrderPaid, OrderPlaced};
 pub use model::{invoice_model, order_line_model, order_model};
-pub use notifications::{InvoiceIssuedNotification, OrderPaidNotification, OrderPlacedNotification};
+pub use notifications::{
+    InvoiceIssuedNotification, OrderPaidNotification, OrderPlacedNotification,
+};
 pub use order::{Order, OrderId, OrderLine, OrderStatus};
 pub use provider::ModuleProvider;
 pub use specifications::{HasLines, HighValueOrder, IsInvoiced, IsPaid};

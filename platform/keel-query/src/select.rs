@@ -2272,7 +2272,11 @@ mod tests {
         assert!(base.clone().is_single_source_read());
         assert!(!base
             .clone()
-            .join_inner(id("customers"), id("orders.customer_id"), id("customers.id"))
+            .join_inner(
+                id("customers"),
+                id("orders.customer_id"),
+                id("customers.id")
+            )
             .is_single_source_read());
         assert!(!base
             .clone()
@@ -2300,5 +2304,4 @@ mod tests {
             .unwrap();
         assert_eq!(retained.params, vec![Value::Int(25)]);
     }
-
 }

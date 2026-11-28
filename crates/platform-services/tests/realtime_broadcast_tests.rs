@@ -1,9 +1,7 @@
 //! Integration tests for Real-Time Event Fabric & WebSockets Cluster Hub (P9.1).
 
 use kernel::identity::{PrincipalId, TenantId};
-use platform_services::realtime::{
-    tenant_channel, RealtimeEvent, RealtimeHub, CHANNEL_CAPACITY,
-};
+use platform_services::realtime::{tenant_channel, RealtimeEvent, RealtimeHub, CHANNEL_CAPACITY};
 use serde_json::json;
 
 #[tokio::test]
@@ -79,18 +77,17 @@ async fn test_realtime_slow_consumer_backpressure_eviction() {
 
     // Publish more than CHANNEL_CAPACITY (256) events to overflow the slow consumer's buffer
     for i in 0..(CHANNEL_CAPACITY + 10) {
-        let event = RealtimeEvent::new(
-            &channel,
-            "metric.tick",
-            json!({"seq": i}),
-        );
+        let event = RealtimeEvent::new(&channel, "metric.tick", json!({"seq": i}));
         hub.publish(event).await.unwrap();
     }
 
     // The slow consumer detects that it lagged behind and dropped frames
     match rx_slow.recv().await {
         Err(tokio::sync::broadcast::error::RecvError::Lagged(dropped_count)) => {
-            assert!(dropped_count > 0, "Slow consumer dropped frames under backpressure");
+            assert!(
+                dropped_count > 0,
+                "Slow consumer dropped frames under backpressure"
+            );
         }
         Ok(_) => panic!("Expected lagged error due to capacity overflow"),
         Err(e) => panic!("Unexpected error: {:?}", e),
@@ -132,7 +129,9 @@ async fn test_realtime_presence_channel_membership() {
         .unwrap();
     assert_eq!(members.len(), 2);
 
-    let active_set = hub.get_presence_members(tenant_id, "consultation_room_101").await;
+    let active_set = hub
+        .get_presence_members(tenant_id, "consultation_room_101")
+        .await;
     assert!(active_set.contains(&doctor));
     assert!(active_set.contains(&patient));
 

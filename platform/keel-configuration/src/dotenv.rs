@@ -213,7 +213,11 @@ BAD LINE
             match expected {
                 Some((exp_layer, exp_val)) => {
                     assert_eq!(resolved.get("KEY"), Some(exp_val), "mask={mask:#07b}");
-                    assert_eq!(resolved.layer_of("KEY"), Some(exp_layer), "mask={mask:#07b}");
+                    assert_eq!(
+                        resolved.layer_of("KEY"),
+                        Some(exp_layer),
+                        "mask={mask:#07b}"
+                    );
                 }
                 None => assert_eq!(resolved.get("KEY"), None),
             }
@@ -238,7 +242,10 @@ BAD LINE
             Layer::Dotenv,
             [
                 ("KEEL_APP_KEY".into(), "CANARY_RAW_KEY".into()),
-                ("DATABASE_URL".into(), "postgres://user:CANARY_DB_PW@localhost/db".into()),
+                (
+                    "DATABASE_URL".into(),
+                    "postgres://user:CANARY_DB_PW@localhost/db".into(),
+                ),
                 ("APP_NAME".into(), "kelson".into()),
             ],
         );

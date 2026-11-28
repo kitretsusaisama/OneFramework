@@ -69,14 +69,22 @@ impl ZeroTrustInfrastructureSecurity {
         now_epoch_ms: u64,
     ) -> Result<String, InfrastructureError> {
         let map = self.credentials.read().unwrap();
-        let cred = map.get(agent_id).ok_or_else(|| InfrastructureError::PermissionDenied {
-            reason: format!("Agent '{}' has no registered zero-trust credentials", agent_id),
-        })?;
+        let cred = map
+            .get(agent_id)
+            .ok_or_else(|| InfrastructureError::PermissionDenied {
+                reason: format!(
+                    "Agent '{}' has no registered zero-trust credentials",
+                    agent_id
+                ),
+            })?;
 
         // 1. Revocation check (Fail-Closed)
         if cred.is_revoked {
             return Err(InfrastructureError::PermissionDenied {
-                reason: format!("Zero-trust credential for agent '{}' has been revoked", agent_id),
+                reason: format!(
+                    "Zero-trust credential for agent '{}' has been revoked",
+                    agent_id
+                ),
             });
         }
 

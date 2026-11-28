@@ -15,10 +15,10 @@ use tokio::task::JoinSet;
 use uuid::Uuid;
 
 use super::contracts::{
-    validate_lease_ttl, validate_page_size, TimerClaimCompletion, TimerStore,
-    WorkflowDeadlineExpiryRecord, WorkflowDeadlineStore, WorkflowEventType,
-    WorkflowPortError, WorkflowScope, WorkflowTimerClaim, WorkflowWakeup, WakeupReason,
-    WorkerId, MAX_EVENT_PAGE_SIZE, MAX_LEASE_TTL_MS,
+    validate_lease_ttl, validate_page_size, TimerClaimCompletion, TimerStore, WakeupReason,
+    WorkerId, WorkflowDeadlineExpiryRecord, WorkflowDeadlineStore, WorkflowEventType,
+    WorkflowPortError, WorkflowScope, WorkflowTimerClaim, WorkflowWakeup, MAX_EVENT_PAGE_SIZE,
+    MAX_LEASE_TTL_MS,
 };
 
 pub type WorkflowTimerEventBuilderFuture =
@@ -109,7 +109,12 @@ impl<S: TimerStore + 'static> WorkflowTimerWorker<S> {
         event_builder: Arc<dyn WorkflowTimerEventBuilder>,
     ) -> Result<Self, WorkflowTimerWorkerError> {
         config.validate()?;
-        Ok(Self { store, owner_id, config, event_builder })
+        Ok(Self {
+            store,
+            owner_id,
+            config,
+            event_builder,
+        })
     }
 
     pub async fn run_once(
@@ -119,8 +124,8 @@ impl<S: TimerStore + 'static> WorkflowTimerWorker<S> {
         // Do not claim more timers than can start immediately. Otherwise the tail of a large
         // batch would spend its lease waiting in this process before its heartbeat even starts.
         let claim_limit = self.config.batch_size.min(self.config.max_concurrency);
-        let claim_deadline = tokio::time::Instant::now()
-            + Duration::from_millis(self.config.processing_deadline_ms);
+        let claim_deadline =
+            tokio::time::Instant::now() + Duration::from_millis(self.config.processing_deadline_ms);
         let claims = tokio::time::timeout_at(
             claim_deadline,
             self.store.claim_due(
@@ -132,13 +137,18 @@ impl<S: TimerStore + 'static> WorkflowTimerWorker<S> {
         )
         .await
         .map_err(|_| WorkflowTimerWorkerError::ProcessingDeadline)??;
-        let mut report = WorkflowTimerWorkerReport { claimed: claims.len(), ..Default::default() };
+        let mut report = WorkflowTimerWorkerReport {
+            claimed: claims.len(),
+            ..Default::default()
+        };
         let mut pending = claims.into_iter();
         let mut tasks = JoinSet::new();
 
         loop {
             while tasks.len() < self.config.max_concurrency {
-                let Some(claim) = pending.next() else { break; };
+                let Some(claim) = pending.next() else {
+                    break;
+                };
                 let store = self.store.clone();
                 let event_builder = self.event_builder.clone();
                 let config = self.config;
@@ -146,7 +156,9 @@ impl<S: TimerStore + 'static> WorkflowTimerWorker<S> {
                     process_timer_claim(store, event_builder, config, claim).await
                 });
             }
-            let Some(joined) = tasks.join_next().await else { break; };
+            let Some(joined) = tasks.join_next().await else {
+                break;
+            };
             match joined {
                 Ok(Ok(())) => report.completed += 1,
                 Ok(Err(WorkflowTimerWorkerError::Port(WorkflowPortError::LeaseLost))) => {
@@ -165,8 +177,8 @@ async fn process_timer_claim<S: TimerStore + 'static>(
     config: WorkflowTimerWorkerConfig,
     mut claim: WorkflowTimerClaim,
 ) -> Result<(), WorkflowTimerWorkerError> {
-    let deadline = tokio::time::Instant::now()
-        + Duration::from_millis(config.processing_deadline_ms);
+    let deadline =
+        tokio::time::Instant::now() + Duration::from_millis(config.processing_deadline_ms);
     let mut heartbeat = tokio::time::interval(Duration::from_millis(config.heartbeat_interval_ms));
     heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     // interval's first tick is immediate; the claim has just been acquired.
@@ -233,7 +245,8 @@ impl WorkflowTimerEventBuilder for DefaultWorkflowTimerEventBuilder {
             Ok(TimerClaimCompletion {
                 claim,
                 event_id,
-                event_type: WorkflowEventType::parse(event_type).map_err(|error| error.to_string())?,
+                event_type: WorkflowEventType::parse(event_type)
+                    .map_err(|error| error.to_string())?,
                 event_payload: payload,
                 wakeup,
             })
@@ -296,21 +309,23 @@ impl<S: WorkflowDeadlineStore> WorkflowDeadlineSweeper<S> {
         if processing_deadline_ms == 0 || processing_deadline_ms > 5 * 60 * 1_000 {
             return Err(WorkflowDeadlineSweeperError::InvalidDeadline);
         }
-        Ok(Self { store, batch_size, processing_deadline_ms })
+        Ok(Self {
+            store,
+            batch_size,
+            processing_deadline_ms,
+        })
     }
 
     pub async fn run_once(
         &self,
         scope: &WorkflowScope,
     ) -> Result<WorkflowDeadlineSweepReport, WorkflowDeadlineSweeperError> {
-        let deadline = tokio::time::Instant::now()
-            + Duration::from_millis(self.processing_deadline_ms);
-        let expired = tokio::time::timeout_at(
-            deadline,
-            self.store.expire_due(scope, self.batch_size),
-        )
-        .await
-        .map_err(|_| WorkflowDeadlineSweeperError::ProcessingDeadline)??;
+        let deadline =
+            tokio::time::Instant::now() + Duration::from_millis(self.processing_deadline_ms);
+        let expired =
+            tokio::time::timeout_at(deadline, self.store.expire_due(scope, self.batch_size))
+                .await
+                .map_err(|_| WorkflowDeadlineSweeperError::ProcessingDeadline)??;
         Ok(WorkflowDeadlineSweepReport { expired })
     }
 }
@@ -340,7 +355,10 @@ mod tests {
     #[test]
     fn timer_event_identity_is_stable_for_the_same_claim() {
         let claim = sample_claim();
-        assert_eq!(deterministic_timer_event_id(&claim), deterministic_timer_event_id(&claim));
+        assert_eq!(
+            deterministic_timer_event_id(&claim),
+            deterministic_timer_event_id(&claim)
+        );
     }
 
     #[test]
@@ -348,16 +366,28 @@ mod tests {
         let mut first = sample_claim();
         let mut second = first.clone();
         second.timer.generation = RunGeneration::new(2).unwrap();
-        assert_ne!(deterministic_timer_event_id(&first), deterministic_timer_event_id(&second));
+        assert_ne!(
+            deterministic_timer_event_id(&first),
+            deterministic_timer_event_id(&second)
+        );
         first.timer.timer_id = Uuid::new_v4();
-        assert_ne!(deterministic_timer_event_id(&first), deterministic_timer_event_id(&second));
+        assert_ne!(
+            deterministic_timer_event_id(&first),
+            deterministic_timer_event_id(&second)
+        );
     }
 
     #[tokio::test]
     async fn default_timer_builder_emits_one_deterministic_scoped_event_and_wakeup() {
         let claim = sample_claim();
-        let first = DefaultWorkflowTimerEventBuilder.build(claim.clone()).await.unwrap();
-        let second = DefaultWorkflowTimerEventBuilder.build(claim.clone()).await.unwrap();
+        let first = DefaultWorkflowTimerEventBuilder
+            .build(claim.clone())
+            .await
+            .unwrap();
+        let second = DefaultWorkflowTimerEventBuilder
+            .build(claim.clone())
+            .await
+            .unwrap();
         assert_eq!(first.event_id, second.event_id);
         assert_eq!(first.event_type.as_str(), "workflow.timer.fired");
         assert_eq!(first.wakeup.reason.as_str(), "timer.elapsed");
@@ -372,7 +402,10 @@ mod tests {
         let mut claim = sample_claim();
         claim.timer.kind = TimerKind::parse("event_wait.timeout").unwrap();
         let completion = DefaultWorkflowTimerEventBuilder.build(claim).await.unwrap();
-        assert_eq!(completion.event_type.as_str(), "workflow.event_wait.timed_out");
+        assert_eq!(
+            completion.event_type.as_str(),
+            "workflow.event_wait.timed_out"
+        );
         assert_eq!(completion.wakeup.reason.as_str(), "event.wait.timeout");
     }
 
@@ -383,7 +416,8 @@ mod tests {
             &'a self,
             _scope: &'a WorkflowScope,
             _limit: usize,
-        ) -> super::super::contracts::WorkflowPortFuture<'a, Vec<WorkflowDeadlineExpiryRecord>> {
+        ) -> super::super::contracts::WorkflowPortFuture<'a, Vec<WorkflowDeadlineExpiryRecord>>
+        {
             Box::pin(async { Ok(Vec::new()) })
         }
     }
@@ -393,7 +427,10 @@ mod tests {
         let store = Arc::new(NoopDeadlineStore);
         assert_eq!(DEFAULT_DEADLINE_SWEEP_DEADLINE_MS, 30_000);
         assert!(WorkflowDeadlineSweeper::new_with_deadline(store.clone(), 10, 0).is_err());
-        assert!(WorkflowDeadlineSweeper::new_with_deadline(store.clone(), 10, 5 * 60 * 1_000 + 1).is_err());
+        assert!(
+            WorkflowDeadlineSweeper::new_with_deadline(store.clone(), 10, 5 * 60 * 1_000 + 1)
+                .is_err()
+        );
         assert!(WorkflowDeadlineSweeper::new_with_deadline(store, 10, 5_000).is_ok());
     }
 
@@ -407,9 +444,15 @@ mod tests {
             processing_deadline_ms: 120_000,
         };
         assert!(valid.validate().is_ok());
-        let invalid = WorkflowTimerWorkerConfig { heartbeat_interval_ms: 15_000, ..valid };
+        let invalid = WorkflowTimerWorkerConfig {
+            heartbeat_interval_ms: 15_000,
+            ..valid
+        };
         assert!(invalid.validate().is_err());
-        let oversized = WorkflowTimerWorkerConfig { batch_size: MAX_EVENT_PAGE_SIZE + 1, ..valid };
+        let oversized = WorkflowTimerWorkerConfig {
+            batch_size: MAX_EVENT_PAGE_SIZE + 1,
+            ..valid
+        };
         assert!(oversized.validate().is_err());
     }
 }

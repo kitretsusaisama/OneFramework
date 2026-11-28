@@ -21,7 +21,8 @@ use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::routing::RadixRouter;
 use runtime::serving::http::{spawn, HeaderMap, PrincipalResolver};
 use runtime::serving::{
-    ResponseBody, ServingContext, ServingHandler, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
+    ResponseBody, ServingContext, ServingHandler, ServingPlane, ServingRequest, ServingResponse,
+    VerifiedPrincipal,
 };
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -76,7 +77,9 @@ fn register(plane: &ServingPlane) {
         Box::pin(async move {
             let pinned = lease.sequence();
             tokio::time::sleep(Duration::from_secs(1)).await;
-            Ok(ServingResponse::json(json!({"pinned_generation": pinned, "slept": true})))
+            Ok(ServingResponse::json(
+                json!({"pinned_generation": pinned, "slept": true}),
+            ))
         })
     });
     plane.register("api.hang", |_req: ServingRequest, _lease, _ctx| {
@@ -85,16 +88,19 @@ fn register(plane: &ServingPlane) {
             Ok(ServingResponse::json(json!({"done": true})))
         })
     });
-    plane.register("api.secure", |_req: ServingRequest, _lease, ctx: Arc<ServingContext>| {
-        Box::pin(async move {
-            ctx.require_capability("admin")?;
-            let tenant = ctx.tenant()?;
-            Ok(ServingResponse::json(json!({
-                "admin": true,
-                "tenant": tenant.as_uuid().to_string(),
-            })))
-        })
-    });
+    plane.register(
+        "api.secure",
+        |_req: ServingRequest, _lease, ctx: Arc<ServingContext>| {
+            Box::pin(async move {
+                ctx.require_capability("admin")?;
+                let tenant = ctx.tenant()?;
+                Ok(ServingResponse::json(json!({
+                    "admin": true,
+                    "tenant": tenant.as_uuid().to_string(),
+                })))
+            })
+        },
+    );
 }
 
 fn request(path: &str, principal: Option<VerifiedPrincipal>) -> ServingRequest {
@@ -181,7 +187,11 @@ async fn deadline_cuts_off_a_hung_handler_over_the_wire() {
     assert_eq!(body["ok"], false);
 
     // The lease was released when the handler future was dropped at cutoff.
-    assert_eq!(plane.registry().in_flight(), 0, "a cut-off request must drain");
+    assert_eq!(
+        plane.registry().in_flight(),
+        0,
+        "a cut-off request must drain"
+    );
     server.abort();
 }
 
@@ -215,7 +225,11 @@ async fn shutdown_cancellation_cuts_off_an_in_flight_request_over_the_wire() {
     assert_eq!(status, 503, "cancellation renders 503");
     assert_eq!(gen, "1");
     assert_eq!(body["error"]["code"], "ERR_CANCELLED");
-    assert_eq!(plane.registry().in_flight(), 0, "a cancelled request must drain");
+    assert_eq!(
+        plane.registry().in_flight(),
+        0,
+        "a cancelled request must drain"
+    );
     server.abort();
 }
 
@@ -225,21 +239,40 @@ async fn execution_context_enforces_capability_and_tenant_at_the_operation_bound
     register(&plane);
 
     // Anonymous: the context has no principal -> authentication, fail closed.
-    let anon = plane.handle(request("/api/secure", None)).await.unwrap_err();
-    assert!(matches!(anon.category, ErrorCategory::Authentication), "{anon}");
+    let anon = plane
+        .handle(request("/api/secure", None))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(anon.category, ErrorCategory::Authentication),
+        "{anon}"
+    );
 
     // Authenticated but lacking the capability -> authorization.
     let user = VerifiedPrincipal::new(TenantId::new(), PrincipalId::new());
-    let denied = plane.handle(request("/api/secure", Some(user))).await.unwrap_err();
-    assert!(matches!(denied.category, ErrorCategory::Authorization), "{denied}");
+    let denied = plane
+        .handle(request("/api/secure", Some(user)))
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(denied.category, ErrorCategory::Authorization),
+        "{denied}"
+    );
 
     // Held capability + verified tenant -> served on the pinned generation.
-    let admin = VerifiedPrincipal::new(TenantId::new(), PrincipalId::new()).with_capability("admin");
-    let ok = plane.handle(request("/api/secure", Some(admin))).await.expect("admin served");
+    let admin =
+        VerifiedPrincipal::new(TenantId::new(), PrincipalId::new()).with_capability("admin");
+    let ok = plane
+        .handle(request("/api/secure", Some(admin)))
+        .await
+        .expect("admin served");
     assert_eq!(ok.status, 200);
     assert_eq!(ok.generation, 1);
     assert_eq!(json_value(&ok)["admin"], true);
-    assert!(ok.correlation_id.is_some(), "the response carries the context correlation id");
+    assert!(
+        ok.correlation_id.is_some(),
+        "the response carries the context correlation id"
+    );
 }
 
 #[tokio::test]
@@ -265,7 +298,10 @@ async fn deadline_error_carries_the_pinned_generation_across_a_hot_cutover() {
         .expect("publish");
     let (status, gen, _, _) = get(&client, &base, "/api/slow", None).await;
     assert_eq!(status, 504);
-    assert_eq!(gen, "2", "the deadline error stamps the newly pinned generation");
+    assert_eq!(
+        gen, "2",
+        "the deadline error stamps the newly pinned generation"
+    );
     let (status, gen, _, data) = get(&client, &base, "/api/data", None).await;
     assert_eq!(status, 200);
     assert_eq!(gen, "2");
@@ -277,25 +313,30 @@ async fn deadline_error_carries_the_pinned_generation_across_a_hot_cutover() {
 async fn handler_implementation_is_pinned_to_the_generation_for_in_flight_requests() {
     let mut router = RadixRouter::new();
     router.get("/api/handler", "api.handler");
-    let initial = Generation::new(1, "handler-v1").with_behaviour(ResolvedBehaviour::new(router.clone()));
+    let initial =
+        Generation::new(1, "handler-v1").with_behaviour(ResolvedBehaviour::new(router.clone()));
     let plane = Arc::new(ServingPlane::new(initial));
 
     let started = Arc::new(tokio::sync::Notify::new());
     let release = Arc::new(tokio::sync::Notify::new());
     let started_handler = Arc::clone(&started);
     let release_handler = Arc::clone(&release);
-    plane.register("api.handler", move |_request: ServingRequest, _lease, _ctx| {
-        let started = Arc::clone(&started_handler);
-        let release = Arc::clone(&release_handler);
-        Box::pin(async move {
-            started.notify_one();
-            release.notified().await;
-            Ok(ServingResponse::json(json!({"implementation": "v1"})))
-        })
-    });
+    plane.register(
+        "api.handler",
+        move |_request: ServingRequest, _lease, _ctx| {
+            let started = Arc::clone(&started_handler);
+            let release = Arc::clone(&release_handler);
+            Box::pin(async move {
+                started.notify_one();
+                release.notified().await;
+                Ok(ServingResponse::json(json!({"implementation": "v1"})))
+            })
+        },
+    );
 
     let old_plane = Arc::clone(&plane);
-    let old_request = tokio::spawn(async move { old_plane.handle(request("/api/handler", None)).await });
+    let old_request =
+        tokio::spawn(async move { old_plane.handle(request("/api/handler", None)).await });
     started.notified().await;
 
     let new_handler: ServingHandler = Arc::new(|_request, _lease, _ctx| {
@@ -303,10 +344,16 @@ async fn handler_implementation_is_pinned_to_the_generation_for_in_flight_reques
     });
     let next = Generation::new(2, "handler-v2").with_behaviour(ResolvedBehaviour::new(router));
     plane
-        .publish_with_handlers(next, HashMap::from([("api.handler".to_string(), new_handler)]))
+        .publish_with_handlers(
+            next,
+            HashMap::from([("api.handler".to_string(), new_handler)]),
+        )
         .expect("complete handler bundle must publish");
 
-    let fresh = plane.handle(request("/api/handler", None)).await.expect("new request served");
+    let fresh = plane
+        .handle(request("/api/handler", None))
+        .await
+        .expect("new request served");
     assert_eq!(json_value(&fresh)["implementation"], "v2");
     assert_eq!(fresh.generation, 2);
 
@@ -327,20 +374,24 @@ async fn admission_freeze_preserves_existing_leases_and_rejects_later_requests()
     let release = Arc::new(tokio::sync::Notify::new());
     let started_handler = Arc::clone(&started);
     let release_handler = Arc::clone(&release);
-    plane.register("api.freeze", move |_request: ServingRequest, _lease, _ctx| {
-        let started = Arc::clone(&started_handler);
-        let release = Arc::clone(&release_handler);
-        Box::pin(async move {
-            started.notify_one();
-            release.notified().await;
-            Ok(ServingResponse::json(json!({"completed_on_old_generation": true})))
-        })
-    });
+    plane.register(
+        "api.freeze",
+        move |_request: ServingRequest, _lease, _ctx| {
+            let started = Arc::clone(&started_handler);
+            let release = Arc::clone(&release_handler);
+            Box::pin(async move {
+                started.notify_one();
+                release.notified().await;
+                Ok(ServingResponse::json(
+                    json!({"completed_on_old_generation": true}),
+                ))
+            })
+        },
+    );
 
     let existing_plane = Arc::clone(&plane);
-    let existing = tokio::spawn(async move {
-        existing_plane.handle(request("/api/freeze", None)).await
-    });
+    let existing =
+        tokio::spawn(async move { existing_plane.handle(request("/api/freeze", None)).await });
     started.notified().await;
 
     // Claiming the sole activation authority takes the same lock as ingress
@@ -353,7 +404,10 @@ async fn admission_freeze_preserves_existing_leases_and_rejects_later_requests()
     assert!(plane.handle(request("/api/freeze", None)).await.is_err());
 
     release.notify_one();
-    let response = existing.await.unwrap().expect("already-admitted request completes");
+    let response = existing
+        .await
+        .unwrap()
+        .expect("already-admitted request completes");
     assert_eq!(response.generation, 1);
     assert_eq!(plane.registry().in_flight(), 0);
 }
@@ -367,9 +421,12 @@ async fn publication_rejects_a_route_without_a_matching_handler_before_pointer_s
     router.get("/api/new", "api.new");
     let candidate = Generation::new(2, "v2").with_behaviour(ResolvedBehaviour::new(router));
 
-    let error = plane.publish(candidate).expect_err("missing executable handler must reject publication");
-    assert!(error.message.contains("ERR_GENERATION_HANDLER_CLOSURE_INCOMPLETE"));
+    let error = plane
+        .publish(candidate)
+        .expect_err("missing executable handler must reject publication");
+    assert!(error
+        .message
+        .contains("ERR_GENERATION_HANDLER_CLOSURE_INCOMPLETE"));
     assert_eq!(plane.current_generation(), 1);
     assert_eq!(plane.registry().publication_count(), 0);
 }
-

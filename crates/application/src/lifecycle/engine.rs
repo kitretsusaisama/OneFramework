@@ -13,17 +13,15 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use keel_lifecycle::{BootError, Provider, ServiceRegistry};
 use kernel::lifecycle::{
     validate_app_transition, validate_transition, AppState, LifecycleState, OwnerKind, ResourceId,
     ResourceLedger,
 };
 use kernel::CancellationToken;
-use keel_lifecycle::{BootError, Provider, ServiceRegistry};
 
 use crate::container::Container;
-use crate::lifecycle::contract::{
-    lifecycle_error_from_boot, BoxFuture, Disposer, LifecyclePolicy,
-};
+use crate::lifecycle::contract::{lifecycle_error_from_boot, BoxFuture, Disposer, LifecyclePolicy};
 use crate::lifecycle::errors::{DisposeFailure, LifecycleError};
 use crate::lifecycle::stage::{Stage, StageOutcome, StageTrace};
 
@@ -274,10 +272,7 @@ impl LifecycleEngine {
         if !self.accepting.load(Ordering::Acquire) || self.state != AppState::Ready {
             self.in_flight.count.fetch_sub(1, Ordering::AcqRel);
             return Err(LifecycleError::Unauthorized {
-                reason: format!(
-                    "application is {:?} and not accepting work",
-                    self.state
-                ),
+                reason: format!("application is {:?} and not accepting work", self.state),
             });
         }
         Ok(WorkPermit {
@@ -349,7 +344,10 @@ impl LifecycleEngine {
     /// *stopped*, not cancelled; only pre-readiness aborts report `Cancelled`.
     pub async fn cancel(&mut self) -> Result<(), LifecycleError> {
         self.cancellation.cancel();
-        if matches!(self.state, AppState::Created | AppState::Configured | AppState::Composed) {
+        if matches!(
+            self.state,
+            AppState::Created | AppState::Configured | AppState::Composed
+        ) {
             return self.advance_app(AppState::Cancelled);
         }
         if self.state == AppState::Initializing {
@@ -473,14 +471,14 @@ impl LifecycleEngine {
         provider: &str,
         target: LifecycleState,
     ) -> Result<(), LifecycleError> {
-        let current = self
-            .components
-            .get(provider)
-            .copied()
-            .ok_or_else(|| LifecycleError::Registration {
-                registration: provider.to_string(),
-                reason: "provider is not part of this composition".to_string(),
-            })?;
+        let current =
+            self.components
+                .get(provider)
+                .copied()
+                .ok_or_else(|| LifecycleError::Registration {
+                    registration: provider.to_string(),
+                    reason: "provider is not part of this composition".to_string(),
+                })?;
         validate_transition(current, target).map_err(|_| LifecycleError::ComponentTransition {
             provider: provider.to_string(),
             from: current,
@@ -499,11 +497,7 @@ impl LifecycleEngine {
         }
     }
 
-    async fn run_start(
-        &mut self,
-        order: &[usize],
-        began: Instant,
-    ) -> Result<(), LifecycleError> {
+    async fn run_start(&mut self, order: &[usize], began: Instant) -> Result<(), LifecycleError> {
         // Registration is synchronous and must not perform I/O, so it runs as
         // one uninterrupted pass: a failure here leaves nothing started.
         for &idx in order {
@@ -535,10 +529,7 @@ impl LifecycleEngine {
 
             self.advance_component(&name, LifecycleState::Initialized)?;
 
-            let remaining = self
-                .policy
-                .start_deadline
-                .saturating_sub(began.elapsed());
+            let remaining = self.policy.start_deadline.saturating_sub(began.elapsed());
             let booted = guarded(
                 &self.trace,
                 &self.cancellation,
@@ -620,8 +611,7 @@ impl LifecycleEngine {
             )
             .await;
             if outcome.is_err() {
-                self.trace
-                    .record(&name, Stage::Stop, StageOutcome::Failed);
+                self.trace.record(&name, Stage::Stop, StageOutcome::Failed);
             }
             self.fail_component(&name);
         }
@@ -814,7 +804,5 @@ where
     F: Fn() -> Fut + Send + Sync + 'static,
     Fut: std::future::Future<Output = Result<(), String>> + Send + 'static,
 {
-    Arc::new(move || -> BoxFuture<'static, Result<(), String>> {
-        Box::pin(action())
-    })
+    Arc::new(move || -> BoxFuture<'static, Result<(), String>> { Box::pin(action()) })
 }

@@ -5,9 +5,7 @@ use kernel::cancellation::CancellationToken;
 use kernel::clock::{Clock, SystemClock};
 use kernel::digest::{CanonicalSerialize, ContentDigest};
 use kernel::error::{AppError, ErrorCategory, Retryability, Severity};
-use kernel::identity::{
-    ActorId, CorrelationId, ExecutionId, GenerationId, PrincipalId, TenantId,
-};
+use kernel::identity::{ActorId, CorrelationId, ExecutionId, GenerationId, PrincipalId, TenantId};
 use kernel::lifecycle::{validate_transition, LifecycleState, Phase};
 use kernel::limits::{ResourceBudget, ResourceKind};
 use kernel::version::{AuthorizationRevision, ConfigRevision, FeatureRevision};
@@ -146,8 +144,12 @@ fn test_resource_budget_limits() {
     budget.set_limit(ResourceKind::DatabaseQueries, 10);
 
     // Within budget
-    assert!(budget.check_usage(ResourceKind::MemoryBytes, 512 * 1024).is_ok());
-    assert!(budget.check_usage(ResourceKind::DatabaseQueries, 10).is_ok());
+    assert!(budget
+        .check_usage(ResourceKind::MemoryBytes, 512 * 1024)
+        .is_ok());
+    assert!(budget
+        .check_usage(ResourceKind::DatabaseQueries, 10)
+        .is_ok());
 
     // Budget exceeded
     let err = budget

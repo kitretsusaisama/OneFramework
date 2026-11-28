@@ -21,11 +21,11 @@ use uuid::Uuid;
 
 use super::contracts::{
     validate_lease_ttl, CompensationIntent, CompensationOutcomeCommit, CompensationStartCommit,
-    CompensationStore, DefinitionReference, EffectId, EffectRequestDigest, FailureClass,
-    HandlerKey, OutcomeCertainty, RetryPolicy, StepAttemptState, WorkflowDefinitionManifest,
-    WorkflowDefinitionRegistry, WorkflowEventType, WorkflowExecutionLeaseStore, WorkflowInstanceId,
-    WorkflowInstanceRecord, WorkflowLease, WorkflowPortError, WorkflowRepository, WorkflowScope,
-    WorkflowWakeup, WakeupReason, WorkerId, DurableWorkflowExecutionLeaseStore,
+    CompensationStore, DefinitionReference, DurableWorkflowExecutionLeaseStore, EffectId,
+    EffectRequestDigest, FailureClass, HandlerKey, OutcomeCertainty, RetryPolicy, StepAttemptState,
+    WakeupReason, WorkerId, WorkflowDefinitionManifest, WorkflowDefinitionRegistry,
+    WorkflowEventType, WorkflowExecutionLeaseStore, WorkflowInstanceId, WorkflowInstanceRecord,
+    WorkflowLease, WorkflowPortError, WorkflowRepository, WorkflowScope, WorkflowWakeup,
     MAX_RETRY_DELAY_MS,
 };
 use super::state_machine::WorkflowState;
@@ -82,13 +82,25 @@ impl WorkflowCompensationContext {
 #[serde(tag = "outcome", rename_all = "snake_case")]
 pub enum WorkflowCompensationOutcome {
     Succeeded,
-    RetryableFailure { failure_class: FailureClass, reason: String },
-    PermanentFailure { failure_class: FailureClass, reason: String },
-    Indeterminate { failure_class: FailureClass, reason: String },
+    RetryableFailure {
+        failure_class: FailureClass,
+        reason: String,
+    },
+    PermanentFailure {
+        failure_class: FailureClass,
+        reason: String,
+    },
+    Indeterminate {
+        failure_class: FailureClass,
+        reason: String,
+    },
 }
 
-pub type WorkflowCompensationHandler =
-    Arc<dyn Fn(WorkflowCompensationContext, serde_json::Value) -> WorkflowCompensationFuture + Send + Sync>;
+pub type WorkflowCompensationHandler = Arc<
+    dyn Fn(WorkflowCompensationContext, serde_json::Value) -> WorkflowCompensationFuture
+        + Send
+        + Sync,
+>;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct CompensationBindingKey {
@@ -120,7 +132,9 @@ pub struct InMemoryWorkflowCompensationRegistry {
 }
 
 impl InMemoryWorkflowCompensationRegistry {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn register(
         &self,
@@ -130,19 +144,35 @@ impl InMemoryWorkflowCompensationRegistry {
         expected_handler_key: HandlerKey,
         handler: WorkflowCompensationHandler,
     ) -> Result<(), WorkflowCompensationRegistryError> {
-        definition.validate().map_err(|_| WorkflowCompensationRegistryError::DefinitionMismatch)?;
-        let key = CompensationBindingKey { definition, source_step_id, compensation_step_id };
-        let mut bindings = self.bindings.write()
+        definition
+            .validate()
+            .map_err(|_| WorkflowCompensationRegistryError::DefinitionMismatch)?;
+        let key = CompensationBindingKey {
+            definition,
+            source_step_id,
+            compensation_step_id,
+        };
+        let mut bindings = self
+            .bindings
+            .write()
             .map_err(|_| WorkflowCompensationRegistryError::DefinitionMismatch)?;
         if bindings.contains_key(&key) {
             return Err(WorkflowCompensationRegistryError::AlreadyRegistered);
         }
-        bindings.insert(key, CompensationBinding { handler_key: expected_handler_key, handler });
+        bindings.insert(
+            key,
+            CompensationBinding {
+                handler_key: expected_handler_key,
+                handler,
+            },
+        );
         Ok(())
     }
 
     pub fn len(&self) -> Result<usize, WorkflowCompensationRegistryError> {
-        self.bindings.read().map(|bindings| bindings.len())
+        self.bindings
+            .read()
+            .map(|bindings| bindings.len())
             .map_err(|_| WorkflowCompensationRegistryError::DefinitionMismatch)
     }
 
@@ -156,14 +186,18 @@ impl InMemoryWorkflowCompensationRegistry {
         intent: &CompensationIntent,
         expected_handler_key: &HandlerKey,
     ) -> Result<WorkflowCompensationHandler, WorkflowCompensationError> {
-        let bindings = self.bindings.read()
+        let bindings = self
+            .bindings
+            .read()
             .map_err(|_| WorkflowCompensationError::RegistryUnavailable)?;
         let key = CompensationBindingKey {
             definition: definition.clone(),
             source_step_id: intent.source_step_id.clone(),
             compensation_step_id: intent.compensation_step_id.clone(),
         };
-        let binding = bindings.get(&key).ok_or(WorkflowCompensationError::HandlerNotRegistered)?;
+        let binding = bindings
+            .get(&key)
+            .ok_or(WorkflowCompensationError::HandlerNotRegistered)?;
         if &binding.handler_key != expected_handler_key {
             return Err(WorkflowCompensationError::HandlerKeyMismatch);
         }
@@ -191,10 +225,21 @@ impl WorkflowCompensationRunnerConfig {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "result", rename_all = "snake_case")]
 pub enum WorkflowCompensationRunOutcome {
-    Succeeded { compensation_step_id: super::contracts::StepId },
-    RetryScheduled { compensation_step_id: super::contracts::StepId, attempt_number: u16, delay_ms: u64 },
-    ReconciliationRequired { compensation_step_id: super::contracts::StepId, state: StepAttemptState },
-    NotStarted { compensation_step_id: super::contracts::StepId },
+    Succeeded {
+        compensation_step_id: super::contracts::StepId,
+    },
+    RetryScheduled {
+        compensation_step_id: super::contracts::StepId,
+        attempt_number: u16,
+        delay_ms: u64,
+    },
+    ReconciliationRequired {
+        compensation_step_id: super::contracts::StepId,
+        state: StepAttemptState,
+    },
+    NotStarted {
+        compensation_step_id: super::contracts::StepId,
+    },
     NoPendingWork,
 }
 
@@ -228,7 +273,9 @@ pub enum WorkflowCompensationError {
     HandlerKeyMismatch,
     #[error("compensation handler registry is unavailable")]
     RegistryUnavailable,
-    #[error("workflow execution lease was lost; the Running compensation remains for reconciliation")]
+    #[error(
+        "workflow execution lease was lost; the Running compensation remains for reconciliation"
+    )]
     LeaseLost,
 }
 
@@ -257,9 +304,14 @@ impl WorkflowCompensationRunner {
     ) -> Result<Self, WorkflowCompensationError> {
         config.validate()?;
         Ok(Self {
-            definitions, repository, leases, compensations, handlers,
+            definitions,
+            repository,
+            leases,
+            compensations,
+            handlers,
             admission: Arc::new(Semaphore::new(config.max_in_flight)),
-            config, accepting: AtomicBool::new(true),
+            config,
+            accepting: AtomicBool::new(true),
         })
     }
 
@@ -271,7 +323,11 @@ impl WorkflowCompensationRunner {
         self.close_for_drain();
         let permits = u32::try_from(self.config.max_in_flight)
             .map_err(|_| WorkflowCompensationError::AtCapacity)?;
-        let _all_permits = self.admission.clone().acquire_many_owned(permits).await
+        let _all_permits = self
+            .admission
+            .clone()
+            .acquire_many_owned(permits)
+            .await
             .map_err(|_| WorkflowCompensationError::Draining)?;
         Ok(())
     }
@@ -281,28 +337,57 @@ impl WorkflowCompensationRunner {
         scope: WorkflowScope,
         instance_id: WorkflowInstanceId,
     ) -> Result<WorkflowCompensationRunReport, WorkflowCompensationError> {
-        if !self.accepting.load(Ordering::SeqCst) { return Err(WorkflowCompensationError::Draining); }
-        let _permit: OwnedSemaphorePermit = self.admission.clone().try_acquire_owned()
+        if !self.accepting.load(Ordering::SeqCst) {
+            return Err(WorkflowCompensationError::Draining);
+        }
+        let _permit: OwnedSemaphorePermit = self
+            .admission
+            .clone()
+            .try_acquire_owned()
             .map_err(|_| WorkflowCompensationError::AtCapacity)?;
-        if !self.accepting.load(Ordering::SeqCst) { return Err(WorkflowCompensationError::Draining); }
+        if !self.accepting.load(Ordering::SeqCst) {
+            return Err(WorkflowCompensationError::Draining);
+        }
 
-        let initial = self.repository.get(&scope, instance_id).await?
+        let initial = self
+            .repository
+            .get(&scope, instance_id)
+            .await?
             .ok_or(WorkflowCompensationError::InstanceNotFound)?;
         validate_compensating_instance(&scope, instance_id, &initial)?;
         let first_manifest = self.load_manifest(&initial).await?;
-        let first_pending = self.compensations.list_pending(&scope, instance_id, 1).await?;
+        let first_pending = self
+            .compensations
+            .list_pending(&scope, instance_id, 1)
+            .await?;
         let Some(first_record) = first_pending.first() else {
             return self.no_pending_report(initial, &scope, instance_id).await;
         };
         // Resolve before claiming Running: missing deployment bindings must never
         // burn a compensation attempt or create an ambiguous external outcome.
         let source_step = find_compensation_step(&first_manifest, &first_record.intent)?;
-        let _ = self.handlers.resolve(&initial.definition, &first_record.intent,
-            source_step.compensation_handler_key.as_ref().ok_or(WorkflowCompensationError::CompensationNotDefined)?)?;
+        let _ = self.handlers.resolve(
+            &initial.definition,
+            &first_record.intent,
+            source_step
+                .compensation_handler_key
+                .as_ref()
+                .ok_or(WorkflowCompensationError::CompensationNotDefined)?,
+        )?;
 
-        let lease = self.leases.acquire(&scope, instance_id, self.config.worker_id.clone(), self.config.lease_ttl_ms).await?;
+        let lease = self
+            .leases
+            .acquire(
+                &scope,
+                instance_id,
+                self.config.worker_id.clone(),
+                self.config.lease_ttl_ms,
+            )
+            .await?;
         let lease_state = Arc::new(AsyncRwLock::new(lease));
-        let result = self.run_claimed(scope.clone(), instance_id, lease_state.clone()).await;
+        let result = self
+            .run_claimed(scope.clone(), instance_id, lease_state.clone())
+            .await;
         let current_lease = lease_state.read().await.clone();
         if let Err(error) = self.leases.release(current_lease).await {
             // An already-committed outcome remains authoritative. Lease expiry is
@@ -318,7 +403,10 @@ impl WorkflowCompensationRunner {
         scope: &WorkflowScope,
         instance_id: WorkflowInstanceId,
     ) -> Result<WorkflowCompensationRunReport, WorkflowCompensationError> {
-        let reconciliation = self.compensations.list_reconciliation(scope, instance_id, 1).await?;
+        let reconciliation = self
+            .compensations
+            .list_reconciliation(scope, instance_id, 1)
+            .await?;
         let outcome = match reconciliation.first() {
             Some(record) => WorkflowCompensationRunOutcome::ReconciliationRequired {
                 compensation_step_id: record.intent.compensation_step_id.clone(),
@@ -333,11 +421,19 @@ impl WorkflowCompensationRunner {
         &self,
         instance: &WorkflowInstanceRecord,
     ) -> Result<WorkflowDefinitionManifest, WorkflowCompensationError> {
-        let manifest = self.definitions.get(&instance.definition).await?
+        let manifest = self
+            .definitions
+            .get(&instance.definition)
+            .await?
             .ok_or(WorkflowCompensationError::DefinitionMissing)?;
-        manifest.validate().map_err(|_| WorkflowCompensationError::DefinitionMismatch)?;
-        if manifest.reference(instance.scope.clone())
-            .map_err(|_| WorkflowCompensationError::DefinitionMismatch)? != instance.definition {
+        manifest
+            .validate()
+            .map_err(|_| WorkflowCompensationError::DefinitionMismatch)?;
+        if manifest
+            .reference(instance.scope.clone())
+            .map_err(|_| WorkflowCompensationError::DefinitionMismatch)?
+            != instance.definition
+        {
             return Err(WorkflowCompensationError::DefinitionMismatch);
         }
         Ok(manifest)
@@ -349,35 +445,55 @@ impl WorkflowCompensationRunner {
         instance_id: WorkflowInstanceId,
         lease_state: Arc<AsyncRwLock<WorkflowLease>>,
     ) -> Result<WorkflowCompensationRunReport, WorkflowCompensationError> {
-        let instance = self.repository.get(&scope, instance_id).await?
+        let instance = self
+            .repository
+            .get(&scope, instance_id)
+            .await?
             .ok_or(WorkflowCompensationError::InstanceNotFound)?;
         validate_compensating_instance(&scope, instance_id, &instance)?;
         let manifest = self.load_manifest(&instance).await?;
-        let pending = self.compensations.list_pending(&scope, instance_id, 1).await?;
+        let pending = self
+            .compensations
+            .list_pending(&scope, instance_id, 1)
+            .await?;
         let Some(record) = pending.into_iter().next() else {
             return self.no_pending_report(instance, &scope, instance_id).await;
         };
-        record.intent.validate().map_err(|error| WorkflowCompensationError::Port(
-            WorkflowPortError::Adapter(error.to_string())))?;
-        if record.intent.scope != scope || record.intent.instance_id != instance_id
-            || record.intent.run_generation != instance.run_generation {
+        record.intent.validate().map_err(|error| {
+            WorkflowCompensationError::Port(WorkflowPortError::Adapter(error.to_string()))
+        })?;
+        if record.intent.scope != scope
+            || record.intent.instance_id != instance_id
+            || record.intent.run_generation != instance.run_generation
+        {
             return Err(WorkflowPortError::ScopeMismatch.into());
         }
         let source_step = find_compensation_step(&manifest, &record.intent)?;
-        let handler_key = source_step.compensation_handler_key.as_ref()
+        let handler_key = source_step
+            .compensation_handler_key
+            .as_ref()
             .ok_or(WorkflowCompensationError::CompensationNotDefined)?;
-        let handler = self.handlers.resolve(&instance.definition, &record.intent, handler_key)?;
-        let attempt_number = record.attempts.checked_add(1)
-            .ok_or_else(|| WorkflowCompensationError::Port(WorkflowPortError::Adapter("compensation attempt counter exhausted".into())))?;
+        let handler = self
+            .handlers
+            .resolve(&instance.definition, &record.intent, handler_key)?;
+        let attempt_number = record.attempts.checked_add(1).ok_or_else(|| {
+            WorkflowCompensationError::Port(WorkflowPortError::Adapter(
+                "compensation attempt counter exhausted".into(),
+            ))
+        })?;
         if attempt_number > source_step.retry_policy.max_attempts {
             return Err(WorkflowPortError::VersionConflict.into());
         }
 
         let start_event_id = Uuid::now_v7();
         let start_command = CompensationStartCommit {
-            scope: scope.clone(), instance_id, run_generation: instance.run_generation,
-            compensation_step_id: record.intent.compensation_step_id.clone(), effect_id: record.intent.effect_id,
-            lease: lease_state.read().await.clone(), event_id: start_event_id,
+            scope: scope.clone(),
+            instance_id,
+            run_generation: instance.run_generation,
+            compensation_step_id: record.intent.compensation_step_id.clone(),
+            effect_id: record.intent.effect_id,
+            lease: lease_state.read().await.clone(),
+            event_id: start_event_id,
             event_type: WorkflowEventType::parse("workflow.compensation.started")
                 .expect("static workflow event key is valid"),
             event_payload: serde_json::json!({
@@ -399,16 +515,26 @@ impl WorkflowCompensationRunner {
         let (lease_lost_tx, lease_lost_rx) = watch::channel(false);
         let _heartbeat = AbortOnDrop(self.start_heartbeat(lease_state.clone(), lease_lost_tx));
         let context = WorkflowCompensationContext {
-            scope: scope.clone(), instance_id, run_generation: instance.run_generation,
+            scope: scope.clone(),
+            instance_id,
+            run_generation: instance.run_generation,
             source_step_id: record.intent.source_step_id.clone(),
             compensation_step_id: record.intent.compensation_step_id.clone(),
-            attempt_number, effect_id: record.intent.effect_id,
+            attempt_number,
+            effect_id: record.intent.effect_id,
             request_digest: record.intent.request_digest.clone(),
-            lease: lease_state.clone(), lease_lost: lease_lost_rx.clone(),
+            lease: lease_state.clone(),
+            lease_lost: lease_lost_rx.clone(),
         };
-        let mut handler_task = AbortOnDrop(tokio::spawn(handler(context, record.intent.request_payload.clone())));
+        let mut handler_task = AbortOnDrop(tokio::spawn(handler(
+            context,
+            record.intent.request_payload.clone(),
+        )));
         let handler_abort = handler_task.0.abort_handle();
-        let timeout = tokio::time::timeout(Duration::from_millis(source_step.timeout_ms), &mut handler_task.0);
+        let timeout = tokio::time::timeout(
+            Duration::from_millis(source_step.timeout_ms),
+            &mut handler_task.0,
+        );
         tokio::pin!(timeout);
         let selected = tokio::select! {
             result = &mut timeout => Some(result),
@@ -438,13 +564,21 @@ impl WorkflowCompensationRunner {
                 reason: "compensation handler task terminated without a durable outcome; external acceptance is unknown".into(),
             },
         };
-        let (state, certainty, failure_class, reason, delay_ms, wakeup_reason) =
-            self.classify_outcome(&source_step.retry_policy, attempt_number, record.intent.effect_id, outcome);
+        let (state, certainty, failure_class, reason, delay_ms, wakeup_reason) = self
+            .classify_outcome(
+                &source_step.retry_policy,
+                attempt_number,
+                record.intent.effect_id,
+                outcome,
+            );
         let event_id = Uuid::now_v7();
         let event_type = event_type_for(state);
         let wakeup = wakeup_reason.map(|reason| WorkflowWakeup {
-            event_id, scope: scope.clone(), instance_id, reason: WakeupReason::parse(reason)
-                .expect("static wake-up reason is valid"), not_before_delay_ms: delay_ms,
+            event_id,
+            scope: scope.clone(),
+            instance_id,
+            reason: WakeupReason::parse(reason).expect("static wake-up reason is valid"),
+            not_before_delay_ms: delay_ms,
         });
         let event_payload = serde_json::json!({
             "source_step_id": record.intent.source_step_id.as_str(),
@@ -456,13 +590,25 @@ impl WorkflowCompensationRunner {
             "failure_class": failure_class.as_ref().map(FailureClass::as_str),
             "reason": bounded_reason(&reason),
         });
-        self.compensations.commit_outcome(CompensationOutcomeCommit {
-            scope: scope.clone(), instance_id, run_generation: instance.run_generation,
-            compensation_step_id: record.intent.compensation_step_id.clone(), effect_id: record.intent.effect_id,
-            lease_id: current_lease.lease_id, lease_owner_id: current_lease.owner_id.clone(),
-            fence_generation: current_lease.fence_generation, outcome: state, certainty,
-            failure_class, event_id, event_type, event_payload, wakeup,
-        }).await?;
+        self.compensations
+            .commit_outcome(CompensationOutcomeCommit {
+                scope: scope.clone(),
+                instance_id,
+                run_generation: instance.run_generation,
+                compensation_step_id: record.intent.compensation_step_id.clone(),
+                effect_id: record.intent.effect_id,
+                lease_id: current_lease.lease_id,
+                lease_owner_id: current_lease.owner_id.clone(),
+                fence_generation: current_lease.fence_generation,
+                outcome: state,
+                certainty,
+                failure_class,
+                event_id,
+                event_type,
+                event_payload,
+                wakeup,
+            })
+            .await?;
 
         Ok(WorkflowCompensationRunReport {
             instance,
@@ -470,13 +616,19 @@ impl WorkflowCompensationRunner {
                 StepAttemptState::Succeeded => WorkflowCompensationRunOutcome::Succeeded {
                     compensation_step_id: record.intent.compensation_step_id,
                 },
-                StepAttemptState::RetryableFailure => WorkflowCompensationRunOutcome::RetryScheduled {
-                    compensation_step_id: record.intent.compensation_step_id, attempt_number, delay_ms,
-                },
-                StepAttemptState::PermanentFailure | StepAttemptState::Indeterminate =>
+                StepAttemptState::RetryableFailure => {
+                    WorkflowCompensationRunOutcome::RetryScheduled {
+                        compensation_step_id: record.intent.compensation_step_id,
+                        attempt_number,
+                        delay_ms,
+                    }
+                }
+                StepAttemptState::PermanentFailure | StepAttemptState::Indeterminate => {
                     WorkflowCompensationRunOutcome::ReconciliationRequired {
-                        compensation_step_id: record.intent.compensation_step_id, state,
-                    },
+                        compensation_step_id: record.intent.compensation_step_id,
+                        state,
+                    }
+                }
                 _ => return Err(WorkflowPortError::VersionConflict.into()),
             },
         })
@@ -488,29 +640,68 @@ impl WorkflowCompensationRunner {
         attempt_number: u16,
         effect_id: EffectId,
         outcome: WorkflowCompensationOutcome,
-    ) -> (StepAttemptState, OutcomeCertainty, Option<FailureClass>, String, u64, Option<&'static str>) {
+    ) -> (
+        StepAttemptState,
+        OutcomeCertainty,
+        Option<FailureClass>,
+        String,
+        u64,
+        Option<&'static str>,
+    ) {
         match outcome {
             WorkflowCompensationOutcome::Succeeded => (
-                StepAttemptState::Succeeded, OutcomeCertainty::Accepted, None,
-                "compensation completed".into(), 0, Some("compensation.next"),
+                StepAttemptState::Succeeded,
+                OutcomeCertainty::Accepted,
+                None,
+                "compensation completed".into(),
+                0,
+                Some("compensation.next"),
             ),
-            WorkflowCompensationOutcome::RetryableFailure { failure_class, reason } => {
+            WorkflowCompensationOutcome::RetryableFailure {
+                failure_class,
+                reason,
+            } => {
                 if attempt_number >= policy.max_attempts {
-                    (StepAttemptState::PermanentFailure, OutcomeCertainty::NotAccepted,
-                     Some(failure_class), reason, 0, None)
+                    (
+                        StepAttemptState::PermanentFailure,
+                        OutcomeCertainty::NotAccepted,
+                        Some(failure_class),
+                        reason,
+                        0,
+                        None,
+                    )
                 } else {
-                    (StepAttemptState::RetryableFailure, OutcomeCertainty::NotAccepted,
-                     Some(failure_class), reason, compensation_retry_delay_ms(policy, attempt_number, effect_id),
-                     Some("compensation.retry"))
+                    (
+                        StepAttemptState::RetryableFailure,
+                        OutcomeCertainty::NotAccepted,
+                        Some(failure_class),
+                        reason,
+                        compensation_retry_delay_ms(policy, attempt_number, effect_id),
+                        Some("compensation.retry"),
+                    )
                 }
             }
-            WorkflowCompensationOutcome::PermanentFailure { failure_class, reason } => (
-                StepAttemptState::PermanentFailure, OutcomeCertainty::NotAccepted,
-                Some(failure_class), reason, 0, None,
+            WorkflowCompensationOutcome::PermanentFailure {
+                failure_class,
+                reason,
+            } => (
+                StepAttemptState::PermanentFailure,
+                OutcomeCertainty::NotAccepted,
+                Some(failure_class),
+                reason,
+                0,
+                None,
             ),
-            WorkflowCompensationOutcome::Indeterminate { failure_class, reason } => (
-                StepAttemptState::Indeterminate, OutcomeCertainty::Indeterminate,
-                Some(failure_class), reason, 0, None,
+            WorkflowCompensationOutcome::Indeterminate {
+                failure_class,
+                reason,
+            } => (
+                StepAttemptState::Indeterminate,
+                OutcomeCertainty::Indeterminate,
+                Some(failure_class),
+                reason,
+                0,
+                None,
             ),
         }
     }
@@ -530,7 +721,9 @@ impl WorkflowCompensationRunner {
                 match tokio::time::timeout(
                     Duration::from_millis(cadence_ms),
                     leases.renew(lease, ttl_ms),
-                ).await {
+                )
+                .await
+                {
                     Ok(Ok(renewed)) => *lease_state.write().await = renewed,
                     Ok(Err(error)) => {
                         tracing::error!(error = %error, "compensation execution lease heartbeat failed; handler cancellation requested");
@@ -553,8 +746,9 @@ fn validate_compensating_instance(
     instance_id: WorkflowInstanceId,
     instance: &WorkflowInstanceRecord,
 ) -> Result<(), WorkflowCompensationError> {
-    scope.validate().map_err(|error| WorkflowCompensationError::Port(
-        WorkflowPortError::Adapter(error.to_string())))?;
+    scope.validate().map_err(|error| {
+        WorkflowCompensationError::Port(WorkflowPortError::Adapter(error.to_string()))
+    })?;
     if instance.scope != *scope || instance.id != instance_id {
         return Err(WorkflowPortError::ScopeMismatch.into());
     }
@@ -568,15 +762,22 @@ fn find_compensation_step<'a>(
     manifest: &'a WorkflowDefinitionManifest,
     intent: &CompensationIntent,
 ) -> Result<&'a super::contracts::WorkflowStepManifest, WorkflowCompensationError> {
-    manifest.steps.iter().find(|step| step.step_id == intent.source_step_id)
+    manifest
+        .steps
+        .iter()
+        .find(|step| step.step_id == intent.source_step_id)
         .ok_or(WorkflowCompensationError::DefinitionMismatch)
 }
 
 fn wait_for_lease_loss(mut receiver: watch::Receiver<bool>) -> impl Future<Output = ()> + Send {
     async move {
         loop {
-            if *receiver.borrow() { return; }
-            if receiver.changed().await.is_err() { return; }
+            if *receiver.borrow() {
+                return;
+            }
+            if receiver.changed().await.is_err() {
+                return;
+            }
         }
     }
 }
@@ -585,7 +786,9 @@ fn wait_for_lease_loss(mut receiver: watch::Receiver<bool>) -> impl Future<Outpu
 /// drop detaches the task and could let an external side effect outlive its lease.
 struct AbortOnDrop<T>(tokio::task::JoinHandle<T>);
 impl<T> Drop for AbortOnDrop<T> {
-    fn drop(&mut self) { self.0.abort(); }
+    fn drop(&mut self) {
+        self.0.abort();
+    }
 }
 
 fn event_type_for(state: StepAttemptState) -> WorkflowEventType {
@@ -601,25 +804,46 @@ fn event_type_for(state: StepAttemptState) -> WorkflowEventType {
 
 fn bounded_reason(reason: &str) -> String {
     let mut end = reason.len().min(1_024);
-    while !reason.is_char_boundary(end) { end -= 1; }
+    while !reason.is_char_boundary(end) {
+        end -= 1;
+    }
     reason[..end].to_string()
 }
 
-fn compensation_retry_delay_ms(policy: &RetryPolicy, attempt_number: u16, effect_id: EffectId) -> u64 {
-    if policy.initial_delay_ms == 0 || policy.max_delay_ms == 0 { return 0; }
+fn compensation_retry_delay_ms(
+    policy: &RetryPolicy,
+    attempt_number: u16,
+    effect_id: EffectId,
+) -> u64 {
+    if policy.initial_delay_ms == 0 || policy.max_delay_ms == 0 {
+        return 0;
+    }
     let shift = u32::from(attempt_number.saturating_sub(1)).min(31);
     let multiplier = 1_u64.checked_shl(shift).unwrap_or(u64::MAX);
-    let base = policy.initial_delay_ms.saturating_mul(multiplier)
-        .min(policy.max_delay_ms).min(MAX_RETRY_DELAY_MS);
-    let spread = base.saturating_mul(u64::from(policy.jitter_percent)).saturating_div(100);
-    if spread == 0 { return base; }
+    let base = policy
+        .initial_delay_ms
+        .saturating_mul(multiplier)
+        .min(policy.max_delay_ms)
+        .min(MAX_RETRY_DELAY_MS);
+    let spread = base
+        .saturating_mul(u64::from(policy.jitter_percent))
+        .saturating_div(100);
+    if spread == 0 {
+        return base;
+    }
     use sha2::Digest;
     let mut material = effect_id.0.as_bytes().to_vec();
     material.extend_from_slice(&attempt_number.to_be_bytes());
     let digest = sha2::Sha256::digest(material);
-    let sample = u64::from_be_bytes(digest[..8].try_into().expect("SHA-256 prefix length is fixed"));
+    let sample = u64::from_be_bytes(
+        digest[..8]
+            .try_into()
+            .expect("SHA-256 prefix length is fixed"),
+    );
     let width = spread.saturating_mul(2).saturating_add(1).max(1);
-    base.saturating_sub(spread).saturating_add(sample % width).min(MAX_RETRY_DELAY_MS)
+    base.saturating_sub(spread)
+        .saturating_add(sample % width)
+        .min(MAX_RETRY_DELAY_MS)
 }
 
 #[cfg(test)]
@@ -629,8 +853,12 @@ mod tests {
 
     #[test]
     fn retry_delay_is_deterministic_and_bounded() {
-        let policy = RetryPolicy { max_attempts: 5, initial_delay_ms: 100,
-            max_delay_ms: 1_000, jitter_percent: 25 };
+        let policy = RetryPolicy {
+            max_attempts: 5,
+            initial_delay_ms: 100,
+            max_delay_ms: 1_000,
+            jitter_percent: 25,
+        };
         let effect = EffectId(Uuid::from_u128(0x1234));
         let delay = compensation_retry_delay_ms(&policy, 3, effect);
         assert_eq!(delay, compensation_retry_delay_ms(&policy, 3, effect));
@@ -648,14 +876,27 @@ mod tests {
             digest: DefinitionDigest::parse("a".repeat(64)).unwrap(),
         };
         let handler_key = HandlerKey::parse("billing.refund.v1").unwrap();
-        let handler: WorkflowCompensationHandler = Arc::new(|_, _| Box::pin(async {
-            WorkflowCompensationOutcome::Succeeded
-        }));
-        registry.register(definition.clone(), super::super::contracts::StepId::parse("capture").unwrap(),
-            super::super::contracts::StepId::parse("refund").unwrap(), handler_key.clone(), handler.clone()).unwrap();
-        let duplicate = registry.register(definition,
+        let handler: WorkflowCompensationHandler =
+            Arc::new(|_, _| Box::pin(async { WorkflowCompensationOutcome::Succeeded }));
+        registry
+            .register(
+                definition.clone(),
+                super::super::contracts::StepId::parse("capture").unwrap(),
+                super::super::contracts::StepId::parse("refund").unwrap(),
+                handler_key.clone(),
+                handler.clone(),
+            )
+            .unwrap();
+        let duplicate = registry.register(
+            definition,
             super::super::contracts::StepId::parse("capture").unwrap(),
-            super::super::contracts::StepId::parse("refund").unwrap(), handler_key, handler);
-        assert_eq!(duplicate, Err(WorkflowCompensationRegistryError::AlreadyRegistered));
+            super::super::contracts::StepId::parse("refund").unwrap(),
+            handler_key,
+            handler,
+        );
+        assert_eq!(
+            duplicate,
+            Err(WorkflowCompensationRegistryError::AlreadyRegistered)
+        );
     }
 }

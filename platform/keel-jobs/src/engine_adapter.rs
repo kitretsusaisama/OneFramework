@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
 #[cfg(not(target_arch = "wasm32"))]
 use keel_context::SignedExecutionContextV2;
+use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
 #[cfg(not(target_arch = "wasm32"))]
 use keel_execution::ExecutionFence;
 use keel_execution::{
@@ -18,8 +18,8 @@ use keel_execution::{
     MutationRecord, OperationHandler, OperationOutcome,
 };
 use keel_foundation::{
-    AppError, AuthorizationRevision, Deadline, ExecutionProfile, ExecutionProfileKind,
-    OperationId, PrincipalId, SecurityPlane,
+    AppError, AuthorizationRevision, Deadline, ExecutionProfile, ExecutionProfileKind, OperationId,
+    PrincipalId, SecurityPlane,
 };
 use keel_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
 use serde::{Deserialize, Serialize};
@@ -127,7 +127,10 @@ impl JobEngineRunner {
     /// signing key: only the authenticated `JobClaimBroker` may mint the
     /// application-bound execution attestation accepted below.
     pub fn new(engine: Arc<Engine>, snapshot_cell: Option<Arc<SnapshotCell>>) -> Self {
-        Self { engine, snapshot_cell }
+        Self {
+            engine,
+            snapshot_cell,
+        }
     }
 
     /// Construct a runner backed by `Engine::new` with `InMemoryBackend`,
@@ -181,10 +184,14 @@ impl JobEngineRunner {
         // re-attestation may refresh only the short signer TTL; it cannot
         // widen this immutable context deadline.
         let profile_deadline = now
-            + time::Duration::seconds(ExecutionProfile::resolve(ExecutionProfileKind::System).timeout_secs as i64);
+            + time::Duration::seconds(
+                ExecutionProfile::resolve(ExecutionProfileKind::System).timeout_secs as i64,
+            );
         let effective_deadline = job.deadline.min(profile_deadline);
         let mut builder = ExecutionContext::builder(ExecutionProfileKind::System, now)
-            .deadline(Deadline { at: effective_deadline })
+            .deadline(Deadline {
+                at: effective_deadline,
+            })
             .execution_id(job.execution_id)
             .runtime(snapshot)
             .principal(PrincipalContext {
@@ -286,10 +293,7 @@ impl JobEngineRunner {
     pub(crate) fn engine_handle(&self) -> Arc<Engine> {
         Arc::clone(&self.engine)
     }
-
-
 }
-
 
 #[cfg(test)]
 mod binding_tests {

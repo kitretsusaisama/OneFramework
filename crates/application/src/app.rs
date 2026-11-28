@@ -177,9 +177,7 @@ impl ApplicationInstance {
     }
 
     /// Resolve a dependency from the application container.
-    pub fn resolve<T: Send + Sync + 'static>(
-        &self,
-    ) -> Result<Arc<T>, InjectionError> {
+    pub fn resolve<T: Send + Sync + 'static>(&self) -> Result<Arc<T>, InjectionError> {
         self.container.resolve::<T>()
     }
 

@@ -129,10 +129,7 @@ impl PrometheusMetricsRegistry {
         let label_str = if labels.is_empty() {
             String::new()
         } else {
-            let pairs: Vec<String> = labels
-                .iter()
-                .map(|(k, v)| format!("{k}=\"{v}\""))
-                .collect();
+            let pairs: Vec<String> = labels.iter().map(|(k, v)| format!("{k}=\"{v}\"")).collect();
             format!("{{{}}}", pairs.join(","))
         };
 

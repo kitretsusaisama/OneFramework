@@ -106,7 +106,10 @@ fn test_infrastructure_inventory_and_drift_classification() {
         match report.resource_id.as_str() {
             "res-sync-01" => assert_eq!(report.drift_kind, ResourceDriftKind::InSync),
             "res-missing-02" => match report.drift_kind {
-                ResourceDriftKind::Missing { desired_cpu, desired_memory } => {
+                ResourceDriftKind::Missing {
+                    desired_cpu,
+                    desired_memory,
+                } => {
                     assert_eq!(desired_cpu, 2);
                     assert_eq!(desired_memory, 4096);
                 }
@@ -119,7 +122,11 @@ fn test_infrastructure_inventory_and_drift_classification() {
                 other => panic!("Expected Orphaned, got {:?}", other),
             },
             "res-drift-04" => match report.drift_kind {
-                ResourceDriftKind::ConfigurationDrift { field, desired, observed } => {
+                ResourceDriftKind::ConfigurationDrift {
+                    field,
+                    desired,
+                    observed,
+                } => {
                     assert_eq!(field, "cpu_cores");
                     assert_eq!(desired, "8");
                     assert_eq!(observed, "4");
@@ -127,7 +134,10 @@ fn test_infrastructure_inventory_and_drift_classification() {
                 other => panic!("Expected ConfigurationDrift, got {:?}", other),
             },
             "res-stale-05" => match report.drift_kind {
-                ResourceDriftKind::StaleHeartbeat { last_seen_epoch_ms: seen, threshold_ms } => {
+                ResourceDriftKind::StaleHeartbeat {
+                    last_seen_epoch_ms: seen,
+                    threshold_ms,
+                } => {
                     assert_eq!(seen, now_epoch_ms - 45_000);
                     assert_eq!(threshold_ms, 30_000);
                 }

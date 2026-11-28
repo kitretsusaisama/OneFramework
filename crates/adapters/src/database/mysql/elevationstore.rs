@@ -3,8 +3,8 @@
 //! comma-delimited string because the legacy schema predates a JSON array.
 
 use keel_elevation::{
-    validate_elevation_operation, validate_elevation_revocation_operation, DurableElevationRepository, ElevationLease,
-    GrantElevationCommand, RevokeElevationCommand,
+    validate_elevation_operation, validate_elevation_revocation_operation,
+    DurableElevationRepository, ElevationLease, GrantElevationCommand, RevokeElevationCommand,
 };
 use keel_foundation::{AppError, LeaseId, PrincipalId, TenantId};
 use sqlx::{mysql::MySqlPool, Row};
@@ -14,10 +14,14 @@ use uuid::Uuid;
 use super::super::tenant_lifecycle::payload_hash;
 
 #[derive(Clone)]
-pub struct MySqlElevationRepository { pool: MySqlPool }
+pub struct MySqlElevationRepository {
+    pool: MySqlPool,
+}
 
 impl MySqlElevationRepository {
-    pub fn new(pool: MySqlPool) -> Self { Self { pool } }
+    pub fn new(pool: MySqlPool) -> Self {
+        Self { pool }
+    }
 }
 
 fn my(error: impl std::fmt::Display) -> AppError {
@@ -26,7 +30,11 @@ fn my(error: impl std::fmt::Display) -> AppError {
 
 fn decode_lease(row: &sqlx::mysql::MySqlRow) -> Result<ElevationLease, AppError> {
     let scopes: String = row.try_get("scope_paths").map_err(my)?;
-    let scope_paths = if scopes.is_empty() { Vec::new() } else { scopes.split(',').map(str::to_string).collect() };
+    let scope_paths = if scopes.is_empty() {
+        Vec::new()
+    } else {
+        scopes.split(',').map(str::to_string).collect()
+    };
     Ok(ElevationLease {
         id: LeaseId::from_uuid(row.try_get("id").map_err(my)?),
         operator: PrincipalId::from_uuid(row.try_get("operator").map_err(my)?),
@@ -43,17 +51,30 @@ fn decode_lease(row: &sqlx::mysql::MySqlRow) -> Result<ElevationLease, AppError>
 }
 
 impl DurableElevationRepository for MySqlElevationRepository {
-    async fn grant_durable(&self, mut command: GrantElevationCommand) -> Result<ElevationLease, AppError> {
+    async fn grant_durable(
+        &self,
+        mut command: GrantElevationCommand,
+    ) -> Result<ElevationLease, AppError> {
         validate_elevation_operation(&command.operation_key, &command.lease.reason, command.actor)?;
         if command.actor != command.lease.operator {
-            return Err(AppError::validation("grant actor must equal the elevation lease operator"));
+            return Err(AppError::validation(
+                "grant actor must equal the elevation lease operator",
+            ));
         }
         let mut tx = self.pool.begin().await.map_err(my)?;
-        let tenant_exists: Option<Uuid> = sqlx::query_scalar("SELECT id FROM tenants WHERE id=? FOR UPDATE")
-            .bind(*command.lease.target_tenant.as_uuid()).fetch_optional(&mut *tx).await.map_err(my)?;
-        if tenant_exists.is_none() { return Err(AppError::validation("target tenant does not exist")); }
+        let tenant_exists: Option<Uuid> =
+            sqlx::query_scalar("SELECT id FROM tenants WHERE id=? FOR UPDATE")
+                .bind(*command.lease.target_tenant.as_uuid())
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(my)?;
+        if tenant_exists.is_none() {
+            return Err(AppError::validation("target tenant does not exist"));
+        }
         let now: OffsetDateTime = sqlx::query_scalar("SELECT UTC_TIMESTAMP(6)")
-            .fetch_one(&mut *tx).await.map_err(my)?;
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(my)?;
         command.lease.granted_at = now;
         command.lease.validate(now)?;
         let scopes = command.lease.scope_paths.join(",");
@@ -69,23 +90,41 @@ impl DurableElevationRepository for MySqlElevationRepository {
             "expires_at": command.lease.expires_at,
             "actor": command.actor,
             "operation_key": command.operation_key,
-        })).map_err(my)?;
+        }))
+        .map_err(my)?;
         let existing_event = sqlx::query(
-            "SELECT request_hash FROM elevation_lease_events WHERE lease_id=? AND operation_key=?"
-        ).bind(*command.lease.id.as_uuid()).bind(&command.operation_key)
-            .fetch_optional(&mut *tx).await.map_err(my)?;
+            "SELECT request_hash FROM elevation_lease_events WHERE lease_id=? AND operation_key=?",
+        )
+        .bind(*command.lease.id.as_uuid())
+        .bind(&command.operation_key)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(my)?;
         if let Some(event) = existing_event {
             let stored: Vec<u8> = event.try_get("request_hash").map_err(my)?;
-            if stored != digest { return Err(AppError::validation("elevation operation key reused with different grant")); }
+            if stored != digest {
+                return Err(AppError::validation(
+                    "elevation operation key reused with different grant",
+                ));
+            }
             let row = sqlx::query("SELECT * FROM elevation_leases WHERE id=?")
-                .bind(*command.lease.id.as_uuid()).fetch_one(&mut *tx).await.map_err(my)?;
+                .bind(*command.lease.id.as_uuid())
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(my)?;
             let lease = decode_lease(&row)?;
             tx.commit().await.map_err(my)?;
             return Ok(lease);
         }
-        let already: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM elevation_leases WHERE id=?)")
-            .bind(*command.lease.id.as_uuid()).fetch_one(&mut *tx).await.map_err(my)?;
-        if already { return Err(AppError::validation("elevation lease id already exists")); }
+        let already: bool =
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM elevation_leases WHERE id=?)")
+                .bind(*command.lease.id.as_uuid())
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(my)?;
+        if already {
+            return Err(AppError::validation("elevation lease id already exists"));
+        }
         sqlx::query(
             "INSERT INTO elevation_leases
              (id,operator,target_tenant,capability,scope_paths,reason,approver,read_only,granted_at,expires_at)
@@ -115,7 +154,10 @@ impl DurableElevationRepository for MySqlElevationRepository {
         tenant: TenantId,
         capability: &str,
     ) -> Result<Option<ElevationLease>, AppError> {
-        if capability.is_empty() || capability.len() > 128 || capability.chars().any(char::is_control) {
+        if capability.is_empty()
+            || capability.len() > 128
+            || capability.chars().any(char::is_control)
+        {
             return Err(AppError::validation("invalid elevation capability lookup"));
         }
         let row = sqlx::query(
@@ -125,7 +167,9 @@ impl DurableElevationRepository for MySqlElevationRepository {
         )
         .bind(*operator.as_uuid()).bind(*tenant.as_uuid()).bind(capability)
         .fetch_optional(&self.pool).await.map_err(my)?;
-        let Some(row) = row else { return Ok(None); };
+        let Some(row) = row else {
+            return Ok(None);
+        };
         let lease = decode_lease(&row)?;
         let db_now: OffsetDateTime = row.try_get("db_now").map_err(my)?;
         lease.validate(db_now)?;
@@ -140,17 +184,24 @@ impl DurableElevationRepository for MySqlElevationRepository {
         resource_path: Option<&str>,
         is_write: bool,
     ) -> Result<ElevationLease, AppError> {
-        if capability.is_empty() || capability.len() > 128 || capability.chars().any(char::is_control) {
+        if capability.is_empty()
+            || capability.len() > 128
+            || capability.chars().any(char::is_control)
+        {
             return Err(AppError::validation("invalid elevation capability lookup"));
         }
         let row = sqlx::query(
             "SELECT *, UTC_TIMESTAMP(6) AS db_now FROM elevation_leases
              WHERE operator=? AND target_tenant=? AND capability=?
              AND revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(6)
-             ORDER BY granted_at DESC,id DESC LIMIT 1"
+             ORDER BY granted_at DESC,id DESC LIMIT 1",
         )
-        .bind(*operator.as_uuid()).bind(*tenant.as_uuid()).bind(capability)
-        .fetch_optional(&self.pool).await.map_err(my)?
+        .bind(*operator.as_uuid())
+        .bind(*tenant.as_uuid())
+        .bind(capability)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(my)?
         .ok_or_else(|| AppError::validation("no active elevation lease"))?;
         let lease = decode_lease(&row)?;
         let db_now: OffsetDateTime = row.try_get("db_now").map_err(my)?;
@@ -159,37 +210,69 @@ impl DurableElevationRepository for MySqlElevationRepository {
     }
 
     async fn revoke_durable(&self, command: RevokeElevationCommand) -> Result<bool, AppError> {
-        validate_elevation_revocation_operation(&command.operation_key, &command.reason, command.actor)?;
+        validate_elevation_revocation_operation(
+            &command.operation_key,
+            &command.reason,
+            command.actor,
+        )?;
         let digest = payload_hash(&serde_json::json!({
             "lease_id": command.lease_id,
             "actor": command.actor,
             "operation_key": command.operation_key,
             "reason": command.reason,
-        })).map_err(my)?;
+        }))
+        .map_err(my)?;
         let mut tx = self.pool.begin().await.map_err(my)?;
-        let row = sqlx::query("SELECT target_tenant,revoked_at FROM elevation_leases WHERE id=? FOR UPDATE")
-            .bind(*command.lease_id.as_uuid()).fetch_optional(&mut *tx).await.map_err(my)?;
-        let Some(row) = row else { tx.commit().await.map_err(my)?; return Ok(false); };
+        let row = sqlx::query(
+            "SELECT target_tenant,revoked_at FROM elevation_leases WHERE id=? FOR UPDATE",
+        )
+        .bind(*command.lease_id.as_uuid())
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(my)?;
+        let Some(row) = row else {
+            tx.commit().await.map_err(my)?;
+            return Ok(false);
+        };
         let target_tenant: Uuid = row.try_get("target_tenant").map_err(my)?;
         if let Some(event) = sqlx::query(
-            "SELECT request_hash FROM elevation_lease_events WHERE lease_id=? AND operation_key=?"
-        ).bind(*command.lease_id.as_uuid()).bind(&command.operation_key)
-            .fetch_optional(&mut *tx).await.map_err(my)? {
+            "SELECT request_hash FROM elevation_lease_events WHERE lease_id=? AND operation_key=?",
+        )
+        .bind(*command.lease_id.as_uuid())
+        .bind(&command.operation_key)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(my)?
+        {
             let stored: Vec<u8> = event.try_get("request_hash").map_err(my)?;
-            if stored != digest { return Err(AppError::validation("elevation operation key reused with different revocation")); }
+            if stored != digest {
+                return Err(AppError::validation(
+                    "elevation operation key reused with different revocation",
+                ));
+            }
             tx.commit().await.map_err(my)?;
             return Ok(false);
         }
         let already_revoked: Option<OffsetDateTime> = row.try_get("revoked_at").map_err(my)?;
-        if already_revoked.is_some() { tx.commit().await.map_err(my)?; return Ok(false); }
+        if already_revoked.is_some() {
+            tx.commit().await.map_err(my)?;
+            return Ok(false);
+        }
         let now: OffsetDateTime = sqlx::query_scalar("SELECT UTC_TIMESTAMP(6)")
-            .fetch_one(&mut *tx).await.map_err(my)?;
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(my)?;
         sqlx::query(
             "UPDATE elevation_leases SET revoked_at=?,revoked_by=?,revocation_reason=?
-             WHERE id=? AND revoked_at IS NULL"
+             WHERE id=? AND revoked_at IS NULL",
         )
-        .bind(now).bind(*command.actor.as_uuid()).bind(&command.reason)
-        .bind(*command.lease_id.as_uuid()).execute(&mut *tx).await.map_err(my)?;
+        .bind(now)
+        .bind(*command.actor.as_uuid())
+        .bind(&command.reason)
+        .bind(*command.lease_id.as_uuid())
+        .execute(&mut *tx)
+        .await
+        .map_err(my)?;
         sqlx::query(
             "INSERT INTO elevation_lease_events
              (lease_id,event_id,target_tenant,actor_principal_id,action,reason,operation_key,request_hash)

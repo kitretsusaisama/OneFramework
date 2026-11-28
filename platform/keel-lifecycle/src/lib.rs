@@ -223,7 +223,8 @@ impl ModuleRegistry {
         if self.states.contains_key(name) {
             return Err(format!("module {name}: already discovered"));
         }
-        self.states.insert(name.to_string(), ModuleState::Discovered);
+        self.states
+            .insert(name.to_string(), ModuleState::Discovered);
         Ok(())
     }
 
@@ -231,7 +232,9 @@ impl ModuleRegistry {
     /// Unknown modules and invalid transitions are both refused.
     pub fn advance(&mut self, name: &str, to: ModuleState) -> Result<(), String> {
         let Some(from) = self.states.get(name).copied() else {
-            return Err(format!("module {name}: must be discovered before transition"));
+            return Err(format!(
+                "module {name}: must be discovered before transition"
+            ));
         };
         if from.can_transition_to(to) {
             self.states.insert(name.to_string(), to);
@@ -245,7 +248,10 @@ impl ModuleRegistry {
 
     /// Transition Ready → Degraded. Only valid from Ready.
     pub fn degrade(&mut self, name: &str) -> Result<(), String> {
-        let from = self.states.get(name).copied()
+        let from = self
+            .states
+            .get(name)
+            .copied()
             .ok_or_else(|| format!("module {name}: must be discovered before degradation"))?;
         match from {
             ModuleState::Ready => {
@@ -258,7 +264,10 @@ impl ModuleRegistry {
 
     /// Transition Degraded → Ready (recovery). Only valid from Degraded.
     pub fn recover(&mut self, name: &str) -> Result<(), String> {
-        let from = self.states.get(name).copied()
+        let from = self
+            .states
+            .get(name)
+            .copied()
             .ok_or_else(|| format!("module {name}: must be discovered before recovery"))?;
         match from {
             ModuleState::Degraded => {
@@ -271,7 +280,10 @@ impl ModuleRegistry {
 
     /// Transition to Disabled (terminal). Valid from Ready or Degraded.
     pub fn disable(&mut self, name: &str) -> Result<(), String> {
-        let from = self.states.get(name).copied()
+        let from = self
+            .states
+            .get(name)
+            .copied()
             .ok_or_else(|| format!("module {name}: must be discovered before disablement"))?;
         match from {
             ModuleState::Ready | ModuleState::Degraded => {
@@ -706,16 +718,21 @@ impl LifecycleBoot {
         // registry is updated as states advance; failures are marked terminal.
         for &index in &order {
             let name = self.providers[index].name().to_string();
-            self.modules.write().unwrap().discover(&name).map_err(|source| {
-                BootError::DuplicateProvider(format!("{name}: {source}"))
-            })?;
+            self.modules
+                .write()
+                .unwrap()
+                .discover(&name)
+                .map_err(|source| BootError::DuplicateProvider(format!("{name}: {source}")))?;
             self.advance_module(&name, ModuleState::Validated)?;
 
             initialized.push(index); // init may partially register; include it in rollback.
             if let Err(error) = self.providers[index].init(&mut self.registry) {
                 let rollback = self.rollback_providers(&initialized).await;
                 let source = combine_failure(error.to_string(), rollback);
-                return Err(BootError::ProviderFailed { provider: name, source });
+                return Err(BootError::ProviderFailed {
+                    provider: name,
+                    source,
+                });
             }
             self.advance_module(&name, ModuleState::Registered)?;
         }
@@ -727,7 +744,10 @@ impl LifecycleBoot {
             if let Err(error) = self.providers[index].boot(&self.registry).await {
                 let rollback = self.rollback_providers(&initialized).await;
                 let source = combine_failure(error.to_string(), rollback);
-                return Err(BootError::ProviderFailed { provider: name, source });
+                return Err(BootError::ProviderFailed {
+                    provider: name,
+                    source,
+                });
             }
         }
 
@@ -738,7 +758,10 @@ impl LifecycleBoot {
             if let Err(error) = self.providers[index].ready(&self.registry).await {
                 let rollback = self.rollback_providers(&initialized).await;
                 let source = combine_failure(error.to_string(), rollback);
-                return Err(BootError::ProviderFailed { provider: name, source });
+                return Err(BootError::ProviderFailed {
+                    provider: name,
+                    source,
+                });
             }
             self.advance_module(&name, ModuleState::Ready)?;
         }
@@ -761,11 +784,19 @@ impl LifecycleBoot {
         }
 
         let name = provider.name().to_string();
-        if self.providers.iter().any(|existing| existing.name() == name) {
+        if self
+            .providers
+            .iter()
+            .any(|existing| existing.name() == name)
+        {
             return Err(BootError::DuplicateProvider(name));
         }
         for dependency in provider.dependencies() {
-            if !self.providers.iter().any(|existing| existing.name() == dependency) {
+            if !self
+                .providers
+                .iter()
+                .any(|existing| existing.name() == dependency)
+            {
                 return Err(BootError::UnknownDependency {
                     provider: name,
                     depends_on: dependency.to_string(),
@@ -789,15 +820,23 @@ impl LifecycleBoot {
 
         let mut candidate_registry = self.registry.staging_clone();
         let mut candidate_modules = self.modules.read().unwrap().clone();
-        candidate_modules.discover(&name).map_err(|source| {
-            BootError::DuplicateProvider(format!("{name}: {source}"))
-        })?;
-        candidate_modules.advance(&name, ModuleState::Validated)
-            .map_err(|source| BootError::ProviderFailed { provider: name.clone(), source })?;
+        candidate_modules
+            .discover(&name)
+            .map_err(|source| BootError::DuplicateProvider(format!("{name}: {source}")))?;
+        candidate_modules
+            .advance(&name, ModuleState::Validated)
+            .map_err(|source| BootError::ProviderFailed {
+                provider: name.clone(),
+                source,
+            })?;
 
         let init = provider.init(&mut candidate_registry);
         if let Err(error) = init {
-            let shutdown = provider.shutdown(&candidate_registry).await.err().map(|e| e.to_string());
+            let shutdown = provider
+                .shutdown(&candidate_registry)
+                .await
+                .err()
+                .map(|e| e.to_string());
             let _ = candidate_modules.advance(&name, ModuleState::Failed);
             *self.modules.write().unwrap() = candidate_modules;
             return Err(BootError::ProviderFailed {
@@ -805,13 +844,25 @@ impl LifecycleBoot {
                 source: combine_optional_failure(error.to_string(), shutdown),
             });
         }
-        candidate_modules.advance(&name, ModuleState::Registered)
-            .map_err(|source| BootError::ProviderFailed { provider: name.clone(), source })?;
-        candidate_modules.advance(&name, ModuleState::Initialized)
-            .map_err(|source| BootError::ProviderFailed { provider: name.clone(), source })?;
+        candidate_modules
+            .advance(&name, ModuleState::Registered)
+            .map_err(|source| BootError::ProviderFailed {
+                provider: name.clone(),
+                source,
+            })?;
+        candidate_modules
+            .advance(&name, ModuleState::Initialized)
+            .map_err(|source| BootError::ProviderFailed {
+                provider: name.clone(),
+                source,
+            })?;
 
         if let Err(error) = provider.boot(&candidate_registry).await {
-            let shutdown = provider.shutdown(&candidate_registry).await.err().map(|e| e.to_string());
+            let shutdown = provider
+                .shutdown(&candidate_registry)
+                .await
+                .err()
+                .map(|e| e.to_string());
             let _ = candidate_modules.advance(&name, ModuleState::Failed);
             *self.modules.write().unwrap() = candidate_modules;
             return Err(BootError::ProviderFailed {
@@ -820,7 +871,11 @@ impl LifecycleBoot {
             });
         }
         if let Err(error) = provider.ready(&candidate_registry).await {
-            let shutdown = provider.shutdown(&candidate_registry).await.err().map(|e| e.to_string());
+            let shutdown = provider
+                .shutdown(&candidate_registry)
+                .await
+                .err()
+                .map(|e| e.to_string());
             let _ = candidate_modules.advance(&name, ModuleState::Failed);
             *self.modules.write().unwrap() = candidate_modules;
             return Err(BootError::ProviderFailed {
@@ -829,8 +884,12 @@ impl LifecycleBoot {
             });
         }
 
-        candidate_modules.advance(&name, ModuleState::Ready)
-            .map_err(|source| BootError::ProviderFailed { provider: name.clone(), source })?;
+        candidate_modules
+            .advance(&name, ModuleState::Ready)
+            .map_err(|source| BootError::ProviderFailed {
+                provider: name.clone(),
+                source,
+            })?;
         candidate_registry.freeze();
 
         // Commit is synchronous and occurs only after init + boot + readiness.
@@ -874,13 +933,21 @@ impl LifecycleBoot {
                     let current_state = { self.modules.read().unwrap().state(&name) };
                     if let Some(state) = current_state {
                         if state != ModuleState::Stopped && state != ModuleState::Disabled {
-                            let _ = self.modules.write().unwrap().advance(&name, ModuleState::Stopped);
+                            let _ = self
+                                .modules
+                                .write()
+                                .unwrap()
+                                .advance(&name, ModuleState::Stopped);
                         }
                     }
                 }
                 Err(error) => {
                     failures.push(format!("{name}: {error}"));
-                    let _ = self.modules.write().unwrap().advance(&name, ModuleState::Failed);
+                    let _ = self
+                        .modules
+                        .write()
+                        .unwrap()
+                        .advance(&name, ModuleState::Failed);
                 }
             }
         }
@@ -934,7 +1001,10 @@ fn combine_failure(primary: String, rollback_failures: Vec<String>) -> String {
     if rollback_failures.is_empty() {
         primary
     } else {
-        format!("{primary}; rollback failure(s): {}", rollback_failures.join("; "))
+        format!(
+            "{primary}; rollback failure(s): {}",
+            rollback_failures.join("; ")
+        )
     }
 }
 
@@ -1010,12 +1080,19 @@ mod tests {
     async fn bootstrap_service_is_visible_to_provider_init_and_cannot_be_added_after_boot() {
         struct PlanConsumer;
         impl Provider for PlanConsumer {
-            fn name(&self) -> &str { "plan-consumer" }
-            fn phase(&self) -> Phase { Phase::Foundation }
+            fn name(&self) -> &str {
+                "plan-consumer"
+            }
+            fn phase(&self) -> Phase {
+                Phase::Foundation
+            }
             fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
                 let value = registry.get::<String>()?;
                 if value.as_str() != "compiled-plan" {
-                    return Err(BootError::ProviderFailed { provider: self.name().into(), source: "wrong bootstrap value".into() });
+                    return Err(BootError::ProviderFailed {
+                        provider: self.name().into(),
+                        source: "wrong bootstrap value".into(),
+                    });
                 }
                 registry.insert("consumer-ready", Arc::new(true))
             }
@@ -1025,8 +1102,13 @@ mod tests {
         host.insert_bootstrap_service("application.plan", Arc::new(String::from("compiled-plan")))
             .expect("bootstrap plan registers before boot");
         host.add_provider(Box::new(PlanConsumer));
-        host.boot().await.expect("provider reads immutable bootstrap input");
-        assert!(*host.registry().get::<bool>().expect("provider registered readiness"));
+        host.boot()
+            .await
+            .expect("provider reads immutable bootstrap input");
+        assert!(*host
+            .registry()
+            .get::<bool>()
+            .expect("provider registered readiness"));
         assert!(matches!(
             host.insert_bootstrap_service("late", Arc::new(42u64)),
             Err(BootError::AlreadyBooted)
@@ -1058,7 +1140,9 @@ mod tests {
     #[test]
     fn duplicate_service_registration_does_not_replace_the_original_value() {
         let mut registry = ServiceRegistry::new();
-        registry.insert("original", Arc::new(String::from("first"))).unwrap();
+        registry
+            .insert("original", Arc::new(String::from("first")))
+            .unwrap();
         let error = registry
             .insert("replacement", Arc::new(String::from("second")))
             .expect_err("duplicate concrete types must be refused");
@@ -1447,31 +1531,59 @@ mod tests {
     }
 
     impl Provider for LifecycleProbe {
-        fn name(&self) -> &str { self.name }
-        fn phase(&self) -> Phase { Phase::Platform }
+        fn name(&self) -> &str {
+            self.name
+        }
+        fn phase(&self) -> Phase {
+            Phase::Platform
+        }
         fn init(&self, _registry: &mut ServiceRegistry) -> Result<(), BootError> {
-            self.events.lock().unwrap().push(format!("init:{}", self.name));
+            self.events
+                .lock()
+                .unwrap()
+                .push(format!("init:{}", self.name));
             Ok(())
         }
-        fn boot<'a>(&'a self, _registry: &'a ServiceRegistry) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        fn boot<'a>(
+            &'a self,
+            _registry: &'a ServiceRegistry,
+        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
-                self.events.lock().unwrap().push(format!("boot:{}", self.name));
+                self.events
+                    .lock()
+                    .unwrap()
+                    .push(format!("boot:{}", self.name));
                 Ok(())
             })
         }
-        fn ready<'a>(&'a self, _registry: &'a ServiceRegistry) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        fn ready<'a>(
+            &'a self,
+            _registry: &'a ServiceRegistry,
+        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
-                self.events.lock().unwrap().push(format!("ready:{}", self.name));
+                self.events
+                    .lock()
+                    .unwrap()
+                    .push(format!("ready:{}", self.name));
                 if self.fail_ready {
-                    Err(BootError::ProviderFailed { provider: self.name.to_string(), source: "readiness refused".into() })
+                    Err(BootError::ProviderFailed {
+                        provider: self.name.to_string(),
+                        source: "readiness refused".into(),
+                    })
                 } else {
                     Ok(())
                 }
             })
         }
-        fn shutdown<'a>(&'a self, _registry: &'a ServiceRegistry) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        fn shutdown<'a>(
+            &'a self,
+            _registry: &'a ServiceRegistry,
+        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
-                self.events.lock().unwrap().push(format!("shutdown:{}", self.name));
+                self.events
+                    .lock()
+                    .unwrap()
+                    .push(format!("shutdown:{}", self.name));
                 Ok(())
             })
         }
@@ -1487,13 +1599,21 @@ mod tests {
             fail_ready: true,
         }));
 
-        let error = host.boot().await.expect_err("readiness failure must fail startup");
+        let error = host
+            .boot()
+            .await
+            .expect_err("readiness failure must fail startup");
         assert!(matches!(error, BootError::ProviderFailed { .. }));
         assert!(!host.is_booted());
         assert_eq!(host.modules().state("unready"), Some(ModuleState::Stopped));
         assert_eq!(
             *events.lock().unwrap(),
-            vec!["init:unready", "boot:unready", "ready:unready", "shutdown:unready"]
+            vec![
+                "init:unready",
+                "boot:unready",
+                "ready:unready",
+                "shutdown:unready"
+            ]
         );
         assert!(matches!(host.boot().await, Err(BootError::AlreadyBooted)));
     }
@@ -1522,7 +1642,8 @@ mod tests {
         assert_eq!(host.modules().state("b"), Some(ModuleState::Stopped));
 
         let events = events.lock().unwrap();
-        let shutdowns: Vec<&str> = events.iter()
+        let shutdowns: Vec<&str> = events
+            .iter()
             .filter(|event| event.starts_with("shutdown:"))
             .map(String::as_str)
             .collect();
@@ -1536,7 +1657,9 @@ mod tests {
         registry.discover("orders").unwrap();
         registry.advance("orders", ModuleState::Validated).unwrap();
         registry.advance("orders", ModuleState::Registered).unwrap();
-        registry.advance("orders", ModuleState::Initialized).unwrap();
+        registry
+            .advance("orders", ModuleState::Initialized)
+            .unwrap();
         registry.advance("orders", ModuleState::Ready).unwrap();
         assert!(registry.discover("orders").is_err());
         assert_eq!(registry.state("orders"), Some(ModuleState::Ready));
@@ -1547,15 +1670,25 @@ mod tests {
     }
 
     impl Provider for DynamicServiceProvider {
-        fn name(&self) -> &str { "dynamic-service" }
-        fn phase(&self) -> Phase { Phase::Modules }
+        fn name(&self) -> &str {
+            "dynamic-service"
+        }
+        fn phase(&self) -> Phase {
+            Phase::Modules
+        }
         fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
             registry.insert("dynamic-string", Arc::new(String::from("dynamic")))
         }
-        fn boot<'a>(&'a self, _registry: &'a ServiceRegistry) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        fn boot<'a>(
+            &'a self,
+            _registry: &'a ServiceRegistry,
+        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
                 if self.fail_boot {
-                    Err(BootError::ProviderFailed { provider: self.name().into(), source: "dynamic boot failed".into() })
+                    Err(BootError::ProviderFailed {
+                        provider: self.name().into(),
+                        source: "dynamic boot failed".into(),
+                    })
                 } else {
                     Ok(())
                 }
@@ -1573,9 +1706,13 @@ mod tests {
             .expect("dynamic provider registers against a staged registry");
         assert!(host.registry().is_frozen());
         assert_eq!(host.registry().get::<String>().unwrap().as_str(), "dynamic");
-        assert_eq!(host.modules().state("dynamic-service"), Some(ModuleState::Ready));
+        assert_eq!(
+            host.modules().state("dynamic-service"),
+            Some(ModuleState::Ready)
+        );
         assert!(matches!(
-            host.register_module(Box::new(DynamicServiceProvider { fail_boot: false })).await,
+            host.register_module(Box::new(DynamicServiceProvider { fail_boot: false }))
+                .await,
             Err(BootError::DuplicateProvider(_))
         ));
     }
@@ -1584,21 +1721,31 @@ mod tests {
     async fn failed_dynamic_registration_does_not_publish_partial_services() {
         let mut host = LifecycleBoot::new();
         host.boot().await.expect("empty host boots");
-        let error = host.register_module(Box::new(DynamicServiceProvider { fail_boot: true }))
+        let error = host
+            .register_module(Box::new(DynamicServiceProvider { fail_boot: true }))
             .await
             .expect_err("failed dynamic provider is not published");
         assert!(matches!(error, BootError::ProviderFailed { .. }));
         assert!(!host.registry().contains::<String>());
         assert!(host.registry().is_frozen());
-        assert_eq!(host.modules().state("dynamic-service"), Some(ModuleState::Failed));
+        assert_eq!(
+            host.modules().state("dynamic-service"),
+            Some(ModuleState::Failed)
+        );
     }
 
     struct FoundationDynamicProvider;
 
     impl Provider for FoundationDynamicProvider {
-        fn name(&self) -> &str { "late-foundation" }
-        fn phase(&self) -> Phase { Phase::Foundation }
-        fn init(&self, _registry: &mut ServiceRegistry) -> Result<(), BootError> { Ok(()) }
+        fn name(&self) -> &str {
+            "late-foundation"
+        }
+        fn phase(&self) -> Phase {
+            Phase::Foundation
+        }
+        fn init(&self, _registry: &mut ServiceRegistry) -> Result<(), BootError> {
+            Ok(())
+        }
     }
 
     #[tokio::test]
@@ -1615,5 +1762,4 @@ mod tests {
         assert_eq!(host.modules().state("late-foundation"), None);
         host.shutdown().await.expect("original providers shut down");
     }
-
 }

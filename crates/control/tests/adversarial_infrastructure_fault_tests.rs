@@ -1,6 +1,6 @@
 use control::infrastructure::{
-    NetworkSecurityFabric, StorageClassKind, StoragePortabilityCoordinator,
-    StoragePortabilitySpec, ZeroTrustInfrastructureSecurity,
+    NetworkSecurityFabric, StorageClassKind, StoragePortabilityCoordinator, StoragePortabilitySpec,
+    ZeroTrustInfrastructureSecurity,
 };
 use kernel::infra::{InfrastructureError, ProviderId};
 
@@ -32,7 +32,10 @@ fn test_adversarial_network_partition_and_default_deny_attack() {
         "tenant-corp",
         80,
     );
-    assert!(matches!(part_res, Err(InfrastructureError::ProviderUnavailable { .. })));
+    assert!(matches!(
+        part_res,
+        Err(InfrastructureError::ProviderUnavailable { .. })
+    ));
 }
 
 #[test]
@@ -64,7 +67,10 @@ fn test_adversarial_storage_tampering_and_cutover_abort() {
 
     // Cutover is strictly prohibited after failed integrity check
     let cutover_res = coordinator.commit_cutover(&migration_id);
-    assert!(matches!(cutover_res, Err(InfrastructureError::PermissionDenied { .. })));
+    assert!(matches!(
+        cutover_res,
+        Err(InfrastructureError::PermissionDenied { .. })
+    ));
 }
 
 #[test]

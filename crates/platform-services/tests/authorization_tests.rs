@@ -85,5 +85,8 @@ fn test_unassigned_role_permission_denial() {
 
     let res = evaluator.check_permission(&roles, &perm);
     assert!(res.is_err());
-    assert!(res.unwrap_err().message.contains("Missing required permission"));
+    assert!(res
+        .unwrap_err()
+        .message
+        .contains("Missing required permission"));
 }

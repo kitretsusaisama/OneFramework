@@ -1,11 +1,7 @@
 //! Tests for KELSON Enterprise Data Catalog & Registry (P17.3).
 
-use control::catalog::{
-    DataCatalogRegistry, DataProduct, DatasetLifecycle, RegisteredDataset,
-};
-use kernel::data::{
-    DataClassification, DataProductId, DataSchemaVersion, DataSourceId, DatasetId,
-};
+use control::catalog::{DataCatalogRegistry, DataProduct, DatasetLifecycle, RegisteredDataset};
+use kernel::data::{DataClassification, DataProductId, DataSchemaVersion, DataSourceId, DatasetId};
 use kernel::identity::TenantId;
 
 #[test]
@@ -90,8 +86,8 @@ fn test_data_product_registration() {
     let product_id = DataProductId::new("product.customer_360").unwrap();
     let ds_id = DatasetId::new("customers.unified").unwrap();
 
-    let product = DataProduct::new(product_id.clone(), "Customer 360", "Data Platform")
-        .with_dataset(ds_id);
+    let product =
+        DataProduct::new(product_id.clone(), "Customer 360", "Data Platform").with_dataset(ds_id);
 
     assert!(registry.register_data_product(product).is_ok());
 

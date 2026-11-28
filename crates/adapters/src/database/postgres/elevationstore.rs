@@ -3,8 +3,8 @@
 //! and operation receipt. The control-plane DB role is required.
 
 use keel_elevation::{
-    validate_elevation_operation, validate_elevation_revocation_operation, DurableElevationRepository, ElevationLease,
-    GrantElevationCommand, RevokeElevationCommand,
+    validate_elevation_operation, validate_elevation_revocation_operation,
+    DurableElevationRepository, ElevationLease, GrantElevationCommand, RevokeElevationCommand,
 };
 use keel_foundation::{AppError, LeaseId, PrincipalId, TenantId};
 use sqlx::{postgres::PgPool, Row};
@@ -14,10 +14,14 @@ use uuid::Uuid;
 use super::super::tenant_lifecycle::payload_hash;
 
 #[derive(Clone)]
-pub struct PgElevationRepository { pool: PgPool }
+pub struct PgElevationRepository {
+    pool: PgPool,
+}
 
 impl PgElevationRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 }
 
 fn pg(error: impl std::fmt::Display) -> AppError {
@@ -41,17 +45,30 @@ fn decode_lease(row: &sqlx::postgres::PgRow) -> Result<ElevationLease, AppError>
 }
 
 impl DurableElevationRepository for PgElevationRepository {
-    async fn grant_durable(&self, mut command: GrantElevationCommand) -> Result<ElevationLease, AppError> {
+    async fn grant_durable(
+        &self,
+        mut command: GrantElevationCommand,
+    ) -> Result<ElevationLease, AppError> {
         validate_elevation_operation(&command.operation_key, &command.lease.reason, command.actor)?;
         if command.actor != command.lease.operator {
-            return Err(AppError::validation("grant actor must equal the elevation lease operator"));
+            return Err(AppError::validation(
+                "grant actor must equal the elevation lease operator",
+            ));
         }
         let mut tx = self.pool.begin().await.map_err(pg)?;
-        let tenant_exists: Option<Uuid> = sqlx::query_scalar("SELECT id FROM tenants WHERE id=$1 FOR UPDATE")
-            .bind(*command.lease.target_tenant.as_uuid()).fetch_optional(&mut *tx).await.map_err(pg)?;
-        if tenant_exists.is_none() { return Err(AppError::validation("target tenant does not exist")); }
+        let tenant_exists: Option<Uuid> =
+            sqlx::query_scalar("SELECT id FROM tenants WHERE id=$1 FOR UPDATE")
+                .bind(*command.lease.target_tenant.as_uuid())
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(pg)?;
+        if tenant_exists.is_none() {
+            return Err(AppError::validation("target tenant does not exist"));
+        }
         let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
-            .fetch_one(&mut *tx).await.map_err(pg)?;
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(pg)?;
         command.lease.granted_at = now;
         command.lease.validate(now)?;
         let digest = payload_hash(&serde_json::json!({
@@ -66,23 +83,37 @@ impl DurableElevationRepository for PgElevationRepository {
             "expires_at": command.lease.expires_at,
             "actor": command.actor,
             "operation_key": command.operation_key,
-        })).map_err(pg)?;
+        }))
+        .map_err(pg)?;
         let existing_event = sqlx::query(
             "SELECT request_hash FROM elevation_lease_events WHERE lease_id=$1 AND operation_key=$2"
         ).bind(*command.lease.id.as_uuid()).bind(&command.operation_key)
             .fetch_optional(&mut *tx).await.map_err(pg)?;
         if let Some(event) = existing_event {
             let stored: Vec<u8> = event.try_get("request_hash").map_err(pg)?;
-            if stored != digest { return Err(AppError::validation("elevation operation key reused with different grant")); }
+            if stored != digest {
+                return Err(AppError::validation(
+                    "elevation operation key reused with different grant",
+                ));
+            }
             let row = sqlx::query("SELECT * FROM elevation_leases WHERE id=$1")
-                .bind(*command.lease.id.as_uuid()).fetch_one(&mut *tx).await.map_err(pg)?;
+                .bind(*command.lease.id.as_uuid())
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(pg)?;
             let lease = decode_lease(&row)?;
             tx.commit().await.map_err(pg)?;
             return Ok(lease);
         }
-        let already: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM elevation_leases WHERE id=$1)")
-            .bind(*command.lease.id.as_uuid()).fetch_one(&mut *tx).await.map_err(pg)?;
-        if already { return Err(AppError::validation("elevation lease id already exists")); }
+        let already: bool =
+            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM elevation_leases WHERE id=$1)")
+                .bind(*command.lease.id.as_uuid())
+                .fetch_one(&mut *tx)
+                .await
+                .map_err(pg)?;
+        if already {
+            return Err(AppError::validation("elevation lease id already exists"));
+        }
         sqlx::query(
             "INSERT INTO elevation_leases
              (id,operator,target_tenant,capability,scope_paths,reason,approver,read_only,granted_at,expires_at)
@@ -113,7 +144,10 @@ impl DurableElevationRepository for PgElevationRepository {
         tenant: TenantId,
         capability: &str,
     ) -> Result<Option<ElevationLease>, AppError> {
-        if capability.is_empty() || capability.len() > 128 || capability.chars().any(char::is_control) {
+        if capability.is_empty()
+            || capability.len() > 128
+            || capability.chars().any(char::is_control)
+        {
             return Err(AppError::validation("invalid elevation capability lookup"));
         }
         let row = sqlx::query(
@@ -123,7 +157,9 @@ impl DurableElevationRepository for PgElevationRepository {
         )
         .bind(*operator.as_uuid()).bind(*tenant.as_uuid()).bind(capability)
         .fetch_optional(&self.pool).await.map_err(pg)?;
-        let Some(row) = row else { return Ok(None); };
+        let Some(row) = row else {
+            return Ok(None);
+        };
         let lease = decode_lease(&row)?;
         let db_now: OffsetDateTime = row.try_get("db_now").map_err(pg)?;
         lease.validate(db_now)?;
@@ -138,17 +174,24 @@ impl DurableElevationRepository for PgElevationRepository {
         resource_path: Option<&str>,
         is_write: bool,
     ) -> Result<ElevationLease, AppError> {
-        if capability.is_empty() || capability.len() > 128 || capability.chars().any(char::is_control) {
+        if capability.is_empty()
+            || capability.len() > 128
+            || capability.chars().any(char::is_control)
+        {
             return Err(AppError::validation("invalid elevation capability lookup"));
         }
         let row = sqlx::query(
             "SELECT *, clock_timestamp() AS db_now FROM elevation_leases
              WHERE operator=$1 AND target_tenant=$2 AND capability=$3
              AND revoked_at IS NULL AND expires_at > clock_timestamp()
-             ORDER BY granted_at DESC,id DESC LIMIT 1"
+             ORDER BY granted_at DESC,id DESC LIMIT 1",
         )
-        .bind(*operator.as_uuid()).bind(*tenant.as_uuid()).bind(capability)
-        .fetch_optional(&self.pool).await.map_err(pg)?
+        .bind(*operator.as_uuid())
+        .bind(*tenant.as_uuid())
+        .bind(capability)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(pg)?
         .ok_or_else(|| AppError::validation("no active elevation lease"))?;
         let lease = decode_lease(&row)?;
         let db_now: OffsetDateTime = row.try_get("db_now").map_err(pg)?;
@@ -157,17 +200,30 @@ impl DurableElevationRepository for PgElevationRepository {
     }
 
     async fn revoke_durable(&self, command: RevokeElevationCommand) -> Result<bool, AppError> {
-        validate_elevation_revocation_operation(&command.operation_key, &command.reason, command.actor)?;
+        validate_elevation_revocation_operation(
+            &command.operation_key,
+            &command.reason,
+            command.actor,
+        )?;
         let digest = payload_hash(&serde_json::json!({
             "lease_id": command.lease_id,
             "actor": command.actor,
             "operation_key": command.operation_key,
             "reason": command.reason,
-        })).map_err(pg)?;
+        }))
+        .map_err(pg)?;
         let mut tx = self.pool.begin().await.map_err(pg)?;
-        let row = sqlx::query("SELECT target_tenant,revoked_at FROM elevation_leases WHERE id=$1 FOR UPDATE")
-            .bind(*command.lease_id.as_uuid()).fetch_optional(&mut *tx).await.map_err(pg)?;
-        let Some(row) = row else { tx.commit().await.map_err(pg)?; return Ok(false); };
+        let row = sqlx::query(
+            "SELECT target_tenant,revoked_at FROM elevation_leases WHERE id=$1 FOR UPDATE",
+        )
+        .bind(*command.lease_id.as_uuid())
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(pg)?;
+        let Some(row) = row else {
+            tx.commit().await.map_err(pg)?;
+            return Ok(false);
+        };
         let target_tenant: Uuid = row.try_get("target_tenant").map_err(pg)?;
         if let Some(event) = sqlx::query(
             "SELECT request_hash FROM elevation_lease_events WHERE lease_id=$1 AND operation_key=$2"
@@ -179,15 +235,25 @@ impl DurableElevationRepository for PgElevationRepository {
             return Ok(false);
         }
         let already_revoked: Option<OffsetDateTime> = row.try_get("revoked_at").map_err(pg)?;
-        if already_revoked.is_some() { tx.commit().await.map_err(pg)?; return Ok(false); }
+        if already_revoked.is_some() {
+            tx.commit().await.map_err(pg)?;
+            return Ok(false);
+        }
         let now: OffsetDateTime = sqlx::query_scalar("SELECT clock_timestamp()")
-            .fetch_one(&mut *tx).await.map_err(pg)?;
+            .fetch_one(&mut *tx)
+            .await
+            .map_err(pg)?;
         sqlx::query(
             "UPDATE elevation_leases SET revoked_at=$2,revoked_by=$3,revocation_reason=$4
-             WHERE id=$1 AND revoked_at IS NULL"
+             WHERE id=$1 AND revoked_at IS NULL",
         )
-        .bind(*command.lease_id.as_uuid()).bind(now).bind(*command.actor.as_uuid())
-        .bind(&command.reason).execute(&mut *tx).await.map_err(pg)?;
+        .bind(*command.lease_id.as_uuid())
+        .bind(now)
+        .bind(*command.actor.as_uuid())
+        .bind(&command.reason)
+        .execute(&mut *tx)
+        .await
+        .map_err(pg)?;
         sqlx::query(
             "INSERT INTO elevation_lease_events
              (lease_id,event_id,target_tenant,actor_principal_id,action,reason,operation_key,request_hash)

@@ -35,10 +35,7 @@ fn test_stale_signal_remediation_aborted() {
     let err = engine
         .execute_remediation(&signal, action, None, now)
         .unwrap_err();
-    assert!(matches!(
-        err,
-        RemediationError::StaleSignalAborted { .. }
-    ));
+    assert!(matches!(err, RemediationError::StaleSignalAborted { .. }));
 }
 
 #[test]
@@ -165,10 +162,7 @@ fn test_dual_control_for_destructive_remediation() {
     let err = engine
         .execute_remediation(&signal, destructive_action.clone(), None, now)
         .unwrap_err();
-    assert!(matches!(
-        err,
-        RemediationError::DualControlRequired { .. }
-    ));
+    assert!(matches!(err, RemediationError::DualControlRequired { .. }));
 
     // 2. Destructive action with valid dual-control token succeeds
     let record = engine
@@ -218,7 +212,10 @@ fn test_infrastructure_target_validation() {
         available_memory_mb: 512,
     };
     let err = low_mem.validate().unwrap_err();
-    assert!(matches!(err, InfrastructureError::InsufficientMemory { .. }));
+    assert!(matches!(
+        err,
+        InfrastructureError::InsufficientMemory { .. }
+    ));
 
     // 4. Conforming specification passes
     let valid_spec = InfrastructureSpec {

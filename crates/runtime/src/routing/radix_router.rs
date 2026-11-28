@@ -1,8 +1,8 @@
 //! Lock-free high-performance Radix Trie Router for dynamic zero-rebuild request routing.
 
+use kernel::error::AppError;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
-use kernel::error::AppError;
 
 /// An extracted route parameter from a matched path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,11 +160,14 @@ impl RadixRouter {
                 "Cannot replace unregistered route {method} {path}"
             )));
         }
-        let root = self.trees.get_mut(&method).ok_or_else(|| {
-            AppError::internal("route registration index is inconsistent")
-        })?;
+        let root = self
+            .trees
+            .get_mut(&method)
+            .ok_or_else(|| AppError::internal("route registration index is inconsistent"))?;
         if !Self::replace_in(root, &Self::split_path(path), 0, handler_id.into()) {
-            return Err(AppError::internal("route tree is inconsistent with registration index"));
+            return Err(AppError::internal(
+                "route tree is inconsistent with registration index",
+            ));
         }
         Ok(())
     }
@@ -178,11 +181,14 @@ impl RadixRouter {
             return true;
         }
         let segment = segments[depth];
-        let child = current.children.iter_mut().find(|child| match &child.node_type {
-            NodeType::Static => child.prefix == segment,
-            NodeType::Param(name) => segment.starts_with(':') && &segment[1..] == name,
-            NodeType::CatchAll(name) => segment.starts_with('*') && &segment[1..] == name,
-        });
+        let child = current
+            .children
+            .iter_mut()
+            .find(|child| match &child.node_type {
+                NodeType::Static => child.prefix == segment,
+                NodeType::Param(name) => segment.starts_with(':') && &segment[1..] == name,
+                NodeType::CatchAll(name) => segment.starts_with('*') && &segment[1..] == name,
+            });
         match child {
             Some(child) => Self::replace_in(child, segments, depth + 1, handler_id),
             None => false,
@@ -208,15 +214,23 @@ impl RadixRouter {
         path: &str,
         handler_id: impl Into<String>,
     ) -> Result<(), AppError> {
-        if name.is_empty() || name.len() > 128 || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) {
+        if name.is_empty()
+            || name.len() > 128
+            || !name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+        {
             return Err(AppError::validation("Named route identifier is invalid"));
         }
         if self.named_routes.contains_key(name) {
-            return Err(AppError::conflict(format!("Named route '{name}' is already registered")));
+            return Err(AppError::conflict(format!(
+                "Named route '{name}' is already registered"
+            )));
         }
         let method = Self::validate_method(method)?;
         self.try_insert(&method, path, handler_id)?;
-        self.named_routes.insert(name.to_string(), (method, path.to_string()));
+        self.named_routes
+            .insert(name.to_string(), (method, path.to_string()));
         Ok(())
     }
 
@@ -224,7 +238,9 @@ impl RadixRouter {
         let method = method.to_ascii_uppercase();
         if method.is_empty()
             || method.len() > 16
-            || !method.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b"-!#$%&'*+.^_`|~".contains(&b))
+            || !method.bytes().all(|b| {
+                b.is_ascii_uppercase() || b.is_ascii_digit() || b"-!#$%&'*+.^_`|~".contains(&b)
+            })
         {
             return Err(AppError::validation("HTTP method is invalid"));
         }
@@ -232,28 +248,50 @@ impl RadixRouter {
     }
 
     fn canonical_pattern(path: &str) -> Result<String, AppError> {
-        if path.is_empty() || !path.starts_with('/') || path.chars().any(|ch| matches!(ch, '?' | '#' | '\\' | '\0')) {
-            return Err(AppError::validation("Route path must be an absolute canonical path"));
+        if path.is_empty()
+            || !path.starts_with('/')
+            || path.chars().any(|ch| matches!(ch, '?' | '#' | '\\' | '\0'))
+        {
+            return Err(AppError::validation(
+                "Route path must be an absolute canonical path",
+            ));
         }
         let segments = Self::split_path(path);
         let mut canonical = Vec::with_capacity(segments.len());
         let mut names = BTreeSet::new();
         for (index, segment) in segments.iter().enumerate() {
             if *segment == "." || *segment == ".." || segment.is_empty() {
-                return Err(AppError::validation("Route path contains a dot or empty segment"));
+                return Err(AppError::validation(
+                    "Route path contains a dot or empty segment",
+                ));
             }
             if let Some(name) = segment.strip_prefix(':') {
-                if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') || !names.insert(name) {
-                    return Err(AppError::validation("Route parameter name is invalid or duplicated"));
+                if name.is_empty()
+                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    || !names.insert(name)
+                {
+                    return Err(AppError::validation(
+                        "Route parameter name is invalid or duplicated",
+                    ));
                 }
                 canonical.push(":".to_string());
             } else if let Some(name) = segment.strip_prefix('*') {
-                if index + 1 != segments.len() || name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') || !names.insert(name) {
-                    return Err(AppError::validation("Catch-all parameter must be unique and final"));
+                if index + 1 != segments.len()
+                    || name.is_empty()
+                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    || !names.insert(name)
+                {
+                    return Err(AppError::validation(
+                        "Catch-all parameter must be unique and final",
+                    ));
                 }
                 canonical.push("*".to_string());
             } else {
-                if segment.starts_with(':') || segment.starts_with('*') || segment.contains('%') || segment.bytes().any(|b| b.is_ascii_control()) {
+                if segment.starts_with(':')
+                    || segment.starts_with('*')
+                    || segment.contains('%')
+                    || segment.bytes().any(|b| b.is_ascii_control())
+                {
                     return Err(AppError::validation("Static route segment is invalid"));
                 }
                 canonical.push((*segment).to_string());
@@ -351,7 +389,9 @@ impl RadixRouter {
 
     fn encode_path_segment(value: &str) -> Result<String, AppError> {
         if value.is_empty() || value == "." || value == ".." {
-            return Err(AppError::validation("Route parameter must be a non-empty path segment"));
+            return Err(AppError::validation(
+                "Route parameter must be a non-empty path segment",
+            ));
         }
         let mut encoded = String::with_capacity(value.len());
         for byte in value.bytes() {
@@ -366,13 +406,21 @@ impl RadixRouter {
     }
 
     fn encode_wildcard_path(value: &str) -> Result<String, AppError> {
-        if value.is_empty() || value.starts_with('/') || value.ends_with('/') || value.contains('\\') {
-            return Err(AppError::validation("Wildcard route parameter must be a relative path"));
+        if value.is_empty()
+            || value.starts_with('/')
+            || value.ends_with('/')
+            || value.contains('\\')
+        {
+            return Err(AppError::validation(
+                "Wildcard route parameter must be a relative path",
+            ));
         }
         let mut encoded = Vec::new();
         for segment in value.split('/') {
             if segment.is_empty() || segment == "." || segment == ".." {
-                return Err(AppError::validation("Wildcard route parameter contains an invalid segment"));
+                return Err(AppError::validation(
+                    "Wildcard route parameter contains an invalid segment",
+                ));
             }
             encoded.push(Self::encode_path_segment(segment)?);
         }
@@ -384,17 +432,18 @@ impl RadixRouter {
         for segment in segments {
             if segment.starts_with(':') {
                 let param_name = segment[1..].to_string();
-                let child_idx = match current.children.iter().position(
-                    |c| matches!(&c.node_type, NodeType::Param(p) if p == &param_name),
-                ) {
-                    Some(idx) => idx,
-                    None => {
-                        current
-                            .children
-                            .push(Node::new(String::new(), NodeType::Param(param_name)));
-                        current.children.len() - 1
-                    }
-                };
+                let child_idx =
+                    match current.children.iter().position(
+                        |c| matches!(&c.node_type, NodeType::Param(p) if p == &param_name),
+                    ) {
+                        Some(idx) => idx,
+                        None => {
+                            current
+                                .children
+                                .push(Node::new(String::new(), NodeType::Param(param_name)));
+                            current.children.len() - 1
+                        }
+                    };
                 current = &mut current.children[child_idx];
             } else if segment.starts_with('*') {
                 let wildcard_name = segment[1..].to_string();
@@ -454,7 +503,9 @@ impl RadixRouter {
     pub fn lookup<'a>(&self, method: &str, path: &'a str) -> Option<RouteMatch<'a>> {
         if !path.starts_with('/')
             || path.chars().any(|ch| matches!(ch, '?' | '#' | '\\' | '\0'))
-            || path.split('/').any(|segment| segment == "." || segment == "..")
+            || path
+                .split('/')
+                .any(|segment| segment == "." || segment == "..")
         {
             return None;
         }
@@ -609,7 +660,8 @@ impl<'a> RouteGroup<'a> {
         handler_id: impl Into<String>,
     ) {
         let full_path = Self::join_paths(&self.prefix, path);
-        self.router.insert_named(name, method, &full_path, handler_id);
+        self.router
+            .insert_named(name, method, &full_path, handler_id);
     }
 
     pub fn group<F>(&mut self, prefix: &str, f: F)

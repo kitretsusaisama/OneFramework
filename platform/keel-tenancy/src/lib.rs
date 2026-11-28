@@ -101,7 +101,12 @@ impl InMemoryTenantStore {
 
 impl TenantStore for InMemoryTenantStore {
     fn by_id(&self, id: TenantId) -> Result<Option<TenantRecord>, AppError> {
-        Ok(self.inner.read().map_err(|_| AppError::persistence("tenant store lock poisoned"))?.get(&id).cloned())
+        Ok(self
+            .inner
+            .read()
+            .map_err(|_| AppError::persistence("tenant store lock poisoned"))?
+            .get(&id)
+            .cloned())
     }
 
     fn by_slug(&self, slug: &str) -> Result<Option<TenantRecord>, AppError> {
@@ -116,7 +121,10 @@ impl TenantStore for InMemoryTenantStore {
 
     fn upsert(&self, mut record: TenantRecord) -> Result<TenantRecord, AppError> {
         validate_record(&record)?;
-        let mut map = self.inner.write().map_err(|_| AppError::persistence("tenant store lock poisoned"))?;
+        let mut map = self
+            .inner
+            .write()
+            .map_err(|_| AppError::persistence("tenant store lock poisoned"))?;
         if map
             .values()
             .any(|t| t.slug == record.slug && t.id != record.id)
@@ -164,7 +172,9 @@ impl TenantStore for InMemoryTenantStore {
 fn validate_slug(slug: &str) -> Result<(), AppError> {
     let ok_first = slug.chars().next().is_some_and(|c| c.is_ascii_lowercase());
     let ok_rest = slug.len() <= 63
-        && slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+        && slug
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
     if ok_first && ok_rest && !slug.ends_with('-') {
         Ok(())
     } else {
@@ -177,24 +187,51 @@ fn validate_slug(slug: &str) -> Result<(), AppError> {
 fn validate_record(record: &TenantRecord) -> Result<(), AppError> {
     validate_slug(&record.slug)?;
     if record.id.is_system() {
-        return Err(AppError::validation("reserved system tenant cannot be registered as a customer tenant"));
+        return Err(AppError::validation(
+            "reserved system tenant cannot be registered as a customer tenant",
+        ));
     }
     if record.name.trim().is_empty() || record.name.len() > 256 {
-        return Err(AppError::validation("tenant name must contain 1..=256 bytes"));
+        return Err(AppError::validation(
+            "tenant name must contain 1..=256 bytes",
+        ));
     }
-    for (field, value, max) in [("plan", record.plan.as_str(), 64), ("region", record.region.as_str(), 32)] {
-        if value.is_empty() || value.len() > max || !value.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-')) {
+    for (field, value, max) in [
+        ("plan", record.plan.as_str(), 64),
+        ("region", record.region.as_str(), 32),
+    ] {
+        if value.is_empty()
+            || value.len() > max
+            || !value
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        {
             return Err(AppError::validation(format!("invalid tenant {field}")));
         }
     }
-    if record.capabilities.len() > 256 || record.capabilities.iter().any(|c| {
-        c.is_empty() || c.len() > 128 || !c.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b':'))
-    }) {
-        return Err(AppError::validation("tenant capabilities exceed bounds or contain invalid identifiers"));
+    if record.capabilities.len() > 256
+        || record.capabilities.iter().any(|c| {
+            c.is_empty()
+                || c.len() > 128
+                || !c
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b':'))
+        })
+    {
+        return Err(AppError::validation(
+            "tenant capabilities exceed bounds or contain invalid identifiers",
+        ));
     }
     if let Some(locale) = &record.locale {
-        if locale.is_empty() || locale.len() > 35 || !locale.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
-            return Err(AppError::validation("tenant locale must be a bounded BCP-47-style token"));
+        if locale.is_empty()
+            || locale.len() > 35
+            || !locale
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        {
+            return Err(AppError::validation(
+                "tenant locale must be a bounded BCP-47-style token",
+            ));
         }
     }
     Ok(())
@@ -232,7 +269,10 @@ impl TenantService {
     /// Resolve and authorize from a host-verified execution context. This is
     /// the only tenant execution entry point for application code; raw header,
     /// body and queue tenant hints must be compared against the verified value.
-    pub fn authorize_execution(&self, execution: &ExecutionContext) -> Result<TenantRecord, AppError> {
+    pub fn authorize_execution(
+        &self,
+        execution: &ExecutionContext,
+    ) -> Result<TenantRecord, AppError> {
         let tenant_id = execution.ensure_verified_tenant()?;
         self.authorize(&TenantHint::Id(tenant_id))
     }
@@ -463,12 +503,20 @@ mod tests {
     #[test]
     fn suspended_tenant_is_denied() {
         let store = Arc::new(InMemoryTenantStore::new());
-        store.upsert(TenantRecord {
-            id: TenantId::new(), slug: "acme".into(), name: "Acme".into(),
-            plan: "standard".into(), status: TenantStatus::Suspended, region: "in".into(),
-            capabilities: BTreeSet::new(), locale: None,
-            created_at: OffsetDateTime::now_utc(), revision: TenantRevision(0),
-        }).unwrap();
+        store
+            .upsert(TenantRecord {
+                id: TenantId::new(),
+                slug: "acme".into(),
+                name: "Acme".into(),
+                plan: "standard".into(),
+                status: TenantStatus::Suspended,
+                region: "in".into(),
+                capabilities: BTreeSet::new(),
+                locale: None,
+                created_at: OffsetDateTime::now_utc(),
+                revision: TenantRevision(0),
+            })
+            .unwrap();
         let svc = TenantService::new(store.clone());
         let err = svc.authorize(&TenantHint::Slug("acme".into())).unwrap_err();
         assert_eq!(err.code, keel_foundation::codes::DENIED);
@@ -478,7 +526,6 @@ mod tests {
         );
     }
 
-
     #[test]
     fn metadata_upsert_cannot_reactivate_suspended_tenant() {
         let store = store_with_acme();
@@ -486,7 +533,10 @@ mod tests {
         let id = record.id;
         record.status = TenantStatus::Quarantined;
         assert!(store.upsert(record).is_err());
-        assert_eq!(store.by_id(id).unwrap().unwrap().status, TenantStatus::Active);
+        assert_eq!(
+            store.by_id(id).unwrap().unwrap().status,
+            TenantStatus::Active
+        );
     }
 
     #[test]

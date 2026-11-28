@@ -16,11 +16,7 @@ fn test_resource_cost_calculation_and_budget_states() {
 
     // 1. Initial usage: 5,000,000 ms compute = 50,000 µ$ (50% of budget)
     let status1 = engine
-        .record_usage(
-            tenant_id,
-            MeteredResource::ComputeMs(5_000_000),
-            now,
-        )
+        .record_usage(tenant_id, MeteredResource::ComputeMs(5_000_000), now)
         .unwrap();
 
     assert!(matches!(status1, BudgetStatus::WithinBudget { .. }));
@@ -30,11 +26,7 @@ fn test_resource_cost_calculation_and_budget_states() {
 
     // 2. Add 35,000 api requests = 35,000 µ$. Total = 85,000 µ$ (85% -> Warning tier >= 80%)
     let status2 = engine
-        .record_usage(
-            tenant_id,
-            MeteredResource::ApiRequests(35_000),
-            now,
-        )
+        .record_usage(tenant_id, MeteredResource::ApiRequests(35_000), now)
         .unwrap();
 
     assert!(matches!(status2, BudgetStatus::Warning { .. }));
@@ -44,11 +36,7 @@ fn test_resource_cost_calculation_and_budget_states() {
 
     // 3. Add 20,000 api requests = 20,000 µ$. Total = 105,000 µ$ (105% -> Exhausted tier >= 100%)
     let status3 = engine
-        .record_usage(
-            tenant_id,
-            MeteredResource::ApiRequests(20_000),
-            now,
-        )
+        .record_usage(tenant_id, MeteredResource::ApiRequests(20_000), now)
         .unwrap();
 
     assert!(matches!(status3, BudgetStatus::Exhausted { .. }));
@@ -56,15 +44,8 @@ fn test_resource_cost_calculation_and_budget_states() {
     // 4. Add 50,000 api requests = 50,000 µ$. Total = 155,000 µ$ (Breaches hard cap of 150,000 µ$)
     // Engine must fail closed!
     let err = engine
-        .record_usage(
-            tenant_id,
-            MeteredResource::ApiRequests(50_000),
-            now,
-        )
+        .record_usage(tenant_id, MeteredResource::ApiRequests(50_000), now)
         .unwrap_err();
 
-    assert!(matches!(
-        err,
-        MeteringError::HardBudgetCapExceeded { .. }
-    ));
+    assert!(matches!(err, MeteringError::HardBudgetCapExceeded { .. }));
 }

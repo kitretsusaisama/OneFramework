@@ -131,13 +131,19 @@ where
         Ok(rows) => {
             for row in rows {
                 let version: String = row.try_get(0).map_err(|error| {
-                    AppError::persistence(format!("schema state: decode applied SQLx migration: {error}"))
+                    AppError::persistence(format!(
+                        "schema state: decode applied SQLx migration: {error}"
+                    ))
                 })?;
                 names.push(version);
             }
         }
         Err(error) if is_missing_table(&error) => {}
-        Err(error) => return Err(AppError::persistence(format!("schema state: read {SQLX_TABLE}: {error}"))),
+        Err(error) => {
+            return Err(AppError::persistence(format!(
+                "schema state: read {SQLX_TABLE}: {error}"
+            )))
+        }
     }
 
     let pair_rows = sqlx::query(&format!(
@@ -150,13 +156,19 @@ where
         Ok(rows) => {
             for row in rows {
                 let migration: String = row.try_get(0).map_err(|error| {
-                    AppError::persistence(format!("schema state: decode applied pair migration: {error}"))
+                    AppError::persistence(format!(
+                        "schema state: decode applied pair migration: {error}"
+                    ))
                 })?;
                 names.push(migration);
             }
         }
         Err(error) if is_missing_table(&error) => {}
-        Err(error) => return Err(AppError::persistence(format!("schema state: read pair ledger: {error}"))),
+        Err(error) => {
+            return Err(AppError::persistence(format!(
+                "schema state: read pair ledger: {error}"
+            )))
+        }
     }
 
     names.sort();
@@ -180,9 +192,10 @@ where
     let applied = applied_migrations(&mut *conn).await?;
     // Startup qualification authenticates the applied pair source, not only
     // its filename. Missing/legacy checksum history is a release blocker.
-    let pair_history = sqlx::query_as::<_, (String, i32)>(
-        &format!("SELECT migration, batch FROM {} ORDER BY migration", super::pairs::PAIRS_TABLE),
-    )
+    let pair_history = sqlx::query_as::<_, (String, i32)>(&format!(
+        "SELECT migration, batch FROM {} ORDER BY migration",
+        super::pairs::PAIRS_TABLE
+    ))
     .fetch_all(&mut *conn)
     .await;
     match pair_history {
@@ -191,7 +204,11 @@ where
             super::pairs::verify_recorded_checksums(&mut *conn, &history, &scanned).await?;
         }
         Err(error) if is_missing_table(&error) => {}
-        Err(error) => return Err(AppError::persistence(format!("schema state: verify pair history: {error}"))),
+        Err(error) => {
+            return Err(AppError::persistence(format!(
+                "schema state: verify pair history: {error}"
+            )))
+        }
     }
     let required = required_migrations(root)?;
     let pending: Vec<String> = required

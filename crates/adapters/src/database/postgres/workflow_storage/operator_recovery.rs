@@ -1,15 +1,13 @@
 //! PostgreSQL durable operator recovery governance ledger (KF06 CONT-05-04-01).
+use crate::database::workflow_scope::{db_i64, from_db_i64};
 use platform_services::workflows::{
-    PrincipalId,
-    WorkflowOperatorRecoveryStore, WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus,
-    WorkflowRecoveryAuditRecord, WorkflowRecoveryDecisionCommand, WorkflowRecoverySubmitCommand,
-    WorkflowScope, WorkflowPortError, WorkflowPortFuture, WorkflowRecoveryActionId, WorkflowInstanceId,
-    RecoveryEvidenceReference, WorkflowRecoveryReasonCode, WorkflowRecoveryDecisionRecord,
-    MIN_OPERATOR_RECOVERY_APPROVALS,
-    MAX_OPERATOR_RECOVERY_APPROVALS,
+    PrincipalId, RecoveryEvidenceReference, WorkflowInstanceId, WorkflowOperatorRecoveryStore,
+    WorkflowPortError, WorkflowPortFuture, WorkflowRecoveryActionId, WorkflowRecoveryActionRecord,
+    WorkflowRecoveryActionStatus, WorkflowRecoveryAuditRecord, WorkflowRecoveryDecisionCommand,
+    WorkflowRecoveryDecisionRecord, WorkflowRecoveryReasonCode, WorkflowRecoverySubmitCommand,
+    WorkflowScope, MAX_OPERATOR_RECOVERY_APPROVALS, MIN_OPERATOR_RECOVERY_APPROVALS,
     OPERATOR_RECOVERY_ZERO_HASH,
 };
-use crate::database::workflow_scope::{db_i64, from_db_i64};
 use sqlx::{Postgres, Row, Transaction};
 use uuid::Uuid;
 
@@ -19,11 +17,17 @@ fn json_error(error: serde_json::Error) -> WorkflowPortError {
     WorkflowPortError::Adapter(format!("PostgreSQL operator recovery JSON: {error}"))
 }
 
-
-async fn decode_action(row: sqlx::postgres::PgRow) -> Result<WorkflowRecoveryActionRecord, WorkflowPortError> {
-    let payload: serde_json::Value = row.try_get("record_payload").map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery row: {e}")))?;
-    let mut record: WorkflowRecoveryActionRecord = serde_json::from_value(payload).map_err(json_error)?;
-    let observed: i64 = row.try_get("observed_at_epoch_ms").map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery clock: {e}")))?;
+async fn decode_action(
+    row: sqlx::postgres::PgRow,
+) -> Result<WorkflowRecoveryActionRecord, WorkflowPortError> {
+    let payload: serde_json::Value = row
+        .try_get("record_payload")
+        .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery row: {e}")))?;
+    let mut record: WorkflowRecoveryActionRecord =
+        serde_json::from_value(payload).map_err(json_error)?;
+    let observed: i64 = row
+        .try_get("observed_at_epoch_ms")
+        .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery clock: {e}")))?;
     record.observed_at_epoch_ms = from_db_i64(observed, "recovery observed_at")?;
     record.validate()?;
     Ok(record)
@@ -60,7 +64,10 @@ async fn fetch_action_tx(
         ).bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id).bind(idempotency_id).fetch_optional(&mut **tx).await,
         _ => return Err(WorkflowPortError::IllegalTransition),
     }.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL operator recovery read: {e}")))?;
-    match row { Some(row) => Ok(Some(decode_action(row).await?)), None => Ok(None) }
+    match row {
+        Some(row) => Ok(Some(decode_action(row).await?)),
+        None => Ok(None),
+    }
 }
 
 async fn append_audit(
@@ -74,19 +81,39 @@ async fn append_audit(
     payload: serde_json::Value,
 ) -> Result<Uuid, WorkflowPortError> {
     let occurred_at = PgWorkflowStorage::db_now_ms(tx).await?;
-    let sequence = record.audit_sequence.checked_add(1)
-        .ok_or_else(|| WorkflowPortError::Adapter("operator recovery audit sequence overflow".into()))?;
+    let sequence = record.audit_sequence.checked_add(1).ok_or_else(|| {
+        WorkflowPortError::Adapter("operator recovery audit sequence overflow".into())
+    })?;
     let event_id = Uuid::now_v7();
     let previous_hash = record.audit_head_hash.clone();
     let entry_hash = platform_services::workflows::recovery_audit_hash(
-        &record.scope, record.instance_id, &previous_hash, record.action_id, sequence, event_id, event_kind, actor.as_ref(),
-        reason_code.as_ref(), evidence_reference.as_ref(), &payload, occurred_at,
+        &record.scope,
+        record.instance_id,
+        &previous_hash,
+        record.action_id,
+        sequence,
+        event_id,
+        event_kind,
+        actor.as_ref(),
+        reason_code.as_ref(),
+        evidence_reference.as_ref(),
+        &payload,
+        occurred_at,
     )?;
     let audit = WorkflowRecoveryAuditRecord {
-        scope: record.scope.clone(), instance_id: record.instance_id,
-        action_id: record.action_id, sequence, event_id, event_kind: event_kind.to_owned(),
-        actor, reason_code, evidence_reference, payload, occurred_at_epoch_ms: occurred_at,
-        previous_hash, entry_hash: entry_hash.clone(),
+        scope: record.scope.clone(),
+        instance_id: record.instance_id,
+        action_id: record.action_id,
+        sequence,
+        event_id,
+        event_kind: event_kind.to_owned(),
+        actor,
+        reason_code,
+        evidence_reference,
+        payload,
+        occurred_at_epoch_ms: occurred_at,
+        previous_hash,
+        entry_hash: entry_hash.clone(),
     };
     let audit_payload = serde_json::to_value(&audit).map_err(json_error)?;
     sqlx::query(
@@ -116,72 +143,147 @@ async fn append_audit(
 
 impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
     fn get_by_idempotency<'a>(
-        &'a self, scope: &'a WorkflowScope, instance_id: platform_services::workflows::WorkflowInstanceId, idempotency_id: Uuid,
+        &'a self,
+        scope: &'a WorkflowScope,
+        instance_id: platform_services::workflows::WorkflowInstanceId,
+        idempotency_id: Uuid,
     ) -> WorkflowPortFuture<'a, Option<WorkflowRecoveryActionRecord>> {
         Box::pin(async move {
             let cols = self.columns(scope)?;
-            let mut tx = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery begin: {e}")))?;
+            let mut tx = self.pool.begin().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery begin: {e}"))
+            })?;
             Self::set_tenant_context(&mut tx, scope).await?;
-            let result = fetch_action_tx(&mut tx, cols, instance_id.0, None, Some(idempotency_id), false).await?;
-            tx.commit().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery read commit: {e}")))?;
+            let result = fetch_action_tx(
+                &mut tx,
+                cols,
+                instance_id.0,
+                None,
+                Some(idempotency_id),
+                false,
+            )
+            .await?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery read commit: {e}"))
+            })?;
             Ok(result)
         })
     }
 
     fn get_action<'a>(
-        &'a self, scope: &'a WorkflowScope, instance_id: platform_services::workflows::WorkflowInstanceId, action_id: WorkflowRecoveryActionId,
+        &'a self,
+        scope: &'a WorkflowScope,
+        instance_id: platform_services::workflows::WorkflowInstanceId,
+        action_id: WorkflowRecoveryActionId,
     ) -> WorkflowPortFuture<'a, Option<WorkflowRecoveryActionRecord>> {
         Box::pin(async move {
             let cols = self.columns(scope)?;
-            let mut tx = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery begin: {e}")))?;
+            let mut tx = self.pool.begin().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery begin: {e}"))
+            })?;
             Self::set_tenant_context(&mut tx, scope).await?;
-            let result = fetch_action_tx(&mut tx, cols, instance_id.0, Some(action_id.0), None, false).await?;
-            tx.commit().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery read commit: {e}")))?;
+            let result =
+                fetch_action_tx(&mut tx, cols, instance_id.0, Some(action_id.0), None, false)
+                    .await?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery read commit: {e}"))
+            })?;
             Ok(result)
         })
     }
 
-    fn submit<'a>(&'a self, command: WorkflowRecoverySubmitCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord> {
+    fn submit<'a>(
+        &'a self,
+        command: WorkflowRecoverySubmitCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord> {
         Box::pin(async move {
-            command.scope.validate().map_err(|_| WorkflowPortError::ScopeMismatch)?;
+            command
+                .scope
+                .validate()
+                .map_err(|_| WorkflowPortError::ScopeMismatch)?;
             command.operation.validate(&command.scope)?;
-            if command.action_id.0.is_nil() || command.idempotency_id.is_nil() || command.requested_by.0.is_nil()
-                || !(MIN_OPERATOR_RECOVERY_APPROVALS..=MAX_OPERATOR_RECOVERY_APPROVALS).contains(&command.required_approvals)
-                || command.reason_code.validate_ttl(command.expires_after_ms).is_err()
-                || command.request_digest.len()!=64 || !command.request_digest.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))
-            { return Err(WorkflowPortError::IllegalTransition); }
+            if command.action_id.0.is_nil()
+                || command.idempotency_id.is_nil()
+                || command.requested_by.0.is_nil()
+                || !(MIN_OPERATOR_RECOVERY_APPROVALS..=MAX_OPERATOR_RECOVERY_APPROVALS)
+                    .contains(&command.required_approvals)
+                || command
+                    .reason_code
+                    .validate_ttl(command.expires_after_ms)
+                    .is_err()
+                || command.request_digest.len() != 64
+                || !command
+                    .request_digest
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
+                return Err(WorkflowPortError::IllegalTransition);
+            }
             let cols = self.columns(&command.scope)?;
-            let mut tx = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery begin: {e}")))?;
+            let mut tx = self.pool.begin().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery begin: {e}"))
+            })?;
             Self::set_tenant_context(&mut tx, &command.scope).await?;
             let current = sqlx::query(
                 "SELECT state,run_generation,instance_version FROM platform_workflow_instances
                  WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 FOR UPDATE",
-            ).bind(cols.kind).bind(cols.tenant_scope_id).bind(command.instance_id.0)
-             .fetch_optional(&mut *tx).await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery workflow lock: {e}")))?
-             .ok_or(WorkflowPortError::NotFound)?;
-            let state: String=current.try_get("state").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            let generation: i64=current.try_get("run_generation").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            let version: i64=current.try_get("instance_version").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+            )
+            .bind(cols.kind)
+            .bind(cols.tenant_scope_id)
+            .bind(command.instance_id.0)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery workflow lock: {e}"))
+            })?
+            .ok_or(WorkflowPortError::NotFound)?;
+            let state: String = current
+                .try_get("state")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let generation: i64 = current
+                .try_get("run_generation")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let version: i64 = current
+                .try_get("instance_version")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             if state != super::state_key(command.expected_state)
-                || from_db_i64(generation,"run generation")? != command.expected_run_generation.get()
-                || from_db_i64(version,"instance version")? != command.expected_instance_version.get()
-            { return Err(WorkflowPortError::VersionConflict); }
+                || from_db_i64(generation, "run generation")?
+                    != command.expected_run_generation.get()
+                || from_db_i64(version, "instance version")?
+                    != command.expected_instance_version.get()
+            {
+                return Err(WorkflowPortError::VersionConflict);
+            }
 
-            let now=PgWorkflowStorage::db_now_ms(&mut tx).await?;
-            let expires=now.checked_add(command.expires_after_ms).ok_or_else(||WorkflowPortError::Adapter("recovery expiry overflow".into()))?;
-            let mut record=WorkflowRecoveryActionRecord {
-                action_id:command.action_id,idempotency_id:command.idempotency_id,scope:command.scope.clone(),
-                instance_id:command.instance_id,expected_state:command.expected_state,
-                expected_instance_version:command.expected_instance_version,expected_run_generation:command.expected_run_generation,
-                operation:command.operation.clone(),requested_by:command.requested_by,
-                reason_code:command.reason_code.clone(),evidence_reference:command.evidence_reference.clone(),
-                policy_version:command.policy_version.clone(),required_approvals:command.required_approvals,approved_count:0,
-                status:WorkflowRecoveryActionStatus::AwaitingApproval,request_digest:command.request_digest.clone(),
-                expires_at_epoch_ms:expires,created_at_epoch_ms:now,audit_sequence:0,
-                audit_head_hash:OPERATOR_RECOVERY_ZERO_HASH.to_owned(),observed_at_epoch_ms:now,
+            let now = PgWorkflowStorage::db_now_ms(&mut tx).await?;
+            let expires = now
+                .checked_add(command.expires_after_ms)
+                .ok_or_else(|| WorkflowPortError::Adapter("recovery expiry overflow".into()))?;
+            let mut record = WorkflowRecoveryActionRecord {
+                action_id: command.action_id,
+                idempotency_id: command.idempotency_id,
+                scope: command.scope.clone(),
+                instance_id: command.instance_id,
+                expected_state: command.expected_state,
+                expected_instance_version: command.expected_instance_version,
+                expected_run_generation: command.expected_run_generation,
+                operation: command.operation.clone(),
+                requested_by: command.requested_by,
+                reason_code: command.reason_code.clone(),
+                evidence_reference: command.evidence_reference.clone(),
+                policy_version: command.policy_version.clone(),
+                required_approvals: command.required_approvals,
+                approved_count: 0,
+                status: WorkflowRecoveryActionStatus::AwaitingApproval,
+                request_digest: command.request_digest.clone(),
+                expires_at_epoch_ms: expires,
+                created_at_epoch_ms: now,
+                audit_sequence: 0,
+                audit_head_hash: OPERATOR_RECOVERY_ZERO_HASH.to_owned(),
+                observed_at_epoch_ms: now,
             };
             record.validate()?;
-            let payload=serde_json::to_value(&record).map_err(json_error)?;
+            let payload = serde_json::to_value(&record).map_err(json_error)?;
             let inserted=sqlx::query(
                 "INSERT INTO platform_workflow_recovery_actions
                  (scope_kind,tenant_id,tenant_scope_id,instance_id,action_id,idempotency_id,operation_kind,expected_state,
@@ -197,85 +299,167 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
              .bind(command.policy_version.as_str()).bind(i16::from(command.required_approvals)).bind(&command.request_digest)
              .bind(db_i64(expires,"recovery expiry")?).bind(OPERATOR_RECOVERY_ZERO_HASH).bind(&payload)
              .execute(&mut *tx).await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery insert: {e}")))?;
-            if inserted.rows_affected()!=1 {
-                let prior=fetch_action_tx(&mut tx,cols,command.instance_id.0,None,Some(command.idempotency_id),true).await?;
-                tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                let prior=prior.ok_or(WorkflowPortError::IdempotencyConflict)?;
-                if prior.request_digest!=command.request_digest || prior.requested_by!=command.requested_by {
+            if inserted.rows_affected() != 1 {
+                let prior = fetch_action_tx(
+                    &mut tx,
+                    cols,
+                    command.instance_id.0,
+                    None,
+                    Some(command.idempotency_id),
+                    true,
+                )
+                .await?;
+                tx.commit()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                let prior = prior.ok_or(WorkflowPortError::IdempotencyConflict)?;
+                if prior.request_digest != command.request_digest
+                    || prior.requested_by != command.requested_by
+                {
                     return Err(WorkflowPortError::IdempotencyConflict);
                 }
                 return Ok(prior);
             }
-            let audit_approved_count = record.approved_count;
-            let audit_required_approvals = record.required_approvals;
+            let _audit_approved_count = record.approved_count;
+            let _audit_required_approvals = record.required_approvals;
             append_audit(&mut tx,cols,&mut record,"requested",Some(command.requested_by),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
                 "operation_kind":command.operation.kind_key(),"request_digest":command.request_digest,
                 "expected_state":super::state_key(command.expected_state),"expected_version":command.expected_instance_version.get(),
                 "expected_run_generation":command.expected_run_generation.get(),"required_approvals":command.required_approvals,
                 "policy_version":command.policy_version.as_str(),
             })).await?;
-            tx.commit().await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery submit commit: {e}")))?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery submit commit: {e}"))
+            })?;
             Ok(record)
         })
     }
 
-    fn decide<'a>(&'a self, command: WorkflowRecoveryDecisionCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord> {
+    fn decide<'a>(
+        &'a self,
+        command: WorkflowRecoveryDecisionCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord> {
         Box::pin(async move {
-            if command.approval_id.0.is_nil() || command.principal.0.is_nil() || command.scope.validate().is_err()
-                || command.decision_digest.len()!=64 || !command.decision_digest.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))
-            { return Err(WorkflowPortError::IllegalTransition); }
-            let cols=self.columns(&command.scope)?;
-            let mut tx=self.pool.begin().await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery decide begin: {e}")))?;
-            Self::set_tenant_context(&mut tx,&command.scope).await?;
+            if command.approval_id.0.is_nil()
+                || command.principal.0.is_nil()
+                || command.scope.validate().is_err()
+                || command.decision_digest.len() != 64
+                || !command
+                    .decision_digest
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
+                return Err(WorkflowPortError::IllegalTransition);
+            }
+            let cols = self.columns(&command.scope)?;
+            let mut tx = self.pool.begin().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery decide begin: {e}"))
+            })?;
+            Self::set_tenant_context(&mut tx, &command.scope).await?;
             let current=sqlx::query("SELECT state,run_generation,instance_version FROM platform_workflow_instances WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 FOR UPDATE")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(command.instance_id.0).fetch_optional(&mut *tx).await
                 .map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery instance lock: {e}")))?.ok_or(WorkflowPortError::NotFound)?;
-            let mut record=fetch_action_tx(&mut tx,cols,command.instance_id.0,Some(command.action_id.0),None,true).await?
-                .ok_or(WorkflowPortError::NotFound)?;
+            let mut record = fetch_action_tx(
+                &mut tx,
+                cols,
+                command.instance_id.0,
+                Some(command.action_id.0),
+                None,
+                true,
+            )
+            .await?
+            .ok_or(WorkflowPortError::NotFound)?;
             // Exact approval-id retries are safe even after quorum resolution; the decision digest
             // is immutable and the authorizer was re-run by the application service.
             let prior=sqlx::query("SELECT record_payload FROM platform_workflow_recovery_approvals WHERE scope_kind=$1 AND tenant_scope_id=$2 AND action_id=$3 AND approval_id=$4")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(command.action_id.0).bind(command.approval_id.0)
                 .fetch_optional(&mut *tx).await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery prior vote: {e}")))?;
-            if let Some(row)=prior {
-                let payload:serde_json::Value=row.try_get("record_payload").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                let vote:WorkflowRecoveryDecisionRecord=serde_json::from_value(payload).map_err(json_error)?;
-                if vote.decision_digest!=command.decision_digest || vote.principal!=command.principal || vote.approved!=command.approved {
+            if let Some(row) = prior {
+                let payload: serde_json::Value = row
+                    .try_get("record_payload")
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                let vote: WorkflowRecoveryDecisionRecord =
+                    serde_json::from_value(payload).map_err(json_error)?;
+                if vote.decision_digest != command.decision_digest
+                    || vote.principal != command.principal
+                    || vote.approved != command.approved
+                {
                     return Err(WorkflowPortError::IdempotencyConflict);
                 }
-                tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+                tx.commit()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                 return Ok(record);
             }
-            if record.requested_by==command.principal || record.policy_version!=command.policy_version {
+            if record.requested_by == command.principal
+                || record.policy_version != command.policy_version
+            {
                 return Err(WorkflowPortError::ScopeMismatch);
             }
-            if record.status!=WorkflowRecoveryActionStatus::AwaitingApproval { return Err(WorkflowPortError::IllegalTransition); }
-            let observed=PgWorkflowStorage::db_now_ms(&mut tx).await?;
-            if observed>=record.expires_at_epoch_ms {
-                record.status=WorkflowRecoveryActionStatus::Expired;
-                append_audit(&mut tx,cols,&mut record,"expired",None,None,None,serde_json::json!({"cause":"decision_after_expiry"})).await?;
-                tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+            if record.status != WorkflowRecoveryActionStatus::AwaitingApproval {
                 return Err(WorkflowPortError::IllegalTransition);
             }
-            let state:String=current.try_get("state").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            let generation:i64=current.try_get("run_generation").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            let version:i64=current.try_get("instance_version").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            if state!=super::state_key(record.expected_state)
-                || u64::try_from(generation).ok()!=Some(record.expected_run_generation.get())
-                || u64::try_from(version).ok()!=Some(record.expected_instance_version.get())
+            let observed = PgWorkflowStorage::db_now_ms(&mut tx).await?;
+            if observed >= record.expires_at_epoch_ms {
+                record.status = WorkflowRecoveryActionStatus::Expired;
+                append_audit(
+                    &mut tx,
+                    cols,
+                    &mut record,
+                    "expired",
+                    None,
+                    None,
+                    None,
+                    serde_json::json!({"cause":"decision_after_expiry"}),
+                )
+                .await?;
+                tx.commit()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                return Err(WorkflowPortError::IllegalTransition);
+            }
+            let state: String = current
+                .try_get("state")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let generation: i64 = current
+                .try_get("run_generation")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let version: i64 = current
+                .try_get("instance_version")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            if state != super::state_key(record.expected_state)
+                || u64::try_from(generation).ok() != Some(record.expected_run_generation.get())
+                || u64::try_from(version).ok() != Some(record.expected_instance_version.get())
             {
-                record.status=WorkflowRecoveryActionStatus::Stale;
-                append_audit(&mut tx,cols,&mut record,"stale",None,None,None,serde_json::json!({"cause":"workflow_version_or_generation_changed"})).await?;
-                tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+                record.status = WorkflowRecoveryActionStatus::Stale;
+                append_audit(
+                    &mut tx,
+                    cols,
+                    &mut record,
+                    "stale",
+                    None,
+                    None,
+                    None,
+                    serde_json::json!({"cause":"workflow_version_or_generation_changed"}),
+                )
+                .await?;
+                tx.commit()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                 return Err(WorkflowPortError::VersionConflict);
             }
-            let decision=WorkflowRecoveryDecisionRecord {
-                approval_id:command.approval_id,action_id:command.action_id,principal:command.principal,
-                approved:command.approved,policy_version:command.policy_version.clone(),reason_code:command.reason_code.clone(),
-                evidence_reference:command.evidence_reference.clone(),decision_digest:command.decision_digest.clone(),
-                committed_at_epoch_ms:observed,
+            let decision = WorkflowRecoveryDecisionRecord {
+                approval_id: command.approval_id,
+                action_id: command.action_id,
+                principal: command.principal,
+                approved: command.approved,
+                policy_version: command.policy_version.clone(),
+                reason_code: command.reason_code.clone(),
+                evidence_reference: command.evidence_reference.clone(),
+                decision_digest: command.decision_digest.clone(),
+                committed_at_epoch_ms: observed,
             };
-            let decision_payload=serde_json::to_value(&decision).map_err(json_error)?;
+            let decision_payload = serde_json::to_value(&decision).map_err(json_error)?;
             let inserted=sqlx::query(
                 "INSERT INTO platform_workflow_recovery_approvals
                  (scope_kind,tenant_id,tenant_scope_id,instance_id,action_id,approval_id,principal_id,approved,policy_version,decision_digest,record_payload,committed_at)
@@ -285,14 +469,21 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
              .bind(command.policy_version.as_str()).bind(&command.decision_digest).bind(decision_payload)
              .bind(db_i64(observed,"recovery approval time")?)
              .execute(&mut *tx).await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery vote insert: {e}")))?;
-            if inserted.rows_affected()!=1 { return Err(WorkflowPortError::IdempotencyConflict); }
+            if inserted.rows_affected() != 1 {
+                return Err(WorkflowPortError::IdempotencyConflict);
+            }
             let approved_count:i64=sqlx::query_scalar("SELECT count(*)::bigint FROM platform_workflow_recovery_approvals WHERE scope_kind=$1 AND tenant_scope_id=$2 AND action_id=$3 AND approved=TRUE")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(command.action_id.0).fetch_one(&mut *tx).await
                 .map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery quorum count: {e}")))?;
-            record.approved_count=u8::try_from(approved_count).map_err(|_|WorkflowPortError::IllegalTransition)?;
-            record.status=if !command.approved {WorkflowRecoveryActionStatus::Rejected}
-                else if record.approved_count>=record.required_approvals {WorkflowRecoveryActionStatus::Approved}
-                else {WorkflowRecoveryActionStatus::AwaitingApproval};
+            record.approved_count =
+                u8::try_from(approved_count).map_err(|_| WorkflowPortError::IllegalTransition)?;
+            record.status = if !command.approved {
+                WorkflowRecoveryActionStatus::Rejected
+            } else if record.approved_count >= record.required_approvals {
+                WorkflowRecoveryActionStatus::Approved
+            } else {
+                WorkflowRecoveryActionStatus::AwaitingApproval
+            };
             let audit_approved_count = record.approved_count;
             let audit_required_approvals = record.required_approvals;
             append_audit(&mut tx,cols,&mut record,if command.approved{"approved"}else{"rejected"},Some(command.principal),Some(command.reason_code),Some(command.evidence_reference),serde_json::json!({
@@ -300,59 +491,121 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
                 "approved":command.approved,"approved_count":audit_approved_count,"required_approvals":audit_required_approvals,
                 "policy_version":command.policy_version.as_str(),
             })).await?;
-            tx.commit().await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery decision commit: {e}")))?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery decision commit: {e}"))
+            })?;
             Ok(record)
         })
     }
 
-    fn expire_due<'a>(&'a self, scope: &'a WorkflowScope, limit: usize) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryActionRecord>> {
+    fn expire_due<'a>(
+        &'a self,
+        scope: &'a WorkflowScope,
+        limit: usize,
+    ) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryActionRecord>> {
         Box::pin(async move {
             platform_services::workflows::validate_page_size(limit)?;
-            let cols=self.columns(scope)?;
-            let mut discovery=self.pool.begin().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            Self::set_tenant_context(&mut discovery,scope).await?;
+            let cols = self.columns(scope)?;
+            let mut discovery = self
+                .pool
+                .begin()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            Self::set_tenant_context(&mut discovery, scope).await?;
             let candidates=sqlx::query("SELECT instance_id,action_id FROM platform_workflow_recovery_actions WHERE scope_kind=$1 AND tenant_scope_id=$2 AND status='awaiting_approval' AND expires_at<=clock_timestamp() ORDER BY expires_at,instance_id,action_id LIMIT $3")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(i64::try_from(limit).map_err(|_|WorkflowPortError::InvalidPageSize)?)
                 .fetch_all(&mut *discovery).await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery expiry discovery: {e}")))?;
-            discovery.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            let mut expired=Vec::new();
+            discovery
+                .commit()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let mut expired = Vec::new();
             for candidate in candidates {
-                let instance_id:Uuid=candidate.try_get("instance_id").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                let action_id:Uuid=candidate.try_get("action_id").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                let mut tx=self.pool.begin().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                Self::set_tenant_context(&mut tx,scope).await?;
+                let instance_id: Uuid = candidate
+                    .try_get("instance_id")
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                let action_id: Uuid = candidate
+                    .try_get("action_id")
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                let mut tx = self
+                    .pool
+                    .begin()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                Self::set_tenant_context(&mut tx, scope).await?;
                 let _instance=sqlx::query("SELECT instance_id FROM platform_workflow_instances WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 FOR UPDATE")
                     .bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id).fetch_optional(&mut *tx).await
                     .map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                let Some(mut record)=fetch_action_tx(&mut tx,cols,instance_id,Some(action_id),None,true).await? else {tx.rollback().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;continue;};
-                let now=PgWorkflowStorage::db_now_ms(&mut tx).await?;
-                if record.status==WorkflowRecoveryActionStatus::AwaitingApproval && now>=record.expires_at_epoch_ms {
-                    record.status=WorkflowRecoveryActionStatus::Expired;
-                    append_audit(&mut tx,cols,&mut record,"expired",None,None,None,serde_json::json!({"cause":"approval_window_elapsed"})).await?;
-                    tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+                let Some(mut record) =
+                    fetch_action_tx(&mut tx, cols, instance_id, Some(action_id), None, true)
+                        .await?
+                else {
+                    tx.rollback()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                    continue;
+                };
+                let now = PgWorkflowStorage::db_now_ms(&mut tx).await?;
+                if record.status == WorkflowRecoveryActionStatus::AwaitingApproval
+                    && now >= record.expires_at_epoch_ms
+                {
+                    record.status = WorkflowRecoveryActionStatus::Expired;
+                    append_audit(
+                        &mut tx,
+                        cols,
+                        &mut record,
+                        "expired",
+                        None,
+                        None,
+                        None,
+                        serde_json::json!({"cause":"approval_window_elapsed"}),
+                    )
+                    .await?;
+                    tx.commit()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                     expired.push(record);
-                } else {tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;}
+                } else {
+                    tx.commit()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                }
             }
             Ok(expired)
         })
     }
 
     fn list_audit<'a>(
-        &'a self, scope: &'a WorkflowScope, instance_id: platform_services::workflows::WorkflowInstanceId,
-        action_id: WorkflowRecoveryActionId, after_sequence: u64, limit: usize,
+        &'a self,
+        scope: &'a WorkflowScope,
+        instance_id: platform_services::workflows::WorkflowInstanceId,
+        action_id: WorkflowRecoveryActionId,
+        after_sequence: u64,
+        limit: usize,
     ) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryAuditRecord>> {
         Box::pin(async move {
             platform_services::workflows::validate_page_size(limit)?;
-            let cols=self.columns(scope)?;
-            let mut tx=self.pool.begin().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-            Self::set_tenant_context(&mut tx,scope).await?;
+            let cols = self.columns(scope)?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            Self::set_tenant_context(&mut tx, scope).await?;
             let rows=sqlx::query("SELECT record_payload FROM platform_workflow_recovery_audit WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 AND action_id=$4 AND audit_sequence>$5 ORDER BY audit_sequence LIMIT $6")
                 .bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id.0).bind(action_id.0)
                 .bind(db_i64(after_sequence,"audit cursor")?).bind(i64::try_from(limit).map_err(|_|WorkflowPortError::InvalidPageSize)?)
                 .fetch_all(&mut *tx).await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery audit list: {e}")))?;
-            let mut records=Vec::with_capacity(rows.len());
-            for row in rows {let payload:serde_json::Value=row.try_get("record_payload").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;records.push(serde_json::from_value(payload).map_err(json_error)?);}
-            tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+            let mut records = Vec::with_capacity(rows.len());
+            for row in rows {
+                let payload: serde_json::Value = row
+                    .try_get("record_payload")
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                records.push(serde_json::from_value(payload).map_err(json_error)?);
+            }
+            tx.commit()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             Ok(records)
         })
     }
@@ -362,17 +615,19 @@ impl WorkflowOperatorRecoveryStore for PgWorkflowStorage {
 // KF06 CONT-05-04-02-01: policy-reauthorized recovery execution claims.
 // -----------------------------------------------------------------------------
 
+use crate::coordination::{CoordinationScope, FencingToken};
+use crate::database::postgres::fencing::PgFencingAuthority;
 use platform_services::workflows::{
     WorkflowOperatorRecoveryExecutionStore, WorkflowRecoveryExecutionClaimCommand,
     WorkflowRecoveryExecutionFinishCommand, WorkflowRecoveryExecutionOutcome,
     WorkflowRecoveryExecutionRecord, WorkflowRecoveryExecutionRenewCommand,
     WorkflowRecoveryExecutionStatus, MAX_RECOVERY_EXECUTION_ATTEMPTS,
 };
-use crate::coordination::{CoordinationScope, FencingToken};
-use crate::database::postgres::fencing::PgFencingAuthority;
 use std::time::Duration;
 
-fn recovery_coordination_scope(scope: &WorkflowScope) -> Result<CoordinationScope, WorkflowPortError> {
+fn recovery_coordination_scope(
+    scope: &WorkflowScope,
+) -> Result<CoordinationScope, WorkflowPortError> {
     match scope {
         WorkflowScope::Platform => Ok(CoordinationScope::Platform),
         WorkflowScope::Tenant(tenant) if !tenant.0.is_nil() => {
@@ -383,7 +638,10 @@ fn recovery_coordination_scope(scope: &WorkflowScope) -> Result<CoordinationScop
 }
 
 fn recovery_execution_lock_id(instance_id: Uuid, action_id: WorkflowRecoveryActionId) -> String {
-    format!("operator-recovery-execution:{}:{}", instance_id, action_id.0)
+    format!(
+        "operator-recovery-execution:{}:{}",
+        instance_id, action_id.0
+    )
 }
 
 async fn fetch_execution_tx(
@@ -404,15 +662,23 @@ async fn fetch_execution_tx(
              WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 AND action_id=$4",
         )
     };
-    let row = query.bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id).bind(action_id.0)
-        .fetch_optional(&mut **tx).await
-        .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery execution read: {e}")))?;
+    let row = query
+        .bind(cols.kind)
+        .bind(cols.tenant_scope_id)
+        .bind(instance_id)
+        .bind(action_id.0)
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(|e| {
+            WorkflowPortError::Adapter(format!("PostgreSQL recovery execution read: {e}"))
+        })?;
     match row {
         Some(row) => {
-            let payload: serde_json::Value = row.try_get("record_payload")
+            let payload: serde_json::Value = row
+                .try_get("record_payload")
                 .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
-            let record: WorkflowRecoveryExecutionRecord = serde_json::from_value(payload)
-                .map_err(json_error)?;
+            let record: WorkflowRecoveryExecutionRecord =
+                serde_json::from_value(payload).map_err(json_error)?;
             record.validate()?;
             Ok(Some(record))
         }
@@ -431,13 +697,22 @@ async fn fetch_execution_attempt_tx(
     } else {
         sqlx::query("SELECT record_payload FROM platform_workflow_recovery_execution_attempts WHERE scope_kind=$1 AND tenant_scope_id=$2 AND execution_id=$3")
     };
-    let row = query.bind(cols.kind).bind(cols.tenant_scope_id).bind(execution_id)
-        .fetch_optional(&mut **tx).await
-        .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery attempt read: {e}")))?;
+    let row = query
+        .bind(cols.kind)
+        .bind(cols.tenant_scope_id)
+        .bind(execution_id)
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(|e| {
+            WorkflowPortError::Adapter(format!("PostgreSQL recovery attempt read: {e}"))
+        })?;
     match row {
         Some(row) => {
-            let payload: serde_json::Value = row.try_get("record_payload").map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
-            let record: WorkflowRecoveryExecutionRecord = serde_json::from_value(payload).map_err(json_error)?;
+            let payload: serde_json::Value = row
+                .try_get("record_payload")
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let record: WorkflowRecoveryExecutionRecord =
+                serde_json::from_value(payload).map_err(json_error)?;
             record.validate()?;
             Ok(Some(record))
         }
@@ -454,16 +729,24 @@ async fn persist_execution_attempt_tx(
     let payload = serde_json::to_value(record).map_err(json_error)?;
     let existing = fetch_execution_attempt_tx(tx, cols, record.execution_id, true).await?;
     if let Some(existing) = existing {
-        if existing.scope != record.scope || existing.instance_id != record.instance_id
-            || existing.action_id != record.action_id || existing.worker_principal != record.worker_principal
-            || existing.worker_id != record.worker_id || existing.policy_version != record.policy_version
-            || existing.attempt_number != record.attempt_number || existing.claim_token != record.claim_token
-            || existing.fence_epoch != record.fence_epoch || existing.created_at_epoch_ms != record.created_at_epoch_ms
+        if existing.scope != record.scope
+            || existing.instance_id != record.instance_id
+            || existing.action_id != record.action_id
+            || existing.worker_principal != record.worker_principal
+            || existing.worker_id != record.worker_id
+            || existing.policy_version != record.policy_version
+            || existing.attempt_number != record.attempt_number
+            || existing.claim_token != record.claim_token
+            || existing.fence_epoch != record.fence_epoch
+            || existing.created_at_epoch_ms != record.created_at_epoch_ms
             || existing.claimed_at_epoch_ms != record.claimed_at_epoch_ms
         {
             return Err(WorkflowPortError::IdempotencyConflict);
         }
-        let finished = record.finished_at_epoch_ms.map(|v| db_i64(v, "recovery attempt finish time")).transpose()?;
+        let finished = record
+            .finished_at_epoch_ms
+            .map(|v| db_i64(v, "recovery attempt finish time"))
+            .transpose()?;
         sqlx::query(
             "UPDATE platform_workflow_recovery_execution_attempts SET status=$1,
              lease_expires_at=to_timestamp($2::double precision/1000.0),
@@ -475,7 +758,10 @@ async fn persist_execution_attempt_tx(
          .bind(cols.kind).bind(cols.tenant_scope_id).bind(record.execution_id)
          .execute(&mut **tx).await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery attempt update: {e}")))?;
     } else {
-        let finished = record.finished_at_epoch_ms.map(|v| db_i64(v, "recovery attempt finish time")).transpose()?;
+        let finished = record
+            .finished_at_epoch_ms
+            .map(|v| db_i64(v, "recovery attempt finish time"))
+            .transpose()?;
         sqlx::query(
             "INSERT INTO platform_workflow_recovery_execution_attempts
              (scope_kind,tenant_id,tenant_scope_id,instance_id,action_id,execution_id,worker_principal_id,worker_id,
@@ -505,7 +791,10 @@ async fn persist_execution_tx(
 ) -> Result<(), WorkflowPortError> {
     record.validate()?;
     let payload = serde_json::to_value(record).map_err(json_error)?;
-    let finished = record.finished_at_epoch_ms.map(|value| db_i64(value, "recovery execution finish time")).transpose()?;
+    let finished = record
+        .finished_at_epoch_ms
+        .map(|value| db_i64(value, "recovery execution finish time"))
+        .transpose()?;
     sqlx::query(
         "INSERT INTO platform_workflow_recovery_executions
          (scope_kind,tenant_id,tenant_scope_id,instance_id,action_id,execution_id,worker_principal_id,worker_id,
@@ -552,19 +841,31 @@ async fn lock_and_validate_recovery_action_tx(
      .fetch_optional(&mut **tx).await
      .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery execution instance lock: {e}")))?
      .ok_or(WorkflowPortError::NotFound)?;
-    let action = fetch_action_tx(tx, cols, instance_id.0, Some(action_id.0), None, true).await?
+    let action = fetch_action_tx(tx, cols, instance_id.0, Some(action_id.0), None, true)
+        .await?
         .ok_or(WorkflowPortError::NotFound)?;
-    let state: String = instance.try_get("state").map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
-    let generation: i64 = instance.try_get("run_generation").map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
-    let version: i64 = instance.try_get("instance_version").map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
-    let deadline_live: bool = instance.try_get("deadline_live").map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
-    if action.scope != *scope || action.instance_id != instance_id
+    let state: String = instance
+        .try_get("state")
+        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+    let generation: i64 = instance
+        .try_get("run_generation")
+        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+    let version: i64 = instance
+        .try_get("instance_version")
+        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+    let deadline_live: bool = instance
+        .try_get("deadline_live")
+        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+    if action.scope != *scope
+        || action.instance_id != instance_id
         || action.status != WorkflowRecoveryActionStatus::Approved
         || action.observed_at_epoch_ms >= action.expires_at_epoch_ms
         || !deadline_live
         || state != super::state_key(action.expected_state)
-        || from_db_i64(generation, "recovery execution run generation")? != action.expected_run_generation.get()
-        || from_db_i64(version, "recovery execution instance version")? != action.expected_instance_version.get()
+        || from_db_i64(generation, "recovery execution run generation")?
+            != action.expected_run_generation.get()
+        || from_db_i64(version, "recovery execution instance version")?
+            != action.expected_instance_version.get()
     {
         return Err(WorkflowPortError::VersionConflict);
     }
@@ -572,10 +873,21 @@ async fn lock_and_validate_recovery_action_tx(
         "SELECT count(*)::bigint FROM platform_workflow_recovery_approvals
          WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 AND action_id=$4
            AND approved=TRUE AND policy_version=$5",
-    ).bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id.0).bind(action_id.0)
-     .bind(action.policy_version.as_str()).fetch_one(&mut **tx).await
-     .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery approval quorum recheck: {e}")))?;
-    if u64::try_from(approvals).ok().filter(|count| *count >= u64::from(action.required_approvals)).is_none()
+    )
+    .bind(cols.kind)
+    .bind(cols.tenant_scope_id)
+    .bind(instance_id.0)
+    .bind(action_id.0)
+    .bind(action.policy_version.as_str())
+    .fetch_one(&mut **tx)
+    .await
+    .map_err(|e| {
+        WorkflowPortError::Adapter(format!("PostgreSQL recovery approval quorum recheck: {e}"))
+    })?;
+    if u64::try_from(approvals)
+        .ok()
+        .filter(|count| *count >= u64::from(action.required_approvals))
+        .is_none()
         || u64::from(action.approved_count) < u64::from(action.required_approvals)
     {
         return Err(WorkflowPortError::IllegalTransition);
@@ -607,8 +919,9 @@ async fn ensure_recovery_lease_horizon_tx(
     Ok(())
 }
 
-
-fn recovery_audit_evidence_reference(event_id: Uuid) -> Result<RecoveryEvidenceReference, WorkflowPortError> {
+fn recovery_audit_evidence_reference(
+    event_id: Uuid,
+) -> Result<RecoveryEvidenceReference, WorkflowPortError> {
     RecoveryEvidenceReference::parse(format!("evidence://kelson/recovery-audit/{event_id}"))
 }
 
@@ -617,14 +930,26 @@ fn execution_token(epoch: u64) -> Result<FencingToken, WorkflowPortError> {
 }
 
 impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
-    fn claim<'a>(&'a self, command: WorkflowRecoveryExecutionClaimCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryExecutionRecord> {
+    fn claim<'a>(
+        &'a self,
+        command: WorkflowRecoveryExecutionClaimCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryExecutionRecord> {
         Box::pin(async move {
             platform_services::workflows::validate_lease_ttl(command.ttl_ms)?;
-            if command.execution_id.is_nil() || command.claim_token.is_nil() || command.principal.0.is_nil()
-                || command.worker_id.as_str().is_empty() || command.action_id.0.is_nil()
-            { return Err(WorkflowPortError::IllegalTransition); }
+            if command.execution_id.is_nil()
+                || command.claim_token.is_nil()
+                || command.principal.0.is_nil()
+                || command.worker_id.as_str().is_empty()
+                || command.action_id.0.is_nil()
+            {
+                return Err(WorkflowPortError::IllegalTransition);
+            }
             let cols = self.columns(&command.scope)?;
-            let mut tx = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             PgWorkflowStorage::set_tenant_context(&mut tx, &command.scope).await?;
             // Lock parent and action rows without applying new-claim eligibility yet. This
             // permits an authenticated, read-only retry to retrieve its prior committed attempt
@@ -634,15 +959,34 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                 .fetch_optional(&mut *tx).await
                 .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery claim parent lock: {e}")))?
                 .ok_or(WorkflowPortError::NotFound)?;
-            let action = fetch_action_tx(&mut tx, cols, command.instance_id.0, Some(command.action_id.0), None, true).await?
-                .ok_or(WorkflowPortError::NotFound)?;
-            if action.policy_version != command.policy_version { return Err(WorkflowPortError::ScopeMismatch); }
+            let action = fetch_action_tx(
+                &mut tx,
+                cols,
+                command.instance_id.0,
+                Some(command.action_id.0),
+                None,
+                true,
+            )
+            .await?
+            .ok_or(WorkflowPortError::NotFound)?;
+            if action.policy_version != command.policy_version {
+                return Err(WorkflowPortError::ScopeMismatch);
+            }
             // Lock the current projection before consulting attempt history. Global order:
             // instance -> action -> current projection -> KF05 authority/resource -> attempt history.
-            let previous = fetch_execution_tx(&mut tx, cols, command.instance_id.0, command.action_id, true).await?;
-            if previous.as_ref().is_some_and(|record| record.scope != command.scope
-                || record.instance_id != command.instance_id || record.action_id != command.action_id)
-            {
+            let previous = fetch_execution_tx(
+                &mut tx,
+                cols,
+                command.instance_id.0,
+                command.action_id,
+                true,
+            )
+            .await?;
+            if previous.as_ref().is_some_and(|record| {
+                record.scope != command.scope
+                    || record.instance_id != command.instance_id
+                    || record.action_id != command.action_id
+            }) {
                 return Err(WorkflowPortError::ScopeMismatch);
             }
             let now = PgWorkflowStorage::db_now_ms(&mut tx).await?;
@@ -650,13 +994,18 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
             // request returns its exact attempt rather than allocating a second epoch or attempt.
             // The history read is intentionally non-locking here: the instance/action locks
             // serialize all writers, and any history update happens after the KF05 lock.
-            if let Some(existing) = fetch_execution_attempt_tx(&mut tx, cols, command.execution_id, false).await? {
+            if let Some(existing) =
+                fetch_execution_attempt_tx(&mut tx, cols, command.execution_id, false).await?
+            {
                 if previous.is_none() {
                     return Err(WorkflowPortError::IdempotencyConflict);
                 }
-                if existing.scope != command.scope || existing.instance_id != command.instance_id
-                    || existing.action_id != command.action_id || existing.worker_principal != command.principal
-                    || existing.worker_id != command.worker_id || existing.policy_version != command.policy_version
+                if existing.scope != command.scope
+                    || existing.instance_id != command.instance_id
+                    || existing.action_id != command.action_id
+                    || existing.worker_principal != command.principal
+                    || existing.worker_id != command.worker_id
+                    || existing.policy_version != command.policy_version
                 {
                     return Err(WorkflowPortError::IdempotencyConflict);
                 }
@@ -671,36 +1020,68 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                     expired.finished_at_epoch_ms = Some(now);
                     expired.lease_expires_at_epoch_ms = now;
                     let db_scope = recovery_coordination_scope(&command.scope)?;
-                    let lock_id = recovery_execution_lock_id(command.instance_id.0, command.action_id);
+                    let lock_id =
+                        recovery_execution_lock_id(command.instance_id.0, command.action_id);
                     let token = execution_token(existing.fence_epoch)?;
-                    let _ = PgFencingAuthority::release_in_transaction(&mut tx, &db_scope, &lock_id, token)
-                        .await.map_err(|e| WorkflowPortError::Adapter(format!("release idempotent expired recovery claim fence: {e}")))?;
+                    let _ = PgFencingAuthority::release_in_transaction(
+                        &mut tx, &db_scope, &lock_id, token,
+                    )
+                    .await
+                    .map_err(|e| {
+                        WorkflowPortError::Adapter(format!(
+                            "release idempotent expired recovery claim fence: {e}"
+                        ))
+                    })?;
                     let mut audit_action = action.clone();
                     let reason = audit_action.reason_code.clone();
                     let audit_event_id = append_audit(&mut tx, cols, &mut audit_action, "execution_indeterminate", Some(existing.worker_principal),
                         Some(reason), None, serde_json::json!({
                             "execution_id":existing.execution_id,"attempt":existing.attempt_number,"cause":"idempotent_claim_retry_after_expiry"
                         })).await?;
-                    expired.outcome_evidence = Some(recovery_audit_evidence_reference(audit_event_id)?);
+                    expired.outcome_evidence =
+                        Some(recovery_audit_evidence_reference(audit_event_id)?);
                     persist_execution_attempt_tx(&mut tx, cols, &expired).await?;
-                    if previous.as_ref().is_some_and(|current| current.execution_id == existing.execution_id) {
+                    if previous
+                        .as_ref()
+                        .is_some_and(|current| current.execution_id == existing.execution_id)
+                    {
                         persist_execution_tx(&mut tx, cols, &expired).await?;
                     }
-                    tx.commit().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                    tx.commit()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                     return Err(WorkflowPortError::LeaseLost);
                 }
-                tx.commit().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                tx.commit()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                 return Ok(existing);
             }
             let action = lock_and_validate_recovery_action_tx(
-                &mut tx, cols, &command.scope, command.instance_id, command.action_id,
-            ).await?;
-            if action.policy_version != command.policy_version { return Err(WorkflowPortError::ScopeMismatch); }
-            ensure_recovery_lease_horizon_tx(&mut tx, cols, command.instance_id, command.action_id, command.ttl_ms).await?;
+                &mut tx,
+                cols,
+                &command.scope,
+                command.instance_id,
+                command.action_id,
+            )
+            .await?;
+            if action.policy_version != command.policy_version {
+                return Err(WorkflowPortError::ScopeMismatch);
+            }
+            ensure_recovery_lease_horizon_tx(
+                &mut tx,
+                cols,
+                command.instance_id,
+                command.action_id,
+                command.ttl_ms,
+            )
+            .await?;
             let attempt_number = match previous.as_ref() {
                 None => 1,
                 Some(record) if record.status == WorkflowRecoveryExecutionStatus::Claimed => {
-                    if now < record.lease_expires_at_epoch_ms { return Err(WorkflowPortError::LeaseHeld); }
+                    if now < record.lease_expires_at_epoch_ms {
+                        return Err(WorkflowPortError::LeaseHeld);
+                    }
                     // Expired claims are indeterminate, never silently re-claimed. The sweeper
                     // records the same result and chain event; this path fails closed meanwhile.
                     let mut expired = record.clone();
@@ -711,40 +1092,56 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                     expired.finished_at_epoch_ms = Some(now);
                     expired.lease_expires_at_epoch_ms = now;
                     let expired_scope = recovery_coordination_scope(&command.scope)?;
-                    let expired_lock_id = recovery_execution_lock_id(command.instance_id.0, command.action_id);
+                    let expired_lock_id =
+                        recovery_execution_lock_id(command.instance_id.0, command.action_id);
                     let expired_token = execution_token(record.fence_epoch)?;
                     // Exact-generation release is best-effort: the KF05 TTL is the final recovery boundary.
                     let _ = PgFencingAuthority::release_in_transaction(
-                        &mut tx, &expired_scope, &expired_lock_id, expired_token,
-                    ).await.map_err(|e| WorkflowPortError::Adapter(format!("release expired KF05 recovery execution fence: {e}")))?;
+                        &mut tx,
+                        &expired_scope,
+                        &expired_lock_id,
+                        expired_token,
+                    )
+                    .await
+                    .map_err(|e| {
+                        WorkflowPortError::Adapter(format!(
+                            "release expired KF05 recovery execution fence: {e}"
+                        ))
+                    })?;
                     let mut audit_action = action.clone();
                     let reason = audit_action.reason_code.clone();
                     let audit_event_id = append_audit(&mut tx, cols, &mut audit_action, "execution_indeterminate", Some(record.worker_principal),
                         Some(reason), None,
                         serde_json::json!({"execution_id":record.execution_id,"attempt":record.attempt_number,"cause":"claim_expired_before_reclaim"})).await?;
-                    expired.outcome_evidence = Some(recovery_audit_evidence_reference(audit_event_id)?);
+                    expired.outcome_evidence =
+                        Some(recovery_audit_evidence_reference(audit_event_id)?);
                     persist_execution_tx(&mut tx, cols, &expired).await?;
                     persist_execution_attempt_tx(&mut tx, cols, &expired).await?;
-                    tx.commit().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                    tx.commit()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                     return Err(WorkflowPortError::LeaseLost);
                 }
                 Some(record) if record.status == WorkflowRecoveryExecutionStatus::Retryable => {
                     if record.attempt_number >= MAX_RECOVERY_EXECUTION_ATTEMPTS {
                         let mut failed = record.clone();
                         failed.status = WorkflowRecoveryExecutionStatus::Failed;
-                        failed.last_outcome = Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted);
+                        failed.last_outcome =
+                            Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted);
                         failed.updated_at_epoch_ms = now;
                         failed.finished_at_epoch_ms = Some(now);
                         failed.lease_expires_at_epoch_ms = now;
                         persist_execution_tx(&mut tx, cols, &failed).await?;
-                    persist_execution_attempt_tx(&mut tx, cols, &failed).await?;
+                        persist_execution_attempt_tx(&mut tx, cols, &failed).await?;
                         let mut audit_action = action.clone();
                         let reason = audit_action.reason_code.clone();
                         let evidence = audit_action.evidence_reference.clone();
                         append_audit(&mut tx, cols, &mut audit_action, "execution_failed", Some(command.principal),
                             Some(reason), Some(evidence),
                             serde_json::json!({"execution_id":record.execution_id,"attempt":record.attempt_number,"cause":"retry_limit_exhausted"})).await?;
-                        tx.commit().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                        tx.commit()
+                            .await
+                            .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                         return Err(WorkflowPortError::IllegalTransition);
                     }
                     record.attempt_number + 1
@@ -754,26 +1151,54 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
             let db_scope = recovery_coordination_scope(&command.scope)?;
             let lock_id = recovery_execution_lock_id(command.instance_id.0, command.action_id);
             let token = PgFencingAuthority::allocate_in_transaction(
-                &mut tx, &db_scope, &lock_id, Duration::from_millis(command.ttl_ms),
-            ).await.map_err(|e| WorkflowPortError::Adapter(format!("allocate KF05 recovery execution fence: {e}")))?
-             .ok_or(WorkflowPortError::LeaseHeld)?;
+                &mut tx,
+                &db_scope,
+                &lock_id,
+                Duration::from_millis(command.ttl_ms),
+            )
+            .await
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!("allocate KF05 recovery execution fence: {e}"))
+            })?
+            .ok_or(WorkflowPortError::LeaseHeld)?;
             let resource_key = lock_id.as_str();
             PgFencingAuthority::check_and_advance_resource_fence(
-                &mut tx, &db_scope, &lock_id, resource_key, token,
-            ).await.map_err(|e| WorkflowPortError::Adapter(format!("check KF05 recovery execution fence: {e}")))?;
-            let expires = now.checked_add(command.ttl_ms).ok_or_else(|| WorkflowPortError::Adapter("recovery execution lease expiry overflow".into()))?;
+                &mut tx,
+                &db_scope,
+                &lock_id,
+                resource_key,
+                token,
+            )
+            .await
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!("check KF05 recovery execution fence: {e}"))
+            })?;
+            let expires = now.checked_add(command.ttl_ms).ok_or_else(|| {
+                WorkflowPortError::Adapter("recovery execution lease expiry overflow".into())
+            })?;
             let record = WorkflowRecoveryExecutionRecord {
-                scope: command.scope.clone(), instance_id: command.instance_id, action_id: command.action_id,
-                execution_id: command.execution_id, worker_principal: command.principal, worker_id: command.worker_id,
-                policy_version: command.policy_version, attempt_number, claim_token: command.claim_token,
-                fence_epoch: token.epoch(), status: WorkflowRecoveryExecutionStatus::Claimed,
-                lease_expires_at_epoch_ms: expires, created_at_epoch_ms: now,
-                claimed_at_epoch_ms: now, updated_at_epoch_ms: now, finished_at_epoch_ms: None,
-                last_outcome: None, outcome_evidence: None,
+                scope: command.scope.clone(),
+                instance_id: command.instance_id,
+                action_id: command.action_id,
+                execution_id: command.execution_id,
+                worker_principal: command.principal,
+                worker_id: command.worker_id,
+                policy_version: command.policy_version,
+                attempt_number,
+                claim_token: command.claim_token,
+                fence_epoch: token.epoch(),
+                status: WorkflowRecoveryExecutionStatus::Claimed,
+                lease_expires_at_epoch_ms: expires,
+                created_at_epoch_ms: now,
+                claimed_at_epoch_ms: now,
+                updated_at_epoch_ms: now,
+                finished_at_epoch_ms: None,
+                last_outcome: None,
+                outcome_evidence: None,
             };
             record.validate()?;
             persist_execution_tx(&mut tx, cols, &record).await?;
-                    persist_execution_attempt_tx(&mut tx, cols, &record).await?;
+            persist_execution_attempt_tx(&mut tx, cols, &record).await?;
             let mut audit_action = action;
             let reason = audit_action.reason_code.clone();
             let evidence = audit_action.evidence_reference.clone();
@@ -781,23 +1206,49 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                 Some(reason), Some(evidence),
                 serde_json::json!({"execution_id":record.execution_id,"worker_id":record.worker_id.as_str(),
                     "attempt":record.attempt_number,"fence_epoch":record.fence_epoch,"lease_expires_at_epoch_ms":record.lease_expires_at_epoch_ms})).await?;
-            tx.commit().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery execution claim commit: {e}")))?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "PostgreSQL recovery execution claim commit: {e}"
+                ))
+            })?;
             Ok(record)
         })
     }
 
-    fn renew<'a>(&'a self, command: WorkflowRecoveryExecutionRenewCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryExecutionRecord> {
+    fn renew<'a>(
+        &'a self,
+        command: WorkflowRecoveryExecutionRenewCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryExecutionRecord> {
         Box::pin(async move {
             platform_services::workflows::validate_lease_ttl(command.ttl_ms)?;
             command.execution.validate()?;
-            if command.principal != command.execution.worker_principal { return Err(WorkflowPortError::ScopeMismatch); }
+            if command.principal != command.execution.worker_principal {
+                return Err(WorkflowPortError::ScopeMismatch);
+            }
             let cols = self.columns(&command.execution.scope)?;
-            let mut tx = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             PgWorkflowStorage::set_tenant_context(&mut tx, &command.execution.scope).await?;
-            let action = lock_and_validate_recovery_action_tx(&mut tx, cols, &command.execution.scope,
-                command.execution.instance_id, command.execution.action_id).await?;
-            let mut current = fetch_execution_tx(&mut tx, cols, command.execution.instance_id.0, command.execution.action_id, true).await?
-                .ok_or(WorkflowPortError::NotFound)?;
+            let action = lock_and_validate_recovery_action_tx(
+                &mut tx,
+                cols,
+                &command.execution.scope,
+                command.execution.instance_id,
+                command.execution.action_id,
+            )
+            .await?;
+            let mut current = fetch_execution_tx(
+                &mut tx,
+                cols,
+                command.execution.instance_id.0,
+                command.execution.action_id,
+                true,
+            )
+            .await?
+            .ok_or(WorkflowPortError::NotFound)?;
             if current.status != WorkflowRecoveryExecutionStatus::Claimed
                 || current.scope != command.execution.scope
                 || current.instance_id != command.execution.instance_id
@@ -809,42 +1260,101 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                 || current.policy_version != command.execution.policy_version
                 || current.fence_epoch != command.execution.fence_epoch
                 || current.attempt_number != command.execution.attempt_number
-            { return Err(WorkflowPortError::LeaseLost); }
+            {
+                return Err(WorkflowPortError::LeaseLost);
+            }
             let now = PgWorkflowStorage::db_now_ms(&mut tx).await?;
-            if now >= current.lease_expires_at_epoch_ms { return Err(WorkflowPortError::LeaseLost); }
-            ensure_recovery_lease_horizon_tx(&mut tx, cols, current.instance_id, current.action_id, command.ttl_ms).await?;
+            if now >= current.lease_expires_at_epoch_ms {
+                return Err(WorkflowPortError::LeaseLost);
+            }
+            ensure_recovery_lease_horizon_tx(
+                &mut tx,
+                cols,
+                current.instance_id,
+                current.action_id,
+                command.ttl_ms,
+            )
+            .await?;
             let db_scope = recovery_coordination_scope(&current.scope)?;
             let lock_id = recovery_execution_lock_id(current.instance_id.0, current.action_id);
             let token = execution_token(current.fence_epoch)?;
             let renewed = PgFencingAuthority::renew_in_transaction(
-                &mut tx, &db_scope, &lock_id, token, Duration::from_millis(command.ttl_ms),
-            ).await.map_err(|e| WorkflowPortError::Adapter(format!("renew KF05 recovery execution fence: {e}")))?;
-            if !renewed { return Err(WorkflowPortError::LeaseLost); }
+                &mut tx,
+                &db_scope,
+                &lock_id,
+                token,
+                Duration::from_millis(command.ttl_ms),
+            )
+            .await
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!("renew KF05 recovery execution fence: {e}"))
+            })?;
+            if !renewed {
+                return Err(WorkflowPortError::LeaseLost);
+            }
             PgFencingAuthority::check_and_advance_resource_fence(
-                &mut tx, &db_scope, &lock_id, lock_id.as_str(), token,
-            ).await.map_err(|e| WorkflowPortError::Adapter(format!("check KF05 recovery execution fence on renewal: {e}")))?;
-            current.lease_expires_at_epoch_ms = now.checked_add(command.ttl_ms)
-                .ok_or_else(|| WorkflowPortError::Adapter("recovery execution renewal expiry overflow".into()))?;
+                &mut tx,
+                &db_scope,
+                &lock_id,
+                lock_id.as_str(),
+                token,
+            )
+            .await
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "check KF05 recovery execution fence on renewal: {e}"
+                ))
+            })?;
+            current.lease_expires_at_epoch_ms =
+                now.checked_add(command.ttl_ms).ok_or_else(|| {
+                    WorkflowPortError::Adapter("recovery execution renewal expiry overflow".into())
+                })?;
             current.updated_at_epoch_ms = now;
             persist_execution_tx(&mut tx, cols, &current).await?;
-                    persist_execution_attempt_tx(&mut tx, cols, &current).await?;
-            tx.commit().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery execution renewal commit: {e}")))?;
+            persist_execution_attempt_tx(&mut tx, cols, &current).await?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "PostgreSQL recovery execution renewal commit: {e}"
+                ))
+            })?;
             let _ = action;
             Ok(current)
         })
     }
 
-    fn finish<'a>(&'a self, command: WorkflowRecoveryExecutionFinishCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryExecutionRecord> {
+    fn finish<'a>(
+        &'a self,
+        command: WorkflowRecoveryExecutionFinishCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryExecutionRecord> {
         Box::pin(async move {
             command.execution.validate()?;
-            if command.principal != command.execution.worker_principal { return Err(WorkflowPortError::ScopeMismatch); }
+            if command.principal != command.execution.worker_principal {
+                return Err(WorkflowPortError::ScopeMismatch);
+            }
             let cols = self.columns(&command.execution.scope)?;
-            let mut tx = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             PgWorkflowStorage::set_tenant_context(&mut tx, &command.execution.scope).await?;
-            let action = lock_and_validate_recovery_action_tx(&mut tx, cols, &command.execution.scope,
-                command.execution.instance_id, command.execution.action_id).await?;
-            let mut current = fetch_execution_tx(&mut tx, cols, command.execution.instance_id.0, command.execution.action_id, true).await?
-                .ok_or(WorkflowPortError::NotFound)?;
+            let action = lock_and_validate_recovery_action_tx(
+                &mut tx,
+                cols,
+                &command.execution.scope,
+                command.execution.instance_id,
+                command.execution.action_id,
+            )
+            .await?;
+            let mut current = fetch_execution_tx(
+                &mut tx,
+                cols,
+                command.execution.instance_id.0,
+                command.execution.action_id,
+                true,
+            )
+            .await?
+            .ok_or(WorkflowPortError::NotFound)?;
             if current.status != WorkflowRecoveryExecutionStatus::Claimed
                 || current.scope != command.execution.scope
                 || current.instance_id != command.execution.instance_id
@@ -856,35 +1366,69 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                 || current.policy_version != command.execution.policy_version
                 || current.fence_epoch != command.execution.fence_epoch
                 || current.attempt_number != command.execution.attempt_number
-            { return Err(WorkflowPortError::LeaseLost); }
+            {
+                return Err(WorkflowPortError::LeaseLost);
+            }
             let now = PgWorkflowStorage::db_now_ms(&mut tx).await?;
-            if now >= current.lease_expires_at_epoch_ms { return Err(WorkflowPortError::LeaseLost); }
+            if now >= current.lease_expires_at_epoch_ms {
+                return Err(WorkflowPortError::LeaseLost);
+            }
             let db_scope = recovery_coordination_scope(&current.scope)?;
             let lock_id = recovery_execution_lock_id(current.instance_id.0, current.action_id);
             let token = execution_token(current.fence_epoch)?;
             PgFencingAuthority::check_and_advance_resource_fence(
-                &mut tx, &db_scope, &lock_id, lock_id.as_str(), token,
-            ).await.map_err(|e| WorkflowPortError::Adapter(format!("check KF05 recovery execution fence on finish: {e}")))?;
+                &mut tx,
+                &db_scope,
+                &lock_id,
+                lock_id.as_str(),
+                token,
+            )
+            .await
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "check KF05 recovery execution fence on finish: {e}"
+                ))
+            })?;
             current.last_outcome = Some(command.outcome);
             current.outcome_evidence = command.evidence.clone();
             current.status = match command.outcome {
-                WorkflowRecoveryExecutionOutcome::Succeeded => WorkflowRecoveryExecutionStatus::Completed,
-                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted if current.attempt_number < MAX_RECOVERY_EXECUTION_ATTEMPTS => WorkflowRecoveryExecutionStatus::Retryable,
-                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted => WorkflowRecoveryExecutionStatus::Failed,
-                WorkflowRecoveryExecutionOutcome::Indeterminate => WorkflowRecoveryExecutionStatus::Indeterminate,
-                WorkflowRecoveryExecutionOutcome::PermanentFailure => WorkflowRecoveryExecutionStatus::Failed,
+                WorkflowRecoveryExecutionOutcome::Succeeded => {
+                    WorkflowRecoveryExecutionStatus::Completed
+                }
+                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted
+                    if current.attempt_number < MAX_RECOVERY_EXECUTION_ATTEMPTS =>
+                {
+                    WorkflowRecoveryExecutionStatus::Retryable
+                }
+                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted => {
+                    WorkflowRecoveryExecutionStatus::Failed
+                }
+                WorkflowRecoveryExecutionOutcome::Indeterminate => {
+                    WorkflowRecoveryExecutionStatus::Indeterminate
+                }
+                WorkflowRecoveryExecutionOutcome::PermanentFailure => {
+                    WorkflowRecoveryExecutionStatus::Failed
+                }
             };
             current.updated_at_epoch_ms = now;
             current.finished_at_epoch_ms = Some(now);
             current.lease_expires_at_epoch_ms = now;
             current.validate()?;
             persist_execution_tx(&mut tx, cols, &current).await?;
-                    persist_execution_attempt_tx(&mut tx, cols, &current).await?;
+            persist_execution_attempt_tx(&mut tx, cols, &current).await?;
             let (audit_kind, _) = match command.outcome {
                 WorkflowRecoveryExecutionOutcome::Succeeded => ("execution_completed", true),
-                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted if current.status == WorkflowRecoveryExecutionStatus::Retryable => ("execution_retryable", true),
-                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted => ("execution_failed", true),
-                WorkflowRecoveryExecutionOutcome::Indeterminate => ("execution_indeterminate", true),
+                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted
+                    if current.status == WorkflowRecoveryExecutionStatus::Retryable =>
+                {
+                    ("execution_retryable", true)
+                }
+                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted => {
+                    ("execution_failed", true)
+                }
+                WorkflowRecoveryExecutionOutcome::Indeterminate => {
+                    ("execution_indeterminate", true)
+                }
                 WorkflowRecoveryExecutionOutcome::PermanentFailure => ("execution_failed", true),
             };
             let mut audit_action = action;
@@ -893,19 +1437,39 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                 Some(reason), command.evidence,
                 serde_json::json!({"execution_id":current.execution_id,"attempt":current.attempt_number,
                     "outcome":command.outcome,"status":current.status.as_str(),"fence_epoch":current.fence_epoch})).await?;
-            let released = PgFencingAuthority::release_in_transaction(&mut tx, &db_scope, &lock_id, token)
-                .await.map_err(|e| WorkflowPortError::Adapter(format!("release KF05 recovery execution fence: {e}")))?;
-            if !released { return Err(WorkflowPortError::LeaseLost); }
-            tx.commit().await.map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery execution finish commit: {e}")))?;
+            let released =
+                PgFencingAuthority::release_in_transaction(&mut tx, &db_scope, &lock_id, token)
+                    .await
+                    .map_err(|e| {
+                        WorkflowPortError::Adapter(format!(
+                            "release KF05 recovery execution fence: {e}"
+                        ))
+                    })?;
+            if !released {
+                return Err(WorkflowPortError::LeaseLost);
+            }
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "PostgreSQL recovery execution finish commit: {e}"
+                ))
+            })?;
             Ok(current)
         })
     }
 
-    fn expire_claims<'a>(&'a self, scope: &'a WorkflowScope, limit: usize) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryExecutionRecord>> {
+    fn expire_claims<'a>(
+        &'a self,
+        scope: &'a WorkflowScope,
+        limit: usize,
+    ) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryExecutionRecord>> {
         Box::pin(async move {
             platform_services::workflows::validate_page_size(limit)?;
             let cols = self.columns(scope)?;
-            let mut discovery = self.pool.begin().await.map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+            let mut discovery = self
+                .pool
+                .begin()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             PgWorkflowStorage::set_tenant_context(&mut discovery, scope).await?;
             let candidates = sqlx::query(
                 "SELECT instance_id,action_id FROM platform_workflow_recovery_executions
@@ -913,30 +1477,57 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                  ORDER BY lease_expires_at,instance_id,action_id LIMIT $3",
             ).bind(cols.kind).bind(cols.tenant_scope_id).bind(i64::try_from(limit).map_err(|_|WorkflowPortError::InvalidPageSize)?)
              .fetch_all(&mut *discovery).await.map_err(|e|WorkflowPortError::Adapter(format!("PostgreSQL recovery claim expiry discovery: {e}")))?;
-            discovery.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+            discovery
+                .commit()
+                .await
+                .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
             let mut expired = Vec::new();
             for candidate in candidates {
-                let instance_id: Uuid = candidate.try_get("instance_id").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
-                let action_id = WorkflowRecoveryActionId(candidate.try_get("action_id").map_err(|e|WorkflowPortError::Adapter(e.to_string()))?);
-                let mut tx = self.pool.begin().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+                let instance_id: Uuid = candidate
+                    .try_get("instance_id")
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                let action_id = WorkflowRecoveryActionId(
+                    candidate
+                        .try_get("action_id")
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?,
+                );
+                let mut tx = self
+                    .pool
+                    .begin()
+                    .await
+                    .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                 PgWorkflowStorage::set_tenant_context(&mut tx, scope).await?;
                 let _instance = sqlx::query("SELECT instance_id FROM platform_workflow_instances WHERE scope_kind=$1 AND tenant_scope_id=$2 AND instance_id=$3 FOR UPDATE")
                     .bind(cols.kind).bind(cols.tenant_scope_id).bind(instance_id).fetch_optional(&mut *tx).await
                     .map_err(|e|WorkflowPortError::Adapter(e.to_string()))?
                     .ok_or(WorkflowPortError::NotFound)?;
-                let Some(action) = fetch_action_tx(&mut tx, cols, instance_id, Some(action_id.0), None, true).await? else {
-                    tx.rollback().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?; continue;
+                let Some(action) =
+                    fetch_action_tx(&mut tx, cols, instance_id, Some(action_id.0), None, true)
+                        .await?
+                else {
+                    tx.rollback()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                    continue;
                 };
-                let Some(mut execution) = fetch_execution_tx(&mut tx, cols, instance_id, action_id, true).await? else {
-                    tx.rollback().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?; continue;
+                let Some(mut execution) =
+                    fetch_execution_tx(&mut tx, cols, instance_id, action_id, true).await?
+                else {
+                    tx.rollback()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+                    continue;
                 };
-                if execution.scope != *scope || execution.instance_id != WorkflowInstanceId(instance_id)
+                if execution.scope != *scope
+                    || execution.instance_id != WorkflowInstanceId(instance_id)
                     || execution.action_id != action_id
                 {
                     return Err(WorkflowPortError::ScopeMismatch);
                 }
                 let now = PgWorkflowStorage::db_now_ms(&mut tx).await?;
-                if execution.status == WorkflowRecoveryExecutionStatus::Claimed && now >= execution.lease_expires_at_epoch_ms {
+                if execution.status == WorkflowRecoveryExecutionStatus::Claimed
+                    && now >= execution.lease_expires_at_epoch_ms
+                {
                     execution.status = WorkflowRecoveryExecutionStatus::Indeterminate;
                     execution.last_outcome = Some(WorkflowRecoveryExecutionOutcome::Indeterminate);
                     execution.outcome_evidence = None;
@@ -948,20 +1539,32 @@ impl WorkflowOperatorRecoveryExecutionStore for PgWorkflowStorage {
                     let db_scope = recovery_coordination_scope(scope)?;
                     let lock_id = recovery_execution_lock_id(instance_id, action_id);
                     let token = execution_token(execution.fence_epoch)?;
-                    let _ = PgFencingAuthority::release_in_transaction(&mut tx, &db_scope, &lock_id, token).await
-                        .map_err(|e|WorkflowPortError::Adapter(format!("release expired KF05 recovery execution fence: {e}")))?;
+                    let _ = PgFencingAuthority::release_in_transaction(
+                        &mut tx, &db_scope, &lock_id, token,
+                    )
+                    .await
+                    .map_err(|e| {
+                        WorkflowPortError::Adapter(format!(
+                            "release expired KF05 recovery execution fence: {e}"
+                        ))
+                    })?;
                     let mut audit_action = action;
                     let reason = audit_action.reason_code.clone();
                     let audit_event_id = append_audit(&mut tx, cols, &mut audit_action, "execution_indeterminate", Some(execution.worker_principal),
                         Some(reason), None,
                         serde_json::json!({"execution_id":execution.execution_id,"attempt":execution.attempt_number,"cause":"execution_lease_expired"})).await?;
-                    execution.outcome_evidence = Some(recovery_audit_evidence_reference(audit_event_id)?);
+                    execution.outcome_evidence =
+                        Some(recovery_audit_evidence_reference(audit_event_id)?);
                     persist_execution_tx(&mut tx, cols, &execution).await?;
                     persist_execution_attempt_tx(&mut tx, cols, &execution).await?;
-                    tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+                    tx.commit()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                     expired.push(execution);
                 } else {
-                    tx.commit().await.map_err(|e|WorkflowPortError::Adapter(e.to_string()))?;
+                    tx.commit()
+                        .await
+                        .map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
                 }
             }
             Ok(expired)
@@ -989,8 +1592,9 @@ impl WorkflowRecoverySourceStore for PgWorkflowStorage {
                 return Err(WorkflowPortError::IllegalTransition);
             }
             let cols = self.columns(scope)?;
-            let mut tx = self.pool.begin().await
-                .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source event begin: {e}")))?;
+            let mut tx = self.pool.begin().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source event begin: {e}"))
+            })?;
             PgWorkflowStorage::set_tenant_context(&mut tx, scope).await?;
             let payload: Option<serde_json::Value> = sqlx::query_scalar(
                 "SELECT event_payload FROM platform_workflow_events
@@ -1002,13 +1606,22 @@ impl WorkflowRecoverySourceStore for PgWorkflowStorage {
             .bind(event_id)
             .fetch_optional(&mut *tx)
             .await
-            .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source event read: {e}")))?;
-            tx.commit().await
-                .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source event commit: {e}")))?;
-            let Some(payload) = payload else { return Ok(None); };
-            let event: WorkflowEvent = serde_json::from_value(payload)
-                .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source event JSON: {e}")))?;
-            if event.scope != *scope || event.instance_id != instance_id || event.event_id != event_id {
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source event read: {e}"))
+            })?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source event commit: {e}"))
+            })?;
+            let Some(payload) = payload else {
+                return Ok(None);
+            };
+            let event: WorkflowEvent = serde_json::from_value(payload).map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source event JSON: {e}"))
+            })?;
+            if event.scope != *scope
+                || event.instance_id != instance_id
+                || event.event_id != event_id
+            {
                 return Err(WorkflowPortError::ScopeMismatch);
             }
             Ok(Some(event))
@@ -1026,8 +1639,9 @@ impl WorkflowRecoverySourceStore for PgWorkflowStorage {
                 return Err(WorkflowPortError::IllegalTransition);
             }
             let cols = self.columns(scope)?;
-            let mut tx = self.pool.begin().await
-                .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt begin: {e}")))?;
+            let mut tx = self.pool.begin().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt begin: {e}"))
+            })?;
             PgWorkflowStorage::set_tenant_context(&mut tx, scope).await?;
             let payload: Option<serde_json::Value> = sqlx::query_scalar(
                 "SELECT record_payload FROM platform_workflow_step_attempts
@@ -1039,20 +1653,31 @@ impl WorkflowRecoverySourceStore for PgWorkflowStorage {
             .bind(attempt_id.0)
             .fetch_optional(&mut *tx)
             .await
-            .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt read: {e}")))?;
-            tx.commit().await
-                .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt commit: {e}")))?;
-            let Some(payload) = payload else { return Ok(None); };
-            let attempt: StepAttemptRecord = serde_json::from_value(payload)
-                .map_err(|e| WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt JSON: {e}")))?;
+            .map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt read: {e}"))
+            })?;
+            tx.commit().await.map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "PostgreSQL recovery source attempt commit: {e}"
+                ))
+            })?;
+            let Some(payload) = payload else {
+                return Ok(None);
+            };
+            let attempt: StepAttemptRecord = serde_json::from_value(payload).map_err(|e| {
+                WorkflowPortError::Adapter(format!("PostgreSQL recovery source attempt JSON: {e}"))
+            })?;
             if attempt.intent.scope != *scope
                 || attempt.intent.instance_id != instance_id
                 || attempt.intent.attempt_id != attempt_id
             {
                 return Err(WorkflowPortError::ScopeMismatch);
             }
-            attempt.intent.validate()
-                .map_err(|e| WorkflowPortError::Adapter(format!("invalid PostgreSQL recovery source attempt: {e}")))?;
+            attempt.intent.validate().map_err(|e| {
+                WorkflowPortError::Adapter(format!(
+                    "invalid PostgreSQL recovery source attempt: {e}"
+                ))
+            })?;
             Ok(Some(attempt))
         })
     }

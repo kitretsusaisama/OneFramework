@@ -26,7 +26,9 @@ impl PgIdempotency {
 }
 
 fn tenant_scope(tenant: Option<TenantId>) -> Uuid {
-    tenant.map(|value| *value.as_uuid()).unwrap_or(PLATFORM_TENANT_SCOPE)
+    tenant
+        .map(|value| *value.as_uuid())
+        .unwrap_or(PLATFORM_TENANT_SCOPE)
 }
 
 async fn establish_execution_scope(
@@ -36,12 +38,15 @@ async fn establish_execution_scope(
     match ctx.plane {
         SecurityPlane::Tenant => {
             let tenant = ctx.ensure_verified_tenant()?;
-            let db_tenant: Option<String> = sqlx::query_scalar(
-                "SELECT public.kelson_session_tenant()::text",
-            )
-            .fetch_one(&mut **tx)
-            .await
-            .map_err(|error| AppError::persistence(format!("idempotency tenant principal lookup: {error}")))?;
+            let db_tenant: Option<String> =
+                sqlx::query_scalar("SELECT public.kelson_session_tenant()::text")
+                    .fetch_one(&mut **tx)
+                    .await
+                    .map_err(|error| {
+                        AppError::persistence(format!(
+                            "idempotency tenant principal lookup: {error}"
+                        ))
+                    })?;
             let tenant_text = tenant.to_string();
             if db_tenant.as_deref() != Some(tenant_text.as_str()) {
                 return Err(AppError::denied(
@@ -52,14 +57,18 @@ async fn establish_execution_scope(
                 .bind(tenant.to_string())
                 .execute(&mut **tx)
                 .await
-                .map_err(|error| AppError::persistence(format!("idempotency tenant scope: {error}")))?;
+                .map_err(|error| {
+                    AppError::persistence(format!("idempotency tenant scope: {error}"))
+                })?;
             Ok(Some(tenant))
         }
         SecurityPlane::Platform if ctx.tenant_id().is_none() => {
             let database_role: String = sqlx::query_scalar("SELECT current_user::text")
                 .fetch_one(&mut **tx)
                 .await
-                .map_err(|error| AppError::persistence(format!("idempotency platform role lookup: {error}")))?;
+                .map_err(|error| {
+                    AppError::persistence(format!("idempotency platform role lookup: {error}"))
+                })?;
             if database_role != "kelson_platform" {
                 return Err(AppError::denied(
                     "platform idempotency requires the dedicated kelson_platform database role",
@@ -107,7 +116,9 @@ impl IdempotencyPort for PgIdempotency {
             .bind(RESERVATION_LEASE_SECONDS)
             .execute(&mut *tx)
             .await
-            .map_err(|error| AppError::persistence(format!("idempotency reserve insert: {error}")))?;
+            .map_err(|error| {
+                AppError::persistence(format!("idempotency reserve insert: {error}"))
+            })?;
 
             let row: Option<(String, String, Option<Value>, Option<Uuid>, bool)> = sqlx::query_as(
                 r"SELECT payload_hash, status, result, claim_token,
@@ -130,14 +141,21 @@ impl IdempotencyPort for PgIdempotency {
                     ));
                 }
                 Some((stored_hash, _status, _result, _owner, _lease_live))
-                    if stored_hash != payload_hash => ClaimOutcome::HashConflict,
+                    if stored_hash != payload_hash =>
+                {
+                    ClaimOutcome::HashConflict
+                }
                 Some((_stored_hash, status, Some(result), _, _)) if status == "completed" => {
                     ClaimOutcome::Replay(result)
                 }
                 Some((_stored_hash, status, None, Some(owner), true))
-                    if status == "reserved" && owner != token => ClaimOutcome::InProgress,
+                    if status == "reserved" && owner != token =>
+                {
+                    ClaimOutcome::InProgress
+                }
                 Some((_stored_hash, status, None, Some(owner), _))
-                    if status == "reserved" && owner == token => {
+                    if status == "reserved" && owner == token =>
+                {
                     ClaimOutcome::Acquired(IdempotencyClaim {
                         tenant_id: tenant,
                         operation: operation.clone(),
@@ -161,7 +179,9 @@ impl IdempotencyPort for PgIdempotency {
                     .bind(&key.0)
                     .execute(&mut *tx)
                     .await
-                    .map_err(|error| AppError::persistence(format!("idempotency reservation reclaim: {error}")))?;
+                    .map_err(|error| {
+                        AppError::persistence(format!("idempotency reservation reclaim: {error}"))
+                    })?;
                     ClaimOutcome::Acquired(IdempotencyClaim {
                         tenant_id: tenant,
                         operation: operation.clone(),
@@ -207,7 +227,9 @@ impl IdempotencyPort for PgIdempotency {
             })?;
             let tenant = establish_execution_scope(&mut tx, ctx).await?;
             if tenant != claim.tenant_id {
-                return Err(AppError::denied("idempotency abandon tenant does not match the claim"));
+                return Err(AppError::denied(
+                    "idempotency abandon tenant does not match the claim",
+                ));
             }
             sqlx::query(
                 "DELETE FROM idempotency_keys WHERE tenant_scope = $1 AND operation = $2 AND key = $3 AND payload_hash = $4 AND claim_token = $5 AND status = 'reserved'",

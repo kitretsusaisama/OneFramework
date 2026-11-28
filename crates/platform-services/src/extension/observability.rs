@@ -20,7 +20,9 @@ pub struct ExtensionTelemetryCollector {
 
 impl ExtensionTelemetryCollector {
     pub fn new() -> Self {
-        Self { records: Vec::new() }
+        Self {
+            records: Vec::new(),
+        }
     }
 
     pub fn record_invocation(&mut self, record: ExtensionTelemetryRecord) {

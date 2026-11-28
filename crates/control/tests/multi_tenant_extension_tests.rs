@@ -39,20 +39,38 @@ fn test_tenant_extension_allowlist_and_capability_ceilings() {
         .is_ok());
 
     // 2. Allowed extension requesting capability beyond ceiling (DatabaseWrite) -> Denied
-    let write_denied = governor
-        .authorize_tenant_extension(&tenant, &allowed_ext, &ExtensionCapability::DatabaseWrite);
+    let write_denied = governor.authorize_tenant_extension(
+        &tenant,
+        &allowed_ext,
+        &ExtensionCapability::DatabaseWrite,
+    );
     assert!(write_denied.is_err());
-    assert!(write_denied.unwrap_err().to_string().contains("exceeds maximum capability ceiling"));
+    assert!(write_denied
+        .unwrap_err()
+        .to_string()
+        .contains("exceeds maximum capability ceiling"));
 
     // 3. Denylisted extension -> Denied
-    let denylist_err = governor
-        .authorize_tenant_extension(&tenant, &denylisted_ext, &ExtensionCapability::DatabaseRead);
+    let denylist_err = governor.authorize_tenant_extension(
+        &tenant,
+        &denylisted_ext,
+        &ExtensionCapability::DatabaseRead,
+    );
     assert!(denylist_err.is_err());
-    assert!(denylist_err.unwrap_err().to_string().contains("explicitly denylisted"));
+    assert!(denylist_err
+        .unwrap_err()
+        .to_string()
+        .contains("explicitly denylisted"));
 
     // 4. Unlisted extension when allowlist is populated -> Denied
-    let unlisted_err = governor
-        .authorize_tenant_extension(&tenant, &unlisted_ext, &ExtensionCapability::DatabaseRead);
+    let unlisted_err = governor.authorize_tenant_extension(
+        &tenant,
+        &unlisted_ext,
+        &ExtensionCapability::DatabaseRead,
+    );
     assert!(unlisted_err.is_err());
-    assert!(unlisted_err.unwrap_err().to_string().contains("is not in tenant"));
+    assert!(unlisted_err
+        .unwrap_err()
+        .to_string()
+        .contains("is not in tenant"));
 }

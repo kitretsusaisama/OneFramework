@@ -5,9 +5,7 @@ pub mod distribution;
 pub mod error;
 pub mod publisher;
 
-pub use catalog::{
-    ExtensionCapability, ExtensionManifest, ExtensionRelease, MarketplaceCatalog,
-};
+pub use catalog::{ExtensionCapability, ExtensionManifest, ExtensionRelease, MarketplaceCatalog};
 pub use distribution::{
     DistributionChannel, DistributionPackage, ExtensionRevocationList, FleetExtensionDistributor,
 };

@@ -13,11 +13,11 @@ use uuid::Uuid;
 use crate::idempotency::IdempotencyClaim;
 use crate::plan::ExecutionPlan;
 use keel_context::ExecutionContext;
-use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::future::Future;
 #[cfg(not(target_arch = "wasm32"))]
 use std::pin::Pin;
+use std::sync::Arc;
 
 /// One state transition recorded by a handler. Becomes a DeltaStone at commit.
 #[derive(Debug, Clone)]
@@ -100,8 +100,7 @@ pub struct RunOutcome {
 /// backend entry and immediately before the backend's transactional commit.
 /// Implementations may perform I/O and must not block the async executor.
 #[cfg(not(target_arch = "wasm32"))]
-pub type ExecutionFenceFuture<'a> =
-    Pin<Box<dyn Future<Output = Result<(), AppError>> + Send + 'a>>;
+pub type ExecutionFenceFuture<'a> = Pin<Box<dyn Future<Output = Result<(), AppError>> + Send + 'a>>;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub trait ExecutionFence: Send + Sync {
@@ -247,13 +246,14 @@ impl ExecutionPermit {
     pub async fn ensure_active(&self) -> Result<(), AppError> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-        if let (Some(fence), Some(verified)) =
-            (self.execution_fence.as_ref(), self.verified_context.as_ref())
-        {
-            fence.ensure_live(verified).await?;
-        } else if self.execution_fence.is_some() || self.verified_context.is_some() {
-            return Err(AppError::denied("execution fence state is incomplete"));
-        }
+            if let (Some(fence), Some(verified)) = (
+                self.execution_fence.as_ref(),
+                self.verified_context.as_ref(),
+            ) {
+                fence.ensure_live(verified).await?;
+            } else if self.execution_fence.is_some() || self.verified_context.is_some() {
+                return Err(AppError::denied("execution fence state is incomplete"));
+            }
         }
         self.context.ensure_verified_host()
     }
@@ -266,7 +266,9 @@ impl ExecutionPermit {
 pub trait ExecutionBackend: Send + Sync {
     /// True only when the backend completes an idempotency claim inside the
     /// same transaction as domain state, audit and outbox writes.
-    fn supports_transactional_idempotency(&self) -> bool { false }
+    fn supports_transactional_idempotency(&self) -> bool {
+        false
+    }
 
     fn run<'a>(
         &'a self,

@@ -47,17 +47,24 @@ impl RequestNormalizer {
         if raw_path.len() > max_len {
             return Err(AppError::validation(format!(
                 "Request path length {} exceeds limit of {}",
-                raw_path.len(), max_len
+                raw_path.len(),
+                max_len
             )));
         }
         if !raw_path.starts_with('/') {
-            return Err(AppError::validation("Request path must use origin-form and start with '/'"));
+            return Err(AppError::validation(
+                "Request path must use origin-form and start with '/'",
+            ));
         }
         if raw_path.bytes().any(|b| b == 0 || b < 0x20 || b == 0x7f) {
-            return Err(AppError::validation("Control byte detected in request path"));
+            return Err(AppError::validation(
+                "Control byte detected in request path",
+            ));
         }
         if raw_path.contains('\\') || raw_path.contains('?') || raw_path.contains('#') {
-            return Err(AppError::validation("Request path contains a forbidden separator or delimiter"));
+            return Err(AppError::validation(
+                "Request path contains a forbidden separator or delimiter",
+            ));
         }
 
         // Validate every escape. Encoded slash/backslash/percent are rejected
@@ -74,13 +81,19 @@ impl RequestNormalizer {
                     let raw_segment = &raw_path[segment_start..i];
                     if !raw_segment.is_empty() {
                         if raw_segment == "." || raw_segment == ".." {
-                            return Err(AppError::validation("Dot-segment traversal is not accepted"));
+                            return Err(AppError::validation(
+                                "Dot-segment traversal is not accepted",
+                            ));
                         }
                         if decoded_segment == b"." || decoded_segment == b".." {
-                            return Err(AppError::validation("Encoded dot-segment traversal is not accepted"));
+                            return Err(AppError::validation(
+                                "Encoded dot-segment traversal is not accepted",
+                            ));
                         }
                         if std::str::from_utf8(&decoded_segment).is_err() {
-                            return Err(AppError::validation("Path segment is not valid UTF-8 after decoding"));
+                            return Err(AppError::validation(
+                                "Path segment is not valid UTF-8 after decoding",
+                            ));
                         }
                         segments.push(raw_segment);
                     }
@@ -90,13 +103,24 @@ impl RequestNormalizer {
                 }
                 b'%' => {
                     if i + 2 >= bytes.len() {
-                        return Err(AppError::validation("Malformed percent escape in request path"));
+                        return Err(AppError::validation(
+                            "Malformed percent escape in request path",
+                        ));
                     }
-                    let hi = Self::hex_value(bytes[i + 1]).ok_or_else(|| AppError::validation("Malformed percent escape in request path"))?;
-                    let lo = Self::hex_value(bytes[i + 2]).ok_or_else(|| AppError::validation("Malformed percent escape in request path"))?;
+                    let hi = Self::hex_value(bytes[i + 1]).ok_or_else(|| {
+                        AppError::validation("Malformed percent escape in request path")
+                    })?;
+                    let lo = Self::hex_value(bytes[i + 2]).ok_or_else(|| {
+                        AppError::validation("Malformed percent escape in request path")
+                    })?;
                     let decoded = (hi << 4) | lo;
-                    if matches!(decoded, b'/' | b'\\' | b'%' | 0) || decoded < 0x20 || decoded == 0x7f {
-                        return Err(AppError::validation("Encoded path separator, percent or control byte is not accepted"));
+                    if matches!(decoded, b'/' | b'\\' | b'%' | 0)
+                        || decoded < 0x20
+                        || decoded == 0x7f
+                    {
+                        return Err(AppError::validation(
+                            "Encoded path separator, percent or control byte is not accepted",
+                        ));
                     }
                     decoded_segment.push(decoded);
                     i += 3;
@@ -109,11 +133,19 @@ impl RequestNormalizer {
         }
         let raw_segment = &raw_path[segment_start..];
         if !raw_segment.is_empty() {
-            if raw_segment == "." || raw_segment == ".." || decoded_segment == b"." || decoded_segment == b".." {
-                return Err(AppError::validation("Dot-segment traversal is not accepted"));
+            if raw_segment == "."
+                || raw_segment == ".."
+                || decoded_segment == b"."
+                || decoded_segment == b".."
+            {
+                return Err(AppError::validation(
+                    "Dot-segment traversal is not accepted",
+                ));
             }
             if std::str::from_utf8(&decoded_segment).is_err() {
-                return Err(AppError::validation("Path segment is not valid UTF-8 after decoding"));
+                return Err(AppError::validation(
+                    "Path segment is not valid UTF-8 after decoding",
+                ));
             }
             segments.push(raw_segment);
         }
@@ -152,7 +184,9 @@ impl RequestNormalizer {
                             || b"-!#$%&'*+.^_`|~".contains(&b)
                     })
                 {
-                    Err(AppError::validation(format!("Invalid HTTP method '{raw_method}'")))
+                    Err(AppError::validation(format!(
+                        "Invalid HTTP method '{raw_method}'"
+                    )))
                 } else {
                     Ok(upper)
                 }

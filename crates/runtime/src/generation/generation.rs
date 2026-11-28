@@ -140,6 +140,9 @@ mod content_identity_tests {
             ContentDigest::of_bytes(b"different-runtime-manifest-v1"),
         );
         assert_ne!(first.id, changed.id);
-        assert_ne!(first.activation_set.set_digest, changed.activation_set.set_digest);
+        assert_ne!(
+            first.activation_set.set_digest,
+            changed.activation_set.set_digest
+        );
     }
 }

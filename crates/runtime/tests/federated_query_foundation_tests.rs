@@ -1,8 +1,6 @@
 //! Tests for KELSON Federated Query Foundation & Explain Plans (P17.5).
 
-use kernel::data::{
-    DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId,
-};
+use kernel::data::{DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId};
 use kernel::identity::TenantId;
 use runtime::query::{JoinType, LogicalPlan, QueryContext, QueryValidator};
 
@@ -11,11 +9,7 @@ fn test_logical_plan_validation_and_tenant_boundary() {
     let tenant_alpha = TenantId::new();
     let tenant_beta = TenantId::new();
 
-    let ctx = QueryContext::new(
-        QueryId::new("q-001").unwrap(),
-        tenant_alpha,
-        "analyst",
-    );
+    let ctx = QueryContext::new(QueryId::new("q-001").unwrap(), tenant_alpha, "analyst");
 
     // Plan with matching tenant scan is valid
     let valid_plan = LogicalPlan::Scan {
@@ -46,7 +40,11 @@ fn test_logical_plan_explain_formatting() {
             dataset_id: DatasetId::new("customers").unwrap(),
             source_id: DataSourceId::new("pg-source").unwrap(),
             projections: vec!["id".to_string(), "name".to_string()],
-            filters: vec![DataFilter::new("active", FilterOp::Eq, DataValue::Bool(true))],
+            filters: vec![DataFilter::new(
+                "active",
+                FilterOp::Eq,
+                DataValue::Bool(true),
+            )],
             tenant_id: Some(tenant),
         }),
         right: Box::new(LogicalPlan::Scan {

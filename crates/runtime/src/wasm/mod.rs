@@ -10,11 +10,11 @@ pub mod sandbox;
 
 pub use abi::{AbiCompatibilityRange, AbiCompatibilityRegistry};
 pub use engine::WasmEngine;
-pub use host_call::HostCallMediator;
 pub use governance::{
     ExtensionGovernanceEngine, ExtensionGovernanceError, ExtensionManifest, ValidatedExtension,
     CURRENT_HOST_ABI_VERSION,
 };
 pub use host_api::HostApi;
+pub use host_call::HostCallMediator;
 pub use resource_limits::WasmResourceLimits;
 pub use sandbox::{WasmGuestContext, WasmSandbox};

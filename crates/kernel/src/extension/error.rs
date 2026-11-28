@@ -9,13 +9,26 @@ pub enum ExtensionError {
     PublisherNotFound(String),
     PublisherRevoked(String),
     InvalidManifest(String),
-    IncompatibleAbi { expected: u32, actual: u32 },
-    PermissionDenied { capability: String, reason: String },
+    IncompatibleAbi {
+        expected: u32,
+        actual: u32,
+    },
+    PermissionDenied {
+        capability: String,
+        reason: String,
+    },
     HostEscapeAttempt(String),
-    ResourceLimitExceeded { resource: String, limit: u64, requested: u64 },
+    ResourceLimitExceeded {
+        resource: String,
+        limit: u64,
+        requested: u64,
+    },
     CyclicDependency(String),
     DependencyResolutionFailed(String),
-    InvalidStateTransition { from: String, to: String },
+    InvalidStateTransition {
+        from: String,
+        to: String,
+    },
     Quarantined(String),
     SignatureVerificationFailed(String),
     ExecutionError(String),
@@ -29,22 +42,48 @@ impl fmt::Display for ExtensionError {
             Self::PublisherRevoked(s) => write!(f, "Publisher is revoked: {}", s),
             Self::InvalidManifest(s) => write!(f, "Invalid extension manifest: {}", s),
             Self::IncompatibleAbi { expected, actual } => {
-                write!(f, "Incompatible ABI: expected version {}, found {}", expected, actual)
+                write!(
+                    f,
+                    "Incompatible ABI: expected version {}, found {}",
+                    expected, actual
+                )
             }
             Self::PermissionDenied { capability, reason } => {
-                write!(f, "Permission denied for capability '{}': {}", capability, reason)
+                write!(
+                    f,
+                    "Permission denied for capability '{}': {}",
+                    capability, reason
+                )
             }
-            Self::HostEscapeAttempt(s) => write!(f, "Security violation / Host escape attempt detected: {}", s),
-            Self::ResourceLimitExceeded { resource, limit, requested } => {
-                write!(f, "Resource limit exceeded for {}: limit={}, requested={}", resource, limit, requested)
+            Self::HostEscapeAttempt(s) => write!(
+                f,
+                "Security violation / Host escape attempt detected: {}",
+                s
+            ),
+            Self::ResourceLimitExceeded {
+                resource,
+                limit,
+                requested,
+            } => {
+                write!(
+                    f,
+                    "Resource limit exceeded for {}: limit={}, requested={}",
+                    resource, limit, requested
+                )
             }
             Self::CyclicDependency(s) => write!(f, "Cyclic dependency detected: {}", s),
             Self::DependencyResolutionFailed(s) => write!(f, "Dependency resolution failed: {}", s),
             Self::InvalidStateTransition { from, to } => {
-                write!(f, "Invalid extension state transition from {} to {}", from, to)
+                write!(
+                    f,
+                    "Invalid extension state transition from {} to {}",
+                    from, to
+                )
             }
             Self::Quarantined(s) => write!(f, "Extension is quarantined: {}", s),
-            Self::SignatureVerificationFailed(s) => write!(f, "Signature verification failed: {}", s),
+            Self::SignatureVerificationFailed(s) => {
+                write!(f, "Signature verification failed: {}", s)
+            }
             Self::ExecutionError(s) => write!(f, "Extension execution error: {}", s),
         }
     }

@@ -12,8 +12,14 @@ fn test_extension_config_redaction_and_tenant_scoping() {
     let tenant = TenantId::new();
 
     let mut entries = HashMap::new();
-    entries.insert("endpoint".to_string(), ConfigValue::Text("https://api.stripe.com/v1".to_string()));
-    entries.insert("api_key".to_string(), ConfigValue::Text("sk_live_secret123456789".to_string()));
+    entries.insert(
+        "endpoint".to_string(),
+        ConfigValue::Text("https://api.stripe.com/v1".to_string()),
+    );
+    entries.insert(
+        "api_key".to_string(),
+        ConfigValue::Text("sk_live_secret123456789".to_string()),
+    );
     entries.insert("timeout_secs".to_string(), ConfigValue::Number(30));
 
     let mut secret_keys = HashSet::new();
@@ -29,7 +35,10 @@ fn test_extension_config_redaction_and_tenant_scoping() {
     mediator.set_config(spec);
 
     let view = mediator.get_redacted_view(&ext_id, Some(&tenant));
-    assert_eq!(view.get("endpoint"), Some(&"https://api.stripe.com/v1".to_string()));
+    assert_eq!(
+        view.get("endpoint"),
+        Some(&"https://api.stripe.com/v1".to_string())
+    );
     assert_eq!(view.get("timeout_secs"), Some(&"30".to_string()));
     // Secret key must be strictly redacted
     assert_eq!(view.get("api_key"), Some(&"[REDACTED]".to_string()));

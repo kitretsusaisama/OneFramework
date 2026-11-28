@@ -12,11 +12,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use application::lifecycle::{
-    disposer, DisposeFailure, LifecycleEngine, LifecycleError, LifecyclePolicy, Stage,
-    StageOutcome,
+    disposer, DisposeFailure, LifecycleEngine, LifecycleError, LifecyclePolicy, Stage, StageOutcome,
 };
-use kernel::lifecycle::{AppState, LifecycleState};
 use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use kernel::lifecycle::{AppState, LifecycleState};
 
 type Log = Arc<Mutex<Vec<String>>>;
 
@@ -183,9 +182,7 @@ impl Provider for Probe {
 /// The canonical four-phase chain used by most tests.
 fn chain(log: &Log) -> Vec<Arc<dyn Provider>> {
     vec![
-        Arc::new(
-            Probe::new("foundation", Phase::Foundation, log.clone()).publishes_log(),
-        ),
+        Arc::new(Probe::new("foundation", Phase::Foundation, log.clone()).publishes_log()),
         Arc::new(
             Probe::new("database", Phase::Kernel, log.clone())
                 .deps(&["foundation"])
@@ -207,7 +204,9 @@ fn chain(log: &Log) -> Vec<Arc<dyn Provider>> {
 async fn engine_with(providers: Vec<Arc<dyn Provider>>) -> LifecycleEngine {
     let mut engine = LifecycleEngine::with_default_policy().expect("default policy is valid");
     for provider in providers {
-        engine.add_provider(provider).expect("registration accepted");
+        engine
+            .add_provider(provider)
+            .expect("registration accepted");
     }
     engine
 }
@@ -226,7 +225,10 @@ async fn start_publishes_ready_freezes_registry_and_activates_every_provider() {
     engine.start().await.expect("chain boots");
 
     assert_eq!(engine.state(), AppState::Ready);
-    assert!(engine.services().is_frozen(), "registry must freeze at Ready");
+    assert!(
+        engine.services().is_frozen(),
+        "registry must freeze at Ready"
+    );
     assert!(!engine.is_degraded());
     for name in ["foundation", "database", "cache", "modules"] {
         assert_eq!(
@@ -242,13 +244,22 @@ async fn start_publishes_ready_freezes_registry_and_activates_every_provider() {
 async fn dependency_order_is_proven_by_service_visibility_not_just_by_trace() {
     let log = Log::default();
     let mut engine = engine_with(chain(&log)).await;
-    engine.start().await.expect("dependents resolve what dependencies published");
+    engine
+        .start()
+        .await
+        .expect("dependents resolve what dependencies published");
 
     // Each dependent's `init` called registry.get::<BootLog>() and succeeded.
     // Reversing the order would have produced MissingService instead.
-    let published = engine.services().get::<BootLog>().expect("published service");
+    let published = engine
+        .services()
+        .get::<BootLog>()
+        .expect("published service");
     let recorded = published.entries.lock().unwrap().clone();
-    assert_eq!(recorded, vec!["database:init", "cache:init", "modules:init"]);
+    assert_eq!(
+        recorded,
+        vec!["database:init", "cache:init", "modules:init"]
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -261,7 +272,10 @@ async fn boot_order_is_deterministic_across_repeated_runs() {
         sequences.push(engine.trace().sequence());
     }
     for sequence in &sequences[1..] {
-        assert_eq!(sequence, &sequences[0], "boot order must not vary between runs");
+        assert_eq!(
+            sequence, &sequences[0],
+            "boot order must not vary between runs"
+        );
     }
 }
 
@@ -304,10 +318,16 @@ async fn unknown_dependency_fails_composition_and_starts_nothing() {
     )])
     .await;
 
-    let error = engine.start().await.expect_err("unknown dependency must fail");
+    let error = engine
+        .start()
+        .await
+        .expect_err("unknown dependency must fail");
     assert!(matches!(error, LifecycleError::MissingDependency { .. }));
     assert_eq!(engine.state(), AppState::Failed);
-    assert!(entries(&log).is_empty(), "no provider may run before composition succeeds");
+    assert!(
+        entries(&log).is_empty(),
+        "no provider may run before composition succeeds"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -322,8 +342,14 @@ async fn dependency_cycle_is_refused_and_names_the_cycle() {
     let error = engine.start().await.expect_err("cycle must fail");
     match error {
         LifecycleError::DependencyCycle { names } => {
-            assert!(names.iter().any(|n| n == "a"), "cycle must name a: {names:?}");
-            assert!(names.iter().any(|n| n == "b"), "cycle must name b: {names:?}");
+            assert!(
+                names.iter().any(|n| n == "a"),
+                "cycle must name a: {names:?}"
+            );
+            assert!(
+                names.iter().any(|n| n == "b"),
+                "cycle must name b: {names:?}"
+            );
         }
         other => panic!("expected DependencyCycle, got {other:?}"),
     }
@@ -346,10 +372,16 @@ async fn di_graph_cycle_is_caught_by_the_production_start_path() {
     engine.container().declare_dependency::<A, B>();
     engine.container().declare_dependency::<B, A>();
 
-    let error = engine.start().await.expect_err("declared DI cycle must fail start");
+    let error = engine
+        .start()
+        .await
+        .expect_err("declared DI cycle must fail start");
     assert!(matches!(error, LifecycleError::DependencyCycle { .. }));
     assert_eq!(engine.state(), AppState::Failed);
-    assert!(entries(&log).is_empty(), "DI validation runs before any provider executes");
+    assert!(
+        entries(&log).is_empty(),
+        "DI validation runs before any provider executes"
+    );
 }
 
 // ---- P3: provider failure, rollback, optional degradation ----------------
@@ -365,7 +397,10 @@ async fn mandatory_boot_failure_rolls_back_started_providers_in_reverse() {
     ));
     let mut engine = engine_with(providers).await;
 
-    let error = engine.start().await.expect_err("mandatory failure must fail start");
+    let error = engine
+        .start()
+        .await
+        .expect_err("mandatory failure must fail start");
     assert!(matches!(error, LifecycleError::ProviderFailed { .. }));
     assert_eq!(engine.state(), AppState::Failed);
     assert_ne!(engine.state(), AppState::Ready);
@@ -374,14 +409,22 @@ async fn mandatory_boot_failure_rolls_back_started_providers_in_reverse() {
     let stops: Vec<&String> = recorded.iter().filter(|e| e.starts_with("stop:")).collect();
     assert_eq!(
         stops,
-        vec!["stop:modules", "stop:cache", "stop:database", "stop:foundation"],
+        vec![
+            "stop:modules",
+            "stop:cache",
+            "stop:database",
+            "stop:foundation"
+        ],
         "rollback must unwind in reverse boot order"
     );
     assert!(
         recorded.contains(&"boot:broken".to_string()),
         "the failing provider must have attempted boot before failing: {recorded:?}"
     );
-    assert_eq!(engine.component_state("broken"), Some(LifecycleState::Failed));
+    assert_eq!(
+        engine.component_state("broken"),
+        Some(LifecycleState::Failed)
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -397,7 +440,10 @@ async fn init_failure_leaves_nothing_started_and_nothing_to_roll_back() {
     ])
     .await;
 
-    let error = engine.start().await.expect_err("init failure must fail start");
+    let error = engine
+        .start()
+        .await
+        .expect_err("init failure must fail start");
     assert!(matches!(error, LifecycleError::ProviderFailed { .. }));
     assert_eq!(engine.state(), AppState::Failed);
     let recorded = entries(&log);
@@ -425,11 +471,17 @@ async fn readiness_probe_failure_prevents_readiness() {
     ])
     .await;
 
-    let error = engine.start().await.expect_err("failed readiness must fail start");
+    let error = engine
+        .start()
+        .await
+        .expect_err("failed readiness must fail start");
     assert!(matches!(error, LifecycleError::ProviderFailed { .. }));
     assert_eq!(error.stage(), Some(Stage::Ready));
     assert_eq!(engine.state(), AppState::Failed);
-    assert!(entries(&log).contains(&"stop:base".to_string()), "base must be rolled back");
+    assert!(
+        entries(&log).contains(&"stop:base".to_string()),
+        "base must be rolled back"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -446,11 +498,17 @@ async fn optional_provider_failure_degrades_the_application_but_it_still_serves(
     ])
     .await;
 
-    engine.start().await.expect("optional failure must not fail the application");
+    engine
+        .start()
+        .await
+        .expect("optional failure must not fail the application");
     assert_eq!(engine.state(), AppState::Ready);
     assert!(engine.is_degraded());
     assert_eq!(engine.failed_optional(), ["nice-to-have"]);
-    assert_eq!(engine.component_state("nice-to-have"), Some(LifecycleState::Failed));
+    assert_eq!(
+        engine.component_state("nice-to-have"),
+        Some(LifecycleState::Failed)
+    );
     assert_eq!(engine.component_state("base"), Some(LifecycleState::Active));
 }
 
@@ -461,7 +519,10 @@ async fn a_mandatory_provider_is_not_silently_skipped() {
         Probe::new("required", Phase::Foundation, log.clone()).fails_at(Stage::Start),
     )])
     .await;
-    assert!(engine.start().await.is_err(), "default providers are mandatory");
+    assert!(
+        engine.start().await.is_err(),
+        "default providers are mandatory"
+    );
     assert_eq!(engine.state(), AppState::Failed);
 }
 
@@ -486,7 +547,10 @@ async fn cancellation_during_boot_yields_cancelled_and_never_ready() {
         token.cancel();
     });
 
-    let error = engine.start().await.expect_err("cancellation must abort start");
+    let error = engine
+        .start()
+        .await
+        .expect_err("cancellation must abort start");
     handle.await.unwrap();
     assert!(matches!(error, LifecycleError::Cancelled { .. }));
     assert_eq!(engine.state(), AppState::Cancelled);
@@ -532,7 +596,10 @@ async fn work_is_admitted_only_while_ready_and_refused_once_drain_begins() {
     let log = Log::default();
     let mut engine = engine_with(chain(&log)).await;
 
-    assert!(engine.enter_work().is_err(), "Created application admits no work");
+    assert!(
+        engine.enter_work().is_err(),
+        "Created application admits no work"
+    );
     engine.start().await.unwrap();
     let permit = engine.enter_work().expect("Ready application admits work");
     assert_eq!(engine.in_flight(), 1);
@@ -540,7 +607,10 @@ async fn work_is_admitted_only_while_ready_and_refused_once_drain_begins() {
     assert_eq!(engine.in_flight(), 0);
 
     engine.shutdown().await.expect("clean shutdown");
-    assert!(engine.enter_work().is_err(), "Stopped application admits no work");
+    assert!(
+        engine.enter_work().is_err(),
+        "Stopped application admits no work"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -594,7 +664,11 @@ async fn drain_deadline_forces_stop_while_work_is_still_in_flight() {
         .find(|e| e.stage == Stage::Drain && e.outcome == StageOutcome::TimedOut)
         .expect("drain timeout must be recorded, not hidden");
     assert_eq!(drain.provider, "<application>");
-    assert_eq!(engine.in_flight(), 1, "the stuck permit is still counted, not erased");
+    assert_eq!(
+        engine.in_flight(),
+        1,
+        "the stuck permit is still counted, not erased"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -607,7 +681,12 @@ async fn shutdown_stops_providers_in_reverse_dependency_order() {
     engine.shutdown().await.expect("clean shutdown");
     assert_eq!(
         entries(&log),
-        vec!["stop:modules", "stop:cache", "stop:database", "stop:foundation"]
+        vec![
+            "stop:modules",
+            "stop:cache",
+            "stop:database",
+            "stop:foundation"
+        ]
     );
     assert_eq!(engine.state(), AppState::Stopped);
     for name in ["foundation", "database", "cache", "modules"] {
@@ -693,22 +772,36 @@ async fn a_failing_disposer_is_aggregated_and_reported_as_an_outstanding_leak() 
         )
         .unwrap();
 
-    let error = engine.shutdown().await.expect_err("disposal failure must surface");
+    let error = engine
+        .shutdown()
+        .await
+        .expect_err("disposal failure must surface");
     match &error {
         LifecycleError::Disposal { failures } => {
             assert!(
-                failures.iter().any(|f: &DisposeFailure| f.target.contains("bad")),
+                failures
+                    .iter()
+                    .any(|f: &DisposeFailure| f.target.contains("bad")),
                 "the failing resource must be named: {failures:?}"
             );
             assert!(
-                failures.iter().any(|f| f.reason.contains("descriptor still open")),
+                failures
+                    .iter()
+                    .any(|f| f.reason.contains("descriptor still open")),
                 "the cause must survive: {failures:?}"
             );
         }
         other => panic!("expected Disposal, got {other:?}"),
     }
-    assert_eq!(engine.state(), AppState::Stopped, "teardown still reaches Stopped");
-    assert!(!engine.leak_report().is_clean(), "an undisposed resource is a leak");
+    assert_eq!(
+        engine.state(),
+        AppState::Stopped,
+        "teardown still reaches Stopped"
+    );
+    assert!(
+        !engine.leak_report().is_clean(),
+        "an undisposed resource is a leak"
+    );
     assert!(engine.leak_report().describe().contains("bad"));
 }
 
@@ -722,15 +815,16 @@ async fn one_failing_provider_shutdown_does_not_strand_the_others() {
                 .deps(&["base"])
                 .fails_at(Stage::Stop),
         ),
-        Arc::new(
-            Probe::new("top", Phase::Modules, log.clone()).deps(&["middle"]),
-        ),
+        Arc::new(Probe::new("top", Phase::Modules, log.clone()).deps(&["middle"])),
     ])
     .await;
     engine.start().await.unwrap();
     log.lock().unwrap().clear();
 
-    let error = engine.shutdown().await.expect_err("shutdown failure must surface");
+    let error = engine
+        .shutdown()
+        .await
+        .expect_err("shutdown failure must surface");
     assert!(matches!(error, LifecycleError::Disposal { .. }));
     let recorded = entries(&log);
     assert!(recorded.contains(&"stop:top".to_string()));
@@ -767,7 +861,10 @@ async fn a_hanging_disposer_hits_its_deadline_instead_of_blocking_shutdown() {
         )
         .unwrap();
 
-    let error = engine.shutdown().await.expect_err("hung disposer must be reported");
+    let error = engine
+        .shutdown()
+        .await
+        .expect_err("hung disposer must be reported");
     match error {
         LifecycleError::Disposal { failures } => {
             assert!(failures.iter().any(|f| f.reason.contains("deadline")));
@@ -785,7 +882,10 @@ async fn double_shutdown_is_refused_rather_than_re_running_teardown() {
     engine.shutdown().await.unwrap();
     log.lock().unwrap().clear();
 
-    let error = engine.shutdown().await.expect_err("second shutdown must be refused");
+    let error = engine
+        .shutdown()
+        .await
+        .expect_err("second shutdown must be refused");
     assert!(matches!(error, LifecycleError::InvalidTransition { .. }));
     assert!(entries(&log).is_empty(), "teardown must not run twice");
 }
@@ -840,7 +940,11 @@ async fn early_release_runs_the_disposer_and_frees_the_resource() {
     assert_eq!(entries(&disposed), vec!["temporary"]);
     assert!(engine.leak_report().is_clean());
     engine.shutdown().await.unwrap();
-    assert_eq!(entries(&disposed).len(), 1, "disposer must run exactly once");
+    assert_eq!(
+        entries(&disposed).len(),
+        1,
+        "disposer must run exactly once"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -870,14 +974,23 @@ async fn degrade_recover_and_disable_follow_the_kernel_transition_table() {
     engine.start().await.unwrap();
 
     engine.degrade("cache").expect("Active -> Degraded");
-    assert_eq!(engine.component_state("cache"), Some(LifecycleState::Degraded));
+    assert_eq!(
+        engine.component_state("cache"),
+        Some(LifecycleState::Degraded)
+    );
     assert!(engine.is_degraded());
 
     engine.recover("cache").expect("Degraded -> Active");
-    assert_eq!(engine.component_state("cache"), Some(LifecycleState::Active));
+    assert_eq!(
+        engine.component_state("cache"),
+        Some(LifecycleState::Active)
+    );
 
     engine.disable("cache").expect("Active -> Disabled");
-    assert_eq!(engine.component_state("cache"), Some(LifecycleState::Disabled));
+    assert_eq!(
+        engine.component_state("cache"),
+        Some(LifecycleState::Disabled)
+    );
     assert!(
         engine.recover("cache").is_err(),
         "Disabled is terminal; recovery must be refused"
@@ -908,17 +1021,25 @@ async fn each_failure_class_keeps_a_distinct_code_and_category() {
 
     let cases: Vec<(LifecycleError, &str, ErrorCategory)> = vec![
         (
-            LifecycleError::InvalidTransition { from: AppState::Ready, to: AppState::Created },
+            LifecycleError::InvalidTransition {
+                from: AppState::Ready,
+                to: AppState::Created,
+            },
             "ERR_LIFECYCLE_TRANSITION",
             ErrorCategory::Conflict,
         ),
         (
-            LifecycleError::MissingDependency { provider: "a".into(), dependency: "b".into() },
+            LifecycleError::MissingDependency {
+                provider: "a".into(),
+                dependency: "b".into(),
+            },
             "ERR_LIFECYCLE_DEPENDENCY",
             ErrorCategory::Validation,
         ),
         (
-            LifecycleError::DependencyCycle { names: vec!["a".into(), "b".into()] },
+            LifecycleError::DependencyCycle {
+                names: vec!["a".into(), "b".into()],
+            },
             "ERR_LIFECYCLE_CYCLE",
             ErrorCategory::Validation,
         ),
@@ -933,7 +1054,9 @@ async fn each_failure_class_keeps_a_distinct_code_and_category() {
             ErrorCategory::Conflict,
         ),
         (
-            LifecycleError::Unauthorized { reason: "no".into() },
+            LifecycleError::Unauthorized {
+                reason: "no".into(),
+            },
             "ERR_LIFECYCLE_UNAUTHORIZED",
             ErrorCategory::Authorization,
         ),
@@ -947,7 +1070,11 @@ async fn each_failure_class_keeps_a_distinct_code_and_category() {
         codes.push(converted.code);
     }
     let unique: std::collections::HashSet<_> = codes.iter().collect();
-    assert_eq!(unique.len(), codes.len(), "codes must not collapse into one bucket");
+    assert_eq!(
+        unique.len(),
+        codes.len(),
+        "codes must not collapse into one bucket"
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -962,7 +1089,9 @@ async fn provider_failure_preserves_the_causal_chain() {
     let chain = application::lifecycle::errors::diagnostic_chain(&error);
     assert!(chain.len() >= 2, "the source must survive, got {chain:?}");
     assert!(
-        chain.iter().any(|link| link.contains("explodes refused at start")),
+        chain
+            .iter()
+            .any(|link| link.contains("explodes refused at start")),
         "the provider's own cause text must be reachable: {chain:?}"
     );
 }
@@ -981,14 +1110,22 @@ async fn boot_error_variants_keep_their_identity_through_the_mapping() {
     let frozen = lifecycle_error_from_boot("p", Stage::Register, BootError::Frozen);
     assert!(matches!(frozen, LifecycleError::Registration { .. }));
 
-    let missing = lifecycle_error_from_boot("p", Stage::Register, BootError::MissingService("x".into()));
+    let missing =
+        lifecycle_error_from_boot("p", Stage::Register, BootError::MissingService("x".into()));
     assert!(matches!(missing, LifecycleError::MissingDependency { .. }));
 
-    let duplicate = lifecycle_error_from_boot("p", Stage::Register, BootError::DuplicateProvider("x".into()));
+    let duplicate = lifecycle_error_from_boot(
+        "p",
+        Stage::Register,
+        BootError::DuplicateProvider("x".into()),
+    );
     assert!(matches!(duplicate, LifecycleError::Duplicate { .. }));
 
     let already_booted = lifecycle_error_from_boot("p", Stage::Start, BootError::AlreadyBooted);
-    assert!(matches!(already_booted, LifecycleError::BootAlreadyAttempted));
+    assert!(matches!(
+        already_booted,
+        LifecycleError::BootAlreadyAttempted
+    ));
 
     let stopped = lifecycle_error_from_boot("p", Stage::Stop, BootError::Stopped);
     assert!(matches!(stopped, LifecycleError::HostStopped));
@@ -998,7 +1135,9 @@ async fn boot_error_variants_keep_their_identity_through_the_mapping() {
         Stage::Stop,
         BootError::ShutdownFailures(vec!["provider-a: shutdown failed".into()]),
     );
-    assert!(matches!(shutdown, LifecycleError::Disposal { failures } if failures.len() == 1 && failures[0].target == "provider-a"));
+    assert!(
+        matches!(shutdown, LifecycleError::Disposal { failures } if failures.len() == 1 && failures[0].target == "provider-a")
+    );
 
     let phase_regression = lifecycle_error_from_boot(
         "p",
@@ -1009,7 +1148,10 @@ async fn boot_error_variants_keep_their_identity_through_the_mapping() {
             latest_started_phase: Phase::Platform,
         },
     );
-    assert!(matches!(phase_regression, LifecycleError::DynamicPhaseRegression { .. }));
+    assert!(matches!(
+        phase_regression,
+        LifecycleError::DynamicPhaseRegression { .. }
+    ));
 }
 
 // ---- policy --------------------------------------------------------------
@@ -1044,7 +1186,10 @@ fn policy_refuses_an_unbounded_recursion_depth() {
 #[tokio::test(start_paused = true)]
 async fn an_empty_composition_starts_and_stops_cleanly() {
     let mut engine = LifecycleEngine::with_default_policy().unwrap();
-    engine.start().await.expect("an application with no providers is valid");
+    engine
+        .start()
+        .await
+        .expect("an application with no providers is valid");
     assert_eq!(engine.state(), AppState::Ready);
     assert!(engine.services().is_frozen());
     engine.shutdown().await.expect("clean shutdown");

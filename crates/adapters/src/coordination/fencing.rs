@@ -61,8 +61,13 @@ impl std::fmt::Debug for FencingToken {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FenceDecision {
-    Accepted { current: FencingToken },
-    RejectedStale { current: FencingToken, offered: FencingToken },
+    Accepted {
+        current: FencingToken,
+    },
+    RejectedStale {
+        current: FencingToken,
+        offered: FencingToken,
+    },
 }
 
 pub trait FencingTokenAuthority: Send + Sync {
@@ -119,11 +124,21 @@ pub struct FencedLockLease {
 }
 
 impl FencedLockLease {
-    pub fn fencing_token(&self) -> FencingToken { self.fencing_token }
-    pub fn scope(&self) -> &CoordinationScope { &self.scope }
-    pub fn lock_id(&self) -> &str { &self.lock_id }
-    pub fn backend_lock_id(&self) -> &str { &self.lease.lock_id }
-    pub fn holder_id(&self) -> &str { &self.lease.holder_id }
+    pub fn fencing_token(&self) -> FencingToken {
+        self.fencing_token
+    }
+    pub fn scope(&self) -> &CoordinationScope {
+        &self.scope
+    }
+    pub fn lock_id(&self) -> &str {
+        &self.lock_id
+    }
+    pub fn backend_lock_id(&self) -> &str {
+        &self.lease.lock_id
+    }
+    pub fn holder_id(&self) -> &str {
+        &self.lease.holder_id
+    }
 }
 
 impl std::fmt::Debug for FencedLockLease {
@@ -175,7 +190,11 @@ where
                 // round-trip. A lease that expired during setup is never given
                 // to the caller.
                 match self.lock.renew(&lease).await {
-                    Ok(true) => match self.authority.renew(&scope, lock_id, fencing_token, ttl).await {
+                    Ok(true) => match self
+                        .authority
+                        .renew(&scope, lock_id, fencing_token, ttl)
+                        .await
+                    {
                         Ok(true) => Ok(Some(FencedLockLease {
                             lease,
                             lock_id: lock_id.to_string(),
@@ -216,13 +235,24 @@ where
                 // Release only the exact just-acquired admission lease. If
                 // its outcome is ambiguous, TTL remains the crash valve.
                 let _ = self.lock.release(&lease).await;
-                Err(format!("durable fencing allocation failed; protected work denied: {error}"))
+                Err(format!(
+                    "durable fencing allocation failed; protected work denied: {error}"
+                ))
             }
         }
     }
 
     pub async fn renew(&self, lease: &FencedLockLease) -> Result<bool, String> {
-        match self.authority.renew(&lease.scope, &lease.lock_id, lease.fencing_token, lease.lease.ttl).await {
+        match self
+            .authority
+            .renew(
+                &lease.scope,
+                &lease.lock_id,
+                lease.fencing_token,
+                lease.lease.ttl,
+            )
+            .await
+        {
             Ok(true) => {}
             Ok(false) => {
                 let _ = self.lock.release(&lease.lease).await;
@@ -232,7 +262,10 @@ where
                 // A timed-out renew may have committed. Revoke the exact
                 // generation best-effort and drop the admission lease; any
                 // uncertain DB lease expires by its own authoritative TTL.
-                let _ = self.authority.release(&lease.scope, &lease.lock_id, lease.fencing_token).await;
+                let _ = self
+                    .authority
+                    .release(&lease.scope, &lease.lock_id, lease.fencing_token)
+                    .await;
                 let _ = self.lock.release(&lease.lease).await;
                 return Err(format!("durable fencing renewal outcome is unknown; lease invalidated locally: {error}"));
             }
@@ -240,13 +273,19 @@ where
         match self.lock.renew(&lease.lease).await {
             Ok(true) => Ok(true),
             Ok(false) => {
-                let _ = self.authority.release(&lease.scope, &lease.lock_id, lease.fencing_token).await;
+                let _ = self
+                    .authority
+                    .release(&lease.scope, &lease.lock_id, lease.fencing_token)
+                    .await;
                 Ok(false)
             }
             Err(error) => {
                 // Fail closed: revoke DB write authority even if the admission
                 // backend's renewal outcome is ambiguous.
-                let _ = self.authority.release(&lease.scope, &lease.lock_id, lease.fencing_token).await;
+                let _ = self
+                    .authority
+                    .release(&lease.scope, &lease.lock_id, lease.fencing_token)
+                    .await;
                 Err(error)
             }
         }
@@ -257,7 +296,10 @@ where
         // key, so no new holder can overlap an old DB-authorized writer. Even
         // if the DB result is ambiguous, release the admission lease and let
         // the authoritative DB TTL remain the final safety boundary.
-        let authority_result = self.authority.release(&lease.scope, &lease.lock_id, lease.fencing_token).await;
+        let authority_result = self
+            .authority
+            .release(&lease.scope, &lease.lock_id, lease.fencing_token)
+            .await;
         let admission_result = self.lock.release(&lease.lease).await;
         match (authority_result, admission_result) {
             (Ok(authority_released), Ok(admission_released)) => Ok(authority_released && admission_released),
@@ -290,17 +332,37 @@ mod tests {
             lock_id: &str,
             ttl: std::time::Duration,
         ) -> Result<Option<FencingToken>, String> {
-            if ttl.is_zero() { return Err("fencing lease TTL must be positive".into()); }
+            if ttl.is_zero() {
+                return Err("fencing lease TTL must be positive".into());
+            }
             let namespace = scope.authority_namespace(lock_id)?;
             let now = std::time::Instant::now();
-            let expires_at = now.checked_add(ttl).ok_or_else(|| "fencing TTL overflow".to_string())?;
-            let mut leases = self.0.lock().map_err(|_| "fence state poisoned".to_string())?;
-            if leases.get(&namespace).is_some_and(|lease| lease.expires_at > now) {
+            let expires_at = now
+                .checked_add(ttl)
+                .ok_or_else(|| "fencing TTL overflow".to_string())?;
+            let mut leases = self
+                .0
+                .lock()
+                .map_err(|_| "fence state poisoned".to_string())?;
+            if leases
+                .get(&namespace)
+                .is_some_and(|lease| lease.expires_at > now)
+            {
                 return Ok(None);
             }
-            let next = leases.get(&namespace).map(|lease| lease.epoch).unwrap_or(0)
-                .checked_add(1).ok_or_else(|| "fence epoch exhausted".to_string())?;
-            leases.insert(namespace, MemoryFenceLease { epoch: next, expires_at });
+            let next = leases
+                .get(&namespace)
+                .map(|lease| lease.epoch)
+                .unwrap_or(0)
+                .checked_add(1)
+                .ok_or_else(|| "fence epoch exhausted".to_string())?;
+            leases.insert(
+                namespace,
+                MemoryFenceLease {
+                    epoch: next,
+                    expires_at,
+                },
+            );
             Ok(Some(FencingToken::new(next)?))
         }
 
@@ -311,11 +373,18 @@ mod tests {
             token: FencingToken,
             ttl: std::time::Duration,
         ) -> Result<bool, String> {
-            if ttl.is_zero() { return Err("fencing lease TTL must be positive".into()); }
+            if ttl.is_zero() {
+                return Err("fencing lease TTL must be positive".into());
+            }
             let namespace = scope.authority_namespace(lock_id)?;
             let now = std::time::Instant::now();
-            let expires_at = now.checked_add(ttl).ok_or_else(|| "fencing TTL overflow".to_string())?;
-            let mut leases = self.0.lock().map_err(|_| "fence state poisoned".to_string())?;
+            let expires_at = now
+                .checked_add(ttl)
+                .ok_or_else(|| "fencing TTL overflow".to_string())?;
+            let mut leases = self
+                .0
+                .lock()
+                .map_err(|_| "fence state poisoned".to_string())?;
             match leases.get_mut(&namespace) {
                 Some(lease) if lease.epoch == token.epoch() && lease.expires_at > now => {
                     lease.expires_at = expires_at;
@@ -333,7 +402,10 @@ mod tests {
         ) -> Result<bool, String> {
             let namespace = scope.authority_namespace(lock_id)?;
             let now = std::time::Instant::now();
-            let mut leases = self.0.lock().map_err(|_| "fence state poisoned".to_string())?;
+            let mut leases = self
+                .0
+                .lock()
+                .map_err(|_| "fence state poisoned".to_string())?;
             match leases.get_mut(&namespace) {
                 Some(lease) if lease.epoch == token.epoch() && lease.expires_at > now => {
                     lease.expires_at = now;
@@ -349,11 +421,27 @@ mod tests {
         let authority = MemoryFencingAuthority::default();
         let scope_one = CoordinationScope::Tenant("tenant-one".into());
         let scope_two = CoordinationScope::Tenant("tenant-two".into());
-        let a = authority.allocate(&scope_one, "order:7", std::time::Duration::from_millis(10)).await.unwrap().unwrap();
-        assert!(authority.allocate(&scope_one, "order:7", std::time::Duration::from_secs(1)).await.unwrap().is_none());
+        let a = authority
+            .allocate(&scope_one, "order:7", std::time::Duration::from_millis(10))
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(authority
+            .allocate(&scope_one, "order:7", std::time::Duration::from_secs(1))
+            .await
+            .unwrap()
+            .is_none());
         tokio::time::sleep(std::time::Duration::from_millis(15)).await;
-        let b = authority.allocate(&scope_one, "order:7", std::time::Duration::from_secs(1)).await.unwrap().unwrap();
-        let other = authority.allocate(&scope_two, "order:7", std::time::Duration::from_secs(1)).await.unwrap().unwrap();
+        let b = authority
+            .allocate(&scope_one, "order:7", std::time::Duration::from_secs(1))
+            .await
+            .unwrap()
+            .unwrap();
+        let other = authority
+            .allocate(&scope_two, "order:7", std::time::Duration::from_secs(1))
+            .await
+            .unwrap()
+            .unwrap();
         assert!(b > a);
         assert_eq!(other.epoch(), 1);
     }
@@ -364,23 +452,47 @@ mod tests {
         let scope = CoordinationScope::Tenant("tenant-fence-lifecycle".into());
         let first = authority
             .allocate(&scope, "resource:1", std::time::Duration::from_secs(1))
-            .await.unwrap().unwrap();
+            .await
+            .unwrap()
+            .unwrap();
         assert!(authority
-            .renew(&scope, "resource:1", first, std::time::Duration::from_secs(2))
-            .await.unwrap());
-        assert!(authority.release(&scope, "resource:1", first).await.unwrap());
+            .renew(
+                &scope,
+                "resource:1",
+                first,
+                std::time::Duration::from_secs(2)
+            )
+            .await
+            .unwrap());
+        assert!(authority
+            .release(&scope, "resource:1", first)
+            .await
+            .unwrap());
         assert!(!authority
-            .renew(&scope, "resource:1", first, std::time::Duration::from_secs(2))
-            .await.unwrap());
+            .renew(
+                &scope,
+                "resource:1",
+                first,
+                std::time::Duration::from_secs(2)
+            )
+            .await
+            .unwrap());
 
         let second = authority
             .allocate(&scope, "resource:1", std::time::Duration::from_secs(2))
-            .await.unwrap().unwrap();
+            .await
+            .unwrap()
+            .unwrap();
         assert!(second > first);
-        assert!(!authority.release(&scope, "resource:1", first).await.unwrap());
+        assert!(!authority
+            .release(&scope, "resource:1", first)
+            .await
+            .unwrap());
         assert!(authority
             .allocate(&scope, "resource:1", std::time::Duration::from_secs(2))
-            .await.unwrap().is_none());
+            .await
+            .unwrap()
+            .is_none());
     }
 
     #[tokio::test]
@@ -389,15 +501,28 @@ mod tests {
         let scope = CoordinationScope::Tenant("tenant-fence-expiry".into());
         let first = authority
             .allocate(&scope, "resource:2", std::time::Duration::from_millis(10))
-            .await.unwrap().unwrap();
+            .await
+            .unwrap()
+            .unwrap();
         tokio::time::sleep(std::time::Duration::from_millis(15)).await;
         assert!(!authority
-            .renew(&scope, "resource:2", first, std::time::Duration::from_secs(1))
-            .await.unwrap());
-        assert!(!authority.release(&scope, "resource:2", first).await.unwrap());
+            .renew(
+                &scope,
+                "resource:2",
+                first,
+                std::time::Duration::from_secs(1)
+            )
+            .await
+            .unwrap());
+        assert!(!authority
+            .release(&scope, "resource:2", first)
+            .await
+            .unwrap());
         let second = authority
             .allocate(&scope, "resource:2", std::time::Duration::from_secs(1))
-            .await.unwrap().unwrap();
+            .await
+            .unwrap()
+            .unwrap();
         assert!(second > first);
     }
 
@@ -407,21 +532,44 @@ mod tests {
         let authority = MemoryFencingAuthority::default();
         let coordinator = FencedLockCoordinator::new(locks, authority);
         let scope = CoordinationScope::Tenant("tenant:a:b".into());
-        let first = coordinator.acquire(scope.clone(), "invoice:7", "worker-a", std::time::Duration::from_secs(1)).await.unwrap().unwrap();
+        let first = coordinator
+            .acquire(
+                scope.clone(),
+                "invoice:7",
+                "worker-a",
+                std::time::Duration::from_secs(1),
+            )
+            .await
+            .unwrap()
+            .unwrap();
         let first_epoch = first.fencing_token().epoch();
         assert_eq!(first.scope(), &scope);
         assert_eq!(first.lock_id(), "invoice:7");
         assert!(first.backend_lock_id().starts_with("t:"));
         assert!(coordinator.release(&first).await.unwrap());
-        let second = coordinator.acquire(scope, "invoice:7", "worker-b", std::time::Duration::from_secs(1)).await.unwrap().unwrap();
+        let second = coordinator
+            .acquire(
+                scope,
+                "invoice:7",
+                "worker-b",
+                std::time::Duration::from_secs(1),
+            )
+            .await
+            .unwrap()
+            .unwrap();
         assert!(second.fencing_token().epoch() > first_epoch);
     }
 
     #[test]
     fn scope_and_token_validation_fail_closed() {
         assert!(CoordinationScope::Tenant(" ".into()).namespace().is_err());
-        assert_ne!(CoordinationScope::Tenant("a:b".into()).namespace().unwrap(), "t:1:a:b");
-        assert!(CoordinationScope::Tenant("tenant".into()).authority_namespace(&"x".repeat(241)).is_err());
+        assert_ne!(
+            CoordinationScope::Tenant("a:b".into()).namespace().unwrap(),
+            "t:1:a:b"
+        );
+        assert!(CoordinationScope::Tenant("tenant".into())
+            .authority_namespace(&"x".repeat(241))
+            .is_err());
         assert!(FencingToken::new(0).is_err());
         assert!(validate_component("resource", "contains\nnewline", 512).is_err());
     }

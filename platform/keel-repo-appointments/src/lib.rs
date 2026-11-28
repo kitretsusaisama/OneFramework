@@ -80,7 +80,11 @@ pub fn appointment_model() -> ModelDef {
         // declares it encrypted at rest. The cast runs through the runtime's
         // bound sealer — a store built without one refuses the write rather
         // than storing the name in the clear.
-        .field(FieldDef::new("patient", FieldType::Text).required().cast("encrypted"))
+        .field(
+            FieldDef::new("patient", FieldType::Text)
+                .required()
+                .cast("encrypted"),
+        )
         .field(FieldDef::new("slot", FieldType::Text).required())
         .field(
             FieldDef::new(
@@ -265,7 +269,9 @@ impl AppointmentStore {
         id: Uuid,
         audit: &mut dyn ReadAudit,
     ) -> Result<Appointment, AppError> {
-        let record = self.runtime.get_audited(&*self.backend, id, Some(tenant), audit)?;
+        let record = self
+            .runtime
+            .get_audited(&*self.backend, id, Some(tenant), audit)?;
         self.typed(&record)
     }
 
@@ -393,7 +399,10 @@ impl AppointmentStore {
                     ErrorCategory::Conflict,
                     Severity::Low,
                     Retryability::NotRetryable,
-                    format!("appointment {} no longer matches the supplied If-Match revision", before.id),
+                    format!(
+                        "appointment {} no longer matches the supplied If-Match revision",
+                        before.id
+                    ),
                 ));
             }
             return Err(AppError::new(
@@ -410,9 +419,15 @@ impl AppointmentStore {
         // let a handler compute or overwrite the concurrency token.
         let stored = match expected_version {
             Some(expected) => self.runtime.update_if_version(
-                &*self.backend, before.id, Some(tenant), expected, &changes,
+                &*self.backend,
+                before.id,
+                Some(tenant),
+                expected,
+                &changes,
             )?,
-            None => self.runtime.update(&*self.backend, before.id, Some(tenant), &changes)?,
+            None => self
+                .runtime
+                .update(&*self.backend, before.id, Some(tenant), &changes)?,
         };
         Ok((before.clone(), self.typed(&stored)?))
     }
@@ -602,8 +617,7 @@ impl keel_models::RouteBindingResolver for AppointmentBindingResolver {
     /// of that gap; the demo's edge-level read audit belongs to the
     /// read-model path, not here.
     fn resolve(&self, tenant: Option<TenantId>, id: Uuid) -> Result<Option<Record>, AppError> {
-        self.store
-            .find_for_binding(tenant, id, &mut UnauditedReads)
+        self.store.find_for_binding(tenant, id, &mut UnauditedReads)
     }
 
     /// Wave 3 Phase 6: `with_trashed` bindings resolve soft-deleted

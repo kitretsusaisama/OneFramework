@@ -33,7 +33,9 @@ use control::remediation::{
 };
 use control::rollout::{CanaryMetrics, CanaryThresholds};
 use kernel::digest::ContentDigest;
-use kernel::identity::{ApplicationId, EnvironmentId, GenerationId, OrganizationId, PrincipalId, RegionId};
+use kernel::identity::{
+    ApplicationId, EnvironmentId, GenerationId, OrganizationId, PrincipalId, RegionId,
+};
 use std::time::SystemTime;
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -102,8 +104,14 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
     let us_east = RegionId::new("us-east-1").expect("Valid region slug");
     let eu_central = RegionId::new("eu-central-1").expect("Valid region slug");
 
-    coordinator.register_region(us_east.clone()).await.expect("Region us-east-1 register");
-    coordinator.register_region(eu_central.clone()).await.expect("Region eu-central-1 register");
+    coordinator
+        .register_region(us_east.clone())
+        .await
+        .expect("Region us-east-1 register");
+    coordinator
+        .register_region(eu_central.clone())
+        .await
+        .expect("Region eu-central-1 register");
 
     // Coordinated monotonic command dispatch
     let initial_epoch = RegionEpoch::initial();
@@ -120,7 +128,10 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         now_utc,
     );
 
-    let receipt1 = coordinator.submit(cmd1).await.expect("Command 1 must succeed");
+    let receipt1 = coordinator
+        .submit(cmd1)
+        .await
+        .expect("Command 1 must succeed");
     assert_eq!(receipt1.status, CommandStatus::Applied);
     assert_eq!(receipt1.applied_sequence, 1);
 
@@ -138,7 +149,10 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         now_utc,
     );
     let stale_err = coordinator.submit(stale_cmd).await.unwrap_err();
-    assert!(matches!(stale_err, ControlPlaneError::OutdatedSequence { .. }));
+    assert!(matches!(
+        stale_err,
+        ControlPlaneError::OutdatedSequence { .. }
+    ));
 
     // =========================================================================
     // STAGE 3: Cryptographically Bound Deployment & Canary Rollout (P10.3, P10.8)
@@ -168,22 +182,32 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
     );
 
     let prev_gen = GenerationId::new();
-    executor.create_deployment(plan.clone(), Some(prev_gen)).await.expect("Deployment plan create");
-    executor.validate_plan(&deployment_id).await.expect("Deployment plan validate");
+    executor
+        .create_deployment(plan.clone(), Some(prev_gen))
+        .await
+        .expect("Deployment plan create");
+    executor
+        .validate_plan(&deployment_id)
+        .await
+        .expect("Deployment plan validate");
 
     // Approval bound to plan digest
-    let approval = DeploymentApproval::new(
-        deployment_id,
-        plan.plan_digest,
-        devops_lead,
-        3600,
-        now_utc,
-    );
-    executor.approve_deployment(approval).await.expect("Deployment approve");
+    let approval =
+        DeploymentApproval::new(deployment_id, plan.plan_digest, devops_lead, 3600, now_utc);
+    executor
+        .approve_deployment(approval)
+        .await
+        .expect("Deployment approve");
 
     // Execution sequence: start -> advance -> complete
-    executor.start_deployment(&deployment_id).await.expect("Start deployment");
-    let record_deploying = executor.get_deployment(&deployment_id).await.expect("Get deployment");
+    executor
+        .start_deployment(&deployment_id)
+        .await
+        .expect("Start deployment");
+    let record_deploying = executor
+        .get_deployment(&deployment_id)
+        .await
+        .expect("Get deployment");
     assert_eq!(record_deploying.traffic_percentage, 20);
 
     // Evaluate health gate with healthy canary metrics
@@ -192,14 +216,29 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         failed_requests: 2,
         p99_latency_ms: 80,
     };
-    let gate_pass = executor.evaluate_health_gate(&deployment_id, &healthy_metrics).await.unwrap();
+    let gate_pass = executor
+        .evaluate_health_gate(&deployment_id, &healthy_metrics)
+        .await
+        .unwrap();
     assert!(gate_pass);
 
-    executor.advance_traffic(&deployment_id, 60).await.expect("Advance traffic");
-    executor.complete_deployment(&deployment_id).await.expect("Complete deployment");
-    let record_completed = executor.get_deployment(&deployment_id).await.expect("Get deployment");
+    executor
+        .advance_traffic(&deployment_id, 60)
+        .await
+        .expect("Advance traffic");
+    executor
+        .complete_deployment(&deployment_id)
+        .await
+        .expect("Complete deployment");
+    let record_completed = executor
+        .get_deployment(&deployment_id)
+        .await
+        .expect("Get deployment");
     assert_eq!(record_completed.traffic_percentage, 100);
-    assert!(matches!(record_completed.state, DeploymentState::Succeeded { .. }));
+    assert!(matches!(
+        record_completed.state,
+        DeploymentState::Succeeded { .. }
+    ));
 
     // =========================================================================
     // STAGE 4: Governed Extension Ecosystem, Verification & Revocation (P10.6, P10.7)
@@ -215,7 +254,9 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         sys_now,
     );
     catalog.register_publisher(pub_record);
-    catalog.verify_publisher(&publisher_id).expect("Publisher verification must succeed");
+    catalog
+        .verify_publisher(&publisher_id)
+        .expect("Publisher verification must succeed");
 
     let manifest = ExtensionManifest {
         name: "Veritas Realtime Threat Guard".to_string(),
@@ -227,32 +268,46 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
 
     let wasm_bytes = b"\x00asm\x01\x00\x00\x00_threat_guard_payload".to_vec();
 
-    let release = catalog.publish_extension(
-        &publisher_id,
-        "veritas.threat-guard".to_string(),
-        "3.4.0".to_string(),
-        &wasm_bytes,
-        "sig_veritas_valid_token".to_string(),
-        manifest,
-        sys_now,
-    ).expect("Extension publication must succeed");
+    let release = catalog
+        .publish_extension(
+            &publisher_id,
+            "veritas.threat-guard".to_string(),
+            "3.4.0".to_string(),
+            &wasm_bytes,
+            "sig_veritas_valid_token".to_string(),
+            manifest,
+            sys_now,
+        )
+        .expect("Extension publication must succeed");
 
     let distributor = FleetExtensionDistributor::new(ExtensionRevocationList::new());
-    let pkg = distributor.prepare_package(
-        &release,
-        DistributionChannel::Stable,
-        wasm_bytes.clone(),
-        1, // ABI v1
-    ).expect("Package distribution preparation must succeed");
+    let pkg = distributor
+        .prepare_package(
+            &release,
+            DistributionChannel::Stable,
+            wasm_bytes.clone(),
+            1, // ABI v1
+        )
+        .expect("Package distribution preparation must succeed");
     assert!(pkg.verify_integrity().is_ok());
 
     // Emergency revocation drill: compromise discovered
-    catalog.revoke_publisher(&publisher_id, "Signing key leak on public pastebin".to_string(), sys_now)
+    catalog
+        .revoke_publisher(
+            &publisher_id,
+            "Signing key leak on public pastebin".to_string(),
+            sys_now,
+        )
         .expect("Publisher revocation must succeed");
 
     // Catalog resolution immediately fails closed
-    let resolve_err = catalog.resolve_release("veritas.threat-guard", "3.4.0").unwrap_err();
-    assert!(matches!(resolve_err, MarketplaceError::ExtensionQuarantined { .. } | MarketplaceError::PublisherRevoked { .. }));
+    let resolve_err = catalog
+        .resolve_release("veritas.threat-guard", "3.4.0")
+        .unwrap_err();
+    assert!(matches!(
+        resolve_err,
+        MarketplaceError::ExtensionQuarantined { .. } | MarketplaceError::PublisherRevoked { .. }
+    ));
 
     // =========================================================================
     // STAGE 5: Safety-Bounded Automated Remediation with Dual-Control (P10.12)
@@ -279,21 +334,23 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
     };
 
     // Attempting destructive isolation without dual-control token fails closed
-    let unapproved_err = remediation_engine.execute_remediation(
-        &split_brain_signal,
-        isolate_action.clone(),
-        None,
-        sys_now,
-    ).unwrap_err();
-    assert!(matches!(unapproved_err, RemediationError::DualControlRequired { .. }));
+    let unapproved_err = remediation_engine
+        .execute_remediation(&split_brain_signal, isolate_action.clone(), None, sys_now)
+        .unwrap_err();
+    assert!(matches!(
+        unapproved_err,
+        RemediationError::DualControlRequired { .. }
+    ));
 
     // Supplying verified dual-control token executes successfully
-    let remediation_rec = remediation_engine.execute_remediation(
-        &split_brain_signal,
-        isolate_action,
-        Some("dual_approved_token_sre_lead"),
-        sys_now,
-    ).expect("Authorized destructive remediation must succeed");
+    let remediation_rec = remediation_engine
+        .execute_remediation(
+            &split_brain_signal,
+            isolate_action,
+            Some("dual_approved_token_sre_lead"),
+            sys_now,
+        )
+        .expect("Authorized destructive remediation must succeed");
     assert!(remediation_rec.approved_by_dual_control);
 
     // =========================================================================
@@ -306,5 +363,8 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         tls_enabled: true,
         available_memory_mb: 16384,
     };
-    assert!(target_spec.validate().is_ok(), "Target infrastructure specification must satisfy all enterprise requirements");
+    assert!(
+        target_spec.validate().is_ok(),
+        "Target infrastructure specification must satisfy all enterprise requirements"
+    );
 }

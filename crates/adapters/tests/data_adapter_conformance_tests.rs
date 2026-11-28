@@ -56,7 +56,10 @@ fn test_object_store_adapter_conformance() {
     assert!(adapter.health_check().is_ok());
 
     let mut r = DataRecord::new();
-    r.insert("path", DataValue::String("2026/11/logs.parquet".to_string()));
+    r.insert(
+        "path",
+        DataValue::String("2026/11/logs.parquet".to_string()),
+    );
     adapter.put_object(r);
 
     let dataset_id = DatasetId::new("logs.raw").unwrap();
@@ -73,7 +76,10 @@ fn test_vector_store_adapter_similarity_search() {
     assert!(adapter.capabilities().supports_vector_search);
 
     let mut m1 = DataRecord::new();
-    m1.insert("title", DataValue::String("Rust Async Architecture".to_string()));
+    m1.insert(
+        "title",
+        DataValue::String("Rust Async Architecture".to_string()),
+    );
     adapter.insert_vector(vec![1.0, 0.0, 0.0], m1);
 
     let mut m2 = DataRecord::new();

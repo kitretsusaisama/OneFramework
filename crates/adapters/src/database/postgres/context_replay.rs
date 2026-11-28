@@ -4,9 +4,7 @@
 //! database, not an asynchronously replicated read replica. The backing table
 //! is global platform security state and intentionally has no tenant key.
 
-use keel_context::{
-    ContextReplayConsistency, ContextReplayFuture, ContextReplayGuard,
-};
+use keel_context::{ContextReplayConsistency, ContextReplayFuture, ContextReplayGuard};
 use keel_foundation::AppError;
 use sqlx::postgres::PgPool;
 
@@ -52,10 +50,7 @@ impl PgContextReplayGuard {
             .fetch_one(&mut *tx)
             .await
             .map_err(|_| AppError::persistence("context replay primary-role check failed"))?;
-        if session_role != "kelson_platform"
-            || active_role != "kelson_platform"
-            || in_recovery
-        {
+        if session_role != "kelson_platform" || active_role != "kelson_platform" || in_recovery {
             let _ = tx.rollback().await;
             return Err(AppError::denied(
                 "context replay pool must authenticate as kelson_platform on the writable primary",
@@ -73,17 +68,19 @@ impl PgContextReplayGuard {
         .execute(&mut *tx)
         .await;
         let replay_update = if seed.is_ok() {
-            Some(sqlx::query_scalar::<_, i32>(
-                r#"INSERT INTO keel_context_replay_nonces (issuer_id, nonce, expires_at)
+            Some(
+                sqlx::query_scalar::<_, i32>(
+                    r#"INSERT INTO keel_context_replay_nonces (issuer_id, nonce, expires_at)
                    VALUES ('kelson-startup-check', $1, now() + interval '60 seconds')
                    ON CONFLICT (issuer_id, nonce) DO UPDATE
                      SET expires_at = EXCLUDED.expires_at
                    WHERE keel_context_replay_nonces.expires_at <= now()
                    RETURNING 1"#,
+                )
+                .bind(&nonce)
+                .fetch_optional(&mut *tx)
+                .await,
             )
-            .bind(&nonce)
-            .fetch_optional(&mut *tx)
-            .await)
         } else {
             None
         };
@@ -104,11 +101,7 @@ impl PgContextReplayGuard {
             .as_ref()
             .is_some_and(|result| matches!(result, Ok(query) if query.rows_affected() == 1));
         let rollback = tx.rollback().await;
-        if seed.is_err()
-            || !replay_update_ok
-            || !delete_probe_ok
-            || rollback.is_err()
-        {
+        if seed.is_err() || !replay_update_ok || !delete_probe_ok || rollback.is_err() {
             return Err(AppError::persistence(
                 "context replay table insert/update/delete path is unavailable to kelson_platform",
             ));

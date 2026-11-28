@@ -1,20 +1,20 @@
 //! PostgreSQL execution backend: BEGIN → SET LOCAL kelson.tenant_id → handler →
 //! guards → DeltaStone + Audit + Outbox writes → COMMIT (one transaction, D-53).
 
+use super::outbox_storage::PgOutboxStorage;
+use crate::database::outbox_scope::OutboxAccessScope;
 use keel_context::ExecutionContext;
 use keel_execution::concurrency::expand_key;
 use keel_execution::idempotency::IdempotencyClaim;
 use keel_execution::plan::ExecutionPlan;
 use keel_execution::unit::{
-    guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit,
-    ExecutionUnit, HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
+    guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit, ExecutionUnit,
+    HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
 };
 use keel_foundation::{AppError, ConcurrencyStrategy, DeltaId, SecurityPlane, StreamRef};
 use keel_transaction::{advisory_lock_key, IsolationLevel, TxOptions};
-use sqlx::postgres::PgPool;
 use platform_services::events::OutboxRecord;
-use crate::database::outbox_scope::OutboxAccessScope;
-use super::outbox_storage::PgOutboxStorage;
+use sqlx::postgres::PgPool;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -95,12 +95,17 @@ impl PostgresBackend {
     pub fn new(pool: PgPool) -> Self {
         let outbox_storage = PgOutboxStorage::new(pool.clone(), OutboxAccessScope::Platform)
             .expect("platform outbox scope is valid");
-        Self { pool, outbox_storage }
+        Self {
+            pool,
+            outbox_storage,
+        }
     }
 }
 
 impl ExecutionBackend for PostgresBackend {
-    fn supports_transactional_idempotency(&self) -> bool { true }
+    fn supports_transactional_idempotency(&self) -> bool {
+        true
+    }
 
     fn run<'a>(
         &'a self,
@@ -148,12 +153,13 @@ impl ExecutionBackend for PostgresBackend {
                 None
             };
             if let Some(tenant) = tenant_id {
-                let db_tenant: Option<String> = sqlx::query_scalar(
-                    "SELECT public.kelson_session_tenant()::text",
-                )
-                .fetch_one(&mut *tx)
-                .await
-                .map_err(|e| AppError::persistence(format!("tenant principal binding lookup: {e}")))?;
+                let db_tenant: Option<String> =
+                    sqlx::query_scalar("SELECT public.kelson_session_tenant()::text")
+                        .fetch_one(&mut *tx)
+                        .await
+                        .map_err(|e| {
+                            AppError::persistence(format!("tenant principal binding lookup: {e}"))
+                        })?;
                 if db_tenant.as_deref() != Some(tenant.to_string().as_str()) {
                     return Err(AppError::denied(
                         "authenticated database principal is not bound to the execution tenant",
@@ -185,7 +191,9 @@ impl ExecutionBackend for PostgresBackend {
                         "idempotency claim does not match the verified tenant and operation",
                     ));
                 }
-                let scope = tenant_id.map(|value| *value.as_uuid()).unwrap_or_else(Uuid::nil);
+                let scope = tenant_id
+                    .map(|value| *value.as_uuid())
+                    .unwrap_or_else(Uuid::nil);
                 let row: Option<(String, String, Option<Uuid>)> = sqlx::query_as(
                     r"SELECT payload_hash, status, claim_token
                       FROM idempotency_keys
@@ -197,7 +205,9 @@ impl ExecutionBackend for PostgresBackend {
                 .bind(&claim.key.0)
                 .fetch_optional(&mut *tx)
                 .await
-                .map_err(|error| AppError::persistence(format!("idempotency claim lock: {error}")))?;
+                .map_err(|error| {
+                    AppError::persistence(format!("idempotency claim lock: {error}"))
+                })?;
                 match row {
                     Some((hash, status, Some(token)))
                         if hash == claim.payload_hash
@@ -436,16 +446,25 @@ impl ExecutionBackend for PostgresBackend {
                 // Canonical cutover: domain mutations and durable KF-04 outbox
                 // rows commit on this same transaction. Do not dual-write the
                 // legacy `outbox` table; two relays would double-deliver.
-                let records = unit.outbox.iter().map(|message| {
-                    let key = keel_event::idempotency_key(&message.event, unit.tenant_id, &message.payload);
-                    OutboxRecord::new(
-                        key.0,
-                        unit.tenant_id.map(|tenant| tenant.to_string()),
-                        message.event.clone(),
-                        message.payload.clone(),
-                        0,
-                    ).with_topic(message.topic.clone())
-                }).collect();
+                let records = unit
+                    .outbox
+                    .iter()
+                    .map(|message| {
+                        let key = keel_event::idempotency_key(
+                            &message.event,
+                            unit.tenant_id,
+                            &message.payload,
+                        );
+                        OutboxRecord::new(
+                            key.0,
+                            unit.tenant_id.map(|tenant| tenant.to_string()),
+                            message.event.clone(),
+                            message.payload.clone(),
+                            0,
+                        )
+                        .with_topic(message.topic.clone())
+                    })
+                    .collect();
                 self.outbox_storage
                     .enqueue_batch_in_transaction_scoped(
                         &mut unit.tx,
@@ -453,7 +472,9 @@ impl ExecutionBackend for PostgresBackend {
                         unit.tenant_id.map(|tenant| *tenant.as_uuid()),
                     )
                     .await
-                    .map_err(|error| AppError::persistence(format!("durable outbox append: {error}")))?;
+                    .map_err(|error| {
+                        AppError::persistence(format!("durable outbox append: {error}"))
+                    })?;
                 keel_execution::QueryTap::record(
                     "pg:outbox.write",
                     "INSERT platform_outbox batch",
@@ -462,7 +483,10 @@ impl ExecutionBackend for PostgresBackend {
             }
 
             if let Some(claim) = idempotency_claim {
-                let scope = claim.tenant_id.map(|value| *value.as_uuid()).unwrap_or_else(Uuid::nil);
+                let scope = claim
+                    .tenant_id
+                    .map(|value| *value.as_uuid())
+                    .unwrap_or_else(Uuid::nil);
                 let updated = sqlx::query(
                     r"UPDATE idempotency_keys
                       SET status = 'completed', result = $1,
@@ -478,7 +502,9 @@ impl ExecutionBackend for PostgresBackend {
                 .bind(claim.token)
                 .execute(&mut *unit.tx)
                 .await
-                .map_err(|error| AppError::persistence(format!("idempotency receipt completion: {error}")))?;
+                .map_err(|error| {
+                    AppError::persistence(format!("idempotency receipt completion: {error}"))
+                })?;
                 if updated.rows_affected() != 1 {
                     return Err(AppError::denied(
                         "idempotency reservation lost ownership before transaction commit",

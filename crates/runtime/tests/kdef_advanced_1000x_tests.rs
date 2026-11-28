@@ -131,13 +131,10 @@ fn test_kdef_020_cas_epoch_collision() {
     let reg_alpha = Arc::clone(&registry);
     let reg_beta = Arc::clone(&registry);
 
-    let handle_alpha = thread::spawn(move || {
-        reg_alpha.compare_and_swap_epoch(1000, writer_alpha_set)
-    });
+    let handle_alpha =
+        thread::spawn(move || reg_alpha.compare_and_swap_epoch(1000, writer_alpha_set));
 
-    let handle_beta = thread::spawn(move || {
-        reg_beta.compare_and_swap_epoch(1000, writer_beta_set)
-    });
+    let handle_beta = thread::spawn(move || reg_beta.compare_and_swap_epoch(1000, writer_beta_set));
 
     let res_alpha = handle_alpha.join().unwrap();
     let res_beta = handle_beta.join().unwrap();
@@ -146,7 +143,10 @@ fn test_kdef_020_cas_epoch_collision() {
     let conflict_count = (res_alpha.is_err() as usize) + (res_beta.is_err() as usize);
 
     assert_eq!(success_count, 1, "Exactly one writer must succeed");
-    assert_eq!(conflict_count, 1, "Second writer must encounter CAS conflict");
+    assert_eq!(
+        conflict_count, 1,
+        "Second writer must encounter CAS conflict"
+    );
     assert_eq!(registry.current_epoch(), 1001);
 
     // Verify conflict message contains expected error code
@@ -195,14 +195,18 @@ fn test_kdef_043_dynamic_radix_routing() {
     assert_eq!(m1.handler_id, "handler.health");
 
     // Dynamic param match
-    let m2 = router.lookup("POST", "/api/v1/payments/pay_9988").expect("Must match");
+    let m2 = router
+        .lookup("POST", "/api/v1/payments/pay_9988")
+        .expect("Must match");
     assert_eq!(m2.handler_id, "handler.payment.process");
     assert_eq!(m2.params.len(), 1);
     assert_eq!(m2.params[0].key, "id");
     assert_eq!(m2.params[0].value, "pay_9988");
 
     // Catch-all match
-    let m3 = router.lookup("GET", "/static/images/logo.png").expect("Must match");
+    let m3 = router
+        .lookup("GET", "/static/images/logo.png")
+        .expect("Must match");
     assert_eq!(m3.handler_id, "handler.static_assets");
     assert_eq!(m3.params[0].key, "filepath");
     assert_eq!(m3.params[0].value, "images/logo.png");

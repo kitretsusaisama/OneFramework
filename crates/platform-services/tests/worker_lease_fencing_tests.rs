@@ -75,7 +75,12 @@ fn test_worker_drain_lifecycle() {
 
     // When the in-flight task completes, worker status transitions automatically to Drained
     assert!(coordinator
-        .verify_and_commit("job-task-1", "worker-drain-target", lease.fencing_token, 1200)
+        .verify_and_commit(
+            "job-task-1",
+            "worker-drain-target",
+            lease.fencing_token,
+            1200
+        )
         .is_ok());
 
     assert_eq!(
@@ -103,5 +108,8 @@ fn test_expired_lease_rejected() {
         )
         .expect_err("expired lease commit must fail");
 
-    assert_eq!(err, FleetError::LeaseExpired("partition-expired".to_string()));
+    assert_eq!(
+        err,
+        FleetError::LeaseExpired("partition-expired".to_string())
+    );
 }

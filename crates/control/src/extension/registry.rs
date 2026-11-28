@@ -1,8 +1,6 @@
 //! Enterprise Extension Registry and Artifact Distribution (P18.7).
 
-use kernel::extension::{
-    ExtensionError, ExtensionId, ExtensionManifestSpec, ExtensionVersion,
-};
+use kernel::extension::{ExtensionError, ExtensionId, ExtensionManifestSpec, ExtensionVersion};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -52,7 +50,8 @@ impl EnterpriseExtensionRegistry {
     }
 
     pub fn revoke_publisher(&mut self, publisher_id: impl Into<String>, reason: impl Into<String>) {
-        self.revoked_publishers.insert(publisher_id.into(), reason.into());
+        self.revoked_publishers
+            .insert(publisher_id.into(), reason.into());
     }
 
     /// Ingest and publish an extension package.
@@ -66,7 +65,10 @@ impl EnterpriseExtensionRegistry {
             )));
         }
 
-        let key = (package.manifest.extension_id.clone(), package.manifest.version);
+        let key = (
+            package.manifest.extension_id.clone(),
+            package.manifest.version,
+        );
         if let Some(existing) = self.packages.get(&key) {
             if existing.manifest.package_digest != package.manifest.package_digest {
                 return Err(ExtensionError::SignatureVerificationFailed(format!(

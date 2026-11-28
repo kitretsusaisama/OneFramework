@@ -67,22 +67,22 @@
 //!   `canonical_audit_row`, `audit_hash`, `GENESIS_HASH`), so both drivers
 //!   produce the same chain for the same logical rows.
 
+use super::outbox_storage::MySqlOutboxStorage;
+use super::tenant_pool::MySqlTenantPoolRegistry;
+use crate::database::outbox_scope::OutboxAccessScope;
 use keel_context::ExecutionContext;
 use keel_execution::concurrency::expand_key;
 use keel_execution::idempotency::IdempotencyClaim;
 use keel_execution::plan::ExecutionPlan;
 use keel_execution::unit::{
-    guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit,
-    ExecutionUnit, HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
+    guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit, ExecutionUnit,
+    HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
 };
 use keel_foundation::{AppError, ConcurrencyStrategy, DeltaId, SecurityPlane, StreamRef};
 use keel_transaction::{advisory_lock_key, IsolationLevel, TxOptions};
+use platform_services::events::OutboxRecord;
 use sqlx::mysql::MySqlPool;
 use sqlx::Executor;
-use platform_services::events::OutboxRecord;
-use crate::database::outbox_scope::OutboxAccessScope;
-use super::outbox_storage::MySqlOutboxStorage;
-use super::tenant_pool::MySqlTenantPoolRegistry;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -190,7 +190,11 @@ impl MySqlBackend {
     pub fn new(pool: MySqlPool) -> Self {
         let outbox_storage = MySqlOutboxStorage::new(pool.clone(), OutboxAccessScope::Platform)
             .expect("platform outbox scope is valid");
-        Self { pool, tenant_pools: None, outbox_storage }
+        Self {
+            pool,
+            tenant_pools: None,
+            outbox_storage,
+        }
     }
 
     /// Construct a backend with an explicit tenant-pool registry. The platform
@@ -200,12 +204,18 @@ impl MySqlBackend {
     pub fn with_tenant_pools(pool: MySqlPool, tenant_pools: MySqlTenantPoolRegistry) -> Self {
         let outbox_storage = MySqlOutboxStorage::new(pool.clone(), OutboxAccessScope::Platform)
             .expect("platform outbox scope is valid");
-        Self { pool, tenant_pools: Some(tenant_pools), outbox_storage }
+        Self {
+            pool,
+            tenant_pools: Some(tenant_pools),
+            outbox_storage,
+        }
     }
 }
 
 impl ExecutionBackend for MySqlBackend {
-    fn supports_transactional_idempotency(&self) -> bool { true }
+    fn supports_transactional_idempotency(&self) -> bool {
+        true
+    }
 
     fn run<'a>(
         &'a self,
@@ -222,11 +232,11 @@ impl ExecutionBackend for MySqlBackend {
             // MySQL user locks are session-scoped, so RELEASE_LOCK must run
             // on this same connection AFTER the transaction has ended.
             let mut conn = match ctx.plane {
-                SecurityPlane::Platform if ctx.tenant.is_none() => self
-                    .pool
-                    .acquire()
-                    .await
-                    .map_err(|e| AppError::persistence(format!("begin platform transaction: {e}")))?,
+                SecurityPlane::Platform if ctx.tenant.is_none() => {
+                    self.pool.acquire().await.map_err(|e| {
+                        AppError::persistence(format!("begin platform transaction: {e}"))
+                    })?
+                }
                 SecurityPlane::Platform => {
                     return Err(AppError::denied(
                         "platform-plane MySQL execution must not carry tenant authority",
@@ -280,7 +290,8 @@ impl ExecutionBackend for MySqlBackend {
                 handler,
                 t_begin,
                 &mut lock_names,
-            ).await;
+            )
+            .await;
 
             // Release the session-scoped locks only AFTER the transaction has
             // ended (COMMIT, or the ROLLBACK sqlx queues when the unit is
@@ -355,7 +366,10 @@ async fn run_body(
                 "idempotency claim does not match the verified tenant and operation",
             ));
         }
-        let scope = claim.tenant_id.map(|value| *value.as_uuid()).unwrap_or_else(Uuid::nil);
+        let scope = claim
+            .tenant_id
+            .map(|value| *value.as_uuid())
+            .unwrap_or_else(Uuid::nil);
         let row: Option<(String, String, Option<Uuid>)> = sqlx::query_as(
             r"SELECT payload_hash, status, claim_token
               FROM idempotency_keys
@@ -631,16 +645,22 @@ async fn run_body(
         // Canonical cutover: domain mutations and durable KF-04 outbox
         // rows commit on this same transaction. Do not dual-write the
         // legacy `outbox` table; two relays would double-deliver.
-        let records = unit.outbox.iter().map(|message| {
-            let key = keel_event::idempotency_key(&message.event, unit.tenant_id, &message.payload);
-            OutboxRecord::new(
-                key.0,
-                unit.tenant_id.map(|tenant| tenant.to_string()),
-                message.event.clone(),
-                message.payload.clone(),
-                0,
-            ).with_topic(message.topic.clone())
-        }).collect();
+        let records = unit
+            .outbox
+            .iter()
+            .map(|message| {
+                let key =
+                    keel_event::idempotency_key(&message.event, unit.tenant_id, &message.payload);
+                OutboxRecord::new(
+                    key.0,
+                    unit.tenant_id.map(|tenant| tenant.to_string()),
+                    message.event.clone(),
+                    message.payload.clone(),
+                    0,
+                )
+                .with_topic(message.topic.clone())
+            })
+            .collect();
         outbox_storage
             .enqueue_batch_in_transaction_scoped(
                 &mut unit.tx,
@@ -657,7 +677,10 @@ async fn run_body(
     }
 
     if let Some(claim) = idempotency_claim {
-        let scope = claim.tenant_id.map(|value| *value.as_uuid()).unwrap_or_else(Uuid::nil);
+        let scope = claim
+            .tenant_id
+            .map(|value| *value.as_uuid())
+            .unwrap_or_else(Uuid::nil);
         let updated = sqlx::query(
             r"UPDATE idempotency_keys
               SET status = 'completed', result = ?,
@@ -673,7 +696,9 @@ async fn run_body(
         .bind(claim.token)
         .execute(&mut *unit.tx)
         .await
-        .map_err(|error| AppError::persistence(format!("MySQL idempotency receipt completion: {error}")))?;
+        .map_err(|error| {
+            AppError::persistence(format!("MySQL idempotency receipt completion: {error}"))
+        })?;
         if updated.rows_affected() != 1 {
             return Err(AppError::denied(
                 "MySQL idempotency reservation lost ownership before transaction commit",

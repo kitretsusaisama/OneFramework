@@ -1,7 +1,7 @@
 //! Central KELSA crypto profile limits; provider/network policy lives elsewhere.
 
-use super::format::{MAX_CHUNK_SIZE, MAX_PLAINTEXT_SIZE, MIN_CHUNK_SIZE};
 use super::error::ArtifactCryptoError;
+use super::format::{MAX_CHUNK_SIZE, MAX_PLAINTEXT_SIZE, MIN_CHUNK_SIZE};
 
 pub const PROFILE_AES256_GCM_CHUNKED_V1: &str = "kelson.aes-256-gcm.chunked.v1";
 
@@ -14,7 +14,11 @@ pub struct ArtifactCryptoPolicy {
 
 impl Default for ArtifactCryptoPolicy {
     fn default() -> Self {
-        Self { max_plaintext_bytes: MAX_PLAINTEXT_SIZE, min_chunk_bytes: MIN_CHUNK_SIZE, max_chunk_bytes: MAX_CHUNK_SIZE }
+        Self {
+            max_plaintext_bytes: MAX_PLAINTEXT_SIZE,
+            min_chunk_bytes: MIN_CHUNK_SIZE,
+            max_chunk_bytes: MAX_CHUNK_SIZE,
+        }
     }
 }
 

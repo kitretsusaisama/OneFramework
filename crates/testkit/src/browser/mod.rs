@@ -208,7 +208,12 @@ fn standard_paths() -> Vec<PathBuf> {
             "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         ));
     } else {
-        for name in ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"] {
+        for name in [
+            "google-chrome",
+            "google-chrome-stable",
+            "chromium",
+            "chromium-browser",
+        ] {
             paths.push(PathBuf::from("/usr/bin").join(name));
             paths.push(PathBuf::from("/usr/local/bin").join(name));
         }

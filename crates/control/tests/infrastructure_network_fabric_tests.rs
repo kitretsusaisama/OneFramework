@@ -10,7 +10,13 @@ fn test_network_fabric_default_deny_and_partition_injection() {
 
     // 1. Intra-tenant communication allowed by default
     assert!(fabric
-        .evaluate_traffic(cluster_east, cluster_west, "tenant-alpha", "tenant-alpha", 8080)
+        .evaluate_traffic(
+            cluster_east,
+            cluster_west,
+            "tenant-alpha",
+            "tenant-alpha",
+            8080
+        )
         .is_ok());
 
     // 2. Cross-tenant communication rejected by default (Default-Deny)
@@ -40,12 +46,24 @@ fn test_network_fabric_default_deny_and_partition_injection() {
     });
 
     assert!(fabric
-        .evaluate_traffic(cluster_east, cluster_west, "tenant-alpha", "tenant-beta", 443)
+        .evaluate_traffic(
+            cluster_east,
+            cluster_west,
+            "tenant-alpha",
+            "tenant-beta",
+            443
+        )
         .is_ok());
 
     // Still blocked on other ports (e.g. 8080)
     assert!(fabric
-        .evaluate_traffic(cluster_east, cluster_west, "tenant-alpha", "tenant-beta", 8080)
+        .evaluate_traffic(
+            cluster_east,
+            cluster_west,
+            "tenant-alpha",
+            "tenant-beta",
+            8080
+        )
         .is_err());
 
     // 4. Injected network partition drops traffic fail-closed

@@ -195,15 +195,24 @@ fn test_route_groups_with_prefixes() {
     assert_eq!(generated, "/api/v1/users/usr-456");
 }
 
-
 #[test]
 fn route_registration_rejects_duplicate_and_ambiguous_parameter_shapes() {
     let mut router = RadixRouter::new();
-    router.try_insert("GET", "/users/:id", "handler.user").unwrap();
-    assert!(router.try_insert("GET", "/users/:name", "handler.other").is_err());
-    assert!(router.try_insert("GET", "/users/:id", "handler.overwrite").is_err());
-    assert!(router.try_insert("GET", "/files/*tail/more", "handler.invalid").is_err());
-    assert!(router.try_insert("GET", "/bad/:id/:id", "handler.duplicate-param").is_err());
+    router
+        .try_insert("GET", "/users/:id", "handler.user")
+        .unwrap();
+    assert!(router
+        .try_insert("GET", "/users/:name", "handler.other")
+        .is_err());
+    assert!(router
+        .try_insert("GET", "/users/:id", "handler.overwrite")
+        .is_err());
+    assert!(router
+        .try_insert("GET", "/files/*tail/more", "handler.invalid")
+        .is_err());
+    assert!(router
+        .try_insert("GET", "/bad/:id/:id", "handler.duplicate-param")
+        .is_err());
 }
 
 #[test]
@@ -212,13 +221,23 @@ fn reverse_route_generation_encodes_segments_and_rejects_wildcard_traversal() {
     router.insert_named("user.show", "GET", "/users/:id", "handler.user");
     router.insert_named("asset.get", "GET", "/assets/*path", "handler.asset");
 
-    let encoded = router.generate_url("user.show", &[("id", "alice/bob ?")]).unwrap();
+    let encoded = router
+        .generate_url("user.show", &[("id", "alice/bob ?")])
+        .unwrap();
     assert_eq!(encoded, "/users/alice%2Fbob%20%3F");
-    let asset = router.generate_url("asset.get", &[("path", "docs/manual.pdf")]).unwrap();
+    let asset = router
+        .generate_url("asset.get", &[("path", "docs/manual.pdf")])
+        .unwrap();
     assert_eq!(asset, "/assets/docs/manual.pdf");
-    assert!(router.generate_url("asset.get", &[("path", "../secret")]).is_err());
-    assert!(router.generate_url("user.show", &[("id", "ok"), ("unused", "x")]).is_err());
-    assert!(router.generate_url("user.show", &[("id", "ok"), ("id", "other")]).is_err());
+    assert!(router
+        .generate_url("asset.get", &[("path", "../secret")])
+        .is_err());
+    assert!(router
+        .generate_url("user.show", &[("id", "ok"), ("unused", "x")])
+        .is_err());
+    assert!(router
+        .generate_url("user.show", &[("id", "ok"), ("id", "other")])
+        .is_err());
 }
 
 #[test]
@@ -230,13 +249,18 @@ fn catch_all_parameters_borrow_the_original_request_without_leaking() {
     assert_eq!(matched.params[0].value, "css/theme/dark.css");
 }
 
-
 #[test]
 fn static_routes_take_precedence_over_parameter_routes() {
     let mut router = RadixRouter::new();
     router.insert("GET", "/users/:id", "handler.user.by_id");
     router.insert("GET", "/users/me", "handler.user.me");
-    assert_eq!(router.lookup("GET", "/users/me").unwrap().handler_id, "handler.user.me");
-    assert_eq!(router.lookup("GET", "/users/42").unwrap().handler_id, "handler.user.by_id");
+    assert_eq!(
+        router.lookup("GET", "/users/me").unwrap().handler_id,
+        "handler.user.me"
+    );
+    assert_eq!(
+        router.lookup("GET", "/users/42").unwrap().handler_id,
+        "handler.user.by_id"
+    );
     assert!(router.lookup("GET", "/users/../admin").is_none());
 }

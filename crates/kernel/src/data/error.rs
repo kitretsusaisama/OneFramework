@@ -34,13 +34,29 @@ impl fmt::Display for DataError {
             Self::DatasetNotFound(s) => write!(f, "Dataset not found: {}", s),
             Self::DataProductNotFound(s) => write!(f, "Data product not found: {}", s),
             Self::ContractNotFound(s) => write!(f, "Data contract not found: {}", s),
-            Self::IncompatibleSchema { expected, actual, reason } => {
-                write!(f, "Incompatible schema (expected {}, got {}): {}", expected, actual, reason)
+            Self::IncompatibleSchema {
+                expected,
+                actual,
+                reason,
+            } => {
+                write!(
+                    f,
+                    "Incompatible schema (expected {}, got {}): {}",
+                    expected, actual, reason
+                )
             }
             Self::ContractViolation(s) => write!(f, "Contract violation: {}", s),
             Self::AuthorizationDenied(s) => write!(f, "Data access authorization denied: {}", s),
-            Self::ResourceLimitExceeded { resource, limit, requested } => {
-                write!(f, "Resource limit exceeded for {}: limit={}, requested={}", resource, limit, requested)
+            Self::ResourceLimitExceeded {
+                resource,
+                limit,
+                requested,
+            } => {
+                write!(
+                    f,
+                    "Resource limit exceeded for {}: limit={}, requested={}",
+                    resource, limit, requested
+                )
             }
             Self::QueryPlanningError(s) => write!(f, "Query planning error: {}", s),
             Self::ExecutionError(s) => write!(f, "Query execution error: {}", s),

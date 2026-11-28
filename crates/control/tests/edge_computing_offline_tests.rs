@@ -22,7 +22,8 @@ fn test_edge_offline_lease_and_quarantine_enforcement() {
         .is_ok());
 
     // 2. Disallowed operation while offline
-    let unauth_op = coordinator.validate_offline_execution(node_id, "remote_wire_transfer", valid_time_ms);
+    let unauth_op =
+        coordinator.validate_offline_execution(node_id, "remote_wire_transfer", valid_time_ms);
     match unauth_op {
         Err(InfrastructureError::UnsupportedCapability { operation, .. }) => {
             assert!(operation.contains("remote_wire_transfer"));
@@ -34,7 +35,10 @@ fn test_edge_offline_lease_and_quarantine_enforcement() {
     let expired_time_ms = 1_700_015_000;
     let stale_res = coordinator.validate_offline_execution(node_id, "read_sensor", expired_time_ms);
     match stale_res {
-        Err(InfrastructureError::StaleEdgeAuthority { edge_node_id, lease_expired_at }) => {
+        Err(InfrastructureError::StaleEdgeAuthority {
+            edge_node_id,
+            lease_expired_at,
+        }) => {
             assert_eq!(edge_node_id, node_id);
             assert_eq!(lease_expired_at, lease_expiry_ms);
         }
@@ -53,8 +57,13 @@ fn test_edge_offline_lease_and_quarantine_enforcement() {
     }
 
     // 5. Quarantined node cannot be reconciled upon reconnection
-    let recon_err = coordinator.reconcile_reconnected_node(node_id, 15).unwrap_err();
-    assert!(matches!(recon_err, InfrastructureError::PermissionDenied { .. }));
+    let recon_err = coordinator
+        .reconcile_reconnected_node(node_id, 15)
+        .unwrap_err();
+    assert!(matches!(
+        recon_err,
+        InfrastructureError::PermissionDenied { .. }
+    ));
 
     // 6. Healthy node reconnection reconciliation succeeds
     let healthy_node_id = "solar-inverter-edge-02";
@@ -65,6 +74,8 @@ fn test_edge_offline_lease_and_quarantine_enforcement() {
         allowed_offline_operations: vec!["read_sensor".to_string()],
     });
 
-    let recon_msg = coordinator.reconcile_reconnected_node(healthy_node_id, 42).unwrap();
+    let recon_msg = coordinator
+        .reconcile_reconnected_node(healthy_node_id, 42)
+        .unwrap();
     assert!(recon_msg.contains("reconciled 42 offline operations"));
 }

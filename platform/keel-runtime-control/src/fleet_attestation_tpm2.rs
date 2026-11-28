@@ -17,26 +17,29 @@ use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use crate::fleet_attestation_tpm2_eventlog::{
+    validate_pc_client_event_log_payloads, KF22_TPM2_EVENTLOG_VALIDATOR_ID,
+};
 use keel_contracts::{
-    RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest,
-    RuntimeNativeHostEvidenceVerifier, RuntimeVerifiedNativeHostEvidence,
-    KF21_MAX_NATIVE_EVIDENCE_BYTES, KF21_PROVIDER_VERIFY_TIMEOUT_MS,
+    RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest, RuntimeNativeHostEvidenceVerifier,
+    RuntimeVerifiedNativeHostEvidence, KF21_PROVIDER_VERIFY_TIMEOUT_MS,
 };
 use keel_foundation::{futures::BoxFuture, AppError};
 use keel_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use crate::fleet_attestation_tpm2_eventlog::{validate_pc_client_event_log_payloads, KF22_TPM2_EVENTLOG_VALIDATOR_ID};
 use uuid::Uuid;
 
 pub const KF22_TPM2_EVIDENCE_SCHEMA: &str = "https://kelson.dev/attestation/tpm2-quote/v2";
-pub const KF22_TPM2_ENROLLMENT_SCHEMA: &str = "https://kelson.dev/attestation/tpm2-ak-enrollment/v1";
+pub const KF22_TPM2_ENROLLMENT_SCHEMA: &str =
+    "https://kelson.dev/attestation/tpm2-ak-enrollment/v1";
 pub const KF22_TPM2_PROVIDER_ID: &str = "tpm2";
 pub const KF22_TPM2_EVIDENCE_FORMAT: &str = "tpm2-quote-envelope/v2";
 pub const KF22_TPM2_VERIFIER_ID: &str = "kelson-tpm2-tools-checkquote";
 pub const KF22_TPM2_ENROLLMENT_ROLE: &str = "tpm-ak-enrollment";
 pub const KF22_TPM2_PCR_REFERENCE_ROLE: &str = "tpm-pcr-reference-values";
-pub const KF22_TPM2_PCR_REFERENCE_SCHEMA: &str = "https://kelson.dev/attestation/tpm2-pcr-reference/v1";
+pub const KF22_TPM2_PCR_REFERENCE_SCHEMA: &str =
+    "https://kelson.dev/attestation/tpm2-pcr-reference/v1";
 pub const KF22_TPM2_ISSUER: &str = "urn:kelson:attestation:tpm2-ak-sha256:v1";
 pub const KF22_TPM2_MAX_AK_PEM_BYTES: usize = 8 * 1024;
 pub const KF22_TPM2_MAX_QUOTE_COMPONENT_BYTES: usize = 8 * 1024;
@@ -169,33 +172,47 @@ impl Tpm2ToolsEvidenceVerifier {
         pcr_reference_trust_root_raw: &str,
     ) -> Result<Self, AppError> {
         validate_config(&config)?;
-        let executable = validate_executable(&config.checkquote_binary, &config.checkquote_binary_sha256)?;
+        let executable =
+            validate_executable(&config.checkquote_binary, &config.checkquote_binary_sha256)?;
 
-        if manifest_json.len() > 4 * 1024 * 1024 || manifest_signature_envelope_json.len() > 4096
+        if manifest_json.len() > 4 * 1024 * 1024
+            || manifest_signature_envelope_json.len() > 4096
             || pcr_reference_manifest_json.len() > 2 * 1024 * 1024
             || pcr_reference_signature_envelope_json.len() > 4096
         {
-            return Err(AppError::validation("KF22 signed TPM manifest exceeds its strict input bound"));
+            return Err(AppError::validation(
+                "KF22 signed TPM manifest exceeds its strict input bound",
+            ));
         }
         let root = TrustRoot::from_toml(enrollment_trust_root_raw)
             .map_err(|_| AppError::denied("KF22 TPM AK enrollment trust root is malformed"))?;
         if root.policy_mode() != TrustPolicyMode::Enforce {
-            return Err(AppError::denied("KF22 TPM AK enrollment trust root must enforce policy"));
+            return Err(AppError::denied(
+                "KF22 TPM AK enrollment trust root must enforce policy",
+            ));
         }
-        let envelope = SignatureEnvelope::parse(manifest_signature_envelope_json)
-            .map_err(|_| AppError::denied("KF22 TPM AK enrollment signature envelope is malformed"))?;
+        let envelope =
+            SignatureEnvelope::parse(manifest_signature_envelope_json).map_err(|_| {
+                AppError::denied("KF22 TPM AK enrollment signature envelope is malformed")
+            })?;
         if !root.is_authorized_for_role(KF22_TPM2_ENROLLMENT_ROLE, &envelope.key_id) {
-            return Err(AppError::denied("KF22 TPM AK manifest signer is not authorized for tpm-ak-enrollment"));
+            return Err(AppError::denied(
+                "KF22 TPM AK manifest signer is not authorized for tpm-ak-enrollment",
+            ));
         }
-        envelope.verify(&root, manifest_json)
-            .map_err(|_| AppError::denied("KF22 TPM AK enrollment manifest signature is invalid or revoked"))?;
+        envelope.verify(&root, manifest_json).map_err(|_| {
+            AppError::denied("KF22 TPM AK enrollment manifest signature is invalid or revoked")
+        })?;
 
         let manifest: Tpm2AkEnrollmentManifestV1 = serde_json::from_slice(manifest_json)
             .map_err(|_| AppError::validation("KF22 TPM AK enrollment manifest is malformed"))?;
-        let canonical = serde_json::to_vec(&manifest)
-            .map_err(|_| AppError::validation("KF22 TPM AK enrollment manifest cannot be canonicalized"))?;
+        let canonical = serde_json::to_vec(&manifest).map_err(|_| {
+            AppError::validation("KF22 TPM AK enrollment manifest cannot be canonicalized")
+        })?;
         if canonical != manifest_json {
-            return Err(AppError::denied("KF22 TPM AK enrollment manifest is not canonical JSON"));
+            return Err(AppError::denied(
+                "KF22 TPM AK enrollment manifest is not canonical JSON",
+            ));
         }
         if manifest.schema != KF22_TPM2_ENROLLMENT_SCHEMA
             || manifest.issuer != config.issuer
@@ -203,7 +220,10 @@ impl Tpm2ToolsEvidenceVerifier {
             || manifest.epoch == 0
             || manifest.issued_at_unix_ms <= 0
             || manifest.expires_at_unix_ms <= manifest.issued_at_unix_ms
-            || manifest.expires_at_unix_ms.saturating_sub(manifest.issued_at_unix_ms) > KF22_TPM2_MAX_MANIFEST_TTL_MS
+            || manifest
+                .expires_at_unix_ms
+                .saturating_sub(manifest.issued_at_unix_ms)
+                > KF22_TPM2_MAX_MANIFEST_TTL_MS
             || manifest.entries.is_empty()
             || manifest.entries.len() > KF22_TPM2_MAX_ENROLLMENT_ENTRIES
         {
@@ -213,41 +233,68 @@ impl Tpm2ToolsEvidenceVerifier {
         let mut enrolled_aks = BTreeMap::new();
         for entry in &manifest.entries {
             validate_enrollment_entry(entry)?;
-            if enrolled_aks.insert(entry.ak_public_pem_sha256.clone(), entry.clone()).is_some() {
-                return Err(AppError::validation("KF22 TPM AK enrollment manifest contains a duplicate AK"));
+            if enrolled_aks
+                .insert(entry.ak_public_pem_sha256.clone(), entry.clone())
+                .is_some()
+            {
+                return Err(AppError::validation(
+                    "KF22 TPM AK enrollment manifest contains a duplicate AK",
+                ));
             }
         }
-        if sha256_hex(enrollment_trust_root_raw.as_bytes()) == sha256_hex(pcr_reference_trust_root_raw.as_bytes()) {
+        if sha256_hex(enrollment_trust_root_raw.as_bytes())
+            == sha256_hex(pcr_reference_trust_root_raw.as_bytes())
+        {
             return Err(AppError::denied("KF22 AK enrollment and PCR reference trust roots must be independently provisioned"));
         }
         let pcr_root = TrustRoot::from_toml(pcr_reference_trust_root_raw)
             .map_err(|_| AppError::denied("KF22 TPM PCR reference trust root is malformed"))?;
         if pcr_root.policy_mode() != TrustPolicyMode::Enforce {
-            return Err(AppError::denied("KF22 TPM PCR reference trust root must enforce policy"));
+            return Err(AppError::denied(
+                "KF22 TPM PCR reference trust root must enforce policy",
+            ));
         }
         let pcr_envelope = SignatureEnvelope::parse(pcr_reference_signature_envelope_json)
-            .map_err(|_| AppError::denied("KF22 TPM PCR reference signature envelope is malformed"))?;
+            .map_err(|_| {
+                AppError::denied("KF22 TPM PCR reference signature envelope is malformed")
+            })?;
         if !pcr_root.is_authorized_for_role(KF22_TPM2_PCR_REFERENCE_ROLE, &pcr_envelope.key_id) {
-            return Err(AppError::denied("KF22 TPM PCR reference signer is not authorized for tpm-pcr-reference-values"));
+            return Err(AppError::denied(
+                "KF22 TPM PCR reference signer is not authorized for tpm-pcr-reference-values",
+            ));
         }
         if pcr_envelope.key_id == envelope.key_id {
             return Err(AppError::denied("KF22 AK enrollment and PCR reference manifests require distinct signing identities"));
         }
-        let enrollment_public_key = root.key(&envelope.key_id)
+        let enrollment_public_key = root
+            .key(&envelope.key_id)
             .map(|key| key.public_key.to_ascii_lowercase())
-            .ok_or_else(|| AppError::denied("KF22 AK enrollment signer key is missing from its trust root"))?;
-        let pcr_public_key = pcr_root.key(&pcr_envelope.key_id)
+            .ok_or_else(|| {
+                AppError::denied("KF22 AK enrollment signer key is missing from its trust root")
+            })?;
+        let pcr_public_key = pcr_root
+            .key(&pcr_envelope.key_id)
             .map(|key| key.public_key.to_ascii_lowercase())
-            .ok_or_else(|| AppError::denied("KF22 PCR reference signer key is missing from its trust root"))?;
+            .ok_or_else(|| {
+                AppError::denied("KF22 PCR reference signer key is missing from its trust root")
+            })?;
         if enrollment_public_key == pcr_public_key {
-            return Err(AppError::denied("KF22 AK enrollment and PCR reference authorities must use different public keys"));
+            return Err(AppError::denied(
+                "KF22 AK enrollment and PCR reference authorities must use different public keys",
+            ));
         }
-        pcr_envelope.verify(&pcr_root, pcr_reference_manifest_json)
-            .map_err(|_| AppError::denied("KF22 TPM PCR reference manifest signature is invalid or revoked"))?;
-        let pcr_manifest: Tpm2PcrReferenceManifestV1 = serde_json::from_slice(pcr_reference_manifest_json)
-            .map_err(|_| AppError::validation("KF22 TPM PCR reference manifest is malformed"))?;
-        let pcr_canonical = serde_json::to_vec(&pcr_manifest)
-            .map_err(|_| AppError::validation("KF22 TPM PCR reference manifest cannot be canonicalized"))?;
+        pcr_envelope
+            .verify(&pcr_root, pcr_reference_manifest_json)
+            .map_err(|_| {
+                AppError::denied("KF22 TPM PCR reference manifest signature is invalid or revoked")
+            })?;
+        let pcr_manifest: Tpm2PcrReferenceManifestV1 =
+            serde_json::from_slice(pcr_reference_manifest_json).map_err(|_| {
+                AppError::validation("KF22 TPM PCR reference manifest is malformed")
+            })?;
+        let pcr_canonical = serde_json::to_vec(&pcr_manifest).map_err(|_| {
+            AppError::validation("KF22 TPM PCR reference manifest cannot be canonicalized")
+        })?;
         if pcr_canonical != pcr_reference_manifest_json
             || pcr_manifest.schema != KF22_TPM2_PCR_REFERENCE_SCHEMA
             || pcr_manifest.issuer != config.issuer
@@ -255,7 +302,10 @@ impl Tpm2ToolsEvidenceVerifier {
             || pcr_manifest.epoch == 0
             || pcr_manifest.issued_at_unix_ms <= 0
             || pcr_manifest.expires_at_unix_ms <= pcr_manifest.issued_at_unix_ms
-            || pcr_manifest.expires_at_unix_ms.saturating_sub(pcr_manifest.issued_at_unix_ms) > KF22_TPM2_MAX_MANIFEST_TTL_MS
+            || pcr_manifest
+                .expires_at_unix_ms
+                .saturating_sub(pcr_manifest.issued_at_unix_ms)
+                > KF22_TPM2_MAX_MANIFEST_TTL_MS
             || pcr_manifest.allowed_pcr_snapshot_sha256.is_empty()
             || pcr_manifest.allowed_pcr_snapshot_sha256.len() > 4096
         {
@@ -265,7 +315,9 @@ impl Tpm2ToolsEvidenceVerifier {
         for digest in &pcr_manifest.allowed_pcr_snapshot_sha256 {
             validate_sha256(digest, "allowed PCR snapshot")?;
             if !allowed_pcrs.insert(digest.clone()) {
-                return Err(AppError::validation("KF22 TPM PCR reference manifest contains duplicate snapshot digests"));
+                return Err(AppError::validation(
+                    "KF22 TPM PCR reference manifest contains duplicate snapshot digests",
+                ));
             }
         }
         Ok(Self {
@@ -277,7 +329,9 @@ impl Tpm2ToolsEvidenceVerifier {
             pcr_reference_manifest: Arc::new(pcr_manifest),
             pcr_reference_manifest_sha256: sha256_hex(pcr_reference_manifest_json),
             allowed_pcrs: Arc::new(allowed_pcrs),
-            verification_slots: Arc::new(tokio::sync::Semaphore::new(KF22_TPM2_MAX_CONCURRENT_QUOTES)),
+            verification_slots: Arc::new(tokio::sync::Semaphore::new(
+                KF22_TPM2_MAX_CONCURRENT_QUOTES,
+            )),
         })
     }
 
@@ -310,53 +364,107 @@ impl Tpm2ToolsEvidenceVerifier {
     ) -> Result<RuntimeVerifiedNativeHostEvidence, AppError> {
         if request.now_unix_ms <= 0
             || request.deadline_unix_ms <= request.now_unix_ms
-            || request.deadline_unix_ms.saturating_sub(request.now_unix_ms) > KF21_PROVIDER_VERIFY_TIMEOUT_MS
+            || request.deadline_unix_ms.saturating_sub(request.now_unix_ms)
+                > KF21_PROVIDER_VERIFY_TIMEOUT_MS
         {
-            return Err(AppError::denied("KF22 TPM quote operation deadline is invalid or exceeds the KF21 bound"));
+            return Err(AppError::denied(
+                "KF22 TPM quote operation deadline is invalid or exceeds the KF21 bound",
+            ));
         }
-        if self.enrollment_manifest.issued_at_unix_ms > request.now_unix_ms.saturating_add(KF22_TPM2_CLOCK_SKEW_MS)
+        if self.enrollment_manifest.issued_at_unix_ms
+            > request.now_unix_ms.saturating_add(KF22_TPM2_CLOCK_SKEW_MS)
             || self.enrollment_manifest.expires_at_unix_ms <= request.now_unix_ms
-            || self.pcr_reference_manifest.issued_at_unix_ms > request.now_unix_ms.saturating_add(KF22_TPM2_CLOCK_SKEW_MS)
+            || self.pcr_reference_manifest.issued_at_unix_ms
+                > request.now_unix_ms.saturating_add(KF22_TPM2_CLOCK_SKEW_MS)
             || self.pcr_reference_manifest.expires_at_unix_ms <= request.now_unix_ms
         {
-            return Err(AppError::denied("KF22 TPM AK enrollment or PCR reference manifest is not currently valid"));
+            return Err(AppError::denied(
+                "KF22 TPM AK enrollment or PCR reference manifest is not currently valid",
+            ));
         }
         if evidence.issued_at_unix_ms <= 0
-            || evidence.issued_at_unix_ms > request.now_unix_ms.saturating_add(KF22_TPM2_CLOCK_SKEW_MS)
-            || request.now_unix_ms.saturating_sub(evidence.issued_at_unix_ms) > KF22_TPM2_MAX_EVIDENCE_AGE_MS
+            || evidence.issued_at_unix_ms
+                > request.now_unix_ms.saturating_add(KF22_TPM2_CLOCK_SKEW_MS)
+            || request
+                .now_unix_ms
+                .saturating_sub(evidence.issued_at_unix_ms)
+                > KF22_TPM2_MAX_EVIDENCE_AGE_MS
         {
-            return Err(AppError::denied("KF22 TPM quote evidence is future-dated or stale"));
+            return Err(AppError::denied(
+                "KF22 TPM quote evidence is future-dated or stale",
+            ));
         }
         validate_ak_pem(evidence.ak_public_pem.as_bytes())?;
         validate_hex_len(&evidence.boot_session_id_hex, 16, "TPM boot session ID")?;
-        let quote_message = decode_hex_bounded(&evidence.quote_message_hex, KF22_TPM2_MAX_QUOTE_COMPONENT_BYTES, "TPM quote message")?;
-        let quote_signature = decode_hex_bounded(&evidence.quote_signature_hex, KF22_TPM2_MAX_QUOTE_COMPONENT_BYTES, "TPM quote signature")?;
-        let pcr_snapshot = decode_hex_bounded(&evidence.pcr_snapshot_hex, KF22_TPM2_MAX_PCR_SNAPSHOT_BYTES, "TPM PCR snapshot")?;
-        let event_log = decode_base64_bounded(&evidence.event_log_base64, KF22_TPM2_MAX_EVENT_LOG_BYTES, "TCG event log")?;
-        if quote_message.len() < 32 || quote_signature.len() < 16 || pcr_snapshot.len() < 4 || event_log.len() < 32 {
-            return Err(AppError::validation("KF22 TPM quote, PCR snapshot or event-log component is too short"));
+        let quote_message = decode_hex_bounded(
+            &evidence.quote_message_hex,
+            KF22_TPM2_MAX_QUOTE_COMPONENT_BYTES,
+            "TPM quote message",
+        )?;
+        let quote_signature = decode_hex_bounded(
+            &evidence.quote_signature_hex,
+            KF22_TPM2_MAX_QUOTE_COMPONENT_BYTES,
+            "TPM quote signature",
+        )?;
+        let pcr_snapshot = decode_hex_bounded(
+            &evidence.pcr_snapshot_hex,
+            KF22_TPM2_MAX_PCR_SNAPSHOT_BYTES,
+            "TPM PCR snapshot",
+        )?;
+        let event_log = decode_base64_bounded(
+            &evidence.event_log_base64,
+            KF22_TPM2_MAX_EVENT_LOG_BYTES,
+            "TCG event log",
+        )?;
+        if quote_message.len() < 32
+            || quote_signature.len() < 16
+            || pcr_snapshot.len() < 4
+            || event_log.len() < 32
+        {
+            return Err(AppError::validation(
+                "KF22 TPM quote, PCR snapshot or event-log component is too short",
+            ));
         }
 
         let ak_public_pem_sha256 = sha256_hex(evidence.ak_public_pem.as_bytes());
-        let enrollment = self.enrolled_aks.get(&ak_public_pem_sha256)
-            .ok_or_else(|| AppError::denied("KF22 TPM attestation key is not present in the signed enrollment manifest"))?;
-        if enrollment.revoked_at_unix_ms.is_some_and(|revoked| revoked <= request.now_unix_ms) {
-            return Err(AppError::denied("KF22 TPM attestation key has been revoked"));
+        let enrollment = self
+            .enrolled_aks
+            .get(&ak_public_pem_sha256)
+            .ok_or_else(|| {
+                AppError::denied(
+                    "KF22 TPM attestation key is not present in the signed enrollment manifest",
+                )
+            })?;
+        if enrollment
+            .revoked_at_unix_ms
+            .is_some_and(|revoked| revoked <= request.now_unix_ms)
+        {
+            return Err(AppError::denied(
+                "KF22 TPM attestation key has been revoked",
+            ));
         }
         let expected_identity = host_identity_digest(&self.config.issuer, &ak_public_pem_sha256);
         if request.expected_host_identity_issuer != self.config.issuer
             || request.expected_host_identity_sha256 != expected_identity
         {
-            return Err(AppError::denied("KF22 TPM AK does not match the operator-pinned host identity binding"));
+            return Err(AppError::denied(
+                "KF22 TPM AK does not match the operator-pinned host identity binding",
+            ));
         }
 
         let pcr_snapshot_sha256 = sha256_hex(&pcr_snapshot);
         if !self.allowed_pcrs.contains(&pcr_snapshot_sha256) {
-            return Err(AppError::denied("KF22 TPM PCR snapshot is not in the signed deployment reference allowlist"));
+            return Err(AppError::denied(
+                "KF22 TPM PCR snapshot is not in the signed deployment reference allowlist",
+            ));
         }
         let event_log_validation = validate_pc_client_event_log_payloads(&event_log)?;
         let event_log_sha256 = sha256_hex(&event_log);
-        let qualifying_data = tpm2_qualifying_data(&request, &evidence.boot_session_id_hex, evidence.issued_at_unix_ms)?;
+        let qualifying_data = tpm2_qualifying_data(
+            &request,
+            &evidence.boot_session_id_hex,
+            evidence.issued_at_unix_ms,
+        )?;
         let timeout_ms = request.deadline_unix_ms.saturating_sub(request.now_unix_ms) as u64;
         run_tpm2_checkquote(
             &self.executable,
@@ -370,16 +478,25 @@ impl Tpm2ToolsEvidenceVerifier {
             Duration::from_millis(timeout_ms),
         )?;
 
-        let expires_at = evidence.issued_at_unix_ms.saturating_add(self.config.evidence_ttl_ms);
+        let expires_at = evidence
+            .issued_at_unix_ms
+            .saturating_add(self.config.evidence_ttl_ms);
         if expires_at <= request.now_unix_ms {
             return Err(AppError::denied("KF22 TPM quote validity has elapsed"));
         }
         let mut boot_digest = Sha256::new();
         boot_digest.update(DOMAIN_BOOT_ID);
-        boot_digest.update(decode_hex_bounded(&evidence.boot_session_id_hex, 16, "TPM boot session ID")?);
+        boot_digest.update(decode_hex_bounded(
+            &evidence.boot_session_id_hex,
+            16,
+            "TPM boot session ID",
+        )?);
         let boot_id_sha256 = encode_hex(&boot_digest.finalize());
 
-        let verifier_id = format!("{}/sha256:{}", KF22_TPM2_VERIFIER_ID, self.config.checkquote_binary_sha256);
+        let verifier_id = format!(
+            "{}/sha256:{}",
+            KF22_TPM2_VERIFIER_ID, self.config.checkquote_binary_sha256
+        );
         let verifier_version = format!(
             "{}+a{:x}-p{:x}-e2",
             self.config.verifier_version,
@@ -387,7 +504,9 @@ impl Tpm2ToolsEvidenceVerifier {
             self.pcr_reference_manifest.epoch,
         );
         if verifier_id.len() > 128 || verifier_version.len() > 64 {
-            return Err(AppError::denied("KF22 TPM verifier provenance does not fit the KF21 signed receipt bounds"));
+            return Err(AppError::denied(
+                "KF22 TPM verifier provenance does not fit the KF21 signed receipt bounds",
+            ));
         }
 
         // One durable digest commits to both the PCR snapshot supplied to
@@ -395,11 +514,20 @@ impl Tpm2ToolsEvidenceVerifier {
         // KF21 signs this digest into the provider identity receipt.
         let mut replayed_measurement = Sha256::new();
         replayed_measurement.update(DOMAIN_REPLAYED_MEASUREMENT);
-        replayed_measurement.update(decode_hex_bounded(&pcr_snapshot_sha256, 32, "PCR snapshot digest")?);
-        replayed_measurement.update(decode_hex_bounded(&event_log_sha256, 32, "TCG event-log digest")?);
+        replayed_measurement.update(decode_hex_bounded(
+            &pcr_snapshot_sha256,
+            32,
+            "PCR snapshot digest",
+        )?);
+        replayed_measurement.update(decode_hex_bounded(
+            &event_log_sha256,
+            32,
+            "TCG event-log digest",
+        )?);
         replayed_measurement.update(KF22_TPM2_EVENTLOG_VALIDATOR_ID.as_bytes());
         replayed_measurement.update((event_log_validation.event_count as u64).to_be_bytes());
-        replayed_measurement.update((event_log_validation.payload_digest_checked_events as u64).to_be_bytes());
+        replayed_measurement
+            .update((event_log_validation.payload_digest_checked_events as u64).to_be_bytes());
         replayed_measurement.update((event_log_validation.unappraised_events as u64).to_be_bytes());
         let replayed_measurement_sha256 = encode_hex(&replayed_measurement.finalize());
 
@@ -435,20 +563,28 @@ impl RuntimeNativeHostEvidenceVerifier for Tpm2ToolsEvidenceVerifier {
             evidence.validate()?;
             let parsed: Tpm2QuoteEvidenceV2 = serde_json::from_slice(&evidence.bytes)
                 .map_err(|_| AppError::validation("KF22 TPM evidence envelope is malformed"))?;
-            let canonical = serde_json::to_vec(&parsed)
-                .map_err(|_| AppError::validation("KF22 TPM evidence envelope cannot be canonicalized"))?;
+            let canonical = serde_json::to_vec(&parsed).map_err(|_| {
+                AppError::validation("KF22 TPM evidence envelope cannot be canonicalized")
+            })?;
             if parsed.schema != KF22_TPM2_EVIDENCE_SCHEMA || canonical != evidence.bytes {
-                return Err(AppError::denied("KF22 TPM evidence envelope schema or canonical encoding is invalid"));
+                return Err(AppError::denied(
+                    "KF22 TPM evidence envelope schema or canonical encoding is invalid",
+                ));
             }
-            let permit = self.verification_slots.clone().try_acquire_owned()
-                .map_err(|_| AppError::conflict("KF22 TPM quote verification capacity is exhausted"))?;
+            let permit = self
+                .verification_slots
+                .clone()
+                .try_acquire_owned()
+                .map_err(|_| {
+                    AppError::conflict("KF22 TPM quote verification capacity is exhausted")
+                })?;
             let verifier = self.clone();
             tokio::task::spawn_blocking(move || {
                 let _permit = permit;
                 verifier.verify_blocking(parsed, request)
             })
-                .await
-                .map_err(|_| AppError::denied("KF22 TPM verification worker terminated unexpectedly"))?
+            .await
+            .map_err(|_| AppError::denied("KF22 TPM verification worker terminated unexpectedly"))?
         })
     }
 }
@@ -461,24 +597,46 @@ pub fn tpm2_qualifying_data(
     issued_at_unix_ms: i64,
 ) -> Result<String, AppError> {
     validate_hex_len(&request.challenge_nonce, 16, "KF22 challenge nonce")?;
-    validate_hex_len(&request.serving_public_key_sha256, 32, "serving public-key digest")?;
+    validate_hex_len(
+        &request.serving_public_key_sha256,
+        32,
+        "serving public-key digest",
+    )?;
     validate_hex_len(boot_session_id_hex, 16, "TPM boot session ID")?;
-    if request.authority_key.is_empty() || request.authority_key.len() > 160
-        || request.node_id.is_empty() || request.node_id.len() > 128
-        || request.identity_epoch == 0 || request.serving_key_id.is_empty()
-        || request.serving_key_id.len() > 128 || issued_at_unix_ms <= 0
+    if request.authority_key.is_empty()
+        || request.authority_key.len() > 160
+        || request.node_id.is_empty()
+        || request.node_id.len() > 128
+        || request.identity_epoch == 0
+        || request.serving_key_id.is_empty()
+        || request.serving_key_id.len() > 128
+        || issued_at_unix_ms <= 0
     {
-        return Err(AppError::validation("KF22 TPM quote qualification identity fields are invalid"));
+        return Err(AppError::validation(
+            "KF22 TPM quote qualification identity fields are invalid",
+        ));
     }
     let mut digest = Sha256::new();
     digest.update(DOMAIN_QUALIFICATION);
     update_len_prefixed(&mut digest, request.authority_key.as_bytes());
     update_len_prefixed(&mut digest, request.node_id.as_bytes());
     digest.update(request.identity_epoch.to_be_bytes());
-    digest.update(decode_hex_bounded(&request.challenge_nonce, 16, "KF22 challenge nonce")?);
+    digest.update(decode_hex_bounded(
+        &request.challenge_nonce,
+        16,
+        "KF22 challenge nonce",
+    )?);
     update_len_prefixed(&mut digest, request.serving_key_id.as_bytes());
-    digest.update(decode_hex_bounded(&request.serving_public_key_sha256, 32, "serving public-key digest")?);
-    digest.update(decode_hex_bounded(boot_session_id_hex, 16, "TPM boot session ID")?);
+    digest.update(decode_hex_bounded(
+        &request.serving_public_key_sha256,
+        32,
+        "serving public-key digest",
+    )?);
+    digest.update(decode_hex_bounded(
+        boot_session_id_hex,
+        16,
+        "TPM boot session ID",
+    )?);
     digest.update(issued_at_unix_ms.to_be_bytes());
     Ok(encode_hex(&digest.finalize()))
 }
@@ -489,16 +647,23 @@ fn update_len_prefixed(digest: &mut Sha256, value: &[u8]) {
 }
 
 fn validate_config(config: &Tpm2ToolsEvidenceVerifierConfig) -> Result<(), AppError> {
-    validate_sha256(&config.checkquote_binary_sha256, "tpm2_checkquote executable")?;
+    validate_sha256(
+        &config.checkquote_binary_sha256,
+        "tpm2_checkquote executable",
+    )?;
     if !config.checkquote_binary.is_absolute()
         || config.issuer != KF22_TPM2_ISSUER
-        || config.verifier_version.is_empty() || config.verifier_version.len() > 28
+        || config.verifier_version.is_empty()
+        || config.verifier_version.len() > 28
         || !config.verifier_version.is_ascii()
-        || config.evidence_ttl_ms <= 0 || config.evidence_ttl_ms > 300_000
+        || config.evidence_ttl_ms <= 0
+        || config.evidence_ttl_ms > 300_000
         || config.minimum_enrollment_manifest_epoch == 0
         || config.minimum_pcr_manifest_epoch == 0
     {
-        return Err(AppError::validation("KF22 TPM verifier configuration is incomplete or outside strict bounds"));
+        return Err(AppError::validation(
+            "KF22 TPM verifier configuration is incomplete or outside strict bounds",
+        ));
     }
     Ok(())
 }
@@ -507,8 +672,14 @@ fn validate_enrollment_entry(entry: &Tpm2AkEnrollmentEntryV1) -> Result<(), AppE
     validate_sha256(&entry.ak_public_pem_sha256, "TPM AK public PEM")?;
     if entry.hardware_backed {
         if entry.enrollment_method != "ek-certificate-and-activate-credential"
-            || entry.ek_certificate_chain_sha256.as_deref().is_none_or(|v| validate_sha256(v, "EK certificate chain").is_err())
-            || entry.ek_activation_record_sha256.as_deref().is_none_or(|v| validate_sha256(v, "EK ActivateCredential record").is_err())
+            || entry
+                .ek_certificate_chain_sha256
+                .as_deref()
+                .is_none_or(|v| validate_sha256(v, "EK certificate chain").is_err())
+            || entry
+                .ek_activation_record_sha256
+                .as_deref()
+                .is_none_or(|v| validate_sha256(v, "EK ActivateCredential record").is_err())
         {
             return Err(AppError::validation("hardware-backed TPM AK enrollment requires EK certificate and ActivateCredential evidence digests"));
         }
@@ -516,29 +687,47 @@ fn validate_enrollment_entry(entry: &Tpm2AkEnrollmentEntryV1) -> Result<(), AppE
         || entry.ek_certificate_chain_sha256.is_some()
         || entry.ek_activation_record_sha256.is_some()
     {
-        return Err(AppError::validation("software/unverified TPM AK enrollment must use the explicit non-hardware method"));
+        return Err(AppError::validation(
+            "software/unverified TPM AK enrollment must use the explicit non-hardware method",
+        ));
     }
-    if entry.revoked_at_unix_ms.is_some_and(|timestamp| timestamp <= 0) {
-        return Err(AppError::validation("TPM AK revocation timestamp is invalid"));
+    if entry
+        .revoked_at_unix_ms
+        .is_some_and(|timestamp| timestamp <= 0)
+    {
+        return Err(AppError::validation(
+            "TPM AK revocation timestamp is invalid",
+        ));
     }
     Ok(())
 }
 
 fn validate_executable(path: &Path, expected_sha256: &str) -> Result<PathBuf, AppError> {
-    let metadata = fs::symlink_metadata(path)
-        .map_err(|_| AppError::denied("configured tpm2_checkquote executable cannot be inspected"))?;
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() == 0 || metadata.len() > MAX_EXECUTABLE_BYTES {
-        return Err(AppError::denied("configured tpm2_checkquote executable must be a bounded regular non-symlink file"));
+    let metadata = fs::symlink_metadata(path).map_err(|_| {
+        AppError::denied("configured tpm2_checkquote executable cannot be inspected")
+    })?;
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || metadata.len() == 0
+        || metadata.len() > MAX_EXECUTABLE_BYTES
+    {
+        return Err(AppError::denied(
+            "configured tpm2_checkquote executable must be a bounded regular non-symlink file",
+        ));
     }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        if metadata.permissions().mode() & 0o111 == 0 || metadata.permissions().mode() & 0o022 != 0 {
-            return Err(AppError::denied("pinned tpm2_checkquote must be executable and not group/world writable"));
+        if metadata.permissions().mode() & 0o111 == 0 || metadata.permissions().mode() & 0o022 != 0
+        {
+            return Err(AppError::denied(
+                "pinned tpm2_checkquote must be executable and not group/world writable",
+            ));
         }
     }
-    let canonical = fs::canonicalize(path)
-        .map_err(|_| AppError::denied("configured tpm2_checkquote executable path cannot be canonicalized"))?;
+    let canonical = fs::canonicalize(path).map_err(|_| {
+        AppError::denied("configured tpm2_checkquote executable path cannot be canonicalized")
+    })?;
     verify_file_digest(&canonical, expected_sha256)?;
     Ok(canonical)
 }
@@ -546,14 +735,23 @@ fn validate_executable(path: &Path, expected_sha256: &str) -> Result<PathBuf, Ap
 fn verify_file_digest(path: &Path, expected_sha256: &str) -> Result<(), AppError> {
     let metadata = fs::symlink_metadata(path)
         .map_err(|_| AppError::denied("pinned tpm2_checkquote executable is unavailable"))?;
-    if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() == 0 || metadata.len() > MAX_EXECUTABLE_BYTES {
-        return Err(AppError::denied("pinned tpm2_checkquote executable has an invalid file type or size"));
+    if metadata.file_type().is_symlink()
+        || !metadata.is_file()
+        || metadata.len() == 0
+        || metadata.len() > MAX_EXECUTABLE_BYTES
+    {
+        return Err(AppError::denied(
+            "pinned tpm2_checkquote executable has an invalid file type or size",
+        ));
     }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        if metadata.permissions().mode() & 0o111 == 0 || metadata.permissions().mode() & 0o022 != 0 {
-            return Err(AppError::denied("pinned tpm2_checkquote became non-executable or group/world writable"));
+        if metadata.permissions().mode() & 0o111 == 0 || metadata.permissions().mode() & 0o022 != 0
+        {
+            return Err(AppError::denied(
+                "pinned tpm2_checkquote became non-executable or group/world writable",
+            ));
         }
     }
     let mut file = File::open(path)
@@ -561,13 +759,18 @@ fn verify_file_digest(path: &Path, expected_sha256: &str) -> Result<(), AppError
     let mut digest = Sha256::new();
     let mut buffer = [0_u8; 16 * 1024];
     loop {
-        let count = file.read(&mut buffer)
-            .map_err(|_| AppError::denied("pinned tpm2_checkquote executable could not be hashed"))?;
-        if count == 0 { break; }
+        let count = file.read(&mut buffer).map_err(|_| {
+            AppError::denied("pinned tpm2_checkquote executable could not be hashed")
+        })?;
+        if count == 0 {
+            break;
+        }
         digest.update(&buffer[..count]);
     }
     if encode_hex(&digest.finalize()) != expected_sha256 {
-        return Err(AppError::denied("tpm2_checkquote executable digest differs from the pinned deployment digest"));
+        return Err(AppError::denied(
+            "tpm2_checkquote executable digest differs from the pinned deployment digest",
+        ));
     }
     Ok(())
 }
@@ -593,20 +796,28 @@ fn run_tpm2_checkquote(
 
     let mut command = Command::new(executable);
     command
-        .arg("-u").arg(public_path)
-        .arg("-m").arg(message_path)
-        .arg("-s").arg(signature_path)
-        .arg("-f").arg(pcr_path)
-        .arg("-e").arg(event_log_path)
-        .arg("-g").arg("sha256")
-        .arg("-q").arg(qualifying_data_hex)
+        .arg("-u")
+        .arg(public_path)
+        .arg("-m")
+        .arg(message_path)
+        .arg("-s")
+        .arg(signature_path)
+        .arg("-f")
+        .arg(pcr_path)
+        .arg("-e")
+        .arg(event_log_path)
+        .arg("-g")
+        .arg("sha256")
+        .arg("-q")
+        .arg(qualifying_data_hex)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .env_clear()
         .env("LC_ALL", "C");
 
-    let mut child = command.spawn()
+    let mut child = command
+        .spawn()
         .map_err(|_| AppError::denied("pinned tpm2_checkquote process could not be started"))?;
     let deadline = Instant::now() + timeout;
     let status = wait_child_bounded(&mut child, deadline)?;
@@ -619,7 +830,10 @@ fn run_tpm2_checkquote(
     Ok(())
 }
 
-fn wait_child_bounded(child: &mut Child, deadline: Instant) -> Result<std::process::ExitStatus, AppError> {
+fn wait_child_bounded(
+    child: &mut Child,
+    deadline: Instant,
+) -> Result<std::process::ExitStatus, AppError> {
     loop {
         match child.try_wait() {
             Ok(Some(status)) => return Ok(status),
@@ -627,12 +841,16 @@ fn wait_child_bounded(child: &mut Child, deadline: Instant) -> Result<std::proce
             Ok(None) => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err(AppError::denied("tpm2_checkquote exceeded its monotonic execution deadline"));
+                return Err(AppError::denied(
+                    "tpm2_checkquote exceeded its monotonic execution deadline",
+                ));
             }
             Err(_) => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err(AppError::denied("tpm2_checkquote process status could not be obtained"));
+                return Err(AppError::denied(
+                    "tpm2_checkquote process status could not be obtained",
+                ));
             }
         }
     }
@@ -643,7 +861,8 @@ struct PrivateTempDir(PathBuf);
 impl PrivateTempDir {
     fn new() -> Result<Self, AppError> {
         for _ in 0..4 {
-            let path = std::env::temp_dir().join(format!("kelson-kf22-tpm2-{}", Uuid::new_v4().simple()));
+            let path =
+                std::env::temp_dir().join(format!("kelson-kf22-tpm2-{}", Uuid::new_v4().simple()));
             match fs::create_dir(&path) {
                 Ok(()) => {
                     #[cfg(unix)]
@@ -657,20 +876,32 @@ impl PrivateTempDir {
                     return Ok(Self(path));
                 }
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
-                Err(_) => return Err(AppError::denied("TPM verification temporary directory could not be created")),
+                Err(_) => {
+                    return Err(AppError::denied(
+                        "TPM verification temporary directory could not be created",
+                    ))
+                }
             }
         }
-        Err(AppError::denied("TPM verification could not allocate a unique temporary directory"))
+        Err(AppError::denied(
+            "TPM verification could not allocate a unique temporary directory",
+        ))
     }
 
     fn write_new(&self, name: &str, bytes: &[u8]) -> Result<PathBuf, AppError> {
         let path = self.0.join(name);
-        let mut file = OpenOptions::new().write(true).create_new(true).open(&path)
-            .map_err(|_| AppError::denied("TPM verification input file could not be created safely"))?;
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+            .map_err(|_| {
+                AppError::denied("TPM verification input file could not be created safely")
+            })?;
         file.write_all(bytes)
             .map_err(|_| AppError::denied("TPM verification input file could not be written"))?;
-        file.sync_all()
-            .map_err(|_| AppError::denied("TPM verification input file could not be synchronized"))?;
+        file.sync_all().map_err(|_| {
+            AppError::denied("TPM verification input file could not be synchronized")
+        })?;
         Ok(path)
     }
 }
@@ -682,10 +913,14 @@ impl Drop for PrivateTempDir {
 }
 
 fn validate_ak_pem(bytes: &[u8]) -> Result<(), AppError> {
-    if bytes.is_empty() || bytes.len() > KF22_TPM2_MAX_AK_PEM_BYTES
-        || !bytes.is_ascii() || bytes.contains(&b'\r')
+    if bytes.is_empty()
+        || bytes.len() > KF22_TPM2_MAX_AK_PEM_BYTES
+        || !bytes.is_ascii()
+        || bytes.contains(&b'\r')
     {
-        return Err(AppError::validation("TPM AK public PEM is empty, oversized or non-canonical"));
+        return Err(AppError::validation(
+            "TPM AK public PEM is empty, oversized or non-canonical",
+        ));
     }
     let text = std::str::from_utf8(bytes)
         .map_err(|_| AppError::validation("TPM AK public PEM is not UTF-8"))?;
@@ -694,11 +929,23 @@ fn validate_ak_pem(bytes: &[u8]) -> Result<(), AppError> {
         || text.matches("-----BEGIN PUBLIC KEY-----").count() != 1
         || text.matches("-----END PUBLIC KEY-----").count() != 1
     {
-        return Err(AppError::validation("TPM AK public PEM must use one canonical PUBLIC KEY block"));
+        return Err(AppError::validation(
+            "TPM AK public PEM must use one canonical PUBLIC KEY block",
+        ));
     }
-    for line in text.lines().skip(1).take_while(|line| *line != "-----END PUBLIC KEY-----") {
-        if line.is_empty() || !line.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"+/=".contains(&byte)) {
-            return Err(AppError::validation("TPM AK public PEM contains invalid base64 text"));
+    for line in text
+        .lines()
+        .skip(1)
+        .take_while(|line| *line != "-----END PUBLIC KEY-----")
+    {
+        if line.is_empty()
+            || !line
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b"+/=".contains(&byte))
+        {
+            return Err(AppError::validation(
+                "TPM AK public PEM contains invalid base64 text",
+            ));
         }
     }
     Ok(())
@@ -706,24 +953,36 @@ fn validate_ak_pem(bytes: &[u8]) -> Result<(), AppError> {
 
 fn validate_hex_len(value: &str, bytes: usize, name: &str) -> Result<(), AppError> {
     if value.len() != bytes.saturating_mul(2)
-        || !value.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        || !value
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
     {
-        return Err(AppError::validation(format!("{name} must be exactly {bytes} bytes of lowercase hex")));
+        return Err(AppError::validation(format!(
+            "{name} must be exactly {bytes} bytes of lowercase hex"
+        )));
     }
     Ok(())
 }
 
 fn decode_hex_bounded(value: &str, max_bytes: usize, name: &str) -> Result<Vec<u8>, AppError> {
-    if value.is_empty() || value.len() % 2 != 0 || value.len() / 2 > max_bytes
-        || !value.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    if value.is_empty()
+        || value.len() % 2 != 0
+        || value.len() / 2 > max_bytes
+        || !value
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
     {
-        return Err(AppError::validation(format!("{name} is not bounded lowercase hexadecimal")));
+        return Err(AppError::validation(format!(
+            "{name} is not bounded lowercase hexadecimal"
+        )));
     }
     let mut output = Vec::with_capacity(value.len() / 2);
     for pair in value.as_bytes().chunks_exact(2) {
         let high = (pair[0] as char).to_digit(16).unwrap_or(255);
         let low = (pair[1] as char).to_digit(16).unwrap_or(255);
-        if high > 15 || low > 15 { return Err(AppError::validation(format!("{name} contains invalid hex"))); }
+        if high > 15 || low > 15 {
+            return Err(AppError::validation(format!("{name} contains invalid hex")));
+        }
         output.push(((high << 4) | low) as u8);
     }
     Ok(output)
@@ -732,12 +991,18 @@ fn decode_hex_bounded(value: &str, max_bytes: usize, name: &str) -> Result<Vec<u
 fn decode_base64_bounded(value: &str, max_bytes: usize, name: &str) -> Result<Vec<u8>, AppError> {
     let max_encoded = max_bytes.saturating_mul(4).saturating_add(2) / 3 + 4;
     if value.is_empty() || value.len() > max_encoded || !value.is_ascii() {
-        return Err(AppError::validation(format!("{name} is empty, non-ASCII or exceeds its encoded size bound")));
+        return Err(AppError::validation(format!(
+            "{name} is empty, non-ASCII or exceeds its encoded size bound"
+        )));
     }
-    let decoded = BASE64_STANDARD.decode(value)
+    let decoded = BASE64_STANDARD
+        .decode(value)
         .map_err(|_| AppError::validation(format!("{name} is not valid standard base64")))?;
-    if decoded.is_empty() || decoded.len() > max_bytes || BASE64_STANDARD.encode(&decoded) != value {
-        return Err(AppError::validation(format!("{name} is not canonical base64 or exceeds its decoded size bound")));
+    if decoded.is_empty() || decoded.len() > max_bytes || BASE64_STANDARD.encode(&decoded) != value
+    {
+        return Err(AppError::validation(format!(
+            "{name} is not canonical base64 or exceeds its decoded size bound"
+        )));
     }
     Ok(decoded)
 }
@@ -753,8 +1018,14 @@ fn encode_hex(bytes: &[u8]) -> String {
 }
 
 fn validate_sha256(value: &str, name: &str) -> Result<(), AppError> {
-    if value.len() != 64 || !value.bytes().all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()) {
-        return Err(AppError::validation(format!("{name} digest must be 32 bytes of lowercase SHA-256 hex")));
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    {
+        return Err(AppError::validation(format!(
+            "{name} digest must be 32 bytes of lowercase SHA-256 hex"
+        )));
     }
     Ok(())
 }
@@ -785,7 +1056,8 @@ mod tests {
             &0x000bu16.to_le_bytes(),
             &32u16.to_le_bytes(),
             &[0],
-        ].concat();
+        ]
+        .concat();
         let mut log = Vec::new();
         log.extend_from_slice(&0u32.to_le_bytes());
         log.extend_from_slice(&3u32.to_le_bytes());
@@ -806,22 +1078,30 @@ mod tests {
         let ak_digest = sha256_hex(AK_PEM.as_bytes());
         let entry = if hardware_backed {
             Tpm2AkEnrollmentEntryV1 {
-                ak_public_pem_sha256: ak_digest.clone(), hardware_backed: true,
+                ak_public_pem_sha256: ak_digest.clone(),
+                hardware_backed: true,
                 enrollment_method: "ek-certificate-and-activate-credential".to_owned(),
                 ek_certificate_chain_sha256: Some("1".repeat(64)),
-                ek_activation_record_sha256: Some("2".repeat(64)), revoked_at_unix_ms: None,
+                ek_activation_record_sha256: Some("2".repeat(64)),
+                revoked_at_unix_ms: None,
             }
         } else {
             Tpm2AkEnrollmentEntryV1 {
-                ak_public_pem_sha256: ak_digest.clone(), hardware_backed: false,
+                ak_public_pem_sha256: ak_digest.clone(),
+                hardware_backed: false,
                 enrollment_method: "operator-pinned-software-or-unverified".to_owned(),
-                ek_certificate_chain_sha256: None, ek_activation_record_sha256: None, revoked_at_unix_ms: None,
+                ek_certificate_chain_sha256: None,
+                ek_activation_record_sha256: None,
+                revoked_at_unix_ms: None,
             }
         };
         let manifest = Tpm2AkEnrollmentManifestV1 {
-            schema: KF22_TPM2_ENROLLMENT_SCHEMA.to_owned(), issuer: KF22_TPM2_ISSUER.to_owned(),
-            epoch: 4, issued_at_unix_ms: 1_800_000_000_000 - 1_000,
-            expires_at_unix_ms: 1_800_000_000_000 + 60_000, entries: vec![entry],
+            schema: KF22_TPM2_ENROLLMENT_SCHEMA.to_owned(),
+            issuer: KF22_TPM2_ISSUER.to_owned(),
+            epoch: 4,
+            issued_at_unix_ms: 1_800_000_000_000 - 1_000,
+            expires_at_unix_ms: 1_800_000_000_000 + 60_000,
+            entries: vec![entry],
         };
         let bytes = serde_json::to_vec(&manifest).unwrap();
         let envelope = key.sign("enrollment-test", &bytes).to_json_pretty();
@@ -830,8 +1110,10 @@ mod tests {
 
     fn pcr_manifest(key: &SigningKey, pcr_digest: String) -> (Vec<u8>, String) {
         let manifest = Tpm2PcrReferenceManifestV1 {
-            schema: KF22_TPM2_PCR_REFERENCE_SCHEMA.to_owned(), issuer: KF22_TPM2_ISSUER.to_owned(),
-            epoch: 6, issued_at_unix_ms: 1_800_000_000_000 - 1_000,
+            schema: KF22_TPM2_PCR_REFERENCE_SCHEMA.to_owned(),
+            issuer: KF22_TPM2_ISSUER.to_owned(),
+            epoch: 6,
+            issued_at_unix_ms: 1_800_000_000_000 - 1_000,
             expires_at_unix_ms: 1_800_000_000_000 + 60_000,
             allowed_pcr_snapshot_sha256: vec![pcr_digest],
         };
@@ -853,9 +1135,12 @@ mod tests {
 
     fn config(path: PathBuf, binary_sha: String) -> Tpm2ToolsEvidenceVerifierConfig {
         Tpm2ToolsEvidenceVerifierConfig {
-            checkquote_binary: path, checkquote_binary_sha256: binary_sha,
-            issuer: KF22_TPM2_ISSUER.to_owned(), verifier_version: "5.7.0-test".to_owned(),
-            evidence_ttl_ms: 30_000, minimum_enrollment_manifest_epoch: 3,
+            checkquote_binary: path,
+            checkquote_binary_sha256: binary_sha,
+            issuer: KF22_TPM2_ISSUER.to_owned(),
+            verifier_version: "5.7.0-test".to_owned(),
+            evidence_ttl_ms: 30_000,
+            minimum_enrollment_manifest_epoch: 3,
             minimum_pcr_manifest_epoch: 5,
         }
     }
@@ -865,37 +1150,105 @@ mod tests {
         let key = SigningKey::from_seed(&[21; 32]).unwrap();
         let pcr_key = SigningKey::from_seed(&[24; 32]).unwrap();
         let enrollment_root = test_trust_root(&key, KF22_TPM2_ENROLLMENT_ROLE, "enrollment-test");
-        let pcr_root = test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
+        let pcr_root =
+            test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
         let (bytes, signature, _) = manifest(&key, true);
         let (exe, digest) = temp_executable("#!/bin/sh\nexit 0\n");
         let pcr_digest = sha256_hex(b"pcr-snapshot");
         let (pcr_bytes, pcr_signature) = pcr_manifest(&pcr_key, pcr_digest.clone());
-        let accepted = Tpm2ToolsEvidenceVerifier::new(config(exe.clone(), digest.clone()), &bytes, &signature, &enrollment_root, &pcr_bytes, &pcr_signature, &pcr_root);
-        assert!(accepted.is_ok(), "a complete signed EK/ActivateCredential enrollment may establish hardware provenance");
-        assert!(Tpm2ToolsEvidenceVerifier::new(config(exe.clone(), digest.clone()), &bytes, &signature, &enrollment_root, &pcr_bytes, &pcr_signature, &enrollment_root).is_err(), "AK and PCR policy roots must not be the same root document");
-        let duplicate_key_root = test_trust_root(&key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
+        let accepted = Tpm2ToolsEvidenceVerifier::new(
+            config(exe.clone(), digest.clone()),
+            &bytes,
+            &signature,
+            &enrollment_root,
+            &pcr_bytes,
+            &pcr_signature,
+            &pcr_root,
+        );
+        assert!(
+            accepted.is_ok(),
+            "a complete signed EK/ActivateCredential enrollment may establish hardware provenance"
+        );
+        assert!(
+            Tpm2ToolsEvidenceVerifier::new(
+                config(exe.clone(), digest.clone()),
+                &bytes,
+                &signature,
+                &enrollment_root,
+                &pcr_bytes,
+                &pcr_signature,
+                &enrollment_root
+            )
+            .is_err(),
+            "AK and PCR policy roots must not be the same root document"
+        );
+        let duplicate_key_root =
+            test_trust_root(&key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
         let duplicate_key_signature = pcr_manifest(&key, pcr_digest.clone()).1;
-        assert!(Tpm2ToolsEvidenceVerifier::new(config(exe.clone(), digest.clone()), &bytes, &signature, &enrollment_root, &pcr_bytes, &duplicate_key_signature, &duplicate_key_root).is_err(), "separate key IDs must not disguise a reused public key");
+        assert!(
+            Tpm2ToolsEvidenceVerifier::new(
+                config(exe.clone(), digest.clone()),
+                &bytes,
+                &signature,
+                &enrollment_root,
+                &pcr_bytes,
+                &duplicate_key_signature,
+                &duplicate_key_root
+            )
+            .is_err(),
+            "separate key IDs must not disguise a reused public key"
+        );
 
         let bad_root = test_trust_root(&key, "host-identity", "enrollment-test");
-        assert!(Tpm2ToolsEvidenceVerifier::new(config(exe.clone(), digest.clone()), &bytes, &signature, &bad_root, &pcr_bytes, &pcr_signature, &pcr_root).is_err());
+        assert!(Tpm2ToolsEvidenceVerifier::new(
+            config(exe.clone(), digest.clone()),
+            &bytes,
+            &signature,
+            &bad_root,
+            &pcr_bytes,
+            &pcr_signature,
+            &pcr_root
+        )
+        .is_err());
 
         let software = manifest(&key, false);
         let (software_exe, software_digest) = temp_executable("#!/bin/sh\nexit 0\n");
-        let software_verifier = Tpm2ToolsEvidenceVerifier::new(config(software_exe, software_digest), &software.0, &software.1, &enrollment_root, &pcr_bytes, &pcr_signature, &pcr_root).unwrap();
+        let software_verifier = Tpm2ToolsEvidenceVerifier::new(
+            config(software_exe, software_digest),
+            &software.0,
+            &software.1,
+            &enrollment_root,
+            &pcr_bytes,
+            &pcr_signature,
+            &pcr_root,
+        )
+        .unwrap();
         assert_eq!(software_verifier.enrollment_manifest_epoch(), 4);
 
-        let mut invalid_manifest: Tpm2AkEnrollmentManifestV1 = serde_json::from_slice(&bytes).unwrap();
+        let mut invalid_manifest: Tpm2AkEnrollmentManifestV1 =
+            serde_json::from_slice(&bytes).unwrap();
         invalid_manifest.entries[0].ek_activation_record_sha256 = None;
         let invalid_bytes = serde_json::to_vec(&invalid_manifest).unwrap();
         let invalid_signature = key.sign("enrollment-test", &invalid_bytes).to_json_pretty();
-        assert!(Tpm2ToolsEvidenceVerifier::new(config(exe, digest), &invalid_bytes, &invalid_signature, &enrollment_root, &pcr_bytes, &pcr_signature, &pcr_root).is_err());
+        assert!(Tpm2ToolsEvidenceVerifier::new(
+            config(exe, digest),
+            &invalid_bytes,
+            &invalid_signature,
+            &enrollment_root,
+            &pcr_bytes,
+            &pcr_signature,
+            &pcr_root
+        )
+        .is_err());
     }
 
     #[test]
     fn event_log_base64_is_canonical_and_bounded() {
         let encoded = BASE64_STANDARD.encode(b"TCG event log fixture");
-        assert_eq!(decode_base64_bounded(&encoded, 128, "event log").unwrap(), b"TCG event log fixture");
+        assert_eq!(
+            decode_base64_bounded(&encoded, 128, "event log").unwrap(),
+            b"TCG event log fixture"
+        );
         assert!(decode_base64_bounded(&format!("{}\n", encoded), 128, "event log").is_err());
         assert!(decode_base64_bounded(&encoded, 4, "event log").is_err());
         assert!(decode_base64_bounded("", 128, "event log").is_err());
@@ -904,22 +1257,42 @@ mod tests {
     #[test]
     fn qualifying_data_binds_nonce_node_identity_epoch_and_serving_key() {
         let request = RuntimeNativeHostEvidenceRequest {
-            authority_key: "authority-22".to_owned(), node_id: "node-22".to_owned(), identity_epoch: 9,
-            challenge_nonce: "ab".repeat(16), serving_key_id: "serving-key".to_owned(),
-            serving_public_key_sha256: "cd".repeat(32), expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
-            expected_host_identity_sha256: "ef".repeat(32), now_unix_ms: 1_800_000_000_000,
+            authority_key: "authority-22".to_owned(),
+            node_id: "node-22".to_owned(),
+            identity_epoch: 9,
+            challenge_nonce: "ab".repeat(16),
+            serving_key_id: "serving-key".to_owned(),
+            serving_public_key_sha256: "cd".repeat(32),
+            expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
+            expected_host_identity_sha256: "ef".repeat(32),
+            now_unix_ms: 1_800_000_000_000,
             deadline_unix_ms: 1_800_000_000_500,
         };
         let first = tpm2_qualifying_data(&request, &"12".repeat(16), 1_800_000_000_000).unwrap();
-        assert_eq!(first, "a78d5b82058706f85ae630467c101cc6215ad5a80779733aa26ae08508b7ae43");
-        let mut changed = request.clone(); changed.node_id.push('x');
+        assert_eq!(
+            first,
+            "a78d5b82058706f85ae630467c101cc6215ad5a80779733aa26ae08508b7ae43"
+        );
+        let mut changed = request.clone();
+        changed.node_id.push('x');
         let second = tpm2_qualifying_data(&changed, &"12".repeat(16), 1_800_000_000_000).unwrap();
         assert_ne!(first, second, "node identity must be quote-bound");
-        let mut changed_nonce = request.clone(); changed_nonce.challenge_nonce = "bc".repeat(16);
-        assert_ne!(first, tpm2_qualifying_data(&changed_nonce, &"12".repeat(16), 1_800_000_000_000).unwrap());
-        let mut changed_key = request.clone(); changed_key.serving_key_id.push('x');
-        assert_ne!(first, tpm2_qualifying_data(&changed_key, &"12".repeat(16), 1_800_000_000_000).unwrap());
-        assert_ne!(first, tpm2_qualifying_data(&request, &"13".repeat(16), 1_800_000_000_000).unwrap());
+        let mut changed_nonce = request.clone();
+        changed_nonce.challenge_nonce = "bc".repeat(16);
+        assert_ne!(
+            first,
+            tpm2_qualifying_data(&changed_nonce, &"12".repeat(16), 1_800_000_000_000).unwrap()
+        );
+        let mut changed_key = request.clone();
+        changed_key.serving_key_id.push('x');
+        assert_ne!(
+            first,
+            tpm2_qualifying_data(&changed_key, &"12".repeat(16), 1_800_000_000_000).unwrap()
+        );
+        assert_ne!(
+            first,
+            tpm2_qualifying_data(&request, &"13".repeat(16), 1_800_000_000_000).unwrap()
+        );
     }
 
     #[tokio::test]
@@ -929,43 +1302,81 @@ mod tests {
         let key = SigningKey::from_seed(&[23; 32]).unwrap();
         let pcr_key = SigningKey::from_seed(&[25; 32]).unwrap();
         let enrollment_root = test_trust_root(&key, KF22_TPM2_ENROLLMENT_ROLE, "enrollment-test");
-        let pcr_root = test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
+        let pcr_root =
+            test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
         let (manifest_bytes, signature, ak_digest) = manifest(&key, false);
         let pcr_bytes = b"serialized-pcr-snapshot";
         let pcr_digest = sha256_hex(pcr_bytes);
         let (pcr_manifest_bytes, pcr_manifest_signature) = pcr_manifest(&pcr_key, pcr_digest);
         let (exe, exe_digest) = temp_executable("#!/bin/sh\nexit 0\n");
         let verifier = Tpm2ToolsEvidenceVerifier::new(
-            config(exe, exe_digest), &manifest_bytes, &signature, &enrollment_root,
-            &pcr_manifest_bytes, &pcr_manifest_signature, &pcr_root,
-        ).unwrap();
+            config(exe, exe_digest),
+            &manifest_bytes,
+            &signature,
+            &enrollment_root,
+            &pcr_manifest_bytes,
+            &pcr_manifest_signature,
+            &pcr_root,
+        )
+        .unwrap();
         let now = 1_800_000_000_000_i64;
         let mut request = RuntimeNativeHostEvidenceRequest {
-            authority_key: "authority-22".to_owned(), node_id: "node-22".to_owned(), identity_epoch: 9,
-            challenge_nonce: "ab".repeat(16), serving_key_id: "serving-key".to_owned(),
-            serving_public_key_sha256: "cd".repeat(32), expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
+            authority_key: "authority-22".to_owned(),
+            node_id: "node-22".to_owned(),
+            identity_epoch: 9,
+            challenge_nonce: "ab".repeat(16),
+            serving_key_id: "serving-key".to_owned(),
+            serving_public_key_sha256: "cd".repeat(32),
+            expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
             expected_host_identity_sha256: host_identity_digest(KF22_TPM2_ISSUER, &ak_digest),
-            now_unix_ms: now, deadline_unix_ms: now + 4_000,
+            now_unix_ms: now,
+            deadline_unix_ms: now + 4_000,
         };
         let quote = Tpm2QuoteEvidenceV2 {
-            schema: KF22_TPM2_EVIDENCE_SCHEMA.to_owned(), ak_public_pem: AK_PEM.to_owned(),
-            boot_session_id_hex: "12".repeat(16), quote_message_hex: "01".repeat(64),
-            quote_signature_hex: "02".repeat(64), pcr_snapshot_hex: encode_hex(pcr_bytes),
+            schema: KF22_TPM2_EVIDENCE_SCHEMA.to_owned(),
+            ak_public_pem: AK_PEM.to_owned(),
+            boot_session_id_hex: "12".repeat(16),
+            quote_message_hex: "01".repeat(64),
+            quote_signature_hex: "02".repeat(64),
+            pcr_snapshot_hex: encode_hex(pcr_bytes),
             event_log_base64: BASE64_STANDARD.encode(minimal_event_log()),
             issued_at_unix_ms: now - 10,
         };
         let proof_bytes = quote.canonical_bytes().unwrap();
-        let claims = verifier.verify(RuntimeNativeHostEvidence { bytes: proof_bytes }, request.clone()).await.unwrap();
+        let claims = verifier
+            .verify(
+                RuntimeNativeHostEvidence { bytes: proof_bytes },
+                request.clone(),
+            )
+            .await
+            .unwrap();
         assert_eq!(claims.provider_id, KF22_TPM2_PROVIDER_ID);
         assert_eq!(claims.evidence_format, KF22_TPM2_EVIDENCE_FORMAT);
-        assert_ne!(claims.runtime_measurement_sha256, sha256_hex(pcr_bytes), "KF22.11 measurement digest commits to both event log and PCR snapshot");
-        assert!(claims.verifier_id.ends_with(&verifier.config.checkquote_binary_sha256));
+        assert_ne!(
+            claims.runtime_measurement_sha256,
+            sha256_hex(pcr_bytes),
+            "KF22.11 measurement digest commits to both event log and PCR snapshot"
+        );
+        assert!(claims
+            .verifier_id
+            .ends_with(&verifier.config.checkquote_binary_sha256));
         assert!(claims.verifier_version.contains("+a4-p6-e2"));
-        assert!(!claims.hardware_backed, "a software/unknown enrollment must never be represented as hardware-backed");
+        assert!(
+            !claims.hardware_backed,
+            "a software/unknown enrollment must never be represented as hardware-backed"
+        );
 
         request.expected_host_identity_sha256 = "ff".repeat(32);
         let wrong_identity = quote.canonical_bytes().unwrap();
-        assert!(verifier.verify(RuntimeNativeHostEvidence { bytes: wrong_identity }, request).await.is_err());
+        assert!(verifier
+            .verify(
+                RuntimeNativeHostEvidence {
+                    bytes: wrong_identity
+                },
+                request
+            )
+            .await
+            .is_err());
     }
 
     #[tokio::test]
@@ -973,32 +1384,58 @@ mod tests {
         let key = SigningKey::from_seed(&[27; 32]).unwrap();
         let pcr_key = SigningKey::from_seed(&[28; 32]).unwrap();
         let enrollment_root = test_trust_root(&key, KF22_TPM2_ENROLLMENT_ROLE, "enrollment-test");
-        let pcr_root = test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
+        let pcr_root =
+            test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
         let (manifest_bytes, signature, _) = manifest(&key, false);
         let pcr_bytes = b"serialized-pcr-snapshot";
-        let (pcr_manifest_bytes, pcr_manifest_signature) = pcr_manifest(&pcr_key, sha256_hex(pcr_bytes));
+        let (pcr_manifest_bytes, pcr_manifest_signature) =
+            pcr_manifest(&pcr_key, sha256_hex(pcr_bytes));
         let (exe, exe_digest) = temp_executable("#!/bin/sh\nexit 0\n");
         let verifier = Tpm2ToolsEvidenceVerifier::new(
-            config(exe.clone(), exe_digest), &manifest_bytes, &signature, &enrollment_root,
-            &pcr_manifest_bytes, &pcr_manifest_signature, &pcr_root,
-        ).unwrap();
+            config(exe.clone(), exe_digest),
+            &manifest_bytes,
+            &signature,
+            &enrollment_root,
+            &pcr_manifest_bytes,
+            &pcr_manifest_signature,
+            &pcr_root,
+        )
+        .unwrap();
         verifier.verification_slots.close();
         let quote = Tpm2QuoteEvidenceV2 {
-            schema: KF22_TPM2_EVIDENCE_SCHEMA.to_owned(), ak_public_pem: AK_PEM.to_owned(),
-            boot_session_id_hex: "12".repeat(16), quote_message_hex: "01".repeat(64),
-            quote_signature_hex: "02".repeat(64), pcr_snapshot_hex: encode_hex(pcr_bytes),
+            schema: KF22_TPM2_EVIDENCE_SCHEMA.to_owned(),
+            ak_public_pem: AK_PEM.to_owned(),
+            boot_session_id_hex: "12".repeat(16),
+            quote_message_hex: "01".repeat(64),
+            quote_signature_hex: "02".repeat(64),
+            pcr_snapshot_hex: encode_hex(pcr_bytes),
             event_log_base64: BASE64_STANDARD.encode(minimal_event_log()),
             issued_at_unix_ms: 1_800_000_000_000,
         };
         let request = RuntimeNativeHostEvidenceRequest {
-            authority_key: "authority-22".to_owned(), node_id: "node-22".to_owned(), identity_epoch: 9,
-            challenge_nonce: "ab".repeat(16), serving_key_id: "serving-key".to_owned(),
-            serving_public_key_sha256: "cd".repeat(32), expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
-            expected_host_identity_sha256: "ef".repeat(32), now_unix_ms: 1_800_000_000_000,
+            authority_key: "authority-22".to_owned(),
+            node_id: "node-22".to_owned(),
+            identity_epoch: 9,
+            challenge_nonce: "ab".repeat(16),
+            serving_key_id: "serving-key".to_owned(),
+            serving_public_key_sha256: "cd".repeat(32),
+            expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
+            expected_host_identity_sha256: "ef".repeat(32),
+            now_unix_ms: 1_800_000_000_000,
             deadline_unix_ms: 1_800_000_004_000,
         };
-        let result = verifier.verify(RuntimeNativeHostEvidence { bytes: quote.canonical_bytes().unwrap() }, request).await;
-        assert!(result.is_err(), "a closed/exhausted local semaphore must fail fast before spawning a child");
+        let result = verifier
+            .verify(
+                RuntimeNativeHostEvidence {
+                    bytes: quote.canonical_bytes().unwrap(),
+                },
+                request,
+            )
+            .await;
+        assert!(
+            result.is_err(),
+            "a closed/exhausted local semaphore must fail fast before spawning a child"
+        );
         let _ = fs::remove_dir_all(exe.parent().unwrap());
     }
 
@@ -1007,36 +1444,60 @@ mod tests {
         let key = SigningKey::from_seed(&[22; 32]).unwrap();
         let pcr_key = SigningKey::from_seed(&[26; 32]).unwrap();
         let enrollment_root = test_trust_root(&key, KF22_TPM2_ENROLLMENT_ROLE, "enrollment-test");
-        let pcr_root = test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
+        let pcr_root =
+            test_trust_root(&pcr_key, KF22_TPM2_PCR_REFERENCE_ROLE, "pcr-reference-test");
         let (bytes, signature, ak_digest) = manifest(&key, false);
         let (exe, digest) = temp_executable("#!/bin/sh\nexit 0\n");
         let pcr_bytes = b"serialized-pcr-snapshot";
-        let (pcr_manifest_bytes, pcr_manifest_signature) = pcr_manifest(&pcr_key, sha256_hex(pcr_bytes));
+        let (pcr_manifest_bytes, pcr_manifest_signature) =
+            pcr_manifest(&pcr_key, sha256_hex(pcr_bytes));
         let verifier = Tpm2ToolsEvidenceVerifier::new(
-            config(exe.clone(), digest), &bytes, &signature, &enrollment_root,
-            &pcr_manifest_bytes, &pcr_manifest_signature, &pcr_root,
-        ).unwrap();
+            config(exe.clone(), digest),
+            &bytes,
+            &signature,
+            &enrollment_root,
+            &pcr_manifest_bytes,
+            &pcr_manifest_signature,
+            &pcr_root,
+        )
+        .unwrap();
         fs::write(&exe, "#!/bin/sh\nexit 1\n").unwrap();
 
         let now = 1_800_000_000_000_i64;
         let request = RuntimeNativeHostEvidenceRequest {
-            authority_key: "authority-22".to_owned(), node_id: "node-22".to_owned(), identity_epoch: 9,
-            challenge_nonce: "ab".repeat(16), serving_key_id: "serving-key".to_owned(),
-            serving_public_key_sha256: "cd".repeat(32), expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
+            authority_key: "authority-22".to_owned(),
+            node_id: "node-22".to_owned(),
+            identity_epoch: 9,
+            challenge_nonce: "ab".repeat(16),
+            serving_key_id: "serving-key".to_owned(),
+            serving_public_key_sha256: "cd".repeat(32),
+            expected_host_identity_issuer: KF22_TPM2_ISSUER.to_owned(),
             expected_host_identity_sha256: host_identity_digest(KF22_TPM2_ISSUER, &ak_digest),
-            now_unix_ms: now, deadline_unix_ms: now + 4_000,
+            now_unix_ms: now,
+            deadline_unix_ms: now + 4_000,
         };
         let quote = Tpm2QuoteEvidenceV2 {
-            schema: KF22_TPM2_EVIDENCE_SCHEMA.to_owned(), ak_public_pem: AK_PEM.to_owned(),
-            boot_session_id_hex: "12".repeat(16), quote_message_hex: "01".repeat(64),
-            quote_signature_hex: "02".repeat(64), pcr_snapshot_hex: encode_hex(pcr_bytes),
+            schema: KF22_TPM2_EVIDENCE_SCHEMA.to_owned(),
+            ak_public_pem: AK_PEM.to_owned(),
+            boot_session_id_hex: "12".repeat(16),
+            quote_message_hex: "01".repeat(64),
+            quote_signature_hex: "02".repeat(64),
+            pcr_snapshot_hex: encode_hex(pcr_bytes),
             event_log_base64: BASE64_STANDARD.encode(minimal_event_log()),
             issued_at_unix_ms: now - 10,
         };
-        let result = verifier.verify(
-            RuntimeNativeHostEvidence { bytes: quote.canonical_bytes().unwrap() }, request,
-        ).await;
-        assert!(result.is_err(), "a verifier binary modified after pinning must be rejected before execution");
+        let result = verifier
+            .verify(
+                RuntimeNativeHostEvidence {
+                    bytes: quote.canonical_bytes().unwrap(),
+                },
+                request,
+            )
+            .await;
+        assert!(
+            result.is_err(),
+            "a verifier binary modified after pinning must be rejected before execution"
+        );
         let _ = fs::remove_dir_all(exe.parent().unwrap());
     }
 }

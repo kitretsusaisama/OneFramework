@@ -47,7 +47,8 @@ impl IncrementalMaterializer {
 
         match event.op {
             CdcOperation::Insert | CdcOperation::Update => {
-                self.materialized_view.insert(event.primary_key, event.payload);
+                self.materialized_view
+                    .insert(event.primary_key, event.payload);
             }
             CdcOperation::Delete => {
                 self.materialized_view.remove(&event.primary_key);

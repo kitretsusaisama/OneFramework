@@ -32,7 +32,10 @@ fn a_forged_header_alone_yields_no_tenant() {
 
     let err = confirm(selection_hint(&forged), None)
         .expect_err("a header with no credential behind it is not an identity");
-    assert!(matches!(err.category, ErrorCategory::Authentication), "{err}");
+    assert!(
+        matches!(err.category, ErrorCategory::Authentication),
+        "{err}"
+    );
     let text = err.to_string();
     assert!(
         text.contains("verified credential"),
@@ -47,7 +50,10 @@ fn a_hint_outside_the_credential_is_refused_and_the_credential_wins_nowhere_by_d
 
     let err = confirm(selection_hint(&mismatched), Some(verified))
         .expect_err("selecting a tenant the principal does not belong to is forbidden");
-    assert!(matches!(err.category, ErrorCategory::Authorization), "{err}");
+    assert!(
+        matches!(err.category, ErrorCategory::Authorization),
+        "{err}"
+    );
     // The caller's own claim must not be echoed into the error: it is copied into
     // logs, traces and audit rows that outlive the request.
     assert!(
@@ -73,12 +79,7 @@ fn a_hint_the_credential_already_grants_is_accepted_unchanged() {
 #[test]
 fn confirm_never_invents_a_tenant() {
     let (verified, other) = pair();
-    for hint in [
-        None,
-        Some(verified),
-        Some(other),
-        Some(TenantId::new()),
-    ] {
+    for hint in [None, Some(verified), Some(other), Some(TenantId::new())] {
         match confirm(hint, Some(verified)) {
             Ok(resolved) => assert_eq!(resolved, verified, "verified is the only answer"),
             Err(err) => assert!(

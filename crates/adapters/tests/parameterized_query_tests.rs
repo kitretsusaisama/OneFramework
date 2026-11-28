@@ -1,6 +1,4 @@
-use adapters::database::{
-    DialectId, Model, OrderDirection, ParameterizedQueryBuilder, SqlParam,
-};
+use adapters::database::{DialectId, Model, OrderDirection, ParameterizedQueryBuilder, SqlParam};
 
 #[allow(dead_code)]
 struct UserEntity {

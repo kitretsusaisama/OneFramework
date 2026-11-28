@@ -4,17 +4,19 @@
 //! It uses a software TPM only to qualify cryptographic plumbing; hardware-backed
 //! identity remains false and cannot satisfy a hardware-required production policy.
 
+use base64::Engine as _;
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
-use base64::Engine as _;
 
-use keel_contracts::{RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest, RuntimeNativeHostEvidenceVerifier};
-use keel_integrity::signature::SigningKey;
+use keel_contracts::{
+    RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest, RuntimeNativeHostEvidenceVerifier,
+};
 use keel_integrity::signature::sha256_hex;
+use keel_integrity::signature::SigningKey;
 use keel_runtime_control::{
     Tpm2AkEnrollmentEntryV1, Tpm2AkEnrollmentManifestV1, Tpm2PcrReferenceManifestV1,
     Tpm2QuoteEvidenceV2, Tpm2ToolsEvidenceVerifier, Tpm2ToolsEvidenceVerifierConfig,
-    KF22_TPM2_EVIDENCE_SCHEMA, KF22_TPM2_ENROLLMENT_SCHEMA, KF22_TPM2_ISSUER,
+    KF22_TPM2_ENROLLMENT_SCHEMA, KF22_TPM2_EVIDENCE_SCHEMA, KF22_TPM2_ISSUER,
     KF22_TPM2_PCR_REFERENCE_SCHEMA,
 };
 
@@ -56,7 +58,10 @@ async fn tpm2_quote_and_eventlog_are_bound_to_nonce_ak_identity_and_reference_pc
     let pcr_snapshot = fs::read(required_env("KF22_TPM2_PCR_SNAPSHOT_PATH")).unwrap();
     let boot_session_id_hex = required_env("KF22_TPM2_BOOT_SESSION_ID");
     let issued_at_unix_ms: i64 = required_env("KF22_TPM2_ISSUED_AT_UNIX_MS").parse().unwrap();
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
 
     let enrollment_key = SigningKey::from_seed(&[0x4b; 32]).unwrap();
     let pcr_reference_key = SigningKey::from_seed(&[0x5c; 32]).unwrap();
@@ -76,7 +81,9 @@ async fn tpm2_quote_and_eventlog_are_bound_to_nonce_ak_identity_and_reference_pc
         }],
     };
     let manifest_bytes = serde_json::to_vec(&manifest).unwrap();
-    let manifest_signature = enrollment_key.sign("kf22-swtpm-enrollment", &manifest_bytes).to_json_pretty();
+    let manifest_signature = enrollment_key
+        .sign("kf22-swtpm-enrollment", &manifest_bytes)
+        .to_json_pretty();
     let pcr_manifest = Tpm2PcrReferenceManifestV1 {
         schema: KF22_TPM2_PCR_REFERENCE_SCHEMA.to_owned(),
         issuer: KF22_TPM2_ISSUER.to_owned(),
@@ -86,7 +93,9 @@ async fn tpm2_quote_and_eventlog_are_bound_to_nonce_ak_identity_and_reference_pc
         allowed_pcr_snapshot_sha256: vec![sha256_hex(&pcr_snapshot)],
     };
     let pcr_manifest_bytes = serde_json::to_vec(&pcr_manifest).unwrap();
-    let pcr_manifest_signature = pcr_reference_key.sign("kf22-pcr-reference", &pcr_manifest_bytes).to_json_pretty();
+    let pcr_manifest_signature = pcr_reference_key
+        .sign("kf22-pcr-reference", &pcr_manifest_bytes)
+        .to_json_pretty();
     let enrollment_root = format!(
         "[policy]\nmode = \"enforce\"\nrevoked_keys = []\n\n[roles]\ntpm-ak-enrollment = [\"kf22-swtpm-enrollment\"]\n\n[[key]]\nid = \"kf22-swtpm-enrollment\"\npublic_key = \"{}\"\n",
         enrollment_key.public_key_hex()
@@ -114,7 +123,8 @@ async fn tpm2_quote_and_eventlog_are_bound_to_nonce_ak_identity_and_reference_pc
         &pcr_manifest_bytes,
         &pcr_manifest_signature,
         &pcr_reference_root,
-    ).unwrap();
+    )
+    .unwrap();
 
     let event_log = fs::read(required_env("KF22_TPM2_EVENT_LOG_PATH")).unwrap();
     let quote = Tpm2QuoteEvidenceV2 {
@@ -140,15 +150,39 @@ async fn tpm2_quote_and_eventlog_are_bound_to_nonce_ak_identity_and_reference_pc
         deadline_unix_ms: now + 4_500,
     };
     let proof = quote.canonical_bytes().unwrap();
-    let claims = verifier.verify(RuntimeNativeHostEvidence { bytes: proof.clone() }, request.clone()).await.unwrap();
+    let claims = verifier
+        .verify(
+            RuntimeNativeHostEvidence {
+                bytes: proof.clone(),
+            },
+            request.clone(),
+        )
+        .await
+        .unwrap();
     assert_eq!(claims.provider_id, "tpm2");
     assert_eq!(claims.evidence_format, "tpm2-quote-envelope/v2");
-    assert_ne!(claims.runtime_measurement_sha256, sha256_hex(&pcr_snapshot), "the receipt digest commits to PCR snapshot and replayed event log");
-    assert!(claims.verifier_id.contains("/sha256:"), "durable verifier provenance must identify the pinned executable digest");
+    assert_ne!(
+        claims.runtime_measurement_sha256,
+        sha256_hex(&pcr_snapshot),
+        "the receipt digest commits to PCR snapshot and replayed event log"
+    );
+    assert!(
+        claims.verifier_id.contains("/sha256:"),
+        "durable verifier provenance must identify the pinned executable digest"
+    );
     assert!(claims.verifier_version.contains("+a1-p1"));
-    assert!(!claims.hardware_backed, "swtpm evidence must not be promoted to hardware-backed trust");
+    assert!(
+        !claims.hardware_backed,
+        "swtpm evidence must not be promoted to hardware-backed trust"
+    );
 
     let mut replayed = request;
     replayed.challenge_nonce = "99".repeat(16);
-    assert!(verifier.verify(RuntimeNativeHostEvidence { bytes: proof }, replayed).await.is_err(), "a quote for a different challenge nonce must fail");
+    assert!(
+        verifier
+            .verify(RuntimeNativeHostEvidence { bytes: proof }, replayed)
+            .await
+            .is_err(),
+        "a quote for a different challenge nonce must fail"
+    );
 }

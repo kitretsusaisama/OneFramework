@@ -13,6 +13,8 @@ fn test_wasm_engine_initialization_with_limits() {
         max_instances: 50,
         max_tables: 1,
         max_memories: 1,
+        max_fuel: 1_000_000,
+        max_execution_ms: 5_000,
     };
     let engine = WasmEngine::new(limits).expect("engine creation must succeed");
     assert_eq!(engine.limits().max_memory_bytes, 32 * 1024 * 1024);
@@ -86,7 +88,10 @@ fn test_wasm_fuel_exhaustion_on_infinite_loop() {
 
     // Invoking infinite loop must trap and return error rather than hanging or crashing!
     let call_res = loop_func.call(&mut store, ());
-    assert!(call_res.is_err(), "infinite loop must fail due to fuel exhaustion");
+    assert!(
+        call_res.is_err(),
+        "infinite loop must fail due to fuel exhaustion"
+    );
     let debug_err = format!("{call_res:?}");
     assert!(
         debug_err.contains("OutOfFuel") || debug_err.contains("fuel"),

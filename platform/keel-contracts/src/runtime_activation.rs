@@ -24,7 +24,10 @@ impl RuntimeGenerationRef {
             return Err(AppError::validation("runtime generation zero is reserved"));
         }
         if self.sha256.len() != 64
-            || !self.sha256.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            || !self
+                .sha256
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
         {
             return Err(AppError::validation(
                 "runtime generation digest must be 64 lowercase hexadecimal characters",
@@ -57,7 +60,9 @@ impl RuntimeActivationIntent {
             return Err(AppError::validation("activation id must not be nil"));
         }
         if self.fencing_epoch == 0 {
-            return Err(AppError::validation("activation fencing epoch must be greater than zero"));
+            return Err(AppError::validation(
+                "activation fencing epoch must be greater than zero",
+            ));
         }
         self.target.validate()?;
         if let Some(expected) = &self.expected_active {
@@ -97,7 +102,9 @@ pub struct RuntimeActivationState {
 }
 
 pub fn validate_authority_key(value: &str) -> Result<(), AppError> {
-    if value.trim().is_empty() || value.len() > 160 || !value.is_ascii()
+    if value.trim().is_empty()
+        || value.len() > 160
+        || !value.is_ascii()
         || value.bytes().any(|byte| byte.is_ascii_control())
     {
         return Err(AppError::validation(
@@ -154,13 +161,15 @@ pub trait RuntimeActivationAuthority: Send + Sync {
     ) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>>;
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn generation(number: u64, digest: char) -> RuntimeGenerationRef {
-        RuntimeGenerationRef { generation: number, sha256: digest.to_string().repeat(64) }
+        RuntimeGenerationRef {
+            generation: number,
+            sha256: digest.to_string().repeat(64),
+        }
     }
 
     #[test]

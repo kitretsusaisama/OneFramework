@@ -19,8 +19,6 @@ pub mod workflow_job_bridge;
 pub use cache::{CompositeCacheKey, SingleFlight};
 #[cfg(any(feature = "mysql", feature = "postgres"))]
 pub use cache::{VerifiedTenantCacheHandle, VerifiedTenantCacheResolver};
-#[cfg(any(feature = "mysql", feature = "postgres"))]
-pub use storage::{VerifiedTenantStorageHandle, VerifiedTenantStorageResolver};
 pub use data::{
     DataAdapter, DataAdapterCapabilityProfile, DataFilter, DataQueryResult, DataQuerySpec,
     DataRecord, DataValue, FilterOp, GraphStoreDataAdapter, LakehouseEngineAdapter,
@@ -33,13 +31,17 @@ pub use infra::{
     AwsCloudAdapter, BareMetalPrivateAdapter, InfrastructureAdapter, InfrastructureResourceSpec,
     KubernetesAdapter, LinuxEdgeAdapter, ObservedInfrastructureResource, ProvisioningReceipt,
 };
+#[cfg(any(feature = "mysql", feature = "postgres"))]
+pub use storage::{VerifiedTenantStorageHandle, VerifiedTenantStorageResolver};
 
+pub use coordination::{
+    CoordinationScope, DistributedLock, FenceDecision, FencedLeaderCoordinator,
+    FencedLockCoordinator, FencedLockLease, FencingToken, FencingTokenAuthority,
+    InMemoryDistributedLock, InMemoryLeaderElection, LeaderElection, LeaderLease,
+    LeaderObservation, LeadershipRole, LockLease,
+};
 #[cfg(feature = "redis")]
 pub use coordination::{RedisDistributedLock, RedisLockCapabilities, RedisRateLimitStore};
-pub use coordination::{
-    DistributedLock, InMemoryDistributedLock, InMemoryLeaderElection, LeaderElection,
-    LeadershipRole, LeaderLease, LeaderObservation, FencedLeaderCoordinator, LockLease, CoordinationScope, FenceDecision, FencedLockCoordinator, FencedLockLease, FencingToken, FencingTokenAuthority,
-};
 pub use database::{
     ConnectionPool, DialectId, EntityInMemoryRepository, InMemoryConnectionPool,
     InMemoryMigrationRunner, InMemoryRepository, InMemoryTransaction, JoinClause, JoinType,
@@ -51,20 +53,28 @@ pub use database::{
     PostgresEntityRepository, PostgresMigrationRunner, PostgresTransaction, TenantGuardedPool,
 };
 pub use messaging::{ChannelId, InMemoryMessagePublisher, MessagePublisher, MessageSubscriber};
-pub use storage::{BlobStore, InMemoryBlobStore, InMemoryMetadataStore, ManagedInMemoryBlobStore, MetadataStore};
+pub use storage::{
+    BlobStore, InMemoryBlobStore, InMemoryMetadataStore, ManagedInMemoryBlobStore, MetadataStore,
+};
 
-#[cfg(feature = "postgres")]
-pub use database::tenant_authority::PgTenantAuthorityServices;
 #[cfg(feature = "mysql")]
 pub use database::tenant_authority::MySqlTenantAuthorityServices;
-
 #[cfg(feature = "postgres")]
-pub use database::postgres::{PgFencingAuthority, PgRuntimeActivationAuthority, PgRuntimeServingAdmissionAuthority, PgRuntimeServingNodeLedger};
+pub use database::tenant_authority::PgTenantAuthorityServices;
+
 #[cfg(feature = "mysql")]
-pub use database::mysql::{MySqlFencingAuthority, MySqlRuntimeActivationAuthority, MySqlRuntimeServingAdmissionAuthority, MySqlRuntimeServingNodeLedger};
-
+pub use database::mysql::{
+    MySqlFencingAuthority, MySqlRuntimeActivationAuthority, MySqlRuntimeServingAdmissionAuthority,
+    MySqlRuntimeServingNodeLedger,
+};
 #[cfg(feature = "postgres")]
-pub use database::postgres::PgWorkflowStorage;
+pub use database::postgres::{
+    PgFencingAuthority, PgRuntimeActivationAuthority, PgRuntimeServingAdmissionAuthority,
+    PgRuntimeServingNodeLedger,
+};
+
 #[cfg(feature = "mysql")]
 pub use database::mysql::MySqlWorkflowStorage;
+#[cfg(feature = "postgres")]
+pub use database::postgres::PgWorkflowStorage;
 pub use database::WorkflowAccessScope;

@@ -15,11 +15,13 @@ pub struct ClusterCapacity {
 
 impl ClusterCapacity {
     pub fn available_cpu(&self) -> u32 {
-        self.total_cpu_cores.saturating_sub(self.allocated_cpu_cores)
+        self.total_cpu_cores
+            .saturating_sub(self.allocated_cpu_cores)
     }
 
     pub fn available_memory_mb(&self) -> u64 {
-        self.total_memory_mb.saturating_sub(self.allocated_memory_mb)
+        self.total_memory_mb
+            .saturating_sub(self.allocated_memory_mb)
     }
 }
 
@@ -87,11 +89,15 @@ impl CapacityAdmissionController {
         let active_reserved_mem: u64 = reservations.values().map(|r| r.reserved_memory_mb).sum();
 
         let effective_avail_cpu = cluster.available_cpu().saturating_sub(active_reserved_cpu);
-        let effective_avail_mem = cluster.available_memory_mb().saturating_sub(active_reserved_mem);
+        let effective_avail_mem = cluster
+            .available_memory_mb()
+            .saturating_sub(active_reserved_mem);
 
         // Required rollback buffer: at least 25% of baseline demand or minimum 1 core / 512 MB
-        let required_headroom_cpu = ((baseline_demand.cpu_cores as f64 * 0.25).ceil() as u32).max(1);
-        let required_headroom_mem = ((baseline_demand.memory_mb as f64 * 0.25).ceil() as u64).max(512);
+        let required_headroom_cpu =
+            ((baseline_demand.cpu_cores as f64 * 0.25).ceil() as u32).max(1);
+        let required_headroom_mem =
+            ((baseline_demand.memory_mb as f64 * 0.25).ceil() as u64).max(512);
 
         let total_needed_cpu = candidate_demand.cpu_cores + required_headroom_cpu;
         let total_needed_mem = candidate_demand.memory_mb + required_headroom_mem;

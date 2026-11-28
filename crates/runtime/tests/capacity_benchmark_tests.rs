@@ -67,10 +67,22 @@ fn bench_radix_router_concurrent_dispatch_throughput() {
     let mut router = RadixRouter::new();
     // Populate 50 diverse routes
     for i in 0..40 {
-        router.insert("GET", &format!("/api/v1/resources/{i}/details"), "handler.static");
+        router.insert(
+            "GET",
+            &format!("/api/v1/resources/{i}/details"),
+            "handler.static",
+        );
     }
-    router.insert("GET", "/api/v1/clinics/:clinic_id/patients/:patient_id", "handler.patient");
-    router.insert("POST", "/api/v1/clinics/:clinic_id/appointments", "handler.book");
+    router.insert(
+        "GET",
+        "/api/v1/clinics/:clinic_id/patients/:patient_id",
+        "handler.patient",
+    );
+    router.insert(
+        "POST",
+        "/api/v1/clinics/:clinic_id/appointments",
+        "handler.book",
+    );
     router.insert("GET", "/files/*filepath", "handler.files");
 
     let router = Arc::new(router);

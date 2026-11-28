@@ -20,7 +20,9 @@ pub enum InfrastructureError {
     #[error("TLS termination is mandatory for production platform '{platform:?}'")]
     TlsRequired { platform: TargetPlatform },
 
-    #[error("Insufficient node memory: detected {available_mb}MB (minimum required is {required_mb}MB)")]
+    #[error(
+        "Insufficient node memory: detected {available_mb}MB (minimum required is {required_mb}MB)"
+    )]
     InsufficientMemory { available_mb: u64, required_mb: u64 },
 }
 

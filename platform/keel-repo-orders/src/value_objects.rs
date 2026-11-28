@@ -78,7 +78,10 @@ impl Money {
             .amount
             .checked_add(other.amount)
             .ok_or_else(|| AppError::validation("money addition overflowed i64 minor units"))?;
-        Ok(Money { amount, currency: self.currency })
+        Ok(Money {
+            amount,
+            currency: self.currency,
+        })
     }
 
     /// Multiply by a positive quantity with an overflow guard.
@@ -86,8 +89,13 @@ impl Money {
         let amount = self
             .amount
             .checked_mul(i64::from(qty.get()))
-            .ok_or_else(|| AppError::validation("money multiplication overflowed i64 minor units"))?;
-        Ok(Money { amount, currency: self.currency })
+            .ok_or_else(|| {
+                AppError::validation("money multiplication overflowed i64 minor units")
+            })?;
+        Ok(Money {
+            amount,
+            currency: self.currency,
+        })
     }
 }
 
@@ -200,7 +208,9 @@ fn validate_email(value: &str) -> Result<(), AppError> {
         return Err(AppError::validation("email must contain exactly one '@'"));
     }
     if local.is_empty() || local.len() > 64 {
-        return Err(AppError::validation("email local part must be 1..=64 characters"));
+        return Err(AppError::validation(
+            "email local part must be 1..=64 characters",
+        ));
     }
     if domain.is_empty()
         || !domain.contains('.')
@@ -208,7 +218,9 @@ fn validate_email(value: &str) -> Result<(), AppError> {
         || domain.ends_with('.')
         || domain.contains("..")
     {
-        return Err(AppError::validation("email domain must be a dotted host name"));
+        return Err(AppError::validation(
+            "email domain must be a dotted host name",
+        ));
     }
     Ok(())
 }

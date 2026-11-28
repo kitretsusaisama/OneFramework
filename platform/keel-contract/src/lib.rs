@@ -785,8 +785,10 @@ pub fn password_hash(method: &str, args: &str) -> String {
                 Err(e) => return malformed("password_hash", e),
             };
             answer(
-                keel_identity::hash_password(&keel_identity::CredentialValue::new(a.secret.as_str()))
-                    .map(|hash| PasswordHashResult { hash }),
+                keel_identity::hash_password(&keel_identity::CredentialValue::new(
+                    a.secret.as_str(),
+                ))
+                .map(|hash| PasswordHashResult { hash }),
             )
         }
         "verify" => {
@@ -950,7 +952,11 @@ mod tests {
         }
     }
 
-    fn seam_error(method: &str, args: &str, sealer: Option<&dyn keel_foundation::Sealer>) -> AppError {
+    fn seam_error(
+        method: &str,
+        args: &str,
+        sealer: Option<&dyn keel_foundation::Sealer>,
+    ) -> AppError {
         match SeamResult::decode(&phi(sealer, method, args)).expect("a decodable answer") {
             SeamResult::Err(err) => err,
             SeamResult::Ok(value) => panic!("the phi seam answered with a payload: {value}"),

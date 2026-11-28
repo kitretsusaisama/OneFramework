@@ -26,11 +26,8 @@ const LIVE_APP_STATES: [AppState; 7] = [
     AppState::Stopping,
 ];
 
-const TERMINAL_APP_STATES: [AppState; 3] = [
-    AppState::Stopped,
-    AppState::Failed,
-    AppState::Cancelled,
-];
+const TERMINAL_APP_STATES: [AppState; 3] =
+    [AppState::Stopped, AppState::Failed, AppState::Cancelled];
 
 fn app_owner() -> OwnerKind {
     OwnerKind::Application
@@ -274,7 +271,11 @@ fn an_unnamed_owner_is_refused_rather_than_recorded_as_unowned() {
         .unwrap_err();
     assert_eq!(err.category, ErrorCategory::Validation);
     assert!(err.message.contains("owner name is empty"));
-    assert_eq!(ledger.len(), 0, "a refused acquisition must not be recorded");
+    assert_eq!(
+        ledger.len(),
+        0,
+        "a refused acquisition must not be recorded"
+    );
     assert!(ledger.is_empty());
 }
 
@@ -294,7 +295,11 @@ fn a_dependency_must_exist_and_still_be_held() {
         .acquire(app_owner(), "repo", "r1", vec![pool], true)
         .unwrap_err();
     assert_eq!(err.category, ErrorCategory::Conflict);
-    assert!(err.message.contains("already released"), "got: {}", err.message);
+    assert!(
+        err.message.contains("already released"),
+        "got: {}",
+        err.message
+    );
 }
 
 #[test]
@@ -326,7 +331,8 @@ fn double_release_is_refused_and_cites_the_original_release() {
     let err = ledger.release(id).unwrap_err();
     assert_eq!(err.category, ErrorCategory::Conflict);
     assert!(
-        err.message.contains(&format!("{}", first.release_sequence.unwrap())),
+        err.message
+            .contains(&format!("{}", first.release_sequence.unwrap())),
         "error must cite the original release sequence, got: {}",
         err.message
     );
@@ -409,8 +415,12 @@ fn disposal_order_is_deterministic_and_reverse_acquisition_for_independents() {
     let mut a = ResourceLedger::new();
     let mut b = ResourceLedger::new();
     for ledger in [&mut a, &mut b] {
-        ledger.acquire(app_owner(), "cache", "c1", vec![], true).unwrap();
-        ledger.acquire(app_owner(), "cache", "c2", vec![], true).unwrap();
+        ledger
+            .acquire(app_owner(), "cache", "c1", vec![], true)
+            .unwrap();
+        ledger
+            .acquire(app_owner(), "cache", "c2", vec![], true)
+            .unwrap();
         ledger
             .acquire(
                 OwnerKind::Task("sweeper".into()),
@@ -440,7 +450,10 @@ fn the_leak_report_is_empty_unless_a_terminal_state_still_holds_resources() {
     let id = ledger
         .acquire(app_owner(), "file.handle", "f", vec![], true)
         .unwrap();
-    assert!(ledger.leak_report(AppState::Ready).is_clean(), "not terminal");
+    assert!(
+        ledger.leak_report(AppState::Ready).is_clean(),
+        "not terminal"
+    );
     assert!(ledger.leak_report(AppState::Draining).is_clean());
 
     let report = ledger.leak_report(AppState::Stopped);
@@ -501,7 +514,10 @@ fn registering_after_cancellation_runs_inline_and_says_so() {
     let ran_inline = token.register(move || {
         observer.fetch_add(1, Ordering::SeqCst);
     });
-    assert!(ran_inline, "must report that no future notification will come");
+    assert!(
+        ran_inline,
+        "must report that no future notification will come"
+    );
     assert_eq!(
         fired.load(Ordering::SeqCst),
         1,
@@ -590,7 +606,11 @@ fn linking_flows_downward_only() {
     let child = parent.child();
     let other = parent.child();
     assert!(!child.is_cancelled());
-    assert_eq!(parent.pending_callbacks(), 2, "each child links one callback");
+    assert_eq!(
+        parent.pending_callbacks(),
+        2,
+        "each child links one callback"
+    );
 
     // Cancelling a child must not cancel the parent or its sibling.
     child.cancel();

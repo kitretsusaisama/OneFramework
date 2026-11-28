@@ -13,8 +13,8 @@
 //! - [`signature`] — signed attestations (ADR 0034): Ed25519 envelopes, the
 //!   pinned trust root and the module-attestation rule the registry enforces.
 
-pub mod chain;
 pub mod artifact;
+pub mod chain;
 pub mod hmac;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod signature;

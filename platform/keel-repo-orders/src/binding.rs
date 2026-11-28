@@ -30,7 +30,11 @@ impl RouteBindingResolver for OrderBindingResolver {
         self.store.find_for_binding(tenant, id)
     }
 
-    fn resolve_trashed(&self, tenant: Option<TenantId>, id: Uuid) -> Result<Option<Record>, AppError> {
+    fn resolve_trashed(
+        &self,
+        tenant: Option<TenantId>,
+        id: Uuid,
+    ) -> Result<Option<Record>, AppError> {
         self.store.find_for_binding_trashed(tenant, id)
     }
 }

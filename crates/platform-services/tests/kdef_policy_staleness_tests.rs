@@ -32,7 +32,9 @@ fn test_kdef_061_fuel_depletion_fails_closed() {
     assert_eq!(result, Err(PolicyFault::FuelExhausted));
     let app_err: AppError = result.unwrap_err().into();
     assert!(
-        app_err.to_string().contains("KDEF_ERR_POLICY_FUEL_EXHAUSTED"),
+        app_err
+            .to_string()
+            .contains("KDEF_ERR_POLICY_FUEL_EXHAUSTED"),
         "Must map to fuel exhausted error"
     );
 }

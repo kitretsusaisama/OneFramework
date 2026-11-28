@@ -1,10 +1,10 @@
 //! Row 19 (auth mail): the edge's `[mail]` failover chain behind the
 //! notifications `MailPort` trait.
 
-use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
 use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity};
 use keel_notifications::{MailPort, Mailable, NotifyMessage, ResolvedMailAttachment};
+use std::collections::BTreeMap;
+use std::sync::Mutex;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TransportKind {

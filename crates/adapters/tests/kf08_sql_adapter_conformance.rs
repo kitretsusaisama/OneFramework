@@ -1,9 +1,9 @@
 //! Live KF08 SQL-adapter conformance lanes.
 //!
 //! Run with:
-//!   KELSON_TEST_POSTGRES_PLATFORM_URL=... 
-//!   KELSON_TEST_POSTGRES_TENANT_URL=... 
-//!   KELSON_TEST_MYSQL_URL=... 
+//!   KELSON_TEST_POSTGRES_PLATFORM_URL=...
+//!   KELSON_TEST_POSTGRES_TENANT_URL=...
+//!   KELSON_TEST_MYSQL_URL=...
 //!   cargo +1.92.0 test -p adapters --all-features --test kf08_sql_adapter_conformance -- --nocapture
 //!
 //! The PostgreSQL platform URL is used only for migrations and tenant seeding;
@@ -65,9 +65,17 @@ fn transaction_model_and_input(tenant: TenantId) -> (ModelDef, Record) {
     let model = conformance::appointments_model().version_column("version");
     let runtime = ModelRuntime::new(model.clone());
     let mut input = Record::new();
-    input.insert("patient".into(), json!(format!("kf08-tx-{}", Uuid::now_v7())));
-    input.insert("slot".into(), json!(format!("kf08-slot-{}", Uuid::now_v7())));
-    let prepared = runtime.prepare_insert(&input, Some(tenant)).expect("prepare transactional insert");
+    input.insert(
+        "patient".into(),
+        json!(format!("kf08-tx-{}", Uuid::now_v7())),
+    );
+    input.insert(
+        "slot".into(),
+        json!(format!("kf08-slot-{}", Uuid::now_v7())),
+    );
+    let prepared = runtime
+        .prepare_insert(&input, Some(tenant))
+        .expect("prepare transactional insert");
     (model, prepared)
 }
 
@@ -105,29 +113,70 @@ async fn postgres_adapter_runs_the_shared_modelstore_contract() {
 
     let (model, prepared) = transaction_model_and_input(tenant_a);
     let runtime = keel_models::ModelRuntime::new(model.clone());
-    let mut session = store.begin_transaction(Some(tenant_a)).await.expect("begin PostgreSQL model session");
-    let inserted = session.insert(&model, &prepared).await.expect("transactional PostgreSQL insert");
-    let id: Uuid = inserted["id"].as_str().expect("UUID id").parse().expect("valid UUID");
-    let locked = session.find_for_update(&model, id, Some(tenant_a), false).await
-        .expect("locked transactional read").expect("inserted row visible in transaction");
+    let mut session = store
+        .begin_transaction(Some(tenant_a))
+        .await
+        .expect("begin PostgreSQL model session");
+    let inserted = session
+        .insert(&model, &prepared)
+        .await
+        .expect("transactional PostgreSQL insert");
+    let id: Uuid = inserted["id"]
+        .as_str()
+        .expect("UUID id")
+        .parse()
+        .expect("valid UUID");
+    let locked = session
+        .find_for_update(&model, id, Some(tenant_a), false)
+        .await
+        .expect("locked transactional read")
+        .expect("inserted row visible in transaction");
     // A second independent transaction must block until the first session
     // commits; this is the live proof that the SELECT lock outlives the method.
-    let mut contender = store.begin_transaction(Some(tenant_a)).await.expect("begin competing model session");
+    let mut contender = store
+        .begin_transaction(Some(tenant_a))
+        .await
+        .expect("begin competing model session");
     let contender_result = tokio::time::timeout(
         Duration::from_millis(150),
         contender.find_for_update(&model, id, Some(tenant_a), false),
-    ).await;
-    assert!(contender_result.is_err(), "row lock was released before transaction commit");
-    contender.rollback().await.expect("rollback competing model session");
-    let expected = locked.get("version").and_then(Json::as_i64).expect("version column");
+    )
+    .await;
+    assert!(
+        contender_result.is_err(),
+        "row lock was released before transaction commit"
+    );
+    contender
+        .rollback()
+        .await
+        .expect("rollback competing model session");
+    let expected = locked
+        .get("version")
+        .and_then(Json::as_i64)
+        .expect("version column");
     let mut changes = Record::new();
     changes.insert("patient".into(), json!("kf08-tx-updated"));
-    let updated = session.update_locked(&model, id, Some(tenant_a), Some(expected), &changes)
-        .await.expect("transactional compare-and-swap update").expect("row updated");
-    let _expected_after_update = updated.get("version").and_then(Json::as_i64).expect("incremented version");
-    assert!(session.delete_locked(&model, id, Some(tenant_a)).await.expect("transactional soft delete"));
-    session.commit().await.expect("commit PostgreSQL model session");
-    assert!(runtime.find(&store, id, Some(tenant_a), false).expect("read after commit").is_none());
+    let updated = session
+        .update_locked(&model, id, Some(tenant_a), Some(expected), &changes)
+        .await
+        .expect("transactional compare-and-swap update")
+        .expect("row updated");
+    let _expected_after_update = updated
+        .get("version")
+        .and_then(Json::as_i64)
+        .expect("incremented version");
+    assert!(session
+        .delete_locked(&model, id, Some(tenant_a))
+        .await
+        .expect("transactional soft delete"));
+    session
+        .commit()
+        .await
+        .expect("commit PostgreSQL model session");
+    assert!(runtime
+        .find(&store, id, Some(tenant_a))
+        .expect("read after commit")
+        .is_none());
 
     tenant_pool.close().await;
     platform.close().await;
@@ -160,28 +209,66 @@ async fn mysql_adapter_runs_the_shared_modelstore_contract() {
 
     let (model, prepared) = transaction_model_and_input(tenant_a);
     let runtime = keel_models::ModelRuntime::new(model.clone());
-    let mut session = store.begin_transaction(Some(tenant_a)).await.expect("begin MySQL model session");
-    let inserted = session.insert(&model, &prepared).await.expect("transactional MySQL insert");
-    let id: Uuid = inserted["id"].as_str().expect("UUID id").parse().expect("valid UUID");
-    let locked = session.find_for_update(&model, id, Some(tenant_a), false).await
-        .expect("locked transactional read").expect("inserted row visible in transaction");
+    let mut session = store
+        .begin_transaction(Some(tenant_a))
+        .await
+        .expect("begin MySQL model session");
+    let inserted = session
+        .insert(&model, &prepared)
+        .await
+        .expect("transactional MySQL insert");
+    let id: Uuid = inserted["id"]
+        .as_str()
+        .expect("UUID id")
+        .parse()
+        .expect("valid UUID");
+    let locked = session
+        .find_for_update(&model, id, Some(tenant_a), false)
+        .await
+        .expect("locked transactional read")
+        .expect("inserted row visible in transaction");
     // A second independent transaction must block until the first session
     // commits; this is the live proof that the SELECT lock outlives the method.
-    let mut contender = store.begin_transaction(Some(tenant_a)).await.expect("begin competing model session");
+    let mut contender = store
+        .begin_transaction(Some(tenant_a))
+        .await
+        .expect("begin competing model session");
     let contender_result = tokio::time::timeout(
         Duration::from_millis(150),
         contender.find_for_update(&model, id, Some(tenant_a), false),
-    ).await;
-    assert!(contender_result.is_err(), "row lock was released before transaction commit");
-    contender.rollback().await.expect("rollback competing model session");
-    let expected = locked.get("version").and_then(Json::as_i64).expect("version column");
+    )
+    .await;
+    assert!(
+        contender_result.is_err(),
+        "row lock was released before transaction commit"
+    );
+    contender
+        .rollback()
+        .await
+        .expect("rollback competing model session");
+    let expected = locked
+        .get("version")
+        .and_then(Json::as_i64)
+        .expect("version column");
     let mut changes = Record::new();
     changes.insert("patient".into(), json!("kf08-tx-updated"));
-    let updated = session.update_locked(&model, id, Some(tenant_a), Some(expected), &changes)
-        .await.expect("transactional compare-and-swap update").expect("row updated");
-    let _expected_after_update = updated.get("version").and_then(Json::as_i64).expect("incremented version");
-    assert!(session.delete_locked(&model, id, Some(tenant_a)).await.expect("transactional soft delete"));
+    let updated = session
+        .update_locked(&model, id, Some(tenant_a), Some(expected), &changes)
+        .await
+        .expect("transactional compare-and-swap update")
+        .expect("row updated");
+    let _expected_after_update = updated
+        .get("version")
+        .and_then(Json::as_i64)
+        .expect("incremented version");
+    assert!(session
+        .delete_locked(&model, id, Some(tenant_a))
+        .await
+        .expect("transactional soft delete"));
     session.commit().await.expect("commit MySQL model session");
-    assert!(runtime.find(&store, id, Some(tenant_a), false).expect("read after commit").is_none());
+    assert!(runtime
+        .find(&store, id, Some(tenant_a))
+        .expect("read after commit")
+        .is_none());
     pool.close().await;
 }

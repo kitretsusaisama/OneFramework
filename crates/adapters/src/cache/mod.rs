@@ -9,4 +9,3 @@ pub mod verified_tenant;
 
 #[cfg(any(feature = "mysql", feature = "postgres"))]
 pub use verified_tenant::{VerifiedTenantCacheHandle, VerifiedTenantCacheResolver};
-

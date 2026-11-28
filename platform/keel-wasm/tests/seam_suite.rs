@@ -83,7 +83,10 @@ fn t03_fixture_fib_loads_and_computes() {
 fn t04_fixture_zero_grant_refused_at_link_time() {
     let host = WasmHost::new().unwrap();
     let (bytes, sidecar) = load_fixture("zero_grant");
-    let err = host.load(&bytes, &sidecar).err().expect("zero_grant must fail");
+    let err = host
+        .load(&bytes, &sidecar)
+        .err()
+        .expect("zero_grant must fail");
     assert!(matches!(err, WasmError::Grant { .. }), "got {err:?}");
 }
 
@@ -91,7 +94,10 @@ fn t04_fixture_zero_grant_refused_at_link_time() {
 fn t05_fixture_garbage_refused_as_manifest_or_load_error() {
     let host = WasmHost::new().unwrap();
     let (bytes, sidecar) = load_fixture("garbage");
-    let err = host.load(&bytes, &sidecar).err().expect("garbage must fail");
+    let err = host
+        .load(&bytes, &sidecar)
+        .err()
+        .expect("garbage must fail");
     assert!(
         matches!(err, WasmError::Manifest(_) | WasmError::Load(_)),
         "got {err:?}"
@@ -181,7 +187,10 @@ fn t12_drift_refused_when_sidecar_version_diverges() {
     let host = WasmHost::new().unwrap();
     let (bytes, mut sidecar) = load_fixture("echo");
     sidecar.module.version = "9.9.9".to_string();
-    let err = host.load(&bytes, &sidecar).err().expect("version drift must fail");
+    let err = host
+        .load(&bytes, &sidecar)
+        .err()
+        .expect("version drift must fail");
     assert!(matches!(err, WasmError::Drift { .. }), "got {err:?}");
 }
 
@@ -190,7 +199,10 @@ fn t13_over_declared_budget_refused_by_tighten_only_rule() {
     let host = WasmHost::new().unwrap();
     let bytes = std::fs::read(fixtures_dir().join("echo.wat")).unwrap();
     let sidecar = read_sidecar("budget.module.toml");
-    let err = host.load(&bytes, &sidecar).err().expect("over-budget must fail");
+    let err = host
+        .load(&bytes, &sidecar)
+        .err()
+        .expect("over-budget must fail");
     assert!(
         matches!(err, WasmError::Manifest(_) | WasmError::Load(_)),
         "got {err:?}"
@@ -250,7 +262,9 @@ fn t18_lifecycle_drain_transitions_to_drained_and_is_idempotent() {
     let plugin = host.load(&bytes, &sidecar).unwrap();
     plugin.drain(Duration::from_millis(50)).expect("drain");
     assert_eq!(plugin.state(), PluginState::Drained);
-    plugin.drain(Duration::from_millis(10)).expect("idempotent drain");
+    plugin
+        .drain(Duration::from_millis(10))
+        .expect("idempotent drain");
     assert_eq!(plugin.state(), PluginState::Drained);
     let err = plugin
         .call("echo", "{}", None, WasmCapabilityProfile::ReadOnly)
@@ -388,9 +402,8 @@ fn t31_with_limits_constructor_sets_fuel_and_memory() {
 
 #[test]
 fn t32_no_deadline_ticks_disables_epoch_ticker() {
-    let host =
-        WasmHost::with_posture(DEFAULT_FUEL, DEFAULT_MEMORY_BYTES, NO_DEADLINE_TICKS, None)
-            .unwrap();
+    let host = WasmHost::with_posture(DEFAULT_FUEL, DEFAULT_MEMORY_BYTES, NO_DEADLINE_TICKS, None)
+        .unwrap();
     let (bytes, sidecar) = load_fixture("echo");
     let plugin = host.load(&bytes, &sidecar).unwrap();
     assert_eq!(plugin.budget().deadline_ticks, NO_DEADLINE_TICKS);

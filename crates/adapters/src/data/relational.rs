@@ -51,7 +51,10 @@ impl DataAdapter for PostgresDataAdapter {
     }
 
     fn execute_query(&self, spec: &DataQuerySpec) -> Result<DataQueryResult, DataError> {
-        let lock = self.records.read().map_err(|e| DataError::AdapterError(e.to_string()))?;
+        let lock = self
+            .records
+            .read()
+            .map_err(|e| DataError::AdapterError(e.to_string()))?;
         let mut matched: Vec<DataRecord> = Vec::new();
         let mut scanned_bytes = 0u64;
 

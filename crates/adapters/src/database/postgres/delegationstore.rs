@@ -1,10 +1,13 @@
 //! Durable delegation grants on PostgreSQL. Payload digests detect schema or
 //! row tampering; revocation is a retained tombstone and parent FK is tenant-scoped.
 
+use keel_foundation::AppError;
 use kernel::agent::DelegationGrant;
 use kernel::identity::TenantId;
-use platform_services::identity::delegation::{validate_child_grant, validate_grant_shape, validate_root_grant, DelegationGrantRecord, DelegationGrantStore};
-use keel_foundation::AppError;
+use platform_services::identity::delegation::{
+    validate_child_grant, validate_grant_shape, validate_root_grant, DelegationGrantRecord,
+    DelegationGrantStore,
+};
 use sha2::{Digest, Sha256};
 use sqlx::postgres::PgPool;
 use sqlx::Row;
@@ -18,7 +21,9 @@ pub struct PgDelegationGrantStore {
 }
 
 impl PgDelegationGrantStore {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 }
 
 fn pg(error: impl std::fmt::Display) -> AppError {
@@ -27,17 +32,24 @@ fn pg(error: impl std::fmt::Display) -> AppError {
 
 fn normalize_db_timestamp(value: OffsetDateTime) -> Result<OffsetDateTime, AppError> {
     let micros = (value.nanosecond() / 1_000) * 1_000;
-    value.replace_nanosecond(micros)
+    value
+        .replace_nanosecond(micros)
         .map_err(|error| AppError::validation(format!("delegation timestamp precision: {error}")))
 }
 
-fn validate_grant(grant: &DelegationGrant, now: OffsetDateTime) -> Result<OffsetDateTime, AppError> {
+fn validate_grant(
+    grant: &DelegationGrant,
+    now: OffsetDateTime,
+) -> Result<OffsetDateTime, AppError> {
     validate_grant_shape(grant)?;
-    grant.validate_at(now).map_err(|error| AppError::denied(error.to_string()))?;
+    grant
+        .validate_at(now)
+        .map_err(|error| AppError::denied(error.to_string()))?;
     let expires_at = OffsetDateTime::parse(
         &grant.expires_at_utc,
         &time::format_description::well_known::Rfc3339,
-    ).map_err(|_| AppError::validation("delegation grant expiry must be RFC3339"))?;
+    )
+    .map_err(|_| AppError::validation("delegation grant expiry must be RFC3339"))?;
     normalize_db_timestamp(expires_at)
 }
 
@@ -62,19 +74,33 @@ fn hydrate(
     let bytes = serde_json::to_vec(&payload).map_err(pg)?;
     let expected = Sha256::digest(&bytes);
     if digest.len() != expected.len() || expected.as_slice() != digest.as_slice() {
-        return Err(AppError::persistence("delegation grant payload digest mismatch"));
+        return Err(AppError::persistence(
+            "delegation grant payload digest mismatch",
+        ));
     }
     let grant: DelegationGrant = serde_json::from_value(payload).map_err(pg)?;
-    if grant.tenant_id != tenant_id || grant.grant_id != grant_id || grant.is_revoked
+    if grant.tenant_id != tenant_id
+        || grant.grant_id != grant_id
+        || grant.is_revoked
         || grant.issuer_principal.0 != issuer_principal
         || grant.target_agent.0 != target_agent
-        || normalize_db_timestamp(OffsetDateTime::parse(
-            &grant.expires_at_utc, &time::format_description::well_known::Rfc3339,
-        ).map_err(|_| AppError::persistence("delegation payload expiry is invalid"))?)? != expires_at
+        || normalize_db_timestamp(
+            OffsetDateTime::parse(
+                &grant.expires_at_utc,
+                &time::format_description::well_known::Rfc3339,
+            )
+            .map_err(|_| AppError::persistence("delegation payload expiry is invalid"))?,
+        )? != expires_at
     {
-        return Err(AppError::persistence("delegation grant row/payload identity mismatch"));
+        return Err(AppError::persistence(
+            "delegation grant row/payload identity mismatch",
+        ));
     }
-    Ok(DelegationGrantRecord { grant, created_at, revoked_at })
+    Ok(DelegationGrantRecord {
+        grant,
+        created_at,
+        revoked_at,
+    })
 }
 
 impl DelegationGrantStore for PgDelegationGrantStore {
@@ -112,7 +138,8 @@ impl DelegationGrantStore for PgDelegationGrantStore {
                 .map_err(pg)?
                 .ok_or_else(|| AppError::denied("delegation parent grant is missing"))?;
                 let parent = hydrate(
-                    grant.tenant_id, parent_id,
+                    grant.tenant_id,
+                    parent_id,
                     row.try_get("grant_payload").map_err(pg)?,
                     row.try_get("grant_digest").map_err(pg)?,
                     row.try_get("issuer_principal").map_err(pg)?,
@@ -145,16 +172,23 @@ impl DelegationGrantStore for PgDelegationGrantStore {
             .execute(&mut *tx)
             .await;
             match result {
-                Ok(_) => { tx.commit().await.map_err(pg)?; Ok(()) },
-                Err(sqlx::Error::Database(db)) if db.code().as_deref() == Some("23505") => {
-                    Err(AppError::conflict("delegation grant id already exists in tenant"))
+                Ok(_) => {
+                    tx.commit().await.map_err(pg)?;
+                    Ok(())
                 }
+                Err(sqlx::Error::Database(db)) if db.code().as_deref() == Some("23505") => Err(
+                    AppError::conflict("delegation grant id already exists in tenant"),
+                ),
                 Err(error) => Err(pg(error)),
             }
         })
     }
 
-    fn get(&self, tenant_id: TenantId, grant_id: &str) -> Result<Option<DelegationGrantRecord>, AppError> {
+    fn get(
+        &self,
+        tenant_id: TenantId,
+        grant_id: &str,
+    ) -> Result<Option<DelegationGrantRecord>, AppError> {
         if grant_id.is_empty() || grant_id.len() > 128 {
             return Err(AppError::validation("invalid delegation grant id"));
         }
@@ -176,19 +210,21 @@ impl DelegationGrantStore for PgDelegationGrantStore {
             .fetch_optional(&mut *tx)
             .await
             .map_err(pg)?;
-            let record = row.map(|row| {
-                hydrate(
-                    tenant_id,
-                    &grant_id,
-                    row.try_get("grant_payload").map_err(pg)?,
-                    row.try_get("grant_digest").map_err(pg)?,
-                    row.try_get("issuer_principal").map_err(pg)?,
-                    row.try_get("target_agent").map_err(pg)?,
-                    row.try_get("expires_at").map_err(pg)?,
-                    row.try_get("created_at").map_err(pg)?,
-                    row.try_get("revoked_at").map_err(pg)?,
-                )
-            }).transpose()?;
+            let record = row
+                .map(|row| {
+                    hydrate(
+                        tenant_id,
+                        &grant_id,
+                        row.try_get("grant_payload").map_err(pg)?,
+                        row.try_get("grant_digest").map_err(pg)?,
+                        row.try_get("issuer_principal").map_err(pg)?,
+                        row.try_get("target_agent").map_err(pg)?,
+                        row.try_get("expires_at").map_err(pg)?,
+                        row.try_get("created_at").map_err(pg)?,
+                        row.try_get("revoked_at").map_err(pg)?,
+                    )
+                })
+                .transpose()?;
             tx.commit().await.map_err(pg)?;
             Ok(record)
         })

@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
 use platform_services::events::{
-    AtomicDomainContext, ConsumerOutcome, DeliveryStatus, DurableConsumerInbox, InboxError,
-    InMemoryOutboxStore, OutboxRecord, OutboxStorage, OutboxStorageError,
+    AtomicDomainContext, ConsumerOutcome, DeliveryStatus, DurableConsumerInbox,
+    InMemoryOutboxStore, InboxError, OutboxRecord, OutboxStorage, OutboxStorageError,
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -113,7 +113,10 @@ async fn test_outbox_indeterminate_marking_and_reconciliation() {
     );
     outbox.enqueue_record(record.clone()).await.unwrap();
 
-    let batch = outbox.claim_batch("worker-1", 5000, 1, None, 1000).await.unwrap();
+    let batch = outbox
+        .claim_batch("worker-1", 5000, 1, None, 1000)
+        .await
+        .unwrap();
     assert_eq!(batch.len(), 1);
     let record_id = batch[0].id;
     let lease_token = batch[0].lease_token.unwrap();
@@ -128,7 +131,10 @@ async fn test_outbox_indeterminate_marking_and_reconciliation() {
     assert_eq!(rec.delivery_status, DeliveryStatus::Indeterminate);
 
     // Cannot be claimed by regular batch while Indeterminate
-    let empty_batch = outbox.claim_batch("worker-2", 5000, 10, None, 2000).await.unwrap();
+    let empty_batch = outbox
+        .claim_batch("worker-2", 5000, 10, None, 2000)
+        .await
+        .unwrap();
     assert_eq!(empty_batch.len(), 0);
 
     // Reconcile indeterminate record back to Published
@@ -191,9 +197,13 @@ async fn test_durable_inbox_deduplication_and_conflict_rejection() {
     // Third delivery with ALTERED payload for same event_id -> ConflictingDuplicate rejected!
     let altered_payload = b"{\"user_id\":\"u123\",\"action\":\"demote\"}";
     let err = inbox
-        .execute_verified("indexer-worker", event_id, altered_payload, 1200, || async {
-            Ok(None)
-        })
+        .execute_verified(
+            "indexer-worker",
+            event_id,
+            altered_payload,
+            1200,
+            || async { Ok(None) },
+        )
         .await
         .expect_err("altered payload duplicate must fail");
 

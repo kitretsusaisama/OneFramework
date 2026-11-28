@@ -113,7 +113,9 @@ impl TenantClient {
         // Enforce api_key if configured
         if let Some(ref key) = self.client.config.api_key {
             if key == "revoked_key" {
-                return Err(SdkError::AuthenticationFailed("API key revoked".to_string()));
+                return Err(SdkError::AuthenticationFailed(
+                    "API key revoked".to_string(),
+                ));
             }
         }
 

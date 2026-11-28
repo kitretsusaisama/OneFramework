@@ -6,13 +6,17 @@ use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq, Clone)]
 pub enum AiSafetyError {
-    #[error("AI_SAFETY_CONTEXT_LIMIT: Prompt of {length} characters exceeds context limit of {limit}")]
+    #[error(
+        "AI_SAFETY_CONTEXT_LIMIT: Prompt of {length} characters exceeds context limit of {limit}"
+    )]
     ContextLimitExceeded { length: usize, limit: usize },
 
     #[error("AI_SAFETY_MALFORMED_OUTPUT: Output is not valid JSON conforming to target schema: {details}")]
     OutputSchemaMismatch { details: String },
 
-    #[error("AI_SAFETY_RESTRICTED_TERM: Output contains prohibited operational instruction: '{0}'")]
+    #[error(
+        "AI_SAFETY_RESTRICTED_TERM: Output contains prohibited operational instruction: '{0}'"
+    )]
     ProhibitedTermDetected(String),
 }
 
@@ -77,11 +81,10 @@ impl AiSafetyGuard {
         }
 
         // 2. Parse JSON
-        let val: serde_json::Value = serde_json::from_str(output).map_err(|e| {
-            AiSafetyError::OutputSchemaMismatch {
+        let val: serde_json::Value =
+            serde_json::from_str(output).map_err(|e| AiSafetyError::OutputSchemaMismatch {
                 details: format!("JSON parse error: {e}"),
-            }
-        })?;
+            })?;
 
         // 3. Conformance to required fields
         for field in required_schema_fields {

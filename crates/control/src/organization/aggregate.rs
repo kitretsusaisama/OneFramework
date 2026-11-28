@@ -19,13 +19,8 @@ pub enum OrganizationRole {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum OrganizationState {
     Active,
-    Suspended {
-        reason: String,
-        at: OffsetDateTime,
-    },
-    DeletionScheduled {
-        purge_at: OffsetDateTime,
-    },
+    Suspended { reason: String, at: OffsetDateTime },
+    DeletionScheduled { purge_at: OffsetDateTime },
     Purged,
 }
 
@@ -151,7 +146,9 @@ impl Organization {
 
         // Only the current primary owner or an owner can transfer ownership
         if !self.is_owner(actor) {
-            return Err(OrganizationError::UnauthorizedOwnerTransfer(*actor, self.id));
+            return Err(OrganizationError::UnauthorizedOwnerTransfer(
+                *actor, self.id,
+            ));
         }
 
         self.members.insert(new_owner, OrganizationRole::Owner);
@@ -161,7 +158,11 @@ impl Organization {
     }
 
     /// Suspends the organization, freezing operational mutations.
-    pub fn suspend(&mut self, reason: String, now: OffsetDateTime) -> Result<(), OrganizationError> {
+    pub fn suspend(
+        &mut self,
+        reason: String,
+        now: OffsetDateTime,
+    ) -> Result<(), OrganizationError> {
         match self.state {
             OrganizationState::Active => {
                 self.state = OrganizationState::Suspended { reason, at: now };
@@ -215,9 +216,9 @@ impl Organization {
                 self.updated_at = now;
                 Ok(())
             }
-            OrganizationState::DeletionScheduled { .. } => Err(OrganizationError::InvalidStateTransition(
-                "Deletion is already scheduled".into(),
-            )),
+            OrganizationState::DeletionScheduled { .. } => Err(
+                OrganizationError::InvalidStateTransition("Deletion is already scheduled".into()),
+            ),
             OrganizationState::Purged => Err(OrganizationError::InvalidStateTransition(
                 "Organization is already purged".into(),
             )),

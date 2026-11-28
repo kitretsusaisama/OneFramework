@@ -62,16 +62,27 @@ pub struct RuntimeServingNodeIdentity {
 impl RuntimeServingNodeIdentity {
     pub fn validate(&self) -> Result<(), AppError> {
         validate_authority_key(&self.authority_key)?;
-        if self.node_id.is_empty() || self.node_id.len() > 128 || !self.node_id.is_ascii()
-            || self.node_id.bytes().any(|b| b.is_ascii_control() || b == b' ')
+        if self.node_id.is_empty()
+            || self.node_id.len() > 128
+            || !self.node_id.is_ascii()
+            || self
+                .node_id
+                .bytes()
+                .any(|b| b.is_ascii_control() || b == b' ')
         {
-            return Err(AppError::validation("serving node id must be 1..128 printable non-space ASCII bytes"));
+            return Err(AppError::validation(
+                "serving node id must be 1..128 printable non-space ASCII bytes",
+            ));
         }
         if self.node_incarnation_id.is_nil() || self.activation_id.is_nil() {
-            return Err(AppError::validation("serving node incarnation and activation ids must not be nil"));
+            return Err(AppError::validation(
+                "serving node incarnation and activation ids must not be nil",
+            ));
         }
         if self.authority_event_sequence == 0 || self.fencing_epoch == 0 {
-            return Err(AppError::validation("serving node authority sequence and fencing epoch must be greater than zero"));
+            return Err(AppError::validation(
+                "serving node authority sequence and fencing epoch must be greater than zero",
+            ));
         }
         self.generation.validate()
     }
@@ -111,29 +122,59 @@ impl RuntimeServingNodeTransition {
     pub fn validate(&self) -> Result<(), AppError> {
         self.identity.validate()?;
         if self.operation_id.is_nil() {
-            return Err(AppError::validation("serving node transition operation id must not be nil"));
+            return Err(AppError::validation(
+                "serving node transition operation id must not be nil",
+            ));
         }
-        if self.expected_state_sequence.is_none() && self.next_status != RuntimeServingNodeStatus::Observed {
-            return Err(AppError::validation("the first serving node event must be observed"));
+        if self.expected_state_sequence.is_none()
+            && self.next_status != RuntimeServingNodeStatus::Observed
+        {
+            return Err(AppError::validation(
+                "the first serving node event must be observed",
+            ));
         }
         for (name, value) in [
-            ("runtime snapshot digest", self.runtime_snapshot_sha256.as_deref()),
-            ("executable bundle digest", self.executable_bundle_sha256.as_deref()),
-            ("verification report digest", self.verification_report_sha256.as_deref()),
-            ("readiness report digest", self.readiness_report_sha256.as_deref()),
+            (
+                "runtime snapshot digest",
+                self.runtime_snapshot_sha256.as_deref(),
+            ),
+            (
+                "executable bundle digest",
+                self.executable_bundle_sha256.as_deref(),
+            ),
+            (
+                "verification report digest",
+                self.verification_report_sha256.as_deref(),
+            ),
+            (
+                "readiness report digest",
+                self.readiness_report_sha256.as_deref(),
+            ),
         ] {
-            if let Some(value) = value { validate_sha256(name, value)?; }
+            if let Some(value) = value {
+                validate_sha256(name, value)?;
+            }
         }
         if let Some(code) = &self.failure_code {
-            if code.is_empty() || code.len() > 64 || !code.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-') {
-                return Err(AppError::validation("serving node failure code must match [a-z0-9_-]{1,64}"));
+            if code.is_empty()
+                || code.len() > 64
+                || !code
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+            {
+                return Err(AppError::validation(
+                    "serving node failure code must match [a-z0-9_-]{1,64}",
+                ));
             }
         }
         if self.next_status == RuntimeServingNodeStatus::Failed && self.failure_code.is_none() {
-            return Err(AppError::validation("failed serving node transition requires a bounded failure code"));
+            return Err(AppError::validation(
+                "failed serving node transition requires a bounded failure code",
+            ));
         }
         if self.next_status == RuntimeServingNodeStatus::Verified
-            && (self.verification_report_sha256.is_none() || self.executable_bundle_sha256.is_none())
+            && (self.verification_report_sha256.is_none()
+                || self.executable_bundle_sha256.is_none())
         {
             return Err(AppError::validation("verified serving node transition requires verification and executable bundle digests"));
         }
@@ -142,16 +183,26 @@ impl RuntimeServingNodeTransition {
         {
             return Err(AppError::validation("materialized serving node transition requires snapshot and executable bundle digests"));
         }
-        if self.next_status == RuntimeServingNodeStatus::Ready && self.readiness_report_sha256.is_none() {
-            return Err(AppError::validation("ready serving node transition requires a readiness report digest"));
+        if self.next_status == RuntimeServingNodeStatus::Ready
+            && self.readiness_report_sha256.is_none()
+        {
+            return Err(AppError::validation(
+                "ready serving node transition requires a readiness report digest",
+            ));
         }
         Ok(())
     }
 }
 
 fn validate_sha256(name: &str, value: &str) -> Result<(), AppError> {
-    if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return Err(AppError::validation(format!("{name} must be 64 lowercase hexadecimal characters")));
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(AppError::validation(format!(
+            "{name} must be 64 lowercase hexadecimal characters"
+        )));
     }
     Ok(())
 }
@@ -164,13 +215,19 @@ pub fn validate_node_transition(
 ) -> Result<(), AppError> {
     next.validate()?;
     let Some(current) = current else {
-        if next.expected_state_sequence.is_some() || next.next_status != RuntimeServingNodeStatus::Observed {
-            return Err(AppError::conflict("first serving node transition must be observed with no expected sequence"));
+        if next.expected_state_sequence.is_some()
+            || next.next_status != RuntimeServingNodeStatus::Observed
+        {
+            return Err(AppError::conflict(
+                "first serving node transition must be observed with no expected sequence",
+            ));
         }
         return Ok(());
     };
     if next.expected_state_sequence != Some(current.state_sequence) {
-        return Err(AppError::conflict("serving node state compare-and-swap sequence mismatch"));
+        return Err(AppError::conflict(
+            "serving node state compare-and-swap sequence mismatch",
+        ));
     }
     if current.identity != next.identity {
         // A new process incarnation may take over the stable node id only by
@@ -186,26 +243,93 @@ pub fn validate_node_transition(
         return Ok(());
     }
     let allowed = match current.status {
-        RuntimeServingNodeStatus::Observed => matches!(next.next_status, RuntimeServingNodeStatus::Fetching | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Uncertain | RuntimeServingNodeStatus::Superseded),
-        RuntimeServingNodeStatus::Fetching => matches!(next.next_status, RuntimeServingNodeStatus::Verified | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Uncertain | RuntimeServingNodeStatus::Superseded),
-        RuntimeServingNodeStatus::Verified => matches!(next.next_status, RuntimeServingNodeStatus::Materialized | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Uncertain | RuntimeServingNodeStatus::Superseded),
-        RuntimeServingNodeStatus::Materialized => matches!(next.next_status, RuntimeServingNodeStatus::Published | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Uncertain | RuntimeServingNodeStatus::Superseded),
-        RuntimeServingNodeStatus::Published => matches!(next.next_status, RuntimeServingNodeStatus::Probing | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Uncertain | RuntimeServingNodeStatus::Superseded),
-        RuntimeServingNodeStatus::Probing => matches!(next.next_status, RuntimeServingNodeStatus::Ready | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Uncertain | RuntimeServingNodeStatus::Superseded),
-        RuntimeServingNodeStatus::Ready => matches!(next.next_status, RuntimeServingNodeStatus::Serving | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Superseded | RuntimeServingNodeStatus::Uncertain),
-        RuntimeServingNodeStatus::Serving => matches!(next.next_status, RuntimeServingNodeStatus::Serving | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Superseded | RuntimeServingNodeStatus::Uncertain),
-        RuntimeServingNodeStatus::Uncertain => matches!(next.next_status, RuntimeServingNodeStatus::Fetching | RuntimeServingNodeStatus::Verified | RuntimeServingNodeStatus::Materialized | RuntimeServingNodeStatus::Published | RuntimeServingNodeStatus::Probing | RuntimeServingNodeStatus::Ready | RuntimeServingNodeStatus::Serving | RuntimeServingNodeStatus::Failed | RuntimeServingNodeStatus::Superseded),
+        RuntimeServingNodeStatus::Observed => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Fetching
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Uncertain
+                | RuntimeServingNodeStatus::Superseded
+        ),
+        RuntimeServingNodeStatus::Fetching => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Verified
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Uncertain
+                | RuntimeServingNodeStatus::Superseded
+        ),
+        RuntimeServingNodeStatus::Verified => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Materialized
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Uncertain
+                | RuntimeServingNodeStatus::Superseded
+        ),
+        RuntimeServingNodeStatus::Materialized => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Published
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Uncertain
+                | RuntimeServingNodeStatus::Superseded
+        ),
+        RuntimeServingNodeStatus::Published => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Probing
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Uncertain
+                | RuntimeServingNodeStatus::Superseded
+        ),
+        RuntimeServingNodeStatus::Probing => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Ready
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Uncertain
+                | RuntimeServingNodeStatus::Superseded
+        ),
+        RuntimeServingNodeStatus::Ready => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Serving
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Superseded
+                | RuntimeServingNodeStatus::Uncertain
+        ),
+        RuntimeServingNodeStatus::Serving => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Serving
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Superseded
+                | RuntimeServingNodeStatus::Uncertain
+        ),
+        RuntimeServingNodeStatus::Uncertain => matches!(
+            next.next_status,
+            RuntimeServingNodeStatus::Fetching
+                | RuntimeServingNodeStatus::Verified
+                | RuntimeServingNodeStatus::Materialized
+                | RuntimeServingNodeStatus::Published
+                | RuntimeServingNodeStatus::Probing
+                | RuntimeServingNodeStatus::Ready
+                | RuntimeServingNodeStatus::Serving
+                | RuntimeServingNodeStatus::Failed
+                | RuntimeServingNodeStatus::Superseded
+        ),
         // A failed activation remains terminal, but a later committed KF17
         // activation must still be able to close out its old node record as
         // superseded. The adapters independently prove the replacement head.
-        RuntimeServingNodeStatus::Failed => next.next_status == RuntimeServingNodeStatus::Superseded,
+        RuntimeServingNodeStatus::Failed => {
+            next.next_status == RuntimeServingNodeStatus::Superseded
+        }
         RuntimeServingNodeStatus::Superseded => false,
     };
     if !allowed {
-        return Err(AppError::conflict(format!("illegal serving node state transition {} -> {}", current.status.as_str(), next.next_status.as_str())));
+        return Err(AppError::conflict(format!(
+            "illegal serving node state transition {} -> {}",
+            current.status.as_str(),
+            next.next_status.as_str()
+        )));
     }
     if current.state_sequence == u64::MAX {
-        return Err(AppError::persistence("serving node state sequence exhausted"));
+        return Err(AppError::persistence(
+            "serving node state sequence exhausted",
+        ));
     }
     Ok(())
 }
@@ -230,33 +354,61 @@ mod tests {
 
     fn identity() -> RuntimeServingNodeIdentity {
         RuntimeServingNodeIdentity {
-            authority_key: "prod-eu".into(), node_id: "edge-01".into(),
-            node_incarnation_id: Uuid::new_v4(), activation_id: Uuid::new_v4(),
-            authority_event_sequence: 8, fencing_epoch: 5,
-            generation: RuntimeGenerationRef { generation: 12, sha256: "a".repeat(64) },
+            authority_key: "prod-eu".into(),
+            node_id: "edge-01".into(),
+            node_incarnation_id: Uuid::new_v4(),
+            activation_id: Uuid::new_v4(),
+            authority_event_sequence: 8,
+            fencing_epoch: 5,
+            generation: RuntimeGenerationRef {
+                generation: 12,
+                sha256: "a".repeat(64),
+            },
         }
     }
 
-    fn transition(next_status: RuntimeServingNodeStatus, expected: Option<u64>) -> RuntimeServingNodeTransition {
+    fn transition(
+        next_status: RuntimeServingNodeStatus,
+        expected: Option<u64>,
+    ) -> RuntimeServingNodeTransition {
         RuntimeServingNodeTransition {
-            identity: identity(), operation_id: Uuid::new_v4(), expected_state_sequence: expected,
-            next_status, runtime_snapshot_sha256: None, executable_bundle_sha256: None,
-            verification_report_sha256: None, readiness_report_sha256: None, failure_code: None,
+            identity: identity(),
+            operation_id: Uuid::new_v4(),
+            expected_state_sequence: expected,
+            next_status,
+            runtime_snapshot_sha256: None,
+            executable_bundle_sha256: None,
+            verification_report_sha256: None,
+            readiness_report_sha256: None,
+            failure_code: None,
         }
     }
 
     #[test]
     fn first_event_must_be_observed() {
-        assert!(validate_node_transition(None, &transition(RuntimeServingNodeStatus::Fetching, None)).is_err());
-        assert!(validate_node_transition(None, &transition(RuntimeServingNodeStatus::Observed, None)).is_ok());
+        assert!(validate_node_transition(
+            None,
+            &transition(RuntimeServingNodeStatus::Fetching, None)
+        )
+        .is_err());
+        assert!(validate_node_transition(
+            None,
+            &transition(RuntimeServingNodeStatus::Observed, None)
+        )
+        .is_ok());
     }
 
     #[test]
     fn state_machine_rejects_skipping_verification_or_regressing() {
         let mut observed = RuntimeServingNodeRecord {
-            identity: identity(), status: RuntimeServingNodeStatus::Observed, state_sequence: 1,
-            runtime_snapshot_sha256: None, executable_bundle_sha256: None,
-            verification_report_sha256: None, readiness_report_sha256: None, failure_code: None,
+            identity: identity(),
+            status: RuntimeServingNodeStatus::Observed,
+            state_sequence: 1,
+            runtime_snapshot_sha256: None,
+            executable_bundle_sha256: None,
+            verification_report_sha256: None,
+            readiness_report_sha256: None,
+            failure_code: None,
         };
         let mut skipped = transition(RuntimeServingNodeStatus::Published, Some(1));
         skipped.identity = observed.identity.clone();
@@ -274,19 +426,28 @@ mod tests {
     fn authority_cursor_rebase_requires_a_new_observed_event_but_not_a_new_process() {
         let old_identity = identity();
         let current = RuntimeServingNodeRecord {
-            identity: old_identity.clone(), status: RuntimeServingNodeStatus::Serving, state_sequence: 9,
-            runtime_snapshot_sha256: Some("1".repeat(64)), executable_bundle_sha256: Some("2".repeat(64)),
-            verification_report_sha256: Some("3".repeat(64)), readiness_report_sha256: Some("4".repeat(64)),
+            identity: old_identity.clone(),
+            status: RuntimeServingNodeStatus::Serving,
+            state_sequence: 9,
+            runtime_snapshot_sha256: Some("1".repeat(64)),
+            executable_bundle_sha256: Some("2".repeat(64)),
+            verification_report_sha256: Some("3".repeat(64)),
+            readiness_report_sha256: Some("4".repeat(64)),
             failure_code: None,
         };
         let mut rebased = old_identity;
         rebased.authority_event_sequence += 2;
         rebased.fencing_epoch += 1;
         let transition = RuntimeServingNodeTransition {
-            identity: rebased.clone(), operation_id: Uuid::new_v4(),
-            expected_state_sequence: Some(current.state_sequence), next_status: RuntimeServingNodeStatus::Observed,
-            runtime_snapshot_sha256: None, executable_bundle_sha256: None,
-            verification_report_sha256: None, readiness_report_sha256: None, failure_code: None,
+            identity: rebased.clone(),
+            operation_id: Uuid::new_v4(),
+            expected_state_sequence: Some(current.state_sequence),
+            next_status: RuntimeServingNodeStatus::Observed,
+            runtime_snapshot_sha256: None,
+            executable_bundle_sha256: None,
+            verification_report_sha256: None,
+            readiness_report_sha256: None,
+            failure_code: None,
         };
         assert!(validate_node_transition(Some(&current), &transition).is_ok());
         let mut invalid = transition.clone();
@@ -297,9 +458,13 @@ mod tests {
     #[test]
     fn committed_replacement_can_supersede_a_failed_node_record() {
         let current = RuntimeServingNodeRecord {
-            identity: identity(), status: RuntimeServingNodeStatus::Failed, state_sequence: 3,
-            runtime_snapshot_sha256: None, executable_bundle_sha256: None,
-            verification_report_sha256: None, readiness_report_sha256: None,
+            identity: identity(),
+            status: RuntimeServingNodeStatus::Failed,
+            state_sequence: 3,
+            runtime_snapshot_sha256: None,
+            executable_bundle_sha256: None,
+            verification_report_sha256: None,
+            readiness_report_sha256: None,
             failure_code: Some("artifact_verification_contract_invalid".into()),
         };
         let mut next = transition(RuntimeServingNodeStatus::Superseded, Some(3));
@@ -335,10 +500,14 @@ impl RuntimeServingAdmissionLease {
     pub fn validate(&self) -> Result<(), AppError> {
         self.identity.validate()?;
         if self.lease_id.is_nil() {
-            return Err(AppError::validation("serving admission lease id must not be nil"));
+            return Err(AppError::validation(
+                "serving admission lease id must not be nil",
+            ));
         }
         if !(1_000..=60_000).contains(&self.ttl_millis) {
-            return Err(AppError::validation("serving admission lease TTL must be between 1000 and 60000 milliseconds"));
+            return Err(AppError::validation(
+                "serving admission lease TTL must be between 1000 and 60000 milliseconds",
+            ));
         }
         Ok(())
     }

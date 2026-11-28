@@ -1,0 +1,1183 @@
+﻿control,path,node_id
+rls,BACKLOG.md,security-control:f14f4c3acdd3
+key rotation,BACKLOG.md,security-control:58185e2f6870
+revocation,BACKLOG.md,security-control:e8b8d30c1e80
+fencing,BACKLOG.md,security-control:ddd7ea4d4e8d
+tenant isolation,BACKLOG.md,security-control:a447c44ba2dd
+attestation,BACKLOG.md,security-control:149e8a55be67
+attestation,Cargo.toml,security-control:7b03a0c11f8e
+revocation,KF18-IMPLEMENTATION-REPORT.md,security-control:462133b5ebe7
+fencing,KF18-IMPLEMENTATION-REPORT.md,security-control:7dc89926967b
+rls,KF18-SHA256-MANIFEST.txt,security-control:9ca6305d4d0c
+revocation,KF18-SHA256-MANIFEST.txt,security-control:772ba3044d9d
+fencing,KF18-SHA256-MANIFEST.txt,security-control:4fc52f2faa8c
+attestation,KF18-SHA256-MANIFEST.txt,security-control:6a8452a6de25
+revocation,KF18-SOURCE-AUDIT-REPORT.md,security-control:3a5836fe685e
+rls,KF19-IMPLEMENTATION-REPORT.md,security-control:557b65fc13de
+revocation,KF19-IMPLEMENTATION-REPORT.md,security-control:f811c6846787
+attestation,KF19-IMPLEMENTATION-REPORT.md,security-control:ed869f6d128d
+rls,KF19-SHA256-MANIFEST.txt,security-control:bb3f18f3ab9a
+revocation,KF19-SHA256-MANIFEST.txt,security-control:a45ac5c7eee5
+fencing,KF19-SHA256-MANIFEST.txt,security-control:aa2e13f48e76
+attestation,KF19-SHA256-MANIFEST.txt,security-control:0ec385baf1ef
+rls,KF20-IMPLEMENTATION-REPORT.md,security-control:84bfc647391f
+attestation,KF20-IMPLEMENTATION-REPORT.md,security-control:b73485409b0a
+rls,KF20-SHA256-MANIFEST.txt,security-control:db0a43fea1a7
+revocation,KF20-SHA256-MANIFEST.txt,security-control:c9c5894b5df7
+fencing,KF20-SHA256-MANIFEST.txt,security-control:00e94af87ab6
+attestation,KF20-SHA256-MANIFEST.txt,security-control:771d611f3b9b
+key rotation,KF21-IMPLEMENTATION-REPORT.md,security-control:0813788b3cff
+revocation,KF21-IMPLEMENTATION-REPORT.md,security-control:3e0d6ea4fe3c
+attestation,KF21-IMPLEMENTATION-REPORT.md,security-control:91ec1f5386b6
+rls,KF21-SHA256-MANIFEST.txt,security-control:68dd857211a5
+revocation,KF21-SHA256-MANIFEST.txt,security-control:4ecfa29ed1ea
+fencing,KF21-SHA256-MANIFEST.txt,security-control:becc794430c8
+attestation,KF21-SHA256-MANIFEST.txt,security-control:4daa6eba7123
+anti-rollback,KF22-IMPLEMENTATION-REPORT.md,security-control:c38e57f96765
+revocation,KF22-IMPLEMENTATION-REPORT.md,security-control:23210924e5c7
+attestation,KF22-IMPLEMENTATION-REPORT.md,security-control:63dc2a18af97
+attestation,KF22-PATCH-INSTRUCTIONS.md,security-control:171c4d11bfc9
+rls,KF22-SHA256-MANIFEST.txt,security-control:d10cce3ad387
+revocation,KF22-SHA256-MANIFEST.txt,security-control:c4a0cc15b605
+fencing,KF22-SHA256-MANIFEST.txt,security-control:ecd3c824785a
+attestation,KF22-SHA256-MANIFEST.txt,security-control:65db0f4cc8b7
+rls,KF23-DB-ADVERSARIAL-TEST-PLAN.md,security-control:c766f3db8d6d
+attestation,KF23-DB-ADVERSARIAL-TEST-PLAN.md,security-control:00ae618d8353
+key rotation,KF23-HPKE-KEY-AGENT-PROTOCOL.md,security-control:a0e513c8a43d
+revocation,KF23-HPKE-KEY-AGENT-PROTOCOL.md,security-control:7af716bd4dd2
+fencing,KF23-HPKE-KEY-AGENT-PROTOCOL.md,security-control:d5dfc8430a7e
+attestation,KF23-HPKE-KEY-AGENT-PROTOCOL.md,security-control:b558084a7d90
+anti-rollback,KF23-IMPLEMENTATION-STATUS.md,security-control:a20c7c25e91e
+key release,KF23-IMPLEMENTATION-STATUS.md,security-control:f0a8b9c643dd
+key rotation,KF23-IMPLEMENTATION-STATUS.md,security-control:cff22fcdaf6e
+revocation,KF23-IMPLEMENTATION-STATUS.md,security-control:386b30413cbe
+fencing,KF23-IMPLEMENTATION-STATUS.md,security-control:7c70a2cf0224
+attestation,KF23-IMPLEMENTATION-STATUS.md,security-control:f507c99e01d2
+key release,KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md,security-control:6e9933420670
+key rotation,KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md,security-control:d590224a2b03
+revocation,KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md,security-control:17b94445eab8
+fencing,KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md,security-control:5ec84c1dfc6a
+attestation,KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md,security-control:d6bf970b627c
+rls,KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md,security-control:410e931a134e
+revocation,KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md,security-control:e04e8567bce4
+rls,README.md,security-control:893fd786bf51
+key rotation,README.md,security-control:7583d3e7e11d
+fencing,README.md,security-control:8f3e4e8af19e
+tenant isolation,README.md,security-control:fd0d7a610d3f
+secure boot,README.md,security-control:1ec0ebb0edf9
+attestation,README.md,security-control:fe12ad67f971
+fencing,cargo-check-out.txt,security-control:2c3991e65066
+tenant isolation,cargo-check-out.txt,security-control:d090150d5ad5
+attestation,cargo-check-out.txt,security-control:a47a9f3fabba
+attestation,claims.toml,security-control:564e84f5cf88
+attestation,deps-policy.toml,security-control:8c850ea9122c
+default deny,main.py,security-control:0f831ccfd52a
+zero trust,main.py,security-control:bacd34bcba34
+row level security,main.py,security-control:6b3738c78f5f
+rls,main.py,security-control:a0887ca835a2
+anti-rollback,main.py,security-control:48130c1570f6
+anti rollback,main.py,security-control:ee741472b5ce
+tamper-evident,main.py,security-control:9321273f14c4
+tamper evident,main.py,security-control:0a29b5e83012
+key release,main.py,security-control:506cdd6bc93e
+key rotation,main.py,security-control:e2d5f619e6fa
+revocation,main.py,security-control:bc06ff8f3818
+fencing,main.py,security-control:d31a13fe4fdb
+signed policy,main.py,security-control:de2a1b3a64d5
+execution-bound grant,main.py,security-control:3ac9f2f66fff
+credential lease,main.py,security-control:53612eb4a9ab
+tenant isolation,main.py,security-control:f4bb9fd68a76
+secure boot,main.py,security-control:d429b2c554c6
+attestation,main.py,security-control:1a9266601a41
+encryption at rest,main.py,security-control:ae516ba04094
+egress broker,main.py,security-control:a2ea3a4d6183
+default deny,oneframework.txt,security-control:a8dcda053fd0
+rls,oneframework.txt,security-control:e8c6431abe5b
+key release,oneframework.txt,security-control:9cbc508780d4
+key rotation,oneframework.txt,security-control:0ff69549c776
+revocation,oneframework.txt,security-control:fd4d33c0f655
+fencing,oneframework.txt,security-control:8b2aedfa2ced
+tenant isolation,oneframework.txt,security-control:0a1907979af9
+attestation,oneframework.txt,security-control:88f057a0ce23
+rls,tree.txt,security-control:9682d0b4769b
+revocation,tree.txt,security-control:0e04cfe5c041
+fencing,tree.txt,security-control:7f157ec5c6b7
+attestation,tree.txt,security-control:fdaf1648687c
+attestation,.github/workflows/kf21-native-evidence-qualification.yml,security-control:1604af1bde4f
+attestation,.github/workflows/kf22-tpm2-qualification.yml,security-control:617a396f69bf
+revocation,adapters/keel-cache-memory/adapter.toml,security-control:7211265f8e7c
+revocation,adapters/keel-cache-redis/adapter.toml,security-control:1f03a7e2eef4
+revocation,adapters/keel-mail-smtp/adapter.toml,security-control:2c319e5b76cb
+revocation,adapters/keel-messaging-redis-streams/adapter.toml,security-control:1300c785fac5
+revocation,adapters/keel-persistence-mysql/adapter.toml,security-control:91145fe30f23
+rls,adapters/keel-persistence-postgres/adapter.toml,security-control:be4ea306c9d7
+revocation,adapters/keel-persistence-postgres/adapter.toml,security-control:e2deb29ad00b
+revocation,adapters/keel-push-fcm/adapter.toml,security-control:fa3a55498f20
+revocation,adapters/keel-ratelimit-redis/adapter.toml,security-control:51c48f5e689f
+revocation,adapters/keel-search-pgvector/adapter.toml,security-control:54d19efbfa72
+revocation,adapters/keel-session-redis/adapter.toml,security-control:8c3d3b1548bc
+revocation,adapters/keel-sms-msg91/adapter.toml,security-control:44ae8b789c7e
+revocation,adapters/keel-storage-local/adapter.toml,security-control:23ae225f4422
+revocation,adapters/keel-storage-memory/adapter.toml,security-control:c9aeab846026
+revocation,adapters/keel-storage-s3/adapter.toml,security-control:4cc12e6c7ced
+revocation,adapters/keel-webhooks/adapter.toml,security-control:b555ec228319
+rls,benchmarks/baseline.json,security-control:34190ca6ca8f
+rls,config/dev-mysql.toml,security-control:87417f7beb36
+rls,config/dev.toml,security-control:a2723afd4899
+rls,conformance/evidence/adapters.json,security-control:4af975f93346
+revocation,conformance/evidence/adapters.json,security-control:4b2a1585416e
+fencing,conformance/evidence/collapse-p7-control.json,security-control:a4d82e3601c7
+rls,conformance/evidence/kf02-build-package-kf13.json,security-control:599818dd8798
+revocation,conformance/evidence/kf02-build-package-kf13.json,security-control:644f4cb60d74
+fencing,conformance/evidence/kf02-build-package-kf13.json,security-control:15ae47658581
+attestation,conformance/evidence/kf02-build-package-kf13.json,security-control:e726fff30555
+rls,conformance/evidence/kf02-contract-source.json,security-control:3ad2da5bd022
+revocation,conformance/evidence/kf02-contract-source.json,security-control:2c0e5a17f7da
+fencing,conformance/evidence/kf02-contract-source.json,security-control:c0682cb47dde
+attestation,conformance/evidence/kf02-contract-source.json,security-control:7e70e857d992
+revocation,conformance/evidence/kf03-lease-source.json,security-control:640faec6c04b
+fencing,conformance/evidence/kf03-lease-source.json,security-control:9d5db95e4325
+attestation,conformance/evidence/kf03-lease-source.json,security-control:fad2d69ad858
+rls,conformance/evidence/kf04-cont-all-source.json,security-control:1b49d022a20e
+fencing,conformance/evidence/kf04-cont-all-source.json,security-control:f45dfea54224
+tenant isolation,conformance/evidence/kf04-cont-all-source.json,security-control:ee45c1a401b2
+rls,conformance/evidence/kf04-cont03-source.json,security-control:fa10e6f52d4c
+fencing,conformance/evidence/kf04-cont03-source.json,security-control:f23b2b87f1d9
+tenant isolation,conformance/evidence/kf04-cont03-source.json,security-control:69a5d9686a07
+rls,conformance/evidence/kf04-final-qualification.json,security-control:5c74e53bb9a6
+fencing,conformance/evidence/kf04-final-qualification.json,security-control:524fb160d963
+tenant isolation,conformance/evidence/kf04-final-qualification.json,security-control:12cdb6dadf0e
+attestation,conformance/evidence/kf04-final-qualification.json,security-control:fcd24a382c76
+rls,conformance/evidence/kf04-outbox-source.json,security-control:5155e09145ec
+fencing,conformance/evidence/kf04-outbox-source.json,security-control:8ed3673f9770
+tenant isolation,conformance/evidence/kf04-outbox-source.json,security-control:674b931272f2
+fencing,conformance/evidence/kf05-cont01-qualification.json,security-control:1703e3520995
+fencing,conformance/evidence/kf05-cont01-source.json,security-control:934b0fa9d2a8
+rls,conformance/evidence/kf05-cont02-06-qualification.json,security-control:85eab278f837
+tenant isolation,conformance/evidence/kf05-cont02-06-qualification.json,security-control:c5125391e19b
+rls,conformance/evidence/kf05-cont02-06-source.json,security-control:f1dacb1c9738
+fencing,conformance/evidence/kf05-cont02-06-source.json,security-control:f64b4a6b23ca
+tenant isolation,conformance/evidence/kf05-cont02-06-source.json,security-control:36694456a837
+fencing,conformance/evidence/kf05-coordination-source.json,security-control:149fc9b7397d
+fencing,conformance/evidence/kf06-cont01-source.json,security-control:f7612ac6bc10
+fencing,conformance/evidence/kf06-cont02-qualification.json,security-control:3689d34d5ea8
+rls,conformance/evidence/kf06-cont03-qualification.json,security-control:fa5c90ebe018
+fencing,conformance/evidence/kf06-cont03-qualification.json,security-control:c5e6ea417d05
+rls,conformance/evidence/kf06-cont03-source.json,security-control:d63a7a949e7c
+fencing,conformance/evidence/kf06-cont03-source.json,security-control:8c889cfef2e2
+fencing,conformance/evidence/kf06-cont05-01-qualification.json,security-control:2947bbef7612
+fencing,conformance/evidence/kf06-cont05-01-source.json,security-control:4f0ac7f5b4dd
+fencing,conformance/evidence/kf06-cont05-02-cross-increment.json,security-control:8b8e7eb84032
+fencing,conformance/evidence/kf06-cont05-02-qualification.json,security-control:858053ab2264
+rls,conformance/evidence/kf06-cont05-03-02-01-qualification.json,security-control:2e4abc2726bb
+fencing,conformance/evidence/kf06-cont05-03-02-01-qualification.json,security-control:3106a5d30f78
+rls,conformance/evidence/kf06-cont05-03-02-01-source.json,security-control:d76528ec52f9
+rls,conformance/evidence/kf06-cont05-03-02-02-qualification.json,security-control:045ac9704128
+rls,conformance/evidence/kf06-cont05-03-02-02-source.json,security-control:a214d1d9c85c
+rls,conformance/evidence/kf06-cont05-04-01-qualification.json,security-control:b08177213bfa
+rls,conformance/evidence/kf06-cont05-04-01-source.json,security-control:3de7d385e939
+rls,conformance/evidence/kf06-cont05-04-02-01-qualification.json,security-control:c2ef8feb1760
+tenant isolation,conformance/evidence/kf06-cont05-04-02-01-qualification.json,security-control:5dec8ceb1902
+rls,conformance/evidence/kf06-cont05-04-02-01-source.json,security-control:ed5d01f66126
+fencing,conformance/evidence/kf06-cont05-04-02-01-source.json,security-control:454aec93b226
+rls,conformance/evidence/kf06-cont05-04-02-02-01-source.json,security-control:8aed68ef7d67
+rls,conformance/evidence/kf06-recovery-commit-full-kf13-source.json,security-control:4774723a6365
+rls,conformance/evidence/kf06-recovery-commit-kf13-source.json,security-control:09147d4ab9ab
+fencing,conformance/evidence/kf13-continuation-02-source.json,security-control:75d8ae3d5c77
+fencing,conformance/evidence/kf13-continuation-03-source.json,security-control:6f880c84336c
+fencing,conformance/evidence/kf13-full-13-01-to-13-07-source.json,security-control:3be021f6d81d
+rls,conformance/evidence/security.json,security-control:40d96db96017
+revocation,conformance/evidence/security.json,security-control:d0b48bf82aa4
+rls,conformance/kf02/acceptance-contract.json,security-control:5ba2573d5665
+revocation,conformance/kf02/acceptance-contract.json,security-control:d306c441684b
+fencing,conformance/kf02/acceptance-contract.json,security-control:3048417f01e6
+attestation,conformance/kf02/acceptance-contract.json,security-control:1e6aa2287ce3
+fencing,conformance/kf05/acceptance-contract.json,security-control:70cde54bfae1
+rls,conformance/kf06/acceptance-contract.json,security-control:1bbd4a049d6c
+revocation,conformance/kf06/acceptance-contract.json,security-control:36657e70e796
+fencing,conformance/kf06/acceptance-contract.json,security-control:953fe3a8566e
+fencing,conformance/kf06/closure-matrix.json,security-control:a93dc3c7157f
+rls,conformance/kf09/identity-audit.json,security-control:4a9f956b0fef
+revocation,conformance/kf09/identity-audit.json,security-control:2df1056628e7
+revocation,conformance/kf12/acceptance-contract.json,security-control:37bd00362dd3
+rls,conformance/kf12/adapter-capability-matrix.json,security-control:04cd0b99652a
+revocation,conformance/kf12/adapter-capability-matrix.json,security-control:dedaed59d10e
+revocation,conformance/kf12/contract-fixtures.json,security-control:d61b1a5a37b6
+revocation,conformance/kf12/static-guard-report.json,security-control:75be9141dba3
+credential lease,conformance/kf12/static-guard-report.json,security-control:e915a5a1358f
+rls,conformance/kf13/acceptance-contract.json,security-control:a12ab40b7b8d
+fencing,conformance/kf13/acceptance-contract.json,security-control:bcfe3a4ae5e3
+rls,conformance/kf13/test-evidence.json,security-control:d2b92302090c
+fencing,conformance/kf13/test-evidence.json,security-control:c91e9d48525c
+tenant isolation,conformance/kf13/test-evidence.json,security-control:fa747ee2989b
+rls,conformance/schemas/application-composition.schema.json,security-control:23322d56a2c8
+rls,conformance/schemas/application-composition.schema.toml,security-control:75b46659eacd
+revocation,conformance/schemas/capability-manifest.v2.schema.json,security-control:49e5e0e84731
+fencing,crates/adapters/src/lib.rs,security-control:21f9f53ec0f2
+attestation,crates/adapters/src/cache/verified_tenant.rs,security-control:91d79caf26e9
+fencing,crates/adapters/src/coordination/distributed_lock.rs,security-control:c092a2d43b66
+fencing,crates/adapters/src/coordination/fencing.rs,security-control:74572343dc30
+fencing,crates/adapters/src/coordination/leader_election.rs,security-control:3c0057db8666
+fencing,crates/adapters/src/coordination/mod.rs,security-control:ea7decbb4e9e
+tenant isolation,crates/adapters/src/database/model.rs,security-control:2d9debf0b64f
+rls,crates/adapters/src/database/outbox_scope.rs,security-control:ca8763c171be
+rls,crates/adapters/src/database/workflow_scope.rs,security-control:a4ed69b84be0
+rls,crates/adapters/src/database/mysql/authorizationstore.rs,security-control:b76429d06e73
+revocation,crates/adapters/src/database/mysql/authorizationstore.rs,security-control:0861273c388b
+revocation,crates/adapters/src/database/mysql/delegationstore.rs,security-control:f69a16df5aa2
+revocation,crates/adapters/src/database/mysql/elevationstore.rs,security-control:3527de4179bc
+fencing,crates/adapters/src/database/mysql/fencing.rs,security-control:9b7dde3d9965
+attestation,crates/adapters/src/database/mysql/guarded.rs,security-control:e21616b349b1
+fencing,crates/adapters/src/database/mysql/hpke_key_agent.rs,security-control:33c90daacfab
+attestation,crates/adapters/src/database/mysql/hpke_key_agent.rs,security-control:475e5e586c0c
+fencing,crates/adapters/src/database/mysql/jobstore.rs,security-control:3b8273388369
+revocation,crates/adapters/src/database/mysql/jwt_revocation_store.rs,security-control:41090408fe7e
+rls,crates/adapters/src/database/mysql/mod.rs,security-control:e827f20158cf
+revocation,crates/adapters/src/database/mysql/mod.rs,security-control:b7c5c6a33a85
+fencing,crates/adapters/src/database/mysql/mod.rs,security-control:dd203d8f974e
+tenant isolation,crates/adapters/src/database/mysql/mod.rs,security-control:1ac365c4fe48
+rls,crates/adapters/src/database/mysql/modelstore.rs,security-control:57267d16e784
+tenant isolation,crates/adapters/src/database/mysql/modelstore.rs,security-control:46131ab60f21
+rls,crates/adapters/src/database/mysql/notificationstore.rs,security-control:016cf95ca45e
+rls,crates/adapters/src/database/mysql/outbox_storage.rs,security-control:8a988a1123ad
+rls,crates/adapters/src/database/mysql/principalstore.rs,security-control:3c7accc91511
+fencing,crates/adapters/src/database/mysql/runtime_activation.rs,security-control:b555cf1287dd
+attestation,crates/adapters/src/database/mysql/runtime_activation.rs,security-control:7e7a66078a04
+attestation,crates/adapters/src/database/mysql/runtime_fleet_trust.rs,security-control:8c56f33e591f
+fencing,crates/adapters/src/database/mysql/runtime_serving_admission.rs,security-control:a1cfd85f9ee5
+attestation,crates/adapters/src/database/mysql/runtime_serving_admission.rs,security-control:a03c7832a538
+attestation,crates/adapters/src/database/mysql/runtime_serving_fleet.rs,security-control:58f197445cfa
+fencing,crates/adapters/src/database/mysql/runtime_serving_node.rs,security-control:3a71137c8dda
+fencing,crates/adapters/src/database/mysql/scheduler_store.rs,security-control:d1a8a5e97a27
+attestation,crates/adapters/src/database/mysql/tenant_jobstore.rs,security-control:3da1de519bb3
+attestation,crates/adapters/src/database/mysql/tenant_pool.rs,security-control:66fa3f7715c5
+rls,crates/adapters/src/database/mysql/tokenstore.rs,security-control:590cbb9e88e6
+rls,crates/adapters/src/database/mysql/tx.rs,security-control:61fa7462c371
+tenant isolation,crates/adapters/src/database/mysql/tx.rs,security-control:06f84ca28506
+rls,crates/adapters/src/database/mysql/workflow_storage.rs,security-control:34ec5a6a8806
+fencing,crates/adapters/src/database/mysql/workflow_storage.rs,security-control:7b1203e7e175
+fencing,crates/adapters/src/database/mysql/workflow_storage/operator_recovery.rs,security-control:18f4dbebc54a
+fencing,crates/adapters/src/database/mysql/workflow_storage/operator_recovery/commit.rs,security-control:915189124970
+rls,crates/adapters/src/database/postgres/authorizationstore.rs,security-control:fa4e2b2af8b9
+revocation,crates/adapters/src/database/postgres/authorizationstore.rs,security-control:52548ea67dd2
+rls,crates/adapters/src/database/postgres/context_replay.rs,security-control:c4de7458433c
+attestation,crates/adapters/src/database/postgres/context_replay.rs,security-control:f467e45a0f3e
+revocation,crates/adapters/src/database/postgres/delegationstore.rs,security-control:1ddc02a19f51
+revocation,crates/adapters/src/database/postgres/elevationstore.rs,security-control:a28486d52c64
+fencing,crates/adapters/src/database/postgres/fencing.rs,security-control:13a49b419a00
+fencing,crates/adapters/src/database/postgres/hpke_key_agent.rs,security-control:950833f1ca38
+attestation,crates/adapters/src/database/postgres/hpke_key_agent.rs,security-control:a90a91f11f73
+revocation,crates/adapters/src/database/postgres/jwt_revocation_store.rs,security-control:006f3601455f
+rls,crates/adapters/src/database/postgres/membershipstore.rs,security-control:0f591f54185b
+rls,crates/adapters/src/database/postgres/mod.rs,security-control:dd90c389c54e
+revocation,crates/adapters/src/database/postgres/mod.rs,security-control:69daba6e9397
+fencing,crates/adapters/src/database/postgres/mod.rs,security-control:eddcb1501d4e
+rls,crates/adapters/src/database/postgres/modelstore.rs,security-control:fdb420ab21f3
+tenant isolation,crates/adapters/src/database/postgres/modelstore.rs,security-control:8739c6199f05
+rls,crates/adapters/src/database/postgres/outbox_storage.rs,security-control:0667216c1095
+rls,crates/adapters/src/database/postgres/readmodel.rs,security-control:85a157196cce
+fencing,crates/adapters/src/database/postgres/runtime_activation.rs,security-control:1a67cc0aa04f
+attestation,crates/adapters/src/database/postgres/runtime_activation.rs,security-control:0a790889567a
+attestation,crates/adapters/src/database/postgres/runtime_fleet_trust.rs,security-control:e2ba37d3cc9b
+fencing,crates/adapters/src/database/postgres/runtime_serving_admission.rs,security-control:8e18cd215a82
+attestation,crates/adapters/src/database/postgres/runtime_serving_admission.rs,security-control:5abb807a44ce
+attestation,crates/adapters/src/database/postgres/runtime_serving_fleet.rs,security-control:c005bcd1118e
+fencing,crates/adapters/src/database/postgres/runtime_serving_node.rs,security-control:246ef28472d8
+fencing,crates/adapters/src/database/postgres/scheduler_store.rs,security-control:287897afc880
+rls,crates/adapters/src/database/postgres/tx.rs,security-control:056600d9e925
+attestation,crates/adapters/src/database/postgres/tx.rs,security-control:79e094f2f67e
+fencing,crates/adapters/src/database/postgres/workflow_storage.rs,security-control:4156aa0d9824
+fencing,crates/adapters/src/database/postgres/workflow_storage/operator_recovery.rs,security-control:f3c367fc1c65
+fencing,crates/adapters/src/database/postgres/workflow_storage/operator_recovery/commit.rs,security-control:19332ec04ade
+fencing,crates/adapters/src/messaging/outbox.rs,security-control:7ace24a686cf
+fencing,crates/adapters/tests/kf05_distributed_lock_tests.rs,security-control:e3378dac5a9e
+fencing,crates/adapters/tests/kf05_fencing_authority_tests.rs,security-control:dd22656174fb
+fencing,crates/adapters/tests/kf05_redis_lock_tests.rs,security-control:b3da072841bf
+rls,crates/adapters/tests/kf08_sql_adapter_conformance.rs,security-control:633abb28e86e
+fencing,crates/adapters/tests/kf13_job_state_machine_tests.rs,security-control:534b873cbff3
+fencing,crates/adapters/tests/kf17_runtime_activation_authority_tests.rs,security-control:b2d6a5f0315d
+fencing,crates/adapters/tests/kf18_distributed_serving_tests.rs,security-control:9715f98df6ff
+fencing,crates/adapters/tests/kf19_serving_fleet_tests.rs,security-control:9e944190e065
+attestation,crates/adapters/tests/kf19_serving_fleet_tests.rs,security-control:c8c5692e5622
+revocation,crates/adapters/tests/kf20_fleet_trust_tests.rs,security-control:d7f6cc5746c8
+fencing,crates/adapters/tests/kf20_fleet_trust_tests.rs,security-control:6b8e3ad7b72c
+attestation,crates/adapters/tests/kf20_fleet_trust_tests.rs,security-control:fd3d923cdff2
+fencing,crates/adapters/tests/outbox_inbox_tests.rs,security-control:1d40a82e00e1
+tenant isolation,crates/application/src/sdk/client.rs,security-control:0a15c07d2f87
+tenant isolation,crates/application/tests/lifecycle_test.rs,security-control:0d272994afb0
+tenant isolation,crates/application/tests/reference_saas_tests.rs,security-control:31e08a7d6ac3
+revocation,crates/control/src/lib.rs,security-control:caf54d8bfcd4
+fencing,crates/control/src/lib.rs,security-control:a8440f641dbf
+attestation,crates/control/src/activation/delta_transport.rs,security-control:7486b497ada8
+fencing,crates/control/src/activation/durable_recovery.rs,security-control:a9dfce911e30
+revocation,crates/control/src/extension/mod.rs,security-control:de73dc58dfd7
+revocation,crates/control/src/extension/revocation.rs,security-control:7d17b3125a5d
+tenant isolation,crates/control/src/extension/tenant.rs,security-control:912386b36f57
+fencing,crates/control/src/fencing/fencing_token.rs,security-control:f6124ce401e0
+fencing,crates/control/src/fencing/mod.rs,security-control:c2396d4db45e
+fencing,crates/control/src/fencing/stale_writer_guard.rs,security-control:d9646d4292fc
+fencing,crates/control/src/fleet/fleet_reconciler.rs,security-control:126db33202b1
+revocation,crates/control/src/infrastructure/security.rs,security-control:ccdeb6fb4069
+encryption at rest,crates/control/src/infrastructure/sovereignty.rs,security-control:44ad4f6182b1
+revocation,crates/control/src/marketplace/catalog.rs,security-control:3c4534fd6ad0
+revocation,crates/control/src/marketplace/distribution.rs,security-control:1826c866bf3c
+revocation,crates/control/src/marketplace/mod.rs,security-control:54e5bfa3eea6
+revocation,crates/control/src/marketplace/publisher.rs,security-control:97916d106fdb
+fencing,crates/control/src/regions/command.rs,security-control:de9fb262bdd8
+fencing,crates/control/src/regions/coordinator.rs,security-control:4b9726f5beb1
+fencing,crates/control/tests/adversarial_fleet_disaster_tests.rs,security-control:11440341cfe8
+revocation,crates/control/tests/adversarial_infrastructure_fault_tests.rs,security-control:8190e45edd20
+tenant isolation,crates/control/tests/data_catalog_registry_tests.rs,security-control:f2f075df7349
+revocation,crates/control/tests/delta_transport_tests.rs,security-control:c89fac0ab1ab
+fencing,crates/control/tests/durable_recovery_tests.rs,security-control:3e63a71f77dd
+revocation,crates/control/tests/enterprise_conformance_certification_e2e.rs,security-control:59decd107cfb
+fencing,crates/control/tests/epoch_fencing_conformance.rs,security-control:e60a7478d5ab
+revocation,crates/control/tests/extension_revocation_tests.rs,security-control:c63328c9ffdf
+fencing,crates/control/tests/fleet_convergence_tests.rs,security-control:4be024af4127
+fencing,crates/control/tests/fleet_governance_tests.rs,security-control:ae5fd87725f4
+revocation,crates/control/tests/marketplace_and_distribution_tests.rs,security-control:b699a5b8d77c
+fencing,crates/control/tests/multi_region_control_tests.rs,security-control:2ae440e9fd9e
+fencing,crates/control/tests/resilience_and_fencing_tests.rs,security-control:97f07763de0d
+encryption at rest,crates/control/tests/sovereign_infrastructure_tests.rs,security-control:1a0a04825d0f
+fencing,crates/control/tests/state_machine_invariant_tests.rs,security-control:4ed1137277d9
+revocation,crates/control/tests/zero_trust_infrastructure_tests.rs,security-control:4d3a019f458a
+revocation,crates/kernel/src/agent/delegation.rs,security-control:791f6b7a73e4
+attestation,crates/kernel/src/infra/capability.rs,security-control:8606a723b379
+tenant isolation,crates/platform-services/src/ai/retrieval.rs,security-control:d0ac7126e35d
+tamper-evident,crates/platform-services/src/compliance/audit_chain.rs,security-control:05ae02198a84
+fencing,crates/platform-services/src/events/fleet.rs,security-control:fe47e5edf03d
+fencing,crates/platform-services/src/events/outbox.rs,security-control:6286cbf89e8a
+fencing,crates/platform-services/src/events/worker.rs,security-control:50c5be8efb5f
+revocation,crates/platform-services/src/identity/authorization.rs,security-control:752481affefc
+revocation,crates/platform-services/src/identity/delegation.rs,security-control:20a6f8b14bca
+revocation,crates/platform-services/src/identity/federation.rs,security-control:9c1af17623f2
+fencing,crates/platform-services/src/jobs/job_queue.rs,security-control:d7f659c21122
+tenant isolation,crates/platform-services/src/recovery/restore_planner.rs,security-control:79772a44d78e
+revocation,crates/platform-services/src/tenancy/elevation_admin.rs,security-control:ddb3042c4613
+fencing,crates/platform-services/src/tenancy/elevation_admin.rs,security-control:d6eca5f0f5e6
+rls,crates/platform-services/src/tenancy/tenant_resolver.rs,security-control:0339b3e9d2b8
+fencing,crates/platform-services/src/workflows/compensation_runner.rs,security-control:ce9cb5cf3af2
+revocation,crates/platform-services/src/workflows/contracts.rs,security-control:33c7ccbb2776
+fencing,crates/platform-services/src/workflows/contracts.rs,security-control:5ee705bba4a9
+fencing,crates/platform-services/src/workflows/dispatcher.rs,security-control:f885923afd56
+fencing,crates/platform-services/src/workflows/operator_recovery_execution.rs,security-control:be1ac51092c1
+rls,crates/platform-services/src/workflows/operator_recovery_ops.rs,security-control:cd037bd11fec
+fencing,crates/platform-services/src/workflows/operator_recovery_ops.rs,security-control:b194c70a07f6
+default deny,crates/platform-services/tests/adversarial_agent_assurance_tests.rs,security-control:390a7bacd552
+tamper-evident,crates/platform-services/tests/audit_chain_compliance_tests.rs,security-control:0baaf19ed2a4
+fencing,crates/platform-services/tests/distributed_fault_injection_tests.rs,security-control:51be923ae1ab
+fencing,crates/platform-services/tests/durable_outbox_tests.rs,security-control:379420d87768
+fencing,crates/platform-services/tests/e2e_async_worker_loop_tests.rs,security-control:c84c5f9191d0
+fencing,crates/platform-services/tests/job_queue_and_leasing_tests.rs,security-control:c706bdbf10d8
+rls,crates/platform-services/tests/tenant_authority_tests.rs,security-control:f08601b9744e
+fencing,crates/platform-services/tests/worker_lease_fencing_tests.rs,security-control:67c1f041a65d
+revocation,crates/release/src/lib.rs,security-control:e1027ca1b9b2
+attestation,crates/release/src/lib.rs,security-control:bf415954587e
+rls,crates/release/src/sbom.rs,security-control:2bab75ae3d9b
+rls,crates/release/src/trust_root.rs,security-control:3b5c7e41bcec
+revocation,crates/release/src/trust_root.rs,security-control:fe5932aae8f1
+attestation,crates/release/src/trust_root.rs,security-control:a133edb136a2
+attestation,crates/release/src/provenance/attestation.rs,security-control:1fcc4a1c2a06
+attestation,crates/release/src/provenance/mod.rs,security-control:eb84cd3554d7
+attestation,crates/release/tests/ai_artifact_provenance_tests.rs,security-control:fe7c3e56b810
+attestation,crates/release/tests/provenance_conformance.rs,security-control:fcad6061d38b
+revocation,crates/release/tests/release_governance_tests.rs,security-control:efc06a45bfe5
+attestation,crates/release/tests/release_governance_tests.rs,security-control:d3c8c85950d9
+revocation,crates/release/tests/security_and_operational_resilience_tests.rs,security-control:752994192c15
+attestation,crates/release/tests/security_and_operational_resilience_tests.rs,security-control:461910ff4c93
+fencing,crates/runtime/src/agent/checkpoint.rs,security-control:11dab4c98696
+fencing,crates/runtime/src/agent/execution.rs,security-control:af0932dc161b
+fencing,crates/runtime/src/generation/generation_registry.rs,security-control:9e00676415c2
+fencing,crates/runtime/src/generation/lifecycle.rs,security-control:9be9ff00bbd7
+fencing,crates/runtime/src/serving/port.rs,security-control:b665b3fd2972
+revocation,crates/runtime/src/wasm/governance.rs,security-control:8e76bdd05570
+revocation,crates/runtime/tests/agent_execution_tests.rs,security-control:8944a8a2279a
+fencing,crates/runtime/tests/agent_execution_tests.rs,security-control:c2ba93d1323f
+fencing,crates/runtime/tests/chaos_fault_injection_tests.rs,security-control:5aafe2092289
+rls,crates/runtime/tests/e2e_enterprise_wiring_tests.rs,security-control:dcfd24fcbb72
+tenant isolation,crates/runtime/tests/e2e_enterprise_wiring_tests.rs,security-control:13fc995cf1c2
+revocation,crates/runtime/tests/extension_capability_tests.rs,security-control:cc8607c10dea
+tenant isolation,crates/runtime/tests/extension_capability_tests.rs,security-control:1ca35b3c367b
+revocation,crates/runtime/tests/extension_governance_tests.rs,security-control:8ae87a2e0fd0
+fencing,crates/runtime/tests/generation_cutover_tests.rs,security-control:037e59615157
+fencing,crates/runtime/tests/runtime_generation_tests.rs,security-control:a719a84bb2df
+tenant isolation,crates/testkit/src/conformance/invariant_checker.rs,security-control:c4f75574e0a0
+rls,database/roles.sql,security-control:86763e729d7d
+attestation,database/roles.sql,security-control:8271c9795331
+row level security,database/migrations/20260819000001_foundation.sql,security-control:4d4e00b86eb3
+rls,database/migrations/20260819000001_foundation.sql,security-control:750abc6b393d
+rls,database/migrations/20261024000002_rls_deny_unset_tenant.sql,security-control:23cde5745d5d
+row level security,database/migrations/20261026000003_phi_and_consent_schema.sql,security-control:d71250daa575
+rls,database/migrations/20261026000003_phi_and_consent_schema.sql,security-control:525b8e9f971f
+revocation,database/migrations/20261026000003_phi_and_consent_schema.sql,security-control:3372a411802a
+row level security,database/migrations/20261026000004_read_model_materialisation.sql,security-control:b07bb53f1032
+row level security,database/migrations/20261027000001_consents.sql,security-control:e652e56d8362
+rls,database/migrations/20261027000001_consents.sql,security-control:a53521f7000f
+revocation,database/migrations/20261027000001_consents.sql,security-control:91dfe79fd640
+tenant isolation,database/migrations/20261027000001_consents.sql,security-control:3e66b6f30a5e
+row level security,database/migrations/20261112000001_rls_complete.sql,security-control:cb351972a976
+rls,database/migrations/20261112000001_rls_complete.sql,security-control:5d20edef18e0
+row level security,database/migrations/20261116000001_orders.sql,security-control:14374735e819
+rls,database/migrations/20261116000001_orders.sql,security-control:78b866855a6a
+tenant isolation,database/migrations/20261116000001_orders.sql,security-control:c9ae93f6b1dc
+row level security,database/migrations/20261119000001_context_attestation_replay.sql,security-control:422d197189b4
+attestation,database/migrations/20261119000001_context_attestation_replay.sql,security-control:f26c3693e567
+row level security,database/migrations/20261121000001_kf04_durable_outbox.sql,security-control:7bdd71d362c1
+row level security,database/migrations/20261121000002_kf04_durable_inbox.sql,security-control:abe552215931
+row level security,database/migrations/20261121000004_kf05_fencing.sql,security-control:37aa0eefe0d7
+fencing,database/migrations/20261121000004_kf05_fencing.sql,security-control:8b9eb897d52f
+row level security,database/migrations/20261121000006_kf06_workflow_runtime.sql,security-control:9ba893d789c4
+row level security,database/migrations/20261121000010_kf06_event_wait_signals.sql,security-control:563f6badf76d
+rls,database/migrations/20261121000010_kf06_event_wait_signals.sql,security-control:8c25d9b6befe
+row level security,database/migrations/20261121000011_kf06_operator_recovery.sql,security-control:009a6b3362ad
+revocation,database/migrations/20261122000001_jwt_token_revocations.sql,security-control:fff271ea98f2
+revocation,database/migrations/20261122000002_jwt_subject_revocations.sql,security-control:20eea0d71cf4
+row level security,database/migrations/20261122000003_delegation_grants.sql,security-control:b6e0aa318e8b
+revocation,database/migrations/20261122000003_delegation_grants.sql,security-control:e21bf111789e
+row level security,database/migrations/20261122000004_kf09_authorization_grants.sql,security-control:0f1d8f57984f
+rls,database/migrations/20261122000004_kf09_authorization_grants.sql,security-control:aec03ad48d43
+revocation,database/migrations/20261122000004_kf09_authorization_grants.sql,security-control:7d43f5d61c1c
+row level security,database/migrations/20261122000005_kf10_tenant_authority_isolation.sql,security-control:5a4af77d1de4
+rls,database/migrations/20261122000005_kf10_tenant_authority_isolation.sql,security-control:0f2f387a42a0
+revocation,database/migrations/20261122000005_kf10_tenant_authority_isolation.sql,security-control:8ab35ec903ca
+row level security,database/migrations/20261122000012_kf06_recovery_execution.sql,security-control:3a17d8b54a72
+fencing,database/migrations/20261123000001_kf11_transactional_idempotency.sql,security-control:883172e54f95
+row level security,database/migrations/20261124000001_kf13_ordered_inbox.sql,security-control:ce77b68d4b6e
+row level security,database/migrations/20261124000002_kf13_recovery_commit_receipts.sql,security-control:670b5464c704
+row level security,database/migrations/20261124000003_kf13_persistent_scheduler.sql,security-control:f263aa8d4513
+row level security,database/migrations/20261126000001_kf17_runtime_activation_authority.sql,security-control:a515b9b980cb
+rls,database/migrations/20261126000001_kf17_runtime_activation_authority.sql,security-control:d046745f4e36
+fencing,database/migrations/20261126000001_kf17_runtime_activation_authority.sql,security-control:ce75090532fc
+row level security,database/migrations/20261126000002_kf18_serving_nodes_and_admission_leases.sql,security-control:f87774150983
+fencing,database/migrations/20261126000002_kf18_serving_nodes_and_admission_leases.sql,security-control:f2826a50eb09
+row level security,database/migrations/20261126000003_kf19_serving_fleet_membership.sql,security-control:9e4276acd477
+attestation,database/migrations/20261126000003_kf19_serving_fleet_membership.sql,security-control:a2f4bd04b125
+row level security,database/migrations/20261126000004_kf20_fleet_host_trust.sql,security-control:9cb7604d949c
+rls,database/migrations/20261126000004_kf20_fleet_host_trust.sql,security-control:d8639cb2ac40
+attestation,database/migrations/20261126000004_kf20_fleet_host_trust.sql,security-control:968b050ffc7b
+attestation,database/migrations/20261126000005_kf21_provider_evidence_provenance.sql,security-control:0c26a3c2ba02
+attestation,database/migrations/20261127000001_kf23_key_agent_durable_grants.down.sql,security-control:24e8fbf38360
+row level security,database/migrations/20261127000001_kf23_key_agent_durable_grants.sql,security-control:46c14731feb5
+fencing,database/migrations/20261127000001_kf23_key_agent_durable_grants.sql,security-control:e0b3ffd0c54f
+attestation,database/migrations/20261127000001_kf23_key_agent_durable_grants.sql,security-control:bcd2a82eb2cc
+row level security,database/migrations/20261127000003_kf23_key_lifecycle.sql,security-control:62f23947c63f
+revocation,database/migrations/20261127000003_kf23_key_lifecycle.sql,security-control:7d3425a409ec
+rls,database/migrations-mysql/20260819000001_foundation.sql,security-control:55d85788ba96
+tenant isolation,database/migrations-mysql/20260819000001_foundation.sql,security-control:c56b06049899
+rls,database/migrations-mysql/20261024000002_rls_deny_unset_tenant_mysql.sql,security-control:fb0b0ca73104
+rls,database/migrations-mysql/20261026000003_phi_and_consent_schema.sql,security-control:77ae9d444c99
+revocation,database/migrations-mysql/20261026000003_phi_and_consent_schema.sql,security-control:b0ad43f808be
+tenant isolation,database/migrations-mysql/20261026000003_phi_and_consent_schema.sql,security-control:064cb9b5bf1a
+rls,database/migrations-mysql/20261026000004_read_model_materialisation.sql,security-control:6aa7329281f2
+tenant isolation,database/migrations-mysql/20261026000004_read_model_materialisation.sql,security-control:b185e01b831f
+rls,database/migrations-mysql/20261027000001_consents_mysql.sql,security-control:cd8bb753d590
+revocation,database/migrations-mysql/20261027000001_consents_mysql.sql,security-control:deb735a192d1
+tenant isolation,database/migrations-mysql/20261027000001_consents_mysql.sql,security-control:925cd0dfb317
+rls,database/migrations-mysql/20261121000001_kf04_durable_outbox.sql,security-control:713a67172155
+rls,database/migrations-mysql/20261121000002_kf04_durable_inbox.sql,security-control:21cab09bf662
+fencing,database/migrations-mysql/20261121000004_kf05_fencing.sql,security-control:504bdf635772
+fencing,database/migrations-mysql/20261121000005_kf05_fencing_lease_expiry.sql,security-control:1ac022bd6036
+rls,database/migrations-mysql/20261121000006_kf06_workflow_runtime.sql,security-control:7eaa0baaf122
+rls,database/migrations-mysql/20261121000009_kf06_timer_deadline_control.sql,security-control:286f6fd88457
+rls,database/migrations-mysql/20261121000010_kf06_event_wait_signals.sql,security-control:a92c696baebb
+revocation,database/migrations-mysql/20261122000001_jwt_token_revocations.sql,security-control:9e387e15e453
+revocation,database/migrations-mysql/20261122000002_jwt_subject_revocations.sql,security-control:cfb4a831ab14
+revocation,database/migrations-mysql/20261122000003_delegation_grants.sql,security-control:97a2bf63c4c0
+rls,database/migrations-mysql/20261122000004_kf09_authorization_grants.sql,security-control:1e4743335389
+revocation,database/migrations-mysql/20261122000004_kf09_authorization_grants.sql,security-control:c4bb65686fea
+revocation,database/migrations-mysql/20261122000005_kf10_tenant_authority_isolation.sql,security-control:8815676531bb
+rls,database/migrations-mysql/20261122000012_kf06_recovery_execution.sql,security-control:5b3ecae73e68
+rls,database/migrations-mysql/20261124000001_kf13_ordered_inbox.sql,security-control:ccd749bf1e90
+fencing,database/migrations-mysql/20261126000001_kf17_runtime_activation_authority.sql,security-control:0fe06ed50556
+fencing,database/migrations-mysql/20261126000002_kf18_serving_nodes_and_admission_leases.sql,security-control:c98cddeacdab
+attestation,database/migrations-mysql/20261126000004_kf20_fleet_host_trust.sql,security-control:70e590504284
+attestation,database/migrations-mysql/20261126000005_kf21_provider_evidence_provenance.sql,security-control:3f13053f0c8f
+attestation,database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.down.sql,security-control:362a91e1fc1e
+fencing,database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.sql,security-control:c63ecef752cc
+attestation,database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.sql,security-control:0865a3d0098a
+revocation,database/migrations-mysql/20261127000003_kf23_key_lifecycle.sql,security-control:84a7508a32b8
+row level security,database/migrations-pairs/20260819000001_foundation.up.sql,security-control:31bfd8594832
+rls,database/migrations-pairs/20260819000001_foundation.up.sql,security-control:9d564b0e340a
+rls,database/migrations-pairs/20261024000002_rls_deny_unset_tenant.down.sql,security-control:19756b6e979a
+rls,database/migrations-pairs/20261024000002_rls_deny_unset_tenant.up.sql,security-control:31dc1ea3d080
+row level security,database/migrations-pairs/20261026000003_phi_and_consent_schema.up.sql,security-control:4264f2fe3024
+rls,database/migrations-pairs/20261026000003_phi_and_consent_schema.up.sql,security-control:10e391259e0c
+revocation,database/migrations-pairs/20261026000003_phi_and_consent_schema.up.sql,security-control:84c89ff1dd48
+row level security,database/migrations-pairs/20261026000004_read_model_materialisation.up.sql,security-control:4abacc96480d
+row level security,database/migrations-pairs/20261027000001_consents.up.sql,security-control:6716b4a651f3
+rls,database/migrations-pairs/20261027000001_consents.up.sql,security-control:b4cba1f71f7c
+revocation,database/migrations-pairs/20261027000001_consents.up.sql,security-control:54feb21b765b
+tenant isolation,database/migrations-pairs/20261027000001_consents.up.sql,security-control:5709bdd9c16a
+row level security,database/migrations-pairs/20261112000001_rls_complete.down.sql,security-control:ad1276b9fc33
+rls,database/migrations-pairs/20261112000001_rls_complete.down.sql,security-control:662830b3ec19
+tenant isolation,database/migrations-pairs/20261112000001_rls_complete.mysql.down.sql,security-control:a63e0e1ed873
+row level security,database/migrations-pairs/20261112000001_rls_complete.up.sql,security-control:3f119506f0de
+rls,database/migrations-pairs/20261112000001_rls_complete.up.sql,security-control:0b354fbaa13c
+rls,database/migrations-pairs/20261116000001_orders.down.sql,security-control:9cda9af39b9a
+row level security,database/migrations-pairs/20261116000001_orders.up.sql,security-control:ffdad021d4bc
+rls,database/migrations-pairs/20261116000001_orders.up.sql,security-control:a77bcfe0ac8d
+tenant isolation,database/migrations-pairs/20261116000001_orders.up.sql,security-control:d2a16aeda09e
+row level security,database/migrations-pairs/20261119000001_context_attestation_replay.up.sql,security-control:798356f3e690
+attestation,database/migrations-pairs/20261119000001_context_attestation_replay.up.sql,security-control:fbbf9f374aee
+rls,database/migrations-pairs/20261121000001_kf04_durable_outbox.mysql.up.sql,security-control:9f2540fa4fad
+row level security,database/migrations-pairs/20261121000001_kf04_durable_outbox.up.sql,security-control:c0b0dd5937e2
+rls,database/migrations-pairs/20261121000002_kf04_durable_inbox.mysql.up.sql,security-control:3c7e723c3754
+row level security,database/migrations-pairs/20261121000002_kf04_durable_inbox.up.sql,security-control:555e157f2692
+fencing,database/migrations-pairs/20261121000004_kf05_fencing.down.sql,security-control:e70409740982
+fencing,database/migrations-pairs/20261121000004_kf05_fencing.mysql.down.sql,security-control:4763b7785f0e
+fencing,database/migrations-pairs/20261121000004_kf05_fencing.mysql.up.sql,security-control:9f03fef1f4ae
+row level security,database/migrations-pairs/20261121000004_kf05_fencing.up.sql,security-control:9a4b16fa46a1
+fencing,database/migrations-pairs/20261121000004_kf05_fencing.up.sql,security-control:eaabb15d3874
+fencing,database/migrations-pairs/20261121000005_kf05_fencing_lease_expiry.mysql.up.sql,security-control:1d14625f7fc5
+rls,database/migrations-pairs/20261121000006_kf06_workflow_runtime.mysql.up.sql,security-control:ea7899da0b8b
+row level security,database/migrations-pairs/20261121000006_kf06_workflow_runtime.up.sql,security-control:025a4c754401
+rls,database/migrations-pairs/20261121000009_kf06_timer_deadline_control.mysql.up.sql,security-control:0fee3ae0c2ed
+rls,database/migrations-pairs/20261121000010_kf06_event_wait_signals.mysql.up.sql,security-control:45c7201ec4f8
+row level security,database/migrations-pairs/20261121000010_kf06_event_wait_signals.up.sql,security-control:b8adefc2491c
+rls,database/migrations-pairs/20261121000010_kf06_event_wait_signals.up.sql,security-control:b59816077a5a
+row level security,database/migrations-pairs/20261121000011_kf06_operator_recovery.up.sql,security-control:6bf38b151bf1
+revocation,database/migrations-pairs/20261122000001_jwt_token_revocations.down.sql,security-control:94363acac99f
+revocation,database/migrations-pairs/20261122000001_jwt_token_revocations.mysql.down.sql,security-control:c298e7961cb2
+revocation,database/migrations-pairs/20261122000001_jwt_token_revocations.mysql.up.sql,security-control:f8e2c5f3dad0
+revocation,database/migrations-pairs/20261122000001_jwt_token_revocations.up.sql,security-control:b8f920a5a6c8
+revocation,database/migrations-pairs/20261122000002_jwt_subject_revocations.down.sql,security-control:95e176aafbdd
+revocation,database/migrations-pairs/20261122000002_jwt_subject_revocations.mysql.down.sql,security-control:471252db23d9
+revocation,database/migrations-pairs/20261122000002_jwt_subject_revocations.mysql.up.sql,security-control:9a92d5fbd8d5
+revocation,database/migrations-pairs/20261122000002_jwt_subject_revocations.up.sql,security-control:cc36e33841f1
+revocation,database/migrations-pairs/20261122000003_delegation_grants.mysql.up.sql,security-control:c000dd3d43f1
+row level security,database/migrations-pairs/20261122000003_delegation_grants.up.sql,security-control:859363ae9cd3
+revocation,database/migrations-pairs/20261122000003_delegation_grants.up.sql,security-control:f8c989e8bae4
+revocation,database/migrations-pairs/20261122000004_kf09_authorization_grants.down.sql,security-control:eb97374385fe
+revocation,database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.down.sql,security-control:0a97efcf8a8e
+rls,database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql,security-control:f369698f3570
+revocation,database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql,security-control:fefa756da5fe
+row level security,database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql,security-control:2555fe6050bc
+rls,database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql,security-control:d9238dcd8be0
+revocation,database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql,security-control:ba55c1f857df
+row level security,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.down.sql,security-control:26d884f83849
+rls,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.down.sql,security-control:f7598e73c3e1
+revocation,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.down.sql,security-control:4135ad99b350
+revocation,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.down.sql,security-control:f1b30db1808b
+revocation,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.mysql.up.sql,security-control:874a72ab3a24
+row level security,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.up.sql,security-control:abcd9adb4109
+rls,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.up.sql,security-control:dd1d48a81c2d
+revocation,database/migrations-pairs/20261122000005_kf10_tenant_authority_isolation.up.sql,security-control:476dbaa47267
+rls,database/migrations-pairs/20261122000012_kf06_recovery_execution.mysql.up.sql,security-control:85bb764eacba
+row level security,database/migrations-pairs/20261122000012_kf06_recovery_execution.up.sql,security-control:23b29a1a82fd
+fencing,database/migrations-pairs/20261123000001_kf11_transactional_idempotency.up.sql,security-control:cceda9e5e5ff
+rls,database/migrations-pairs/20261124000001_kf13_ordered_inbox.mysql.up.sql,security-control:995a88c256a4
+row level security,database/migrations-pairs/20261124000001_kf13_ordered_inbox.up.sql,security-control:8b55f01df528
+row level security,database/migrations-pairs/20261124000002_kf13_recovery_commit_receipts.up.sql,security-control:f23a4a9fecf2
+row level security,database/migrations-pairs/20261124000003_kf13_persistent_scheduler.up.sql,security-control:a8e701580f67
+fencing,database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.down.sql,security-control:1cf23353f5b1
+fencing,database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.mysql.up.sql,security-control:d3354e2b3310
+row level security,database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.up.sql,security-control:d5ebf7b55828
+rls,database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.up.sql,security-control:c9ec641929cc
+fencing,database/migrations-pairs/20261126000001_kf17_runtime_activation_authority.up.sql,security-control:d72dc5982edd
+fencing,database/migrations-pairs/20261126000002_kf18_serving_nodes_and_admission_leases.mysql.up.sql,security-control:6887522a947e
+row level security,database/migrations-pairs/20261126000002_kf18_serving_nodes_and_admission_leases.up.sql,security-control:842c6a1147a3
+fencing,database/migrations-pairs/20261126000002_kf18_serving_nodes_and_admission_leases.up.sql,security-control:3de7cfa433ef
+row level security,database/migrations-pairs/20261126000003_kf19_serving_fleet_membership.up.sql,security-control:00acaf8b0db7
+attestation,database/migrations-pairs/20261126000003_kf19_serving_fleet_membership.up.sql,security-control:93d203b93a2b
+attestation,database/migrations-pairs/20261126000004_kf20_fleet_host_trust.down.sql,security-control:c83422173651
+attestation,database/migrations-pairs/20261126000004_kf20_fleet_host_trust.mysql.down.sql,security-control:ca4016637428
+attestation,database/migrations-pairs/20261126000004_kf20_fleet_host_trust.mysql.up.sql,security-control:a0abfbca154c
+row level security,database/migrations-pairs/20261126000004_kf20_fleet_host_trust.up.sql,security-control:05fd10f2c4af
+rls,database/migrations-pairs/20261126000004_kf20_fleet_host_trust.up.sql,security-control:0789ba122d57
+attestation,database/migrations-pairs/20261126000004_kf20_fleet_host_trust.up.sql,security-control:07cd1895009b
+attestation,database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.down.sql,security-control:51bae21e307a
+attestation,database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.mysql.down.sql,security-control:5589d12be6e6
+attestation,database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.mysql.up.sql,security-control:441540243563
+attestation,database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.up.sql,security-control:8c3a71944a47
+attestation,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.down.sql,security-control:50415973ccca
+attestation,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.mysql.down.sql,security-control:d44ee534b4ef
+fencing,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.mysql.up.sql,security-control:7378f85ccab3
+attestation,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.mysql.up.sql,security-control:fcd63c231c2d
+row level security,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.up.sql,security-control:d9f22c1fddc2
+fencing,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.up.sql,security-control:4369b4d3ca7b
+attestation,database/migrations-pairs/20261127000001_kf23_key_agent_durable_grants.up.sql,security-control:b31949401816
+revocation,database/migrations-pairs/20261127000003_kf23_key_lifecycle.mysql.up.sql,security-control:1aac118625de
+row level security,database/migrations-pairs/20261127000003_kf23_key_lifecycle.up.sql,security-control:27365a78c6e8
+revocation,database/migrations-pairs/20261127000003_kf23_key_lifecycle.up.sql,security-control:64ecebf098ab
+rls,database/migrations-pairs/manifest.toml,security-control:a597e7ef0931
+revocation,database/migrations-pairs/manifest.toml,security-control:9007c9cfe369
+fencing,database/migrations-pairs/manifest.toml,security-control:3ddbff2c30a4
+attestation,database/migrations-pairs/manifest.toml,security-control:94f9ec49eef1
+attestation,database/provisioning/mysql_kf20_trust_verifier.sql,security-control:64e6ba2e6932
+rls,database/provisioning/mysql_kf23_key_agent.sql,security-control:0a72fd0b5599
+attestation,database/provisioning/mysql_kf23_key_agent.sql,security-control:e0c5915e2899
+row level security,database/rls/01_tenanted_direct.sql,security-control:6a0bdf1288e7
+rls,database/rls/01_tenanted_direct.sql,security-control:e36c5c40cd59
+row level security,database/rls/02_tenanted_membership.sql,security-control:515b659740e9
+rls,database/rls/02_tenanted_membership.sql,security-control:d3323a8fd2ba
+row level security,database/rls/03_platform_only.sql,security-control:1bf104f40fb2
+rls,database/rls/03_platform_only.sql,security-control:552ffdc30d7a
+rls,docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md,security-control:3094292ab00a
+fencing,docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md,security-control:321fabae1278
+rls,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,security-control:7e7c02ab2bcd
+revocation,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,security-control:066d17c72685
+fencing,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,security-control:f1d2fb608ee2
+attestation,docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,security-control:a6bef9b6daf2
+rls,docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md,security-control:1a89f2cf5d12
+revocation,docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md,security-control:5fec70c83741
+attestation,docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md,security-control:47924aa93967
+rls,docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,security-control:e204684a4d73
+key rotation,docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,security-control:9568385f8059
+revocation,docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,security-control:e4eb383d98b4
+attestation,docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,security-control:60dc184a31d5
+key rotation,docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md,security-control:7ae7b556f9ee
+revocation,docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md,security-control:bd4c28e837da
+attestation,docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md,security-control:18b0d03c3763
+anti-rollback,docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md,security-control:3f14fed862da
+signed policy,docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md,security-control:49600db8cea1
+attestation,docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md,security-control:73c0f5245c7e
+rls,docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md,security-control:00135f642e46
+fencing,docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md,security-control:279794f8f70b
+key rotation,docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md,security-control:4134c8aef458
+attestation,docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md,security-control:1c4cce997f94
+attestation,docs/architecture/foundation/v1/TYPE_OWNERSHIP.md,security-control:9079bea50648
+rls,docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md,security-control:a8f0cecb279f
+revocation,docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md,security-control:5e2b231d7ed5
+fencing,docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md,security-control:9d245fc949a1
+attestation,docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md,security-control:a128858704c9
+rls,docs/audits/kelson-laravel-forensic-2026-10-21/RELEASE-GATES.json,security-control:0a94f9a2d214
+fencing,docs/engineering/KF02-JOB-CLAIM-FENCING.md,security-control:2518df484ede
+revocation,docs/engineering/KF02_CONT02_VERIFICATION.md,security-control:49ca579c2ca0
+fencing,docs/engineering/KF02_CONT02_VERIFICATION.md,security-control:e18c43c7407a
+rls,docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json,security-control:6f5251446bb9
+revocation,docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json,security-control:e0315e1a43f7
+fencing,docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json,security-control:d516d2c6c928
+attestation,docs/engineering/KF02_CONT03C_CONTRACT_REPORT.json,security-control:16e4d04a3e64
+fencing,docs/engineering/KF02_CONT03C_FENCED_COMPENSATION.md,security-control:32dacbedcb6c
+attestation,docs/engineering/KF02_CONT03C_FENCED_COMPENSATION.md,security-control:55cf22d69788
+attestation,docs/engineering/KF02_CONT03D_BROKER_ONLY_SIGNING.md,security-control:ca2c0229a838
+rls,docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json,security-control:c9200436483e
+revocation,docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json,security-control:21a2efd958fe
+fencing,docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json,security-control:9d64aa451b0f
+attestation,docs/engineering/KF02_CONT03D_CONTRACT_REPORT.json,security-control:42400c01e00f
+rls,docs/engineering/KF02_CONT03_CONTRACT_REPORT.json,security-control:c9f2d155502c
+revocation,docs/engineering/KF02_CONT03_CONTRACT_REPORT.json,security-control:0a1d09b4dc4d
+fencing,docs/engineering/KF02_CONT03_CONTRACT_REPORT.json,security-control:03b83e39e061
+attestation,docs/engineering/KF02_CONT03_CONTRACT_REPORT.json,security-control:b25b7e938e8f
+attestation,docs/engineering/KF02_CONT03_VERIFICATION.md,security-control:f7e3eb13406c
+rls,docs/engineering/KF02_IMPLEMENTATION_REPORT.md,security-control:2bf32a1f63fd
+revocation,docs/engineering/KF02_IMPLEMENTATION_REPORT.md,security-control:0ae6ba982717
+fencing,docs/engineering/KF02_IMPLEMENTATION_REPORT.md,security-control:f8a7b03344bc
+fencing,docs/engineering/KF03_CONT01_CONTRACT_REPORT.json,security-control:78bdab40e546
+attestation,docs/engineering/KF03_CONT01_CONTRACT_REPORT.json,security-control:eb6a9f68522c
+tenant isolation,docs/engineering/KF03_CONT01_VERIFICATION.md,security-control:cbc29d7c58b4
+attestation,docs/engineering/KF03_CONT01_VERIFICATION.md,security-control:b1a4b40524f7
+fencing,docs/engineering/KF03_CONT02_CONTRACT_REPORT.json,security-control:1f7cb2da09e0
+attestation,docs/engineering/KF03_CONT02_CONTRACT_REPORT.json,security-control:45a9246f1803
+attestation,docs/engineering/KF03_CONT02_HEARTBEAT.md,security-control:63e729ad3bb1
+key rotation,docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md,security-control:9973536e8633
+revocation,docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md,security-control:85f5fc08e927
+fencing,docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md,security-control:2b7de1afacd0
+attestation,docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md,security-control:dcf6ec6c7f09
+rls,docs/engineering/KF03_CONT04_QUALIFICATION.md,security-control:f4facdd8d624
+revocation,docs/engineering/KF03_CONT04_QUALIFICATION.md,security-control:676289a53c1a
+key rotation,docs/engineering/KF03_CONT05_OPERATIONS.md,security-control:d0aaaa6bdfcc
+revocation,docs/engineering/KF03_CONT05_OPERATIONS.md,security-control:eeb0ec95291d
+fencing,docs/engineering/KF03_CONT05_OPERATIONS.md,security-control:c1315999f01b
+attestation,docs/engineering/KF03_CONT05_OPERATIONS.md,security-control:18fa9bf9a916
+revocation,docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md,security-control:8a7a143bc07c
+fencing,docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md,security-control:b3f275dadd7f
+attestation,docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md,security-control:81e6730e932a
+fencing,docs/engineering/KF04_CONT02_OUTBOX_CORRECTNESS.md,security-control:98ad2ed15673
+rls,docs/engineering/KF04_CONT03A_QUALIFICATION.md,security-control:26dee813c78c
+rls,docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md,security-control:d0e27947584b
+fencing,docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md,security-control:caa156dc86a9
+tenant isolation,docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md,security-control:6d2e1ceed2db
+rls,docs/engineering/KF04_CONT05_DURABLE_INBOX.md,security-control:a2ae4e99f651
+tenant isolation,docs/engineering/KF04_CONT05_DURABLE_INBOX.md,security-control:461d4bbfeb67
+rls,docs/engineering/KF04_FINAL_ACCEPTANCE.md,security-control:8f21e177fd95
+fencing,docs/engineering/KF05_CONT01_BASELINE_AUDIT.md,security-control:e1e4f6a96ab9
+rls,docs/engineering/KF05_CONT02_06_COMPLETION.md,security-control:cb4da0f5b388
+fencing,docs/engineering/KF05_CONT02_06_COMPLETION.md,security-control:af3eb1d40e17
+tenant isolation,docs/engineering/KF05_CONT02_06_COMPLETION.md,security-control:a4c785b7097a
+rls,docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md,security-control:80d5cee075e5
+fencing,docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md,security-control:89d441f95df8
+tenant isolation,docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md,security-control:2306b599cc23
+rls,docs/engineering/KF05_DISTRIBUTED_COORDINATION.md,security-control:820b0720b7c3
+fencing,docs/engineering/KF05_DISTRIBUTED_COORDINATION.md,security-control:c5d5f350437a
+tenant isolation,docs/engineering/KF05_DISTRIBUTED_COORDINATION.md,security-control:86ca5cc73731
+fencing,docs/engineering/KF06_CONT01_BASELINE_AUDIT.md,security-control:2925274edca9
+rls,docs/engineering/KF06_CONT02_CANONICAL_CONTRACTS.md,security-control:d059b89082e0
+fencing,docs/engineering/KF06_CONT02_CANONICAL_CONTRACTS.md,security-control:306aed64e546
+rls,docs/engineering/KF06_CONT03_DURABLE_PERSISTENCE.md,security-control:12cdb0fd7962
+fencing,docs/engineering/KF06_CONT03_DURABLE_PERSISTENCE.md,security-control:03f172c4ed61
+fencing,docs/engineering/KF06_CONT04_02_KF03_JOB_BRIDGE.md,security-control:907ae8394606
+rls,docs/engineering/KF06_CONT04_02_QUALIFICATION.md,security-control:5f0282cec142
+fencing,docs/engineering/KF06_CONT04_02_QUALIFICATION.md,security-control:447dceef0b7e
+tenant isolation,docs/engineering/KF06_CONT04_02_QUALIFICATION.md,security-control:42b5ca8ff174
+rls,docs/engineering/KF06_CONT04_03_INBOX_HANDOFF.md,security-control:618d7e9ce12b
+rls,docs/engineering/KF06_CONT04_03_QUALIFICATION.md,security-control:cea5abab12d7
+fencing,docs/engineering/KF06_CONT04_03_QUALIFICATION.md,security-control:4a4323b46147
+fencing,docs/engineering/KF06_CONT04_DISPATCHER.md,security-control:ff34cf44680d
+fencing,docs/engineering/KF06_CONT05_01_QUALIFICATION.md,security-control:62080f48397b
+fencing,docs/engineering/KF06_CONT05_01_SAGA_COMPENSATION_LIFECYCLE.md,security-control:73b2233148cb
+fencing,docs/engineering/KF06_CONT05_02_COMPENSATION_RUNNER.md,security-control:50810d9ad97e
+rls,docs/engineering/KF06_CONT05_03_01_APPROVAL_OPERATIONS.md,security-control:2849d03e594d
+rls,docs/engineering/KF06_CONT05_03_01_QUALIFICATION.md,security-control:ccd96b103a31
+rls,docs/engineering/KF06_CONT05_03_02_01_QUALIFICATION.md,security-control:5b25d0b7b0bb
+revocation,docs/engineering/KF06_CONT05_03_02_01_QUALIFICATION.md,security-control:b1a408951d54
+rls,docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md,security-control:1c11cff48ea1
+fencing,docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md,security-control:c33481f360e6
+rls,docs/engineering/KF06_CONT05_03_02_02_EVENT_WAIT_SIGNAL_OPERATIONS.md,security-control:9d7b8d568e28
+rls,docs/engineering/KF06_CONT05_03_02_02_QUALIFICATION.md,security-control:9d787c3124e6
+tenant isolation,docs/engineering/KF06_CONT05_03_02_02_QUALIFICATION.md,security-control:8f4e914e0ef6
+fencing,docs/engineering/KF06_CONT05_04_01_GOVERNED_OPERATOR_RECOVERY.md,security-control:fe76c56460fc
+tenant isolation,docs/engineering/KF06_CONT05_04_01_GOVERNED_OPERATOR_RECOVERY.md,security-control:8dea1d72e32e
+rls,docs/engineering/KF06_CONT05_04_01_QUALIFICATION.md,security-control:1ea8851926a9
+fencing,docs/engineering/KF06_CONT05_04_01_QUALIFICATION.md,security-control:142d785d2dc1
+rls,docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md,security-control:43e2f1722f66
+fencing,docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md,security-control:554488127b99
+tenant isolation,docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md,security-control:5029db8850ad
+rls,docs/engineering/KF06_CONT05_04_02_01_QUALIFICATION.md,security-control:1cb016202064
+tenant isolation,docs/engineering/KF06_CONT05_04_02_01_QUALIFICATION.md,security-control:37ef8c07d1fe
+rls,docs/engineering/KF06_CONT05_04_02_02_01_OPERATION_HANDLERS.md,security-control:1243f084a739
+fencing,docs/engineering/KF06_CONT05_04_02_02_01_OPERATION_HANDLERS.md,security-control:4c60c1166386
+fencing,docs/engineering/KF06_CONT05_04_02_02_01_QUALIFICATION.md,security-control:b706effed632
+fencing,docs/engineering/KF06_DURABLE_WORKFLOW_RUNTIME.md,security-control:4ade75bd79f8
+tenant isolation,docs/engineering/KF06_DURABLE_WORKFLOW_RUNTIME.md,security-control:8b155428c36d
+rls,docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md,security-control:bd2de0c8bc45
+revocation,docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md,security-control:2f467deb0642
+fencing,docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md,security-control:bf476b617864
+tenant isolation,docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md,security-control:c1eb0d76fd5b
+rls,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,security-control:f7e6811a80e3
+revocation,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,security-control:25172dd26b27
+fencing,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,security-control:4d01c1f41051
+tenant isolation,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,security-control:301730dfa8c4
+attestation,docs/engineering/KF07_KF20_EXECUTION_STATUS.json,security-control:ed6b46e18b55
+default deny,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:e562caac44e1
+row level security,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:c52e4f383937
+rls,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:8ae1a4bae9bb
+key rotation,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:1a54a06c87b1
+revocation,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:41454606720e
+fencing,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:b8ceb2481b48
+tenant isolation,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:d76e43c10c12
+attestation,docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,security-control:2e68292c167f
+rls,docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md,security-control:50ed231b3540
+tenant isolation,docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md,security-control:c47ef94c4250
+rls,docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md,security-control:e62b4a650caf
+key rotation,docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md,security-control:80f3be2dcb49
+revocation,docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md,security-control:3a36f096328e
+fencing,docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md,security-control:aa9a46863d8e
+rls,docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md,security-control:b88c92990760
+revocation,docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md,security-control:ebb99696065f
+fencing,docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md,security-control:92787a8a945d
+fencing,docs/engineering/KF10_INCREMENT_07_QUALIFICATION.json,security-control:d918a63fdfb0
+rls,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.json,security-control:5962d598400b
+fencing,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.json,security-control:89e433ceaa2b
+tenant isolation,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.json,security-control:d51ddc4690fa
+rls,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md,security-control:c384d38e973e
+fencing,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md,security-control:bd8c8f0b40fd
+tenant isolation,docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md,security-control:b536b8bf9642
+attestation,docs/engineering/KF10_INCREMENT_09_QUALIFICATION.json,security-control:c1e9103a5ed9
+fencing,docs/engineering/KF10_INCREMENT_09_QUALIFICATION.md,security-control:f9cd4e25208f
+rls,docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json,security-control:e50bc01ee19b
+revocation,docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json,security-control:3527a73af0ef
+fencing,docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json,security-control:3a12daab9f76
+attestation,docs/engineering/KF10_INCREMENT_09_STATIC_GUARD.json,security-control:c12e3e8776ee
+rls,docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json,security-control:d07365943282
+revocation,docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json,security-control:af68530edddc
+fencing,docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json,security-control:663a6cd5ceab
+attestation,docs/engineering/KF10_INCREMENT_10_BASE_GUARD.json,security-control:93b224ba34b6
+rls,docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json,security-control:014dff578289
+revocation,docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json,security-control:208175b16255
+fencing,docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json,security-control:8410316edc9d
+attestation,docs/engineering/KF10_INCREMENT_10_QUALIFICATION.json,security-control:aca58a251970
+rls,docs/engineering/KF10_INCREMENT_10_QUALIFICATION.md,security-control:87d9145bdc26
+rls,docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,security-control:b5e286ca37ae
+key rotation,docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,security-control:3c50f0427e63
+revocation,docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,security-control:027c165ea670
+fencing,docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,security-control:f54ca987726d
+attestation,docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,security-control:7390d912d5c9
+rls,docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json,security-control:f4e97ee5c400
+key rotation,docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json,security-control:56251bcf5ff2
+revocation,docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json,security-control:5c3b6ce25917
+fencing,docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json,security-control:b9f52c1e88fc
+attestation,docs/engineering/KF10_INCREMENT_10_TRUSTED_INGRESS_GUARD.json,security-control:8bcac72522e1
+revocation,docs/engineering/KF10_MYSQL_RELATION_INVENTORY.json,security-control:848d467b0a16
+fencing,docs/engineering/KF10_MYSQL_RELATION_INVENTORY.json,security-control:d74f276b8b6c
+rls,docs/engineering/KF10_STATIC_GUARD_REPORT.json,security-control:a1ba855ac5c3
+revocation,docs/engineering/KF10_STATIC_GUARD_REPORT.json,security-control:c2bccc231038
+fencing,docs/engineering/KF10_STATIC_GUARD_REPORT.json,security-control:d83d1d6a213c
+attestation,docs/engineering/KF10_STATIC_GUARD_REPORT.json,security-control:fff530e5d2f2
+rls,docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md,security-control:83db0253b840
+revocation,docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md,security-control:12f18b6055ee
+fencing,docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md,security-control:b53d43081108
+rls,docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md,security-control:52e5300c634e
+attestation,docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md,security-control:7ae3edc28666
+fencing,docs/engineering/KF11_STATIC_GUARD_REPORT.json,security-control:5a7aa20f45ad
+tenant isolation,docs/engineering/KF11_STATIC_GUARD_REPORT.json,security-control:9ab78a4ec859
+revocation,docs/engineering/KF12_INFRASTRUCTURE_CAPABILITY_CONTRACTS.md,security-control:c072905017b2
+fencing,docs/engineering/KF13_CONTINUATION_01_LOCAL_JOB_OUTBOX_HANDOFF.md,security-control:ff4d14d67327
+tenant isolation,docs/engineering/KF13_CONTINUATION_01_LOCAL_JOB_OUTBOX_HANDOFF.md,security-control:b93f23380af5
+fencing,docs/engineering/KF13_CONTINUATION_02_ORDERED_INBOX_PRODUCER_AND_QUALIFICATION.md,security-control:228ca172efe0
+fencing,docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,security-control:69f37019faaf
+fencing,docs/engineering/KF13_SCOPE_RECONCILIATION.md,security-control:817119bdad81
+key rotation,docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,security-control:21e6d91a227e
+rls,docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,security-control:19d16377a4f1
+anti-rollback,docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,security-control:1737bb7c1158
+revocation,docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,security-control:ec3c6b20e891
+fencing,docs/handbook/01-project-overview.md,security-control:d15dcc0e92e5
+attestation,docs/handbook/01-project-overview.md,security-control:c93ddfa90925
+rls,docs/handbook/02-architecture-and-data-flow.md,security-control:7080809e4997
+fencing,docs/handbook/02-architecture-and-data-flow.md,security-control:ceae962889e5
+fencing,docs/handbook/06-runtime-execution.md,security-control:a27736673769
+rls,docs/handbook/07-identity-authorization-and-tenancy.md,security-control:dc86c34cd7a5
+revocation,docs/handbook/07-identity-authorization-and-tenancy.md,security-control:13e14e5683bc
+tenant isolation,docs/handbook/07-identity-authorization-and-tenancy.md,security-control:0294609ae186
+rls,docs/handbook/08-data-and-adapters.md,security-control:e4d072b85de5
+revocation,docs/handbook/08-data-and-adapters.md,security-control:b50ed3ca6664
+fencing,docs/handbook/08-data-and-adapters.md,security-control:6c7defcf79dc
+tenant isolation,docs/handbook/08-data-and-adapters.md,security-control:166af9272e06
+attestation,docs/handbook/08-data-and-adapters.md,security-control:4dccb9655f42
+rls,docs/handbook/09-http-api-and-presentation.md,security-control:1b9b7d812883
+revocation,docs/handbook/09-http-api-and-presentation.md,security-control:0b6f0e1bca31
+revocation,docs/handbook/10-modules-extensions-and-wasm.md,security-control:e9dbac08ea40
+fencing,docs/handbook/12-control-plane-and-runtime-generations.md,security-control:95f6d0244d09
+attestation,docs/handbook/12-control-plane-and-runtime-generations.md,security-control:31f869667c78
+key release,docs/handbook/13-build-release-and-supply-chain.md,security-control:e602afc602aa
+revocation,docs/handbook/13-build-release-and-supply-chain.md,security-control:7d617fcd1819
+attestation,docs/handbook/13-build-release-and-supply-chain.md,security-control:fab643651b3e
+rls,docs/handbook/14-operations-and-deployment.md,security-control:2234e636f51d
+anti-rollback,docs/handbook/14-operations-and-deployment.md,security-control:46ba84a376af
+key rotation,docs/handbook/14-operations-and-deployment.md,security-control:07f5103ea772
+revocation,docs/handbook/14-operations-and-deployment.md,security-control:8a06949cc6f3
+attestation,docs/handbook/14-operations-and-deployment.md,security-control:0bea99c3393d
+rls,docs/handbook/15-security-model-and-threat-boundaries.md,security-control:9bd886775533
+tamper-evident,docs/handbook/15-security-model-and-threat-boundaries.md,security-control:26ff50fba69c
+key release,docs/handbook/15-security-model-and-threat-boundaries.md,security-control:ce1aa04e950d
+revocation,docs/handbook/15-security-model-and-threat-boundaries.md,security-control:5193df593d94
+fencing,docs/handbook/15-security-model-and-threat-boundaries.md,security-control:1a873eb92a8a
+attestation,docs/handbook/15-security-model-and-threat-boundaries.md,security-control:58b3f2130968
+rls,docs/handbook/16-testing-and-qualification.md,security-control:3d852a09fb9c
+revocation,docs/handbook/16-testing-and-qualification.md,security-control:3545001c88e6
+fencing,docs/handbook/16-testing-and-qualification.md,security-control:d3420d4ea473
+revocation,docs/handbook/17-cli-and-engineering-workflows.md,security-control:f3bcc7586479
+revocation,docs/handbook/18-engineering-milestones.md,security-control:3775c8802c7c
+fencing,docs/handbook/18-engineering-milestones.md,security-control:175d451a9838
+tenant isolation,docs/handbook/18-engineering-milestones.md,security-control:3981486c6f4a
+attestation,docs/handbook/18-engineering-milestones.md,security-control:cca3438889e6
+rls,docs/handbook/19-configuration-reference.md,security-control:68088349f7b3
+revocation,docs/handbook/20-workspace-package-catalogue.md,security-control:d55e5d4965e0
+fencing,docs/handbook/20-workspace-package-catalogue.md,security-control:d39f3907d4fe
+attestation,docs/handbook/20-workspace-package-catalogue.md,security-control:36a38e28c3a6
+anti-rollback,docs/handbook/21-kf23-encrypted-artifacts.md,security-control:cb6729caa49c
+key release,docs/handbook/21-kf23-encrypted-artifacts.md,security-control:f233d65bda6d
+revocation,docs/handbook/21-kf23-encrypted-artifacts.md,security-control:5ab32349d5e9
+fencing,docs/handbook/21-kf23-encrypted-artifacts.md,security-control:511b97008874
+key rotation,docs/handbook/22-user-journeys-and-roles.md,security-control:43a068cbc64e
+revocation,docs/handbook/22-user-journeys-and-roles.md,security-control:77d62683d1d9
+rls,docs/handbook/23-glossary-and-troubleshooting.md,security-control:d7b348d46650
+key release,docs/handbook/23-glossary-and-troubleshooting.md,security-control:b71be0ea8286
+revocation,docs/handbook/23-glossary-and-troubleshooting.md,security-control:1625278d2d8f
+fencing,docs/handbook/23-glossary-and-troubleshooting.md,security-control:f7b194a1f887
+attestation,docs/handbook/23-glossary-and-troubleshooting.md,security-control:c0666739b093
+rls,docs/handbook/24-subsystem-integration-map.md,security-control:89d848f1cd1c
+fencing,docs/handbook/24-subsystem-integration-map.md,security-control:f98a42816070
+fencing,docs/handbook/DOCUMENTATION-COMPLETION-REPORT.md,security-control:5cc5c498e64d
+rls,docs/operations/KF18-SERVING-NODE-INTEGRATION.md,security-control:71ed8c344f3f
+revocation,docs/operations/KF18-SERVING-NODE-INTEGRATION.md,security-control:2ffc53adfe8a
+revocation,docs/operations/KF18-VERIFICATION-RESULTS.md,security-control:0f92a4394340
+attestation,docs/operations/KF19-ROLLOUT-AND-LEGACY-RETIREMENT.md,security-control:2106d58a0218
+key rotation,docs/operations/KF20-PRODUCTION-QUALIFICATION.md,security-control:88a989d8ea86
+attestation,docs/operations/KF20-PRODUCTION-QUALIFICATION.md,security-control:7862e1a7beb8
+revocation,docs/operations/KF20-SECURITY-OPERATIONS.md,security-control:51919cdbeb42
+attestation,docs/operations/KF20-SECURITY-OPERATIONS.md,security-control:338ec2f39403
+key rotation,docs/operations/KF20-TRUST-BOOTSTRAP-AND-ROLLOUT.md,security-control:85c242b726cd
+revocation,docs/operations/KF20-TRUST-BOOTSTRAP-AND-ROLLOUT.md,security-control:ca5062caaddd
+attestation,docs/operations/KF20-TRUST-BOOTSTRAP-AND-ROLLOUT.md,security-control:faa10fb6ddd0
+key rotation,docs/operations/KF21-KMS-HSM-SIGNER-CONTRACT.md,security-control:c633aac6645f
+revocation,docs/operations/KF21-KMS-HSM-SIGNER-CONTRACT.md,security-control:fb1db1af0e3c
+key rotation,docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md,security-control:6eedcf02dc3c
+revocation,docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md,security-control:98b705d87a0a
+secure boot,docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md,security-control:c4cb13283d26
+attestation,docs/operations/KF21-PROVIDER-ADAPTER-CONTRACT.md,security-control:e65678ee3355
+key rotation,docs/operations/KF21-QUALIFICATION-MATRIX.md,security-control:d84de9f06130
+revocation,docs/operations/KF21-QUALIFICATION-MATRIX.md,security-control:d7afd69ad4ab
+attestation,docs/operations/KF21-QUALIFICATION-MATRIX.md,security-control:020d28d625a4
+attestation,docs/operations/KF22-11-EVENTLOG-REPLAY.md,security-control:095c5250a496
+attestation,docs/operations/KF22-12-EK-ACTIVATE-CREDENTIAL.md,security-control:f31083a9522f
+anti-rollback,docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md,security-control:533ed81bc441
+revocation,docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md,security-control:42c7ca659a8c
+attestation,docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md,security-control:c9fa7f8457bf
+anti-rollback,docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md,security-control:972b9cb19042
+revocation,docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md,security-control:c30d9ab010d4
+fencing,docs/refactor/P0/IMPLEMENTATION-STATUS.md,security-control:c8c3b7663e38
+attestation,docs/refactor/P0/IMPLEMENTATION-STATUS.md,security-control:b272cc4782fb
+fencing,docs/refactor/P0/RF08-RF18-FINAL-STATUS.md,security-control:7057885ebda0
+attestation,docs/refactor/P0/RF08-RF18-INTEGRATION-PLAN.md,security-control:2431ccf5e78a
+fencing,docs/refactor/P0/RF02/ARCHITECTURE-CONSTITUTION-V3-DRAFT.md,security-control:75dd484cff91
+fencing,docs/refactor/P0/RF02/ADRs/ADR-P0-06-control-plane-and-generation.md,security-control:64711fc5f8f9
+tenant isolation,docs/refactor/P0/RF02/ADRs/ADR-P0-08-compatibility-and-migration.md,security-control:38d1e5d5ff4b
+fencing,docs/refactor/P0/RF05/RUNTIME-AUTHORITY.md,security-control:62679d3ffad2
+fencing,docs/refactor/P0/RF07/README.md,security-control:218a7ee458db
+attestation,docs/refactor/P0/RF08/PACKAGE-EVIDENCE.json,security-control:d5ee2b129782
+revocation,docs/refactor/P0/RF12/README.md,security-control:8cc5ddef860e
+fencing,docs/refactor/P0/RF13/README.md,security-control:e42dcf142fbd
+rls,docs/refactor/P0/RF14/README.md,security-control:ef0ece131a24
+fencing,docs/refactor/P0/RF14/README.md,security-control:f9f2a1a7629d
+tenant isolation,docs/refactor/P0/RF14/README.md,security-control:f3abebecabda
+rls,docs/refactor/P0/RF15/README.md,security-control:6d2b369fe4dc
+attestation,docs/refactor/P0/RF15/README.md,security-control:5c709a1bc441
+revocation,docs/refactor/P0/RF16/README.md,security-control:b076542e1c43
+attestation,docs/refactor/P0/RF18/README.md,security-control:069d350a3a00
+rls,docs/runbooks/KF05_COORDINATION_OPERATIONS.md,security-control:36fc9bc31aeb
+fencing,docs/runbooks/KF05_COORDINATION_OPERATIONS.md,security-control:8d11032c8569
+tenant isolation,docs/runbooks/KF05_COORDINATION_OPERATIONS.md,security-control:b53e1bc1650d
+rls,docs/runbooks/KF06_APPROVAL_OPERATIONS.md,security-control:b3738d544882
+rls,docs/runbooks/KF06_EVENT_WAIT_OPERATIONS.md,security-control:c6b83ff7e13a
+rls,docs/runbooks/KF06_OPERATOR_RECOVERY.md,security-control:69da7f27f9d8
+tenant isolation,docs/runbooks/KF06_OPERATOR_RECOVERY.md,security-control:79dbf846c7d9
+rls,docs/runbooks/KF06_RECOVERY_EXECUTION.md,security-control:90d36dc55c12
+tenant isolation,docs/runbooks/KF06_RECOVERY_EXECUTION.md,security-control:65fad28b7199
+fencing,docs/runbooks/KF06_SAGA_COMPENSATION.md,security-control:48b225f15501
+rls,docs/runbooks/KF06_TIMER_OPERATIONS.md,security-control:a1be67a12824
+fencing,docs/runbooks/KF06_TIMER_OPERATIONS.md,security-control:2ef451b7b929
+rls,docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md,security-control:e25584983aa4
+fencing,docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md,security-control:7844a48051ca
+tenant isolation,examples/app-appointments/src/lib.rs,security-control:219c3f5591c0
+revocation,examples/app-oauth2/src/lib.rs,security-control:37f09f2a0152
+tenant isolation,examples/app-orders/src/lib.rs,security-control:8c724b3a87f3
+revocation,examples/keel-host-demo/src/auth_routes.rs,security-control:321d518dacbc
+attestation,examples/keel-host-demo/src/context_security.rs,security-control:671925fe73c6
+rls,examples/keel-host-demo/src/graph_routes.rs,security-control:ebcf627bb414
+revocation,examples/keel-host-demo/src/graph_routes.rs,security-control:db4b506a44d4
+attestation,examples/keel-host-demo/src/graph_routes.rs,security-control:e19d0d53711e
+rls,examples/keel-host-demo/src/lib.rs,security-control:f16aacc0e713
+key release,examples/keel-host-demo/src/lib.rs,security-control:5a9999ef8026
+revocation,examples/keel-host-demo/src/lib.rs,security-control:39660ef5b94d
+attestation,examples/keel-host-demo/src/lib.rs,security-control:99fa2039908f
+rls,examples/keel-host-demo/src/local_disk.rs,security-control:8c3178b9b466
+rls,examples/keel-host-demo/src/routes.rs,security-control:0d303bb8834b
+revocation,examples/keel-host-demo/src/routes.rs,security-control:9060c89c11bd
+attestation,examples/keel-host-demo/src/secure_wasm.rs,security-control:ec368e0c6f4c
+tenant isolation,examples/keel-host-demo/src/upload_routes.rs,security-control:e9db65b478ff
+attestation,examples/keel-host-demo/src/wasm_tests.rs,security-control:0ad56c91ac54
+revocation,examples/keel-host-demo/tests/http_integration.rs,security-control:ff2f85b7d01d
+tenant isolation,examples/keel-host-demo/tests/pg_http_integration.rs,security-control:041bc45b9345
+rls,examples/keel-host-demo/tests/routing_edge_integration.rs,security-control:ce8ac991ec8b
+rls,examples/keel-host-demo/tests/static_assets_integration.rs,security-control:44678a28117c
+rls,examples/keel-host-worker/src/local_disk.rs,security-control:a09193262e48
+key release,examples/keel-host-worker/src/main.rs,security-control:fb0fcd894117
+fencing,examples/keel-host-worker/src/main.rs,security-control:be141cdbe34c
+rls,examples/multi-tenant-saas/src/lib.rs,security-control:33330789c8a7
+revocation,examples/multi-tenant-saas/src/lib.rs,security-control:f8b6d6f47965
+fencing,examples/multi-tenant-saas/src/lib.rs,security-control:8195f3c48051
+tenant isolation,examples/multi-tenant-saas/src/lib.rs,security-control:e819bd4053a7
+rls,examples/multi-tenant-saas/tests/saas_reference_tests.rs,security-control:0acadb9da90e
+revocation,examples/multi-tenant-saas/tests/saas_reference_tests.rs,security-control:03943414da34
+fencing,examples/multi-tenant-saas/tests/saas_reference_tests.rs,security-control:7a2a9ac1f1d5
+tenant isolation,examples/multi-tenant-saas/tests/saas_reference_tests.rs,security-control:463cf53a91fc
+revocation,platform/keel-adapter-kit/src/contract.rs,security-control:1be8acd1be42
+revocation,platform/keel-adapter-kit/src/credentials.rs,security-control:9160a2e9c9b2
+credential lease,platform/keel-adapter-kit/src/credentials.rs,security-control:03f13cc88fc6
+tenant isolation,platform/keel-cache/src/lib.rs,security-control:5dd9e8f2d085
+rls,platform/keel-composition/src/profiles.rs,security-control:210501ce75ca
+rls,platform/keel-composition/src/resolver.rs,security-control:f6ee26dbc2c0
+rls,platform/keel-composition/src/schema.rs,security-control:48ff5bcaed39
+rls,platform/keel-configuration/src/lib.rs,security-control:18bb6310769b
+rls,platform/keel-configuration/src/redaction.rs,security-control:600b48afc4f7
+revocation,platform/keel-configuration/src/secret_manager.rs,security-control:7904f361b6e6
+attestation,platform/keel-context/src/attestation.rs,security-control:5c15b44b78a6
+attestation,platform/keel-context/src/lib.rs,security-control:6b3a4fcdaaba
+revocation,platform/keel-contracts/src/key_agent.rs,security-control:f76426afbf67
+fencing,platform/keel-contracts/src/key_agent.rs,security-control:0a0c6a2cf5e5
+attestation,platform/keel-contracts/src/key_agent.rs,security-control:502579c05e3f
+attestation,platform/keel-contracts/src/lib.rs,security-control:bc19f065892c
+fencing,platform/keel-contracts/src/runtime_activation.rs,security-control:840fbf900f73
+attestation,platform/keel-contracts/src/runtime_fleet_trust.rs,security-control:f657a489e0fd
+attestation,platform/keel-contracts/src/runtime_serving_fleet.rs,security-control:deef7950a9c8
+fencing,platform/keel-contracts/src/runtime_serving_node.rs,security-control:18df744b26c9
+rls,platform/keel-deployment/src/install.rs,security-control:77ace3e269b5
+anti-rollback,platform/keel-deployment/src/tuf.rs,security-control:c107a1fff5b1
+revocation,platform/keel-deployment/src/tuf.rs,security-control:2de68989b18e
+revocation,platform/keel-elevation/src/lib.rs,security-control:48df74c6a13c
+attestation,platform/keel-engine/src/engine.rs,security-control:e5c2ac5eb3dc
+attestation,platform/keel-engine/src/lib.rs,security-control:1032219c519b
+tenant isolation,platform/keel-entities/src/conformance.rs,security-control:c0cadb533055
+tenant isolation,platform/keel-entities/src/store.rs,security-control:ba3f509cd4c0
+tenant isolation,platform/keel-events/src/lib.rs,security-control:d124a19aed43
+rls,platform/keel-http/src/assets.rs,security-control:143abe2ff386
+tenant isolation,platform/keel-http/src/guard.rs,security-control:ee0ae8324662
+revocation,platform/keel-http/src/jwt.rs,security-control:4e0196f30c6b
+rls,platform/keel-http/src/lib.rs,security-control:3c98480615ab
+rls,platform/keel-http/src/middleware_catalog.rs,security-control:89a5f80b581d
+tamper-evident,platform/keel-http/src/pagination.rs,security-control:447ee8877409
+rls,platform/keel-http/src/signed.rs,security-control:39642adecc66
+revocation,platform/keel-identity/src/authorization.rs,security-control:67418ca595bd
+attestation,platform/keel-integrity/src/lib.rs,security-control:c0772e47a4d1
+revocation,platform/keel-integrity/src/signature.rs,security-control:b216ef1fffb1
+attestation,platform/keel-integrity/src/signature.rs,security-control:85f647ba9b82
+fencing,platform/keel-jobs/src/claim_broker.rs,security-control:6d7be6bc4cd4
+attestation,platform/keel-jobs/src/claim_broker.rs,security-control:695427ed049a
+attestation,platform/keel-jobs/src/engine_adapter.rs,security-control:16e71da18489
+fencing,platform/keel-jobs/src/lib.rs,security-control:d55e2922cd5e
+tenant isolation,platform/keel-jobs/src/lib.rs,security-control:2eb800a89164
+attestation,platform/keel-jobs/src/lib.rs,security-control:5d0d613d7f3e
+attestation,platform/keel-jobs/tests/engine_parity.rs,security-control:31d9f7b6b650
+tenant isolation,platform/keel-logging/src/runtime.rs,security-control:b40db1f43bc0
+revocation,platform/keel-notifications/src/lib.rs,security-control:774ae78f5da9
+tenant isolation,platform/keel-query/src/delete.rs,security-control:f665786064ef
+tenant isolation,platform/keel-query/src/update.rs,security-control:6f5c8d4ac533
+rls,platform/keel-registry/src/lib.rs,security-control:f7079f8b238c
+attestation,platform/keel-registry/src/lib.rs,security-control:e4a03a1199b9
+attestation,platform/keel-registry/src/packages.rs,security-control:412813be2cc0
+revocation,platform/keel-repo-consents/Cargo.toml,security-control:8f21d57ac544
+rls,platform/keel-repo-consents/src/lib.rs,security-control:8ebb24876a64
+revocation,platform/keel-repo-consents/src/lib.rs,security-control:9a549bebd71c
+revocation,platform/keel-repo-consents/tests/consent_gate.rs,security-control:e8a5f5b7a309
+attestation,platform/keel-runtime-control/Cargo.toml,security-control:28ed9b1a83ea
+fencing,platform/keel-runtime-control/src/activation.rs,security-control:2d17a7c51118
+revocation,platform/keel-runtime-control/src/distributed_serving.rs,security-control:430b851af226
+fencing,platform/keel-runtime-control/src/distributed_serving.rs,security-control:c62860a6bda3
+attestation,platform/keel-runtime-control/src/fleet_attestation_broker.rs,security-control:32a853fae9c3
+anti-rollback,platform/keel-runtime-control/src/fleet_attestation_tpm2.rs,security-control:528b2ed82c1b
+revocation,platform/keel-runtime-control/src/fleet_attestation_tpm2.rs,security-control:d79ec1cc84cb
+attestation,platform/keel-runtime-control/src/fleet_attestation_tpm2.rs,security-control:532910d4cbbb
+attestation,platform/keel-runtime-control/src/fleet_management.rs,security-control:69703d6ad2e3
+attestation,platform/keel-runtime-control/src/fleet_trust.rs,security-control:9b84e8576ea4
+fencing,platform/keel-runtime-control/src/hpke_key_agent.rs,security-control:a7bf7df95929
+key release,platform/keel-runtime-control/src/hpke_key_agent_server.rs,security-control:d4f3e6662b78
+revocation,platform/keel-runtime-control/src/hpke_key_agent_server.rs,security-control:a587aa6900f2
+fencing,platform/keel-runtime-control/src/hpke_key_agent_server.rs,security-control:6d75401dcce1
+fencing,platform/keel-runtime-control/src/journal.rs,security-control:44ce5d47d160
+attestation,platform/keel-runtime-control/src/lib.rs,security-control:759ecd1d1d1d
+anti-rollback,platform/keel-runtime-control/src/secure_artifact.rs,security-control:7abd2937cd55
+key release,platform/keel-runtime-control/src/secure_artifact.rs,security-control:74ddedb89261
+fencing,platform/keel-runtime-control/src/secure_artifact.rs,security-control:c80a2911a07c
+attestation,platform/keel-runtime-control/src/secure_artifact.rs,security-control:286766132290
+attestation,platform/keel-runtime-control/src/serving_bridge.rs,security-control:e369d23d7532
+attestation,platform/keel-runtime-control/tests/kf22_tpm2_live_tests.rs,security-control:a0f6c6232bf4
+fencing,platform/keel-scheduler/src/durable.rs,security-control:0fef240f7371
+fencing,platform/keel-scheduler/src/lib.rs,security-control:1aabb08759c1
+tenant isolation,platform/keel-scheduler/src/lib.rs,security-control:29d029117afb
+rls,platform/keel-storage/src/lib.rs,security-control:b79e57bafefa
+tenant isolation,platform/keel-storage/src/lib.rs,security-control:ba2ed694ddc8
+rls,platform/keel-tenancy/src/lib.rs,security-control:b52a2d855bfc
+revocation,platform/keel-tokens/src/jwt_revocation.rs,security-control:479cdf8c2e07
+revocation,platform/keel-tokens/src/lib.rs,security-control:b22d8e1a5ba7
+encryption at rest,platform/keel-tokens/src/seal.rs,security-control:3840fdd49024
+rls,platform/keel-views/tests/p32_views_security_tests.rs,security-control:4bacf8c09744
+fencing,reports/kf11_ingress_guard.json,security-control:5d01acd71502
+tenant isolation,reports/kf11_ingress_guard.json,security-control:8cff4664a80b
+key rotation,runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md,security-control:f2b200392e30
+revocation,runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md,security-control:21cd3ca24080
+row level security,scripts/kf02_contract_guard.py,security-control:e81b71abe513
+rls,scripts/kf02_contract_guard.py,security-control:6dd20d818f3d
+revocation,scripts/kf02_contract_guard.py,security-control:c3c82bf61e5e
+fencing,scripts/kf02_contract_guard.py,security-control:c242a02157a8
+attestation,scripts/kf02_contract_guard.py,security-control:ba32f671da90
+revocation,scripts/kf03_lease_guard.py,security-control:2ad7c1ea1321
+fencing,scripts/kf03_lease_guard.py,security-control:8c9b26eb3ea4
+attestation,scripts/kf03_lease_guard.py,security-control:54350f14c837
+rls,scripts/kf04_outbox_guard.py,security-control:433ee122577d
+fencing,scripts/kf04_outbox_guard.py,security-control:6494af7858bb
+tenant isolation,scripts/kf04_outbox_guard.py,security-control:c69dba9a9511
+row level security,scripts/kf05_cont02_06_guard.py,security-control:b0f2fc3cf713
+rls,scripts/kf05_cont02_06_guard.py,security-control:5a7561de9cdf
+fencing,scripts/kf05_cont02_06_guard.py,security-control:095b964aecdc
+tenant isolation,scripts/kf05_cont02_06_guard.py,security-control:0d189e19797c
+fencing,scripts/kf05_coordination_guard.py,security-control:997f625b41dd
+row level security,scripts/kf06_cont03_guard.py,security-control:6d7ba12fa793
+rls,scripts/kf06_cont03_guard.py,security-control:2781ab185642
+fencing,scripts/kf06_cont03_guard.py,security-control:97cda392415b
+rls,scripts/kf06_cont04_guard.py,security-control:bca68f199eca
+fencing,scripts/kf06_cont05_01_guard.py,security-control:ab6d6e0304b2
+fencing,scripts/kf06_cont05_02_guard.py,security-control:bdf286d993d5
+rls,scripts/kf06_cont05_03_02_01_guard.py,security-control:3800f319a1f5
+row level security,scripts/kf06_cont05_03_02_02_guard.py,security-control:898e138870cf
+rls,scripts/kf06_cont05_03_02_02_guard.py,security-control:6307dde24b66
+row level security,scripts/kf06_cont05_04_01_guard.py,security-control:25527589c13b
+rls,scripts/kf06_cont05_04_01_guard.py,security-control:1791093cd9d4
+row level security,scripts/kf06_cont05_04_02_01_guard.py,security-control:51001d289eb7
+rls,scripts/kf06_cont05_04_02_01_guard.py,security-control:9e24a76619c6
+fencing,scripts/kf06_cont05_04_02_01_guard.py,security-control:b2bf0adb9c32
+rls,scripts/kf06_cont05_04_02_02_01_guard.py,security-control:0a9e1487cf76
+fencing,scripts/kf06_workflow_guard.py,security-control:fdfc713e4392
+row level security,scripts/kf09_identity_guard.py,security-control:c02708240843
+rls,scripts/kf09_identity_guard.py,security-control:7ecc14c65897
+revocation,scripts/kf09_identity_guard.py,security-control:d508aed402be
+row level security,scripts/kf10_increment_10_guard.py,security-control:d9f3a38ce065
+rls,scripts/kf10_increment_10_guard.py,security-control:e848fe75eb0a
+key rotation,scripts/kf10_increment_10_guard.py,security-control:39b6620073f3
+revocation,scripts/kf10_increment_10_guard.py,security-control:e9d59f876473
+fencing,scripts/kf10_increment_10_guard.py,security-control:62c240b5c296
+attestation,scripts/kf10_increment_10_guard.py,security-control:9e51cfeaf576
+row level security,scripts/kf10_tenant_guard.py,security-control:78b6c1cef3d4
+rls,scripts/kf10_tenant_guard.py,security-control:3a74e4f742e4
+revocation,scripts/kf10_tenant_guard.py,security-control:2dc0dfc4a206
+fencing,scripts/kf10_tenant_guard.py,security-control:b4c10e1a1eb6
+attestation,scripts/kf10_tenant_guard.py,security-control:dea23f2f4e2b
+fencing,scripts/kf11_ingress_guard.py,security-control:2308ead791cf
+tenant isolation,scripts/kf11_ingress_guard.py,security-control:c3d1b74f2852
+revocation,scripts/kf12_adapter_contract_guard.py,security-control:054cfd87a7e6
+credential lease,scripts/kf12_adapter_contract_guard.py,security-control:63ac895e83a5
+fencing,scripts/kf13_async_execution_guard.py,security-control:85ef3698bc5e
+anti-rollback,scripts/kf15_release_guard.py,security-control:f70e77929b9f
+attestation,scripts/kf15_release_guard.py,security-control:82b1cc12ee7d
+row level security,scripts/kf19_source_guard.py,security-control:da1eb40c7e91
+rls,scripts/kf19_source_guard.py,security-control:8dc86270ee6f
+attestation,scripts/kf19_source_guard.py,security-control:f596f6ad1bf6
+row level security,scripts/kf20_source_guard.py,security-control:72765e31ab8f
+rls,scripts/kf20_source_guard.py,security-control:69a569f1e4df
+key rotation,scripts/kf20_source_guard.py,security-control:dcdeed9172ba
+attestation,scripts/kf20_source_guard.py,security-control:97ed92416942
+attestation,scripts/kf21_qualification.sh,security-control:e48b2a5a76ca
+attestation,scripts/kf21_source_guard.py,security-control:58bf87ecc600
+anti-rollback,scripts/kf22_source_guard.py,security-control:feb6a8845a7a
+revocation,scripts/kf22_source_guard.py,security-control:6e2604dc439e
+signed policy,scripts/kf22_source_guard.py,security-control:34a3a4201a47
+attestation,scripts/kf22_source_guard.py,security-control:c2a4c0eb4c13
+attestation,scripts/kf22_tpm2_ek_enroll.py,security-control:9d52afb6fbe4
+attestation,scripts/kf22_tpm2_identity_digest.py,security-control:8e0829bf6c4d
+attestation,scripts/kf22_tpm2_swtpm_qualification.sh,security-control:55f54022554e
+revocation,scripts/kf23_source_guard.py,security-control:dffd639b771c
+fencing,scripts/kf23_source_guard.py,security-control:811ff65ea73e
+credential lease,scripts/kf23_source_guard.py,security-control:4cf0c0714b44
+attestation,scripts/kf23_source_guard.py,security-control:5b30cc839dcb
+fencing,scripts/tests/test_kf02_contract_guard.py,security-control:822e701c89c0
+attestation,scripts/tests/test_kf02_contract_guard.py,security-control:289477bee79d
+revocation,scripts/tests/test_kf03_lease_guard.py,security-control:d70e2d9b74ef
+fencing,scripts/tests/test_kf06_cont05_04_02_01_guard.py,security-control:750c376796e0
+rls,scripts/tests/test_kf08_persistence_gate.py,security-control:70ad11f9012d
+fencing,scripts/tests/test_kf23_issuer_uncertain_commit.py,security-control:bb1d25016d4e
+revocation,scripts/tests/test_kf23_key_lifecycle.py,security-control:f24240e9464b
+revocation,scripts/tests/test_kf23_mtls_listener.py,security-control:174fd450bdd0
+fencing,target/debug/.fingerprint/adapters-6c020740c58a078d/test-integration-test-kf05_fencing_authority_tests.json,security-control:9b5823283ba5
+rls,target/debug/.fingerprint/adapters-a5381fbba0b0b85a/test-integration-test-tenant_rls_test.json,security-control:1a3c63c55928
+revocation,target/debug/.fingerprint/control-8e224ac65d36ba3a/test-integration-test-extension_revocation_tests.json,security-control:db60c4dac4c0
+fencing,target/debug/.fingerprint/control-a0bd3518fcd94d0f/test-integration-test-resilience_and_fencing_tests.json,security-control:e67750462cce
+fencing,target/debug/.fingerprint/control-f39cd5783eb794d0/test-integration-test-epoch_fencing_conformance.json,security-control:958a5130f792
+attestation,target/debug/.fingerprint/keel-runtime-control-2fd7b271c9c3886c/test-integration-test-serving_bridge_live_tests.json,security-control:4310cab66c4f
+attestation,target/debug/.fingerprint/keel-runtime-control-3795097485da9e47/lib-keel_runtime_control.json,security-control:c445ef4e1087
+attestation,target/debug/.fingerprint/keel-runtime-control-3b65bb882e422d8c/test-integration-test-serving_bridge_tests.json,security-control:c0f2dc929d8d
+attestation,target/debug/.fingerprint/keel-runtime-control-450d261261ac992d/test-integration-test-kf22_tpm2_live_tests.json,security-control:c9d5f2a4fac5
+attestation,target/debug/.fingerprint/keel-runtime-control-5ca0ff3ed96dd831/test-integration-test-fault_battery.json,security-control:aff3b5a811c3
+attestation,target/debug/.fingerprint/keel-runtime-control-c1c8bb2c36371e20/lib-keel_runtime_control.json,security-control:5720a4e8faf7
+attestation,target/debug/.fingerprint/keel-runtime-control-d943c86afb074569/test-lib-keel_runtime_control.json,security-control:a02c0e4d07f2
+fencing,target/debug/.fingerprint/platform-services-1381f8f441c6701c/test-integration-test-worker_lease_fencing_tests.json,security-control:36dccc9ae7f1
+attestation,tooling/keel-console/src/attest.rs,security-control:01b67157bd46
+rls,tooling/keel-console/src/main.rs,security-control:e30b5aa4532d
+attestation,tooling/keel-console/src/main.rs,security-control:bed31389d4ce
+tenant isolation,tooling/keel-templates/project-template/README.md,security-control:c185e45b787b
+fencing,tooling/keel-testkit/src/factories.rs,security-control:df3ff869c5a9
+tenant isolation,tooling/keel-testkit/src/fakes.rs,security-control:b9e2151d9035
+rls,tooling/keel-testkit/src/live.rs,security-control:e5a1f9cebca0
+row level security,tooling/kelson-cli/src/generator.rs,security-control:3b7c9b848a34
+tenant isolation,tooling/kelson-cli/src/generator.rs,security-control:de439b68bdb8
+revocation,tooling/kelson-cli/src/lib.rs,security-control:c1859d4c4917
+fencing,tooling/kelson-cli/src/lib.rs,security-control:1b5b73fe25b1
+row level security,tooling/kelson-cli/tests/cli_tests.rs,security-control:2269ece7a392
+row level security,xtask/src/db_gates.rs,security-control:ff2abf98c63a
+rls,xtask/src/db_gates.rs,security-control:ef1a433fae36
+attestation,xtask/src/install_verify.rs,security-control:7bc3676e572d
+rls,xtask/src/main.rs,security-control:9f4c2188d938
+rls,xtask/src/matrix.rs,security-control:32316393eae0
+rls,xtask/src/surface.rs,security-control:b22950604f8d
+rls,your-app/apps/api/src/main.rs,security-control:c77ffb50f451
+rls,your-app/modules/patients/module.toml,security-control:25729cee2532
+rls,your-app/modules/patients/src/lib.rs,security-control:53ca2c92ee2b

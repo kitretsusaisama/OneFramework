@@ -38,7 +38,10 @@ fn test_fleet_staged_rollout_convergence() {
     );
 
     match step1 {
-        FleetRolloutStatus::CanaryActive { canary_nodes, total_nodes } => {
+        FleetRolloutStatus::CanaryActive {
+            canary_nodes,
+            total_nodes,
+        } => {
             assert_eq!(canary_nodes, 1);
             assert_eq!(total_nodes, 5);
         }
@@ -69,7 +72,10 @@ fn test_fleet_staged_rollout_convergence() {
     );
 
     match step2 {
-        FleetRolloutStatus::Converged { generation, node_count } => {
+        FleetRolloutStatus::Converged {
+            generation,
+            node_count,
+        } => {
             assert_eq!(generation, gen_v2);
             assert_eq!(node_count, 5);
         }
@@ -109,13 +115,7 @@ fn test_canary_failure_automated_rollback() {
     let thresholds = CanaryThresholds::default();
 
     // Step 1: Start canary
-    let step1 = FleetReconciler::reconcile_step(
-        &mut registry,
-        &desired,
-        14,
-        None,
-        &thresholds,
-    );
+    let step1 = FleetReconciler::reconcile_step(&mut registry, &desired, 14, None, &thresholds);
     assert!(matches!(step1, FleetRolloutStatus::CanaryActive { .. }));
 
     // Step 2: Degraded telemetry arrives (high error rate = 12%)
@@ -134,7 +134,10 @@ fn test_canary_failure_automated_rollback() {
     );
 
     match step2 {
-        FleetRolloutStatus::AbortedRollback { reason, rollback_generation } => {
+        FleetRolloutStatus::AbortedRollback {
+            reason,
+            rollback_generation,
+        } => {
             assert_eq!(rollback_generation, gen_stable);
             assert!(reason.contains("breached thresholds"));
         }
@@ -164,13 +167,7 @@ fn test_monotonic_fencing_stale_rollout_rejection() {
     let thresholds = CanaryThresholds::default();
 
     // Current sequence is 20: desired is not ahead (20 <= 20)
-    let res = FleetReconciler::reconcile_step(
-        &mut registry,
-        &desired,
-        20,
-        None,
-        &thresholds,
-    );
+    let res = FleetReconciler::reconcile_step(&mut registry, &desired, 20, None, &thresholds);
 
     assert_eq!(
         res,

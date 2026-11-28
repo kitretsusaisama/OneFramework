@@ -13,7 +13,12 @@ pub struct MigrationScript {
 }
 
 impl MigrationScript {
-    pub fn new(version: i64, name: impl Into<String>, sql_up: impl Into<String>, sql_down: impl Into<String>) -> Self {
+    pub fn new(
+        version: i64,
+        name: impl Into<String>,
+        sql_up: impl Into<String>,
+        sql_down: impl Into<String>,
+    ) -> Self {
         Self {
             version,
             name: name.into(),
@@ -61,7 +66,9 @@ impl InMemoryMigrationRunner {
     pub async fn acquire_lock(&self) -> Result<(), AppError> {
         let mut lock = self.locked.lock().await;
         if *lock {
-            return Err(AppError::conflict("Migration lock is currently held by another runner"));
+            return Err(AppError::conflict(
+                "Migration lock is currently held by another runner",
+            ));
         }
         *lock = true;
         Ok(())
@@ -136,10 +143,9 @@ impl PostgresMigrationRunner {
             "CREATE TABLE IF NOT EXISTS {} (version BIGINT PRIMARY KEY, name TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())",
             self.table_name
         );
-        sqlx::query(&query)
-            .execute(&self.pool)
-            .await
-            .map_err(|e| AppError::persistence(format!("Failed to create migrations table: {e}")))?;
+        sqlx::query(&query).execute(&self.pool).await.map_err(|e| {
+            AppError::persistence(format!("Failed to create migrations table: {e}"))
+        })?;
         Ok(())
     }
 }
@@ -186,7 +192,9 @@ impl MigrationRunner for PostgresMigrationRunner {
             .bind(&migration.name)
             .execute(&mut *conn)
             .await
-            .map_err(|e| AppError::persistence(format!("Failed to record migration version: {e}")))?;
+            .map_err(|e| {
+                AppError::persistence(format!("Failed to record migration version: {e}"))
+            })?;
 
         Ok(())
     }
@@ -214,7 +222,9 @@ impl MigrationRunner for PostgresMigrationRunner {
             .bind(migration.version)
             .execute(&mut *conn)
             .await
-            .map_err(|e| AppError::persistence(format!("Failed to remove migration version: {e}")))?;
+            .map_err(|e| {
+                AppError::persistence(format!("Failed to remove migration version: {e}"))
+            })?;
 
         Ok(())
     }

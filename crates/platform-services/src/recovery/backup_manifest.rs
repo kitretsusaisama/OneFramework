@@ -102,7 +102,7 @@ pub struct BackupPolicy {
 impl Default for BackupPolicy {
     fn default() -> Self {
         Self {
-            rpo_target_seconds: 300, // 5 min
+            rpo_target_seconds: 300,  // 5 min
             rto_target_seconds: 1800, // 30 min
             retention_days: 30,
             geo_replicated: false,
@@ -164,18 +164,24 @@ impl BackupManifest {
             .as_nanos();
 
         let scope_str = match &self.scope {
-            BackupScope::Organization { organization_id, environment_id } => {
+            BackupScope::Organization {
+                organization_id,
+                environment_id,
+            } => {
                 format!("org:{organization_id}:{environment_id}")
             }
-            BackupScope::Tenant { organization_id, environment_id, tenant_id } => {
+            BackupScope::Tenant {
+                organization_id,
+                environment_id,
+                tenant_id,
+            } => {
                 format!("tenant:{organization_id}:{environment_id}:{tenant_id}")
             }
         };
 
         let mut components_sorted = self.components.clone();
-        components_sorted.sort_by(|a, b| {
-            format!("{}", a.component_type).cmp(&format!("{}", b.component_type))
-        });
+        components_sorted
+            .sort_by(|a, b| format!("{}", a.component_type).cmp(&format!("{}", b.component_type)));
 
         let mut components_preimage = String::new();
         for c in &components_sorted {

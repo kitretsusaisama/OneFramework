@@ -22,7 +22,9 @@ pub struct ModuleProvider {
 
 impl ModuleProvider {
     pub fn new() -> Self {
-        Self { state: Mutex::new(ModuleState::Discovered) }
+        Self {
+            state: Mutex::new(ModuleState::Discovered),
+        }
     }
 
     pub fn state(&self) -> ModuleState {
@@ -53,10 +55,14 @@ impl Provider for ModuleProvider {
         *self.state.lock().unwrap() = ModuleState::Registered;
 
         if let Ok(bindings) = registry.get::<RouteBindingsRef>() {
-            bindings.0.register(Arc::new(OrderBindingResolver::new(store.clone())));
+            bindings
+                .0
+                .register(Arc::new(OrderBindingResolver::new(store.clone())));
         }
         if let Ok(probes) = registry.get::<ProbeRegistryRef>() {
-            probes.0.register(Arc::new(StoreProbe::new(order_model(), backend.0.clone())));
+            probes
+                .0
+                .register(Arc::new(StoreProbe::new(order_model(), backend.0.clone())));
         }
 
         *self.state.lock().unwrap() = ModuleState::Initialized;

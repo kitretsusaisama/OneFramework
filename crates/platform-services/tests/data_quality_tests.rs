@@ -32,7 +32,10 @@ fn test_data_quality_rules_evaluation() {
     });
 
     let mut r1 = BTreeMap::new();
-    r1.insert("account_id".to_string(), DataValue::String("ACC-100".to_string()));
+    r1.insert(
+        "account_id".to_string(),
+        DataValue::String("ACC-100".to_string()),
+    );
     r1.insert("amount".to_string(), DataValue::Float64(500.0));
 
     let mut r2 = BTreeMap::new();
@@ -40,15 +43,23 @@ fn test_data_quality_rules_evaluation() {
     r2.insert("amount".to_string(), DataValue::Float64(-20.0)); // Violates range
 
     let batch = vec![r1, r2];
-    let results = engine.evaluate_records(&dataset_id, &batch).expect("evaluation succeeds");
+    let results = engine
+        .evaluate_records(&dataset_id, &batch)
+        .expect("evaluation succeeds");
 
     assert_eq!(results.len(), 2);
 
-    let completeness = results.iter().find(|r| r.rule_id.as_str() == "rule-completeness-account").unwrap();
+    let completeness = results
+        .iter()
+        .find(|r| r.rule_id.as_str() == "rule-completeness-account")
+        .unwrap();
     assert!(!completeness.passed);
     assert_eq!(completeness.violation_count, 1);
 
-    let range = results.iter().find(|r| r.rule_id.as_str() == "rule-range-amount").unwrap();
+    let range = results
+        .iter()
+        .find(|r| r.rule_id.as_str() == "rule-range-amount")
+        .unwrap();
     assert!(!range.passed);
     assert_eq!(range.violation_count, 1);
 }

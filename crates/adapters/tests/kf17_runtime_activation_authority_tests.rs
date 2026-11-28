@@ -21,12 +21,23 @@ mod postgres_tests {
     use uuid::Uuid;
 
     fn generation(generation: u64, byte: char) -> RuntimeGenerationRef {
-        RuntimeGenerationRef { generation, sha256: byte.to_string().repeat(64) }
+        RuntimeGenerationRef {
+            generation,
+            sha256: byte.to_string().repeat(64),
+        }
     }
 
-    async fn authorities() -> (sqlx::PgPool, PgFencingAuthority, PgRuntimeActivationAuthority) {
+    async fn authorities() -> (
+        sqlx::PgPool,
+        PgFencingAuthority,
+        PgRuntimeActivationAuthority,
+    ) {
         let url = std::env::var("DATABASE_URL").expect("DATABASE_URL is required");
-        let pool = PgPoolOptions::new().max_connections(8).connect(&url).await.unwrap();
+        let pool = PgPoolOptions::new()
+            .max_connections(8)
+            .connect(&url)
+            .await
+            .unwrap();
         (
             pool.clone(),
             PgFencingAuthority::new(pool.clone()),
@@ -34,10 +45,20 @@ mod postgres_tests {
         )
     }
 
-    async fn token(fencing: &PgFencingAuthority, authority_key: &str) -> adapters::coordination::FencingToken {
+    async fn token(
+        fencing: &PgFencingAuthority,
+        authority_key: &str,
+    ) -> adapters::coordination::FencingToken {
         let lock_id = PgRuntimeActivationAuthority::fencing_lock_id(authority_key).unwrap();
-        fencing.allocate(&CoordinationScope::Platform, &lock_id, Duration::from_secs(30))
-            .await.unwrap().expect("no other live controller may own this unique test authority")
+        fencing
+            .allocate(
+                &CoordinationScope::Platform,
+                &lock_id,
+                Duration::from_secs(30),
+            )
+            .await
+            .unwrap()
+            .expect("no other live controller may own this unique test authority")
     }
 
     #[tokio::test]
@@ -56,39 +77,68 @@ mod postgres_tests {
             expected_active: None,
         };
         let prepared = authority.prepare(abandoned).await.unwrap();
-        assert_eq!(prepared.pending.as_ref().map(|value| value.activation_id), Some(abandoned_id));
-        assert!(fencing.release(&CoordinationScope::Platform, &lock_id, first).await.unwrap());
+        assert_eq!(
+            prepared.pending.as_ref().map(|value| value.activation_id),
+            Some(abandoned_id)
+        );
+        assert!(fencing
+            .release(&CoordinationScope::Platform, &lock_id, first)
+            .await
+            .unwrap());
 
         let second = token(&fencing, &authority_key).await;
         assert!(second > first);
-        let abandoned_state = authority.abandon_stale(&authority_key, abandoned_id, second.epoch()).await.unwrap();
+        let abandoned_state = authority
+            .abandon_stale(&authority_key, abandoned_id, second.epoch())
+            .await
+            .unwrap();
         assert!(abandoned_state.pending.is_none());
         assert!(abandoned_state.active.is_none());
-        assert!(authority.commit(&authority_key, abandoned_id, first.epoch()).await.is_err());
-        let reused_generation = authority.prepare(RuntimeActivationIntent {
-            authority_key: authority_key.clone(),
-            activation_id: Uuid::new_v4(),
-            fencing_epoch: second.epoch(),
-            target: generation(1, 'z'),
-            expected_active: None,
-        }).await;
-        assert!(reused_generation.is_err(), "rejected generation sequence must never be reused with a different digest");
+        assert!(authority
+            .commit(&authority_key, abandoned_id, first.epoch())
+            .await
+            .is_err());
+        let reused_generation = authority
+            .prepare(RuntimeActivationIntent {
+                authority_key: authority_key.clone(),
+                activation_id: Uuid::new_v4(),
+                fencing_epoch: second.epoch(),
+                target: generation(1, 'z'),
+                expected_active: None,
+            })
+            .await;
+        assert!(
+            reused_generation.is_err(),
+            "rejected generation sequence must never be reused with a different digest"
+        );
 
         let activation_id = Uuid::new_v4();
         let target = generation(2, 'b');
-        authority.prepare(RuntimeActivationIntent {
-            authority_key: authority_key.clone(),
-            activation_id,
-            fencing_epoch: second.epoch(),
-            target: target.clone(),
-            expected_active: None,
-        }).await.unwrap();
-        let committed = authority.commit(&authority_key, activation_id, second.epoch()).await.unwrap();
+        authority
+            .prepare(RuntimeActivationIntent {
+                authority_key: authority_key.clone(),
+                activation_id,
+                fencing_epoch: second.epoch(),
+                target: target.clone(),
+                expected_active: None,
+            })
+            .await
+            .unwrap();
+        let committed = authority
+            .commit(&authority_key, activation_id, second.epoch())
+            .await
+            .unwrap();
         assert_eq!(committed.active, Some(target));
         assert_eq!(committed.active_activation_id, Some(activation_id));
-        let repeated = authority.commit(&authority_key, activation_id, second.epoch()).await.unwrap();
+        let repeated = authority
+            .commit(&authority_key, activation_id, second.epoch())
+            .await
+            .unwrap();
         assert_eq!(repeated, committed);
-        assert_eq!(authority.read(&authority_key).await.unwrap(), Some(committed));
+        assert_eq!(
+            authority.read(&authority_key).await.unwrap(),
+            Some(committed)
+        );
     }
 
     #[tokio::test]
@@ -111,8 +161,13 @@ mod postgres_tests {
             target: generation(2, 'd'),
             expected_active: None,
         };
-        let (left_result, right_result) = tokio::join!(authority.prepare(left), authority.prepare(right));
-        assert_ne!(left_result.is_ok(), right_result.is_ok(), "exactly one expected-active=None prepare must win");
+        let (left_result, right_result) =
+            tokio::join!(authority.prepare(left), authority.prepare(right));
+        assert_ne!(
+            left_result.is_ok(),
+            right_result.is_ok(),
+            "exactly one expected-active=None prepare must win"
+        );
         let state = authority.read(&authority_key).await.unwrap().unwrap();
         assert!(state.pending.is_some());
         assert_eq!(state.event_sequence, 1);
@@ -132,19 +187,39 @@ mod mysql_tests {
     use uuid::Uuid;
 
     fn generation(generation: u64, byte: char) -> RuntimeGenerationRef {
-        RuntimeGenerationRef { generation, sha256: byte.to_string().repeat(64) }
+        RuntimeGenerationRef {
+            generation,
+            sha256: byte.to_string().repeat(64),
+        }
     }
 
     async fn authorities() -> (MySqlFencingAuthority, MySqlRuntimeActivationAuthority) {
         let url = std::env::var("MYSQL_URL").expect("MYSQL_URL is required");
-        let pool = MySqlPoolOptions::new().max_connections(8).connect(&url).await.unwrap();
-        (MySqlFencingAuthority::new(pool.clone()), MySqlRuntimeActivationAuthority::new(pool))
+        let pool = MySqlPoolOptions::new()
+            .max_connections(8)
+            .connect(&url)
+            .await
+            .unwrap();
+        (
+            MySqlFencingAuthority::new(pool.clone()),
+            MySqlRuntimeActivationAuthority::new(pool),
+        )
     }
 
-    async fn token(fencing: &MySqlFencingAuthority, authority_key: &str) -> adapters::coordination::FencingToken {
+    async fn token(
+        fencing: &MySqlFencingAuthority,
+        authority_key: &str,
+    ) -> adapters::coordination::FencingToken {
         let lock_id = MySqlRuntimeActivationAuthority::fencing_lock_id(authority_key).unwrap();
-        fencing.allocate(&CoordinationScope::Platform, &lock_id, Duration::from_secs(30))
-            .await.unwrap().expect("no other live controller may own this unique test authority")
+        fencing
+            .allocate(
+                &CoordinationScope::Platform,
+                &lock_id,
+                Duration::from_secs(30),
+            )
+            .await
+            .unwrap()
+            .expect("no other live controller may own this unique test authority")
     }
 
     #[tokio::test]
@@ -155,32 +230,73 @@ mod mysql_tests {
         let lock_id = MySqlRuntimeActivationAuthority::fencing_lock_id(&authority_key).unwrap();
         let first = token(&fencing, &authority_key).await;
         let abandoned_id = Uuid::new_v4();
-        authority.prepare(RuntimeActivationIntent {
-            authority_key: authority_key.clone(), activation_id: abandoned_id,
-            fencing_epoch: first.epoch(), target: generation(1, 'a'), expected_active: None,
-        }).await.unwrap();
-        assert!(fencing.release(&CoordinationScope::Platform, &lock_id, first).await.unwrap());
+        authority
+            .prepare(RuntimeActivationIntent {
+                authority_key: authority_key.clone(),
+                activation_id: abandoned_id,
+                fencing_epoch: first.epoch(),
+                target: generation(1, 'a'),
+                expected_active: None,
+            })
+            .await
+            .unwrap();
+        assert!(fencing
+            .release(&CoordinationScope::Platform, &lock_id, first)
+            .await
+            .unwrap());
         let second = token(&fencing, &authority_key).await;
         assert!(second > first);
-        let state = authority.abandon_stale(&authority_key, abandoned_id, second.epoch()).await.unwrap();
+        let state = authority
+            .abandon_stale(&authority_key, abandoned_id, second.epoch())
+            .await
+            .unwrap();
         assert!(state.pending.is_none());
-        assert!(authority.commit(&authority_key, abandoned_id, first.epoch()).await.is_err());
-        let reused_generation = authority.prepare(RuntimeActivationIntent {
-            authority_key: authority_key.clone(), activation_id: Uuid::new_v4(),
-            fencing_epoch: second.epoch(), target: generation(1, 'z'), expected_active: None,
-        }).await;
-        assert!(reused_generation.is_err(), "rejected generation sequence must never be reused with a different digest");
+        assert!(authority
+            .commit(&authority_key, abandoned_id, first.epoch())
+            .await
+            .is_err());
+        let reused_generation = authority
+            .prepare(RuntimeActivationIntent {
+                authority_key: authority_key.clone(),
+                activation_id: Uuid::new_v4(),
+                fencing_epoch: second.epoch(),
+                target: generation(1, 'z'),
+                expected_active: None,
+            })
+            .await;
+        assert!(
+            reused_generation.is_err(),
+            "rejected generation sequence must never be reused with a different digest"
+        );
 
         let activation_id = Uuid::new_v4();
         let target = generation(2, 'b');
-        authority.prepare(RuntimeActivationIntent {
-            authority_key: authority_key.clone(), activation_id,
-            fencing_epoch: second.epoch(), target: target.clone(), expected_active: None,
-        }).await.unwrap();
-        let committed = authority.commit(&authority_key, activation_id, second.epoch()).await.unwrap();
+        authority
+            .prepare(RuntimeActivationIntent {
+                authority_key: authority_key.clone(),
+                activation_id,
+                fencing_epoch: second.epoch(),
+                target: target.clone(),
+                expected_active: None,
+            })
+            .await
+            .unwrap();
+        let committed = authority
+            .commit(&authority_key, activation_id, second.epoch())
+            .await
+            .unwrap();
         assert_eq!(committed.active, Some(target));
-        assert_eq!(authority.commit(&authority_key, activation_id, second.epoch()).await.unwrap(), committed);
-        assert_eq!(authority.read(&authority_key).await.unwrap(), Some(committed));
+        assert_eq!(
+            authority
+                .commit(&authority_key, activation_id, second.epoch())
+                .await
+                .unwrap(),
+            committed
+        );
+        assert_eq!(
+            authority.read(&authority_key).await.unwrap(),
+            Some(committed)
+        );
     }
 
     #[tokio::test]
@@ -190,14 +306,21 @@ mod mysql_tests {
         let authority_key = format!("kf17-cas-test:{}", Uuid::new_v4());
         let token = token(&fencing, &authority_key).await;
         let left = RuntimeActivationIntent {
-            authority_key: authority_key.clone(), activation_id: Uuid::new_v4(),
-            fencing_epoch: token.epoch(), target: generation(1, 'c'), expected_active: None,
+            authority_key: authority_key.clone(),
+            activation_id: Uuid::new_v4(),
+            fencing_epoch: token.epoch(),
+            target: generation(1, 'c'),
+            expected_active: None,
         };
         let right = RuntimeActivationIntent {
-            authority_key: authority_key.clone(), activation_id: Uuid::new_v4(),
-            fencing_epoch: token.epoch(), target: generation(2, 'd'), expected_active: None,
+            authority_key: authority_key.clone(),
+            activation_id: Uuid::new_v4(),
+            fencing_epoch: token.epoch(),
+            target: generation(2, 'd'),
+            expected_active: None,
         };
-        let (left_result, right_result) = tokio::join!(authority.prepare(left), authority.prepare(right));
+        let (left_result, right_result) =
+            tokio::join!(authority.prepare(left), authority.prepare(right));
         assert_ne!(left_result.is_ok(), right_result.is_ok());
         let state = authority.read(&authority_key).await.unwrap().unwrap();
         assert!(state.pending.is_some());

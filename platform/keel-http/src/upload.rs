@@ -834,15 +834,32 @@ mod multipart_tests {
             ..UploadLimits::default()
         };
         let req = multipart(vec![
-            ("first", Some("one.bin"), "application/octet-stream", vec![1u8; 24]),
-            ("second", Some("two.bin"), "application/octet-stream", vec![2u8; 24]),
+            (
+                "first",
+                Some("one.bin"),
+                "application/octet-stream",
+                vec![1u8; 24],
+            ),
+            (
+                "second",
+                Some("two.bin"),
+                "application/octet-stream",
+                vec![2u8; 24],
+            ),
         ]);
-        let mp = Multipart::from_request(req, &()).await.expect("multipart parses");
+        let mp = Multipart::from_request(req, &())
+            .await
+            .expect("multipart parses");
         let err = ingest_multipart_mixed(mp, &limits, &store, "local", "uploads", "tmp/")
             .await
             .expect_err("aggregate limit must reject two individually valid files");
-        assert_eq!(err.category, keel_foundation::ErrorCategory::ResourceExhausted);
-        assert!(store.objects.lock().unwrap().is_empty(), "previously written objects must be rolled back");
+        assert_eq!(
+            err.category,
+            keel_foundation::ErrorCategory::ResourceExhausted
+        );
+        assert!(
+            store.objects.lock().unwrap().is_empty(),
+            "previously written objects must be rolled back"
+        );
     }
-
 }

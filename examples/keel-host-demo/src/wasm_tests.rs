@@ -576,7 +576,10 @@ fn wasm_readonly_profile_refuses_writes_but_keeps_audit() {
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes = std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("reads");
     let host = keel_wasm::WasmHost::new().expect("host builds");
     let plugin = host.load(&bytes, &sidecar).expect("mutate loads");
 
@@ -619,8 +622,10 @@ async fn wasm_fuel_exhaustion_serves_the_pinned_503_envelope() {
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes =
-        std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("binary reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("spin loads"));
     let handlers = keel_wasm::handlers(plugin).expect("handlers build");
     assert_eq!(handlers.len(), 1);
@@ -679,9 +684,7 @@ async fn wasm_memory_cap_refusal_serves_the_pinned_503_envelope() {
         .expect_err("the cap refuses the growth");
     assert_eq!(
         err,
-        keel_wasm::WasmError::Memory {
-            limit: 1024 * 1024
-        },
+        keel_wasm::WasmError::Memory { limit: 1024 * 1024 },
         "the sandbox's own cap is the number the operator sees"
     );
 
@@ -848,14 +851,15 @@ async fn a_wall_clock_deadline_interrupts_a_spinning_guest_and_pins_503() {
     let root = temp_root("budget-deadline");
     write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
 
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes =
-        std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("binary reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("spin loads"));
 
     // The deadline is enforced, not merely parsed: the epoch ticker it depends
@@ -920,14 +924,15 @@ async fn a_slow_guest_dispatch_leaves_the_async_worker_free() {
     let root = temp_root("blocking-dispatch");
     write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
 
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes =
-        std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("binary reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("spin loads"));
     let handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
     let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
@@ -986,8 +991,10 @@ async fn wasm_lifecycle_refusal_serves_the_pinned_503_envelope() {
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes =
-        std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("binary reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("echo loads"));
     let handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
     let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
@@ -1078,14 +1085,15 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
     let root = temp_root("budget-saturated");
     write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
 
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes =
-        std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("binary reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("spin loads"));
     assert_eq!(
         plugin.budget().max_concurrency,
@@ -1177,7 +1185,10 @@ fn prepared_generation_refuses_dispatch_until_the_host_commits() {
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes = std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("reads");
     let host = keel_wasm::WasmHost::new().expect("host builds");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("mutate prepares"));
@@ -1237,7 +1248,10 @@ fn drain_is_a_one_way_retire_that_refuses_calls_and_cannot_be_undone() {
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes = std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("reads");
     let host = keel_wasm::WasmHost::new().expect("host builds");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("mutate prepares"));
@@ -1291,7 +1305,10 @@ fn draining_a_never_committed_generation_is_refused() {
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes = std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("reads");
     let host = keel_wasm::WasmHost::new().expect("host builds");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("mutate prepares"));
@@ -1316,14 +1333,15 @@ fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
     write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
     // Unbounded fuel, so what stops the spinning guest is unambiguously its
     // 250ms wall-clock budget rather than instruction metering.
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
-    let bytes =
-        std::fs::read(PackageIndex::resolve_path(&root, &entry.path).expect("index path contained")).expect("binary reads");
+    let bytes = std::fs::read(
+        PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
+    )
+    .expect("binary reads");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("spin prepares"));
     plugin.commit().expect("the host commits");
@@ -1515,8 +1533,7 @@ fn the_v2_wit_world_compiles_and_a_denying_host_returns_false_instead_of_trappin
 /// between the two passes — and fails loudly as
 /// [`keel_wasm::WasmError::Drift`] if anyone edits one without the other.
 #[cfg(feature = "component-model")]
-const V2_MANIFEST_JSON: &str =
-    r#"{"module":{"name":"v2-fixture","version":"0.1.0","api":1},"capabilities":{"appointments.read":{"profile":"READ"}}}"#;
+const V2_MANIFEST_JSON: &str = r#"{"module":{"name":"v2-fixture","version":"0.1.0","api":1},"capabilities":{"appointments.read":{"profile":"READ"}}}"#;
 
 /// The reviewed sidecar that [`V2_MANIFEST_JSON`] must serialize identically
 /// to, declared as TOML because that is how a sidecar actually ships.
@@ -1850,10 +1867,7 @@ const UPGRADE_PROBE_OP: &str = "appointments.read";
 /// lifecycle refusal (not committed, or already draining) and a capability
 /// denial, both of which the swap below must not mistake for service.
 #[cfg(feature = "component-model")]
-fn upgrade_probe(
-    g: &keel_wasm::WasmPlugin,
-    input: &str,
-) -> Result<String, keel_wasm::WasmError> {
+fn upgrade_probe(g: &keel_wasm::WasmPlugin, input: &str) -> Result<String, keel_wasm::WasmError> {
     g.call(
         UPGRADE_PROBE_OP,
         input,
@@ -2284,7 +2298,12 @@ fn host_003_negotiates_the_generation_per_module_and_proves_the_n_minus_one_skew
         .body;
     assert_eq!(v1_body, "{\"echo\": {}}");
     let v2_body = n
-        .call("appointments.read", "", None, WasmCapabilityProfile::ReadOnly)
+        .call(
+            "appointments.read",
+            "",
+            None,
+            WasmCapabilityProfile::ReadOnly,
+        )
         .expect("the N component serves beside it")
         .body;
     assert_eq!(v2_body, "{\"gen\":2}");
@@ -2311,7 +2330,10 @@ fn seed_incumbent(
     sidecar: &keel_registry::ModuleManifest,
     services: &keel_wasm::ModuleHostServices,
 ) -> Arc<keel_wasm::WasmPlugin> {
-    let plugin = Arc::new(host.prepare(bytes, sidecar).expect("the incumbent prepares"));
+    let plugin = Arc::new(
+        host.prepare(bytes, sidecar)
+            .expect("the incumbent prepares"),
+    );
     plugin
         .install_services(services.clone())
         .expect("the incumbent is wired");
@@ -2336,8 +2358,7 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
     );
 
     let sidecar = keel_registry::ModuleManifest::from_toml(
-        &std::fs::read_to_string(fixtures_dir().join("echo.module.toml"))
-            .expect("sidecar reads"),
+        &std::fs::read_to_string(fixtures_dir().join("echo.module.toml")).expect("sidecar reads"),
     )
     .expect("sidecar parses");
     let bytes = std::fs::read(fixtures_dir().join("echo.wat")).expect("fixture reads");
@@ -2345,7 +2366,10 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
     for handler in keel_wasm::handlers(Arc::clone(&old)).expect("incumbent handlers") {
-        state.bus.register(handler).expect("the boot generation registers");
+        state
+            .bus
+            .register(handler)
+            .expect("the boot generation registers");
     }
     // A handler map pinned before the swap: this is the population `drain`
     // exists for.
@@ -2364,7 +2388,10 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
     );
     assert_eq!(state.runtime.generation(), before + 1);
 
-    let new = state.wasm.current("echo").expect("the map serves a generation");
+    let new = state
+        .wasm
+        .current("echo")
+        .expect("the map serves a generation");
     assert!(!Arc::ptr_eq(&new, &old), "the map replaced the incumbent");
     assert_eq!(
         new.state(),
@@ -2425,8 +2452,7 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
     );
 
     let sidecar = keel_registry::ModuleManifest::from_toml(
-        &std::fs::read_to_string(fixtures_dir().join("echo.module.toml"))
-            .expect("sidecar reads"),
+        &std::fs::read_to_string(fixtures_dir().join("echo.module.toml")).expect("sidecar reads"),
     )
     .expect("sidecar parses");
     let bytes = std::fs::read(fixtures_dir().join("echo.wat")).expect("fixture reads");
@@ -2434,7 +2460,10 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
     for handler in keel_wasm::handlers(Arc::clone(&old)).expect("incumbent handlers") {
-        state.bus.register(handler).expect("the boot generation registers");
+        state
+            .bus
+            .register(handler)
+            .expect("the boot generation registers");
     }
 
     let baseline = state.runtime.generation();
@@ -2446,7 +2475,10 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
         );
         assert!(
             Arc::ptr_eq(
-                &state.wasm.current("echo").expect("the incumbent still serves"),
+                &state
+                    .wasm
+                    .current("echo")
+                    .expect("the incumbent still serves"),
                 old
             ),
             "a refused activation must not replace the incumbent"
@@ -2508,7 +2540,11 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
     let err = crate::routes::module_routes::activate_module(&state, "echo")
         .expect_err("a drifted pin refuses the activation");
     assert_eq!(err.code, codes::CONFLICT, "{err}");
-    assert!(err.public_message.contains("module pins"), "{}", err.public_message);
+    assert!(
+        err.public_message.contains("module pins"),
+        "{}",
+        err.public_message
+    );
     untouched(&state, baseline, &old);
     std::fs::remove_file(
         dir.join("storage")
@@ -2574,16 +2610,12 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
         .expect_err("no services means no publish");
     assert_eq!(err.code, codes::CONFLICT, "{err}");
     assert!(
-        err.public_message
-            .contains("no module host services"),
+        err.public_message.contains("no module host services"),
         "{}",
         err.public_message
     );
     assert_eq!(bare.runtime.generation(), generation);
-    assert!(
-        bare.wasm.current("echo").is_none(),
-        "nothing was published"
-    );
+    assert!(bare.wasm.current("echo").is_none(), "nothing was published");
 }
 
 /// EXT-004's drain-under-load half, through the production entry point: a
@@ -2605,15 +2637,13 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
     let index = PackageIndex::load(&dir).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&dir, entry).expect("sidecar verifies");
-    let bytes = std::fs::read(
-        PackageIndex::resolve_path(&dir, &entry.path).expect("index path contained"),
-    )
-    .expect("binary reads");
+    let bytes =
+        std::fs::read(PackageIndex::resolve_path(&dir, &entry.path).expect("index path contained"))
+            .expect("binary reads");
     // Unbounded fuel, so the incumbent's own 250ms wall-clock budget is what
     // ends the in-flight call.
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
 
@@ -2696,13 +2726,11 @@ async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
     let index = PackageIndex::load(&dir).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&dir, entry).expect("sidecar verifies");
-    let bytes = std::fs::read(
-        PackageIndex::resolve_path(&dir, &entry.path).expect("index path contained"),
-    )
-    .expect("binary reads");
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let bytes =
+        std::fs::read(PackageIndex::resolve_path(&dir, &entry.path).expect("index path contained"))
+            .expect("binary reads");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
 
@@ -2740,7 +2768,10 @@ async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
     );
     assert_eq!(old.in_flight(), 1, "the straggler is still inside");
 
-    let new = state.wasm.current("spin").expect("the promoted generation serves");
+    let new = state
+        .wasm
+        .current("spin")
+        .expect("the promoted generation serves");
     assert!(!Arc::ptr_eq(&new, &old));
     assert_eq!(new.state(), keel_wasm::PluginState::Ready);
 
@@ -2783,9 +2814,8 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
     let index = PackageIndex::load(&dir).expect("index loads");
     // Unbounded fuel so the 250 ms wall-clock budget is what releases the
     // holder's slot, exactly as the saturation test arranges it.
-    let host =
-        keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
-            .expect("host builds");
+    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+        .expect("host builds");
     let mut handlers = Vec::new();
     let mut spin = None;
     let mut echo = None;
@@ -2851,12 +2881,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
             }
             barrier.wait();
             let started = std::time::Instant::now();
-            let result = runtime.block_on(bus.dispatch(
-                ctx(),
-                &op("spin.spin"),
-                json!({}),
-                None,
-            ));
+            let result = runtime.block_on(bus.dispatch(ctx(), &op("spin.spin"), json!({}), None));
             (result, started.elapsed())
         }));
     }
@@ -2901,7 +2926,11 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
         slowest_refusal = slowest_refusal.max(elapsed);
     }
     assert_eq!(refusals, tenants);
-    assert_eq!(spin.in_flight(), 1, "the refusals took no slots of their own");
+    assert_eq!(
+        spin.in_flight(),
+        1,
+        "the refusals took no slots of their own"
+    );
 
     let held = holder_thread.join().expect("holder joins");
     assert_eq!(
@@ -3113,9 +3142,8 @@ fn seam_reply_envelope_separates_stored_from_refused() {
 
 #[test]
 fn seam_reply_carries_a_store_failure_intact() {
-    let wire =
-        keel_module_contract::SeamResult::Err(keel_foundation::AppError::not_found("model"))
-            .encode();
+    let wire = keel_module_contract::SeamResult::Err(keel_foundation::AppError::not_found("model"))
+        .encode();
     assert!(
         wire.starts_with(r#"{"err":"#),
         "a failure rides the error arm, not a generic body: {wire}"
@@ -3191,8 +3219,8 @@ fn seam_arguments_of_a_positional_array_do_not_decode() {
         "a positional array must not decode, or the fields could land in the wrong place"
     );
 
-    let named = serde_json::to_string(&keel_module_contract::MarkConsumedArgs { id, at })
-        .expect("encodes");
+    let named =
+        serde_json::to_string(&keel_module_contract::MarkConsumedArgs { id, at }).expect("encodes");
     let accepted =
         keel_module_contract::arguments::<keel_module_contract::MarkConsumedArgs>(&named)
             .expect("the named form is the form");
@@ -3366,27 +3394,71 @@ struct HostImport {
 
 const HOST_IMPORTS: &[HostImport] = &[
     // A structured log line.
-    HostImport { name: "log", params: "i32 i32", result: "" },
+    HostImport {
+        name: "log",
+        params: "i32 i32",
+        result: "",
+    },
     // Pre-dispatch probe against the sidecar-verified set.
-    HostImport { name: "capability_check", params: "i32 i32 i32 i32", result: "i32" },
+    HostImport {
+        name: "capability_check",
+        params: "i32 i32 i32 i32",
+        result: "i32",
+    },
     // Write-capable closure: records a mutation delta (refused per dispatch).
-    HostImport { name: "capability_write", params: "i32 i32 i32 i32", result: "i32" },
+    HostImport {
+        name: "capability_write",
+        params: "i32 i32 i32 i32",
+        result: "i32",
+    },
     // Audit is append-only, so every profile may record it.
-    HostImport { name: "capability_audit", params: "i32 i32 i32 i32", result: "i32" },
+    HostImport {
+        name: "capability_audit",
+        params: "i32 i32 i32 i32",
+        result: "i32",
+    },
     // Tenant scoping is `ModelStore`'s own job, enforced in the args.
-    HostImport { name: "model_read", params: "i32 i32 i32 i32", result: "i64" },
+    HostImport {
+        name: "model_read",
+        params: "i32 i32 i32 i32",
+        result: "i64",
+    },
     // Write-capable closure: mutates the model store.
-    HostImport { name: "model_write", params: "i32 i32 i32 i32", result: "i64" },
+    HostImport {
+        name: "model_write",
+        params: "i32 i32 i32 i32",
+        result: "i64",
+    },
     // Reads are tenant-scoped by the token store itself.
-    HostImport { name: "token_read", params: "i32 i32 i32 i32", result: "i64" },
+    HostImport {
+        name: "token_read",
+        params: "i32 i32 i32 i32",
+        result: "i64",
+    },
     // Write-capable closure: writes the token store.
-    HostImport { name: "token_write", params: "i32 i32 i32 i32", result: "i64" },
+    HostImport {
+        name: "token_write",
+        params: "i32 i32 i32 i32",
+        result: "i64",
+    },
     // Write-capable closure: delivery is an effect.
-    HostImport { name: "notify_enqueue", params: "i32 i32", result: "i32" },
+    HostImport {
+        name: "notify_enqueue",
+        params: "i32 i32",
+        result: "i32",
+    },
     // Write-capable closure: argon2 is host CPU, gated on the write profile.
-    HostImport { name: "password_hash", params: "i32 i32 i32 i32", result: "i64" },
+    HostImport {
+        name: "password_hash",
+        params: "i32 i32 i32 i32",
+        result: "i64",
+    },
     // A READ operation opens envelopes on every row it returns.
-    HostImport { name: "phi", params: "i32 i32 i32 i32", result: "i64" },
+    HostImport {
+        name: "phi",
+        params: "i32 i32 i32 i32",
+        result: "i64",
+    },
 ];
 
 /// The document a guest's `kelson_manifest()` returns, built from the same
@@ -3399,9 +3471,7 @@ fn guest_manifest(name: &str, capabilities: &str) -> String {
 }
 
 fn granting_sidecar(name: &str, capabilities: &str) -> keel_registry::ModuleManifest {
-    let raw = format!(
-        "[module]\nname = \"{name}\"\nversion = \"0.1.0\"\napi = 1\n{capabilities}"
-    );
+    let raw = format!("[module]\nname = \"{name}\"\nversion = \"0.1.0\"\napi = 1\n{capabilities}");
     keel_registry::ModuleManifest::from_toml(&raw).expect("sidecar parses")
 }
 
@@ -3443,10 +3513,7 @@ fn zero_grant_denies_each_of_the_eleven_host_imports_by_name() {
     for import in HOST_IMPORTS {
         let wat = guest_importing(&manifest, &[import]);
         let err = match host.load(wat.as_bytes(), &sidecar) {
-            Ok(_) => panic!(
-                "host.{} was linked beyond the reviewed set",
-                import.name
-            ),
+            Ok(_) => panic!("host.{} was linked beyond the reviewed set", import.name),
             Err(err) => err,
         };
         let keel_wasm::WasmError::Grant {
@@ -3475,8 +3542,8 @@ fn zero_grant_denies_each_of_the_eleven_host_imports_by_name() {
 fn a_zero_grant_module_cannot_even_be_linked() {
     let host = keel_wasm::WasmHost::new().expect("host builds");
     let sidecar = granting_sidecar("zero_grant", "");
-    let bytes = std::fs::read(fixtures_dir().join("zero_grant.wat"))
-        .expect("zero_grant fixture reads");
+    let bytes =
+        std::fs::read(fixtures_dir().join("zero_grant.wat")).expect("zero_grant fixture reads");
 
     let err = match host.load(&bytes, &sidecar) {
         Ok(_) => panic!("a module with no reviewed capability was linked"),
@@ -3544,7 +3611,10 @@ fn staging_and_production_refuse_plaintext_wasm_package_entries() {
     let root = temp_root("plaintext-production-refusal");
     write_index(&root, vec![fixture_entry("echo")]);
 
-    for env in [keel_config::Environment::Staging, keel_config::Environment::Prod] {
+    for env in [
+        keel_config::Environment::Staging,
+        keel_config::Environment::Prod,
+    ] {
         let error = match crate::load_wasm_plugins_for_environment(&root, &env) {
             Ok(_) => panic!("durable environment must reject plaintext WASM"),
             Err(error) => error,
@@ -3555,4 +3625,3 @@ fn staging_and_production_refuse_plaintext_wasm_package_entries() {
 
     std::fs::remove_dir_all(root).expect("remove temporary package root");
 }
-

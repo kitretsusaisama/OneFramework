@@ -21,7 +21,9 @@ pub struct DataTelemetryCollector {
 
 impl DataTelemetryCollector {
     pub fn new() -> Self {
-        Self { records: Vec::new() }
+        Self {
+            records: Vec::new(),
+        }
     }
 
     pub fn record_query(&mut self, record: DataTelemetryRecord) {

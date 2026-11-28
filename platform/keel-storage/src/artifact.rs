@@ -8,8 +8,8 @@
 
 use crate::ObjectRef;
 use keel_foundation::AppError;
-use std::io::Read;
 use serde::{Deserialize, Serialize};
+use std::io::Read;
 
 const MAX_ID_BYTES: usize = 128;
 const MAX_KEY_BYTES: usize = 1024;
@@ -41,11 +41,11 @@ impl EncryptedArtifactDescriptor {
             ("wrapping key", self.wrapping_key_id.as_str()),
             ("wrapping key version", self.wrapping_key_version.as_str()),
         ] {
-            if value.is_empty()
-                || value.len() > MAX_ID_BYTES
-                || value.chars().any(char::is_control)
+            if value.is_empty() || value.len() > MAX_ID_BYTES || value.chars().any(char::is_control)
             {
-                return Err(AppError::validation(format!("encrypted artifact {name} identifier is invalid")));
+                return Err(AppError::validation(format!(
+                    "encrypted artifact {name} identifier is invalid"
+                )));
             }
         }
         if self.object.key.is_empty()
@@ -53,25 +53,36 @@ impl EncryptedArtifactDescriptor {
             || self.object.key.starts_with('/')
             || self.object.key.contains('\\')
             || self.object.key.contains(':')
-            || self.object.key.split('/').any(|segment| {
-                segment.is_empty() || segment == "." || segment == ".."
-            })
+            || self
+                .object
+                .key
+                .split('/')
+                .any(|segment| segment.is_empty() || segment == "." || segment == "..")
         {
-            return Err(AppError::validation("encrypted artifact object key is not canonical"));
+            return Err(AppError::validation(
+                "encrypted artifact object key is not canonical",
+            ));
         }
         let expected_prefix = format!(
             "tenants/{}/artifacts/{}/{}/",
             self.tenant_id, self.artifact_id, self.release_id
         );
         if !self.object.key.starts_with(&expected_prefix) {
-            return Err(AppError::denied("encrypted artifact object is outside its tenant/release namespace"));
+            return Err(AppError::denied(
+                "encrypted artifact object is outside its tenant/release namespace",
+            ));
         }
         if self.ciphertext_sha256.len() != 64
-            || !self.ciphertext_sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || !self
+                .ciphertext_sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             || self.ciphertext_size == 0
             || self.format_version != 1
         {
-            return Err(AppError::validation("encrypted artifact digest, size or format version is invalid"));
+            return Err(AppError::validation(
+                "encrypted artifact digest, size or format version is invalid",
+            ));
         }
         Ok(())
     }
@@ -152,7 +163,8 @@ mod tests {
     #[test]
     fn descriptor_rejects_traversal_and_noncanonical_digest() {
         let mut invalid = descriptor();
-        invalid.object.key = "tenants/tenant-01/artifacts/module-auth/release-0007/../../secret".into();
+        invalid.object.key =
+            "tenants/tenant-01/artifacts/module-auth/release-0007/../../secret".into();
         assert!(invalid.validate().is_err());
         let mut invalid = descriptor();
         invalid.ciphertext_sha256 = "A".repeat(64);

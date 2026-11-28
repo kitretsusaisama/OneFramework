@@ -44,7 +44,12 @@ struct ActiveTransaction {
 }
 
 impl ActiveTransaction {
-    fn insert(&mut self, table: &str, record_tenant: TenantId, data: serde_json::Value) -> Result<(), AppError> {
+    fn insert(
+        &mut self,
+        table: &str,
+        record_tenant: TenantId,
+        data: serde_json::Value,
+    ) -> Result<(), AppError> {
         // PostgreSQL RLS policy check: tenant_id MUST equal session current_tenant_id
         if record_tenant != self.tenant_id {
             return Err(AppError::denied(format!(
@@ -56,7 +61,11 @@ impl ActiveTransaction {
         Ok(())
     }
 
-    fn query(&self, query_tenant: TenantId, _table: &str) -> Result<Vec<&serde_json::Value>, AppError> {
+    fn query(
+        &self,
+        query_tenant: TenantId,
+        _table: &str,
+    ) -> Result<Vec<&serde_json::Value>, AppError> {
         // PostgreSQL RLS policy check: cannot read cross-tenant records
         if query_tenant != self.tenant_id {
             return Err(AppError::denied(format!(
@@ -74,7 +83,8 @@ impl ActiveTransaction {
     }
 
     fn record_outbox(&mut self, event_type: &str, payload: serde_json::Value) {
-        self.outbox.push((self.tenant_id, event_type.to_string(), payload));
+        self.outbox
+            .push((self.tenant_id, event_type.to_string(), payload));
     }
 
     fn commit(mut self) -> Result<(usize, usize), AppError> {
@@ -144,11 +154,14 @@ async fn test_e2e_http_ingress_to_database_rls_commit() {
                 tx.insert("appointments", ctx.tenant_id, payload.clone())?;
 
                 // Record outbox event within the same transaction
-                tx.record_outbox("appointment.scheduled", json!({
-                    "tenant_id": ctx.tenant_id.to_string(),
-                    "patient_name": "Jane Doe",
-                    "status": "Scheduled"
-                }));
+                tx.record_outbox(
+                    "appointment.scheduled",
+                    json!({
+                        "tenant_id": ctx.tenant_id.to_string(),
+                        "patient_name": "Jane Doe",
+                        "status": "Scheduled"
+                    }),
+                );
 
                 // Atomically commit transaction
                 let (records_count, outbox_count) = tx.commit()?;
@@ -220,7 +233,8 @@ async fn test_e2e_cross_tenant_access_denied_at_database_boundary() {
     );
 
     // 2. Tenant A inserts its own record
-    tx_a.insert("appointments", tenant_a, json!({"patient": "Alice"})).unwrap();
+    tx_a.insert("appointments", tenant_a, json!({"patient": "Alice"}))
+        .unwrap();
 
     // 3. Tenant A attempts to read Tenant B's records -> Denied by RLS
     let err_query = tx_a.query(tenant_b, "appointments");

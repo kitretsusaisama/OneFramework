@@ -80,8 +80,12 @@ impl RetryPolicy {
         // runtime would suppress the only signal that can resolve its outcome.
         if ambiguous_outcome {
             return match semantics.retry_safety {
-                RetrySafety::ReconcileAfterAmbiguous if has_idempotency_key => RetryDecision::ReconcileFirst,
-                RetrySafety::ReconcileAfterAmbiguous => RetryDecision::Refuse(RetryDenial::MissingIdempotencyKey),
+                RetrySafety::ReconcileAfterAmbiguous if has_idempotency_key => {
+                    RetryDecision::ReconcileFirst
+                }
+                RetrySafety::ReconcileAfterAmbiguous => {
+                    RetryDecision::Refuse(RetryDenial::MissingIdempotencyKey)
+                }
                 _ => RetryDecision::Refuse(RetryDenial::AmbiguousOutcome),
             };
         }
@@ -150,14 +154,21 @@ impl RetryBudget {
         Ok(Arc::new(Self {
             capacity,
             window,
-            state: Mutex::new(RetryBudgetState { attempts: VecDeque::with_capacity(capacity as usize) }),
+            state: Mutex::new(RetryBudgetState {
+                attempts: VecDeque::with_capacity(capacity as usize),
+            }),
         }))
     }
 
     pub fn try_take(&self) -> bool {
         let now = Instant::now();
         let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
-        while state.attempts.front().map(|at| now.saturating_duration_since(*at) >= self.window).unwrap_or(false) {
+        while state
+            .attempts
+            .front()
+            .map(|at| now.saturating_duration_since(*at) >= self.window)
+            .unwrap_or(false)
+        {
             state.attempts.pop_front();
         }
         if state.attempts.len() >= self.capacity as usize {
@@ -198,12 +209,17 @@ pub struct CircuitBreaker {
 impl CircuitBreaker {
     pub fn from_spec(spec: &ResilienceSpec) -> Result<Self, AppError> {
         spec.validate().map_err(AppError::validation)?;
-        Self::new(spec.breaker_failure_threshold, Duration::from_millis(spec.breaker_cooldown_ms))
+        Self::new(
+            spec.breaker_failure_threshold,
+            Duration::from_millis(spec.breaker_cooldown_ms),
+        )
     }
 
     pub fn new(failure_threshold: u32, cooldown: Duration) -> Result<Self, AppError> {
         if failure_threshold == 0 || cooldown.is_zero() || cooldown > Duration::from_secs(3600) {
-            return Err(AppError::validation("invalid adapter circuit-breaker configuration"));
+            return Err(AppError::validation(
+                "invalid adapter circuit-breaker configuration",
+            ));
         }
         Ok(Self {
             failure_threshold,
@@ -221,7 +237,10 @@ impl CircuitBreaker {
     pub fn state(&self) -> BreakerState {
         let mut inner = self.inner.lock().unwrap_or_else(|p| p.into_inner());
         if inner.state == BreakerState::Open
-            && inner.opened_at.map(|at| at.elapsed() >= self.cooldown).unwrap_or(false)
+            && inner
+                .opened_at
+                .map(|at| at.elapsed() >= self.cooldown)
+                .unwrap_or(false)
         {
             inner.state = BreakerState::HalfOpen;
             inner.probe_in_flight = false;
@@ -232,19 +251,30 @@ impl CircuitBreaker {
     pub fn try_acquire(&self) -> Result<BreakerPermit, AppError> {
         let mut inner = self.inner.lock().unwrap_or_else(|p| p.into_inner());
         if inner.state == BreakerState::Open
-            && inner.opened_at.map(|at| at.elapsed() >= self.cooldown).unwrap_or(false)
+            && inner
+                .opened_at
+                .map(|at| at.elapsed() >= self.cooldown)
+                .unwrap_or(false)
         {
             inner.state = BreakerState::HalfOpen;
             inner.probe_in_flight = false;
         }
         match inner.state {
-            BreakerState::Closed => Ok(BreakerPermit { epoch: inner.epoch, probe: false }),
+            BreakerState::Closed => Ok(BreakerPermit {
+                epoch: inner.epoch,
+                probe: false,
+            }),
             BreakerState::Open => Err(AppError::cap_limit("adapter circuit breaker is open")),
             BreakerState::HalfOpen if !inner.probe_in_flight => {
                 inner.probe_in_flight = true;
-                Ok(BreakerPermit { epoch: inner.epoch, probe: true })
+                Ok(BreakerPermit {
+                    epoch: inner.epoch,
+                    probe: true,
+                })
             }
-            BreakerState::HalfOpen => Err(AppError::cap_limit("adapter circuit breaker probe is already in flight")),
+            BreakerState::HalfOpen => Err(AppError::cap_limit(
+                "adapter circuit breaker probe is already in flight",
+            )),
         }
     }
 
@@ -298,9 +328,13 @@ impl Bulkhead {
 
     pub fn new(max_in_flight: u32) -> Result<Self, AppError> {
         if max_in_flight == 0 || max_in_flight > 100_000 {
-            return Err(AppError::validation("bulkhead max_in_flight must be within 1..=100000"));
+            return Err(AppError::validation(
+                "bulkhead max_in_flight must be within 1..=100000",
+            ));
         }
-        Ok(Self { permits: Arc::new(Semaphore::new(max_in_flight as usize)) })
+        Ok(Self {
+            permits: Arc::new(Semaphore::new(max_in_flight as usize)),
+        })
     }
 
     pub fn try_acquire(&self) -> Result<BulkheadPermit, AppError> {
@@ -315,9 +349,15 @@ impl Bulkhead {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::contract::{CancellationGuarantee, ConsistencyGuarantee, DurabilityGuarantee, FailureMode, OrderingGuarantee};
+    use crate::contract::{
+        CancellationGuarantee, ConsistencyGuarantee, DurabilityGuarantee, FailureMode,
+        OrderingGuarantee,
+    };
 
-    fn semantics(retry_safety: RetrySafety, idempotency: IdempotencyGuarantee) -> OperationSemantics {
+    fn semantics(
+        retry_safety: RetrySafety,
+        idempotency: IdempotencyGuarantee,
+    ) -> OperationSemantics {
         OperationSemantics {
             timeout_ms: 1000,
             consistency: ConsistencyGuarantee::Strong,
@@ -332,22 +372,69 @@ mod tests {
 
     #[test]
     fn never_retries_ambiguous_non_idempotent_send() {
-        let p = RetryPolicy { max_attempts: 3, initial_backoff: Duration::from_millis(10), max_backoff: Duration::from_millis(100), total_retry_budget: Duration::from_secs(1) };
-        assert_eq!(p.decide(&semantics(RetrySafety::Never, IdempotencyGuarantee::None), 1, true, true, false, Duration::ZERO), RetryDecision::Refuse(RetryDenial::AmbiguousOutcome));
+        let p = RetryPolicy {
+            max_attempts: 3,
+            initial_backoff: Duration::from_millis(10),
+            max_backoff: Duration::from_millis(100),
+            total_retry_budget: Duration::from_secs(1),
+        };
+        assert_eq!(
+            p.decide(
+                &semantics(RetrySafety::Never, IdempotencyGuarantee::None),
+                1,
+                true,
+                true,
+                false,
+                Duration::ZERO
+            ),
+            RetryDecision::Refuse(RetryDenial::AmbiguousOutcome)
+        );
     }
 
     #[test]
     fn requires_key_for_key_backed_retry() {
-        let p = RetryPolicy { max_attempts: 3, initial_backoff: Duration::from_millis(10), max_backoff: Duration::from_millis(100), total_retry_budget: Duration::from_secs(1) };
-        assert_eq!(p.decide(&semantics(RetrySafety::IdempotencyKeyRequired, IdempotencyGuarantee::CallerKey), 1, true, false, false, Duration::ZERO), RetryDecision::Refuse(RetryDenial::MissingIdempotencyKey));
+        let p = RetryPolicy {
+            max_attempts: 3,
+            initial_backoff: Duration::from_millis(10),
+            max_backoff: Duration::from_millis(100),
+            total_retry_budget: Duration::from_secs(1),
+        };
+        assert_eq!(
+            p.decide(
+                &semantics(
+                    RetrySafety::IdempotencyKeyRequired,
+                    IdempotencyGuarantee::CallerKey
+                ),
+                1,
+                true,
+                false,
+                false,
+                Duration::ZERO
+            ),
+            RetryDecision::Refuse(RetryDenial::MissingIdempotencyKey)
+        );
     }
 
     #[test]
     fn ambiguous_reconciliation_requires_a_deduplication_key() {
-        let p = RetryPolicy { max_attempts: 3, initial_backoff: Duration::from_millis(10), max_backoff: Duration::from_millis(100), total_retry_budget: Duration::from_secs(1) };
-        let op = semantics(RetrySafety::ReconcileAfterAmbiguous, IdempotencyGuarantee::ConsumerDeduplication);
-        assert_eq!(p.decide(&op, 1, true, true, false, Duration::ZERO), RetryDecision::Refuse(RetryDenial::MissingIdempotencyKey));
-        assert_eq!(p.decide(&op, 1, true, true, true, Duration::ZERO), RetryDecision::ReconcileFirst);
+        let p = RetryPolicy {
+            max_attempts: 3,
+            initial_backoff: Duration::from_millis(10),
+            max_backoff: Duration::from_millis(100),
+            total_retry_budget: Duration::from_secs(1),
+        };
+        let op = semantics(
+            RetrySafety::ReconcileAfterAmbiguous,
+            IdempotencyGuarantee::ConsumerDeduplication,
+        );
+        assert_eq!(
+            p.decide(&op, 1, true, true, false, Duration::ZERO),
+            RetryDecision::Refuse(RetryDenial::MissingIdempotencyKey)
+        );
+        assert_eq!(
+            p.decide(&op, 1, true, true, true, Duration::ZERO),
+            RetryDecision::ReconcileFirst
+        );
     }
 
     #[test]

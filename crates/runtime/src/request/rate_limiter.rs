@@ -100,7 +100,11 @@ impl RateLimiter {
     ///
     /// Returns `Ok(RateLimitReceipt)` if permitted, or `Err(AppError)` with HTTP 429
     /// / ResourceExhausted semantics and retry-after duration if exceeded.
-    pub async fn check_and_consume(&self, key: &str, cost: u64) -> Result<RateLimitReceipt, AppError> {
+    pub async fn check_and_consume(
+        &self,
+        key: &str,
+        cost: u64,
+    ) -> Result<RateLimitReceipt, AppError> {
         let now = Instant::now();
         let mut lock = self.buckets.write().await;
         let bucket = lock.entry(key.to_string()).or_insert_with(|| {

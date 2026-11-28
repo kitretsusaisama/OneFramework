@@ -132,9 +132,7 @@ impl RemediationEngine {
         }
 
         // 3. Hourly rate limit check
-        let one_hour_ago = now
-            .checked_sub(Duration::from_secs(3600))
-            .unwrap_or(now);
+        let one_hour_ago = now.checked_sub(Duration::from_secs(3600)).unwrap_or(now);
 
         let actions_in_window = self
             .execution_history
@@ -150,18 +148,19 @@ impl RemediationEngine {
         }
 
         // 4. Dual-control enforcement for destructive operations
-        let approved_by_dual_control = if action.is_destructive() && self.policy.require_dual_control_for_destructive {
-            match approval_token {
-                Some(token) if token.starts_with("dual_approved_") => true,
-                _ => {
-                    return Err(RemediationError::DualControlRequired {
-                        action: action.action_name().to_string(),
-                    });
+        let approved_by_dual_control =
+            if action.is_destructive() && self.policy.require_dual_control_for_destructive {
+                match approval_token {
+                    Some(token) if token.starts_with("dual_approved_") => true,
+                    _ => {
+                        return Err(RemediationError::DualControlRequired {
+                            action: action.action_name().to_string(),
+                        });
+                    }
                 }
-            }
-        } else {
-            false
-        };
+            } else {
+                false
+            };
 
         // 5. Commit record
         let record = RemediationRecord {

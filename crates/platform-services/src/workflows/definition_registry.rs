@@ -30,7 +30,10 @@ impl InMemoryWorkflowDefinitionRegistry {
     }
 
     pub fn len(&self) -> usize {
-        self.definitions.read().map(|items| items.len()).unwrap_or(0)
+        self.definitions
+            .read()
+            .map(|items| items.len())
+            .unwrap_or(0)
     }
 
     pub fn is_empty(&self) -> bool {
@@ -56,19 +59,24 @@ impl WorkflowDefinitionRegistry for InMemoryWorkflowDefinitionRegistry {
                 workflow_id: manifest.workflow_id.clone(),
                 version: manifest.version,
             };
-            let mut definitions = self
-                .definitions
-                .write()
-                .map_err(|_| WorkflowPortError::Adapter("definition registry lock poisoned".into()))?;
+            let mut definitions = self.definitions.write().map_err(|_| {
+                WorkflowPortError::Adapter("definition registry lock poisoned".into())
+            })?;
 
             match definitions.get(&key) {
                 Some((existing_reference, _)) if existing_reference.digest == reference.digest => {
-                    Ok(DefinitionRegistration { reference, inserted: false })
+                    Ok(DefinitionRegistration {
+                        reference,
+                        inserted: false,
+                    })
                 }
                 Some(_) => Err(WorkflowPortError::DefinitionVersionConflict),
                 None => {
                     definitions.insert(key, (reference.clone(), manifest));
-                    Ok(DefinitionRegistration { reference, inserted: true })
+                    Ok(DefinitionRegistration {
+                        reference,
+                        inserted: true,
+                    })
                 }
             }
         })
@@ -87,10 +95,9 @@ impl WorkflowDefinitionRegistry for InMemoryWorkflowDefinitionRegistry {
                 workflow_id: reference.workflow_id.clone(),
                 version: reference.version,
             };
-            let definitions = self
-                .definitions
-                .read()
-                .map_err(|_| WorkflowPortError::Adapter("definition registry lock poisoned".into()))?;
+            let definitions = self.definitions.read().map_err(|_| {
+                WorkflowPortError::Adapter("definition registry lock poisoned".into())
+            })?;
             match definitions.get(&key) {
                 Some((stored_reference, manifest)) if stored_reference == reference => {
                     Ok(Some(manifest.clone()))
@@ -106,8 +113,8 @@ impl WorkflowDefinitionRegistry for InMemoryWorkflowDefinitionRegistry {
 mod tests {
     use super::*;
     use crate::workflows::contracts::{
-        DefinitionCompatibility, DefinitionVersion, HandlerKey, RetryPolicy, StepId,
-        WorkflowId, WorkflowStepManifest,
+        DefinitionCompatibility, DefinitionVersion, HandlerKey, RetryPolicy, StepId, WorkflowId,
+        WorkflowStepManifest,
     };
 
     fn manifest() -> WorkflowDefinitionManifest {
@@ -119,7 +126,9 @@ mod tests {
             compatibility: DefinitionCompatibility::Isolated,
             max_runtime_ms: 60_000,
             max_parallel_steps: 4,
-            input_schema: Some(serde_json::json!({"type":"object", "properties":{"a":{"type":"string"}}})),
+            input_schema: Some(
+                serde_json::json!({"type":"object", "properties":{"a":{"type":"string"}}}),
+            ),
             output_schema: None,
             steps: vec![
                 WorkflowStepManifest {
@@ -138,7 +147,12 @@ mod tests {
                     compensation_handler_key: Some(HandlerKey::parse("invoice.void.v1").unwrap()),
                     dependencies: vec![StepId::parse("validate").unwrap()],
                     timeout_ms: 20_000,
-                    retry_policy: RetryPolicy { max_attempts: 3, initial_delay_ms: 100, max_delay_ms: 5_000, jitter_percent: 20 },
+                    retry_policy: RetryPolicy {
+                        max_attempts: 3,
+                        initial_delay_ms: 100,
+                        max_delay_ms: 5_000,
+                        jitter_percent: 20,
+                    },
                 },
             ],
         }
@@ -163,11 +177,17 @@ mod tests {
     #[tokio::test]
     async fn same_definition_version_isolated_by_scope() {
         let registry = InMemoryWorkflowDefinitionRegistry::new();
-        let platform = registry.register(WorkflowScope::Platform, manifest()).await.unwrap();
-        let tenant = registry.register(
-            WorkflowScope::Tenant(crate::workflows::contracts::TenantId::new()),
-            manifest(),
-        ).await.unwrap();
+        let platform = registry
+            .register(WorkflowScope::Platform, manifest())
+            .await
+            .unwrap();
+        let tenant = registry
+            .register(
+                WorkflowScope::Tenant(crate::workflows::contracts::TenantId::new()),
+                manifest(),
+            )
+            .await
+            .unwrap();
         assert_ne!(platform.reference.scope, tenant.reference.scope);
         assert_eq!(registry.len(), 2);
     }
@@ -175,10 +195,21 @@ mod tests {
     #[tokio::test]
     async fn definition_lookup_requires_exact_digest() {
         let registry = InMemoryWorkflowDefinitionRegistry::new();
-        let registration = registry.register(WorkflowScope::Platform, manifest()).await.unwrap();
-        assert!(registry.get(&registration.reference).await.unwrap().is_some());
+        let registration = registry
+            .register(WorkflowScope::Platform, manifest())
+            .await
+            .unwrap();
+        assert!(registry
+            .get(&registration.reference)
+            .await
+            .unwrap()
+            .is_some());
         let mut tampered = registration.reference.clone();
-        tampered.digest = crate::workflows::contracts::DefinitionDigest::parse("0".repeat(64)).unwrap();
-        assert_eq!(registry.get(&tampered).await.unwrap_err(), WorkflowPortError::DefinitionVersionConflict);
+        tampered.digest =
+            crate::workflows::contracts::DefinitionDigest::parse("0".repeat(64)).unwrap();
+        assert_eq!(
+            registry.get(&tampered).await.unwrap_err(),
+            WorkflowPortError::DefinitionVersionConflict
+        );
     }
 }

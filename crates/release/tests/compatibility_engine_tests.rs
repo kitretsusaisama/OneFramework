@@ -16,7 +16,11 @@ fn test_compatibility_engine_evaluations() {
     let active_schema = SchemaDefinition {
         name: "orders".to_string(),
         version: 1,
-        fields: vec!["id".to_string(), "tenant_id".to_string(), "amount".to_string()],
+        fields: vec![
+            "id".to_string(),
+            "tenant_id".to_string(),
+            "amount".to_string(),
+        ],
     };
 
     // 1. Fully compatible candidate
@@ -51,7 +55,10 @@ fn test_compatibility_engine_evaluations() {
         &[],
     );
     match res_migration {
-        CompatibilityStatus::CompatibleWithMigration { migration_version, evidence } => {
+        CompatibilityStatus::CompatibleWithMigration {
+            migration_version,
+            evidence,
+        } => {
             assert_eq!(migration_version, "v2");
             assert!(evidence.contains("1 new fields"));
         }
@@ -89,7 +96,10 @@ fn test_compatibility_engine_evaluations() {
         Some(&active_schema),
         &[],
     );
-    assert!(matches!(res_downgrade, CompatibilityStatus::BreakingChange { .. }));
+    assert!(matches!(
+        res_downgrade,
+        CompatibilityStatus::BreakingChange { .. }
+    ));
 
     // 5. Security blocked fail-closed by advisory
     let advisories = vec![SecurityAdvisoryBlock {
@@ -106,7 +116,10 @@ fn test_compatibility_engine_evaluations() {
         &advisories,
     );
     match res_blocked {
-        CompatibilityStatus::SecurityBlocked { reason, advisory_id } => {
+        CompatibilityStatus::SecurityBlocked {
+            reason,
+            advisory_id,
+        } => {
             assert_eq!(advisory_id, Some("KSN-ADV-2027-009".to_string()));
             assert!(reason.contains("Remote capability leak"));
         }

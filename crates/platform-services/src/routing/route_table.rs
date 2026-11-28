@@ -50,14 +50,18 @@ impl RouteTable {
         let method = method.into().to_ascii_uppercase();
         let pattern = pattern.into();
         if method.is_empty()
-            || !method.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b"-!#$%&'*+.^_`|~".contains(&b))
+            || !method.bytes().all(|b| {
+                b.is_ascii_uppercase() || b.is_ascii_digit() || b"-!#$%&'*+.^_`|~".contains(&b)
+            })
             || !valid_route_pattern(&pattern)
         {
             return Err("route method or absolute path is invalid".to_string());
         }
-        if self.routes.iter().any(|entry| {
-            entry.method.eq_ignore_ascii_case(&method) && entry.pattern == pattern
-        }) {
+        if self
+            .routes
+            .iter()
+            .any(|entry| entry.method.eq_ignore_ascii_case(&method) && entry.pattern == pattern)
+        {
             return Err(format!("duplicate route registration: {method} {pattern}"));
         }
         self.routes.push(RouteEntry {
@@ -70,9 +74,11 @@ impl RouteTable {
 
     pub fn find_route(&self, method: &str, path: &str) -> Option<Arc<RouteHandlerFn>> {
         // Exact routes always win, independent of declaration order.
-        if let Some(entry) = self.routes.iter().find(|entry| {
-            entry.method.eq_ignore_ascii_case(method) && entry.pattern == path
-        }) {
+        if let Some(entry) = self
+            .routes
+            .iter()
+            .find(|entry| entry.method.eq_ignore_ascii_case(method) && entry.pattern == path)
+        {
             return Some(entry.handler.clone());
         }
 
@@ -98,15 +104,25 @@ fn valid_route_pattern(pattern: &str) -> bool {
     if pattern.is_empty()
         || !pattern.starts_with('/')
         || pattern.len() > 8192
-        || pattern.chars().any(|ch| matches!(ch, '?' | '#' | '\\' | '\0'))
+        || pattern
+            .chars()
+            .any(|ch| matches!(ch, '?' | '#' | '\\' | '\0'))
     {
         return false;
     }
     let parts: Vec<&str> = pattern.split('/').collect();
-    if parts.iter().skip(1).any(|part| part.is_empty() || *part == "." || *part == "..") {
+    if parts
+        .iter()
+        .skip(1)
+        .any(|part| part.is_empty() || *part == "." || *part == "..")
+    {
         return false;
     }
-    let wildcards: Vec<usize> = parts.iter().enumerate().filter_map(|(i, part)| (*part == "*").then_some(i)).collect();
+    let wildcards: Vec<usize> = parts
+        .iter()
+        .enumerate()
+        .filter_map(|(i, part)| (*part == "*").then_some(i))
+        .collect();
     wildcards.is_empty() || (wildcards.len() == 1 && wildcards[0] == parts.len() - 1)
 }
 
@@ -135,8 +151,12 @@ mod tests {
     fn malformed_route_patterns_are_rejected() {
         let mut table = RouteTable::new();
         assert!(table.try_add_route("GET", "/assets/*", handler()).is_ok());
-        assert!(table.try_add_route("GET", "/assets/*/tail", handler()).is_err());
-        assert!(table.try_add_route("GET", "/assets//secret", handler()).is_err());
+        assert!(table
+            .try_add_route("GET", "/assets/*/tail", handler())
+            .is_err());
+        assert!(table
+            .try_add_route("GET", "/assets//secret", handler())
+            .is_err());
         assert!(table.try_add_route("G ET", "/health", handler()).is_err());
         assert!(table.try_add_route("GET", "/../secret", handler()).is_err());
     }

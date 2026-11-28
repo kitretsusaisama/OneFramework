@@ -88,7 +88,10 @@ impl Application {
 
         self.environments.insert(id, env);
         self.updated_at = now;
-        Ok(self.environments.get(&id).expect("inserted environment exists"))
+        Ok(self
+            .environments
+            .get(&id)
+            .expect("inserted environment exists"))
     }
 
     /// Promotes a generation to active on a designated environment.

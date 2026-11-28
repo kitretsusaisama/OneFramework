@@ -35,10 +35,7 @@ pub enum PolicyError {
     UnauthorizedBypass { rule_id: String },
 
     #[error("Policy rule {rule_id} not found in policy {policy_id}")]
-    RuleNotFound {
-        policy_id: String,
-        rule_id: String,
-    },
+    RuleNotFound { policy_id: String, rule_id: String },
 }
 
 /// Categorical severity for policy rules.

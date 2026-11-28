@@ -34,12 +34,24 @@ fn test_provisioning_lifecycle_success_and_backward_compensation() {
     }
 
     // Step 1 and Step 2 must be COMPENSATED
-    assert_eq!(failing_plan.steps[0].status, ProvisioningStepStatus::Compensated);
-    assert_eq!(failing_plan.steps[1].status, ProvisioningStepStatus::Compensated);
+    assert_eq!(
+        failing_plan.steps[0].status,
+        ProvisioningStepStatus::Compensated
+    );
+    assert_eq!(
+        failing_plan.steps[1].status,
+        ProvisioningStepStatus::Compensated
+    );
 
     // Step 3 must be FAILED
-    assert!(matches!(failing_plan.steps[2].status, ProvisioningStepStatus::Failed { .. }));
+    assert!(matches!(
+        failing_plan.steps[2].status,
+        ProvisioningStepStatus::Failed { .. }
+    ));
 
     // Step 4 must remain PENDING (never executed)
-    assert_eq!(failing_plan.steps[3].status, ProvisioningStepStatus::Pending);
+    assert_eq!(
+        failing_plan.steps[3].status,
+        ProvisioningStepStatus::Pending
+    );
 }

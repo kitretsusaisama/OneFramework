@@ -13,10 +13,14 @@ pub fn encode_aad(
     profile_id: &str,
 ) -> Result<Vec<u8>, ArtifactCryptoError> {
     let values = [tenant_id, artifact_id, release_id, profile_id];
-    if values.iter().any(|value| value.is_empty() || value.len() > 512 || value.as_bytes().contains(&0)) {
+    if values
+        .iter()
+        .any(|value| value.is_empty() || value.len() > 512 || value.as_bytes().contains(&0))
+    {
         return Err(ArtifactCryptoError::InvalidFormat);
     }
-    let mut out = Vec::with_capacity(AAD_DOMAIN.len() + values.iter().map(|v| v.len() + 4).sum::<usize>());
+    let mut out =
+        Vec::with_capacity(AAD_DOMAIN.len() + values.iter().map(|v| v.len() + 4).sum::<usize>());
     out.extend_from_slice(AAD_DOMAIN);
     for value in values {
         let length = u32::try_from(value.len()).map_err(|_| ArtifactCryptoError::InvalidBounds)?;

@@ -7,11 +7,11 @@
 use crate::coordination::fencing::{CoordinationScope, FencingToken};
 use crate::database::mysql::fencing::MySqlFencingAuthority;
 use keel_contracts::{
-    RuntimeActivationAuthority, RuntimeActivationIntent, RuntimeActivationState,
-    RuntimeActivationStatus, RuntimeGenerationRef, validate_authority_key,
+    validate_authority_key, RuntimeActivationAuthority, RuntimeActivationIntent,
+    RuntimeActivationState, RuntimeActivationStatus, RuntimeGenerationRef,
 };
 use keel_foundation::{futures::BoxFuture, AppError};
-use sqlx::{MySqlPool, MySql, Row, Transaction};
+use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
 const LOCK_PREFIX: &str = "runtime-activation:";
@@ -87,19 +87,45 @@ impl MySqlRuntimeActivationAuthority {
     }
 
     fn decode_state(row: &sqlx::mysql::MySqlRow) -> Result<RuntimeActivationState, AppError> {
-        let authority_key: String = row.try_get("authority_key").map_err(|e| Self::db_error("decode activation authority key", e))?;
-        let event_sequence: i64 = row.try_get("event_sequence").map_err(|e| Self::db_error("decode activation event sequence", e))?;
-        let highest_generation: i64 = row.try_get("highest_generation").map_err(|e| Self::db_error("decode highest activation generation", e))?;
-        let fencing_epoch: i64 = row.try_get("fencing_epoch").map_err(|e| Self::db_error("decode activation fencing epoch", e))?;
-        let active_generation: Option<i64> = row.try_get("active_generation").map_err(|e| Self::db_error("decode active generation", e))?;
-        let active_sha256: Option<String> = row.try_get("active_sha256").map_err(|e| Self::db_error("decode active digest", e))?;
-        let active_activation_id: Option<Uuid> = row.try_get("active_activation_id").map_err(|e| Self::db_error("decode active activation id", e))?;
-        let pending_activation_id: Option<Uuid> = row.try_get("pending_activation_id").map_err(|e| Self::db_error("decode pending activation id", e))?;
-        let pending_fencing_epoch: Option<i64> = row.try_get("pending_fencing_epoch").map_err(|e| Self::db_error("decode pending fencing epoch", e))?;
-        let pending_generation: Option<i64> = row.try_get("pending_generation").map_err(|e| Self::db_error("decode pending generation", e))?;
-        let pending_sha256: Option<String> = row.try_get("pending_sha256").map_err(|e| Self::db_error("decode pending digest", e))?;
-        let pending_expected_generation: Option<i64> = row.try_get("pending_expected_generation").map_err(|e| Self::db_error("decode expected generation", e))?;
-        let pending_expected_sha256: Option<String> = row.try_get("pending_expected_sha256").map_err(|e| Self::db_error("decode expected digest", e))?;
+        let authority_key: String = row
+            .try_get("authority_key")
+            .map_err(|e| Self::db_error("decode activation authority key", e))?;
+        let event_sequence: i64 = row
+            .try_get("event_sequence")
+            .map_err(|e| Self::db_error("decode activation event sequence", e))?;
+        let highest_generation: i64 = row
+            .try_get("highest_generation")
+            .map_err(|e| Self::db_error("decode highest activation generation", e))?;
+        let fencing_epoch: i64 = row
+            .try_get("fencing_epoch")
+            .map_err(|e| Self::db_error("decode activation fencing epoch", e))?;
+        let active_generation: Option<i64> = row
+            .try_get("active_generation")
+            .map_err(|e| Self::db_error("decode active generation", e))?;
+        let active_sha256: Option<String> = row
+            .try_get("active_sha256")
+            .map_err(|e| Self::db_error("decode active digest", e))?;
+        let active_activation_id: Option<Uuid> = row
+            .try_get("active_activation_id")
+            .map_err(|e| Self::db_error("decode active activation id", e))?;
+        let pending_activation_id: Option<Uuid> = row
+            .try_get("pending_activation_id")
+            .map_err(|e| Self::db_error("decode pending activation id", e))?;
+        let pending_fencing_epoch: Option<i64> = row
+            .try_get("pending_fencing_epoch")
+            .map_err(|e| Self::db_error("decode pending fencing epoch", e))?;
+        let pending_generation: Option<i64> = row
+            .try_get("pending_generation")
+            .map_err(|e| Self::db_error("decode pending generation", e))?;
+        let pending_sha256: Option<String> = row
+            .try_get("pending_sha256")
+            .map_err(|e| Self::db_error("decode pending digest", e))?;
+        let pending_expected_generation: Option<i64> =
+            row.try_get("pending_expected_generation")
+                .map_err(|e| Self::db_error("decode expected generation", e))?;
+        let pending_expected_sha256: Option<String> = row
+            .try_get("pending_expected_sha256")
+            .map_err(|e| Self::db_error("decode expected digest", e))?;
 
         let active = match (active_generation, active_sha256, active_activation_id) {
             (None, None, None) => None,
@@ -107,23 +133,43 @@ impl MySqlRuntimeActivationAuthority {
                 generation: from_i64(generation, "active generation")?,
                 sha256,
             }),
-            _ => return Err(AppError::persistence("activation head has a partial active identity")),
+            _ => {
+                return Err(AppError::persistence(
+                    "activation head has a partial active identity",
+                ))
+            }
         };
-        let pending = match (pending_activation_id, pending_fencing_epoch, pending_generation, pending_sha256) {
+        let pending = match (
+            pending_activation_id,
+            pending_fencing_epoch,
+            pending_generation,
+            pending_sha256,
+        ) {
             (None, None, None, None) => {
                 if pending_expected_generation.is_some() || pending_expected_sha256.is_some() {
-                    return Err(AppError::persistence("activation head has orphaned pending preconditions"));
+                    return Err(AppError::persistence(
+                        "activation head has orphaned pending preconditions",
+                    ));
                 }
                 None
             }
             (Some(activation_id), Some(epoch), Some(generation), Some(sha256)) => {
                 let expected_active = match (pending_expected_generation, pending_expected_sha256) {
                     (None, None) => None,
-                    (Some(expected_generation), Some(expected_sha256)) => Some(RuntimeGenerationRef {
-                        generation: from_i64(expected_generation, "expected active generation")?,
-                        sha256: expected_sha256,
-                    }),
-                    _ => return Err(AppError::persistence("activation head has a partial expected-active identity")),
+                    (Some(expected_generation), Some(expected_sha256)) => {
+                        Some(RuntimeGenerationRef {
+                            generation: from_i64(
+                                expected_generation,
+                                "expected active generation",
+                            )?,
+                            sha256: expected_sha256,
+                        })
+                    }
+                    _ => {
+                        return Err(AppError::persistence(
+                            "activation head has a partial expected-active identity",
+                        ))
+                    }
                 };
                 Some(RuntimeActivationIntent {
                     authority_key: authority_key.clone(),
@@ -136,13 +182,23 @@ impl MySqlRuntimeActivationAuthority {
                     expected_active,
                 })
             }
-            _ => return Err(AppError::persistence("activation head has a partial pending identity")),
+            _ => {
+                return Err(AppError::persistence(
+                    "activation head has a partial pending identity",
+                ))
+            }
         };
         let highest_generation = from_i64(highest_generation, "highest activation generation")?;
-        if active.as_ref().is_some_and(|generation| generation.generation > highest_generation)
-            || pending.as_ref().is_some_and(|intent| intent.target.generation > highest_generation)
+        if active
+            .as_ref()
+            .is_some_and(|generation| generation.generation > highest_generation)
+            || pending
+                .as_ref()
+                .is_some_and(|intent| intent.target.generation > highest_generation)
         {
-            return Err(AppError::persistence("activation generation high-water mark is behind active or pending generation"));
+            return Err(AppError::persistence(
+                "activation generation high-water mark is behind active or pending generation",
+            ));
         }
         let status = if pending.is_some() {
             RuntimeActivationStatus::Prepared
@@ -151,7 +207,9 @@ impl MySqlRuntimeActivationAuthority {
         } else {
             RuntimeActivationStatus::Empty
         };
-        let stored_status: String = row.try_get("status").map_err(|e| Self::db_error("decode activation status", e))?;
+        let stored_status: String = row
+            .try_get("status")
+            .map_err(|e| Self::db_error("decode activation status", e))?;
         let expected_status = match status {
             RuntimeActivationStatus::Empty => "empty",
             RuntimeActivationStatus::Prepared => "prepared",
@@ -234,7 +292,8 @@ fn to_i64(value: u64, name: &str) -> Result<i64, AppError> {
 }
 
 fn from_i64(value: i64, name: &str) -> Result<u64, AppError> {
-    u64::try_from(value).map_err(|_| AppError::persistence(format!("database contains invalid {name}")))
+    u64::try_from(value)
+        .map_err(|_| AppError::persistence(format!("database contains invalid {name}")))
 }
 
 impl MySqlRuntimeActivationAuthority {
@@ -242,7 +301,8 @@ impl MySqlRuntimeActivationAuthority {
         tx: &mut Transaction<'_, MySql>,
         state: &RuntimeActivationState,
     ) -> Result<(), AppError> {
-        let sql = "SELECT event_sequence,activation_id,event_type,fencing_epoch,intent_fencing_epoch, \
+        let sql =
+            "SELECT event_sequence,activation_id,event_type,fencing_epoch,intent_fencing_epoch, \
                    target_generation,target_sha256,expected_generation,expected_sha256 \
                    FROM keel_runtime_activation_events WHERE authority_key=? \
                    ORDER BY event_sequence DESC LIMIT 1";
@@ -255,15 +315,26 @@ impl MySqlRuntimeActivationAuthority {
             .map_err(|error| Self::db_error("validate activation event continuity", error))?;
         if event_count != state.event_sequence
             || (state.event_sequence == 0 && (first_sequence.is_some() || last_sequence.is_some()))
-            || (state.event_sequence > 0 && (first_sequence != Some(1) || last_sequence != Some(to_i64(state.event_sequence, "activation event sequence")?)))
+            || (state.event_sequence > 0
+                && (first_sequence != Some(1)
+                    || last_sequence
+                        != Some(to_i64(state.event_sequence, "activation event sequence")?)))
         {
-            return Err(AppError::persistence("runtime activation event history is incomplete or discontinuous"));
+            return Err(AppError::persistence(
+                "runtime activation event history is incomplete or discontinuous",
+            ));
         }
         if state.event_sequence == 0 {
-            if state.fencing_epoch != 0 || state.highest_generation != 0 || state.active.is_some() || state.pending.is_some()
-                || state.active_activation_id.is_some() || state.status != RuntimeActivationStatus::Empty
+            if state.fencing_epoch != 0
+                || state.highest_generation != 0
+                || state.active.is_some()
+                || state.pending.is_some()
+                || state.active_activation_id.is_some()
+                || state.status != RuntimeActivationStatus::Empty
             {
-                return Err(AppError::persistence("runtime activation head has state but no event history"));
+                return Err(AppError::persistence(
+                    "runtime activation head has state but no event history",
+                ));
             }
             return Ok(());
         }
@@ -272,22 +343,44 @@ impl MySqlRuntimeActivationAuthority {
             .fetch_optional(&mut **tx)
             .await
             .map_err(|error| Self::db_error("validate activation event projection", error))?
-            .ok_or_else(|| AppError::persistence("runtime activation head references an absent event"))?;
-        let sequence: i64 = row.try_get("event_sequence").map_err(|e| Self::db_error("decode latest event sequence", e))?;
-        let activation_id: Uuid = row.try_get("activation_id").map_err(|e| Self::db_error("decode latest event activation id", e))?;
-        let event_type: String = row.try_get("event_type").map_err(|e| Self::db_error("decode latest event type", e))?;
-        let fencing_epoch: i64 = row.try_get("fencing_epoch").map_err(|e| Self::db_error("decode latest event fence", e))?;
-        let intent_epoch: i64 = row.try_get("intent_fencing_epoch").map_err(|e| Self::db_error("decode latest event intent fence", e))?;
-        let target_generation: i64 = row.try_get("target_generation").map_err(|e| Self::db_error("decode latest target generation", e))?;
-        let target_sha256: String = row.try_get("target_sha256").map_err(|e| Self::db_error("decode latest target digest", e))?;
-        let expected_generation: Option<i64> = row.try_get("expected_generation").map_err(|e| Self::db_error("decode latest expected generation", e))?;
-        let expected_sha256: Option<String> = row.try_get("expected_sha256").map_err(|e| Self::db_error("decode latest expected digest", e))?;
+            .ok_or_else(|| {
+                AppError::persistence("runtime activation head references an absent event")
+            })?;
+        let sequence: i64 = row
+            .try_get("event_sequence")
+            .map_err(|e| Self::db_error("decode latest event sequence", e))?;
+        let activation_id: Uuid = row
+            .try_get("activation_id")
+            .map_err(|e| Self::db_error("decode latest event activation id", e))?;
+        let event_type: String = row
+            .try_get("event_type")
+            .map_err(|e| Self::db_error("decode latest event type", e))?;
+        let fencing_epoch: i64 = row
+            .try_get("fencing_epoch")
+            .map_err(|e| Self::db_error("decode latest event fence", e))?;
+        let intent_epoch: i64 = row
+            .try_get("intent_fencing_epoch")
+            .map_err(|e| Self::db_error("decode latest event intent fence", e))?;
+        let target_generation: i64 = row
+            .try_get("target_generation")
+            .map_err(|e| Self::db_error("decode latest target generation", e))?;
+        let target_sha256: String = row
+            .try_get("target_sha256")
+            .map_err(|e| Self::db_error("decode latest target digest", e))?;
+        let expected_generation: Option<i64> = row
+            .try_get("expected_generation")
+            .map_err(|e| Self::db_error("decode latest expected generation", e))?;
+        let expected_sha256: Option<String> = row
+            .try_get("expected_sha256")
+            .map_err(|e| Self::db_error("decode latest expected digest", e))?;
         if from_i64(sequence, "latest event sequence")? != state.event_sequence
             || from_i64(fencing_epoch, "latest event fencing epoch")? != state.fencing_epoch
             || intent_epoch <= 0
             || intent_epoch > fencing_epoch
         {
-            return Err(AppError::persistence("runtime activation head sequence or fence does not match its latest event"));
+            return Err(AppError::persistence(
+                "runtime activation head sequence or fence does not match its latest event",
+            ));
         }
         let intent_epoch_u64 = from_i64(intent_epoch, "latest intent fencing epoch")?;
         let target = RuntimeGenerationRef {
@@ -295,7 +388,9 @@ impl MySqlRuntimeActivationAuthority {
             sha256: target_sha256,
         };
         if target.generation != state.highest_generation {
-            return Err(AppError::persistence("activation generation high-water mark disagrees with latest event"));
+            return Err(AppError::persistence(
+                "activation generation high-water mark disagrees with latest event",
+            ));
         }
         let expected = match (expected_generation, expected_sha256) {
             (None, None) => None,
@@ -303,7 +398,11 @@ impl MySqlRuntimeActivationAuthority {
                 generation: from_i64(generation, "latest expected generation")?,
                 sha256,
             }),
-            _ => return Err(AppError::persistence("latest runtime activation event has a partial expected identity")),
+            _ => {
+                return Err(AppError::persistence(
+                    "latest runtime activation event has a partial expected identity",
+                ))
+            }
         };
         let valid = match state.status {
             RuntimeActivationStatus::Prepared => state.pending.as_ref().is_some_and(|pending| {
@@ -318,23 +417,31 @@ impl MySqlRuntimeActivationAuthority {
                     && state.active.as_ref() == Some(&target)
             }
             RuntimeActivationStatus::Active if event_type == "rejected" => state.active == expected,
-            RuntimeActivationStatus::Empty => event_type == "rejected" && expected.is_none() && state.active.is_none(),
+            RuntimeActivationStatus::Empty => {
+                event_type == "rejected" && expected.is_none() && state.active.is_none()
+            }
             _ => false,
         };
         if !valid {
-            return Err(AppError::persistence("runtime activation head disagrees with its latest append-only event"));
+            return Err(AppError::persistence(
+                "runtime activation head disagrees with its latest append-only event",
+            ));
         }
         Ok(())
     }
-
 }
 
-
 impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
-    fn read<'a>(&'a self, authority_key: &'a str) -> BoxFuture<'a, Result<Option<RuntimeActivationState>, AppError>> {
+    fn read<'a>(
+        &'a self,
+        authority_key: &'a str,
+    ) -> BoxFuture<'a, Result<Option<RuntimeActivationState>, AppError>> {
         Box::pin(async move {
             validate_authority_key(authority_key)?;
-            let mut tx = self.pool.begin().await
+            let mut tx = self
+                .pool
+                .begin()
+                .await
                 .map_err(|error| Self::db_error("begin runtime activation read", error))?;
             let row = sqlx::query(
                 "SELECT authority_key,event_sequence,highest_generation,fencing_epoch,active_generation,active_sha256,active_activation_id, \
@@ -350,25 +457,38 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             if let Some(state) = &state {
                 Self::validate_projection(&mut tx, state).await?;
             }
-            tx.commit().await.map_err(|error| Self::db_error("commit runtime activation read", error))?;
+            tx.commit()
+                .await
+                .map_err(|error| Self::db_error("commit runtime activation read", error))?;
             Ok(state)
         })
     }
 
-    fn prepare<'a>(&'a self, intent: RuntimeActivationIntent) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
+    fn prepare<'a>(
+        &'a self,
+        intent: RuntimeActivationIntent,
+    ) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
         Box::pin(async move {
             intent.validate()?;
-            let mut tx = self.pool.begin().await.map_err(|error| Self::db_error("begin activation prepare", error))?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|error| Self::db_error("begin activation prepare", error))?;
             Self::validate_fence(&mut tx, &intent.authority_key, intent.fencing_epoch).await?;
             let row = Self::lock_head(&mut tx, &intent.authority_key, intent.fencing_epoch).await?;
             let state = Self::decode_state(&row)?;
 
             if let Some(pending) = &state.pending {
                 if pending == &intent {
-                    tx.commit().await.map_err(|error| Self::db_error("commit idempotent activation prepare", error))?;
+                    tx.commit().await.map_err(|error| {
+                        Self::db_error("commit idempotent activation prepare", error)
+                    })?;
                     return Ok(state);
                 }
-                return Err(AppError::conflict("another runtime activation intent is already pending"));
+                return Err(AppError::conflict(
+                    "another runtime activation intent is already pending",
+                ));
             }
             let prior_prepare = sqlx::query(
                 "SELECT intent_fencing_epoch,target_generation,target_sha256,expected_generation,expected_sha256 \
@@ -380,26 +500,52 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             .await
             .map_err(|error| Self::db_error("check prior activation preparation", error))?;
             if let Some(prior) = prior_prepare {
-                let prior_epoch: i64 = prior.try_get("intent_fencing_epoch").map_err(|e| Self::db_error("decode prior intent epoch", e))?;
-                let prior_generation: i64 = prior.try_get("target_generation").map_err(|e| Self::db_error("decode prior target generation", e))?;
-                let prior_hash: String = prior.try_get("target_sha256").map_err(|e| Self::db_error("decode prior target digest", e))?;
-                let prior_expected_generation: Option<i64> = prior.try_get("expected_generation").map_err(|e| Self::db_error("decode prior expected generation", e))?;
-                let prior_expected_hash: Option<String> = prior.try_get("expected_sha256").map_err(|e| Self::db_error("decode prior expected digest", e))?;
+                let prior_epoch: i64 = prior
+                    .try_get("intent_fencing_epoch")
+                    .map_err(|e| Self::db_error("decode prior intent epoch", e))?;
+                let prior_generation: i64 = prior
+                    .try_get("target_generation")
+                    .map_err(|e| Self::db_error("decode prior target generation", e))?;
+                let prior_hash: String = prior
+                    .try_get("target_sha256")
+                    .map_err(|e| Self::db_error("decode prior target digest", e))?;
+                let prior_expected_generation: Option<i64> =
+                    prior
+                        .try_get("expected_generation")
+                        .map_err(|e| Self::db_error("decode prior expected generation", e))?;
+                let prior_expected_hash: Option<String> = prior
+                    .try_get("expected_sha256")
+                    .map_err(|e| Self::db_error("decode prior expected digest", e))?;
                 let exact = prior_epoch == to_i64(intent.fencing_epoch, "fencing epoch")?
                     && prior_generation == to_i64(intent.target.generation, "target generation")?
                     && prior_hash == intent.target.sha256
-                    && prior_expected_generation == intent.expected_active.as_ref().map(|value| to_i64(value.generation, "expected active generation")).transpose()?
-                    && prior_expected_hash.as_deref() == intent.expected_active.as_ref().map(|value| value.sha256.as_str());
+                    && prior_expected_generation
+                        == intent
+                            .expected_active
+                            .as_ref()
+                            .map(|value| to_i64(value.generation, "expected active generation"))
+                            .transpose()?
+                    && prior_expected_hash.as_deref()
+                        == intent
+                            .expected_active
+                            .as_ref()
+                            .map(|value| value.sha256.as_str());
                 if !exact {
-                    return Err(AppError::conflict("activation id was already used with a different intent payload"));
+                    return Err(AppError::conflict(
+                        "activation id was already used with a different intent payload",
+                    ));
                 }
                 if state.active_activation_id == Some(intent.activation_id)
                     && state.active.as_ref() == Some(&intent.target)
                 {
-                    tx.commit().await.map_err(|error| Self::db_error("commit idempotent active activation read", error))?;
+                    tx.commit().await.map_err(|error| {
+                        Self::db_error("commit idempotent active activation read", error)
+                    })?;
                     return Ok(state);
                 }
-                return Err(AppError::conflict("activation id has already been resolved and cannot be prepared again"));
+                return Err(AppError::conflict(
+                    "activation id has already been resolved and cannot be prepared again",
+                ));
             }
             let reused: Option<i64> = sqlx::query_scalar(
                 "SELECT event_sequence FROM keel_runtime_activation_events WHERE authority_key=? AND activation_id=? LIMIT 1",
@@ -410,7 +556,9 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             .await
             .map_err(|error| Self::db_error("check activation idempotency", error))?;
             if reused.is_some() {
-                return Err(AppError::conflict("activation id was already used by another runtime transition"));
+                return Err(AppError::conflict(
+                    "activation id was already used by another runtime transition",
+                ));
             }
             if state.active != intent.expected_active {
                 return Err(AppError::conflict("runtime activation compare-and-swap precondition does not match the active generation"));
@@ -419,15 +567,26 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
                 return Err(AppError::conflict("runtime generation number has already been reserved; allocate a strictly higher generation even after rejection"));
             }
             if intent.fencing_epoch < state.fencing_epoch {
-                return Err(AppError::conflict("activation fencing epoch is older than the durable authority head"));
+                return Err(AppError::conflict(
+                    "activation fencing epoch is older than the durable authority head",
+                ));
             }
-            let next_sequence = state.event_sequence.checked_add(1)
-                .ok_or_else(|| AppError::persistence("runtime activation event sequence exhausted"))?;
+            let next_sequence = state.event_sequence.checked_add(1).ok_or_else(|| {
+                AppError::persistence("runtime activation event sequence exhausted")
+            })?;
             Self::append_event(
-                &mut tx, &intent.authority_key, next_sequence, intent.activation_id,
-                "prepared", intent.fencing_epoch, intent.fencing_epoch, &intent.target,
-                intent.expected_active.as_ref(), None,
-            ).await?;
+                &mut tx,
+                &intent.authority_key,
+                next_sequence,
+                intent.activation_id,
+                "prepared",
+                intent.fencing_epoch,
+                intent.fencing_epoch,
+                &intent.target,
+                intent.expected_active.as_ref(),
+                None,
+            )
+            .await?;
             sqlx::query(
                 "UPDATE keel_runtime_activation_heads SET event_sequence=?,highest_generation=?,fencing_epoch=?,status='prepared', \
                  pending_activation_id=?,pending_fencing_epoch=?,pending_generation=?,pending_sha256=?, \
@@ -448,29 +607,53 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             .await
             .map_err(|error| Self::db_error("persist prepared runtime activation", error))?;
             let state = Self::read_locked(&mut tx, &intent.authority_key).await?;
-            tx.commit().await.map_err(|error| Self::db_error("commit prepared runtime activation", error))?;
+            tx.commit()
+                .await
+                .map_err(|error| Self::db_error("commit prepared runtime activation", error))?;
             Ok(state)
         })
     }
 
-    fn commit<'a>(&'a self, authority_key: &'a str, activation_id: Uuid, fencing_epoch: u64) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
+    fn commit<'a>(
+        &'a self,
+        authority_key: &'a str,
+        activation_id: Uuid,
+        fencing_epoch: u64,
+    ) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
         Box::pin(async move {
             validate_authority_key(authority_key)?;
-            if activation_id.is_nil() { return Err(AppError::validation("activation id must not be nil")); }
-            let mut tx = self.pool.begin().await.map_err(|error| Self::db_error("begin activation commit", error))?;
+            if activation_id.is_nil() {
+                return Err(AppError::validation("activation id must not be nil"));
+            }
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|error| Self::db_error("begin activation commit", error))?;
             Self::validate_fence(&mut tx, authority_key, fencing_epoch).await?;
             let state = Self::read_locked(&mut tx, authority_key).await?;
             if state.active_activation_id == Some(activation_id) && state.pending.is_none() {
-                tx.commit().await.map_err(|error| Self::db_error("commit idempotent activation result", error))?;
+                tx.commit().await.map_err(|error| {
+                    Self::db_error("commit idempotent activation result", error)
+                })?;
                 return Ok(state);
             }
-            let pending = state.pending.as_ref().filter(|pending| pending.activation_id == activation_id)
-                .ok_or_else(|| AppError::conflict("no matching prepared runtime activation exists"))?;
+            let pending = state
+                .pending
+                .as_ref()
+                .filter(|pending| pending.activation_id == activation_id)
+                .ok_or_else(|| {
+                    AppError::conflict("no matching prepared runtime activation exists")
+                })?;
             if pending.fencing_epoch != fencing_epoch {
-                return Err(AppError::conflict("prepared activation belongs to a different fencing epoch"));
+                return Err(AppError::conflict(
+                    "prepared activation belongs to a different fencing epoch",
+                ));
             }
             if state.active != pending.expected_active {
-                return Err(AppError::conflict("active generation changed after activation was prepared"));
+                return Err(AppError::conflict(
+                    "active generation changed after activation was prepared",
+                ));
             }
             // KF18 cutover barrier: the locked authority head prevents new
             // lease acquire/renew operations. Do not switch desired generation
@@ -512,12 +695,22 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
                     }
                 }
             }
-            let next_sequence = state.event_sequence.checked_add(1)
-                .ok_or_else(|| AppError::persistence("runtime activation event sequence exhausted"))?;
+            let next_sequence = state.event_sequence.checked_add(1).ok_or_else(|| {
+                AppError::persistence("runtime activation event sequence exhausted")
+            })?;
             Self::append_event(
-                &mut tx, authority_key, next_sequence, activation_id, "activated", fencing_epoch,
-                pending.fencing_epoch, &pending.target, pending.expected_active.as_ref(), None,
-            ).await?;
+                &mut tx,
+                authority_key,
+                next_sequence,
+                activation_id,
+                "activated",
+                fencing_epoch,
+                pending.fencing_epoch,
+                &pending.target,
+                pending.expected_active.as_ref(),
+                None,
+            )
+            .await?;
             sqlx::query(
                 "UPDATE keel_runtime_activation_heads SET event_sequence=?,fencing_epoch=?,status='active', \
                  active_generation=?,active_sha256=?,active_activation_id=?, \
@@ -535,42 +728,90 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             .await
             .map_err(|error| Self::db_error("commit authoritative active generation", error))?;
             let state = Self::read_locked(&mut tx, authority_key).await?;
-            tx.commit().await.map_err(|error| Self::db_error("commit authoritative activation transaction", error))?;
+            tx.commit().await.map_err(|error| {
+                Self::db_error("commit authoritative activation transaction", error)
+            })?;
             Ok(state)
         })
     }
 
-    fn reject<'a>(&'a self, authority_key: &'a str, activation_id: Uuid, fencing_epoch: u64, reason_code: &'a str) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
+    fn reject<'a>(
+        &'a self,
+        authority_key: &'a str,
+        activation_id: Uuid,
+        fencing_epoch: u64,
+        reason_code: &'a str,
+    ) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
         Box::pin(async move {
             validate_authority_key(authority_key)?;
             validate_reason_code(reason_code)?;
-            let mut tx = self.pool.begin().await.map_err(|error| Self::db_error("begin activation rejection", error))?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|error| Self::db_error("begin activation rejection", error))?;
             Self::validate_fence(&mut tx, authority_key, fencing_epoch).await?;
             let state = Self::read_locked(&mut tx, authority_key).await?;
-            let pending = state.pending.as_ref().filter(|pending| pending.activation_id == activation_id)
-                .ok_or_else(|| AppError::conflict("no matching prepared activation exists to reject"))?;
+            let pending = state
+                .pending
+                .as_ref()
+                .filter(|pending| pending.activation_id == activation_id)
+                .ok_or_else(|| {
+                    AppError::conflict("no matching prepared activation exists to reject")
+                })?;
             if pending.fencing_epoch != fencing_epoch {
-                return Err(AppError::conflict("only the prepared activation's live fencing epoch may reject it"));
+                return Err(AppError::conflict(
+                    "only the prepared activation's live fencing epoch may reject it",
+                ));
             }
-            let result = Self::finish_rejection(&mut tx, &state, pending, fencing_epoch, reason_code).await?;
-            tx.commit().await.map_err(|error| Self::db_error("commit runtime activation rejection", error))?;
+            let result =
+                Self::finish_rejection(&mut tx, &state, pending, fencing_epoch, reason_code)
+                    .await?;
+            tx.commit()
+                .await
+                .map_err(|error| Self::db_error("commit runtime activation rejection", error))?;
             Ok(result)
         })
     }
 
-    fn abandon_stale<'a>(&'a self, authority_key: &'a str, activation_id: Uuid, fencing_epoch: u64) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
+    fn abandon_stale<'a>(
+        &'a self,
+        authority_key: &'a str,
+        activation_id: Uuid,
+        fencing_epoch: u64,
+    ) -> BoxFuture<'a, Result<RuntimeActivationState, AppError>> {
         Box::pin(async move {
             validate_authority_key(authority_key)?;
-            let mut tx = self.pool.begin().await.map_err(|error| Self::db_error("begin stale activation abandonment", error))?;
+            let mut tx = self
+                .pool
+                .begin()
+                .await
+                .map_err(|error| Self::db_error("begin stale activation abandonment", error))?;
             Self::validate_fence(&mut tx, authority_key, fencing_epoch).await?;
             let state = Self::read_locked(&mut tx, authority_key).await?;
-            let pending = state.pending.as_ref().filter(|pending| pending.activation_id == activation_id)
-                .ok_or_else(|| AppError::conflict("no matching prepared activation exists to abandon"))?;
+            let pending = state
+                .pending
+                .as_ref()
+                .filter(|pending| pending.activation_id == activation_id)
+                .ok_or_else(|| {
+                    AppError::conflict("no matching prepared activation exists to abandon")
+                })?;
             if fencing_epoch <= pending.fencing_epoch {
-                return Err(AppError::conflict("only a strictly newer fencing epoch may abandon a stale activation"));
+                return Err(AppError::conflict(
+                    "only a strictly newer fencing epoch may abandon a stale activation",
+                ));
             }
-            let result = Self::finish_rejection(&mut tx, &state, pending, fencing_epoch, "stale_leader_abandoned").await?;
-            tx.commit().await.map_err(|error| Self::db_error("commit stale runtime activation abandonment", error))?;
+            let result = Self::finish_rejection(
+                &mut tx,
+                &state,
+                pending,
+                fencing_epoch,
+                "stale_leader_abandoned",
+            )
+            .await?;
+            tx.commit().await.map_err(|error| {
+                Self::db_error("commit stale runtime activation abandonment", error)
+            })?;
             Ok(result)
         })
     }
@@ -584,13 +825,23 @@ impl MySqlRuntimeActivationAuthority {
         fencing_epoch: u64,
         reason_code: &str,
     ) -> Result<RuntimeActivationState, AppError> {
-        let next_sequence = state.event_sequence.checked_add(1)
+        let next_sequence = state
+            .event_sequence
+            .checked_add(1)
             .ok_or_else(|| AppError::persistence("runtime activation event sequence exhausted"))?;
         Self::append_event(
-            tx, &state.authority_key, next_sequence, pending.activation_id, "rejected",
-            fencing_epoch, pending.fencing_epoch, &pending.target, pending.expected_active.as_ref(),
+            tx,
+            &state.authority_key,
+            next_sequence,
+            pending.activation_id,
+            "rejected",
+            fencing_epoch,
+            pending.fencing_epoch,
+            &pending.target,
+            pending.expected_active.as_ref(),
             Some(reason_code),
-        ).await?;
+        )
+        .await?;
         sqlx::query(
             "UPDATE keel_runtime_activation_heads SET event_sequence=?,fencing_epoch=?, \
              status=CASE WHEN active_generation IS NULL THEN 'empty' ELSE 'active' END, \
@@ -610,10 +861,16 @@ impl MySqlRuntimeActivationAuthority {
 }
 
 fn validate_reason_code(value: &str) -> Result<(), AppError> {
-    if value.is_empty() || value.len() > 64 || !value.is_ascii()
-        || !value.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_' || byte == b'-')
+    if value.is_empty()
+        || value.len() > 64
+        || !value.is_ascii()
+        || !value.bytes().all(|byte| {
+            byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_' || byte == b'-'
+        })
     {
-        return Err(AppError::validation("activation rejection reason must be a 1..64 character lowercase identifier"));
+        return Err(AppError::validation(
+            "activation rejection reason must be a 1..64 character lowercase identifier",
+        ));
     }
     Ok(())
 }

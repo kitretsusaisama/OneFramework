@@ -8,10 +8,7 @@ pub enum MarketplaceError {
     PublisherNotFound(String),
 
     #[error("Publisher {publisher_id} is not verified: current state is {state}")]
-    PublisherNotVerified {
-        publisher_id: String,
-        state: String,
-    },
+    PublisherNotVerified { publisher_id: String, state: String },
 
     #[error("Publisher {publisher_id} has been revoked: {reason}")]
     PublisherRevoked {

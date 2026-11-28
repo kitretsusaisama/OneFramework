@@ -85,25 +85,36 @@ impl SecretManager {
         provider: Arc<dyn DynamicSecretProvider>,
     ) -> Result<(), SecretError> {
         if id.0.is_empty() || id.0.len() > 128 || id.0.chars().any(char::is_control) {
-            return Err(SecretError::InvalidRef("secret provider identifier is invalid".into()));
+            return Err(SecretError::InvalidRef(
+                "secret provider identifier is invalid".into(),
+            ));
         }
         let mut providers = self.providers.write().map_err(|_| {
             SecretError::Unavailable("secret provider registry is unavailable".into())
         })?;
         if providers.contains_key(&id.0) {
-            return Err(SecretError::InvalidRef("secret provider is already registered".into()));
+            return Err(SecretError::InvalidRef(
+                "secret provider is already registered".into(),
+            ));
         }
         providers.insert(id.0, provider);
         Ok(())
     }
 
-    fn provider_for(&self, secret_ref: &SecretRef) -> Result<Arc<dyn DynamicSecretProvider>, SecretError> {
+    fn provider_for(
+        &self,
+        secret_ref: &SecretRef,
+    ) -> Result<Arc<dyn DynamicSecretProvider>, SecretError> {
         self.providers
             .read()
-            .map_err(|_| SecretError::Unavailable("secret provider registry is unavailable".into()))?
+            .map_err(|_| {
+                SecretError::Unavailable("secret provider registry is unavailable".into())
+            })?
             .get(&secret_ref.provider.0)
             .cloned()
-            .ok_or_else(|| SecretError::Unavailable("configured secret provider is unavailable".into()))
+            .ok_or_else(|| {
+                SecretError::Unavailable("configured secret provider is unavailable".into())
+            })
     }
 
     /// Issues a provider-managed credential only after workload/provider/tenant
@@ -119,7 +130,9 @@ impl SecretManager {
             access.authorize(&request.secret_ref)?;
             let provider = self.provider_for(&request.secret_ref)?;
             let lease = provider.issue(request).await?;
-            if let Err(policy_error) = validate_issued_lease(&lease, request.requested_ttl, request.renewable) {
+            if let Err(policy_error) =
+                validate_issued_lease(&lease, request.requested_ttl, request.renewable)
+            {
                 // A provider may already have created a live remote credential
                 // before returning an over-broad lease. Never merely discard
                 // the handle: revoke it and require confirmed revocation.
@@ -150,20 +163,21 @@ impl SecretManager {
                 || requested_ttl < Duration::from_secs(1)
                 || requested_ttl > Duration::from_secs(24 * 60 * 60)
             {
-                return Err(SecretError::PermissionDenied("secret lease cannot be renewed under this request".into()));
+                return Err(SecretError::PermissionDenied(
+                    "secret lease cannot be renewed under this request".into(),
+                ));
             }
             let provider = self.provider_for(secret_ref)?;
             let renewed = provider.renew(lease, requested_ttl).await?;
-            let validation = validate_issued_lease(&renewed, requested_ttl, true)
-                .and_then(|_| {
-                    if renewed.handle.id == lease.handle.id {
-                        Ok(())
-                    } else {
-                        Err(SecretError::PermissionDenied(
-                            "provider returned a different lease identity during renewal".into(),
-                        ))
-                    }
-                });
+            let validation = validate_issued_lease(&renewed, requested_ttl, true).and_then(|_| {
+                if renewed.handle.id == lease.handle.id {
+                    Ok(())
+                } else {
+                    Err(SecretError::PermissionDenied(
+                        "provider returned a different lease identity during renewal".into(),
+                    ))
+                }
+            });
             if let Err(policy_error) = validation {
                 // A malformed renewal can leave either the original or a
                 // provider-created replacement credential active. Revoke both

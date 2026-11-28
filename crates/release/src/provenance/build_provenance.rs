@@ -28,7 +28,10 @@ impl InTotoStatement {
         let artifact_digest = digest.get("sha256").cloned().unwrap_or_default();
         let mut predicate = predicate;
         if !artifact_name.is_empty() && !artifact_digest.is_empty() {
-            predicate.artifact_digests.entry(artifact_name.clone()).or_insert(artifact_digest);
+            predicate
+                .artifact_digests
+                .entry(artifact_name.clone())
+                .or_insert(artifact_digest);
         }
         Self {
             r#type: "https://in-toto.io/Statement/v1".to_string(),

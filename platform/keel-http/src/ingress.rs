@@ -113,14 +113,18 @@ impl ApiVersionPolicy {
             if !self.supported.contains(version) || !is_api_version(version) {
                 return Err("deprecated API versions must also be supported");
             }
-            let valid_deprecation_date = policy.deprecated.strip_prefix('@')
+            let valid_deprecation_date = policy
+                .deprecated
+                .strip_prefix('@')
                 .is_some_and(|v| !v.is_empty() && v.parse::<i64>().is_ok());
-            let valid_sunset = policy.sunset.as_ref().is_none_or(|value| valid_http_date(value));
+            let valid_sunset = policy
+                .sunset
+                .as_ref()
+                .is_none_or(|value| valid_http_date(value));
             let valid_successor = policy.successor.as_ref().is_none_or(|v| {
                 safe_header_fragment(v) && (v.starts_with("/api/") || v.starts_with("https://"))
             });
-            if !valid_deprecation_date || !valid_sunset || !valid_successor
-            {
+            if !valid_deprecation_date || !valid_sunset || !valid_successor {
                 return Err("API deprecation metadata contains an invalid date, successor or unsafe header value");
             }
         }
@@ -152,19 +156,31 @@ pub struct IngressViolation {
 
 impl IngressViolation {
     fn bad_request(message: &'static str) -> Self {
-        Self { status: StatusCode::BAD_REQUEST, message }
+        Self {
+            status: StatusCode::BAD_REQUEST,
+            message,
+        }
     }
 
     fn too_large(message: &'static str) -> Self {
-        Self { status: StatusCode::PAYLOAD_TOO_LARGE, message }
+        Self {
+            status: StatusCode::PAYLOAD_TOO_LARGE,
+            message,
+        }
     }
 
     fn uri_too_long(message: &'static str) -> Self {
-        Self { status: StatusCode::URI_TOO_LONG, message }
+        Self {
+            status: StatusCode::URI_TOO_LONG,
+            message,
+        }
     }
 
     fn headers_too_large(message: &'static str) -> Self {
-        Self { status: StatusCode::REQUEST_HEADER_FIELDS_TOO_LARGE, message }
+        Self {
+            status: StatusCode::REQUEST_HEADER_FIELDS_TOO_LARGE,
+            message,
+        }
     }
 }
 
@@ -182,25 +198,37 @@ pub fn inspect_request(
     let limits = &config.limits;
 
     if target.len() > limits.max_request_target_bytes {
-        return Err(IngressViolation::uri_too_long("request target exceeds the configured limit"));
+        return Err(IngressViolation::uri_too_long(
+            "request target exceeds the configured limit",
+        ));
     }
     if path.len() > limits.max_path_bytes || query.len() > limits.max_query_bytes {
-        return Err(IngressViolation::uri_too_long("request path or query exceeds the configured limit"));
+        return Err(IngressViolation::uri_too_long(
+            "request path or query exceeds the configured limit",
+        ));
     }
     if headers.iter().count() > limits.max_header_count {
-        return Err(IngressViolation::headers_too_large("request contains too many header fields"));
+        return Err(IngressViolation::headers_too_large(
+            "request contains too many header fields",
+        ));
     }
     let header_bytes = headers.iter().fold(0usize, |total, (name, value)| {
-        total.saturating_add(name.as_str().len()).saturating_add(value.as_bytes().len())
+        total
+            .saturating_add(name.as_str().len())
+            .saturating_add(value.as_bytes().len())
     });
     if header_bytes > limits.max_header_bytes {
-        return Err(IngressViolation::headers_too_large("request headers exceed the configured byte limit"));
+        return Err(IngressViolation::headers_too_large(
+            "request headers exceed the configured byte limit",
+        ));
     }
 
     for name in SECURITY_SINGLETON_HEADERS {
         let name = HeaderName::from_bytes(name.as_bytes()).expect("static header name");
         if headers.get_all(&name).iter().count() > 1 {
-            return Err(IngressViolation::bad_request("duplicate security-sensitive request header"));
+            return Err(IngressViolation::bad_request(
+                "duplicate security-sensitive request header",
+            ));
         }
     }
 
@@ -221,34 +249,59 @@ pub fn inspect_request(
 }
 
 fn validate_request_id(headers: &HeaderMap) -> Result<(), IngressViolation> {
-    let Some(value) = headers.get("x-request-id") else { return Ok(()); };
-    let raw = value.to_str().map_err(|_| IngressViolation::bad_request("x-request-id is not valid ASCII"))?;
+    let Some(value) = headers.get("x-request-id") else {
+        return Ok(());
+    };
+    let raw = value
+        .to_str()
+        .map_err(|_| IngressViolation::bad_request("x-request-id is not valid ASCII"))?;
     let parsed = uuid::Uuid::parse_str(raw)
         .map_err(|_| IngressViolation::bad_request("x-request-id must be a canonical UUID"))?;
     if raw.len() != 36 || !parsed.hyphenated().to_string().eq_ignore_ascii_case(raw) {
-        return Err(IngressViolation::bad_request("x-request-id must be a canonical UUID"));
+        return Err(IngressViolation::bad_request(
+            "x-request-id must be a canonical UUID",
+        ));
     }
     Ok(())
 }
 
 fn validate_traceparent(headers: &HeaderMap) -> Result<(), IngressViolation> {
-    let Some(value) = headers.get("traceparent") else { return Ok(()); };
-    let raw = value.to_str().map_err(|_| IngressViolation::bad_request("traceparent is not valid ASCII"))?;
+    let Some(value) = headers.get("traceparent") else {
+        return Ok(());
+    };
+    let raw = value
+        .to_str()
+        .map_err(|_| IngressViolation::bad_request("traceparent is not valid ASCII"))?;
     if crate::trace_id_from_traceparent(raw).is_none() {
-        return Err(IngressViolation::bad_request("traceparent is malformed or uses an unsupported version"));
+        return Err(IngressViolation::bad_request(
+            "traceparent is malformed or uses an unsupported version",
+        ));
     }
     Ok(())
 }
 
-fn validate_content_length(headers: &HeaderMap, max_body_bytes: usize) -> Result<(), IngressViolation> {
-    let Some(value) = headers.get(header::CONTENT_LENGTH) else { return Ok(()); };
-    let raw = value.to_str().map_err(|_| IngressViolation::bad_request("content-length is malformed"))?;
+fn validate_content_length(
+    headers: &HeaderMap,
+    max_body_bytes: usize,
+) -> Result<(), IngressViolation> {
+    let Some(value) = headers.get(header::CONTENT_LENGTH) else {
+        return Ok(());
+    };
+    let raw = value
+        .to_str()
+        .map_err(|_| IngressViolation::bad_request("content-length is malformed"))?;
     if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(IngressViolation::bad_request("content-length must be an unsigned decimal integer"));
+        return Err(IngressViolation::bad_request(
+            "content-length must be an unsigned decimal integer",
+        ));
     }
-    let length = raw.parse::<u64>().map_err(|_| IngressViolation::bad_request("content-length is out of range"))?;
+    let length = raw
+        .parse::<u64>()
+        .map_err(|_| IngressViolation::bad_request("content-length is out of range"))?;
     if length > max_body_bytes as u64 {
-        return Err(IngressViolation::too_large("request body exceeds the configured limit"));
+        return Err(IngressViolation::too_large(
+            "request body exceeds the configured limit",
+        ));
     }
     Ok(())
 }
@@ -256,33 +309,56 @@ fn validate_content_length(headers: &HeaderMap, max_body_bytes: usize) -> Result
 fn validate_transfer_encoding(headers: &HeaderMap) -> Result<(), IngressViolation> {
     let values = headers.get_all(header::TRANSFER_ENCODING);
     if values.iter().count() > 1 {
-        return Err(IngressViolation::bad_request("multiple transfer-encoding fields are not allowed"));
+        return Err(IngressViolation::bad_request(
+            "multiple transfer-encoding fields are not allowed",
+        ));
     }
-    let Some(value) = values.iter().next() else { return Ok(()); };
-    let raw = value.to_str().map_err(|_| IngressViolation::bad_request("transfer-encoding is malformed"))?;
+    let Some(value) = values.iter().next() else {
+        return Ok(());
+    };
+    let raw = value
+        .to_str()
+        .map_err(|_| IngressViolation::bad_request("transfer-encoding is malformed"))?;
     if headers.contains_key(header::CONTENT_LENGTH) {
-        return Err(IngressViolation::bad_request("content-length and transfer-encoding cannot be combined"));
+        return Err(IngressViolation::bad_request(
+            "content-length and transfer-encoding cannot be combined",
+        ));
     }
     if !raw.trim().eq_ignore_ascii_case("chunked") {
-        return Err(IngressViolation::bad_request("unsupported transfer-encoding"));
+        return Err(IngressViolation::bad_request(
+            "unsupported transfer-encoding",
+        ));
     }
     Ok(())
 }
 
 fn validate_content_type(headers: &HeaderMap) -> Result<(), IngressViolation> {
-    let Some(value) = headers.get(header::CONTENT_TYPE) else { return Ok(()); };
-    let raw = value.to_str().map_err(|_| IngressViolation::bad_request("content-type is malformed"))?;
+    let Some(value) = headers.get(header::CONTENT_TYPE) else {
+        return Ok(());
+    };
+    let raw = value
+        .to_str()
+        .map_err(|_| IngressViolation::bad_request("content-type is malformed"))?;
     if raw.contains(',') || !valid_media_type(raw) {
-        return Err(IngressViolation::bad_request("content-type is ambiguous or malformed"));
+        return Err(IngressViolation::bad_request(
+            "content-type is ambiguous or malformed",
+        ));
     }
     let media = raw.split(';').next().unwrap_or_default().trim();
     if media.eq_ignore_ascii_case("multipart/form-data") {
         let boundary = raw.split(';').skip(1).any(|parameter| {
-            parameter.trim().split_once('=')
-                .is_some_and(|(name, value)| name.trim().eq_ignore_ascii_case("boundary") && !value.trim().trim_matches('"').is_empty())
+            parameter
+                .trim()
+                .split_once('=')
+                .is_some_and(|(name, value)| {
+                    name.trim().eq_ignore_ascii_case("boundary")
+                        && !value.trim().trim_matches('"').is_empty()
+                })
         });
         if !boundary {
-            return Err(IngressViolation::bad_request("multipart/form-data requires a non-empty boundary"));
+            return Err(IngressViolation::bad_request(
+                "multipart/form-data requires a non-empty boundary",
+            ));
         }
     }
     Ok(())
@@ -291,12 +367,18 @@ fn validate_content_type(headers: &HeaderMap) -> Result<(), IngressViolation> {
 fn valid_media_type(raw: &str) -> bool {
     let mut parts = raw.split(';');
     let media = parts.next().unwrap_or_default().trim();
-    let Some((kind, subtype)) = media.split_once('/') else { return false; };
-    if !is_token(kind) || !is_token(subtype) { return false; }
+    let Some((kind, subtype)) = media.split_once('/') else {
+        return false;
+    };
+    if !is_token(kind) || !is_token(subtype) {
+        return false;
+    }
     let mut names = BTreeSet::new();
     for parameter in parts {
         let parameter = parameter.trim();
-        let Some((name, value)) = parameter.split_once('=') else { return false; };
+        let Some((name, value)) = parameter.split_once('=') else {
+            return false;
+        };
         let name = name.trim();
         let value = value.trim();
         if !is_token(name) || value.is_empty() || !names.insert(name.to_ascii_lowercase()) {
@@ -304,8 +386,11 @@ fn valid_media_type(raw: &str) -> bool {
         }
         if value.starts_with('"') {
             let bytes = value.as_bytes();
-            if bytes.len() < 2 || bytes.last() != Some(&b'"')
-                || bytes[1..bytes.len() - 1].iter().any(|b| *b == b'"' || *b < 0x20 || *b == 0x7f)
+            if bytes.len() < 2
+                || bytes.last() != Some(&b'"')
+                || bytes[1..bytes.len() - 1]
+                    .iter()
+                    .any(|b| *b == b'"' || *b < 0x20 || *b == 0x7f)
             {
                 return false;
             }
@@ -317,28 +402,61 @@ fn valid_media_type(raw: &str) -> bool {
 }
 
 fn is_token(raw: &str) -> bool {
-    !raw.is_empty() && raw.bytes().all(|b| {
-        b.is_ascii_alphanumeric() || matches!(b, b'!' | b'#' | b'$' | b'%' | b'&' | b'\'' | b'*' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~')
-    })
+    !raw.is_empty()
+        && raw.bytes().all(|b| {
+            b.is_ascii_alphanumeric()
+                || matches!(
+                    b,
+                    b'!' | b'#'
+                        | b'$'
+                        | b'%'
+                        | b'&'
+                        | b'\''
+                        | b'*'
+                        | b'+'
+                        | b'-'
+                        | b'.'
+                        | b'^'
+                        | b'_'
+                        | b'`'
+                        | b'|'
+                        | b'~'
+                )
+        })
 }
 
 fn validate_idempotency_key(headers: &HeaderMap, max_bytes: usize) -> Result<(), IngressViolation> {
-    let Some(value) = headers.get("idempotency-key") else { return Ok(()); };
-    let raw = value.to_str().map_err(|_| IngressViolation::bad_request("idempotency-key is not valid ASCII"))?;
+    let Some(value) = headers.get("idempotency-key") else {
+        return Ok(());
+    };
+    let raw = value
+        .to_str()
+        .map_err(|_| IngressViolation::bad_request("idempotency-key is not valid ASCII"))?;
     if raw.is_empty() || raw.len() > max_bytes || !raw.bytes().all(|b| (0x21..=0x7e).contains(&b)) {
-        return Err(IngressViolation::bad_request("idempotency-key must contain 1 to the configured maximum visible ASCII bytes"));
+        return Err(IngressViolation::bad_request(
+            "idempotency-key must contain 1 to the configured maximum visible ASCII bytes",
+        ));
     }
     Ok(())
 }
 
 fn validate_path(path: &str) -> Result<(), IngressViolation> {
     if path.contains('\\') || path.contains('\0') || !path.starts_with('/') {
-        return Err(IngressViolation::bad_request("request path is not canonical"));
+        return Err(IngressViolation::bad_request(
+            "request path is not canonical",
+        ));
     }
     for segment in path.split('/') {
         let decoded = decode_percent_segment(segment)?;
-        if decoded == "." || decoded == ".." || decoded.contains('/') || decoded.contains('\\') || decoded.contains('\0') {
-            return Err(IngressViolation::bad_request("request path contains an ambiguous or prohibited segment"));
+        if decoded == "."
+            || decoded == ".."
+            || decoded.contains('/')
+            || decoded.contains('\\')
+            || decoded.contains('\0')
+        {
+            return Err(IngressViolation::bad_request(
+                "request path contains an ambiguous or prohibited segment",
+            ));
         }
     }
     Ok(())
@@ -346,18 +464,32 @@ fn validate_path(path: &str) -> Result<(), IngressViolation> {
 
 fn validate_query(query: &str) -> Result<(), IngressViolation> {
     const SINGLETON_QUERY_KEYS: &[&str] = &[
-        "callback", "cursor", "limit", "offset", "page", "per_page", "redirect",
-        "return_to", "sort", "tenant", "tenant_id", "url",
+        "callback",
+        "cursor",
+        "limit",
+        "offset",
+        "page",
+        "per_page",
+        "redirect",
+        "return_to",
+        "sort",
+        "tenant",
+        "tenant_id",
+        "url",
     ];
     let mut seen = BTreeSet::new();
     for pair in query.split('&').filter(|pair| !pair.is_empty()) {
         let raw_key = pair.split_once('=').map(|(key, _)| key).unwrap_or(pair);
         let key = decode_query_component(raw_key)?;
         let lower_key = key.to_ascii_lowercase();
-        if SINGLETON_QUERY_KEYS.iter().any(|candidate| *candidate == lower_key)
+        if SINGLETON_QUERY_KEYS
+            .iter()
+            .any(|candidate| *candidate == lower_key)
             && !seen.insert(lower_key)
         {
-            return Err(IngressViolation::bad_request("query contains a duplicate security-sensitive parameter"));
+            return Err(IngressViolation::bad_request(
+                "query contains a duplicate security-sensitive parameter",
+            ));
         }
         // Validate every escape in the complete pair, not only its key. Encoded
         // controls can be interpreted differently by proxies and handlers.
@@ -372,11 +504,19 @@ fn decode_query_component(raw: &str) -> Result<String, IngressViolation> {
     let mut i = 0;
     while i < bytes.len() {
         let byte = if bytes[i] == b'%' {
-            if i + 2 >= bytes.len() || !bytes[i + 1].is_ascii_hexdigit() || !bytes[i + 2].is_ascii_hexdigit() {
-                return Err(IngressViolation::bad_request("query contains malformed percent encoding"));
+            if i + 2 >= bytes.len()
+                || !bytes[i + 1].is_ascii_hexdigit()
+                || !bytes[i + 2].is_ascii_hexdigit()
+            {
+                return Err(IngressViolation::bad_request(
+                    "query contains malformed percent encoding",
+                ));
             }
-            let value = u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
-                .map_err(|_| IngressViolation::bad_request("query contains malformed percent encoding"))?;
+            let value =
+                u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
+                    .map_err(|_| {
+                        IngressViolation::bad_request("query contains malformed percent encoding")
+                    })?;
             i += 3;
             value
         } else {
@@ -385,7 +525,9 @@ fn decode_query_component(raw: &str) -> Result<String, IngressViolation> {
             value
         };
         if byte < 0x20 || byte == 0x7f {
-            return Err(IngressViolation::bad_request("query contains a prohibited control byte"));
+            return Err(IngressViolation::bad_request(
+                "query contains a prohibited control byte",
+            ));
         }
         decoded.push(byte);
     }
@@ -399,13 +541,23 @@ fn decode_percent_segment(segment: &str) -> Result<String, IngressViolation> {
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'%' {
-            if i + 2 >= bytes.len() || !bytes[i + 1].is_ascii_hexdigit() || !bytes[i + 2].is_ascii_hexdigit() {
-                return Err(IngressViolation::bad_request("path contains malformed percent encoding"));
+            if i + 2 >= bytes.len()
+                || !bytes[i + 1].is_ascii_hexdigit()
+                || !bytes[i + 2].is_ascii_hexdigit()
+            {
+                return Err(IngressViolation::bad_request(
+                    "path contains malformed percent encoding",
+                ));
             }
-            let value = u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
-                .map_err(|_| IngressViolation::bad_request("path contains malformed percent encoding"))?;
+            let value =
+                u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
+                    .map_err(|_| {
+                        IngressViolation::bad_request("path contains malformed percent encoding")
+                    })?;
             if value == b'%' {
-                return Err(IngressViolation::bad_request("double-encoded path segments are not allowed"));
+                return Err(IngressViolation::bad_request(
+                    "double-encoded path segments are not allowed",
+                ));
             }
             decoded.push(value);
             i += 3;
@@ -414,22 +566,30 @@ fn decode_percent_segment(segment: &str) -> Result<String, IngressViolation> {
             i += 1;
         }
     }
-    String::from_utf8(decoded).map_err(|_| IngressViolation::bad_request("path contains invalid UTF-8 encoding"))
+    String::from_utf8(decoded)
+        .map_err(|_| IngressViolation::bad_request("path contains invalid UTF-8 encoding"))
 }
 
-fn select_api_version(path: &str, policy: &ApiVersionPolicy) -> Result<Option<ApiVersion>, IngressViolation> {
+fn select_api_version(
+    path: &str,
+    policy: &ApiVersionPolicy,
+) -> Result<Option<ApiVersion>, IngressViolation> {
     if !path.starts_with("/api/") {
         return Ok(None);
     }
     let version = path.split('/').nth(2).unwrap_or_default();
     if !is_api_version(version) || !policy.supported.contains(version) {
-        return Err(IngressViolation::bad_request("API version is missing or unsupported"));
+        return Err(IngressViolation::bad_request(
+            "API version is missing or unsupported",
+        ));
     }
     Ok(Some(ApiVersion(version.to_owned())))
 }
 
 fn is_api_version(version: &str) -> bool {
-    version.strip_prefix('v').is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && n != "0")
+    version
+        .strip_prefix('v')
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && n != "0")
 }
 
 fn safe_header_fragment(value: &str) -> bool {
@@ -454,17 +614,25 @@ pub(crate) async fn ingress_fn(
 ) -> Response<Body> {
     let started = Instant::now();
     let method = request.method().clone();
-    let request_id = request.extensions().get::<keel_foundation::RequestId>()
+    let request_id = request
+        .extensions()
+        .get::<keel_foundation::RequestId>()
         .map(ToString::to_string)
         .unwrap_or_else(|| "unavailable".to_owned());
-    let trace_id = request.extensions().get::<keel_foundation::TraceId>()
+    let trace_id = request
+        .extensions()
+        .get::<keel_foundation::TraceId>()
         .map(ToString::to_string)
         .unwrap_or_else(|| "root".to_owned());
     let version = match inspect_request(&method, request.uri(), request.headers(), &config) {
         Ok(version) => version,
         Err(violation) => {
             let error = AppError::validation(violation.message);
-            let response = (violation.status, axum::Json(Envelope::<serde_json::Value>::error(&error))).into_response();
+            let response = (
+                violation.status,
+                axum::Json(Envelope::<serde_json::Value>::error(&error)),
+            )
+                .into_response();
             tracing::warn!(
                 method = %method,
                 status = response.status().as_u16(),
@@ -481,14 +649,12 @@ pub(crate) async fn ingress_fn(
         request.extensions_mut().insert(version);
     }
     let idempotency_key = request
-    .headers()
-    .get("idempotency-key")
-    .and_then(|value| value.to_str().ok())
-    .map(str::to_owned);
+        .headers()
+        .get("idempotency-key")
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned);
     if let Some(key) = idempotency_key {
-        request
-            .extensions_mut()
-            .insert(RequestIdempotencyKey(key));
+        request.extensions_mut().insert(RequestIdempotencyKey(key));
     }
     let mut response = next.run(request).await;
     if let Some(version) = version {
@@ -497,7 +663,9 @@ pub(crate) async fn ingress_fn(
         }
         if let Some(deprecation) = config.api.deprecated.get(&version.0) {
             if let Some(sunset) = &deprecation.sunset {
-                if let Ok(value) = sunset.parse() { response.headers_mut().insert("sunset", value); }
+                if let Ok(value) = sunset.parse() {
+                    response.headers_mut().insert("sunset", value);
+                }
             }
             if let Some(successor) = &deprecation.successor {
                 if let Ok(value) = format!("<{successor}>; rel=\"successor-version\"").parse() {
@@ -521,7 +689,6 @@ pub(crate) async fn ingress_fn(
     response
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -530,14 +697,25 @@ mod tests {
     fn inspect(uri: &str, pairs: &[(&str, &str)]) -> Result<Option<ApiVersion>, IngressViolation> {
         let mut headers = HeaderMap::new();
         for (name, value) in pairs {
-            headers.append(HeaderName::from_bytes(name.as_bytes()).unwrap(), HeaderValue::from_str(value).unwrap());
+            headers.append(
+                HeaderName::from_bytes(name.as_bytes()).unwrap(),
+                HeaderValue::from_str(value).unwrap(),
+            );
         }
-        inspect_request(&Method::POST, &uri.parse().unwrap(), &headers, &IngressConfig::default())
+        inspect_request(
+            &Method::POST,
+            &uri.parse().unwrap(),
+            &headers,
+            &IngressConfig::default(),
+        )
     }
 
     #[test]
     fn accepts_supported_version_and_unversioned_web_routes() {
-        assert_eq!(inspect("/api/v1/items", &[]).unwrap(), Some(ApiVersion("v1".into())));
+        assert_eq!(
+            inspect("/api/v1/items", &[]).unwrap(),
+            Some(ApiVersion("v1".into()))
+        );
         assert_eq!(inspect("/dashboard", &[]).unwrap(), None);
     }
 
@@ -549,20 +727,37 @@ mod tests {
 
     #[test]
     fn rejects_duplicate_security_sensitive_headers() {
-        let result = inspect("/api/v1/items", &[("authorization", "Bearer a"), ("authorization", "Bearer b")]);
+        let result = inspect(
+            "/api/v1/items",
+            &[("authorization", "Bearer a"), ("authorization", "Bearer b")],
+        );
         assert_eq!(result.unwrap_err().status, StatusCode::BAD_REQUEST);
     }
 
     #[test]
     fn rejects_smuggling_and_malformed_length_values() {
-        assert!(inspect("/api/v1/items", &[("content-length", "2"), ("transfer-encoding", "chunked")]).is_err());
+        assert!(inspect(
+            "/api/v1/items",
+            &[("content-length", "2"), ("transfer-encoding", "chunked")]
+        )
+        .is_err());
         assert!(inspect("/api/v1/items", &[("content-length", "2x")]).is_err());
-        assert!(inspect("/api/v1/items", &[("content-length", "1"), ("content-length", "1")]).is_err());
+        assert!(inspect(
+            "/api/v1/items",
+            &[("content-length", "1"), ("content-length", "1")]
+        )
+        .is_err());
     }
 
     #[test]
     fn rejects_ambiguous_path_and_bad_percent_encoding() {
-        for path in ["/api/v1/../admin", "/api/v1/%2e%2e/admin", "/api/v1/a%2fb", "/api/v1/%252e%252e", "/api/v1/%GG"] {
+        for path in [
+            "/api/v1/../admin",
+            "/api/v1/%2e%2e/admin",
+            "/api/v1/a%2fb",
+            "/api/v1/%252e%252e",
+            "/api/v1/%GG",
+        ] {
             assert!(inspect(path, &[]).is_err(), "accepted {path}");
         }
     }
@@ -570,24 +765,43 @@ mod tests {
     #[test]
     fn validates_content_type_and_multipart_boundary() {
         assert!(inspect("/api/v1/upload", &[("content-type", "application/json")]).is_ok());
-        assert!(inspect("/api/v1/upload", &[("content-type", "application/json, text/plain")]).is_err());
+        assert!(inspect(
+            "/api/v1/upload",
+            &[("content-type", "application/json, text/plain")]
+        )
+        .is_err());
         assert!(inspect("/api/v1/upload", &[("content-type", "multipart/form-data")]).is_err());
-        assert!(inspect("/api/v1/upload", &[("content-type", "multipart/form-data; boundary=abc")]).is_ok());
+        assert!(inspect(
+            "/api/v1/upload",
+            &[("content-type", "multipart/form-data; boundary=abc")]
+        )
+        .is_ok());
     }
 
     #[test]
     fn rejects_oversized_multipart_content_length_before_parsing() {
         let result = inspect(
             "/api/v1/upload",
-            &[("content-type", "multipart/form-data; boundary=abc"), ("content-length", "1048577")],
+            &[
+                ("content-type", "multipart/form-data; boundary=abc"),
+                ("content-length", "1048577"),
+            ],
         );
         assert_eq!(result.unwrap_err().status, StatusCode::PAYLOAD_TOO_LARGE);
     }
 
     #[test]
     fn rejects_duplicate_conditional_request_headers() {
-        assert!(inspect("/api/v1/items", &[("if-match", "\"v1\""), ("if-match", "\"v2\"")]).is_err());
-        assert!(inspect("/api/v1/items", &[("if-none-match", "*"), ("if-none-match", "\"v1\"")]).is_err());
+        assert!(inspect(
+            "/api/v1/items",
+            &[("if-match", "\"v1\""), ("if-match", "\"v2\"")]
+        )
+        .is_err());
+        assert!(inspect(
+            "/api/v1/items",
+            &[("if-none-match", "*"), ("if-none-match", "\"v1\"")]
+        )
+        .is_err());
     }
 
     #[test]
@@ -600,10 +814,14 @@ mod tests {
     #[test]
     fn api_version_deprecation_configuration_is_validated() {
         let mut config = IngressConfig::default();
-        config.api.deprecated.insert("v1".into(), ApiDeprecation {
-            deprecated: "@1798761600".into(), sunset: Some("Fri, 01 Jan 2027 00:00:00 GMT".into()),
-            successor: Some("/api/v2".into()),
-        });
+        config.api.deprecated.insert(
+            "v1".into(),
+            ApiDeprecation {
+                deprecated: "@1798761600".into(),
+                sunset: Some("Fri, 01 Jan 2027 00:00:00 GMT".into()),
+                successor: Some("/api/v2".into()),
+            },
+        );
         assert!(config.api.validate().is_ok());
         config.api.current = "v2".into();
         assert!(config.api.validate().is_err());
@@ -619,14 +837,16 @@ mod tests {
     #[test]
     fn validates_http_sunset_date_and_safe_successor() {
         let mut policy = ApiVersionPolicy::default();
-        policy.deprecated.insert("v1".into(), ApiDeprecation {
-            deprecated: "@1798761600".into(),
-            sunset: Some("Wed, 21 Oct 2026 07:28:00 GMT".into()),
-            successor: Some("/api/v2".into()),
-        });
+        policy.deprecated.insert(
+            "v1".into(),
+            ApiDeprecation {
+                deprecated: "@1798761600".into(),
+                sunset: Some("Wed, 21 Oct 2026 07:28:00 GMT".into()),
+                successor: Some("/api/v2".into()),
+            },
+        );
         assert!(policy.validate().is_ok());
         policy.deprecated.get_mut("v1").unwrap().sunset = Some("not-a-date".into());
         assert!(policy.validate().is_err());
     }
-
 }

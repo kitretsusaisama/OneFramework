@@ -51,14 +51,14 @@ async fn test_savepoint_conflict_on_duplicate_name() {
 #[tokio::test]
 async fn test_unit_of_work_commit_and_rollback() {
     let tx_ok = Box::new(InMemoryTransaction::new());
-    let ok_val: Result<i32, AppError> = UnitOfWork::execute_transaction(tx_ok, || async {
-        Ok(42)
-    }).await;
+    let ok_val: Result<i32, AppError> =
+        UnitOfWork::execute_transaction(tx_ok, || async { Ok(42) }).await;
     assert_eq!(ok_val.unwrap(), 42);
 
     let tx_err = Box::new(InMemoryTransaction::new());
     let err_val: Result<i32, AppError> = UnitOfWork::execute_transaction(tx_err, || async {
         Err(AppError::validation("Operation failed inside unit of work"))
-    }).await;
+    })
+    .await;
     assert!(err_val.is_err());
 }

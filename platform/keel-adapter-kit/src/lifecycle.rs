@@ -72,9 +72,12 @@ pub struct LifecycleDeadlines {
 impl LifecycleDeadlines {
     pub fn from_manifest(spec: &crate::manifest::LifecycleSpec) -> Result<Self, AppError> {
         let read = |value: Option<u64>, field: &str| {
-            value.filter(|milliseconds| *milliseconds > 0)
+            value
+                .filter(|milliseconds| *milliseconds > 0)
                 .map(Duration::from_millis)
-                .ok_or_else(|| AppError::validation(format!("missing or invalid lifecycle.{field}")))
+                .ok_or_else(|| {
+                    AppError::validation(format!("missing or invalid lifecycle.{field}"))
+                })
         };
         Self::new(
             read(spec.start_timeout_ms, "start_timeout_ms")?,
@@ -92,10 +95,21 @@ impl LifecycleDeadlines {
         drain: Duration,
         close: Duration,
     ) -> Result<Self, AppError> {
-        if [start, readiness, health, drain, close].iter().any(Duration::is_zero) {
-            return Err(AppError::validation("all adapter lifecycle deadlines must be non-zero"));
+        if [start, readiness, health, drain, close]
+            .iter()
+            .any(Duration::is_zero)
+        {
+            return Err(AppError::validation(
+                "all adapter lifecycle deadlines must be non-zero",
+            ));
         }
-        Ok(Self { start, readiness, health, drain, close })
+        Ok(Self {
+            start,
+            readiness,
+            health,
+            drain,
+            close,
+        })
     }
 }
 
@@ -131,10 +145,7 @@ pub struct AdapterLifecycleController {
 }
 
 impl AdapterLifecycleController {
-    pub fn new(
-        adapter: Arc<dyn AdapterLifecycle>,
-        deadlines: LifecycleDeadlines,
-    ) -> Self {
+    pub fn new(adapter: Arc<dyn AdapterLifecycle>, deadlines: LifecycleDeadlines) -> Self {
         Self {
             adapter,
             state: Mutex::new(LifecycleRuntimeState {
@@ -148,7 +159,9 @@ impl AdapterLifecycleController {
     }
 
     fn state_lock(&self) -> MutexGuard<'_, LifecycleRuntimeState> {
-        self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+        self.state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     pub fn state(&self) -> AdapterState {
@@ -192,7 +205,9 @@ impl AdapterLifecycleController {
     pub async fn start(&self) -> Result<HealthReport, AppError> {
         let _operation = self.operation.lock().await;
         if self.state() != AdapterState::Configured {
-            return Err(AppError::conflict("adapter must be configured before start"));
+            return Err(AppError::conflict(
+                "adapter must be configured before start",
+            ));
         }
         {
             let mut state = self.state_lock();
@@ -213,26 +228,30 @@ impl AdapterLifecycleController {
             }
         }
 
-        let readiness = match tokio::time::timeout(self.deadlines.readiness, self.adapter.readiness()).await {
-            Ok(Ok(report)) => report,
-            Ok(Err(error)) => {
-                self.state_lock().state = AdapterState::Degraded;
-                return Err(error);
-            }
-            Err(_) => {
-                self.state_lock().state = AdapterState::Degraded;
-                return Err(AppError::timeout());
-            }
-        };
+        let readiness =
+            match tokio::time::timeout(self.deadlines.readiness, self.adapter.readiness()).await {
+                Ok(Ok(report)) => report,
+                Ok(Err(error)) => {
+                    self.state_lock().state = AdapterState::Degraded;
+                    return Err(error);
+                }
+                Err(_) => {
+                    self.state_lock().state = AdapterState::Degraded;
+                    return Err(AppError::timeout());
+                }
+            };
         if !readiness.ready {
             self.state_lock().state = AdapterState::Degraded;
             return Err(AppError::external(
                 "adapter",
-                readiness.reason_code.unwrap_or_else(|| "adapter not ready".into()),
+                readiness
+                    .reason_code
+                    .unwrap_or_else(|| "adapter not ready".into()),
             ));
         }
 
-        let health = match tokio::time::timeout(self.deadlines.health, self.adapter.health()).await {
+        let health = match tokio::time::timeout(self.deadlines.health, self.adapter.health()).await
+        {
             Ok(Ok(report)) => report,
             Ok(Err(error)) => {
                 self.state_lock().state = AdapterState::Degraded;
@@ -256,7 +275,9 @@ impl AdapterLifecycleController {
     pub async fn health(&self) -> Result<HealthReport, AppError> {
         let _operation = self.operation.lock().await;
         if !matches!(self.state(), AdapterState::Ready | AdapterState::Degraded) {
-            return Err(AppError::conflict("adapter health is available only while started"));
+            return Err(AppError::conflict(
+                "adapter health is available only while started",
+            ));
         }
         let result = tokio::time::timeout(self.deadlines.health, self.adapter.health()).await;
         let report = match result {
@@ -281,18 +302,28 @@ impl AdapterLifecycleController {
         let _operation = self.operation.lock().await;
         {
             let mut state = self.state_lock();
-            if !state.start_attempted || state.drained || !matches!(
-                state.state,
-                AdapterState::Ready | AdapterState::Degraded | AdapterState::Failed | AdapterState::Draining
-            ) {
-                return Err(AppError::conflict("only an undrained, attempted start can enter drain"));
+            if !state.start_attempted
+                || state.drained
+                || !matches!(
+                    state.state,
+                    AdapterState::Ready
+                        | AdapterState::Degraded
+                        | AdapterState::Failed
+                        | AdapterState::Draining
+                )
+            {
+                return Err(AppError::conflict(
+                    "only an undrained, attempted start can enter drain",
+                ));
             }
             state.state = AdapterState::Draining;
         }
         let report = match tokio::time::timeout(
             self.deadlines.drain,
             self.adapter.drain(self.deadlines.drain),
-        ).await {
+        )
+        .await
+        {
             Ok(Ok(report)) => report,
             Ok(Err(error)) => {
                 self.state_lock().state = AdapterState::Failed;
@@ -326,7 +357,10 @@ impl AdapterLifecycleController {
                 return Ok(());
             }
             let safe_without_drain = !state.start_attempted
-                && matches!(state.state, AdapterState::Constructed | AdapterState::Configured | AdapterState::Failed);
+                && matches!(
+                    state.state,
+                    AdapterState::Constructed | AdapterState::Configured | AdapterState::Failed
+                );
             if !safe_without_drain && !state.drained {
                 return Err(AppError::conflict("adapter must be drained before close"));
             }
@@ -367,18 +401,40 @@ mod tests {
         fn start(&self) -> BoxFuture<'_, Result<(), AppError>> {
             let fail = self.start_fails.load(Ordering::SeqCst);
             Box::pin(async move {
-                if fail { Err(AppError::external("test", "start failed")) } else { Ok(()) }
+                if fail {
+                    Err(AppError::external("test", "start failed"))
+                } else {
+                    Ok(())
+                }
             })
         }
         fn readiness(&self) -> BoxFuture<'_, Result<ReadinessReport, AppError>> {
-            Box::pin(async { Ok(ReadinessReport { ready: true, reason_code: None }) })
+            Box::pin(async {
+                Ok(ReadinessReport {
+                    ready: true,
+                    reason_code: None,
+                })
+            })
         }
         fn health(&self) -> BoxFuture<'_, Result<HealthReport, AppError>> {
-            Box::pin(async { Ok(HealthReport { status: HealthStatus::Healthy, dependency_status: Default::default(), reason_codes: vec![], latency_ms: Some(1) }) })
+            Box::pin(async {
+                Ok(HealthReport {
+                    status: HealthStatus::Healthy,
+                    dependency_status: Default::default(),
+                    reason_codes: vec![],
+                    latency_ms: Some(1),
+                })
+            })
         }
         fn drain(&self, _timeout: Duration) -> BoxFuture<'_, Result<DrainReport, AppError>> {
             let count = self.drain_in_flight;
-            Box::pin(async move { Ok(DrainReport { in_flight_at_start: count, completed: count, timed_out: false }) })
+            Box::pin(async move {
+                Ok(DrainReport {
+                    in_flight_at_start: count,
+                    completed: count,
+                    timed_out: false,
+                })
+            })
         }
         fn close(&self) -> BoxFuture<'_, Result<(), AppError>> {
             Box::pin(async { Ok(()) })
@@ -387,14 +443,22 @@ mod tests {
 
     fn deadlines() -> LifecycleDeadlines {
         LifecycleDeadlines::new(
-            Duration::from_secs(2), Duration::from_secs(2), Duration::from_secs(2),
-            Duration::from_secs(2), Duration::from_secs(2),
-        ).unwrap()
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+        )
+        .unwrap()
     }
 
     #[tokio::test]
     async fn enforces_configure_start_drain_close_order() {
-        let adapter = Arc::new(FakeAdapter { calls: AtomicUsize::new(0), start_fails: AtomicBool::new(false), drain_in_flight: 3 });
+        let adapter = Arc::new(FakeAdapter {
+            calls: AtomicUsize::new(0),
+            start_fails: AtomicBool::new(false),
+            drain_in_flight: 3,
+        });
         let controller = AdapterLifecycleController::new(adapter.clone(), deadlines());
         assert_eq!(controller.state(), AdapterState::Constructed);
         controller.configure().await.unwrap();
@@ -409,7 +473,11 @@ mod tests {
 
     #[tokio::test]
     async fn failed_partial_start_must_still_drain_before_close() {
-        let adapter = Arc::new(FakeAdapter { calls: AtomicUsize::new(0), start_fails: AtomicBool::new(true), drain_in_flight: 2 });
+        let adapter = Arc::new(FakeAdapter {
+            calls: AtomicUsize::new(0),
+            start_fails: AtomicBool::new(true),
+            drain_in_flight: 2,
+        });
         let controller = AdapterLifecycleController::new(adapter, deadlines());
         controller.configure().await.unwrap();
         assert!(controller.start().await.is_err());
@@ -422,7 +490,11 @@ mod tests {
 
     #[tokio::test]
     async fn close_is_safe_before_any_start_attempt() {
-        let adapter = Arc::new(FakeAdapter { calls: AtomicUsize::new(0), start_fails: AtomicBool::new(false), drain_in_flight: 0 });
+        let adapter = Arc::new(FakeAdapter {
+            calls: AtomicUsize::new(0),
+            start_fails: AtomicBool::new(false),
+            drain_in_flight: 0,
+        });
         let controller = AdapterLifecycleController::new(adapter, deadlines());
         controller.close().await.unwrap();
         assert_eq!(controller.state(), AdapterState::Closed);

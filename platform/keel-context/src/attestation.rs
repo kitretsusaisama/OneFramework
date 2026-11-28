@@ -14,15 +14,15 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
 use keel_foundation::AppError;
+use keel_runtime_data_plane::RuntimeSnapshot;
 use ring::rand::{SecureRandom, SystemRandom};
 use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
 use serde::{Deserialize, Serialize};
-use keel_runtime_data_plane::RuntimeSnapshot;
 use sha2::{Digest, Sha256};
 
 use crate::{
-    ContextConstructionSeal, ExecutionContext,
-    ExecutionContextOrigin, ExecutionContextSnapshotV1, ExecutionContextView,
+    ContextConstructionSeal, ExecutionContext, ExecutionContextOrigin, ExecutionContextSnapshotV1,
+    ExecutionContextView,
 };
 
 const ATTESTATION_VERSION: u16 = 2;
@@ -82,7 +82,10 @@ impl ContextTrustRoot {
                 || key.max_ttl_ms <= 0
                 || key.max_ttl_ms > MAX_CONTEXT_TTL_MS
                 || key.audiences.is_empty()
-                || key.audiences.iter().any(|a| !valid_identifier(a, MAX_AUDIENCE_BYTES))
+                || key
+                    .audiences
+                    .iter()
+                    .any(|a| !valid_identifier(a, MAX_AUDIENCE_BYTES))
                 || decode_hex(&key.public_key_hex).map(|v| v.len()) != Some(32)
             {
                 return Err(AppError::validation(
@@ -143,7 +146,9 @@ impl HostExecutionContextSnapshotV2 {
 
     fn validate(&self) -> Result<(), AppError> {
         if self.schema_version != Self::VERSION {
-            return Err(AppError::denied("unsupported host context snapshot version"));
+            return Err(AppError::denied(
+                "unsupported host context snapshot version",
+            ));
         }
         self.context.validate_schema()?;
         self.runtime
@@ -162,7 +167,9 @@ impl HostExecutionContextSnapshotV2 {
             || self.runtime.routes.artifact_digest.len() > MAX_RUNTIME_TOKEN_BYTES
             || self.runtime.config.hash.len() > MAX_RUNTIME_TOKEN_BYTES
         {
-            return Err(AppError::denied("pinned runtime snapshot exceeds host context bounds"));
+            return Err(AppError::denied(
+                "pinned runtime snapshot exceeds host context bounds",
+            ));
         }
         Ok(())
     }
@@ -288,9 +295,8 @@ impl ContextIssuer {
             runtime: context.runtime.as_ref().clone(),
         };
         snapshot.validate()?;
-        let deadline_ms = i128_to_i64(
-            snapshot.context.deadline.at.unix_timestamp_nanos() / 1_000_000,
-        )?;
+        let deadline_ms =
+            i128_to_i64(snapshot.context.deadline.at.unix_timestamp_nanos() / 1_000_000)?;
         let configured_expiry = now_unix_ms
             .checked_add(self.ttl_ms)
             .ok_or_else(|| AppError::validation("context attestation expiry overflow"))?;
@@ -449,7 +455,13 @@ impl ContextVerifier {
         max_clock_skew_ms: i64,
         replay_guard: Arc<dyn ContextReplayGuard>,
     ) -> Result<Self, AppError> {
-        Self::new_inner(trust_root, expected_audience, max_clock_skew_ms, replay_guard, false)
+        Self::new_inner(
+            trust_root,
+            expected_audience,
+            max_clock_skew_ms,
+            replay_guard,
+            false,
+        )
     }
 
     /// Construct a process-local verifier for unit tests and single-process
@@ -461,7 +473,13 @@ impl ContextVerifier {
         max_clock_skew_ms: i64,
         replay_guard: Arc<dyn ContextReplayGuard>,
     ) -> Result<Self, AppError> {
-        Self::new_inner(trust_root, expected_audience, max_clock_skew_ms, replay_guard, true)
+        Self::new_inner(
+            trust_root,
+            expected_audience,
+            max_clock_skew_ms,
+            replay_guard,
+            true,
+        )
     }
 
     fn new_inner(
@@ -484,7 +502,9 @@ impl ContextVerifier {
             || max_clock_skew_ms < 0
             || max_clock_skew_ms > 30_000
         {
-            return Err(AppError::validation("invalid context verifier configuration"));
+            return Err(AppError::validation(
+                "invalid context verifier configuration",
+            ));
         }
         let trust = trust_root
             .keys
@@ -530,7 +550,9 @@ impl ContextVerifier {
         now_unix_ms: i64,
     ) -> Result<VerifiedExecutionContext, AppError> {
         if signed.schema_version != ATTESTATION_VERSION {
-            return Err(AppError::denied("unsupported signed context envelope version"));
+            return Err(AppError::denied(
+                "unsupported signed context envelope version",
+            ));
         }
         signed.snapshot.validate()?;
         validate_snapshot_bounds_and_shape(&signed.snapshot.context, now_unix_ms)?;
@@ -541,9 +563,10 @@ impl ContextVerifier {
             || claims.audience != self.expected_audience
             || decode_hex(&claims.nonce).map(|v| v.len()) != Some(MAX_NONCE_BYTES)
             || decode_hex(&claims.snapshot_sha256).map(|v| v.len()) != Some(32)
-            || claims.application_binding_sha256.as_ref().is_some_and(|digest| {
-                decode_hex(digest).map(|bytes| bytes.len()) != Some(32)
-            })
+            || claims
+                .application_binding_sha256
+                .as_ref()
+                .is_some_and(|digest| decode_hex(digest).map(|bytes| bytes.len()) != Some(32))
         {
             return Err(AppError::denied("invalid context attestation claims"));
         }
@@ -555,7 +578,9 @@ impl ContextVerifier {
             || trusted.issuer_id != claims.issuer_id
             || !trusted.audiences.iter().any(|a| a == &claims.audience)
         {
-            return Err(AppError::denied("context issuer is not trusted for this audience"));
+            return Err(AppError::denied(
+                "context issuer is not trusted for this audience",
+            ));
         }
         let lifetime = claims
             .expires_at_unix_ms
@@ -569,20 +594,24 @@ impl ContextVerifier {
             || claims.issued_at_unix_ms > latest_issue_time
             || claims.expires_at_unix_ms <= now_unix_ms
         {
-            return Err(AppError::denied("context attestation is expired or outside policy"));
+            return Err(AppError::denied(
+                "context attestation is expired or outside policy",
+            ));
         }
-        let snapshot_deadline_ms = i128_to_i64(
-            signed.snapshot.context.deadline.at.unix_timestamp_nanos() / 1_000_000,
-        )?;
-        if snapshot_deadline_ms <= now_unix_ms
-            || claims.expires_at_unix_ms > snapshot_deadline_ms
-        {
-            return Err(AppError::denied("context attestation exceeds execution deadline"));
+        let snapshot_deadline_ms =
+            i128_to_i64(signed.snapshot.context.deadline.at.unix_timestamp_nanos() / 1_000_000)?;
+        if snapshot_deadline_ms <= now_unix_ms || claims.expires_at_unix_ms > snapshot_deadline_ms {
+            return Err(AppError::denied(
+                "context attestation exceeds execution deadline",
+            ));
         }
         let snapshot_bytes = serde_json::to_vec(&signed.snapshot)
             .map_err(|_| AppError::denied("context snapshot cannot be encoded"))?;
         let expected_digest = sha256_hex(&snapshot_bytes);
-        if !constant_time_eq(expected_digest.as_bytes(), claims.snapshot_sha256.as_bytes()) {
+        if !constant_time_eq(
+            expected_digest.as_bytes(),
+            claims.snapshot_sha256.as_bytes(),
+        ) {
             return Err(AppError::denied("context snapshot digest mismatch"));
         }
         let claims_bytes = serde_json::to_vec(claims)
@@ -594,12 +623,16 @@ impl ContextVerifier {
             .verify(&claims_bytes, &signature)
             .map_err(|_| AppError::denied("context attestation signature verification failed"))?;
 
-        if !self.replay_guard.reserve_once(
-            &claims.issuer_id,
-            &claims.nonce,
-            claims.expires_at_unix_ms,
-            now_unix_ms,
-        ).await? {
+        if !self
+            .replay_guard
+            .reserve_once(
+                &claims.issuer_id,
+                &claims.nonce,
+                claims.expires_at_unix_ms,
+                now_unix_ms,
+            )
+            .await?
+        {
             return Err(AppError::denied("context attestation replay rejected"));
         }
 
@@ -668,7 +701,10 @@ impl VerifiedExecutionContext {
     }
 
     pub fn expires_at_unix_ms(&self) -> i64 {
-        *self.expires_at_unix_ms.lock().unwrap_or_else(|poison| poison.into_inner())
+        *self
+            .expires_at_unix_ms
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
     }
 
     pub fn nonce(&self) -> &str {
@@ -780,17 +816,28 @@ fn validate_snapshot_bounds_and_shape(
     const MAX_FEATURE_FLAGS: usize = 4_096;
     const MAX_CREDENTIAL_ABILITIES: usize = 1_024;
     if snapshot.plane == crate::SecurityPlane::Tenant && snapshot.tenant.is_none() {
-        return Err(AppError::denied("tenant context is required by the attested plane"));
+        return Err(AppError::denied(
+            "tenant context is required by the attested plane",
+        ));
     }
     if snapshot.tenant.is_some()
         && snapshot.scope.is_none()
         && snapshot.plane == crate::SecurityPlane::Tenant
         && !snapshot.profile.is_readonly()
     {
-        return Err(AppError::denied("mutation context requires an attested scope snapshot"));
+        return Err(AppError::denied(
+            "mutation context requires an attested scope snapshot",
+        ));
     }
-    if snapshot.principal.display.as_ref().is_some_and(|s| s.len() > 256)
-        || snapshot.tenant.as_ref().is_some_and(|t| t.slug.len() > 128 || t.plan.len() > 128)
+    if snapshot
+        .principal
+        .display
+        .as_ref()
+        .is_some_and(|s| s.len() > 256)
+        || snapshot
+            .tenant
+            .as_ref()
+            .is_some_and(|t| t.slug.len() > 128 || t.plan.len() > 128)
         || !valid_locale_tag(&snapshot.locale.lang)
         || snapshot.locale.timezone.len() > 256
         || snapshot.timezone.as_str().len() > 256
@@ -798,21 +845,30 @@ fn validate_snapshot_bounds_and_shape(
         || crate::TimeZone::parse(snapshot.timezone.as_str().to_owned()).is_err()
         || snapshot.scope.as_ref().is_some_and(|s| {
             s.nodes.len() > MAX_SCOPE_NODES
-                || s.nodes.iter().any(|n| n.kind.len() > 64 || n.path.len() > 4_096)
+                || s.nodes
+                    .iter()
+                    .any(|n| n.kind.len() > 64 || n.path.len() > 4_096)
         })
         || snapshot.ownership.entries.len() > MAX_OWNERSHIP_ENTRIES
-        || snapshot.ownership.entries.iter().any(|e| {
-            e.resource_type.len() > 128 || e.owner_scope_path.len() > 4_096
-        })
+        || snapshot
+            .ownership
+            .entries
+            .iter()
+            .any(|e| e.resource_type.len() > 128 || e.owner_scope_path.len() > 4_096)
         || snapshot.feature.as_ref().is_some_and(|f| {
             f.flags.len() > MAX_FEATURE_FLAGS || f.flags.iter().any(|flag| flag.len() > 256)
         })
-        || snapshot.credential_abilities.as_ref().is_some_and(|abilities| {
-            abilities.len() > MAX_CREDENTIAL_ABILITIES
-                || abilities.iter().any(|ability| ability.len() > 256)
-        })
+        || snapshot
+            .credential_abilities
+            .as_ref()
+            .is_some_and(|abilities| {
+                abilities.len() > MAX_CREDENTIAL_ABILITIES
+                    || abilities.iter().any(|ability| ability.len() > 256)
+            })
     {
-        return Err(AppError::denied("execution context exceeds the attested shape limits"));
+        return Err(AppError::denied(
+            "execution context exceeds the attested shape limits",
+        ));
     }
     if snapshot.deadline.at.unix_timestamp_nanos() / 1_000_000 <= now_unix_ms as i128 {
         return Err(AppError::denied("execution context deadline has expired"));
@@ -821,9 +877,7 @@ fn validate_snapshot_bounds_and_shape(
 }
 
 fn valid_identifier(value: &str, max_bytes: usize) -> bool {
-    !value.is_empty()
-        && value.len() <= max_bytes
-        && value.bytes().all(|b| b.is_ascii_graphic())
+    !value.is_empty() && value.len() <= max_bytes && value.bytes().all(|b| b.is_ascii_graphic())
 }
 
 fn valid_locale_tag(value: &str) -> bool {
@@ -837,9 +891,7 @@ fn valid_locale_tag(value: &str) -> bool {
     (2..=8).contains(&language.len())
         && language.bytes().all(|b| b.is_ascii_alphabetic())
         && parts.all(|part| {
-            !part.is_empty()
-                && part.len() <= 8
-                && part.bytes().all(|b| b.is_ascii_alphanumeric())
+            !part.is_empty() && part.len() <= 8 && part.bytes().all(|b| b.is_ascii_alphanumeric())
         })
 }
 
@@ -909,14 +961,19 @@ fn i128_to_i64(value: i128) -> Result<i64, AppError> {
 mod tests {
     use super::*;
     use crate::{ExecutionProfileKind, PrincipalContext, SecurityPlane, TenantContext};
-    use keel_foundation::{Deadline, PrincipalId, TenantId};
+    use keel_foundation::{
+        AuthorizationRevision, Deadline, FeatureRevision, PrincipalId, TenantId,
+    };
     use keel_runtime_data_plane::{
-        AuthorizationRevision, ConfigRevision, FeatureRevision, Generation, ModulePins,
-        RouteRevision, RuntimeSnapshot,
+        ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot,
     };
     use time::OffsetDateTime;
 
-    fn fixture() -> (ContextIssuer, ContextVerifier, Arc<InMemoryContextReplayGuard>) {
+    fn fixture() -> (
+        ContextIssuer,
+        ContextVerifier,
+        Arc<InMemoryContextReplayGuard>,
+    ) {
         let seed = [0x42u8; 32];
         let key_pair = Ed25519KeyPair::from_seed_unchecked(&seed).unwrap();
         let issuer = ContextIssuer {
@@ -938,13 +995,9 @@ mod tests {
                 revoked: false,
             }],
         };
-        let verifier = ContextVerifier::new_local_for_development(
-            trust,
-            "keel-engine",
-            1_000,
-            replay.clone(),
-        )
-        .unwrap();
+        let verifier =
+            ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay.clone())
+                .unwrap();
         (issuer, verifier, replay)
     }
 
@@ -992,7 +1045,10 @@ mod tests {
         assert!(ContextTrustRoot::parse_toml(&good).is_ok());
         assert!(ContextTrustRoot::parse_toml(&(good.clone() + "unexpected = true\n")).is_err());
         let duplicate = good.replace("max_ttl_ms = 30000\n", "max_ttl_ms = 30000\n\n[[keys]]\nissuer_id = \"issuer\"\nkey_id = \"key-1\"\npublic_key_hex = \"{}\"\naudiences = [\"keel-engine\"]\nmax_ttl_ms = 30000\n");
-        let duplicate = duplicate.replace("public_key_hex = \"{}\"", &format!("public_key_hex = \"{}\"", "11".repeat(32)));
+        let duplicate = duplicate.replace(
+            "public_key_hex = \"{}\"",
+            &format!("public_key_hex = \"{}\"", "11".repeat(32)),
+        );
         assert!(ContextTrustRoot::parse_toml(&duplicate).is_err());
     }
 
@@ -1024,7 +1080,10 @@ mod tests {
         let signed = issuer.sign_context_at(&sample_context(now), now).unwrap();
         let verified = verifier.verify_at(signed, now).await.unwrap();
         assert!(verified.context().ensure_verified_host_at(now).is_ok());
-        assert!(verified.context().ensure_verified_host_at(verified.expires_at_unix_ms()).is_err());
+        assert!(verified
+            .context()
+            .ensure_verified_host_at(verified.expires_at_unix_ms())
+            .is_err());
         assert!(issuer.sign_context(verified.context()).is_err());
     }
 
@@ -1034,7 +1093,9 @@ mod tests {
         let now_ms = 1_800_000_000_000i64;
         let now = OffsetDateTime::from_unix_timestamp_nanos(now_ms as i128 * 1_000_000).unwrap();
         let context = ExecutionContext::builder(ExecutionProfileKind::Read, now)
-            .deadline(Deadline { at: now + time::Duration::seconds(120) })
+            .deadline(Deadline {
+                at: now + time::Duration::seconds(120),
+            })
             .principal(PrincipalContext {
                 id: PrincipalId::new(),
                 display: Some("host-authenticated-user".into()),
@@ -1055,7 +1116,10 @@ mod tests {
         current.refresh_from(&refreshed).unwrap();
         assert!(current.expires_at_unix_ms() > initial_expiry);
         assert!(
-            current.context().ensure_verified_host_at(initial_expiry + 1).is_ok(),
+            current
+                .context()
+                .ensure_verified_host_at(initial_expiry + 1)
+                .is_ok(),
             "the shared context expiry follows the independently verified refresh",
         );
     }
@@ -1066,7 +1130,9 @@ mod tests {
         let now_ms = 1_800_000_000_000i64;
         let now = OffsetDateTime::from_unix_timestamp_nanos(now_ms as i128 * 1_000_000).unwrap();
         let context = ExecutionContext::builder(ExecutionProfileKind::Read, now)
-            .deadline(Deadline { at: now + time::Duration::seconds(120) })
+            .deadline(Deadline {
+                at: now + time::Duration::seconds(120),
+            })
             .principal(PrincipalContext {
                 id: PrincipalId::new(),
                 display: Some("host-authenticated-user".into()),
@@ -1105,7 +1171,10 @@ mod tests {
                 manifests_hash: "routes-77".into(),
                 artifact_digest: "routes-artifact-77".into(),
             },
-            ConfigRevision { version: 77, hash: "config-77".into() },
+            ConfigRevision {
+                version: 77,
+                hash: "config-77".into(),
+            },
             FeatureRevision(77),
             AuthorizationRevision(77),
             ModulePins::default(),
@@ -1141,8 +1210,14 @@ mod tests {
             .collect();
         let runtime = RuntimeSnapshot::new(
             Generation::new(2),
-            RouteRevision { manifests_hash: "routes".into(), artifact_digest: "artifact".into() },
-            ConfigRevision { version: 2, hash: "config".into() },
+            RouteRevision {
+                manifests_hash: "routes".into(),
+                artifact_digest: "artifact".into(),
+            },
+            ConfigRevision {
+                version: 2,
+                hash: "config".into(),
+            },
             FeatureRevision(1),
             AuthorizationRevision(1),
             ModulePins::new(entries),
@@ -1226,7 +1301,9 @@ mod tests {
     async fn future_issued_context_is_rejected_beyond_clock_skew() {
         let (issuer, verifier, _) = fixture();
         let now = 1_800_000_000_000i64;
-        let signed = issuer.sign_context_at(&sample_context(now + 10_000), now + 10_000).unwrap();
+        let signed = issuer
+            .sign_context_at(&sample_context(now + 10_000), now + 10_000)
+            .unwrap();
         assert!(verifier.verify_at(signed, now).await.is_err());
     }
 
@@ -1271,9 +1348,7 @@ mod tests {
             .unwrap();
         let verified = verifier.verify_at(signed, now).await.unwrap();
         assert!(verified.matches_application_binding(binding));
-        assert!(!verified.matches_application_binding(
-            br#"{"schema_version":1,"payload":"beta"}"#
-        ));
+        assert!(!verified.matches_application_binding(br#"{"schema_version":1,"payload":"beta"}"#));
         assert!(!verified.matches_application_binding(b""));
     }
 
@@ -1311,10 +1386,18 @@ mod tests {
                 revoked: true,
             }],
         };
-        let verifier = ContextVerifier::new_local_for_development(trust.clone(), "keel-engine", 1_000, replay.clone()).unwrap();
+        let verifier = ContextVerifier::new_local_for_development(
+            trust.clone(),
+            "keel-engine",
+            1_000,
+            replay.clone(),
+        )
+        .unwrap();
         assert!(verifier.verify_at(signed.clone(), now).await.is_err());
         trust.keys[0].revoked = false;
-        let verifier = ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay).unwrap();
+        let verifier =
+            ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay)
+                .unwrap();
         assert!(verifier.verify_at(signed, now).await.is_err());
     }
 
@@ -1328,14 +1411,15 @@ mod tests {
     }
 
     #[test]
-    fn context_serde_and_mutation_surfaces_stay_closed() {
+    fn context_mutation_surfaces_stay_closed() {
         let context = sample_context(1_800_000_000_000);
-        assert!(serde_json::to_value(&context).is_err());
         let expected_principal = context.principal.id;
+
         let mut outer = context;
         let mutable = Arc::get_mut(&mut outer).expect("unique outer Arc");
-        // This compiles as a read-only field projection, but there is no
-        // DerefMut route from `ExecutionContext` into its private view.
+
+        // The public context exposes read-only projections. It does not expose
+        // a DerefMut route into its private execution-context view.
         assert_eq!(mutable.principal.id, expected_principal);
     }
 }

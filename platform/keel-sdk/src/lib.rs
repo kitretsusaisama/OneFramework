@@ -354,9 +354,7 @@ pub fn call<T: serde::Serialize>(
     args: &T,
 ) -> Result<serde_json::Value, keel_foundation::AppError> {
     let payload = serde_json::to_string(args).map_err(|e| {
-        keel_foundation::AppError::internal(format!(
-            "module sdk: arguments are not encodable: {e}"
-        ))
+        keel_foundation::AppError::internal(format!("module sdk: arguments are not encodable: {e}"))
     })?;
     host_call(port, method, &payload)
 }
@@ -515,7 +513,9 @@ pub fn dispatch(
     };
 
     let snapshot: ExecutionContextSnapshotV1 = serde_json::from_value(ctx_json).map_err(|_| {
-        keel_foundation::AppError::validation("module sdk: execution context snapshot is not readable")
+        keel_foundation::AppError::validation(
+            "module sdk: execution context snapshot is not readable",
+        )
     })?;
     snapshot.validate_schema()?;
     let ctx = Arc::new(snapshot.into_guest_context()?);

@@ -438,7 +438,10 @@ mod tests {
         );
         assert!(my.alias.is_none());
         assert!(my.clause.is_none());
-        assert!(my.unsupported.as_deref().is_some_and(|message| message.contains("explicit upsert conflict target")));
+        assert!(my
+            .unsupported
+            .as_deref()
+            .is_some_and(|message| message.contains("explicit upsert conflict target")));
     }
 
     #[test]

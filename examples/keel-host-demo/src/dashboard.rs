@@ -188,9 +188,8 @@ pub async fn ops_dashboard(
     Query(query): Query<OpsQuery>,
 ) -> Response {
     if !state.dashboard_enabled {
-        let err = keel_foundation::AppError::not_found(
-            "dashboard disabled (enable flag app.dashboard)",
-        );
+        let err =
+            keel_foundation::AppError::not_found("dashboard disabled (enable flag app.dashboard)");
         return state.error_json(&err).into_response();
     }
     if let Err(err) = crate::graph_routes::resolve_identity(&state, &headers, session.as_deref()) {

@@ -75,7 +75,12 @@ fn claims(overrides: serde_json::Value) -> serde_json::Value {
     base
 }
 
-fn verify_map(token: &str, issuer: &str, audience: &str, skew: i64) -> Result<platform_services::identity::federation::FederatedIdentity, FederationError> {
+fn verify_map(
+    token: &str,
+    issuer: &str,
+    audience: &str,
+    skew: i64,
+) -> Result<platform_services::identity::federation::FederatedIdentity, FederationError> {
     let verified = key_set().verify_compact_jws(token)?;
     let rules = vec![
         GroupMappingRule {
@@ -87,13 +92,8 @@ fn verify_map(token: &str, issuer: &str, audience: &str, skew: i64) -> Result<pl
             internal_role: "ComplianceAuditor".into(),
         },
     ];
-    StandardIdentityFederationValidator.verify_and_map_claims(
-        verified,
-        issuer,
-        audience,
-        skew,
-        &rules,
-    )
+    StandardIdentityFederationValidator
+        .verify_and_map_claims(verified, issuer, audience, skew, &rules)
 }
 
 #[test]
@@ -112,7 +112,10 @@ fn valid_ed25519_jws_is_verified_before_group_mapping() {
     assert_eq!(identity.email.as_deref(), Some("alice@enterprise.example"));
     assert_eq!(
         identity.mapped_roles,
-        vec!["PlatformOperator".to_string(), "ComplianceAuditor".to_string()]
+        vec![
+            "PlatformOperator".to_string(),
+            "ComplianceAuditor".to_string()
+        ]
     );
 }
 
@@ -121,10 +124,17 @@ fn signature_tampering_and_unsupported_algorithms_fail_closed() {
     let token = issue_token(claims(json!({})));
     let mut parts = token.split('.').map(str::to_string).collect::<Vec<_>>();
     let mut signature_bytes = parts[2].as_bytes().to_vec();
-    signature_bytes[0] = if signature_bytes[0] == b'A' { b'B' } else { b'A' };
+    signature_bytes[0] = if signature_bytes[0] == b'A' {
+        b'B'
+    } else {
+        b'A'
+    };
     parts[2] = String::from_utf8(signature_bytes).unwrap();
     let tampered = parts.join(".");
-    assert_eq!(key_set().verify_compact_jws(&tampered), Err(FederationError::SignatureInvalid));
+    assert_eq!(
+        key_set().verify_compact_jws(&tampered),
+        Err(FederationError::SignatureInvalid)
+    );
 
     let header = b64url(br#"{"alg":"RS256","typ":"JWT","kid":"idp-ed25519-2027-01"}"#);
     let payload = b64url(&serde_json::to_vec(&claims(json!({}))).unwrap());
@@ -139,13 +149,23 @@ fn signature_tampering_and_unsupported_algorithms_fail_closed() {
 fn issuer_and_audience_mismatch_fail_closed_after_signature_verification() {
     let token = issue_token(claims(json!({"iss": "https://rogue-idp.example"})));
     assert!(matches!(
-        verify_map(&token, "https://auth.enterprise.example", "kelson-platform-api", 30),
+        verify_map(
+            &token,
+            "https://auth.enterprise.example",
+            "kelson-platform-api",
+            30
+        ),
         Err(FederationError::IssuerMismatch { .. })
     ));
 
     let token = issue_token(claims(json!({"aud": ["other-api"]})));
     assert!(matches!(
-        verify_map(&token, "https://auth.enterprise.example", "kelson-platform-api", 30),
+        verify_map(
+            &token,
+            "https://auth.enterprise.example",
+            "kelson-platform-api",
+            30
+        ),
         Err(FederationError::AudienceMismatch { .. })
     ));
 }
@@ -153,27 +173,49 @@ fn issuer_and_audience_mismatch_fail_closed_after_signature_verification() {
 #[test]
 fn temporal_claims_and_profile_bounds_are_enforced() {
     let now = OffsetDateTime::now_utc().unix_timestamp();
-    let expired = issue_token(claims(json!({"exp": now - 60, "iat": now - 3600, "nbf": null})));
+    let expired = issue_token(claims(
+        json!({"exp": now - 60, "iat": now - 3600, "nbf": null}),
+    ));
     assert!(matches!(
-        verify_map(&expired, "https://auth.enterprise.example", "kelson-platform-api", 30),
+        verify_map(
+            &expired,
+            "https://auth.enterprise.example",
+            "kelson-platform-api",
+            30
+        ),
         Err(FederationError::TokenExpired { .. })
     ));
 
     let not_yet_valid = issue_token(claims(json!({"nbf": now + 600})));
     assert!(matches!(
-        verify_map(&not_yet_valid, "https://auth.enterprise.example", "kelson-platform-api", 30),
+        verify_map(
+            &not_yet_valid,
+            "https://auth.enterprise.example",
+            "kelson-platform-api",
+            30
+        ),
         Err(FederationError::TokenNotYetValid { .. })
     ));
 
     let future_iat = issue_token(claims(json!({"iat": now + 600, "exp": now + 900})));
     assert!(matches!(
-        verify_map(&future_iat, "https://auth.enterprise.example", "kelson-platform-api", 30),
+        verify_map(
+            &future_iat,
+            "https://auth.enterprise.example",
+            "kelson-platform-api",
+            30
+        ),
         Err(FederationError::InvalidClaims(_))
     ));
 
     let invalid_skew = issue_token(claims(json!({})));
     assert!(matches!(
-        verify_map(&invalid_skew, "https://auth.enterprise.example", "kelson-platform-api", 301),
+        verify_map(
+            &invalid_skew,
+            "https://auth.enterprise.example",
+            "kelson-platform-api",
+            301
+        ),
         Err(FederationError::InvalidClaims(_))
     ));
 }
@@ -184,7 +226,10 @@ fn key_validation_rotation_and_expiry_are_bounded() {
     let token = issue_token(claims(json!({})));
     assert!(keys.verify_compact_jws(&token).is_ok());
     assert!(keys.revoke_key(KID).unwrap());
-    assert!(matches!(keys.verify_compact_jws(&token), Err(FederationError::KeyNotFound(_))));
+    assert!(matches!(
+        keys.verify_compact_jws(&token),
+        Err(FederationError::KeyNotFound(_))
+    ));
 
     let bad = JwksKey {
         kid: "bad-key".into(),

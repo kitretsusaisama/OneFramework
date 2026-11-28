@@ -11,7 +11,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 use uuid::Uuid;
 
-use super::approval_ops::{AuthenticatedWorkflowActor};
+use super::approval_ops::AuthenticatedWorkflowActor;
 use super::contracts::{
     AttemptId, DefinitionReference, EffectId, EffectRequestDigest, HandlerKey, InstanceVersion,
     PolicyVersion, PrincipalId, RunGeneration, StepId, WorkflowInstanceId, WorkflowPortError,
@@ -27,14 +27,17 @@ pub const MAX_OPERATOR_RECOVERY_TTL_MS: u64 = 24 * 60 * 60 * 1_000;
 pub const MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS: u64 = 5 * 60 * 1_000;
 pub const MAX_OPERATOR_RECOVERY_EVIDENCE_BYTES: usize = 512;
 pub const MAX_PROVIDER_IDEMPOTENCY_KEY_BYTES: usize = 256;
-pub const OPERATOR_RECOVERY_ZERO_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+pub const OPERATOR_RECOVERY_ZERO_HASH: &str =
+    "0000000000000000000000000000000000000000000000000000000000000000";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct WorkflowRecoveryActionId(pub Uuid);
 
 impl WorkflowRecoveryActionId {
-    pub fn new() -> Self { Self(Uuid::now_v7()) }
+    pub fn new() -> Self {
+        Self(Uuid::now_v7())
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -42,7 +45,9 @@ impl WorkflowRecoveryActionId {
 pub struct WorkflowRecoveryApprovalId(pub Uuid);
 
 impl WorkflowRecoveryApprovalId {
-    pub fn new() -> Self { Self(Uuid::now_v7()) }
+    pub fn new() -> Self {
+        Self(Uuid::now_v7())
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -97,7 +102,9 @@ impl RecoveryEvidenceReference {
             && value.starts_with("evidence://")
             && value[11..].split('/').count() >= 2
             && value[11..].split('/').all(|segment| !segment.is_empty())
-            && value[11..].bytes().all(|b| b.is_ascii_alphanumeric() || b"._/-".contains(&b))
+            && value[11..]
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._/-".contains(&b))
             && !value[11..].contains("..")
             && !value.ends_with('/')
             && !value.chars().any(char::is_control);
@@ -107,15 +114,21 @@ impl RecoveryEvidenceReference {
         Ok(Self(value))
     }
 
-    pub fn as_str(&self) -> &str { &self.0 }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 
 impl TryFrom<String> for RecoveryEvidenceReference {
     type Error = WorkflowPortError;
-    fn try_from(value: String) -> Result<Self, Self::Error> { Self::parse(value) }
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(value)
+    }
 }
 impl From<RecoveryEvidenceReference> for String {
-    fn from(value: RecoveryEvidenceReference) -> Self { value.0 }
+    fn from(value: RecoveryEvidenceReference) -> Self {
+        value.0
+    }
 }
 
 /// Provider key must be stable for the same external effect across every retry/recovery attempt.
@@ -128,19 +141,29 @@ impl ProviderIdempotencyKey {
         let value = value.into();
         let valid = !value.is_empty()
             && value.len() <= MAX_PROVIDER_IDEMPOTENCY_KEY_BYTES
-            && value.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
-        if !valid { return Err(WorkflowPortError::IllegalTransition); }
+            && value
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
+        if !valid {
+            return Err(WorkflowPortError::IllegalTransition);
+        }
         Ok(Self(value))
     }
 
-    pub fn as_str(&self) -> &str { &self.0 }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 impl TryFrom<String> for ProviderIdempotencyKey {
     type Error = WorkflowPortError;
-    fn try_from(value: String) -> Result<Self, Self::Error> { Self::parse(value) }
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(value)
+    }
 }
 impl From<ProviderIdempotencyKey> for String {
-    fn from(value: ProviderIdempotencyKey) -> Self { value.0 }
+    fn from(value: ProviderIdempotencyKey) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -203,36 +226,66 @@ impl WorkflowRecoveryOperation {
     pub fn allowed_source_state(&self, state: WorkflowState) -> bool {
         match self {
             Self::ReleaseQuarantine { .. } => state == WorkflowState::Quarantined,
-            Self::ReplayStep { .. } => matches!(state, WorkflowState::Quarantined | WorkflowState::Failed),
-            Self::MigrateDefinition { .. } => matches!(state, WorkflowState::Quarantined | WorkflowState::Suspended),
+            Self::ReplayStep { .. } => {
+                matches!(state, WorkflowState::Quarantined | WorkflowState::Failed)
+            }
+            Self::MigrateDefinition { .. } => {
+                matches!(state, WorkflowState::Quarantined | WorkflowState::Suspended)
+            }
         }
     }
 
     pub fn validate(&self, scope: &WorkflowScope) -> Result<(), WorkflowPortError> {
-        scope.validate().map_err(|_| WorkflowPortError::ScopeMismatch)?;
+        scope
+            .validate()
+            .map_err(|_| WorkflowPortError::ScopeMismatch)?;
         match self {
-            Self::ReleaseQuarantine { target_attempt_id, effect_id, .. } => {
+            Self::ReleaseQuarantine {
+                target_attempt_id,
+                effect_id,
+                ..
+            } => {
                 if target_attempt_id.0.is_nil() || effect_id.0.is_nil() {
                     return Err(WorkflowPortError::IllegalTransition);
                 }
             }
             Self::ReplayStep { safety, .. } => match safety {
-                ReplaySafetyContract::DeterministicProjection { source_event_id, .. } => {
-                    if source_event_id.is_nil() { return Err(WorkflowPortError::IllegalTransition); }
+                ReplaySafetyContract::DeterministicProjection {
+                    source_event_id, ..
+                } => {
+                    if source_event_id.is_nil() {
+                        return Err(WorkflowPortError::IllegalTransition);
+                    }
                 }
                 ReplaySafetyContract::ProviderIdempotent {
-                    source_attempt_id, effect_id, provider_idempotency_key, ..
+                    source_attempt_id,
+                    effect_id,
+                    provider_idempotency_key,
+                    ..
                 } => {
-                    if source_attempt_id.0.is_nil() || effect_id.0.is_nil() || provider_idempotency_key.as_str().is_empty() {
+                    if source_attempt_id.0.is_nil()
+                        || effect_id.0.is_nil()
+                        || provider_idempotency_key.as_str().is_empty()
+                    {
                         return Err(WorkflowPortError::IllegalTransition);
                     }
                 }
             },
-            Self::MigrateDefinition { from, to, migration_handler: _, .. } => {
-                from.validate().map_err(|_| WorkflowPortError::ScopeMismatch)?;
-                to.validate().map_err(|_| WorkflowPortError::ScopeMismatch)?;
-                if from.scope != *scope || to.scope != *scope
-                    || from.workflow_id != to.workflow_id || to.version <= from.version {
+            Self::MigrateDefinition {
+                from,
+                to,
+                migration_handler: _,
+                ..
+            } => {
+                from.validate()
+                    .map_err(|_| WorkflowPortError::ScopeMismatch)?;
+                to.validate()
+                    .map_err(|_| WorkflowPortError::ScopeMismatch)?;
+                if from.scope != *scope
+                    || to.scope != *scope
+                    || from.workflow_id != to.workflow_id
+                    || to.version <= from.version
+                {
                     return Err(WorkflowPortError::IllegalTransition);
                 }
             }
@@ -291,19 +344,28 @@ pub struct WorkflowRecoveryActionRecord {
 
 impl WorkflowRecoveryActionRecord {
     pub fn validate(&self) -> Result<(), WorkflowPortError> {
-        self.scope.validate().map_err(|_| WorkflowPortError::ScopeMismatch)?;
+        self.scope
+            .validate()
+            .map_err(|_| WorkflowPortError::ScopeMismatch)?;
         self.operation.validate(&self.scope)?;
-        if self.action_id.0.is_nil() || self.idempotency_id.is_nil() || self.instance_id.0.is_nil()
-            || self.requested_by.0.is_nil() || self.required_approvals < MIN_OPERATOR_RECOVERY_APPROVALS
+        if self.action_id.0.is_nil()
+            || self.idempotency_id.is_nil()
+            || self.instance_id.0.is_nil()
+            || self.requested_by.0.is_nil()
+            || self.required_approvals < MIN_OPERATOR_RECOVERY_APPROVALS
             || self.required_approvals > MAX_OPERATOR_RECOVERY_APPROVALS
-            || self.approved_count > self.required_approvals || self.expires_at_epoch_ms == 0
-            || self.created_at_epoch_ms == 0 || self.observed_at_epoch_ms == 0
+            || self.approved_count > self.required_approvals
+            || self.expires_at_epoch_ms == 0
+            || self.created_at_epoch_ms == 0
+            || self.observed_at_epoch_ms == 0
             || self.expires_at_epoch_ms <= self.created_at_epoch_ms
             || !self.operation.allowed_source_state(self.expected_state)
-            || (self.status == WorkflowRecoveryActionStatus::Approved && self.approved_count < self.required_approvals)
+            || (self.status == WorkflowRecoveryActionStatus::Approved
+                && self.approved_count < self.required_approvals)
             || (self.audit_sequence == 0 && self.audit_head_hash != OPERATOR_RECOVERY_ZERO_HASH)
             || (self.audit_sequence > 0 && self.audit_head_hash == OPERATOR_RECOVERY_ZERO_HASH)
-            || !is_sha256_hex(&self.request_digest) || !is_sha256_hex(&self.audit_head_hash)
+            || !is_sha256_hex(&self.request_digest)
+            || !is_sha256_hex(&self.audit_head_hash)
         {
             return Err(WorkflowPortError::IllegalTransition);
         }
@@ -332,9 +394,18 @@ pub struct WorkflowRecoveryAuditRecord {
 impl WorkflowRecoveryAuditRecord {
     pub fn expected_hash(&self) -> Result<String, WorkflowPortError> {
         recovery_audit_hash(
-            &self.scope, self.instance_id, &self.previous_hash, self.action_id, self.sequence, self.event_id,
-            &self.event_kind, self.actor.as_ref(), self.reason_code.as_ref(),
-            self.evidence_reference.as_ref(), &self.payload, self.occurred_at_epoch_ms,
+            &self.scope,
+            self.instance_id,
+            &self.previous_hash,
+            self.action_id,
+            self.sequence,
+            self.event_id,
+            &self.event_kind,
+            self.actor.as_ref(),
+            self.reason_code.as_ref(),
+            self.evidence_reference.as_ref(),
+            &self.payload,
+            self.occurred_at_epoch_ms,
         )
     }
 }
@@ -365,10 +436,15 @@ pub struct WorkflowRecoverySubmissionRequest {
 }
 
 impl WorkflowRecoverySubmissionRequest {
-    pub fn validate(&self, scope: &WorkflowScope, requester: &PrincipalId) -> Result<(), WorkflowPortError> {
+    pub fn validate(
+        &self,
+        scope: &WorkflowScope,
+        requester: &PrincipalId,
+    ) -> Result<(), WorkflowPortError> {
         self.operation.validate(scope)?;
         self.reason_code.validate_ttl(self.expires_after_ms)?;
-        if self.idempotency_id.is_nil() || requester.0.is_nil()
+        if self.idempotency_id.is_nil()
+            || requester.0.is_nil()
             || !self.operation.allowed_source_state(self.expected_state)
         {
             return Err(WorkflowPortError::IllegalTransition);
@@ -376,7 +452,12 @@ impl WorkflowRecoverySubmissionRequest {
         Ok(())
     }
 
-    pub fn digest(&self, scope: &WorkflowScope, instance_id: WorkflowInstanceId, requester: &PrincipalId) -> Result<String, WorkflowPortError> {
+    pub fn digest(
+        &self,
+        scope: &WorkflowScope,
+        instance_id: WorkflowInstanceId,
+        requester: &PrincipalId,
+    ) -> Result<String, WorkflowPortError> {
         #[derive(Serialize)]
         struct Identity<'a> {
             contract: &'static str,
@@ -393,14 +474,21 @@ impl WorkflowRecoverySubmissionRequest {
             expires_after_ms: u64,
         }
         let identity = Identity {
-            contract: "kelson-workflow-operator-recovery-request-v1", scope, instance_id,
-            idempotency_id: self.idempotency_id, expected_state: self.expected_state,
+            contract: "kelson-workflow-operator-recovery-request-v1",
+            scope,
+            instance_id,
+            idempotency_id: self.idempotency_id,
+            expected_state: self.expected_state,
             expected_instance_version: self.expected_instance_version.get(),
-            expected_run_generation: self.expected_run_generation.get(), operation: &self.operation,
-            requester, reason_code: &self.reason_code, evidence_reference: &self.evidence_reference,
+            expected_run_generation: self.expected_run_generation.get(),
+            operation: &self.operation,
+            requester,
+            reason_code: &self.reason_code,
+            evidence_reference: &self.evidence_reference,
             expires_after_ms: self.expires_after_ms,
         };
-        let bytes = serde_json::to_vec(&identity).map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+        let bytes =
+            serde_json::to_vec(&identity).map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
         Ok(hex_sha256(&bytes))
     }
 }
@@ -414,7 +502,12 @@ pub struct WorkflowRecoveryDecisionRequest {
 }
 
 impl WorkflowRecoveryDecisionRequest {
-    pub fn digest(&self, action_id: WorkflowRecoveryActionId, principal: &PrincipalId, policy_version: &PolicyVersion) -> Result<String, WorkflowPortError> {
+    pub fn digest(
+        &self,
+        action_id: WorkflowRecoveryActionId,
+        principal: &PrincipalId,
+        policy_version: &PolicyVersion,
+    ) -> Result<String, WorkflowPortError> {
         #[derive(Serialize)]
         struct Identity<'a> {
             contract: &'static str,
@@ -428,11 +521,16 @@ impl WorkflowRecoveryDecisionRequest {
         }
         let identity = Identity {
             contract: "kelson-workflow-operator-recovery-decision-v1",
-            approval_id: self.approval_id.0, action_id: action_id.0, principal,
-            approved: self.approved, policy_version, reason_code: &self.reason_code,
+            approval_id: self.approval_id.0,
+            action_id: action_id.0,
+            principal,
+            approved: self.approved,
+            policy_version,
+            reason_code: &self.reason_code,
             evidence_reference: &self.evidence_reference,
         };
-        let bytes = serde_json::to_vec(&identity).map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
+        let bytes =
+            serde_json::to_vec(&identity).map_err(|e| WorkflowPortError::Adapter(e.to_string()))?;
         Ok(hex_sha256(&bytes))
     }
 }
@@ -472,28 +570,48 @@ pub struct WorkflowRecoveryDecisionCommand {
 
 pub trait WorkflowOperatorRecoveryStore: Send + Sync {
     fn get_by_idempotency<'a>(
-        &'a self, scope: &'a WorkflowScope, instance_id: WorkflowInstanceId, idempotency_id: Uuid,
+        &'a self,
+        scope: &'a WorkflowScope,
+        instance_id: WorkflowInstanceId,
+        idempotency_id: Uuid,
     ) -> WorkflowPortFuture<'a, Option<WorkflowRecoveryActionRecord>>;
 
     fn get_action<'a>(
-        &'a self, scope: &'a WorkflowScope, instance_id: WorkflowInstanceId, action_id: WorkflowRecoveryActionId,
+        &'a self,
+        scope: &'a WorkflowScope,
+        instance_id: WorkflowInstanceId,
+        action_id: WorkflowRecoveryActionId,
     ) -> WorkflowPortFuture<'a, Option<WorkflowRecoveryActionRecord>>;
 
     /// Rechecks expected workflow state/version/generation under the instance row lock and appends
     /// the request audit record in the same transaction. An idempotency collision is returned
     /// only when the immutable request digest is identical.
-    fn submit<'a>(&'a self, command: WorkflowRecoverySubmitCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord>;
+    fn submit<'a>(
+        &'a self,
+        command: WorkflowRecoverySubmitCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord>;
 
     /// Rechecks action expiry, pinned policy, requester/approver separation and unique principal
     /// vote under the instance -> action lock order; audit and status update are atomic.
-    fn decide<'a>(&'a self, command: WorkflowRecoveryDecisionCommand) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord>;
+    fn decide<'a>(
+        &'a self,
+        command: WorkflowRecoveryDecisionCommand,
+    ) -> WorkflowPortFuture<'a, WorkflowRecoveryActionRecord>;
 
     /// Bounded database-clock expiry; each candidate follows instance -> action lock order.
-    fn expire_due<'a>(&'a self, scope: &'a WorkflowScope, limit: usize) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryActionRecord>>;
+    fn expire_due<'a>(
+        &'a self,
+        scope: &'a WorkflowScope,
+        limit: usize,
+    ) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryActionRecord>>;
 
     fn list_audit<'a>(
-        &'a self, scope: &'a WorkflowScope, instance_id: WorkflowInstanceId,
-        action_id: WorkflowRecoveryActionId, after_sequence: u64, limit: usize,
+        &'a self,
+        scope: &'a WorkflowScope,
+        instance_id: WorkflowInstanceId,
+        action_id: WorkflowRecoveryActionId,
+        after_sequence: u64,
+        limit: usize,
     ) -> WorkflowPortFuture<'a, Vec<WorkflowRecoveryAuditRecord>>;
 }
 
@@ -521,7 +639,8 @@ pub trait WorkflowOperatorRecoveryAuthorizer: Send + Sync {
     /// Must consult the authoritative policy/identity system on every request and retry. When
     /// `persisted_policy_version` is present, it must authorize against that exact pinned version.
     fn authorize<'a>(
-        &'a self, request: WorkflowRecoveryAuthorizationRequest,
+        &'a self,
+        request: WorkflowRecoveryAuthorizationRequest,
     ) -> WorkflowPortFuture<'a, WorkflowRecoveryAuthorizationGrant>;
 }
 
@@ -554,37 +673,71 @@ impl WorkflowOperatorRecoveryService {
         repository: Arc<dyn WorkflowRepository>,
         store: Arc<dyn WorkflowOperatorRecoveryStore>,
         authorizer: Arc<dyn WorkflowOperatorRecoveryAuthorizer>,
-    ) -> Self { Self { repository, store, authorizer } }
+    ) -> Self {
+        Self {
+            repository,
+            store,
+            authorizer,
+        }
+    }
 
     pub async fn request(
-        &self, actor: &dyn AuthenticatedWorkflowActor, instance_id: WorkflowInstanceId,
+        &self,
+        actor: &dyn AuthenticatedWorkflowActor,
+        instance_id: WorkflowInstanceId,
         request: WorkflowRecoverySubmissionRequest,
     ) -> Result<WorkflowRecoveryActionRecord, WorkflowOperatorRecoveryError> {
         let scope = actor.workflow_scope().clone();
         let principal = actor.principal_id();
         request.validate(&scope, &principal)?;
-        if instance_id.0.is_nil() { return Err(WorkflowOperatorRecoveryError::ScopeMismatch); }
+        if instance_id.0.is_nil() {
+            return Err(WorkflowOperatorRecoveryError::ScopeMismatch);
+        }
         let request_digest = request.digest(&scope, instance_id, &principal)?;
 
-        if let Some(prior) = self.store.get_by_idempotency(&scope, instance_id, request.idempotency_id).await? {
+        if let Some(prior) = self
+            .store
+            .get_by_idempotency(&scope, instance_id, request.idempotency_id)
+            .await?
+        {
             if prior.request_digest != request_digest || prior.requested_by != principal {
                 return Err(WorkflowPortError::IdempotencyConflict.into());
             }
-            let grant = self.authorizer.authorize(WorkflowRecoveryAuthorizationRequest {
-                scope: scope.clone(), instance_id, action_id: Some(prior.action_id), operation: prior.operation.clone(),
-                requested_by: prior.requested_by, principal, persisted_policy_version: Some(prior.policy_version.clone()),
-                deciding_vote: None, reason_code: prior.reason_code.clone(),
-            }).await?;
-            if !grant.allowed { return Err(WorkflowOperatorRecoveryError::Unauthorized); }
-            if grant.policy_version != prior.policy_version { return Err(WorkflowOperatorRecoveryError::PolicyVersionMismatch); }
-            if grant.required_approvals != prior.required_approvals { return Err(WorkflowOperatorRecoveryError::InvalidQuorum); }
+            let grant = self
+                .authorizer
+                .authorize(WorkflowRecoveryAuthorizationRequest {
+                    scope: scope.clone(),
+                    instance_id,
+                    action_id: Some(prior.action_id),
+                    operation: prior.operation.clone(),
+                    requested_by: prior.requested_by,
+                    principal,
+                    persisted_policy_version: Some(prior.policy_version.clone()),
+                    deciding_vote: None,
+                    reason_code: prior.reason_code.clone(),
+                })
+                .await?;
+            if !grant.allowed {
+                return Err(WorkflowOperatorRecoveryError::Unauthorized);
+            }
+            if grant.policy_version != prior.policy_version {
+                return Err(WorkflowOperatorRecoveryError::PolicyVersionMismatch);
+            }
+            if grant.required_approvals != prior.required_approvals {
+                return Err(WorkflowOperatorRecoveryError::InvalidQuorum);
+            }
             prior.validate()?;
             return Ok(prior);
         }
 
-        let instance = self.repository.get(&scope, instance_id).await?
+        let instance = self
+            .repository
+            .get(&scope, instance_id)
+            .await?
             .ok_or(WorkflowPortError::NotFound)?;
-        if instance.scope != scope { return Err(WorkflowOperatorRecoveryError::ScopeMismatch); }
+        if instance.scope != scope {
+            return Err(WorkflowOperatorRecoveryError::ScopeMismatch);
+        }
         if instance.version != request.expected_instance_version
             || instance.run_generation != request.expected_run_generation
             || instance.state != request.expected_state
@@ -593,24 +746,44 @@ impl WorkflowOperatorRecoveryService {
             return Err(WorkflowOperatorRecoveryError::StaleWorkflow);
         }
 
-        let grant = self.authorizer.authorize(WorkflowRecoveryAuthorizationRequest {
-            scope: scope.clone(), instance_id, action_id: None, operation: request.operation.clone(),
-            requested_by: principal, principal, persisted_policy_version: None,
-            deciding_vote: None, reason_code: request.reason_code.clone(),
-        }).await?;
-        if !grant.allowed { return Err(WorkflowOperatorRecoveryError::Unauthorized); }
-        if !(MIN_OPERATOR_RECOVERY_APPROVALS..=MAX_OPERATOR_RECOVERY_APPROVALS).contains(&grant.required_approvals) {
+        let grant = self
+            .authorizer
+            .authorize(WorkflowRecoveryAuthorizationRequest {
+                scope: scope.clone(),
+                instance_id,
+                action_id: None,
+                operation: request.operation.clone(),
+                requested_by: principal,
+                principal,
+                persisted_policy_version: None,
+                deciding_vote: None,
+                reason_code: request.reason_code.clone(),
+            })
+            .await?;
+        if !grant.allowed {
+            return Err(WorkflowOperatorRecoveryError::Unauthorized);
+        }
+        if !(MIN_OPERATOR_RECOVERY_APPROVALS..=MAX_OPERATOR_RECOVERY_APPROVALS)
+            .contains(&grant.required_approvals)
+        {
             return Err(WorkflowOperatorRecoveryError::InvalidQuorum);
         }
         let command = WorkflowRecoverySubmitCommand {
-            action_id: WorkflowRecoveryActionId::new(), idempotency_id: request.idempotency_id,
-            scope, instance_id, expected_state: request.expected_state,
+            action_id: WorkflowRecoveryActionId::new(),
+            idempotency_id: request.idempotency_id,
+            scope,
+            instance_id,
+            expected_state: request.expected_state,
             expected_instance_version: request.expected_instance_version,
             expected_run_generation: request.expected_run_generation,
-            operation: request.operation, requested_by: principal,
-            reason_code: request.reason_code, evidence_reference: request.evidence_reference,
-            policy_version: grant.policy_version.clone(), required_approvals: grant.required_approvals,
-            expires_after_ms: request.expires_after_ms, request_digest: request_digest.clone(),
+            operation: request.operation,
+            requested_by: principal,
+            reason_code: request.reason_code,
+            evidence_reference: request.evidence_reference,
+            policy_version: grant.policy_version.clone(),
+            required_approvals: grant.required_approvals,
+            expires_after_ms: request.expires_after_ms,
+            request_digest: request_digest.clone(),
         };
         let record = self.store.submit(command).await?;
         record.validate()?;
@@ -627,34 +800,74 @@ impl WorkflowOperatorRecoveryService {
     }
 
     pub async fn decide(
-        &self, actor: &dyn AuthenticatedWorkflowActor, instance_id: WorkflowInstanceId,
-        action_id: WorkflowRecoveryActionId, request: WorkflowRecoveryDecisionRequest,
+        &self,
+        actor: &dyn AuthenticatedWorkflowActor,
+        instance_id: WorkflowInstanceId,
+        action_id: WorkflowRecoveryActionId,
+        request: WorkflowRecoveryDecisionRequest,
     ) -> Result<WorkflowRecoveryActionRecord, WorkflowOperatorRecoveryError> {
         let scope = actor.workflow_scope().clone();
         let principal = actor.principal_id();
-        scope.validate().map_err(|_| WorkflowOperatorRecoveryError::ScopeMismatch)?;
-        if principal.0.is_nil() || instance_id.0.is_nil() || action_id.0.is_nil() || request.approval_id.0.is_nil() {
+        scope
+            .validate()
+            .map_err(|_| WorkflowOperatorRecoveryError::ScopeMismatch)?;
+        if principal.0.is_nil()
+            || instance_id.0.is_nil()
+            || action_id.0.is_nil()
+            || request.approval_id.0.is_nil()
+        {
             return Err(WorkflowOperatorRecoveryError::ScopeMismatch);
         }
-        let action = self.store.get_action(&scope, instance_id, action_id).await?
+        let action = self
+            .store
+            .get_action(&scope, instance_id, action_id)
+            .await?
             .ok_or(WorkflowPortError::NotFound)?;
-        if action.scope != scope || action.instance_id != instance_id { return Err(WorkflowOperatorRecoveryError::ScopeMismatch); }
-        if action.requested_by == principal { return Err(WorkflowOperatorRecoveryError::SelfApproval); }
-        let grant = self.authorizer.authorize(WorkflowRecoveryAuthorizationRequest {
-            scope: scope.clone(), instance_id, action_id: Some(action_id), operation: action.operation.clone(),
-            requested_by: action.requested_by, principal, persisted_policy_version: Some(action.policy_version.clone()),
-            deciding_vote: Some(request.approved), reason_code: request.reason_code.clone(),
-        }).await?;
-        if !grant.allowed { return Err(WorkflowOperatorRecoveryError::Unauthorized); }
-        if grant.policy_version != action.policy_version { return Err(WorkflowOperatorRecoveryError::PolicyVersionMismatch); }
-        if grant.required_approvals != action.required_approvals { return Err(WorkflowOperatorRecoveryError::InvalidQuorum); }
+        if action.scope != scope || action.instance_id != instance_id {
+            return Err(WorkflowOperatorRecoveryError::ScopeMismatch);
+        }
+        if action.requested_by == principal {
+            return Err(WorkflowOperatorRecoveryError::SelfApproval);
+        }
+        let grant = self
+            .authorizer
+            .authorize(WorkflowRecoveryAuthorizationRequest {
+                scope: scope.clone(),
+                instance_id,
+                action_id: Some(action_id),
+                operation: action.operation.clone(),
+                requested_by: action.requested_by,
+                principal,
+                persisted_policy_version: Some(action.policy_version.clone()),
+                deciding_vote: Some(request.approved),
+                reason_code: request.reason_code.clone(),
+            })
+            .await?;
+        if !grant.allowed {
+            return Err(WorkflowOperatorRecoveryError::Unauthorized);
+        }
+        if grant.policy_version != action.policy_version {
+            return Err(WorkflowOperatorRecoveryError::PolicyVersionMismatch);
+        }
+        if grant.required_approvals != action.required_approvals {
+            return Err(WorkflowOperatorRecoveryError::InvalidQuorum);
+        }
         let decision_digest = request.digest(action_id, &principal, &action.policy_version)?;
-        let record = self.store.decide(WorkflowRecoveryDecisionCommand {
-            scope, instance_id, action_id, approval_id: request.approval_id,
-            principal, approved: request.approved, policy_version: grant.policy_version,
-            reason_code: request.reason_code, evidence_reference: request.evidence_reference,
-            decision_digest,
-        }).await?;
+        let record = self
+            .store
+            .decide(WorkflowRecoveryDecisionCommand {
+                scope,
+                instance_id,
+                action_id,
+                approval_id: request.approval_id,
+                principal,
+                approved: request.approved,
+                policy_version: grant.policy_version,
+                reason_code: request.reason_code,
+                evidence_reference: request.evidence_reference,
+                decision_digest,
+            })
+            .await?;
         record.validate()?;
         Ok(record)
     }
@@ -671,47 +884,99 @@ pub struct WorkflowOperatorRecoveryExpirySweeper {
 }
 
 impl WorkflowOperatorRecoveryExpirySweeper {
-    pub fn new(store: Arc<dyn WorkflowOperatorRecoveryStore>, max_batch_size: usize) -> Result<Self, WorkflowPortError> {
+    pub fn new(
+        store: Arc<dyn WorkflowOperatorRecoveryStore>,
+        max_batch_size: usize,
+    ) -> Result<Self, WorkflowPortError> {
         super::contracts::validate_page_size(max_batch_size)?;
-        Ok(Self { store, max_batch_size })
+        Ok(Self {
+            store,
+            max_batch_size,
+        })
     }
 
-    pub async fn sweep(&self, scope: &WorkflowScope, requested_limit: usize) -> Result<WorkflowRecoveryExpiryReport, WorkflowPortError> {
+    pub async fn sweep(
+        &self,
+        scope: &WorkflowScope,
+        requested_limit: usize,
+    ) -> Result<WorkflowRecoveryExpiryReport, WorkflowPortError> {
         super::contracts::validate_page_size(requested_limit)?;
         let limit = requested_limit.min(self.max_batch_size);
-        Ok(WorkflowRecoveryExpiryReport { expired_actions: self.store.expire_due(scope, limit).await? })
+        Ok(WorkflowRecoveryExpiryReport {
+            expired_actions: self.store.expire_due(scope, limit).await?,
+        })
     }
 }
 
-pub fn verify_recovery_audit_chain(records: &[WorkflowRecoveryAuditRecord]) -> Result<(), WorkflowPortError> {
+pub fn verify_recovery_audit_chain(
+    records: &[WorkflowRecoveryAuditRecord],
+) -> Result<(), WorkflowPortError> {
     let mut previous = OPERATOR_RECOVERY_ZERO_HASH.to_owned();
     let mut expected_sequence = 1u64;
-    let first_identity = records.first().map(|record| (record.scope.clone(), record.instance_id, record.action_id));
+    let first_identity = records
+        .first()
+        .map(|record| (record.scope.clone(), record.instance_id, record.action_id));
     for record in records {
-        if first_identity.as_ref().is_some_and(|(scope, instance_id, action_id)|
-            scope != &record.scope || *instance_id != record.instance_id || *action_id != record.action_id)
-            || record.sequence != expected_sequence || record.previous_hash != previous
-            || !is_sha256_hex(&record.entry_hash) || record.expected_hash()? != record.entry_hash {
-            return Err(WorkflowPortError::Adapter("operator recovery audit hash chain is invalid".into()));
+        if first_identity
+            .as_ref()
+            .is_some_and(|(scope, instance_id, action_id)| {
+                scope != &record.scope
+                    || *instance_id != record.instance_id
+                    || *action_id != record.action_id
+            })
+            || record.sequence != expected_sequence
+            || record.previous_hash != previous
+            || !is_sha256_hex(&record.entry_hash)
+            || record.expected_hash()? != record.entry_hash
+        {
+            return Err(WorkflowPortError::Adapter(
+                "operator recovery audit hash chain is invalid".into(),
+            ));
         }
         previous = record.entry_hash.clone();
-        expected_sequence = expected_sequence.checked_add(1)
-            .ok_or_else(|| WorkflowPortError::Adapter("operator recovery audit sequence overflow".into()))?;
+        expected_sequence = expected_sequence.checked_add(1).ok_or_else(|| {
+            WorkflowPortError::Adapter("operator recovery audit sequence overflow".into())
+        })?;
     }
     Ok(())
 }
 
 pub fn recovery_audit_hash(
-    scope: &WorkflowScope, instance_id: WorkflowInstanceId, previous_hash: &str,
-    action_id: WorkflowRecoveryActionId, sequence: u64, event_id: Uuid,
-    event_kind: &str, actor: Option<&PrincipalId>, reason_code: Option<&WorkflowRecoveryReasonCode>,
-    evidence_reference: Option<&RecoveryEvidenceReference>, payload: &serde_json::Value,
+    scope: &WorkflowScope,
+    instance_id: WorkflowInstanceId,
+    previous_hash: &str,
+    action_id: WorkflowRecoveryActionId,
+    sequence: u64,
+    event_id: Uuid,
+    event_kind: &str,
+    actor: Option<&PrincipalId>,
+    reason_code: Option<&WorkflowRecoveryReasonCode>,
+    evidence_reference: Option<&RecoveryEvidenceReference>,
+    payload: &serde_json::Value,
     occurred_at_epoch_ms: u64,
 ) -> Result<String, WorkflowPortError> {
-    if scope.validate().is_err() || instance_id.0.is_nil() || !is_sha256_hex(previous_hash)
-        || action_id.0.is_nil() || sequence == 0 || event_id.is_nil()
-        || !matches!(event_kind, "requested" | "approved" | "rejected" | "expired" | "stale" | "execution_claimed" | "execution_completed" | "execution_retryable" | "execution_indeterminate" | "execution_failed" | "operation_committed")
-        || occurred_at_epoch_ms == 0 {
+    if scope.validate().is_err()
+        || instance_id.0.is_nil()
+        || !is_sha256_hex(previous_hash)
+        || action_id.0.is_nil()
+        || sequence == 0
+        || event_id.is_nil()
+        || !matches!(
+            event_kind,
+            "requested"
+                | "approved"
+                | "rejected"
+                | "expired"
+                | "stale"
+                | "execution_claimed"
+                | "execution_completed"
+                | "execution_retryable"
+                | "execution_indeterminate"
+                | "execution_failed"
+                | "operation_committed"
+        )
+        || occurred_at_epoch_ms == 0
+    {
         return Err(WorkflowPortError::IllegalTransition);
     }
     #[derive(Serialize)]
@@ -731,21 +996,36 @@ pub fn recovery_audit_hash(
         occurred_at_epoch_ms: u64,
     }
     let input = AuditHashInput {
-        contract: "kelson-workflow-recovery-audit-v1", scope, instance_id, previous_hash,
-        action_id: action_id.0, sequence, event_id, event_kind, actor,
-        reason_code, evidence_reference, payload: canonicalize_json(payload.clone()), occurred_at_epoch_ms,
+        contract: "kelson-workflow-recovery-audit-v1",
+        scope,
+        instance_id,
+        previous_hash,
+        action_id: action_id.0,
+        sequence,
+        event_id,
+        event_kind,
+        actor,
+        reason_code,
+        evidence_reference,
+        payload: canonicalize_json(payload.clone()),
+        occurred_at_epoch_ms,
     };
-    let bytes = serde_json::to_vec(&input).map_err(|error| WorkflowPortError::Adapter(error.to_string()))?;
+    let bytes = serde_json::to_vec(&input)
+        .map_err(|error| WorkflowPortError::Adapter(error.to_string()))?;
     Ok(hex_sha256(&bytes))
 }
 
 fn canonicalize_json(value: serde_json::Value) -> serde_json::Value {
     match value {
-        serde_json::Value::Array(items) => serde_json::Value::Array(items.into_iter().map(canonicalize_json).collect()),
+        serde_json::Value::Array(items) => {
+            serde_json::Value::Array(items.into_iter().map(canonicalize_json).collect())
+        }
         serde_json::Value::Object(items) => {
             let sorted: std::collections::BTreeMap<_, _> = items.into_iter().collect();
             let mut result = serde_json::Map::new();
-            for (key, value) in sorted { result.insert(key, canonicalize_json(value)); }
+            for (key, value) in sorted {
+                result.insert(key, canonicalize_json(value));
+            }
             serde_json::Value::Object(result)
         }
         value => value,
@@ -755,12 +1035,18 @@ fn canonicalize_json(value: serde_json::Value) -> serde_json::Value {
 fn hex_sha256(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     let mut result = String::with_capacity(64);
-    for byte in digest { use std::fmt::Write; let _ = write!(&mut result, "{byte:02x}"); }
+    for byte in digest {
+        use std::fmt::Write;
+        let _ = write!(&mut result, "{byte:02x}");
+    }
     result
 }
 
 fn is_sha256_hex(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 #[cfg(test)]
@@ -780,10 +1066,16 @@ mod tests {
     fn break_glass_security_containment_has_five_minute_ttl_ceiling() {
         let emergency = WorkflowRecoveryReasonCode::SecurityIncidentContainment;
         assert!(emergency.is_break_glass());
-        assert!(emergency.validate_ttl(MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS).is_ok());
-        assert!(emergency.validate_ttl(MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS + 1).is_err());
+        assert!(emergency
+            .validate_ttl(MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS)
+            .is_ok());
+        assert!(emergency
+            .validate_ttl(MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS + 1)
+            .is_err());
         assert!(!WorkflowRecoveryReasonCode::DataIntegrityRepair.is_break_glass());
-        assert!(WorkflowRecoveryReasonCode::DataIntegrityRepair.validate_ttl(MAX_OPERATOR_RECOVERY_TTL_MS).is_ok());
+        assert!(WorkflowRecoveryReasonCode::DataIntegrityRepair
+            .validate_ttl(MAX_OPERATOR_RECOVERY_TTL_MS)
+            .is_ok());
     }
 
     #[test]
@@ -796,7 +1088,8 @@ mod tests {
     #[test]
     fn action_kind_source_state_is_narrow_and_fail_closed() {
         let operation = WorkflowRecoveryOperation::ReleaseQuarantine {
-            target_attempt_id: AttemptId(Uuid::from_u128(1)), effect_id: EffectId(Uuid::from_u128(2)),
+            target_attempt_id: AttemptId(Uuid::from_u128(1)),
+            effect_id: EffectId(Uuid::from_u128(2)),
             request_digest: EffectRequestDigest::parse("a".repeat(64)).unwrap(),
             resolution: QuarantineResolution::ConfirmedSucceeded,
         };
@@ -808,14 +1101,17 @@ mod tests {
     #[test]
     fn definition_migration_must_be_forward_and_same_scope_and_workflow() {
         let from = DefinitionReference {
-            scope: WorkflowScope::Platform, workflow_id: super::super::contracts::WorkflowId::parse("orders").unwrap(),
+            scope: WorkflowScope::Platform,
+            workflow_id: super::super::contracts::WorkflowId::parse("orders").unwrap(),
             version: super::super::contracts::DefinitionVersion::new(2).unwrap(),
             digest: super::super::contracts::DefinitionDigest::parse("a".repeat(64)).unwrap(),
         };
         let mut to = from.clone();
         to.version = super::super::contracts::DefinitionVersion::new(3).unwrap();
         let operation = WorkflowRecoveryOperation::MigrateDefinition {
-            from: from.clone(), to, migration_handler: HandlerKey::parse("migrate.v2.v3").unwrap(),
+            from: from.clone(),
+            to,
+            migration_handler: HandlerKey::parse("migrate.v2.v3").unwrap(),
             mapping_digest: EffectRequestDigest::parse("b".repeat(64)).unwrap(),
             dry_run_digest: EffectRequestDigest::parse("c".repeat(64)).unwrap(),
         };
@@ -850,13 +1146,35 @@ mod tests {
         let left = serde_json::json!({"outer": {"b": 2, "a": 1}, "items": [3, 4]});
         let right = serde_json::json!({"items": [3, 4], "outer": {"a": 1, "b": 2}});
         let left_hash = recovery_audit_hash(
-            &scope, instance_id, OPERATOR_RECOVERY_ZERO_HASH, action_id, 1, event_id,
-            "requested", None, None, None, &left, 1_700_000_000_000,
-        ).unwrap();
+            &scope,
+            instance_id,
+            OPERATOR_RECOVERY_ZERO_HASH,
+            action_id,
+            1,
+            event_id,
+            "requested",
+            None,
+            None,
+            None,
+            &left,
+            1_700_000_000_000,
+        )
+        .unwrap();
         let right_hash = recovery_audit_hash(
-            &scope, instance_id, OPERATOR_RECOVERY_ZERO_HASH, action_id, 1, event_id,
-            "requested", None, None, None, &right, 1_700_000_000_000,
-        ).unwrap();
+            &scope,
+            instance_id,
+            OPERATOR_RECOVERY_ZERO_HASH,
+            action_id,
+            1,
+            event_id,
+            "requested",
+            None,
+            None,
+            None,
+            &right,
+            1_700_000_000_000,
+        )
+        .unwrap();
         assert_eq!(left_hash, right_hash);
     }
 
@@ -866,15 +1184,33 @@ mod tests {
         let event_id = Uuid::from_u128(10);
         let payload = serde_json::json!({"approved": true, "count": 2});
         let entry_hash = recovery_audit_hash(
-            &WorkflowScope::Platform, WorkflowInstanceId(Uuid::from_u128(8)),
-            OPERATOR_RECOVERY_ZERO_HASH, action, 1, event_id, "requested", None, None, None,
-            &payload, 1_700_000_000_000,
-        ).unwrap();
+            &WorkflowScope::Platform,
+            WorkflowInstanceId(Uuid::from_u128(8)),
+            OPERATOR_RECOVERY_ZERO_HASH,
+            action,
+            1,
+            event_id,
+            "requested",
+            None,
+            None,
+            None,
+            &payload,
+            1_700_000_000_000,
+        )
+        .unwrap();
         let record = WorkflowRecoveryAuditRecord {
-            scope: WorkflowScope::Platform, instance_id: WorkflowInstanceId(Uuid::from_u128(8)),
-            action_id: action, sequence: 1, event_id, event_kind: "requested".into(), actor: None,
-            reason_code: None, evidence_reference: None, payload: payload.clone(),
-            occurred_at_epoch_ms: 1_700_000_000_000, previous_hash: OPERATOR_RECOVERY_ZERO_HASH.into(),
+            scope: WorkflowScope::Platform,
+            instance_id: WorkflowInstanceId(Uuid::from_u128(8)),
+            action_id: action,
+            sequence: 1,
+            event_id,
+            event_kind: "requested".into(),
+            actor: None,
+            reason_code: None,
+            evidence_reference: None,
+            payload: payload.clone(),
+            occurred_at_epoch_ms: 1_700_000_000_000,
+            previous_hash: OPERATOR_RECOVERY_ZERO_HASH.into(),
             entry_hash,
         };
         assert!(verify_recovery_audit_chain(&[record.clone()]).is_ok());
@@ -887,7 +1223,8 @@ mod tests {
         assert!(verify_recovery_audit_chain(&[transplanted]).is_err());
 
         let mut cross_scope = record.clone();
-        cross_scope.scope = WorkflowScope::Tenant(super::super::contracts::TenantId(Uuid::from_u128(77)));
+        cross_scope.scope =
+            WorkflowScope::Tenant(super::super::contracts::TenantId(Uuid::from_u128(77)));
         assert!(verify_recovery_audit_chain(&[cross_scope]).is_err());
     }
 }

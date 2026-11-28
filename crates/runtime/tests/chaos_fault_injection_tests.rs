@@ -18,7 +18,10 @@ impl StarvationTestPool {
         }
     }
 
-    async fn acquire_with_timeout(&self, timeout: Duration) -> Result<tokio::sync::OwnedSemaphorePermit, AppError> {
+    async fn acquire_with_timeout(
+        &self,
+        timeout: Duration,
+    ) -> Result<tokio::sync::OwnedSemaphorePermit, AppError> {
         let sem = Arc::clone(&self.semaphore);
         match tokio::time::timeout(timeout, sem.acquire_owned()).await {
             Ok(Ok(permit)) => Ok(permit),
@@ -39,10 +42,16 @@ async fn test_chaos_connection_pool_starvation_fault_001() {
 
     // 2. Saturate the pool with 2 long-running tasks
     let p1 = Arc::clone(&pool);
-    let permit1 = p1.acquire_with_timeout(Duration::from_millis(50)).await.unwrap();
+    let permit1 = p1
+        .acquire_with_timeout(Duration::from_millis(50))
+        .await
+        .unwrap();
 
     let p2 = Arc::clone(&pool);
-    let permit2 = p2.acquire_with_timeout(Duration::from_millis(50)).await.unwrap();
+    let permit2 = p2
+        .acquire_with_timeout(Duration::from_millis(50))
+        .await
+        .unwrap();
 
     // 3. 3rd task attempts to acquire under saturation with short timeout -> fails deterministically
     let p3 = Arc::clone(&pool);
@@ -110,13 +119,19 @@ async fn test_chaos_partition_fencing_token_split_brain_fault_002() {
 
     // Node A holds lease with token 10
     let node_a_token = 10;
-    storage.write(node_a_token, "write_from_node_a").await.unwrap();
+    storage
+        .write(node_a_token, "write_from_node_a")
+        .await
+        .unwrap();
 
     // Partition happens: Node A stalls, coordinator assumes Node A dead and elects Node B with generation 11
     let node_b_token = storage.bump_generation();
     assert_eq!(node_b_token, 11);
 
-    storage.write(node_b_token, "write_from_node_b").await.unwrap();
+    storage
+        .write(node_b_token, "write_from_node_b")
+        .await
+        .unwrap();
 
     // Node A wakes up from partition lag and attempts to write with stale token 10 -> rejected!
     let err = storage

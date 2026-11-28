@@ -94,7 +94,11 @@ fn resolve_spec(
     let mut package = spec
         .get("package")
         .and_then(|p| p.as_str())
-        .or_else(|| inherited.and_then(|i| i.get("package")).and_then(|p| p.as_str()))
+        .or_else(|| {
+            inherited
+                .and_then(|i| i.get("package"))
+                .and_then(|p| p.as_str())
+        })
         .unwrap_or(key)
         .to_string();
     // The path decides when there is one to read, because that manifest is the
@@ -103,7 +107,10 @@ fn resolve_spec(
         if let Some(at) = package_at(&member_dir.join(rel).join("Cargo.toml")) {
             package = at;
         }
-    } else if let Some(rel) = inherited.and_then(|i| i.get("path")).and_then(|p| p.as_str()) {
+    } else if let Some(rel) = inherited
+        .and_then(|i| i.get("path"))
+        .and_then(|p| p.as_str())
+    {
         if let Some(at) = package_at(&root.join(rel).join("Cargo.toml")) {
             package = at;
         }
@@ -214,8 +221,7 @@ pub fn manifest_violations(
              forbids one crate depending on the same package under different names, and it \
              fails at manifest resolution — the whole workspace stops building. Depend on it \
              ONCE with the union of the features the source uses (ADR 0051).",
-            keys
-                .iter()
+            keys.iter()
                 .map(|k| format!("`{k}`"))
                 .collect::<Vec<_>>()
                 .join(", ")
@@ -298,7 +304,8 @@ keel-foundation = { version = "0.1.0", path = "platform/keel-core" }
     /// Build the fixture tree: the root manifest, the `adapters` package the
     /// aliases point at, and a member whose manifest is the caller's text.
     fn fixture(tag: &str, member_manifest: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-dep-aliases-{tag}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("keel-dep-aliases-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for sub in ["crates/adapters", "platform/keel-core", "tooling/console"] {
             std::fs::create_dir_all(dir.join(sub)).unwrap();
@@ -326,9 +333,17 @@ keel-foundation = { version = "0.1.0", path = "platform/keel-core" }
             .and_then(|w| w.get("dependencies"))
             .and_then(|d| d.as_table());
         let member_dir = dir.join("tooling/console");
-        let manifest =
-            std::fs::read_to_string(member_dir.join("Cargo.toml")).unwrap().parse::<toml::Value>().unwrap();
-        manifest_violations("tooling/console", &manifest, &member_dir, dir, workspace_deps)
+        let manifest = std::fs::read_to_string(member_dir.join("Cargo.toml"))
+            .unwrap()
+            .parse::<toml::Value>()
+            .unwrap();
+        manifest_violations(
+            "tooling/console",
+            &manifest,
+            &member_dir,
+            dir,
+            workspace_deps,
+        )
     }
 
     /// The exact shape that broke the build: keel-console declared `keel-postgres`
@@ -498,7 +513,11 @@ keel-cache-redis = { workspace = true }
         );
         let violations = check_fixture(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
-        assert!(violations[0].contains("keel-cache-redis"), "{:?}", violations);
+        assert!(
+            violations[0].contains("keel-cache-redis"),
+            "{:?}",
+            violations
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -541,9 +560,7 @@ keel-cache-redis = { workspace = true }
             .expect("[workspace.dependencies]");
         let aliases: Vec<&str> = deps
             .iter()
-            .filter(|(_, spec)| {
-                spec.get("package").and_then(|p| p.as_str()) == Some("adapters")
-            })
+            .filter(|(_, spec)| spec.get("package").and_then(|p| p.as_str()) == Some("adapters"))
             .map(|(key, _)| key.as_str())
             .collect();
         assert!(

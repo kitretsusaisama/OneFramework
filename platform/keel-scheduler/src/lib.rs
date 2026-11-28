@@ -9,17 +9,17 @@
 pub mod cron;
 pub mod durable;
 
+pub use cron::{daily, daily_at, every_minutes, hourly, monthly, weekly, CronExpr};
 pub use durable::{
     materialize_due, occurrence_identity, DurableScheduleStore, MisfirePolicy, ScheduleFuture,
     ScheduleOccurrenceClaim, ScheduleRegistration, ScheduleStoreError,
 };
-pub use cron::{daily, daily_at, every_minutes, hourly, monthly, weekly, CronExpr};
 pub use keel_foundation::timezone_offset_secs;
 
 use keel_foundation::{AppError, TenantId};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
-use serde::{Deserialize, Serialize};
 use time::{Date, Duration, OffsetDateTime, Time, Weekday};
 
 /// Declarative schedule. All times UTC.
@@ -155,11 +155,17 @@ impl ScheduleItem {
     /// `0 0 31 2 *` refuses `register` instead of silently never running).
     pub fn validate(&self) -> Result<(), AppError> {
         self.spec.validate()?;
-        self.misfire_policy.validate().map_err(|error| AppError::validation(error.message))?;
-        if self.name.trim().is_empty() || self.name.len() > 255
-            || self.operation.trim().is_empty() || self.operation.len() > 255
+        self.misfire_policy
+            .validate()
+            .map_err(|error| AppError::validation(error.message))?;
+        if self.name.trim().is_empty()
+            || self.name.len() > 255
+            || self.operation.trim().is_empty()
+            || self.operation.len() > 255
         {
-            return Err(AppError::validation("schedule name and operation must be non-empty and at most 255 bytes"));
+            return Err(AppError::validation(
+                "schedule name and operation must be non-empty and at most 255 bytes",
+            ));
         }
         let offset_secs = self.offset_secs()?;
         if let Some(expr) = &self.cron {
@@ -287,13 +293,20 @@ pub struct ScheduleLockLease {
 
 impl ScheduleLockLease {
     pub fn from_parts(key: String, token: String) -> Result<Self, AppError> {
-        if key.trim().is_empty() || token.trim().is_empty() || key.len() > 512 || token.len() > 256 {
-            return Err(AppError::validation("invalid scheduler lock lease identity"));
+        if key.trim().is_empty() || token.trim().is_empty() || key.len() > 512 || token.len() > 256
+        {
+            return Err(AppError::validation(
+                "invalid scheduler lock lease identity",
+            ));
         }
         Ok(Self { key, token })
     }
-    pub fn key(&self) -> &str { &self.key }
-    pub fn token(&self) -> &str { &self.token }
+    pub fn key(&self) -> &str {
+        &self.key
+    }
+    pub fn token(&self) -> &str {
+        &self.token
+    }
 }
 
 impl std::fmt::Debug for ScheduleLockLease {
@@ -319,26 +332,40 @@ pub struct MemoryScheduleLock {
 }
 
 impl MemoryScheduleLock {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 }
 
 impl ScheduleLock for MemoryScheduleLock {
     fn try_acquire(&self, key: &str, ttl_secs: u64) -> Option<ScheduleLockLease> {
-        if key.trim().is_empty() || key.len() > 512 || ttl_secs == 0 { return None; }
+        if key.trim().is_empty() || key.len() > 512 || ttl_secs == 0 {
+            return None;
+        }
         let ttl = ttl_secs;
         let now = std::time::Instant::now();
         let mut held = self.held.lock().ok()?;
-        held.retain(|_, (_, acquired, entry_ttl)| now.duration_since(*acquired).as_secs() < *entry_ttl);
-        if held.contains_key(key) { return None; }
+        held.retain(|_, (_, acquired, entry_ttl)| {
+            now.duration_since(*acquired).as_secs() < *entry_ttl
+        });
+        if held.contains_key(key) {
+            return None;
+        }
         let token = uuid::Uuid::new_v4().to_string();
         held.insert(key.to_string(), (token.clone(), now, ttl));
         ScheduleLockLease::from_parts(key.to_string(), token).ok()
     }
 
     fn release(&self, lease: &ScheduleLockLease) -> bool {
-        let Ok(mut held) = self.held.lock() else { return false; };
-        let matches = held.get(&lease.key).is_some_and(|(token, _, _)| token == &lease.token);
-        if matches { held.remove(&lease.key); }
+        let Ok(mut held) = self.held.lock() else {
+            return false;
+        };
+        let matches = held
+            .get(&lease.key)
+            .is_some_and(|(token, _, _)| token == &lease.token);
+        if matches {
+            held.remove(&lease.key);
+        }
         matches
     }
 }
@@ -369,18 +396,25 @@ impl ScheduleRegistry {
     /// This can be called after the registry has been shared through `Arc`.
     pub fn register(&self, item: ScheduleItem) -> Result<(), AppError> {
         item.validate()?;
-        let mut state = self.state.write().unwrap_or_else(|poisoned| poisoned.into_inner());
-        if state.items.iter().any(|existing| {
-            existing.name == item.name && existing.tenant == item.tenant
-        }) {
+        let mut state = self
+            .state
+            .write()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if state
+            .items
+            .iter()
+            .any(|existing| existing.name == item.name && existing.tenant == item.tenant)
+        {
             return Err(AppError::validation(format!(
                 "schedule registered twice: {}",
                 item.name
             )));
         }
-        if let Some(clash) = state.items.iter().find(|existing| {
-            scoped_name(existing) == scoped_name(&item)
-        }) {
+        if let Some(clash) = state
+            .items
+            .iter()
+            .find(|existing| scoped_name(existing) == scoped_name(&item))
+        {
             return Err(AppError::validation(format!(
                 "schedule name `{}` collides with `{}` on runtime key `{}`",
                 item.name,
@@ -397,19 +431,29 @@ impl ScheduleRegistry {
     /// this method never mutates historical durable occurrence rows.
     pub fn replace(&self, item: ScheduleItem) -> Result<(), AppError> {
         item.validate()?;
-        let mut state = self.state.write().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut state = self
+            .state
+            .write()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let key = scoped_name(&item);
-        let Some(index) = state.items.iter().position(|existing| scoped_name(existing) == key) else {
+        let Some(index) = state
+            .items
+            .iter()
+            .position(|existing| scoped_name(existing) == key)
+        else {
             return Err(AppError::validation(format!(
                 "cannot replace unregistered schedule: {}",
                 item.name
             )));
         };
-        if state.items.iter().enumerate().any(|(other_index, existing)| {
-            other_index != index
-                && existing.name == item.name
-                && existing.tenant == item.tenant
-        }) {
+        if state
+            .items
+            .iter()
+            .enumerate()
+            .any(|(other_index, existing)| {
+                other_index != index && existing.name == item.name && existing.tenant == item.tenant
+            })
+        {
             return Err(AppError::validation(format!(
                 "schedule registered twice: {}",
                 item.name
@@ -423,7 +467,10 @@ impl ScheduleRegistry {
     /// catalog with duplicate names must use `register_hooks_scoped` so one
     /// tenant cannot accidentally inherit another tenant's callbacks.
     pub fn register_hooks(&self, name: &str, hooks: ScheduleHooks) -> Result<(), AppError> {
-        let mut state = self.state.write().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut state = self
+            .state
+            .write()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mut matching = state.items.iter().filter(|item| item.name == name);
         let Some(item) = matching.next() else {
             return Err(AppError::validation(format!(
@@ -451,8 +498,15 @@ impl ScheduleRegistry {
         name: &str,
         hooks: ScheduleHooks,
     ) -> Result<(), AppError> {
-        let mut state = self.state.write().unwrap_or_else(|poisoned| poisoned.into_inner());
-        let Some(item) = state.items.iter().find(|item| item.name == name && item.tenant == tenant) else {
+        let mut state = self
+            .state
+            .write()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let Some(item) = state
+            .items
+            .iter()
+            .find(|item| item.name == name && item.tenant == tenant)
+        else {
             return Err(AppError::validation(format!(
                 "hooks for unregistered schedule in requested scope: {name}"
             )));
@@ -468,7 +522,10 @@ impl ScheduleRegistry {
     }
 
     pub fn hooks_for(&self, name: &str) -> Option<ScheduleHooks> {
-        let state = self.state.read().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = self
+            .state
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mut matching = state.items.iter().filter(|item| item.name == name);
         let item = matching.next()?;
         if matching.next().is_some() {
@@ -478,19 +535,28 @@ impl ScheduleRegistry {
     }
 
     pub fn hooks_for_item(&self, item: &ScheduleItem) -> Option<ScheduleHooks> {
-        let state = self.state.read().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = self
+            .state
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         state.hooks.get(&scoped_name(item)).cloned()
     }
 
     pub fn names(&self) -> Vec<String> {
-        let state = self.state.read().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = self
+            .state
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         state.items.iter().map(|item| item.name.clone()).collect()
     }
 
     /// Snapshot the current definitions. Callers never retain a reference into
     /// the lock, so module registration can safely proceed concurrently.
     pub fn items(&self) -> Vec<ScheduleItem> {
-        let state = self.state.read().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = self
+            .state
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         state.items.clone()
     }
 
@@ -522,7 +588,10 @@ impl ScheduleRegistry {
     where
         F: Fn(&ScheduleItem) -> bool,
     {
-        let state = self.state.read().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = self
+            .state
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mut out = Vec::new();
         for item in &state.items {
             if !item.enabled || !keep(item) {
@@ -543,8 +612,13 @@ impl ScheduleRegistry {
 
     /// Every schedule registered for one tenant (ops views).
     pub fn items_for(&self, tenant: TenantId) -> Vec<ScheduleItem> {
-        let state = self.state.read().unwrap_or_else(|poisoned| poisoned.into_inner());
-        state.items.iter()
+        let state = self
+            .state
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        state
+            .items
+            .iter()
             .filter(|item| item.tenant == Some(tenant))
             .cloned()
             .collect()
@@ -674,7 +748,9 @@ impl SchedulerRunner {
                     Some(lease) => Some(lease),
                     None => continue,
                 }
-            } else { None };
+            } else {
+                None
+            };
             let mut overlap_lease = None;
             if item.without_overlapping {
                 let ttl = item
@@ -685,8 +761,11 @@ impl SchedulerRunner {
                 if overlap_lease.is_none() {
                     if let Some(lease) = &one_lease {
                         if !self.lock.release(lease) {
-                            recorded.push(FailureEntry { name: scoped_name(&item), at: now,
-                                error: "scheduler one-server lease was lost before release".into() });
+                            recorded.push(FailureEntry {
+                                name: scoped_name(&item),
+                                at: now,
+                                error: "scheduler one-server lease was lost before release".into(),
+                            });
                         }
                     }
                     continue; // previous run still inside its max-runtime window
@@ -746,15 +825,21 @@ impl SchedulerRunner {
                 // exact lease so a later owner cannot be released by key.
                 if let Some(lease) = &overlap_lease {
                     if !self.lock.release(lease) {
-                        recorded.push(FailureEntry { name: scoped_name(&item), at: now,
-                            error: "scheduler overlap lease was lost before release".into() });
+                        recorded.push(FailureEntry {
+                            name: scoped_name(&item),
+                            at: now,
+                            error: "scheduler overlap lease was lost before release".into(),
+                        });
                     }
                 }
             }
             if let Some(lease) = &one_lease {
                 if !self.lock.release(lease) {
-                    recorded.push(FailureEntry { name: scoped_name(&item), at: now,
-                        error: "scheduler one-server lease was lost before release".into() });
+                    recorded.push(FailureEntry {
+                        name: scoped_name(&item),
+                        at: now,
+                        error: "scheduler one-server lease was lost before release".into(),
+                    });
                 }
             }
         }
@@ -1122,7 +1207,9 @@ mod tests {
             ..Default::default()
         };
         assert!(registry.register_hooks("close-day", hooks.clone()).is_err());
-        registry.register_hooks_scoped(Some(tenant_a), "close-day", hooks).unwrap();
+        registry
+            .register_hooks_scoped(Some(tenant_a), "close-day", hooks)
+            .unwrap();
         assert!(registry.hooks_for_item(&item_a).is_some());
         assert!(registry.hooks_for_item(&item_b).is_none());
         assert!(registry.hooks_for("close-day").is_none());
@@ -1203,13 +1290,15 @@ mod tests {
             payload: serde_json::json!({}),
             enabled: true,
             ..Default::default()
-        }).unwrap();
+        })
+        .unwrap();
         let runner = SchedulerRunner::new(Arc::new(reg));
         let now = datetime!(2026-08-19 10:00:00 UTC);
 
         let failed = run_ready(runner.tick_async(now, |_| async {
             Err(AppError::internal("outbox unavailable"))
-        })).unwrap();
+        }))
+        .unwrap();
         assert!(failed.is_empty());
         assert!(runner.state().is_empty());
         assert_eq!(runner.failures().len(), 1);
@@ -1382,12 +1471,23 @@ mod tests {
         fn try_acquire(&self, key: &str, _ttl_secs: u64) -> Option<ScheduleLockLease> {
             self.log.lock().unwrap().push(format!("acquire:{key}"));
             if self.answers.lock().unwrap().pop_front().unwrap_or(true) {
-                Some(ScheduleLockLease::from_parts(key.to_string(), uuid::Uuid::new_v4().to_string()).unwrap())
-            } else { None }
+                Some(
+                    ScheduleLockLease::from_parts(
+                        key.to_string(),
+                        uuid::Uuid::new_v4().to_string(),
+                    )
+                    .unwrap(),
+                )
+            } else {
+                None
+            }
         }
 
         fn release(&self, lease: &ScheduleLockLease) -> bool {
-            self.log.lock().unwrap().push(format!("release:{}", lease.key()));
+            self.log
+                .lock()
+                .unwrap()
+                .push(format!("release:{}", lease.key()));
             true
         }
     }

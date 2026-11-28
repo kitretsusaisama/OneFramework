@@ -19,10 +19,23 @@ pub enum SchemaCompatibility {
 /// Granular change detected between two schema versions.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SchemaChange {
-    FieldAdded { name: String, nullable: bool },
-    FieldRemoved { name: String },
-    FieldTypeChanged { name: String, old_type: String, new_type: String },
-    NullabilityChanged { name: String, was_nullable: bool, now_nullable: bool },
+    FieldAdded {
+        name: String,
+        nullable: bool,
+    },
+    FieldRemoved {
+        name: String,
+    },
+    FieldTypeChanged {
+        name: String,
+        old_type: String,
+        new_type: String,
+    },
+    NullabilityChanged {
+        name: String,
+        was_nullable: bool,
+        now_nullable: bool,
+    },
 }
 
 /// Engine evaluating schema compatibility rules across versions.

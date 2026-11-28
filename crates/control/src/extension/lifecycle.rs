@@ -29,7 +29,10 @@ impl ExtensionLifecycleManager {
     }
 
     pub fn get_state(&self, id: &ExtensionId) -> ExtensionLifecycleState {
-        self.states.get(id).copied().unwrap_or(ExtensionLifecycleState::Draft)
+        self.states
+            .get(id)
+            .copied()
+            .unwrap_or(ExtensionLifecycleState::Draft)
     }
 
     /// Transition an extension to a target lifecycle state following strict transition rules.
@@ -47,10 +50,18 @@ impl ExtensionLifecycleManager {
             (ExtensionLifecycleState::Installed, ExtensionLifecycleState::Activated) => true,
             (ExtensionLifecycleState::Activated, ExtensionLifecycleState::Suspended) => true,
             (ExtensionLifecycleState::Suspended, ExtensionLifecycleState::Activated) => true,
-            (ExtensionLifecycleState::Activated | ExtensionLifecycleState::Suspended | ExtensionLifecycleState::Installed, ExtensionLifecycleState::Quarantined) => true,
+            (
+                ExtensionLifecycleState::Activated
+                | ExtensionLifecycleState::Suspended
+                | ExtensionLifecycleState::Installed,
+                ExtensionLifecycleState::Quarantined,
+            ) => true,
             (ExtensionLifecycleState::Quarantined, ExtensionLifecycleState::Revoked) => true,
             (ExtensionLifecycleState::Quarantined, ExtensionLifecycleState::Suspended) => true, // unquarantine after review
-            (ExtensionLifecycleState::Activated | ExtensionLifecycleState::Suspended, ExtensionLifecycleState::Retired) => true,
+            (
+                ExtensionLifecycleState::Activated | ExtensionLifecycleState::Suspended,
+                ExtensionLifecycleState::Retired,
+            ) => true,
             (ExtensionLifecycleState::Revoked, ExtensionLifecycleState::Retired) => true,
             _ => false,
         };

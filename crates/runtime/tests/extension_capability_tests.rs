@@ -1,8 +1,6 @@
 //! Tests for HostCallMediator, Capability Boundary & Milestone 1 Vertical Slice (P18.6).
 
-use kernel::extension::{
-    ExtensionCapability, ExtensionId, ExtensionPermission, PermissionScope,
-};
+use kernel::extension::{ExtensionCapability, ExtensionId, ExtensionPermission, PermissionScope};
 use kernel::identity::TenantId;
 use runtime::wasm::host_call::HostCallMediator;
 
@@ -34,7 +32,11 @@ fn test_milestone_1_vertical_slice_grant_execute_revoke_fail_closed() {
 
     // 3. Execution in tenant_alpha context -> SUCCEEDS
     assert!(mediator
-        .authorize_call(&ext_id, Some(&tenant_alpha), &ExtensionCapability::DatabaseRead)
+        .authorize_call(
+            &ext_id,
+            Some(&tenant_alpha),
+            &ExtensionCapability::DatabaseRead
+        )
         .is_ok());
 
     // 4. Execution in tenant_beta context -> FAILS (Tenant isolation maintained!)

@@ -18,7 +18,9 @@ impl OperationId {
         let valid = parts.clone().count() >= 2
             && parts.all(|segment| {
                 !segment.is_empty()
-                    && segment.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+                    && segment.chars().all(|c| {
+                        c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-'
+                    })
             });
         if valid {
             Ok(Self(raw))
@@ -39,18 +41,26 @@ impl OperationId {
         self.0.split('.').next().unwrap_or_default()
     }
 
-    pub fn as_str(&self) -> &str { &self.0 }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 
-    pub fn into_string(self) -> String { self.0 }
+    pub fn into_string(self) -> String {
+        self.0
+    }
 }
 
 impl fmt::Display for OperationId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.0) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
 }
 
 impl FromStr for OperationId {
     type Err = AppError;
-    fn from_str(s: &str) -> Result<Self, Self::Err> { Self::parse(s) }
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
+    }
 }
 
 #[cfg(test)]
@@ -59,10 +69,16 @@ mod tests {
 
     #[test]
     fn validates_namespaced_operation_ids() {
-        assert_eq!(OperationId::parse("appointment.book").unwrap().module(), "appointment");
+        assert_eq!(
+            OperationId::parse("appointment.book").unwrap().module(),
+            "appointment"
+        );
         assert!(OperationId::parse("no-dot").is_err());
         assert!(OperationId::parse("Upper.case").is_err());
         assert!(OperationId::parse("a..b").is_err());
-        assert_eq!(OperationId::from_static("inventory.adjust-stock").as_str(), "inventory.adjust-stock");
+        assert_eq!(
+            OperationId::from_static("inventory.adjust-stock").as_str(),
+            "inventory.adjust-stock"
+        );
     }
 }

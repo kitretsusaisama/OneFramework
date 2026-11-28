@@ -136,8 +136,7 @@ impl OperationSemantics {
                 "operation '{operation}' requires a retry key but declares no key-backed idempotency"
             ));
         }
-        if self.retry_safety == RetrySafety::Safe
-            && self.idempotency == IdempotencyGuarantee::None
+        if self.retry_safety == RetrySafety::Safe && self.idempotency == IdempotencyGuarantee::None
         {
             return Err(format!(
                 "operation '{operation}' cannot claim unconditional retry safety without an idempotency guarantee"
@@ -199,15 +198,19 @@ impl ResilienceSpec {
         if !(1..=8).contains(&self.max_attempts) {
             return Err("resilience.max_attempts must be within 1..=8".into());
         }
-        if self.initial_backoff_ms > self.max_backoff_ms
-            || self.max_backoff_ms > 300_000
-        {
+        if self.initial_backoff_ms > self.max_backoff_ms || self.max_backoff_ms > 300_000 {
             return Err("resilience backoff must be ordered and capped at 300000ms".into());
         }
-        if self.max_attempts > 1 && (self.retry_budget_per_minute == 0 || self.total_retry_budget_ms == 0) {
-            return Err("retrying adapters require non-zero request and per-minute retry budgets".into());
+        if self.max_attempts > 1
+            && (self.retry_budget_per_minute == 0 || self.total_retry_budget_ms == 0)
+        {
+            return Err(
+                "retrying adapters require non-zero request and per-minute retry budgets".into(),
+            );
         }
-        if self.total_retry_budget_ms > 600_000 || (self.max_attempts == 1 && self.total_retry_budget_ms != 0) {
+        if self.total_retry_budget_ms > 600_000
+            || (self.max_attempts == 1 && self.total_retry_budget_ms != 0)
+        {
             return Err("resilience total retry budget must be zero for single-attempt adapters and at most 600000ms otherwise".into());
         }
         if self.retry_budget_per_minute > 100_000 {
@@ -264,9 +267,7 @@ impl CredentialRotationSpec {
             }
             _ => {
                 if self.source != "secret-provider" {
-                    return Err(
-                        "live credentials must be referenced through SecretProvider".into(),
-                    );
+                    return Err("live credentials must be referenced through SecretProvider".into());
                 }
                 if self.refresh_timeout_ms == 0
                     || self.refresh_timeout_ms > 300_000
@@ -274,11 +275,14 @@ impl CredentialRotationSpec {
                     || self.revocation_timeout_secs > 86_400
                 {
                     return Err(
-                        "credential refresh/revocation deadlines must be non-zero and bounded".into(),
+                        "credential refresh/revocation deadlines must be non-zero and bounded"
+                            .into(),
                     );
                 }
                 if !self.require_readiness_before_swap {
-                    return Err("live credential rotation must validate readiness before activation".into());
+                    return Err(
+                        "live credential rotation must validate readiness before activation".into(),
+                    );
                 }
                 if self.overlap_secs > 86_400 {
                     return Err("credential overlap may not exceed 24 hours".into());
@@ -289,12 +293,15 @@ impl CredentialRotationSpec {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn op(retry_safety: RetrySafety, idempotency: IdempotencyGuarantee, failures: Vec<FailureMode>) -> OperationSemantics {
+    fn op(
+        retry_safety: RetrySafety,
+        idempotency: IdempotencyGuarantee,
+        failures: Vec<FailureMode>,
+    ) -> OperationSemantics {
         OperationSemantics {
             timeout_ms: 1000,
             consistency: ConsistencyGuarantee::Strong,
@@ -309,10 +316,34 @@ mod tests {
 
     #[test]
     fn retry_contract_rejects_safe_unknown_and_unkeyed_reconciliation_claims() {
-        assert!(op(RetrySafety::Safe, IdempotencyGuarantee::None, vec![FailureMode::Timeout]).validate("read").is_err());
-        assert!(op(RetrySafety::ReconcileAfterAmbiguous, IdempotencyGuarantee::NaturallyIdempotent, vec![FailureMode::UnknownOutcome]).validate("publish").is_err());
-        assert!(op(RetrySafety::Safe, IdempotencyGuarantee::NaturallyIdempotent, vec![FailureMode::Timeout]).validate("read").is_ok());
-        assert!(op(RetrySafety::ReconcileAfterAmbiguous, IdempotencyGuarantee::ConsumerDeduplication, vec![FailureMode::UnknownOutcome]).validate("publish").is_ok());
+        assert!(op(
+            RetrySafety::Safe,
+            IdempotencyGuarantee::None,
+            vec![FailureMode::Timeout]
+        )
+        .validate("read")
+        .is_err());
+        assert!(op(
+            RetrySafety::ReconcileAfterAmbiguous,
+            IdempotencyGuarantee::NaturallyIdempotent,
+            vec![FailureMode::UnknownOutcome]
+        )
+        .validate("publish")
+        .is_err());
+        assert!(op(
+            RetrySafety::Safe,
+            IdempotencyGuarantee::NaturallyIdempotent,
+            vec![FailureMode::Timeout]
+        )
+        .validate("read")
+        .is_ok());
+        assert!(op(
+            RetrySafety::ReconcileAfterAmbiguous,
+            IdempotencyGuarantee::ConsumerDeduplication,
+            vec![FailureMode::UnknownOutcome]
+        )
+        .validate("publish")
+        .is_ok());
     }
 
     #[test]
@@ -328,7 +359,10 @@ mod tests {
             max_in_flight: 10,
         };
         assert!(policy.validate().is_ok());
-        let invalid = ResilienceSpec { total_retry_budget_ms: 0, ..policy };
+        let invalid = ResilienceSpec {
+            total_retry_budget_ms: 0,
+            ..policy
+        };
         assert!(invalid.validate().is_err());
     }
 }

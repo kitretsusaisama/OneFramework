@@ -290,8 +290,7 @@ mod tests {
             "../../../examples/app-appointments/module.toml"
         ))
         .expect("appointments manifest parses");
-        let graph =
-            keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         // No [[channel]] entries in the shipped manifest — resolution
         // starts empty and every resolved entry points at a granted form.
         let resolved = resolve_channels(&graph);

@@ -12,7 +12,6 @@ pub const KF20_MIN_SERVING_PROTOCOL_VERSION: u32 = 20;
 pub const KF20_HOST_ATTESTATION_SCHEMA: &str = "https://kelson.dev/attestation/serving-host/v1";
 pub const KF20_PROVIDER_IDENTITY_SCHEMA: &str = "https://kelson.dev/attestation/host-identity/v1";
 
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RuntimeFleetTrustPolicy {
@@ -32,25 +31,47 @@ pub struct RuntimeFleetTrustPolicy {
 
 impl RuntimeFleetTrustPolicy {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.authority_key.is_empty() || self.authority_key.len() > 160 || !self.authority_key.is_ascii() {
-            return Err(AppError::validation("KF20 trust policy authority key is invalid"));
+        if self.authority_key.is_empty()
+            || self.authority_key.len() > 160
+            || !self.authority_key.is_ascii()
+        {
+            return Err(AppError::validation(
+                "KF20 trust policy authority key is invalid",
+            ));
         }
-        if self.operation_id.is_nil() || self.policy_epoch == 0 || self.minimum_protocol_version < KF20_MIN_SERVING_PROTOCOL_VERSION {
-            return Err(AppError::validation("KF20 trust policy epoch/protocol floor is invalid"));
+        if self.operation_id.is_nil()
+            || self.policy_epoch == 0
+            || self.minimum_protocol_version < KF20_MIN_SERVING_PROTOCOL_VERSION
+        {
+            return Err(AppError::validation(
+                "KF20 trust policy epoch/protocol floor is invalid",
+            ));
         }
         validate_digest("serving trust-root digest", &self.trust_root_sha256)?;
-        validate_digest("identity-provider trust-root digest", &self.identity_provider_root_sha256)?;
-        if self.max_attestation_ttl_ms == 0 || self.max_attestation_age_ms == 0
+        validate_digest(
+            "identity-provider trust-root digest",
+            &self.identity_provider_root_sha256,
+        )?;
+        if self.max_attestation_ttl_ms == 0
+            || self.max_attestation_age_ms == 0
             || self.clock_skew_allowance_ms > 120_000
             || self.max_attestation_ttl_ms > 15 * 60 * 1000
             || self.max_attestation_age_ms > 15 * 60 * 1000
         {
-            return Err(AppError::validation("KF20 attestation lifetime/skew policy is outside safe bounds"));
+            return Err(AppError::validation(
+                "KF20 attestation lifetime/skew policy is outside safe bounds",
+            ));
         }
-        if self.allowed_identity_issuers.is_empty() || self.allowed_identity_issuers.len() > 16
-            || self.allowed_identity_issuers.iter().any(|v| v.is_empty() || v.len() > 96 || !v.is_ascii())
+        if self.allowed_identity_issuers.is_empty()
+            || self.allowed_identity_issuers.len() > 16
+            || self
+                .allowed_identity_issuers
+                .iter()
+                .any(|v| v.is_empty() || v.len() > 96 || !v.is_ascii())
         {
-            return Err(AppError::validation("KF20 trust policy must name 1..16 bounded identity issuers"));
+            return Err(AppError::validation(
+                "KF20 trust policy must name 1..16 bounded identity issuers",
+            ));
         }
         if let Some(value) = &self.required_runtime_measurement_sha256 {
             validate_digest("required runtime measurement", value)?;
@@ -78,18 +99,39 @@ pub struct RuntimeFleetAttestationChallenge {
 
 impl RuntimeFleetAttestationChallenge {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.authority_key.is_empty() || self.authority_key.len() > 160 || !self.authority_key.is_ascii()
-            || self.node_id.is_empty() || self.node_id.len() > 128 || !self.node_id.is_ascii()
-            || self.challenge_id.is_nil() || self.host_identity_epoch == 0 || self.policy_epoch == 0 {
-            return Err(AppError::validation("KF20 challenge identity is incomplete"));
+        if self.authority_key.is_empty()
+            || self.authority_key.len() > 160
+            || !self.authority_key.is_ascii()
+            || self.node_id.is_empty()
+            || self.node_id.len() > 128
+            || !self.node_id.is_ascii()
+            || self.challenge_id.is_nil()
+            || self.host_identity_epoch == 0
+            || self.policy_epoch == 0
+        {
+            return Err(AppError::validation(
+                "KF20 challenge identity is incomplete",
+            ));
         }
         validate_digest("challenge serving trust root", &self.trust_root_sha256)?;
-        validate_digest("challenge identity-provider trust root", &self.identity_provider_root_sha256)?;
-        if self.nonce.len() != 32 || !self.nonce.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()) {
-            return Err(AppError::validation("KF20 challenge nonce must be 32 lowercase hexadecimal characters"));
+        validate_digest(
+            "challenge identity-provider trust root",
+            &self.identity_provider_root_sha256,
+        )?;
+        if self.nonce.len() != 32
+            || !self
+                .nonce
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        {
+            return Err(AppError::validation(
+                "KF20 challenge nonce must be 32 lowercase hexadecimal characters",
+            ));
         }
         if self.issued_at_unix_ms <= 0 || self.expires_at_unix_ms <= self.issued_at_unix_ms {
-            return Err(AppError::validation("KF20 challenge timestamps are invalid"));
+            return Err(AppError::validation(
+                "KF20 challenge timestamps are invalid",
+            ));
         }
         Ok(())
     }
@@ -154,27 +196,51 @@ pub struct RuntimeFleetHostAttestationReceipt {
 
 impl RuntimeFleetHostAttestationReceipt {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.attestation_id.is_nil() || self.node_incarnation_id.is_nil() || self.challenge_id.is_nil()
-            || self.authority_key.is_empty() || self.authority_key.len() > 160 || !self.authority_key.is_ascii()
-            || self.node_id.is_empty() || self.node_id.len() > 128 || !self.node_id.is_ascii() || self.key_id.is_empty()
-            || self.challenge_nonce.len() != 32 || !self.challenge_nonce.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-            || self.signed_statement.is_empty() || self.signed_statement.len() > 16 * 1024
-            || self.signature_envelope_json.is_empty() || self.signature_envelope_json.len() > 4096
-            || self.policy_epoch == 0 || self.host_identity_epoch == 0 || self.protocol_version < KF20_MIN_SERVING_PROTOCOL_VERSION
+        if self.attestation_id.is_nil()
+            || self.node_incarnation_id.is_nil()
+            || self.challenge_id.is_nil()
+            || self.authority_key.is_empty()
+            || self.authority_key.len() > 160
+            || !self.authority_key.is_ascii()
+            || self.node_id.is_empty()
+            || self.node_id.len() > 128
+            || !self.node_id.is_ascii()
+            || self.key_id.is_empty()
+            || self.challenge_nonce.len() != 32
+            || !self
+                .challenge_nonce
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            || self.signed_statement.is_empty()
+            || self.signed_statement.len() > 16 * 1024
+            || self.signature_envelope_json.is_empty()
+            || self.signature_envelope_json.len() > 4096
+            || self.policy_epoch == 0
+            || self.host_identity_epoch == 0
+            || self.protocol_version < KF20_MIN_SERVING_PROTOCOL_VERSION
             || self.expires_at_unix_ms <= self.issued_at_unix_ms
         {
-            return Err(AppError::validation("KF20 verified host-attestation receipt has invalid identity or bounds"));
+            return Err(AppError::validation(
+                "KF20 verified host-attestation receipt has invalid identity or bounds",
+            ));
         }
         for (name, digest) in [
-            ("statement", &self.statement_sha256), ("trust root", &self.trust_root_sha256),
-            ("capabilities", &self.capabilities_sha256), ("executable bundle", &self.executable_bundle_sha256),
-            ("runtime measurement", &self.runtime_measurement_sha256), ("host identity", &self.host_identity_sha256),
+            ("statement", &self.statement_sha256),
+            ("trust root", &self.trust_root_sha256),
+            ("capabilities", &self.capabilities_sha256),
+            ("executable bundle", &self.executable_bundle_sha256),
+            ("runtime measurement", &self.runtime_measurement_sha256),
+            ("host identity", &self.host_identity_sha256),
             ("boot id", &self.boot_id_sha256),
-        ] { validate_digest(name, digest)?; }
+        ] {
+            validate_digest(name, digest)?;
+        }
         if let Some(provider_evidence) = &self.provider_evidence {
             provider_evidence.validate()?;
-            let provider_statement: RuntimeProviderIdentityStatement = serde_json::from_slice(&provider_evidence.signed_statement)
-                .map_err(|_| AppError::validation("KF21 provider identity statement cannot be decoded"))?;
+            let provider_statement: RuntimeProviderIdentityStatement =
+                serde_json::from_slice(&provider_evidence.signed_statement).map_err(|_| {
+                    AppError::validation("KF21 provider identity statement cannot be decoded")
+                })?;
             if provider_statement.authority_key != self.authority_key
                 || provider_statement.node_id != self.node_id
                 || provider_statement.identity_epoch != self.host_identity_epoch
@@ -187,47 +253,70 @@ impl RuntimeFleetHostAttestationReceipt {
                 || provider_statement.serving_key_id != self.key_id
                 || provider_statement.expires_at_unix_ms < self.expires_at_unix_ms
             {
-                return Err(AppError::validation("KF21 provider identity statement differs from serving receipt identity"));
+                return Err(AppError::validation(
+                    "KF21 provider identity statement differs from serving receipt identity",
+                ));
             }
         }
         let computed = sha256_lower_hex(&self.signed_statement);
         if computed != self.statement_sha256 {
-            return Err(AppError::validation("KF20 receipt statement digest does not match its exact signed bytes"));
+            return Err(AppError::validation(
+                "KF20 receipt statement digest does not match its exact signed bytes",
+            ));
         }
-        let statement: RuntimeHostAttestationStatement = serde_json::from_slice(&self.signed_statement)
-            .map_err(|_| AppError::validation("KF20 receipt does not contain a valid signed host-attestation statement"))?;
-        let canonical_statement = serde_json::to_vec(&statement)
-            .map_err(|_| AppError::validation("KF20 receipt statement cannot be canonically encoded"))?;
+        let statement: RuntimeHostAttestationStatement =
+            serde_json::from_slice(&self.signed_statement).map_err(|_| {
+                AppError::validation(
+                    "KF20 receipt does not contain a valid signed host-attestation statement",
+                )
+            })?;
+        let canonical_statement = serde_json::to_vec(&statement).map_err(|_| {
+            AppError::validation("KF20 receipt statement cannot be canonically encoded")
+        })?;
         if canonical_statement != self.signed_statement {
-            return Err(AppError::validation("KF20 receipt statement is not in canonical JSON form"));
+            return Err(AppError::validation(
+                "KF20 receipt statement is not in canonical JSON form",
+            ));
         }
         if statement.schema != KF20_HOST_ATTESTATION_SCHEMA
-            || statement.authority_key != self.authority_key || statement.node_id != self.node_id
-            || statement.node_incarnation_id != self.node_incarnation_id || statement.challenge_id != self.challenge_id
-            || statement.challenge_nonce != self.challenge_nonce || statement.host_identity_epoch != self.host_identity_epoch
+            || statement.authority_key != self.authority_key
+            || statement.node_id != self.node_id
+            || statement.node_incarnation_id != self.node_incarnation_id
+            || statement.challenge_id != self.challenge_id
+            || statement.challenge_nonce != self.challenge_nonce
+            || statement.host_identity_epoch != self.host_identity_epoch
             || statement.issued_at_unix_ms != self.issued_at_unix_ms
-            || statement.expires_at_unix_ms != self.expires_at_unix_ms || statement.protocol_version != self.protocol_version
+            || statement.expires_at_unix_ms != self.expires_at_unix_ms
+            || statement.protocol_version != self.protocol_version
             || statement.capabilities_sha256 != self.capabilities_sha256
             || statement.executable_bundle_sha256 != self.executable_bundle_sha256
             || statement.runtime_measurement_sha256 != self.runtime_measurement_sha256
             || statement.host_identity_issuer != self.host_identity_issuer
-            || statement.host_identity_sha256 != self.host_identity_sha256 || statement.boot_id_sha256 != self.boot_id_sha256
+            || statement.host_identity_sha256 != self.host_identity_sha256
+            || statement.boot_id_sha256 != self.boot_id_sha256
             || statement.hardware_backed != self.hardware_backed
         {
-            return Err(AppError::validation("KF20 receipt fields differ from the exact signed host-attestation statement"));
+            return Err(AppError::validation(
+                "KF20 receipt fields differ from the exact signed host-attestation statement",
+            ));
         }
         let envelope: serde_json::Value = serde_json::from_str(&self.signature_envelope_json)
             .map_err(|_| AppError::validation("KF20 receipt signature envelope is invalid JSON"))?;
         if envelope.get("alg").and_then(serde_json::Value::as_str) != Some("ed25519")
-            || envelope.get("key_id").and_then(serde_json::Value::as_str) != Some(self.key_id.as_str())
-            || envelope.get("sig").and_then(serde_json::Value::as_str).is_none()
+            || envelope.get("key_id").and_then(serde_json::Value::as_str)
+                != Some(self.key_id.as_str())
+            || envelope
+                .get("sig")
+                .and_then(serde_json::Value::as_str)
+                .is_none()
         {
-            return Err(AppError::validation("KF20 receipt signature envelope does not match its signing key identity"));
+            return Err(AppError::validation(
+                "KF20 receipt signature envelope does not match its signing key identity",
+            ));
         }
         Ok(())
     }
 }
-
 
 /// High-risk control-plane mutation requiring an external authorization decision.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -252,16 +341,27 @@ pub struct RuntimeFleetTrustAdminContext {
 
 impl RuntimeFleetTrustAdminContext {
     pub fn validate(&self, now_unix_ms: i64) -> Result<(), AppError> {
-        if self.actor_id.is_empty() || self.actor_id.len() > 128 || !self.actor_id.is_ascii()
-            || self.approval_reference.is_empty() || self.approval_reference.len() > 256
-            || !self.approval_reference.is_ascii() || self.signed_authorization.is_empty()
-            || self.signed_authorization.len() > 16 * 1024 || self.issued_at_unix_ms <= 0
+        if self.actor_id.is_empty()
+            || self.actor_id.len() > 128
+            || !self.actor_id.is_ascii()
+            || self.approval_reference.is_empty()
+            || self.approval_reference.len() > 256
+            || !self.approval_reference.is_ascii()
+            || self.signed_authorization.is_empty()
+            || self.signed_authorization.len() > 16 * 1024
+            || self.issued_at_unix_ms <= 0
             || self.expires_at_unix_ms <= self.issued_at_unix_ms
-            || self.expires_at_unix_ms.saturating_sub(self.issued_at_unix_ms) > 10 * 60 * 1000
+            || self
+                .expires_at_unix_ms
+                .saturating_sub(self.issued_at_unix_ms)
+                > 10 * 60 * 1000
             || now_unix_ms.saturating_sub(self.issued_at_unix_ms) > 5 * 60 * 1000
-            || self.issued_at_unix_ms > now_unix_ms || self.expires_at_unix_ms <= now_unix_ms
+            || self.issued_at_unix_ms > now_unix_ms
+            || self.expires_at_unix_ms <= now_unix_ms
         {
-            return Err(AppError::denied("KF20 administrative trust mutation lacks fresh, bounded authorization evidence"));
+            return Err(AppError::denied(
+                "KF20 administrative trust mutation lacks fresh, bounded authorization evidence",
+            ));
         }
         Ok(())
     }
@@ -297,13 +397,21 @@ pub struct RuntimeFleetExpectedHostIdentityBinding {
 
 impl RuntimeFleetExpectedHostIdentityBinding {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.authority_key.is_empty() || self.authority_key.len() > 160 || !self.authority_key.is_ascii()
-            || self.node_id.is_empty() || self.node_id.len() > 128 || !self.node_id.is_ascii()
-            || self.operation_id.is_nil() || self.identity_epoch == 0
-            || self.host_identity_issuer.is_empty() || self.host_identity_issuer.len() > 96
+        if self.authority_key.is_empty()
+            || self.authority_key.len() > 160
+            || !self.authority_key.is_ascii()
+            || self.node_id.is_empty()
+            || self.node_id.len() > 128
+            || !self.node_id.is_ascii()
+            || self.operation_id.is_nil()
+            || self.identity_epoch == 0
+            || self.host_identity_issuer.is_empty()
+            || self.host_identity_issuer.len() > 96
             || !self.host_identity_issuer.is_ascii()
         {
-            return Err(AppError::validation("KF20 expected host-identity binding has invalid identity or epoch"));
+            return Err(AppError::validation(
+                "KF20 expected host-identity binding has invalid identity or epoch",
+            ));
         }
         validate_digest("expected host identity", &self.host_identity_sha256)
     }
@@ -340,17 +448,27 @@ pub struct RuntimeVerifiedHostIdentity {
 
 impl RuntimeVerifiedHostIdentity {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.host_identity_issuer.is_empty() || self.host_identity_issuer.len() > 96
-            || !self.host_identity_issuer.is_ascii() || self.serving_key_id.is_empty()
-            || self.serving_key_id.len() > 128 || !self.serving_key_id.is_ascii()
-            || self.verified_at_unix_ms <= 0 || self.expires_at_unix_ms <= self.verified_at_unix_ms
+        if self.host_identity_issuer.is_empty()
+            || self.host_identity_issuer.len() > 96
+            || !self.host_identity_issuer.is_ascii()
+            || self.serving_key_id.is_empty()
+            || self.serving_key_id.len() > 128
+            || !self.serving_key_id.is_ascii()
+            || self.verified_at_unix_ms <= 0
+            || self.expires_at_unix_ms <= self.verified_at_unix_ms
         {
-            return Err(AppError::validation("KF20 provider-verified host identity has invalid identity or timestamps"));
+            return Err(AppError::validation(
+                "KF20 provider-verified host identity has invalid identity or timestamps",
+            ));
         }
         for (name, digest) in [
-            ("host identity", &self.host_identity_sha256), ("boot id", &self.boot_id_sha256),
-            ("runtime measurement", &self.runtime_measurement_sha256), ("serving public key", &self.serving_public_key_sha256),
-        ] { validate_digest(name, digest)?; }
+            ("host identity", &self.host_identity_sha256),
+            ("boot id", &self.boot_id_sha256),
+            ("runtime measurement", &self.runtime_measurement_sha256),
+            ("serving public key", &self.serving_public_key_sha256),
+        ] {
+            validate_digest(name, digest)?;
+        }
         Ok(())
     }
 }
@@ -373,33 +491,72 @@ pub trait RuntimeHostIdentityEvidenceVerifier: Send + Sync {
 }
 
 pub trait RuntimeFleetTrustLedger: Send + Sync {
-    fn read_expected_host_identity<'a>(&'a self, authority_key: &'a str, node_id: &'a str) -> BoxFuture<'a, Result<Option<RuntimeFleetExpectedHostIdentityBinding>, AppError>>;
-    fn write_expected_host_identity<'a>(&'a self, binding: RuntimeFleetExpectedHostIdentityBinding, expected_identity_epoch: Option<u64>) -> BoxFuture<'a, Result<RuntimeFleetExpectedHostIdentityBinding, AppError>>;
-    fn read_policy<'a>(&'a self, authority_key: &'a str) -> BoxFuture<'a, Result<Option<RuntimeFleetTrustPolicy>, AppError>>;
-    fn write_policy<'a>(&'a self, policy: RuntimeFleetTrustPolicy, expected_policy_epoch: Option<u64>) -> BoxFuture<'a, Result<RuntimeFleetTrustPolicy, AppError>>;
-    fn issue_challenge<'a>(&'a self, challenge: RuntimeFleetAttestationChallenge) -> BoxFuture<'a, Result<(), AppError>>;
-    fn read_challenge<'a>(&'a self, authority_key: &'a str, node_id: &'a str, challenge_id: Uuid) -> BoxFuture<'a, Result<Option<RuntimeFleetAttestationChallenge>, AppError>>;
+    fn read_expected_host_identity<'a>(
+        &'a self,
+        authority_key: &'a str,
+        node_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<RuntimeFleetExpectedHostIdentityBinding>, AppError>>;
+    fn write_expected_host_identity<'a>(
+        &'a self,
+        binding: RuntimeFleetExpectedHostIdentityBinding,
+        expected_identity_epoch: Option<u64>,
+    ) -> BoxFuture<'a, Result<RuntimeFleetExpectedHostIdentityBinding, AppError>>;
+    fn read_policy<'a>(
+        &'a self,
+        authority_key: &'a str,
+    ) -> BoxFuture<'a, Result<Option<RuntimeFleetTrustPolicy>, AppError>>;
+    fn write_policy<'a>(
+        &'a self,
+        policy: RuntimeFleetTrustPolicy,
+        expected_policy_epoch: Option<u64>,
+    ) -> BoxFuture<'a, Result<RuntimeFleetTrustPolicy, AppError>>;
+    fn issue_challenge<'a>(
+        &'a self,
+        challenge: RuntimeFleetAttestationChallenge,
+    ) -> BoxFuture<'a, Result<(), AppError>>;
+    fn read_challenge<'a>(
+        &'a self,
+        authority_key: &'a str,
+        node_id: &'a str,
+        challenge_id: Uuid,
+    ) -> BoxFuture<'a, Result<Option<RuntimeFleetAttestationChallenge>, AppError>>;
     /// Atomically consumes the challenge and appends a receipt that has already
     /// passed signature and provider-evidence verification in the privileged
     /// runtime-control manager. Database adapters validate exact bytes, claims,
     /// policy and challenge freshness but do not independently re-verify
     /// Ed25519 because the database stores only reviewed root digests, not key
     /// material. This method must never be exposed as an untrusted host API.
-    fn consume_verified<'a>(&'a self, receipt: RuntimeFleetHostAttestationReceipt) -> BoxFuture<'a, Result<RuntimeFleetHostAttestationReceipt, AppError>>;
-    fn read_latest<'a>(&'a self, authority_key: &'a str, node_id: &'a str) -> BoxFuture<'a, Result<Option<RuntimeFleetHostAttestationReceipt>, AppError>>;
+    fn consume_verified<'a>(
+        &'a self,
+        receipt: RuntimeFleetHostAttestationReceipt,
+    ) -> BoxFuture<'a, Result<RuntimeFleetHostAttestationReceipt, AppError>>;
+    fn read_latest<'a>(
+        &'a self,
+        authority_key: &'a str,
+        node_id: &'a str,
+    ) -> BoxFuture<'a, Result<Option<RuntimeFleetHostAttestationReceipt>, AppError>>;
 }
 
 fn sha256_lower_hex(bytes: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(bytes);
     let mut value = String::with_capacity(64);
-    for byte in digest { use std::fmt::Write as _; let _ = write!(&mut value, "{byte:02x}"); }
+    for byte in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut value, "{byte:02x}");
+    }
     value
 }
 
 fn validate_digest(name: &str, value: &str) -> Result<(), AppError> {
-    if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()) {
-        return Err(AppError::validation(format!("KF20 {name} must be 64 lowercase hexadecimal characters")));
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    {
+        return Err(AppError::validation(format!(
+            "KF20 {name} must be 64 lowercase hexadecimal characters"
+        )));
     }
     Ok(())
 }
@@ -463,20 +620,35 @@ mod admin_authorization_tests {
     #[test]
     fn administrative_authorization_must_be_fresh_and_bounded() {
         assert!(context().validate(1_500).is_ok());
-        assert!(context().validate(2_000).is_err(), "expired authorization must be rejected");
-        assert!(context().validate(999).is_err(), "future-issued authorization must be rejected");
+        assert!(
+            context().validate(2_000).is_err(),
+            "expired authorization must be rejected"
+        );
+        assert!(
+            context().validate(999).is_err(),
+            "future-issued authorization must be rejected"
+        );
 
         let mut missing_proof = context();
         missing_proof.signed_authorization.clear();
-        assert!(missing_proof.validate(1_500).is_err(), "empty authorization evidence must be rejected");
+        assert!(
+            missing_proof.validate(1_500).is_err(),
+            "empty authorization evidence must be rejected"
+        );
 
         let mut overlong = context();
         overlong.signed_authorization = vec![0; 16 * 1024 + 1];
-        assert!(overlong.validate(1_500).is_err(), "oversized authorization evidence must be rejected");
+        assert!(
+            overlong.validate(1_500).is_err(),
+            "oversized authorization evidence must be rejected"
+        );
 
         let mut too_long = context();
         too_long.expires_at_unix_ms = 12 * 60 * 1000;
-        assert!(too_long.validate(1_500).is_err(), "long-lived authorization evidence must be rejected");
+        assert!(
+            too_long.validate(1_500).is_err(),
+            "long-lived authorization evidence must be rejected"
+        );
     }
 }
 
@@ -511,7 +683,9 @@ impl std::fmt::Debug for RuntimeNativeHostEvidence {
 impl RuntimeNativeHostEvidence {
     pub fn validate(&self) -> Result<(), AppError> {
         if self.bytes.is_empty() || self.bytes.len() > KF21_MAX_NATIVE_EVIDENCE_BYTES {
-            return Err(AppError::validation("KF21 native host evidence is empty or exceeds its strict size bound"));
+            return Err(AppError::validation(
+                "KF21 native host evidence is empty or exceeds its strict size bound",
+            ));
         }
         Ok(())
     }
@@ -557,24 +731,49 @@ pub struct RuntimeVerifiedNativeHostEvidence {
 
 impl RuntimeVerifiedNativeHostEvidence {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.authority_key.is_empty() || self.authority_key.len() > 160 || !self.authority_key.is_ascii()
-            || self.node_id.is_empty() || self.node_id.len() > 128 || !self.node_id.is_ascii()
-            || self.identity_epoch == 0 || self.challenge_nonce.len() != 32
-            || !self.challenge_nonce.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-            || self.host_identity_issuer.is_empty() || self.host_identity_issuer.len() > 96 || !self.host_identity_issuer.is_ascii()
-            || self.serving_key_id.is_empty() || self.serving_key_id.len() > 128 || !self.serving_key_id.is_ascii()
-            || self.provider_id.is_empty() || self.provider_id.len() > 64 || !self.provider_id.is_ascii()
-            || self.evidence_format.is_empty() || self.evidence_format.len() > 96 || !self.evidence_format.is_ascii()
-            || self.verifier_id.is_empty() || self.verifier_id.len() > 128 || !self.verifier_id.is_ascii()
-            || self.verifier_version.is_empty() || self.verifier_version.len() > 64 || !self.verifier_version.is_ascii()
-            || self.evidence_issued_at_unix_ms <= 0 || self.evidence_expires_at_unix_ms <= self.evidence_issued_at_unix_ms
+        if self.authority_key.is_empty()
+            || self.authority_key.len() > 160
+            || !self.authority_key.is_ascii()
+            || self.node_id.is_empty()
+            || self.node_id.len() > 128
+            || !self.node_id.is_ascii()
+            || self.identity_epoch == 0
+            || self.challenge_nonce.len() != 32
+            || !self
+                .challenge_nonce
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            || self.host_identity_issuer.is_empty()
+            || self.host_identity_issuer.len() > 96
+            || !self.host_identity_issuer.is_ascii()
+            || self.serving_key_id.is_empty()
+            || self.serving_key_id.len() > 128
+            || !self.serving_key_id.is_ascii()
+            || self.provider_id.is_empty()
+            || self.provider_id.len() > 64
+            || !self.provider_id.is_ascii()
+            || self.evidence_format.is_empty()
+            || self.evidence_format.len() > 96
+            || !self.evidence_format.is_ascii()
+            || self.verifier_id.is_empty()
+            || self.verifier_id.len() > 128
+            || !self.verifier_id.is_ascii()
+            || self.verifier_version.is_empty()
+            || self.verifier_version.len() > 64
+            || !self.verifier_version.is_ascii()
+            || self.evidence_issued_at_unix_ms <= 0
+            || self.evidence_expires_at_unix_ms <= self.evidence_issued_at_unix_ms
         {
             return Err(AppError::validation("KF21 verified native evidence claims have invalid identity, verifier or timestamps"));
         }
         for (name, digest) in [
-            ("host identity", &self.host_identity_sha256), ("boot id", &self.boot_id_sha256),
-            ("runtime measurement", &self.runtime_measurement_sha256), ("serving public key", &self.serving_public_key_sha256),
-        ] { validate_digest(name, digest)?; }
+            ("host identity", &self.host_identity_sha256),
+            ("boot id", &self.boot_id_sha256),
+            ("runtime measurement", &self.runtime_measurement_sha256),
+            ("serving public key", &self.serving_public_key_sha256),
+        ] {
+            validate_digest(name, digest)?;
+        }
         Ok(())
     }
 }
@@ -630,36 +829,67 @@ pub struct RuntimeProviderEvidenceReceipt {
 
 impl RuntimeProviderEvidenceReceipt {
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.signed_statement.is_empty() || self.signed_statement.len() > 64 * 1024
-            || self.signature_envelope_json.is_empty() || self.signature_envelope_json.len() > 4096
-            || self.provider_id.is_empty() || self.provider_id.len() > 64 || !self.provider_id.is_ascii()
-            || self.evidence_format.is_empty() || self.evidence_format.len() > 96 || !self.evidence_format.is_ascii()
-            || self.verifier_id.is_empty() || self.verifier_id.len() > 128 || !self.verifier_id.is_ascii()
-            || self.verifier_version.is_empty() || self.verifier_version.len() > 64 || !self.verifier_version.is_ascii()
+        if self.signed_statement.is_empty()
+            || self.signed_statement.len() > 64 * 1024
+            || self.signature_envelope_json.is_empty()
+            || self.signature_envelope_json.len() > 4096
+            || self.provider_id.is_empty()
+            || self.provider_id.len() > 64
+            || !self.provider_id.is_ascii()
+            || self.evidence_format.is_empty()
+            || self.evidence_format.len() > 96
+            || !self.evidence_format.is_ascii()
+            || self.verifier_id.is_empty()
+            || self.verifier_id.len() > 128
+            || !self.verifier_id.is_ascii()
+            || self.verifier_version.is_empty()
+            || self.verifier_version.len() > 64
+            || !self.verifier_version.is_ascii()
         {
-            return Err(AppError::validation("KF21 provider evidence receipt is outside its bounds"));
+            return Err(AppError::validation(
+                "KF21 provider evidence receipt is outside its bounds",
+            ));
         }
         validate_digest("provider statement", &self.statement_sha256)?;
         validate_digest("native evidence", &self.evidence_sha256)?;
         if sha256_lower_hex(&self.signed_statement) != self.statement_sha256 {
-            return Err(AppError::validation("KF21 provider statement digest differs from exact signed bytes"));
+            return Err(AppError::validation(
+                "KF21 provider statement digest differs from exact signed bytes",
+            ));
         }
-        let statement: RuntimeProviderIdentityStatement = serde_json::from_slice(&self.signed_statement)
-            .map_err(|_| AppError::validation("KF21 provider identity statement is malformed JSON or has unknown fields"))?;
-        let canonical = serde_json::to_vec(&statement)
-            .map_err(|_| AppError::validation("KF21 provider statement cannot be canonically encoded"))?;
+        let statement: RuntimeProviderIdentityStatement =
+            serde_json::from_slice(&self.signed_statement).map_err(|_| {
+                AppError::validation(
+                    "KF21 provider identity statement is malformed JSON or has unknown fields",
+                )
+            })?;
+        let canonical = serde_json::to_vec(&statement).map_err(|_| {
+            AppError::validation("KF21 provider statement cannot be canonically encoded")
+        })?;
         if canonical != self.signed_statement {
-            return Err(AppError::denied("KF21 provider statement is not canonical JSON"));
+            return Err(AppError::denied(
+                "KF21 provider statement is not canonical JSON",
+            ));
         }
         let envelope: serde_json::Value = serde_json::from_str(&self.signature_envelope_json)
             .map_err(|_| AppError::validation("KF21 provider signature envelope is malformed"))?;
-        let signature = envelope.get("sig").and_then(serde_json::Value::as_str).unwrap_or_default();
+        let signature = envelope
+            .get("sig")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default();
         if envelope.get("alg").and_then(serde_json::Value::as_str) != Some("ed25519")
-            || envelope.get("key_id").and_then(serde_json::Value::as_str).is_none()
+            || envelope
+                .get("key_id")
+                .and_then(serde_json::Value::as_str)
+                .is_none()
             || signature.len() != 128
-            || !signature.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            || !signature
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
         {
-            return Err(AppError::validation("KF21 provider signature envelope is incomplete or malformed"));
+            return Err(AppError::validation(
+                "KF21 provider signature envelope is incomplete or malformed",
+            ));
         }
         if statement.schema != KF21_PROVIDER_IDENTITY_SCHEMA
             || statement.provider_id.as_deref() != Some(self.provider_id.as_str())
@@ -668,7 +898,9 @@ impl RuntimeProviderEvidenceReceipt {
             || statement.verifier_id.as_deref() != Some(self.verifier_id.as_str())
             || statement.verifier_version.as_deref() != Some(self.verifier_version.as_str())
         {
-            return Err(AppError::validation("KF21 provider evidence provenance differs from signed statement"));
+            return Err(AppError::validation(
+                "KF21 provider evidence provenance differs from signed statement",
+            ));
         }
         Ok(())
     }
@@ -705,7 +937,6 @@ pub struct RuntimeProviderIdentityStatement {
     pub verifier_version: Option<String>,
 }
 
-
 #[cfg(test)]
 mod kf21_provider_provenance_tests {
     use super::*;
@@ -736,7 +967,10 @@ mod kf21_provider_provenance_tests {
         RuntimeProviderEvidenceReceipt {
             statement_sha256: sha256_lower_hex(&bytes),
             signed_statement: bytes,
-            signature_envelope_json: format!(r#"{{"alg":"ed25519","key_id":"provider-key-1","sig":"{}"}}"#, "0".repeat(128)),
+            signature_envelope_json: format!(
+                r#"{{"alg":"ed25519","key_id":"provider-key-1","sig":"{}"}}"#,
+                "0".repeat(128)
+            ),
             provider_id: "test-provider".to_owned(),
             evidence_format: "fixture/v1".to_owned(),
             evidence_sha256: "f".repeat(64),
@@ -752,15 +986,25 @@ mod kf21_provider_provenance_tests {
 
         let mut changed_digest = receipt.clone();
         changed_digest.evidence_sha256 = "0".repeat(64);
-        assert!(changed_digest.validate().is_err(), "provenance digest must match the signed statement");
+        assert!(
+            changed_digest.validate().is_err(),
+            "provenance digest must match the signed statement"
+        );
 
         let mut changed_statement = receipt.clone();
         changed_statement.signed_statement.push(b' ');
-        assert!(changed_statement.validate().is_err(), "exact signed bytes are immutable and digest-bound");
+        assert!(
+            changed_statement.validate().is_err(),
+            "exact signed bytes are immutable and digest-bound"
+        );
 
         let mut malformed_envelope = receipt;
-        malformed_envelope.signature_envelope_json = r#"{"alg":"ed25519","key_id":"provider-key-1","sig":"AA=="}"#.to_owned();
-        assert!(malformed_envelope.validate().is_err(), "signature envelope must be fixed-length Ed25519 hex");
+        malformed_envelope.signature_envelope_json =
+            r#"{"alg":"ed25519","key_id":"provider-key-1","sig":"AA=="}"#.to_owned();
+        assert!(
+            malformed_envelope.validate().is_err(),
+            "signature envelope must be fixed-length Ed25519 hex"
+        );
     }
 
     #[test]
@@ -776,6 +1020,9 @@ mod kf21_provider_provenance_tests {
         let oversized = RuntimeNativeHostEvidence {
             bytes: vec![0; KF21_MAX_NATIVE_EVIDENCE_BYTES + 1],
         };
-        assert!(oversized.validate().is_err(), "provider evidence input must have a strict memory bound");
+        assert!(
+            oversized.validate().is_err(),
+            "provider evidence input must have a strict memory bound"
+        );
     }
 }

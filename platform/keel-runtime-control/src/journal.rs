@@ -17,8 +17,8 @@
 //! journal entry would let a half-prepared candidate reach traffic, which is the
 //! failure `RUN-004` is written to catch.
 
-use std::fmt;
 use std::collections::HashMap;
+use std::fmt;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Component, Path, PathBuf};
@@ -69,7 +69,10 @@ pub enum JournalError {
         line: usize,
         detail: String,
     },
-    TooLarge { bytes: u64, maximum: u64 },
+    TooLarge {
+        bytes: u64,
+        maximum: u64,
+    },
 }
 
 impl fmt::Display for JournalError {
@@ -132,7 +135,9 @@ impl JournalRecord {
         if self.generation == Generation::ZERO {
             return Err(JournalError::Corrupt {
                 line: 0,
-                detail: "generation zero is an unpublished placeholder and cannot appear in the journal".to_string(),
+                detail:
+                    "generation zero is an unpublished placeholder and cannot appear in the journal"
+                        .to_string(),
             });
         }
         SnapshotHash::parse(&self.hash).map_err(|error| JournalError::Corrupt {
@@ -158,7 +163,12 @@ impl JournalLog {
     pub fn durable_epoch(&self) -> Option<ControlEpoch> {
         self.records
             .iter()
-            .filter(|record| matches!(record.event, JournalEvent::Activated | JournalEvent::EpochRaised))
+            .filter(|record| {
+                matches!(
+                    record.event,
+                    JournalEvent::Activated | JournalEvent::EpochRaised
+                )
+            })
             .map(|record| record.epoch)
             .max()
     }
@@ -201,7 +211,10 @@ impl JournalLog {
                 later.generation == record.generation
                     && later.hash == record.hash
                     && later.epoch == record.epoch
-                    && matches!(later.event, JournalEvent::Activated | JournalEvent::Rejected)
+                    && matches!(
+                        later.event,
+                        JournalEvent::Activated | JournalEvent::Rejected
+                    )
             });
             if !completed {
                 if unresolved.is_some() {
@@ -244,7 +257,10 @@ struct JournalMachine {
 
 impl JournalMachine {
     fn corrupt(line: usize, detail: impl Into<String>) -> JournalError {
-        JournalError::Corrupt { line, detail: detail.into() }
+        JournalError::Corrupt {
+            line,
+            detail: detail.into(),
+        }
     }
 
     fn apply(&mut self, record: &JournalRecord, line: usize) -> Result<(), JournalError> {
@@ -263,41 +279,72 @@ impl JournalMachine {
                     return Ok(());
                 }
                 let Some(pending) = self.pending.as_ref() else {
-                    return Err(Self::corrupt(line, "activated record has no matching prepared intent"));
+                    return Err(Self::corrupt(
+                        line,
+                        "activated record has no matching prepared intent",
+                    ));
                 };
                 if pending.generation != record.generation
                     || pending.hash != record.hash
                     || pending.epoch != record.epoch
                 {
-                    return Err(Self::corrupt(line, "activated record does not match the exact prepared generation/hash/epoch"));
+                    return Err(Self::corrupt(
+                        line,
+                        "activated record does not match the exact prepared generation/hash/epoch",
+                    ));
                 }
-                if self.active.as_ref().is_some_and(|active| record.generation <= active.generation) {
-                    return Err(Self::corrupt(line, "activated generation sequence is not strictly increasing"));
+                if self
+                    .active
+                    .as_ref()
+                    .is_some_and(|active| record.generation <= active.generation)
+                {
+                    return Err(Self::corrupt(
+                        line,
+                        "activated generation sequence is not strictly increasing",
+                    ));
                 }
                 self.active = Some(ActiveJournalGeneration {
                     generation: record.generation,
                     hash: record.hash.clone(),
                     epoch: record.epoch,
                 });
-                self.maximum_epoch = Some(self.maximum_epoch.map_or(record.epoch, |epoch| epoch.max(record.epoch)));
+                self.maximum_epoch = Some(
+                    self.maximum_epoch
+                        .map_or(record.epoch, |epoch| epoch.max(record.epoch)),
+                );
                 self.pending = None;
                 self.active_ready = false;
             }
             JournalEvent::Prepared => {
                 let Some(active) = self.active.as_ref() else {
-                    return Err(Self::corrupt(line, "prepared record appears before the cold-boot activation"));
+                    return Err(Self::corrupt(
+                        line,
+                        "prepared record appears before the cold-boot activation",
+                    ));
                 };
                 if !self.active_ready {
-                    return Err(Self::corrupt(line, "a new candidate was prepared before the active generation converged"));
+                    return Err(Self::corrupt(
+                        line,
+                        "a new candidate was prepared before the active generation converged",
+                    ));
                 }
                 if self.pending.is_some() {
-                    return Err(Self::corrupt(line, "a second prepared intent appeared before the first was completed"));
+                    return Err(Self::corrupt(
+                        line,
+                        "a second prepared intent appeared before the first was completed",
+                    ));
                 }
                 if record.generation <= active.generation {
-                    return Err(Self::corrupt(line, "prepared generation sequence must exceed the active generation"));
+                    return Err(Self::corrupt(
+                        line,
+                        "prepared generation sequence must exceed the active generation",
+                    ));
                 }
                 if self.maximum_epoch != Some(record.epoch) {
-                    return Err(Self::corrupt(line, "prepared record epoch does not equal the durable fencing epoch"));
+                    return Err(Self::corrupt(
+                        line,
+                        "prepared record epoch does not equal the durable fencing epoch",
+                    ));
                 }
                 self.pending = Some(PendingJournalGeneration {
                     generation: record.generation,
@@ -307,10 +354,16 @@ impl JournalMachine {
             }
             JournalEvent::Converged => {
                 let Some(active) = self.active.as_ref() else {
-                    return Err(Self::corrupt(line, "converged record appears before activation"));
+                    return Err(Self::corrupt(
+                        line,
+                        "converged record appears before activation",
+                    ));
                 };
                 if self.pending.is_some() {
-                    return Err(Self::corrupt(line, "convergence cannot be acknowledged while a candidate intent is pending"));
+                    return Err(Self::corrupt(
+                        line,
+                        "convergence cannot be acknowledged while a candidate intent is pending",
+                    ));
                 }
                 if self.active_ready {
                     return Err(Self::corrupt(line, "duplicate convergence acknowledgement"));
@@ -329,26 +382,41 @@ impl JournalMachine {
                         || pending.hash != record.hash
                         || pending.epoch != record.epoch
                     {
-                        return Err(Self::corrupt(line, "rejected record does not match the pending generation/hash/epoch"));
+                        return Err(Self::corrupt(
+                            line,
+                            "rejected record does not match the pending generation/hash/epoch",
+                        ));
                     }
                     self.pending = None;
                 } else if !self.active_ready {
-                    return Err(Self::corrupt(line, "a candidate was rejected while the active generation was not converged"));
+                    return Err(Self::corrupt(
+                        line,
+                        "a candidate was rejected while the active generation was not converged",
+                    ));
                 }
                 // Rejections before Prepared are valid evidence for stale-epoch
                 // or unapproved candidates. They never change the active epoch.
             }
             JournalEvent::EpochRaised => {
                 let Some(active) = self.active.as_ref() else {
-                    return Err(Self::corrupt(line, "epoch raised before cold-boot activation"));
+                    return Err(Self::corrupt(
+                        line,
+                        "epoch raised before cold-boot activation",
+                    ));
                 };
                 if !self.active_ready || self.pending.is_some() {
                     return Err(Self::corrupt(line, "epoch cannot be raised while readiness or candidate activation is unresolved"));
                 }
                 if active.generation != record.generation || active.hash != record.hash {
-                    return Err(Self::corrupt(line, "epoch-raised record must reference the current active generation/hash"));
+                    return Err(Self::corrupt(
+                        line,
+                        "epoch-raised record must reference the current active generation/hash",
+                    ));
                 }
-                if self.maximum_epoch.is_some_and(|epoch| record.epoch <= epoch) {
+                if self
+                    .maximum_epoch
+                    .is_some_and(|epoch| record.epoch <= epoch)
+                {
                     return Err(Self::corrupt(line, "fencing epoch must increase strictly"));
                 }
                 self.maximum_epoch = Some(record.epoch);
@@ -420,7 +488,9 @@ fn normalize_journal_path(path: &Path) -> PathBuf {
         let mut ancestor = parent.to_path_buf();
         let mut missing_suffix = Vec::new();
         while !ancestor.exists() {
-            let Some(component) = ancestor.file_name() else { break };
+            let Some(component) = ancestor.file_name() else {
+                break;
+            };
             missing_suffix.push(component.to_os_string());
             if !ancestor.pop() {
                 break;
@@ -452,7 +522,6 @@ fn path_lock(path: &Path) -> Arc<Mutex<()>> {
     locks.insert(normalized, Arc::downgrade(&lock));
     lock
 }
-
 
 /// OS-backed exclusive journal lock. The lock is held by keeping the file open;
 /// the operating system releases it if the process exits or crashes. The sidecar
@@ -487,7 +556,11 @@ fn acquire_interprocess_lock(path: &Path) -> Result<InterprocessJournalLock, Jou
 }
 
 fn parse_complete_records(bytes: &[u8]) -> Result<JournalLog, JournalError> {
-    let last_newline = bytes.iter().rposition(|byte| *byte == b'\n').map(|index| index + 1).unwrap_or(0);
+    let last_newline = bytes
+        .iter()
+        .rposition(|byte| *byte == b'\n')
+        .map(|index| index + 1)
+        .unwrap_or(0);
     let complete = &bytes[..last_newline];
     let mut records = Vec::new();
     for (index, raw) in complete.split(|byte| *byte == b'\n').enumerate() {
@@ -498,10 +571,11 @@ fn parse_complete_records(bytes: &[u8]) -> Result<JournalLog, JournalError> {
             line: index + 1,
             detail: format!("journal line is not UTF-8: {error}"),
         })?;
-        let record: JournalRecord = serde_json::from_str(line).map_err(|error| JournalError::Corrupt {
-            line: index + 1,
-            detail: error.to_string(),
-        })?;
+        let record: JournalRecord =
+            serde_json::from_str(line).map_err(|error| JournalError::Corrupt {
+                line: index + 1,
+                detail: error.to_string(),
+            })?;
         record.validate().map_err(|error| match error {
             JournalError::Corrupt { detail, .. } => JournalError::Corrupt {
                 line: index + 1,
@@ -519,7 +593,10 @@ fn parse_complete_records(bytes: &[u8]) -> Result<JournalLog, JournalError> {
     } else {
         None
     };
-    Ok(JournalLog { records, discarded_tail })
+    Ok(JournalLog {
+        records,
+        discarded_tail,
+    })
 }
 
 impl Journal {
@@ -556,15 +633,23 @@ impl Journal {
         };
         let initial_len = file.metadata()?.len();
         if initial_len > MAX_JOURNAL_BYTES {
-            return Err(JournalError::TooLarge { bytes: initial_len, maximum: MAX_JOURNAL_BYTES });
+            return Err(JournalError::TooLarge {
+                bytes: initial_len,
+                maximum: MAX_JOURNAL_BYTES,
+            });
         }
         // Bound the actual read as well as the metadata check. The latter alone
         // is vulnerable to an uncooperative writer growing the file between
         // metadata() and read(), turning recovery into an unbounded allocation.
         let mut bytes = Vec::with_capacity(initial_len as usize);
-        std::io::Read::by_ref(&mut file).take(MAX_JOURNAL_BYTES + 1).read_to_end(&mut bytes)?;
+        std::io::Read::by_ref(&mut file)
+            .take(MAX_JOURNAL_BYTES + 1)
+            .read_to_end(&mut bytes)?;
         if bytes.len() as u64 > MAX_JOURNAL_BYTES {
-            return Err(JournalError::TooLarge { bytes: bytes.len() as u64, maximum: MAX_JOURNAL_BYTES });
+            return Err(JournalError::TooLarge {
+                bytes: bytes.len() as u64,
+                maximum: MAX_JOURNAL_BYTES,
+            });
         }
         let log = parse_complete_records(&bytes)?;
         log.validate_state_machine()?;
@@ -595,12 +680,20 @@ impl Journal {
             .open(&self.path)?;
         let existing_len = file.metadata()?.len();
         if existing_len > MAX_JOURNAL_BYTES {
-            return Err(JournalError::TooLarge { bytes: existing_len, maximum: MAX_JOURNAL_BYTES });
+            return Err(JournalError::TooLarge {
+                bytes: existing_len,
+                maximum: MAX_JOURNAL_BYTES,
+            });
         }
         let mut existing = Vec::with_capacity(existing_len as usize);
-        std::io::Read::by_ref(&mut file).take(MAX_JOURNAL_BYTES + 1).read_to_end(&mut existing)?;
+        std::io::Read::by_ref(&mut file)
+            .take(MAX_JOURNAL_BYTES + 1)
+            .read_to_end(&mut existing)?;
         if existing.len() as u64 > MAX_JOURNAL_BYTES {
-            return Err(JournalError::TooLarge { bytes: existing.len() as u64, maximum: MAX_JOURNAL_BYTES });
+            return Err(JournalError::TooLarge {
+                bytes: existing.len() as u64,
+                maximum: MAX_JOURNAL_BYTES,
+            });
         }
         let log = parse_complete_records(&existing)?;
         log.validate_next(record)?;
@@ -632,7 +725,6 @@ impl Journal {
         }
         Ok(())
     }
-
 }
 
 #[cfg(test)]
@@ -663,7 +755,12 @@ mod tests {
     #[test]
     fn oversized_journal_fails_closed_before_unbounded_read() {
         let journal = temp_journal("oversized");
-        let file = OpenOptions::new().create(true).write(true).truncate(true).open(journal.path()).unwrap();
+        let file = OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(true)
+            .open(journal.path())
+            .unwrap();
         file.set_len(MAX_JOURNAL_BYTES + 1).unwrap();
         drop(file);
         assert!(matches!(journal.read(), Err(JournalError::TooLarge { .. })));
@@ -673,14 +770,25 @@ mod tests {
     #[test]
     fn journal_uses_a_stable_os_lock_sidecar() {
         let journal = temp_journal("os-lock-sidecar");
-        journal.append(&record(JournalEvent::Activated, 1)).expect("append under OS lock");
+        journal
+            .append(&record(JournalEvent::Activated, 1))
+            .expect("append under OS lock");
         let lock_path = interprocess_lock_path(journal.path());
         assert!(lock_path.is_file(), "the stable sidecar lock must exist");
         let held = acquire_interprocess_lock(journal.path()).expect("acquire process lock");
-        let contender = OpenOptions::new().read(true).write(true).open(&lock_path).unwrap();
-        assert!(contender.try_lock().is_err(), "a second file description must not enter while the lock is held");
+        let contender = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&lock_path)
+            .unwrap();
+        assert!(
+            contender.try_lock().is_err(),
+            "a second file description must not enter while the lock is held"
+        );
         drop(held);
-        contender.try_lock().expect("lock is released when the owning file handle drops");
+        contender
+            .try_lock()
+            .expect("lock is released when the owning file handle drops");
         drop(contender);
         let log = journal.read().expect("read under OS lock");
         assert_eq!(log.expected().unwrap().generation, Generation::new(1));
@@ -704,13 +812,27 @@ mod tests {
     #[test]
     fn records_round_trip_and_survive_an_append() {
         let journal = temp_journal("round-trip");
-        journal.append(&record(JournalEvent::Activated, 1)).expect("cold boot");
-        journal.append(&record(JournalEvent::Converged, 1)).expect("ready");
-        journal.append(&record(JournalEvent::Prepared, 2)).expect("prepare 2");
-        journal.append(&record(JournalEvent::Activated, 2)).expect("activate 2");
-        journal.append(&record(JournalEvent::Converged, 2)).expect("ready 2");
-        journal.append(&record(JournalEvent::Prepared, 3)).expect("prepare 3");
-        journal.append(&record(JournalEvent::Activated, 3)).expect("activate 3");
+        journal
+            .append(&record(JournalEvent::Activated, 1))
+            .expect("cold boot");
+        journal
+            .append(&record(JournalEvent::Converged, 1))
+            .expect("ready");
+        journal
+            .append(&record(JournalEvent::Prepared, 2))
+            .expect("prepare 2");
+        journal
+            .append(&record(JournalEvent::Activated, 2))
+            .expect("activate 2");
+        journal
+            .append(&record(JournalEvent::Converged, 2))
+            .expect("ready 2");
+        journal
+            .append(&record(JournalEvent::Prepared, 3))
+            .expect("prepare 3");
+        journal
+            .append(&record(JournalEvent::Activated, 3))
+            .expect("activate 3");
         let log = journal.read().expect("read");
         assert_eq!(log.records.len(), 7);
         assert_eq!(
@@ -723,9 +845,15 @@ mod tests {
     #[test]
     fn a_torn_final_line_is_dropped_and_reported() {
         let journal = temp_journal("torn-tail");
-        journal.append(&record(JournalEvent::Activated, 4)).expect("cold boot");
-        journal.append(&record(JournalEvent::Converged, 4)).expect("ready");
-        journal.append(&record(JournalEvent::Prepared, 5)).expect("prepared");
+        journal
+            .append(&record(JournalEvent::Activated, 4))
+            .expect("cold boot");
+        journal
+            .append(&record(JournalEvent::Converged, 4))
+            .expect("ready");
+        journal
+            .append(&record(JournalEvent::Prepared, 5))
+            .expect("prepared");
         std::fs::OpenOptions::new()
             .append(true)
             .open(journal.path())
@@ -755,7 +883,9 @@ mod tests {
         let log = journal.read().expect("tail remains recoverable");
         assert!(log.records.is_empty());
         assert!(log.discarded_tail.is_some());
-        journal.append(&record(JournalEvent::Activated, 9)).expect("repair and append");
+        journal
+            .append(&record(JournalEvent::Activated, 9))
+            .expect("repair and append");
         let log = journal.read().expect("valid append");
         assert_eq!(log.records.len(), 1);
         assert_eq!(log.expected().unwrap().generation, Generation::new(9));
@@ -785,16 +915,26 @@ mod tests {
             &SnapshotHash::parse(&"77".repeat(32)).unwrap(),
         );
         journal.append(&ready).unwrap();
-        journal.append(&JournalRecord::new(
-            JournalEvent::EpochRaised,
-            ControlEpoch::new(2),
-            Generation::new(7),
-            &SnapshotHash::parse(&"77".repeat(32)).unwrap(),
-        )).unwrap();
-        assert!(matches!(journal.append(&wrong_epoch_ack), Err(JournalError::Corrupt { .. })),
-            "a new epoch cannot acknowledge an earlier activation token");
+        journal
+            .append(&JournalRecord::new(
+                JournalEvent::EpochRaised,
+                ControlEpoch::new(2),
+                Generation::new(7),
+                &SnapshotHash::parse(&"77".repeat(32)).unwrap(),
+            ))
+            .unwrap();
+        assert!(
+            matches!(
+                journal.append(&wrong_epoch_ack),
+                Err(JournalError::Corrupt { .. })
+            ),
+            "a new epoch cannot acknowledge an earlier activation token"
+        );
         let log = journal.read().unwrap();
-        assert!(log.acknowledges(&activated), "the original activation remains acknowledged at its own epoch");
+        assert!(
+            log.acknowledges(&activated),
+            "the original activation remains acknowledged at its own epoch"
+        );
         cleanup(&journal);
     }
 
@@ -816,8 +956,13 @@ mod tests {
         journal.append(&record(JournalEvent::Activated, 7)).unwrap();
         journal.append(&record(JournalEvent::Converged, 7)).unwrap();
         journal.append(&prepared).unwrap();
-        assert!(matches!(journal.append(&wrong_epoch_rejection), Err(JournalError::Corrupt { .. })),
-            "a rejection for a different epoch must not consume the pending intent");
+        assert!(
+            matches!(
+                journal.append(&wrong_epoch_rejection),
+                Err(JournalError::Corrupt { .. })
+            ),
+            "a rejection for a different epoch must not consume the pending intent"
+        );
         let log = journal.read().unwrap();
         assert_eq!(log.unresolved_prepared().unwrap(), Some(&log.records[2]));
         cleanup(&journal);
@@ -828,12 +973,14 @@ mod tests {
         let journal = temp_journal("rejected-future-epoch");
         journal.append(&record(JournalEvent::Activated, 1)).unwrap();
         journal.append(&record(JournalEvent::Converged, 1)).unwrap();
-        journal.append(&JournalRecord::new(
-            JournalEvent::Rejected,
-            ControlEpoch::new(99),
-            Generation::new(42),
-            &SnapshotHash::parse(&"42".repeat(32)).unwrap(),
-        )).unwrap();
+        journal
+            .append(&JournalRecord::new(
+                JournalEvent::Rejected,
+                ControlEpoch::new(99),
+                Generation::new(42),
+                &SnapshotHash::parse(&"42".repeat(32)).unwrap(),
+            ))
+            .unwrap();
         let log = journal.read().unwrap();
         assert_eq!(log.durable_epoch(), Some(ControlEpoch::FIRST));
         cleanup(&journal);
@@ -871,7 +1018,10 @@ mod tests {
         assert_eq!(log.records.len(), 3);
         let expected = log.expected().expect("one activated record");
         assert_eq!(expected.generation, Generation::new(6));
-        assert!(log.acknowledges(expected), "incumbent remains converged while candidate intent is pending");
+        assert!(
+            log.acknowledges(expected),
+            "incumbent remains converged while candidate intent is pending"
+        );
         cleanup(&journal);
     }
 

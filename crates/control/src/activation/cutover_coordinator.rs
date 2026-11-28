@@ -86,7 +86,10 @@ impl CutoverCoordinator {
         if self.state != CutoverState::RoutingToNewGeneration {
             return Err(CutoverError::DrainNotComplete(self.state));
         }
-        let next = self.next_generation.take().ok_or(CutoverError::MissingCandidate)?;
+        let next = self
+            .next_generation
+            .take()
+            .ok_or(CutoverError::MissingCandidate)?;
         self.active_generation = next;
         self.state = CutoverState::Complete;
         Ok(())

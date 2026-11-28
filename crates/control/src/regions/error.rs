@@ -20,12 +20,11 @@ pub enum ControlPlaneError {
     },
 
     #[error("Outdated or discontinuous command sequence: received {command_seq}, expected {expected_seq}")]
-    OutdatedSequence {
-        command_seq: u64,
-        expected_seq: u64,
-    },
+    OutdatedSequence { command_seq: u64, expected_seq: u64 },
 
-    #[error("Control command {command_id} expired at {expired_at}; current time is {current_time}")]
+    #[error(
+        "Control command {command_id} expired at {expired_at}; current time is {current_time}"
+    )]
     CommandExpired {
         command_id: Uuid,
         expired_at: i64,

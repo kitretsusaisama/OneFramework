@@ -33,15 +33,15 @@
 //! immutable handler bundle and behaviour snapshot while old requests drain on their
 //! original leases.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::path::Path;
-use std::collections::HashMap;
 use std::sync::Arc;
 
+use keel_runtime_data_plane::{Generation as DigestGeneration, RuntimeSnapshot, SnapshotHash};
 use kernel::digest::ContentDigest;
 use kernel::error::AppError;
 use kernel::identity::GenerationId;
-use keel_runtime_data_plane::{Generation as DigestGeneration, RuntimeSnapshot, SnapshotHash};
 use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::serving::{ServingActivation, ServingHandler};
 
@@ -65,7 +65,10 @@ pub enum BridgeError {
     /// The bridge retains the exact immutable generation for explicit reconciliation.
     PendingReconciliation { generation: u64 },
     /// Sequence numbers match, but the serving UUID is not derived from the control digest.
-    GenerationIdentityMismatch { expected: GenerationId, serving: GenerationId },
+    GenerationIdentityMismatch {
+        expected: GenerationId,
+        serving: GenerationId,
+    },
 }
 
 impl fmt::Display for BridgeError {
@@ -146,7 +149,13 @@ impl fmt::Debug for ServingBridge {
             .field("control_generation", &self.activator.generation().value())
             .field("serving_generation", &self.serving.current_generation())
             .field("epoch", &self.activator.epoch())
-            .field("pending_generation", &self.pending.as_ref().map(|pending| pending.generation.sequence))
+            .field(
+                "pending_generation",
+                &self
+                    .pending
+                    .as_ref()
+                    .map(|pending| pending.generation.sequence),
+            )
             .finish()
     }
 }
@@ -183,7 +192,8 @@ impl ServingBridge {
             control,
             "boot identity",
             serving_content_digest(&expected_hash),
-        ).id;
+        )
+        .id;
         let serving_id = serving.current_generation_id();
         if expected_id != serving_id {
             return Err(BridgeError::GenerationIdentityMismatch {
@@ -191,7 +201,11 @@ impl ServingBridge {
                 serving: serving_id,
             });
         }
-        let bridge = Self { activator, serving, pending: None };
+        let bridge = Self {
+            activator,
+            serving,
+            pending: None,
+        };
         // Publication is not readiness. A generation that has not passed its
         // generation-bound health checks must not receive normal traffic.
         // Sequence equality is still not cryptographic content attestation; see
@@ -263,13 +277,22 @@ impl ServingBridge {
                 // only when the control pointer proves this exact candidate won.
                 let active = self.activator.pin();
                 if self.activator.state() == RolloutState::Uncertain {
-                    if active.generation == candidate.generation() && active.hash() == candidate.hash() {
+                    if active.generation == candidate.generation()
+                        && active.hash() == candidate.hash()
+                    {
                         let generation = Generation::from_content_digest(
                             active.generation.value(),
-                            format!("activation {} (journal reconciliation pending)", active.generation),
+                            format!(
+                                "activation {} (journal reconciliation pending)",
+                                active.generation
+                            ),
                             serving_content_digest(&active.hash()),
-                        ).with_behaviour(behaviour);
-                        self.pending = Some(PendingServingPublication { generation, handlers });
+                        )
+                        .with_behaviour(behaviour);
+                        self.pending = Some(PendingServingPublication {
+                            generation,
+                            handlers,
+                        });
                     }
                     // Even when the candidate did not become active, an uncertain
                     // journal outcome must be reconciled before ingress resumes.
@@ -288,8 +311,12 @@ impl ServingBridge {
             sequence,
             format!("activation {sequence}"),
             serving_content_digest(&active.hash()),
-        ).with_behaviour(behaviour);
-        self.pending = Some(PendingServingPublication { generation, handlers });
+        )
+        .with_behaviour(behaviour);
+        self.pending = Some(PendingServingPublication {
+            generation,
+            handlers,
+        });
         self.reconcile_pending()
     }
 
@@ -323,22 +350,24 @@ impl ServingBridge {
         &mut self,
         handlers: HashMap<String, ServingHandler>,
     ) -> Result<u64, BridgeError> {
-        let pending = self.pending.as_mut().ok_or_else(|| {
-            BridgeError::PendingReconciliation {
+        let pending = self
+            .pending
+            .as_mut()
+            .ok_or_else(|| BridgeError::PendingReconciliation {
                 generation: self.activator.generation().value(),
-            }
-        })?;
+            })?;
         pending.handlers = Some(handlers);
         self.reconcile_pending()
     }
 
     fn reconcile_pending(&mut self) -> Result<u64, BridgeError> {
         self.activator.reconcile()?;
-        let pending = self.pending.as_ref().ok_or_else(|| {
-            BridgeError::PendingReconciliation {
+        let pending = self
+            .pending
+            .as_ref()
+            .ok_or_else(|| BridgeError::PendingReconciliation {
                 generation: self.activator.generation().value(),
-            }
-        })?;
+            })?;
         let generation = pending.generation.clone();
         let handlers = pending.handlers.clone();
         let control = self.activator.generation().value();
@@ -366,7 +395,9 @@ impl ServingBridge {
         }
 
         let publication = match handlers {
-            Some(handlers) => self.serving.publish_with_handlers(generation.clone(), handlers),
+            Some(handlers) => self
+                .serving
+                .publish_with_handlers(generation.clone(), handlers),
             None => self.serving.publish(generation.clone()),
         };
         if let Err(error) = publication {
@@ -417,7 +448,10 @@ impl ServingBridge {
         let expected_id = GenerationId::from_digest(&serving_content_digest(&active_hash));
         let serving_id = self.serving.current_generation_id();
         if expected_id != serving_id {
-            return Err(ActivationError::ServingIdentity { expected: expected_id, found: serving_id });
+            return Err(ActivationError::ServingIdentity {
+                expected: expected_id,
+                found: serving_id,
+            });
         }
         Ok(token)
     }
@@ -440,7 +474,10 @@ impl ServingBridge {
         let expected_id = GenerationId::from_digest(&serving_content_digest(&active_hash));
         let serving_id = self.serving.current_generation_id();
         if expected_id != serving_id {
-            return Err(ActivationError::ServingIdentity { expected: expected_id, found: serving_id });
+            return Err(ActivationError::ServingIdentity {
+                expected: expected_id,
+                found: serving_id,
+            });
         }
         self.activator.mark_converged(token)?;
         if self.activator.state() == RolloutState::Converged {
@@ -482,5 +519,4 @@ impl ServingBridge {
     pub fn activator(&self) -> &Activator {
         &self.activator
     }
-
 }

@@ -34,20 +34,26 @@ impl ArtifactEncryptionManifestV1 {
             ("wrapping_key_version", self.wrapping_key_version.as_str()),
             ("wrapped_dek_base64", self.wrapped_dek_base64.as_str()),
         ] {
-            if value.is_empty()
-                || value.len() > 4096
-                || value.chars().any(char::is_control)
-            {
+            if value.is_empty() || value.len() > 4096 || value.chars().any(char::is_control) {
                 return Err(format!("encrypted artifact {label} is invalid"));
             }
         }
-        for (label, value) in [("plaintext_sha256", &self.plaintext_sha256), ("ciphertext_sha256", &self.ciphertext_sha256)] {
-            if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        for (label, value) in [
+            ("plaintext_sha256", &self.plaintext_sha256),
+            ("ciphertext_sha256", &self.ciphertext_sha256),
+        ] {
+            if value.len() != 64
+                || !value
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
                 return Err(format!("{label} must be lowercase SHA-256 hex"));
             }
         }
-        if self.plaintext_size == 0 || self.plaintext_size > 512 * 1024 * 1024
-            || self.chunk_size < 16 * 1024 || self.chunk_size > 4 * 1024 * 1024
+        if self.plaintext_size == 0
+            || self.plaintext_size > 512 * 1024 * 1024
+            || self.chunk_size < 16 * 1024
+            || self.chunk_size > 4 * 1024 * 1024
         {
             return Err("encrypted artifact sizes or chunk bounds are invalid".into());
         }
@@ -64,7 +70,6 @@ impl ArtifactEncryptionManifestV1 {
     }
 }
 
-
 fn validate_wrapped_key_base64(value: &str) -> Result<(), String> {
     if value.is_empty() || value.len() > 24 * 1024 || value.len() % 4 != 0 {
         return Err("wrapped DEK must be bounded standard base64".into());
@@ -75,7 +80,9 @@ fn validate_wrapped_key_base64(value: &str) -> Result<(), String> {
         return Err("wrapped DEK has invalid base64 padding".into());
     }
     let body = &bytes[..bytes.len() - padding];
-    if body.iter().any(|byte| !(byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/')))
+    if body
+        .iter()
+        .any(|byte| !(byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/')))
         || bytes[..bytes.len() - padding].contains(&b'=')
     {
         return Err("wrapped DEK must use standard base64 encoding".into());
@@ -85,13 +92,16 @@ fn validate_wrapped_key_base64(value: &str) -> Result<(), String> {
         return Err("wrapped DEK decoded length is outside supported bounds".into());
     }
     // Canonical Base64 has exact padding for the decoded byte length.
-    let expected_padding = match decoded_len % 3 { 0 => 0, 1 => 2, _ => 1 };
+    let expected_padding = match decoded_len % 3 {
+        0 => 0,
+        1 => 2,
+        _ => 1,
+    };
     if padding != expected_padding {
         return Err("wrapped DEK base64 padding is not canonical".into());
     }
     Ok(())
 }
-
 
 #[cfg(not(target_arch = "wasm32"))]
 impl ArtifactEncryptionManifestV1 {
@@ -102,7 +112,8 @@ impl ArtifactEncryptionManifestV1 {
         &self,
         summary: &super::chunked_aead::ArtifactCryptoSummary,
     ) -> Result<(), super::error::ArtifactCryptoError> {
-        self.validate().map_err(|_| super::error::ArtifactCryptoError::InvalidFormat)?;
+        self.validate()
+            .map_err(|_| super::error::ArtifactCryptoError::InvalidFormat)?;
         let plaintext_hash = lower_hex(&summary.plaintext_sha256);
         let ciphertext_hash = lower_hex(&summary.ciphertext_sha256);
         if self.plaintext_sha256 != plaintext_hash

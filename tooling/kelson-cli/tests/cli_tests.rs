@@ -5,7 +5,9 @@ use std::path::Path;
 
 use keel_application_host::ApplicationHost;
 use kelson_cli::starter::{three_way_update, FileOwnership};
-use kelson_cli::upgrade::{plan_upgrade, validate_edit_set, UpgradeChange, UPGRADE_HONESTY_DISCLAIMER};
+use kelson_cli::upgrade::{
+    plan_upgrade, validate_edit_set, UpgradeChange, UPGRADE_HONESTY_DISCLAIMER,
+};
 use kelson_cli::{
     cmd_check, cmd_dev_classes, cmd_doctor, cmd_explain, cmd_new, generate_agent,
     generate_contract, generate_controller, generate_event, generate_form, generate_job,
@@ -73,7 +75,10 @@ fn mnc_p9b_4_three_way_starter_update_preserves_user_modified_files() {
         ("README.md".into(), "v1".into()),
     ]);
     let target = BTreeMap::from([
-        ("src/main.rs".into(), "fn main() { /* upstream v2 */ }".into()),
+        (
+            "src/main.rs".into(),
+            "fn main() { /* upstream v2 */ }".into(),
+        ),
         ("README.md".into(), "v2".into()),
     ]);
     let ownership = BTreeMap::from([
@@ -84,7 +89,9 @@ fn mnc_p9b_4_three_way_starter_update_preserves_user_modified_files() {
     let report = three_way_update(&base, &mut current, &target, &ownership);
     assert_eq!(current["src/main.rs"], "fn main() { /* user edit */ }");
     assert_eq!(current["README.md"], "v2");
-    assert!(report.preserved_user_files.contains(&"src/main.rs".to_string()));
+    assert!(report
+        .preserved_user_files
+        .contains(&"src/main.rs".to_string()));
 }
 
 #[test]
@@ -152,8 +159,12 @@ fn test_cli_generators_controller_model_migration_job_event() {
         .unwrap()
         .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
         .collect();
-    assert!(migration_files.iter().any(|c| c.contains("CREATE TABLE IF NOT EXISTS create_invoice_table")));
-    assert!(migration_files.iter().all(|c| c.contains("ROW LEVEL SECURITY")));
+    assert!(migration_files
+        .iter()
+        .any(|c| c.contains("CREATE TABLE IF NOT EXISTS create_invoice_table")));
+    assert!(migration_files
+        .iter()
+        .all(|c| c.contains("ROW LEVEL SECURITY")));
 
     // 5. Job generation
     let job = generate_job(&base, "ProcessPayment", false).unwrap();
@@ -202,19 +213,23 @@ fn test_cli_generators_controller_model_migration_job_event() {
     assert!(lib_code.contains("pub fn router(pool: Arc<TenantGuardedPool>) -> axum::Router"));
 
     // 9. Policy generation (dry run & apply)
-    let dry_policy = generate_policy(&base, "PostPolicy", Some("Post"), Some("posts"), true).unwrap();
+    let dry_policy =
+        generate_policy(&base, "PostPolicy", Some("Post"), Some("posts"), true).unwrap();
     assert!(dry_policy.dry_run);
     assert!(!base.join("policies/postpolicy.rs").exists());
 
-    let policy_res = generate_policy(&base, "PostPolicy", Some("Post"), Some("posts"), false).unwrap();
+    let policy_res =
+        generate_policy(&base, "PostPolicy", Some("Post"), Some("posts"), false).unwrap();
     assert!(!policy_res.dry_run);
     let policy_file = base.join("policies/postpolicy.rs");
     assert!(policy_file.exists());
     let policy_content = std::fs::read_to_string(&policy_file).unwrap();
     assert!(policy_content.contains("pub struct PostPolicy;"));
     assert!(policy_content.contains("pub fn view_any(tenant: &TenantId, principal: &PrincipalId)"));
-    assert!(policy_content.contains("pub fn view(tenant: &TenantId, principal: &PrincipalId, resource_id: &str)"));
-    assert!(policy_content.contains("pub fn delete(tenant: &TenantId, principal: &PrincipalId, resource_id: &str)"));
+    assert!(policy_content
+        .contains("pub fn view(tenant: &TenantId, principal: &PrincipalId, resource_id: &str)"));
+    assert!(policy_content
+        .contains("pub fn delete(tenant: &TenantId, principal: &PrincipalId, resource_id: &str)"));
 
     // 10. Form generation (HTML bridged & API)
     let html_form = generate_form(&base, "CreatePostForm", Some("Post"), false, false).unwrap();
@@ -242,7 +257,8 @@ fn test_cli_generators_controller_model_migration_job_event() {
     let unit_content = std::fs::read_to_string(&unit_test_file).unwrap();
     assert!(unit_content.contains("fn test_postservicetest_unit()"));
 
-    let integration_test = generate_test(&base, "PostRepositoryTest", "integration", false).unwrap();
+    let integration_test =
+        generate_test(&base, "PostRepositoryTest", "integration", false).unwrap();
     assert!(!integration_test.dry_run);
     let int_test_file = base.join("tests/integration/postrepositorytest.rs");
     assert!(int_test_file.exists());
@@ -290,12 +306,28 @@ fn test_p61_make_agent_generator_safety_and_conflict_handling() {
     std::fs::create_dir_all(&base).unwrap();
 
     // 1. Dry run writes no file
-    let dry_res = generate_agent(&base, "TriageAgent", Some("claude-3-7-sonnet"), &["lookup_patient"], true, false).unwrap();
+    let dry_res = generate_agent(
+        &base,
+        "TriageAgent",
+        Some("claude-3-7-sonnet"),
+        &["lookup_patient"],
+        true,
+        false,
+    )
+    .unwrap();
     assert!(dry_res.dry_run);
     assert!(!base.join("agents/triageagent.rs").exists());
 
     // 2. Real generation creates agent file
-    let res = generate_agent(&base, "TriageAgent", Some("claude-3-7-sonnet"), &["lookup_patient"], false, false).unwrap();
+    let res = generate_agent(
+        &base,
+        "TriageAgent",
+        Some("claude-3-7-sonnet"),
+        &["lookup_patient"],
+        false,
+        false,
+    )
+    .unwrap();
     assert!(!res.dry_run);
     let agent_file = base.join("agents/triageagent.rs");
     assert!(agent_file.exists());
@@ -310,7 +342,15 @@ fn test_p61_make_agent_generator_safety_and_conflict_handling() {
     assert_eq!(conflict_err.evidence, "ERR_FILE_EXISTS");
 
     // 4. Force overwrite succeeds
-    let force_res = generate_agent(&base, "TriageAgent", Some("gemini-2.0-flash"), &[], false, true).unwrap();
+    let force_res = generate_agent(
+        &base,
+        "TriageAgent",
+        Some("gemini-2.0-flash"),
+        &[],
+        false,
+        true,
+    )
+    .unwrap();
     assert!(!force_res.dry_run);
 
     let _ = std::fs::remove_dir_all(&base);
@@ -330,7 +370,8 @@ fn test_p61_make_tool_and_mcp_generators() {
         Some("tool.execute.patient"),
         false,
         false,
-    ).unwrap();
+    )
+    .unwrap();
     assert!(!tool_res.dry_run);
     let tool_file = base.join("tools/lookuppatienttool.rs");
     assert!(tool_file.exists());
@@ -358,14 +399,8 @@ fn test_p61_generator_path_traversal_refusal() {
     std::fs::create_dir_all(&base).unwrap();
 
     // Attempting to generate with a malicious path escaping target directory
-    let traversal_err = generate_agent(
-        &base,
-        "../../malicious_agent",
-        None,
-        &[],
-        false,
-        false,
-    ).unwrap_err();
+    let traversal_err =
+        generate_agent(&base, "../../malicious_agent", None, &[], false, false).unwrap_err();
 
     assert_eq!(traversal_err.evidence, "ERR_PATH_TRAVERSAL");
     assert!(traversal_err.what.contains("Path traversal rejected"));
@@ -473,7 +508,9 @@ fn test_p17_cli_data_commands() {
     assert_eq!(catalog.command, "data:catalog");
     let cat_arr = catalog.data.as_array().unwrap();
     assert_eq!(cat_arr.len(), 2);
-    assert!(cat_arr.iter().any(|d| d["dataset_id"] == "finance.gl_entries"));
+    assert!(cat_arr
+        .iter()
+        .any(|d| d["dataset_id"] == "finance.gl_entries"));
 
     // 2. Data products
     let products = kelson_cli::cmd_data_products(&base);
@@ -488,7 +525,10 @@ fn test_p17_cli_data_commands() {
     assert!(explain.ok);
     assert_eq!(explain.command, "query:explain");
     assert_eq!(explain.data["query"], "customer_spend_analysis");
-    assert_eq!(explain.data["pre_join_authorization"], "Enforced (Tenant isolated)");
+    assert_eq!(
+        explain.data["pre_join_authorization"],
+        "Enforced (Tenant isolated)"
+    );
 
     // 4. Lineage trace
     let trace = kelson_cli::cmd_lineage_trace(&base, "raw_clickstream");
@@ -509,7 +549,9 @@ fn test_p18_cli_extension_commands() {
     assert_eq!(list.command, "extension:list");
     let ext_arr = list.data.as_array().unwrap();
     assert_eq!(ext_arr.len(), 2);
-    assert!(ext_arr.iter().any(|e| e["extension_id"] == "kelson.auth.saml"));
+    assert!(ext_arr
+        .iter()
+        .any(|e| e["extension_id"] == "kelson.auth.saml"));
 
     // 2. Extension inspect
     let inspect = kelson_cli::cmd_extension_inspect(&base, "kelson.auth.saml");
@@ -524,4 +566,3 @@ fn test_p18_cli_extension_commands() {
     assert_eq!(perms.command, "extension:permissions");
     assert_eq!(perms.data["mediator_enforcement"], "FailClosed");
 }
-

@@ -22,7 +22,10 @@ pub struct SemanticChangeClassifier;
 
 impl SemanticChangeClassifier {
     pub fn classify_path(path: &Path) -> SemanticChangeClass {
-        let normalized = path.to_string_lossy().replace('\\', "/").to_ascii_lowercase();
+        let normalized = path
+            .to_string_lossy()
+            .replace('\\', "/")
+            .to_ascii_lowercase();
         let components: Vec<&str> = normalized
             .split('/')
             .filter(|component| !component.is_empty())
@@ -38,14 +41,24 @@ impl SemanticChangeClassifier {
         // file under `policies/` is still native code and can never be granted
         // a zero-rebuild classification by its parent directory.
         let native_extensions = [
-            "rs", "c", "cc", "cpp", "cxx", "h", "hh", "hpp", "go", "java",
-            "kt", "kts", "swift", "m", "mm", "py", "js", "jsx", "ts", "tsx",
-            "php", "rb", "sh", "ps1", "bat", "cmd",
+            "rs", "c", "cc", "cpp", "cxx", "h", "hh", "hpp", "go", "java", "kt", "kts", "swift",
+            "m", "mm", "py", "js", "jsx", "ts", "tsx", "php", "rb", "sh", "ps1", "bat", "cmd",
         ];
         let native_files = [
-            "cargo.toml", "cargo.lock", "build.rs", "rust-toolchain.toml", "makefile",
-            "justfile", "cmakelists.txt", "build.gradle", "settings.gradle", "package.json",
-            "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "dockerfile",
+            "cargo.toml",
+            "cargo.lock",
+            "build.rs",
+            "rust-toolchain.toml",
+            "makefile",
+            "justfile",
+            "cmakelists.txt",
+            "build.gradle",
+            "settings.gradle",
+            "package.json",
+            "package-lock.json",
+            "pnpm-lock.yaml",
+            "yarn.lock",
+            "dockerfile",
         ];
         if native_extensions.contains(&extension.as_str()) || native_files.contains(&file) {
             return SemanticChangeClass::NativeCompiled;
@@ -59,19 +72,47 @@ impl SemanticChangeClassifier {
         // workflow definitions. Do not grant a no-rebuild tier by a coincidental
         // directory name inside repository tooling or a compiled crate.
         let build_owned_dirs = [
-            ".github", ".gitlab", ".circleci", ".buildkite", "ci", "pipelines",
-            "deploy", "deployment", "infra", "infrastructure", "terraform",
-            "helm", "k8s", "kubernetes", "scripts", "xtask", "crates", "platform",
+            ".github",
+            ".gitlab",
+            ".circleci",
+            ".buildkite",
+            "ci",
+            "pipelines",
+            "deploy",
+            "deployment",
+            "infra",
+            "infrastructure",
+            "terraform",
+            "helm",
+            "k8s",
+            "kubernetes",
+            "scripts",
+            "xtask",
+            "crates",
+            "platform",
         ];
-        if components.iter().any(|component| build_owned_dirs.contains(component)) {
+        if components
+            .iter()
+            .any(|component| build_owned_dirs.contains(component))
+        {
             return SemanticChangeClass::NativeCompiled;
         }
         if extension == "wasm" {
             return SemanticChangeClass::SandboxedComponent;
         }
 
-        let constrained_dirs = ["workflow", "workflows", "policy", "policies", "rules", "decision-tables"];
-        if components.iter().any(|component| constrained_dirs.contains(component)) {
+        let constrained_dirs = [
+            "workflow",
+            "workflows",
+            "policy",
+            "policies",
+            "rules",
+            "decision-tables",
+        ];
+        if components
+            .iter()
+            .any(|component| constrained_dirs.contains(component))
+        {
             return if ["json", "yaml", "yml", "toml"].contains(&extension.as_str()) {
                 SemanticChangeClass::ConstrainedPlan
             } else {
@@ -80,11 +121,22 @@ impl SemanticChangeClassifier {
         }
 
         let data_dirs = [
-            "config", "configs", "resources", "manifests", "routes", "features",
-            "tenants", "tenant-overlays", "runtime-data", "runtime", "modules",
+            "config",
+            "configs",
+            "resources",
+            "manifests",
+            "routes",
+            "features",
+            "tenants",
+            "tenant-overlays",
+            "runtime-data",
+            "runtime",
+            "modules",
             "components",
         ];
-        if components.iter().any(|component| data_dirs.contains(component))
+        if components
+            .iter()
+            .any(|component| data_dirs.contains(component))
             && ["json", "yaml", "yml", "toml"].contains(&extension.as_str())
         {
             return SemanticChangeClass::RuntimeData;
@@ -164,8 +216,12 @@ impl DeltaEngine {
                 | kernel::lifecycle::DynamicResourceKind::RouteManifest
                 | kernel::lifecycle::DynamicResourceKind::TenantOverlay => TrustTier::D0TypedData,
                 kernel::lifecycle::DynamicResourceKind::PolicyBundle
-                | kernel::lifecycle::DynamicResourceKind::WorkflowDefinition => TrustTier::D1ConstrainedPlan,
-                kernel::lifecycle::DynamicResourceKind::WasmExtension => TrustTier::D2SandboxedComponent,
+                | kernel::lifecycle::DynamicResourceKind::WorkflowDefinition => {
+                    TrustTier::D1ConstrainedPlan
+                }
+                kernel::lifecycle::DynamicResourceKind::WasmExtension => {
+                    TrustTier::D2SandboxedComponent
+                }
             };
             if resource.trust_tier < required {
                 return Err(DeltaPlanError::InsufficientTrustTier {
@@ -224,8 +280,12 @@ mod tests {
             SemanticChangeClassifier::classify_path(Path::new("src/lib.rs")),
             SemanticChangeClass::NativeCompiled
         );
-        assert!(SemanticChangeClassifier::is_zero_rebuild(SemanticChangeClass::RuntimeData));
-        assert!(!SemanticChangeClassifier::is_zero_rebuild(SemanticChangeClass::NativeCompiled));
+        assert!(SemanticChangeClassifier::is_zero_rebuild(
+            SemanticChangeClass::RuntimeData
+        ));
+        assert!(!SemanticChangeClassifier::is_zero_rebuild(
+            SemanticChangeClass::NativeCompiled
+        ));
     }
 
     #[test]
@@ -246,7 +306,11 @@ mod tests {
 
     #[test]
     fn native_code_wins_over_dynamic_directory_names() {
-        for path in ["policies/embedded.rs", "workflows/custom.py", "config/build.rs"] {
+        for path in [
+            "policies/embedded.rs",
+            "workflows/custom.py",
+            "config/build.rs",
+        ] {
             assert_eq!(
                 SemanticChangeClassifier::classify_path(Path::new(path)),
                 SemanticChangeClass::NativeCompiled,

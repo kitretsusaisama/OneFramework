@@ -38,8 +38,9 @@ pub struct ServingContext {
 impl ServingContext {
     /// The verified tenant, or fail closed for an anonymous request.
     pub fn tenant(&self) -> Result<TenantId, AppError> {
-        self.tenant_id
-            .ok_or_else(|| AppError::unauthorized("Authentication required").with_correlation(self.correlation_id))
+        self.tenant_id.ok_or_else(|| {
+            AppError::unauthorized("Authentication required").with_correlation(self.correlation_id)
+        })
     }
 
     /// Enforces a capability at the operation boundary: anonymous fails closed as
@@ -48,15 +49,16 @@ impl ServingContext {
     /// does not already cover.
     pub fn require_capability(&self, capability: &str) -> Result<(), AppError> {
         if self.principal_id.is_none() {
-            return Err(
-                AppError::unauthorized("Authentication required").with_correlation(self.correlation_id)
-            );
+            return Err(AppError::unauthorized("Authentication required")
+                .with_correlation(self.correlation_id));
         }
         if self.capabilities.contains(capability) {
             Ok(())
         } else {
-            Err(AppError::denied(format!("Missing capability '{capability}'"))
-                .with_correlation(self.correlation_id))
+            Err(
+                AppError::denied(format!("Missing capability '{capability}'"))
+                    .with_correlation(self.correlation_id),
+            )
         }
     }
 
@@ -120,7 +122,10 @@ mod tests {
     #[test]
     fn anonymous_context_fails_closed_on_tenant_and_capability() {
         let c = ctx(None, &[]);
-        assert!(matches!(c.tenant().unwrap_err().category, ErrorCategory::Authentication));
+        assert!(matches!(
+            c.tenant().unwrap_err().category,
+            ErrorCategory::Authentication
+        ));
         assert!(matches!(
             c.require_capability("admin").unwrap_err().category,
             ErrorCategory::Authentication
@@ -167,6 +172,9 @@ mod tests {
         let parent = CancellationToken::new();
         let request = parent.child();
         request.cancel();
-        assert!(!parent.is_cancelled(), "a request cannot tear down the plane");
+        assert!(
+            !parent.is_cancelled(),
+            "a request cannot tear down the plane"
+        );
     }
 }

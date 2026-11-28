@@ -15,9 +15,14 @@ fn test_release_blocker_3_crash_recovery_uncommitted_candidate_rolls_back() {
     // 1. Stage Candidate Gen 2 with newer token 11
     let candidate_2 = GenerationId::new();
     let token_2 = FencingToken::new(11);
-    journal.stage_candidate(candidate_2, 2, token_2, 1_100).expect("Stage must succeed");
+    journal
+        .stage_candidate(candidate_2, 2, token_2, 1_100)
+        .expect("Stage must succeed");
 
-    assert_eq!(journal.generation_status(&candidate_2), Some(JournalStatus::Staged));
+    assert_eq!(
+        journal.generation_status(&candidate_2),
+        Some(JournalStatus::Staged)
+    );
     // Baseline is still active before commit
     assert_eq!(journal.active_generation(), baseline_id);
 
@@ -26,9 +31,18 @@ fn test_release_blocker_3_crash_recovery_uncommitted_candidate_rolls_back() {
     let active_after_crash = journal.recover_from_crash();
 
     // 3. VERIFY CRASH INVARIANT: Candidate 2 must be marked RolledBack; Baseline 1 is cleanly active
-    assert_eq!(active_after_crash, baseline_id, "Must fall back to baseline generation");
-    assert_eq!(journal.generation_status(&candidate_2), Some(JournalStatus::RolledBack));
-    assert_eq!(journal.generation_status(&baseline_id), Some(JournalStatus::Committed));
+    assert_eq!(
+        active_after_crash, baseline_id,
+        "Must fall back to baseline generation"
+    );
+    assert_eq!(
+        journal.generation_status(&candidate_2),
+        Some(JournalStatus::RolledBack)
+    );
+    assert_eq!(
+        journal.generation_status(&baseline_id),
+        Some(JournalStatus::Committed)
+    );
 }
 
 #[test]
@@ -40,18 +54,29 @@ fn test_release_blocker_3_crash_recovery_committed_candidate_restores_active() {
     // 1. Stage and Commit Candidate Gen 2
     let candidate_2 = GenerationId::new();
     let token_2 = FencingToken::new(21);
-    journal.stage_candidate(candidate_2, 2, token_2, 2_100).unwrap();
+    journal
+        .stage_candidate(candidate_2, 2, token_2, 2_100)
+        .unwrap();
     journal.commit_activation(candidate_2, token_2).unwrap();
 
-    assert_eq!(journal.generation_status(&candidate_2), Some(JournalStatus::Committed));
+    assert_eq!(
+        journal.generation_status(&candidate_2),
+        Some(JournalStatus::Committed)
+    );
     assert_eq!(journal.active_generation(), candidate_2);
 
     // 2. SIMULATE PROCESS CRASH immediately after durable commit
     let active_after_crash = journal.recover_from_crash();
 
     // 3. VERIFY CRASH INVARIANT: Gen 2 is recognized as the committed active generation
-    assert_eq!(active_after_crash, candidate_2, "Committed generation must be restored as active");
-    assert_eq!(journal.generation_status(&candidate_2), Some(JournalStatus::Committed));
+    assert_eq!(
+        active_after_crash, candidate_2,
+        "Committed generation must be restored as active"
+    );
+    assert_eq!(
+        journal.generation_status(&candidate_2),
+        Some(JournalStatus::Committed)
+    );
 }
 
 #[test]
@@ -70,6 +95,12 @@ fn test_fencing_rejects_stale_coordinator_after_crash() {
     let token_stale = FencingToken::new(32);
     let err = journal.stage_candidate(gen_stale, 3, token_stale, 3_200);
 
-    assert!(err.is_err(), "Stale writer must be rejected by fencing guard");
-    assert!(err.unwrap_err().to_string().contains("Stale writer rejected"));
+    assert!(
+        err.is_err(),
+        "Stale writer must be rejected by fencing guard"
+    );
+    assert!(err
+        .unwrap_err()
+        .to_string()
+        .contains("Stale writer rejected"));
 }

@@ -102,10 +102,7 @@ impl InMemoryDistributedLock {
             .locks
             .lock()
             .map_err(|_| "distributed lock state is poisoned".to_string())?;
-        if locks
-            .get(lock_id)
-            .is_some_and(|held| held.expires_at > now)
-        {
+        if locks.get(lock_id).is_some_and(|held| held.expires_at > now) {
             // Same-holder reacquisition is not re-entrancy. A second
             // acquisition must not overwrite the first acquisition's fence.
             return Ok(None);
@@ -298,10 +295,16 @@ impl RedisDistributedLock {
         // reject braces/control characters and bound their length rather than
         // silently rewriting an operator's intended namespace.
         let prefix = prefix.into();
-        if prefix.trim().is_empty() || prefix.len() > 128
-            || prefix.bytes().any(|b| b == b'{' || b == b'}' || b == 0 || b.is_ascii_control())
+        if prefix.trim().is_empty()
+            || prefix.len() > 128
+            || prefix
+                .bytes()
+                .any(|b| b == b'{' || b == b'}' || b == 0 || b.is_ascii_control())
         {
-            return Err("Redis lock prefix is empty, oversized, or contains reserved/control characters".into());
+            return Err(
+                "Redis lock prefix is empty, oversized, or contains reserved/control characters"
+                    .into(),
+            );
         }
         self.prefix = prefix;
         Ok(self)
@@ -441,7 +444,10 @@ mod tests {
         let second = locks
             .acquire_at("billing.close", "worker-1", Duration::from_secs(30), now)
             .unwrap();
-        assert!(second.is_none(), "holder identity does not imply re-entrancy");
+        assert!(
+            second.is_none(),
+            "holder identity does not imply re-entrancy"
+        );
         assert!(locks.release_lease(&first).unwrap());
     }
 
@@ -474,9 +480,7 @@ mod tests {
             .acquire_at("scheduler:tick", "scheduler-1", Duration::from_secs(1), t0)
             .unwrap()
             .unwrap();
-        assert!(!locks
-            .renew_at(&lease, t0 + Duration::from_secs(1))
-            .unwrap());
+        assert!(!locks.renew_at(&lease, t0 + Duration::from_secs(1)).unwrap());
     }
 
     #[test]
@@ -493,10 +497,20 @@ mod tests {
             .acquire_at("lock", "worker", Duration::ZERO, now)
             .is_err());
         assert!(locks
-            .acquire_at(&"x".repeat(MAX_LOCK_ID_BYTES + 1), "worker", Duration::from_secs(1), now)
+            .acquire_at(
+                &"x".repeat(MAX_LOCK_ID_BYTES + 1),
+                "worker",
+                Duration::from_secs(1),
+                now
+            )
             .is_err());
         assert!(locks
-            .acquire_at("lock", &"w".repeat(MAX_HOLDER_ID_BYTES + 1), Duration::from_secs(1), now)
+            .acquire_at(
+                "lock",
+                &"w".repeat(MAX_HOLDER_ID_BYTES + 1),
+                Duration::from_secs(1),
+                now
+            )
             .is_err());
     }
 

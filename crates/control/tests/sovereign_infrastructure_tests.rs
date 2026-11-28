@@ -19,9 +19,14 @@ fn test_sovereign_data_residency_and_storage_locality() {
         .is_ok());
 
     // Residency violation: attempting to execute in EU or US fails fail-closed
-    let eu_res = governor.validate_workload_locality(tenant_id, Jurisdiction::EuGdpr, "w-core-ledger");
+    let eu_res =
+        governor.validate_workload_locality(tenant_id, Jurisdiction::EuGdpr, "w-core-ledger");
     match eu_res {
-        Err(InfrastructureError::ResidencyViolation { workload_id, required, attempted }) => {
+        Err(InfrastructureError::ResidencyViolation {
+            workload_id,
+            required,
+            attempted,
+        }) => {
             assert_eq!(workload_id, "w-core-ledger");
             assert_eq!(required, Jurisdiction::ChFinma);
             assert_eq!(attempted, Jurisdiction::EuGdpr);
@@ -46,5 +51,8 @@ fn test_sovereign_data_residency_and_storage_locality() {
 
     // Violation: UsFedramp (even if encrypted)
     let foreign_res = governor.validate_storage_locality(tenant_id, Jurisdiction::UsFedramp, true);
-    assert!(matches!(foreign_res, Err(InfrastructureError::ResidencyViolation { .. })));
+    assert!(matches!(
+        foreign_res,
+        Err(InfrastructureError::ResidencyViolation { .. })
+    ));
 }

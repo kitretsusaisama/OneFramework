@@ -131,7 +131,9 @@ impl CommandBus {
 
     /// Legacy raw-context entry point. This method is deprecated and always
     /// fails closed; it never bypasses the engine's pinned context verifier.
-    #[deprecated(note = "raw context dispatch is disabled; use dispatch_attested or dispatch_verified")]
+    #[deprecated(
+        note = "raw context dispatch is disabled; use dispatch_attested or dispatch_verified"
+    )]
     #[allow(deprecated)]
     pub async fn dispatch(
         &self,
@@ -162,9 +164,10 @@ impl CommandBus {
             .handlers
             .get(operation)
             .ok_or_else(|| AppError::not_found(format!("operation {operation}")))?;
-        self.engine.execute_attested(signed, handler.as_ref(), input, key).await
+        self.engine
+            .execute_attested(signed, handler.as_ref(), input, key)
+            .await
     }
-
 
     /// Verify once at trusted ingress. The returned capability is bound to this
     /// CommandBus' Engine verifier and can be reused for a bounded set of
@@ -200,7 +203,9 @@ impl CommandBus {
     /// it is deprecated and always fails closed. For dynamic module resolution,
     /// resolve the handler under the pinned runtime generation, then use
     /// `dispatch_handler_verified` with a context verified at trusted ingress.
-    #[deprecated(note = "raw context dispatch is disabled; use dispatch_handler_attested or dispatch_handler_verified")]
+    #[deprecated(
+        note = "raw context dispatch is disabled; use dispatch_handler_attested or dispatch_handler_verified"
+    )]
     #[allow(deprecated)]
     pub async fn dispatch_handler(
         &self,
@@ -211,7 +216,6 @@ impl CommandBus {
     ) -> Result<OperationOutcome, AppError> {
         self.engine.execute(ctx, handler.as_ref(), input, key).await
     }
-
 
     /// Dispatch a caller-resolved runtime handler under a previously verified
     /// host context. This supports several module-selected handlers in one
@@ -238,7 +242,9 @@ impl CommandBus {
         input: Value,
         key: Option<IdempotencyKey>,
     ) -> Result<OperationOutcome, AppError> {
-        self.engine.execute_attested(signed, handler.as_ref(), input, key).await
+        self.engine
+            .execute_attested(signed, handler.as_ref(), input, key)
+            .await
     }
 }
 
@@ -295,18 +301,26 @@ mod tests {
         handler_for("demo.op")
     }
 
-    fn test_attestor() -> (keel_context::ContextIssuer, Arc<keel_context::ContextVerifier>) {
+    fn test_attestor() -> (
+        keel_context::ContextIssuer,
+        Arc<keel_context::ContextVerifier>,
+    ) {
         use keel_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
-            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-            0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+            0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x53; 32]);
         let issuer = keel_context::ContextIssuer::from_pkcs8_der(
-            "command-test-issuer", "command-test-key", "keel-engine", 30_000, &pkcs8,
-        ).expect("test signing key");
+            "command-test-issuer",
+            "command-test-key",
+            "keel-engine",
+            30_000,
+            &pkcs8,
+        )
+        .expect("test signing key");
         let trust = ContextTrustRoot {
             schema_version: ContextTrustRoot::VERSION,
             keys: vec![ContextTrustKey {
@@ -321,8 +335,12 @@ mod tests {
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
             keel_context::ContextVerifier::new_local_for_development(
-                trust, "keel-engine", 1_000, replay,
-            ).expect("test verifier"),
+                trust,
+                "keel-engine",
+                1_000,
+                replay,
+            )
+            .expect("test verifier"),
         );
         (issuer, verifier)
     }
@@ -330,25 +348,28 @@ mod tests {
     fn test_context() -> Arc<ExecutionContext> {
         use keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
         use keel_foundation::{AuthorizationRevision, ExecutionProfileKind, SecurityPlane};
-        ExecutionContext::builder(ExecutionProfileKind::Command, time::OffsetDateTime::now_utc())
-            .principal(PrincipalContext {
-                id: keel_foundation::PrincipalId::new(),
-                display: Some("command-test".into()),
-            })
-            .plane(SecurityPlane::Tenant)
-            .tenant(TenantContext {
-                id: keel_foundation::TenantId::new(),
-                slug: "command-test".into(),
-                plan: "test".into(),
-            })
-            .scope(ScopeSnapshot {
-                nodes: vec![],
-                tenant_id: None,
-                revision: AuthorizationRevision(1),
-                computed_at: time::OffsetDateTime::now_utc(),
-            })
-            .build()
-            .expect("valid test context")
+        ExecutionContext::builder(
+            ExecutionProfileKind::Command,
+            time::OffsetDateTime::now_utc(),
+        )
+        .principal(PrincipalContext {
+            id: keel_foundation::PrincipalId::new(),
+            display: Some("command-test".into()),
+        })
+        .plane(SecurityPlane::Tenant)
+        .tenant(TenantContext {
+            id: keel_foundation::TenantId::new(),
+            slug: "command-test".into(),
+            plan: "test".into(),
+        })
+        .scope(ScopeSnapshot {
+            nodes: vec![],
+            tenant_id: None,
+            revision: AuthorizationRevision(1),
+            computed_at: time::OffsetDateTime::now_utc(),
+        })
+        .build()
+        .expect("valid test context")
     }
 
     #[tokio::test]
@@ -359,7 +380,8 @@ mod tests {
                 Arc::new(AllowAll),
                 Arc::new(InMemoryBackend::new()),
                 Arc::new(InMemoryIdempotency::new()),
-            ).with_context_verifier(verifier),
+            )
+            .with_context_verifier(verifier),
         );
         let mut bus = CommandBus::new(engine);
         bus.register(handler()).unwrap();
@@ -372,19 +394,32 @@ mod tests {
 
         let operation = OperationId::from_static("demo.op");
         bus.dispatch_verified(
-            &verified, &operation, Value::Null,
+            &verified,
+            &operation,
+            Value::Null,
             Some(IdempotencyKey("command-1".into())),
-        ).await.expect("first command");
+        )
+        .await
+        .expect("first command");
         bus.dispatch_verified(
-            &verified, &operation, Value::Null,
+            &verified,
+            &operation,
+            Value::Null,
             Some(IdempotencyKey("command-2".into())),
-        ).await.expect("second command under same bounded request");
+        )
+        .await
+        .expect("second command under same bounded request");
 
         #[allow(deprecated)]
-        let raw_error = bus.dispatch(
-            context, &operation, Value::Null,
-            Some(IdempotencyKey("raw-command".into())),
-        ).await.expect_err("raw command dispatch must remain closed");
+        let raw_error = bus
+            .dispatch(
+                context,
+                &operation,
+                Value::Null,
+                Some(IdempotencyKey("raw-command".into())),
+            )
+            .await
+            .expect_err("raw command dispatch must remain closed");
         assert_eq!(raw_error.code, keel_foundation::codes::DENIED);
     }
 
@@ -424,7 +459,9 @@ mod tests {
             test_engine(),
             &declared,
             vec![handler_for("demo.op")],
-        ).err().expect("missing executable handler must fail closed");
+        )
+        .err()
+        .expect("missing executable handler must fail closed");
         assert!(error.to_string().contains("demo.read"));
     }
 
@@ -435,7 +472,9 @@ mod tests {
             test_engine(),
             &declared,
             vec![handler_for("demo.op"), handler_for("demo.extra")],
-        ).err().expect("extra executable handler must fail closed");
+        )
+        .err()
+        .expect("extra executable handler must fail closed");
         assert!(error.to_string().contains("demo.extra"));
     }
 
@@ -446,7 +485,9 @@ mod tests {
             test_engine(),
             &declared,
             vec![handler_for("demo.op")],
-        ).err().expect("duplicate plan operation must fail closed");
+        )
+        .err()
+        .expect("duplicate plan operation must fail closed");
         assert!(error.to_string().contains("more than once"));
     }
 
@@ -454,8 +495,11 @@ mod tests {
     fn existing_handler_bus_can_be_checked_against_the_final_plan() {
         let mut bus = CommandBus::new(test_engine());
         bus.register(handler_for("demo.op")).unwrap();
-        assert!(bus.validate_declared_operations(&["demo.op".into()]).is_ok());
-        let mismatch = bus.validate_declared_operations(&["demo.read".into()])
+        assert!(bus
+            .validate_declared_operations(&["demo.op".into()])
+            .is_ok());
+        let mismatch = bus
+            .validate_declared_operations(&["demo.read".into()])
             .expect_err("mismatched compiled plan must fail before serving");
         assert!(mismatch.to_string().contains("missing=[demo.read]"));
         assert!(mismatch.to_string().contains("undeclared=[demo.op]"));

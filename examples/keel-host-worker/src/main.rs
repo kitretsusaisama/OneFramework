@@ -22,16 +22,16 @@ use keel_jobs::{
 };
 use keel_lifecycle::{BootError, LifecycleBoot, Phase, Provider, ServiceRegistry};
 use keel_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
-use platform_services::workflows::{
-    CompensationStore, DurableWorkflowExecutionLeaseStore, InMemoryWorkflowHandlerRegistry,
-    InMemoryWorkflowCompensationRegistry, StepAttemptStore, WorkflowCheckpointStore,
-    WorkflowCompensationRunner, WorkflowCompensationRunnerConfig, WorkflowCompensationWorkDiscovery,
-    WorkflowDefinitionRegistry, WorkflowDispatcher, WorkflowDispatcherConfig,
-    WorkflowOperatorRecoveryStore, WorkflowOperatorRecoveryExecutionStore,
-    WorkflowRecoverySourceStore, WorkflowRecoveryOperationCommitStore,
-    WorkflowRepository, WorkflowScope, WorkerId,
-};
 use keel_scheduling::{ScheduleItem, ScheduleLock, ScheduleRegistry, SchedulerRunner};
+use platform_services::workflows::{
+    CompensationStore, DurableWorkflowExecutionLeaseStore, InMemoryWorkflowCompensationRegistry,
+    InMemoryWorkflowHandlerRegistry, StepAttemptStore, WorkerId, WorkflowCheckpointStore,
+    WorkflowCompensationRunner, WorkflowCompensationRunnerConfig,
+    WorkflowCompensationWorkDiscovery, WorkflowDefinitionRegistry, WorkflowDispatcher,
+    WorkflowDispatcherConfig, WorkflowOperatorRecoveryExecutionStore,
+    WorkflowOperatorRecoveryStore, WorkflowRecoveryOperationCommitStore,
+    WorkflowRecoverySourceStore, WorkflowRepository,
+};
 use time::OffsetDateTime;
 
 mod job_handoff;
@@ -57,7 +57,13 @@ struct Args {
 }
 
 fn cluster_mode_enabled(value: Option<&str>) -> bool {
-    value.map(|value| matches!(value.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+    value
+        .map(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes" | "on"
+            )
+        })
         .unwrap_or(false)
 }
 
@@ -99,14 +105,18 @@ fn durable_job_outbox(
             let storage = adapters::database::postgres::PgOutboxStorage::new(
                 pool.clone(),
                 adapters::database::OutboxAccessScope::Platform,
-            ).map_err(|_| AppError::internal("PostgreSQL job outbox adapter could not be initialized"))?;
+            )
+            .map_err(|_| {
+                AppError::internal("PostgreSQL job outbox adapter could not be initialized")
+            })?;
             Ok(Arc::new(storage))
         }
         adapters::database::mysql::DbPool::MySql(pool) => {
             let storage = adapters::database::mysql::MySqlOutboxStorage::new(
                 pool.clone(),
                 adapters::database::OutboxAccessScope::Platform,
-            ).map_err(|_| AppError::internal("MySQL job outbox adapter could not be initialized"))?;
+            )
+            .map_err(|_| AppError::internal("MySQL job outbox adapter could not be initialized"))?;
             Ok(Arc::new(storage))
         }
     }
@@ -125,14 +135,24 @@ impl WorkflowWakeupHandoffAdapter {
                 let adapter = adapters::workflow_job_bridge::PgWorkflowWakeupHandoff::new(
                     pool.clone(),
                     adapters::database::WorkflowAccessScope::Platform,
-                ).map_err(|error| AppError::internal(format!("workflow wake-up handoff configuration failed: {error}")))?;
+                )
+                .map_err(|error| {
+                    AppError::internal(format!(
+                        "workflow wake-up handoff configuration failed: {error}"
+                    ))
+                })?;
                 Ok(Self::Postgres(adapter))
             }
             adapters::database::mysql::DbPool::MySql(pool) => {
                 let adapter = adapters::workflow_job_bridge::MySqlWorkflowWakeupHandoff::new(
                     pool.clone(),
                     adapters::database::WorkflowAccessScope::Platform,
-                ).map_err(|error| AppError::internal(format!("workflow wake-up handoff configuration failed: {error}")))?;
+                )
+                .map_err(|error| {
+                    AppError::internal(format!(
+                        "workflow wake-up handoff configuration failed: {error}"
+                    ))
+                })?;
                 Ok(Self::MySql(adapter))
             }
         }
@@ -142,16 +162,23 @@ impl WorkflowWakeupHandoffAdapter {
         let outcome = match self {
             Self::Postgres(adapter) => adapter.consume_outbox_payload(payload).await,
             Self::MySql(adapter) => adapter.consume_outbox_payload(payload).await,
-        }.map_err(|error| AppError::internal(format!("workflow inbox-to-job handoff failed: {error}")))?;
+        }
+        .map_err(|error| {
+            AppError::internal(format!("workflow inbox-to-job handoff failed: {error}"))
+        })?;
         tracing::debug!(?outcome, "workflow wake-up inbox handoff committed");
         Ok(())
     }
 
-    async fn repump_pending(&self, limit: u16) -> Result<adapters::workflow_job_bridge::WorkflowWakeupRepumpReport, AppError> {
+    async fn repump_pending(
+        &self,
+        limit: u16,
+    ) -> Result<adapters::workflow_job_bridge::WorkflowWakeupRepumpReport, AppError> {
         match self {
             Self::Postgres(adapter) => adapter.repump_pending(limit).await,
             Self::MySql(adapter) => adapter.repump_pending(limit).await,
-        }.map_err(|error| AppError::internal(format!("workflow wake-up re-pump failed: {error}")))
+        }
+        .map_err(|error| AppError::internal(format!("workflow wake-up re-pump failed: {error}")))
     }
 }
 
@@ -168,23 +195,30 @@ impl ListenerHandler for WorkflowWakeupListener {
         let topic = event.topic.clone();
         let event_id = event.id;
         let tenant_id = event.tenant_id;
-        let payload = serde_json::to_vec(&event.payload)
-            .map_err(|_| AppError::validation("workflow wake-up outbox payload could not be encoded"));
+        let payload = serde_json::to_vec(&event.payload).map_err(|_| {
+            AppError::validation("workflow wake-up outbox payload could not be encoded")
+        });
         let handoff = self.handoff.clone();
 
         Box::pin(async move {
             if event_type != adapters::workflow_job_bridge::WORKFLOW_WAKEUP_OUTBOX_SCHEMA
                 || topic != "kelson.workflow.wakeup"
             {
-                return Err(AppError::validation("workflow wake-up listener received an unexpected event envelope"));
+                return Err(AppError::validation(
+                    "workflow wake-up listener received an unexpected event envelope",
+                ));
             }
             let payload = payload?;
             let decoded = adapters::workflow_job_bridge::WorkflowWakeupOutboxEvent::parse(&payload)
-                .map_err(|_| AppError::validation("workflow wake-up outbox payload failed schema validation"))?;
+                .map_err(|_| {
+                    AppError::validation("workflow wake-up outbox payload failed schema validation")
+                })?;
             if decoded.event_id != event_id
                 || decoded.tenant_id != tenant_id.map(|tenant| *tenant.as_uuid())
             {
-                return Err(AppError::denied("workflow wake-up outbox metadata does not match its payload identity"));
+                return Err(AppError::denied(
+                    "workflow wake-up outbox metadata does not match its payload identity",
+                ));
             }
             // Return success only after inbox receipt + durable job + wake-up
             // consumption have committed in one database transaction.
@@ -215,20 +249,23 @@ fn build_workflow_dispatcher<S>(
     worker_name: &str,
     jobs: Arc<dyn JobStore>,
     jobs_admin: Arc<dyn JobStoreAdmin>,
-) -> Result<(
-    Arc<WorkflowDispatcher>,
-    Arc<adapters::workflow_job_bridge::WorkflowJobWorker>,
-    Arc<InMemoryWorkflowHandlerRegistry>,
-    Arc<dyn WorkflowDefinitionRegistry>,
-    Arc<dyn WorkflowRepository>,
-    Arc<WorkflowCompensationRunner>,
-    Arc<InMemoryWorkflowCompensationRegistry>,
-    Arc<dyn WorkflowCompensationWorkDiscovery>,
-    Arc<dyn WorkflowOperatorRecoveryStore>,
-    Arc<dyn WorkflowOperatorRecoveryExecutionStore>,
-    Arc<dyn WorkflowRecoverySourceStore>,
-    Arc<dyn WorkflowRecoveryOperationCommitStore>,
-), AppError>
+) -> Result<
+    (
+        Arc<WorkflowDispatcher>,
+        Arc<adapters::workflow_job_bridge::WorkflowJobWorker>,
+        Arc<InMemoryWorkflowHandlerRegistry>,
+        Arc<dyn WorkflowDefinitionRegistry>,
+        Arc<dyn WorkflowRepository>,
+        Arc<WorkflowCompensationRunner>,
+        Arc<InMemoryWorkflowCompensationRegistry>,
+        Arc<dyn WorkflowCompensationWorkDiscovery>,
+        Arc<dyn WorkflowOperatorRecoveryStore>,
+        Arc<dyn WorkflowOperatorRecoveryExecutionStore>,
+        Arc<dyn WorkflowRecoverySourceStore>,
+        Arc<dyn WorkflowRecoveryOperationCommitStore>,
+    ),
+    AppError,
+>
 where
     S: WorkflowDefinitionRegistry
         + WorkflowRepository
@@ -245,8 +282,9 @@ where
         + Sync
         + 'static,
 {
-    let worker_id = WorkerId::parse(worker_name.to_owned())
-        .map_err(|error| AppError::validation(format!("invalid workflow worker identity: {error}")))?;
+    let worker_id = WorkerId::parse(worker_name.to_owned()).map_err(|error| {
+        AppError::validation(format!("invalid workflow worker identity: {error}"))
+    })?;
     let definitions: Arc<dyn WorkflowDefinitionRegistry> = storage.clone();
     let repository: Arc<dyn WorkflowRepository> = storage.clone();
     let leases: Arc<dyn DurableWorkflowExecutionLeaseStore> = storage.clone();
@@ -259,32 +297,44 @@ where
     let recovery_sources: Arc<dyn WorkflowRecoverySourceStore> = storage.clone();
     let recovery_commits: Arc<dyn WorkflowRecoveryOperationCommitStore> = storage.clone();
     let compensation_handlers = Arc::new(InMemoryWorkflowCompensationRegistry::new());
-    let compensation_runner = Arc::new(WorkflowCompensationRunner::new(
-        definitions.clone(),
-        repository.clone(),
-        leases.clone(),
-        compensations,
-        compensation_handlers.clone(),
-        WorkflowCompensationRunnerConfig {
-            worker_id: worker_id.clone(),
-            max_in_flight: 16,
-            lease_ttl_ms: 60_000,
-        },
-    ).map_err(|error| AppError::internal(format!("workflow compensation runner configuration failed: {error}")))?);
+    let compensation_runner = Arc::new(
+        WorkflowCompensationRunner::new(
+            definitions.clone(),
+            repository.clone(),
+            leases.clone(),
+            compensations,
+            compensation_handlers.clone(),
+            WorkflowCompensationRunnerConfig {
+                worker_id: worker_id.clone(),
+                max_in_flight: 16,
+                lease_ttl_ms: 60_000,
+            },
+        )
+        .map_err(|error| {
+            AppError::internal(format!(
+                "workflow compensation runner configuration failed: {error}"
+            ))
+        })?,
+    );
     let handler_registry = Arc::new(InMemoryWorkflowHandlerRegistry::new());
-    let dispatcher = Arc::new(WorkflowDispatcher::new(
-        definitions.clone(),
-        repository.clone(),
-        leases,
-        attempts,
-        checkpoints,
-        handler_registry.clone(),
-        WorkflowDispatcherConfig {
-            worker_id: worker_id.clone(),
-            max_in_flight: 32,
-            lease_ttl_ms: 60_000,
-        },
-    ).map_err(|error| AppError::internal(format!("workflow dispatcher configuration failed: {error}")))?);
+    let dispatcher = Arc::new(
+        WorkflowDispatcher::new(
+            definitions.clone(),
+            repository.clone(),
+            leases,
+            attempts,
+            checkpoints,
+            handler_registry.clone(),
+            WorkflowDispatcherConfig {
+                worker_id: worker_id.clone(),
+                max_in_flight: 32,
+                lease_ttl_ms: 60_000,
+            },
+        )
+        .map_err(|error| {
+            AppError::internal(format!("workflow dispatcher configuration failed: {error}"))
+        })?,
+    );
     let worker = Arc::new(adapters::workflow_job_bridge::WorkflowJobWorker::new(
         jobs,
         jobs_admin,
@@ -295,9 +345,18 @@ where
         },
     )?);
     Ok((
-        dispatcher, worker, handler_registry, definitions, repository,
-        compensation_runner, compensation_handlers, compensation_discovery,
-        recovery_governance, recovery_executions, recovery_sources, recovery_commits,
+        dispatcher,
+        worker,
+        handler_registry,
+        definitions,
+        repository,
+        compensation_runner,
+        compensation_handlers,
+        compensation_discovery,
+        recovery_governance,
+        recovery_executions,
+        recovery_sources,
+        recovery_commits,
     ))
 }
 
@@ -309,25 +368,55 @@ fn build_workflow_host_runtime(
 ) -> Result<WorkflowHostRuntime, AppError> {
     let handoff = Arc::new(WorkflowWakeupHandoffAdapter::from_pool(pool)?);
     let (
-        dispatcher, worker, handler_registry, definitions, repository,
-        compensation_runner, compensation_handlers, compensation_discovery,
-        recovery_governance, recovery_executions, recovery_sources, recovery_commits,
+        dispatcher,
+        worker,
+        handler_registry,
+        definitions,
+        repository,
+        compensation_runner,
+        compensation_handlers,
+        compensation_discovery,
+        recovery_governance,
+        recovery_executions,
+        recovery_sources,
+        recovery_commits,
     ) = match pool {
         adapters::database::mysql::DbPool::Postgres(pool) => {
-            let storage = Arc::new(adapters::database::postgres::PgWorkflowStorage::new(
-                pool.clone(), adapters::database::WorkflowAccessScope::Platform,
-            ).map_err(|error| AppError::internal(format!("PostgreSQL workflow storage configuration failed: {error}")))?);
+            let storage = Arc::new(
+                adapters::database::postgres::PgWorkflowStorage::new(
+                    pool.clone(),
+                    adapters::database::WorkflowAccessScope::Platform,
+                )
+                .map_err(|error| {
+                    AppError::internal(format!(
+                        "PostgreSQL workflow storage configuration failed: {error}"
+                    ))
+                })?,
+            );
             build_workflow_dispatcher(storage, worker_name, jobs, jobs_admin)?
         }
         adapters::database::mysql::DbPool::MySql(pool) => {
-            let storage = Arc::new(adapters::database::mysql::MySqlWorkflowStorage::new(
-                pool.clone(), adapters::database::WorkflowAccessScope::Platform,
-            ).map_err(|error| AppError::internal(format!("MySQL workflow storage configuration failed: {error}")))?);
+            let storage = Arc::new(
+                adapters::database::mysql::MySqlWorkflowStorage::new(
+                    pool.clone(),
+                    adapters::database::WorkflowAccessScope::Platform,
+                )
+                .map_err(|error| {
+                    AppError::internal(format!(
+                        "MySQL workflow storage configuration failed: {error}"
+                    ))
+                })?,
+            );
             build_workflow_dispatcher(storage, worker_name, jobs, jobs_admin)?
         }
     };
     Ok(WorkflowHostRuntime {
-        handoff, dispatcher, worker, handler_registry, definitions, repository,
+        handoff,
+        dispatcher,
+        worker,
+        handler_registry,
+        definitions,
+        repository,
         health: WorkflowWorkerHealth::default(),
         compensation_runner,
         compensation_handlers,
@@ -347,12 +436,24 @@ struct WorkflowWorkerHealth {
 }
 
 impl WorkflowWorkerHealth {
-    fn set_ready(&self, ready: bool) { self.ready.store(ready, Ordering::SeqCst); }
-    fn record_failure(&self) { self.failures.fetch_add(1, Ordering::SeqCst); }
-    fn record_pump(&self) { self.completed_pumps.fetch_add(1, Ordering::SeqCst); }
-    pub fn is_ready(&self) -> bool { self.ready.load(Ordering::SeqCst) }
-    pub fn failures(&self) -> usize { self.failures.load(Ordering::SeqCst) }
-    pub fn completed_pumps(&self) -> usize { self.completed_pumps.load(Ordering::SeqCst) }
+    fn set_ready(&self, ready: bool) {
+        self.ready.store(ready, Ordering::SeqCst);
+    }
+    fn record_failure(&self) {
+        self.failures.fetch_add(1, Ordering::SeqCst);
+    }
+    fn record_pump(&self) {
+        self.completed_pumps.fetch_add(1, Ordering::SeqCst);
+    }
+    pub fn is_ready(&self) -> bool {
+        self.ready.load(Ordering::SeqCst)
+    }
+    pub fn failures(&self) -> usize {
+        self.failures.load(Ordering::SeqCst)
+    }
+    pub fn completed_pumps(&self) -> usize {
+        self.completed_pumps.load(Ordering::SeqCst)
+    }
 }
 
 /// Runs critical background services under a restart boundary. A normal return
@@ -380,8 +481,12 @@ where
                 .saturating_mul(1u64 << consecutive_failures.saturating_sub(1).min(7))
                 .min(30_000);
             match result {
-                Ok(()) => tracing::error!(task = name, consecutive_failures, delay_ms,
-                    "critical worker task returned before shutdown; restarting"),
+                Ok(()) => tracing::error!(
+                    task = name,
+                    consecutive_failures,
+                    delay_ms,
+                    "critical worker task returned before shutdown; restarting"
+                ),
                 Err(error) if error.is_panic() => tracing::error!(task = name, %error,
                     consecutive_failures, delay_ms, "critical worker task panicked; restarting"),
                 Err(error) => tracing::error!(task = name, %error, consecutive_failures,
@@ -389,11 +494,14 @@ where
             }
             // Keep supervisor shutdown responsive even during the maximum backoff.
             // Polling the shared stop flag bounds the extra drain latency to 100 ms.
-            let backoff_deadline = std::time::Instant::now()
-                + std::time::Duration::from_millis(delay_ms);
+            let backoff_deadline =
+                std::time::Instant::now() + std::time::Duration::from_millis(delay_ms);
             while !stop.load(Ordering::SeqCst) {
-                let remaining = backoff_deadline.saturating_duration_since(std::time::Instant::now());
-                if remaining.is_zero() { break; }
+                let remaining =
+                    backoff_deadline.saturating_duration_since(std::time::Instant::now());
+                if remaining.is_zero() {
+                    break;
+                }
                 tokio::time::sleep(remaining.min(std::time::Duration::from_millis(100))).await;
             }
         }
@@ -498,7 +606,10 @@ impl Provider for ModulesProvider {
             r.insert("workflow.handler_registry", workflow_handlers.clone())?;
         }
         if let Some(workflow_definitions) = &self.workflow_definitions {
-            r.insert("workflow.definition_registry", Arc::new(workflow_definitions.clone()))?;
+            r.insert(
+                "workflow.definition_registry",
+                Arc::new(workflow_definitions.clone()),
+            )?;
         }
         if let Some(workflow_repository) = &self.workflow_repository {
             r.insert("workflow.repository", Arc::new(workflow_repository.clone()))?;
@@ -516,7 +627,10 @@ impl Provider for ModulesProvider {
             r.insert("workflow.compensation_runner", runner.clone())?;
         }
         if let Some(store) = &self.workflow_recovery_governance {
-            r.insert("workflow.recovery.governance_store", Arc::new(store.clone()))?;
+            r.insert(
+                "workflow.recovery.governance_store",
+                Arc::new(store.clone()),
+            )?;
         }
         if let Some(store) = &self.workflow_recovery_executions {
             r.insert("workflow.recovery.execution_store", Arc::new(store.clone()))?;
@@ -571,19 +685,35 @@ fn cache_lock_ttl_ceil_seconds(ttl: time::Duration) -> Result<u64, AppError> {
         return Err(AppError::validation("unique-lock TTL must be positive"));
     }
     let fractional_second = if ttl.subsec_nanos() > 0 { 1 } else { 0 };
-    let seconds = ttl.as_secs().checked_add(fractional_second)
+    let seconds = ttl
+        .as_secs()
+        .checked_add(fractional_second)
         .ok_or_else(|| AppError::validation("unique-lock TTL exceeds cache lock range"))?;
-    if std::time::Instant::now().checked_add(std::time::Duration::from_secs(seconds)).is_none() {
-        return Err(AppError::validation("unique-lock TTL exceeds monotonic clock range"));
+    if std::time::Instant::now()
+        .checked_add(std::time::Duration::from_secs(seconds))
+        .is_none()
+    {
+        return Err(AppError::validation(
+            "unique-lock TTL exceeds monotonic clock range",
+        ));
     }
     Ok(seconds)
 }
 
 impl UniqueLock for CacheUniqueLock {
-    fn try_acquire(&self, key: &str, ttl: time::Duration) -> Result<Option<keel_jobs::UniqueLockLease>, AppError> {
+    fn try_acquire(
+        &self,
+        key: &str,
+        ttl: time::Duration,
+    ) -> Result<Option<keel_jobs::UniqueLockLease>, AppError> {
         let ttl_secs = cache_lock_ttl_ceil_seconds(ttl)?;
-        let Some(token) = self.cache.try_acquire_lock(key, ttl_secs) else { return Ok(None); };
-        Ok(Some(keel_jobs::UniqueLockLease::from_parts(token.name, token.token)?))
+        let Some(token) = self.cache.try_acquire_lock(key, ttl_secs) else {
+            return Ok(None);
+        };
+        Ok(Some(keel_jobs::UniqueLockLease::from_parts(
+            token.name,
+            token.token,
+        )?))
     }
 
     fn release(&self, lease: &keel_jobs::UniqueLockLease) -> Result<bool, AppError> {
@@ -712,9 +842,7 @@ async fn deadline_guard(
 /// adapters -> application; an unknown chain member, a duplicate name, or an
 /// smtp mailer without a host refuses boot (the chain builder owns those
 /// checks, `MailChain::new`).
-fn mail_chain(
-    section: &keel_config::MailSection,
-) -> Result<crate::mail::MailChain, AppError> {
+fn mail_chain(section: &keel_config::MailSection) -> Result<crate::mail::MailChain, AppError> {
     use crate::mail::{MailerSpec, TransportKind};
     let specs = section
         .mailers
@@ -819,11 +947,7 @@ fn mail_job(
 struct ChainMail(crate::mail::MailChain);
 
 impl keel_notifications::MailPort for ChainMail {
-    fn send(
-        &self,
-        msg: &keel_notifications::NotifyMessage,
-        subject: &str,
-    ) -> Result<(), AppError> {
+    fn send(&self, msg: &keel_notifications::NotifyMessage, subject: &str) -> Result<(), AppError> {
         let mail = keel_notifications::Mailable {
             to: vec![msg.to.clone()],
             cc: vec![],
@@ -1091,7 +1215,8 @@ impl DispatchCtx<'_> {
         };
         match outcome {
             Ok(()) => {
-                self.store.complete_claim(id, claim_generation, &claim_owner)?;
+                self.store
+                    .complete_claim(id, claim_generation, &claim_owner)?;
                 if let Some(run) = self.batches.finish_by_job(id, false)? {
                     tracing::info!(batch_id = %run.id, batch = %run.name, "batch finished");
                 }
@@ -1308,12 +1433,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // kelson-demo's batch operations and the console batch commands resolve
     // batches this worker dispatches, and a restart never loses a fan-out.
     let batch_ledger: Arc<dyn keel_jobs::BatchLedger> = match &pool {
-        Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
-            Arc::new(adapters::database::postgres::PgBatchLedger::new(pool.clone()))
-        }
-        Some(adapters::database::mysql::DbPool::MySql(pool)) => {
-            Arc::new(adapters::database::mysql::MySqlBatchLedger::new(pool.clone()))
-        }
+        Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
+            adapters::database::postgres::PgBatchLedger::new(pool.clone()),
+        ),
+        Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
+            adapters::database::mysql::MySqlBatchLedger::new(pool.clone()),
+        ),
         None => Arc::new(keel_jobs::MemoryBatchLedger::new()),
     };
     let batches = Arc::new(BatchRuntime::with_ledger(jobs.clone(), batch_ledger));
@@ -1328,12 +1453,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // reachable, in-memory otherwise, D-52), so a `Database` envelope
     // drained here lands in the same table the HTTP feed reads.
     let notification_store: Arc<dyn keel_notifications::NotificationStore> = match &pool {
-        Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
-            Arc::new(adapters::database::postgres::PgNotificationStore::new(pool.clone()))
-        }
-        Some(adapters::database::mysql::DbPool::MySql(pool)) => {
-            Arc::new(adapters::database::mysql::MySqlNotificationStore::new(pool.clone()))
-        }
+        Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
+            adapters::database::postgres::PgNotificationStore::new(pool.clone()),
+        ),
+        Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
+            adapters::database::mysql::MySqlNotificationStore::new(pool.clone()),
+        ),
         None => Arc::new(keel_notifications::InMemoryNotificationStore::new()),
     };
     let (notification_def, notification_handler) =
@@ -1356,13 +1481,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // KF13.04: persistent schedule definitions and occurrence claims are the
     // production authority. The in-memory SchedulerRunner remains available to
     // framework consumers and is used only in explicitly degraded no-DB mode.
-    let durable_schedule_store: Option<Arc<dyn keel_scheduling::DurableScheduleStore>> = match &pool {
-        Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
-            Some(Arc::new(adapters::database::postgres::PgScheduleStore::new(pool.clone())))
-        }
-        Some(adapters::database::mysql::DbPool::MySql(pool)) => {
-            Some(Arc::new(adapters::database::mysql::MySqlScheduleStore::new(pool.clone())))
-        }
+    let durable_schedule_store: Option<Arc<dyn keel_scheduling::DurableScheduleStore>> = match &pool
+    {
+        Some(adapters::database::mysql::DbPool::Postgres(pool)) => Some(Arc::new(
+            adapters::database::postgres::PgScheduleStore::new(pool.clone()),
+        )),
+        Some(adapters::database::mysql::DbPool::MySql(pool)) => Some(Arc::new(
+            adapters::database::mysql::MySqlScheduleStore::new(pool.clone()),
+        )),
         None => None,
     };
     if let Some(store) = &durable_schedule_store {
@@ -1388,7 +1514,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // it cannot provide durable wake-up/inbox/job semantics.
     let workflow_runtime = match &pool {
         Some(pool) => Some(build_workflow_host_runtime(
-            pool, &worker_name, jobs.clone(), jobs_admin.clone(),
+            pool,
+            &worker_name,
+            jobs.clone(),
+            jobs_admin.clone(),
         )?),
         None => None,
     };
@@ -1408,16 +1537,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 // each signed-by-database outbox envelope.
                 tenant: None,
             },
-            Arc::new(WorkflowWakeupListener { handoff: runtime.handoff.clone() }),
+            Arc::new(WorkflowWakeupListener {
+                handoff: runtime.handoff.clone(),
+            }),
         )?;
     }
     let listeners = Arc::new(listener_registry);
     let outbox: Option<Arc<dyn OutboxStore>> = pool.as_ref().map(|pool| match pool {
         adapters::database::mysql::DbPool::Postgres(p) => {
-            Arc::new(adapters::database::postgres::PgOutboxStore::new(p.clone())) as Arc<dyn OutboxStore>
+            Arc::new(adapters::database::postgres::PgOutboxStore::new(p.clone()))
+                as Arc<dyn OutboxStore>
         }
         adapters::database::mysql::DbPool::MySql(p) => {
-            Arc::new(adapters::database::mysql::MySqlOutboxStore::new(p.clone())) as Arc<dyn OutboxStore>
+            Arc::new(adapters::database::mysql::MySqlOutboxStore::new(p.clone()))
+                as Arc<dyn OutboxStore>
         }
     });
     let pump: Option<Arc<OutboxPump>> = outbox
@@ -1434,15 +1567,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // I/O out (mail chain / database store).
     handlers.register(Arc::new(notification_handler))?;
     let erasure_port: Arc<dyn keel_contracts::ErasurePort> = match &pool {
-        Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
-            Arc::new(adapters::database::postgres::PgErasureJob::new(pool.clone()))
+        Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
+            adapters::database::postgres::PgErasureJob::new(pool.clone()),
+        ),
+        Some(adapters::database::mysql::DbPool::MySql(_)) => {
+            Arc::new(adapters::database::mysql::MySqlUnsupportedErasure)
         }
-        Some(adapters::database::mysql::DbPool::MySql(_)) => Arc::new(adapters::database::mysql::MySqlUnsupportedErasure),
         None => Arc::new(NoPoolErasurePort),
     };
-    handlers.register(Arc::new(ErasureSweepHandler {
-        port: erasure_port,
-    }))?;
+    handlers.register(Arc::new(ErasureSweepHandler { port: erasure_port }))?;
     let handlers = Arc::new(handlers);
     // Modules register job middleware alongside their handler/def entries
     // (boot-time `register`, before the first dispatch); none exists yet,
@@ -1478,17 +1611,39 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     host.add_provider(Box::new(ModulesProvider {
         handlers: handlers.clone(),
         listeners,
-        workflow_handlers: workflow_runtime.as_ref().map(|runtime| runtime.handler_registry.clone()),
-        workflow_definitions: workflow_runtime.as_ref().map(|runtime| runtime.definitions.clone()),
-        workflow_repository: workflow_runtime.as_ref().map(|runtime| runtime.repository.clone()),
-        workflow_dispatcher: workflow_runtime.as_ref().map(|runtime| runtime.dispatcher.clone()),
-        workflow_health: workflow_runtime.as_ref().map(|runtime| runtime.health.clone()),
-        workflow_compensation_handlers: workflow_runtime.as_ref().map(|runtime| runtime.compensation_handlers.clone()),
-        workflow_compensation_runner: workflow_runtime.as_ref().map(|runtime| runtime.compensation_runner.clone()),
-        workflow_recovery_governance: workflow_runtime.as_ref().map(|runtime| runtime.recovery_governance.clone()),
-        workflow_recovery_executions: workflow_runtime.as_ref().map(|runtime| runtime.recovery_executions.clone()),
-        workflow_recovery_sources: workflow_runtime.as_ref().map(|runtime| runtime.recovery_sources.clone()),
-        workflow_recovery_commits: workflow_runtime.as_ref().map(|runtime| runtime.recovery_commits.clone()),
+        workflow_handlers: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.handler_registry.clone()),
+        workflow_definitions: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.definitions.clone()),
+        workflow_repository: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.repository.clone()),
+        workflow_dispatcher: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.dispatcher.clone()),
+        workflow_health: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.health.clone()),
+        workflow_compensation_handlers: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.compensation_handlers.clone()),
+        workflow_compensation_runner: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.compensation_runner.clone()),
+        workflow_recovery_governance: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.recovery_governance.clone()),
+        workflow_recovery_executions: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.recovery_executions.clone()),
+        workflow_recovery_sources: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.recovery_sources.clone()),
+        workflow_recovery_commits: workflow_runtime
+            .as_ref()
+            .map(|runtime| runtime.recovery_commits.clone()),
     }));
     host.boot()
         .await
@@ -1561,7 +1716,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                             continue;
                         }
                     }
-                    if stop.load(Ordering::SeqCst) { break; }
+                    if stop.load(Ordering::SeqCst) {
+                        break;
+                    }
                     if let Some(store) = &durable_schedule_store {
                         // A live module may register or replace a schedule after
                         // boot. Reconcile the latest catalog snapshot before any
@@ -1586,16 +1743,30 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                             }
                         };
                         for claim in claims {
-                            let Some(definition) = job_defs.get(&claim.item.operation).cloned() else {
-                                let _ = store.mark_failed(&claim, 60_000, "scheduled operation has no registered job definition").await;
+                            let Some(definition) = job_defs.get(&claim.item.operation).cloned()
+                            else {
+                                let _ = store
+                                    .mark_failed(
+                                        &claim,
+                                        60_000,
+                                        "scheduled operation has no registered job definition",
+                                    )
+                                    .await;
                                 tracing::error!(schedule = %claim.schedule_key, operation = %claim.item.operation,
                                     "scheduled operation has no registered job definition");
                                 continue;
                             };
-                            let mut job = keel_jobs::build_from_def(&definition, claim.item.payload.clone(), clock.now());
+                            let mut job = keel_jobs::build_from_def(
+                                &definition,
+                                claim.item.payload.clone(),
+                                clock.now(),
+                            );
                             job.id = claim.job_id;
                             job.tenant_id = claim.item.tenant;
-                            match job_intents.enqueue(&job, job_handoff::system_epoch_ms()).await {
+                            match job_intents
+                                .enqueue(&job, job_handoff::system_epoch_ms())
+                                .await
+                            {
                                 Ok(()) => {
                                     if let Err(error) = store.mark_published(&claim).await {
                                         tracing::error!(schedule = %claim.schedule_key, occurrence = %claim.occurrence_id,
@@ -1605,8 +1776,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 }
                                 Err(error) => {
                                     let exponent = claim.attempt_count.saturating_sub(1).min(8);
-                                    let retry_ms = (1_000u64.saturating_mul(1u64 << exponent)).min(300_000);
-                                    if let Err(mark_error) = store.mark_failed(&claim, retry_ms, &error.to_string()).await {
+                                    let retry_ms =
+                                        (1_000u64.saturating_mul(1u64 << exponent)).min(300_000);
+                                    if let Err(mark_error) = store
+                                        .mark_failed(&claim, retry_ms, &error.to_string())
+                                        .await
+                                    {
                                         tracing::error!(schedule = %claim.schedule_key, occurrence = %claim.occurrence_id,
                                             error = %mark_error, "scheduler publication and failure acknowledgement both failed");
                                     }
@@ -1617,23 +1792,38 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let now = clock.now();
                         let defs = job_defs.clone();
                         let intents = job_intents.clone();
-                        match scheduler.tick_async(now, move |item: &ScheduleItem| {
-                            let def = defs.get(&item.operation).cloned();
-                            let payload = item.payload.clone();
-                            let tenant_id = item.tenant;
-                            let intents = intents.clone();
-                            async move {
-                                let def = def.ok_or_else(|| AppError::validation(
-                                    "scheduled operation has no registered job definition",
-                                ))?;
-                                let mut job = keel_jobs::build_from_def(&def, payload, now);
-                                job.tenant_id = tenant_id;
-                                intents.enqueue(&job, job_handoff::system_epoch_ms()).await
-                                    .map_err(|error| AppError::internal(format!("degraded schedule publication failed: {error}")))
+                        match scheduler
+                            .tick_async(now, move |item: &ScheduleItem| {
+                                let def = defs.get(&item.operation).cloned();
+                                let payload = item.payload.clone();
+                                let tenant_id = item.tenant;
+                                let intents = intents.clone();
+                                async move {
+                                    let def = def.ok_or_else(|| {
+                                        AppError::validation(
+                                            "scheduled operation has no registered job definition",
+                                        )
+                                    })?;
+                                    let mut job = keel_jobs::build_from_def(&def, payload, now);
+                                    job.tenant_id = tenant_id;
+                                    intents
+                                        .enqueue(&job, job_handoff::system_epoch_ms())
+                                        .await
+                                        .map_err(|error| {
+                                            AppError::internal(format!(
+                                                "degraded schedule publication failed: {error}"
+                                            ))
+                                        })
+                                }
+                            })
+                            .await
+                        {
+                            Ok(fired) if !fired.is_empty() => {
+                                tracing::info!(fired = ?fired, "degraded in-memory scheduler tick")
                             }
-                        }).await {
-                            Ok(fired) if !fired.is_empty() => tracing::info!(fired = ?fired, "degraded in-memory scheduler tick"),
-                            Err(error) => tracing::warn!(error = %error.public_message, "degraded scheduler tick failed"),
+                            Err(error) => {
+                                tracing::warn!(error = %error.public_message, "degraded scheduler tick failed")
+                            }
                             _ => {}
                         }
                     }
@@ -1659,7 +1849,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                             failed = report.failed,
                             "outbox pump pass"
                         ),
-                        Err(e) => tracing::warn!(error = %e.public_message, "outbox pump pass failed"),
+                        Err(e) => {
+                            tracing::warn!(error = %e.public_message, "outbox pump pass failed")
+                        }
                         Ok(_) => {}
                     }
                     tokio::time::sleep(poll).await;
@@ -1692,14 +1884,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 "durable job outbox handoff pass"
                             ),
                             Ok(_) => {}
-                            Err(error) => tracing::warn!(error = %error, "durable job outbox handoff failed"),
+                            Err(error) => {
+                                tracing::warn!(error = %error, "durable job outbox handoff failed")
+                            }
                         }
                         tokio::time::sleep(poll).await;
                     }
                 }
             })
         })
-    } else { None };
+    } else {
+        None
+    };
 
     // The repumper closes the crash gap where an internal wake-up row commits
     // but the outbox consumer/job insertion does not. It writes the exact
@@ -1726,7 +1922,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             })
         })
-    } else { None };
+    } else {
+        None
+    };
 
     // Workflow queue has its own bounded worker loop and the same boot-selected
     // database authority as the inbox consumer. It never claims non-workflow jobs.
@@ -1772,7 +1970,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             })
         })
-    } else { None };
+    } else {
+        None
+    };
 
     // Saga compensation is a first-class supervised worker. Discovery returns
     // exact platform/tenant scope pairs; the runner reloads the immutable
@@ -1829,7 +2029,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             })
         })
-    } else { None };
+    } else {
+        None
+    };
 
     loop {
         if stop.load(Ordering::SeqCst) {
@@ -1846,7 +2048,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         "one-shot durable job outbox handoff"
                     ),
                     Ok(_) => {}
-                    Err(error) => tracing::warn!(error = %error, "one-shot job outbox handoff failed"),
+                    Err(error) => {
+                        tracing::warn!(error = %error, "one-shot job outbox handoff failed")
+                    }
                 }
             }
             if let Some(pump) = &pump {
@@ -1855,15 +2059,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             if let Some(runtime) = &workflow_runtime {
-                match runtime.handoff.repump_pending(adapters::workflow_job_bridge::MAX_REPUMP_BATCH).await {
+                match runtime
+                    .handoff
+                    .repump_pending(adapters::workflow_job_bridge::MAX_REPUMP_BATCH)
+                    .await
+                {
                     Ok(report) if report.scanned > 0 => tracing::info!(
-                        scanned = report.scanned, enqueued = report.enqueued, duplicates = report.duplicates,
+                        scanned = report.scanned,
+                        enqueued = report.enqueued,
+                        duplicates = report.duplicates,
                         "one-shot workflow wake-up re-pump"
                     ),
                     Ok(_) => {}
-                    Err(error) => tracing::warn!(error = %error.public_message, "one-shot workflow re-pump failed"),
+                    Err(error) => {
+                        tracing::warn!(error = %error.public_message, "one-shot workflow re-pump failed")
+                    }
                 }
-                let handlers_ready = runtime.handler_registry.is_empty().map(|empty| !empty).unwrap_or(false);
+                let handlers_ready = runtime
+                    .handler_registry
+                    .is_empty()
+                    .map(|empty| !empty)
+                    .unwrap_or(false);
                 runtime.health.set_ready(handlers_ready);
                 if handlers_ready {
                     match runtime.worker.pump_once().await {
@@ -1934,7 +2150,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(handle) = workflow_worker_handle {
         match tokio::time::timeout(std::time::Duration::from_secs(35), handle).await {
             Ok(Ok(())) => {}
-            Ok(Err(error)) => tracing::error!(error = %error, "workflow worker task failed during shutdown"),
+            Ok(Err(error)) => {
+                tracing::error!(error = %error, "workflow worker task failed during shutdown")
+            }
             Err(_) => tracing::error!("workflow worker shutdown deadline exceeded"),
         }
     }
@@ -1948,7 +2166,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(handle) = workflow_repump_handle {
         match tokio::time::timeout(std::time::Duration::from_secs(5), handle).await {
             Ok(Ok(())) => {}
-            Ok(Err(error)) => tracing::warn!(error = %error, "workflow wake-up re-pump task failed during shutdown"),
+            Ok(Err(error)) => {
+                tracing::warn!(error = %error, "workflow wake-up re-pump task failed during shutdown")
+            }
             Err(_) => tracing::warn!("workflow wake-up re-pump shutdown deadline exceeded"),
         }
     }
@@ -1962,7 +2182,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(handle) = pump_handle {
         match tokio::time::timeout(std::time::Duration::from_secs(5), handle).await {
             Ok(Ok(())) => {}
-            Ok(Err(error)) => tracing::warn!(error = %error, "outbox pump task failed during shutdown"),
+            Ok(Err(error)) => {
+                tracing::warn!(error = %error, "outbox pump task failed during shutdown")
+            }
             Err(_) => tracing::warn!("outbox pump shutdown deadline exceeded"),
         }
     }
@@ -2717,7 +2939,9 @@ mod tests {
         let key = unique_lock_key("p8.unique_job", "row-7");
 
         // A peer worker holds the key.
-        let peer_lease = lock.try_acquire(&key, time::Duration::seconds(60)).unwrap()
+        let peer_lease = lock
+            .try_acquire(&key, time::Duration::seconds(60))
+            .unwrap()
             .expect("the peer takes the lock");
         store
             .enqueue(build_from_def(
@@ -2871,8 +3095,7 @@ mod tests {
             .register(Arc::new(DemoJobHandler))
             .expect("handler registers");
 
-        let memory: Arc<dyn keel_caching::CachePort> =
-            crate::memory_cache::MemoryCache::shared(64);
+        let memory: Arc<dyn keel_caching::CachePort> = crate::memory_cache::MemoryCache::shared(64);
         let stacks = JobMiddlewareStacks::new(Arc::new(CacheUniqueLock {
             cache: keel_caching::CacheService::new(memory),
         }));
@@ -3130,8 +3353,7 @@ mod tests {
             .register(Arc::new(RecordingHandler { seen: seen.clone() }))
             .expect("handler registers");
 
-        let memory: Arc<dyn keel_caching::CachePort> =
-            crate::memory_cache::MemoryCache::shared(64);
+        let memory: Arc<dyn keel_caching::CachePort> = crate::memory_cache::MemoryCache::shared(64);
         let stacks = JobMiddlewareStacks::new(Arc::new(CacheUniqueLock {
             cache: keel_caching::CacheService::new(memory),
         }));
@@ -3376,7 +3598,10 @@ mod tests {
                 "the rendered body reached the log: {line}"
             );
             assert!(line.contains("object{"), "the shape is missing: {line}");
-            assert!(line.contains("patient"), "the field names are missing: {line}");
+            assert!(
+                line.contains("patient"),
+                "the field names are missing: {line}"
+            );
         }
     }
 
@@ -3388,8 +3613,14 @@ mod tests {
             "Jane Doe": {"slot": "09:00"},
             "slot": "09:00",
         }));
-        assert!(!shape.contains("Jane"), "the name reached the shape: {shape}");
-        assert!(shape.contains("slot"), "the schema name is missing: {shape}");
+        assert!(
+            !shape.contains("Jane"),
+            "the name reached the shape: {shape}"
+        );
+        assert!(
+            shape.contains("slot"),
+            "the schema name is missing: {shape}"
+        );
     }
 
     #[tokio::test]
@@ -3408,7 +3639,12 @@ mod tests {
                 tenant: keel_foundation::TenantId,
                 subject: keel_foundation::PrincipalId,
             ) -> BoxFuture<'_, Result<keel_contracts::ErasureReport, AppError>> {
-                let removed = self.rows.lock().unwrap().remove(&(tenant, subject)).unwrap_or(0);
+                let removed = self
+                    .rows
+                    .lock()
+                    .unwrap()
+                    .remove(&(tenant, subject))
+                    .unwrap_or(0);
                 self.audits.lock().unwrap().push((tenant, subject));
                 Box::pin(async move {
                     Ok(keel_contracts::ErasureReport {
@@ -3464,8 +3700,14 @@ mod kf05_worker_mode_tests {
 
     #[test]
     fn cache_unique_ttl_rounds_up_without_shortening_the_lease() {
-        assert_eq!(cache_lock_ttl_ceil_seconds(time::Duration::milliseconds(1_500)).unwrap(), 2);
-        assert_eq!(cache_lock_ttl_ceil_seconds(time::Duration::seconds(2)).unwrap(), 2);
+        assert_eq!(
+            cache_lock_ttl_ceil_seconds(time::Duration::milliseconds(1_500)).unwrap(),
+            2
+        );
+        assert_eq!(
+            cache_lock_ttl_ceil_seconds(time::Duration::seconds(2)).unwrap(),
+            2
+        );
         assert!(cache_lock_ttl_ceil_seconds(time::Duration::ZERO).is_err());
         assert!(cache_lock_ttl_ceil_seconds(time::Duration::milliseconds(-1)).is_err());
     }

@@ -239,13 +239,14 @@ impl EventContractRegistry {
         payload: &serde_json::Value,
     ) -> Result<(), ContractRegistryError> {
         let schema = self.get_schema(event_type, version)?;
-        let obj = payload.as_object().ok_or_else(|| {
-            ContractRegistryError::PayloadValidationFailed {
-                event_type: event_type.to_string(),
-                version: schema.version,
-                reason: "Payload must be a JSON object".to_string(),
-            }
-        })?;
+        let obj =
+            payload
+                .as_object()
+                .ok_or_else(|| ContractRegistryError::PayloadValidationFailed {
+                    event_type: event_type.to_string(),
+                    version: schema.version,
+                    reason: "Payload must be a JSON object".to_string(),
+                })?;
 
         for field in &schema.fields {
             match obj.get(&field.name) {
@@ -318,10 +319,16 @@ impl EventContractRegistry {
             }
         }
 
-        let old_fields: HashMap<&str, &FieldDefinition> =
-            old_schema.fields.iter().map(|f| (f.name.as_str(), f)).collect();
-        let new_fields: HashMap<&str, &FieldDefinition> =
-            new_schema.fields.iter().map(|f| (f.name.as_str(), f)).collect();
+        let old_fields: HashMap<&str, &FieldDefinition> = old_schema
+            .fields
+            .iter()
+            .map(|f| (f.name.as_str(), f))
+            .collect();
+        let new_fields: HashMap<&str, &FieldDefinition> = new_schema
+            .fields
+            .iter()
+            .map(|f| (f.name.as_str(), f))
+            .collect();
 
         // 1. Check common fields for type consistency
         for (name, old_field) in &old_fields {
@@ -353,7 +360,10 @@ impl EventContractRegistry {
                         event_type: new_schema.event_type.clone(),
                         old_version: old_schema.version,
                         new_version: new_schema.version,
-                        reason: format!("Required field '{}' in old schema removed in new schema", name),
+                        reason: format!(
+                            "Required field '{}' in old schema removed in new schema",
+                            name
+                        ),
                     });
                 }
             }
@@ -363,7 +373,10 @@ impl EventContractRegistry {
                         event_type: new_schema.event_type.clone(),
                         old_version: old_schema.version,
                         new_version: new_schema.version,
-                        reason: format!("New field '{}' cannot be required under Backward compatibility", name),
+                        reason: format!(
+                            "New field '{}' cannot be required under Backward compatibility",
+                            name
+                        ),
                     });
                 }
             }
@@ -382,7 +395,10 @@ impl EventContractRegistry {
                         event_type: new_schema.event_type.clone(),
                         old_version: old_schema.version,
                         new_version: new_schema.version,
-                        reason: format!("New required field '{}' violates Forward compatibility", name),
+                        reason: format!(
+                            "New required field '{}' violates Forward compatibility",
+                            name
+                        ),
                     });
                 }
             }

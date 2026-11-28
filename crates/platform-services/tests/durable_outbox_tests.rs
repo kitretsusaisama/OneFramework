@@ -6,9 +6,9 @@ use std::sync::{Arc, Mutex};
 
 use kernel::error::AppError;
 use platform_services::events::{
-    DeliveryStatus, EventEnvelope, EventPublisher, FailureClassifier, FailureKind,
-    PublishFailure, PublishFailureKind, OutboxFuture, OutboxRecord, OutboxStorage,
-    OutboxStorageError, RelayWorker, RetryPolicy, WorkerConfig,
+    DeliveryStatus, EventEnvelope, EventPublisher, FailureClassifier, FailureKind, OutboxFuture,
+    OutboxRecord, OutboxStorage, OutboxStorageError, PublishFailure, PublishFailureKind,
+    RelayWorker, RetryPolicy, WorkerConfig,
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -21,10 +21,7 @@ struct InMemoryOutboxStorage {
 }
 
 impl OutboxStorage for InMemoryOutboxStorage {
-    fn enqueue_record(
-        &self,
-        record: OutboxRecord,
-    ) -> OutboxFuture<Result<(), OutboxStorageError>> {
+    fn enqueue_record(&self, record: OutboxRecord) -> OutboxFuture<Result<(), OutboxStorageError>> {
         let mut keys = self.idempotency_keys.lock().unwrap();
         let scoped_key = (record.tenant_id.clone(), record.idempotency_key.clone());
         if keys.contains_key(&scoped_key) {
@@ -58,9 +55,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
                 DeliveryStatus::Pending | DeliveryStatus::Retrying => {
                     record.available_at_epoch_ms <= now_epoch_ms
                 }
-                DeliveryStatus::Leased => {
-                    record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
-                }
+                DeliveryStatus::Leased => record
+                    .lease_expires_at_epoch_ms
+                    .map(|expiry| expiry <= now_epoch_ms)
+                    .unwrap_or(true),
                 _ => false,
             };
 
@@ -95,7 +93,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
         if record.delivery_status != DeliveryStatus::Leased
             || record.lease_owner.as_deref() != Some(worker_id)
             || record.lease_token != Some(lease_token)
-            || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+            || record
+                .lease_expires_at_epoch_ms
+                .map(|expiry| expiry <= now_epoch_ms)
+                .unwrap_or(true)
         {
             let actual = record.lease_token;
             return Box::pin(async move {
@@ -134,7 +135,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
         if record.delivery_status != DeliveryStatus::Leased
             || record.lease_owner.as_deref() != Some(worker_id)
             || record.lease_token != Some(lease_token)
-            || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+            || record
+                .lease_expires_at_epoch_ms
+                .map(|expiry| expiry <= now_epoch_ms)
+                .unwrap_or(true)
         {
             let actual = record.lease_token;
             return Box::pin(async move {
@@ -172,7 +176,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
         if record.delivery_status != DeliveryStatus::Leased
             || record.lease_owner.as_deref() != Some(worker_id)
             || record.lease_token != Some(lease_token)
-            || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+            || record
+                .lease_expires_at_epoch_ms
+                .map(|expiry| expiry <= now_epoch_ms)
+                .unwrap_or(true)
         {
             let actual = record.lease_token;
             return Box::pin(async move {
@@ -208,7 +215,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
         if record.delivery_status != DeliveryStatus::Leased
             || record.lease_owner.as_deref() != Some(worker_id)
             || record.lease_token != Some(lease_token)
-            || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+            || record
+                .lease_expires_at_epoch_ms
+                .map(|expiry| expiry <= now_epoch_ms)
+                .unwrap_or(true)
         {
             return Box::pin(std::future::ready(Err(OutboxStorageError::FencedWorker {
                 worker_id: worker_id.to_string(),
@@ -236,7 +246,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
         if record.delivery_status != DeliveryStatus::Indeterminate
             || record.lease_owner.as_deref() != Some(worker_id)
             || record.lease_token != Some(lease_token)
-            || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+            || record
+                .lease_expires_at_epoch_ms
+                .map(|expiry| expiry <= now_epoch_ms)
+                .unwrap_or(true)
         {
             return Box::pin(std::future::ready(Err(OutboxStorageError::FencedWorker {
                 worker_id: worker_id.to_string(),
@@ -267,7 +280,10 @@ impl OutboxStorage for InMemoryOutboxStorage {
         if record.delivery_status != DeliveryStatus::Leased
             || record.lease_owner.as_deref() != Some(worker_id)
             || record.lease_token != Some(lease_token)
-            || record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+            || record
+                .lease_expires_at_epoch_ms
+                .map(|expiry| expiry <= now_epoch_ms)
+                .unwrap_or(true)
         {
             return Box::pin(std::future::ready(Err(OutboxStorageError::FencedWorker {
                 worker_id: worker_id.to_string(),
@@ -281,12 +297,18 @@ impl OutboxStorage for InMemoryOutboxStorage {
         Box::pin(std::future::ready(Ok(expiry)))
     }
 
-    fn recover_expired_leases(&self, now_epoch_ms: u64) -> OutboxFuture<Result<usize, OutboxStorageError>> {
+    fn recover_expired_leases(
+        &self,
+        now_epoch_ms: u64,
+    ) -> OutboxFuture<Result<usize, OutboxStorageError>> {
         let mut recs = self.records.lock().unwrap();
         let mut count = 0;
         for record in recs.values_mut() {
             if record.delivery_status == DeliveryStatus::Leased
-                && record.lease_expires_at_epoch_ms.map(|expiry| expiry <= now_epoch_ms).unwrap_or(true)
+                && record
+                    .lease_expires_at_epoch_ms
+                    .map(|expiry| expiry <= now_epoch_ms)
+                    .unwrap_or(true)
             {
                 record.delivery_status = DeliveryStatus::Indeterminate;
                 count += 1;
@@ -336,27 +358,36 @@ async fn test_real_inmemory_outbox_store_uses_tenant_scoped_idempotency() {
     use platform_services::events::outbox::InMemoryOutboxStore as RealInMemoryOutboxStore;
 
     let storage = RealInMemoryOutboxStore::new();
-    storage.enqueue_record(OutboxRecord::new(
-        "shared-key",
-        Some("tenant-a".to_string()),
-        "order.created",
-        json!({"tenant": "a"}),
-        1000,
-    )).await.unwrap();
-    storage.enqueue_record(OutboxRecord::new(
-        "shared-key",
-        Some("tenant-b".to_string()),
-        "order.created",
-        json!({"tenant": "b"}),
-        1000,
-    )).await.unwrap();
-    storage.enqueue_record(OutboxRecord::new(
-        "shared-key",
-        None,
-        "platform.maintenance",
-        json!({"scope": "platform"}),
-        1000,
-    )).await.unwrap();
+    storage
+        .enqueue_record(OutboxRecord::new(
+            "shared-key",
+            Some("tenant-a".to_string()),
+            "order.created",
+            json!({"tenant": "a"}),
+            1000,
+        ))
+        .await
+        .unwrap();
+    storage
+        .enqueue_record(OutboxRecord::new(
+            "shared-key",
+            Some("tenant-b".to_string()),
+            "order.created",
+            json!({"tenant": "b"}),
+            1000,
+        ))
+        .await
+        .unwrap();
+    storage
+        .enqueue_record(OutboxRecord::new(
+            "shared-key",
+            None,
+            "platform.maintenance",
+            json!({"scope": "platform"}),
+            1000,
+        ))
+        .await
+        .unwrap();
 
     let duplicate = OutboxRecord::new(
         "shared-key",
@@ -374,22 +405,28 @@ async fn test_real_inmemory_outbox_store_uses_tenant_scoped_idempotency() {
 #[tokio::test]
 async fn test_outbox_idempotency_namespace_isolated_by_tenant() {
     let storage = InMemoryOutboxStorage::default();
-    storage.enqueue_record(OutboxRecord::new(
-        "same-opaque-key",
-        Some("tenant-a".to_string()),
-        "order.created",
-        json!({"tenant": "a"}),
-        1000,
-    )).await.unwrap();
+    storage
+        .enqueue_record(OutboxRecord::new(
+            "same-opaque-key",
+            Some("tenant-a".to_string()),
+            "order.created",
+            json!({"tenant": "a"}),
+            1000,
+        ))
+        .await
+        .unwrap();
 
     // A different tenant can use the same key without learning tenant A's history.
-    storage.enqueue_record(OutboxRecord::new(
-        "same-opaque-key",
-        Some("tenant-b".to_string()),
-        "order.created",
-        json!({"tenant": "b"}),
-        1000,
-    )).await.unwrap();
+    storage
+        .enqueue_record(OutboxRecord::new(
+            "same-opaque-key",
+            Some("tenant-b".to_string()),
+            "order.created",
+            json!({"tenant": "b"}),
+            1000,
+        ))
+        .await
+        .unwrap();
 
     let duplicate_in_tenant_a = OutboxRecord::new(
         "same-opaque-key",
@@ -464,7 +501,11 @@ impl EventPublisher for MockPublisher {
         let count = Arc::clone(&self.publish_count);
         Box::pin(async move {
             count.fetch_add(1, Ordering::SeqCst);
-            if let Some(e) = err { Err(e) } else { Ok(()) }
+            if let Some(e) = err {
+                Err(e)
+            } else {
+                Ok(())
+            }
         })
     }
 
@@ -474,9 +515,7 @@ impl EventPublisher for MockPublisher {
     ) -> Pin<Box<dyn Future<Output = Result<(), PublishFailure>> + Send>> {
         let kind = (*self.fail_kind.lock().unwrap()).unwrap_or(PublishFailureKind::UnknownOutcome);
         let future = self.publish(event);
-        Box::pin(async move {
-            future.await.map_err(|error| PublishFailure { error, kind })
-        })
+        Box::pin(async move { future.await.map_err(|error| PublishFailure { error, kind }) })
     }
 }
 
@@ -542,13 +581,14 @@ fn test_failure_classifier_and_retry_decision() {
     assert!(delay_2 >= delay_0);
 }
 
-
 #[tokio::test]
 async fn test_relay_worker_moves_ambiguous_publish_to_indeterminate() {
     let storage = Arc::new(InMemoryOutboxStorage::default());
     let pub_count = Arc::new(AtomicU32::new(0));
     let publisher = Arc::new(MockPublisher {
-        fail_with: Mutex::new(Some(AppError::persistence("Connection timed out after publish request was sent"))),
+        fail_with: Mutex::new(Some(AppError::persistence(
+            "Connection timed out after publish request was sent",
+        ))),
         fail_kind: Mutex::new(Some(PublishFailureKind::UnknownOutcome)),
         publish_count: Arc::clone(&pub_count),
     });
@@ -571,20 +611,30 @@ async fn test_relay_worker_moves_ambiguous_publish_to_indeterminate() {
     assert_eq!(pub_count.load(Ordering::SeqCst), 1);
 
     let records = storage.records.lock().unwrap();
-    assert_eq!(records.get(&record_id).unwrap().delivery_status, DeliveryStatus::Indeterminate);
+    assert_eq!(
+        records.get(&record_id).unwrap().delivery_status,
+        DeliveryStatus::Indeterminate
+    );
 }
-
 
 #[tokio::test]
 async fn test_typed_publish_failure_overrides_ambiguous_error_text_when_not_accepted() {
     let storage = Arc::new(InMemoryOutboxStorage::default());
     let pub_count = Arc::new(AtomicU32::new(0));
     let publisher = Arc::new(MockPublisher {
-        fail_with: Mutex::new(Some(AppError::persistence("request timed out before dispatch"))),
+        fail_with: Mutex::new(Some(AppError::persistence(
+            "request timed out before dispatch",
+        ))),
         fail_kind: Mutex::new(Some(PublishFailureKind::RetryableNotAccepted)),
         publish_count: Arc::clone(&pub_count),
     });
-    let record = OutboxRecord::new("typed-safe-retry", Some(Uuid::now_v7().to_string()), "invoice.created", json!({}), 1000);
+    let record = OutboxRecord::new(
+        "typed-safe-retry",
+        Some(Uuid::now_v7().to_string()),
+        "invoice.created",
+        json!({}),
+        1000,
+    );
     let id = record.id;
     storage.enqueue_record(record).await.unwrap();
     let mut config = WorkerConfig::default();
@@ -607,7 +657,13 @@ async fn test_typed_publish_unknown_outcome_ignores_permanent_looking_error_text
         fail_kind: Mutex::new(Some(PublishFailureKind::UnknownOutcome)),
         publish_count: Arc::clone(&pub_count),
     });
-    let record = OutboxRecord::new("typed-unknown", Some(Uuid::now_v7().to_string()), "payment.dispatch", json!({}), 1000);
+    let record = OutboxRecord::new(
+        "typed-unknown",
+        Some(Uuid::now_v7().to_string()),
+        "payment.dispatch",
+        json!({}),
+        1000,
+    );
     let id = record.id;
     storage.enqueue_record(record).await.unwrap();
     let mut config = WorkerConfig::default();
@@ -615,7 +671,16 @@ async fn test_typed_publish_unknown_outcome_ignores_permanent_looking_error_text
     let worker = RelayWorker::new(config, storage.clone(), publisher);
 
     assert_eq!(worker.pump_once(1000).await.unwrap(), 1);
-    assert_eq!(storage.records.lock().unwrap().get(&id).unwrap().delivery_status, DeliveryStatus::Indeterminate);
+    assert_eq!(
+        storage
+            .records
+            .lock()
+            .unwrap()
+            .get(&id)
+            .unwrap()
+            .delivery_status,
+        DeliveryStatus::Indeterminate
+    );
 }
 
 #[tokio::test]
@@ -627,7 +692,13 @@ async fn test_typed_permanent_not_accepted_deadletters_even_if_error_says_timeou
         fail_kind: Mutex::new(Some(PublishFailureKind::PermanentNotAccepted)),
         publish_count: Arc::clone(&pub_count),
     });
-    let record = OutboxRecord::new("typed-permanent", Some(Uuid::now_v7().to_string()), "invoice.created", json!({}), 1000);
+    let record = OutboxRecord::new(
+        "typed-permanent",
+        Some(Uuid::now_v7().to_string()),
+        "invoice.created",
+        json!({}),
+        1000,
+    );
     let id = record.id;
     storage.enqueue_record(record).await.unwrap();
     let mut config = WorkerConfig::default();
@@ -635,7 +706,16 @@ async fn test_typed_permanent_not_accepted_deadletters_even_if_error_says_timeou
     let worker = RelayWorker::new(config, storage.clone(), publisher);
 
     assert_eq!(worker.pump_once(1000).await.unwrap(), 1);
-    assert_eq!(storage.records.lock().unwrap().get(&id).unwrap().delivery_status, DeliveryStatus::DeadLetter);
+    assert_eq!(
+        storage
+            .records
+            .lock()
+            .unwrap()
+            .get(&id)
+            .unwrap()
+            .delivery_status,
+        DeliveryStatus::DeadLetter
+    );
 }
 
 #[tokio::test]
@@ -644,10 +724,18 @@ async fn test_typed_rate_limit_honors_retry_after_without_text_parsing() {
     let pub_count = Arc::new(AtomicU32::new(0));
     let publisher = Arc::new(MockPublisher {
         fail_with: Mutex::new(Some(AppError::persistence("provider response"))),
-        fail_kind: Mutex::new(Some(PublishFailureKind::RateLimited { retry_after_ms: Some(7000) })),
+        fail_kind: Mutex::new(Some(PublishFailureKind::RateLimited {
+            retry_after_ms: Some(7000),
+        })),
         publish_count: Arc::clone(&pub_count),
     });
-    let record = OutboxRecord::new("typed-rate-limit", Some(Uuid::now_v7().to_string()), "invoice.created", json!({}), 1000);
+    let record = OutboxRecord::new(
+        "typed-rate-limit",
+        Some(Uuid::now_v7().to_string()),
+        "invoice.created",
+        json!({}),
+        1000,
+    );
     let id = record.id;
     storage.enqueue_record(record).await.unwrap();
     let mut config = WorkerConfig::default();
@@ -690,13 +778,16 @@ impl EventPublisher for BoundedSlowPublisher {
 async fn relay_worker_publishes_with_configured_bounded_concurrency() {
     let storage = Arc::new(InMemoryOutboxStorage::default());
     for index in 0..4 {
-        storage.enqueue_record(OutboxRecord::new(
-            format!("bounded-concurrency-{index}"),
-            Some(Uuid::now_v7().to_string()),
-            "test.concurrent",
-            json!({"index": index}),
-            1000,
-        )).await.unwrap();
+        storage
+            .enqueue_record(OutboxRecord::new(
+                format!("bounded-concurrency-{index}"),
+                Some(Uuid::now_v7().to_string()),
+                "test.concurrent",
+                json!({"index": index}),
+                1000,
+            ))
+            .await
+            .unwrap();
     }
     let active = Arc::new(AtomicU32::new(0));
     let max_active = Arc::new(AtomicU32::new(0));
@@ -740,11 +831,20 @@ impl EventPublisher for HeartbeatSlowPublisher {
 #[tokio::test]
 async fn relay_worker_renews_lease_during_long_running_publish() {
     let storage = Arc::new(InMemoryOutboxStorage::default());
-    storage.enqueue_record(OutboxRecord::new(
-        "heartbeat-renewal", Some(Uuid::now_v7().to_string()), "test.heartbeat", json!({}), 1000,
-    )).await.unwrap();
+    storage
+        .enqueue_record(OutboxRecord::new(
+            "heartbeat-renewal",
+            Some(Uuid::now_v7().to_string()),
+            "test.heartbeat",
+            json!({}),
+            1000,
+        ))
+        .await
+        .unwrap();
     let publish_count = Arc::new(AtomicU32::new(0));
-    let publisher = Arc::new(HeartbeatSlowPublisher { publish_count: Arc::clone(&publish_count) });
+    let publisher = Arc::new(HeartbeatSlowPublisher {
+        publish_count: Arc::clone(&publish_count),
+    });
     let mut config = WorkerConfig::default();
     config.lease_duration_ms = 90;
     config.heartbeat_interval_ms = 20;
@@ -757,6 +857,15 @@ async fn relay_worker_renews_lease_during_long_running_publish() {
     assert_eq!(worker.pump_once(1000).await.unwrap(), 1);
     assert_eq!(publish_count.load(Ordering::SeqCst), 1);
     assert!(storage.renewal_count.load(Ordering::SeqCst) >= 2);
-    assert_eq!(storage.records.lock().unwrap().values().next().unwrap().delivery_status, DeliveryStatus::Published);
+    assert_eq!(
+        storage
+            .records
+            .lock()
+            .unwrap()
+            .values()
+            .next()
+            .unwrap()
+            .delivery_status,
+        DeliveryStatus::Published
+    );
 }
-

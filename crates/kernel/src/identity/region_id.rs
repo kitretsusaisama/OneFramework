@@ -18,7 +18,10 @@ impl RegionId {
         if trimmed.is_empty() {
             return Err(AppError::validation("Region identifier cannot be empty"));
         }
-        if !trimmed.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_') {
+        if !trimmed
+            .chars()
+            .all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+        {
             return Err(AppError::validation(format!(
                 "Invalid characters in region identifier '{trimmed}'"
             )));

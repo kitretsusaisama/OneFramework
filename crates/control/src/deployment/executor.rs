@@ -31,25 +31,14 @@ pub trait DeploymentExecutor: Send + Sync {
         previous_generation: Option<GenerationId>,
     ) -> Result<DeploymentRecord, DeploymentError>;
 
-    async fn get_deployment(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<DeploymentRecord, DeploymentError>;
+    async fn get_deployment(&self, id: &DeploymentId) -> Result<DeploymentRecord, DeploymentError>;
 
-    async fn validate_plan(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<(), DeploymentError>;
+    async fn validate_plan(&self, id: &DeploymentId) -> Result<(), DeploymentError>;
 
-    async fn approve_deployment(
-        &self,
-        approval: DeploymentApproval,
-    ) -> Result<(), DeploymentError>;
+    async fn approve_deployment(&self, approval: DeploymentApproval)
+        -> Result<(), DeploymentError>;
 
-    async fn start_deployment(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<(), DeploymentError>;
+    async fn start_deployment(&self, id: &DeploymentId) -> Result<(), DeploymentError>;
 
     async fn advance_traffic(
         &self,
@@ -63,16 +52,9 @@ pub trait DeploymentExecutor: Send + Sync {
         metrics: &CanaryMetrics,
     ) -> Result<bool, DeploymentError>;
 
-    async fn complete_deployment(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<(), DeploymentError>;
+    async fn complete_deployment(&self, id: &DeploymentId) -> Result<(), DeploymentError>;
 
-    async fn rollback(
-        &self,
-        id: &DeploymentId,
-        reason: String,
-    ) -> Result<(), DeploymentError>;
+    async fn rollback(&self, id: &DeploymentId, reason: String) -> Result<(), DeploymentError>;
 }
 
 /// Thread-safe in-memory deployment coordinator for fleet management.
@@ -102,27 +84,36 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
             updated_at: now,
         };
 
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
         lock.insert(plan.id, record.clone());
         Ok(record)
     }
 
-    async fn get_deployment(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<DeploymentRecord, DeploymentError> {
-        let lock = self.deployments.read().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        lock.get(id).cloned().ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))
+    async fn get_deployment(&self, id: &DeploymentId) -> Result<DeploymentRecord, DeploymentError> {
+        let lock = self
+            .deployments
+            .read()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        lock.get(id)
+            .cloned()
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))
     }
 
-    async fn validate_plan(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<(), DeploymentError> {
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(id).ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
+    async fn validate_plan(&self, id: &DeploymentId) -> Result<(), DeploymentError> {
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(id)
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
 
-        record.state.validate_transition(&DeploymentState::Validated)?;
+        record
+            .state
+            .validate_transition(&DeploymentState::Validated)?;
         record.state = DeploymentState::Validated;
         record.updated_at = OffsetDateTime::now_utc();
         Ok(())
@@ -133,8 +124,13 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
         approval: DeploymentApproval,
     ) -> Result<(), DeploymentError> {
         let now = OffsetDateTime::now_utc();
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(&approval.deployment_id).ok_or_else(|| DeploymentError::NotFound(*approval.deployment_id.as_uuid()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(&approval.deployment_id)
+            .ok_or_else(|| DeploymentError::NotFound(*approval.deployment_id.as_uuid()))?;
 
         // 1. Verify approval against plan digest and expiration
         approval.verify_against_plan(&record.plan, now)?;
@@ -149,16 +145,20 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
         Ok(())
     }
 
-    async fn start_deployment(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<(), DeploymentError> {
+    async fn start_deployment(&self, id: &DeploymentId) -> Result<(), DeploymentError> {
         let now = OffsetDateTime::now_utc();
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(id).ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(id)
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
 
         let initial_percentage = match &record.plan.strategy {
-            DeploymentStrategy::Canary { initial_percentage, .. } => *initial_percentage,
+            DeploymentStrategy::Canary {
+                initial_percentage, ..
+            } => *initial_percentage,
             DeploymentStrategy::Rolling { .. } => 10,
             DeploymentStrategy::BlueGreen { .. } => 0,
             DeploymentStrategy::RegionByRegion { .. } => 0,
@@ -182,8 +182,13 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
         percentage: u8,
     ) -> Result<(), DeploymentError> {
         let now = OffsetDateTime::now_utc();
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(id).ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(id)
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
 
         let target = DeploymentState::Deploying {
             current_step: format!("Promoted traffic to {percentage}%"),
@@ -203,8 +208,13 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
         metrics: &CanaryMetrics,
     ) -> Result<bool, DeploymentError> {
         let now = OffsetDateTime::now_utc();
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(id).ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(id)
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
 
         match &record.plan.strategy {
             DeploymentStrategy::Canary { thresholds, .. } => {
@@ -217,7 +227,9 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
                         metrics.p99_latency_ms,
                         thresholds.max_p99_latency_ms
                     );
-                    let target = DeploymentState::RollbackRequired { reason: reason.clone() };
+                    let target = DeploymentState::RollbackRequired {
+                        reason: reason.clone(),
+                    };
                     record.state.validate_transition(&target)?;
                     record.state = target;
                     record.updated_at = now;
@@ -236,13 +248,15 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
         }
     }
 
-    async fn complete_deployment(
-        &self,
-        id: &DeploymentId,
-    ) -> Result<(), DeploymentError> {
+    async fn complete_deployment(&self, id: &DeploymentId) -> Result<(), DeploymentError> {
         let now = OffsetDateTime::now_utc();
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(id).ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(id)
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
 
         let target = DeploymentState::Succeeded { finished_at: now };
         record.state.validate_transition(&target)?;
@@ -252,22 +266,28 @@ impl DeploymentExecutor for InMemoryDeploymentExecutor {
         Ok(())
     }
 
-    async fn rollback(
-        &self,
-        id: &DeploymentId,
-        reason: String,
-    ) -> Result<(), DeploymentError> {
+    async fn rollback(&self, id: &DeploymentId, reason: String) -> Result<(), DeploymentError> {
         let now = OffsetDateTime::now_utc();
-        let mut lock = self.deployments.write().map_err(|e| DeploymentError::Storage(e.to_string()))?;
-        let record = lock.get_mut(id).ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
+        let mut lock = self
+            .deployments
+            .write()
+            .map_err(|e| DeploymentError::Storage(e.to_string()))?;
+        let record = lock
+            .get_mut(id)
+            .ok_or_else(|| DeploymentError::NotFound(*id.as_uuid()))?;
 
         let previous_gen = record.previous_generation.ok_or_else(|| {
-            DeploymentError::RollbackUnavailable(*id.as_uuid(), "No previous generation recorded to rollback to".into())
+            DeploymentError::RollbackUnavailable(
+                *id.as_uuid(),
+                "No previous generation recorded to rollback to".into(),
+            )
         })?;
 
         // If not already in RollbackRequired, transition to RollbackRequired first
         if !matches!(record.state, DeploymentState::RollbackRequired { .. }) {
-            let rollback_req = DeploymentState::RollbackRequired { reason: reason.clone() };
+            let rollback_req = DeploymentState::RollbackRequired {
+                reason: reason.clone(),
+            };
             record.state.validate_transition(&rollback_req)?;
             record.state = rollback_req;
         }

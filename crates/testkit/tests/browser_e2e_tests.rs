@@ -37,7 +37,10 @@ fn headless_chrome_executes_client_side_script() {
     // The script replaced the server-initial text; only a real browser run does this.
     rendered.assert_contains("client-rendered").unwrap();
     rendered.assert_not_contains("server-initial").unwrap();
-    assert_eq!(rendered.text_of_id("app").as_deref(), Some("client-rendered"));
+    assert_eq!(
+        rendered.text_of_id("app").as_deref(),
+        Some("client-rendered")
+    );
 
     let _ = std::fs::remove_dir_all(&dir);
 }

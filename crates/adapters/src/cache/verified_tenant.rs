@@ -89,9 +89,7 @@ impl VerifiedTenantCacheHandle {
 
     pub fn delete_if_equals(&self, key: &str, expected: &[u8]) -> Result<bool, AppError> {
         self.ensure_context_live()?;
-        Ok(self
-            .inner
-            .delete_if_equals(self.tenant_id, key, expected))
+        Ok(self.inner.delete_if_equals(self.tenant_id, key, expected))
     }
 }
 
@@ -152,18 +150,27 @@ mod tests {
             self.0.lock().unwrap().remove(key);
         }
         fn invalidate_prefix(&self, prefix: &str) {
-            self.0.lock().unwrap().retain(|key, _| !key.starts_with(prefix));
+            self.0
+                .lock()
+                .unwrap()
+                .retain(|key, _| !key.starts_with(prefix));
         }
         fn put_if_absent(&self, key: &str, value: Vec<u8>, _ttl_secs: Option<u64>) -> bool {
             use std::collections::btree_map::Entry;
             match self.0.lock().unwrap().entry(key.to_owned()) {
-                Entry::Vacant(entry) => { entry.insert(value); true }
+                Entry::Vacant(entry) => {
+                    entry.insert(value);
+                    true
+                }
                 Entry::Occupied(_) => false,
             }
         }
         fn delete_if_equals(&self, key: &str, expected: &[u8]) -> bool {
             let mut values = self.0.lock().unwrap();
-            if values.get(key).is_some_and(|value| value.as_slice() == expected) {
+            if values
+                .get(key)
+                .is_some_and(|value| value.as_slice() == expected)
+            {
                 values.remove(key);
                 true
             } else {
@@ -182,7 +189,9 @@ mod tests {
     fn resolver_rejects_builder_context_without_host_attestation() {
         let cache: Arc<dyn CachePort> = Arc::new(FakeCache::default());
         let resolver = VerifiedTenantCacheResolver::new(cache);
-        assert!(resolver.resolve_for_execution(unverified_context()).is_err());
+        assert!(resolver
+            .resolve_for_execution(unverified_context())
+            .is_err());
     }
 
     #[test]

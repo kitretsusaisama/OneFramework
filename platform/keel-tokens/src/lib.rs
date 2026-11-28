@@ -8,9 +8,9 @@
 //! another. Reset/verify tokens are single-use (consumed on redemption); API
 //! tokens stay valid until expiry or revocation.
 
+pub mod jwt_revocation;
 pub mod reset;
 pub mod seal;
-pub mod jwt_revocation;
 
 pub use jwt_revocation::{InMemoryJwtRevocationStore, JwtRevocationStore};
 

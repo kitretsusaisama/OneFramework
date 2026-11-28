@@ -56,7 +56,9 @@ fn mnc_018_the_unpaged_list_returns_at_most_the_default_page_clamp() {
     let tenant = TenantId::new();
     seed(&store, tenant, 30);
 
-    let rows = store.list(tenant, &mut UnauditedReads).expect("tenant read");
+    let rows = store
+        .list(tenant, &mut UnauditedReads)
+        .expect("tenant read");
     assert_eq!(
         rows.len(),
         keel_query::PageReq::default().per_page as usize,
@@ -94,7 +96,11 @@ fn mnc_018_paging_through_the_tenant_reaches_every_row_the_clamp_withheld() {
     }
     seen.sort();
     seen.dedup();
-    assert_eq!(seen.len(), 30, "the two pages together must cover the tenant");
+    assert_eq!(
+        seen.len(),
+        30,
+        "the two pages together must cover the tenant"
+    );
 }
 
 /// The count comes from a COUNT, not from the rows: a tenant holding 30 rows
@@ -107,8 +113,12 @@ fn mnc_018_the_count_comes_from_a_count_not_from_the_clamped_rows() {
     let tenant = TenantId::new();
     seed(&store, tenant, 30);
 
-    let listed = store.list(tenant, &mut UnauditedReads).expect("tenant read");
-    let counted = store.count(tenant, &mut UnauditedReads).expect("tenant count");
+    let listed = store
+        .list(tenant, &mut UnauditedReads)
+        .expect("tenant read");
+    let counted = store
+        .count(tenant, &mut UnauditedReads)
+        .expect("tenant count");
     assert_eq!(listed.len(), 25, "precondition: the list is clamped");
     assert_eq!(
         counted, 30,
@@ -127,7 +137,10 @@ fn mnc_018_the_count_stays_inside_its_tenant() {
     seed(&store, there, 11);
 
     assert_eq!(store.count(here, &mut UnauditedReads).expect("count"), 4);
-    assert_eq!(store.list(here, &mut UnauditedReads).expect("list").len(), 4);
+    assert_eq!(
+        store.list(here, &mut UnauditedReads).expect("list").len(),
+        4
+    );
     // The model is real: the other tenant really holds its 11 rows.
     assert_eq!(store.count(there, &mut UnauditedReads).expect("count"), 11);
 }
@@ -138,6 +151,14 @@ fn mnc_018_the_count_stays_inside_its_tenant() {
 fn mnc_018_an_empty_tenant_lists_nothing_and_counts_zero() {
     let store = store();
     let tenant = TenantId::new();
-    assert!(store.list(tenant, &mut UnauditedReads).expect("empty read").is_empty());
-    assert_eq!(store.count(tenant, &mut UnauditedReads).expect("empty count"), 0);
+    assert!(store
+        .list(tenant, &mut UnauditedReads)
+        .expect("empty read")
+        .is_empty());
+    assert_eq!(
+        store
+            .count(tenant, &mut UnauditedReads)
+            .expect("empty count"),
+        0
+    );
 }

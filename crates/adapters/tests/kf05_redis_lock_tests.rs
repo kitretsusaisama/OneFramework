@@ -12,7 +12,8 @@ async fn redis_expiry_turnover_rejects_stale_release_and_renewal() {
     let lock = RedisDistributedLock::new(&url)
         .await
         .expect("Redis connection should be established")
-        .with_prefix("kf05:test:").expect("prefix is valid");
+        .with_prefix("kf05:test:")
+        .expect("prefix is valid");
     let lock_id = format!("turnover:{}", uuid::Uuid::new_v4());
 
     let stale = lock
@@ -29,7 +30,16 @@ async fn redis_expiry_turnover_rejects_stale_release_and_renewal() {
         .expect("successor lease should be acquired after expiry");
 
     assert!(current.fencing_token > stale.fencing_token);
-    assert!(!lock.release(&stale).await.expect("stale release should execute"));
-    assert!(!lock.renew(&stale).await.expect("stale renew should execute"));
-    assert!(lock.release(&current).await.expect("current lease should release"));
+    assert!(!lock
+        .release(&stale)
+        .await
+        .expect("stale release should execute"));
+    assert!(!lock
+        .renew(&stale)
+        .await
+        .expect("stale renew should execute"));
+    assert!(lock
+        .release(&current)
+        .await
+        .expect("current lease should release"));
 }

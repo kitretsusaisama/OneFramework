@@ -14,15 +14,14 @@ use time::OffsetDateTime;
 #[derive(Debug, Error, PartialEq, Eq, Clone)]
 pub enum FleetGenerationError {
     #[error("Candidate generation sequence {candidate_seq} is not ahead of active sequence {active_seq}")]
-    StaleGenerationPromotion {
-        candidate_seq: u64,
-        active_seq: u64,
-    },
+    StaleGenerationPromotion { candidate_seq: u64, active_seq: u64 },
 
     #[error("Environment '{0}' is not registered in generation coordinator")]
     EnvironmentNotFound(EnvironmentId),
 
-    #[error("Active leases remain on retired generation {generation_id}: {active_leases} in flight")]
+    #[error(
+        "Active leases remain on retired generation {generation_id}: {active_leases} in flight"
+    )]
     ActiveLeasesRemain {
         generation_id: GenerationId,
         active_leases: usize,
@@ -79,7 +78,10 @@ impl FleetGenerationCoordinator {
             updated_at: now,
         };
 
-        let mut lock = self.environments.write().map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
+        let mut lock = self
+            .environments
+            .write()
+            .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
         lock.insert(environment_id, state);
         Ok(())
     }
@@ -91,8 +93,13 @@ impl FleetGenerationCoordinator {
         candidate_generation: GenerationId,
         candidate_sequence: u64,
     ) -> Result<(), FleetGenerationError> {
-        let mut lock = self.environments.write().map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
-        let state = lock.get_mut(environment_id).ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
+        let mut lock = self
+            .environments
+            .write()
+            .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
+        let state = lock
+            .get_mut(environment_id)
+            .ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
 
         if candidate_sequence <= state.active_sequence {
             return Err(FleetGenerationError::StaleGenerationPromotion {
@@ -112,13 +119,21 @@ impl FleetGenerationCoordinator {
         &self,
         environment_id: &EnvironmentId,
     ) -> Result<GenerationId, FleetGenerationError> {
-        let mut lock = self.environments.write().map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
-        let state = lock.get_mut(environment_id).ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
+        let mut lock = self
+            .environments
+            .write()
+            .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
+        let state = lock
+            .get_mut(environment_id)
+            .ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
 
         let candidate = state.candidate_generation.take().ok_or_else(|| {
             FleetGenerationError::Storage("No candidate generation proposed for promotion".into())
         })?;
-        let candidate_seq = state.candidate_sequence.take().unwrap_or(state.active_sequence + 1);
+        let candidate_seq = state
+            .candidate_sequence
+            .take()
+            .unwrap_or(state.active_sequence + 1);
 
         state.active_generation = candidate;
         state.active_sequence = candidate_seq;
@@ -133,8 +148,13 @@ impl FleetGenerationCoordinator {
         environment_id: &EnvironmentId,
         count: usize,
     ) -> Result<(), FleetGenerationError> {
-        let mut lock = self.environments.write().map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
-        let state = lock.get_mut(environment_id).ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
+        let mut lock = self
+            .environments
+            .write()
+            .map_err(|e| FleetGenerationError::Storage(e.to_string()))?;
+        let state = lock
+            .get_mut(environment_id)
+            .ok_or_else(|| FleetGenerationError::EnvironmentNotFound(*environment_id))?;
         state.in_flight_leases = count;
         state.updated_at = OffsetDateTime::now_utc();
         Ok(())

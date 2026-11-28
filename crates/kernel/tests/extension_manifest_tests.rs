@@ -49,7 +49,10 @@ fn test_invalid_manifest_rejections() {
 
     let err = ManifestValidator::validate(&duplicate_cap);
     assert!(err.is_err());
-    assert!(err.unwrap_err().to_string().contains("Duplicate capability"));
+    assert!(err
+        .unwrap_err()
+        .to_string()
+        .contains("Duplicate capability"));
 
     // 2. Unsupported ABI version
     let mut bad_abi = ExtensionManifestSpec::new(
@@ -63,5 +66,8 @@ fn test_invalid_manifest_rejections() {
 
     let err_abi = ManifestValidator::validate(&bad_abi);
     assert!(err_abi.is_err());
-    assert!(err_abi.unwrap_err().to_string().contains("Incompatible ABI"));
+    assert!(err_abi
+        .unwrap_err()
+        .to_string()
+        .contains("Incompatible ABI"));
 }

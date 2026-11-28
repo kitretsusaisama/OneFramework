@@ -11,10 +11,10 @@ use keel_contracts::{AuthorizationPort, AuthzRequest};
 use keel_foundation::{AppError, PrincipalId, SecurityPlane, TenantId};
 
 use super::lifecycle::{
-    AllocateTenantResourceCommand, CreateTenantLifecycleCommand,
-    DurableTenantLifecycleRepository, ReleaseTenantQuarantineCommand, ReleaseTenantResourceCommand,
-    TenantLifecycleError, TenantLifecycleState, TenantProfile,
-    TransitionTenantLifecycleCommand, VersionedTenantLifecycle,
+    AllocateTenantResourceCommand, CreateTenantLifecycleCommand, DurableTenantLifecycleRepository,
+    ReleaseTenantQuarantineCommand, ReleaseTenantResourceCommand, TenantLifecycleError,
+    TenantLifecycleState, TenantProfile, TransitionTenantLifecycleCommand,
+    VersionedTenantLifecycle,
 };
 
 const LIFECYCLE_READ: &str = "tenant.lifecycle.read";
@@ -40,11 +40,11 @@ impl<R> TenantLifecycleAdministrationService<R>
 where
     R: DurableTenantLifecycleRepository,
 {
-    pub fn new(
-        repository: Arc<R>,
-        authorization: Arc<dyn AuthorizationPort>,
-    ) -> Self {
-        Self { repository, authorization }
+    pub fn new(repository: Arc<R>, authorization: Arc<dyn AuthorizationPort>) -> Self {
+        Self {
+            repository,
+            authorization,
+        }
     }
 
     fn require_actor(
@@ -71,13 +71,16 @@ where
             ));
         }
         let attributes = serde_json::json!({ "target_tenant": target_tenant });
-        let decision = self.authorization.authorize(context, &AuthzRequest {
-            capability: Some(capability),
-            resource_owner_path: None,
-            resource_state: None,
-            module_enabled: Some(true),
-            attributes: Some(&attributes),
-        });
+        let decision = self.authorization.authorize(
+            context,
+            &AuthzRequest {
+                capability: Some(capability),
+                resource_owner_path: None,
+                resource_state: None,
+                module_enabled: Some(true),
+                attributes: Some(&attributes),
+            },
+        );
         if !decision.allowed {
             return Err(AppError::denied(format!(
                 "tenant lifecycle authorization denied: {}",
@@ -95,12 +98,15 @@ where
         reason: impl Into<String>,
     ) -> Result<VersionedTenantLifecycle, AppError> {
         let actor = self.require_actor(context, profile.id, LIFECYCLE_MANAGE)?;
-        self.repository.create_requested(CreateTenantLifecycleCommand {
-            profile,
-            actor,
-            operation_key: operation_key.into(),
-            reason: reason.into(),
-        }).await.map_err(map_lifecycle_error)
+        self.repository
+            .create_requested(CreateTenantLifecycleCommand {
+                profile,
+                actor,
+                operation_key: operation_key.into(),
+                reason: reason.into(),
+            })
+            .await
+            .map_err(map_lifecycle_error)
     }
 
     pub async fn get_versioned(
@@ -109,7 +115,10 @@ where
         target_tenant: TenantId,
     ) -> Result<VersionedTenantLifecycle, AppError> {
         let _actor = self.require_actor(context, target_tenant, LIFECYCLE_READ)?;
-        self.repository.get_versioned(&target_tenant).await.map_err(map_lifecycle_error)
+        self.repository
+            .get_versioned(&target_tenant)
+            .await
+            .map_err(map_lifecycle_error)
     }
 
     pub async fn transition(
@@ -122,14 +131,17 @@ where
         reason: impl Into<String>,
     ) -> Result<VersionedTenantLifecycle, AppError> {
         let actor = self.require_actor(context, target_tenant, LIFECYCLE_MANAGE)?;
-        self.repository.transition_durable(TransitionTenantLifecycleCommand {
-            tenant_id: target_tenant,
-            actor,
-            operation_key: operation_key.into(),
-            expected_revision,
-            reason: reason.into(),
-            target_state,
-        }).await.map_err(map_lifecycle_error)
+        self.repository
+            .transition_durable(TransitionTenantLifecycleCommand {
+                tenant_id: target_tenant,
+                actor,
+                operation_key: operation_key.into(),
+                expected_revision,
+                reason: reason.into(),
+                target_state,
+            })
+            .await
+            .map_err(map_lifecycle_error)
     }
 
     pub async fn allocate_resource(
@@ -143,15 +155,18 @@ where
         reason: impl Into<String>,
     ) -> Result<VersionedTenantLifecycle, AppError> {
         let actor = self.require_actor(context, target_tenant, RESOURCE_ALLOCATE)?;
-        self.repository.allocate_resource_durable(AllocateTenantResourceCommand {
-            tenant_id: target_tenant,
-            actor,
-            operation_key: operation_key.into(),
-            expected_revision,
-            resource: resource.into(),
-            amount,
-            reason: reason.into(),
-        }).await.map_err(map_lifecycle_error)
+        self.repository
+            .allocate_resource_durable(AllocateTenantResourceCommand {
+                tenant_id: target_tenant,
+                actor,
+                operation_key: operation_key.into(),
+                expected_revision,
+                resource: resource.into(),
+                amount,
+                reason: reason.into(),
+            })
+            .await
+            .map_err(map_lifecycle_error)
     }
 
     pub async fn release_resource(
@@ -165,15 +180,18 @@ where
         reason: impl Into<String>,
     ) -> Result<VersionedTenantLifecycle, AppError> {
         let actor = self.require_actor(context, target_tenant, RESOURCE_RELEASE)?;
-        self.repository.release_resource_durable(ReleaseTenantResourceCommand {
-            tenant_id: target_tenant,
-            actor,
-            operation_key: operation_key.into(),
-            expected_revision,
-            resource: resource.into(),
-            amount,
-            reason: reason.into(),
-        }).await.map_err(map_lifecycle_error)
+        self.repository
+            .release_resource_durable(ReleaseTenantResourceCommand {
+                tenant_id: target_tenant,
+                actor,
+                operation_key: operation_key.into(),
+                expected_revision,
+                resource: resource.into(),
+                amount,
+                reason: reason.into(),
+            })
+            .await
+            .map_err(map_lifecycle_error)
     }
 
     /// Clear quarantine only after two independently verified platform
@@ -187,24 +205,28 @@ where
         operation_key: impl Into<String>,
         reason: impl Into<String>,
     ) -> Result<VersionedTenantLifecycle, AppError> {
-        let actor = self.require_actor(requester_context, target_tenant, QUARANTINE_RELEASE_REQUEST)?;
-        let approver = self.require_actor(approver_context, target_tenant, QUARANTINE_RELEASE_APPROVE)?;
+        let actor =
+            self.require_actor(requester_context, target_tenant, QUARANTINE_RELEASE_REQUEST)?;
+        let approver =
+            self.require_actor(approver_context, target_tenant, QUARANTINE_RELEASE_APPROVE)?;
         if actor == approver {
             return Err(AppError::denied(
                 "quarantine release requires an independent approver principal",
             ));
         }
-        self.repository.release_quarantine_durable(ReleaseTenantQuarantineCommand {
-            tenant_id: target_tenant,
-            actor,
-            approver,
-            operation_key: operation_key.into(),
-            expected_revision,
-            reason: reason.into(),
-        }).await.map_err(map_lifecycle_error)
+        self.repository
+            .release_quarantine_durable(ReleaseTenantQuarantineCommand {
+                tenant_id: target_tenant,
+                actor,
+                approver,
+                operation_key: operation_key.into(),
+                expected_revision,
+                reason: reason.into(),
+            })
+            .await
+            .map_err(map_lifecycle_error)
     }
 }
-
 
 fn map_lifecycle_error(error: TenantLifecycleError) -> AppError {
     match error {
@@ -236,7 +258,11 @@ mod tests {
 
     struct AllowAll;
     impl AuthorizationPort for AllowAll {
-        fn authorize(&self, _context: &ExecutionContext, _request: &AuthzRequest<'_>) -> AuthzDecision {
+        fn authorize(
+            &self,
+            _context: &ExecutionContext,
+            _request: &AuthzRequest<'_>,
+        ) -> AuthzDecision {
             AuthzDecision::allow("test.allow")
         }
     }
@@ -299,15 +325,32 @@ mod tests {
     #[tokio::test]
     async fn builder_issued_context_cannot_reach_durable_lifecycle_repository() {
         let calls = Arc::new(AtomicUsize::new(0));
-        let repository = Arc::new(CountingRepository { calls: calls.clone() });
+        let repository = Arc::new(CountingRepository {
+            calls: calls.clone(),
+        });
         let service = TenantLifecycleAdministrationService::new(repository, Arc::new(AllowAll));
-        let context = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(PrincipalContext { id: PrincipalId::new(), display: None })
-            .tenant(TenantContext { id: TenantId::new(), slug: "tenant-test".into(), plan: "test".into() })
-            .build()
-            .expect("read context builds");
+        let context =
+            ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .principal(PrincipalContext {
+                    id: PrincipalId::new(),
+                    display: None,
+                })
+                .tenant(TenantContext {
+                    id: TenantId::new(),
+                    slug: "tenant-test".into(),
+                    plan: "test".into(),
+                })
+                .build()
+                .expect("read context builds");
 
-        assert!(service.get_versioned(&context, TenantId::new()).await.is_err());
-        assert_eq!(calls.load(Ordering::SeqCst), 0, "unverified context must be rejected before persistence");
+        assert!(service
+            .get_versioned(&context, TenantId::new())
+            .await
+            .is_err());
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            0,
+            "unverified context must be rejected before persistence"
+        );
     }
 }

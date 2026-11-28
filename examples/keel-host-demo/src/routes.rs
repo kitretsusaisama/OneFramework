@@ -593,10 +593,21 @@ pub(crate) async fn live_session_authority(
     match validation {
         Ok(true) => {
             if let Some(tenant) = resolved.tenant {
-                if !matches!(state.env, keel_config::Environment::Dev | keel_config::Environment::Test) {
-                    let hydrated = state.authorization_hydrator.as_ref()
-                        .ok_or_else(|| AppError::persistence("durable authorization hydrator is not configured"))
-                        .and_then(|hydrator| hydrator.hydrate(resolved.principal, tenant).map(|_| ()));
+                if !matches!(
+                    state.env,
+                    keel_config::Environment::Dev | keel_config::Environment::Test
+                ) {
+                    let hydrated = state
+                        .authorization_hydrator
+                        .as_ref()
+                        .ok_or_else(|| {
+                            AppError::persistence(
+                                "durable authorization hydrator is not configured",
+                            )
+                        })
+                        .and_then(|hydrator| {
+                            hydrator.hydrate(resolved.principal, tenant).map(|_| ())
+                        });
                     if let Err(error) = hydrated {
                         tracing::error!(%error, "session authorization rehydration failed; request rejected");
                         return state.error_json(&error).into_response();
@@ -618,19 +629,27 @@ pub(crate) async fn live_session_authority(
                 .and_then(|middleware| middleware.clear_cookie().ok());
             let Some(resolved_session) = resolved_session else {
                 let mut response = state
-                    .error_json(&AppError::internal("session authority extension disappeared during validation"))
+                    .error_json(&AppError::internal(
+                        "session authority extension disappeared during validation",
+                    ))
                     .into_response();
                 if let Some(cookie) = clear_cookie {
-                    response.headers_mut().append(axum::http::header::SET_COOKIE, cookie);
+                    response
+                        .headers_mut()
+                        .append(axum::http::header::SET_COOKIE, cookie);
                 }
                 return response;
             };
             let Some(middleware) = state.sessions.as_ref() else {
                 let mut response = state
-                    .error_json(&AppError::internal("session middleware is unavailable for revocation"))
+                    .error_json(&AppError::internal(
+                        "session middleware is unavailable for revocation",
+                    ))
                     .into_response();
                 if let Some(cookie) = clear_cookie {
-                    response.headers_mut().append(axum::http::header::SET_COOKIE, cookie);
+                    response
+                        .headers_mut()
+                        .append(axum::http::header::SET_COOKIE, cookie);
                 }
                 return response;
             };
@@ -638,13 +657,17 @@ pub(crate) async fn live_session_authority(
                 tracing::error!(%error, "stale identity session could not be revoked; request rejected");
                 let mut response = state.error_json(&error).into_response();
                 if let Some(cookie) = clear_cookie {
-                    response.headers_mut().append(axum::http::header::SET_COOKIE, cookie);
+                    response
+                        .headers_mut()
+                        .append(axum::http::header::SET_COOKIE, cookie);
                 }
                 return response;
             }
             let mut response = next.run(request).await;
             if let Some(cookie) = clear_cookie {
-                response.headers_mut().append(axum::http::header::SET_COOKIE, cookie);
+                response
+                    .headers_mut()
+                    .append(axum::http::header::SET_COOKIE, cookie);
             }
             response
         }
@@ -673,7 +696,10 @@ pub fn router(state: AppState) -> Router {
         .route("/meta/slo", get(slo_meta))
         .route("/__runtime/status", get(crate::runtime_status::status_meta))
         .route("/_host/rollout", get(crate::runtime_status::rollout_meta))
-        .route("/_host/rollout/freeze", post(crate::runtime_status::rollout_freeze))
+        .route(
+            "/_host/rollout/freeze",
+            post(crate::runtime_status::rollout_freeze),
+        )
         .route("/metrics", get(metrics_text))
         .route("/_dashboard", get(dashboard))
         // Wave 8 ADR 0009: the operational half — same `dashboard_enabled`
@@ -1238,7 +1264,6 @@ impl DispatchBus {
     }
 }
 
-
 #[cfg(test)]
 mod session_authority_tests {
     use super::*;
@@ -1314,19 +1339,10 @@ mod session_authority_tests {
         principals
             .create(principal(PrincipalStatus::Active, principal_id))
             .unwrap();
-        assert!(session_authority_is_live(
-            &principals,
-            &memberships,
-            principal_id,
-            None,
-        )
-        .unwrap());
-        assert!(!session_authority_is_live(
-            &principals,
-            &memberships,
-            PrincipalId::new(),
-            None,
-        )
-        .unwrap());
+        assert!(session_authority_is_live(&principals, &memberships, principal_id, None,).unwrap());
+        assert!(
+            !session_authority_is_live(&principals, &memberships, PrincipalId::new(), None,)
+                .unwrap()
+        );
     }
 }

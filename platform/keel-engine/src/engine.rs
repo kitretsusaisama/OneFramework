@@ -16,9 +16,9 @@ use crate::concurrency::{expand_key, ConcurrencyPort, InMemoryConcurrency};
 use crate::idempotency::{EngineIdempotencyGate, GateOutcome, IdempotencyKey, IdempotencyPort};
 use crate::plan::ExecutionPlan;
 use crate::ports::{AuthorizationPort, AuthzRequest};
-use crate::unit::{ExecutionBackend, ExecutionPermit, RunOutcome};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::unit::ExecutionFence;
+use crate::unit::{ExecutionBackend, ExecutionPermit, RunOutcome};
 use keel_context::ExecutionContext;
 #[cfg(not(target_arch = "wasm32"))]
 use keel_context::{ContextVerifier, SignedExecutionContextV2, VerifiedExecutionContext};
@@ -118,9 +118,10 @@ impl Engine {
         &self,
         signed: SignedExecutionContextV2,
     ) -> Result<VerifiedExecutionContext, AppError> {
-        let verifier = self.context_verifier.as_ref().ok_or_else(|| {
-            AppError::denied("host context verifier is not configured")
-        })?;
+        let verifier = self
+            .context_verifier
+            .as_ref()
+            .ok_or_else(|| AppError::denied("host context verifier is not configured"))?;
         verifier.verify_now(signed).await
     }
 
@@ -137,9 +138,10 @@ impl Engine {
         signed: SignedExecutionContextV2,
         expected_application_binding: &[u8],
     ) -> Result<(), AppError> {
-        let verifier = self.context_verifier.as_ref().ok_or_else(|| {
-            AppError::denied("host context verifier is not configured")
-        })?;
+        let verifier = self
+            .context_verifier
+            .as_ref()
+            .ok_or_else(|| AppError::denied("host context verifier is not configured"))?;
         if !current.is_bound_to(verifier) {
             return Err(AppError::denied(
                 "current context belongs to another engine trust boundary",
@@ -172,17 +174,25 @@ impl Engine {
         input: Value,
         idempotency_key: Option<IdempotencyKey>,
     ) -> Result<OperationOutcome, AppError> {
-        let verifier = self.context_verifier.as_ref().ok_or_else(|| {
-            AppError::denied("host context verifier is not configured")
-        })?;
+        let verifier = self
+            .context_verifier
+            .as_ref()
+            .ok_or_else(|| AppError::denied("host context verifier is not configured"))?;
         if !verified.is_bound_to(verifier) {
             return Err(AppError::denied(
                 "verified execution context belongs to another engine trust boundary",
             ));
         }
         verified.context().ensure_verified_host()?;
-        self.execute_inner(verified.shared_context(), handler, input, idempotency_key, None, None)
-            .await
+        self.execute_inner(
+            verified.shared_context(),
+            handler,
+            input,
+            idempotency_key,
+            None,
+            None,
+        )
+        .await
     }
 
     /// Execute with an additional live application fence. The signed context
@@ -197,9 +207,10 @@ impl Engine {
         idempotency_key: Option<IdempotencyKey>,
         execution_fence: Arc<dyn ExecutionFence>,
     ) -> Result<OperationOutcome, AppError> {
-        let verifier = self.context_verifier.as_ref().ok_or_else(|| {
-            AppError::denied("host context verifier is not configured")
-        })?;
+        let verifier = self
+            .context_verifier
+            .as_ref()
+            .ok_or_else(|| AppError::denied("host context verifier is not configured"))?;
         if !verified.is_bound_to(verifier) {
             return Err(AppError::denied(
                 "verified execution context belongs to another engine trust boundary",
@@ -252,7 +263,15 @@ impl Engine {
         let plan = handler.plan();
         let Some(tracer) = self.tracer.clone() else {
             return self
-                .run_pipeline(ctx, plan, handler, input, idempotency_key, verified_context, execution_fence)
+                .run_pipeline(
+                    ctx,
+                    plan,
+                    handler,
+                    input,
+                    idempotency_key,
+                    verified_context,
+                    execution_fence,
+                )
                 .await;
         };
 
@@ -262,7 +281,15 @@ impl Engine {
         let t0 = std::time::Instant::now();
         let input_capture = input.clone();
         let outcome = self
-            .run_pipeline(ctx.clone(), plan, handler, input, idempotency_key, verified_context, execution_fence)
+            .run_pipeline(
+                ctx.clone(),
+                plan,
+                handler,
+                input,
+                idempotency_key,
+                verified_context,
+                execution_fence,
+            )
             .await;
         let duration_ms = t0.elapsed().as_secs_f64() * 1000.0;
         let (authz, idempotent_replay, receipt, result_bytes, error) = match &outcome {
@@ -380,7 +407,11 @@ impl Engine {
                 verified.context().ensure_verified_host()?;
             }
             (None, None) => {}
-            _ => return Err(AppError::denied("execution fence was not bound to a verified context")),
+            _ => {
+                return Err(AppError::denied(
+                    "execution fence was not bound to a verified context",
+                ))
+            }
         }
 
         // Concurrency boundary (S1): Serialized ops take centralized exclusive
@@ -427,13 +458,17 @@ impl Engine {
         // authorization and idempotency checks have passed. Concrete backends
         // validate it before acquiring a connection or opening a transaction.
         let permit = match (verified_context, execution_fence) {
-            (Some(verified), Some(fence)) => ExecutionPermit::issue_with_fence(verified, plan, fence),
+            (Some(verified), Some(fence)) => {
+                ExecutionPermit::issue_with_fence(verified, plan, fence)
+            }
             (None, None) => ExecutionPermit::issue(Arc::clone(&ctx), plan),
             _ => {
                 if let Some(claim) = &idempotency_claim {
                     let _ = self.idem.abandon(&ctx, claim).await;
                 }
-                return Err(AppError::denied("execution fence was not bound to a verified context"));
+                return Err(AppError::denied(
+                    "execution fence was not bound to a verified context",
+                ));
             }
         };
         let ctx_for_handler = ctx.clone();

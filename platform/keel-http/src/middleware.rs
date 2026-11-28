@@ -69,7 +69,9 @@ pub fn trace_id_from_traceparent(value: &str) -> Option<TraceId> {
         || parts[1].len() != 32
         || parts[2].len() != 16
         || parts[3].len() != 2
-        || !parts[1..].iter().all(|part| part.chars().all(|c| c.is_ascii_hexdigit()))
+        || !parts[1..]
+            .iter()
+            .all(|part| part.chars().all(|c| c.is_ascii_hexdigit()))
         || parts[1].bytes().all(|b| b == b'0')
         || parts[2].bytes().all(|b| b == b'0')
     {
@@ -373,13 +375,18 @@ impl RateLimitStore for InMemoryRateLimitStore {
         refill_per_sec: f64,
     ) -> BoxFuture<'a, Result<bool, AppError>> {
         Box::pin(async move {
-            if key.is_empty() || key.len() > 512 || capacity == 0
-                || !refill_per_sec.is_finite() || refill_per_sec <= 0.0
+            if key.is_empty()
+                || key.len() > 512
+                || capacity == 0
+                || !refill_per_sec.is_finite()
+                || refill_per_sec <= 0.0
             {
                 return Err(AppError::validation("invalid rate-limit request"));
             }
             let now = Instant::now();
-            let mut buckets = self.buckets.lock()
+            let mut buckets = self
+                .buckets
+                .lock()
                 .map_err(|_| AppError::internal("in-memory rate-limit state is poisoned"))?;
             // TTL sweep: a bucket nobody touched for `bucket_ttl_secs` is dropped.
             // It would have refilled to full capacity anyway, so dropping it only
@@ -390,7 +397,8 @@ impl RateLimitStore for InMemoryRateLimitStore {
             }
             // Hard cap: evict the oldest bucket so the map cannot grow without
             // bound (distinct client keys are attacker-controlled).
-            if self.config.max_buckets > 0 && buckets.len() >= self.config.max_buckets
+            if self.config.max_buckets > 0
+                && buckets.len() >= self.config.max_buckets
                 && !buckets.contains_key(key)
             {
                 if let Some(oldest) = buckets
@@ -401,15 +409,18 @@ impl RateLimitStore for InMemoryRateLimitStore {
                     buckets.remove(&oldest);
                 }
             }
-            if self.config.max_buckets > 0 && buckets.len() >= self.config.max_buckets
+            if self.config.max_buckets > 0
+                && buckets.len() >= self.config.max_buckets
                 && !buckets.contains_key(key)
             {
                 return Ok(false);
             }
-            let bucket = buckets.entry(key.to_string()).or_insert_with(|| BucketState {
-                tokens: capacity as f64,
-                updated_at: now,
-            });
+            let bucket = buckets
+                .entry(key.to_string())
+                .or_insert_with(|| BucketState {
+                    tokens: capacity as f64,
+                    updated_at: now,
+                });
             Ok(take_from_bucket(bucket, now, capacity, refill_per_sec))
         })
     }
@@ -591,7 +602,10 @@ pub fn client_key_with_peer(
         return format!("peer:{peer_text}");
     }
 
-    if let Some(forwarded) = headers.get("x-forwarded-for").and_then(|value| value.to_str().ok()) {
+    if let Some(forwarded) = headers
+        .get("x-forwarded-for")
+        .and_then(|value| value.to_str().ok())
+    {
         for hop in forwarded.split(',').rev() {
             let Ok(address) = hop.trim().parse::<std::net::IpAddr>() else {
                 continue;
@@ -627,7 +641,10 @@ pub(crate) async fn rate_limit_fn(
     if ADMISSION_BYPASS.iter().any(|p| *p == path) {
         return next.run(req).await;
     }
-    let peer = req.extensions().get::<axum::extract::ConnectInfo<std::net::SocketAddr>>().map(|value| value.0.ip());
+    let peer = req
+        .extensions()
+        .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+        .map(|value| value.0.ip());
     let key = client_key_with_peer(req.headers(), &state.trusted, peer);
     let allowed = match state
         .store
@@ -643,7 +660,8 @@ pub(crate) async fn rate_limit_fn(
             return (
                 StatusCode::SERVICE_UNAVAILABLE,
                 Json(Envelope::<serde_json::Value>::error(&err)),
-            ).into_response();
+            )
+                .into_response();
         }
     };
     if !allowed {
@@ -715,7 +733,9 @@ impl Default for CorsConfig {
 
 impl CorsConfig {
     fn layer(&self) -> tower_http::cors::CorsLayer {
-        use tower_http::cors::{AllowHeaders, AllowMethods, AllowOrigin, Any, CorsLayer, ExposeHeaders};
+        use tower_http::cors::{
+            AllowHeaders, AllowMethods, AllowOrigin, Any, CorsLayer, ExposeHeaders,
+        };
         // Fail fast at boot: `*` + credentials is browser-invalid, and
         // tower-http would only refuse it at request time (as a panic in the
         // request path). A deployment must learn about it at startup.
@@ -867,7 +887,10 @@ impl Admission {
             ))
             // KF11 metadata guard runs after correlation IDs exist but before
             // extractors, authentication-dependent handlers and body parsing.
-            .layer(axum::middleware::from_fn_with_state(ingress, crate::ingress::ingress_fn))
+            .layer(axum::middleware::from_fn_with_state(
+                ingress,
+                crate::ingress::ingress_fn,
+            ))
             .layer(axum::middleware::from_fn(trace_fn))
             .layer(axum::middleware::from_fn(request_id_fn))
     }
@@ -1112,7 +1135,8 @@ mod tests {
             .header(header::CONTENT_LENGTH, "2048")
             .body(Body::empty())
             .unwrap();
-        r.headers_mut().insert("x-test-handler", "not-run".parse().unwrap());
+        r.headers_mut()
+            .insert("x-test-handler", "not-run".parse().unwrap());
         let admission = Admission {
             body_limit: 1024,
             ..Admission::default()
@@ -1218,12 +1242,18 @@ mod tests {
         let trusted = TrustedProxies::default();
         let mut headers = HeaderMap::new();
         headers.insert("x-forwarded-for", "198.51.100.10".parse().unwrap());
-        headers.insert(header::AUTHORIZATION, "Bearer pat-secret-token".parse().unwrap());
+        headers.insert(
+            header::AUTHORIZATION,
+            "Bearer pat-secret-token".parse().unwrap(),
+        );
         let peer: std::net::IpAddr = "203.0.113.8".parse().unwrap();
         let first = client_key_with_peer(&headers, &trusted, Some(peer));
         assert_eq!(first, "peer:203.0.113.8");
         // Rotating arbitrary bearer text cannot rotate the source-IP bucket.
-        headers.insert(header::AUTHORIZATION, "Bearer attacker-random-token".parse().unwrap());
+        headers.insert(
+            header::AUTHORIZATION,
+            "Bearer attacker-random-token".parse().unwrap(),
+        );
         assert_eq!(client_key_with_peer(&headers, &trusted, Some(peer)), first);
     }
 
@@ -1301,28 +1331,53 @@ mod tests {
             "/",
             get(|| async {
                 let mut response = "ok".into_response();
-                response.headers_mut().insert(header::ETAG, "\"v7\"".parse().unwrap());
+                response
+                    .headers_mut()
+                    .insert(header::ETAG, "\"v7\"".parse().unwrap());
                 response
             }),
         );
         let app = Admission::default().apply(router);
 
         let mut preflight = req("OPTIONS", "/");
-        preflight.headers_mut().insert("origin", "https://app.example.com".parse().unwrap());
-        preflight.headers_mut().insert("access-control-request-method", "DELETE".parse().unwrap());
-        preflight.headers_mut().insert("access-control-request-headers", "if-match,idempotency-key".parse().unwrap());
+        preflight
+            .headers_mut()
+            .insert("origin", "https://app.example.com".parse().unwrap());
+        preflight
+            .headers_mut()
+            .insert("access-control-request-method", "DELETE".parse().unwrap());
+        preflight.headers_mut().insert(
+            "access-control-request-headers",
+            "if-match,idempotency-key".parse().unwrap(),
+        );
         let response = app.clone().oneshot(preflight).await.unwrap();
-        let allowed = response.headers().get("access-control-allow-headers")
-            .and_then(|value| value.to_str().ok()).unwrap_or_default().to_ascii_lowercase();
+        let allowed = response
+            .headers()
+            .get("access-control-allow-headers")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
         assert!(allowed.contains("if-match"), "preflight headers: {allowed}");
-        assert!(allowed.contains("idempotency-key"), "preflight headers: {allowed}");
+        assert!(
+            allowed.contains("idempotency-key"),
+            "preflight headers: {allowed}"
+        );
 
         let mut actual = req("GET", "/");
-        actual.headers_mut().insert("origin", "https://app.example.com".parse().unwrap());
+        actual
+            .headers_mut()
+            .insert("origin", "https://app.example.com".parse().unwrap());
         let response = app.oneshot(actual).await.unwrap();
-        let exposed = response.headers().get("access-control-expose-headers")
-            .and_then(|value| value.to_str().ok()).unwrap_or_default().to_ascii_lowercase();
-        assert!(exposed.split(',').any(|value| value.trim() == "etag"), "exposed headers: {exposed}");
+        let exposed = response
+            .headers()
+            .get("access-control-expose-headers")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+        assert!(
+            exposed.split(',').any(|value| value.trim() == "etag"),
+            "exposed headers: {exposed}"
+        );
         assert_eq!(response.headers().get(header::ETAG).unwrap(), "\"v7\"");
     }
 
@@ -1514,7 +1569,6 @@ mod tests {
         );
     }
 
-
     #[test]
     fn client_key_ignores_spoofed_forwarding_headers_from_untrusted_peer() {
         let trusted = TrustedProxies::parse(&["10.0.0.0/8".to_string()]).expect("parses");
@@ -1533,7 +1587,10 @@ mod tests {
         let mut headers = HeaderMap::new();
         headers.insert("x-forwarded-for", "198.51.100.99".parse().unwrap());
         headers.insert("x-rate-key", "attacker-selected".parse().unwrap());
-        assert_eq!(client_key_with_peer(&headers, &trusted, None), "unknown-peer");
+        assert_eq!(
+            client_key_with_peer(&headers, &trusted, None),
+            "unknown-peer"
+        );
     }
 
     /// The CIDR parser handles IPv4 and IPv6 ranges and refuses garbage.
@@ -1603,9 +1660,11 @@ mod tests {
     #[tokio::test]
     async fn ingress_adds_the_selected_api_version_to_the_response() {
         let router = Router::new().route("/api/v1/ping", get(|| async { "ok" }));
-        let response = Admission::default().apply(router)
+        let response = Admission::default()
+            .apply(router)
             .oneshot(req("GET", "/api/v1/ping"))
-            .await.unwrap();
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(response.headers().get("x-api-version").unwrap(), "v1");
     }
@@ -1615,16 +1674,26 @@ mod tests {
         use std::sync::atomic::{AtomicUsize, Ordering};
         let calls = Arc::new(AtomicUsize::new(0));
         let handler_calls = calls.clone();
-        let router = Router::new().route("/api/v99/ping", get(move || {
-            let calls = handler_calls.clone();
-            async move { calls.fetch_add(1, Ordering::SeqCst); "ok" }
-        }));
-        let response = Admission::default().apply(router)
+        let router = Router::new().route(
+            "/api/v99/ping",
+            get(move || {
+                let calls = handler_calls.clone();
+                async move {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    "ok"
+                }
+            }),
+        );
+        let response = Admission::default()
+            .apply(router)
             .oneshot(req("GET", "/api/v99/ping"))
-            .await.unwrap();
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         assert_eq!(calls.load(Ordering::SeqCst), 0);
-        assert!(body_string(response.into_body()).await.contains("KSN_VALIDATION"));
+        assert!(body_string(response.into_body())
+            .await
+            .contains("KSN_VALIDATION"));
     }
 
     #[tokio::test]
@@ -1632,14 +1701,28 @@ mod tests {
         use std::sync::atomic::{AtomicUsize, Ordering};
         let calls = Arc::new(AtomicUsize::new(0));
         let handler_calls = calls.clone();
-        let router = Router::new().route("/api/v1/ping", get(move || {
-            let calls = handler_calls.clone();
-            async move { calls.fetch_add(1, Ordering::SeqCst); "ok" }
-        }));
+        let router = Router::new().route(
+            "/api/v1/ping",
+            get(move || {
+                let calls = handler_calls.clone();
+                async move {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    "ok"
+                }
+            }),
+        );
         let mut request = req("GET", "/api/v1/ping");
-        request.headers_mut().append(header::AUTHORIZATION, "Bearer one".parse().unwrap());
-        request.headers_mut().append(header::AUTHORIZATION, "Bearer two".parse().unwrap());
-        let response = Admission::default().apply(router).oneshot(request).await.unwrap();
+        request
+            .headers_mut()
+            .append(header::AUTHORIZATION, "Bearer one".parse().unwrap());
+        request
+            .headers_mut()
+            .append(header::AUTHORIZATION, "Bearer two".parse().unwrap());
+        let response = Admission::default()
+            .apply(router)
+            .oneshot(request)
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
@@ -1649,15 +1732,22 @@ mod tests {
         let router = Router::new().route("/ping", get(|| async { "ok" }));
         let mut admission = Admission::default();
         admission.ingress.limits.max_query_bytes = 4;
-        let response = admission.apply(router.clone())
+        let response = admission
+            .apply(router.clone())
             .oneshot(req("GET", "/ping?long=yes"))
-            .await.unwrap();
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::URI_TOO_LONG);
 
         let mut request = req("GET", "/ping");
-        request.headers_mut().insert("x-request-id", "not-a-uuid".parse().unwrap());
-        let response = Admission::default().apply(router).oneshot(request).await.unwrap();
+        request
+            .headers_mut()
+            .insert("x-request-id", "not-a-uuid".parse().unwrap());
+        let response = Admission::default()
+            .apply(router)
+            .oneshot(request)
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
     }
-
 }

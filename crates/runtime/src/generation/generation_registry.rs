@@ -252,14 +252,22 @@ mod tests {
                 let barrier = Arc::clone(&barrier);
                 thread::spawn(move || {
                     barrier.wait();
-                    registry.promote_generation(candidate).map(|lease| lease.sequence())
+                    registry
+                        .promote_generation(candidate)
+                        .map(|lease| lease.sequence())
                 })
             })
             .collect();
         barrier.wait();
-        let results: Vec<_> = workers.into_iter().map(|worker| worker.join().unwrap()).collect();
+        let results: Vec<_> = workers
+            .into_iter()
+            .map(|worker| worker.join().unwrap())
+            .collect();
         let successes = results.iter().filter(|result| result.is_ok()).count();
-        assert_eq!(successes, 1, "only one concurrently competing candidate may publish");
+        assert_eq!(
+            successes, 1,
+            "only one concurrently competing candidate may publish"
+        );
         assert_eq!(registry.publication_count(), 1);
     }
 

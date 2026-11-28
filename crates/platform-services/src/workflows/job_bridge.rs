@@ -54,9 +54,7 @@ impl WorkflowDispatchJobPayload {
         };
         let material = format!(
             "{}:{}:{}",
-            WORKFLOW_DISPATCH_JOB_SCHEMA,
-            scope_key,
-            self.wakeup.event_id
+            WORKFLOW_DISPATCH_JOB_SCHEMA, scope_key, self.wakeup.event_id
         );
         Uuid::new_v5(&Uuid::NAMESPACE_OID, material.as_bytes())
     }
@@ -81,9 +79,19 @@ mod tests {
     #[test]
     fn durable_job_identity_is_stable_and_scope_qualified() {
         let event = Uuid::now_v7();
-        let platform = WorkflowDispatchJobPayload::from_wakeup(wakeup(WorkflowScope::Platform, event)).unwrap();
-        let tenant_a = WorkflowDispatchJobPayload::from_wakeup(wakeup(WorkflowScope::Tenant(TenantId(Uuid::now_v7())), event)).unwrap();
-        let tenant_b = WorkflowDispatchJobPayload::from_wakeup(wakeup(WorkflowScope::Tenant(TenantId(Uuid::now_v7())), event)).unwrap();
+        let platform =
+            WorkflowDispatchJobPayload::from_wakeup(wakeup(WorkflowScope::Platform, event))
+                .unwrap();
+        let tenant_a = WorkflowDispatchJobPayload::from_wakeup(wakeup(
+            WorkflowScope::Tenant(TenantId(Uuid::now_v7())),
+            event,
+        ))
+        .unwrap();
+        let tenant_b = WorkflowDispatchJobPayload::from_wakeup(wakeup(
+            WorkflowScope::Tenant(TenantId(Uuid::now_v7())),
+            event,
+        ))
+        .unwrap();
         assert_eq!(platform.durable_job_id(), platform.durable_job_id());
         assert_ne!(platform.durable_job_id(), tenant_a.durable_job_id());
         assert_ne!(tenant_a.durable_job_id(), tenant_b.durable_job_id());

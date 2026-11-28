@@ -73,7 +73,9 @@ impl OrderStatus {
             "placed" => Ok(Self::Placed),
             "paid" => Ok(Self::Paid),
             "invoiced" => Ok(Self::Invoiced),
-            other => Err(AppError::validation(format!("unknown order status '{other}'"))),
+            other => Err(AppError::validation(format!(
+                "unknown order status '{other}'"
+            ))),
         }
     }
 }
@@ -101,7 +103,12 @@ impl OrderLine {
         quantity: Quantity,
         unit_price: Money,
     ) -> Self {
-        Self { id: id.into(), sku: sku.into(), quantity, unit_price }
+        Self {
+            id: id.into(),
+            sku: sku.into(),
+            quantity,
+            unit_price,
+        }
     }
 
     pub fn line_total(&self) -> Result<Money, AppError> {

@@ -378,9 +378,13 @@ impl ExecutionContext {
                 "execution context has no verified host attestation",
             ));
         };
-        let expiry = *expires_at_unix_ms.lock().unwrap_or_else(|poison| poison.into_inner());
+        let expiry = *expires_at_unix_ms
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
         if now_unix_ms >= expiry {
-            return Err(AppError::denied("host execution-context attestation has expired"));
+            return Err(AppError::denied(
+                "host execution-context attestation has expired",
+            ));
         }
         Ok(())
     }
@@ -391,9 +395,17 @@ impl ExecutionContext {
     /// `VerifiedExecutionContext::refresh_from`. No authority fields or
     /// runtime pins are mutated here.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn extend_verified_host_expiry(&self, expires_at_unix_ms: i64) -> Result<(), AppError> {
-        let ExecutionContextOrigin::VerifiedHost { expires_at_unix_ms: current } = &self.origin else {
-            return Err(AppError::denied("only a verified host context can be refreshed"));
+    pub(crate) fn extend_verified_host_expiry(
+        &self,
+        expires_at_unix_ms: i64,
+    ) -> Result<(), AppError> {
+        let ExecutionContextOrigin::VerifiedHost {
+            expires_at_unix_ms: current,
+        } = &self.origin
+        else {
+            return Err(AppError::denied(
+                "only a verified host context can be refreshed",
+            ));
         };
         let mut current = current.lock().unwrap_or_else(|poison| poison.into_inner());
         *current = (*current).max(expires_at_unix_ms);
@@ -560,7 +572,9 @@ impl ContextBuilder {
                             || !node_ids.insert(node.id.to_string())
                             || !node_paths.insert(node.path.clone())
                     });
-                if scope.tenant_id.is_some_and(|scope_tenant| scope_tenant != tenant_id)
+                if scope
+                    .tenant_id
+                    .is_some_and(|scope_tenant| scope_tenant != tenant_id)
                     || (scope.tenant_id.is_none() && !scope.nodes.is_empty())
                     || malformed_nodes
                 {
@@ -630,9 +644,9 @@ pub mod attestation;
 #[cfg(not(target_arch = "wasm32"))]
 pub use attestation::{
     ContextAttestationClaimsV2, ContextAttestationV2, ContextIssuer, ContextReplayConsistency,
-    ContextReplayFuture, ContextReplayGuard, HostExecutionContextSnapshotV2,
-    ContextTrustKey, ContextTrustRoot, ContextVerifier, InMemoryContextReplayGuard,
-    SignedExecutionContextV2, VerifiedExecutionContext,
+    ContextReplayFuture, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
+    HostExecutionContextSnapshotV2, InMemoryContextReplayGuard, SignedExecutionContextV2,
+    VerifiedExecutionContext,
 };
 
 #[cfg(test)]
@@ -674,34 +688,48 @@ mod tests {
 
     #[test]
     fn tenant_scope_snapshot_rejects_cross_tenant_binding() {
-        let tenant_a = TenantContext { id: TenantId::new(), slug: "a".into(), plan: "standard".into() };
+        let tenant_a = TenantContext {
+            id: TenantId::new(),
+            slug: "a".into(),
+            plan: "standard".into(),
+        };
         let tenant_b = TenantId::new();
-        let result = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(principal())
-            .tenant(tenant_a)
-            .scope(ScopeSnapshot {
-                tenant_id: Some(tenant_b),
-                nodes: vec![],
-                revision: AuthorizationRevision(1),
-                computed_at: OffsetDateTime::now_utc(),
-            })
-            .build();
+        let result =
+            ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .principal(principal())
+                .tenant(tenant_a)
+                .scope(ScopeSnapshot {
+                    tenant_id: Some(tenant_b),
+                    nodes: vec![],
+                    revision: AuthorizationRevision(1),
+                    computed_at: OffsetDateTime::now_utc(),
+                })
+                .build();
         assert!(result.is_err());
     }
 
     #[test]
     fn non_empty_scope_snapshot_requires_explicit_tenant_binding() {
-        let tenant = TenantContext { id: TenantId::new(), slug: "a".into(), plan: "standard".into() };
-        let result = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(principal())
-            .tenant(tenant)
-            .scope(ScopeSnapshot {
-                tenant_id: None,
-                nodes: vec![ScopeNodeRef { id: ScopeNodeId::new(), kind: "BRANCH".into(), path: "BR1".into() }],
-                revision: AuthorizationRevision(1),
-                computed_at: OffsetDateTime::now_utc(),
-            })
-            .build();
+        let tenant = TenantContext {
+            id: TenantId::new(),
+            slug: "a".into(),
+            plan: "standard".into(),
+        };
+        let result =
+            ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .principal(principal())
+                .tenant(tenant)
+                .scope(ScopeSnapshot {
+                    tenant_id: None,
+                    nodes: vec![ScopeNodeRef {
+                        id: ScopeNodeId::new(),
+                        kind: "BRANCH".into(),
+                        path: "BR1".into(),
+                    }],
+                    revision: AuthorizationRevision(1),
+                    computed_at: OffsetDateTime::now_utc(),
+                })
+                .build();
         assert!(result.is_err());
     }
 
@@ -728,7 +756,6 @@ mod tests {
         assert!(ctx.tenant_id().is_some());
     }
 
-
     #[test]
     fn tenant_context_rejects_cross_tenant_ownership_references() {
         let tenant = tenant();
@@ -741,12 +768,16 @@ mod tests {
                 tenant_id: other_tenant,
             }],
         };
-        let result = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(principal())
-            .tenant(tenant)
-            .ownership(snapshot)
-            .build();
-        assert!(result.is_err(), "an ownership snapshot cannot smuggle a resource from another tenant");
+        let result =
+            ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .principal(principal())
+                .tenant(tenant)
+                .ownership(snapshot)
+                .build();
+        assert!(
+            result.is_err(),
+            "an ownership snapshot cannot smuggle a resource from another tenant"
+        );
     }
 
     #[test]
@@ -760,12 +791,16 @@ mod tests {
                 tenant_id: tenant.id,
             }],
         };
-        let result = ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(principal())
-            .tenant(tenant)
-            .ownership(snapshot)
-            .build();
-        assert!(result.is_err(), "scope traversal tokens must be rejected at context construction");
+        let result =
+            ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
+                .principal(principal())
+                .tenant(tenant)
+                .ownership(snapshot)
+                .build();
+        assert!(
+            result.is_err(),
+            "scope traversal tokens must be rejected at context construction"
+        );
     }
 
     #[test]
@@ -880,7 +915,9 @@ mod tests {
         // downgrade; it cannot become a host-origin context through this API.
         let revived: ExecutionContextSnapshotV1 =
             serde_json::from_slice(&bytes).expect("snapshot round trip");
-        revived.validate_schema().expect("supported snapshot schema");
+        revived
+            .validate_schema()
+            .expect("supported snapshot schema");
         assert_eq!(revived.principal.id, ctx.principal.id);
         assert_eq!(revived.execution_id, ctx.execution_id);
         let guest = revived.into_guest_context().expect("guest downgrade");

@@ -17,10 +17,7 @@ pub enum TenantLifecycleError {
     NotFound(TenantId),
 
     #[error("Illegal tenant lifecycle transition from '{from}' to '{to}'")]
-    InvalidTransition {
-        from: String,
-        to: String,
-    },
+    InvalidTransition { from: String, to: String },
 
     #[error("Tenant {0} is suspended: {1}")]
     Suspended(TenantId, String),
@@ -40,8 +37,14 @@ pub enum TenantLifecycleError {
     #[error("Tenant {0} already exists")]
     AlreadyExists(TenantId),
 
-    #[error("Lifecycle revision conflict for tenant {tenant_id}: expected {expected}, actual {actual}")]
-    RevisionConflict { tenant_id: TenantId, expected: u64, actual: u64 },
+    #[error(
+        "Lifecycle revision conflict for tenant {tenant_id}: expected {expected}, actual {actual}"
+    )]
+    RevisionConflict {
+        tenant_id: TenantId,
+        expected: u64,
+        actual: u64,
+    },
 
     #[error("Idempotency key was reused with a different lifecycle request for tenant {0}")]
     IdempotencyConflict(TenantId),
@@ -189,40 +192,66 @@ fn validate_and_stamp_lifecycle_state(
     now: OffsetDateTime,
 ) -> Result<TenantLifecycleState, TenantLifecycleError> {
     let valid_reason = |reason: &str| {
-        reason.trim().chars().count() >= 8 && reason.chars().count() <= 2048 && !reason.chars().any(char::is_control)
+        reason.trim().chars().count() >= 8
+            && reason.chars().count() <= 2048
+            && !reason.chars().any(char::is_control)
     };
     let valid_region = |region: &str| {
-        !region.is_empty() && region.len() <= 32
-            && region.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        !region.is_empty()
+            && region.len() <= 32
+            && region
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
     };
     match state {
         TenantLifecycleState::Suspended { reason, .. } => {
             if !valid_reason(&reason) {
-                return Err(TenantLifecycleError::InvalidResource("suspension reason must be 8..2048 printable characters".into()));
+                return Err(TenantLifecycleError::InvalidResource(
+                    "suspension reason must be 8..2048 printable characters".into(),
+                ));
             }
             Ok(TenantLifecycleState::Suspended { reason, at: now })
         }
         TenantLifecycleState::Quarantined { reason, .. } => {
             if !valid_reason(&reason) {
-                return Err(TenantLifecycleError::InvalidResource("quarantine reason must be 8..2048 printable characters".into()));
+                return Err(TenantLifecycleError::InvalidResource(
+                    "quarantine reason must be 8..2048 printable characters".into(),
+                ));
             }
             Ok(TenantLifecycleState::Quarantined { reason, at: now })
         }
         TenantLifecycleState::Migrating { target_region, .. } => {
             if !valid_region(&target_region) {
-                return Err(TenantLifecycleError::InvalidResource("invalid tenant migration target region".into()));
+                return Err(TenantLifecycleError::InvalidResource(
+                    "invalid tenant migration target region".into(),
+                ));
             }
-            Ok(TenantLifecycleState::Migrating { target_region, started_at: now })
+            Ok(TenantLifecycleState::Migrating {
+                target_region,
+                started_at: now,
+            })
         }
         TenantLifecycleState::Exporting { target, .. } => {
-            if target.trim().is_empty() || target.len() > 512 || target.chars().any(char::is_control) {
-                return Err(TenantLifecycleError::InvalidResource("export target must be 1..512 printable characters".into()));
+            if target.trim().is_empty()
+                || target.len() > 512
+                || target.chars().any(char::is_control)
+            {
+                return Err(TenantLifecycleError::InvalidResource(
+                    "export target must be 1..512 printable characters".into(),
+                ));
             }
-            Ok(TenantLifecycleState::Exporting { target, started_at: now })
+            Ok(TenantLifecycleState::Exporting {
+                target,
+                started_at: now,
+            })
         }
-        TenantLifecycleState::Deleting { .. } => Ok(TenantLifecycleState::Deleting { requested_at: now }),
+        TenantLifecycleState::Deleting { .. } => {
+            Ok(TenantLifecycleState::Deleting { requested_at: now })
+        }
         TenantLifecycleState::Deleted { .. } => Ok(TenantLifecycleState::Deleted { at: now }),
-        TenantLifecycleState::Restoring { .. } => Ok(TenantLifecycleState::Restoring { started_at: now }),
+        TenantLifecycleState::Restoring { .. } => {
+            Ok(TenantLifecycleState::Restoring { started_at: now })
+        }
         TenantLifecycleState::Terminated { .. } => Ok(TenantLifecycleState::Terminated { at: now }),
         other => Ok(other),
     }
@@ -286,24 +315,40 @@ impl TenantProfile {
             (TenantLifecycleState::Active, TenantLifecycleState::Deleting { .. }) => true,
             (TenantLifecycleState::Active, TenantLifecycleState::Terminated { .. }) => true,
             (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Active) => true,
-            (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Exporting { .. }) => true,
+            (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Exporting { .. }) => {
+                true
+            }
             (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Deleting { .. }) => true,
-            (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Quarantined { .. }) => true,
-            (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Terminated { .. }) => true,
+            (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Quarantined { .. }) => {
+                true
+            }
+            (TenantLifecycleState::Suspended { .. }, TenantLifecycleState::Terminated { .. }) => {
+                true
+            }
             // Quarantine cannot be downgraded to ordinary suspension: doing so
             // would permit the generic Suspended -> Active path to bypass an
             // explicit, independently audited quarantine-release workflow.
-            (TenantLifecycleState::Quarantined { .. }, TenantLifecycleState::Deleting { .. }) => true,
-            (TenantLifecycleState::Quarantined { .. }, TenantLifecycleState::Terminated { .. }) => true,
+            (TenantLifecycleState::Quarantined { .. }, TenantLifecycleState::Deleting { .. }) => {
+                true
+            }
+            (TenantLifecycleState::Quarantined { .. }, TenantLifecycleState::Terminated { .. }) => {
+                true
+            }
             (TenantLifecycleState::Migrating { .. }, TenantLifecycleState::Active) => true,
             (TenantLifecycleState::Exporting { .. }, TenantLifecycleState::Active) => true,
-            (TenantLifecycleState::Exporting { .. }, TenantLifecycleState::Suspended { .. }) => true,
+            (TenantLifecycleState::Exporting { .. }, TenantLifecycleState::Suspended { .. }) => {
+                true
+            }
             (TenantLifecycleState::Exporting { .. }, TenantLifecycleState::Deleting { .. }) => true,
             (TenantLifecycleState::Deleting { .. }, TenantLifecycleState::Deleted { .. }) => true,
             (TenantLifecycleState::Deleted { .. }, TenantLifecycleState::Restoring { .. }) => true,
             (TenantLifecycleState::Restoring { .. }, TenantLifecycleState::Active) => true,
-            (TenantLifecycleState::Restoring { .. }, TenantLifecycleState::Suspended { .. }) => true,
-            (TenantLifecycleState::Restoring { .. }, TenantLifecycleState::Quarantined { .. }) => true,
+            (TenantLifecycleState::Restoring { .. }, TenantLifecycleState::Suspended { .. }) => {
+                true
+            }
+            (TenantLifecycleState::Restoring { .. }, TenantLifecycleState::Quarantined { .. }) => {
+                true
+            }
             // Quarantine, deletion and termination all fail closed. A deleted tenant
             // must pass through a restore workflow; a terminated tenant is terminal.
             (TenantLifecycleState::Quarantined { .. }, TenantLifecycleState::Active) => false,
@@ -319,7 +364,11 @@ impl TenantProfile {
             });
         }
 
-        if let (TenantLifecycleState::Migrating { target_region, .. }, TenantLifecycleState::Active) = (&self.state, &target) {
+        if let (
+            TenantLifecycleState::Migrating { target_region, .. },
+            TenantLifecycleState::Active,
+        ) = (&self.state, &target)
+        {
             self.region = target_region.clone();
         }
         self.state = target;
@@ -342,7 +391,9 @@ impl TenantProfile {
                 to: TenantLifecycleState::Suspended {
                     reason: release_reason.to_owned(),
                     at: now,
-                }.label().to_string(),
+                }
+                .label()
+                .to_string(),
             });
         }
         if release_reason.trim().chars().count() < 8
@@ -368,11 +419,18 @@ impl TenantProfile {
         requested: u64,
     ) -> Result<(), TenantLifecycleError> {
         if requested == 0 {
-            return Err(TenantLifecycleError::InvalidResource("allocation amount must be greater than zero".into()));
+            return Err(TenantLifecycleError::InvalidResource(
+                "allocation amount must be greater than zero".into(),
+            ));
         }
         match resource {
             "storage_bytes" => {
-                if self.usage.current_storage_bytes.checked_add(requested).is_none_or(|total| total > self.quota.max_storage_bytes) {
+                if self
+                    .usage
+                    .current_storage_bytes
+                    .checked_add(requested)
+                    .is_none_or(|total| total > self.quota.max_storage_bytes)
+                {
                     return Err(TenantLifecycleError::QuotaExceeded {
                         tenant_id: self.id,
                         resource: "storage_bytes".into(),
@@ -383,7 +441,11 @@ impl TenantProfile {
                 }
             }
             "users" => {
-                if requested > u32::MAX as u64 || (self.usage.current_users as u64).checked_add(requested).is_none_or(|total| total > self.quota.max_users as u64) {
+                if requested > u32::MAX as u64
+                    || (self.usage.current_users as u64)
+                        .checked_add(requested)
+                        .is_none_or(|total| total > self.quota.max_users as u64)
+                {
                     return Err(TenantLifecycleError::QuotaExceeded {
                         tenant_id: self.id,
                         resource: "users".into(),
@@ -394,7 +456,11 @@ impl TenantProfile {
                 }
             }
             "concurrent_jobs" => {
-                if requested > u32::MAX as u64 || (self.usage.current_concurrent_jobs as u64).checked_add(requested).is_none_or(|total| total > self.quota.max_concurrent_jobs as u64) {
+                if requested > u32::MAX as u64
+                    || (self.usage.current_concurrent_jobs as u64)
+                        .checked_add(requested)
+                        .is_none_or(|total| total > self.quota.max_concurrent_jobs as u64)
+                {
                     return Err(TenantLifecycleError::QuotaExceeded {
                         tenant_id: self.id,
                         resource: "concurrent_jobs".into(),
@@ -405,7 +471,11 @@ impl TenantProfile {
                 }
             }
             "requests_per_minute" => {
-                if requested > u32::MAX as u64 || (self.usage.current_requests_per_minute as u64).checked_add(requested).is_none_or(|total| total > self.quota.max_requests_per_minute as u64) {
+                if requested > u32::MAX as u64
+                    || (self.usage.current_requests_per_minute as u64)
+                        .checked_add(requested)
+                        .is_none_or(|total| total > self.quota.max_requests_per_minute as u64)
+                {
                     return Err(TenantLifecycleError::QuotaExceeded {
                         tenant_id: self.id,
                         resource: "requests_per_minute".into(),
@@ -432,15 +502,22 @@ impl TenantProfile {
         if !matches!(self.state, TenantLifecycleState::Active) {
             return Err(TenantLifecycleError::Suspended(
                 self.id,
-                format!("Tenant is in state '{}', cannot allocate resources", self.state.label()),
+                format!(
+                    "Tenant is in state '{}', cannot allocate resources",
+                    self.state.label()
+                ),
             ));
         }
         if amount == 0 {
-            return Err(TenantLifecycleError::InvalidResource("allocation amount must be greater than zero".into()));
+            return Err(TenantLifecycleError::InvalidResource(
+                "allocation amount must be greater than zero".into(),
+            ));
         }
         let mut candidate = self.clone();
         if resource == "requests_per_minute" {
-            let window_expired = candidate.usage.request_window_started_at
+            let window_expired = candidate
+                .usage
+                .request_window_started_at
                 .is_none_or(|started| now - started >= time::Duration::minutes(1));
             if window_expired {
                 candidate.usage.current_requests_per_minute = 0;
@@ -450,27 +527,49 @@ impl TenantProfile {
         candidate.verify_quota_headroom(resource, amount)?;
         match resource {
             "storage_bytes" => {
-                candidate.usage.current_storage_bytes = candidate.usage.current_storage_bytes
+                candidate.usage.current_storage_bytes = candidate
+                    .usage
+                    .current_storage_bytes
                     .checked_add(amount)
-                    .ok_or_else(|| TenantLifecycleError::InvalidResource("storage counter overflow".into()))?;
+                    .ok_or_else(|| {
+                        TenantLifecycleError::InvalidResource("storage counter overflow".into())
+                    })?;
             }
             "users" => {
-                let amount = u32::try_from(amount)
-                    .map_err(|_| TenantLifecycleError::InvalidResource("user allocation exceeds u32".into()))?;
-                candidate.usage.current_users = candidate.usage.current_users.checked_add(amount)
-                    .ok_or_else(|| TenantLifecycleError::InvalidResource("user counter overflow".into()))?;
+                let amount = u32::try_from(amount).map_err(|_| {
+                    TenantLifecycleError::InvalidResource("user allocation exceeds u32".into())
+                })?;
+                candidate.usage.current_users = candidate
+                    .usage
+                    .current_users
+                    .checked_add(amount)
+                    .ok_or_else(|| {
+                    TenantLifecycleError::InvalidResource("user counter overflow".into())
+                })?;
             }
             "concurrent_jobs" => {
-                let amount = u32::try_from(amount)
-                    .map_err(|_| TenantLifecycleError::InvalidResource("job allocation exceeds u32".into()))?;
-                candidate.usage.current_concurrent_jobs = candidate.usage.current_concurrent_jobs.checked_add(amount)
-                    .ok_or_else(|| TenantLifecycleError::InvalidResource("job counter overflow".into()))?;
+                let amount = u32::try_from(amount).map_err(|_| {
+                    TenantLifecycleError::InvalidResource("job allocation exceeds u32".into())
+                })?;
+                candidate.usage.current_concurrent_jobs = candidate
+                    .usage
+                    .current_concurrent_jobs
+                    .checked_add(amount)
+                    .ok_or_else(|| {
+                        TenantLifecycleError::InvalidResource("job counter overflow".into())
+                    })?;
             }
             "requests_per_minute" => {
-                let amount = u32::try_from(amount)
-                    .map_err(|_| TenantLifecycleError::InvalidResource("request allocation exceeds u32".into()))?;
-                candidate.usage.current_requests_per_minute = candidate.usage.current_requests_per_minute.checked_add(amount)
-                    .ok_or_else(|| TenantLifecycleError::InvalidResource("request counter overflow".into()))?;
+                let amount = u32::try_from(amount).map_err(|_| {
+                    TenantLifecycleError::InvalidResource("request allocation exceeds u32".into())
+                })?;
+                candidate.usage.current_requests_per_minute = candidate
+                    .usage
+                    .current_requests_per_minute
+                    .checked_add(amount)
+                    .ok_or_else(|| {
+                        TenantLifecycleError::InvalidResource("request counter overflow".into())
+                    })?;
             }
             _ => return Err(TenantLifecycleError::InvalidResource(resource.to_string())),
         }
@@ -490,16 +589,20 @@ impl TenantProfile {
         now: OffsetDateTime,
     ) -> Result<(), TenantLifecycleError> {
         if amount == 0 {
-            return Err(TenantLifecycleError::InvalidResource("release amount must be greater than zero".into()));
+            return Err(TenantLifecycleError::InvalidResource(
+                "release amount must be greater than zero".into(),
+            ));
         }
         let mut candidate = self.clone();
         let current = match resource {
             "storage_bytes" => candidate.usage.current_storage_bytes,
             "users" => candidate.usage.current_users as u64,
             "concurrent_jobs" => candidate.usage.current_concurrent_jobs as u64,
-            "requests_per_minute" => return Err(TenantLifecycleError::InvalidResource(
-                "requests_per_minute is immutable metering and cannot be released".into(),
-            )),
+            "requests_per_minute" => {
+                return Err(TenantLifecycleError::InvalidResource(
+                    "requests_per_minute is immutable metering and cannot be released".into(),
+                ))
+            }
             _ => return Err(TenantLifecycleError::InvalidResource(resource.to_string())),
         };
         if amount > current {
@@ -512,10 +615,16 @@ impl TenantProfile {
         }
         match resource {
             "storage_bytes" => candidate.usage.current_storage_bytes -= amount,
-            "users" => candidate.usage.current_users -= u32::try_from(amount)
-                .map_err(|_| TenantLifecycleError::InvalidResource("user release exceeds u32".into()))?,
-            "concurrent_jobs" => candidate.usage.current_concurrent_jobs -= u32::try_from(amount)
-                .map_err(|_| TenantLifecycleError::InvalidResource("job release exceeds u32".into()))?,
+            "users" => {
+                candidate.usage.current_users -= u32::try_from(amount).map_err(|_| {
+                    TenantLifecycleError::InvalidResource("user release exceeds u32".into())
+                })?
+            }
+            "concurrent_jobs" => {
+                candidate.usage.current_concurrent_jobs -= u32::try_from(amount).map_err(|_| {
+                    TenantLifecycleError::InvalidResource("job release exceeds u32".into())
+                })?
+            }
             _ => unreachable!("resource was checked above"),
         }
         candidate.updated_at = now;
@@ -535,10 +644,8 @@ pub trait TenantLifecycleService: Send + Sync {
         region: String,
     ) -> Result<TenantProfile, TenantLifecycleError>;
 
-    async fn get_tenant(
-        &self,
-        tenant_id: &TenantId,
-    ) -> Result<TenantProfile, TenantLifecycleError>;
+    async fn get_tenant(&self, tenant_id: &TenantId)
+        -> Result<TenantProfile, TenantLifecycleError>;
 
     async fn transition(
         &self,
@@ -581,16 +688,32 @@ impl TenantLifecycleService for InMemoryTenantLifecycleService {
         quota: TenantQuota,
         region: String,
     ) -> Result<TenantProfile, TenantLifecycleError> {
-        if region.is_empty() || region.len() > 32 || !region.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_')) {
-            return Err(TenantLifecycleError::InvalidResource("invalid tenant region".into()));
+        if region.is_empty()
+            || region.len() > 32
+            || !region
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
+        {
+            return Err(TenantLifecycleError::InvalidResource(
+                "invalid tenant region".into(),
+            ));
         }
-        if quota.max_users == 0 || quota.max_storage_bytes == 0 || quota.max_requests_per_minute == 0 || quota.max_concurrent_jobs == 0 {
-            return Err(TenantLifecycleError::InvalidResource("all tenant quotas must be positive".into()));
+        if quota.max_users == 0
+            || quota.max_storage_bytes == 0
+            || quota.max_requests_per_minute == 0
+            || quota.max_concurrent_jobs == 0
+        {
+            return Err(TenantLifecycleError::InvalidResource(
+                "all tenant quotas must be positive".into(),
+            ));
         }
         let now = OffsetDateTime::now_utc();
         let profile = TenantProfile::new(tenant_id, organization_id, quota, region, now);
 
-        let mut lock = self.tenants.write().map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
+        let mut lock = self
+            .tenants
+            .write()
+            .map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
         if lock.contains_key(&tenant_id) {
             return Err(TenantLifecycleError::AlreadyExists(tenant_id));
         }
@@ -602,8 +725,13 @@ impl TenantLifecycleService for InMemoryTenantLifecycleService {
         &self,
         tenant_id: &TenantId,
     ) -> Result<TenantProfile, TenantLifecycleError> {
-        let lock = self.tenants.read().map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
-        lock.get(tenant_id).cloned().ok_or(TenantLifecycleError::NotFound(*tenant_id))
+        let lock = self
+            .tenants
+            .read()
+            .map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
+        lock.get(tenant_id)
+            .cloned()
+            .ok_or(TenantLifecycleError::NotFound(*tenant_id))
     }
 
     async fn transition(
@@ -611,8 +739,13 @@ impl TenantLifecycleService for InMemoryTenantLifecycleService {
         tenant_id: &TenantId,
         target_state: TenantLifecycleState,
     ) -> Result<(), TenantLifecycleError> {
-        let mut lock = self.tenants.write().map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
-        let profile = lock.get_mut(tenant_id).ok_or(TenantLifecycleError::NotFound(*tenant_id))?;
+        let mut lock = self
+            .tenants
+            .write()
+            .map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
+        let profile = lock
+            .get_mut(tenant_id)
+            .ok_or(TenantLifecycleError::NotFound(*tenant_id))?;
         let now = OffsetDateTime::now_utc();
         profile.transition_to(target_state, now)
     }
@@ -623,13 +756,21 @@ impl TenantLifecycleService for InMemoryTenantLifecycleService {
         resource: &str,
         amount: u64,
     ) -> Result<(), TenantLifecycleError> {
-        let mut lock = self.tenants.write().map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
-        let profile = lock.get_mut(tenant_id).ok_or(TenantLifecycleError::NotFound(*tenant_id))?;
+        let mut lock = self
+            .tenants
+            .write()
+            .map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
+        let profile = lock
+            .get_mut(tenant_id)
+            .ok_or(TenantLifecycleError::NotFound(*tenant_id))?;
 
         if !matches!(profile.state, TenantLifecycleState::Active) {
             return Err(TenantLifecycleError::Suspended(
                 *tenant_id,
-                format!("Tenant is in state '{}', cannot allocate resources", profile.state.label()),
+                format!(
+                    "Tenant is in state '{}', cannot allocate resources",
+                    profile.state.label()
+                ),
             ));
         }
 
@@ -643,13 +784,17 @@ impl TenantLifecycleService for InMemoryTenantLifecycleService {
         resource: &str,
         amount: u64,
     ) -> Result<(), TenantLifecycleError> {
-        let mut lock = self.tenants.write().map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
-        let profile = lock.get_mut(tenant_id).ok_or(TenantLifecycleError::NotFound(*tenant_id))?;
+        let mut lock = self
+            .tenants
+            .write()
+            .map_err(|e| TenantLifecycleError::Storage(e.to_string()))?;
+        let profile = lock
+            .get_mut(tenant_id)
+            .ok_or(TenantLifecycleError::NotFound(*tenant_id))?;
         let now = OffsetDateTime::now_utc();
         profile.release_resource(resource, amount, now)
     }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -669,12 +814,36 @@ mod tests {
     fn lifecycle_requires_ordered_provisioning_and_quarantine_cannot_activate_directly() {
         let now = OffsetDateTime::now_utc();
         let mut profile = profile();
-        assert!(profile.transition_to(TenantLifecycleState::Active, now).is_err());
-        profile.transition_to(TenantLifecycleState::Provisioning, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Active, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Quarantined { reason: "security incident".into(), at: now }, now).unwrap();
-        assert!(profile.transition_to(TenantLifecycleState::Active, now).is_err());
-        assert!(profile.transition_to(TenantLifecycleState::Suspended { reason: "containment review".into(), at: now }, now).is_err());
+        assert!(profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .is_err());
+        profile
+            .transition_to(TenantLifecycleState::Provisioning, now)
+            .unwrap();
+        profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .unwrap();
+        profile
+            .transition_to(
+                TenantLifecycleState::Quarantined {
+                    reason: "security incident".into(),
+                    at: now,
+                },
+                now,
+            )
+            .unwrap();
+        assert!(profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .is_err());
+        assert!(profile
+            .transition_to(
+                TenantLifecycleState::Suspended {
+                    reason: "containment review".into(),
+                    at: now
+                },
+                now
+            )
+            .is_err());
         // A separate persisted approval/release workflow is intentionally
         // required; the in-memory transition API has no authority to clear it.
     }
@@ -684,26 +853,57 @@ mod tests {
         let mut profile = profile();
         profile.usage.current_storage_bytes = u64::MAX;
         profile.quota.max_storage_bytes = u64::MAX;
-        assert!(matches!(profile.verify_quota_headroom("storage_bytes", 1), Err(TenantLifecycleError::QuotaExceeded { .. })));
-        assert!(matches!(profile.verify_quota_headroom("not_a_resource", 1), Err(TenantLifecycleError::InvalidResource(_))));
-        assert!(matches!(profile.verify_quota_headroom("users", 0), Err(TenantLifecycleError::InvalidResource(_))));
+        assert!(matches!(
+            profile.verify_quota_headroom("storage_bytes", 1),
+            Err(TenantLifecycleError::QuotaExceeded { .. })
+        ));
+        assert!(matches!(
+            profile.verify_quota_headroom("not_a_resource", 1),
+            Err(TenantLifecycleError::InvalidResource(_))
+        ));
+        assert!(matches!(
+            profile.verify_quota_headroom("users", 0),
+            Err(TenantLifecycleError::InvalidResource(_))
+        ));
     }
 
     #[test]
     fn resource_release_is_allowed_during_cleanup_but_cannot_underflow_or_refund_rpm() {
         let now = OffsetDateTime::now_utc();
         let mut profile = profile();
-        profile.transition_to(TenantLifecycleState::Provisioning, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Active, now).unwrap();
-        profile.allocate_resource("storage_bytes", 100, now).unwrap();
+        profile
+            .transition_to(TenantLifecycleState::Provisioning, now)
+            .unwrap();
+        profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .unwrap();
+        profile
+            .allocate_resource("storage_bytes", 100, now)
+            .unwrap();
         profile.allocate_resource("users", 2, now).unwrap();
-        profile.allocate_resource("requests_per_minute", 5, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Suspended { reason: "abuse investigation".into(), at: now }, now).unwrap();
+        profile
+            .allocate_resource("requests_per_minute", 5, now)
+            .unwrap();
+        profile
+            .transition_to(
+                TenantLifecycleState::Suspended {
+                    reason: "abuse investigation".into(),
+                    at: now,
+                },
+                now,
+            )
+            .unwrap();
 
         profile.release_resource("storage_bytes", 40, now).unwrap();
         assert_eq!(profile.usage.current_storage_bytes, 60);
-        assert!(matches!(profile.release_resource("users", 3, now), Err(TenantLifecycleError::ResourceUnderflow { .. })));
-        assert!(matches!(profile.release_resource("requests_per_minute", 1, now), Err(TenantLifecycleError::InvalidResource(_))));
+        assert!(matches!(
+            profile.release_resource("users", 3, now),
+            Err(TenantLifecycleError::ResourceUnderflow { .. })
+        ));
+        assert!(matches!(
+            profile.release_resource("requests_per_minute", 1, now),
+            Err(TenantLifecycleError::InvalidResource(_))
+        ));
         assert_eq!(profile.usage.current_users, 2);
         assert_eq!(profile.usage.current_requests_per_minute, 5);
     }
@@ -712,14 +912,36 @@ mod tests {
     fn deletion_requires_a_terminal_deleted_state_and_restore_path() {
         let now = OffsetDateTime::now_utc();
         let mut profile = profile();
-        profile.transition_to(TenantLifecycleState::Provisioning, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Active, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Deleting { requested_at: now }, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Deleted { at: now }, now).unwrap();
-        assert!(profile.transition_to(TenantLifecycleState::Active, now).is_err());
-        profile.transition_to(TenantLifecycleState::Restoring { started_at: now }, now).unwrap();
-        profile.transition_to(TenantLifecycleState::Quarantined { reason: "restore validation".into(), at: now }, now).unwrap();
-        assert!(profile.transition_to(TenantLifecycleState::Active, now).is_err());
+        profile
+            .transition_to(TenantLifecycleState::Provisioning, now)
+            .unwrap();
+        profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .unwrap();
+        profile
+            .transition_to(TenantLifecycleState::Deleting { requested_at: now }, now)
+            .unwrap();
+        profile
+            .transition_to(TenantLifecycleState::Deleted { at: now }, now)
+            .unwrap();
+        assert!(profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .is_err());
+        profile
+            .transition_to(TenantLifecycleState::Restoring { started_at: now }, now)
+            .unwrap();
+        profile
+            .transition_to(
+                TenantLifecycleState::Quarantined {
+                    reason: "restore validation".into(),
+                    at: now,
+                },
+                now,
+            )
+            .unwrap();
+        assert!(profile
+            .transition_to(TenantLifecycleState::Active, now)
+            .is_err());
     }
 }
 
@@ -835,7 +1057,9 @@ pub fn validate_lifecycle_operation(
 ) -> Result<(), TenantLifecycleError> {
     let valid_key = !operation_key.is_empty()
         && operation_key.len() <= 128
-        && operation_key.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
+        && operation_key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
     if !valid_key {
         return Err(TenantLifecycleError::InvalidResource(
             "operation key must be 1..128 ASCII alphanumeric or . _ : - characters".into(),
@@ -843,9 +1067,13 @@ pub fn validate_lifecycle_operation(
     }
     if action.trim().is_empty()
         || action.len() > 48
-        || !action.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b))
+        || !action
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b))
     {
-        return Err(TenantLifecycleError::InvalidResource("invalid lifecycle action".into()));
+        return Err(TenantLifecycleError::InvalidResource(
+            "invalid lifecycle action".into(),
+        ));
     }
     if reason.trim().chars().count() < 8
         || reason.chars().count() > 2048

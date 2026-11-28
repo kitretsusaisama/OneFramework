@@ -6,12 +6,12 @@ pub mod compensation_runner;
 pub mod contracts;
 pub mod definition_registry;
 pub mod dispatcher;
+pub mod engine;
 pub mod event_wait_ops;
 pub mod job_bridge;
-pub mod operator_recovery_ops;
 pub mod operator_recovery_execution;
 pub mod operator_recovery_handlers;
-pub mod engine;
+pub mod operator_recovery_ops;
 pub mod state_machine;
 pub mod step;
 pub mod timer_ops;
@@ -29,31 +29,31 @@ pub use workflow_definition::WorkflowDefinition;
 
 pub use contracts::{
     validate_lease_ttl, validate_page_size, validate_payload, ApprovalDecision,
-    ApprovalGateExpiryRecord, ApprovalGateSnapshot, ApprovalOperationsStore,
-    ApprovalDecisionCommit, ApprovalDecisionCommitResult, ApprovalDecisionRecord, ApprovalGateIntent,
-    ApprovalStore, AttemptId, BeginCompensationCommit,
-    CompensationIntent, CompensationOutcomeCommit, CompensationStartCommit,
-    CompensationRecord, CompensationStore, CreateWorkflowInstance, WorkflowDeadlineExpiryRecord, WorkflowDeadlineStore,
-    DefinitionCompatibility, DefinitionDigest, DefinitionReference, DefinitionRegistration,
-    DurableWorkflowExecutionLeaseStore,
-    DefinitionVersion, EffectId, EffectKind, EffectRequestDigest, EventSequence, FailureClass, FenceGeneration, PrincipalId,
-    HandlerKey, InstanceVersion, OutcomeCertainty, PolicyVersion, RetryPolicy,
-    RunGeneration, StepAttemptIntent, StepAttemptRecord, StepAttemptState, StepAttemptStore,
-    StepCompletionCommit, StepId, TimerClaimCompletion, TimerStore, WorkerId, WorkflowCheckpointRecord,
-    WorkflowCheckpointStore, WorkflowDefinitionManifest, WorkflowDefinitionRegistry,
-    WorkflowEvent, WorkflowEventStore, WorkflowExecutionLeaseStore, WorkflowId, WorkflowInstanceId,
-    EventWaitRegistration, WorkflowEventWaitRecord, WorkflowEventWaitRegistrationResult, WorkflowEventWaitStatus,
-    WorkflowEventWaitStore, WorkflowSignalCommand, WorkflowSignalRecord, WorkflowSignalAcceptance, WorkflowSignalStatus,
-    WorkflowInstanceRecord, WorkflowLease, WorkflowPortError, WorkflowPortFuture, WorkflowRepository,
-    WorkflowScope, WorkflowStepManifest, WorkflowTimer, WorkflowTimerClaim, WorkflowTransitionCommit,
-    WorkflowCompensationWorkDiscovery,
-    WorkflowWakeup, WorkflowEventType, TimerKind, WakeupReason, WorkflowContractError,
-    CorrelationId,
-    MAX_EVENT_PAGE_SIZE, MAX_EVENT_PAYLOAD_BYTES, MAX_LEASE_TTL_MS, MAX_MANIFEST_BYTES,
-    MAX_RETRY_ATTEMPTS, MAX_RETRY_DELAY_MS, MAX_STEP_FAN_OUT, MAX_STEP_TIMEOUT_MS,
-    MAX_STEPS_PER_WORKFLOW, MAX_WORKFLOW_KEY_BYTES, MAX_WORKFLOW_PAYLOAD_BYTES,
-    MAX_WORKFLOW_RUNTIME_MS, MIN_LEASE_TTL_MS, MAX_EVENT_WAIT_TIMEOUT_MS, MAX_SIGNAL_RETENTION_MS,
-    MAX_EVENT_CORRELATION_KEY_BYTES, MAX_WORKFLOW_SIGNAL_PAYLOAD_BYTES,
+    ApprovalDecisionCommit, ApprovalDecisionCommitResult, ApprovalDecisionRecord,
+    ApprovalGateExpiryRecord, ApprovalGateIntent, ApprovalGateSnapshot, ApprovalOperationsStore,
+    ApprovalStore, AttemptId, BeginCompensationCommit, CompensationIntent,
+    CompensationOutcomeCommit, CompensationRecord, CompensationStartCommit, CompensationStore,
+    CorrelationId, CreateWorkflowInstance, DefinitionCompatibility, DefinitionDigest,
+    DefinitionReference, DefinitionRegistration, DefinitionVersion,
+    DurableWorkflowExecutionLeaseStore, EffectId, EffectKind, EffectRequestDigest, EventSequence,
+    EventWaitRegistration, FailureClass, FenceGeneration, HandlerKey, InstanceVersion,
+    OutcomeCertainty, PolicyVersion, PrincipalId, RetryPolicy, RunGeneration, StepAttemptIntent,
+    StepAttemptRecord, StepAttemptState, StepAttemptStore, StepCompletionCommit, StepId,
+    TimerClaimCompletion, TimerKind, TimerStore, WakeupReason, WorkerId, WorkflowCheckpointRecord,
+    WorkflowCheckpointStore, WorkflowCompensationWorkDiscovery, WorkflowContractError,
+    WorkflowDeadlineExpiryRecord, WorkflowDeadlineStore, WorkflowDefinitionManifest,
+    WorkflowDefinitionRegistry, WorkflowEvent, WorkflowEventStore, WorkflowEventType,
+    WorkflowEventWaitRecord, WorkflowEventWaitRegistrationResult, WorkflowEventWaitStatus,
+    WorkflowEventWaitStore, WorkflowExecutionLeaseStore, WorkflowId, WorkflowInstanceId,
+    WorkflowInstanceRecord, WorkflowLease, WorkflowPortError, WorkflowPortFuture,
+    WorkflowRepository, WorkflowScope, WorkflowSignalAcceptance, WorkflowSignalCommand,
+    WorkflowSignalRecord, WorkflowSignalStatus, WorkflowStepManifest, WorkflowTimer,
+    WorkflowTimerClaim, WorkflowTransitionCommit, WorkflowWakeup, MAX_EVENT_CORRELATION_KEY_BYTES,
+    MAX_EVENT_PAGE_SIZE, MAX_EVENT_PAYLOAD_BYTES, MAX_EVENT_WAIT_TIMEOUT_MS, MAX_LEASE_TTL_MS,
+    MAX_MANIFEST_BYTES, MAX_RETRY_ATTEMPTS, MAX_RETRY_DELAY_MS, MAX_SIGNAL_RETENTION_MS,
+    MAX_STEPS_PER_WORKFLOW, MAX_STEP_FAN_OUT, MAX_STEP_TIMEOUT_MS, MAX_WORKFLOW_KEY_BYTES,
+    MAX_WORKFLOW_PAYLOAD_BYTES, MAX_WORKFLOW_RUNTIME_MS, MAX_WORKFLOW_SIGNAL_PAYLOAD_BYTES,
+    MIN_LEASE_TTL_MS,
 };
 pub use definition_registry::InMemoryWorkflowDefinitionRegistry;
 
@@ -61,8 +61,8 @@ pub use definition_registry::InMemoryWorkflowDefinitionRegistry;
 pub use dispatcher::{
     InMemoryWorkflowHandlerRegistry, WorkflowDispatchError, WorkflowDispatchOutcome,
     WorkflowDispatchReport, WorkflowDispatcher, WorkflowDispatcherConfig,
-    WorkflowHandlerRegistryError, WorkflowStepContext, WorkflowStepFuture,
-    WorkflowStepHandler, WorkflowStepOutcome,
+    WorkflowHandlerRegistryError, WorkflowStepContext, WorkflowStepFuture, WorkflowStepHandler,
+    WorkflowStepOutcome,
 };
 
 // KF06 CONT-04-02 durable dispatch-job envelope.
@@ -73,18 +73,16 @@ pub use job_bridge::{
 
 // KF06 CONT-05-02 bounded durable saga compensation runner.
 pub use compensation_runner::{
-    InMemoryWorkflowCompensationRegistry, WorkflowCompensationContext,
-    WorkflowCompensationError, WorkflowCompensationFuture, WorkflowCompensationHandler,
-    WorkflowCompensationOutcome, WorkflowCompensationRegistryError,
-    WorkflowCompensationRunOutcome, WorkflowCompensationRunReport,
-    WorkflowCompensationRunner, WorkflowCompensationRunnerConfig,
+    InMemoryWorkflowCompensationRegistry, WorkflowCompensationContext, WorkflowCompensationError,
+    WorkflowCompensationFuture, WorkflowCompensationHandler, WorkflowCompensationOutcome,
+    WorkflowCompensationRegistryError, WorkflowCompensationRunOutcome,
+    WorkflowCompensationRunReport, WorkflowCompensationRunner, WorkflowCompensationRunnerConfig,
 };
 
 // KF06 CONT-05-03-02-01 bounded timer worker and workflow deadline sweeper.
 pub use timer_ops::{
-    DefaultWorkflowTimerEventBuilder, WorkflowDeadlineSweepReport,
-    WorkflowDeadlineSweeper, WorkflowDeadlineSweeperError,
-    WorkflowTimerEventBuilder, WorkflowTimerEventBuilderFuture,
+    DefaultWorkflowTimerEventBuilder, WorkflowDeadlineSweepReport, WorkflowDeadlineSweeper,
+    WorkflowDeadlineSweeperError, WorkflowTimerEventBuilder, WorkflowTimerEventBuilderFuture,
     WorkflowTimerWorker, WorkflowTimerWorkerConfig, WorkflowTimerWorkerError,
     WorkflowTimerWorkerReport,
 };
@@ -105,20 +103,19 @@ pub use event_wait_ops::{
 
 // KF06 CONT-05-04-01 governed operator recovery request/dual-control ledger.
 pub use operator_recovery_ops::{
-    verify_recovery_audit_chain, ProviderIdempotencyKey, QuarantineResolution,
+    recovery_audit_hash, verify_recovery_audit_chain, ProviderIdempotencyKey, QuarantineResolution,
     RecoveryEvidenceReference, ReplaySafetyContract, WorkflowOperatorRecoveryAuthorizer,
-    WorkflowOperatorRecoveryError,
-    WorkflowOperatorRecoveryExpirySweeper, WorkflowOperatorRecoveryService,
-    WorkflowOperatorRecoveryStore, WorkflowRecoveryActionId, WorkflowRecoveryActionRecord,
-    WorkflowRecoveryActionStatus, WorkflowRecoveryApprovalId, WorkflowRecoveryAuditRecord,
-    WorkflowRecoveryAuthorizationGrant, WorkflowRecoveryAuthorizationRequest,
-    WorkflowRecoveryDecisionCommand, WorkflowRecoveryDecisionRecord, WorkflowRecoveryDecisionRequest,
-    WorkflowRecoverySubmitCommand, WorkflowRecoveryExpiryReport, recovery_audit_hash,
-    OPERATOR_RECOVERY_ZERO_HASH, MAX_OPERATOR_RECOVERY_EVIDENCE_BYTES,
+    WorkflowOperatorRecoveryError, WorkflowOperatorRecoveryExpirySweeper,
+    WorkflowOperatorRecoveryService, WorkflowOperatorRecoveryStore, WorkflowRecoveryActionId,
+    WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus, WorkflowRecoveryApprovalId,
+    WorkflowRecoveryAuditRecord, WorkflowRecoveryAuthorizationGrant,
+    WorkflowRecoveryAuthorizationRequest, WorkflowRecoveryDecisionCommand,
+    WorkflowRecoveryDecisionRecord, WorkflowRecoveryDecisionRequest, WorkflowRecoveryExpiryReport,
     WorkflowRecoveryOperation, WorkflowRecoveryReasonCode, WorkflowRecoverySubmissionRequest,
-    MAX_OPERATOR_RECOVERY_APPROVALS, MAX_OPERATOR_RECOVERY_TTL_MS,
-    MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS,
-    MIN_OPERATOR_RECOVERY_APPROVALS, MIN_OPERATOR_RECOVERY_TTL_MS,
+    WorkflowRecoverySubmitCommand, MAX_OPERATOR_RECOVERY_APPROVALS,
+    MAX_OPERATOR_RECOVERY_BREAK_GLASS_TTL_MS, MAX_OPERATOR_RECOVERY_EVIDENCE_BYTES,
+    MAX_OPERATOR_RECOVERY_TTL_MS, MIN_OPERATOR_RECOVERY_APPROVALS, MIN_OPERATOR_RECOVERY_TTL_MS,
+    OPERATOR_RECOVERY_ZERO_HASH,
 };
 
 // KF06 CONT-05-04-02-01 fenced execution claim and lease lifecycle.
@@ -133,7 +130,6 @@ pub use operator_recovery_execution::{
     MAX_RECOVERY_EXECUTION_SWEEP_BATCH,
 };
 
-
 // KF06 CONT-05-04-02-02-01 operation-specific recovery handler contracts and preflight executor.
 pub use operator_recovery_handlers::{
     InMemoryWorkflowRecoveryHandlerRegistry, WorkflowRecoveryHandlerContext,
@@ -143,9 +139,8 @@ pub use operator_recovery_handlers::{
     WorkflowRecoveryOperationExecutor, WorkflowRecoveryOperationRunOutcome,
     WorkflowRecoveryPreparedMutation, WorkflowRecoveryProjectionFuture,
     WorkflowRecoveryProjectionHandler, WorkflowRecoveryProjectionResult,
-    WorkflowRecoveryProviderReplayGateway,
-    WorkflowRecoveryProviderReplayOutcome, WorkflowRecoveryProviderReplayRequest,
-    WorkflowRecoveryQuarantineProof, WorkflowRecoveryQuarantineVerifier,
-    WorkflowRecoveryResourceFenceSubject, WorkflowRecoverySourceStore,
-    WorkflowRecoveryTargetState,
+    WorkflowRecoveryProviderReplayGateway, WorkflowRecoveryProviderReplayOutcome,
+    WorkflowRecoveryProviderReplayRequest, WorkflowRecoveryQuarantineProof,
+    WorkflowRecoveryQuarantineVerifier, WorkflowRecoveryResourceFenceSubject,
+    WorkflowRecoverySourceStore, WorkflowRecoveryTargetState,
 };

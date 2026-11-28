@@ -15,7 +15,11 @@ fn test_p75_additive_expand_phase_succeeds_and_preserves_backward_compat() {
     let schema_v1 = SchemaDefinition {
         name: "orders".to_string(),
         version: 1,
-        fields: vec!["id".to_string(), "tenant_id".to_string(), "total_cents".to_string()],
+        fields: vec![
+            "id".to_string(),
+            "tenant_id".to_string(),
+            "total_cents".to_string(),
+        ],
     };
 
     // Expand phase: Additive nullable/defaulted columns 'currency' and 'discount_cents'
@@ -33,11 +37,18 @@ fn test_p75_additive_expand_phase_succeeds_and_preserves_backward_compat() {
 
     // 1. Validate expand phase passes
     let res = SchemaCompatibilityChecker::validate_expand_phase(&schema_v1, &schema_v2_expand);
-    assert!(res.is_ok(), "Additive expand migration must pass validation");
+    assert!(
+        res.is_ok(),
+        "Additive expand migration must pass validation"
+    );
 
     // 2. Validate backward compatibility mode
     assert!(
-        SchemaCompatibilityChecker::check(&schema_v1, &schema_v2_expand, CompatibilityMode::Backward),
+        SchemaCompatibilityChecker::check(
+            &schema_v1,
+            &schema_v2_expand,
+            CompatibilityMode::Backward
+        ),
         "Version 2 expanded schema must be backward compatible with Version 1 clients"
     );
 }
@@ -103,8 +114,11 @@ fn test_p75_contract_phase_blocked_while_active_generation_depends_on_field() {
         ),
     ];
 
-    let err = SchemaCompatibilityChecker::validate_contract_phase(&schema_v2_contract, &active_generations)
-        .expect_err("Contract phase must be refused while Generation 101 still requires legacy_status");
+    let err = SchemaCompatibilityChecker::validate_contract_phase(
+        &schema_v2_contract,
+        &active_generations,
+    )
+    .expect_err("Contract phase must be refused while Generation 101 still requires legacy_status");
 
     match err {
         SchemaEvolutionError::ActiveGenerationDependency {
@@ -139,12 +153,22 @@ fn test_p75_contract_phase_succeeds_once_all_active_generations_drain() {
         ),
         (
             "gen-103".to_string(),
-            vec!["id".to_string(), "total_cents".to_string(), "new_status".to_string()],
+            vec![
+                "id".to_string(),
+                "total_cents".to_string(),
+                "new_status".to_string(),
+            ],
         ),
     ];
 
-    let res = SchemaCompatibilityChecker::validate_contract_phase(&schema_v3_contract, &active_generations);
-    assert!(res.is_ok(), "Contract phase must succeed once legacy generations are retired");
+    let res = SchemaCompatibilityChecker::validate_contract_phase(
+        &schema_v3_contract,
+        &active_generations,
+    );
+    assert!(
+        res.is_ok(),
+        "Contract phase must succeed once legacy generations are retired"
+    );
 }
 
 #[test]
@@ -158,13 +182,21 @@ fn test_p75_safe_rollback_guarantee() {
     let schema_v2_expand = SchemaDefinition {
         name: "customers".to_string(),
         version: 2,
-        fields: vec!["id".to_string(), "name".to_string(), "email_verified".to_string()],
+        fields: vec![
+            "id".to_string(),
+            "name".to_string(),
+            "email_verified".to_string(),
+        ],
     };
 
     // In a canary deployment rollback, version 1 binary runs against schema_v2_expand.
     // Backward compatibility ensures that all version 1 fields are present and accessible.
     assert!(
-        SchemaCompatibilityChecker::check(&schema_v1, &schema_v2_expand, CompatibilityMode::Backward),
+        SchemaCompatibilityChecker::check(
+            &schema_v1,
+            &schema_v2_expand,
+            CompatibilityMode::Backward
+        ),
         "Rollback to Version 1 is guaranteed safe under expand schema"
     );
 }

@@ -1,11 +1,11 @@
 //! Worker mail failover chain and mail.send job handler.
 
-use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
 use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity};
 use keel_jobs::{BoxFuture, DurableJob, JobHandler};
 use keel_notifications::{Mailable, ResolvedMailAttachment};
 use keel_storage::StoragePort;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
 
 pub const MAIL_SEND_JOB: &str = "mail.send";
 
@@ -210,8 +210,6 @@ impl JobHandler for MailSendHandler {
     }
 
     fn handle<'a>(&'a self, _job: &'a DurableJob) -> BoxFuture<'a, Result<(), AppError>> {
-        Box::pin(async move {
-            Ok(())
-        })
+        Box::pin(async move { Ok(()) })
     }
 }

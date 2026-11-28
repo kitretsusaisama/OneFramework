@@ -42,7 +42,10 @@ fn test_p32_context_sensitive_url_escaping_and_protocol_filtering() {
     assert_eq!(url_escape("java\nscript:alert(1)"), "#blocked");
 
     // Legitimate URLs must be preserved and HTML-escaped
-    assert_eq!(url_escape("/dashboard?user=1&ref=home"), "/dashboard?user=1&amp;ref=home");
+    assert_eq!(
+        url_escape("/dashboard?user=1&ref=home"),
+        "/dashboard?user=1&amp;ref=home"
+    );
     assert_eq!(
         url_escape("https://kelson.dev/docs?search=mvc"),
         "https://kelson.dev/docs?search=mvc"
@@ -54,7 +57,10 @@ fn test_p32_context_sensitive_js_escaping() {
     // Prevent </script> tag breakout XSS inside inline script blocks
     let breakout = "</script><script>alert('breakout')</script>";
     let escaped = js_escape(breakout);
-    assert!(escaped.contains("<\\/script"), "Must escape closing script tag");
+    assert!(
+        escaped.contains("<\\/script"),
+        "Must escape closing script tag"
+    );
     assert!(!escaped.contains("</script>"));
 
     // Line terminators u2028/u2029 which break JS string literals must be escaped

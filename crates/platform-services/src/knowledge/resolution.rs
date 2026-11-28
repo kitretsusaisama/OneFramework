@@ -95,7 +95,8 @@ impl EntityResolutionEngine {
         let final_classification = a.classification.max(b.classification);
 
         let merged = KnowledgeEntity {
-            id: SemanticEntityId::new(format!("{}-merged-{}", a.id, b.id)).map_err(DataError::InvalidIdentifier)?,
+            id: SemanticEntityId::new(format!("{}-merged-{}", a.id, b.id))
+                .map_err(DataError::InvalidIdentifier)?,
             entity_type: a.entity_type.clone(),
             properties: merged_props,
             classification: final_classification,

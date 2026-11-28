@@ -61,10 +61,13 @@ fn fault_01_stale_generation_is_rejected_and_active_unchanged() {
     let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
     let boot_token = act.readiness_token().unwrap();
     act.mark_converged(&boot_token).unwrap();
-    act.activate(&std_candidate(2, ControlEpoch::FIRST)).unwrap();
+    act.activate(&std_candidate(2, ControlEpoch::FIRST))
+        .unwrap();
     let readiness = act.readiness_token().unwrap();
     act.mark_converged(&readiness).unwrap();
-    let err = act.activate(&std_candidate(1, ControlEpoch::FIRST)).unwrap_err();
+    let err = act
+        .activate(&std_candidate(1, ControlEpoch::FIRST))
+        .unwrap_err();
     assert!(matches!(err, ActivationError::Publish(_)));
     assert_eq!(act.generation(), Generation::new(2));
 }
@@ -75,10 +78,13 @@ fn fault_02_duplicate_generation_is_rejected() {
     let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
     let boot_token = act.readiness_token().unwrap();
     act.mark_converged(&boot_token).unwrap();
-    act.activate(&std_candidate(2, ControlEpoch::FIRST)).unwrap();
+    act.activate(&std_candidate(2, ControlEpoch::FIRST))
+        .unwrap();
     let readiness = act.readiness_token().unwrap();
     act.mark_converged(&readiness).unwrap();
-    let err = act.activate(&std_candidate(2, ControlEpoch::FIRST)).unwrap_err();
+    let err = act
+        .activate(&std_candidate(2, ControlEpoch::FIRST))
+        .unwrap_err();
     assert!(matches!(err, ActivationError::Publish(_)));
     assert_eq!(act.generation(), Generation::new(2));
 }
@@ -191,13 +197,7 @@ fn fault_07_failed_validation_check_refused_at_prepare() {
 #[test]
 fn fault_08_generation_zero_refused_at_boot_and_prepare() {
     let dir = scratch_dir("f08");
-    let err = Activator::boot(
-        &dir,
-        Arc::new(snap(0)),
-        ControlEpoch::FIRST,
-        "proc-0",
-    )
-    .unwrap_err();
+    let err = Activator::boot(&dir, Arc::new(snap(0)), ControlEpoch::FIRST, "proc-0").unwrap_err();
     assert!(
         err.to_string().contains("generation 0") || err.to_string().contains("unpublished"),
         "unexpected error: {err:?}"
@@ -211,7 +211,10 @@ fn fault_08_generation_zero_refused_at_boot_and_prepare() {
         None,
     )
     .unwrap_err();
-    assert!(matches!(err2, CandidateError::Snapshot(SnapshotError::Invalid(_))));
+    assert!(matches!(
+        err2,
+        CandidateError::Snapshot(SnapshotError::Invalid(_))
+    ));
 }
 
 #[test]
@@ -226,7 +229,10 @@ fn fault_09_empty_revision_digest_refused() {
         None,
     )
     .unwrap_err();
-    assert!(matches!(err, CandidateError::Snapshot(SnapshotError::Invalid(_))));
+    assert!(matches!(
+        err,
+        CandidateError::Snapshot(SnapshotError::Invalid(_))
+    ));
 }
 
 #[test]
@@ -258,7 +264,11 @@ fn fault_12_corrupt_mid_file_journal_line_fails_closed() {
     let dir = scratch_dir("f12");
     let journal_path = dir.join(ACTIVATION_JOURNAL_PATH);
     fs::create_dir_all(journal_path.parent().unwrap()).unwrap();
-    fs::write(&journal_path, "not-json\n{\"schema\":\"keel.activation-journal/1\"}\n").unwrap();
+    fs::write(
+        &journal_path,
+        "not-json\n{\"schema\":\"keel.activation-journal/1\"}\n",
+    )
+    .unwrap();
 
     let err = Journal::at(journal_path).read().unwrap_err();
     assert!(matches!(err, JournalError::Corrupt { line: 1, .. }));
@@ -270,16 +280,12 @@ fn fault_13_boot_mismatch_against_activated_journal_fails_closed() {
     let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
     let boot_token = act.readiness_token().unwrap();
     act.mark_converged(&boot_token).unwrap();
-    act.activate(&std_candidate(2, ControlEpoch::FIRST)).unwrap();
+    act.activate(&std_candidate(2, ControlEpoch::FIRST))
+        .unwrap();
     drop(act);
 
-    let err = Activator::boot(
-        &dir,
-        Arc::new(snap(1)),
-        ControlEpoch::FIRST,
-        "proc-restart",
-    )
-    .unwrap_err();
+    let err =
+        Activator::boot(&dir, Arc::new(snap(1)), ControlEpoch::FIRST, "proc-restart").unwrap_err();
     assert!(matches!(err, ActivationError::BootMismatch { .. }));
 }
 
@@ -290,13 +296,8 @@ fn fault_14_boot_epoch_lower_than_durable_epoch_fails_closed() {
     act.bump_epoch().unwrap();
     drop(act);
 
-    let err = Activator::boot(
-        &dir,
-        Arc::new(snap(1)),
-        ControlEpoch::FIRST,
-        "proc-restart",
-    )
-    .unwrap_err();
+    let err =
+        Activator::boot(&dir, Arc::new(snap(1)), ControlEpoch::FIRST, "proc-restart").unwrap_err();
     assert!(matches!(err, ActivationError::Epoch { .. }));
 }
 
@@ -314,13 +315,8 @@ fn fault_15_prepared_only_record_is_never_replayed_as_active() {
     ));
     fs::write(&journal_path, content).unwrap();
 
-    let rebooted = Activator::boot(
-        &dir,
-        Arc::new(snap(1)),
-        ControlEpoch::FIRST,
-        "proc-reboot",
-    )
-    .expect("prepared record does not block boot at gen 1");
+    let rebooted = Activator::boot(&dir, Arc::new(snap(1)), ControlEpoch::FIRST, "proc-reboot")
+        .expect("prepared record does not block boot at gen 1");
     assert_eq!(rebooted.generation(), Generation::FIRST);
 }
 
@@ -332,7 +328,8 @@ fn fault_16_pinned_reader_survives_retirement_ceiling_and_drain_pruning() {
     act.mark_converged(&boot_token).expect("boot ready");
     let pin1 = act.pin();
     for g in 2..=12 {
-        act.activate(&std_candidate(g, ControlEpoch::FIRST)).unwrap();
+        act.activate(&std_candidate(g, ControlEpoch::FIRST))
+            .unwrap();
         let readiness = act.readiness_token().expect("generation readiness token");
         act.mark_converged(&readiness).expect("generation ready");
     }
@@ -350,7 +347,8 @@ fn rollout_property_convergence_requires_explicit_acknowledgement() {
     assert_eq!(act.state(), RolloutState::Activating);
     let boot_token = act.readiness_token().unwrap();
     act.mark_converged(&boot_token).unwrap();
-    act.activate(&std_candidate(2, ControlEpoch::FIRST)).unwrap();
+    act.activate(&std_candidate(2, ControlEpoch::FIRST))
+        .unwrap();
     assert_eq!(act.state(), RolloutState::Activating);
     assert!(act.status().desired_is_active());
     let readiness = act.readiness_token().unwrap();

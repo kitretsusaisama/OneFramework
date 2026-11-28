@@ -222,7 +222,11 @@ impl Activator {
             uncertain_epoch_previous: None,
             desired: None,
             readiness_target: None,
-            state: if pending { RolloutState::Uncertain } else { RolloutState::Idle },
+            state: if pending {
+                RolloutState::Uncertain
+            } else {
+                RolloutState::Idle
+            },
             high_risk_deadline_ms: None,
             process_instance_id: process_instance_id.into(),
         };
@@ -310,7 +314,9 @@ impl Activator {
             let previous_epoch = self.epoch;
             self.epoch = candidate.epoch;
             let active = self.cell.pin();
-            if let Err(error) = self.record(JournalEvent::EpochRaised, active.generation, &active.hash()) {
+            if let Err(error) =
+                self.record(JournalEvent::EpochRaised, active.generation, &active.hash())
+            {
                 self.uncertain_epoch_previous = Some(previous_epoch);
                 self.state = RolloutState::Uncertain;
                 return Err(ActivationError::Journal(error));
@@ -369,7 +375,8 @@ impl Activator {
         let expected = self.readiness_target.as_ref().ok_or_else(|| {
             ActivationError::NotActivating("activating state has no readiness target".to_string())
         })?;
-        if token != expected || token.generation != active.generation || token.hash != active.hash() {
+        if token != expected || token.generation != active.generation || token.hash != active.hash()
+        {
             return Err(ActivationError::StaleReadiness {
                 expected: token.generation,
                 active: active.generation,
@@ -406,9 +413,14 @@ impl Activator {
             RolloutState::Idle | RolloutState::Converged | RolloutState::Rejected => {}
         }
         let previous_epoch = self.epoch;
-        self.epoch = self.epoch.checked_next().ok_or(ActivationError::EpochExhausted)?;
+        self.epoch = self
+            .epoch
+            .checked_next()
+            .ok_or(ActivationError::EpochExhausted)?;
         let active = self.cell.pin();
-        if let Err(error) = self.record(JournalEvent::EpochRaised, active.generation, &active.hash()) {
+        if let Err(error) =
+            self.record(JournalEvent::EpochRaised, active.generation, &active.hash())
+        {
             // The append may have failed before or after the newline reached
             // durable storage. Keep the old value so reconcile can decide from
             // the committed journal prefix rather than trusting RAM.
@@ -538,7 +550,10 @@ impl Activator {
                     prepared.epoch,
                     prepared.generation,
                     &SnapshotHash::parse(&prepared.hash).map_err(|error| {
-                        ActivationError::Journal(JournalError::Corrupt { line: 0, detail: error.to_string() })
+                        ActivationError::Journal(JournalError::Corrupt {
+                            line: 0,
+                            detail: error.to_string(),
+                        })
                     })?,
                 ))?;
                 // The candidate did not become active. Restore the readiness
@@ -677,10 +692,15 @@ mod tests {
             Arc::new(snapshot(1)),
             ControlEpoch::new(2),
             "proc-ahead",
-        ).expect_err("a process-local journal cannot accept an unrecorded higher epoch");
-        assert!(matches!(error, ActivationError::EpochNotDurable {
-            durable: ControlEpoch::FIRST, requested: ControlEpoch::new(2)
-        }));
+        )
+        .expect_err("a process-local journal cannot accept an unrecorded higher epoch");
+        assert!(matches!(
+            error,
+            ActivationError::EpochNotDurable {
+                durable: ControlEpoch::FIRST,
+                requested,
+            } if requested == ControlEpoch::new(2)
+        ));
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -717,18 +737,23 @@ mod tests {
         // crashes, while the SnapshotCell still points to the incumbent.
         let attempted = candidate(2, ControlEpoch::FIRST);
         let digest = CandidateDigest::of(&attempted);
-        activator.journal.append(&crate::journal::JournalRecord::new(
-            JournalEvent::Prepared,
-            attempted.epoch,
-            digest.generation,
-            &digest.hash,
-        )).expect("prepared intent");
+        activator
+            .journal
+            .append(&crate::journal::JournalRecord::new(
+                JournalEvent::Prepared,
+                attempted.epoch,
+                digest.generation,
+                &digest.hash,
+            ))
+            .expect("prepared intent");
         activator.state = RolloutState::Uncertain;
         drop(activator);
 
         let mut restarted = boot(&dir, 1, ControlEpoch::FIRST);
         assert_eq!(restarted.state(), RolloutState::Converged);
-        restarted.reconcile().expect("unpublished intent rejected and incumbent reconciled");
+        restarted
+            .reconcile()
+            .expect("unpublished intent rejected and incumbent reconciled");
         assert_eq!(restarted.state(), RolloutState::Converged);
         assert_eq!(restarted.generation().value(), 1);
         std::fs::remove_dir_all(&dir).ok();
@@ -739,7 +764,9 @@ mod tests {
         let dir = root("reconcile");
         let mut activator = boot(&dir, 1, ControlEpoch::FIRST);
         let boot_readiness = activator.readiness_token().expect("boot readiness");
-        activator.mark_converged(&boot_readiness).expect("boot ready");
+        activator
+            .mark_converged(&boot_readiness)
+            .expect("boot ready");
         activator
             .activate(&candidate(2, ControlEpoch::FIRST))
             .expect("activated");
@@ -787,7 +814,9 @@ mod tests {
         let dir = root("prepared-crash");
         let mut activator = boot(&dir, 1, ControlEpoch::FIRST);
         let boot_token = activator.readiness_token().expect("boot readiness token");
-        activator.mark_converged(&boot_token).expect("boot ready before preparing next candidate");
+        activator
+            .mark_converged(&boot_token)
+            .expect("boot ready before preparing next candidate");
         // Land the process on a crash exactly between `prepared` and publication
         // by writing the intent, then dropping the process without a swap.
         let pending = candidate(2, ControlEpoch::FIRST);
@@ -876,8 +905,11 @@ mod tests {
             RiskLevel::High,
             ValidationReport::all_passing(),
             Some(1_000),
-        ).expect("prepared high-risk candidate");
-        let error = activator.activate(&unapproved).expect_err("high-risk candidate must be approved");
+        )
+        .expect("prepared high-risk candidate");
+        let error = activator
+            .activate(&unapproved)
+            .expect_err("high-risk candidate must be approved");
         assert!(matches!(error, ActivationError::Unapproved { .. }));
 
         let log = activator.journal.read().expect("read rejection evidence");
@@ -901,8 +933,15 @@ mod tests {
         assert_eq!(activator.epoch(), ControlEpoch::FIRST);
 
         let token = activator.readiness_token().expect("boot readiness token");
-        activator.mark_converged(&token).expect("boot readiness passes");
-        assert_eq!(activator.bump_epoch().expect("epoch can advance after readiness"), ControlEpoch::new(2));
+        activator
+            .mark_converged(&token)
+            .expect("boot readiness passes");
+        assert_eq!(
+            activator
+                .bump_epoch()
+                .expect("epoch can advance after readiness"),
+            ControlEpoch::new(2)
+        );
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -1017,7 +1056,9 @@ mod tests {
         let mut activator = boot(&dir, 1, ControlEpoch::FIRST);
         assert_eq!(activator.state(), RolloutState::Activating);
         let boot_readiness = activator.readiness_token().expect("boot readiness token");
-        activator.mark_converged(&boot_readiness).expect("boot readiness");
+        activator
+            .mark_converged(&boot_readiness)
+            .expect("boot readiness");
         assert!(activator.status().is_converged());
         assert!(
             matches!(
@@ -1044,13 +1085,20 @@ mod tests {
             "one generation retired by the swap"
         );
 
-        let new_readiness = activator.readiness_token().expect("new generation readiness token");
-        assert!(matches!(
-            activator.mark_converged(&boot_readiness),
-            Err(ActivationError::StaleReadiness { .. })
-        ), "a delayed readiness callback from the old generation must be rejected");
+        let new_readiness = activator
+            .readiness_token()
+            .expect("new generation readiness token");
+        assert!(
+            matches!(
+                activator.mark_converged(&boot_readiness),
+                Err(ActivationError::StaleReadiness { .. })
+            ),
+            "a delayed readiness callback from the old generation must be rejected"
+        );
         assert_eq!(activator.state(), RolloutState::Activating);
-        activator.mark_converged(&new_readiness).expect("acknowledged");
+        activator
+            .mark_converged(&new_readiness)
+            .expect("acknowledged");
         let status = activator.status();
         assert!(status.is_converged() && status.desired_is_active());
         // A request pinned before the swap still runs its own generation.
@@ -1068,15 +1116,20 @@ mod tests {
             active.generation,
             &active.hash(),
         );
-        assert!(matches!(
-            Journal::under(&dir).append(&wrong_epoch),
-            Err(JournalError::Corrupt { .. })
-        ), "a convergence acknowledgement cannot change the epoch of an activation");
+        assert!(
+            matches!(
+                Journal::under(&dir).append(&wrong_epoch),
+                Err(JournalError::Corrupt { .. })
+            ),
+            "a convergence acknowledgement cannot change the epoch of an activation"
+        );
         drop(first);
 
         let restarted = boot(&dir, 1, ControlEpoch::FIRST);
         assert_eq!(restarted.state(), RolloutState::Activating);
-        let token = restarted.readiness_token().expect("readiness remains pending");
+        let token = restarted
+            .readiness_token()
+            .expect("readiness remains pending");
         assert_eq!(token.epoch, ControlEpoch::FIRST);
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -1089,12 +1142,21 @@ mod tests {
         let refused = activator
             .activate(&candidate(2, ControlEpoch::FIRST))
             .expect_err("must not replace an unacknowledged boot generation");
-        assert!(matches!(refused, ActivationError::ReadinessPending { generation } if generation == Generation::FIRST));
+        assert!(
+            matches!(refused, ActivationError::ReadinessPending { generation } if generation == Generation::FIRST)
+        );
         assert_eq!(activator.generation(), Generation::FIRST);
-        assert_eq!(activator.readiness_token().expect("same boot token"), boot_token);
+        assert_eq!(
+            activator.readiness_token().expect("same boot token"),
+            boot_token
+        );
 
-        activator.mark_converged(&boot_token).expect("boot is ready");
-        activator.activate(&candidate(2, ControlEpoch::FIRST)).expect("second activation now allowed");
+        activator
+            .mark_converged(&boot_token)
+            .expect("boot is ready");
+        activator
+            .activate(&candidate(2, ControlEpoch::FIRST))
+            .expect("second activation now allowed");
         let generation_two = activator.readiness_token().expect("generation two token");
         assert_eq!(generation_two.generation, Generation::new(2));
         std::fs::remove_dir_all(&dir).ok();
@@ -1122,7 +1184,9 @@ mod tests {
             .expect("simulate serving swap before activated acknowledgement");
         activator.state = RolloutState::Uncertain;
 
-        activator.reconcile().expect("live candidate is acknowledged");
+        activator
+            .reconcile()
+            .expect("live candidate is acknowledged");
         assert_eq!(activator.generation(), Generation::new(2));
         assert_eq!(activator.state(), RolloutState::Activating);
         let log = Journal::under(&dir).read().expect("reconciled log");
@@ -1149,7 +1213,9 @@ mod tests {
             .expect("prepared intent");
         activator.state = RolloutState::Uncertain;
 
-        activator.reconcile().expect("old active snapshot is still authoritative");
+        activator
+            .reconcile()
+            .expect("old active snapshot is still authoritative");
         assert_eq!(activator.generation(), Generation::FIRST);
         assert_eq!(activator.state(), RolloutState::Converged);
         let log = Journal::under(&dir).read().expect("reconciled log");
@@ -1167,7 +1233,9 @@ mod tests {
         activator.uncertain_epoch_previous = Some(previous);
         activator.state = RolloutState::Uncertain;
 
-        activator.reconcile().expect("old journal state is authoritative");
+        activator
+            .reconcile()
+            .expect("old journal state is authoritative");
         assert_eq!(activator.epoch(), previous);
         assert_eq!(activator.state(), RolloutState::Activating);
         std::fs::remove_dir_all(&dir).ok();
@@ -1194,7 +1262,9 @@ mod tests {
         activator.uncertain_epoch_previous = Some(previous);
         activator.state = RolloutState::Uncertain;
 
-        activator.reconcile().expect("durable epoch increment is authoritative");
+        activator
+            .reconcile()
+            .expect("durable epoch increment is authoritative");
         assert_eq!(activator.epoch(), attempted);
         assert_eq!(activator.state(), RolloutState::Converged);
         std::fs::remove_dir_all(&dir).ok();
@@ -1247,5 +1317,4 @@ mod tests {
         assert_eq!(log.records.last().unwrap().event, JournalEvent::Activated);
         std::fs::remove_dir_all(&dir).ok();
     }
-
 }

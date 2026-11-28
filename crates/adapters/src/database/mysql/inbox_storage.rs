@@ -3,10 +3,10 @@
 
 use kernel::digest::content::ContentDigest;
 use platform_services::events::{ConsumerOutcome, InboxError};
+use sha2::{Digest, Sha256};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use std::future::Future;
 use std::pin::Pin;
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::database::outbox_scope::OutboxAccessScope;
@@ -20,7 +20,9 @@ pub struct MySqlInboxStorage {
 impl MySqlInboxStorage {
     pub fn new(pool: MySqlPool, scope: OutboxAccessScope) -> Result<Self, InboxError> {
         if matches!(scope, OutboxAccessScope::Tenant(id) if id.is_nil()) {
-            return Err(InboxError::InvalidRequest("nil UUID is not a tenant scope".into()));
+            return Err(InboxError::InvalidRequest(
+                "nil UUID is not a tenant scope".into(),
+            ));
         }
         Ok(Self { pool, scope })
     }
@@ -38,7 +40,12 @@ impl MySqlInboxStorage {
         handler: F,
     ) -> Result<(ConsumerOutcome, Option<serde_json::Value>), InboxError>
     where
-        F: for<'a> FnOnce(&'a mut Transaction<'_, MySql>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>> + Send + 'static,
+        F: for<'a> FnOnce(
+                &'a mut Transaction<'_, MySql>,
+            ) -> Pin<
+                Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>,
+            > + Send
+            + 'static,
     {
         validate_request(consumer_id, schema_id)?;
         self.validate_scope(tenant_id)?;
@@ -81,13 +88,19 @@ impl MySqlInboxStorage {
             let recorded_schema: String = row.try_get("schema_id").map_err(mysql_error)?;
             let recorded_digest: Vec<u8> = row.try_get("payload_digest").map_err(mysql_error)?;
             let status: String = row.try_get("status").map_err(mysql_error)?;
-            let response: Option<serde_json::Value> = row.try_get("response_payload").map_err(mysql_error)?;
-            if recorded_digest.as_slice() != digest.as_bytes().as_slice() || recorded_schema != schema_id {
+            let response: Option<serde_json::Value> =
+                row.try_get("response_payload").map_err(mysql_error)?;
+            if recorded_digest.as_slice() != digest.as_bytes().as_slice()
+                || recorded_schema != schema_id
+            {
                 tx.rollback().await.map_err(mysql_error)?;
                 return Err(InboxError::ConflictingDuplicate {
                     consumer_name: consumer_id.to_string(),
                     event_id,
-                    recorded_digest: format!("{}; schema={recorded_schema}", hex_bytes(&recorded_digest)),
+                    recorded_digest: format!(
+                        "{}; schema={recorded_schema}",
+                        hex_bytes(&recorded_digest)
+                    ),
                     incoming_digest: format!("{}; schema={schema_id}", digest.to_hex()),
                 });
             }
@@ -164,15 +177,19 @@ impl MySqlInboxStorage {
         handler: F,
     ) -> Result<(ConsumerOutcome, Option<serde_json::Value>), InboxError>
     where
-        F: for<'a> FnOnce(&'a mut Transaction<'_, MySql>) -> Pin<Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>> + Send + 'static,
+        F: for<'a> FnOnce(
+                &'a mut Transaction<'_, MySql>,
+            ) -> Pin<
+                Box<dyn Future<Output = Result<Option<serde_json::Value>, InboxError>> + Send + 'a>,
+            > + Send
+            + 'static,
     {
         validate_ordered_request(aggregate_type, aggregate_id, event_sequence)?;
         // The inbox event identity must bind ordering metadata as well as the
         // payload. Otherwise a duplicate event UUID with identical payload but
         // a different aggregate or sequence could be accepted as a duplicate.
-        let ordered_digest_payload = ordered_identity_digest(
-            aggregate_type, aggregate_id, event_sequence, payload_bytes,
-        );
+        let ordered_digest_payload =
+            ordered_identity_digest(aggregate_type, aggregate_id, event_sequence, payload_bytes);
         let consumer_key = consumer_id.to_owned();
         let aggregate_type_key = aggregate_type.to_owned();
         let aggregate_id_key = aggregate_id.to_owned();
@@ -263,10 +280,14 @@ impl MySqlInboxStorage {
 
 fn validate_request(consumer_id: &str, schema_id: &str) -> Result<(), InboxError> {
     if consumer_id.trim().is_empty() || consumer_id.len() > 255 {
-        return Err(InboxError::InvalidRequest("consumer_id must contain 1..=255 UTF-8 bytes".into()));
+        return Err(InboxError::InvalidRequest(
+            "consumer_id must contain 1..=255 UTF-8 bytes".into(),
+        ));
     }
     if schema_id.trim().is_empty() || schema_id.len() > 255 {
-        return Err(InboxError::InvalidRequest("schema_id must contain 1..=255 UTF-8 bytes".into()));
+        return Err(InboxError::InvalidRequest(
+            "schema_id must contain 1..=255 UTF-8 bytes".into(),
+        ));
     }
     Ok(())
 }
@@ -277,7 +298,10 @@ fn mysql_error(error: sqlx::Error) -> InboxError {
 
 fn hex_bytes(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
-    for b in bytes { use std::fmt::Write; let _ = write!(&mut out, "{b:02x}"); }
+    for b in bytes {
+        use std::fmt::Write;
+        let _ = write!(&mut out, "{b:02x}");
+    }
     out
 }
 
@@ -304,9 +328,15 @@ fn ordered_identity_digest(
     out
 }
 
-fn validate_ordered_request(aggregate_type: &str, aggregate_id: &str, event_sequence: u64) -> Result<(), InboxError> {
-    if aggregate_type.trim().is_empty() || aggregate_type.len() > 128
-        || aggregate_id.trim().is_empty() || aggregate_id.len() > 128
+fn validate_ordered_request(
+    aggregate_type: &str,
+    aggregate_id: &str,
+    event_sequence: u64,
+) -> Result<(), InboxError> {
+    if aggregate_type.trim().is_empty()
+        || aggregate_type.len() > 128
+        || aggregate_id.trim().is_empty()
+        || aggregate_id.len() > 128
         || event_sequence == 0
     {
         return Err(InboxError::InvalidRequest("ordered inbox requires non-empty aggregate identity (<=128 bytes) and a positive sequence".into()));

@@ -15,12 +15,7 @@ use time::OffsetDateTime;
 /// Storage contract for explicit JWT revocations.
 pub trait JwtRevocationStore: Send + Sync {
     /// Returns true only while an unexpired revocation tombstone exists.
-    fn is_revoked(
-        &self,
-        issuer: &str,
-        jti: &str,
-        now: OffsetDateTime,
-    ) -> Result<bool, AppError>;
+    fn is_revoked(&self, issuer: &str, jti: &str, now: OffsetDateTime) -> Result<bool, AppError>;
 
     /// Idempotently records revocation through `expires_at`.
     fn revoke(
@@ -50,11 +45,7 @@ pub trait JwtRevocationStore: Send + Sync {
     ) -> Result<(), AppError>;
 
     /// Bounded cleanup; implementations must delete no more than `limit` rows.
-    fn purge_expired(
-        &self,
-        now: OffsetDateTime,
-        limit: u32,
-    ) -> Result<u64, AppError>;
+    fn purge_expired(&self, now: OffsetDateTime, limit: u32) -> Result<u64, AppError>;
 }
 
 /// Process-local implementation for isolated tests and explicitly degraded
@@ -72,15 +63,11 @@ impl InMemoryJwtRevocationStore {
 }
 
 impl JwtRevocationStore for InMemoryJwtRevocationStore {
-    fn is_revoked(
-        &self,
-        issuer: &str,
-        jti: &str,
-        now: OffsetDateTime,
-    ) -> Result<bool, AppError> {
-        let rows = self.rows.lock().map_err(|_| {
-            AppError::internal("JWT revocation store lock poisoned")
-        })?;
+    fn is_revoked(&self, issuer: &str, jti: &str, now: OffsetDateTime) -> Result<bool, AppError> {
+        let rows = self
+            .rows
+            .lock()
+            .map_err(|_| AppError::internal("JWT revocation store lock poisoned"))?;
         Ok(rows
             .get(&(issuer.to_string(), jti.to_string()))
             .is_some_and(|(expires_at, _)| *expires_at > now))
@@ -94,11 +81,14 @@ impl JwtRevocationStore for InMemoryJwtRevocationStore {
         revoked_at: OffsetDateTime,
     ) -> Result<(), AppError> {
         if issuer.len() > 512 || jti.is_empty() || jti.len() > 128 || expires_at <= revoked_at {
-            return Err(AppError::validation("invalid JWT revocation identity or lifetime"));
+            return Err(AppError::validation(
+                "invalid JWT revocation identity or lifetime",
+            ));
         }
-        let mut rows = self.rows.lock().map_err(|_| {
-            AppError::internal("JWT revocation store lock poisoned")
-        })?;
+        let mut rows = self
+            .rows
+            .lock()
+            .map_err(|_| AppError::internal("JWT revocation store lock poisoned"))?;
         let key = (issuer.to_string(), jti.to_string());
         rows.entry(key)
             .and_modify(|(stored_expiry, stored_revoked_at)| {
@@ -119,9 +109,10 @@ impl JwtRevocationStore for InMemoryJwtRevocationStore {
         subject: &str,
         issued_at: i64,
     ) -> Result<bool, AppError> {
-        let subjects = self.subjects.lock().map_err(|_| {
-            AppError::internal("JWT subject revocation store lock poisoned")
-        })?;
+        let subjects = self
+            .subjects
+            .lock()
+            .map_err(|_| AppError::internal("JWT subject revocation store lock poisoned"))?;
         Ok(subjects
             .get(&(issuer.to_string(), subject.to_string()))
             .is_some_and(|revoked_before| issued_at < *revoked_before))
@@ -140,11 +131,14 @@ impl JwtRevocationStore for InMemoryJwtRevocationStore {
             || subject.chars().any(char::is_control)
             || revoked_before <= 0
         {
-            return Err(AppError::validation("invalid JWT subject revocation record"));
+            return Err(AppError::validation(
+                "invalid JWT subject revocation record",
+            ));
         }
-        let mut subjects = self.subjects.lock().map_err(|_| {
-            AppError::internal("JWT subject revocation store lock poisoned")
-        })?;
+        let mut subjects = self
+            .subjects
+            .lock()
+            .map_err(|_| AppError::internal("JWT subject revocation store lock poisoned"))?;
         subjects
             .entry((issuer.to_string(), subject.to_string()))
             .and_modify(|stored| *stored = (*stored).max(revoked_before))
@@ -152,17 +146,14 @@ impl JwtRevocationStore for InMemoryJwtRevocationStore {
         Ok(())
     }
 
-    fn purge_expired(
-        &self,
-        now: OffsetDateTime,
-        limit: u32,
-    ) -> Result<u64, AppError> {
+    fn purge_expired(&self, now: OffsetDateTime, limit: u32) -> Result<u64, AppError> {
         if limit == 0 {
             return Ok(0);
         }
-        let mut rows = self.rows.lock().map_err(|_| {
-            AppError::internal("JWT revocation store lock poisoned")
-        })?;
+        let mut rows = self
+            .rows
+            .lock()
+            .map_err(|_| AppError::internal("JWT revocation store lock poisoned"))?;
         let doomed: Vec<(String, String)> = rows
             .iter()
             .filter(|(_, (expires_at, _))| *expires_at <= now)
@@ -201,20 +192,39 @@ mod tests {
         let later = now + Duration::minutes(10);
         store.revoke("issuer", "jti", later, now).unwrap();
         store
-            .revoke("issuer", "jti", now + Duration::minutes(3), now + Duration::seconds(1))
+            .revoke(
+                "issuer",
+                "jti",
+                now + Duration::minutes(3),
+                now + Duration::seconds(1),
+            )
             .unwrap();
-        assert!(store.is_revoked("issuer", "jti", later - Duration::seconds(1)).unwrap());
+        assert!(store
+            .is_revoked("issuer", "jti", later - Duration::seconds(1))
+            .unwrap());
     }
 
     #[test]
     fn subject_revocation_invalidates_old_tokens_and_never_moves_backwards() {
         let store = InMemoryJwtRevocationStore::new();
-        store.revoke_subject("issuer-a", "principal-1", 2_000).unwrap();
-        assert!(store.is_subject_revoked("issuer-a", "principal-1", 1_999).unwrap());
-        assert!(!store.is_subject_revoked("issuer-a", "principal-1", 2_000).unwrap());
-        assert!(!store.is_subject_revoked("issuer-b", "principal-1", 1_000).unwrap());
-        store.revoke_subject("issuer-a", "principal-1", 1_500).unwrap();
-        assert!(store.is_subject_revoked("issuer-a", "principal-1", 1_999).unwrap());
+        store
+            .revoke_subject("issuer-a", "principal-1", 2_000)
+            .unwrap();
+        assert!(store
+            .is_subject_revoked("issuer-a", "principal-1", 1_999)
+            .unwrap());
+        assert!(!store
+            .is_subject_revoked("issuer-a", "principal-1", 2_000)
+            .unwrap());
+        assert!(!store
+            .is_subject_revoked("issuer-b", "principal-1", 1_000)
+            .unwrap());
+        store
+            .revoke_subject("issuer-a", "principal-1", 1_500)
+            .unwrap();
+        assert!(store
+            .is_subject_revoked("issuer-a", "principal-1", 1_999)
+            .unwrap());
     }
 
     #[test]

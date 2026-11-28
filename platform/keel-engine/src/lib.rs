@@ -20,8 +20,8 @@ pub use concurrency::{
 pub use engine::{Engine, OperationHandler, OperationOutcome};
 pub use handlers::HandlerRegistry;
 pub use idempotency::{
-    payload_hash, ClaimOutcome, EngineIdempotencyGate, GateOutcome, IdempotencyClaim, IdempotencyKey,
-    IdempotencyPort, InMemoryIdempotency,
+    payload_hash, ClaimOutcome, EngineIdempotencyGate, GateOutcome, IdempotencyClaim,
+    IdempotencyKey, IdempotencyPort, InMemoryIdempotency,
 };
 pub use memory::InMemoryBackend;
 pub use plan::{
@@ -35,8 +35,8 @@ pub use trace::{
     NPlusOneFinding, QueryProbe, QueryTap, TraceStore,
 };
 pub use unit::{
-    guard, AuditOutcome, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend,
-    ExecutionPermit, ExecutionUnit, HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
+    guard, AuditOutcome, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit,
+    ExecutionUnit, HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use unit::{ExecutionFence, ExecutionFenceFuture};
@@ -142,18 +142,26 @@ mod tests {
         .unwrap()
     }
 
-    fn test_issuer_and_verifier() -> (keel_context::ContextIssuer, Arc<keel_context::ContextVerifier>) {
+    fn test_issuer_and_verifier() -> (
+        keel_context::ContextIssuer,
+        Arc<keel_context::ContextVerifier>,
+    ) {
         use keel_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
-            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-            0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+            0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x42; 32]);
         let issuer = keel_context::ContextIssuer::from_pkcs8_der(
-            "engine-test-issuer", "engine-test-key", "keel-engine", 30_000, &pkcs8,
-        ).expect("test signing key");
+            "engine-test-issuer",
+            "engine-test-key",
+            "keel-engine",
+            30_000,
+            &pkcs8,
+        )
+        .expect("test signing key");
         let trust = ContextTrustRoot {
             schema_version: ContextTrustRoot::VERSION,
             keys: vec![ContextTrustKey {
@@ -167,13 +175,20 @@ mod tests {
         };
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
-            keel_context::ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay)
-                .expect("test verifier"),
+            keel_context::ContextVerifier::new_local_for_development(
+                trust,
+                "keel-engine",
+                1_000,
+                replay,
+            )
+            .expect("test verifier"),
         );
         (issuer, verifier)
     }
 
-    fn engine(authz: Arc<dyn AuthorizationPort>) -> (Engine, Arc<InMemoryBackend>, keel_context::ContextIssuer) {
+    fn engine(
+        authz: Arc<dyn AuthorizationPort>,
+    ) -> (Engine, Arc<InMemoryBackend>, keel_context::ContextIssuer) {
         let backend = Arc::new(InMemoryBackend::new());
         let (issuer, verifier) = test_issuer_and_verifier();
         let eng = Engine::new(authz, backend.clone(), Arc::new(InMemoryIdempotency::new()))
@@ -181,7 +196,10 @@ mod tests {
         (eng, backend, issuer)
     }
 
-    fn signed(issuer: &keel_context::ContextIssuer, context: &ExecutionContext) -> keel_context::SignedExecutionContextV2 {
+    fn signed(
+        issuer: &keel_context::ContextIssuer,
+        context: &ExecutionContext,
+    ) -> keel_context::SignedExecutionContextV2 {
         issuer.sign_context(context).expect("signed test context")
     }
 
@@ -283,7 +301,12 @@ mod tests {
             ),
         };
         let err = eng
-            .execute_attested(signed(&issuer, &ctx()), &op, json!({}), Some(IdempotencyKey("k".into())))
+            .execute_attested(
+                signed(&issuer, &ctx()),
+                &op,
+                json!({}),
+                Some(IdempotencyKey("k".into())),
+            )
             .await
             .unwrap_err();
         assert_eq!(err.code, keel_foundation::codes::NO_EFFECT);
@@ -318,13 +341,19 @@ mod tests {
     async fn verified_context_is_bound_to_the_exact_engine_verifier() {
         let (engine_a, _backend_a, issuer) = engine(Arc::new(AllowAll));
         let (engine_b, backend_b, _issuer_b) = engine(Arc::new(AllowAll));
-        let verified = engine_a.verify_context(signed(&issuer, &ctx())).await.unwrap();
-        let err = engine_b.execute_verified_context(
-            &verified,
-            &CreateNote::new(),
-            json!({"body": "cross-engine"}),
-            Some(IdempotencyKey("cross-engine".into())),
-        ).await.expect_err("a verified context from another engine must be rejected");
+        let verified = engine_a
+            .verify_context(signed(&issuer, &ctx()))
+            .await
+            .unwrap();
+        let err = engine_b
+            .execute_verified_context(
+                &verified,
+                &CreateNote::new(),
+                json!({"body": "cross-engine"}),
+                Some(IdempotencyKey("cross-engine".into())),
+            )
+            .await
+            .expect_err("a verified context from another engine must be rejected");
         assert_eq!(err.code, keel_foundation::codes::DENIED);
         assert!(backend_b.stones().is_empty());
     }
@@ -344,5 +373,4 @@ mod tests {
         assert_eq!(err.code, keel_foundation::codes::DENIED);
         assert!(backend.stones().is_empty());
     }
-
 }

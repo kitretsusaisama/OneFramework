@@ -103,7 +103,9 @@ pub fn split_statements(sql: &str) -> Vec<String> {
     fn starts_with(chars: &[char], at: usize, needle: &str) -> bool {
         let mut index = at;
         for expected in needle.chars() {
-            if chars.get(index).copied() != Some(expected) { return false; }
+            if chars.get(index).copied() != Some(expected) {
+                return false;
+            }
             index += 1;
         }
         true
@@ -142,21 +144,34 @@ pub fn split_statements(sql: &str) -> Vec<String> {
                 let at_line_start = i == 0 || bytes.get(i.wrapping_sub(1)) == Some(&'\n');
                 if at_line_start && current.trim().is_empty() {
                     let mut directive_start = i;
-                    while matches!(bytes.get(directive_start), Some(' ' | '\t')) { directive_start += 1; }
+                    while matches!(bytes.get(directive_start), Some(' ' | '\t')) {
+                        directive_start += 1;
+                    }
                     if starts_with(&bytes, directive_start, "DELIMITER")
-                        && bytes.get(directive_start + 9).is_some_and(|v| *v == ' ' || *v == '\t')
+                        && bytes
+                            .get(directive_start + 9)
+                            .is_some_and(|v| *v == ' ' || *v == '\t')
                     {
                         let mut value_start = directive_start + 9;
-                        while matches!(bytes.get(value_start), Some(' ' | '\t')) { value_start += 1; }
+                        while matches!(bytes.get(value_start), Some(' ' | '\t')) {
+                            value_start += 1;
+                        }
                         let mut line_end = value_start;
-                        while line_end < bytes.len() && bytes[line_end] != '\n' && bytes[line_end] != '\r' { line_end += 1; }
+                        while line_end < bytes.len()
+                            && bytes[line_end] != '\n'
+                            && bytes[line_end] != '\r'
+                        {
+                            line_end += 1;
+                        }
                         let value: String = bytes[value_start..line_end].iter().collect();
                         let value = value.trim();
                         if !value.is_empty() {
                             delimiter = value.to_string();
                             current.clear();
                             i = line_end;
-                            while i < bytes.len() && (bytes[i] == '\n' || bytes[i] == '\r') { i += 1; }
+                            while i < bytes.len() && (bytes[i] == '\n' || bytes[i] == '\r') {
+                                i += 1;
+                            }
                             continue;
                         }
                     }
@@ -169,13 +184,21 @@ pub fn split_statements(sql: &str) -> Vec<String> {
                     continue;
                 }
                 if c == '#' {
-                    while i < bytes.len() && bytes[i] != '\n' { i += 1; }
+                    while i < bytes.len() && bytes[i] != '\n' {
+                        i += 1;
+                    }
                     continue;
                 }
                 if c == '-' && i + 1 < bytes.len() && bytes[i + 1] == '-' {
                     let after = bytes.get(i + 2).copied();
-                    if after.is_none() || after == Some(' ') || after == Some('\t') || after == Some('\n') {
-                        while i < bytes.len() && bytes[i] != '\n' { i += 1; }
+                    if after.is_none()
+                        || after == Some(' ')
+                        || after == Some('\t')
+                        || after == Some('\n')
+                    {
+                        while i < bytes.len() && bytes[i] != '\n' {
+                            i += 1;
+                        }
                         continue;
                     }
                 }
@@ -195,7 +218,9 @@ pub fn split_statements(sql: &str) -> Vec<String> {
                 }
                 if starts_with(&bytes, i, &delimiter) {
                     let trimmed = current.trim();
-                    if !trimmed.is_empty() { out.push(trimmed.to_string()); }
+                    if !trimmed.is_empty() {
+                        out.push(trimmed.to_string());
+                    }
                     current.clear();
                     i += delimiter.chars().count();
                     continue;
@@ -206,7 +231,9 @@ pub fn split_statements(sql: &str) -> Vec<String> {
         }
     }
     let trimmed = current.trim();
-    if !trimmed.is_empty() { out.push(trimmed.to_string()); }
+    if !trimmed.is_empty() {
+        out.push(trimmed.to_string());
+    }
     out
 }
 
@@ -555,10 +582,28 @@ mod tests {
     fn the_kf21_mysql_provenance_migration_splits_as_one_alter_statement() {
         let sql = include_str!("../../../../../database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.mysql.up.sql");
         let parts = split_statements(sql);
-        assert_eq!(parts.len(), 1, "KF21 provenance DDL is one atomic ALTER TABLE statement");
-        assert!(parts[0].trim_start().starts_with("ALTER TABLE keel_runtime_fleet_host_attestations"));
-        for column in ["provider_statement_sha256", "provider_signed_statement", "provider_signature_envelope_json", "evidence_provider_id", "evidence_format", "evidence_sha256", "evidence_verifier_id", "evidence_verifier_version"] {
-            assert!(parts[0].contains(column), "KF21 ALTER TABLE must add {column}");
+        assert_eq!(
+            parts.len(),
+            1,
+            "KF21 provenance DDL is one atomic ALTER TABLE statement"
+        );
+        assert!(parts[0]
+            .trim_start()
+            .starts_with("ALTER TABLE keel_runtime_fleet_host_attestations"));
+        for column in [
+            "provider_statement_sha256",
+            "provider_signed_statement",
+            "provider_signature_envelope_json",
+            "evidence_provider_id",
+            "evidence_format",
+            "evidence_sha256",
+            "evidence_verifier_id",
+            "evidence_verifier_version",
+        ] {
+            assert!(
+                parts[0].contains(column),
+                "KF21 ALTER TABLE must add {column}"
+            );
         }
     }
 
@@ -566,9 +611,14 @@ mod tests {
     fn the_kf20_mysql_pair_has_one_statement_per_trigger() {
         let sql = include_str!("../../../../../database/migrations-pairs/20261126000004_kf20_fleet_host_trust.mysql.up.sql");
         let parts = split_statements(sql);
-        let triggers = parts.iter().filter(|part| part.trim_start().starts_with("CREATE TRIGGER")).count();
+        let triggers = parts
+            .iter()
+            .filter(|part| part.trim_start().starts_with("CREATE TRIGGER"))
+            .count();
         assert_eq!(triggers, 7);
-        assert!(parts.iter().all(|part| !part.trim_start().starts_with("DELIMITER")));
+        assert!(parts
+            .iter()
+            .all(|part| !part.trim_start().starts_with("DELIMITER")));
     }
 
     #[test]

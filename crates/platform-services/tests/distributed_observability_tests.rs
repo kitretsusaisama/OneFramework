@@ -17,7 +17,10 @@ async fn test_distributed_fabric_metrics_export() {
     registry
         .increment_counter(
             "kelson_outbox_events_published_total",
-            &[("event_type", "payment.charge"), ("status", "indeterminate")],
+            &[
+                ("event_type", "payment.charge"),
+                ("status", "indeterminate"),
+            ],
             1,
         )
         .await;
@@ -56,8 +59,12 @@ async fn test_distributed_fabric_metrics_export() {
 
     let output = registry.render_prometheus_exposition().await;
 
-    assert!(output.contains("kelson_outbox_events_published_total{event_type=\"order.paid\",status=\"success\"} 1"));
+    assert!(output.contains(
+        "kelson_outbox_events_published_total{event_type=\"order.paid\",status=\"success\"} 1"
+    ));
     assert!(output.contains("kelson_outbox_events_published_total{event_type=\"payment.charge\",status=\"indeterminate\"} 1"));
-    assert!(output.contains("kelson_workflows_completed_total{workflow=\"order_processing\",status=\"completed\"} 1"));
+    assert!(output.contains(
+        "kelson_workflows_completed_total{workflow=\"order_processing\",status=\"completed\"} 1"
+    ));
     assert!(output.contains("kelson_replay_side_effects_skipped_total{mode=\"rebuild\"} 1"));
 }

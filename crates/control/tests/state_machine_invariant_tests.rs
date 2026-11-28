@@ -154,7 +154,10 @@ fn prove_liveness_invariant_4_finite_step_convergence() {
 
     // Convergence reached in 2 steps
     match step2 {
-        FleetRolloutStatus::Converged { generation, node_count: count } => {
+        FleetRolloutStatus::Converged {
+            generation,
+            node_count: count,
+        } => {
             assert_eq!(generation, gen_v2);
             assert_eq!(count, node_count);
         }

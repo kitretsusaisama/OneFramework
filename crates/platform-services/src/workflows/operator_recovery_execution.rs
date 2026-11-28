@@ -11,13 +11,13 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use super::approval_ops::AuthenticatedWorkflowActor;
-use super::operator_recovery_ops::{
-    RecoveryEvidenceReference, WorkflowOperatorRecoveryStore, WorkflowRecoveryActionId,
-    WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus, WorkflowRecoveryOperation,
-};
 use super::contracts::{
     validate_lease_ttl, validate_page_size, PolicyVersion, PrincipalId, WorkerId,
     WorkflowInstanceId, WorkflowPortError, WorkflowPortFuture, WorkflowScope,
+};
+use super::operator_recovery_ops::{
+    RecoveryEvidenceReference, WorkflowOperatorRecoveryStore, WorkflowRecoveryActionId,
+    WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus, WorkflowRecoveryOperation,
 };
 
 pub const MAX_RECOVERY_EXECUTION_ATTEMPTS: u8 = 5;
@@ -85,12 +85,20 @@ pub struct WorkflowRecoveryExecutionRecord {
 
 impl WorkflowRecoveryExecutionRecord {
     pub fn validate(&self) -> Result<(), WorkflowPortError> {
-        self.scope.validate().map_err(|_| WorkflowPortError::ScopeMismatch)?;
-        if self.instance_id.0.is_nil() || self.action_id.0.is_nil() || self.execution_id.is_nil()
-            || self.worker_principal.0.is_nil() || self.worker_id.as_str().is_empty()
-            || self.claim_token.is_nil() || self.fence_epoch == 0
-            || self.attempt_number == 0 || self.attempt_number > MAX_RECOVERY_EXECUTION_ATTEMPTS
-            || self.created_at_epoch_ms == 0 || self.claimed_at_epoch_ms == 0
+        self.scope
+            .validate()
+            .map_err(|_| WorkflowPortError::ScopeMismatch)?;
+        if self.instance_id.0.is_nil()
+            || self.action_id.0.is_nil()
+            || self.execution_id.is_nil()
+            || self.worker_principal.0.is_nil()
+            || self.worker_id.as_str().is_empty()
+            || self.claim_token.is_nil()
+            || self.fence_epoch == 0
+            || self.attempt_number == 0
+            || self.attempt_number > MAX_RECOVERY_EXECUTION_ATTEMPTS
+            || self.created_at_epoch_ms == 0
+            || self.claimed_at_epoch_ms == 0
             || self.created_at_epoch_ms > self.claimed_at_epoch_ms
             || self.updated_at_epoch_ms < self.claimed_at_epoch_ms
             || self.lease_expires_at_epoch_ms < self.claimed_at_epoch_ms
@@ -98,26 +106,41 @@ impl WorkflowRecoveryExecutionRecord {
             return Err(WorkflowPortError::IllegalTransition);
         }
         if self.status == WorkflowRecoveryExecutionStatus::Claimed {
-            if self.finished_at_epoch_ms.is_some() || self.last_outcome.is_some()
+            if self.finished_at_epoch_ms.is_some()
+                || self.last_outcome.is_some()
                 || self.outcome_evidence.is_some()
                 || self.lease_expires_at_epoch_ms <= self.updated_at_epoch_ms
             {
                 return Err(WorkflowPortError::IllegalTransition);
             }
         } else {
-            if self.finished_at_epoch_ms.is_none() || self.last_outcome.is_none()
+            if self.finished_at_epoch_ms.is_none()
+                || self.last_outcome.is_none()
                 || self.outcome_evidence.is_none()
             {
                 return Err(WorkflowPortError::IllegalTransition);
             }
             let compatible = matches!(
                 (self.status, self.last_outcome),
-                (WorkflowRecoveryExecutionStatus::Completed, Some(WorkflowRecoveryExecutionOutcome::Succeeded))
-                    | (WorkflowRecoveryExecutionStatus::Retryable, Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted))
-                    | (WorkflowRecoveryExecutionStatus::Indeterminate, Some(WorkflowRecoveryExecutionOutcome::Indeterminate))
-                    | (WorkflowRecoveryExecutionStatus::Failed, Some(WorkflowRecoveryExecutionOutcome::PermanentFailure))
-                    | (WorkflowRecoveryExecutionStatus::Failed, Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted))
-                    | (WorkflowRecoveryExecutionStatus::Indeterminate, Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted))
+                (
+                    WorkflowRecoveryExecutionStatus::Completed,
+                    Some(WorkflowRecoveryExecutionOutcome::Succeeded)
+                ) | (
+                    WorkflowRecoveryExecutionStatus::Retryable,
+                    Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted)
+                ) | (
+                    WorkflowRecoveryExecutionStatus::Indeterminate,
+                    Some(WorkflowRecoveryExecutionOutcome::Indeterminate)
+                ) | (
+                    WorkflowRecoveryExecutionStatus::Failed,
+                    Some(WorkflowRecoveryExecutionOutcome::PermanentFailure)
+                ) | (
+                    WorkflowRecoveryExecutionStatus::Failed,
+                    Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted)
+                ) | (
+                    WorkflowRecoveryExecutionStatus::Indeterminate,
+                    Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted)
+                )
             );
             if !compatible
                 || self.finished_at_epoch_ms != Some(self.updated_at_epoch_ms)
@@ -242,7 +265,12 @@ impl WorkflowRecoveryExecutionService {
         store: Arc<dyn WorkflowOperatorRecoveryExecutionStore>,
         authorizer: Arc<dyn WorkflowRecoveryExecutionAuthorizer>,
     ) -> Self {
-        Self { governance, store, authorizer, max_sweep_batch: MAX_RECOVERY_EXECUTION_SWEEP_BATCH }
+        Self {
+            governance,
+            store,
+            authorizer,
+            max_sweep_batch: MAX_RECOVERY_EXECUTION_SWEEP_BATCH,
+        }
     }
 
     async fn authorize(
@@ -256,17 +284,22 @@ impl WorkflowRecoveryExecutionService {
         {
             return Err(WorkflowRecoveryExecutionError::WorkerContextMismatch);
         }
-        let grant = self.authorizer.authorize(WorkflowRecoveryExecutionAuthorizationRequest {
-            scope: action.scope.clone(),
-            instance_id: action.instance_id,
-            action_id: action.action_id,
-            principal: actor.principal_id(),
-            worker_id: actor.worker_id().clone(),
-            requested_by: action.requested_by,
-            policy_version: action.policy_version.clone(),
-            operation: action.operation.clone(),
-        }).await?;
-        if !grant.allowed { return Err(WorkflowRecoveryExecutionError::Unauthorized); }
+        let grant = self
+            .authorizer
+            .authorize(WorkflowRecoveryExecutionAuthorizationRequest {
+                scope: action.scope.clone(),
+                instance_id: action.instance_id,
+                action_id: action.action_id,
+                principal: actor.principal_id(),
+                worker_id: actor.worker_id().clone(),
+                requested_by: action.requested_by,
+                policy_version: action.policy_version.clone(),
+                operation: action.operation.clone(),
+            })
+            .await?;
+        if !grant.allowed {
+            return Err(WorkflowRecoveryExecutionError::Unauthorized);
+        }
         if grant.policy_version != action.policy_version {
             return Err(WorkflowRecoveryExecutionError::PolicyVersionMismatch);
         }
@@ -289,27 +322,37 @@ impl WorkflowRecoveryExecutionService {
             return Err(WorkflowPortError::IllegalTransition.into());
         }
         let scope = actor.workflow_scope().clone();
-        scope.validate().map_err(|_| WorkflowRecoveryExecutionError::WorkerContextMismatch)?;
-        let action = self.governance.get_action(&scope, instance_id, action_id).await?
+        scope
+            .validate()
+            .map_err(|_| WorkflowRecoveryExecutionError::WorkerContextMismatch)?;
+        let action = self
+            .governance
+            .get_action(&scope, instance_id, action_id)
+            .await?
             .ok_or(WorkflowPortError::NotFound)?;
         action.validate()?;
         self.authorize(actor, &action).await?;
-        let record = self.store.claim(WorkflowRecoveryExecutionClaimCommand {
-            scope,
-            instance_id,
-            action_id,
-            principal: actor.principal_id(),
-            worker_id: actor.worker_id().clone(),
-            // Stable host-generated request identity makes a lost claim response retryable.
-            // The claim token is generated here and is never caller-selectable.
-            execution_id,
-            claim_token: Uuid::now_v7(),
-            policy_version: action.policy_version,
-            ttl_ms,
-        }).await?;
+        let record = self
+            .store
+            .claim(WorkflowRecoveryExecutionClaimCommand {
+                scope,
+                instance_id,
+                action_id,
+                principal: actor.principal_id(),
+                worker_id: actor.worker_id().clone(),
+                // Stable host-generated request identity makes a lost claim response retryable.
+                // The claim token is generated here and is never caller-selectable.
+                execution_id,
+                claim_token: Uuid::now_v7(),
+                policy_version: action.policy_version,
+                ttl_ms,
+            })
+            .await?;
         record.validate()?;
-        if record.scope != *actor.workflow_scope() || record.instance_id != instance_id
-            || record.action_id != action_id || record.worker_principal != actor.principal_id()
+        if record.scope != *actor.workflow_scope()
+            || record.instance_id != instance_id
+            || record.action_id != action_id
+            || record.worker_principal != actor.principal_id()
             || record.worker_id != *actor.worker_id()
         {
             return Err(WorkflowRecoveryExecutionError::WorkerContextMismatch);
@@ -329,9 +372,11 @@ impl WorkflowRecoveryExecutionService {
         {
             return Err(WorkflowRecoveryExecutionError::WorkerContextMismatch);
         }
-        let action = self.governance.get_action(
-            &execution.scope, execution.instance_id, execution.action_id,
-        ).await?.ok_or(WorkflowPortError::NotFound)?;
+        let action = self
+            .governance
+            .get_action(&execution.scope, execution.instance_id, execution.action_id)
+            .await?
+            .ok_or(WorkflowPortError::NotFound)?;
         action.validate()?;
         if action.policy_version != execution.policy_version {
             return Err(WorkflowRecoveryExecutionError::PolicyVersionMismatch);
@@ -362,11 +407,14 @@ impl WorkflowRecoveryExecutionService {
         if execution.status != WorkflowRecoveryExecutionStatus::Claimed {
             return Err(WorkflowPortError::LeaseLost.into());
         }
-        let renewed = self.store.renew(WorkflowRecoveryExecutionRenewCommand {
-            execution,
-            principal: actor.principal_id(),
-            ttl_ms,
-        }).await?;
+        let renewed = self
+            .store
+            .renew(WorkflowRecoveryExecutionRenewCommand {
+                execution,
+                principal: actor.principal_id(),
+                ttl_ms,
+            })
+            .await?;
         renewed.validate()?;
         Ok(renewed)
     }
@@ -385,12 +433,15 @@ impl WorkflowRecoveryExecutionService {
         if evidence.is_none() {
             return Err(WorkflowPortError::IllegalTransition.into());
         }
-        let finished = self.store.finish(WorkflowRecoveryExecutionFinishCommand {
-            execution,
-            principal: actor.principal_id(),
-            outcome,
-            evidence,
-        }).await?;
+        let finished = self
+            .store
+            .finish(WorkflowRecoveryExecutionFinishCommand {
+                execution,
+                principal: actor.principal_id(),
+                outcome,
+                evidence,
+            })
+            .await?;
         finished.validate()?;
         Ok(finished)
     }
@@ -410,7 +461,10 @@ impl WorkflowRecoveryExecutionService {
 mod tests {
     use super::*;
 
-    fn execution(status: WorkflowRecoveryExecutionStatus, outcome: Option<WorkflowRecoveryExecutionOutcome>) -> WorkflowRecoveryExecutionRecord {
+    fn execution(
+        status: WorkflowRecoveryExecutionStatus,
+        outcome: Option<WorkflowRecoveryExecutionOutcome>,
+    ) -> WorkflowRecoveryExecutionRecord {
         WorkflowRecoveryExecutionRecord {
             scope: WorkflowScope::Platform,
             instance_id: WorkflowInstanceId(Uuid::from_u128(1)),
@@ -426,34 +480,61 @@ mod tests {
             lease_expires_at_epoch_ms: 2_000,
             created_at_epoch_ms: 1_000,
             claimed_at_epoch_ms: 1_000,
-            updated_at_epoch_ms: if status == WorkflowRecoveryExecutionStatus::Claimed { 1_000 } else { 2_000 },
+            updated_at_epoch_ms: if status == WorkflowRecoveryExecutionStatus::Claimed {
+                1_000
+            } else {
+                2_000
+            },
             finished_at_epoch_ms: outcome.map(|_| 2_000),
             last_outcome: outcome,
-            outcome_evidence: outcome.map(|_| RecoveryEvidenceReference::parse("evidence://tests/recovery-outcome").unwrap()),
+            outcome_evidence: outcome.map(|_| {
+                RecoveryEvidenceReference::parse("evidence://tests/recovery-outcome").unwrap()
+            }),
         }
     }
 
     #[test]
     fn only_proven_not_accepted_outcome_is_retryable() {
-        assert!(execution(WorkflowRecoveryExecutionStatus::Retryable, Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted)).validate().is_ok());
-        assert!(execution(WorkflowRecoveryExecutionStatus::Indeterminate, Some(WorkflowRecoveryExecutionOutcome::Indeterminate)).validate().is_ok());
-        assert!(execution(WorkflowRecoveryExecutionStatus::Retryable, Some(WorkflowRecoveryExecutionOutcome::Indeterminate)).validate().is_err());
+        assert!(execution(
+            WorkflowRecoveryExecutionStatus::Retryable,
+            Some(WorkflowRecoveryExecutionOutcome::RetryableNotAccepted)
+        )
+        .validate()
+        .is_ok());
+        assert!(execution(
+            WorkflowRecoveryExecutionStatus::Indeterminate,
+            Some(WorkflowRecoveryExecutionOutcome::Indeterminate)
+        )
+        .validate()
+        .is_ok());
+        assert!(execution(
+            WorkflowRecoveryExecutionStatus::Retryable,
+            Some(WorkflowRecoveryExecutionOutcome::Indeterminate)
+        )
+        .validate()
+        .is_err());
     }
 
     #[test]
     fn claimed_execution_requires_live_lease_and_no_terminal_metadata() {
-        assert!(execution(WorkflowRecoveryExecutionStatus::Claimed, None).validate().is_ok());
+        assert!(execution(WorkflowRecoveryExecutionStatus::Claimed, None)
+            .validate()
+            .is_ok());
         let mut expired = execution(WorkflowRecoveryExecutionStatus::Claimed, None);
         expired.lease_expires_at_epoch_ms = expired.updated_at_epoch_ms;
         assert!(expired.validate().is_err());
         let mut forged_evidence = execution(WorkflowRecoveryExecutionStatus::Claimed, None);
-        forged_evidence.outcome_evidence = Some(RecoveryEvidenceReference::parse("evidence://tests/forged").unwrap());
+        forged_evidence.outcome_evidence =
+            Some(RecoveryEvidenceReference::parse("evidence://tests/forged").unwrap());
         assert!(forged_evidence.validate().is_err());
     }
 
     #[test]
     fn terminal_record_timestamps_must_be_atomic() {
-        let mut completed = execution(WorkflowRecoveryExecutionStatus::Completed, Some(WorkflowRecoveryExecutionOutcome::Succeeded));
+        let mut completed = execution(
+            WorkflowRecoveryExecutionStatus::Completed,
+            Some(WorkflowRecoveryExecutionOutcome::Succeeded),
+        );
         assert!(completed.validate().is_ok());
         completed.finished_at_epoch_ms = Some(completed.updated_at_epoch_ms + 1);
         assert!(completed.validate().is_err());

@@ -52,7 +52,11 @@ async fn test_consumer_inbox_deduplication() {
     // Second delivery (duplicate): suppressed (EVT-002)
     let second_res = bus.publish_deduplicated(event).await.unwrap();
     assert!(!second_res, "Duplicate delivery must be suppressed");
-    assert_eq!(call_count.load(Ordering::SeqCst), 1, "Handler must not run twice");
+    assert_eq!(
+        call_count.load(Ordering::SeqCst),
+        1,
+        "Handler must not run twice"
+    );
 }
 
 #[tokio::test]
@@ -71,7 +75,10 @@ async fn test_multi_tenant_event_differentiation() {
     let res_b = bus.publish_deduplicated(event_b).await.unwrap();
 
     assert!(res_a, "Event for tenant A must process");
-    assert!(res_b, "Event for tenant B must process even with identical payload");
+    assert!(
+        res_b,
+        "Event for tenant B must process even with identical payload"
+    );
 }
 
 #[tokio::test]
@@ -114,7 +121,11 @@ async fn test_consumer_inbox_side_effect_idempotency_and_external_token() {
         .expect("Duplicate delivery check must succeed");
 
     assert_eq!(outcome_2, ConsumerOutcome::SkippedDuplicate);
-    assert_eq!(counter.load(Ordering::SeqCst), 1, "Side effect must not execute twice");
+    assert_eq!(
+        counter.load(Ordering::SeqCst),
+        1,
+        "Side effect must not execute twice"
+    );
 }
 
 #[test]
@@ -130,12 +141,18 @@ fn test_failure_classifier_and_retry_backoff() {
     assert_eq!(k2, FailureKind::Permanent);
 
     let policy = RetryPolicy::default();
-    assert!(!FailureClassifier::should_retry(&policy, k2, 1), "Permanent error must not be retried");
+    assert!(
+        !FailureClassifier::should_retry(&policy, k2, 1),
+        "Permanent error must not be retried"
+    );
 
     // 3. Timeout / unknown outcome detection
     let k3 = FailureClassifier::classify("Network timed out waiting for ACK");
     assert_eq!(k3, FailureKind::UnknownOutcome);
-    assert!(FailureClassifier::should_retry(&policy, k3, 1), "Timeout must be retried with idempotency");
+    assert!(
+        FailureClassifier::should_retry(&policy, k3, 1),
+        "Timeout must be retried with idempotency"
+    );
 
     // 4. Exponential backoff progression
     let b1 = FailureClassifier::calculate_backoff(&policy, 1);

@@ -22,8 +22,8 @@ pub mod mvvc_pages;
 pub mod notification_routes;
 pub mod routes;
 pub mod runtime_status;
-pub mod shell;
 pub mod secure_wasm;
+pub mod shell;
 pub mod static_assets;
 pub mod telemetry_routes;
 pub mod upload_routes;
@@ -36,9 +36,9 @@ use host::{
     PrincipalStoreRef, RealtimeProvider, SessionsProvider, StorageProvider, StorageRef,
     SystemHealth,
 };
+use keel_application_host::ApplicationHost;
 use keel_config::{Environment, PlatformConfig};
 use keel_foundation::{PrincipalId, TenantId};
-use keel_application_host::ApplicationHost;
 
 /// Wave 9 B-30: load every WASM plugin indexed by the root `packages.toml`
 /// `[[wasm]]` entries. Runs BEFORE `host.boot()` so compile, link, ABI,
@@ -456,19 +456,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 tracing::warn!("JWT revocation is process-local in dev/test degraded boot");
                 Arc::new(keel_tokens::InMemoryJwtRevocationStore::new())
             }
-            None => {
-                return Err(Box::new(keel_foundation::AppError::validation(
-                    "app.jwt requires a durable database-backed JWT revocation store outside dev/test",
-                )))
-            }
+            None => return Err(Box::new(keel_foundation::AppError::validation(
+                "app.jwt requires a durable database-backed JWT revocation store outside dev/test",
+            ))),
         };
-        let verifier = keel_http::JwtHs256::new_with_keyring(
-            &active_kid,
-            keys,
-            validation,
-        )
-        .map_err(|error| Box::new(error) as Box<dyn std::error::Error>)?
-        .with_revocation_store(revocations);
+        let verifier = keel_http::JwtHs256::new_with_keyring(&active_kid, keys, validation)
+            .map_err(|error| Box::new(error) as Box<dyn std::error::Error>)?
+            .with_revocation_store(revocations);
         tracing::info!(issuer = %issuer, audience = %audience, "strict JWT bearer interop enabled (HS256, durable revocation)");
         Some(Arc::new(verifier))
     } else {
@@ -515,12 +509,12 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let secret = session_secret(&env, sessions_enabled)
         .map_err(|error| Box::new(error) as Box<dyn std::error::Error>)?;
     let session_store: Arc<dyn keel_session::SessionStore> = match &pool {
-        Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
-            Arc::new(adapters::database::postgres::PgSessionStore::new(pool.clone()))
-        }
-        Some(adapters::database::mysql::DbPool::MySql(pool)) => {
-            Arc::new(adapters::database::mysql::MySqlSessionStore::new(pool.clone()))
-        }
+        Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
+            adapters::database::postgres::PgSessionStore::new(pool.clone()),
+        ),
+        Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
+            adapters::database::mysql::MySqlSessionStore::new(pool.clone()),
+        ),
         None => keel_session::InMemorySessionStore::shared(),
     };
     // Wave 6 P5: the database-channel inbox store — durable driver when
@@ -528,12 +522,12 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Built before the providers so the notify hub and the HTTP feed share
     // ONE instance.
     let notification_store: Arc<dyn keel_notifications::NotificationStore> = match &pool {
-        Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
-            Arc::new(adapters::database::postgres::PgNotificationStore::new(pool.clone()))
-        }
-        Some(adapters::database::mysql::DbPool::MySql(pool)) => {
-            Arc::new(adapters::database::mysql::MySqlNotificationStore::new(pool.clone()))
-        }
+        Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
+            adapters::database::postgres::PgNotificationStore::new(pool.clone()),
+        ),
+        Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
+            adapters::database::mysql::MySqlNotificationStore::new(pool.clone()),
+        ),
         None => Arc::new(keel_notifications::InMemoryNotificationStore::new()),
     };
     // KF13: notification business events publish to the canonical local
@@ -558,32 +552,50 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             };
             match driver {
                 adapters::database::mysql::DbPool::Postgres(pool) => {
-                    let store = Arc::new(adapters::database::postgres::PgJobStore::new(pool.clone()));
+                    let store =
+                        Arc::new(adapters::database::postgres::PgJobStore::new(pool.clone()));
                     let outbox = adapters::database::postgres::PgOutboxStorage::new(
                         pool.clone(),
                         adapters::database::OutboxAccessScope::Platform,
-                    ).map_err(|_| Box::new(keel_foundation::AppError::internal(
-                        "PostgreSQL notification job outbox could not be initialized",
-                    )) as Box<dyn std::error::Error>)?;
+                    )
+                    .map_err(|_| {
+                        Box::new(keel_foundation::AppError::internal(
+                            "PostgreSQL notification job outbox could not be initialized",
+                        )) as Box<dyn std::error::Error>
+                    })?;
                     (
-                        Some((adapters::job_intent::JobIntentPublisher::new(Arc::new(outbox)), registry())),
+                        Some((
+                            adapters::job_intent::JobIntentPublisher::new(Arc::new(outbox)),
+                            registry(),
+                        )),
                         Some(store as Arc<dyn keel_jobs::JobStoreAdmin>),
-                        Some(Arc::new(adapters::database::postgres::PgBatchLedger::new(pool.clone()))
+                        Some(Arc::new(adapters::database::postgres::PgBatchLedger::new(
+                            pool.clone(),
+                        ))
                             as Arc<dyn keel_jobs::BatchLedger>),
                     )
                 }
                 adapters::database::mysql::DbPool::MySql(pool) => {
-                    let store = Arc::new(adapters::database::mysql::MySqlJobStore::new(pool.clone()));
+                    let store =
+                        Arc::new(adapters::database::mysql::MySqlJobStore::new(pool.clone()));
                     let outbox = adapters::database::mysql::MySqlOutboxStorage::new(
                         pool.clone(),
                         adapters::database::OutboxAccessScope::Platform,
-                    ).map_err(|_| Box::new(keel_foundation::AppError::internal(
-                        "MySQL notification job outbox could not be initialized",
-                    )) as Box<dyn std::error::Error>)?;
+                    )
+                    .map_err(|_| {
+                        Box::new(keel_foundation::AppError::internal(
+                            "MySQL notification job outbox could not be initialized",
+                        )) as Box<dyn std::error::Error>
+                    })?;
                     (
-                        Some((adapters::job_intent::JobIntentPublisher::new(Arc::new(outbox)), registry())),
+                        Some((
+                            adapters::job_intent::JobIntentPublisher::new(Arc::new(outbox)),
+                            registry(),
+                        )),
                         Some(store as Arc<dyn keel_jobs::JobStoreAdmin>),
-                        Some(Arc::new(adapters::database::mysql::MySqlBatchLedger::new(pool.clone()))
+                        Some(Arc::new(adapters::database::mysql::MySqlBatchLedger::new(
+                            pool.clone(),
+                        ))
                             as Arc<dyn keel_jobs::BatchLedger>),
                     )
                 }
@@ -731,16 +743,26 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // KEEL_RATE_LIMIT_REDIS_URL (or the shared REDIS_URL fallback). Staging
     // and production refuse to boot without it; they never silently downgrade
     // to process-local throttling.
-    let rate_limit_url = std::env::var("KEEL_RATE_LIMIT_REDIS_URL").ok().or_else(|| redis_url.clone());
+    let rate_limit_url = std::env::var("KEEL_RATE_LIMIT_REDIS_URL")
+        .ok()
+        .or_else(|| redis_url.clone());
     let rate_limit_store: Arc<dyn keel_http::RateLimitStore> = match rate_limit_url {
         Some(url) => Arc::new(
-            adapters::RedisRateLimitStore::new(&url).await
-                .map_err(|error| format!("shared rate-limit backend could not be initialized: {}", error.public_message))?,
+            adapters::RedisRateLimitStore::new(&url)
+                .await
+                .map_err(|error| {
+                    format!(
+                        "shared rate-limit backend could not be initialized: {}",
+                        error.public_message
+                    )
+                })?,
         ),
         None if cfg.app().env.is_prod() || matches!(cfg.app().env, Environment::Staging) => {
             return Err("Staging/Prod requires KEEL_RATE_LIMIT_REDIS_URL or REDIS_URL; refusing process-local authentication throttling".into());
         }
-        None => Arc::new(keel_http::InMemoryRateLimitStore::new(keel_http::RateLimitConfig::default())),
+        None => Arc::new(keel_http::InMemoryRateLimitStore::new(
+            keel_http::RateLimitConfig::default(),
+        )),
     };
     // One exact Arc is injected into admission, named route middleware and
     // credential handlers in every environment. Only the backend differs:
@@ -800,21 +822,28 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     )
     .await?;
     let context_replay_pruner = context_security.start_replay_pruner();
-    let mysql_tenant_secret_provider = if matches!(cfg.database_driver(), keel_config::DatabaseDriver::MySql) {
-        Some(host_secrets.clone())
-    } else {
-        None
-    };
-    let mysql_tenant_pool_max_connections = if matches!(cfg.database_driver(), keel_config::DatabaseDriver::MySql) {
-        mysql_tenant_pool_max_connections()?
-    } else {
-        4
-    };
+    let mysql_tenant_secret_provider =
+        if matches!(cfg.database_driver(), keel_config::DatabaseDriver::MySql) {
+            Some(host_secrets.clone())
+        } else {
+            None
+        };
+    let mysql_tenant_pool_max_connections =
+        if matches!(cfg.database_driver(), keel_config::DatabaseDriver::MySql) {
+            mysql_tenant_pool_max_connections()?
+        } else {
+            4
+        };
     host.add_adapter(Box::new(KernelProvider {
         pool: pool.clone(),
         mysql_tenant_pools: adapters::database::mysql::MySqlTenantPoolRegistry::new(),
-        mysql_control_database_url: cfg.database().map(|database| database.url.clone()).unwrap_or_default(),
-        mysql_migration_root: adapters::database::mysql::tenant_migrations::workspace_shipment_root(&root),
+        mysql_control_database_url: cfg
+            .database()
+            .map(|database| database.url.clone())
+            .unwrap_or_default(),
+        mysql_migration_root: adapters::database::mysql::tenant_migrations::workspace_shipment_root(
+            &root,
+        ),
         mysql_secret_provider: mysql_tenant_secret_provider,
         mysql_tenant_pool_max_connections,
         context_verifier: context_security.verifier.clone(),
@@ -1184,7 +1213,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                 // The shared control-plane pool has no approved global
                 // projection. Tenant read models require a request-bound
                 // MySqlTenantPoolHandle; this adapter intentionally refuses.
-                Some(Arc::new(adapters::database::mysql::MySqlControlPlaneReadModelStore::new(p.clone())))
+                Some(Arc::new(
+                    adapters::database::mysql::MySqlControlPlaneReadModelStore::new(p.clone()),
+                ))
             }
             None => None,
         },
@@ -1717,7 +1748,9 @@ async fn serve_connection(
     let service = app.map_request(move |req: axum::http::Request<hyper::body::Incoming>| {
         let mut request = req.map(axum::body::Body::new);
         if let Some(peer) = peer {
-            request.extensions_mut().insert(axum::extract::ConnectInfo(peer));
+            request
+                .extensions_mut()
+                .insert(axum::extract::ConnectInfo(peer));
         }
         request
     });
@@ -1853,7 +1886,9 @@ enum ConfigPoll {
 /// other read and every write stays on the primary. A missing replica, or one
 /// that cannot be reached, is **not fatal**: the store simply has no read pool
 /// and every read stays on the primary.
-async fn read_replica_pool(cfg: &keel_config::FrozenConfig) -> Option<adapters::database::mysql::DbPool> {
+async fn read_replica_pool(
+    cfg: &keel_config::FrozenConfig,
+) -> Option<adapters::database::mysql::DbPool> {
     let url = cfg
         .read_replica_url()
         .map(str::trim)
@@ -2200,8 +2235,7 @@ fn cookie_cipher(
         return Ok(None);
     }
     let material = keel_http::derive_cookie_key(app_key);
-    let sealer =
-        keel_tokens::AesGcmSealer::from_secret(&keel_foundation::Secret::new(material))?;
+    let sealer = keel_tokens::AesGcmSealer::from_secret(&keel_foundation::Secret::new(material))?;
     Ok(Some(Arc::new(keel_http::CookieCipher::new(
         Arc::new(sealer),
         "cookies.v1",
@@ -2214,9 +2248,7 @@ fn cookie_cipher(
 /// same conversion pattern as `ViewsSection` → `ViewsConfig`. The api plane
 /// never consults the result; `graph_router` attaches it to web-plane
 /// routes only.
-pub fn security_headers_from(
-    section: &keel_config::SecuritySection,
-) -> keel_http::SecurityHeaders {
+pub fn security_headers_from(section: &keel_config::SecuritySection) -> keel_http::SecurityHeaders {
     keel_http::SecurityHeaders {
         enabled: section.headers.enabled,
         hsts_max_age_secs: section.headers.hsts_max_age_secs,
@@ -2498,8 +2530,9 @@ fn build_app_state_inner(
         "../../../examples/app-orders/module.toml"
     ))
     .expect("orders manifest parses");
-    let graph = keel_registry::PlatformGraph::compile(vec![manifest, oauth_manifest, orders_manifest])
-        .expect("graph compiles");
+    let graph =
+        keel_registry::PlatformGraph::compile(vec![manifest, oauth_manifest, orders_manifest])
+            .expect("graph compiles");
     let granted_capabilities: Vec<String> = graph
         .modules
         .iter()
@@ -2596,9 +2629,9 @@ fn build_app_state_inner(
     route_bindings.register(Arc::new(
         keel_appointments_contract::AppointmentBindingResolver::new(appt_store.clone()),
     ));
-    route_bindings.register(Arc::new(
-        keel_orders_contract::OrderBindingResolver::new(Arc::new(keel_orders_contract::OrderStore::new(appt_backend.clone()))),
-    ));
+    route_bindings.register(Arc::new(keel_orders_contract::OrderBindingResolver::new(
+        Arc::new(keel_orders_contract::OrderStore::new(appt_backend.clone())),
+    )));
 
     // Wave 4 Phase 4: model.probes — the harness registers the appointments
     // row probe directly (production wires it through the module provider +
@@ -2715,9 +2748,7 @@ fn build_app_state_inner(
         // registry starts empty — `/readyz` stays ready and `/meta/boot`
         // reports an empty map; tests seed states directly when they need
         // one (e.g. the module-admin integration tests).
-        modules: Arc::new(std::sync::RwLock::new(
-            keel_lifecycle::ModuleRegistry::new(),
-        )),
+        modules: Arc::new(std::sync::RwLock::new(keel_lifecycle::ModuleRegistry::new())),
         env: Environment::Test,
         flags: Arc::new(std::sync::RwLock::new(Vec::new())),
         tokens,
@@ -2774,7 +2805,9 @@ fn build_app_state_inner(
         middleware_catalog: keel_http::MiddlewareCatalog::builtin(),
         route_bindings,
         probes,
-        throttle_store: Arc::new(keel_http::InMemoryRateLimitStore::new(keel_http::RateLimitConfig::default())) ,
+        throttle_store: Arc::new(keel_http::InMemoryRateLimitStore::new(
+            keel_http::RateLimitConfig::default(),
+        )),
         route_plans: Arc::new(std::sync::RwLock::new(None)),
         metrics: Arc::new(keel_metrics::MetricsRegistry::new(4096)),
         booted_at: std::time::Instant::now(),
@@ -3007,12 +3040,11 @@ mod wave6_mail_tests {
             "<p>Booked for {{ patient }} ({{ slots }} slot(s))</p>",
         )
         .expect("fixture template");
-        let engine =
-            std::sync::Arc::new(keel_views::ViewsEngine::new(keel_views::ViewsConfig {
-                paths: vec![root.clone()],
-                cache_dir: None,
-                env: "test".into(),
-            }));
+        let engine = std::sync::Arc::new(keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+            paths: vec![root.clone()],
+            cache_dir: None,
+            env: "test".into(),
+        }));
         crate::install_view_registry(&engine);
         let mut hub = NotifyHub::empty()
             .with_view_renderer(std::sync::Arc::new(crate::host::ViewsNotificationRenderer(
@@ -3243,9 +3275,7 @@ mod wave6_mail_tests {
         // Enqueue side: the port publishes a durable local outbox intent.
         // The worker handoff materializes that intent into the job store.
         let jobs = std::sync::Arc::new(keel_jobs::InMemoryJobStore::new());
-        let outbox = std::sync::Arc::new(
-            platform_services::events::InMemoryOutboxStore::new(),
-        );
+        let outbox = std::sync::Arc::new(platform_services::events::InMemoryOutboxStore::new());
         let publisher = adapters::job_intent::JobIntentPublisher::new(outbox.clone());
         let mut registry = keel_jobs::JobRegistry::new();
         registry
@@ -3332,7 +3362,11 @@ mod wave6_mail_tests {
         let intent = intents.pop().expect("one job intent was published");
         let lease_token = intent.lease_token.expect("handoff claim is fenced");
         let job: DurableJob = serde_json::from_value(
-            intent.payload.get("job").cloned().expect("job envelope exists"),
+            intent
+                .payload
+                .get("job")
+                .cloned()
+                .expect("job envelope exists"),
         )
         .expect("job intent contains a durable job");
         jobs.enqueue(job).expect("job materializes once");
@@ -3929,13 +3963,12 @@ fn host_secret_provider(
 
     let composite = match env {
         Environment::Dev | Environment::Test => {
-            let mut providers = CompositeProvider::new()
-                .register("env", Arc::new(EnvProvider::new(true)));
+            let mut providers =
+                CompositeProvider::new().register("env", Arc::new(EnvProvider::new(true)));
             if let Some(root) = std::env::var_os("KEEL_SECRETS_DIR") {
                 let requested = std::path::PathBuf::from(root);
-                let canonical = std::fs::canonicalize(&requested).map_err(|error| {
-                    format!("KEEL_SECRETS_DIR cannot be resolved: {error}")
-                })?;
+                let canonical = std::fs::canonicalize(&requested)
+                    .map_err(|error| format!("KEEL_SECRETS_DIR cannot be resolved: {error}"))?;
                 if !canonical.is_dir() {
                     return Err("KEEL_SECRETS_DIR must resolve to a directory".into());
                 }
@@ -3961,8 +3994,8 @@ fn host_secret_provider(
 /// pool. It is bounded independently and cannot be expanded beyond 16
 /// connections by environment configuration.
 fn mysql_tenant_pool_max_connections() -> Result<u32, Box<dyn std::error::Error>> {
-    let configured = std::env::var("KEEL_MYSQL_TENANT_POOL_MAX_CONNECTIONS")
-        .unwrap_or_else(|_| "4".to_string());
+    let configured =
+        std::env::var("KEEL_MYSQL_TENANT_POOL_MAX_CONNECTIONS").unwrap_or_else(|_| "4".to_string());
     let parsed: u32 = configured
         .parse()
         .map_err(|_| "KEEL_MYSQL_TENANT_POOL_MAX_CONNECTIONS must be an integer")?;
@@ -4063,38 +4096,47 @@ fn notification_def_for(
                 locale,
             }))
         }
-        keel_appointments_contract::EVENT_CANCELLED => Ok(Box::new(
-            keel_appointments_contract::AppointmentCancelled {
+        keel_appointments_contract::EVENT_CANCELLED => {
+            Ok(Box::new(keel_appointments_contract::AppointmentCancelled {
                 patient: field("patient"),
                 slot: field("slot"),
                 locale,
-            },
-        )),
-        keel_orders_contract::EVENT_ORDER_PLACED => Ok(Box::new(
-            keel_orders_contract::OrderPlacedNotification {
+            }))
+        }
+        keel_orders_contract::EVENT_ORDER_PLACED => {
+            Ok(Box::new(keel_orders_contract::OrderPlacedNotification {
                 order_id: field("order_id"),
-                total_amount: payload.get("total_amount").and_then(|v| v.as_i64()).unwrap_or(0),
+                total_amount: payload
+                    .get("total_amount")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0),
                 currency: field("currency"),
                 locale,
-            },
-        )),
-        keel_orders_contract::EVENT_ORDER_PAID => Ok(Box::new(
-            keel_orders_contract::OrderPaidNotification {
+            }))
+        }
+        keel_orders_contract::EVENT_ORDER_PAID => {
+            Ok(Box::new(keel_orders_contract::OrderPaidNotification {
                 order_id: field("order_id"),
-                total_amount: payload.get("total_amount").and_then(|v| v.as_i64()).unwrap_or(0),
+                total_amount: payload
+                    .get("total_amount")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0),
                 currency: field("currency"),
                 locale,
-            },
-        )),
-        keel_orders_contract::EVENT_INVOICE_ISSUED => Ok(Box::new(
-            keel_orders_contract::InvoiceIssuedNotification {
+            }))
+        }
+        keel_orders_contract::EVENT_INVOICE_ISSUED => {
+            Ok(Box::new(keel_orders_contract::InvoiceIssuedNotification {
                 order_id: field("order_id"),
                 invoice_id: field("invoice_id"),
-                total_amount: payload.get("total_amount").and_then(|v| v.as_i64()).unwrap_or(0),
+                total_amount: payload
+                    .get("total_amount")
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0),
                 currency: field("currency"),
                 locale,
-            },
-        )),
+            }))
+        }
         other => Err(keel_foundation::AppError::not_implemented(format!(
             "no notification is registered under the name {other}"
         ))),
@@ -4147,9 +4189,23 @@ mod kf09_session_secret_tests {
 
     #[test]
     fn ephemeral_session_secret_is_limited_to_dev_test_or_disabled_sessions() {
-        assert!(session_secret_for(&Environment::Dev, true, None).unwrap().len() >= 32);
-        assert!(session_secret_for(&Environment::Test, true, None).unwrap().len() >= 32);
-        assert!(session_secret_for(&Environment::Prod, false, None).unwrap().len() >= 32);
+        assert!(
+            session_secret_for(&Environment::Dev, true, None)
+                .unwrap()
+                .len()
+                >= 32
+        );
+        assert!(
+            session_secret_for(&Environment::Test, true, None)
+                .unwrap()
+                .len()
+                >= 32
+        );
+        assert!(
+            session_secret_for(&Environment::Prod, false, None)
+                .unwrap()
+                .len()
+                >= 32
+        );
     }
 }
-

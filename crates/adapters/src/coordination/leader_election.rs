@@ -23,7 +23,9 @@ pub struct LeaderLease {
 }
 
 impl LeaderLease {
-    pub fn expires_at(&self) -> Instant { self.expires_at }
+    pub fn expires_at(&self) -> Instant {
+        self.expires_at
+    }
 }
 
 impl std::fmt::Debug for LeaderLease {
@@ -98,7 +100,9 @@ pub struct InMemoryLeaderElection {
 }
 
 impl InMemoryLeaderElection {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 }
 
 impl LeaderElection for InMemoryLeaderElection {
@@ -112,15 +116,22 @@ impl LeaderElection for InMemoryLeaderElection {
             return Err("leader lease duration must be positive".to_string());
         }
         let now = Instant::now();
-        let expires_at = now.checked_add(lease_duration)
+        let expires_at = now
+            .checked_add(lease_duration)
             .ok_or_else(|| "leader lease duration exceeds monotonic clock range".to_string())?;
         let mut state = self.state.lock().await;
-        if state.current.as_ref().is_some_and(|current| current.expires_at > now) {
+        if state
+            .current
+            .as_ref()
+            .is_some_and(|current| current.expires_at > now)
+        {
             // A candidate cannot renew itself by campaigning again; renewal
             // must present the exact current lease handle.
             return Ok(None);
         }
-        let epoch = state.last_epoch.checked_add(1)
+        let epoch = state
+            .last_epoch
+            .checked_add(1)
             .ok_or_else(|| "leader fencing epoch exhausted".to_string())?;
         let token = uuid::Uuid::new_v4().to_string();
         state.last_epoch = epoch;
@@ -143,7 +154,8 @@ impl LeaderElection for InMemoryLeaderElection {
             return Err("leader lease duration must be positive".to_string());
         }
         let now = Instant::now();
-        let expires_at = now.checked_add(lease_duration)
+        let expires_at = now
+            .checked_add(lease_duration)
             .ok_or_else(|| "leader lease duration exceeds monotonic clock range".to_string())?;
         let mut state = self.state.lock().await;
         match state.current.as_mut() {
@@ -169,21 +181,25 @@ impl LeaderElection for InMemoryLeaderElection {
                 && current.fencing_epoch == lease.fencing_epoch
                 && current.lease_token == lease.lease_token
         });
-        if matches { state.current = None; }
+        if matches {
+            state.current = None;
+        }
         Ok(matches)
     }
 
     async fn current_leader(&self) -> Result<Option<LeaderObservation>, String> {
         let now = Instant::now();
         let state = self.state.lock().await;
-        Ok(state.current.as_ref().filter(|current| current.expires_at > now).map(|current| {
-            LeaderObservation {
+        Ok(state
+            .current
+            .as_ref()
+            .filter(|current| current.expires_at > now)
+            .map(|current| LeaderObservation {
                 candidate_id: current.candidate_id.clone(),
                 fencing_epoch: current.fencing_epoch,
                 observed_at: now,
                 expires_at: current.expires_at,
-            }
-        }))
+            }))
     }
 }
 
@@ -194,35 +210,67 @@ mod tests {
     #[tokio::test]
     async fn stale_resign_and_renew_cannot_mutate_successor() {
         let election = InMemoryLeaderElection::new();
-        let first = election.campaign("node-a", Duration::from_millis(25)).await.unwrap().unwrap();
-        assert!(election.campaign("node-a", Duration::from_secs(1)).await.unwrap().is_none());
+        let first = election
+            .campaign("node-a", Duration::from_millis(25))
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(election
+            .campaign("node-a", Duration::from_secs(1))
+            .await
+            .unwrap()
+            .is_none());
         tokio::time::sleep(Duration::from_millis(45)).await;
-        let second = election.campaign("node-b", Duration::from_secs(2)).await.unwrap().unwrap();
+        let second = election
+            .campaign("node-b", Duration::from_secs(2))
+            .await
+            .unwrap()
+            .unwrap();
         assert!(second.fencing_epoch > first.fencing_epoch);
         assert!(!election.resign(&first).await.unwrap());
-        assert!(!election.renew(&first, Duration::from_secs(2)).await.unwrap());
+        assert!(!election
+            .renew(&first, Duration::from_secs(2))
+            .await
+            .unwrap());
         assert!(election.resign(&second).await.unwrap());
     }
 
     #[tokio::test]
     async fn observations_expire_and_renew_requires_exact_handle() {
         let election = InMemoryLeaderElection::new();
-        let lease = election.campaign("node", Duration::from_secs(1)).await.unwrap().unwrap();
+        let lease = election
+            .campaign("node", Duration::from_secs(1))
+            .await
+            .unwrap()
+            .unwrap();
         assert!(election.current_leader().await.unwrap().is_some());
-        let forged = LeaderLease { candidate_id: lease.candidate_id.clone(), fencing_epoch: lease.fencing_epoch, lease_token: "wrong".into(), expires_at: lease.expires_at };
-        assert!(!election.renew(&forged, Duration::from_secs(1)).await.unwrap());
-        assert!(election.renew(&lease, Duration::from_secs(2)).await.unwrap());
+        let forged = LeaderLease {
+            candidate_id: lease.candidate_id.clone(),
+            fencing_epoch: lease.fencing_epoch,
+            lease_token: "wrong".into(),
+            expires_at: lease.expires_at,
+        };
+        assert!(!election
+            .renew(&forged, Duration::from_secs(1))
+            .await
+            .unwrap());
+        assert!(election
+            .renew(&lease, Duration::from_secs(2))
+            .await
+            .unwrap());
         assert!(election.current_leader().await.unwrap().is_some());
     }
 
     #[tokio::test]
     async fn invalid_campaign_inputs_fail_closed() {
         let election = InMemoryLeaderElection::new();
-        assert!(election.campaign(" ", Duration::from_secs(1)).await.is_err());
+        assert!(election
+            .campaign(" ", Duration::from_secs(1))
+            .await
+            .is_err());
         assert!(election.campaign("node", Duration::ZERO).await.is_err());
     }
 }
-
 
 /// Production composition point for distributed leadership. It combines the
 /// Redis/other shared admission lock with the durable authority; the returned
@@ -249,7 +297,11 @@ where
         if cluster_id.trim().is_empty() || cluster_id.len() > 256 {
             return Err("invalid leader-election cluster identity".to_string());
         }
-        Ok(Self { locks, scope, cluster_id })
+        Ok(Self {
+            locks,
+            scope,
+            cluster_id,
+        })
     }
 
     pub async fn campaign(
@@ -257,25 +309,21 @@ where
         candidate_id: &str,
         lease_duration: Duration,
     ) -> Result<Option<super::fencing::FencedLockLease>, String> {
-        self.locks.acquire(
-            self.scope.clone(),
-            &format!("leader:{}", self.cluster_id),
-            candidate_id,
-            lease_duration,
-        ).await
+        self.locks
+            .acquire(
+                self.scope.clone(),
+                &format!("leader:{}", self.cluster_id),
+                candidate_id,
+                lease_duration,
+            )
+            .await
     }
 
-    pub async fn renew(
-        &self,
-        lease: &super::fencing::FencedLockLease,
-    ) -> Result<bool, String> {
+    pub async fn renew(&self, lease: &super::fencing::FencedLockLease) -> Result<bool, String> {
         self.locks.renew(lease).await
     }
 
-    pub async fn resign(
-        &self,
-        lease: &super::fencing::FencedLockLease,
-    ) -> Result<bool, String> {
+    pub async fn resign(&self, lease: &super::fencing::FencedLockLease) -> Result<bool, String> {
         self.locks.release(lease).await
     }
 }

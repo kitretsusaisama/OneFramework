@@ -133,7 +133,6 @@ pub trait SecretProvider: Send + Sync {
     fn describe(&self, r: &SecretRef) -> SecretMetadata;
 }
 
-
 /// Opaque, short-lived lease identifier returned for dynamically generated
 /// credentials. It is deliberately not serializable into application config.
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -143,7 +142,9 @@ impl SecretLeaseId {
     pub fn new(value: impl Into<String>) -> Result<Self, SecretError> {
         let value = value.into();
         if value.is_empty() || value.len() > 512 || value.chars().any(char::is_control) {
-            return Err(SecretError::InvalidRef("invalid secret lease identifier".into()));
+            return Err(SecretError::InvalidRef(
+                "invalid secret lease identifier".into(),
+            ));
         }
         Ok(Self(value))
     }
@@ -177,12 +178,16 @@ impl SecretLeaseRequest {
             || self.secret_ref.provider.0.len() > 128
             || self.secret_ref.provider.0.chars().any(char::is_control)
         {
-            return Err(SecretError::InvalidRef("secret reference is invalid".into()));
+            return Err(SecretError::InvalidRef(
+                "secret reference is invalid".into(),
+            ));
         }
         if self.requested_ttl < Duration::from_secs(1)
             || self.requested_ttl > Duration::from_secs(24 * 60 * 60)
         {
-            return Err(SecretError::InvalidRef("requested secret lease TTL must be 1 second to 24 hours".into()));
+            return Err(SecretError::InvalidRef(
+                "requested secret lease TTL must be 1 second to 24 hours".into(),
+            ));
         }
         Ok(())
     }
@@ -240,10 +245,8 @@ pub trait DynamicSecretProvider: Send + Sync {
         requested_ttl: Duration,
     ) -> BoxFuture<'a, Result<LeasedSecret, SecretError>>;
 
-    fn revoke<'a>(
-        &'a self,
-        lease: &'a SecretLeaseHandle,
-    ) -> BoxFuture<'a, Result<(), SecretError>>;
+    fn revoke<'a>(&'a self, lease: &'a SecretLeaseHandle)
+        -> BoxFuture<'a, Result<(), SecretError>>;
 }
 
 #[cfg(test)]

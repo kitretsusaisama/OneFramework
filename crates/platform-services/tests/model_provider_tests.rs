@@ -137,7 +137,9 @@ async fn test_unregistered_model_and_provider_denials() {
         idempotency_key: None,
     };
     let err2 = registry.dispatch(invocation2, None).await.unwrap_err();
-    assert!(matches!(err2, ModelError::ProviderUnavailable { provider, .. } if provider == "unregistered-google"));
+    assert!(
+        matches!(err2, ModelError::ProviderUnavailable { provider, .. } if provider == "unregistered-google")
+    );
 }
 
 #[tokio::test]
@@ -173,9 +175,16 @@ async fn test_residency_violation_rejection() {
     };
 
     // Caller is in US region, while model is restricted to EU
-    let err = registry.dispatch(invocation, Some("us-east-1")).await.unwrap_err();
+    let err = registry
+        .dispatch(invocation, Some("us-east-1"))
+        .await
+        .unwrap_err();
     match err {
-        ModelError::ResidencyViolation { model, allowed_region, target_region } => {
+        ModelError::ResidencyViolation {
+            model,
+            allowed_region,
+            target_region,
+        } => {
             assert_eq!(model, "llama-3-eu-isolated");
             assert_eq!(allowed_region, "us-east-1");
             assert_eq!(target_region, "eu-west-1");
@@ -217,5 +226,7 @@ async fn test_provider_timeout_treated_as_indeterminate_unknown_outcome() {
     };
 
     let err = registry.dispatch(invocation, None).await.unwrap_err();
-    assert!(matches!(err, ModelError::ProviderOutcomeUnknown { provider, invocation_id } if provider == "slow-provider" && invocation_id == "inv-timeout-1"));
+    assert!(
+        matches!(err, ModelError::ProviderOutcomeUnknown { provider, invocation_id } if provider == "slow-provider" && invocation_id == "inv-timeout-1")
+    );
 }

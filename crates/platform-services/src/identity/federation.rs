@@ -34,7 +34,10 @@ pub enum FederationError {
     IssuerMismatch { expected: String, actual: String },
 
     #[error("Audience mismatch: expected '{expected}', actual was {actual:?}")]
-    AudienceMismatch { expected: String, actual: Vec<String> },
+    AudienceMismatch {
+        expected: String,
+        actual: Vec<String>,
+    },
 
     #[error("Signing key with kid '{0}' not found in JWKS")]
     KeyNotFound(String),
@@ -104,7 +107,10 @@ impl JwksKeySet {
     pub fn add_key(&self, key: JwksKey) -> Result<(), FederationError> {
         if key.kid.is_empty()
             || key.kid.len() > 64
-            || !key.kid.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+            || !key
+                .kid
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
         {
             return Err(FederationError::InvalidSigningKey("invalid kid".into()));
         }
@@ -113,15 +119,22 @@ impl JwksKeySet {
                 "only OKP/EdDSA keys with 32-byte Ed25519 public material are supported".into(),
             ));
         }
-        if key.expires_at_unix.is_some_and(|value| value <= OffsetDateTime::now_utc().unix_timestamp()) {
-            return Err(FederationError::InvalidSigningKey("key is already expired".into()));
+        if key
+            .expires_at_unix
+            .is_some_and(|value| value <= OffsetDateTime::now_utc().unix_timestamp())
+        {
+            return Err(FederationError::InvalidSigningKey(
+                "key is already expired".into(),
+            ));
         }
         let mut lock = self
             .keys
             .write()
             .map_err(|e| FederationError::MappingFailed(e.to_string()))?;
         if !lock.contains_key(&key.kid) && lock.len() >= MAX_JWKS_KEYS {
-            return Err(FederationError::InvalidSigningKey("JWKS key limit reached".into()));
+            return Err(FederationError::InvalidSigningKey(
+                "JWKS key limit reached".into(),
+            ));
         }
         lock.insert(key.kid.clone(), key);
         Ok(())
@@ -146,7 +159,10 @@ impl JwksKeySet {
         let key = lock
             .get(kid)
             .ok_or_else(|| FederationError::KeyNotFound(kid.to_string()))?;
-        if key.expires_at_unix.is_some_and(|exp| OffsetDateTime::now_utc().unix_timestamp() >= exp) {
+        if key
+            .expires_at_unix
+            .is_some_and(|exp| OffsetDateTime::now_utc().unix_timestamp() >= exp)
+        {
             return Err(FederationError::KeyNotFound(format!("{kid} (expired)")));
         }
         Ok(key.clone())
@@ -155,16 +171,33 @@ impl JwksKeySet {
     /// Verifies a compact JWS with Ed25519. `kid` is mandatory; unsupported
     /// algorithms, critical extensions, detached payloads, padded/non-URL
     /// base64 and malformed claims are rejected.
-    pub fn verify_compact_jws(&self, token: &str) -> Result<VerifiedFederatedClaims, FederationError> {
+    pub fn verify_compact_jws(
+        &self,
+        token: &str,
+    ) -> Result<VerifiedFederatedClaims, FederationError> {
         if token.is_empty() || token.len() > MAX_FEDERATED_TOKEN_BYTES {
-            return Err(FederationError::InvalidToken("token size is outside limits".into()));
+            return Err(FederationError::InvalidToken(
+                "token size is outside limits".into(),
+            ));
         }
         let mut parts = token.split('.');
-        let header_segment = parts.next().ok_or_else(|| FederationError::InvalidToken("missing header".into()))?;
-        let payload_segment = parts.next().ok_or_else(|| FederationError::InvalidToken("missing payload".into()))?;
-        let signature_segment = parts.next().ok_or_else(|| FederationError::InvalidToken("missing signature".into()))?;
-        if parts.next().is_some() || header_segment.is_empty() || payload_segment.is_empty() || signature_segment.is_empty() {
-            return Err(FederationError::InvalidToken("expected three non-empty compact JWS segments".into()));
+        let header_segment = parts
+            .next()
+            .ok_or_else(|| FederationError::InvalidToken("missing header".into()))?;
+        let payload_segment = parts
+            .next()
+            .ok_or_else(|| FederationError::InvalidToken("missing payload".into()))?;
+        let signature_segment = parts
+            .next()
+            .ok_or_else(|| FederationError::InvalidToken("missing signature".into()))?;
+        if parts.next().is_some()
+            || header_segment.is_empty()
+            || payload_segment.is_empty()
+            || signature_segment.is_empty()
+        {
+            return Err(FederationError::InvalidToken(
+                "expected three non-empty compact JWS segments".into(),
+            ));
         }
 
         let header_bytes = decode_base64url(header_segment)?;
@@ -172,14 +205,23 @@ impl JwksKeySet {
             .map_err(|_| FederationError::InvalidToken("malformed JWS header".into()))?;
         if header.get("alg").and_then(serde_json::Value::as_str) != Some("EdDSA") {
             return Err(FederationError::AlgorithmNotAllowed(
-                header.get("alg").and_then(serde_json::Value::as_str).unwrap_or("missing").to_string(),
+                header
+                    .get("alg")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or("missing")
+                    .to_string(),
             ));
         }
-        if header.get("typ").and_then(serde_json::Value::as_str).is_some_and(|v| !v.eq_ignore_ascii_case("JWT"))
+        if header
+            .get("typ")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|v| !v.eq_ignore_ascii_case("JWT"))
             || header.get("crit").is_some()
             || header.get("b64").and_then(serde_json::Value::as_bool) == Some(false)
         {
-            return Err(FederationError::InvalidToken("unsupported JWS header extension".into()));
+            return Err(FederationError::InvalidToken(
+                "unsupported JWS header extension".into(),
+            ));
         }
         let kid = header
             .get("kid")
@@ -190,7 +232,9 @@ impl JwksKeySet {
 
         let signature = decode_base64url(signature_segment)?;
         if signature.len() != 64 {
-            return Err(FederationError::InvalidToken("Ed25519 signature must be 64 bytes".into()));
+            return Err(FederationError::InvalidToken(
+                "Ed25519 signature must be 64 bytes".into(),
+            ));
         }
         let signing_input = format!("{header_segment}.{payload_segment}");
         UnparsedPublicKey::new(&ED25519, &key.secret_or_public_key)
@@ -215,7 +259,10 @@ impl JwksKeySet {
             email: raw.email,
             groups: raw.groups,
         };
-        Ok(VerifiedFederatedClaims { claims, key_id: kid.to_string() })
+        Ok(VerifiedFederatedClaims {
+            claims,
+            key_id: kid.to_string(),
+        })
     }
 }
 
@@ -301,38 +348,66 @@ impl IdentityFederationProvider for StandardIdentityFederationValidator {
         rules: &[GroupMappingRule],
     ) -> Result<FederatedIdentity, FederationError> {
         if !(0..=MAX_CLOCK_SKEW_SECONDS).contains(&clock_skew_seconds) {
-            return Err(FederationError::InvalidClaims("clock skew is outside the allowed 0..=300 second range".into()));
+            return Err(FederationError::InvalidClaims(
+                "clock skew is outside the allowed 0..=300 second range".into(),
+            ));
         }
-        if expected_issuer.is_empty() || expected_issuer.len() > 512
+        if expected_issuer.is_empty()
+            || expected_issuer.len() > 512
             || expected_issuer.chars().any(char::is_control)
-            || expected_audience.is_empty() || expected_audience.len() > 256
+            || expected_audience.is_empty()
+            || expected_audience.len() > 256
             || expected_audience.chars().any(char::is_control)
             || rules.len() > MAX_GROUP_MAPPING_RULES
             || rules.iter().any(|rule| {
-                rule.external_group.is_empty() || rule.external_group.len() > 256
+                rule.external_group.is_empty()
+                    || rule.external_group.len() > 256
                     || rule.external_group.chars().any(char::is_control)
-                    || rule.internal_role.is_empty() || rule.internal_role.len() > 128
+                    || rule.internal_role.is_empty()
+                    || rule.internal_role.len() > 128
                     || rule.internal_role.chars().any(char::is_control)
             })
         {
-            return Err(FederationError::InvalidClaims("federation policy or group mapping rules exceed profile bounds".into()));
+            return Err(FederationError::InvalidClaims(
+                "federation policy or group mapping rules exceed profile bounds".into(),
+            ));
         }
         let mut seen_rules = std::collections::HashSet::new();
-        if rules.iter().any(|rule| !seen_rules.insert((&rule.external_group, &rule.internal_role))) {
-            return Err(FederationError::InvalidClaims("duplicate federation group mapping rule".into()));
+        if rules
+            .iter()
+            .any(|rule| !seen_rules.insert((&rule.external_group, &rule.internal_role)))
+        {
+            return Err(FederationError::InvalidClaims(
+                "duplicate federation group mapping rule".into(),
+            ));
         }
         let claims = verified.claims;
-        if claims.iss.is_empty() || claims.iss.len() > 512 || claims.iss.chars().any(char::is_control)
-            || claims.sub.is_empty() || claims.sub.len() > 256
+        if claims.iss.is_empty()
+            || claims.iss.len() > 512
+            || claims.iss.chars().any(char::is_control)
+            || claims.sub.is_empty()
+            || claims.sub.len() > 256
             || claims.sub.chars().any(char::is_control)
-            || claims.aud.is_empty() || claims.aud.len() > 16
-            || claims.aud.iter().any(|value| value.is_empty() || value.len() > 256 || value.chars().any(char::is_control))
-            || claims.jti.as_ref().is_some_and(|value| value.is_empty() || value.len() > 128 || value.chars().any(char::is_control))
-            || claims.email.as_ref().is_some_and(|value| value.len() > 320 || value.chars().any(char::is_control))
+            || claims.aud.is_empty()
+            || claims.aud.len() > 16
+            || claims.aud.iter().any(|value| {
+                value.is_empty() || value.len() > 256 || value.chars().any(char::is_control)
+            })
+            || claims.jti.as_ref().is_some_and(|value| {
+                value.is_empty() || value.len() > 128 || value.chars().any(char::is_control)
+            })
+            || claims
+                .email
+                .as_ref()
+                .is_some_and(|value| value.len() > 320 || value.chars().any(char::is_control))
             || claims.groups.len() > 256
-            || claims.groups.iter().any(|value| value.is_empty() || value.len() > 256 || value.chars().any(char::is_control))
+            || claims.groups.iter().any(|value| {
+                value.is_empty() || value.len() > 256 || value.chars().any(char::is_control)
+            })
         {
-            return Err(FederationError::InvalidClaims("one or more claims exceed profile bounds".into()));
+            return Err(FederationError::InvalidClaims(
+                "one or more claims exceed profile bounds".into(),
+            ));
         }
         if claims.iss != expected_issuer {
             return Err(FederationError::IssuerMismatch {
@@ -349,17 +424,26 @@ impl IdentityFederationProvider for StandardIdentityFederationValidator {
 
         let now = OffsetDateTime::now_utc().unix_timestamp();
         let skew = clock_skew_seconds;
-        if claims.exp <= now.saturating_sub(skew) || claims.exp <= claims.iat
+        if claims.exp <= now.saturating_sub(skew)
+            || claims.exp <= claims.iat
             || claims.exp.saturating_sub(claims.iat) > MAX_TOKEN_LIFETIME_SECONDS
         {
-            return Err(FederationError::TokenExpired { expired_at: claims.exp, current_time: now });
+            return Err(FederationError::TokenExpired {
+                expired_at: claims.exp,
+                current_time: now,
+            });
         }
         if claims.iat > now.saturating_add(skew) {
-            return Err(FederationError::InvalidClaims("issued-at is in the future".into()));
+            return Err(FederationError::InvalidClaims(
+                "issued-at is in the future".into(),
+            ));
         }
         if let Some(nbf) = claims.nbf {
             if nbf > now.saturating_add(skew) {
-                return Err(FederationError::TokenNotYetValid { valid_at: nbf, current_time: now });
+                return Err(FederationError::TokenNotYetValid {
+                    valid_at: nbf,
+                    current_time: now,
+                });
             }
         }
 
@@ -384,7 +468,9 @@ impl IdentityFederationProvider for StandardIdentityFederationValidator {
 
 fn decode_base64url(input: &str) -> Result<Vec<u8>, FederationError> {
     if input.is_empty() || input.contains('=') {
-        return Err(FederationError::InvalidToken("base64url padding is not accepted".into()));
+        return Err(FederationError::InvalidToken(
+            "base64url padding is not accepted".into(),
+        ));
     }
     let mut output = Vec::with_capacity(input.len() * 3 / 4);
     let mut accumulator = 0u32;
@@ -396,7 +482,11 @@ fn decode_base64url(input: &str) -> Result<Vec<u8>, FederationError> {
             b'0'..=b'9' => u32::from(byte - b'0' + 52),
             b'-' => 62,
             b'_' => 63,
-            _ => return Err(FederationError::InvalidToken("invalid base64url character".into())),
+            _ => {
+                return Err(FederationError::InvalidToken(
+                    "invalid base64url character".into(),
+                ))
+            }
         };
         accumulator = (accumulator << 6) | value;
         bits += 6;
@@ -406,14 +496,17 @@ fn decode_base64url(input: &str) -> Result<Vec<u8>, FederationError> {
         }
     }
     if bits == 6 {
-        return Err(FederationError::InvalidToken("invalid base64url segment length".into()));
+        return Err(FederationError::InvalidToken(
+            "invalid base64url segment length".into(),
+        ));
     }
     if bits > 0 && (accumulator & ((1u32 << bits) - 1)) != 0 {
-        return Err(FederationError::InvalidToken("non-canonical base64url trailing bits".into()));
+        return Err(FederationError::InvalidToken(
+            "non-canonical base64url trailing bits".into(),
+        ));
     }
     Ok(output)
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -422,7 +515,8 @@ mod tests {
     use ring::signature::{Ed25519KeyPair, KeyPair};
 
     fn b64url(bytes: &[u8]) -> String {
-        const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        const ALPHABET: &[u8; 64] =
+            b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
         let mut out = String::new();
         let mut index = 0;
         while index + 3 <= bytes.len() {
@@ -472,7 +566,8 @@ mod tests {
             alg: "EdDSA".into(),
             secret_or_public_key: pair.public_key().as_ref().to_vec(),
             expires_at_unix: None,
-        }).unwrap();
+        })
+        .unwrap();
         (set, pair)
     }
 
@@ -496,16 +591,18 @@ mod tests {
         let now = OffsetDateTime::now_utc().unix_timestamp();
         let token = signed_token(&pair, &claims(now));
         let verified = keys.verify_compact_jws(&token).unwrap();
-        let identity = StandardIdentityFederationValidator.verify_and_map_claims(
-            verified,
-            "https://idp.example.test",
-            "kelson-api",
-            30,
-            &[GroupMappingRule {
-                external_group: "engineering".into(),
-                internal_role: "developer".into(),
-            }],
-        ).unwrap();
+        let identity = StandardIdentityFederationValidator
+            .verify_and_map_claims(
+                verified,
+                "https://idp.example.test",
+                "kelson-api",
+                30,
+                &[GroupMappingRule {
+                    external_group: "engineering".into(),
+                    internal_role: "developer".into(),
+                }],
+            )
+            .unwrap();
         assert_eq!(identity.subject, "user-123");
         assert_eq!(identity.mapped_roles, vec!["developer"]);
     }
@@ -518,11 +615,20 @@ mod tests {
         let mut parts = token.split('.').map(str::to_string).collect::<Vec<_>>();
         parts[1] = b64url(br#"{"iss":"https://idp.example.test","sub":"attacker","aud":"kelson-api","iat":1,"exp":4102444800}"#);
         let tampered = parts.join(".");
-        assert!(matches!(keys.verify_compact_jws(&tampered), Err(FederationError::SignatureInvalid)));
+        assert!(matches!(
+            keys.verify_compact_jws(&tampered),
+            Err(FederationError::SignatureInvalid)
+        ));
 
         let header = b64url(br#"{"alg":"none","kid":"idp-key-1"}"#);
-        let unsigned = format!("{header}.{}.AA", b64url(&serde_json::to_vec(&claims(now)).unwrap()));
-        assert!(matches!(keys.verify_compact_jws(&unsigned), Err(FederationError::AlgorithmNotAllowed(_))));
+        let unsigned = format!(
+            "{header}.{}.AA",
+            b64url(&serde_json::to_vec(&claims(now)).unwrap())
+        );
+        assert!(matches!(
+            keys.verify_compact_jws(&unsigned),
+            Err(FederationError::AlgorithmNotAllowed(_))
+        ));
     }
 
     #[test]
@@ -532,10 +638,16 @@ mod tests {
         let mut expired = claims(now);
         expired["iat"] = serde_json::json!(now - 7_200);
         expired["exp"] = serde_json::json!(now - 3_600);
-        let verified = keys.verify_compact_jws(&signed_token(&pair, &expired)).unwrap();
+        let verified = keys
+            .verify_compact_jws(&signed_token(&pair, &expired))
+            .unwrap();
         assert!(matches!(
             StandardIdentityFederationValidator.verify_and_map_claims(
-                verified, "https://idp.example.test", "kelson-api", 30, &[]
+                verified,
+                "https://idp.example.test",
+                "kelson-api",
+                30,
+                &[]
             ),
             Err(FederationError::TokenExpired { .. })
         ));
@@ -544,19 +656,37 @@ mod tests {
             "iss":"https://idp.example.test", "sub":"user", "aud":"other-api",
             "iat":now-10, "exp":now+600
         });
-        let verified = keys.verify_compact_jws(&signed_token(&pair, &wrong_aud)).unwrap();
+        let verified = keys
+            .verify_compact_jws(&signed_token(&pair, &wrong_aud))
+            .unwrap();
         assert!(matches!(
             StandardIdentityFederationValidator.verify_and_map_claims(
-                verified, "https://idp.example.test", "kelson-api", 30, &[]
+                verified,
+                "https://idp.example.test",
+                "kelson-api",
+                30,
+                &[]
             ),
             Err(FederationError::AudienceMismatch { .. })
         ));
 
-        let verified = keys.verify_compact_jws(&signed_token(&pair, &claims(now))).unwrap();
-        let excessive = vec![GroupMappingRule { external_group: "g".into(), internal_role: "r".into() }; MAX_GROUP_MAPPING_RULES + 1];
+        let verified = keys
+            .verify_compact_jws(&signed_token(&pair, &claims(now)))
+            .unwrap();
+        let excessive = vec![
+            GroupMappingRule {
+                external_group: "g".into(),
+                internal_role: "r".into()
+            };
+            MAX_GROUP_MAPPING_RULES + 1
+        ];
         assert!(matches!(
             StandardIdentityFederationValidator.verify_and_map_claims(
-                verified, "https://idp.example.test", "kelson-api", 30, &excessive
+                verified,
+                "https://idp.example.test",
+                "kelson-api",
+                30,
+                &excessive
             ),
             Err(FederationError::InvalidClaims(_))
         ));

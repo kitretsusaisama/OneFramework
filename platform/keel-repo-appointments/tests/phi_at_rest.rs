@@ -6,7 +6,9 @@
 //! them is how an "encryption" feature ships as a plaintext column: a name that
 //! READS back is no evidence that it STAYS sealed.
 
-use keel_appointments_contract::{appointment_model, Appointment, AppointmentStatus, AppointmentStore};
+use keel_appointments_contract::{
+    appointment_model, Appointment, AppointmentStatus, AppointmentStore,
+};
 use keel_foundation::TenantId;
 use keel_models::{ListOpts, ModelStore, Record, UnauditedReads};
 use std::sync::Arc;
@@ -33,7 +35,12 @@ fn booked(patient: &str) -> Appointment {
 /// The raw backend, bypassing the store's runtime: what actually rests.
 fn raw_row(backend: &Arc<dyn ModelStore>, tenant: TenantId) -> Record {
     let page = backend
-        .list(&appointment_model(), Some(tenant), &[], &ListOpts::default())
+        .list(
+            &appointment_model(),
+            Some(tenant),
+            &[],
+            &ListOpts::default(),
+        )
         .expect("raw read");
     page.items.into_iter().next().expect("one row")
 }

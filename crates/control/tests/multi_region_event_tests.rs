@@ -72,8 +72,5 @@ fn test_leader_failover_updates_routing() {
     let decision_us = router
         .evaluate_routing(&us_east, &ConsistencyTier::Linearizable, true)
         .unwrap();
-    assert_eq!(
-        decision_us,
-        RoutingDecision::RedirectToLeader(eu_central)
-    );
+    assert_eq!(decision_us, RoutingDecision::RedirectToLeader(eu_central));
 }

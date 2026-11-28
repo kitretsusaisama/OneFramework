@@ -42,7 +42,12 @@ impl GraphStoreDataAdapter {
         lock.insert(id.into(), record);
     }
 
-    pub fn insert_edge(&self, source: impl Into<String>, relation: impl Into<String>, target: impl Into<String>) {
+    pub fn insert_edge(
+        &self,
+        source: impl Into<String>,
+        relation: impl Into<String>,
+        target: impl Into<String>,
+    ) {
         let mut lock = self.edges.write().expect("lock acquired");
         lock.push((source.into(), relation.into(), target.into()));
     }
@@ -73,7 +78,10 @@ impl DataAdapter for GraphStoreDataAdapter {
     }
 
     fn execute_query(&self, spec: &DataQuerySpec) -> Result<DataQueryResult, DataError> {
-        let nodes = self.nodes.read().map_err(|e| DataError::AdapterError(e.to_string()))?;
+        let nodes = self
+            .nodes
+            .read()
+            .map_err(|e| DataError::AdapterError(e.to_string()))?;
         let limit = spec.limit.unwrap_or(nodes.len());
         let records: Vec<DataRecord> = nodes.values().take(limit).cloned().collect();
 

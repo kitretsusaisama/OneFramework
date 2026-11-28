@@ -80,7 +80,10 @@ impl DataAdapter for VectorStoreDataAdapter {
     }
 
     fn execute_query(&self, spec: &DataQuerySpec) -> Result<DataQueryResult, DataError> {
-        let lock = self.vectors.read().map_err(|e| DataError::AdapterError(e.to_string()))?;
+        let lock = self
+            .vectors
+            .read()
+            .map_err(|e| DataError::AdapterError(e.to_string()))?;
         let limit = spec.limit.unwrap_or(10);
         let records: Vec<DataRecord> = lock.iter().take(limit).map(|(_, r)| r.clone()).collect();
 

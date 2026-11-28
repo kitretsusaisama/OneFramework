@@ -27,13 +27,12 @@ impl Deadline {
 
     /// Fallible constructor for durations originating from configuration or
     /// untrusted inputs. Overflow is an error rather than a process panic.
-    pub fn try_from_timeout(
-        now: MonotonicInstant,
-        timeout: Duration,
-    ) -> Result<Self, AppError> {
+    pub fn try_from_timeout(now: MonotonicInstant, timeout: Duration) -> Result<Self, AppError> {
         now.0
             .checked_add(timeout)
-            .map(|at| Self { at: MonotonicInstant(at) })
+            .map(|at| Self {
+                at: MonotonicInstant(at),
+            })
             .ok_or_else(|| AppError::validation("Deadline duration exceeds the supported range"))
     }
 
@@ -77,7 +76,10 @@ mod tests {
         let deadline = Deadline::from_timeout(now, Duration::from_millis(100));
         let at = deadline.at();
         assert!(!deadline.expired(instant_plus(now, Duration::from_millis(99))));
-        assert!(deadline.expired(at), "the deadline instant itself is expired");
+        assert!(
+            deadline.expired(at),
+            "the deadline instant itself is expired"
+        );
         assert!(deadline.expired(instant_plus(now, Duration::from_millis(101))));
     }
 

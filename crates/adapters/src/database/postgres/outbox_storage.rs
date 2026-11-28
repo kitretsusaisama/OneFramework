@@ -71,9 +71,11 @@ impl PgOutboxStorage {
             (OutboxAccessScope::Platform, _) => {}
             (OutboxAccessScope::Tenant(expected), OutboxAccessScope::Tenant(actual))
                 if expected == actual => {}
-            _ => return Err(OutboxStorageError::Conflict(
-                "requested transaction scope exceeds the outbox adapter authorization".into(),
-            )),
+            _ => {
+                return Err(OutboxStorageError::Conflict(
+                    "requested transaction scope exceeds the outbox adapter authorization".into(),
+                ))
+            }
         }
         append_records_in_transaction(tx, records, requested_scope, true).await
     }
@@ -106,12 +108,11 @@ async fn set_transaction_tenant(
         }
     };
 
-    let current: Option<Uuid> = sqlx::query_scalar(
-        "SELECT NULLIF(current_setting('kelson.tenant_id', true), '')::uuid",
-    )
-    .fetch_one(&mut **tx)
-    .await
-    .map_err(pg_error)?;
+    let current: Option<Uuid> =
+        sqlx::query_scalar("SELECT NULLIF(current_setting('kelson.tenant_id', true), '')::uuid")
+            .fetch_one(&mut **tx)
+            .await
+            .map_err(pg_error)?;
     if current.map(|value| value != tenant_id).unwrap_or(false) {
         return Err(OutboxStorageError::Conflict(
             "transaction tenant context does not match the outbox adapter scope".into(),
@@ -124,13 +125,11 @@ async fn set_transaction_tenant(
     }
 
     let tenant_text = tenant_id.to_string();
-    let _: String = sqlx::query_scalar(
-        "SELECT set_config('kelson.tenant_id', $1, true)",
-    )
-    .bind(&tenant_text)
-    .fetch_one(&mut **tx)
-    .await
-    .map_err(pg_error)?;
+    let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id', $1, true)")
+        .bind(&tenant_text)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(pg_error)?;
     Ok(())
 }
 
@@ -145,8 +144,16 @@ fn validate_for_scope(
             "event_type and topic must be non-empty and not exceed 255 UTF-8 bytes".into(),
         ));
     }
-    if record.aggregate_type.as_ref().map(|v| v.len() > 128).unwrap_or(false)
-        || record.aggregate_id.as_ref().map(|v| v.len() > 128).unwrap_or(false)
+    if record
+        .aggregate_type
+        .as_ref()
+        .map(|v| v.len() > 128)
+        .unwrap_or(false)
+        || record
+            .aggregate_id
+            .as_ref()
+            .map(|v| v.len() > 128)
+            .unwrap_or(false)
     {
         return Err(OutboxStorageError::Conflict(
             "aggregate_type and aggregate_id must not exceed 128 UTF-8 bytes".into(),
@@ -171,9 +178,8 @@ fn pg_insert_error(error: sqlx::Error, idempotency_key: &str) -> OutboxStorageEr
 }
 
 fn decode_i64(value: i64, field: &str) -> Result<u64, OutboxStorageError> {
-    u64::try_from(value).map_err(|_| {
-        OutboxStorageError::Conflict(format!("stored {field} is negative or invalid"))
-    })
+    u64::try_from(value)
+        .map_err(|_| OutboxStorageError::Conflict(format!("stored {field} is negative or invalid")))
 }
 
 fn decode_optional_i64(value: Option<i64>, field: &str) -> Result<Option<u64>, OutboxStorageError> {
@@ -209,12 +215,10 @@ fn record_from_row(row: PgRow) -> Result<OutboxRecord, OutboxStorageError> {
     let tenant_id: Option<Uuid> = row.try_get("tenant_id").map_err(pg_error)?;
     let aggregate_version: Option<i64> = row.try_get("aggregate_version").map_err(pg_error)?;
     let event_sequence: Option<i64> = row.try_get("event_sequence").map_err(pg_error)?;
-    let lease_expires_at_epoch_ms: Option<i64> = row
-        .try_get("lease_expires_at_epoch_ms")
-        .map_err(pg_error)?;
-    let published_at_epoch_ms: Option<i64> = row
-        .try_get("published_at_epoch_ms")
-        .map_err(pg_error)?;
+    let lease_expires_at_epoch_ms: Option<i64> =
+        row.try_get("lease_expires_at_epoch_ms").map_err(pg_error)?;
+    let published_at_epoch_ms: Option<i64> =
+        row.try_get("published_at_epoch_ms").map_err(pg_error)?;
     let available_at_epoch_ms: i64 = row.try_get("available_at_epoch_ms").map_err(pg_error)?;
     let created_at_epoch_ms: i64 = row.try_get("created_at_epoch_ms").map_err(pg_error)?;
     let attempt_count: i64 = row.try_get("attempt_count").map_err(pg_error)?;
@@ -384,13 +388,15 @@ fn validate_claim_request(
 }
 
 fn sort_claimed(records: &mut [OutboxRecord]) {
-    records.sort_by_key(|record| (
-        record.created_at_epoch_ms,
-        record.aggregate_type.clone().unwrap_or_default(),
-        record.aggregate_id.clone().unwrap_or_default(),
-        record.event_sequence.unwrap_or(u64::MAX),
-        record.id,
-    ));
+    records.sort_by_key(|record| {
+        (
+            record.created_at_epoch_ms,
+            record.aggregate_type.clone().unwrap_or_default(),
+            record.aggregate_id.clone().unwrap_or_default(),
+            record.event_sequence.unwrap_or(u64::MAX),
+            record.id,
+        )
+    });
 }
 
 async fn lock_record_token(
@@ -408,7 +414,8 @@ async fn lock_record_token(
     .fetch_optional(&mut **tx)
     .await
     .map_err(pg_error)?;
-    row.map(|row| row.try_get("lease_token").map_err(pg_error)).transpose()
+    row.map(|row| row.try_get("lease_token").map_err(pg_error))
+        .transpose()
 }
 
 fn fenced_error(worker_id: &str, expected: Uuid, actual: Option<Uuid>) -> OutboxStorageError {
@@ -443,7 +450,9 @@ impl OutboxStorage for PgOutboxStorage {
                 validate_for_scope(record, scope)?;
             }
             let mut tx = pool.begin().await.map_err(pg_error)?;
-            if let Err(append_error) = append_records_in_transaction(&mut tx, records, scope, false).await {
+            if let Err(append_error) =
+                append_records_in_transaction(&mut tx, records, scope, false).await
+            {
                 return match tx.rollback().await {
                     Ok(()) => Err(append_error),
                     Err(rollback_error) => Err(OutboxStorageError::Conflict(format!(
@@ -547,7 +556,10 @@ impl OutboxStorage for PgOutboxStorage {
             .await
             .map_err(pg_error)?;
 
-            let mut records = rows.into_iter().map(record_from_row).collect::<Result<Vec<_>, _>>()?;
+            let mut records = rows
+                .into_iter()
+                .map(record_from_row)
+                .collect::<Result<Vec<_>, _>>()?;
             sort_claimed(&mut records);
             tx.commit().await.map_err(pg_error)?;
             Ok(records)
@@ -630,7 +642,10 @@ impl OutboxStorage for PgOutboxStorage {
             .fetch_all(&mut *tx)
             .await
             .map_err(pg_error)?;
-            let mut records = rows.into_iter().map(record_from_row).collect::<Result<Vec<_>, _>>()?;
+            let mut records = rows
+                .into_iter()
+                .map(record_from_row)
+                .collect::<Result<Vec<_>, _>>()?;
             sort_claimed(&mut records);
             tx.commit().await.map_err(pg_error)?;
             Ok(records)
@@ -687,7 +702,10 @@ impl OutboxStorage for PgOutboxStorage {
             .fetch_all(&mut *tx)
             .await
             .map_err(pg_error)?;
-            let mut records = rows.into_iter().map(record_from_row).collect::<Result<Vec<_>, _>>()?;
+            let mut records = rows
+                .into_iter()
+                .map(record_from_row)
+                .collect::<Result<Vec<_>, _>>()?;
             records.sort_by_key(|record| (record.created_at_epoch_ms, record.id));
             tx.commit().await.map_err(pg_error)?;
             Ok(records)
@@ -754,7 +772,10 @@ impl OutboxStorage for PgOutboxStorage {
             .fetch_all(&mut *tx)
             .await
             .map_err(pg_error)?;
-            let mut records = rows.into_iter().map(record_from_row).collect::<Result<Vec<_>, _>>()?;
+            let mut records = rows
+                .into_iter()
+                .map(record_from_row)
+                .collect::<Result<Vec<_>, _>>()?;
             sort_claimed(&mut records);
             tx.commit().await.map_err(pg_error)?;
             Ok(records)
@@ -771,9 +792,11 @@ impl OutboxStorage for PgOutboxStorage {
     ) -> OutboxFuture<Result<u64, OutboxStorageError>> {
         let lease_ms = match db_numeric(lease_duration_ms, "lease duration") {
             Ok(value) if value > 0 && value <= MAX_OUTBOX_LEASE_MS as i64 => value,
-            _ => return Box::pin(std::future::ready(Err(OutboxStorageError::Conflict(
-                "lease duration must be within 1..=86400000 milliseconds".into(),
-            )))),
+            _ => {
+                return Box::pin(std::future::ready(Err(OutboxStorageError::Conflict(
+                    "lease duration must be within 1..=86400000 milliseconds".into(),
+                ))))
+            }
         };
         let pool = self.pool.clone();
         let scope = self.scope;
@@ -801,7 +824,8 @@ impl OutboxStorage for PgOutboxStorage {
             .fetch_optional(&mut *tx)
             .await
             .map_err(pg_error)?;
-            let expiry = expiry.ok_or_else(|| fenced_error(&worker_id, lease_token, actual_token))?;
+            let expiry =
+                expiry.ok_or_else(|| fenced_error(&worker_id, lease_token, actual_token))?;
             tx.commit().await.map_err(pg_error)?;
             decode_i64(expiry, "lease_expires_at_epoch_ms")
         })
@@ -1016,7 +1040,10 @@ impl OutboxStorage for PgOutboxStorage {
         resolved: DeliveryStatus,
         _now_epoch_ms: u64,
     ) -> OutboxFuture<Result<(), OutboxStorageError>> {
-        if !matches!(resolved, DeliveryStatus::Published | DeliveryStatus::Retrying | DeliveryStatus::DeadLetter) {
+        if !matches!(
+            resolved,
+            DeliveryStatus::Published | DeliveryStatus::Retrying | DeliveryStatus::DeadLetter
+        ) {
             return Box::pin(std::future::ready(Err(OutboxStorageError::Conflict(
                 "indeterminate resolution must be Published, Retrying or DeadLetter".into(),
             ))));

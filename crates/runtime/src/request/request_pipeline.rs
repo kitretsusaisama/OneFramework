@@ -67,7 +67,9 @@ impl RequestPipeline {
         self.use_middleware(|ctx, payload, next| {
             Box::pin(async move {
                 if ctx.tenant_id.as_uuid().is_nil() {
-                    return Err(AppError::denied("Request missing valid authenticated tenant context"));
+                    return Err(AppError::denied(
+                        "Request missing valid authenticated tenant context",
+                    ));
                 }
                 next(ctx, payload).await
             })

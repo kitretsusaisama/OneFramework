@@ -1,6 +1,4 @@
-use adapters::database::{
-    DialectId, Model, ParameterizedQueryBuilder, SqlParam,
-};
+use adapters::database::{DialectId, Model, ParameterizedQueryBuilder, SqlParam};
 use kernel::error::AppError;
 use kernel::identity::TenantId;
 use uuid::Uuid;
@@ -74,26 +72,36 @@ fn test_mysql_dialect_placeholder_invariants() {
 // Test 3: Unanchored transaction check on tenant plane fails closed
 #[test]
 fn test_unanchored_transaction_fails_closed() {
-    fn verify_tenant_anchor(tenant: Option<TenantId>, is_platform_plane: bool) -> Result<String, AppError> {
+    fn verify_tenant_anchor(
+        tenant: Option<TenantId>,
+        is_platform_plane: bool,
+    ) -> Result<String, AppError> {
         if tenant.is_none() && !is_platform_plane {
             return Err(AppError::denied(
-                "unanchored transaction refused: tenant-plane execution carries no tenant anchor"
+                "unanchored transaction refused: tenant-plane execution carries no tenant anchor",
             ));
         }
-        let tenant_str = tenant.map(|t| t.to_string()).unwrap_or_else(|| "platform".to_string());
-        Ok(format!("SELECT set_config('kelson.tenant_id', '{tenant_str}', true)"))
+        let tenant_str = tenant
+            .map(|t| t.to_string())
+            .unwrap_or_else(|| "platform".to_string());
+        Ok(format!(
+            "SELECT set_config('kelson.tenant_id', '{tenant_str}', true)"
+        ))
     }
 
     // Tenant plane with None tenant MUST fail closed
-    let err = verify_tenant_anchor(None, false).expect_err("Should fail without tenant on tenant plane");
+    let err =
+        verify_tenant_anchor(None, false).expect_err("Should fail without tenant on tenant plane");
     assert!(err.message.contains("unanchored transaction refused"));
 
     // Tenant plane with valid tenant succeeds
     let tenant = TenantId(Uuid::new_v4());
-    let anchor = verify_tenant_anchor(Some(tenant.clone()), false).expect("Valid tenant must succeed");
+    let anchor =
+        verify_tenant_anchor(Some(tenant.clone()), false).expect("Valid tenant must succeed");
     assert!(anchor.contains(&tenant.to_string()));
 
     // Platform plane without tenant is permitted
-    let platform_anchor = verify_tenant_anchor(None, true).expect("Platform plane permitted without tenant");
+    let platform_anchor =
+        verify_tenant_anchor(None, true).expect("Platform plane permitted without tenant");
     assert!(platform_anchor.contains("platform"));
 }

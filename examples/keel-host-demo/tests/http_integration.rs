@@ -21,10 +21,7 @@ fn app() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
     let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -185,14 +182,27 @@ async fn login(app: &App, email: &str, password: &str, tenant: Option<&str>) -> 
 async fn ops_session(
     app: &App,
     capabilities: &[&str],
-) -> (String, keel_foundation::PrincipalId, keel_foundation::TenantId) {
+) -> (
+    String,
+    keel_foundation::PrincipalId,
+    keel_foundation::TenantId,
+) {
     let email = format!("opsplane-{}@clinic.test", uuid::Uuid::now_v7());
     let signed_in = register(app, &email).await;
-    assert_eq!(signed_in.status, StatusCode::OK, "login: {}", signed_in.body);
+    assert_eq!(
+        signed_in.status,
+        StatusCode::OK,
+        "login: {}",
+        signed_in.body
+    );
     let cookie = signed_in.session_cookie().expect("session cookie");
     let principal = keel_foundation::PrincipalId::from_uuid(
-        uuid::Uuid::parse_str(signed_in.data()["principal_id"].as_str().expect("principal id"))
-            .expect("principal uuid"),
+        uuid::Uuid::parse_str(
+            signed_in.data()["principal_id"]
+                .as_str()
+                .expect("principal id"),
+        )
+        .expect("principal uuid"),
     );
     let tenant = keel_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(signed_in.data()["tenant_id"].as_str().expect("tenant id"))
@@ -330,10 +340,7 @@ async fn a_served_booking_rests_sealed_and_the_host_holds_the_key() {
     let (state, graph, store) =
         keel_demo::build_app_state_with_backend(&dir, true, true, backend.clone());
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -378,9 +385,7 @@ async fn a_served_booking_rests_sealed_and_the_host_holds_the_key() {
             &keel_models::ListOpts::default(),
         )
         .expect("raw read");
-    let column = raw.items[0]["patient"]
-        .as_str()
-        .expect("a string column");
+    let column = raw.items[0]["patient"].as_str().expect("a string column");
     assert!(
         !column.contains("A. Patient"),
         "the served lane left the name in the clear: {column}"
@@ -514,8 +519,9 @@ async fn login_refuses_a_suspended_principal() {
             created_at: now,
         })
         .expect("principal creates");
-    let hash = keel_identity::hash_password(&keel_identity::CredentialValue::new("Valid-pass-1234"))
-        .expect("argon2 works");
+    let hash =
+        keel_identity::hash_password(&keel_identity::CredentialValue::new("Valid-pass-1234"))
+            .expect("argon2 works");
     app.state
         .credentials
         .create(keel_identity::Credential {
@@ -1471,11 +1477,13 @@ async fn metrics_expose_queue_depth_age_and_throughput() {
         ))
         .unwrap();
     let claimed = store.claim("metrics").expect("claims").expect("one job");
-    store.complete_claim(
-        claimed.id,
-        claimed.claim_generation,
-        claimed.claimed_by.as_deref().unwrap(),
-    ).unwrap();
+    store
+        .complete_claim(
+            claimed.id,
+            claimed.claim_generation,
+            claimed.claimed_by.as_deref().unwrap(),
+        )
+        .unwrap();
 
     // One dies straight from pending (dead census; no claim needed).
     let doomed = keel_jobs::build_from_def(&def, serde_json::Value::Null, now);
@@ -1537,9 +1545,10 @@ async fn metrics_middleware_counts_requests_by_method_and_class() {
     let (cookie, _, _) = ops_session(&app, &["platform.ops.read"]).await;
     let state = app.state.clone();
     state.flags.write().unwrap().push("app.metrics".into());
-    let router = state_router(state.clone()).layer(
-        axum::middleware::from_fn_with_state(state.clone(), keel_demo::routes::record_metrics),
-    );
+    let router = state_router(state.clone()).layer(axum::middleware::from_fn_with_state(
+        state.clone(),
+        keel_demo::routes::record_metrics,
+    ));
     // Two happy GETs + one unmatched route (404 class).
     for _ in 0..2 {
         let _ = raw_text(
@@ -1589,8 +1598,8 @@ async fn metrics_middleware_counts_requests_by_method_and_class() {
 #[tokio::test]
 async fn dashboard_served_in_test_env_and_flag_gated_when_off() {
     let app = app(); // build_app_state enables the dashboard (dev/test default)
-    // MNC-043: the lite dashboard reads the same meta/metrics surface, so
-    // the same capability gates it.
+                     // MNC-043: the lite dashboard reads the same meta/metrics surface, so
+                     // the same capability gates it.
     let (cookie, _, _) = ops_session(&app, &["platform.ops.read"]).await;
     let (status, ctype, body) = raw_text(
         app.router.clone(),
@@ -2228,10 +2237,7 @@ fn app_with_jwt(secret: &[u8]) -> App {
         secret.to_vec(),
     )));
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()));
     let router = state
@@ -2455,10 +2461,7 @@ fn app_with_telemetry() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
     let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::telemetry_routes::router(state.clone()));
@@ -2646,10 +2649,7 @@ fn app_with_modules() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
     let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::routes::module_routes::router(state.clone()));
@@ -3725,9 +3725,8 @@ async fn throttle_group_exhaustion_is_429() {
             refill_per_sec: 0.0,
         },
     );
-    let router = keel_demo::routes::router(state.clone()).merge(
-        keel_demo::graph_routes::graph_router(state.clone(), &graph),
-    );
+    let router = keel_demo::routes::router(state.clone())
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph));
 
     let req = || {
         Request::builder()
@@ -3880,11 +3879,8 @@ async fn password_confirm_stamps_the_session_and_fails_closed() {
 
     // Read the bag back through the session store for the same cookie: the
     // stamp is an rfc3339 timestamp the `confirmed` gate can parse.
-    let value = cookie
-        .strip_prefix("keel_session=")
-        .expect("cookie value");
-    let sid =
-        keel_session::SessionId::parse(value.split('.').next().unwrap()).expect("session id");
+    let value = cookie.strip_prefix("keel_session=").expect("cookie value");
+    let sid = keel_session::SessionId::parse(value.split('.').next().unwrap()).expect("session id");
     let stored = app
         .state
         .sessions
@@ -4265,10 +4261,7 @@ fn app_with_lang() -> App {
     .expect("fr lang fixture writes");
     let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -4403,10 +4396,7 @@ fn app_with_channels() -> App {
         }),
     );
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -4719,10 +4709,7 @@ fn batch_app() -> (
     state.queue = Some(jobs.clone());
     state.batches = Some(ledger.clone());
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -4896,7 +4883,8 @@ async fn batch_status_cancel_retry_roundtrip() {
         claimed.id,
         claimed.claim_generation,
         claimed.claimed_by.as_deref().unwrap(),
-    ).expect("completes");
+    )
+    .expect("completes");
     let res = send(
         &app,
         json_req(Method::GET, &path, Value::Null, Some(&cookie), None),
@@ -6195,7 +6183,11 @@ async fn precognition_pass_returns_204_without_dispatching() {
     let email = format!("preco-{}@clinic.test", uuid::Uuid::now_v7());
     let cookie = register(&app, &email).await.session_cookie().unwrap();
     let tenant = app.state.default_tenant_id.unwrap();
-    assert_eq!(app.store.count(tenant, &mut UnauditedReads).unwrap(), 0, "fixture: empty store");
+    assert_eq!(
+        app.store.count(tenant, &mut UnauditedReads).unwrap(),
+        0,
+        "fixture: empty store"
+    );
     let payload = serde_json::json!({ "patient": "A. Patient", "slot": "2026-09-01T10:00Z" });
 
     // Matched ASCII case-insensitively, value trimmed + case-insensitive.
@@ -6425,10 +6417,7 @@ async fn precognition_is_not_an_anonymous_401_bypass() {
     )
     .await;
     assert_eq!(probe.status, StatusCode::UNAUTHORIZED, "{}", probe.body);
-    assert_eq!(
-        probe.error_code(),
-        keel_foundation::codes::UNAUTHENTICATED
-    );
+    assert_eq!(probe.error_code(), keel_foundation::codes::UNAUTHENTICATED);
 }
 
 /// ADR 0008 Security posture: web-plane POSTs still run the double-submit
@@ -6588,10 +6577,7 @@ async fn route_file_route_dispatches_to_the_declared_module_handler() {
     // Route the production edge with THIS graph (route file included).
     let (state, _, store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -6662,10 +6648,7 @@ async fn fallback_route_attaches_and_dispatches_on_unmatched_paths() {
 
     let (state, _, store) = keel_demo::build_app_state(&dir, true, true);
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -7385,10 +7368,7 @@ async fn password_reset_and_verification_requests_deliver_token_mail() {
     let mail = RecordingMail::default();
     state.mail = Some(Arc::new(mail.clone()));
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -7561,10 +7541,7 @@ async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
     state.uploads.quota_bytes = 4608;
     let dev_tenant = state.default_tenant_id.expect("default tenant");
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -7664,10 +7641,7 @@ async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
     // Small cap so the second part blows it without a big body.
     state.uploads.limits.max_file_bytes = 64 * 1024;
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))

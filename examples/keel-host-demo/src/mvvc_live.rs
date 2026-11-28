@@ -155,10 +155,7 @@ impl LiveEdge {
     /// The owner's `change`: advance the state, then publish the diff.
     /// Returns the revision, the checked state and the changes that
     /// travelled — exactly what a subscriber's frame carries.
-    pub fn tick(
-        &self,
-        handle: &str,
-    ) -> Result<(u64, Value, Vec<keel_views::DiffEntry>), AppError> {
+    pub fn tick(&self, handle: &str) -> Result<(u64, Value, Vec<keel_views::DiffEntry>), AppError> {
         let (id, session) = self.resolve(handle)?;
         session.change(|vm| vm.waiting = vm.waiting.saturating_add(1));
         let changes = self

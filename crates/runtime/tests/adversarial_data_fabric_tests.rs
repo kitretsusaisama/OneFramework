@@ -1,8 +1,6 @@
 //! Adversarial Fault Injection & Performance Qualification for KELSON Data Fabric (P17.18).
 
-use kernel::data::{
-    DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId,
-};
+use kernel::data::{DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId};
 use kernel::identity::TenantId;
 use runtime::query::{
     JoinType, LogicalPlan, QueryContext, QueryOptimizer, QueryResourceBudget, QueryResourceTracker,
@@ -100,7 +98,8 @@ fn test_query_optimization_performance_qualification() {
     let start = Instant::now();
     let iterations = 1000;
     for _ in 0..iterations {
-        let opt = QueryOptimizer::optimize(unoptimized.clone(), &ctx).expect("optimization succeeds");
+        let opt =
+            QueryOptimizer::optimize(unoptimized.clone(), &ctx).expect("optimization succeeds");
         assert!(matches!(opt, LogicalPlan::Scan { .. }));
     }
     let elapsed = start.elapsed();
@@ -113,5 +112,9 @@ fn test_query_optimization_performance_qualification() {
     );
 
     // Must be well within SLA (< 50.0 ms for 1000 iterations)
-    assert!(elapsed_ms < 50.0, "Optimization too slow: {:.2} ms", elapsed_ms);
+    assert!(
+        elapsed_ms < 50.0,
+        "Optimization too slow: {:.2} ms",
+        elapsed_ms
+    );
 }

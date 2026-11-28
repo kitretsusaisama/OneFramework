@@ -30,7 +30,8 @@ use std::sync::Arc;
 
 use keel_foundation::{
     codes as fcodes, AppError as FoundationError, ErrorCategory as FoundationCategory,
-    Retryability as FoundationRetryability, Severity as FoundationSeverity, TenantId as FoundationTenant,
+    Retryability as FoundationRetryability, Severity as FoundationSeverity,
+    TenantId as FoundationTenant,
 };
 use keel_models::{now_rfc3339, FieldFilter, ListOpts, ModelRuntime, ModelStore, Record};
 use kernel::domain::{AggregateRoot, Entity};
@@ -122,7 +123,8 @@ fn rehydrate_order(root: &Record, lines: &[Record]) -> Result<Order, FoundationE
     for line in lines {
         let key = rec_str(line, "line_key")?.to_owned();
         let sku = rec_str(line, "sku")?.to_owned();
-        let quantity = Quantity::new(rec_i32(line, "quantity")? as u32).map_err(to_foundation_err)?;
+        let quantity =
+            Quantity::new(rec_i32(line, "quantity")? as u32).map_err(to_foundation_err)?;
         let unit_price = Money::new(
             rec_i64(line, "unit_price_amount")?,
             rec_str(line, "unit_price_currency")?,
@@ -131,8 +133,17 @@ fn rehydrate_order(root: &Record, lines: &[Record]) -> Result<Order, FoundationE
         order_lines.push(OrderLine::new(key, sku, quantity, unit_price));
     }
 
-    Order::rehydrate(id, tenant, status, email, currency, order_lines, invoice_id, version)
-        .map_err(to_foundation_err)
+    Order::rehydrate(
+        id,
+        tenant,
+        status,
+        email,
+        currency,
+        order_lines,
+        invoice_id,
+        version,
+    )
+    .map_err(to_foundation_err)
 }
 
 /// The Orders persistence adapter: three `ModelRuntime`s (root, lines, invoices)
@@ -172,7 +183,10 @@ impl OrderStore {
 
         let mut input = Record::new();
         input.insert("id".into(), json!(order_id.to_string()));
-        input.insert("customer_email".into(), json!(order.customer_email().as_str()));
+        input.insert(
+            "customer_email".into(),
+            json!(order.customer_email().as_str()),
+        );
         input.insert("currency".into(), json!(order.currency_str()));
         input.insert("status".into(), json!(order.status().as_str()));
         input.insert("invoice_id".into(), opt_json(order.invoice_id()));
@@ -207,14 +221,21 @@ impl OrderStore {
     ) -> Result<keel_query::Page<Order>, FoundationError> {
         let tenant = to_foundation(tenant);
         let page = page.validate()?;
-        let result = self.orders.list(&*self.backend, Some(tenant), vec![], &[], Some(page))?;
+        let result = self
+            .orders
+            .list(&*self.backend, Some(tenant), vec![], &[], Some(page))?;
         let mut items = Vec::with_capacity(result.items.len());
         for root in &result.items {
             let order_id = rec_uuid(root, "id")?;
             let lines = self.load_lines(tenant, order_id)?;
             items.push(rehydrate_order(root, &lines)?);
         }
-        Ok(keel_query::Page::new(items, result.page, result.per_page, result.total))
+        Ok(keel_query::Page::new(
+            items,
+            result.page,
+            result.per_page,
+            result.total,
+        ))
     }
 
     /// Add a line to a draft order. CAS the root version and append the child row.
@@ -227,7 +248,9 @@ impl OrderStore {
     ) -> Result<Order, FoundationError> {
         let tenant = to_foundation(tenant);
         let mut order = self.load(tenant, id)?;
-        order.add_line(expected_version, line.clone()).map_err(to_foundation_err)?;
+        order
+            .add_line(expected_version, line.clone())
+            .map_err(to_foundation_err)?;
         self.cas_order(tenant, &order, expected_version)?;
         let no = (order.lines().len() - 1) as i32;
         self.insert_line(tenant, *id.as_uuid(), no, &line)?;
@@ -245,7 +268,9 @@ impl OrderStore {
     ) -> Result<Order, FoundationError> {
         let tenant = to_foundation(tenant);
         let mut order = self.load(tenant, id)?;
-        order.place(expected_version, now_ms).map_err(to_foundation_err)?;
+        order
+            .place(expected_version, now_ms)
+            .map_err(to_foundation_err)?;
         self.cas_order(tenant, &order, expected_version)?;
         Ok(order)
     }
@@ -260,7 +285,9 @@ impl OrderStore {
     ) -> Result<Order, FoundationError> {
         let tenant = to_foundation(tenant);
         let mut order = self.load(tenant, id)?;
-        order.pay(expected_version, now_ms).map_err(to_foundation_err)?;
+        order
+            .pay(expected_version, now_ms)
+            .map_err(to_foundation_err)?;
         self.cas_order(tenant, &order, expected_version)?;
         Ok(order)
     }
@@ -278,7 +305,9 @@ impl OrderStore {
     ) -> Result<Order, FoundationError> {
         let tenant = to_foundation(tenant);
         let mut order = self.load(tenant, id)?;
-        order.issue_invoice(expected_version, invoice_id, now_ms).map_err(to_foundation_err)?;
+        order
+            .issue_invoice(expected_version, invoice_id, now_ms)
+            .map_err(to_foundation_err)?;
         self.cas_order(tenant, &order, expected_version)?;
 
         let total = order.total().map_err(to_foundation_err)?;
@@ -289,7 +318,8 @@ impl OrderStore {
         invoice.insert("total_amount".into(), json!(total.amount()));
         invoice.insert("total_currency".into(), json!(total.currency_str()));
         invoice.insert("issued_at".into(), json!(now_rfc3339()));
-        self.invoices.insert(&*self.backend, &invoice, Some(tenant))?;
+        self.invoices
+            .insert(&*self.backend, &invoice, Some(tenant))?;
         Ok(order)
     }
 
@@ -303,7 +333,10 @@ impl OrderStore {
         self.backend.find_by(
             self.invoices.model(),
             Some(tenant),
-            &[FieldFilter::eq("order_id", json!(order_id.as_uuid().to_string()))],
+            &[FieldFilter::eq(
+                "order_id",
+                json!(order_id.as_uuid().to_string()),
+            )],
             false,
         )
     }
@@ -373,7 +406,10 @@ impl OrderStore {
         record.insert("sku".into(), json!(line.sku));
         record.insert("quantity".into(), json!(i64::from(line.quantity.get())));
         record.insert("unit_price_amount".into(), json!(line.unit_price.amount()));
-        record.insert("unit_price_currency".into(), json!(line.unit_price.currency_str()));
+        record.insert(
+            "unit_price_currency".into(),
+            json!(line.unit_price.currency_str()),
+        );
         self.lines.insert(&*self.backend, &record, Some(tenant))?;
         Ok(())
     }

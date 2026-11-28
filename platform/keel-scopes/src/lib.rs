@@ -86,8 +86,7 @@ impl ScopeSet {
         }
         self.paths.iter().any(|p| {
             valid_scope_path(p)
-                && (resource_owner_path == p
-                    || resource_owner_path.starts_with(&format!("{p}|")))
+                && (resource_owner_path == p || resource_owner_path.starts_with(&format!("{p}|")))
         })
     }
 
@@ -128,7 +127,9 @@ impl ScopeGraph {
             )));
         }
         if self.nodes.contains_key(&id) {
-            return Err(AppError::validation(format!("duplicate scope node id {id}")));
+            return Err(AppError::validation(format!(
+                "duplicate scope node id {id}"
+            )));
         }
         let path = match parent {
             None => name.clone(),
@@ -149,7 +150,11 @@ impl ScopeGraph {
                 "scope materialized path exceeds the canonical path bound",
             ));
         }
-        if self.nodes.values().any(|existing| existing.tenant_id == tenant_id && existing.path == path) {
+        if self
+            .nodes
+            .values()
+            .any(|existing| existing.tenant_id == tenant_id && existing.path == path)
+        {
             return Err(AppError::validation(
                 "scope materialized path must be unique within a tenant",
             ));
@@ -175,7 +180,9 @@ impl ScopeGraph {
         if !valid_scope_path(path) {
             return None;
         }
-        self.nodes.values().find(|n| n.tenant_id == tenant_id && n.path == path)
+        self.nodes
+            .values()
+            .find(|n| n.tenant_id == tenant_id && n.path == path)
     }
 
     /// Effective scope for a set of grants: grant nodes + all descendants.
@@ -257,19 +264,23 @@ mod tests {
     fn grant_includes_descendants() {
         let (g, le1, _loc5, _) = graph();
         let set = g
-            .effective_scope(&[grant(le1, g.get(&le1).unwrap().tenant_id)], AuthorizationRevision(7))
+            .effective_scope(
+                &[grant(le1, g.get(&le1).unwrap().tenant_id)],
+                AuthorizationRevision(7),
+            )
             .unwrap();
         assert!(set.paths.contains("LE1"));
         assert!(set.paths.contains("LE1|LOC5"));
     }
-
 
     #[test]
     fn effective_scope_rejects_grants_from_multiple_tenants() {
         let (mut graph, root_a, _, tenant_a) = graph();
         let tenant_b = TenantId::new();
         let root_b = ScopeNodeId::new();
-        graph.insert(root_b, tenant_b, ScopeNodeKind::Branch, "BR2", None).unwrap();
+        graph
+            .insert(root_b, tenant_b, ScopeNodeKind::Branch, "BR2", None)
+            .unwrap();
         let result = graph.effective_scope(
             &[grant(root_a, tenant_a), grant(root_b, tenant_b)],
             AuthorizationRevision(2),
@@ -296,7 +307,10 @@ mod tests {
     fn grant_to_unknown_node_fails() {
         let (g, _, _, _) = graph();
         assert!(g
-            .effective_scope(&[grant(ScopeNodeId::new(), TenantId::new())], AuthorizationRevision(1))
+            .effective_scope(
+                &[grant(ScopeNodeId::new(), TenantId::new())],
+                AuthorizationRevision(1)
+            )
             .is_err());
     }
 
@@ -304,10 +318,22 @@ mod tests {
     fn rejects_ambiguous_materialized_paths_within_tenant() {
         let mut g = ScopeGraph::new();
         let tenant = TenantId::new();
-        g.insert(ScopeNodeId::new(), tenant, ScopeNodeKind::LegalEntity, "LE1", None)
-            .unwrap();
+        g.insert(
+            ScopeNodeId::new(),
+            tenant,
+            ScopeNodeKind::LegalEntity,
+            "LE1",
+            None,
+        )
+        .unwrap();
         assert!(g
-            .insert(ScopeNodeId::new(), tenant, ScopeNodeKind::Warehouse, "LE1", None)
+            .insert(
+                ScopeNodeId::new(),
+                tenant,
+                ScopeNodeKind::Warehouse,
+                "LE1",
+                None
+            )
             .is_err());
     }
 
@@ -342,10 +368,7 @@ mod tests {
     fn rejects_grant_tenant_mismatch() {
         let (g, le1, _, _) = graph();
         assert!(g
-            .effective_scope(
-                &[grant(le1, TenantId::new())],
-                AuthorizationRevision(1),
-            )
+            .effective_scope(&[grant(le1, TenantId::new())], AuthorizationRevision(1),)
             .is_err());
     }
 
@@ -393,5 +416,4 @@ mod tests {
         assert!(graph.by_path(tenant, "LE1|..|ADMIN").is_none());
         assert_eq!(graph.get(&root).unwrap().tenant_id, tenant);
     }
-
 }

@@ -11,8 +11,8 @@
 //! Every refusal carries a named `KSN_ATTESTATION_*` code — boot-style, no
 //! HTTP status — the same spirit as `WasmError::Grant`.
 
-use std::path::{Path, PathBuf};
 use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -175,10 +175,13 @@ impl TrustRoot {
                 min_version = Some(mv.to_string());
             }
             if let Some(value) = policy.get("epoch") {
-                epoch = value.as_integer()
+                epoch = value
+                    .as_integer()
                     .and_then(|value| u64::try_from(value).ok())
                     .filter(|value| *value > 0)
-                    .ok_or_else(|| malformed("trust root: [policy].epoch must be a positive integer"))?;
+                    .ok_or_else(|| {
+                        malformed("trust root: [policy].epoch must be a positive integer")
+                    })?;
             }
             if let Some(revoked) = policy.get("revoked_keys").and_then(toml::Value::as_array) {
                 for item in revoked {
@@ -267,21 +270,37 @@ impl TrustRoot {
                 if role.trim().is_empty() {
                     return Err(malformed("trust root: role name must not be empty"));
                 }
-                let values = value.as_array().ok_or_else(|| malformed(format!("trust root: role {role:?} must be an array of key ids")))?;
+                let values = value.as_array().ok_or_else(|| {
+                    malformed(format!(
+                        "trust root: role {role:?} must be an array of key ids"
+                    ))
+                })?;
                 let mut key_ids = Vec::new();
                 for item in values {
-                    let key_id = item.as_str().filter(|id| !id.trim().is_empty())
-                        .ok_or_else(|| malformed(format!("trust root: role {role:?} contains an empty/non-string key id")))?;
+                    let key_id = item
+                        .as_str()
+                        .filter(|id| !id.trim().is_empty())
+                        .ok_or_else(|| {
+                            malformed(format!(
+                                "trust root: role {role:?} contains an empty/non-string key id"
+                            ))
+                        })?;
                     if !keys.iter().any(|key| key.id == key_id) {
-                        return Err(malformed(format!("trust root: role {role:?} references unknown key {key_id:?}")));
+                        return Err(malformed(format!(
+                            "trust root: role {role:?} references unknown key {key_id:?}"
+                        )));
                     }
                     if key_ids.iter().any(|existing| existing == key_id) {
-                        return Err(malformed(format!("trust root: role {role:?} contains duplicate key {key_id:?}")));
+                        return Err(malformed(format!(
+                            "trust root: role {role:?} contains duplicate key {key_id:?}"
+                        )));
                     }
                     key_ids.push(key_id.to_string());
                 }
                 if key_ids.is_empty() {
-                    return Err(malformed(format!("trust root: role {role:?} must contain at least one key")));
+                    return Err(malformed(format!(
+                        "trust root: role {role:?} must contain at least one key"
+                    )));
                 }
                 roles.insert(role.to_string(), key_ids);
             }
@@ -383,7 +402,9 @@ impl TrustRoot {
     }
 
     pub fn is_authorized_for_role(&self, role: &str, key_id: &str) -> bool {
-        self.roles.get(role).is_some_and(|ids| ids.iter().any(|id| id == key_id))
+        self.roles
+            .get(role)
+            .is_some_and(|ids| ids.iter().any(|id| id == key_id))
     }
 
     pub fn check_anti_replay(&self, version: &str) -> Result<(), AttestationError> {
@@ -1030,18 +1051,24 @@ mod tests {
         std::fs::write(
             signature_path(&path),
             signing.sign(KEY_ID, &uppercase_bytes).to_json_pretty(),
-        ).unwrap();
+        )
+        .unwrap();
         let err = verify_attestation(
             &path,
             &dir.join("notes.wasm"),
             &expected("notes.wasm", &caps),
             &trust,
-        ).unwrap_err();
+        )
+        .unwrap_err();
         assert_eq!(err.code, SBOM_MISMATCH, "{}", err.message);
 
         let bytes = statement.to_json_pretty().into_bytes();
         std::fs::write(&path, &bytes).unwrap();
-        std::fs::write(signature_path(&path), signing.sign(KEY_ID, &bytes).to_json_pretty()).unwrap();
+        std::fs::write(
+            signature_path(&path),
+            signing.sign(KEY_ID, &bytes).to_json_pretty(),
+        )
+        .unwrap();
         std::fs::write(dir.join("notes.cdx.json"), b"{\"bomFormat\":\"SPDX\"}").unwrap();
         let err = verify_attestation(
             &path,

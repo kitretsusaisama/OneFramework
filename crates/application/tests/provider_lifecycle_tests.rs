@@ -2,7 +2,7 @@
 
 use application::app::{ApplicationBuilder, ApplicationInstance};
 use application::container::Container;
-use application::outbox::{TransactionalOutboxCoordinator, UnitOfWorkContext, OutboxSink};
+use application::outbox::{OutboxSink, TransactionalOutboxCoordinator, UnitOfWorkContext};
 use application::provider::{ProviderRegistry, ServiceProvider};
 use kernel::error::AppError;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -92,7 +92,10 @@ impl ServiceProvider for NotificationProvider {
 
     fn boot(&self, app: &ApplicationInstance) -> Result<(), AppError> {
         let auth = app.resolve::<AuthService>();
-        assert!(auth.is_ok(), "AuthService must be resolvable during notification boot");
+        assert!(
+            auth.is_ok(),
+            "AuthService must be resolvable during notification boot"
+        );
         let order = self.global_counter.fetch_add(1, Ordering::SeqCst);
         self.boot_order_observed.store(order, Ordering::SeqCst);
         Ok(())
@@ -252,9 +255,12 @@ fn test_first_party_transaction_helper_commit_and_rollback() {
         committed: false,
         rolled_back: false,
     };
-    let err_res: Result<(), AppError> = TransactionalOutboxCoordinator::execute_transaction(&mut uow_fail, |_uow| {
-        Err(AppError::conflict("simulated database constraint violation"))
-    });
+    let err_res: Result<(), AppError> =
+        TransactionalOutboxCoordinator::execute_transaction(&mut uow_fail, |_uow| {
+            Err(AppError::conflict(
+                "simulated database constraint violation",
+            ))
+        });
     assert!(err_res.is_err());
     assert!(!uow_fail.committed);
     assert!(uow_fail.rolled_back);

@@ -57,9 +57,15 @@ fn test_p31_request_normalizer_method_and_headers() {
     // Valid HTTP methods
     assert_eq!(RequestNormalizer::normalize_method("get").unwrap(), "GET");
     assert_eq!(RequestNormalizer::normalize_method("POST").unwrap(), "POST");
-    assert_eq!(RequestNormalizer::normalize_method("patch").unwrap(), "PATCH");
+    assert_eq!(
+        RequestNormalizer::normalize_method("patch").unwrap(),
+        "PATCH"
+    );
     assert!(RequestNormalizer::normalize_method("  patch ").is_err());
-    assert_eq!(RequestNormalizer::normalize_method("delete").unwrap(), "DELETE");
+    assert_eq!(
+        RequestNormalizer::normalize_method("delete").unwrap(),
+        "DELETE"
+    );
 
     // Invalid method detection
     assert!(RequestNormalizer::normalize_method("INVALID_METHOD_LONG_NAME").is_err());
@@ -92,7 +98,9 @@ fn test_p31_router_immutable_snapshot_pinned_to_generation() {
     assert_eq!(m1.handler_id, "orders.index_v1");
 
     // Mutate the active router by modifying and adding routes
-    router.try_replace("GET", "/api/v1/orders", "orders.index_v2").unwrap();
+    router
+        .try_replace("GET", "/api/v1/orders", "orders.index_v2")
+        .unwrap();
     router.delete("/api/v1/orders/:id", "orders.delete_v2");
 
     // Take snapshot for Generation 2
@@ -106,14 +114,18 @@ fn test_p31_router_immutable_snapshot_pinned_to_generation() {
         "Snapshot 1 must retain immutable initial handler"
     );
     assert!(
-        snapshot_gen1.lookup("DELETE", "/api/v1/orders/123").is_none(),
+        snapshot_gen1
+            .lookup("DELETE", "/api/v1/orders/123")
+            .is_none(),
         "Snapshot 1 must not see new routes added after its snapshot instant"
     );
 
     // Snapshot 2 sees the updated routing topology
     let m2 = snapshot_gen2.lookup("GET", "/api/v1/orders").unwrap();
     assert_eq!(m2.handler_id, "orders.index_v2");
-    let m2_del = snapshot_gen2.lookup("DELETE", "/api/v1/orders/123").unwrap();
+    let m2_del = snapshot_gen2
+        .lookup("DELETE", "/api/v1/orders/123")
+        .unwrap();
     assert_eq!(m2_del.handler_id, "orders.delete_v2");
     assert_eq!(m2_del.params[0].value, "123");
 }
@@ -180,7 +192,10 @@ async fn test_p31_inflight_request_pinned_to_generation_during_cutover() {
     assert_eq!(plane.current_generation(), 2);
 
     // 3. Await in-flight request completion
-    let res = inflight_handle.await.unwrap().expect("in-flight request must succeed");
+    let res = inflight_handle
+        .await
+        .unwrap()
+        .expect("in-flight request must succeed");
 
     // Invariant: The in-flight request completed under Generation 1, not Generation 2
     if let ResponseBody::Json(val) = res.body {
@@ -238,7 +253,9 @@ async fn test_p31_request_pipeline_middleware_chaining_and_tenant_boundary() {
     let large_payload = json!({"data": "x".repeat(200)});
     let size_result = pipeline
         .execute(ctx_valid, large_payload, |_c, _p| {
-            Box::pin(async move { panic!("Downstream handler must not be reached when payload limit exceeded") })
+            Box::pin(async move {
+                panic!("Downstream handler must not be reached when payload limit exceeded")
+            })
         })
         .await;
 
@@ -251,10 +268,15 @@ async fn test_p31_request_pipeline_middleware_chaining_and_tenant_boundary() {
     let ctx_nil = RequestContext::new(nil_tenant, principal);
     let auth_result = pipeline
         .execute(ctx_nil, json!({}), |_c, _p| {
-            Box::pin(async move { panic!("Downstream handler must not be reached without valid tenant") })
+            Box::pin(async move {
+                panic!("Downstream handler must not be reached without valid tenant")
+            })
         })
         .await;
 
     assert!(auth_result.is_err());
-    assert!(auth_result.unwrap_err().to_string().contains("missing valid authenticated tenant"));
+    assert!(auth_result
+        .unwrap_err()
+        .to_string()
+        .contains("missing valid authenticated tenant"));
 }

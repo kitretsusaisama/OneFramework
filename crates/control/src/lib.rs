@@ -53,12 +53,12 @@ pub use infrastructure::{
     DurableProvisioningEngine, EdgeCoordinator, EdgeNodeRecord, EdgeNodeStatus, EdgeOfflineLease,
     EnvironmentBoundaryPolicy, FailoverStatus, HybridCloudCoordinator, HybridEnvironmentKind,
     InfrastructureAgentCredential, InfrastructureInventory, InfrastructureTelemetryCollector,
-    MigrationPhase, MultiCloudDisasterRecoveryCoordinator, NetworkPolicyRule, NetworkSecurityFabric,
-    ObservedResource, PlacementCandidateHost, PlacementDecision, PolicyPlacementEngine,
-    ProvisioningPlan, ProvisioningStep, ProvisioningStepKind, ProvisioningStepStatus,
-    ResourceDriftKind, SovereigntyGovernor, SovereigntyPolicy, StorageClassKind,
-    StorageMigrationRecord, StoragePortabilityCoordinator, StoragePortabilitySpec,
-    ZeroTrustInfrastructureSecurity,
+    MigrationPhase, MultiCloudDisasterRecoveryCoordinator, NetworkPolicyRule,
+    NetworkSecurityFabric, ObservedResource, PlacementCandidateHost, PlacementDecision,
+    PolicyPlacementEngine, ProvisioningPlan, ProvisioningStep, ProvisioningStepKind,
+    ProvisioningStepStatus, ResourceDriftKind, SovereigntyGovernor, SovereigntyPolicy,
+    StorageClassKind, StorageMigrationRecord, StoragePortabilityCoordinator,
+    StoragePortabilitySpec, ZeroTrustInfrastructureSecurity,
 };
 pub use marketplace::{
     DistributionChannel, DistributionPackage, ExtensionCapability, ExtensionManifest,

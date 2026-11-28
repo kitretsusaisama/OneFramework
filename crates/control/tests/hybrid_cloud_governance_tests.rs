@@ -21,7 +21,11 @@ fn test_hybrid_environment_governance_and_migration_isolation() {
 
     // Valid intra-provider migration (BareMetal -> BareMetal)
     assert!(coordinator
-        .validate_workload_migration("banking-prod", &ProviderId::bare_metal(), &ProviderId::bare_metal())
+        .validate_workload_migration(
+            "banking-prod",
+            &ProviderId::bare_metal(),
+            &ProviderId::bare_metal()
+        )
         .is_ok());
 
     // Disallowed target provider (Aws is not in allowed_providers)
@@ -65,6 +69,10 @@ fn test_hybrid_environment_governance_and_migration_isolation() {
 
     // Cross-provider migration succeeds when authorized
     assert!(coordinator
-        .validate_workload_migration("analytics-hybrid", &ProviderId::aws(), &ProviderId::kubernetes())
+        .validate_workload_migration(
+            "analytics-hybrid",
+            &ProviderId::aws(),
+            &ProviderId::kubernetes()
+        )
         .is_ok());
 }

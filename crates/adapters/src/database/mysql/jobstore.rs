@@ -401,12 +401,13 @@ impl JobStore for MySqlJobStore {
                 tx.rollback().await.map_err(my)?;
                 return Ok(None);
             }
-            let row: Option<sqlx::mysql::MySqlRow> = sqlx::query("SELECT * FROM jobs_queue WHERE id = ? AND queue = ?")
-                .bind(id)
-                .bind(&queue)
-                .fetch_optional(&mut *tx)
-                .await
-                .map_err(my)?;
+            let row: Option<sqlx::mysql::MySqlRow> =
+                sqlx::query("SELECT * FROM jobs_queue WHERE id = ? AND queue = ?")
+                    .bind(id)
+                    .bind(&queue)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(my)?;
             tx.commit().await.map_err(my)?;
             row.map(job_from_row).transpose()
         })
@@ -420,7 +421,10 @@ impl JobStore for MySqlJobStore {
         lease_secs: u64,
     ) -> Result<time::OffsetDateTime, AppError> {
         if lease_secs == 0 || lease_secs > keel_jobs::MAX_CLAIM_LEASE_SECS {
-            return Err(AppError::validation(format!("claim lease must be between 1 and {} seconds", keel_jobs::MAX_CLAIM_LEASE_SECS)));
+            return Err(AppError::validation(format!(
+                "claim lease must be between 1 and {} seconds",
+                keel_jobs::MAX_CLAIM_LEASE_SECS
+            )));
         }
         let owner = owner.to_string();
         let pool = self.pool.clone();
@@ -443,7 +447,9 @@ impl JobStore for MySqlJobStore {
             .map_err(my)?;
             if locked.is_none() {
                 tx.rollback().await.map_err(my)?;
-                return Err(AppError::conflict(format!("job {id} claim is stale or cannot be renewed")));
+                return Err(AppError::conflict(format!(
+                    "job {id} claim is stale or cannot be renewed"
+                )));
             }
             sqlx::query(
                 "UPDATE jobs_queue
@@ -477,7 +483,9 @@ impl JobStore for MySqlJobStore {
             .map_err(my)?;
             let Some(renewed) = renewed else {
                 tx.rollback().await.map_err(my)?;
-                return Err(AppError::conflict(format!("job {id} claim is stale or cannot be renewed")));
+                return Err(AppError::conflict(format!(
+                    "job {id} claim is stale or cannot be renewed"
+                )));
             };
             tx.commit().await.map_err(my)?;
             Ok(renewed)
@@ -740,7 +748,13 @@ impl JobStoreAdmin for MySqlJobStore {
         })
     }
 
-    fn kill_claim(&self, id: Uuid, claim_generation: u64, owner: &str, error: &str) -> Result<(), AppError> {
+    fn kill_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        error: &str,
+    ) -> Result<(), AppError> {
         let owner = owner.to_string();
         let error = error.to_string();
         let pool = self.pool.clone();
@@ -913,7 +927,10 @@ impl TenantJobStore for MySqlJobStore {
         lease_secs: u64,
     ) -> Result<time::OffsetDateTime, AppError> {
         if lease_secs == 0 || lease_secs > keel_jobs::MAX_CLAIM_LEASE_SECS {
-            return Err(AppError::validation(format!("claim lease must be between 1 and {} seconds", keel_jobs::MAX_CLAIM_LEASE_SECS)));
+            return Err(AppError::validation(format!(
+                "claim lease must be between 1 and {} seconds",
+                keel_jobs::MAX_CLAIM_LEASE_SECS
+            )));
         }
         let owner = owner.to_string();
         let tenant = *tenant.as_uuid();
@@ -937,7 +954,10 @@ impl TenantJobStore for MySqlJobStore {
             .map_err(my)?;
             if locked.is_none() {
                 tx.rollback().await.map_err(my)?;
-                let miss = scoped_miss(&pool, id, tenant, || AppError::conflict(format!("job {id} claim is stale or cannot be renewed"))).await?;
+                let miss = scoped_miss(&pool, id, tenant, || {
+                    AppError::conflict(format!("job {id} claim is stale or cannot be renewed"))
+                })
+                .await?;
                 return Err(miss);
             }
             sqlx::query(
@@ -975,7 +995,10 @@ impl TenantJobStore for MySqlJobStore {
             .map_err(my)?;
             let Some(renewed) = renewed else {
                 tx.rollback().await.map_err(my)?;
-                let miss = scoped_miss(&pool, id, tenant, || AppError::conflict(format!("job {id} claim is stale or cannot be renewed"))).await?;
+                let miss = scoped_miss(&pool, id, tenant, || {
+                    AppError::conflict(format!("job {id} claim is stale or cannot be renewed"))
+                })
+                .await?;
                 return Err(miss);
             };
             tx.commit().await.map_err(my)?;

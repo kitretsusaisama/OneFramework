@@ -31,11 +31,11 @@ impl<R> TenantElevationAdministrationService<R>
 where
     R: DurableElevationRepository,
 {
-    pub fn new(
-        repository: Arc<R>,
-        authorization: Arc<dyn AuthorizationPort>,
-    ) -> Self {
-        Self { repository, authorization }
+    pub fn new(repository: Arc<R>, authorization: Arc<dyn AuthorizationPort>) -> Self {
+        Self {
+            repository,
+            authorization,
+        }
     }
 
     fn require_platform_actor(
@@ -56,13 +56,16 @@ where
                 "support elevation requires an authenticated non-system platform principal",
             ));
         }
-        let decision = self.authorization.authorize(context, &AuthzRequest {
-            capability: Some(capability),
-            resource_owner_path: None,
-            resource_state: None,
-            module_enabled: Some(true),
-            attributes,
-        });
+        let decision = self.authorization.authorize(
+            context,
+            &AuthzRequest {
+                capability: Some(capability),
+                resource_owner_path: None,
+                resource_state: None,
+                module_enabled: Some(true),
+                attributes,
+            },
+        );
         if !decision.allowed {
             return Err(AppError::denied(format!(
                 "support elevation authorization denied: {}",
@@ -88,10 +91,14 @@ where
             "expires_at": lease.expires_at,
         });
         let operator = self.require_platform_actor(
-            operator_context, ELEVATION_REQUEST, Some(&request_attributes),
+            operator_context,
+            ELEVATION_REQUEST,
+            Some(&request_attributes),
         )?;
         let approver = self.require_platform_actor(
-            approver_context, ELEVATION_APPROVE, Some(&request_attributes),
+            approver_context,
+            ELEVATION_APPROVE,
+            Some(&request_attributes),
         )?;
         if operator == approver {
             return Err(AppError::denied(
@@ -108,11 +115,13 @@ where
                 "support elevation cannot target the reserved system tenant",
             ));
         }
-        self.repository.grant_durable(GrantElevationCommand {
-            lease,
-            actor: operator,
-            operation_key: operation_key.into(),
-        }).await
+        self.repository
+            .grant_durable(GrantElevationCommand {
+                lease,
+                actor: operator,
+                operation_key: operation_key.into(),
+            })
+            .await
     }
 
     pub async fn revoke(
@@ -127,15 +136,16 @@ where
             "lease_id": lease_id,
             "reason": reason,
         });
-        let actor = self.require_platform_actor(
-            context, ELEVATION_REVOKE, Some(&revocation_attributes),
-        )?;
-        self.repository.revoke_durable(RevokeElevationCommand {
-            lease_id,
-            actor,
-            operation_key: operation_key.into(),
-            reason,
-        }).await
+        let actor =
+            self.require_platform_actor(context, ELEVATION_REVOKE, Some(&revocation_attributes))?;
+        self.repository
+            .revoke_durable(RevokeElevationCommand {
+                lease_id,
+                actor,
+                operation_key: operation_key.into(),
+                reason,
+            })
+            .await
     }
 
     pub async fn active_lease(
@@ -148,15 +158,16 @@ where
             "target_tenant": target_tenant,
             "capability": capability,
         });
-        let operator = self.require_platform_actor(
-            context, ELEVATION_USE, Some(&lookup_attributes),
-        )?;
+        let operator =
+            self.require_platform_actor(context, ELEVATION_USE, Some(&lookup_attributes))?;
         if target_tenant.is_system() {
             return Err(AppError::validation(
                 "support elevation cannot target the reserved system tenant",
             ));
         }
-        self.repository.active_lease_durable(operator, target_tenant, capability).await
+        self.repository
+            .active_lease_durable(operator, target_tenant, capability)
+            .await
     }
 
     /// Preflight only. Do not use the returned lease as the sole authority for
@@ -176,21 +187,22 @@ where
             "resource_path": resource_path,
             "is_write": is_write,
         });
-        let operator = self.require_platform_actor(
-            context, ELEVATION_USE, Some(&effect_attributes),
-        )?;
+        let operator =
+            self.require_platform_actor(context, ELEVATION_USE, Some(&effect_attributes))?;
         if target_tenant.is_system() {
             return Err(AppError::validation(
                 "support elevation cannot target the reserved system tenant",
             ));
         }
-        self.repository.authorize_resource_durable(
-            operator,
-            target_tenant,
-            capability,
-            Some(resource_path),
-            is_write,
-        ).await
+        self.repository
+            .authorize_resource_durable(
+                operator,
+                target_tenant,
+                capability,
+                Some(resource_path),
+                is_write,
+            )
+            .await
     }
 }
 
@@ -205,7 +217,11 @@ mod tests {
 
     struct AllowAll;
     impl AuthorizationPort for AllowAll {
-        fn authorize(&self, _context: &ExecutionContext, _request: &AuthzRequest<'_>) -> AuthzDecision {
+        fn authorize(
+            &self,
+            _context: &ExecutionContext,
+            _request: &AuthzRequest<'_>,
+        ) -> AuthzDecision {
             AuthzDecision::allow("test.allow")
         }
     }
@@ -219,7 +235,10 @@ mod tests {
     }
 
     impl DurableElevationRepository for CountingRepository {
-        async fn grant_durable(&self, _command: GrantElevationCommand) -> Result<ElevationLease, AppError> {
+        async fn grant_durable(
+            &self,
+            _command: GrantElevationCommand,
+        ) -> Result<ElevationLease, AppError> {
             Err(self.called())
         }
 
@@ -248,10 +267,17 @@ mod tests {
         }
     }
 
-    fn builder_context(plane: SecurityPlane) -> ExecutionContext {
+    fn builder_context(plane: SecurityPlane) -> Arc<ExecutionContext> {
         ExecutionContext::builder(ExecutionProfileKind::Command, OffsetDateTime::now_utc())
-            .principal(PrincipalContext { id: PrincipalId::new(), display: None })
-            .tenant(TenantContext { id: TenantId::new(), slug: "operator-context".into(), plan: "test".into() })
+            .principal(PrincipalContext {
+                id: PrincipalId::new(),
+                display: None,
+            })
+            .tenant(TenantContext {
+                id: TenantId::new(),
+                slug: "operator-context".into(),
+                plan: "test".into(),
+            })
             .plane(plane)
             .build()
             .expect("test context builds")
@@ -265,8 +291,18 @@ mod tests {
         let tenant_context = builder_context(SecurityPlane::Tenant);
         let platform_context = builder_context(SecurityPlane::Platform);
 
-        assert!(service.active_lease(&tenant_context, TenantId::new(), "support.view").await.is_err());
-        assert!(service.active_lease(&platform_context, TenantId::new(), "support.view").await.is_err());
-        assert_eq!(calls.load(Ordering::SeqCst), 0, "unverified contexts must fail before persistence");
+        assert!(service
+            .active_lease(&tenant_context, TenantId::new(), "support.view")
+            .await
+            .is_err());
+        assert!(service
+            .active_lease(&platform_context, TenantId::new(), "support.view")
+            .await
+            .is_err());
+        assert_eq!(
+            calls.load(Ordering::SeqCst),
+            0,
+            "unverified contexts must fail before persistence"
+        );
     }
 }

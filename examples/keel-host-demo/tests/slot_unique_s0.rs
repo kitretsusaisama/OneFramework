@@ -71,9 +71,13 @@ fn mnc_011_a_second_patient_cannot_take_a_held_slot_on_either_guard() {
         "the probe must answer 'taken' for the slot another patient holds"
     );
     // The domain guard consults the same predicate, keyed on the slot alone.
-    assert!(store.has_conflict(tenant, SLOT, &mut UnauditedReads).unwrap());
+    assert!(store
+        .has_conflict(tenant, SLOT, &mut UnauditedReads)
+        .unwrap());
     // A different slot stays open.
-    assert!(!store.has_conflict(tenant, "2026-09-01T11:00Z", &mut UnauditedReads).unwrap());
+    assert!(!store
+        .has_conflict(tenant, "2026-09-01T11:00Z", &mut UnauditedReads)
+        .unwrap());
 }
 
 #[test]
@@ -84,12 +88,7 @@ fn mnc_011_a_cancelled_booking_frees_the_slot_and_the_status_pair_is_load_bearin
     // Cancel against the revision observed at insert time. A stale caller
     // must not overwrite a concurrent appointment update.
     let (before, cancelled) = store
-        .cancel(
-            tenant,
-            held.id,
-            Some(held.version),
-            &mut UnauditedReads,
-        )
+        .cancel(tenant, held.id, Some(held.version), &mut UnauditedReads)
         .unwrap();
 
     assert_eq!(
@@ -113,7 +112,9 @@ fn mnc_011_a_cancelled_booking_frees_the_slot_and_the_status_pair_is_load_bearin
             .unwrap(),
         "a cancelled row must not hold the slot"
     );
-    assert!(!store.has_conflict(tenant, SLOT, &mut UnauditedReads).unwrap());
+    assert!(!store
+        .has_conflict(tenant, SLOT, &mut UnauditedReads)
+        .unwrap());
 
     // Without it, the old status-blind probe would still answer 'taken' — the
     // pair is what makes the rule correct, not decoration.
@@ -147,7 +148,9 @@ fn mnc_011_a_trashed_booking_frees_the_slot() {
             .unwrap(),
         "the trash veil keeps a deleted row out of the probe"
     );
-    assert!(!store.has_conflict(tenant, SLOT, &mut UnauditedReads).unwrap());
+    assert!(!store
+        .has_conflict(tenant, SLOT, &mut UnauditedReads)
+        .unwrap());
 }
 
 #[test]
@@ -163,11 +166,17 @@ fn mnc_011_slot_capacity_is_scoped_to_the_tenant() {
             .unwrap(),
         "another tenant's probe never sees this tenant's row"
     );
-    assert!(!store.has_conflict(other, SLOT, &mut UnauditedReads).unwrap());
+    assert!(!store
+        .has_conflict(other, SLOT, &mut UnauditedReads)
+        .unwrap());
     store
         .insert(booking(other, "C. Patient", SLOT))
         .expect("the other tenant books the same slot freely");
     // ...and neither tenant can take the other's slot a second time.
-    assert!(store.has_conflict(tenant, SLOT, &mut UnauditedReads).unwrap());
-    assert!(store.has_conflict(other, SLOT, &mut UnauditedReads).unwrap());
+    assert!(store
+        .has_conflict(tenant, SLOT, &mut UnauditedReads)
+        .unwrap());
+    assert!(store
+        .has_conflict(other, SLOT, &mut UnauditedReads)
+        .unwrap());
 }

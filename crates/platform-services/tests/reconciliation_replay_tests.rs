@@ -19,9 +19,21 @@ async fn test_historical_replay_skips_external_non_idempotent_side_effects() {
 
     let events = vec![
         EventEnvelope::new("order.created", tenant_id, json!({ "order_id": "1" })),
-        EventEnvelope::new("inventory.adjusted", tenant_id, json!({ "sku": "A", "qty": -1 })),
-        EventEnvelope::new("payment.executed.charge", tenant_id, json!({ "amount": 100 })),
-        EventEnvelope::new("notification.sms.dispatched", tenant_id, json!({ "to": "+1555" })),
+        EventEnvelope::new(
+            "inventory.adjusted",
+            tenant_id,
+            json!({ "sku": "A", "qty": -1 }),
+        ),
+        EventEnvelope::new(
+            "payment.executed.charge",
+            tenant_id,
+            json!({ "amount": 100 }),
+        ),
+        EventEnvelope::new(
+            "notification.sms.dispatched",
+            tenant_id,
+            json!({ "to": "+1555" }),
+        ),
         EventEnvelope::new("order.fulfilled", tenant_id, json!({ "order_id": "1" })),
     ];
 

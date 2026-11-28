@@ -83,7 +83,8 @@ pub struct SessionMiddleware {
 
 impl SessionMiddleware {
     pub fn new(manager: Arc<SessionManager>, secret: impl AsRef<[u8]>) -> Self {
-        Self::try_new(manager, secret).expect("session cookie secret must contain at least 32 bytes")
+        Self::try_new(manager, secret)
+            .expect("session cookie secret must contain at least 32 bytes")
     }
 
     pub fn try_new(
@@ -208,7 +209,10 @@ mod tests {
             SessionPolicy::default(),
             b"unit-secret-32-bytes-minimum-for-kelson",
         ));
-        let mw = SessionMiddleware::new(manager.clone(), b"cookie-secret-32-bytes-minimum-for-kelson");
+        let mw = SessionMiddleware::new(
+            manager.clone(),
+            b"cookie-secret-32-bytes-minimum-for-kelson",
+        );
         let router = Router::new().route(
             "/whoami",
             get(|Extension(rs): Extension<ResolvedSession>| async move {
@@ -290,8 +294,11 @@ mod tests {
             SessionPolicy::default(),
             b"unit-secret-32-bytes-minimum-for-kelson",
         ));
-        let mw =
-            SessionMiddleware::new(manager.clone(), b"cookie-secret-32-bytes-minimum-for-kelson").with_clock(clock.clone());
+        let mw = SessionMiddleware::new(
+            manager.clone(),
+            b"cookie-secret-32-bytes-minimum-for-kelson",
+        )
+        .with_clock(clock.clone());
         let router = Router::new().route(
             "/whoami",
             get(|Extension(rs): Extension<ResolvedSession>| async move {
@@ -398,8 +405,11 @@ mod tests {
         let session = manager
             .start(PrincipalId::new(), None, OffsetDateTime::now_utc())
             .unwrap();
-        let mw =
-            SessionMiddleware::new(manager.clone(), b"cookie-secret-32-bytes-minimum-for-kelson").with_cookie_ttl_secs(28_800);
+        let mw = SessionMiddleware::new(
+            manager.clone(),
+            b"cookie-secret-32-bytes-minimum-for-kelson",
+        )
+        .with_cookie_ttl_secs(28_800);
         assert_eq!(manager.policy().remember_ttl, 2_592_000);
         let plain = mw
             .issue_cookie(&session)

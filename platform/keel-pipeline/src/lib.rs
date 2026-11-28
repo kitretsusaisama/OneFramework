@@ -11,8 +11,8 @@ pub mod router;
 
 pub use graph::PipelineGraph;
 pub use policy::{
-    parse_expr, Action, CmpOp, Expr, Field, PolicyDecision, TelemetryRouter, PolicyFacts, PolicyRule,
-    Value,
+    parse_expr, Action, CmpOp, Expr, Field, PolicyDecision, PolicyFacts, PolicyRule,
+    TelemetryRouter, Value,
 };
 pub use processors::{
     Classify, Correlate, Dedupe, Fingerprint, Normalize, Redact, Sample, DEFAULT_MAX_FIELDS,

@@ -46,14 +46,14 @@ pub use extension::{
     PackageDigest, PermissionScope, PublisherId,
 };
 pub use identity::{
-    ActorId, ApplicationId, CorrelationId, EnvironmentId, ExecutionId, GenerationId,
-    OperationId, OrganizationId, PrincipalId, ProjectId, RegionId, TenantId,
+    ActorId, ApplicationId, CorrelationId, EnvironmentId, ExecutionId, GenerationId, OperationId,
+    OrganizationId, PrincipalId, ProjectId, RegionId, TenantId,
 };
 pub use infra::{
     ClusterId, ComputeKind, ConsistencyModel, HardwareArchitecture, HardwareSecurityLevel, HostId,
-    InfrastructureAccountId, InfrastructureError, Jurisdiction, NetworkId, PlacementHardConstraints,
-    PlacementSoftPreferences, ProviderCapabilityProfile, ProviderId, StorageVolumeId, WorkloadId,
-    WorkloadPlacementRequest,
+    InfrastructureAccountId, InfrastructureError, Jurisdiction, NetworkId,
+    PlacementHardConstraints, PlacementSoftPreferences, ProviderCapabilityProfile, ProviderId,
+    StorageVolumeId, WorkloadId, WorkloadPlacementRequest,
 };
 pub use lifecycle::{
     validate_app_transition, validate_transition, Acquisition, AppState, DynamicResourceEnvelope,

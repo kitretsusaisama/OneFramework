@@ -85,7 +85,11 @@ pub struct DataSchemaVersion {
 
 impl DataSchemaVersion {
     pub fn new(major: u32, minor: u32, patch: u32) -> Self {
-        Self { major, minor, patch }
+        Self {
+            major,
+            minor,
+            patch,
+        }
     }
 
     pub fn is_backward_compatible_with(&self, previous: &DataSchemaVersion) -> bool {

@@ -15,10 +15,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use adapters::database::mysql::DbPool;
 use clap::{Parser, Subcommand};
 use keel_config::{Environment, PlatformConfig};
 use keel_execution::{ExecutionTrace, FileTraceStore, TraceStore};
-use adapters::database::mysql::DbPool;
 
 mod ai_spec;
 mod attest;
@@ -911,7 +911,9 @@ fn job_store(pool: &DbPool) -> Arc<dyn keel_jobs::JobStore> {
 /// `queue:retry-batch`).
 fn batch_ledger(pool: &DbPool) -> Arc<dyn keel_jobs::BatchLedger> {
     match pool {
-        DbPool::Postgres(p) => Arc::new(adapters::database::postgres::PgBatchLedger::new(p.clone())),
+        DbPool::Postgres(p) => {
+            Arc::new(adapters::database::postgres::PgBatchLedger::new(p.clone()))
+        }
         DbPool::MySql(p) => Arc::new(adapters::database::mysql::MySqlBatchLedger::new(p.clone())),
     }
 }
@@ -1118,7 +1120,12 @@ fn run() -> ExitCode {
             dist,
             require_provenance,
             trust,
-        } => release_manifest(verify, dist.as_deref(), require_provenance, trust.as_deref()),
+        } => release_manifest(
+            verify,
+            dist.as_deref(),
+            require_provenance,
+            trust.as_deref(),
+        ),
         Cmd::SelfUpdate {
             check,
             manifest,
@@ -1922,8 +1929,7 @@ fn pkg_add(path: &str) -> anyhow::Result<ExitCode> {
 /// against is the only base, so an absolute path or a `..` is refused rather
 /// than recorded as an absolute entry nothing else will resolve.
 fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
-    let dir = keel_registry::resolve_contained(root, path)
-        .map_err(|e| anyhow::anyhow!("{}", e))?;
+    let dir = keel_registry::resolve_contained(root, path).map_err(|e| anyhow::anyhow!("{}", e))?;
     let manifest_path = dir.join("module.toml");
     if !manifest_path.exists() {
         anyhow::bail!(
@@ -2634,11 +2640,8 @@ fn mcp_tools(format: &str, write: Option<&str>) -> anyhow::Result<ExitCode> {
     }
     match format {
         "json" => {
-            let manifest = keel_ai_mcp::generate_manifest(
-                "keel-platform",
-                env!("CARGO_PKG_VERSION"),
-                &tools,
-            );
+            let manifest =
+                keel_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
             println!("{}", serde_json::to_string_pretty(&manifest)?);
         }
         "table" => {
@@ -3509,7 +3512,8 @@ async fn migrate_rollback(steps: u32) -> anyhow::Result<ExitCode> {
             adapters::database::postgres::acquire_migration_lock(&mut *conn)
                 .await
                 .map_err(db_err)?;
-            let outcome = adapters::database::postgres::pairs::rollback(&mut *conn, &root, steps).await;
+            let outcome =
+                adapters::database::postgres::pairs::rollback(&mut *conn, &root, steps).await;
             let released = adapters::database::postgres::release_migration_lock(&mut *conn).await;
             let reverted = outcome.map_err(db_err)?;
             released.map_err(db_err)?;
@@ -3523,7 +3527,8 @@ async fn migrate_rollback(steps: u32) -> anyhow::Result<ExitCode> {
             adapters::database::mysql::acquire_migration_lock(&mut *conn)
                 .await
                 .map_err(db_err)?;
-            let outcome = adapters::database::mysql::pairs::rollback(&mut *conn, &root, steps).await;
+            let outcome =
+                adapters::database::mysql::pairs::rollback(&mut *conn, &root, steps).await;
             let released = adapters::database::mysql::release_migration_lock(&mut *conn).await;
             let reverted = outcome.map_err(db_err)?;
             released.map_err(db_err)?;
@@ -3781,15 +3786,19 @@ async fn migrate_refresh(steps: u32) -> anyhow::Result<ExitCode> {
             adapters::database::postgres::acquire_migration_lock(&mut *conn)
                 .await
                 .map_err(db_err)?;
-            let outcome = match adapters::database::postgres::pairs::rollback(&mut *conn, &root, steps).await {
-                Err(e) => Err(e),
-                Ok(reverted) => {
-                    match adapters::database::postgres::run_migrations_held(&mut *conn, &root).await {
-                        Ok(pair_applied) => Ok((reverted, pair_applied)),
-                        Err(e) => Err(e),
+            let outcome =
+                match adapters::database::postgres::pairs::rollback(&mut *conn, &root, steps).await
+                {
+                    Err(e) => Err(e),
+                    Ok(reverted) => {
+                        match adapters::database::postgres::run_migrations_held(&mut *conn, &root)
+                            .await
+                        {
+                            Ok(pair_applied) => Ok((reverted, pair_applied)),
+                            Err(e) => Err(e),
+                        }
                     }
-                }
-            };
+                };
             let released = adapters::database::postgres::release_migration_lock(&mut *conn).await;
             let outcome = outcome.map_err(db_err)?;
             released.map_err(db_err)?;
@@ -3803,12 +3812,16 @@ async fn migrate_refresh(steps: u32) -> anyhow::Result<ExitCode> {
             adapters::database::mysql::acquire_migration_lock(&mut *conn)
                 .await
                 .map_err(db_err)?;
-            let outcome = match adapters::database::mysql::pairs::rollback(&mut *conn, &root, steps).await {
+            let outcome = match adapters::database::mysql::pairs::rollback(&mut *conn, &root, steps)
+                .await
+            {
                 Err(e) => Err(e),
-                Ok(reverted) => match adapters::database::mysql::run_migrations_held(&mut *conn, &root).await {
-                    Ok(pair_applied) => Ok((reverted, pair_applied)),
-                    Err(e) => Err(e),
-                },
+                Ok(reverted) => {
+                    match adapters::database::mysql::run_migrations_held(&mut *conn, &root).await {
+                        Ok(pair_applied) => Ok((reverted, pair_applied)),
+                        Err(e) => Err(e),
+                    }
+                }
             };
             let released = adapters::database::mysql::release_migration_lock(&mut *conn).await;
             let outcome = outcome.map_err(db_err)?;
@@ -3838,8 +3851,12 @@ async fn migrate_install() -> anyhow::Result<ExitCode> {
     // Same table name and columns on both drivers (B-31 Phase C): the
     // bookkeeping table is driver-owned, the statement is identical.
     match &pool {
-        DbPool::Postgres(p) => adapters::database::postgres::pairs::install(p).await.map_err(db_err)?,
-        DbPool::MySql(p) => adapters::database::mysql::pairs::install(p).await.map_err(db_err)?,
+        DbPool::Postgres(p) => adapters::database::postgres::pairs::install(p)
+            .await
+            .map_err(db_err)?,
+        DbPool::MySql(p) => adapters::database::mysql::pairs::install(p)
+            .await
+            .map_err(db_err)?,
     }
     println!(
         "{} bookkeeping table ready (no migration files run).",
@@ -5369,7 +5386,9 @@ const SCHEMA_INDEXES_SQL: &str = r#"SELECT c.relname AS table_name, pg_get_index
 /// Fetch the migrated schema from the live catalog, assembled into
 /// [`SchemaTable`]s (tables without columns — impossible in practice — are
 /// skipped rather than rendered as empty DDL).
-async fn fetch_schema_tables(pool: &adapters::database::postgres::PgPool) -> anyhow::Result<Vec<SchemaTable>> {
+async fn fetch_schema_tables(
+    pool: &adapters::database::postgres::PgPool,
+) -> anyhow::Result<Vec<SchemaTable>> {
     #[derive(sqlx::FromRow)]
     struct ColRow {
         table_name: String,
@@ -6698,8 +6717,7 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
     let mut cached_artifacts = Vec::new();
     for name in keel_deployment::RELEASE_BINARIES {
         let path = built_artifact_path(&root, target_dir.as_deref(), name, profile);
-        let digest =
-            keel_deployment::artifact_digest(&path).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let digest = keel_deployment::artifact_digest(&path).map_err(|e| anyhow::anyhow!("{e}"))?;
         println!("  digest {name}  {digest}");
         if CACHE_PACKAGE_SET.split(',').any(|package| package == *name) {
             cached_artifacts.push(keel_deployment::cache::CachedArtifact {
@@ -7003,9 +7021,7 @@ fn manifest_endpoint(source: Option<&str>) -> anyhow::Result<(ManifestEndpoint, 
     ))
 }
 
-fn fetch_install_manifest(
-    url: &str,
-) -> anyhow::Result<keel_deployment::install::InstallManifest> {
+fn fetch_install_manifest(url: &str) -> anyhow::Result<keel_deployment::install::InstallManifest> {
     const LIMIT: u64 = 1024 * 1024;
     let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
@@ -7190,8 +7206,7 @@ fn flag_list() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let registry = keel_feature_flags::platform_registry();
     let store = flag_store(&root);
-    let states =
-        keel_feature_flags::FlagStore::all(&store).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let states = keel_feature_flags::FlagStore::all(&store).map_err(|e| anyhow::anyhow!("{e}"))?;
     println!("platform flags ({}):", registry.definitions().len());
     for def in registry.definitions() {
         let state = states.iter().find(|st| st.name == def.name);
@@ -7748,12 +7763,16 @@ fn benchmark_context_attestor() -> anyhow::Result<(
         ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
     };
     let mut pkcs8 = vec![
-        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-        0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
     ];
     pkcs8.extend_from_slice(&[0x74; 32]);
     let issuer = Arc::new(keel_context::ContextIssuer::from_pkcs8_der(
-        "kelson-benchmark-issuer", "kelson-benchmark-key", "keel-engine", 30_000, &pkcs8,
+        "kelson-benchmark-issuer",
+        "kelson-benchmark-key",
+        "keel-engine",
+        30_000,
+        &pkcs8,
     )?);
     let trust = ContextTrustRoot {
         schema_version: ContextTrustRoot::VERSION,
@@ -7768,7 +7787,10 @@ fn benchmark_context_attestor() -> anyhow::Result<(
     };
     let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
     let verifier = Arc::new(keel_context::ContextVerifier::new_local_for_development(
-        trust, "keel-engine", 1_000, replay,
+        trust,
+        "keel-engine",
+        1_000,
+        replay,
     )?);
     Ok((issuer, verifier))
 }
@@ -7925,8 +7947,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         "startup".into(),
         median_micros(iterations.min(100), || {
             let start = std::time::Instant::now();
-            let cfg =
-                keel_config::PlatformConfig::load(Some(&config_file)).expect("config loads");
+            let cfg = keel_config::PlatformConfig::load(Some(&config_file)).expect("config loads");
             std::hint::black_box(&cfg);
             start.elapsed()
         }),
@@ -7959,12 +7980,10 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         principal,
         tenant,
     );
-    let command_verified = runtime.block_on(
-        engine.verify_context(bench_issuer.sign_context(&command_ctx)?)
-    )?;
-    let read_verified = runtime.block_on(
-        engine.verify_context(bench_issuer.sign_context(&read_ctx)?)
-    )?;
+    let command_verified =
+        runtime.block_on(engine.verify_context(bench_issuer.sign_context(&command_ctx)?))?;
+    let read_verified =
+        runtime.block_on(engine.verify_context(bench_issuer.sign_context(&read_ctx)?))?;
     let counter = std::sync::atomic::AtomicUsize::new(0);
 
     phases.insert(
@@ -8141,9 +8160,8 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         Arc::new(keel_execution::InMemoryIdempotency::new()),
     )
     .with_context_verifier(mem_verifier);
-    let mem_verified = runtime.block_on(
-        mem_engine.verify_context(mem_issuer.sign_context(&command_ctx)?)
-    )?;
+    let mem_verified =
+        runtime.block_on(mem_engine.verify_context(mem_issuer.sign_context(&command_ctx)?))?;
     for n in 0..500 {
         let key = keel_execution::IdempotencyKey(format!("mem-{n}"));
         runtime
@@ -9636,8 +9654,7 @@ mod tests {
 
         let manifest =
             keel_registry::ModuleManifest::from_toml(&manifest_raw).expect("manifest parses");
-        let graph =
-            keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         // Full CRUD (Phase Q) + compliance (D19): create + list + read +
         // update + delete + consent.record + consent.status.
         assert_eq!(
@@ -9734,8 +9751,8 @@ mod tests {
             !manifest_raw.contains("kelson:compliance"),
             "markers do not survive --bare"
         );
-        let manifest = keel_registry::ModuleManifest::from_toml(&manifest_raw)
-            .expect("bare manifest parses");
+        let manifest =
+            keel_registry::ModuleManifest::from_toml(&manifest_raw).expect("bare manifest parses");
         let graph =
             keel_registry::PlatformGraph::compile(vec![manifest]).expect("bare graph compiles");
         assert_eq!(graph.operations.len(), 5, "CRUD only");
@@ -10209,7 +10226,10 @@ mod tests {
     fn the_standalone_dev_config_loads_and_names_only_known_keys() {
         let text = dev_config("demo");
         let violations = keel_config::schema_violations(&text);
-        assert!(violations.is_empty(), "unknown config key(s): {violations:?}");
+        assert!(
+            violations.is_empty(),
+            "unknown config key(s): {violations:?}"
+        );
         assert!(!text.contains('\r'), "the scaffold config carries a CR");
         assert!(
             !text.contains("keel_dev_only"),
@@ -10487,11 +10507,10 @@ operation = "index"
             keel_registry::route_cache_path(&dir).exists(),
             "route artifact warm"
         );
-        let plan = keel_registry::ApplicationPlan::read_pin(
-            &keel_registry::application_plan_path(&dir),
-        )
-        .expect("plan pin parses")
-        .expect("plan artifact warm");
+        let plan =
+            keel_registry::ApplicationPlan::read_pin(&keel_registry::application_plan_path(&dir))
+                .expect("plan pin parses")
+                .expect("plan artifact warm");
         assert_eq!(plan.routes.len(), 1, "plan artifact carries the route");
         assert!(
             keel_registry::config_cache_path(&dir).exists(),
@@ -10770,10 +10789,9 @@ middleware = ["ghost"]
         .expect("--trust parses")
         .cmd
         {
-            Cmd::Release { trust, .. } => assert_eq!(
-                trust.as_deref(),
-                Some("trust/release-signing.toml")
-            ),
+            Cmd::Release { trust, .. } => {
+                assert_eq!(trust.as_deref(), Some("trust/release-signing.toml"))
+            }
             _ => panic!("--trust still maps to Release"),
         }
         assert!(
@@ -11812,7 +11830,9 @@ middleware = ["ghost"]
     /// the reviewed manifest never declared — and indexes the attested one.
     #[test]
     fn wave22_pkg_add_refuses_a_divergent_attestation() {
-        use keel_integrity::signature::{signature_path, ModuleAttestation, SigningKey, TRUST_ROOT_FILE};
+        use keel_integrity::signature::{
+            signature_path, ModuleAttestation, SigningKey, TRUST_ROOT_FILE,
+        };
 
         let root = fresh_temp("pkg-attest");
         let pkg = root.join("vendor").join("billing");
@@ -11853,28 +11873,21 @@ middleware = ["ghost"]
         let attested_file = |dir: &Path, name: &str, version: &str, capabilities: &[String]| {
             let manifest = dir.join("module.toml");
             let digest = keel_integrity::signature::sha256_hex(&std::fs::read(&manifest).unwrap());
-            let statement = ModuleAttestation::new(
-                "module.toml",
-                &digest,
-                name,
-                version,
-                capabilities,
-                None,
-            );
+            let statement =
+                ModuleAttestation::new("module.toml", &digest, name, version, capabilities, None);
             let statement_path = dir.join(keel_registry::PACKAGE_ATTESTATION_FILE);
             std::fs::write(&statement_path, statement.to_json_pretty()).unwrap();
             let envelope = key.sign("release-test", statement.to_json_pretty().as_bytes());
-            std::fs::write(
-                signature_path(&statement_path),
-                envelope.to_json_pretty(),
-            )
-            .unwrap();
+            std::fs::write(signature_path(&statement_path), envelope.to_json_pretty()).unwrap();
             statement_path
         };
         attested_file(&pkg, "billing", "0.3.0", &["invoice".to_string()]);
         pkg_add_at(&root, "vendor/billing").expect("the attested package indexes");
         assert_eq!(
-            keel_registry::PackageIndex::load(&root).unwrap().package.len(),
+            keel_registry::PackageIndex::load(&root)
+                .unwrap()
+                .package
+                .len(),
             1
         );
 
@@ -11897,11 +11910,15 @@ middleware = ["ghost"]
         assert!(divergent.is_file());
         let err = pkg_add_at(&root, "vendor/ledger").expect_err("divergent capabilities");
         assert!(
-            err.to_string().contains("KSN_ATTESTATION_CAPABILITY_MISMATCH"),
+            err.to_string()
+                .contains("KSN_ATTESTATION_CAPABILITY_MISMATCH"),
             "{err}"
         );
         assert_eq!(
-            keel_registry::PackageIndex::load(&root).unwrap().package.len(),
+            keel_registry::PackageIndex::load(&root)
+                .unwrap()
+                .package
+                .len(),
             1,
             "the divergent package is not indexed"
         );
@@ -12486,8 +12503,7 @@ middleware = ["ghost"]
             registry
         }
         let root = phase5_root("schedule-tick");
-        let runner =
-            keel_scheduling::SchedulerRunner::with_state(Arc::new(registry()), Vec::new());
+        let runner = keel_scheduling::SchedulerRunner::with_state(Arc::new(registry()), Vec::new());
         let store = keel_jobs::InMemoryJobStore::new();
         let now = time::macros::datetime!(2026-03-01 12:00:00 UTC);
 
@@ -12984,9 +13000,7 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         assert!(text.contains("Cache driver"), "{text}");
         assert!(text.contains("Queue driver"), "{text}");
         assert!(text.contains("Session driver"), "{text}");
-        let registered = keel_feature_flags::platform_registry()
-            .definitions()
-            .len();
+        let registered = keel_feature_flags::platform_registry().definitions().len();
         assert!(text.contains(&format!("{registered} registered")), "{text}");
         assert!(
             text.contains("Graph               1 modules, 2 routes, 1 operations"),

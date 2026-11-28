@@ -248,10 +248,8 @@ impl ResourceLedger {
             held.iter().map(|e| (e.id, e.sequence)).collect();
         // Count, per resource, how many still-held resources depend on it. A
         // resource may be disposed only when that count reaches zero.
-        let mut dependents: HashMap<ResourceId, usize> = held
-            .iter()
-            .map(|e| (e.id, 0usize))
-            .collect();
+        let mut dependents: HashMap<ResourceId, usize> =
+            held.iter().map(|e| (e.id, 0usize)).collect();
         for e in &held {
             for dep in &e.depends_on {
                 if let Some(count) = dependents.get_mut(dep) {

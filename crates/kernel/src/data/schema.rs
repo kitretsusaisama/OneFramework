@@ -61,7 +61,11 @@ pub struct DataSchemaDefinition {
 }
 
 impl DataSchemaDefinition {
-    pub fn new(name: impl Into<String>, version: DataSchemaVersion, fields: Vec<DataField>) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        version: DataSchemaVersion,
+        fields: Vec<DataField>,
+    ) -> Self {
         Self {
             name: name.into(),
             version,

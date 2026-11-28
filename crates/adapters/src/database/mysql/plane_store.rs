@@ -24,7 +24,10 @@ use super::MySqlPool;
 fn validate_platform_model(model: &ModelDef, tenant: Option<TenantId>) -> Result<(), AppError> {
     if model.tenant_scoped
         || tenant.is_some()
-        || model.fields.iter().any(|field| field.name.eq_ignore_ascii_case("tenant_id"))
+        || model
+            .fields
+            .iter()
+            .any(|field| field.name.eq_ignore_ascii_case("tenant_id"))
     {
         return Err(AppError::denied(
             "shared MySQL control-plane store refuses tenant-scoped models or tenant identity fields",
@@ -35,7 +38,10 @@ fn validate_platform_model(model: &ModelDef, tenant: Option<TenantId>) -> Result
 
 fn validate_platform_record(model: &ModelDef, record: &Record) -> Result<(), AppError> {
     validate_platform_model(model, None)?;
-    if record.keys().any(|key| key.eq_ignore_ascii_case("tenant_id")) {
+    if record
+        .keys()
+        .any(|key| key.eq_ignore_ascii_case("tenant_id"))
+    {
         return Err(AppError::denied(
             "shared MySQL control-plane store refuses tenant-bearing records",
         ));
@@ -45,7 +51,10 @@ fn validate_platform_record(model: &ModelDef, record: &Record) -> Result<(), App
 
 fn validate_platform_changes(model: &ModelDef, changes: &Record) -> Result<(), AppError> {
     validate_platform_model(model, None)?;
-    if changes.keys().any(|key| key.eq_ignore_ascii_case("tenant_id")) {
+    if changes
+        .keys()
+        .any(|key| key.eq_ignore_ascii_case("tenant_id"))
+    {
         return Err(AppError::denied(
             "shared MySQL control-plane store refuses tenant identity mutation",
         ));
@@ -305,7 +314,6 @@ impl MySqlControlPlaneReadModelStore {
             "shared MySQL control-plane read-model store has no approved platform-wide projection",
         ))
     }
-
 }
 
 impl ReadModelStore for MySqlControlPlaneReadModelStore {
@@ -381,8 +389,12 @@ mod tests {
         let store = MySqlControlPlaneModelStore::new(lazy_pool());
         let tenant = TenantId::new();
         let tenant_model = ModelDef::new("Appointment", "appointments").tenant_scoped();
-        assert!(store.list(&tenant_model, Some(tenant), &[], &ListOpts::default()).is_err());
-        assert!(store.list(&tenant_model, None, &[], &ListOpts::default()).is_err());
+        assert!(store
+            .list(&tenant_model, Some(tenant), &[], &ListOpts::default())
+            .is_err());
+        assert!(store
+            .list(&tenant_model, None, &[], &ListOpts::default())
+            .is_err());
 
         let platform_model = ModelDef::new("Principal", "principals");
         assert!(validate_platform_model(&platform_model, None).is_ok());
@@ -393,16 +405,23 @@ mod tests {
     fn shared_control_store_rejects_tenant_identity_fields_and_mutations() {
         let model = ModelDef::new("PlatformRecord", "platform_records");
         let mut record = Record::new();
-        record.insert("tenant_id".into(), serde_json::json!(TenantId::new().to_string()));
+        record.insert(
+            "tenant_id".into(),
+            serde_json::json!(TenantId::new().to_string()),
+        );
         assert!(validate_platform_record(&model, &record).is_err());
         assert!(validate_platform_changes(&model, &record).is_err());
         let mut case_variant = Record::new();
-        case_variant.insert("Tenant_ID".into(), serde_json::json!(TenantId::new().to_string()));
+        case_variant.insert(
+            "Tenant_ID".into(),
+            serde_json::json!(TenantId::new().to_string()),
+        );
         assert!(validate_platform_record(&model, &case_variant).is_err());
         assert!(validate_platform_changes(&model, &case_variant).is_err());
 
-        let tenant_column_model = ModelDef::new("Misdeclared", "appointments")
-            .field(keel_models::FieldDef::new("tenant_id", keel_models::FieldType::Uuid));
+        let tenant_column_model = ModelDef::new("Misdeclared", "appointments").field(
+            keel_models::FieldDef::new("tenant_id", keel_models::FieldType::Uuid),
+        );
         assert!(validate_platform_model(&tenant_column_model, None).is_err());
     }
 

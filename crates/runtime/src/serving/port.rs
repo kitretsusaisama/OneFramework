@@ -6,9 +6,9 @@
 //! fencing or readiness admission. Only the serving crate can construct this
 //! handle, so external implementations cannot weaken these guarantees.
 
+use super::AdmissionLeaseDeadline;
 use super::{ServingHandler, ServingPlane};
 use crate::generation::Generation;
-use super::AdmissionLeaseDeadline;
 use kernel::error::AppError;
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
@@ -56,7 +56,8 @@ impl ServingActivation for ClaimedServingActivation {
         candidate: Generation,
         handlers: HashMap<String, ServingHandler>,
     ) -> Result<u64, AppError> {
-        self.plane.publish_with_handlers_via_controller(candidate, handlers)
+        self.plane
+            .publish_with_handlers_via_controller(candidate, handlers)
     }
 
     fn current_generation(&self) -> u64 {

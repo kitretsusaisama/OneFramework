@@ -16,11 +16,11 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use super::contracts::{
-    validate_payload, AttemptId, DefinitionReference, EffectId, EffectRequestDigest,
-    HandlerKey, PrincipalId, StepAttemptRecord, StepId, WorkflowDefinitionManifest,
-    WorkflowDefinitionRegistry, WorkflowEvent, WorkflowEventType, WorkflowInstanceId,
-    WorkflowInstanceRecord, WorkflowPortError, WorkflowPortFuture, WorkflowRepository,
-    WorkflowScope, WorkflowState, MAX_EVENT_PAYLOAD_BYTES, MAX_WORKFLOW_PAYLOAD_BYTES,
+    validate_payload, AttemptId, DefinitionReference, EffectId, EffectRequestDigest, HandlerKey,
+    PrincipalId, StepAttemptRecord, StepId, WorkflowDefinitionManifest, WorkflowDefinitionRegistry,
+    WorkflowEvent, WorkflowEventType, WorkflowInstanceId, WorkflowInstanceRecord,
+    WorkflowPortError, WorkflowPortFuture, WorkflowRepository, WorkflowScope, WorkflowState,
+    MAX_EVENT_PAYLOAD_BYTES, MAX_WORKFLOW_PAYLOAD_BYTES,
 };
 use super::operator_recovery_execution::{
     AuthenticatedWorkflowRecoveryWorker, WorkflowRecoveryExecutionError,
@@ -28,30 +28,33 @@ use super::operator_recovery_execution::{
     WorkflowRecoveryExecutionService, WorkflowRecoveryExecutionStatus,
 };
 use super::operator_recovery_ops::{
-    ProviderIdempotencyKey, QuarantineResolution, RecoveryEvidenceReference,
-    ReplaySafetyContract, WorkflowRecoveryActionRecord,
-    WorkflowRecoveryActionStatus, WorkflowRecoveryOperation,
+    ProviderIdempotencyKey, QuarantineResolution, RecoveryEvidenceReference, ReplaySafetyContract,
+    WorkflowRecoveryActionRecord, WorkflowRecoveryActionStatus, WorkflowRecoveryOperation,
 };
 
 pub type WorkflowRecoveryHandlerFuture<'a, T> =
     Pin<Box<dyn Future<Output = Result<T, WorkflowRecoveryHandlerError>> + Send + 'a>>;
 
-pub type WorkflowRecoveryProjectionFuture = Pin<Box<
-    dyn Future<Output = Result<WorkflowRecoveryProjectionResult, WorkflowRecoveryHandlerError>>
-        + Send
-        + 'static,
->>;
+pub type WorkflowRecoveryProjectionFuture = Pin<
+    Box<
+        dyn Future<Output = Result<WorkflowRecoveryProjectionResult, WorkflowRecoveryHandlerError>>
+            + Send
+            + 'static,
+    >,
+>;
 pub type WorkflowRecoveryProjectionHandler = Arc<
     dyn Fn(WorkflowRecoveryHandlerContext, WorkflowEvent) -> WorkflowRecoveryProjectionFuture
         + Send
         + Sync,
 >;
 
-pub type WorkflowRecoveryMigrationFuture = Pin<Box<
-    dyn Future<Output = Result<WorkflowRecoveryMigrationResult, WorkflowRecoveryHandlerError>>
-        + Send
-        + 'static,
->>;
+pub type WorkflowRecoveryMigrationFuture = Pin<
+    Box<
+        dyn Future<Output = Result<WorkflowRecoveryMigrationResult, WorkflowRecoveryHandlerError>>
+            + Send
+            + 'static,
+    >,
+>;
 pub type WorkflowRecoveryMigrationHandler = Arc<
     dyn Fn(
             WorkflowRecoveryHandlerContext,
@@ -129,8 +132,14 @@ impl WorkflowRecoveryMigrationResult {
             .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
         let expected_output = EffectRequestDigest::for_payload(&self.output)
             .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
-        let proof_input = self.dry_run_proof.get("input_digest").and_then(serde_json::Value::as_str);
-        let proof_output = self.dry_run_proof.get("output_digest").and_then(serde_json::Value::as_str);
+        let proof_input = self
+            .dry_run_proof
+            .get("input_digest")
+            .and_then(serde_json::Value::as_str);
+        let proof_output = self
+            .dry_run_proof
+            .get("output_digest")
+            .and_then(serde_json::Value::as_str);
         if &self.mapping_digest != expected_mapping
             || &self.dry_run_digest != expected_dry_run
             || &actual_mapping != expected_mapping
@@ -475,10 +484,18 @@ impl WorkflowRecoveryPreparedMutation {
 
     fn evidence_reference(&self) -> &RecoveryEvidenceReference {
         match self {
-            Self::ReleaseQuarantine { evidence_reference, .. }
-            | Self::DeterministicProjectionReplay { evidence_reference, .. }
-            | Self::ProviderIdempotentReplay { evidence_reference, .. }
-            | Self::MigrateDefinition { evidence_reference, .. } => evidence_reference,
+            Self::ReleaseQuarantine {
+                evidence_reference, ..
+            }
+            | Self::DeterministicProjectionReplay {
+                evidence_reference, ..
+            }
+            | Self::ProviderIdempotentReplay {
+                evidence_reference, ..
+            }
+            | Self::MigrateDefinition {
+                evidence_reference, ..
+            } => evidence_reference,
         }
     }
 
@@ -525,28 +542,30 @@ impl WorkflowRecoveryPreparedMutation {
             ) if target_attempt_id == actual_attempt
                 && effect_id == actual_effect
                 && request_digest == actual_digest
-                && resolution == actual_resolution => {
-                    if let Some(output) = verified_output {
-                        validate_payload(output, MAX_WORKFLOW_PAYLOAD_BYTES)
-                            .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
-                    }
-                    RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
-                    let expected_target = if *resolution == QuarantineResolution::PermanentlyAbandoned {
-                        WorkflowRecoveryTargetState::Fail
-                    } else {
-                        WorkflowRecoveryTargetState::Resume
-                    };
-                    if *target_state != expected_target {
-                        return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
-                    }
+                && resolution == actual_resolution =>
+            {
+                if let Some(output) = verified_output {
+                    validate_payload(output, MAX_WORKFLOW_PAYLOAD_BYTES)
+                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
                 }
+                RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
+                let expected_target = if *resolution == QuarantineResolution::PermanentlyAbandoned {
+                    WorkflowRecoveryTargetState::Fail
+                } else {
+                    WorkflowRecoveryTargetState::Resume
+                };
+                if *target_state != expected_target {
+                    return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
+                }
+            }
             (
                 WorkflowRecoveryOperation::ReplayStep {
                     step_id: expected_step,
-                    safety: ReplaySafetyContract::DeterministicProjection {
-                        source_event_id,
-                        projection_handler,
-                    },
+                    safety:
+                        ReplaySafetyContract::DeterministicProjection {
+                            source_event_id,
+                            projection_handler,
+                        },
                 },
                 Self::DeterministicProjectionReplay {
                     step_id,
@@ -560,29 +579,31 @@ impl WorkflowRecoveryPreparedMutation {
                 },
             ) if expected_step == step_id
                 && source_event_id == actual_event
-                && projection_handler == actual_handler => {
-                    validate_payload(output, MAX_WORKFLOW_PAYLOAD_BYTES)
-                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
-                    if EffectRequestDigest::for_payload(output)
-                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?
-                        != *output_digest
-                    {
-                        return Err(WorkflowRecoveryHandlerError::DigestMismatch);
-                    }
-                    RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
-                    if *target_state != WorkflowRecoveryTargetState::Resume {
-                        return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
-                    }
+                && projection_handler == actual_handler =>
+            {
+                validate_payload(output, MAX_WORKFLOW_PAYLOAD_BYTES)
+                    .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
+                if EffectRequestDigest::for_payload(output)
+                    .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?
+                    != *output_digest
+                {
+                    return Err(WorkflowRecoveryHandlerError::DigestMismatch);
                 }
+                RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
+                if *target_state != WorkflowRecoveryTargetState::Resume {
+                    return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
+                }
+            }
             (
                 WorkflowRecoveryOperation::ReplayStep {
                     step_id: expected_step,
-                    safety: ReplaySafetyContract::ProviderIdempotent {
-                        source_attempt_id,
-                        effect_id,
-                        request_digest,
-                        provider_idempotency_key,
-                    },
+                    safety:
+                        ReplaySafetyContract::ProviderIdempotent {
+                            source_attempt_id,
+                            effect_id,
+                            request_digest,
+                            provider_idempotency_key,
+                        },
                 },
                 Self::ProviderIdempotentReplay {
                     step_id,
@@ -599,14 +620,15 @@ impl WorkflowRecoveryPreparedMutation {
                 && source_attempt_id == actual_attempt
                 && effect_id == actual_effect
                 && request_digest == actual_digest
-                && provider_idempotency_key == actual_key => {
-                    validate_payload(output, MAX_WORKFLOW_PAYLOAD_BYTES)
-                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
-                    RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
-                    if *target_state != WorkflowRecoveryTargetState::Resume {
-                        return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
-                    }
+                && provider_idempotency_key == actual_key =>
+            {
+                validate_payload(output, MAX_WORKFLOW_PAYLOAD_BYTES)
+                    .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
+                RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
+                if *target_state != WorkflowRecoveryTargetState::Resume {
+                    return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
                 }
+            }
             (
                 WorkflowRecoveryOperation::MigrateDefinition {
                     from,
@@ -632,16 +654,17 @@ impl WorkflowRecoveryPreparedMutation {
                 && migration_handler == actual_handler
                 && mapping_digest == actual_mapping
                 && dry_run_digest == actual_dry_run
-                && instance.definition == *from => {
-                    validate_payload(migrated_input, MAX_WORKFLOW_PAYLOAD_BYTES)
-                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
-                    validate_payload(migrated_output, MAX_WORKFLOW_PAYLOAD_BYTES)
-                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
-                    RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
-                    if *target_state != WorkflowRecoveryTargetState::Resume {
-                        return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
-                    }
+                && instance.definition == *from =>
+            {
+                validate_payload(migrated_input, MAX_WORKFLOW_PAYLOAD_BYTES)
+                    .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
+                validate_payload(migrated_output, MAX_WORKFLOW_PAYLOAD_BYTES)
+                    .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
+                RecoveryEvidenceReference::parse(evidence_reference.as_str().to_owned())?;
+                if *target_state != WorkflowRecoveryTargetState::Resume {
+                    return Err(WorkflowRecoveryHandlerError::OperationResultMismatch);
                 }
+            }
             _ => return Err(WorkflowRecoveryHandlerError::OperationResultMismatch),
         }
         Ok(())
@@ -752,7 +775,9 @@ pub enum WorkflowRecoveryHandlerError {
     Execution(#[from] WorkflowRecoveryExecutionError),
     #[error("recovery action is not approved, has expired, or no longer matches the workflow")]
     StaleOrUnapprovedAction,
-    #[error("operation-specific recovery handler is not registered for the exact immutable definition")]
+    #[error(
+        "operation-specific recovery handler is not registered for the exact immutable definition"
+    )]
     HandlerNotRegistered,
     #[error("recovery handler registry is unavailable")]
     RegistryUnavailable,
@@ -814,8 +839,10 @@ impl WorkflowRecoveryOperationExecutor {
         scope: &WorkflowScope,
         execution_id: Uuid,
     ) -> Result<Option<WorkflowRecoveryOperationCommitReceipt>, WorkflowRecoveryHandlerError> {
-        if scope != actor.workflow_scope() || actor.principal_id().0.is_nil()
-            || actor.worker_id().as_str().is_empty() || execution_id.is_nil()
+        if scope != actor.workflow_scope()
+            || actor.principal_id().0.is_nil()
+            || actor.worker_id().as_str().is_empty()
+            || execution_id.is_nil()
         {
             return Err(WorkflowRecoveryExecutionError::WorkerContextMismatch.into());
         }
@@ -841,10 +868,7 @@ impl WorkflowRecoveryOperationExecutor {
         if execution.status != WorkflowRecoveryExecutionStatus::Claimed {
             return Err(WorkflowRecoveryHandlerError::StaleOrUnapprovedAction);
         }
-        let action = self
-            .execution
-            .authorize_existing(actor, &execution)
-            .await?;
+        let action = self.execution.authorize_existing(actor, &execution).await?;
         action.validate()?;
         if action.status != WorkflowRecoveryActionStatus::Approved
             || action.approved_count < action.required_approvals
@@ -933,10 +957,11 @@ impl WorkflowRecoveryOperationExecutor {
             }
             WorkflowRecoveryOperation::ReplayStep {
                 step_id,
-                safety: ReplaySafetyContract::DeterministicProjection {
-                    source_event_id,
-                    projection_handler,
-                },
+                safety:
+                    ReplaySafetyContract::DeterministicProjection {
+                        source_event_id,
+                        projection_handler,
+                    },
             } => {
                 ensure_current_definition(&self.definitions, &instance.definition).await?;
                 let source_event = self
@@ -950,7 +975,9 @@ impl WorkflowRecoveryOperationExecutor {
                 {
                     return Err(WorkflowRecoveryHandlerError::SourceRecordMismatch);
                 }
-                let handler = self.handlers.projection(&instance.definition, projection_handler)?;
+                let handler = self
+                    .handlers
+                    .projection(&instance.definition, projection_handler)?;
                 let result = handler(context.clone(), source_event).await?;
                 result.validate()?;
                 let evidence = result.evidence_reference.clone();
@@ -1030,34 +1057,45 @@ impl WorkflowRecoveryOperationExecutor {
                     WorkflowRecoveryProviderReplayOutcome::RetryableNotAccepted {
                         evidence_reference,
                     } => {
-                        let updated = self.execution.finish(
-                            actor,
-                            execution,
-                            WorkflowRecoveryExecutionOutcome::RetryableNotAccepted,
-                            Some(evidence_reference),
-                        ).await?;
-                        return Ok(WorkflowRecoveryOperationRunOutcome::RetryableNotAccepted(updated));
+                        let updated = self
+                            .execution
+                            .finish(
+                                actor,
+                                execution,
+                                WorkflowRecoveryExecutionOutcome::RetryableNotAccepted,
+                                Some(evidence_reference),
+                            )
+                            .await?;
+                        return Ok(WorkflowRecoveryOperationRunOutcome::RetryableNotAccepted(
+                            updated,
+                        ));
                     }
                     WorkflowRecoveryProviderReplayOutcome::PermanentNotAccepted {
                         evidence_reference,
                     } => {
-                        let updated = self.execution.finish(
-                            actor,
-                            execution,
-                            WorkflowRecoveryExecutionOutcome::PermanentFailure,
-                            Some(evidence_reference),
-                        ).await?;
-                        return Ok(WorkflowRecoveryOperationRunOutcome::PermanentFailure(updated));
+                        let updated = self
+                            .execution
+                            .finish(
+                                actor,
+                                execution,
+                                WorkflowRecoveryExecutionOutcome::PermanentFailure,
+                                Some(evidence_reference),
+                            )
+                            .await?;
+                        return Ok(WorkflowRecoveryOperationRunOutcome::PermanentFailure(
+                            updated,
+                        ));
                     }
-                    WorkflowRecoveryProviderReplayOutcome::Indeterminate {
-                        evidence_reference,
-                    } => {
-                        let updated = self.execution.finish(
-                            actor,
-                            execution,
-                            WorkflowRecoveryExecutionOutcome::Indeterminate,
-                            Some(evidence_reference),
-                        ).await?;
+                    WorkflowRecoveryProviderReplayOutcome::Indeterminate { evidence_reference } => {
+                        let updated = self
+                            .execution
+                            .finish(
+                                actor,
+                                execution,
+                                WorkflowRecoveryExecutionOutcome::Indeterminate,
+                                Some(evidence_reference),
+                            )
+                            .await?;
                         return Ok(WorkflowRecoveryOperationRunOutcome::Indeterminate(updated));
                     }
                 }
@@ -1084,16 +1122,15 @@ impl WorkflowRecoveryOperationExecutor {
                     .ok_or(WorkflowRecoveryHandlerError::DefinitionMismatch)?;
                 validate_manifest_reference(from, &from_manifest)?;
                 validate_manifest_reference(to, &to_manifest)?;
-                let handler = self
-                    .handlers
-                    .migration(from, to, migration_handler)?;
+                let handler = self.handlers.migration(from, to, migration_handler)?;
                 let result = handler(
                     context.clone(),
                     from_manifest,
                     to_manifest,
                     instance.input.clone(),
                     instance.current_output.clone(),
-                ).await?;
+                )
+                .await?;
                 result.validate(mapping_digest, dry_run_digest)?;
                 let evidence = result.evidence_reference.clone();
                 (
@@ -1125,7 +1162,10 @@ impl WorkflowRecoveryOperationExecutor {
             "target_state": mutation.target_state().state(),
         });
         if let Some(object) = event_payload.as_object_mut() {
-            object.insert("evidence_reference".into(), serde_json::Value::String(evidence_reference.as_str().to_owned()));
+            object.insert(
+                "evidence_reference".into(),
+                serde_json::Value::String(evidence_reference.as_str().to_owned()),
+            );
         }
         let command = WorkflowRecoveryOperationCommitCommand {
             action: action.clone(),
@@ -1257,8 +1297,8 @@ mod tests {
         let from = definition(2, &"a".repeat(64));
         let to = definition(3, &"b".repeat(64));
         let handler_key = HandlerKey::parse("migration.orders").unwrap();
-        let handler: WorkflowRecoveryMigrationHandler = Arc::new(
-            |_context, _from, _to, input, output| {
+        let handler: WorkflowRecoveryMigrationHandler =
+            Arc::new(|_context, _from, _to, input, output| {
                 Box::pin(async move {
                     let input_digest = EffectRequestDigest::for_payload(&input)
                         .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?;
@@ -1272,8 +1312,10 @@ mod tests {
                         input,
                         output,
                         mapping_proof: serde_json::json!({"mapping":"v2"}),
-                        mapping_digest: EffectRequestDigest::for_payload(&serde_json::json!({"mapping":"v2"}))
-                            .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?,
+                        mapping_digest: EffectRequestDigest::for_payload(
+                            &serde_json::json!({"mapping":"v2"}),
+                        )
+                        .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?,
                         dry_run_digest: EffectRequestDigest::for_payload(&dry_run_proof)
                             .map_err(|_| WorkflowRecoveryHandlerError::InvalidHandlerResult)?,
                         dry_run_proof,
@@ -1282,18 +1324,20 @@ mod tests {
                         )?,
                     })
                 })
-            },
-        );
+            });
         registry
             .register_migration(from.clone(), to.clone(), handler_key.clone(), handler)
             .unwrap();
         assert!(registry.migration(&from, &to, &handler_key).is_ok());
         assert!(registry
-            .register_migration(to, from, handler_key, Arc::new(|_, _, _, _, _| {
-                Box::pin(async {
-                    Err(WorkflowRecoveryHandlerError::DefinitionMismatch)
+            .register_migration(
+                to,
+                from,
+                handler_key,
+                Arc::new(|_, _, _, _, _| {
+                    Box::pin(async { Err(WorkflowRecoveryHandlerError::DefinitionMismatch) })
                 })
-            }))
+            )
             .is_err());
     }
 
@@ -1317,7 +1361,10 @@ mod tests {
             mapping_digest: mapping_digest.clone(),
             dry_run_proof: dry_run_proof.clone(),
             dry_run_digest: dry_run_digest.clone(),
-            evidence_reference: RecoveryEvidenceReference::parse("evidence://tests/migration-proof").unwrap(),
+            evidence_reference: RecoveryEvidenceReference::parse(
+                "evidence://tests/migration-proof",
+            )
+            .unwrap(),
         };
         assert!(result.validate(&mapping_digest, &dry_run_digest).is_ok());
 
@@ -1335,7 +1382,10 @@ mod tests {
             mapping_digest: mapping_digest.clone(),
             dry_run_proof: dry_run_proof.clone(),
             dry_run_digest: dry_run_digest.clone(),
-            evidence_reference: RecoveryEvidenceReference::parse("evidence://tests/migration-proof").unwrap(),
+            evidence_reference: RecoveryEvidenceReference::parse(
+                "evidence://tests/migration-proof",
+            )
+            .unwrap(),
         };
         assert!(matches!(
             data_tampered.validate(&mapping_digest, &dry_run_digest),
@@ -1388,8 +1438,12 @@ mod tests {
     #[test]
     fn resource_fence_subjects_are_stable_and_distinct() {
         let instance = WorkflowInstanceId(Uuid::from_u128(10));
-        let attempt = WorkflowRecoveryResourceFenceSubject::QuarantinedAttempt(AttemptId(Uuid::from_u128(11)));
-        let step = WorkflowRecoveryResourceFenceSubject::ReplayedStep(StepId::parse("capture-payment").unwrap());
+        let attempt = WorkflowRecoveryResourceFenceSubject::QuarantinedAttempt(AttemptId(
+            Uuid::from_u128(11),
+        ));
+        let step = WorkflowRecoveryResourceFenceSubject::ReplayedStep(
+            StepId::parse("capture-payment").unwrap(),
+        );
         let definition = WorkflowRecoveryResourceFenceSubject::WorkflowDefinition;
         assert_eq!(attempt.lock_id(instance), attempt.lock_id(instance));
         assert_ne!(attempt.lock_id(instance), step.lock_id(instance));

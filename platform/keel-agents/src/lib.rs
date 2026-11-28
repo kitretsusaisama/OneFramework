@@ -160,7 +160,10 @@ impl AgentRuntime {
                         keel_foundation::ErrorCategory::ResourceExhausted,
                         keel_foundation::Severity::Medium,
                         keel_foundation::Retryability::NotRetryable,
-                        format!("ERR_BUDGET_EXHAUSTED: agent exceeded timeout budget of {:?}", timeout),
+                        format!(
+                            "ERR_BUDGET_EXHAUSTED: agent exceeded timeout budget of {:?}",
+                            timeout
+                        ),
                     ));
                 }
             }
@@ -198,7 +201,13 @@ impl AgentRuntime {
 
             for call in &message.tool_calls {
                 let tool_result = self
-                    .execute_tool(verified, ctx.clone(), call, &mut tool_runs, &mut audit_trail)
+                    .execute_tool(
+                        verified,
+                        ctx.clone(),
+                        call,
+                        &mut tool_runs,
+                        &mut audit_trail,
+                    )
                     .await;
                 messages.push(AiMessage::tool_result(call.id.clone(), tool_result));
             }
@@ -344,18 +353,25 @@ mod tests {
     use keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
     use std::collections::BTreeMap;
 
-    fn test_context_attestor() -> (Arc<keel_context::ContextIssuer>, Arc<keel_context::ContextVerifier>) {
+    fn test_context_attestor() -> (
+        Arc<keel_context::ContextIssuer>,
+        Arc<keel_context::ContextVerifier>,
+    ) {
         use keel_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
-            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-            0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+            0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22,
+            0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x61; 32]);
         let issuer = Arc::new(
             keel_context::ContextIssuer::from_pkcs8_der(
-                "agents-test-issuer", "agents-test-key", "keel-engine", 30_000, &pkcs8,
+                "agents-test-issuer",
+                "agents-test-key",
+                "keel-engine",
+                30_000,
+                &pkcs8,
             )
             .expect("test issuer"),
         );
@@ -373,7 +389,10 @@ mod tests {
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
             keel_context::ContextVerifier::new_local_for_development(
-                trust, "keel-engine", 1_000, replay,
+                trust,
+                "keel-engine",
+                1_000,
+                replay,
             )
             .expect("test verifier"),
         );
@@ -581,7 +600,8 @@ mod tests {
 
     #[tokio::test]
     async fn agent_tool_call_executes_through_engine() {
-        let (_engine, backend, runtime, stub, principal, tenant, issuer) = fixture(Some("notes.create"));
+        let (_engine, backend, runtime, stub, principal, tenant, issuer) =
+            fixture(Some("notes.create"));
         let context = ctx(principal, tenant);
         stub.push_turn(AiMessage::tool_calls(vec![ToolCall {
             id: "call-1".into(),
@@ -589,7 +609,10 @@ mod tests {
             arguments: serde_json::json!({ "body": "from agent" }),
         }]));
         stub.push_turn(AiMessage::assistant("note created"));
-        let outcome = runtime.run_attested(issuer.sign_context(&context).unwrap(), "create a note").await.unwrap();
+        let outcome = runtime
+            .run_attested(issuer.sign_context(&context).unwrap(), "create a note")
+            .await
+            .unwrap();
         assert_eq!(outcome.answer, "note created");
         assert_eq!(outcome.tool_runs.len(), 1);
         assert!(
@@ -604,7 +627,8 @@ mod tests {
     async fn agent_cannot_exceed_its_capabilities() {
         // Principal only holds notes.create — billing.charge must be denied,
         // surfaced to the model as a tool error, never retried elevated.
-        let (_engine, backend, runtime, stub, principal, tenant, issuer) = fixture(Some("notes.create"));
+        let (_engine, backend, runtime, stub, principal, tenant, issuer) =
+            fixture(Some("notes.create"));
         let context = ctx(principal, tenant);
         stub.push_turn(AiMessage::tool_calls(vec![ToolCall {
             id: "call-1".into(),
@@ -612,7 +636,13 @@ mod tests {
             arguments: serde_json::json!({}),
         }]));
         stub.push_turn(AiMessage::assistant("cannot charge: no permission"));
-        let outcome = runtime.run_attested(issuer.sign_context(&context).unwrap(), "charge the customer").await.unwrap();
+        let outcome = runtime
+            .run_attested(
+                issuer.sign_context(&context).unwrap(),
+                "charge the customer",
+            )
+            .await
+            .unwrap();
         assert_eq!(outcome.tool_runs.len(), 1);
         assert!(!outcome.tool_runs[0].allowed);
         assert_eq!(backend.stones().len(), 0, "denied tool writes nothing");
@@ -621,7 +651,8 @@ mod tests {
 
     #[tokio::test]
     async fn unknown_tool_reports_error_without_panicking() {
-        let (_engine, _backend, runtime, stub, principal, tenant, issuer) = fixture(Some("notes.create"));
+        let (_engine, _backend, runtime, stub, principal, tenant, issuer) =
+            fixture(Some("notes.create"));
         let context = ctx(principal, tenant);
         stub.push_turn(AiMessage::tool_calls(vec![ToolCall {
             id: "call-1".into(),
@@ -629,14 +660,18 @@ mod tests {
             arguments: serde_json::json!({}),
         }]));
         stub.push_turn(AiMessage::assistant("tool missing"));
-        let outcome = runtime.run_attested(issuer.sign_context(&context).unwrap(), "try a ghost tool").await.unwrap();
+        let outcome = runtime
+            .run_attested(issuer.sign_context(&context).unwrap(), "try a ghost tool")
+            .await
+            .unwrap();
         assert!(!outcome.tool_runs[0].allowed);
         assert_eq!(outcome.tool_runs[0].error.as_deref(), Some("unknown tool"));
     }
 
     #[tokio::test]
     async fn runaway_agent_hits_step_budget() {
-        let (_engine, _backend, runtime, stub, principal, tenant, issuer) = fixture(Some("notes.create"));
+        let (_engine, _backend, runtime, stub, principal, tenant, issuer) =
+            fixture(Some("notes.create"));
         let context = ctx(principal, tenant);
         for i in 0..8 {
             stub.push_turn(AiMessage::tool_calls(vec![ToolCall {
@@ -656,7 +691,8 @@ mod tests {
 
     #[tokio::test]
     async fn agent_audit_trail_records_tool_executions() {
-        let (_engine, _backend, runtime, stub, principal, tenant, issuer) = fixture(Some("notes.create"));
+        let (_engine, _backend, runtime, stub, principal, tenant, issuer) =
+            fixture(Some("notes.create"));
         let context = ctx(principal, tenant);
         stub.push_turn(AiMessage::tool_calls(vec![ToolCall {
             id: "call-1".into(),
@@ -664,7 +700,13 @@ mod tests {
             arguments: serde_json::json!({ "body": "audited note" }),
         }]));
         stub.push_turn(AiMessage::assistant("done"));
-        let outcome = runtime.run_attested(issuer.sign_context(&context).unwrap(), "create audited note").await.unwrap();
+        let outcome = runtime
+            .run_attested(
+                issuer.sign_context(&context).unwrap(),
+                "create audited note",
+            )
+            .await
+            .unwrap();
 
         assert_eq!(outcome.audit_trail.len(), 1);
         let record = &outcome.audit_trail[0];
@@ -678,7 +720,8 @@ mod tests {
 
     #[tokio::test]
     async fn agent_tool_call_budget_exhaustion() {
-        let (_engine, _backend, runtime, stub, principal, tenant, issuer) = fixture(Some("notes.create"));
+        let (_engine, _backend, runtime, stub, principal, tenant, issuer) =
+            fixture(Some("notes.create"));
         let context = ctx(principal, tenant);
         stub.push_turn(AiMessage::tool_calls(vec![
             ToolCall {
@@ -700,7 +743,10 @@ mod tests {
 
         let error = runtime
             .with_max_tool_calls(2)
-            .run_attested(issuer.sign_context(&context).unwrap(), "batch note creation")
+            .run_attested(
+                issuer.sign_context(&context).unwrap(),
+                "batch note creation",
+            )
             .await
             .unwrap_err();
 

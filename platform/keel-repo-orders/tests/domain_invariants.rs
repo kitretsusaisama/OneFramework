@@ -64,10 +64,18 @@ fn money_arithmetic_currency_consistency_and_overflow() {
     let max = Money::new(i64::MAX, "USD").unwrap();
     assert_eq!(max.checked_add(&usd(1)).unwrap_err().code, code::VALIDATION);
     assert_eq!(
-        max.mul_quantity(Quantity::new(2).unwrap()).unwrap_err().code,
+        max.mul_quantity(Quantity::new(2).unwrap())
+            .unwrap_err()
+            .code,
         code::VALIDATION
     );
-    assert_eq!(usd(500).mul_quantity(Quantity::new(3).unwrap()).unwrap().amount(), 1500);
+    assert_eq!(
+        usd(500)
+            .mul_quantity(Quantity::new(3).unwrap())
+            .unwrap()
+            .amount(),
+        1500
+    );
 }
 
 #[test]
@@ -84,16 +92,20 @@ fn email_validation_fail_closed() {
     assert_eq!(buyer().as_str(), "buyer@acme.corp");
     for bad in [
         "no-at-sign",
-        "a@b",            // undotted domain
-        "a@@b.com",       // two @
-        "@b.com",         // empty local
-        "a@.com",         // leading dot
-        "a@b..com",       // double dot
-        "a b@c.com",      // whitespace
-        "a@b.com ",       // trailing whitespace
+        "a@b",       // undotted domain
+        "a@@b.com",  // two @
+        "@b.com",    // empty local
+        "a@.com",    // leading dot
+        "a@b..com",  // double dot
+        "a b@c.com", // whitespace
+        "a@b.com ",  // trailing whitespace
     ] {
         let err = Email::new(bad).unwrap_err();
-        assert_eq!(err.code, code::VALIDATION, "accepted malformed email {bad:?}");
+        assert_eq!(
+            err.code,
+            code::VALIDATION,
+            "accepted malformed email {bad:?}"
+        );
     }
 }
 
@@ -107,11 +119,17 @@ fn vo_serde_roundtrip_revalidates_on_deserialize() {
     assert!(serde_json::from_str::<Money>(r#"{"amount":-5,"currency":"USD"}"#).is_err());
     assert!(serde_json::from_str::<Money>(r#"{"amount":5,"currency":"xx"}"#).is_err());
 
-    assert_eq!(serde_json::to_string(&Quantity::new(3).unwrap()).unwrap(), "3");
+    assert_eq!(
+        serde_json::to_string(&Quantity::new(3).unwrap()).unwrap(),
+        "3"
+    );
     assert!(serde_json::from_str::<Quantity>("0").is_err());
     assert_eq!(serde_json::from_str::<Quantity>("3").unwrap().get(), 3);
 
-    assert_eq!(serde_json::to_string(&buyer()).unwrap(), "\"buyer@acme.corp\"");
+    assert_eq!(
+        serde_json::to_string(&buyer()).unwrap(),
+        "\"buyer@acme.corp\""
+    );
     assert!(serde_json::from_str::<Email>("\"bad\"").is_err());
 
     let l = line("l1", "SKU-A", 2, 500);
@@ -129,7 +147,10 @@ fn lifecycle_draft_to_invoiced_happy_path() {
     assert_eq!(o.version(), 1);
     assert_eq!(o.status(), OrderStatus::Draft);
     assert_eq!(o.id(), &id);
-    assert!(o.pending_events().is_empty(), "a draft raises no business event");
+    assert!(
+        o.pending_events().is_empty(),
+        "a draft raises no business event"
+    );
 
     o.add_line(1, line("l1", "SKU-A", 2, 500)).unwrap(); // 1000
     o.add_line(2, line("l2", "SKU-B", 1, 250)).unwrap(); // +250
@@ -203,7 +224,12 @@ fn add_line_requires_draft_status() {
 #[test]
 fn line_currency_must_match_order_currency() {
     let mut o = draft(); // USD
-    let eur_line = OrderLine::new("l1", "SKU-EU", Quantity::new(1).unwrap(), Money::new(100, "EUR").unwrap());
+    let eur_line = OrderLine::new(
+        "l1",
+        "SKU-EU",
+        Quantity::new(1).unwrap(),
+        Money::new(100, "EUR").unwrap(),
+    );
     let err = o.add_line(1, eur_line).unwrap_err();
     assert_eq!(err.code, code::VALIDATION);
     assert!(o.lines().is_empty());
@@ -220,7 +246,10 @@ fn stale_version_rejected_without_mutation() {
     assert_eq!(err.category, ErrorCategory::Conflict);
     assert_eq!(o.version(), 2, "stale write must not mutate version");
     assert_eq!(o.status(), OrderStatus::Draft);
-    assert!(o.pending_events().is_empty(), "stale write must not raise events");
+    assert!(
+        o.pending_events().is_empty(),
+        "stale write must not raise events"
+    );
 }
 
 #[test]
@@ -228,13 +257,17 @@ fn double_pay_is_a_conflict() {
     let mut o = draft_with_line();
     o.place(2, 1_000).unwrap(); // version 3
     o.pay(3, 2_000).unwrap(); // version 4, Paid
-    // Replaying pay with the now-stale version 3 is rejected.
+                              // Replaying pay with the now-stale version 3 is rejected.
     let err = o.pay(3, 2_500).unwrap_err();
     assert_eq!(err.code, code::STALE_REVISION);
     assert_eq!(o.version(), 4);
     assert_eq!(o.status(), OrderStatus::Paid);
     // Only one OrderPaid event despite the replay attempt.
-    let paid = o.pending_events().iter().filter(|e| e.event_type() == "order.paid").count();
+    let paid = o
+        .pending_events()
+        .iter()
+        .filter(|e| e.event_type() == "order.paid")
+        .count();
     assert_eq!(paid, 1);
 }
 
@@ -274,7 +307,9 @@ fn specification_composites_over_orders() {
     let mut cheap = draft();
     cheap.add_line(1, line("l1", "SKU-CHEAP", 1, 100)).unwrap(); // Draft, total 100
 
-    let high = HighValueOrder { threshold: usd(10_000) };
+    let high = HighValueOrder {
+        threshold: usd(10_000),
+    };
     assert!(high.is_satisfied_by(&rich));
     assert!(!high.is_satisfied_by(&cheap));
     assert!(IsPaid.is_satisfied_by(&rich));
@@ -282,15 +317,27 @@ fn specification_composites_over_orders() {
     assert!(HasLines.is_satisfied_by(&cheap));
     assert!(!IsInvoiced.is_satisfied_by(&rich));
 
-    let high_and_paid = AndSpecification::new(Box::new(HighValueOrder { threshold: usd(10_000) }), Box::new(IsPaid));
+    let high_and_paid = AndSpecification::new(
+        Box::new(HighValueOrder {
+            threshold: usd(10_000),
+        }),
+        Box::new(IsPaid),
+    );
     assert!(high_and_paid.is_satisfied_by(&rich));
     assert!(!high_and_paid.is_satisfied_by(&cheap));
 
-    let high_or_paid = OrSpecification::new(Box::new(HighValueOrder { threshold: usd(10_000) }), Box::new(IsPaid));
+    let high_or_paid = OrSpecification::new(
+        Box::new(HighValueOrder {
+            threshold: usd(10_000),
+        }),
+        Box::new(IsPaid),
+    );
     assert!(high_or_paid.is_satisfied_by(&rich));
     assert!(!high_or_paid.is_satisfied_by(&cheap));
 
-    let not_high = NotSpecification::new(Box::new(HighValueOrder { threshold: usd(10_000) }));
+    let not_high = NotSpecification::new(Box::new(HighValueOrder {
+        threshold: usd(10_000),
+    }));
     assert!(not_high.is_satisfied_by(&cheap));
     assert!(!not_high.is_satisfied_by(&rich));
 }
@@ -299,7 +346,11 @@ fn specification_composites_over_orders() {
 fn entity_identity_is_stable_across_attribute_change() {
     let l1 = line("line-1", "SKU-A", 1, 100);
     let l2 = OrderLine::new("line-1", "SKU-MUTATED", Quantity::new(9).unwrap(), usd(999));
-    assert_eq!(l1.id(), l2.id(), "entities match by identity, not attributes");
+    assert_eq!(
+        l1.id(),
+        l2.id(),
+        "entities match by identity, not attributes"
+    );
     let l3 = line("line-2", "SKU-A", 1, 100);
     assert_ne!(l1.id(), l3.id());
 }

@@ -67,7 +67,9 @@ pub struct ManifestValidator;
 impl ManifestValidator {
     pub fn validate(spec: &ExtensionManifestSpec) -> Result<(), ExtensionError> {
         if spec.name.trim().is_empty() {
-            return Err(ExtensionError::InvalidManifest("Extension name cannot be empty".to_string()));
+            return Err(ExtensionError::InvalidManifest(
+                "Extension name cannot be empty".to_string(),
+            ));
         }
 
         // Check for duplicate capabilities
@@ -94,7 +96,8 @@ impl ManifestValidator {
             if let ExtensionCapability::NetworkEgress { hosts } = cap {
                 if hosts.is_empty() && spec.network_egress_allowlist.is_empty() {
                     return Err(ExtensionError::InvalidManifest(
-                        "NetworkEgress capability declared without explicit host allowlist".to_string(),
+                        "NetworkEgress capability declared without explicit host allowlist"
+                            .to_string(),
                     ));
                 }
             }

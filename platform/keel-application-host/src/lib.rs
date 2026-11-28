@@ -480,12 +480,19 @@ mod tests {
     async fn attached_application_plan_is_available_during_provider_initialization() {
         struct PlanProbe;
         impl Provider for PlanProbe {
-            fn name(&self) -> &str { "plan-probe" }
-            fn phase(&self) -> Phase { Phase::Foundation }
+            fn name(&self) -> &str {
+                "plan-probe"
+            }
+            fn phase(&self) -> Phase {
+                Phase::Foundation
+            }
             fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
                 let plan = registry.get::<ApplicationPlan>()?;
                 if plan.schema != keel_registry::APPLICATION_PLAN_SCHEMA {
-                    return Err(BootError::ProviderFailed { provider: self.name().into(), source: "unexpected plan schema".into() });
+                    return Err(BootError::ProviderFailed {
+                        provider: self.name().into(),
+                        source: "unexpected plan schema".into(),
+                    });
                 }
                 registry.insert("plan-probe-ready", Arc::new(true))
             }
@@ -494,8 +501,14 @@ mod tests {
         let mut builder = ApplicationHost::builder();
         builder.with_plan(empty_plan());
         builder.add_adapter(Box::new(PlanProbe));
-        let host = builder.boot().await.expect("plan is available during provider init");
-        assert!(*host.registry().get::<bool>().expect("probe service registered"));
+        let host = builder
+            .boot()
+            .await
+            .expect("plan is available during provider init");
+        assert!(*host
+            .registry()
+            .get::<bool>()
+            .expect("probe service registered"));
     }
 
     #[tokio::test]
@@ -595,11 +608,26 @@ mod tests {
 
         struct TeardownProvider(Arc<Mutex<Vec<&'static str>>>);
         impl Provider for TeardownProvider {
-            fn name(&self) -> &str { "teardown-provider" }
-            fn phase(&self) -> keel_lifecycle::Phase { keel_lifecycle::Phase::Platform }
-            fn init(&self, _registry: &mut keel_lifecycle::ServiceRegistry) -> Result<(), BootError> { Ok(()) }
-            fn shutdown<'a>(&'a self, _registry: &'a keel_lifecycle::ServiceRegistry) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
-                Box::pin(async move { self.0.lock().unwrap().push("shutdown"); Ok(()) })
+            fn name(&self) -> &str {
+                "teardown-provider"
+            }
+            fn phase(&self) -> keel_lifecycle::Phase {
+                keel_lifecycle::Phase::Platform
+            }
+            fn init(
+                &self,
+                _registry: &mut keel_lifecycle::ServiceRegistry,
+            ) -> Result<(), BootError> {
+                Ok(())
+            }
+            fn shutdown<'a>(
+                &'a self,
+                _registry: &'a keel_lifecycle::ServiceRegistry,
+            ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+                Box::pin(async move {
+                    self.0.lock().unwrap().push("shutdown");
+                    Ok(())
+                })
             }
         }
 
@@ -611,5 +639,4 @@ mod tests {
         host.shutdown().await.expect("shutdown is idempotent");
         assert_eq!(*events.lock().unwrap(), vec!["shutdown"]);
     }
-
 }

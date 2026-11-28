@@ -3521,7 +3521,6 @@ mod tests {
     }
 }
 
-
 #[cfg(test)]
 mod kf11_budget_tests {
     use super::*;
@@ -3534,37 +3533,65 @@ mod kf11_budget_tests {
             input = json!({"nested": input});
         }
         let report = Validator::new().validate(&input).unwrap_err();
-        assert!(report.violations.iter().any(|v| v.message.contains("nesting depth")));
+        assert!(report
+            .violations
+            .iter()
+            .any(|v| v.message.contains("nesting depth")));
     }
 
     #[test]
     fn rejects_excessive_collection_width() {
         let input = json!({"items": vec![0; 1001]});
         let report = Validator::new().validate(&input).unwrap_err();
-        assert!(report.violations.iter().any(|v| v.message.contains("item limit")));
+        assert!(report
+            .violations
+            .iter()
+            .any(|v| v.message.contains("item limit")));
     }
 
     #[test]
     fn rejects_excessive_value_nodes() {
-        let input = json!({"items": vec![{"v": 1}; 400]});
-        let limits = ValidationLimits { max_nodes: 500, ..ValidationLimits::default() };
-        let report = Validator::new().with_limits(limits).validate(&input).unwrap_err();
-        assert!(report.violations.iter().any(|v| v.message.contains("node budget")));
+        let input = json!({
+            "items": (0..400)
+                .map(|_| json!({ "v": 1 }))
+                .collect::<Vec<_>>()
+        });
+        let limits = ValidationLimits {
+            max_nodes: 500,
+            ..ValidationLimits::default()
+        };
+        let report = Validator::new()
+            .with_limits(limits)
+            .validate(&input)
+            .unwrap_err();
+        assert!(report
+            .violations
+            .iter()
+            .any(|v| v.message.contains("node budget")));
     }
 
     #[test]
     fn rejects_overlong_compiled_field_paths() {
-        let limits = ValidationLimits { max_field_path_bytes: 8, ..ValidationLimits::default() };
-        let report = Validator::new().with_limits(limits)
+        let limits = ValidationLimits {
+            max_field_path_bytes: 8,
+            ..ValidationLimits::default()
+        };
+        let report = Validator::new()
+            .with_limits(limits)
             .field("profile.email.address", vec![Rule::Required])
             .validate(&json!({"profile": {"email": {"address": "a"}}}))
             .unwrap_err();
-        assert!(report.violations.iter().any(|v| v.message.contains("field path")));
+        assert!(report
+            .violations
+            .iter()
+            .any(|v| v.message.contains("field path")));
     }
 
     #[test]
     fn accepts_values_inside_default_budget() {
         let validator = Validator::new().field("items.*.name", vec![Rule::Required]);
-        assert!(validator.validate(&json!({"items": [{"name": "a"}, {"name": "b"}]})).is_ok());
+        assert!(validator
+            .validate(&json!({"items": [{"name": "a"}, {"name": "b"}]}))
+            .is_ok());
     }
 }

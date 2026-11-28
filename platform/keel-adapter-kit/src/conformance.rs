@@ -77,7 +77,9 @@ pub fn build_evidence(manifests: &[AdapterManifest]) -> Result<ConformanceEviden
         let declared_capabilities = manifest
             .capabilities
             .iter()
-            .filter_map(|(key, value)| matches!(value, CapabilityValue::Bool(true)).then(|| key.clone()))
+            .filter_map(|(key, value)| {
+                matches!(value, CapabilityValue::Bool(true)).then(|| key.clone())
+            })
             .collect();
         let mut case_statuses = BTreeMap::new();
         for case in &manifest.conformance.declared_cases {
@@ -168,25 +170,44 @@ mod tests {
     #[test]
     fn matrix_is_deterministic_and_never_promotes_manifest_declarations_to_passes() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent().unwrap().parent().unwrap();
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap();
         let manifests = load_workspace_manifests(root).unwrap();
         assert!(manifests.len() >= 14);
         let evidence = build_evidence(&manifests).unwrap();
         assert_eq!(evidence.adapter_count, manifests.len());
         for adapter in evidence.adapters.values() {
-            assert_eq!(adapter.qualification.status, QualificationStatus::SourceDeclarationOnly);
-            assert_eq!(adapter.qualification.rust_native, QualificationStatus::NotRun);
-            assert!(adapter.case_statuses.values().all(|status| matches!(status, CaseEvidenceStatus::NotRun | CaseEvidenceStatus::Unsupported)));
+            assert_eq!(
+                adapter.qualification.status,
+                QualificationStatus::SourceDeclarationOnly
+            );
+            assert_eq!(
+                adapter.qualification.rust_native,
+                QualificationStatus::NotRun
+            );
+            assert!(adapter.case_statuses.values().all(|status| matches!(
+                status,
+                CaseEvidenceStatus::NotRun | CaseEvidenceStatus::Unsupported
+            )));
         }
-        let disk_raw = std::fs::read_to_string(root.join("conformance/evidence/adapters.json")).unwrap();
+        let disk_raw =
+            std::fs::read_to_string(root.join("conformance/evidence/adapters.json")).unwrap();
         let disk: ConformanceEvidence = serde_json::from_str(&disk_raw).unwrap();
-        assert_eq!(disk, evidence, "conformance/evidence/adapters.json is stale; regenerate from adapter.toml manifests");
+        assert_eq!(
+            disk, evidence,
+            "conformance/evidence/adapters.json is stale; regenerate from adapter.toml manifests"
+        );
     }
 
     #[test]
     fn duplicate_manifest_ids_are_rejected_instead_of_silently_overwritten() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent().unwrap().parent().unwrap();
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap();
         let mut manifests = load_workspace_manifests(root).unwrap();
         manifests.push(manifests[0].clone());
         assert!(build_evidence(&manifests).is_err());

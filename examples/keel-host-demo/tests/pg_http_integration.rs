@@ -67,10 +67,7 @@ fn app_over_pg(store: adapters::database::postgres::PgModelStore) -> App {
     let (state, graph, _store) =
         keel_demo::build_app_state_with_backend(&dir, true, true, Arc::new(store));
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()))
         .merge(keel_demo::upload_routes::router(state.clone()))
         .merge(keel_demo::notification_routes::router(state.clone()))
@@ -203,7 +200,9 @@ fn listed_ids(list: &Reply) -> Vec<String> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn http_dispatch_serves_over_the_pg_model_store() {
     let Some(pool) = pg_pool().await else { return };
-    let app = app_over_pg(adapters::database::postgres::PgModelStore::new(pool.clone()));
+    let app = app_over_pg(adapters::database::postgres::PgModelStore::new(
+        pool.clone(),
+    ));
 
     // Tenant `dev` books through the graph route; the row lands in
     // PostgreSQL (the FK target was seeded above).

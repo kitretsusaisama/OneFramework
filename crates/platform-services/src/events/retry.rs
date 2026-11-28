@@ -46,7 +46,10 @@ impl FailureClassifier {
             || msg.contains("validation")
         {
             FailureKind::Permanent
-        } else if msg.contains("timed out") || msg.contains("deadline exceeded") || msg.contains("timeout") {
+        } else if msg.contains("timed out")
+            || msg.contains("deadline exceeded")
+            || msg.contains("timeout")
+        {
             FailureKind::UnknownOutcome
         } else {
             FailureKind::Retryable
@@ -56,7 +59,10 @@ impl FailureClassifier {
     /// Computes the next retry delay in milliseconds with exponential backoff and jitter.
     pub fn calculate_backoff(policy: &RetryPolicy, attempt: u32) -> u64 {
         let exp = 2u64.saturating_pow(attempt.min(10));
-        let base = policy.base_delay_ms.saturating_mul(exp).min(policy.max_delay_ms);
+        let base = policy
+            .base_delay_ms
+            .saturating_mul(exp)
+            .min(policy.max_delay_ms);
 
         // Apply bounded jitter
         let jitter_range = (base as f64 * policy.jitter_factor) as u64;
@@ -76,7 +82,9 @@ impl FailureClassifier {
     pub fn should_retry(policy: &RetryPolicy, kind: FailureKind, current_attempt: u32) -> bool {
         match kind {
             FailureKind::Permanent => false,
-            FailureKind::Retryable | FailureKind::RateLimited => current_attempt < policy.max_attempts,
+            FailureKind::Retryable | FailureKind::RateLimited => {
+                current_attempt < policy.max_attempts
+            }
             // Unknown outcome is NOT safe to redeliver without an explicit broker
             // idempotency guarantee. RelayWorker must transition it to Indeterminate.
             FailureKind::UnknownOutcome => false,

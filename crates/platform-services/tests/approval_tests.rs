@@ -48,7 +48,10 @@ async fn test_dual_control_digest_binding_and_self_approval_prevention() {
         .execute(proposal_id, approver, tampered_payload, || Ok("success"))
         .await
         .unwrap_err();
-    assert!(matches!(err_mismatch, GovernanceError::PayloadMismatch { .. }));
+    assert!(matches!(
+        err_mismatch,
+        GovernanceError::PayloadMismatch { .. }
+    ));
 
     // 5. Execution with authentic original payload -> succeeds
     let receipt = engine

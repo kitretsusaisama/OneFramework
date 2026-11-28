@@ -95,7 +95,10 @@ impl DataAdapter for LakehouseEngineAdapter {
     }
 
     fn execute_query(&self, _spec: &DataQuerySpec) -> Result<DataQueryResult, DataError> {
-        let lock = self.records.read().map_err(|e| DataError::AdapterError(e.to_string()))?;
+        let lock = self
+            .records
+            .read()
+            .map_err(|e| DataError::AdapterError(e.to_string()))?;
         let records: Vec<DataRecord> = lock.iter().map(|(_, r)| r.clone()).collect();
         let scanned_bytes = (records.len() * 256) as u64;
 

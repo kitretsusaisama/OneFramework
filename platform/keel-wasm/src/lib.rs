@@ -540,11 +540,7 @@ fn call_error(op: &str, e: wasmtime::Error) -> WasmError {
 /// rebuilt from the module's own import list rather than parsed out of the
 /// wasmtime message. An error that no withheld import explains is a genuine
 /// link failure and stays [`WasmError::Load`].
-fn grant_refusal(
-    module: &Module,
-    grant: &imports::ImportGrant,
-    e: wasmtime::Error,
-) -> WasmError {
+fn grant_refusal(module: &Module, grant: &imports::ImportGrant, e: wasmtime::Error) -> WasmError {
     let withheld = module
         .imports()
         .find(|import| {
@@ -2388,9 +2384,7 @@ where
     F: FnOnce() -> T + Send + 'static,
 {
     match tokio::runtime::Handle::try_current() {
-        Ok(handle)
-            if handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread =>
-        {
+        Ok(handle) if handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread => {
             tokio::task::block_in_place(|| {
                 handle.block_on(async move { tokio::task::spawn_blocking(f).await })
             })

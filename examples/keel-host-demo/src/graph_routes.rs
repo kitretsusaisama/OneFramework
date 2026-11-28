@@ -37,7 +37,8 @@ use keel_foundation::{
     AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, SecurityPlane, TenantId,
 };
 use keel_http::{
-    AuthVia, MiddlewareChainRuntime, EdgeAuthPort, Envelope, Guard, ResolvedPrincipal, ResolvedSession,
+    AuthVia, EdgeAuthPort, Envelope, Guard, MiddlewareChainRuntime, ResolvedPrincipal,
+    ResolvedSession,
 };
 use keel_registry::{
     BindingSpec, CachePolicy, CacheSpec, ModuleManifest, PlatformGraph, ResponseKind, RoutePlan,
@@ -961,11 +962,22 @@ impl EdgeAuthPort for EdgeAuth {
                 }
                 let tenant = tenant_from_label(&auth_token.label).ok()?;
                 if let Some(tenant) = tenant {
-                    if !self.memberships.active_for(auth_token.principal_id, tenant).ok()??.is_active() {
+                    if !self
+                        .memberships
+                        .active_for(auth_token.principal_id, tenant)
+                        .ok()??
+                        .is_active()
+                    {
                         return None;
                     }
-                    if !matches!(self.env, keel_config::Environment::Dev | keel_config::Environment::Test) {
-                        self.authorization_hydrator.as_ref()?.hydrate(auth_token.principal_id, tenant).ok()?;
+                    if !matches!(
+                        self.env,
+                        keel_config::Environment::Dev | keel_config::Environment::Test
+                    ) {
+                        self.authorization_hydrator
+                            .as_ref()?
+                            .hydrate(auth_token.principal_id, tenant)
+                            .ok()?;
                     }
                 }
                 Some(ResolvedPrincipal {
@@ -976,7 +988,8 @@ impl EdgeAuthPort for EdgeAuth {
                     // authority. Empty remains the historical unrestricted
                     // credential form; issuance policy should avoid it for
                     // machine credentials.
-                    abilities: (!auth_token.abilities.is_empty()).then(|| auth_token.abilities.clone()),
+                    abilities: (!auth_token.abilities.is_empty())
+                        .then(|| auth_token.abilities.clone()),
                 })
             }
             Err(_) => {
@@ -990,7 +1003,10 @@ impl EdgeAuthPort for EdgeAuth {
                 // explicit default tenant.
                 let tenant = tenant.or(self.default_tenant_id);
                 if let Some(tenant) = tenant {
-                    let hydrated = if matches!(self.env, keel_config::Environment::Dev | keel_config::Environment::Test) {
+                    let hydrated = if matches!(
+                        self.env,
+                        keel_config::Environment::Dev | keel_config::Environment::Test
+                    ) {
                         crate::auth_routes::install_snapshot_fields(
                             &self.policy,
                             &self.granted_capabilities,
@@ -999,11 +1015,18 @@ impl EdgeAuthPort for EdgeAuth {
                             tenant,
                         )
                     } else {
-                        self.authorization_hydrator.as_ref()
-                            .ok_or_else(|| keel_foundation::AppError::persistence("durable authorization hydrator is not configured"))
+                        self.authorization_hydrator
+                            .as_ref()
+                            .ok_or_else(|| {
+                                keel_foundation::AppError::persistence(
+                                    "durable authorization hydrator is not configured",
+                                )
+                            })
                             .and_then(|hydrator| hydrator.hydrate(principal, tenant).map(|_| ()))
                     };
-                    if hydrated.is_err() { return None; }
+                    if hydrated.is_err() {
+                        return None;
+                    }
                 }
                 Some(ResolvedPrincipal {
                     principal,
@@ -1122,7 +1145,10 @@ fn merge_params(
 fn tenant_from_label(
     label: &Option<String>,
 ) -> Result<Option<TenantId>, keel_foundation::AppError> {
-    let Some(raw) = label.as_deref().and_then(|value| value.strip_prefix("tenant:")) else {
+    let Some(raw) = label
+        .as_deref()
+        .and_then(|value| value.strip_prefix("tenant:"))
+    else {
         return Ok(None);
     };
     let tenant = uuid::Uuid::parse_str(raw)
@@ -1169,7 +1195,11 @@ impl keel_http::BearerVerifier for DemoBearerVerifier {
                     Err(_) => return Ok(None),
                 };
                 if let Some(tenant) = tenant {
-                    if self.memberships.active_for(auth_token.principal_id, tenant)?.is_none() {
+                    if self
+                        .memberships
+                        .active_for(auth_token.principal_id, tenant)?
+                        .is_none()
+                    {
                         return Ok(None);
                     }
                 }
@@ -1181,7 +1211,9 @@ impl keel_http::BearerVerifier for DemoBearerVerifier {
                 )))
             }
             Err(_) => {
-                let Some((principal_id, claim_tenant)) = resolve_jwt_token(self.jwt.as_deref(), token) else {
+                let Some((principal_id, claim_tenant)) =
+                    resolve_jwt_token(self.jwt.as_deref(), token)
+                else {
                     return Ok(None);
                 };
                 let Some(principal) = self.principals.by_id(principal_id)? else {
@@ -1273,7 +1305,11 @@ pub(crate) fn resolve_identity(
         return Err(keel_foundation::AppError::unauthenticated());
     }
     if let Some(tenant) = resolved.tenant_id {
-        if state.memberships.active_for(resolved.principal_id, tenant)?.is_none() {
+        if state
+            .memberships
+            .active_for(resolved.principal_id, tenant)?
+            .is_none()
+        {
             return Err(keel_foundation::AppError::unauthenticated());
         }
     }
@@ -2133,7 +2169,10 @@ async fn graph_dispatch(
             );
             return dispatch_error(&state, &dispatch, &headers, &path, &err);
         }
-        let resolved_tenant = identity.tenant.or(host_tenant_id).or(state.default_tenant_id);
+        let resolved_tenant = identity
+            .tenant
+            .or(host_tenant_id)
+            .or(state.default_tenant_id);
         let Some(resolved_tenant) = resolved_tenant else {
             let err = keel_foundation::AppError::unauthenticated();
             return dispatch_error(&state, &dispatch, &headers, &path, &err);
@@ -2150,9 +2189,8 @@ async fn graph_dispatch(
     // Precognition cannot perform storage effects. Reject before reading or
     // parsing multipart data so a validation probe remains side-effect free.
     if precognition && is_multipart {
-        let err = keel_foundation::AppError::validation(
-            "precognition does not accept multipart bodies",
-        );
+        let err =
+            keel_foundation::AppError::validation("precognition does not accept multipart bodies");
         return dispatch_error(&state, &dispatch, &headers, &path, &err);
     }
     let body = match axum::body::to_bytes(req.into_body(), state.body_limit).await {
@@ -2205,14 +2243,13 @@ async fn graph_dispatch(
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
         .is_some_and(|ct| ct.starts_with("application/x-www-form-urlencoded"));
-    let (input, uploads): (serde_json::Value, Vec<keel_validation::UploadMeta>) = if is_multipart
-    {
+    let (input, uploads): (serde_json::Value, Vec<keel_validation::UploadMeta>) = if is_multipart {
         let content_type = headers[header::CONTENT_TYPE]
             .to_str()
             .unwrap_or_default()
             .to_string();
         let multipart_req = Request::builder()
-            .method(method)
+            .method(method.clone())
             .uri(uri.clone())
             .header(header::CONTENT_TYPE, content_type)
             .body(Body::from(body))
@@ -2279,8 +2316,7 @@ async fn graph_dispatch(
         match serde_json::from_slice(&body) {
             Ok(value) => (value, Vec::new()),
             Err(_) => {
-                let err =
-                    keel_foundation::AppError::validation("request body must be valid JSON");
+                let err = keel_foundation::AppError::validation("request body must be valid JSON");
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             }
         }
@@ -2379,14 +2415,18 @@ async fn graph_dispatch(
             match resolved {
                 Ok(Some(record)) => {
                     if let Some(version_column) = binding.version_column.as_deref() {
-                        let Some(revision) = record.get(version_column).and_then(serde_json::Value::as_i64) else {
+                        let Some(revision) = record
+                            .get(version_column)
+                            .and_then(serde_json::Value::as_i64)
+                        else {
                             let err = keel_foundation::AppError::validation(format!(
                                 "{} binding {} has no integer revision in field {}",
                                 binding.model, binding.param, version_column
                             ));
                             return dispatch_error(&state, &dispatch, &headers, &path, &err);
                         };
-                        let etag = keel_http::etag_for_revision(&binding.model, &id.to_string(), revision);
+                        let etag =
+                            keel_http::etag_for_revision(&binding.model, &id.to_string(), revision);
                         if method == Method::GET || method == Method::HEAD {
                             bound_resource_etag = Some(etag.clone());
                         }
@@ -2414,7 +2454,9 @@ async fn graph_dispatch(
                                             keel_foundation::Retryability::NotRetryable,
                                             "If-Match contains invalid header bytes",
                                         );
-                                        return dispatch_error(&state, &dispatch, &headers, &path, &err);
+                                        return dispatch_error(
+                                            &state, &dispatch, &headers, &path, &err,
+                                        );
                                     }
                                 },
                                 None => None,
@@ -2450,19 +2492,24 @@ async fn graph_dispatch(
                                         keel_foundation::Retryability::NotRetryable,
                                         message,
                                     );
-                                    return dispatch_error(&state, &dispatch, &headers, &path, &err);
+                                    return dispatch_error(
+                                        &state, &dispatch, &headers, &path, &err,
+                                    );
                                 }
                             };
                             // Preserve the caller's original revision. Do not
                             // compare it to the current record here: the engine
                             // idempotency gate must be able to replay a completed
                             // mutation before the handler's database CAS runs.
-                            preconditions_map.insert(binding.param.clone(), serde_json::json!({
-                                "model": binding.model.as_str(),
-                                "id": id,
-                                "version": expected_revision,
-                                "etag": supplied.unwrap_or_default(),
-                            }));
+                            preconditions_map.insert(
+                                binding.param.clone(),
+                                serde_json::json!({
+                                    "model": binding.model.as_str(),
+                                    "id": id,
+                                    "version": expected_revision,
+                                    "etag": supplied.unwrap_or_default(),
+                                }),
+                            );
                         }
                     }
                     bindings_map.insert(binding.param.clone(), serde_json::Value::Object(record));
@@ -2480,7 +2527,10 @@ async fn graph_dispatch(
         if !preconditions_map.is_empty() {
             // Server-owned edge context always overwrites any client-supplied
             // `_preconditions` value, just like `_bindings`.
-            obj.insert("_preconditions".into(), serde_json::Value::Object(preconditions_map));
+            obj.insert(
+                "_preconditions".into(),
+                serde_json::Value::Object(preconditions_map),
+            );
         }
     }
 
@@ -2558,7 +2608,9 @@ async fn graph_dispatch(
             headers
                 .get(header::HeaderName::from_static("idempotency-key"))
                 .and_then(|v| v.to_str().ok())
-                .filter(|v| !v.is_empty() && v.len() <= 128 && v.bytes().all(|b| (0x21..=0x7e).contains(&b)))
+                .filter(|v| {
+                    !v.is_empty() && v.len() <= 128 && v.bytes().all(|b| (0x21..=0x7e).contains(&b))
+                })
                 .map(|v| IdempotencyKey(v.to_owned()))
         });
 
@@ -3067,14 +3119,16 @@ operation = "list"
 
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
-        principal_store.create(keel_identity::Principal {
-            id: principal,
-            status: keel_identity::PrincipalStatus::Active,
-            email: Some("active@example.test".into()),
-            phone: None,
-            email_verified_at: Some(OffsetDateTime::now_utc()),
-            created_at: OffsetDateTime::now_utc(),
-        }).expect("active principal seeded");
+        principal_store
+            .create(keel_identity::Principal {
+                id: principal,
+                status: keel_identity::PrincipalStatus::Active,
+                email: Some("active@example.test".into()),
+                phone: None,
+                email_verified_at: Some(OffsetDateTime::now_utc()),
+                created_at: OffsetDateTime::now_utc(),
+            })
+            .expect("active principal seeded");
         let membership = keel_identity::Membership {
             id: keel_foundation::MembershipId::new(),
             principal_id: principal,
@@ -3082,7 +3136,9 @@ operation = "list"
             status: keel_identity::MembershipStatus::Active,
             joined_at: OffsetDateTime::now_utc(),
         };
-        memberships_store.grant(membership.clone()).expect("membership granted");
+        memberships_store
+            .grant(membership.clone())
+            .expect("membership granted");
 
         // PAT: resolves with the tenant label; NO snapshot install (login-time
         // snapshot semantics, pat_bypasses_snapshot contract).
@@ -3107,10 +3163,9 @@ operation = "list"
 
         // JWT: a revoked membership edge blocks the token even if its
         // signature and lifetime remain valid.
-        memberships_store.update_status(
-            membership.id,
-            keel_identity::MembershipStatus::Revoked,
-        ).expect("membership revoked");
+        memberships_store
+            .update_status(membership.id, keel_identity::MembershipStatus::Revoked)
+            .expect("membership revoked");
         let claims = keel_http::JwtClaims {
             sub: principal.to_string(),
             tenant: Some(tenant.to_string()),
@@ -3126,10 +3181,9 @@ operation = "list"
             auth.resolve_bearer(&token).is_none(),
             "a JWT for a principal with no active membership edge refuses"
         );
-        memberships_store.update_status(
-            membership.id,
-            keel_identity::MembershipStatus::Active,
-        ).expect("membership restored");
+        memberships_store
+            .update_status(membership.id, keel_identity::MembershipStatus::Active)
+            .expect("membership restored");
         let resolved = auth.resolve_bearer(&token).expect("jwt resolves");
         assert_eq!(resolved.principal, principal);
         assert_eq!(resolved.tenant, Some(tenant));
@@ -3148,7 +3202,10 @@ operation = "list"
         assert!(tenant_from_label(&Some("tenant:not-a-uuid".into())).is_err());
         assert!(tenant_from_label(&Some("tenant:".into())).is_err());
         assert_eq!(tenant_from_label(&None).unwrap(), None);
-        assert_eq!(tenant_from_label(&Some("machine:worker-7".into())).unwrap(), None);
+        assert_eq!(
+            tenant_from_label(&Some("machine:worker-7".into())).unwrap(),
+            None
+        );
     }
 
     #[test]
@@ -3159,22 +3216,26 @@ operation = "list"
         let principal_store = Arc::new(keel_identity::InMemoryPrincipalStore::new());
         let principal: PrincipalId = PrincipalId::new();
         let tenant = TenantId::new();
-        principal_store.create(keel_identity::Principal {
-            id: principal,
-            status: keel_identity::PrincipalStatus::Suspended,
-            email: None,
-            phone: None,
-            email_verified_at: None,
-            created_at: OffsetDateTime::now_utc(),
-        }).unwrap();
+        principal_store
+            .create(keel_identity::Principal {
+                id: principal,
+                status: keel_identity::PrincipalStatus::Suspended,
+                email: None,
+                phone: None,
+                email_verified_at: None,
+                created_at: OffsetDateTime::now_utc(),
+            })
+            .unwrap();
         let memberships = Arc::new(keel_identity::InMemoryMembershipStore::new());
-        memberships.grant(keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
-            principal_id: principal,
-            tenant_id: tenant,
-            status: keel_identity::MembershipStatus::Active,
-            joined_at: OffsetDateTime::now_utc(),
-        }).unwrap();
+        memberships
+            .grant(keel_identity::Membership {
+                id: keel_foundation::MembershipId::new(),
+                principal_id: principal,
+                tenant_id: tenant,
+                status: keel_identity::MembershipStatus::Active,
+                joined_at: OffsetDateTime::now_utc(),
+            })
+            .unwrap();
         let jwt = Arc::new(keel_http::JwtHs256::new(
             b"edge-auth-unit-secret-0123456789-32bytes".to_vec(),
         ));
@@ -3471,7 +3532,11 @@ operation = "list"
         let state = response_state("download");
         state
             .storage
-            .put("uploads", "tenant/another-tenant/private.txt", b"secret".to_vec())
+            .put(
+                "uploads",
+                "tenant/another-tenant/private.txt",
+                b"secret".to_vec(),
+            )
             .expect("object stores");
 
         let err = download_response(
@@ -3487,7 +3552,9 @@ operation = "list"
             keel_http::status_for_error(&err),
             StatusCode::NOT_IMPLEMENTED
         );
-        assert!(err.public_message.contains("verified tenant storage context"));
+        assert!(err
+            .public_message
+            .contains("verified tenant storage context"));
     }
 
     #[tokio::test]
@@ -3667,10 +3734,16 @@ operation = "list"
             Some(b"representation omits revision"),
             Some(&revision_etag),
         );
-        assert_eq!(header_of(&response, header::ETAG).as_deref(), Some(revision_etag.as_str()));
+        assert_eq!(
+            header_of(&response, header::ETAG).as_deref(),
+            Some(revision_etag.as_str())
+        );
 
         let mut conditional = HeaderMap::new();
-        conditional.insert(header::IF_NONE_MATCH, header::HeaderValue::from_str(&revision_etag).unwrap());
+        conditional.insert(
+            header::IF_NONE_MATCH,
+            header::HeaderValue::from_str(&revision_etag).unwrap(),
+        );
         let not_modified = apply_caching(
             &route,
             &conditional,

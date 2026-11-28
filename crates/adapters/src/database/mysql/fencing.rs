@@ -51,7 +51,8 @@ impl MySqlFencingAuthority {
         .execute(&mut **tx)
         .await
         .map_err(|e| format!("insert MySQL fencing lease: {e}"))?
-        .rows_affected() == 1;
+        .rows_affected()
+            == 1;
 
         let (mut epoch, lease_live): (u64, bool) = sqlx::query_as(
             "SELECT last_epoch, lease_expires_at > UTC_TIMESTAMP(6) FROM keel_coordination_fence_counters WHERE namespace = ? FOR UPDATE",
@@ -201,10 +202,15 @@ impl FencingTokenAuthority for MySqlFencingAuthority {
         lock_id: &str,
         ttl: Duration,
     ) -> Result<Option<FencingToken>, String> {
-        let mut tx = self.pool.begin().await
+        let mut tx = self
+            .pool
+            .begin()
+            .await
             .map_err(|e| format!("begin MySQL fence transaction: {e}"))?;
         let token = Self::allocate_in_transaction(&mut tx, scope, lock_id, ttl).await?;
-        tx.commit().await.map_err(|e| format!("commit MySQL fence lease: {e}"))?;
+        tx.commit()
+            .await
+            .map_err(|e| format!("commit MySQL fence lease: {e}"))?;
         Ok(token)
     }
 
@@ -215,10 +221,15 @@ impl FencingTokenAuthority for MySqlFencingAuthority {
         token: FencingToken,
         ttl: Duration,
     ) -> Result<bool, String> {
-        let mut tx = self.pool.begin().await
+        let mut tx = self
+            .pool
+            .begin()
+            .await
             .map_err(|e| format!("begin MySQL fence renewal: {e}"))?;
         let renewed = Self::renew_in_transaction(&mut tx, scope, lock_id, token, ttl).await?;
-        tx.commit().await.map_err(|e| format!("commit MySQL fence renewal: {e}"))?;
+        tx.commit()
+            .await
+            .map_err(|e| format!("commit MySQL fence renewal: {e}"))?;
         Ok(renewed)
     }
 
@@ -228,10 +239,15 @@ impl FencingTokenAuthority for MySqlFencingAuthority {
         lock_id: &str,
         token: FencingToken,
     ) -> Result<bool, String> {
-        let mut tx = self.pool.begin().await
+        let mut tx = self
+            .pool
+            .begin()
+            .await
             .map_err(|e| format!("begin MySQL fence release: {e}"))?;
         let released = Self::release_in_transaction(&mut tx, scope, lock_id, token).await?;
-        tx.commit().await.map_err(|e| format!("commit MySQL fence release: {e}"))?;
+        tx.commit()
+            .await
+            .map_err(|e| format!("commit MySQL fence release: {e}"))?;
         Ok(released)
     }
 }

@@ -39,10 +39,7 @@ pub enum FleetRolloutStatus {
         rollback_generation: GenerationId,
     },
     /// Promotion rejected because target sequence does not exceed current sequence.
-    RejectedStaleSequence {
-        desired_seq: u64,
-        current_seq: u64,
-    },
+    RejectedStaleSequence { desired_seq: u64, current_seq: u64 },
 }
 
 /// Reconciler that drives observed node states toward the desired fleet generation.
@@ -122,7 +119,8 @@ impl FleetReconciler {
         // 3. Promote next batch
         if converged_count == 0 {
             // Initial canary batch (e.g. at least 1 node or canary_percentage)
-            let canary_count = ((total_healthy as f64 * (desired.canary_percentage as f64 / 100.0)).ceil() as usize)
+            let canary_count = ((total_healthy as f64 * (desired.canary_percentage as f64 / 100.0))
+                .ceil() as usize)
                 .max(1)
                 .min(total_healthy);
 

@@ -84,9 +84,7 @@ use keel_models::{
     ListOpts, ModelDef, ModelStore, Record,
 };
 use keel_query::select::{Direction, Ident, Operator, SqlCondition};
-use keel_query::{
-    CompiledSelect, CompiledWrite, ConflictPolicy, Delete, Insert, Select, Update, Value as Bind,
-};
+use keel_query::{CompiledSelect, CompiledWrite, Delete, Insert, Select, Update, Value as Bind};
 use serde_json::Value as Json;
 use sqlx::mysql::{MySqlArguments, MySqlPool, MySqlRow};
 use sqlx::{Column, Row};
@@ -857,10 +855,16 @@ pub struct MySqlModelTransaction {
 
 impl MySqlModelTransaction {
     fn transaction(&mut self) -> Result<&mut sqlx::Transaction<'static, sqlx::MySql>, AppError> {
-        self.tx.as_mut().ok_or_else(|| my("model transaction is already completed"))
+        self.tx
+            .as_mut()
+            .ok_or_else(|| my("model transaction is already completed"))
     }
 
-    fn validate_tenant(&self, model: &ModelDef, requested: Option<TenantId>) -> Result<(), AppError> {
+    fn validate_tenant(
+        &self,
+        model: &ModelDef,
+        requested: Option<TenantId>,
+    ) -> Result<(), AppError> {
         if model.tenant_scoped && requested != self.tenant {
             return Err(AppError::validation(
                 "model transaction tenant does not match the model operation tenant",
@@ -883,7 +887,9 @@ impl MySqlModelTransaction {
         if let Some(cached) = self.identity_map.get(&identity_key) {
             if model.soft_deletes
                 && !include_deleted
-                && cached.get("deleted_at").is_some_and(|value| !value.is_null())
+                && cached
+                    .get("deleted_at")
+                    .is_some_and(|value| !value.is_null())
             {
                 return Ok(None);
             }
@@ -917,7 +923,7 @@ impl MySqlModelTransaction {
             None => {
                 self.identity_map.remove(&identity_key);
                 Ok(None)
-            },
+            }
         }
     }
 
@@ -936,15 +942,13 @@ impl MySqlModelTransaction {
         if changes.is_empty() {
             return self.find_for_update(model, id, tenant, false).await;
         }
-        if model.version_column.is_none()
-            && !self.locked_rows.contains(&(model.table.clone(), id))
+        if model.version_column.is_none() && !self.locked_rows.contains(&(model.table.clone(), id))
         {
             return Err(AppError::validation(
                 "unversioned update requires find_for_update in this transaction",
             ));
         }
-        let mut update = Update::table(ident(&model.table)?)
-            .where_eq(ident("id")?, Bind::Uuid(id));
+        let mut update = Update::table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
         if model.tenant_scoped {
             match tenant {
                 Some(value) => update = update.tenant_scope(ident("tenant_id")?, value),
@@ -967,9 +971,9 @@ impl MySqlModelTransaction {
             let expected = expected_version.ok_or_else(|| {
                 AppError::validation("versioned update requires expected_version")
             })?;
-            let next = expected.checked_add(1).ok_or_else(|| {
-                AppError::validation("version counter overflow")
-            })?;
+            let next = expected
+                .checked_add(1)
+                .ok_or_else(|| AppError::validation("version counter overflow"))?;
             update = update
                 .where_eq(ident(version_column)?, Bind::Int(expected))
                 .set(ident(version_column)?, Bind::Int(next));
@@ -989,7 +993,8 @@ impl MySqlModelTransaction {
         // For unversioned locked updates, MySQL may report zero for a no-op
         // assignment, so the lock + readback remains the existence check.
         if model.version_column.is_some() && write_result.rows_affected() == 0 {
-            self.identity_map.remove(&(model.name.clone(), model.table.clone(), id));
+            self.identity_map
+                .remove(&(model.name.clone(), model.table.clone(), id));
             return Ok(None);
         }
         let mut readback = Select::from_table(ident(&model.table)?)
@@ -1008,9 +1013,13 @@ impl MySqlModelTransaction {
             .map_err(my)?;
         let record = row.map(|row| row_to_record(&row, model)).transpose()?;
         if let Some(record) = &record {
-            self.identity_map.insert((model.name.clone(), model.table.clone(), id), record.clone());
+            self.identity_map.insert(
+                (model.name.clone(), model.table.clone(), id),
+                record.clone(),
+            );
         } else {
-            self.identity_map.remove(&(model.name.clone(), model.table.clone(), id));
+            self.identity_map
+                .remove(&(model.name.clone(), model.table.clone(), id));
         }
         Ok(record)
     }
@@ -1022,14 +1031,18 @@ impl MySqlModelTransaction {
         let tenant = if model.tenant_scoped {
             let value = TenantId::from_uuid(record_uuid(record, "tenant_id")?);
             if self.tenant != Some(value) {
-                return Err(AppError::validation("insert tenant does not match model transaction tenant"));
+                return Err(AppError::validation(
+                    "insert tenant does not match model transaction tenant",
+                ));
             }
             Some(value)
         } else {
             None
         };
         let (columns, params) = record_to_columns_for(record, model)?;
-        let mut insert = Insert::into_table(ident(&model.table)?).columns(columns).row(params);
+        let mut insert = Insert::into_table(ident(&model.table)?)
+            .columns(columns)
+            .row(params);
         if let Some(value) = tenant {
             insert = insert.tenant_scope(ident("tenant_id")?, value);
         }
@@ -1038,7 +1051,8 @@ impl MySqlModelTransaction {
             .execute(&mut **self.transaction()?)
             .await
             .map_err(write_error)?;
-        let mut select = Select::from_table(ident(&model.table)?).select(all_columns(model)?)
+        let mut select = Select::from_table(ident(&model.table)?)
+            .select(all_columns(model)?)
             .where_eq(ident("id")?, Bind::Uuid(id));
         if let Some(value) = tenant {
             select = select.tenant_scope(ident("tenant_id")?, value);
@@ -1054,7 +1068,10 @@ impl MySqlModelTransaction {
         // locked so a subsequent unversioned update in this same unit of work
         // does not require a redundant SELECT FOR UPDATE.
         self.locked_rows.insert((model.table.clone(), id));
-        self.identity_map.insert((model.name.clone(), model.table.clone(), id), inserted.clone());
+        self.identity_map.insert(
+            (model.name.clone(), model.table.clone(), id),
+            inserted.clone(),
+        );
         Ok(inserted)
     }
 
@@ -1072,20 +1089,33 @@ impl MySqlModelTransaction {
         if model.soft_deletes {
             // Match the ModelStore delete contract: an already-trashed row is
             // a no-op and its original deletion timestamp is preserved.
-            if current.get("deleted_at").is_some_and(|value| !value.is_null()) {
+            if current
+                .get("deleted_at")
+                .is_some_and(|value| !value.is_null())
+            {
                 return Ok(false);
             }
             let mut changes = Record::new();
             changes.insert(
                 "deleted_at".to_string(),
-                Json::String(OffsetDateTime::now_utc()
-                    .format(&time::format_description::well_known::Rfc3339)
-                    .map_err(my)?),
+                Json::String(
+                    OffsetDateTime::now_utc()
+                        .format(&time::format_description::well_known::Rfc3339)
+                        .map_err(my)?,
+                ),
             );
-            let expected = model.version_column.as_ref().and_then(|column| current.get(column)).and_then(Json::as_i64);
-            return self.update_locked(model, id, tenant, expected, &changes).await.map(|row| row.is_some());
+            let expected = model
+                .version_column
+                .as_ref()
+                .and_then(|column| current.get(column))
+                .and_then(Json::as_i64);
+            return self
+                .update_locked(model, id, tenant, expected, &changes)
+                .await
+                .map(|row| row.is_some());
         }
-        let mut delete = Delete::from_table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
+        let mut delete =
+            Delete::from_table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
         if model.tenant_scoped {
             match tenant {
                 Some(value) => delete = delete.tenant_scope(ident("tenant_id")?, value),
@@ -1097,20 +1127,27 @@ impl MySqlModelTransaction {
             .execute(&mut **self.transaction()?)
             .await
             .map_err(write_error)?;
-        self.identity_map.remove(&(model.name.clone(), model.table.clone(), id));
+        self.identity_map
+            .remove(&(model.name.clone(), model.table.clone(), id));
         self.locked_rows.remove(&(model.table.clone(), id));
         Ok(result.rows_affected() > 0)
     }
 
     /// Commit the complete unit of work and release row locks.
     pub async fn commit(mut self) -> Result<(), AppError> {
-        let tx = self.tx.take().ok_or_else(|| my("model transaction is already completed"))?;
+        let tx = self
+            .tx
+            .take()
+            .ok_or_else(|| my("model transaction is already completed"))?;
         tx.commit().await.map_err(my)
     }
 
     /// Roll back the complete unit of work and release row locks.
     pub async fn rollback(mut self) -> Result<(), AppError> {
-        let tx = self.tx.take().ok_or_else(|| my("model transaction is already completed"))?;
+        let tx = self
+            .tx
+            .take()
+            .ok_or_else(|| my("model transaction is already completed"))?;
         tx.rollback().await.map_err(my)
     }
 }
@@ -1420,7 +1457,9 @@ impl ModelStore for MySqlModelStore {
             ));
         }
         if !conflict.iter().any(|field| {
-            model.field_named(field).is_some_and(|definition| definition.unique)
+            model
+                .field_named(field)
+                .is_some_and(|definition| definition.unique)
         }) {
             return Err(AppError::validation(
                 "upsert conflict target must include a model-declared unique field",
@@ -1461,7 +1500,10 @@ impl ModelStore for MySqlModelStore {
                 keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
-        let target = target.limit(2).lock_for_update().build(&keel_query::MYSQL)?;
+        let target = target
+            .limit(2)
+            .lock_for_update()
+            .build(&keel_query::MYSQL)?;
 
         let insert = Insert::into_table(ident(&model.table)?)
             .columns(columns.clone())
@@ -1523,12 +1565,9 @@ impl ModelStore for MySqlModelStore {
                     }
                     existing_id
                 } else {
-                    let insert_result = bind_params(
-                        sqlx::query(&insert.sql),
-                        &insert.params,
-                    )
-                    .execute(&mut *tx)
-                    .await;
+                    let insert_result = bind_params(sqlx::query(&insert.sql), &insert.params)
+                        .execute(&mut *tx)
+                        .await;
                     match insert_result {
                         Ok(_) => id,
                         Err(error)
@@ -1647,8 +1686,8 @@ impl ModelStore for MySqlModelStore {
         // This compatibility trait method cannot keep a lock alive after
         // returning the record. The real row-lock contract is exposed by the
         // async transaction-bound model session above.
-        let mut select = Select::from_table(ident(&model.table)?)
-            .where_eq(ident("id")?, Bind::Uuid(id));
+        let mut select =
+            Select::from_table(ident(&model.table)?).where_eq(ident("id")?, Bind::Uuid(id));
         if model.tenant_scoped {
             match tenant {
                 Some(t) => select = select.tenant_scope(ident("tenant_id")?, t),

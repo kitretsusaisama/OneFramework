@@ -10,10 +10,7 @@ pub enum DeploymentError {
     NotFound(Uuid),
 
     #[error("Illegal deployment lifecycle transition from '{from}' to '{to}'")]
-    InvalidTransition {
-        from: String,
-        to: String,
-    },
+    InvalidTransition { from: String, to: String },
 
     #[error("Missing required deployment approval for deployment {0}")]
     ApprovalMissing(Uuid),
@@ -24,7 +21,9 @@ pub enum DeploymentError {
         approved_digest: String,
     },
 
-    #[error("Deployment approval for {deployment_id} expired at {expired_at}; current time is {now}")]
+    #[error(
+        "Deployment approval for {deployment_id} expired at {expired_at}; current time is {now}"
+    )]
     ApprovalExpired {
         deployment_id: Uuid,
         expired_at: i64,
@@ -32,18 +31,15 @@ pub enum DeploymentError {
     },
 
     #[error("Health gate failed during verification: {reason}")]
-    HealthGateFailed {
-        reason: String,
-    },
+    HealthGateFailed { reason: String },
 
     #[error("Rollback unavailable for deployment {0}: {1}")]
     RollbackUnavailable(Uuid, String),
 
-    #[error("Target generation sequence {target_seq} is not ahead of active sequence {active_seq}")]
-    StaleGenerationPromotion {
-        target_seq: u64,
-        active_seq: u64,
-    },
+    #[error(
+        "Target generation sequence {target_seq} is not ahead of active sequence {active_seq}"
+    )]
+    StaleGenerationPromotion { target_seq: u64, active_seq: u64 },
 
     #[error("Storage error: {0}")]
     Storage(String),

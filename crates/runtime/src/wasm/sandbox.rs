@@ -66,9 +66,9 @@ impl WasmSandbox {
         initial_fuel: u64,
     ) -> Result<Store<WasmGuestContext>, AppError> {
         let mut store = Store::new(self.engine.inner(), context);
-        store
-            .set_fuel(initial_fuel)
-            .map_err(|e| AppError::internal(format!("Failed to configure Wasm execution fuel: {e}")))?;
+        store.set_fuel(initial_fuel).map_err(|e| {
+            AppError::internal(format!("Failed to configure Wasm execution fuel: {e}"))
+        })?;
         Ok(store)
     }
 }

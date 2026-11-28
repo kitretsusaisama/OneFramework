@@ -344,7 +344,10 @@ fn verify_signature(out: &Path, trust_path: &Path) -> Result<String, String> {
     })?;
     let envelope = SignatureEnvelope::parse(&raw).map_err(|e| format!("verify: {e}"))?;
     if !trust.is_authorized_for_role("release", &envelope.key_id) {
-        return Err(format!("verify: key {:?} is not assigned to release role", envelope.key_id));
+        return Err(format!(
+            "verify: key {:?} is not assigned to release role",
+            envelope.key_id
+        ));
     }
     envelope
         .verify(&trust, &statement)

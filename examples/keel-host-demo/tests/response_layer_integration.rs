@@ -99,16 +99,12 @@ fn router_with(prepare: impl FnOnce(&mut keel_demo::routes::AppState)) -> axum::
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest =
-        keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
         keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
 
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
@@ -646,10 +642,7 @@ fn jsonapi_router() -> axum::Router {
         keel_registry::PlatformGraph::compile(vec![manifest]).expect("notes graph compiles");
 
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
@@ -758,8 +751,8 @@ async fn jsonapi_item_documents_carry_self_links_and_strip_reserved_members() {
 #[tokio::test]
 async fn jsonapi_negotiation_absent_falls_back_to_the_default_envelope() {
     let router = jsonapi_router();
-    let expected = serde_json::to_vec(&keel_http::Envelope::ok(index_result()))
-        .expect("envelope serializes");
+    let expected =
+        serde_json::to_vec(&keel_http::Envelope::ok(index_result())).expect("envelope serializes");
 
     // No Accept header: today's bytes, byte for byte.
     let reply = get(&router, "/notes?page=1&per_page=2").await;

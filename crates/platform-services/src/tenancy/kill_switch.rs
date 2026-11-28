@@ -81,7 +81,9 @@ impl TenantKillSwitchRegistry {
     /// Retrieves the current operational status of a tenant (defaults to Active).
     pub async fn get_status(&self, tenant_id: TenantId) -> TenantStatus {
         let lock = self.statuses.read().await;
-        lock.get(&tenant_id).cloned().unwrap_or(TenantStatus::Active)
+        lock.get(&tenant_id)
+            .cloned()
+            .unwrap_or(TenantStatus::Active)
     }
 
     /// Asserts that a tenant is Active.

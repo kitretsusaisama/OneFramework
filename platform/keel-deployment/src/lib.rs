@@ -6,6 +6,7 @@
 //! RELEASE.md at the workspace root and encoded here for `kelson build`.
 
 pub mod cache;
+pub mod channel_governance;
 pub mod channels;
 mod fs_guard;
 pub mod install;
@@ -13,10 +14,9 @@ pub mod lock;
 pub mod ports;
 pub mod promote;
 pub mod rollback;
-pub mod tuf;
 pub mod transaction;
+pub mod tuf;
 pub mod uninstall;
-pub mod channel_governance;
 
 #[cfg(test)]
 mod fakes;

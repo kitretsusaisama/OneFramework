@@ -22,7 +22,11 @@ fn test_zero_trust_infrastructure_authentication_and_revocation() {
     assert_eq!(identity, "spiffe://kelson.internal/ns/prod/sa/edge-node-12");
 
     // 2. Tampered token rejected
-    let bad_token_res = security.authenticate("edge-agent-node-12", "invalid_token_payload", now_epoch_ms + 10_000);
+    let bad_token_res = security.authenticate(
+        "edge-agent-node-12",
+        "invalid_token_payload",
+        now_epoch_ms + 10_000,
+    );
     match bad_token_res {
         Err(InfrastructureError::PermissionDenied { reason }) => {
             assert!(reason.contains("does not match active credential"));
@@ -31,7 +35,8 @@ fn test_zero_trust_infrastructure_authentication_and_revocation() {
     }
 
     // 3. Expired token rejected
-    let expired_res = security.authenticate("edge-agent-node-12", &cred.token, now_epoch_ms + 70_000);
+    let expired_res =
+        security.authenticate("edge-agent-node-12", &cred.token, now_epoch_ms + 70_000);
     match expired_res {
         Err(InfrastructureError::PermissionDenied { reason }) => {
             assert!(reason.contains("Credential expired"));
@@ -40,8 +45,12 @@ fn test_zero_trust_infrastructure_authentication_and_revocation() {
     }
 
     // 4. Revoked token rejected immediately fail-closed
-    security.revoke_credential("edge-agent-node-12", "Host security alert: key leak suspected");
-    let revoked_res = security.authenticate("edge-agent-node-12", &cred.token, now_epoch_ms + 20_000);
+    security.revoke_credential(
+        "edge-agent-node-12",
+        "Host security alert: key leak suspected",
+    );
+    let revoked_res =
+        security.authenticate("edge-agent-node-12", &cred.token, now_epoch_ms + 20_000);
     match revoked_res {
         Err(InfrastructureError::PermissionDenied { reason }) => {
             assert!(reason.contains("has been revoked"));

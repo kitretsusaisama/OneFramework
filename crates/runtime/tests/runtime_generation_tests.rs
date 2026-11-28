@@ -135,7 +135,10 @@ fn test_emergency_rollback_path() {
 
     assert_eq!(lease.sequence(), 3);
     let rollback_id = lease.generation().generation.id;
-    assert_ne!(rollback_id, target_id, "rollback publishes a fresh generation identity");
+    assert_ne!(
+        rollback_id, target_id,
+        "rollback publishes a fresh generation identity"
+    );
     assert_eq!(
         coordinator.get_state(gen2_id),
         Some(GenerationState::Draining)

@@ -11,20 +11,19 @@ pub mod bridge;
 pub mod conformance;
 pub mod contract;
 pub mod credentials;
-pub mod lifecycle;
 pub mod host;
+pub mod lifecycle;
 pub mod manifest;
 pub mod resilience;
 pub mod runtime;
 pub mod seeders;
 
-pub use runtime::{
-    AdapterExecutionError, AdapterOperationRuntime, AdapterRuntimeEvent,
-    AdapterRuntimeEventKind, AdapterRuntimeObserver, AdapterRuntimeRejection,
-    AttemptContext, OperationFailure,
-};
 pub use host::{AdapterHostShutdownReport, AdapterHostState, AdapterHostSupervisor};
 pub use lifecycle::{
     AdapterLifecycle, AdapterLifecycleController, AdapterState, DrainReport, HealthReport,
     HealthStatus, LifecycleDeadlines, ReadinessReport,
+};
+pub use runtime::{
+    AdapterExecutionError, AdapterOperationRuntime, AdapterRuntimeEvent, AdapterRuntimeEventKind,
+    AdapterRuntimeObserver, AdapterRuntimeRejection, AttemptContext, OperationFailure,
 };

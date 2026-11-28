@@ -4,15 +4,12 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Arc;
 
-
 use platform_services::events::{
     AtomicDomainContext, ConsumerOutcome, DeliveryStatus, DurableConsumerInbox, FleetError,
-    InboxError, InMemoryOutboxStore, OutboxRecord, OutboxStorage, OutboxStorageError,
+    InMemoryOutboxStore, InboxError, OutboxRecord, OutboxStorage, OutboxStorageError,
     WorkerFleetCoordinator,
 };
-use platform_services::reconciliation::{
-    IndeterminateReconciler, ProbeResult,
-};
+use platform_services::reconciliation::{IndeterminateReconciler, ProbeResult};
 use platform_services::workflows::{
     DurableWorkflowDefinition, DurableWorkflowEngine, DurableWorkflowStep, WorkflowError,
     WorkflowState,
@@ -92,19 +89,35 @@ async fn test_f2_lost_broker_ack_prevents_duplicate_dispatch() {
     outbox.enqueue_record(record).await.unwrap();
 
     // Worker 1 claims batch
-    let batch = outbox.claim_batch("relay-worker-1", 10_000, 1, None, 1000).await.unwrap();
+    let batch = outbox
+        .claim_batch("relay-worker-1", 10_000, 1, None, 1000)
+        .await
+        .unwrap();
     let record_id = batch[0].id;
     let lease_token = batch[0].lease_token.unwrap();
 
     // Network timeout during dispatch: mark indeterminate
     outbox
-        .mark_indeterminate_fenced(record_id, "relay-worker-1", lease_token, "socket timeout", 1000)
+        .mark_indeterminate_fenced(
+            record_id,
+            "relay-worker-1",
+            lease_token,
+            "socket timeout",
+            1000,
+        )
         .await
         .unwrap();
 
     // Verify Worker 2 CANNOT claim this event while it is indeterminate
-    let worker2_batch = outbox.claim_batch("relay-worker-2", 10_000, 1, None, 2000).await.unwrap();
-    assert_eq!(worker2_batch.len(), 0, "Indeterminate records must not be claimed by regular workers");
+    let worker2_batch = outbox
+        .claim_batch("relay-worker-2", 10_000, 1, None, 2000)
+        .await
+        .unwrap();
+    assert_eq!(
+        worker2_batch.len(),
+        0,
+        "Indeterminate records must not be claimed by regular workers"
+    );
 
     // Out-of-band reconciliation probes the SWIFT gateway
     let reconciler = IndeterminateReconciler::new(Arc::clone(&outbox));
@@ -131,13 +144,19 @@ async fn test_f3_consumer_duplicate_delivery_and_payload_tampering() {
     // Initial legitimate delivery
     let c = Arc::clone(&execution_count);
     let (outcome1, _) = inbox
-        .execute_verified("clearing-consumer", event_id, legitimate_payload, 1000, || {
-            let c = Arc::clone(&c);
-            async move {
-                c.fetch_add(1, Ordering::SeqCst);
-                Ok(Some(json!({ "transferred": true })))
-            }
-        })
+        .execute_verified(
+            "clearing-consumer",
+            event_id,
+            legitimate_payload,
+            1000,
+            || {
+                let c = Arc::clone(&c);
+                async move {
+                    c.fetch_add(1, Ordering::SeqCst);
+                    Ok(Some(json!({ "transferred": true })))
+                }
+            },
+        )
         .await
         .unwrap();
     assert_eq!(outcome1, ConsumerOutcome::Processed);
@@ -146,13 +165,19 @@ async fn test_f3_consumer_duplicate_delivery_and_payload_tampering() {
     // Identical duplicate delivery -> safely skipped
     let c = Arc::clone(&execution_count);
     let (outcome2, res2) = inbox
-        .execute_verified("clearing-consumer", event_id, legitimate_payload, 1100, || {
-            let c = Arc::clone(&c);
-            async move {
-                c.fetch_add(1, Ordering::SeqCst);
-                Ok(Some(json!({ "transferred": true })))
-            }
-        })
+        .execute_verified(
+            "clearing-consumer",
+            event_id,
+            legitimate_payload,
+            1100,
+            || {
+                let c = Arc::clone(&c);
+                async move {
+                    c.fetch_add(1, Ordering::SeqCst);
+                    Ok(Some(json!({ "transferred": true })))
+                }
+            },
+        )
         .await
         .unwrap();
     assert_eq!(outcome2, ConsumerOutcome::SkippedDuplicate);
@@ -162,9 +187,13 @@ async fn test_f3_consumer_duplicate_delivery_and_payload_tampering() {
     // Adversarial tampered delivery (attacker alters beneficiary to "Eve")
     let tampered_payload = b"{\"beneficiary\":\"Eve\",\"amount\":5000}";
     let err = inbox
-        .execute_verified("clearing-consumer", event_id, tampered_payload, 1200, || async {
-            Ok(None)
-        })
+        .execute_verified(
+            "clearing-consumer",
+            event_id,
+            tampered_payload,
+            1200,
+            || async { Ok(None) },
+        )
         .await
         .expect_err("tampered payload with same event_id must fail fail-closed");
 
@@ -279,8 +308,14 @@ async fn test_f5_step_crash_and_cascading_saga_compensation() {
     assert!(matches!(err, WorkflowError::StepExecutionFailed { .. }));
 
     // F5 INVARIANT: Compensations must run in reverse (EIP released, then VPC destroyed)
-    assert!(comp2_ran.load(Ordering::SeqCst), "Step 2 compensation must execute");
-    assert!(comp1_ran.load(Ordering::SeqCst), "Step 1 compensation must execute");
+    assert!(
+        comp2_ran.load(Ordering::SeqCst),
+        "Step 2 compensation must execute"
+    );
+    assert!(
+        comp1_ran.load(Ordering::SeqCst),
+        "Step 1 compensation must execute"
+    );
 
     let final_inst = engine.get_instance(instance_id).unwrap();
     assert_eq!(final_inst.state, WorkflowState::Failed);

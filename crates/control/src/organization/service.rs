@@ -23,10 +23,7 @@ pub trait OrganizationService: Send + Sync {
         id: &OrganizationId,
     ) -> Result<Organization, OrganizationError>;
 
-    async fn get_by_slug(
-        &self,
-        slug: &str,
-    ) -> Result<Organization, OrganizationError>;
+    async fn get_by_slug(&self, slug: &str) -> Result<Organization, OrganizationError>;
 
     async fn update_member_role(
         &self,
@@ -48,16 +45,9 @@ pub trait OrganizationService: Send + Sync {
         new_owner: PrincipalId,
     ) -> Result<(), OrganizationError>;
 
-    async fn suspend(
-        &self,
-        id: &OrganizationId,
-        reason: String,
-    ) -> Result<(), OrganizationError>;
+    async fn suspend(&self, id: &OrganizationId, reason: String) -> Result<(), OrganizationError>;
 
-    async fn reactivate(
-        &self,
-        id: &OrganizationId,
-    ) -> Result<(), OrganizationError>;
+    async fn reactivate(&self, id: &OrganizationId) -> Result<(), OrganizationError>;
 }
 
 /// Thread-safe in-memory organization repository for testing and control plane routing.
@@ -81,7 +71,10 @@ impl OrganizationService for InMemoryOrganizationRepository {
         name: String,
         primary_owner: PrincipalId,
     ) -> Result<Organization, OrganizationError> {
-        let mut slugs = self.by_slug.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        let mut slugs = self
+            .by_slug
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         if slugs.contains_key(&slug) {
             return Err(OrganizationError::SlugAlreadyExists(slug));
         }
@@ -89,7 +82,10 @@ impl OrganizationService for InMemoryOrganizationRepository {
         let now = OffsetDateTime::now_utc();
         let org = Organization::new(id, slug.clone(), name, primary_owner, now);
 
-        let mut orgs = self.by_id.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        let mut orgs = self
+            .by_id
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         slugs.insert(slug, id);
         orgs.insert(id, org.clone());
 
@@ -100,16 +96,23 @@ impl OrganizationService for InMemoryOrganizationRepository {
         &self,
         id: &OrganizationId,
     ) -> Result<Organization, OrganizationError> {
-        let orgs = self.by_id.read().map_err(|e| OrganizationError::Storage(e.to_string()))?;
-        orgs.get(id).cloned().ok_or(OrganizationError::NotFound(*id))
+        let orgs = self
+            .by_id
+            .read()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        orgs.get(id)
+            .cloned()
+            .ok_or(OrganizationError::NotFound(*id))
     }
 
-    async fn get_by_slug(
-        &self,
-        slug: &str,
-    ) -> Result<Organization, OrganizationError> {
-        let slugs = self.by_slug.read().map_err(|e| OrganizationError::Storage(e.to_string()))?;
-        let id = slugs.get(slug).ok_or_else(|| OrganizationError::NotFound(OrganizationId::root()))?;
+    async fn get_by_slug(&self, slug: &str) -> Result<Organization, OrganizationError> {
+        let slugs = self
+            .by_slug
+            .read()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        let id = slugs
+            .get(slug)
+            .ok_or_else(|| OrganizationError::NotFound(OrganizationId::root()))?;
         self.get_organization(id).await
     }
 
@@ -119,7 +122,10 @@ impl OrganizationService for InMemoryOrganizationRepository {
         principal: PrincipalId,
         role: OrganizationRole,
     ) -> Result<(), OrganizationError> {
-        let mut orgs = self.by_id.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        let mut orgs = self
+            .by_id
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         let org = orgs.get_mut(id).ok_or(OrganizationError::NotFound(*id))?;
         let now = OffsetDateTime::now_utc();
         org.set_member_role(principal, role, now)
@@ -130,7 +136,10 @@ impl OrganizationService for InMemoryOrganizationRepository {
         id: &OrganizationId,
         principal: &PrincipalId,
     ) -> Result<(), OrganizationError> {
-        let mut orgs = self.by_id.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        let mut orgs = self
+            .by_id
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         let org = orgs.get_mut(id).ok_or(OrganizationError::NotFound(*id))?;
         let now = OffsetDateTime::now_utc();
         org.remove_member(principal, now)
@@ -142,28 +151,30 @@ impl OrganizationService for InMemoryOrganizationRepository {
         actor: &PrincipalId,
         new_owner: PrincipalId,
     ) -> Result<(), OrganizationError> {
-        let mut orgs = self.by_id.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+        let mut orgs = self
+            .by_id
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         let org = orgs.get_mut(id).ok_or(OrganizationError::NotFound(*id))?;
         let now = OffsetDateTime::now_utc();
         org.transfer_ownership(actor, new_owner, now)
     }
 
-    async fn suspend(
-        &self,
-        id: &OrganizationId,
-        reason: String,
-    ) -> Result<(), OrganizationError> {
-        let mut orgs = self.by_id.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+    async fn suspend(&self, id: &OrganizationId, reason: String) -> Result<(), OrganizationError> {
+        let mut orgs = self
+            .by_id
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         let org = orgs.get_mut(id).ok_or(OrganizationError::NotFound(*id))?;
         let now = OffsetDateTime::now_utc();
         org.suspend(reason, now)
     }
 
-    async fn reactivate(
-        &self,
-        id: &OrganizationId,
-    ) -> Result<(), OrganizationError> {
-        let mut orgs = self.by_id.write().map_err(|e| OrganizationError::Storage(e.to_string()))?;
+    async fn reactivate(&self, id: &OrganizationId) -> Result<(), OrganizationError> {
+        let mut orgs = self
+            .by_id
+            .write()
+            .map_err(|e| OrganizationError::Storage(e.to_string()))?;
         let org = orgs.get_mut(id).ok_or(OrganizationError::NotFound(*id))?;
         let now = OffsetDateTime::now_utc();
         org.reactivate(now)

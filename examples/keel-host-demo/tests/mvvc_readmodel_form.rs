@@ -66,10 +66,7 @@ fn router_with(
     graph: &keel_registry::PlatformGraph,
 ) -> axum::Router {
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), graph))
         .merge(keel_demo::auth_routes::router(state.clone()));
     state
         .sessions
@@ -583,7 +580,10 @@ async fn the_projection_carries_no_phi_and_the_all_tenant_refresh_is_readable() 
     let appt = AppointmentStore::new(backend.clone());
     let tenant = keel_foundation::TenantId::new();
     let other = keel_foundation::TenantId::new();
-    for (owner, slot) in [(tenant, "2026-11-15T09:00:00Z"), (other, "2026-11-15T11:00:00Z")] {
+    for (owner, slot) in [
+        (tenant, "2026-11-15T09:00:00Z"),
+        (other, "2026-11-15T11:00:00Z"),
+    ] {
         appt.insert(Appointment {
             id: uuid::Uuid::now_v7(),
             tenant: owner,
@@ -609,7 +609,10 @@ async fn the_projection_carries_no_phi_and_the_all_tenant_refresh_is_readable() 
     );
 
     for owner in [tenant, other] {
-        store.refresh(&def, Some(owner)).await.expect("per-tenant refresh");
+        store
+            .refresh(&def, Some(owner))
+            .await
+            .expect("per-tenant refresh");
     }
     let swept = store.refresh_all_tenants(&def).await.unwrap();
     assert_eq!(swept.rows_materialised, 2, "both tenants projected");
@@ -621,7 +624,10 @@ async fn the_projection_carries_no_phi_and_the_all_tenant_refresh_is_readable() 
         .await
         .unwrap();
     assert_eq!(page.items.len(), 1, "one row for this tenant, not zero");
-    assert_eq!(page.items[0]["slot"], serde_json::json!("2026-11-15T09:00:00Z"));
+    assert_eq!(
+        page.items[0]["slot"],
+        serde_json::json!("2026-11-15T09:00:00Z")
+    );
     assert!(
         !page.items[0].contains_key("patient"),
         "the projection carries no patient column: {:?}",

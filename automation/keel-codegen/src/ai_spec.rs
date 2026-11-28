@@ -112,7 +112,11 @@ pub fn author_locally(requirement: &str) -> SpecCandidate {
     if fields.is_empty() {
         fields.push(SpecField {
             name: FALLBACK_FIELD.0.to_string(),
-            rules: FALLBACK_FIELD.1.iter().map(|rule| (*rule).to_string()).collect(),
+            rules: FALLBACK_FIELD
+                .1
+                .iter()
+                .map(|rule| (*rule).to_string())
+                .collect(),
         });
     }
 
@@ -257,16 +261,31 @@ pub fn render_manifest(candidate: &SpecCandidate) -> String {
     out.push_str("\n[[routes]]\n");
     out.push_str("method = \"POST\"\n");
     out.push_str(&format!("path = {}\n", toml_string(&candidate.path)));
-    out.push_str(&format!("operation = {}\n", toml_string(&candidate.operation)));
-    out.push_str(&format!("capability = {}\n", toml_string(&candidate.operation)));
+    out.push_str(&format!(
+        "operation = {}\n",
+        toml_string(&candidate.operation)
+    ));
+    out.push_str(&format!(
+        "capability = {}\n",
+        toml_string(&candidate.operation)
+    ));
     out.push_str(&format!("name = {}\n", toml_string(&candidate.operation)));
     if let Some(page) = &candidate.page {
         out.push_str("\n[[routes]]\n");
         out.push_str("method = \"GET\"\n");
         out.push_str(&format!("path = {}\n", toml_string(&page.path)));
-        out.push_str(&format!("operation = {}\n", toml_string(&candidate.operation)));
-        out.push_str(&format!("capability = {}\n", toml_string(&candidate.operation)));
-        out.push_str(&format!("name = {}\n", toml_string(&format!("{}-page", candidate.module))));
+        out.push_str(&format!(
+            "operation = {}\n",
+            toml_string(&candidate.operation)
+        ));
+        out.push_str(&format!(
+            "capability = {}\n",
+            toml_string(&candidate.operation)
+        ));
+        out.push_str(&format!(
+            "name = {}\n",
+            toml_string(&format!("{}-page", candidate.module))
+        ));
         out.push_str("plane = \"web\"\n");
         out.push_str("response = \"html\"\n");
         out.push_str(&format!("view = {}\n", toml_string(&page.template)));
@@ -274,7 +293,10 @@ pub fn render_manifest(candidate: &SpecCandidate) -> String {
     }
     for field in &candidate.fields {
         out.push_str("\n[[validation]]\n");
-        out.push_str(&format!("operation = {}\n", toml_string(&candidate.operation)));
+        out.push_str(&format!(
+            "operation = {}\n",
+            toml_string(&candidate.operation)
+        ));
         out.push_str(&format!("field = {}\n", toml_string(&field.name)));
         let rules = field
             .rules
@@ -335,7 +357,11 @@ fn field_type_of(field: &SpecField) -> &'static str {
         .any(|rule| rule == "password" || rule == "current_password")
     {
         "password"
-    } else if field.rules.iter().any(|rule| rule == "date" || rule.starts_with("before:")) {
+    } else if field
+        .rules
+        .iter()
+        .any(|rule| rule == "date" || rule.starts_with("before:"))
+    {
         "date"
     } else if field
         .rules
@@ -343,7 +369,11 @@ fn field_type_of(field: &SpecField) -> &'static str {
         .any(|rule| rule == "image" || rule == "file" || rule.starts_with("mimes:"))
     {
         "file"
-    } else if field.rules.iter().any(|rule| rule == "integer" || rule == "numeric") {
+    } else if field
+        .rules
+        .iter()
+        .any(|rule| rule == "integer" || rule == "numeric")
+    {
         "number"
     } else {
         "text"
@@ -386,10 +416,7 @@ pub fn gate(candidate: &SpecCandidate) -> Vec<Finding> {
         ));
     }
     if candidate.module.trim().is_empty() {
-        findings.push(Finding::new(
-            "AI-SPEC-MODULE",
-            "the spec names no module",
-        ));
+        findings.push(Finding::new("AI-SPEC-MODULE", "the spec names no module"));
     } else if !module_name_is_safe(&candidate.module) {
         findings.push(Finding::new(
             "AI-MODULE-NAME",
@@ -546,10 +573,8 @@ mod tests {
         });
         // The renderer re-derives the shape from the fields, so the
         // disagreement has to be introduced in the manifest itself.
-        let rendered = render_manifest(&tampered).replace(
-            "inputs = [\"email\", \"smuggled\"]",
-            "inputs = [\"email\"]",
-        );
+        let rendered = render_manifest(&tampered)
+            .replace("inputs = [\"email\", \"smuggled\"]", "inputs = [\"email\"]");
         let manifest = ModuleManifest::from_toml(&rendered).expect("the manifest still parses");
         assert!(
             !manifest
@@ -575,9 +600,7 @@ mod tests {
         let bad = r#"{"module": "patient", "fields": [{"name": "email", "rules": ["nope:1"]}]}"#;
         let candidate = candidate_from_json(bad).expect("the candidate parses");
         assert!(
-            gate(&candidate)
-                .iter()
-                .any(|f| f.code == "AI-RULE-GRAMMAR"),
+            gate(&candidate).iter().any(|f| f.code == "AI-RULE-GRAMMAR"),
             "an external author is held to the same grammar"
         );
     }
@@ -586,9 +609,18 @@ mod tests {
     fn the_rendered_template_carries_one_input_per_field() {
         let candidate = author_locally("sign in with an email and a password");
         let template = render_template(&candidate);
-        assert!(template.contains("name=\"email\" type=\"email\" required"), "{template}");
-        assert!(template.contains("name=\"password\" type=\"password\" required"), "{template}");
-        assert!(template.contains("action=\"/api/v1/sign-in-with\""), "{template}");
+        assert!(
+            template.contains("name=\"email\" type=\"email\" required"),
+            "{template}"
+        );
+        assert!(
+            template.contains("name=\"password\" type=\"password\" required"),
+            "{template}"
+        );
+        assert!(
+            template.contains("action=\"/api/v1/sign-in-with\""),
+            "{template}"
+        );
     }
 
     #[test]

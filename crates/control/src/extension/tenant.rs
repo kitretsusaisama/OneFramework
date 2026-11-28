@@ -40,18 +40,26 @@ impl TenantExtensionGovernor {
             if policy.denylist.contains(ext_id) {
                 return Err(ExtensionError::PermissionDenied {
                     capability: format!("{:?}", requested_cap),
-                    reason: format!("Extension '{}' is explicitly denylisted for tenant '{}'", ext_id, tenant_id),
+                    reason: format!(
+                        "Extension '{}' is explicitly denylisted for tenant '{}'",
+                        ext_id, tenant_id
+                    ),
                 });
             }
 
             if !policy.allowlist.is_empty() && !policy.allowlist.contains(ext_id) {
                 return Err(ExtensionError::PermissionDenied {
                     capability: format!("{:?}", requested_cap),
-                    reason: format!("Extension '{}' is not in tenant '{}' allowlist", ext_id, tenant_id),
+                    reason: format!(
+                        "Extension '{}' is not in tenant '{}' allowlist",
+                        ext_id, tenant_id
+                    ),
                 });
             }
 
-            if !policy.capability_ceiling.is_empty() && !policy.capability_ceiling.contains(requested_cap) {
+            if !policy.capability_ceiling.is_empty()
+                && !policy.capability_ceiling.contains(requested_cap)
+            {
                 return Err(ExtensionError::PermissionDenied {
                     capability: format!("{:?}", requested_cap),
                     reason: format!(

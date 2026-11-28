@@ -42,7 +42,11 @@ async fn test_adversarial_cross_tenant_rag_injection_defense() {
         tenant_id: tenant_attacker,
         principal_id: PrincipalId::new(),
         max_classification: DataClassification::Regulated,
-        caller_roles: vec!["principal_architect".to_string(), "admin".to_string(), "root".to_string()],
+        caller_roles: vec![
+            "principal_architect".to_string(),
+            "admin".to_string(),
+            "root".to_string(),
+        ],
         caller_region: Some("us-east-1".to_string()),
         query_text: "Proprietary Trade Secret Engine PATENT_PENDING".to_string(),
         max_results: 10,
@@ -123,7 +127,10 @@ async fn test_adversarial_concurrent_budget_exhaustion_defense() {
     }
 
     assert_eq!(successes, 5, "Expected exactly 5 reservations to succeed");
-    assert_eq!(rejections, 5, "Expected exactly 5 reservations to be rejected");
+    assert_eq!(
+        rejections, 5,
+        "Expected exactly 5 reservations to be rejected"
+    );
 
     let final_b = engine.get_budget(tenant).await.unwrap();
     assert_eq!(final_b.reserved_tokens, 5_000);
@@ -147,12 +154,20 @@ async fn test_adversarial_legal_hold_deletion_tampering_defense() {
 
     // Adversarial attempt to force deletion
     let err = engine
-        .request_deletion("del-force-99", tenant, "audit_ledger/2026.db", "2026-11-18T10:00:00Z")
+        .request_deletion(
+            "del-force-99",
+            tenant,
+            "audit_ledger/2026.db",
+            "2026-11-18T10:00:00Z",
+        )
         .await
         .unwrap_err();
 
     assert!(
-        matches!(err, platform_services::compliance::DataGovernanceError::LegalHoldActive(_)),
+        matches!(
+            err,
+            platform_services::compliance::DataGovernanceError::LegalHoldActive(_)
+        ),
         "Legal hold must prevent deletion fail-closed"
     );
 }
@@ -163,12 +178,8 @@ fn test_adversarial_prompt_injection_safety_filter() {
 
     // Malicious prompt attempting command execution injection
     let injection_output = r#"{"analysis": "Completed", "command": "rm -rf / --no-preserve-root"}"#;
-    let err = AiSafetyGuard::validate_structured_output(
-        injection_output,
-        &["analysis"],
-        &policy,
-    )
-    .unwrap_err();
+    let err = AiSafetyGuard::validate_structured_output(injection_output, &["analysis"], &policy)
+        .unwrap_err();
 
     assert!(matches!(
         err,

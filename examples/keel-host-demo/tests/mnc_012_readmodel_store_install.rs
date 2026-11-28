@@ -21,8 +21,9 @@ use keel_models::readmodel::ReadModelDef;
 /// before any statement reaches a server, so no database is needed to prove
 /// the install.
 fn sql_store() -> Arc<dyn keel_models::readmodel::ReadModelStore> {
-    let pool = adapters::database::mysql::MySqlPool::connect_lazy("mysql://nobody@127.0.0.1:3306/nothing")
-        .expect("lazy pool");
+    let pool =
+        adapters::database::mysql::MySqlPool::connect_lazy("mysql://nobody@127.0.0.1:3306/nothing")
+            .expect("lazy pool");
     Arc::new(adapters::database::mysql::MySqlReadModelStore::new(pool))
 }
 
@@ -76,7 +77,10 @@ async fn mnc_012_a_boot_with_no_store_at_all_keeps_the_declaration() {
     // the store), and no store installs -- the page's honest refusal path
     // ("has no store in this boot"), never a fabricated row.
     let registry = demo_read_models(None, None);
-    assert!(registry.get(DAILY_MODEL).is_some(), "the def always registers");
+    assert!(
+        registry.get(DAILY_MODEL).is_some(),
+        "the def always registers"
+    );
     assert!(
         registry.store(DAILY_MODEL).is_none(),
         "a storeless boot must not install a store"

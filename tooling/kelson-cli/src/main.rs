@@ -45,11 +45,17 @@ fn main() -> ExitCode {
             print_result(generate_migration(&cwd, name, dry_run))
         }
         Some("make:job") => {
-            let name = args.get(1).map(String::as_str).unwrap_or("SendNotificationJob");
+            let name = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("SendNotificationJob");
             print_result(generate_job(&cwd, name, dry_run))
         }
         Some("make:event") => {
-            let name = args.get(1).map(String::as_str).unwrap_or("UserRegisteredEvent");
+            let name = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("UserRegisteredEvent");
             print_result(generate_event(&cwd, name, dry_run))
         }
         Some("make:policy") => {
@@ -80,11 +86,16 @@ fn main() -> ExitCode {
             print_result(generate_agent(&cwd, name, model, &[], dry_run, force))
         }
         Some("make:tool") => {
-            let name = args.get(1).map(String::as_str).unwrap_or("LookupPatientTool");
+            let name = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("LookupPatientTool");
             let operation = arg_value(&args, "--operation");
             let capability = arg_value(&args, "--capability");
             let force = args.iter().any(|a| a == "--force");
-            print_result(generate_tool(&cwd, name, operation, capability, dry_run, force))
+            print_result(generate_tool(
+                &cwd, name, operation, capability, dry_run, force,
+            ))
         }
         Some("make:mcp") => {
             let name = args.get(1).map(String::as_str).unwrap_or("ClinicMcpServer");
@@ -133,7 +144,10 @@ fn main() -> ExitCode {
             print_ok(cmd_worker_drain(worker, dry_run))
         }
         Some("release:inspect") => {
-            let manifest = args.get(1).map(String::as_str).unwrap_or("release-manifest.json");
+            let manifest = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("release-manifest.json");
             print_ok(cmd_release_inspect(&cwd, manifest))
         }
         Some("generation:list") => print_ok(cmd_generation_list(&cwd)),
@@ -152,7 +166,10 @@ fn main() -> ExitCode {
         Some("data:catalog") => print_ok(cmd_data_catalog(&cwd)),
         Some("data:products") => print_ok(cmd_data_products(&cwd)),
         Some("query:explain") => {
-            let name = args.get(1).map(String::as_str).unwrap_or("federated_analytics_query");
+            let name = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("federated_analytics_query");
             print_ok(cmd_query_explain(&cwd, name))
         }
         Some("lineage:trace") => {
@@ -161,11 +178,17 @@ fn main() -> ExitCode {
         }
         Some("extension:list") => print_ok(cmd_extension_list(&cwd)),
         Some("extension:inspect") => {
-            let id = args.get(1).map(String::as_str).unwrap_or("kelson.auth.saml");
+            let id = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("kelson.auth.saml");
             print_ok(cmd_extension_inspect(&cwd, id))
         }
         Some("extension:permissions") => {
-            let id = args.get(1).map(String::as_str).unwrap_or("kelson.auth.saml");
+            let id = args
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("kelson.auth.saml");
             print_ok(cmd_extension_permissions(&cwd, id))
         }
         Some("dev") => print_ok(cmd_dev_classes()),
@@ -217,4 +240,3 @@ fn print_result<T: serde::Serialize>(
         }
     }
 }
-

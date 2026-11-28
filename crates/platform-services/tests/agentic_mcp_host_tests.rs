@@ -38,7 +38,9 @@ async fn test_mcp_tool_manifest_generation() {
 
     let manifest = host.generate_manifest(tenant_id, &principal).await;
     assert_eq!(manifest["name"], "kelson-mcp-host");
-    let tools = manifest["tools"].as_array().expect("Tools list in manifest");
+    let tools = manifest["tools"]
+        .as_array()
+        .expect("Tools list in manifest");
     assert_eq!(tools.len(), 1);
     assert_eq!(tools[0]["name"], "lookup_patient");
 }
@@ -98,7 +100,9 @@ async fn test_mcp_tenant_isolation_and_unauthorized_call_rejected() {
         json!({}),
         "confidential.access",
         Some(tenant_a),
-        |_tenant, _principal, _args| Box::pin(async move { Ok(json!({"secret": "TENANT_A_DATA"})) }),
+        |_tenant, _principal, _args| {
+            Box::pin(async move { Ok(json!({"secret": "TENANT_A_DATA"})) })
+        },
     )
     .await;
 

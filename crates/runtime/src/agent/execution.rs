@@ -55,7 +55,9 @@ pub enum AgentExecutionError {
     #[error("AGENT_QUARANTINED: Agent quarantined: {0}")]
     AgentQuarantined(String),
 
-    #[error("AGENT_DELEGATION_CONTEXT_MISMATCH: Delegation grant does not match execution agent/tenant")]
+    #[error(
+        "AGENT_DELEGATION_CONTEXT_MISMATCH: Delegation grant does not match execution agent/tenant"
+    )]
     DelegationContextMismatch,
 
     #[error("AGENT_INVALID_SUMMARY: Completion summary exceeds 4096 bytes or contains control characters")]
@@ -114,9 +116,12 @@ impl AgentExecution {
         let current = resolver
             .resolve_live_grant(self.tenant_id, &self.grant.grant_id)
             .map_err(|error| AgentExecutionError::AgentQuarantined(error.to_string()))?
-            .ok_or_else(|| AgentExecutionError::AgentQuarantined(
-                "delegation grant is missing, revoked, expired, or has a revoked ancestor".into(),
-            ))?;
+            .ok_or_else(|| {
+                AgentExecutionError::AgentQuarantined(
+                    "delegation grant is missing, revoked, expired, or has a revoked ancestor"
+                        .into(),
+                )
+            })?;
         if current != self.grant {
             return Err(AgentExecutionError::DelegationContextMismatch);
         }
@@ -131,7 +136,9 @@ impl AgentExecution {
         &mut self,
         resolver: &dyn DelegationGrantResolver,
     ) -> Result<(), AgentExecutionError> {
-        if self.state != AgentExecutionState::Created && self.state != AgentExecutionState::Validating {
+        if self.state != AgentExecutionState::Created
+            && self.state != AgentExecutionState::Validating
+        {
             return Err(AgentExecutionError::InvalidTransition(
                 self.state.clone(),
                 AgentExecutionState::Authorized,
@@ -152,7 +159,9 @@ impl AgentExecution {
         &mut self,
         resolver: &dyn DelegationGrantResolver,
     ) -> Result<(), AgentExecutionError> {
-        if self.state != AgentExecutionState::Authorized && self.state != AgentExecutionState::Scheduled {
+        if self.state != AgentExecutionState::Authorized
+            && self.state != AgentExecutionState::Scheduled
+        {
             return Err(AgentExecutionError::InvalidTransition(
                 self.state.clone(),
                 AgentExecutionState::Running,
@@ -187,7 +196,9 @@ impl AgentExecution {
         if self.state != AgentExecutionState::Running {
             return Err(AgentExecutionError::InvalidTransition(
                 self.state.clone(),
-                AgentExecutionState::AwaitingTool { tool_name: tool_name.to_string() },
+                AgentExecutionState::AwaitingTool {
+                    tool_name: tool_name.to_string(),
+                },
             ));
         }
 
@@ -213,7 +224,9 @@ impl AgentExecution {
                 });
             }
             Err(error) => {
-                self.state = AgentExecutionState::Quarantined { reason: error.to_string() };
+                self.state = AgentExecutionState::Quarantined {
+                    reason: error.to_string(),
+                };
                 return Err(AgentExecutionError::AgentQuarantined(error.to_string()));
             }
         }
@@ -227,11 +240,15 @@ impl AgentExecution {
                 };
                 return Err(AgentExecutionError::UnauthorizedTool {
                     tool: tool_name.to_string(),
-                    details: format!("Capability not permitted in delegation grant: allowed {granted:?}"),
+                    details: format!(
+                        "Capability not permitted in delegation grant: allowed {granted:?}"
+                    ),
                 });
             }
             Err(error) => {
-                self.state = AgentExecutionState::Quarantined { reason: error.to_string() };
+                self.state = AgentExecutionState::Quarantined {
+                    reason: error.to_string(),
+                };
                 return Err(AgentExecutionError::AgentQuarantined(error.to_string()));
             }
         }
@@ -264,7 +281,9 @@ impl AgentExecution {
         if self.state != AgentExecutionState::Running {
             return Err(AgentExecutionError::InvalidTransition(
                 self.state.clone(),
-                AgentExecutionState::Completed { summary: "<redacted>".into() },
+                AgentExecutionState::Completed {
+                    summary: "<redacted>".into(),
+                },
             ));
         }
         let summary = summary.into();

@@ -129,11 +129,7 @@ impl EngineIdempotencyGate {
             return Ok(GateOutcome::Proceed { hash, claim: None });
         };
 
-        match self
-            .port
-            .reserve(ctx, &plan.operation, key, &hash)
-            .await?
-        {
+        match self.port.reserve(ctx, &plan.operation, key, &hash).await? {
             ClaimOutcome::Acquired(claim) => Ok(GateOutcome::Proceed {
                 hash,
                 claim: Some(claim),
@@ -159,11 +155,7 @@ impl EngineIdempotencyGate {
     /// Completion for non-durable development backends. PostgreSQL/MySQL
     /// backends persist the receipt in their existing transaction and must not
     /// call this method after COMMIT.
-    pub async fn record(
-        &self,
-        claim: &IdempotencyClaim,
-        result: &Value,
-    ) -> Result<(), AppError> {
+    pub async fn record(&self, claim: &IdempotencyClaim, result: &Value) -> Result<(), AppError> {
         self.port.complete(claim, result).await
     }
 
@@ -206,7 +198,9 @@ impl InMemoryIdempotency {
     ) -> String {
         format!(
             "{}|{}|{}",
-            tenant.map(|t| t.to_string()).unwrap_or_else(|| "platform".into()),
+            tenant
+                .map(|t| t.to_string())
+                .unwrap_or_else(|| "platform".into()),
             operation,
             key.0
         )
@@ -225,9 +219,10 @@ impl IdempotencyPort for InMemoryIdempotency {
             let tenant = ctx.tenant_id();
             let map_key = Self::composite_key(tenant, operation, key);
             let now = OffsetDateTime::now_utc();
-            let mut entries = self.entries.lock().map_err(|_| {
-                AppError::persistence("in-memory idempotency mutex is poisoned")
-            })?;
+            let mut entries = self
+                .entries
+                .lock()
+                .map_err(|_| AppError::persistence("in-memory idempotency mutex is poisoned"))?;
             match entries.get_mut(&map_key) {
                 None => {
                     let token = Uuid::now_v7();
@@ -248,9 +243,7 @@ impl IdempotencyPort for InMemoryIdempotency {
                         token,
                     }))
                 }
-                Some(entry) if entry.payload_hash != payload_hash => {
-                    Ok(ClaimOutcome::HashConflict)
-                }
+                Some(entry) if entry.payload_hash != payload_hash => Ok(ClaimOutcome::HashConflict),
                 Some(entry) if entry.result.is_some() => {
                     Ok(ClaimOutcome::Replay(entry.result.clone().expect("checked")))
                 }
@@ -278,9 +271,10 @@ impl IdempotencyPort for InMemoryIdempotency {
     ) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
             let map_key = Self::composite_key(claim.tenant_id, &claim.operation, &claim.key);
-            let mut entries = self.entries.lock().map_err(|_| {
-                AppError::persistence("in-memory idempotency mutex is poisoned")
-            })?;
+            let mut entries = self
+                .entries
+                .lock()
+                .map_err(|_| AppError::persistence("in-memory idempotency mutex is poisoned"))?;
             let entry = entries.get_mut(&map_key).ok_or_else(|| {
                 AppError::persistence("idempotency reservation disappeared before completion")
             })?;
@@ -302,9 +296,10 @@ impl IdempotencyPort for InMemoryIdempotency {
     ) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
             let map_key = Self::composite_key(claim.tenant_id, &claim.operation, &claim.key);
-            let mut entries = self.entries.lock().map_err(|_| {
-                AppError::persistence("in-memory idempotency mutex is poisoned")
-            })?;
+            let mut entries = self
+                .entries
+                .lock()
+                .map_err(|_| AppError::persistence("in-memory idempotency mutex is poisoned"))?;
             let should_remove = entries.get(&map_key).is_some_and(|entry| {
                 entry.payload_hash == claim.payload_hash && entry.token == Some(claim.token)
             });
@@ -369,7 +364,9 @@ mod tests {
             .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v":1})))
             .unwrap();
         let first_claim = match first {
-            GateOutcome::Proceed { claim: Some(claim), .. } => claim,
+            GateOutcome::Proceed {
+                claim: Some(claim), ..
+            } => claim,
             _ => panic!("first execution must reserve the key"),
         };
         rt.block_on(gate.abandon(&ctx, &first_claim)).unwrap();
@@ -378,7 +375,9 @@ mod tests {
             .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v":1})))
             .unwrap();
         let second_claim = match second {
-            GateOutcome::Proceed { claim: Some(claim), .. } => claim,
+            GateOutcome::Proceed {
+                claim: Some(claim), ..
+            } => claim,
             _ => panic!("abandoned key must be reservable again"),
         };
         assert_ne!(first_claim.token, second_claim.token);
@@ -411,7 +410,9 @@ mod tests {
             .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v":1})))
             .unwrap();
         let claim = match first {
-            GateOutcome::Proceed { claim: Some(claim), .. } => claim,
+            GateOutcome::Proceed {
+                claim: Some(claim), ..
+            } => claim,
             _ => panic!("first execution must reserve the key"),
         };
         let in_progress = rt
@@ -451,7 +452,9 @@ mod tests {
             .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v": 1})))
             .unwrap();
         let first_claim = match first {
-            GateOutcome::Proceed { claim: Some(claim), .. } => claim,
+            GateOutcome::Proceed {
+                claim: Some(claim), ..
+            } => claim,
             _ => panic!("first execution must reserve the key"),
         };
         rt.block_on(store.abandon(&ctx, &first_claim)).unwrap();
@@ -459,7 +462,9 @@ mod tests {
             .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v": 1})))
             .unwrap();
         match retry {
-            GateOutcome::Proceed { claim: Some(claim), .. } => {
+            GateOutcome::Proceed {
+                claim: Some(claim), ..
+            } => {
                 assert_ne!(claim.token, first_claim.token);
             }
             _ => panic!("abandoned reservation must be acquirable immediately"),

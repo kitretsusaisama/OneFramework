@@ -161,8 +161,8 @@ impl AdapterHostSupervisor {
 mod tests {
     use super::*;
     use crate::lifecycle::{
-        AdapterLifecycle, AdapterLifecycleController, DrainReport,
-        HealthReport, HealthStatus, LifecycleDeadlines, ReadinessReport,
+        AdapterLifecycle, AdapterLifecycleController, DrainReport, HealthReport, HealthStatus,
+        LifecycleDeadlines, ReadinessReport,
     };
     use crate::manifest::AdapterManifest;
     use crate::runtime::AdapterOperationRuntime;
@@ -280,15 +280,30 @@ mod tests {
         assert_eq!(host.state(), AdapterHostState::Running);
         assert_eq!(
             host.shutdown().await,
-            AdapterHostShutdownReport { closed: 2, failed: 0 }
+            AdapterHostShutdownReport {
+                closed: 2,
+                failed: 0
+            }
         );
         assert_eq!(host.state(), AdapterHostState::Stopped);
 
         let events = events.lock().unwrap().clone();
-        let start_a = events.iter().position(|event| event == "test.adapter.a:start").unwrap();
-        let start_b = events.iter().position(|event| event == "test.adapter.b:start").unwrap();
-        let close_b = events.iter().position(|event| event == "test.adapter.b:close").unwrap();
-        let close_a = events.iter().position(|event| event == "test.adapter.a:close").unwrap();
+        let start_a = events
+            .iter()
+            .position(|event| event == "test.adapter.a:start")
+            .unwrap();
+        let start_b = events
+            .iter()
+            .position(|event| event == "test.adapter.b:start")
+            .unwrap();
+        let close_b = events
+            .iter()
+            .position(|event| event == "test.adapter.b:close")
+            .unwrap();
+        let close_a = events
+            .iter()
+            .position(|event| event == "test.adapter.a:close")
+            .unwrap();
         assert!(start_a < start_b);
         assert!(close_b < close_a);
     }
@@ -305,8 +320,14 @@ mod tests {
         assert!(host.start().await.is_err());
         assert_eq!(host.state(), AdapterHostState::Failed);
         let events = events.lock().unwrap().clone();
-        let close_b = events.iter().position(|event| event == "test.adapter.b:close").unwrap();
-        let close_a = events.iter().position(|event| event == "test.adapter.a:close").unwrap();
+        let close_b = events
+            .iter()
+            .position(|event| event == "test.adapter.b:close")
+            .unwrap();
+        let close_a = events
+            .iter()
+            .position(|event| event == "test.adapter.a:close")
+            .unwrap();
         assert!(close_b < close_a);
         assert!(events.contains(&"test.adapter.b:drain".to_owned()));
         assert!(events.contains(&"test.adapter.a:drain".to_owned()));
@@ -324,5 +345,4 @@ mod tests {
         assert_eq!(host.registered_count(), 1);
         assert_eq!(host.state(), AdapterHostState::Configuring);
     }
-
 }

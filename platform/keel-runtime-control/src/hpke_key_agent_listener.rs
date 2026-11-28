@@ -59,7 +59,10 @@ pub struct KeyAgentMtlsTlsConfig {
 impl std::fmt::Debug for KeyAgentMtlsTlsConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("KeyAgentMtlsTlsConfig")
-            .field("server_certificate_count", &self.server_certificate_chain.len())
+            .field(
+                "server_certificate_count",
+                &self.server_certificate_chain.len(),
+            )
             .field("server_private_key", &"[REDACTED]")
             .field("client_ca_root_count", &self.client_ca_roots.len())
             .finish()
@@ -101,7 +104,10 @@ pub async fn spawn_key_agent_mtls_listener<F>(
     peer_resolver: Arc<dyn KeyAgentPeerIdentityResolver>,
     shutdown: F,
 ) -> Result<
-    (SocketAddr, tokio::task::JoinHandle<Result<(), KeyAgentServiceError>>),
+    (
+        SocketAddr,
+        tokio::task::JoinHandle<Result<(), KeyAgentServiceError>>,
+    ),
     KeyAgentServiceError,
 >
 where
@@ -325,10 +331,16 @@ async fn handle_request_inner(
     let mut response = Response::new(Full::new(response_bytes));
     *response.status_mut() = StatusCode::OK;
     let headers = response.headers_mut();
-    headers.insert(CONTENT_TYPE, RESPONSE_MEDIA_TYPE.parse().expect("static header"));
+    headers.insert(
+        CONTENT_TYPE,
+        RESPONSE_MEDIA_TYPE.parse().expect("static header"),
+    );
     headers.insert(
         CONTENT_LENGTH,
-        KF23_KEY_AGENT_DEK_BYTES.to_string().parse().expect("static length"),
+        KF23_KEY_AGENT_DEK_BYTES
+            .to_string()
+            .parse()
+            .expect("static length"),
     );
     headers.insert(CONNECTION, "close".parse().expect("static header"));
     headers.insert("cache-control", "no-store".parse().expect("static header"));
@@ -339,7 +351,9 @@ async fn handle_request_inner(
     );
     headers.insert(
         "x-kf23-envelope-sha256",
-        envelope_digest.parse().map_err(|_| StatusCode::BAD_REQUEST)?,
+        envelope_digest
+            .parse()
+            .map_err(|_| StatusCode::BAD_REQUEST)?,
     );
     Ok(response)
 }
@@ -363,9 +377,15 @@ fn map_service_error(error: KeyAgentServiceError) -> StatusCode {
 fn empty_response(status: StatusCode) -> Response<Full<Bytes>> {
     let mut response = Response::new(Full::new(Bytes::new()));
     *response.status_mut() = status;
-    response.headers_mut().insert(CONNECTION, "close".parse().expect("static header"));
-    response.headers_mut().insert("cache-control", "no-store".parse().expect("static header"));
-    response.headers_mut().insert("pragma", "no-cache".parse().expect("static header"));
+    response
+        .headers_mut()
+        .insert(CONNECTION, "close".parse().expect("static header"));
+    response
+        .headers_mut()
+        .insert("cache-control", "no-store".parse().expect("static header"));
+    response
+        .headers_mut()
+        .insert("pragma", "no-cache".parse().expect("static header"));
     response
 }
 
@@ -380,7 +400,6 @@ fn hex_sha256(bytes: &[u8]) -> String {
     output
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -388,21 +407,30 @@ mod tests {
     #[test]
     fn listener_rejects_zero_or_excessive_connection_budgets() {
         assert_eq!(
-            KeyAgentMtlsListenerConfig { max_concurrent_connections: 0 }.validate(),
+            KeyAgentMtlsListenerConfig {
+                max_concurrent_connections: 0
+            }
+            .validate(),
             Err(KeyAgentServiceError::ConfigurationInvalid)
         );
         assert_eq!(
-            KeyAgentMtlsListenerConfig { max_concurrent_connections: 4097 }.validate(),
+            KeyAgentMtlsListenerConfig {
+                max_concurrent_connections: 4097
+            }
+            .validate(),
             Err(KeyAgentServiceError::ConfigurationInvalid)
         );
-        assert!(KeyAgentMtlsListenerConfig { max_concurrent_connections: 128 }.validate().is_ok());
+        assert!(KeyAgentMtlsListenerConfig {
+            max_concurrent_connections: 128
+        }
+        .validate()
+        .is_ok());
     }
 
     #[test]
     fn listener_rejects_missing_server_identity_or_client_ca() {
-        let key = PrivateKeyDer::Pkcs8(
-            rustls::pki_types::PrivatePkcs8KeyDer::from(Vec::<u8>::new()),
-        );
+        let key =
+            PrivateKeyDer::Pkcs8(rustls::pki_types::PrivatePkcs8KeyDer::from(Vec::<u8>::new()));
         let missing_server = KeyAgentMtlsTlsConfig {
             server_certificate_chain: Vec::new(),
             server_private_key: key,
@@ -413,9 +441,8 @@ mod tests {
             Some(KeyAgentServiceError::ConfigurationInvalid)
         );
 
-        let key = PrivateKeyDer::Pkcs8(
-            rustls::pki_types::PrivatePkcs8KeyDer::from(Vec::<u8>::new()),
-        );
+        let key =
+            PrivateKeyDer::Pkcs8(rustls::pki_types::PrivatePkcs8KeyDer::from(Vec::<u8>::new()));
         let missing_client_ca = KeyAgentMtlsTlsConfig {
             server_certificate_chain: vec![CertificateDer::from(vec![1, 2, 3])],
             server_private_key: key,

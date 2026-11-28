@@ -20,7 +20,10 @@ pub enum ModelError {
     ProviderUnavailable { provider: String, details: String },
 
     #[error("MODEL_RATE_LIMITED: Rate limit exceeded for provider '{provider}': retry after {retry_after_secs:?}s")]
-    ProviderRateLimited { provider: String, retry_after_secs: Option<u64> },
+    ProviderRateLimited {
+        provider: String,
+        retry_after_secs: Option<u64>,
+    },
 
     #[error("MODEL_AUTH_FAILED: Authentication failed for provider '{provider}'")]
     AuthenticationFailed { provider: String },
@@ -32,10 +35,17 @@ pub enum ModelError {
     ContextLimitExceeded { tokens: usize, limit: usize },
 
     #[error("MODEL_OUTCOME_UNKNOWN: Provider '{provider}' timed out after dispatch; outcome is indeterminate and requires reconciliation")]
-    ProviderOutcomeUnknown { provider: String, invocation_id: String },
+    ProviderOutcomeUnknown {
+        provider: String,
+        invocation_id: String,
+    },
 
     #[error("MODEL_RESIDENCY_VIOLATION: Model '{model}' violates residency policy: allowed '{allowed_region}', actual '{target_region}'")]
-    ResidencyViolation { model: String, allowed_region: String, target_region: String },
+    ResidencyViolation {
+        model: String,
+        allowed_region: String,
+        target_region: String,
+    },
 
     #[error("MODEL_BUDGET_EXCEEDED: Invocation blocked because tenant '{tenant_id}' has exhausted its AI budget")]
     BudgetExceeded { tenant_id: String },
@@ -98,7 +108,11 @@ pub trait ModelProvider: Send + Sync {
     fn check_health<'a>(&'a self) -> ModelFuture<'a, ()>;
 
     /// Executes an invocation against the provider with timeout and outcome tracking.
-    fn invoke<'a>(&'a self, invocation: &'a ModelInvocation, descriptor: &'a ModelDescriptor) -> ModelFuture<'a, ModelResponse>;
+    fn invoke<'a>(
+        &'a self,
+        invocation: &'a ModelInvocation,
+        descriptor: &'a ModelDescriptor,
+    ) -> ModelFuture<'a, ModelResponse>;
 }
 
 /// Multi-tenant registry managing models, providers, and fail-closed routing.
@@ -143,7 +157,9 @@ impl ModelProviderRegistry {
         };
 
         // 2. Validate residency bounds
-        if let (Some(model_reg), Some(allowed_reg)) = (&descriptor.residency_region, allowed_residency_region) {
+        if let (Some(model_reg), Some(allowed_reg)) =
+            (&descriptor.residency_region, allowed_residency_region)
+        {
             if model_reg != allowed_reg {
                 return Err(ModelError::ResidencyViolation {
                     model: descriptor.model_id.clone(),

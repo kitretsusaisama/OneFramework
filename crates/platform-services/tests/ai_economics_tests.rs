@@ -43,7 +43,10 @@ async fn test_token_budget_reservation_and_settlement_lifecycle() {
     assert_eq!(b3.reserved_tokens, 1_500);
 
     // Call failed/cancelled -> release reservation
-    engine.release_reservation(tenant, 1_500).await.expect("Release succeeds");
+    engine
+        .release_reservation(tenant, 1_500)
+        .await
+        .expect("Release succeeds");
     let b4 = engine.get_budget(tenant).await.unwrap();
     assert_eq!(b4.reserved_tokens, 0);
     assert_eq!(b4.consumed_tokens, 2_850);

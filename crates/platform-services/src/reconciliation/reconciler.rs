@@ -73,10 +73,14 @@ impl IndeterminateReconciler {
         P: Fn(Uuid) -> Fut,
         Fut: std::future::Future<Output = ProbeResult>,
     {
-        let record = self.outbox.get_record(record_id).await.map_err(|err| match err {
-            OutboxStorageError::NotFound(_) => ReconciliationError::RecordNotFound(record_id),
-            other => ReconciliationError::StorageFailed(other.to_string()),
-        })?;
+        let record = self
+            .outbox
+            .get_record(record_id)
+            .await
+            .map_err(|err| match err {
+                OutboxStorageError::NotFound(_) => ReconciliationError::RecordNotFound(record_id),
+                other => ReconciliationError::StorageFailed(other.to_string()),
+            })?;
 
         if record.delivery_status != DeliveryStatus::Indeterminate {
             return Err(ReconciliationError::NotIndeterminate(record_id));

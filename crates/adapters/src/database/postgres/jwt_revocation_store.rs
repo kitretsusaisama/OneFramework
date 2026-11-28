@@ -25,12 +25,7 @@ fn pg(error: impl std::fmt::Display) -> AppError {
 }
 
 impl JwtRevocationStore for PgJwtRevocationStore {
-    fn is_revoked(
-        &self,
-        issuer: &str,
-        jti: &str,
-        now: OffsetDateTime,
-    ) -> Result<bool, AppError> {
+    fn is_revoked(&self, issuer: &str, jti: &str, now: OffsetDateTime) -> Result<bool, AppError> {
         if issuer.len() > 512 || jti.is_empty() || jti.len() > 128 {
             return Err(AppError::validation("invalid JWT revocation lookup key"));
         }
@@ -61,8 +56,11 @@ impl JwtRevocationStore for PgJwtRevocationStore {
         expires_at: OffsetDateTime,
         revoked_at: OffsetDateTime,
     ) -> Result<(), AppError> {
-        if issuer.len() > 512 || issuer.chars().any(char::is_control)
-            || jti.is_empty() || jti.len() > 128 || jti.chars().any(char::is_control)
+        if issuer.len() > 512
+            || issuer.chars().any(char::is_control)
+            || jti.is_empty()
+            || jti.len() > 128
+            || jti.chars().any(char::is_control)
             || expires_at <= revoked_at
         {
             return Err(AppError::validation("invalid JWT revocation record"));
@@ -95,9 +93,15 @@ impl JwtRevocationStore for PgJwtRevocationStore {
         subject: &str,
         issued_at: i64,
     ) -> Result<bool, AppError> {
-        if issuer.len() > 512 || issuer.chars().any(char::is_control)
-            || subject.is_empty() || subject.len() > 128 || subject.chars().any(char::is_control) {
-            return Err(AppError::validation("invalid JWT subject revocation lookup key"));
+        if issuer.len() > 512
+            || issuer.chars().any(char::is_control)
+            || subject.is_empty()
+            || subject.len() > 128
+            || subject.chars().any(char::is_control)
+        {
+            return Err(AppError::validation(
+                "invalid JWT subject revocation lookup key",
+            ));
         }
         let pool = self.pool.clone();
         let issuer = issuer.to_string();
@@ -125,11 +129,16 @@ impl JwtRevocationStore for PgJwtRevocationStore {
         subject: &str,
         revoked_before: i64,
     ) -> Result<(), AppError> {
-        if issuer.len() > 512 || issuer.chars().any(char::is_control)
-            || subject.is_empty() || subject.len() > 128 || subject.chars().any(char::is_control)
+        if issuer.len() > 512
+            || issuer.chars().any(char::is_control)
+            || subject.is_empty()
+            || subject.len() > 128
+            || subject.chars().any(char::is_control)
             || revoked_before <= 0
         {
-            return Err(AppError::validation("invalid JWT subject revocation record"));
+            return Err(AppError::validation(
+                "invalid JWT subject revocation record",
+            ));
         }
         let pool = self.pool.clone();
         let issuer = issuer.to_string();

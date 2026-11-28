@@ -22,9 +22,9 @@ pub use port::ServingActivation;
 
 use crate::engine::RuntimeInvocationContext;
 use crate::generation::{Generation, GenerationLease, GenerationRegistry};
-use kernel::identity::GenerationId;
 use kernel::cancellation::CancellationToken;
 use kernel::error::AppError;
+use kernel::identity::GenerationId;
 use kernel::identity::{CorrelationId, ExecutionId, PrincipalId, TenantId};
 use kernel::limits::ResourceBudget;
 use kernel::{Deadline, MonotonicInstant};
@@ -152,8 +152,11 @@ pub type ServingFuture = Pin<Box<dyn Future<Output = Result<ServingResponse, App
 /// read goes through the same generation), and the explicit per-request
 /// [`ServingContext`] carrying identity, tenancy, capabilities, deadline,
 /// cancellation and budget.
-pub type ServingHandler =
-    Arc<dyn Fn(ServingRequest, Arc<GenerationLease>, Arc<ServingContext>) -> ServingFuture + Send + Sync>;
+pub type ServingHandler = Arc<
+    dyn Fn(ServingRequest, Arc<GenerationLease>, Arc<ServingContext>) -> ServingFuture
+        + Send
+        + Sync,
+>;
 
 /// Immutable executable handler table pinned by generation identity.
 type HandlerTable = Arc<HashMap<String, ServingHandler>>;
@@ -184,7 +187,8 @@ impl AdmissionLeaseDeadline {
         safety_margin: Duration,
         max_clock_skew: Duration,
     ) -> Result<Self, AppError> {
-        let reserve = rpc_budget.checked_add(request_timeout)
+        let reserve = rpc_budget
+            .checked_add(request_timeout)
             .and_then(|value| value.checked_add(max_clock_skew))
             .and_then(|value| value.checked_add(safety_margin))
             .ok_or_else(|| AppError::validation("admission lease safety reserve overflow"))?;
@@ -193,11 +197,19 @@ impl AdmissionLeaseDeadline {
             .ok_or_else(|| AppError::validation("admission lease TTL must exceed RPC budget + request timeout + database/host clock-skew bound + safety margin"))?;
         let issued_monotonic = Instant::now();
         let issued_wall = SystemTime::now();
-        let monotonic_expires_at = issued_monotonic.checked_add(usable)
+        let monotonic_expires_at = issued_monotonic
+            .checked_add(usable)
             .ok_or_else(|| AppError::validation("admission lease monotonic deadline overflow"))?;
-        let wall_expires_at = issued_wall.checked_add(usable)
+        let wall_expires_at = issued_wall
+            .checked_add(usable)
             .ok_or_else(|| AppError::validation("admission lease wall deadline overflow"))?;
-        Ok(Self { issued_monotonic, issued_wall, monotonic_expires_at, wall_expires_at, max_clock_skew })
+        Ok(Self {
+            issued_monotonic,
+            issued_wall,
+            monotonic_expires_at,
+            wall_expires_at,
+            max_clock_skew,
+        })
     }
 
     pub fn is_expired(&self) -> bool {
@@ -325,11 +337,17 @@ impl ServingPlane {
             + 'static,
     {
         self.try_register(handler_id, Arc::new(handler))
-            .unwrap_or_else(|error| panic!("serving handler bootstrap registration failed: {error}"));
+            .unwrap_or_else(|error| {
+                panic!("serving handler bootstrap registration failed: {error}")
+            });
     }
 
     /// Fallible bootstrap registration for hosts that must not panic on setup errors.
-    pub fn try_register(&self, handler_id: impl Into<String>, handler: ServingHandler) -> Result<(), AppError> {
+    pub fn try_register(
+        &self,
+        handler_id: impl Into<String>,
+        handler: ServingHandler,
+    ) -> Result<(), AppError> {
         let _gate = self.publication_lock.lock().unwrap();
         if self.registration_closed.load(Ordering::Acquire) {
             return Err(AppError::conflict(
@@ -344,7 +362,9 @@ impl ServingPlane {
             .unwrap_or_default();
         let handler_id = handler_id.into();
         if next.contains_key(&handler_id) {
-            return Err(AppError::conflict(format!("ERR_DUPLICATE_HANDLER: {handler_id}")));
+            return Err(AppError::conflict(format!(
+                "ERR_DUPLICATE_HANDLER: {handler_id}"
+            )));
         }
         next.insert(handler_id, handler);
         all.insert(generation_id, Arc::new(next));
@@ -362,7 +382,13 @@ impl ServingPlane {
             ));
         }
         let active_id = self.registry.current_id();
-        let handlers = self.handlers.read().unwrap().get(&active_id).cloned().unwrap_or_else(|| Arc::new(HashMap::new()));
+        let handlers = self
+            .handlers
+            .read()
+            .unwrap()
+            .get(&active_id)
+            .cloned()
+            .unwrap_or_else(|| Arc::new(HashMap::new()));
         self.publish_locked(candidate, handlers)
     }
 
@@ -393,7 +419,12 @@ impl ServingPlane {
             return Err(AppError::conflict("ERR_SERVING_PUBLISHER_NOT_CLAIMED"));
         }
         let active_id = self.registry.current_id();
-        let handlers = self.handlers.read().unwrap().get(&active_id).cloned()
+        let handlers = self
+            .handlers
+            .read()
+            .unwrap()
+            .get(&active_id)
+            .cloned()
             .unwrap_or_else(|| Arc::new(HashMap::new()));
         self.publish_locked(candidate, handlers)
     }
@@ -410,7 +441,11 @@ impl ServingPlane {
         self.publish_locked(candidate, Arc::new(handlers))
     }
 
-    fn publish_locked(&self, candidate: Generation, handlers: HandlerTable) -> Result<u64, AppError> {
+    fn publish_locked(
+        &self,
+        candidate: Generation,
+        handlers: HandlerTable,
+    ) -> Result<u64, AppError> {
         let behaviour = candidate
             .behaviour
             .as_ref()
@@ -432,7 +467,9 @@ impl ServingPlane {
         {
             let mut all = self.handlers.write().unwrap();
             if all.contains_key(&generation_id) {
-                return Err(AppError::conflict(format!("ERR_HANDLER_BUNDLE_ID_REUSE: {generation_id}")));
+                return Err(AppError::conflict(format!(
+                    "ERR_HANDLER_BUNDLE_ID_REUSE: {generation_id}"
+                )));
             }
             all.insert(generation_id, handlers);
         }
@@ -496,8 +533,12 @@ impl ServingPlane {
         // publication gate. Handler execution itself is lock-free afterwards.
         let (lease, handler_table) = {
             let _gate = self.publication_lock.lock().unwrap();
-            let lease_expired = self.admission_lease_deadline.lock().unwrap()
-                .as_ref().is_some_and(AdmissionLeaseDeadline::is_expired);
+            let lease_expired = self
+                .admission_lease_deadline
+                .lock()
+                .unwrap()
+                .as_ref()
+                .is_some_and(AdmissionLeaseDeadline::is_expired);
             if lease_expired {
                 self.admission_blocked.store(true, Ordering::Release);
             }
@@ -507,8 +548,15 @@ impl ServingPlane {
             self.registration_closed.store(true, Ordering::Release);
             let lease = Arc::new(self.registry.acquire_lease());
             let generation_id = lease.generation().generation.id;
-            let handlers = self.handlers.read().unwrap().get(&generation_id).cloned()
-                .ok_or_else(|| AppError::internal("Active generation has no executable handler bundle"))?;
+            let handlers = self
+                .handlers
+                .read()
+                .unwrap()
+                .get(&generation_id)
+                .cloned()
+                .ok_or_else(|| {
+                    AppError::internal("Active generation has no executable handler bundle")
+                })?;
             (lease, handlers)
         };
         let behaviour = lease
@@ -606,28 +654,43 @@ impl ServingPlane {
 #[cfg(test)]
 mod admission_lease_deadline_tests {
     use super::AdmissionLeaseDeadline;
-    use std::time::{Duration, Instant, SystemTime};
+    use std::time::Duration;
 
     #[test]
     fn local_deadline_reserves_rpc_request_clock_skew_and_safety_budgets() {
         let ttl = Duration::from_secs(60);
         let deadline = AdmissionLeaseDeadline::from_ttl_before_rpc(
-            ttl, Duration::from_secs(2), Duration::from_secs(30),
-            Duration::from_secs(3), Duration::from_secs(1),
-        ).expect("lease TTL leaves a bounded local serving window");
+            ttl,
+            Duration::from_secs(2),
+            Duration::from_secs(30),
+            Duration::from_secs(3),
+            Duration::from_secs(1),
+        )
+        .expect("lease TTL leaves a bounded local serving window");
         assert!(!deadline.is_expired());
-        assert!(AdmissionLeaseDeadline::from_ttl_before_rpc(
-            Duration::from_secs(36), Duration::from_secs(2), Duration::from_secs(30),
-            Duration::from_secs(3), Duration::from_secs(1),
-        ).is_err(), "a TTL equal to the full reserve has no safe serving interval");
+        assert!(
+            AdmissionLeaseDeadline::from_ttl_before_rpc(
+                Duration::from_secs(36),
+                Duration::from_secs(2),
+                Duration::from_secs(30),
+                Duration::from_secs(3),
+                Duration::from_secs(1),
+            )
+            .is_err(),
+            "a TTL equal to the full reserve has no safe serving interval"
+        );
     }
 
     #[test]
     fn wall_clock_jump_or_host_suspend_fails_closed() {
         let deadline = AdmissionLeaseDeadline::from_ttl_before_rpc(
-            Duration::from_secs(30), Duration::from_secs(1), Duration::from_secs(5),
-            Duration::from_secs(1), Duration::from_millis(250),
-        ).unwrap();
+            Duration::from_secs(30),
+            Duration::from_secs(1),
+            Duration::from_secs(5),
+            Duration::from_secs(1),
+            Duration::from_millis(250),
+        )
+        .unwrap();
         let mono_later = deadline.issued_monotonic + Duration::from_secs(1);
         let wall_later = deadline.issued_wall + Duration::from_secs(3);
         assert!(deadline.is_expired_at(mono_later, wall_later));

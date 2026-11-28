@@ -15,7 +15,10 @@ impl AttestationVerifier {
     ) -> bool {
         statement.subject.iter().any(|subject| {
             subject.name == subject_name
-                && subject.digest.get("sha256").is_some_and(|digest| digest.as_str() == expected_sha256)
+                && subject
+                    .digest
+                    .get("sha256")
+                    .is_some_and(|digest| digest.as_str() == expected_sha256)
         })
     }
 
@@ -40,12 +43,21 @@ impl AttestationVerifier {
             return Err("source revision must be a full 40- or 64-character hex commit".into());
         }
         for required in ["os", "architecture", "target", "rustc", "cargo"] {
-            if statement.predicate.build_environment.get(required).is_none_or(|v| v.trim().is_empty()) {
+            if statement
+                .predicate
+                .build_environment
+                .get(required)
+                .is_none_or(|v| v.trim().is_empty())
+            {
                 return Err(format!("build environment is missing {required}"));
             }
         }
         if statement.predicate.build_steps.is_empty()
-            || statement.predicate.build_steps.iter().any(|step| step.trim().is_empty())
+            || statement
+                .predicate
+                .build_steps
+                .iter()
+                .any(|step| step.trim().is_empty())
         {
             return Err("build steps must be non-empty and explicit".into());
         }
@@ -65,7 +77,9 @@ impl AttestationVerifier {
                 return Err(format!("artifact digest is invalid for {name:?}"));
             }
             if !Self::verify_subject_digest(statement, name, digest) {
-                return Err(format!("artifact {name:?} is not bound to the matching in-toto subject digest"));
+                return Err(format!(
+                    "artifact {name:?} is not bound to the matching in-toto subject digest"
+                ));
             }
         }
         Ok(())
@@ -83,13 +97,30 @@ impl AttestationVerifier {
             return Err("release manifest digest is missing from provenance subjects".into());
         }
         for artifact in &manifest.artifacts {
-            if !Self::verify_subject_digest(statement, &artifact.relative_path, &artifact.sha256_hex) {
-                return Err(format!("artifact {:?} is missing from provenance subjects", artifact.name));
+            if !Self::verify_subject_digest(
+                statement,
+                &artifact.relative_path,
+                &artifact.sha256_hex,
+            ) {
+                return Err(format!(
+                    "artifact {:?} is missing from provenance subjects",
+                    artifact.name
+                ));
             }
         }
-        for evidence in [manifest.sbom.as_ref(), manifest.provenance.as_ref()].into_iter().flatten() {
-            if !Self::verify_subject_digest(statement, &evidence.relative_path, &evidence.sha256_hex) {
-                return Err(format!("evidence {:?} is missing from provenance subjects", evidence.relative_path));
+        for evidence in [manifest.sbom.as_ref(), manifest.provenance.as_ref()]
+            .into_iter()
+            .flatten()
+        {
+            if !Self::verify_subject_digest(
+                statement,
+                &evidence.relative_path,
+                &evidence.sha256_hex,
+            ) {
+                return Err(format!(
+                    "evidence {:?} is missing from provenance subjects",
+                    evidence.relative_path
+                ));
             }
         }
         Ok(())
@@ -97,5 +128,8 @@ impl AttestationVerifier {
 }
 
 fn valid_sha256(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }

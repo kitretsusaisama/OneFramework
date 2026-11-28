@@ -69,7 +69,12 @@ fn test_capacity_admission_rejected_insufficient_headroom() {
         memory_mb: 4_096,
     }; // Total needed: 2 + 1 = 3 cores, 4096 + 2048 = 6144 MB
 
-    let decision = controller.evaluate_and_reserve(&tight_cluster, &baseline, &heavy_candidate, "gen-v15-heavy");
+    let decision = controller.evaluate_and_reserve(
+        &tight_cluster,
+        &baseline,
+        &heavy_candidate,
+        "gen-v15-heavy",
+    );
 
     match decision {
         CapacityAdmissionDecision::RejectedInsufficientHeadroom {

@@ -1,6 +1,6 @@
 use kernel::identity::TenantId;
-use testkit::fixtures::{AppTestHarness, TestResponse};
 use std::collections::HashMap;
+use testkit::fixtures::{AppTestHarness, TestResponse};
 
 #[test]
 fn test_laravel_style_fluent_test_response_assertions() {

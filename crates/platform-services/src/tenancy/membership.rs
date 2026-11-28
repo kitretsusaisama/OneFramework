@@ -29,4 +29,3 @@ pub fn require_membership(
     }
     Ok(())
 }
-

@@ -75,11 +75,7 @@ async fn test_p72_unauthorized_tool_capability_refusal() {
         json!({}),
         "compliance.admin_purge",
         Some(tenant_id),
-        |_tenant, _principal, _args| {
-            Box::pin(async move {
-                Ok(json!({"status": "DELETED"}))
-            })
-        },
+        |_tenant, _principal, _args| Box::pin(async move { Ok(json!({"status": "DELETED"})) }),
     )
     .await;
 
@@ -116,15 +112,17 @@ async fn test_p72_kill_switch_immediate_cancellation_of_active_jobs_and_tools() 
         "finance.export",
         Some(compromised_tenant),
         |_tenant, _principal, _args| {
-            Box::pin(async move {
-                Ok(json!({"ledger": "CRITICAL_FINANCIAL_DATA"}))
-            })
+            Box::pin(async move { Ok(json!({"ledger": "CRITICAL_FINANCIAL_DATA"})) })
         },
     )
     .await;
 
-    host.grant_capability(compromised_tenant, legitimate_user.clone(), "finance.export")
-        .await;
+    host.grant_capability(
+        compromised_tenant,
+        legitimate_user.clone(),
+        "finance.export",
+    )
+    .await;
 
     // 1. Initial verification: Operation succeeds when tenant is active
     let call = McpToolCallRequest {
@@ -134,15 +132,25 @@ async fn test_p72_kill_switch_immediate_cancellation_of_active_jobs_and_tools() 
     let pre_freeze = host
         .call_tool(compromised_tenant, legitimate_user.clone(), call.clone())
         .await;
-    assert!(pre_freeze.is_ok(), "Tool execution should succeed when tenant is active");
+    assert!(
+        pre_freeze.is_ok(),
+        "Tool execution should succeed when tenant is active"
+    );
 
     // 2. Incident response triggers Tenant Kill-Switch
     registry
-        .suspend_tenant(compromised_tenant, "Emergency incident: Ransomware detected on edge")
+        .suspend_tenant(
+            compromised_tenant,
+            "Emergency incident: Ransomware detected on edge",
+        )
         .await;
 
     assert_eq!(
-        registry.assert_tenant_active(compromised_tenant).await.unwrap_err().code,
+        registry
+            .assert_tenant_active(compromised_tenant)
+            .await
+            .unwrap_err()
+            .code,
         "TENANT_FROZEN"
     );
 
@@ -193,9 +201,12 @@ async fn test_p72_dual_control_self_approval_and_tampered_payload_refusal() {
 
     // Attack 2: Execution attempted before reaching required 2 approvals
     let premature_exec = engine
-        .execute(proposal_id, malicious_proposer.clone(), original_payload, || {
-            Ok("Executed prematurely")
-        })
+        .execute(
+            proposal_id,
+            malicious_proposer.clone(),
+            original_payload,
+            || Ok("Executed prematurely"),
+        )
         .await
         .expect_err("Premature execution before threshold must fail");
 
@@ -217,9 +228,12 @@ async fn test_p72_dual_control_self_approval_and_tampered_payload_refusal() {
     // Attack 3: Tampered payload at execution time
     let tampered_payload = b"GRANT_ADMIN_TO_ATTACKER_DIRECTLY";
     let tampered_exec = engine
-        .execute(proposal_id, malicious_proposer.clone(), tampered_payload, || {
-            Ok("Tampered payload executed")
-        })
+        .execute(
+            proposal_id,
+            malicious_proposer.clone(),
+            tampered_payload,
+            || Ok("Tampered payload executed"),
+        )
         .await
         .expect_err("Executing with tampered payload must fail verification");
 

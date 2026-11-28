@@ -221,10 +221,9 @@ operation = "appointments.book"
 name = "list"
 operation = "appointments.list"
 "#;
-        let module =
-            keel_registry::RouteFileManifest::from_toml(raw, "routes/console.toml", None)
-                .expect("route file parses")
-                .into_module("routes_console");
+        let module = keel_registry::RouteFileManifest::from_toml(raw, "routes/console.toml", None)
+            .expect("route file parses")
+            .into_module("routes_console");
         let modules = [module];
 
         let spec = console_command(&modules, "book").expect("resolves");
@@ -292,13 +291,9 @@ operation = "appointments.list"
         let operation = OperationId::parse("appointments.list").expect("operation id");
         let handler = state.bus.handler(&operation).expect("registered handler");
         let plan = handler.plan();
-        let unbound_context = crate::shell::build_context(
-            plan.plane,
-            plan.profile.kind,
-            principal.id,
-            tenant,
-        )
-        .expect("builder context");
+        let unbound_context =
+            crate::shell::build_context(plan.plane, plan.profile.kind, principal.id, tenant)
+                .expect("builder context");
         let direct_bypass = state
             .bus
             .dispatch(unbound_context, &operation, serde_json::json!({}), None)
@@ -311,7 +306,11 @@ operation = "appointments.list"
         let missing_membership = execute(&state, "appointments.list", "{}", principal.id, tenant)
             .await
             .expect_err("missing membership refuses before signing");
-        assert_eq!(missing_membership.code, codes::DENIED, "{missing_membership}");
+        assert_eq!(
+            missing_membership.code,
+            codes::DENIED,
+            "{missing_membership}"
+        );
 
         // Snapshot present but without `appointments.list`: the capability
         // check (not identity) is what denies. The edge is granted first and

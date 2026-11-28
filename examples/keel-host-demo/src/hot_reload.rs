@@ -635,10 +635,7 @@ mod tests {
         // Change: stage app.metrics to full AND touch the config file
         // (the §4.1 file-mtime trigger; limits key is env-overlay-proof).
         flag_service(&dir)
-            .set_stage(
-                "app.metrics",
-                keel_feature_flags::RolloutStage::Percent100,
-            )
+            .set_stage("app.metrics", keel_feature_flags::RolloutStage::Percent100)
             .expect("stage writes");
         std::fs::write(
             &cfg_path,

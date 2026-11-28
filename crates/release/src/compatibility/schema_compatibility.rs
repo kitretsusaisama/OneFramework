@@ -20,7 +20,9 @@ pub enum SchemaEvolutionError {
     #[error("Destructive field removal '{field}' forbidden during Expand phase")]
     DestructiveFieldRemoval { field: String },
 
-    #[error("Field '{field}' required by active generation '{generation_id}' cannot be contracted")]
+    #[error(
+        "Field '{field}' required by active generation '{generation_id}' cannot be contracted"
+    )]
     ActiveGenerationDependency {
         generation_id: String,
         field: String,

@@ -33,10 +33,7 @@ fn app_with_trusted_proxies(proxies: Option<&[&str]>) -> App {
             keel_http::TrustedProxies::parse(&specs).expect("trusted proxies parse");
     }
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions

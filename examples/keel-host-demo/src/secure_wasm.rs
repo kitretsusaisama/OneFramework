@@ -8,9 +8,9 @@
 
 use keel_registry::ModuleManifest;
 use keel_runtime_control::{
-    decrypt_verified_artifact_hpke, ArtifactEncryptionManifestV1,
-    ArtifactHpkeEnvelope, ArtifactHpkeOpener, ArtifactKeyReleaseAuthorizer,
-    ArtifactKeyReleaseRequest, ArtifactReleaseAudit, SecureArtifactError,
+    decrypt_verified_artifact_hpke, ArtifactEncryptionManifestV1, ArtifactHpkeEnvelope,
+    ArtifactHpkeOpener, ArtifactKeyReleaseAuthorizer, ArtifactKeyReleaseRequest,
+    ArtifactReleaseAudit, SecureArtifactError,
 };
 use keel_wasm::{WasmError, WasmHost, WasmPlugin};
 

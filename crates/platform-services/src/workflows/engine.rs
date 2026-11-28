@@ -21,8 +21,7 @@ pub type DurableStepFuture =
 pub type DurableStepFn = Arc<dyn Fn(serde_json::Value) -> DurableStepFuture + Send + Sync>;
 
 pub type DurableCompensationFuture = Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
-pub type DurableCompensationFn =
-    Arc<dyn Fn() -> DurableCompensationFuture + Send + Sync>;
+pub type DurableCompensationFn = Arc<dyn Fn() -> DurableCompensationFuture + Send + Sync>;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum WorkflowError {
@@ -44,10 +43,7 @@ pub enum WorkflowError {
     },
 
     #[error("Saga compensation failed for step '{step_name}': {reason}")]
-    CompensationFailed {
-        step_name: String,
-        reason: String,
-    },
+    CompensationFailed { step_name: String, reason: String },
 
     #[error("Workflow '{0}' requires human approval before proceeding")]
     ApprovalRequired(Uuid),
@@ -66,7 +62,10 @@ pub enum WorkflowError {
     AlreadyExecuting(Uuid),
 
     #[error("Workflow instance '{instance_id}' is not runnable from state {state:?}")]
-    NotRunnable { instance_id: Uuid, state: WorkflowState },
+    NotRunnable {
+        instance_id: Uuid,
+        state: WorkflowState,
+    },
 
     #[error("Workflow instance '{0}' is not ready to resume")]
     NotReady(Uuid),
@@ -217,7 +216,10 @@ impl DurableWorkflowEngine {
             }
             let Some(step) = definition.steps.get(checkpoint.step_index) else {
                 return Err(WorkflowError::InvalidDefinition {
-                    reason: format!("checkpoint index {} is outside the supplied definition", checkpoint.step_index),
+                    reason: format!(
+                        "checkpoint index {} is outside the supplied definition",
+                        checkpoint.step_index
+                    ),
                 });
             };
             if step.name != checkpoint.step_name {
@@ -232,7 +234,8 @@ impl DurableWorkflowEngine {
         if let Some(last_checkpoint) = instance.checkpoints.last() {
             if last_checkpoint.output != instance.current_output {
                 return Err(WorkflowError::InvalidDefinition {
-                    reason: "workflow current_output does not match the latest checkpoint".to_string(),
+                    reason: "workflow current_output does not match the latest checkpoint"
+                        .to_string(),
                 });
             }
         }
@@ -302,7 +305,11 @@ impl DurableWorkflowEngine {
                 instance.state = WorkflowState::Running;
             }
             WorkflowState::Waiting => {
-                if instance.waiting_until_epoch_ms.map(|deadline| now_epoch_ms < deadline).unwrap_or(true) {
+                if instance
+                    .waiting_until_epoch_ms
+                    .map(|deadline| now_epoch_ms < deadline)
+                    .unwrap_or(true)
+                {
                     return Err(WorkflowError::NotReady(instance_id));
                 }
                 if !instance.state.can_transition_to(WorkflowState::Resuming) {
@@ -480,7 +487,9 @@ impl DurableWorkflowEngine {
         // the instance to Quarantined so an ambiguous side effect is not replayed.
         let _execution_guard = self.begin_execution(instance_id, definition, now_epoch_ms)?;
 
-        let instance = self.get_instance(instance_id).ok_or(WorkflowError::InstanceNotFound(instance_id))?;
+        let instance = self
+            .get_instance(instance_id)
+            .ok_or(WorkflowError::InstanceNotFound(instance_id))?;
         let mut current_val = instance.current_output.clone();
         let completed_checkpoints = instance.checkpoints.clone();
 
@@ -589,7 +598,6 @@ impl DurableWorkflowEngine {
     }
 }
 
-
 /// Exact process-local execution claim guard. Cancellation/panic is treated as
 /// ambiguous completion and quarantined; a durable lease/fence will replace
 /// this mechanism in a later KF06 increment.
@@ -611,7 +619,10 @@ impl Drop for WorkflowExecutionGuard<'_> {
             return;
         }
 
-        if matches!(instance.state, WorkflowState::Running | WorkflowState::Compensating) {
+        if matches!(
+            instance.state,
+            WorkflowState::Running | WorkflowState::Compensating
+        ) {
             instance.state = WorkflowState::Quarantined;
             instance.error_message.get_or_insert_with(|| {
                 "workflow execution was interrupted with an ambiguous in-flight side effect; operator reconciliation required".to_string()

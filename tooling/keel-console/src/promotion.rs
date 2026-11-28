@@ -26,6 +26,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use adapters::database::mysql::DbPool;
+use adapters::database::postgres::PgOutboxStore;
 use keel_deployment::ports::{
     BoxFuture, ConfigPort, EventPort, HealthCheck, JobPort, MigrationPort, ModulePort,
 };
@@ -33,8 +35,6 @@ use keel_deployment::promote::ReleaseArtifact;
 use keel_deployment::rollback::PromotionTarget;
 use keel_foundation::AppError;
 use keel_jobs::{JobRegistry, JobStatus, JobStoreAdmin};
-use adapters::database::mysql::DbPool;
-use adapters::database::postgres::PgOutboxStore;
 use keel_registry::PackageIndex;
 
 // ------------------------------------------------------- plan / checkpoint IO
@@ -118,9 +118,9 @@ impl ConfigAdapter {
     /// (`KEEL_CONFIG` or `config/dev.toml`).
     pub fn boot(root: &Path) -> Result<Self, AppError> {
         let source_path = crate::config_path(root);
-        let runtime = keel_config::ConfigRuntime::from_source(
-            keel_config::FileConfigSource::new(source_path.clone()),
-        )?;
+        let runtime = keel_config::ConfigRuntime::from_source(keel_config::FileConfigSource::new(
+            source_path.clone(),
+        ))?;
         Ok(Self {
             runtime: Arc::new(runtime),
             source_path,

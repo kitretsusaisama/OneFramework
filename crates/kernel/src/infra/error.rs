@@ -38,7 +38,9 @@ pub enum InfrastructureError {
         lease_expired_at: u64,
     },
 
-    #[error("KSN_INFRA_RECONCILIATION_REQUIRED: State divergence requires reconciliation: {reason}")]
+    #[error(
+        "KSN_INFRA_RECONCILIATION_REQUIRED: State divergence requires reconciliation: {reason}"
+    )]
     ReconciliationRequired { reason: String },
 
     #[error("KSN_INFRA_PROVISIONING_FAILED: Provisioning failed: {reason}")]

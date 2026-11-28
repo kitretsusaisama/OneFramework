@@ -1,8 +1,8 @@
 //! Tests for KELSON Extension Contracts & Domain Types (P18.1).
 
 use kernel::extension::{
-    ExtensionCapability, ExtensionError, ExtensionId, ExtensionLifecycleState,
-    ExtensionPermission, ExtensionVersion, PackageDigest, PermissionScope, PublisherId,
+    ExtensionCapability, ExtensionError, ExtensionId, ExtensionLifecycleState, ExtensionPermission,
+    ExtensionVersion, PackageDigest, PermissionScope, PublisherId,
 };
 use kernel::identity::TenantId;
 

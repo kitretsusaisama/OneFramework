@@ -34,14 +34,14 @@ pub use logsys::{
     init_logging, redact_str, request_span, LogConfig, LogFormat, DEFAULT_REDACTIONS,
 };
 
-pub use config::{ExporterConfig, PolicyRuleConfig, TelemetryConfig};
-pub use groups::{ExceptionGroup, ExceptionGroups};
-pub use incident::{IncidentControlPlane, IncidentState};
-pub use provider::ObservabilityProvider;
 pub use self::runtime::{
     emit_global, emit_log_global, global_runtime, AlertKind, AlertSink, ObservabilityRuntime,
     RuntimeDrainGuard, RuntimeStatus, TelemetryAlert, TelemetryControlState,
 };
+pub use config::{ExporterConfig, PolicyRuleConfig, TelemetryConfig};
+pub use groups::{ExceptionGroup, ExceptionGroups};
+pub use incident::{IncidentControlPlane, IncidentState};
+pub use provider::ObservabilityProvider;
 
 // Event-model re-exports (kelson-telemetry) so apps need only one dependency.
 pub use keel_foundation::TelemetryContext;

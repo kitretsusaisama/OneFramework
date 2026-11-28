@@ -65,11 +65,20 @@ impl ApplicationRegistryService for InMemoryApplicationRegistry {
         slug: String,
         name: String,
     ) -> Result<Application, ApplicationRegistryError> {
-        let mut apps = self.apps.write().map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
+        let mut apps = self
+            .apps
+            .write()
+            .map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
 
         // Slug collision check within the same organization
-        if apps.values().any(|a| a.organization_id == organization_id && a.slug == slug) {
-            return Err(ApplicationRegistryError::SlugAlreadyExists(slug, organization_id));
+        if apps
+            .values()
+            .any(|a| a.organization_id == organization_id && a.slug == slug)
+        {
+            return Err(ApplicationRegistryError::SlugAlreadyExists(
+                slug,
+                organization_id,
+            ));
         }
 
         let now = OffsetDateTime::now_utc();
@@ -82,16 +91,28 @@ impl ApplicationRegistryService for InMemoryApplicationRegistry {
         &self,
         id: &ApplicationId,
     ) -> Result<Application, ApplicationRegistryError> {
-        let apps = self.apps.read().map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
-        apps.get(id).cloned().ok_or(ApplicationRegistryError::ApplicationNotFound(*id))
+        let apps = self
+            .apps
+            .read()
+            .map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
+        apps.get(id)
+            .cloned()
+            .ok_or(ApplicationRegistryError::ApplicationNotFound(*id))
     }
 
     async fn list_by_organization(
         &self,
         organization_id: &OrganizationId,
     ) -> Result<Vec<Application>, ApplicationRegistryError> {
-        let apps = self.apps.read().map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
-        Ok(apps.values().filter(|a| a.organization_id == *organization_id).cloned().collect())
+        let apps = self
+            .apps
+            .read()
+            .map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
+        Ok(apps
+            .values()
+            .filter(|a| a.organization_id == *organization_id)
+            .cloned()
+            .collect())
     }
 
     async fn add_environment(
@@ -102,10 +123,18 @@ impl ApplicationRegistryService for InMemoryApplicationRegistry {
         environment_type: EnvironmentType,
         region: String,
     ) -> Result<Environment, ApplicationRegistryError> {
-        let mut apps = self.apps.write().map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
-        let app = apps.get_mut(application_id).ok_or(ApplicationRegistryError::ApplicationNotFound(*application_id))?;
+        let mut apps = self
+            .apps
+            .write()
+            .map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
+        let app =
+            apps.get_mut(application_id)
+                .ok_or(ApplicationRegistryError::ApplicationNotFound(
+                    *application_id,
+                ))?;
         let now = OffsetDateTime::now_utc();
-        app.add_environment(environment_id, name, environment_type, region, now).cloned()
+        app.add_environment(environment_id, name, environment_type, region, now)
+            .cloned()
     }
 
     async fn promote_generation(
@@ -114,8 +143,15 @@ impl ApplicationRegistryService for InMemoryApplicationRegistry {
         environment_id: &EnvironmentId,
         generation_id: GenerationId,
     ) -> Result<(), ApplicationRegistryError> {
-        let mut apps = self.apps.write().map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
-        let app = apps.get_mut(application_id).ok_or(ApplicationRegistryError::ApplicationNotFound(*application_id))?;
+        let mut apps = self
+            .apps
+            .write()
+            .map_err(|e| ApplicationRegistryError::Storage(e.to_string()))?;
+        let app =
+            apps.get_mut(application_id)
+                .ok_or(ApplicationRegistryError::ApplicationNotFound(
+                    *application_id,
+                ))?;
         let now = OffsetDateTime::now_utc();
         app.promote_generation(environment_id, generation_id, now)
     }

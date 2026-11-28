@@ -17,9 +17,9 @@ pub struct QueryResourceBudget {
 impl Default for QueryResourceBudget {
     fn default() -> Self {
         Self {
-            max_memory_bytes: 64 * 1024 * 1024,   // 64 MB
-            max_spill_bytes: 256 * 1024 * 1024,  // 256 MB
-            max_cpu_ms: 10000,                   // 10s
+            max_memory_bytes: 64 * 1024 * 1024, // 64 MB
+            max_spill_bytes: 256 * 1024 * 1024, // 256 MB
+            max_cpu_ms: 10000,                  // 10s
         }
     }
 }
@@ -48,7 +48,9 @@ impl QueryResourceTracker {
 
     pub fn check_cancelled(&self) -> Result<(), DataError> {
         if self.is_cancelled {
-            return Err(DataError::ExecutionError("Query was cancelled by operator or timeout".to_string()));
+            return Err(DataError::ExecutionError(
+                "Query was cancelled by operator or timeout".to_string(),
+            ));
         }
         Ok(())
     }

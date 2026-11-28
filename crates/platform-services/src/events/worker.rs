@@ -97,20 +97,24 @@ where
         self.storage
             .recover_expired_leases(now_epoch_ms)
             .await
-            .map_err(|error| AppError::persistence(format!(
-                "failed to recover expired outbox leases: {error}"
-            )))?;
+            .map_err(|error| {
+                AppError::persistence(format!("failed to recover expired outbox leases: {error}"))
+            })?;
 
         let claim_limit = self.config.batch_size.min(self.config.max_in_flight);
-        let records = self.storage.claim_batch(
-            &self.config.worker_id,
-            self.config.lease_duration_ms,
-            claim_limit,
-            None,
-            now_epoch_ms,
-        ).await.map_err(|error| AppError::persistence(format!(
-            "failed to claim outbox batch: {error}"
-        )))?;
+        let records = self
+            .storage
+            .claim_batch(
+                &self.config.worker_id,
+                self.config.lease_duration_ms,
+                claim_limit,
+                None,
+                now_epoch_ms,
+            )
+            .await
+            .map_err(|error| {
+                AppError::persistence(format!("failed to claim outbox batch: {error}"))
+            })?;
 
         if records.is_empty() {
             return Ok(0);
@@ -216,10 +220,12 @@ where
     S: OutboxStorage + 'static,
     P: EventPublisher + 'static,
 {
-    let lease_token = record.lease_token.ok_or_else(|| AppError::persistence(format!(
-        "storage claimed outbox event {} without a lease token; refusing to publish",
-        record.id
-    )))?;
+    let lease_token = record.lease_token.ok_or_else(|| {
+        AppError::persistence(format!(
+            "storage claimed outbox event {} without a lease token; refusing to publish",
+            record.id
+        ))
+    })?;
     let tenant_id = match record.tenant_id.as_deref() {
         Some(value) => TenantId::parse(value)?,
         None => TenantId::system(),
@@ -247,10 +253,10 @@ where
         config.publisher_timeout_ms,
         envelope,
         initial_now_epoch_ms,
-    ).await;
-    let transition_now = initial_now_epoch_ms.saturating_add(
-        u64::try_from(attempt_started.elapsed().as_millis()).unwrap_or(u64::MAX),
-    );
+    )
+    .await;
+    let transition_now = initial_now_epoch_ms
+        .saturating_add(u64::try_from(attempt_started.elapsed().as_millis()).unwrap_or(u64::MAX));
 
     let publish_result = match publish_result {
         Ok(result) => result,
@@ -295,24 +301,49 @@ where
             let (failure_kind, retry_after_ms) = match failure.kind {
                 PublishFailureKind::RetryableNotAccepted => (FailureKind::Retryable, None),
                 PublishFailureKind::PermanentNotAccepted => (FailureKind::Permanent, None),
-                PublishFailureKind::RateLimited { retry_after_ms } => (FailureKind::RateLimited, retry_after_ms),
+                PublishFailureKind::RateLimited { retry_after_ms } => {
+                    (FailureKind::RateLimited, retry_after_ms)
+                }
                 PublishFailureKind::UnknownOutcome => unreachable!("handled above"),
             };
-            if FailureClassifier::should_retry(&config.retry_policy, failure_kind, record.attempt_count) {
+            if FailureClassifier::should_retry(
+                &config.retry_policy,
+                failure_kind,
+                record.attempt_count,
+            ) {
                 let delay = retry_after_ms.unwrap_or_else(|| {
                     FailureClassifier::calculate_backoff(&config.retry_policy, record.attempt_count)
                 });
-                storage.schedule_retry_fenced(
-                    record.id, &config.worker_id, lease_token, delay, transition_now,
-                ).await.map_err(|error| AppError::persistence(format!(
-                    "failed to schedule retry for event {}: {error}", record.id
-                )))?;
+                storage
+                    .schedule_retry_fenced(
+                        record.id,
+                        &config.worker_id,
+                        lease_token,
+                        delay,
+                        transition_now,
+                    )
+                    .await
+                    .map_err(|error| {
+                        AppError::persistence(format!(
+                            "failed to schedule retry for event {}: {error}",
+                            record.id
+                        ))
+                    })?;
             } else {
-                storage.mark_dead_letter_fenced(
-                    record.id, &config.worker_id, lease_token, transition_now,
-                ).await.map_err(|error| AppError::persistence(format!(
-                    "failed to dead-letter event {}: {error}", record.id
-                )))?;
+                storage
+                    .mark_dead_letter_fenced(
+                        record.id,
+                        &config.worker_id,
+                        lease_token,
+                        transition_now,
+                    )
+                    .await
+                    .map_err(|error| {
+                        AppError::persistence(format!(
+                            "failed to dead-letter event {}: {error}",
+                            record.id
+                        ))
+                    })?;
             }
         }
     }

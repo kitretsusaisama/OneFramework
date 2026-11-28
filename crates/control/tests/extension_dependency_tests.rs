@@ -48,5 +48,8 @@ fn test_dependency_resolution_and_cycle_rejection() {
 
     let cycle_result = DependencyResolver::resolve(&[node_x, node_y]);
     assert!(cycle_result.is_err());
-    assert!(cycle_result.unwrap_err().to_string().contains("Circular dependency"));
+    assert!(cycle_result
+        .unwrap_err()
+        .to_string()
+        .contains("Circular dependency"));
 }

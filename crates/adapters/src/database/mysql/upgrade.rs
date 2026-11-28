@@ -129,14 +129,18 @@ where
         Ok(rows) => {
             for row in rows {
                 let version: String = row.try_get(0).map_err(|error| {
-                    AppError::persistence(format!("schema state: decode applied SQLx migration: {error}"))
+                    AppError::persistence(format!(
+                        "schema state: decode applied SQLx migration: {error}"
+                    ))
                 })?;
                 names.push(version);
             }
         }
         Err(error) if is_missing_table(&error) => {}
         Err(error) => {
-            return Err(AppError::persistence(format!("schema state: read {SQLX_TABLE}: {error}")));
+            return Err(AppError::persistence(format!(
+                "schema state: read {SQLX_TABLE}: {error}"
+            )));
         }
     }
 
@@ -153,14 +157,18 @@ where
         Ok(rows) => {
             for row in rows {
                 let migration: String = row.try_get(0).map_err(|error| {
-                    AppError::persistence(format!("schema state: decode applied pair migration: {error}"))
+                    AppError::persistence(format!(
+                        "schema state: decode applied pair migration: {error}"
+                    ))
                 })?;
                 names.push(migration);
             }
         }
         Err(error) if is_missing_table(&error) => {}
         Err(error) => {
-            return Err(AppError::persistence(format!("schema state: read pair ledger: {error}")));
+            return Err(AppError::persistence(format!(
+                "schema state: read pair ledger: {error}"
+            )));
         }
     }
 
@@ -186,9 +194,10 @@ where
     // Readiness verifies immutable pair checksums, not just migration names.
     // Legacy databases without checksums are refused pending a reviewed
     // baseline operation, rather than silently blessed as current.
-    let pair_history = sqlx::query_as::<_, (String, i32)>(
-        &format!("SELECT migration, batch FROM {} ORDER BY migration", super::pairs::PAIRS_TABLE),
-    )
+    let pair_history = sqlx::query_as::<_, (String, i32)>(&format!(
+        "SELECT migration, batch FROM {} ORDER BY migration",
+        super::pairs::PAIRS_TABLE
+    ))
     .fetch_all(&mut *conn)
     .await;
     match pair_history {
@@ -197,7 +206,11 @@ where
             super::pairs::verify_recorded_checksums(&mut *conn, &history, &scanned).await?;
         }
         Err(error) if is_missing_table(&error) => {}
-        Err(error) => return Err(AppError::persistence(format!("schema state: verify pair history: {error}"))),
+        Err(error) => {
+            return Err(AppError::persistence(format!(
+                "schema state: verify pair history: {error}"
+            )))
+        }
     }
     let required = required_migrations(root)?;
     let pending: Vec<String> = required
@@ -290,7 +303,11 @@ pub(super) async fn prepare_ordered_run(
     super::pairs::adopt_sqlx_pairs(&mut *conn, all_scanned, &initial_applied).await?;
     let current = super::pairs::applied(&mut *conn).await?;
     super::pairs::verify_recorded_checksums(&mut *conn, &current, all_scanned).await?;
-    current.iter().map(|(_, batch)| *batch).max().unwrap_or(0)
+    current
+        .iter()
+        .map(|(_, batch)| *batch)
+        .max()
+        .unwrap_or(0)
         .checked_add(1)
         .ok_or_else(|| AppError::persistence("migration batch counter exhausted"))
 }
@@ -318,7 +335,11 @@ pub(super) async fn upgrade_pairs_selected_held(
     }
     let next_batch = match batch_override {
         Some(batch) if batch > 0 => batch,
-        Some(_) => return Err(AppError::persistence("migration batch override must be positive")),
+        Some(_) => {
+            return Err(AppError::persistence(
+                "migration batch override must be positive",
+            ))
+        }
         None => applied
             .iter()
             .map(|(_, batch)| *batch)
@@ -330,13 +351,8 @@ pub(super) async fn upgrade_pairs_selected_held(
 
     let mut done: Vec<String> = Vec::new();
     for pair in queued {
-        let attempt_id = super::pairs::start_attempt(
-            conn,
-            &pair.migration,
-            "up",
-            &pair.checksum_sha256,
-        )
-        .await?;
+        let attempt_id =
+            super::pairs::start_attempt(conn, &pair.migration, "up", &pair.checksum_sha256).await?;
         if let Err(error) = apply_pair(conn, &pair.migration, &pair.up_sql).await {
             let detail = format!("{error} ({})", super::pairs::NONTRANSACTIONAL_NOTE);
             super::pairs::mark_attempt_failed(conn, attempt_id, &detail).await;

@@ -27,7 +27,10 @@ impl Dispatcher {
     /// Registers a handler for a named operation.
     pub fn register<F>(&mut self, operation: impl Into<String>, handler: F)
     where
-        F: Fn(Arc<RuntimeInvocationContext>, serde_json::Value) -> HandlerFuture + Send + Sync + 'static,
+        F: Fn(Arc<RuntimeInvocationContext>, serde_json::Value) -> HandlerFuture
+            + Send
+            + Sync
+            + 'static,
     {
         self.handlers
             .insert(operation.into(), Arc::new(Box::new(handler)));

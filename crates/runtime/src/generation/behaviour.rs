@@ -37,7 +37,11 @@ impl ResolvedBehaviour {
         self
     }
 
-    pub fn with_policy(mut self, operation: impl Into<String>, capability: impl Into<String>) -> Self {
+    pub fn with_policy(
+        mut self,
+        operation: impl Into<String>,
+        capability: impl Into<String>,
+    ) -> Self {
         self.policies.insert(operation.into(), capability.into());
         self
     }

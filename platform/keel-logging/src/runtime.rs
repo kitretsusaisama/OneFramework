@@ -30,7 +30,7 @@ use keel_export::{
 };
 use keel_metrics::{CostLedger, MetricsRegistry};
 use keel_pipeline::graph::PipelineGraph;
-use keel_pipeline::policy::{TelemetryRouter, PolicyFacts, PolicyRule};
+use keel_pipeline::policy::{PolicyFacts, PolicyRule, TelemetryRouter};
 use keel_pipeline::processors::{
     Classify, Correlate, Dedupe, Fingerprint, Normalize, Redact, Sample,
 };
@@ -536,10 +536,7 @@ impl ObservabilityRuntime {
     /// audit queue). Called once at boot; a later call replaces the sink,
     /// which is the hot-swap a host's config reload uses.
     pub fn set_alert_sink(&self, sink: Arc<dyn AlertSink>) {
-        *self
-            .alert_sink
-            .write()
-            .unwrap_or_else(|e| e.into_inner()) = Some(sink);
+        *self.alert_sink.write().unwrap_or_else(|e| e.into_inner()) = Some(sink);
     }
 
     /// Route one alert to the configured sink (or stderr when none is wired).
@@ -587,10 +584,7 @@ impl ObservabilityRuntime {
     /// drives one breached snapshot through this method.
     pub fn check_slos(&self) -> Vec<TelemetryAlert> {
         let snapshot = self.inner.metrics.snapshot();
-        let mut latched = self
-            .slo_latched
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
+        let mut latched = self.slo_latched.lock().unwrap_or_else(|e| e.into_inner());
         let mut out = Vec::new();
         for slo in keel_metrics::SLOS {
             let status = keel_metrics::evaluate(&snapshot, slo);

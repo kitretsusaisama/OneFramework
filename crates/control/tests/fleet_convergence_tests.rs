@@ -84,7 +84,10 @@ fn test_canary_evaluator_health_and_rollback() {
     let rollback = RollbackTrigger::new(
         target_gen,
         stable_gen,
-        format!("Error rate {:.2}% exceeded threshold 2.0%", degraded_metrics.error_rate() * 100.0),
+        format!(
+            "Error rate {:.2}% exceeded threshold 2.0%",
+            degraded_metrics.error_rate() * 100.0
+        ),
     );
 
     assert_eq!(rollback.target_generation, target_gen);
@@ -108,7 +111,9 @@ fn test_fencing_token_rejects_outdated_coordinator_writes() {
     assert!(guard.validate_and_advance(FencingToken::new(201)).is_ok());
 
     // Deposed primary attempting epoch 199 write
-    let err = guard.validate_and_advance(FencingToken::new(199)).unwrap_err();
+    let err = guard
+        .validate_and_advance(FencingToken::new(199))
+        .unwrap_err();
     assert_eq!(
         err,
         FencingError::StaleWriter {

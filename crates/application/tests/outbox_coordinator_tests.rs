@@ -1,7 +1,9 @@
 //! Integration tests for TransactionalOutboxCoordinator and Unit-of-Work (P4.2).
 
 use application::outbox::{OutboxSink, TransactionalOutboxCoordinator, UnitOfWorkContext};
-use kernel::domain::{AggregateRoot, BufferState, DomainEvent, Entity, EventBuffer, GenericDomainEvent};
+use kernel::domain::{
+    AggregateRoot, BufferState, DomainEvent, Entity, EventBuffer, GenericDomainEvent,
+};
 use kernel::error::AppError;
 use kernel::identity::TenantId;
 use uuid::Uuid;
@@ -29,7 +31,8 @@ impl OutboxSink for MockUnitOfWork {
         if self.fail_outbox {
             return Err(AppError::persistence("Simulated outbox disk failure"));
         }
-        self.outbox_records.push((event_id, event_type.to_string(), tenant_id));
+        self.outbox_records
+            .push((event_id, event_type.to_string(), tenant_id));
         Ok(())
     }
 }
@@ -37,7 +40,9 @@ impl OutboxSink for MockUnitOfWork {
 impl UnitOfWorkContext for MockUnitOfWork {
     fn commit_transaction(&mut self) -> Result<(), AppError> {
         if self.fail_commit {
-            return Err(AppError::persistence("Simulated transaction commit deadlock"));
+            return Err(AppError::persistence(
+                "Simulated transaction commit deadlock",
+            ));
         }
         self.committed = true;
         Ok(())
@@ -105,17 +110,23 @@ fn test_coordinator_successful_atomic_commit() {
 
     let mut uow = MockUnitOfWork::default();
 
-    let res = TransactionalOutboxCoordinator::persist_with_outbox(
-        &mut order,
-        &mut uow,
-        |_agg, _uow| Ok(()),
-    );
+    let res =
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow, |_agg, _uow| {
+            Ok(())
+        });
 
     assert!(res.is_ok(), "Persistence coordination must succeed");
     assert!(uow.committed, "Transaction must be committed");
     assert!(!uow.rolled_back, "Transaction must not be rolled back");
-    assert_eq!(uow.outbox_records.len(), 2, "Outbox records must be recorded");
-    assert!(order.pending_events().is_empty(), "Events must be cleared post-commit");
+    assert_eq!(
+        uow.outbox_records.len(),
+        2,
+        "Outbox records must be recorded"
+    );
+    assert!(
+        order.pending_events().is_empty(),
+        "Events must be cleared post-commit"
+    );
     assert_eq!(order.events.state(), BufferState::Acknowledged);
 }
 
@@ -135,16 +146,18 @@ fn test_coordinator_repository_save_failure_rolls_back_and_retains_events() {
     let mut uow = MockUnitOfWork::default();
 
     // Repository save fails (e.g. optimistic concurrency CAS error)
-    let res = TransactionalOutboxCoordinator::persist_with_outbox(
-        &mut order,
-        &mut uow,
-        |_agg, _uow| Err(AppError::conflict("Optimistic concurrency CAS conflict")),
-    );
+    let res =
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow, |_agg, _uow| {
+            Err(AppError::conflict("Optimistic concurrency CAS conflict"))
+        });
 
     assert!(res.is_err(), "Must report failure");
     assert!(!uow.committed, "Must not commit transaction");
     assert!(uow.rolled_back, "Must roll back transaction");
-    assert!(uow.outbox_records.is_empty(), "Must not write outbox records");
+    assert!(
+        uow.outbox_records.is_empty(),
+        "Must not write outbox records"
+    );
 
     // ZERO EVENT LOSS: events are preserved in memory with stable identity
     assert_eq!(order.pending_events().len(), 1);
@@ -169,16 +182,19 @@ fn test_coordinator_outbox_append_failure_rolls_back_and_retains() {
         ..Default::default()
     };
 
-    let res = TransactionalOutboxCoordinator::persist_with_outbox(
-        &mut order,
-        &mut uow,
-        |_agg, _uow| Ok(()),
-    );
+    let res =
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow, |_agg, _uow| {
+            Ok(())
+        });
 
     assert!(res.is_err());
     assert!(!uow.committed);
     assert!(uow.rolled_back);
-    assert_eq!(order.pending_events().len(), 1, "Must retain events for retry");
+    assert_eq!(
+        order.pending_events().len(),
+        1,
+        "Must retain events for retry"
+    );
     assert_eq!(order.events.state(), BufferState::Retained);
 }
 
@@ -199,16 +215,19 @@ fn test_coordinator_transaction_commit_failure_rolls_back_and_retains() {
         ..Default::default()
     };
 
-    let res = TransactionalOutboxCoordinator::persist_with_outbox(
-        &mut order,
-        &mut uow,
-        |_agg, _uow| Ok(()),
-    );
+    let res =
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow, |_agg, _uow| {
+            Ok(())
+        });
 
     assert!(res.is_err());
     assert!(!uow.committed);
     assert!(uow.rolled_back);
-    assert_eq!(order.pending_events().len(), 1, "Must retain events for retry");
+    assert_eq!(
+        order.pending_events().len(),
+        1,
+        "Must retain events for retry"
+    );
     assert_eq!(order.events.state(), BufferState::Retained);
 }
 
@@ -230,18 +249,23 @@ fn test_coordinator_retry_after_rollback_succeeds_without_event_loss() {
         fail_commit: true,
         ..Default::default()
     };
-    let err1 = TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow1, |_, _| Ok(()));
+    let err1 =
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow1, |_, _| Ok(()));
     assert!(err1.is_err());
     assert_eq!(order.events.state(), BufferState::Retained);
     assert_eq!(order.pending_events().len(), 1);
 
     // Attempt 2: Retry succeeds
     let mut uow2 = MockUnitOfWork::default();
-    let res2 = TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow2, |_, _| Ok(()));
+    let res2 =
+        TransactionalOutboxCoordinator::persist_with_outbox(&mut order, &mut uow2, |_, _| Ok(()));
     assert!(res2.is_ok(), "Retry must succeed");
     assert!(uow2.committed);
     assert_eq!(uow2.outbox_records.len(), 1);
-    assert_eq!(uow2.outbox_records[0].0, original_id, "Event identity must be preserved across retries");
+    assert_eq!(
+        uow2.outbox_records[0].0, original_id,
+        "Event identity must be preserved across retries"
+    );
     assert!(order.pending_events().is_empty());
     assert_eq!(order.events.state(), BufferState::Acknowledged);
 }

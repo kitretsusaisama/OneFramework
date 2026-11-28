@@ -87,7 +87,6 @@ impl OnlineChange {
         self.chunk = chunk.max(1);
         self
     }
-
 }
 
 /// Whether a change qualifies for the engine's instant DDL.
@@ -158,11 +157,39 @@ pub fn qualifies_for_instant(alter: &str) -> bool {
         .unwrap_or_default()
         .to_ascii_uppercase();
     const ALLOWED_TYPES: &[&str] = &[
-        "INT", "INTEGER", "BIGINT", "SMALLINT", "TINYINT", "MEDIUMINT", "DECIMAL",
-        "NUMERIC", "FLOAT", "DOUBLE", "REAL", "BOOL", "BOOLEAN", "DATE", "TIME",
-        "DATETIME", "TIMESTAMP", "YEAR", "CHAR", "VARCHAR", "BINARY", "VARBINARY",
-        "TINYTEXT", "TEXT", "MEDIUMTEXT", "LONGTEXT", "TINYBLOB", "BLOB", "MEDIUMBLOB",
-        "LONGBLOB", "JSON", "ENUM", "SET",
+        "INT",
+        "INTEGER",
+        "BIGINT",
+        "SMALLINT",
+        "TINYINT",
+        "MEDIUMINT",
+        "DECIMAL",
+        "NUMERIC",
+        "FLOAT",
+        "DOUBLE",
+        "REAL",
+        "BOOL",
+        "BOOLEAN",
+        "DATE",
+        "TIME",
+        "DATETIME",
+        "TIMESTAMP",
+        "YEAR",
+        "CHAR",
+        "VARCHAR",
+        "BINARY",
+        "VARBINARY",
+        "TINYTEXT",
+        "TEXT",
+        "MEDIUMTEXT",
+        "LONGTEXT",
+        "TINYBLOB",
+        "BLOB",
+        "MEDIUMBLOB",
+        "LONGBLOB",
+        "JSON",
+        "ENUM",
+        "SET",
     ];
     if !ALLOWED_TYPES.contains(&type_name.as_str()) {
         return false;
@@ -232,7 +259,9 @@ where
         ));
     }
     if !valid_identifier(&change.table) {
-        return Err(AppError::validation("online change: invalid table identifier"));
+        return Err(AppError::validation(
+            "online change: invalid table identifier",
+        ));
     }
     let mut conn = acquire
         .acquire()
@@ -317,13 +346,17 @@ mod tests {
         assert!(!qualifies_for_instant("MODIFY COLUMN email VARCHAR(512)"));
         assert!(!qualifies_for_instant("DROP COLUMN email"));
         assert!(!qualifies_for_instant("MODIFY COLUMN amount BIGINT"));
-        assert!(!qualifies_for_instant("ADD COLUMN x INT, DROP COLUMN tenant_id"));
+        assert!(!qualifies_for_instant(
+            "ADD COLUMN x INT, DROP COLUMN tenant_id"
+        ));
         assert!(!qualifies_for_instant("ADD COLUMN x INT; DROP TABLE users"));
         assert!(!qualifies_for_instant("ADD COLUMN x INT /* comment */"));
         assert!(!qualifies_for_instant("ADD COLUMN `x` INT"));
         assert!(!qualifies_for_instant("ADD COLUMN x UNKNOWN_TYPE"));
         assert!(qualifies_for_instant("ADD COLUMN ADD INT NULL"));
-        assert!(qualifies_for_instant("ADD COLUMN IF NOT EXISTS x VARCHAR(191) NULL"));
+        assert!(qualifies_for_instant(
+            "ADD COLUMN IF NOT EXISTS x VARCHAR(191) NULL"
+        ));
     }
 
     #[test]

@@ -184,7 +184,9 @@ pub(super) async fn verify_recorded_checksums(
         .bind(name)
         .fetch_optional(&mut *conn)
         .await
-        .map_err(|error| AppError::persistence(format!("migration checksum read {name}: {error}")))?;
+        .map_err(|error| {
+            AppError::persistence(format!("migration checksum read {name}: {error}"))
+        })?;
         let Some(recorded) = recorded else {
             return Err(AppError::persistence(format!(
                 "{name} is a legacy applied migration without a recorded checksum; applying further migrations is blocked pending an operator-reviewed baseline"
@@ -219,10 +221,15 @@ async fn adopt_sqlx_pairs(
     scanned: &[PairMigration],
     applied: &[(String, i32)],
 ) -> Result<(), AppError> {
-    let has_sqlx_ledger: bool = sqlx::query_scalar("SELECT to_regclass('_sqlx_migrations') IS NOT NULL")
-        .fetch_one(&mut *conn)
-        .await
-        .map_err(|error| AppError::persistence(format!("pair migration adoption: inspect SQLx ledger: {error}")))?;
+    let has_sqlx_ledger: bool =
+        sqlx::query_scalar("SELECT to_regclass('_sqlx_migrations') IS NOT NULL")
+            .fetch_one(&mut *conn)
+            .await
+            .map_err(|error| {
+                AppError::persistence(format!(
+                    "pair migration adoption: inspect SQLx ledger: {error}"
+                ))
+            })?;
     if !has_sqlx_ledger {
         return Ok(());
     }
@@ -233,23 +240,28 @@ async fn adopt_sqlx_pairs(
         .max()
         .unwrap_or(0)
         .checked_add(1)
-        .ok_or_else(|| AppError::persistence("migration batch counter exhausted during adoption"))?;
-    let mut tx = conn
-        .begin()
-        .await
-        .map_err(|error| AppError::persistence(format!("pair migration adoption: begin: {error}")))?;
+        .ok_or_else(|| {
+            AppError::persistence("migration batch counter exhausted during adoption")
+        })?;
+    let mut tx = conn.begin().await.map_err(|error| {
+        AppError::persistence(format!("pair migration adoption: begin: {error}"))
+    })?;
 
     for pair in scanned {
         if applied.iter().any(|(name, _)| name == &pair.migration) {
             continue;
         }
-        let adoption_state: Option<String> = sqlx::query_scalar(
-            "SELECT state FROM keel_migration_adoptions WHERE migration = $1",
-        )
-        .bind(&pair.migration)
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(|error| AppError::persistence(format!("{}: read adoption state: {error}", pair.migration)))?;
+        let adoption_state: Option<String> =
+            sqlx::query_scalar("SELECT state FROM keel_migration_adoptions WHERE migration = $1")
+                .bind(&pair.migration)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|error| {
+                    AppError::persistence(format!(
+                        "{}: read adoption state: {error}",
+                        pair.migration
+                    ))
+                })?;
         match adoption_state.as_deref() {
             Some("rolled_back") => continue,
             Some(state) => return Err(AppError::persistence(format!(
@@ -259,17 +271,30 @@ async fn adopt_sqlx_pairs(
             None => {}
         }
 
-        let version = pair.migration.split_once('_')
+        let version = pair
+            .migration
+            .split_once('_')
             .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-            .ok_or_else(|| AppError::persistence(format!("{}: invalid SQLx migration version", pair.migration)))?;
-        let source: Option<(Vec<u8>, bool)> = sqlx::query_as(
-            "SELECT checksum, success FROM _sqlx_migrations WHERE version = $1",
-        )
-        .bind(version)
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(|error| AppError::persistence(format!("{}: read SQLx migration history: {error}", pair.migration)))?;
-        let Some((recorded_checksum, success)) = source else { continue; };
+            .ok_or_else(|| {
+                AppError::persistence(format!(
+                    "{}: invalid SQLx migration version",
+                    pair.migration
+                ))
+            })?;
+        let source: Option<(Vec<u8>, bool)> =
+            sqlx::query_as("SELECT checksum, success FROM _sqlx_migrations WHERE version = $1")
+                .bind(version)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|error| {
+                    AppError::persistence(format!(
+                        "{}: read SQLx migration history: {error}",
+                        pair.migration
+                    ))
+                })?;
+        let Some((recorded_checksum, success)) = source else {
+            continue;
+        };
         let (expected_checksum, checksum_hex) = sqlx_checksum_sha384(&pair.up_sql);
         if !success || recorded_checksum != expected_checksum {
             return Err(AppError::persistence(format!(
@@ -283,7 +308,9 @@ async fn adopt_sqlx_pairs(
             .bind(next_batch)
             .execute(&mut *tx)
             .await
-            .map_err(|error| AppError::persistence(format!("{}: adopt pair ledger: {error}", pair.migration)))?;
+            .map_err(|error| {
+                AppError::persistence(format!("{}: adopt pair ledger: {error}", pair.migration))
+            })?;
         sqlx::query(
             "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES ($1, $2, 'postgres')",
         )
@@ -301,12 +328,13 @@ async fn adopt_sqlx_pairs(
         .execute(&mut *tx)
         .await
         .map_err(|error| AppError::persistence(format!("{}: record SQLx adoption: {error}", pair.migration)))?;
-        next_batch = next_batch.checked_add(1)
-            .ok_or_else(|| AppError::persistence("migration batch counter exhausted during adoption"))?;
+        next_batch = next_batch.checked_add(1).ok_or_else(|| {
+            AppError::persistence("migration batch counter exhausted during adoption")
+        })?;
     }
-    tx.commit()
-        .await
-        .map_err(|error| AppError::persistence(format!("pair migration adoption: commit: {error}")))?;
+    tx.commit().await.map_err(|error| {
+        AppError::persistence(format!("pair migration adoption: commit: {error}"))
+    })?;
     Ok(())
 }
 
@@ -339,7 +367,11 @@ pub(super) async fn prepare_ordered_run(
     adopt_sqlx_pairs(&mut *conn, all_scanned, &initial_applied).await?;
     let current = applied(&mut *conn).await?;
     verify_recorded_checksums(&mut *conn, &current, all_scanned).await?;
-    current.iter().map(|(_, batch)| *batch).max().unwrap_or(0)
+    current
+        .iter()
+        .map(|(_, batch)| *batch)
+        .max()
+        .unwrap_or(0)
         .checked_add(1)
         .ok_or_else(|| AppError::persistence("migration batch counter exhausted"))
 }
@@ -347,7 +379,12 @@ pub(super) async fn prepare_ordered_run(
 /// Apply a selected, already manifest-validated subset of paired migrations.
 /// This is used by the unified migration orchestrator to preserve numeric
 /// ordering between SQLx-owned singles and reversible pairs.
-pub async fn apply_selected<'a, A>(acquire: A, selected: &[PairMigration], all_scanned: &[PairMigration], batch_override: Option<i32>) -> Result<Vec<String>, AppError>
+pub async fn apply_selected<'a, A>(
+    acquire: A,
+    selected: &[PairMigration],
+    all_scanned: &[PairMigration],
+    batch_override: Option<i32>,
+) -> Result<Vec<String>, AppError>
 where
     A: sqlx::Acquire<'a, Database = sqlx::Postgres>,
     A::Connection: std::ops::DerefMut<Target = sqlx::PgConnection>,
@@ -367,7 +404,11 @@ where
     }
     let next_batch = match batch_override {
         Some(batch) if batch > 0 => batch,
-        Some(_) => return Err(AppError::persistence("migration batch override must be positive")),
+        Some(_) => {
+            return Err(AppError::persistence(
+                "migration batch override must be positive",
+            ))
+        }
         None => applied
             .iter()
             .map(|(_, batch)| *batch)
@@ -477,12 +518,13 @@ where
             )));
         }
     }
-    let sqlx_table_exists: bool = sqlx::query_scalar(
-        "SELECT to_regclass('_sqlx_migrations') IS NOT NULL",
-    )
-    .fetch_one(&mut *conn)
-    .await
-    .map_err(|error| AppError::persistence(format!("pair rollback: inspect SQLx ledger: {error}")))?;
+    let sqlx_table_exists: bool =
+        sqlx::query_scalar("SELECT to_regclass('_sqlx_migrations') IS NOT NULL")
+            .fetch_one(&mut *conn)
+            .await
+            .map_err(|error| {
+                AppError::persistence(format!("pair rollback: inspect SQLx ledger: {error}"))
+            })?;
     if sqlx_table_exists {
         let later_sqlx: Vec<i64> = sqlx::query_scalar(
             "SELECT version FROM _sqlx_migrations WHERE success = TRUE AND version > $1 ORDER BY version",
@@ -491,7 +533,10 @@ where
         .fetch_all(&mut *conn)
         .await
         .map_err(|error| AppError::persistence(format!("pair rollback: inspect forward-only migrations: {error}")))?;
-        if let Some(blocking) = later_sqlx.into_iter().find(|version| !pair_versions.contains(version)) {
+        if let Some(blocking) = later_sqlx
+            .into_iter()
+            .find(|version| !pair_versions.contains(version))
+        {
             return Err(AppError::persistence(format!(
                 "pair rollback refused: later forward-only SQLx migration {blocking} is applied; rolling back an earlier pair would leave a mixed schema. Use a reviewed restore/rebuild plan"
             )));
@@ -609,9 +654,12 @@ mod tests {
         std::fs::write(dir.join(format!("{base}.down.sql")), down).unwrap();
         std::fs::write(dir.join(format!("{base}.mysql.up.sql")), up).unwrap();
         std::fs::write(dir.join(format!("{base}.mysql.down.sql")), down).unwrap();
-        let mut manifest = std::fs::read_to_string(dir.join("manifest.toml")).unwrap_or_else(|_| {
-            "schema_version = 1\n[allowlist_irreversible]\nowner = \"tests\"\nmigrations = []\n".to_string()
-        });
+        let mut manifest = std::fs::read_to_string(dir.join("manifest.toml")).unwrap_or_else(
+            |_| {
+                "schema_version = 1\n[allowlist_irreversible]\nowner = \"tests\"\nmigrations = []\n"
+                    .to_string()
+            },
+        );
         manifest.push_str(&format!(
             "\n[[migration]]\nname = \"{base}\"\nup = \"{base}.up.sql\"\ndown = \"{base}.down.sql\"\nmysql_up = \"{base}.mysql.up.sql\"\nmysql_down = \"{base}.mysql.down.sql\"\n"
         ));

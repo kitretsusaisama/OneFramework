@@ -1,6 +1,8 @@
 //! Host-Call Capability Boundary and Security Mediator (P18.6).
 
-use kernel::extension::{ExtensionCapability, ExtensionError, ExtensionId, ExtensionPermission, PermissionScope};
+use kernel::extension::{
+    ExtensionCapability, ExtensionError, ExtensionId, ExtensionPermission, PermissionScope,
+};
 use kernel::identity::TenantId;
 use std::collections::{HashMap, HashSet};
 
@@ -21,7 +23,10 @@ impl HostCallMediator {
     /// Grant an explicit permission to an extension for a given tenant or global scope.
     pub fn grant_permission(&mut self, perm: ExtensionPermission) {
         if perm.granted {
-            let set = self.permissions.entry((perm.extension_id.clone(), perm.scope)).or_default();
+            let set = self
+                .permissions
+                .entry((perm.extension_id.clone(), perm.scope))
+                .or_default();
             set.insert(perm.capability);
         }
     }
@@ -60,7 +65,10 @@ impl HostCallMediator {
             }
             ExtensionCapability::NetworkEgress { hosts } => {
                 for h in hosts {
-                    if h.starts_with("127.0.0.1") || h.starts_with("localhost") || h.starts_with("169.254.") {
+                    if h.starts_with("127.0.0.1")
+                        || h.starts_with("localhost")
+                        || h.starts_with("169.254.")
+                    {
                         return Err(ExtensionError::HostEscapeAttempt(format!(
                             "Localhost or link-local SSRF attempt detected: {}",
                             h

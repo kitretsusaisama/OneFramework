@@ -69,9 +69,11 @@ impl MySqlOutboxStorage {
             (OutboxAccessScope::Platform, _) => {}
             (OutboxAccessScope::Tenant(expected), OutboxAccessScope::Tenant(actual))
                 if expected == actual => {}
-            _ => return Err(OutboxStorageError::Conflict(
-                "requested transaction scope exceeds the outbox adapter authorization".into(),
-            )),
+            _ => {
+                return Err(OutboxStorageError::Conflict(
+                    "requested transaction scope exceeds the outbox adapter authorization".into(),
+                ))
+            }
         }
         append_records_in_transaction(tx, records, requested_scope).await
     }
@@ -88,8 +90,16 @@ fn validate_for_scope(
             "event_type and topic must be non-empty and not exceed 255 UTF-8 bytes".into(),
         ));
     }
-    if record.aggregate_type.as_ref().map(|v| v.len() > 128).unwrap_or(false)
-        || record.aggregate_id.as_ref().map(|v| v.len() > 128).unwrap_or(false)
+    if record
+        .aggregate_type
+        .as_ref()
+        .map(|v| v.len() > 128)
+        .unwrap_or(false)
+        || record
+            .aggregate_id
+            .as_ref()
+            .map(|v| v.len() > 128)
+            .unwrap_or(false)
     {
         return Err(OutboxStorageError::Conflict(
             "aggregate_type and aggregate_id must not exceed 128 UTF-8 bytes".into(),
@@ -104,7 +114,10 @@ fn mysql_error(error: sqlx::Error) -> OutboxStorageError {
 
 fn mysql_insert_error(error: sqlx::Error, idempotency_key: &str) -> OutboxStorageError {
     if let sqlx::Error::Database(database_error) = &error {
-        if database_error.message().contains("uq_platform_outbox_idempotency") {
+        if database_error
+            .message()
+            .contains("uq_platform_outbox_idempotency")
+        {
             return OutboxStorageError::DuplicateEvent(idempotency_key.to_string());
         }
     }
@@ -112,9 +125,8 @@ fn mysql_insert_error(error: sqlx::Error, idempotency_key: &str) -> OutboxStorag
 }
 
 fn decode_i64(value: i64, field: &str) -> Result<u64, OutboxStorageError> {
-    u64::try_from(value).map_err(|_| {
-        OutboxStorageError::Conflict(format!("stored {field} is negative or invalid"))
-    })
+    u64::try_from(value)
+        .map_err(|_| OutboxStorageError::Conflict(format!("stored {field} is negative or invalid")))
 }
 
 fn decode_optional_i64(value: Option<i64>, field: &str) -> Result<Option<u64>, OutboxStorageError> {
@@ -153,9 +165,8 @@ fn record_from_row(row: MySqlRow) -> Result<OutboxRecord, OutboxStorageError> {
     let lease_expires_at_epoch_ms: Option<i64> = row
         .try_get("lease_expires_at_epoch_ms")
         .map_err(mysql_error)?;
-    let published_at_epoch_ms: Option<i64> = row
-        .try_get("published_at_epoch_ms")
-        .map_err(mysql_error)?;
+    let published_at_epoch_ms: Option<i64> =
+        row.try_get("published_at_epoch_ms").map_err(mysql_error)?;
     let available_at_epoch_ms: i64 = row.try_get("available_at_epoch_ms").map_err(mysql_error)?;
     let created_at_epoch_ms: i64 = row.try_get("created_at_epoch_ms").map_err(mysql_error)?;
     let attempt_count: i64 = row.try_get("attempt_count").map_err(mysql_error)?;
@@ -319,13 +330,15 @@ fn validate_claim_request(
 }
 
 fn sort_claimed(records: &mut [OutboxRecord]) {
-    records.sort_by_key(|record| (
-        record.created_at_epoch_ms,
-        record.aggregate_type.clone().unwrap_or_default(),
-        record.aggregate_id.clone().unwrap_or_default(),
-        record.event_sequence.unwrap_or(u64::MAX),
-        record.id,
-    ));
+    records.sort_by_key(|record| {
+        (
+            record.created_at_epoch_ms,
+            record.aggregate_type.clone().unwrap_or_default(),
+            record.aggregate_id.clone().unwrap_or_default(),
+            record.event_sequence.unwrap_or(u64::MAX),
+            record.id,
+        )
+    });
 }
 
 fn scope_key(scope: OutboxAccessScope) -> Option<Uuid> {
@@ -350,7 +363,8 @@ async fn lock_record_token(
     .fetch_optional(&mut **tx)
     .await
     .map_err(mysql_error)?;
-    row.map(|row| row.try_get("lease_token").map_err(mysql_error)).transpose()
+    row.map(|row| row.try_get("lease_token").map_err(mysql_error))
+        .transpose()
 }
 
 fn fenced_error(worker_id: &str, expected: Uuid, actual: Option<Uuid>) -> OutboxStorageError {
@@ -384,7 +398,8 @@ impl OutboxStorage for MySqlOutboxStorage {
                 validate_for_scope(record, scope)?;
             }
             let mut tx = pool.begin().await.map_err(mysql_error)?;
-            if let Err(append_error) = append_records_in_transaction(&mut tx, records, scope).await {
+            if let Err(append_error) = append_records_in_transaction(&mut tx, records, scope).await
+            {
                 return match tx.rollback().await {
                     Ok(()) => Err(append_error),
                     Err(rollback_error) => Err(OutboxStorageError::Conflict(format!(
@@ -500,12 +515,12 @@ impl OutboxStorage for MySqlOutboxStorage {
                     "SELECT * FROM platform_outbox
                      WHERE id = ? AND tenant_scope_id = COALESCE(?, tenant_scope_id)",
                 )
-                    .bind(id)
-                    .bind(scope_tenant)
-                    .fetch_optional(&mut *tx)
-                    .await
-                    .map_err(mysql_error)?
-                    .ok_or(OutboxStorageError::NotFound(id))?;
+                .bind(id)
+                .bind(scope_tenant)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(mysql_error)?
+                .ok_or(OutboxStorageError::NotFound(id))?;
                 records.push(record_from_row(row)?);
             }
             tx.commit().await.map_err(mysql_error)?;
@@ -601,7 +616,9 @@ impl OutboxStorage for MySqlOutboxStorage {
                 .execute(&mut *tx)
                 .await
                 .map_err(mysql_error)?;
-                if updated.rows_affected() != 1 { continue; }
+                if updated.rows_affected() != 1 {
+                    continue;
+                }
                 let row = sqlx::query(
                     "SELECT * FROM platform_outbox
                      WHERE id = ? AND tenant_scope_id = COALESCE(?, tenant_scope_id) AND topic = ?",
@@ -683,12 +700,12 @@ impl OutboxStorage for MySqlOutboxStorage {
                     "SELECT * FROM platform_outbox
                      WHERE id = ? AND tenant_scope_id = COALESCE(?, tenant_scope_id)",
                 )
-                    .bind(id)
-                    .bind(scope_tenant)
-                    .fetch_optional(&mut *tx)
-                    .await
-                    .map_err(mysql_error)?
-                    .ok_or(OutboxStorageError::NotFound(id))?;
+                .bind(id)
+                .bind(scope_tenant)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(mysql_error)?
+                .ok_or(OutboxStorageError::NotFound(id))?;
                 records.push(record_from_row(row)?);
             }
             tx.commit().await.map_err(mysql_error)?;
@@ -761,7 +778,9 @@ impl OutboxStorage for MySqlOutboxStorage {
                 .execute(&mut *tx)
                 .await
                 .map_err(mysql_error)?;
-                if updated.rows_affected() != 1 { continue; }
+                if updated.rows_affected() != 1 {
+                    continue;
+                }
                 let row = sqlx::query(
                     "SELECT * FROM platform_outbox
                      WHERE id = ? AND tenant_scope_id = COALESCE(?, tenant_scope_id)
@@ -792,9 +811,11 @@ impl OutboxStorage for MySqlOutboxStorage {
     ) -> OutboxFuture<Result<u64, OutboxStorageError>> {
         let lease_ms = match db_numeric(lease_duration_ms, "lease duration") {
             Ok(value) if value > 0 && value <= MAX_OUTBOX_LEASE_MS as i64 => value,
-            _ => return Box::pin(std::future::ready(Err(OutboxStorageError::Conflict(
-                "lease duration must be within 1..=86400000 milliseconds".into(),
-            )))),
+            _ => {
+                return Box::pin(std::future::ready(Err(OutboxStorageError::Conflict(
+                    "lease duration must be within 1..=86400000 milliseconds".into(),
+                ))))
+            }
         };
         let pool = self.pool.clone();
         let scope_tenant = scope_key(self.scope);
@@ -1032,7 +1053,10 @@ impl OutboxStorage for MySqlOutboxStorage {
         resolved: DeliveryStatus,
         _now_epoch_ms: u64,
     ) -> OutboxFuture<Result<(), OutboxStorageError>> {
-        if !matches!(resolved, DeliveryStatus::Published | DeliveryStatus::Retrying | DeliveryStatus::DeadLetter) {
+        if !matches!(
+            resolved,
+            DeliveryStatus::Published | DeliveryStatus::Retrying | DeliveryStatus::DeadLetter
+        ) {
             return Box::pin(std::future::ready(Err(OutboxStorageError::Conflict(
                 "indeterminate resolution must be Published, Retrying or DeadLetter".into(),
             ))));

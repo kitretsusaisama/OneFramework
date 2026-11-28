@@ -406,7 +406,11 @@ impl ViewsEngine {
     }
 
     /// Load + compile one template partitioned for an explicit tenant (Area 3 cache isolation).
-    pub fn template_for_tenant(&self, name: &str, tenant_id: Option<&str>) -> Result<Template, ViewError> {
+    pub fn template_for_tenant(
+        &self,
+        name: &str,
+        tenant_id: Option<&str>,
+    ) -> Result<Template, ViewError> {
         let path = self.resolve(name)?;
         let source = std::fs::read_to_string(&path)
             .map_err(|e| ViewError::new(VIEW_CACHE, format!("{}: {e}", path.display())))?;

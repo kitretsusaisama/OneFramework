@@ -97,7 +97,9 @@ fn test_backward_compatibility_policy_enforcement() {
             FieldDefinition::new("mandatory_token", "string", true),
         ],
     );
-    let err = registry.register_schema(v1_2).expect_err("must reject new required field");
+    let err = registry
+        .register_schema(v1_2)
+        .expect_err("must reject new required field");
     assert!(matches!(
         err,
         ContractRegistryError::IncompatibleSchema { .. }

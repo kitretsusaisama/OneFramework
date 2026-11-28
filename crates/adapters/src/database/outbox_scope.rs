@@ -15,22 +15,24 @@ pub enum OutboxAccessScope {
 }
 
 impl OutboxAccessScope {
-    pub fn tenant_filter(self, requested: Option<&str>) -> Result<Option<Uuid>, OutboxStorageError> {
+    pub fn tenant_filter(
+        self,
+        requested: Option<&str>,
+    ) -> Result<Option<Uuid>, OutboxStorageError> {
         if matches!(self, Self::Tenant(tenant_id) if tenant_id.is_nil()) {
             return Err(OutboxStorageError::Conflict(
                 "the nil UUID cannot be used as a tenant adapter scope".into(),
             ));
         }
-        let requested = requested
-            .map(parse_tenant_id)
-            .transpose()?;
+        let requested = requested.map(parse_tenant_id).transpose()?;
         match self {
             Self::Platform => Ok(requested),
             Self::Tenant(tenant_id) => {
                 if let Some(requested) = requested {
                     if requested != tenant_id {
                         return Err(OutboxStorageError::Conflict(
-                            "requested tenant does not match the adapter's authorized tenant".into(),
+                            "requested tenant does not match the adapter's authorized tenant"
+                                .into(),
                         ));
                     }
                 }
@@ -46,7 +48,10 @@ impl OutboxAccessScope {
         }
     }
 
-    pub fn tenant_id_for_record(self, tenant_id: Option<&str>) -> Result<Option<Uuid>, OutboxStorageError> {
+    pub fn tenant_id_for_record(
+        self,
+        tenant_id: Option<&str>,
+    ) -> Result<Option<Uuid>, OutboxStorageError> {
         let parsed = tenant_id.map(parse_tenant_id).transpose()?;
         if !self.permits_record(parsed) {
             return Err(OutboxStorageError::Conflict(
@@ -63,7 +68,8 @@ pub(crate) fn parse_tenant_id(value: &str) -> Result<Uuid, OutboxStorageError> {
     })?;
     if parsed.is_nil() {
         return Err(OutboxStorageError::Conflict(
-            "the nil UUID is reserved for platform-scope uniqueness and cannot be a tenant_id".into(),
+            "the nil UUID is reserved for platform-scope uniqueness and cannot be a tenant_id"
+                .into(),
         ));
     }
     Ok(parsed)
@@ -86,17 +92,32 @@ mod tests {
         let scope = OutboxAccessScope::Tenant(tenant);
 
         assert_eq!(scope.tenant_filter(None).unwrap(), Some(tenant));
-        assert_eq!(scope.tenant_filter(Some(&tenant.to_string())).unwrap(), Some(tenant));
+        assert_eq!(
+            scope.tenant_filter(Some(&tenant.to_string())).unwrap(),
+            Some(tenant)
+        );
         assert!(scope.tenant_filter(Some(&other.to_string())).is_err());
         assert!(scope.tenant_id_for_record(None).is_err());
-        assert!(scope.tenant_id_for_record(Some(&other.to_string())).is_err());
-        assert_eq!(scope.tenant_id_for_record(Some(&tenant.to_string())).unwrap(), Some(tenant));
+        assert!(scope
+            .tenant_id_for_record(Some(&other.to_string()))
+            .is_err());
+        assert_eq!(
+            scope
+                .tenant_id_for_record(Some(&tenant.to_string()))
+                .unwrap(),
+            Some(tenant)
+        );
     }
 
     #[test]
     fn nil_uuid_is_reserved_for_platform_scope() {
         assert!(parse_tenant_id(&Uuid::nil().to_string()).is_err());
-        assert!(OutboxAccessScope::Tenant(Uuid::nil()).tenant_filter(None).is_err());
-        assert_eq!(OutboxAccessScope::Platform.tenant_filter(None).unwrap(), None);
+        assert!(OutboxAccessScope::Tenant(Uuid::nil())
+            .tenant_filter(None)
+            .is_err());
+        assert_eq!(
+            OutboxAccessScope::Platform.tenant_filter(None).unwrap(),
+            None
+        );
     }
 }

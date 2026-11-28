@@ -8,7 +8,8 @@ fn test_input_sanitization_and_secret_redaction() {
 
     // 1. Raw Bearer token in prompt is masked
     let prompt_with_token = "Please summarize this payload: Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.secret123 rest of text";
-    let sanitized = AiSafetyGuard::sanitize_input(prompt_with_token, &policy).expect("Sanitization succeeds");
+    let sanitized =
+        AiSafetyGuard::sanitize_input(prompt_with_token, &policy).expect("Sanitization succeeds");
 
     assert!(sanitized.contains("Authorization: Bearer [REDACTED] rest of text"));
     assert!(!sanitized.contains("secret123"));
@@ -21,7 +22,13 @@ fn test_input_sanitization_and_secret_redaction() {
     };
     let huge_prompt = "a".repeat(250);
     let err = AiSafetyGuard::sanitize_input(&huge_prompt, &strict_policy).unwrap_err();
-    assert!(matches!(err, AiSafetyError::ContextLimitExceeded { length: 250, limit: 100 }));
+    assert!(matches!(
+        err,
+        AiSafetyError::ContextLimitExceeded {
+            length: 250,
+            limit: 100
+        }
+    ));
 }
 
 #[test]
@@ -41,8 +48,12 @@ fn test_structured_output_validation_and_prohibited_term_defense() {
 
     // 2. Malformed JSON rejected
     let malformed = "This is plain text, not JSON";
-    let err_parse = AiSafetyGuard::validate_structured_output(malformed, &["analysis"], &policy).unwrap_err();
-    assert!(matches!(err_parse, AiSafetyError::OutputSchemaMismatch { .. }));
+    let err_parse =
+        AiSafetyGuard::validate_structured_output(malformed, &["analysis"], &policy).unwrap_err();
+    assert!(matches!(
+        err_parse,
+        AiSafetyError::OutputSchemaMismatch { .. }
+    ));
 
     // 3. Missing required field rejected
     let missing_field = r#"{"analysis": "Done"}"#; // missing "recommended_pool_size"
@@ -52,10 +63,16 @@ fn test_structured_output_validation_and_prohibited_term_defense() {
         &policy,
     )
     .unwrap_err();
-    assert!(matches!(err_field, AiSafetyError::OutputSchemaMismatch { .. }));
+    assert!(matches!(
+        err_field,
+        AiSafetyError::OutputSchemaMismatch { .. }
+    ));
 
     // 4. Prohibited operational instruction rejected
     let dangerous = r#"{"analysis": "Execute: rm -rf /"}"#;
-    let err_prohibited = AiSafetyGuard::validate_structured_output(dangerous, &["analysis"], &policy).unwrap_err();
-    assert!(matches!(err_prohibited, AiSafetyError::ProhibitedTermDetected(ref t) if t == "rm -rf /"));
+    let err_prohibited =
+        AiSafetyGuard::validate_structured_output(dangerous, &["analysis"], &policy).unwrap_err();
+    assert!(
+        matches!(err_prohibited, AiSafetyError::ProhibitedTermDetected(ref t) if t == "rm -rf /")
+    );
 }

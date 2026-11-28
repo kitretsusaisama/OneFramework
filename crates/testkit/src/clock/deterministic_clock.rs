@@ -69,10 +69,7 @@ impl DeterministicClock {
 
     /// Sets wall time only. Existing monotonic deadlines are unaffected.
     pub fn set_utc(&self, utc_now: OffsetDateTime) {
-        self.state
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .utc_now = utc_now;
+        self.state.lock().unwrap_or_else(|p| p.into_inner()).utc_now = utc_now;
     }
 
     /// Compatibility setter: changes wall-clock milliseconds only.
@@ -86,10 +83,7 @@ impl DeterministicClock {
 
 impl Clock for DeterministicClock {
     fn now_utc(&self) -> OffsetDateTime {
-        self.state
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .utc_now
+        self.state.lock().unwrap_or_else(|p| p.into_inner()).utc_now
     }
 
     fn now_monotonic(&self) -> MonotonicInstant {

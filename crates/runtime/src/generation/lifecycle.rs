@@ -105,9 +105,7 @@ impl GenerationState {
             ),
             GenerationState::Suspended => matches!(
                 target,
-                GenerationState::Active
-                    | GenerationState::Draining
-                    | GenerationState::Quarantined
+                GenerationState::Active | GenerationState::Draining | GenerationState::Quarantined
             ),
             _ => false,
         }
@@ -139,10 +137,7 @@ pub enum GenerationError {
     },
 
     #[error("Stale generation candidate sequence {candidate_seq} must strictly exceed active {active_seq}")]
-    StaleSequence {
-        candidate_seq: u64,
-        active_seq: u64,
-    },
+    StaleSequence { candidate_seq: u64, active_seq: u64 },
 
     #[error("Fencing violation: presented token {presented_token} is stale (authoritative token: {current_token})")]
     FencingViolation {
@@ -278,7 +273,9 @@ impl ProcessLocalGenerationCoordinator {
             .get(&candidate_id)
             .cloned()
             .ok_or(GenerationError::NotFound(candidate_id))?;
-        let current_state = self.get_state(candidate_id).ok_or(GenerationError::NotFound(candidate_id))?;
+        let current_state = self
+            .get_state(candidate_id)
+            .ok_or(GenerationError::NotFound(candidate_id))?;
         if !current_state.can_transition_to(GenerationState::Activating) {
             return Err(GenerationError::IllegalTransition {
                 generation_id: candidate_id,
@@ -300,13 +297,12 @@ impl ProcessLocalGenerationCoordinator {
 
         // Registry publication is the only serving-plane commit point in this
         // process. Its own lock serializes validation, swap and first lease.
-        let lease = self
-            .registry
-            .promote_generation(candidate)
-            .map_err(|_| GenerationError::StaleSequence {
+        let lease = self.registry.promote_generation(candidate).map_err(|_| {
+            GenerationError::StaleSequence {
                 candidate_seq: 0,
                 active_seq: current_commit.sequence,
-            })?;
+            }
+        })?;
 
         let new_commit = AuthoritativeCommitPoint {
             active_generation_id: lease.generation().generation.id,
@@ -320,9 +316,15 @@ impl ProcessLocalGenerationCoordinator {
             let mut states = self.states.write().unwrap();
             states.insert(candidate_id, GenerationState::Activating);
             states.insert(candidate_id, GenerationState::Active);
-            states.insert(current_commit.active_generation_id, GenerationState::Draining);
+            states.insert(
+                current_commit.active_generation_id,
+                GenerationState::Draining,
+            );
         }
-        self.staged_generations.write().unwrap().remove(&candidate_id);
+        self.staged_generations
+            .write()
+            .unwrap()
+            .remove(&candidate_id);
         Ok(lease)
     }
 
@@ -351,7 +353,10 @@ impl ProcessLocalGenerationCoordinator {
         self.registry
             .retire_specific(id)
             .map_err(|_| GenerationError::NotRetired(id))?;
-        self.states.write().unwrap().insert(id, GenerationState::Retired);
+        self.states
+            .write()
+            .unwrap()
+            .insert(id, GenerationState::Retired);
         Ok(())
     }
 
@@ -417,7 +422,10 @@ impl ProcessLocalGenerationCoordinator {
             committed_at_epoch_ms: now_epoch_ms,
         };
         let mut states = self.states.write().unwrap();
-        states.insert(current_commit.active_generation_id, GenerationState::Draining);
+        states.insert(
+            current_commit.active_generation_id,
+            GenerationState::Draining,
+        );
         states.insert(rollback_id, GenerationState::Active);
         Ok(lease)
     }

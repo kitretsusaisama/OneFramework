@@ -101,7 +101,8 @@ async fn test_connector_secret_resolution_and_dispatch() {
 async fn test_connector_blocks_ssrf_at_construction_and_dispatch() {
     let secret_resolver = Arc::new(InMemorySecretResolver::new());
     let malicious_config = ConnectorConfig {
-        endpoint_url: "http://169.254.169.254/latest/meta-data/iam/security-credentials".to_string(),
+        endpoint_url: "http://169.254.169.254/latest/meta-data/iam/security-credentials"
+            .to_string(),
         auth_secret: None,
         max_retries: 1,
         timeout_ms: 1000,

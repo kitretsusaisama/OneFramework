@@ -50,13 +50,19 @@ pub enum LifecycleError {
     Configuration { field: String, reason: String },
 
     #[error("provider `{provider}` requires dependency `{dependency}`, which is not registered")]
-    MissingDependency { provider: String, dependency: String },
+    MissingDependency {
+        provider: String,
+        dependency: String,
+    },
 
     #[error("dependency cycle: {}", .names.join(" -> "))]
     DependencyCycle { names: Vec<String> },
 
     #[error("registration `{registration}` is invalid: {reason}")]
-    Registration { registration: String, reason: String },
+    Registration {
+        registration: String,
+        reason: String,
+    },
 
     #[error("duplicate registration of `{name}`: {policy}")]
     Duplicate { name: String, policy: &'static str },
@@ -195,9 +201,11 @@ impl From<LifecycleError> for AppError {
     fn from(error: LifecycleError) -> Self {
         let message = error.to_string();
         let (code, category, severity) = match &error {
-            LifecycleError::InvalidTransition { .. } => {
-                ("ERR_LIFECYCLE_TRANSITION", ErrorCategory::Conflict, Severity::High)
-            }
+            LifecycleError::InvalidTransition { .. } => (
+                "ERR_LIFECYCLE_TRANSITION",
+                ErrorCategory::Conflict,
+                Severity::High,
+            ),
             LifecycleError::BootAlreadyAttempted => (
                 "ERR_LIFECYCLE_BOOT_REPLAY",
                 ErrorCategory::Conflict,
@@ -233,25 +241,31 @@ impl From<LifecycleError> for AppError {
                 ErrorCategory::Validation,
                 Severity::Critical,
             ),
-            LifecycleError::Registration { .. } | LifecycleError::Duplicate { .. } => {
-                ("ERR_LIFECYCLE_REGISTRATION", ErrorCategory::Conflict, Severity::High)
-            }
+            LifecycleError::Registration { .. } | LifecycleError::Duplicate { .. } => (
+                "ERR_LIFECYCLE_REGISTRATION",
+                ErrorCategory::Conflict,
+                Severity::High,
+            ),
             LifecycleError::Lifetime { .. } => (
                 "ERR_LIFECYCLE_LIFETIME",
                 ErrorCategory::Validation,
                 Severity::Critical,
             ),
-            LifecycleError::Resolution { .. } => {
-                ("ERR_LIFECYCLE_RESOLUTION", ErrorCategory::Validation, Severity::High)
-            }
+            LifecycleError::Resolution { .. } => (
+                "ERR_LIFECYCLE_RESOLUTION",
+                ErrorCategory::Validation,
+                Severity::High,
+            ),
             LifecycleError::RecursionLimit { .. } => (
                 "ERR_LIFECYCLE_RECURSION",
                 ErrorCategory::ResourceExhausted,
                 Severity::High,
             ),
-            LifecycleError::ProviderFailed { .. } => {
-                ("ERR_LIFECYCLE_PROVIDER", ErrorCategory::Internal, Severity::Critical)
-            }
+            LifecycleError::ProviderFailed { .. } => (
+                "ERR_LIFECYCLE_PROVIDER",
+                ErrorCategory::Internal,
+                Severity::Critical,
+            ),
             LifecycleError::Cancelled { .. } => (
                 "ERR_LIFECYCLE_CANCELLED",
                 ErrorCategory::Conflict,
@@ -262,15 +276,21 @@ impl From<LifecycleError> for AppError {
                 ErrorCategory::External,
                 Severity::High,
             ),
-            LifecycleError::ScopeClosed { .. } => {
-                ("ERR_LIFECYCLE_SCOPE_CLOSED", ErrorCategory::Conflict, Severity::Medium)
-            }
-            LifecycleError::Ownership { .. } => {
-                ("ERR_LIFECYCLE_OWNERSHIP", ErrorCategory::Conflict, Severity::Critical)
-            }
-            LifecycleError::Disposal { .. } => {
-                ("ERR_LIFECYCLE_DISPOSAL", ErrorCategory::Persistence, Severity::Critical)
-            }
+            LifecycleError::ScopeClosed { .. } => (
+                "ERR_LIFECYCLE_SCOPE_CLOSED",
+                ErrorCategory::Conflict,
+                Severity::Medium,
+            ),
+            LifecycleError::Ownership { .. } => (
+                "ERR_LIFECYCLE_OWNERSHIP",
+                ErrorCategory::Conflict,
+                Severity::Critical,
+            ),
+            LifecycleError::Disposal { .. } => (
+                "ERR_LIFECYCLE_DISPOSAL",
+                ErrorCategory::Persistence,
+                Severity::Critical,
+            ),
             LifecycleError::Unauthorized { .. } => (
                 "ERR_LIFECYCLE_UNAUTHORIZED",
                 ErrorCategory::Authorization,

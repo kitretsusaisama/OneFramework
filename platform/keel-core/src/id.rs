@@ -1,8 +1,9 @@
 //! Typed identifiers (TCB). Every id is a namespaced newtype; raw Uuids do not
 //! cross module boundaries. UUID v7 keeps ids time-ordered for btree indexes.
 
-pub use kernel::identity::{ActorId, CorrelationId, ExecutionId, OperationId, PrincipalId, TenantId};
-
+pub use kernel::identity::{
+    ActorId, CorrelationId, ExecutionId, OperationId, PrincipalId, TenantId,
+};
 
 macro_rules! typed_id {
     ($(#[$doc:meta])* $name:ident) => {

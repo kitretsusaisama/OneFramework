@@ -220,7 +220,14 @@ fn load_ws(root: &Path) -> Result<Ws, String> {
     }
     let mut member_paths = keel_analyzer::parse_members(&raw)?;
     if !member_paths.iter().any(|p| p == "framework/keel") {
-        for group in ["platform", "adapters", "framework", "tooling", "examples", "automation"] {
+        for group in [
+            "platform",
+            "adapters",
+            "framework",
+            "tooling",
+            "examples",
+            "automation",
+        ] {
             if let Ok(entries) = std::fs::read_dir(root.join(group)) {
                 for entry in entries.flatten() {
                     let rel = format!("{group}/{}", entry.file_name().to_string_lossy());
@@ -1140,7 +1147,10 @@ fn stray_internal_paths(src: &str, internal: &BTreeSet<String>) -> Vec<(usize, S
                 // of an external/other crate, not a top-level unfused crate reference.
                 let is_submodule = if let Some(before_colons) = src[..i].strip_suffix("::") {
                     let mut chars = before_colons.chars().rev();
-                    let has_ident = chars.next().map(|c| c.is_alphanumeric() || c == '_').unwrap_or(false);
+                    let has_ident = chars
+                        .next()
+                        .map(|c| c.is_alphanumeric() || c == '_')
+                        .unwrap_or(false);
                     has_ident && !before_colons.ends_with("crate")
                 } else {
                     false
@@ -2082,9 +2092,7 @@ fn replace_path_tokens(hay: &mut String, internal: &BTreeSet<String>, ph: &str) 
             }
         }
         let boundary = i == 0
-            || (!id(b[i - 1])
-                && !hay[..i].ends_with(PH_CRATE)
-                && !hay[..i].ends_with(PH_DCRATE));
+            || (!id(b[i - 1]) && !hay[..i].ends_with(PH_CRATE) && !hay[..i].ends_with(PH_DCRATE));
         if boundary && (b[i].is_ascii_alphabetic() || b[i] == b'_') {
             let mut j = i;
             while j < b.len() && (b[j].is_ascii_alphanumeric() || b[j] == b'_') {
@@ -3246,18 +3254,34 @@ mod tests {
                 member_internal.insert(im.clone());
             }
         }
-        println!("adapters member_internal contains kernel: {}", member_internal.contains("kernel"));
-        println!("adapters member_internal contains keel_contracts: {}", member_internal.contains("keel_contracts"));
-        println!("adapters member_internal contains keel_foundation: {}", member_internal.contains("keel_foundation"));
-        let src = std::fs::read_to_string(root.join("crates/adapters/src/database/mysql/mod.rs")).expect("read");
+        println!(
+            "adapters member_internal contains kernel: {}",
+            member_internal.contains("kernel")
+        );
+        println!(
+            "adapters member_internal contains keel_contracts: {}",
+            member_internal.contains("keel_contracts")
+        );
+        println!(
+            "adapters member_internal contains keel_foundation: {}",
+            member_internal.contains("keel_foundation")
+        );
+        let src = std::fs::read_to_string(root.join("crates/adapters/src/database/mysql/mod.rs"))
+            .expect("read");
         let feats = BTreeMap::new();
         let macros = Macros::default();
         let out = rewrite_source(&src, "adapters", &member_internal, &feats, &macros, false);
         for line in out.lines() {
-            if line.contains("keel_contracts") || line.contains("keel_foundation") || line.contains("kernel") {
+            if line.contains("keel_contracts")
+                || line.contains("keel_foundation")
+                || line.contains("kernel")
+            {
                 println!("REWRITTEN: {line}");
             }
         }
-        assert!(out.contains("use crate::keel_contracts::{"), "out was: {out}");
+        assert!(
+            out.contains("use crate::keel_contracts::{"),
+            "out was: {out}"
+        );
     }
 }

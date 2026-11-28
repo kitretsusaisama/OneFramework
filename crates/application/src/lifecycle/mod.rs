@@ -17,8 +17,8 @@ pub use engine::{disposer, LifecycleEngine, ResourceDisposer, WorkPermit};
 pub use errors::{DisposeFailure, LifecycleError};
 pub use stage::{Stage, StageEvent, StageOutcome, StageTrace};
 pub use state_machine::{
-    ApplicationLifecycle, ApplicationState, Compensator, LifecycleTransitionError,
-    TransactionalBootCoordinator, validate_transition,
+    validate_transition, ApplicationLifecycle, ApplicationState, Compensator,
+    LifecycleTransitionError, TransactionalBootCoordinator,
 };
 
 /// Converts a kernel cancellation registration into a future.

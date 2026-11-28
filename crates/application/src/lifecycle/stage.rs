@@ -41,7 +41,10 @@ impl Stage {
 
     /// Stages that run forward during startup.
     pub fn is_startup(self) -> bool {
-        matches!(self, Self::Register | Self::Validate | Self::Start | Self::Ready)
+        matches!(
+            self,
+            Self::Register | Self::Validate | Self::Start | Self::Ready
+        )
     }
 
     /// Stages that run in reverse during teardown.

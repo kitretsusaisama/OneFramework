@@ -39,7 +39,10 @@ async fn test_deployment_plan_digest_and_approval_binding() {
     );
 
     let prev_gen = GenerationId::new();
-    executor.create_deployment(plan.clone(), Some(prev_gen)).await.unwrap();
+    executor
+        .create_deployment(plan.clone(), Some(prev_gen))
+        .await
+        .unwrap();
 
     // Validate plan
     executor.validate_plan(&deployment_id).await.unwrap();
@@ -52,14 +55,21 @@ async fn test_deployment_plan_digest_and_approval_binding() {
     let bad_approval = DeploymentApproval::new(deployment_id, rogue_digest, approver, 3600, now);
 
     let err = executor.approve_deployment(bad_approval).await.unwrap_err();
-    assert!(matches!(err, DeploymentError::ApprovalDigestMismatch { .. }));
+    assert!(matches!(
+        err,
+        DeploymentError::ApprovalDigestMismatch { .. }
+    ));
 
     // Valid approval matching plan digest succeeds
-    let good_approval = DeploymentApproval::new(deployment_id, plan.plan_digest, approver, 3600, now);
+    let good_approval =
+        DeploymentApproval::new(deployment_id, plan.plan_digest, approver, 3600, now);
     executor.approve_deployment(good_approval).await.unwrap();
 
     let approved_record = executor.get_deployment(&deployment_id).await.unwrap();
-    assert!(matches!(approved_record.state, DeploymentState::Approved { .. }));
+    assert!(matches!(
+        approved_record.state,
+        DeploymentState::Approved { .. }
+    ));
 }
 
 #[tokio::test]
@@ -78,7 +88,10 @@ async fn test_expired_approval_refusal() {
         now,
     );
 
-    executor.create_deployment(plan.clone(), None).await.unwrap();
+    executor
+        .create_deployment(plan.clone(), None)
+        .await
+        .unwrap();
     executor.validate_plan(&deployment_id).await.unwrap();
 
     // Expired approval (TTL = -60s)
@@ -91,7 +104,10 @@ async fn test_expired_approval_refusal() {
     );
     expired_approval.expires_at = now - time::Duration::seconds(60);
 
-    let err = executor.approve_deployment(expired_approval).await.unwrap_err();
+    let err = executor
+        .approve_deployment(expired_approval)
+        .await
+        .unwrap_err();
     assert!(matches!(err, DeploymentError::ApprovalExpired { .. }));
 }
 
@@ -119,10 +135,19 @@ async fn test_canary_deployment_progression_and_health_gates() {
     );
 
     let prev_gen = GenerationId::new();
-    executor.create_deployment(plan.clone(), Some(prev_gen)).await.unwrap();
+    executor
+        .create_deployment(plan.clone(), Some(prev_gen))
+        .await
+        .unwrap();
     executor.validate_plan(&deployment_id).await.unwrap();
 
-    let approval = DeploymentApproval::new(deployment_id, plan.plan_digest, PrincipalId::new(), 3600, now);
+    let approval = DeploymentApproval::new(
+        deployment_id,
+        plan.plan_digest,
+        PrincipalId::new(),
+        3600,
+        now,
+    );
     executor.approve_deployment(approval).await.unwrap();
 
     // Start deployment: traffic starts at 10%
@@ -133,11 +158,14 @@ async fn test_canary_deployment_progression_and_health_gates() {
     // Canary health gate evaluation: healthy metrics
     let healthy_metrics = CanaryMetrics {
         total_requests: 1000,
-        failed_requests: 5, // 0.5% error rate (< 2%)
+        failed_requests: 5,  // 0.5% error rate (< 2%)
         p99_latency_ms: 120, // < 300ms
     };
 
-    let is_healthy = executor.evaluate_health_gate(&deployment_id, &healthy_metrics).await.unwrap();
+    let is_healthy = executor
+        .evaluate_health_gate(&deployment_id, &healthy_metrics)
+        .await
+        .unwrap();
     assert!(is_healthy);
 
     // Advance traffic to 50%
@@ -176,10 +204,19 @@ async fn test_canary_violation_triggers_automated_rollback() {
     );
 
     let prev_gen = GenerationId::new();
-    executor.create_deployment(plan.clone(), Some(prev_gen)).await.unwrap();
+    executor
+        .create_deployment(plan.clone(), Some(prev_gen))
+        .await
+        .unwrap();
     executor.validate_plan(&deployment_id).await.unwrap();
 
-    let approval = DeploymentApproval::new(deployment_id, plan.plan_digest, PrincipalId::new(), 3600, now);
+    let approval = DeploymentApproval::new(
+        deployment_id,
+        plan.plan_digest,
+        PrincipalId::new(),
+        3600,
+        now,
+    );
     executor.approve_deployment(approval).await.unwrap();
     executor.start_deployment(&deployment_id).await.unwrap();
 
@@ -190,20 +227,32 @@ async fn test_canary_violation_triggers_automated_rollback() {
         p99_latency_ms: 450,
     };
 
-    let err = executor.evaluate_health_gate(&deployment_id, &spike_metrics).await.unwrap_err();
+    let err = executor
+        .evaluate_health_gate(&deployment_id, &spike_metrics)
+        .await
+        .unwrap_err();
     assert!(matches!(err, DeploymentError::HealthGateFailed { .. }));
 
     let record = executor.get_deployment(&deployment_id).await.unwrap();
-    assert!(matches!(record.state, DeploymentState::RollbackRequired { .. }));
+    assert!(matches!(
+        record.state,
+        DeploymentState::RollbackRequired { .. }
+    ));
 
     // Execute rollback
-    executor.rollback(&deployment_id, "Canary health gate breach".into()).await.unwrap();
+    executor
+        .rollback(&deployment_id, "Canary health gate breach".into())
+        .await
+        .unwrap();
     let rolled_back = executor.get_deployment(&deployment_id).await.unwrap();
     assert_eq!(rolled_back.traffic_percentage, 0);
-    assert_eq!(rolled_back.state, DeploymentState::RolledBack {
-        previous_generation: prev_gen,
-        at: rolled_back.updated_at,
-    });
+    assert_eq!(
+        rolled_back.state,
+        DeploymentState::RolledBack {
+            previous_generation: prev_gen,
+            at: rolled_back.updated_at,
+        }
+    );
 }
 
 #[tokio::test]
@@ -219,7 +268,9 @@ async fn test_fleet_generation_monotonic_sequence_and_lease_drain() {
         .unwrap();
 
     // Proposing candidate generation sequence 1 (not ahead of 1) must be refused
-    let err_stale = coordinator.propose_candidate(&env_id, GenerationId::new(), 1).unwrap_err();
+    let err_stale = coordinator
+        .propose_candidate(&env_id, GenerationId::new(), 1)
+        .unwrap_err();
     assert_eq!(
         err_stale,
         FleetGenerationError::StaleGenerationPromotion {

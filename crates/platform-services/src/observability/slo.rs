@@ -12,7 +12,9 @@ use thiserror::Error;
 /// Error returned when budget actions are rejected.
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum SloError {
-    #[error("Error budget for SLO '{name}' is exhausted (burn rate {burn_rate}x) - deployment frozen")]
+    #[error(
+        "Error budget for SLO '{name}' is exhausted (burn rate {burn_rate}x) - deployment frozen"
+    )]
     ErrorBudgetExhausted { name: String, burn_rate: u64 },
 }
 

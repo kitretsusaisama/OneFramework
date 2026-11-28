@@ -1,6 +1,8 @@
 //! Integration Tests for AI Observability & Bounded Prometheus Metrics (P13.9, P13-OBS-001, P13-OBS-002).
 
-use platform_services::observability::{AiMetricsRecorder, AiSpanContext, PrometheusMetricsRegistry};
+use platform_services::observability::{
+    AiMetricsRecorder, AiSpanContext, PrometheusMetricsRegistry,
+};
 use std::sync::Arc;
 
 #[tokio::test]
@@ -25,9 +27,13 @@ async fn test_ai_metrics_recorder_and_exposition() {
 
     assert!(exposition.contains("# HELP kelson_metrics"));
     assert!(exposition.contains(r#"kelson_ai_invocations_total{provider="anthropic",model="claude-3-5-sonnet",status="success"} 1"#));
-    assert!(exposition.contains(r#"kelson_ai_invocations_total{provider="openai",model="gpt-4o",status="rate_limited"} 1"#));
-    assert!(exposition.contains(r#"kelson_ai_tokens_total{model="claude-3-5-sonnet",kind="prompt"} 120"#));
-    assert!(exposition.contains(r#"kelson_ai_tokens_total{model="claude-3-5-sonnet",kind="completion"} 350"#));
+    assert!(exposition.contains(
+        r#"kelson_ai_invocations_total{provider="openai",model="gpt-4o",status="rate_limited"} 1"#
+    ));
+    assert!(exposition
+        .contains(r#"kelson_ai_tokens_total{model="claude-3-5-sonnet",kind="prompt"} 120"#));
+    assert!(exposition
+        .contains(r#"kelson_ai_tokens_total{model="claude-3-5-sonnet",kind="completion"} 350"#));
     assert!(exposition.contains(r#"kelson_ai_tool_executions_total{tool="query_database",side_effect="ReadOnly",status="success"} 1"#));
 
     // Invariant check: No raw prompts or user IDs in exposition output!

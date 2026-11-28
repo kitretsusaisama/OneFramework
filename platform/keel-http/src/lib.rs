@@ -10,8 +10,8 @@ pub mod cookie;
 pub mod csrf;
 pub mod error_render;
 pub mod flash;
-pub mod ingress;
 pub mod guard;
+pub mod ingress;
 pub mod jsonapi;
 pub mod jwt;
 pub mod middleware;
@@ -29,7 +29,7 @@ pub mod viewmodel;
 
 pub use assets::{asset_url, AssetEntry, AssetManifest};
 pub use cache::{
-    evaluate_if_match, etag_for, etag_for_revision, if_match_satisfied, if_none_match_hits,
+    etag_for, etag_for_revision, evaluate_if_match, if_match_satisfied, if_none_match_hits,
     revision_from_if_match, CacheControlBuilder, IfMatchError,
 };
 pub use cookie::{derive_cookie_key, Cookie, CookieCipher, CookieJar, CookieQueue, SameSite};
@@ -38,22 +38,22 @@ pub use error_render::{
     problem_json, wants_problem, ErrorRenderPlan, ErrorRenderRegistry, ErrorRenderer, PROBLEM_JSON,
 };
 pub use flash::{flash_put, flash_take};
-pub use ingress::{
-    inspect_request, ApiDeprecation, ApiVersion, ApiVersionPolicy, IngressConfig,
-    IngressLimits, IngressViolation, RequestIdempotencyKey,
-};
 #[allow(deprecated)]
 pub use guard::{guarded, guarded_with_abilities};
 pub use guard::{
     guarded_unchecked, guarded_unchecked_with_abilities, BearerGuard, BearerVerifier,
     CookieTokenGuard, Guard, GuardStrategy, GuardedPrincipal,
 };
+pub use ingress::{
+    inspect_request, ApiDeprecation, ApiVersion, ApiVersionPolicy, IngressConfig, IngressLimits,
+    IngressViolation, RequestIdempotencyKey,
+};
 pub use jwt::{JwtAudience, JwtClaims, JwtHs256, JwtValidationPolicy};
 pub use middleware::{
     client_key_with_peer, down_file_path, read_down_file, remove_down_file,
     trace_id_from_traceparent, write_down_file, Admission, CorsConfig, InMemoryRateLimitStore,
-    MaintenanceFile, MaintenanceGuard,
-    RateLimitConfig, RateLimitStore, TrustedProxies, TrustedProxyRange, ADMISSION_BYPASS,
+    MaintenanceFile, MaintenanceGuard, RateLimitConfig, RateLimitStore, TrustedProxies,
+    TrustedProxyRange, ADMISSION_BYPASS,
 };
 pub use middleware_catalog::{
     chain_middleware, parse_builtin_id, AuthVia, BuiltinMw, EdgeAuthPort, MiddlewareCatalog,
@@ -247,7 +247,9 @@ mod tests {
         let e = AppError::denied("no");
         assert_eq!(status_for_error(&e), StatusCode::FORBIDDEN);
         assert_eq!(
-            status_for_error(&AppError::not_implemented("verified tenant storage ingress")),
+            status_for_error(&AppError::not_implemented(
+                "verified tenant storage ingress"
+            )),
             StatusCode::NOT_IMPLEMENTED
         );
         let e = AppError::validation("bad");
@@ -276,7 +278,10 @@ mod tests {
             keel_foundation::Retryability::NotRetryable,
             "If-Match is required",
         );
-        assert_eq!(status_for_error(&required), StatusCode::PRECONDITION_REQUIRED);
+        assert_eq!(
+            status_for_error(&required),
+            StatusCode::PRECONDITION_REQUIRED
+        );
     }
 
     #[test]

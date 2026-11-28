@@ -3,9 +3,9 @@
 //! Provides two-phase preparation and atomic commit across control plane coordinators
 //! and edge data plane nodes with quorum verification, stream resync, and crash recovery.
 
+use keel_integrity::signature::{SignatureEnvelope, SigningKey, TrustRoot, ENVELOPE_ALG};
 use kernel::digest::ContentDigest;
 use kernel::error::AppError;
-use keel_integrity::signature::{SignatureEnvelope, SigningKey, TrustRoot, ENVELOPE_ALG};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 

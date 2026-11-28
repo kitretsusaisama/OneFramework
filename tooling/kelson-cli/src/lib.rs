@@ -152,7 +152,10 @@ pub fn cmd_dev_classes() -> CliOutput<serde_json::Value> {
 }
 
 /// `kelson check` validates `application.toml` against `keel_composition::resolve` (read-only).
-pub fn cmd_check(app_dir: &Path, workspace_root: &Path) -> Result<CliOutput<serde_json::Value>, CliDiagnostic> {
+pub fn cmd_check(
+    app_dir: &Path,
+    workspace_root: &Path,
+) -> Result<CliOutput<serde_json::Value>, CliDiagnostic> {
     let acm_path = app_dir.join("application.toml");
     let raw = fs::read_to_string(&acm_path).map_err(|e| io_diag("application.toml", e))?;
     let acm: ApplicationCompositionManifest = toml::from_str(&raw).map_err(|e| CliDiagnostic {
@@ -166,16 +169,17 @@ pub fn cmd_check(app_dir: &Path, workspace_root: &Path) -> Result<CliOutput<serd
 
     let catalog = CapabilityCatalog::standard();
     let manifests = keel_composition::load_workspace_manifests_or_empty(workspace_root);
-    let resolved = resolve(&acm, &catalog, &manifests, &CompositionLock::default()).map_err(
-        |conflicts| CliDiagnostic {
-            what: "ACM resolution failed".into(),
-            why: format!("{} conflict(s) detected", conflicts.len()),
-            file: Some(acm_path.display().to_string()),
-            evidence: serde_json::to_string(&conflicts).unwrap_or_default(),
-            remedy: "resolve adapter/capability/security conflicts".into(),
-            safe_remediation_list: vec![],
-        },
-    )?;
+    let resolved =
+        resolve(&acm, &catalog, &manifests, &CompositionLock::default()).map_err(|conflicts| {
+            CliDiagnostic {
+                what: "ACM resolution failed".into(),
+                why: format!("{} conflict(s) detected", conflicts.len()),
+                file: Some(acm_path.display().to_string()),
+                evidence: serde_json::to_string(&conflicts).unwrap_or_default(),
+                remedy: "resolve adapter/capability/security conflicts".into(),
+                safe_remediation_list: vec![],
+            }
+        })?;
 
     Ok(CliOutput::ok(
         "check",
@@ -204,7 +208,10 @@ pub fn cmd_doctor(root: &Path) -> CliOutput<serde_json::Value> {
 }
 
 /// `kelson explain <id>` (DX-001).
-pub fn cmd_explain(root: &Path, query: &str) -> Result<CliOutput<serde_json::Value>, CliDiagnostic> {
+pub fn cmd_explain(
+    root: &Path,
+    query: &str,
+) -> Result<CliOutput<serde_json::Value>, CliDiagnostic> {
     let adr_dir = root.join("specs/ADR");
     if let Ok(entries) = fs::read_dir(&adr_dir) {
         for entry in entries.flatten() {
@@ -256,13 +263,15 @@ pub fn cmd_release_verify(
             remedy: "provide a valid InstallManifest JSON".into(),
             safe_remediation_list: vec![],
         })?;
-    verify_install_release(install_manifest_path, root, &manifest, Some(&trust)).map_err(|e| CliDiagnostic {
-        what: "release verification failed".into(),
-        why: e.to_string(),
-        file: Some(install_manifest_path.display().to_string()),
-        evidence: "verify_install_release".into(),
-        remedy: "ensure release artifacts and digests match".into(),
-        safe_remediation_list: vec![],
+    verify_install_release(install_manifest_path, root, &manifest, Some(&trust)).map_err(|e| {
+        CliDiagnostic {
+            what: "release verification failed".into(),
+            why: e.to_string(),
+            file: Some(install_manifest_path.display().to_string()),
+            evidence: "verify_install_release".into(),
+            remedy: "ensure release artifacts and digests match".into(),
+            safe_remediation_list: vec![],
+        }
     })?;
 
     Ok(CliOutput::ok(
@@ -416,7 +425,11 @@ pub fn cmd_migrate_status(_app_dir: &Path) -> CliOutput<serde_json::Value> {
 }
 
 /// `kelson migrate:rollback` (L-05 / P11.2): reverts the latest database migration batch.
-pub fn cmd_migrate_rollback(_app_dir: &Path, steps: u32, dry_run: bool) -> CliOutput<serde_json::Value> {
+pub fn cmd_migrate_rollback(
+    _app_dir: &Path,
+    steps: u32,
+    dry_run: bool,
+) -> CliOutput<serde_json::Value> {
     let rolled_back = serde_json::json!([
         {
             "migration": "2026_11_16_000003_create_audit_chain_table",
@@ -799,7 +812,10 @@ pub fn cmd_extension_inspect(_app_dir: &Path, extension_id: &str) -> CliOutput<s
 }
 
 /// `kelson extension:permissions` (P18.15): reviews active permissions and capability grants by tenant.
-pub fn cmd_extension_permissions(_app_dir: &Path, extension_id: &str) -> CliOutput<serde_json::Value> {
+pub fn cmd_extension_permissions(
+    _app_dir: &Path,
+    extension_id: &str,
+) -> CliOutput<serde_json::Value> {
     let permissions = serde_json::json!({
         "extension_id": extension_id,
         "granted_permissions": [

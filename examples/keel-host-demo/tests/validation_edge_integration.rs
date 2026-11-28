@@ -92,15 +92,11 @@ fn app() -> App {
         "{}{EXTRA_VALIDATION}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest =
-        keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
         keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
     let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
-            state.clone(),
-            &graph,
-        ))
+        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
         .merge(keel_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions

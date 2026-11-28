@@ -12,8 +12,8 @@ pub mod keys;
 mod package_defaults;
 pub mod profile;
 pub mod redaction;
-pub mod secrets;
 pub mod secret_manager;
+pub mod secrets;
 
 /// §4.1/§5.4 hot-reloadable configuration: versioned snapshots, atomic
 /// swap, `ConfigReloader` subscribers, mtime polling, history ring +
@@ -1217,7 +1217,9 @@ impl PlatformConfig {
         let mut dotenv_overlay = BTreeMap::new();
         if let Some(p) = path {
             if dotenv::should_autoload_dotenv(&app_env_hint, false) {
-                dotenv_overlay.extend(dotenv::load_dotenv_map(&dotenv::config_dir_of(p).join(".env"))?);
+                dotenv_overlay.extend(dotenv::load_dotenv_map(
+                    &dotenv::config_dir_of(p).join(".env"),
+                )?);
             }
         }
         // The profile the environment selects. The READ happens here - the
@@ -1266,14 +1268,22 @@ impl PlatformConfig {
             }
             None => Self::default(),
         };
-        cfg.apply_env_with(|k| std::env::var(k).ok().or_else(|| dotenv_overlay.get(k).cloned()));
+        cfg.apply_env_with(|k| {
+            std::env::var(k)
+                .ok()
+                .or_else(|| dotenv_overlay.get(k).cloned())
+        });
         if let Some(p) = path {
             if dotenv::should_autoload_dotenv(cfg.app.env.as_str(), false) {
                 let env_specific = dotenv::load_dotenv_map(
                     &dotenv::config_dir_of(p).join(format!(".env.{}", cfg.app.env.as_str())),
                 )?;
                 dotenv_overlay.extend(env_specific);
-                cfg.apply_env_with(|k| std::env::var(k).ok().or_else(|| dotenv_overlay.get(k).cloned()));
+                cfg.apply_env_with(|k| {
+                    std::env::var(k)
+                        .ok()
+                        .or_else(|| dotenv_overlay.get(k).cloned())
+                });
             }
         }
         // An unknown KEEL_DATABASE_DRIVER is refused (fail-closed): a typo
@@ -1397,7 +1407,8 @@ impl PlatformConfig {
         }
         // P7.1.1c: resolve app key through SecretProvider (EnvProvider).
         let mut app_key_overlay = BTreeMap::new();
-        if let Some(v) = get("KEEL_SECRET_APP_KEY").or_else(|| get(&["KEEL", "_APP_KEY"].concat())) {
+        if let Some(v) = get("KEEL_SECRET_APP_KEY").or_else(|| get(&["KEEL", "_APP_KEY"].concat()))
+        {
             app_key_overlay.insert("KEEL_SECRET_APP_KEY".to_string(), v);
         }
         let app_key_provider = secrets::CompositeProvider::new().register(
@@ -1433,8 +1444,15 @@ impl PlatformConfig {
             }
             if self.auth.jwt_active_kid.trim().is_empty()
                 || self.auth.jwt_previous_keys.len() > 15
-                || self.auth.jwt_previous_keys.contains_key(&self.auth.jwt_active_kid)
-                || self.auth.jwt_previous_keys.values().any(|key| key.len() < 32)
+                || self
+                    .auth
+                    .jwt_previous_keys
+                    .contains_key(&self.auth.jwt_active_kid)
+                || self
+                    .auth
+                    .jwt_previous_keys
+                    .values()
+                    .any(|key| key.len() < 32)
             {
                 return Err(AppError::validation(
                     "prod boot refused: JWT active kid or previous-key ring is invalid",
@@ -2025,9 +2043,7 @@ mod tests {
     #[test]
     fn env_override_wins_over_file() {
         let mut cfg = PlatformConfig::default();
-        cfg.apply_env_with(|k| {
-            (k == "KEEL_APP_LISTEN").then(|| "127.0.0.1:9999".to_string())
-        });
+        cfg.apply_env_with(|k| (k == "KEEL_APP_LISTEN").then(|| "127.0.0.1:9999".to_string()));
         assert_eq!(cfg.app.listen, "127.0.0.1:9999");
     }
 }

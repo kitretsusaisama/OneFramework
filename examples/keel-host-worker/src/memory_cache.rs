@@ -1,9 +1,9 @@
 //! In-memory cache implementation for keel-host-demo.
 
+use keel_caching::CachePort;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
-use keel_caching::CachePort;
 
 #[derive(Clone)]
 struct CacheEntry {
@@ -13,7 +13,9 @@ struct CacheEntry {
 
 impl CacheEntry {
     fn is_expired(&self) -> bool {
-        self.expires_at.map(|t| Instant::now() >= t).unwrap_or(false)
+        self.expires_at
+            .map(|t| Instant::now() >= t)
+            .unwrap_or(false)
     }
 }
 

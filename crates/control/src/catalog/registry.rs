@@ -200,10 +200,7 @@ impl DataCatalogRegistry {
     }
 
     /// List datasets isolated by tenant scope.
-    pub fn list_datasets_by_tenant(
-        &self,
-        tenant_id: Option<&TenantId>,
-    ) -> Vec<&RegisteredDataset> {
+    pub fn list_datasets_by_tenant(&self, tenant_id: Option<&TenantId>) -> Vec<&RegisteredDataset> {
         self.datasets
             .values()
             .filter(|d| match (tenant_id, &d.tenant_id) {

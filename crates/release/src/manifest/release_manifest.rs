@@ -59,7 +59,9 @@ pub struct ReleaseManifest {
     pub signatures: SignatureSet,
 }
 
-fn default_schema_version() -> u32 { RELEASE_MANIFEST_SCHEMA_V1 }
+fn default_schema_version() -> u32 {
+    RELEASE_MANIFEST_SCHEMA_V1
+}
 
 impl ReleaseManifest {
     pub fn new(
@@ -114,7 +116,12 @@ impl ReleaseManifest {
         migration_compatibility: MigrationCompatibility,
         required_runtime_generation: u64,
     ) {
-        self.use_schema_v2(target_triple, architecture, migration_compatibility, required_runtime_generation);
+        self.use_schema_v2(
+            target_triple,
+            architecture,
+            migration_compatibility,
+            required_runtime_generation,
+        );
         self.schema_version = RELEASE_MANIFEST_SCHEMA_V3;
     }
 
@@ -153,21 +160,32 @@ impl ReleaseManifest {
             artifacts: &self.artifacts,
         };
         let mut bytes = RELEASE_SIGNATURE_CONTEXT.to_vec();
-        bytes.extend(serde_json::to_vec(&payload).map_err(|e| format!("serialize release payload: {e}"))?);
+        bytes.extend(
+            serde_json::to_vec(&payload).map_err(|e| format!("serialize release payload: {e}"))?,
+        );
         Ok(bytes)
     }
 
     /// Structural validation is performed before signing and before any
     /// artifact can be accepted by a verifier.
     pub fn validate(&self) -> Result<(), String> {
-        if !matches!(self.schema_version, RELEASE_MANIFEST_SCHEMA_V1 | RELEASE_MANIFEST_SCHEMA_V2 | RELEASE_MANIFEST_SCHEMA_V3) {
-            return Err(format!("unsupported release manifest schema {}", self.schema_version));
+        if !matches!(
+            self.schema_version,
+            RELEASE_MANIFEST_SCHEMA_V1 | RELEASE_MANIFEST_SCHEMA_V2 | RELEASE_MANIFEST_SCHEMA_V3
+        ) {
+            return Err(format!(
+                "unsupported release manifest schema {}",
+                self.schema_version
+            ));
         }
         if self.application_name.trim().is_empty() {
             return Err("application_name must not be empty".into());
         }
-        time::OffsetDateTime::parse(&self.created_at_utc, &time::format_description::well_known::Rfc3339)
-            .map_err(|e| format!("created_at_utc must be RFC3339: {e}"))?;
+        time::OffsetDateTime::parse(
+            &self.created_at_utc,
+            &time::format_description::well_known::Rfc3339,
+        )
+        .map_err(|e| format!("created_at_utc must be RFC3339: {e}"))?;
         if self.artifacts.is_empty() {
             return Err("release manifest must contain at least one artifact".into());
         }
@@ -185,7 +203,10 @@ impl ReleaseManifest {
                 if artifact.target_triple.as_deref().is_none_or(str::is_empty)
                     || artifact.architecture.as_deref().is_none_or(str::is_empty)
                 {
-                    return Err(format!("schema v2 artifact {:?} is missing target triple or architecture", artifact.name));
+                    return Err(format!(
+                        "schema v2 artifact {:?} is missing target triple or architecture",
+                        artifact.name
+                    ));
                 }
             }
         }
@@ -193,11 +214,17 @@ impl ReleaseManifest {
         let mut paths = std::collections::BTreeSet::new();
         for artifact in &self.artifacts {
             if artifact.name.trim().is_empty() || !names.insert(artifact.name.as_str()) {
-                return Err(format!("artifact name is empty or duplicated: {:?}", artifact.name));
+                return Err(format!(
+                    "artifact name is empty or duplicated: {:?}",
+                    artifact.name
+                ));
             }
             validate_relative_path(&artifact.relative_path)?;
             if !paths.insert(artifact.relative_path.as_str()) {
-                return Err(format!("artifact path is duplicated: {:?}", artifact.relative_path));
+                return Err(format!(
+                    "artifact path is duplicated: {:?}",
+                    artifact.relative_path
+                ));
             }
             validate_sha256(&artifact.sha256_hex, "artifact digest")?;
             if artifact.size_bytes == 0 {
@@ -208,39 +235,60 @@ impl ReleaseManifest {
             }
             if self.schema_version == RELEASE_MANIFEST_SCHEMA_V3 {
                 let is_wasm = artifact.media_type.eq_ignore_ascii_case("application/wasm")
-                    || artifact.relative_path.to_ascii_lowercase().ends_with(".wasm");
+                    || artifact
+                        .relative_path
+                        .to_ascii_lowercase()
+                        .ends_with(".wasm");
                 if is_wasm && artifact.encryption.is_none() {
-                    return Err(format!("schema v3 WASM artifact {:?} must be encrypted", artifact.name));
+                    return Err(format!(
+                        "schema v3 WASM artifact {:?} must be encrypted",
+                        artifact.name
+                    ));
                 }
                 if let Some(encryption) = &artifact.encryption {
                     encryption.validate()?;
                     if encryption.ciphertext_sha256 != artifact.sha256_hex
                         || encryption.ciphertext_size != artifact.size_bytes
                     {
-                        return Err(format!("encrypted descriptor for {:?} does not match ciphertext digest/size", artifact.name));
+                        return Err(format!(
+                            "encrypted descriptor for {:?} does not match ciphertext digest/size",
+                            artifact.name
+                        ));
                     }
                 }
             } else if artifact.encryption.is_some() {
-                return Err("encrypted artifact descriptors require release manifest schema v3".into());
+                return Err(
+                    "encrypted artifact descriptors require release manifest schema v3".into(),
+                );
             }
         }
         let mut dependency_names = std::collections::BTreeSet::new();
         for dependency in &self.dependencies {
-            if dependency.name.trim().is_empty() || dependency.version.trim().is_empty()
+            if dependency.name.trim().is_empty()
+                || dependency.version.trim().is_empty()
                 || !dependency_names.insert((&dependency.name, &dependency.version))
             {
-                return Err(format!("dependency identity is empty or duplicated: {:?}@{:?}", dependency.name, dependency.version));
+                return Err(format!(
+                    "dependency identity is empty or duplicated: {:?}@{:?}",
+                    dependency.name, dependency.version
+                ));
             }
             validate_sha256(&dependency.sha256_hex, "dependency digest")?;
         }
-        for reference in [self.sbom.as_ref(), self.provenance.as_ref()].into_iter().flatten() {
+        for reference in [self.sbom.as_ref(), self.provenance.as_ref()]
+            .into_iter()
+            .flatten()
+        {
             validate_relative_path(&reference.relative_path)?;
             validate_sha256(&reference.sha256_hex, "evidence digest")?;
         }
         let mut key_ids = std::collections::BTreeSet::new();
         for signature in &self.signatures.signatures {
             if signature.key_id.trim().is_empty() || !key_ids.insert(signature.key_id.as_str()) {
-                return Err(format!("signature key id is empty or duplicated: {:?}", signature.key_id));
+                return Err(format!(
+                    "signature key id is empty or duplicated: {:?}",
+                    signature.key_id
+                ));
             }
         }
         Ok(())
@@ -248,26 +296,43 @@ impl ReleaseManifest {
 }
 
 pub fn validate_sha256(value: &str, label: &str) -> Result<(), String> {
-    if value.len() != 64 || !value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
-        return Err(format!("{label} must be exactly 64 lowercase hexadecimal characters"));
+    if value.len() != 64
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(format!(
+            "{label} must be exactly 64 lowercase hexadecimal characters"
+        ));
     }
     Ok(())
 }
 
 pub fn validate_relative_path(value: &str) -> Result<(), String> {
-    if value.is_empty() || value.starts_with('/') || value.starts_with('\\') || value.contains('\\') || value.contains('\0') {
-        return Err(format!("release path is not a safe relative path: {value:?}"));
+    if value.is_empty()
+        || value.starts_with('/')
+        || value.starts_with('\\')
+        || value.contains('\\')
+        || value.contains('\0')
+    {
+        return Err(format!(
+            "release path is not a safe relative path: {value:?}"
+        ));
     }
     if value.as_bytes().get(1) == Some(&b':') {
         return Err(format!("release path contains a drive prefix: {value:?}"));
     }
     let parts: Vec<&str> = value.split('/').collect();
-    if parts.iter().any(|part| part.is_empty() || *part == "." || *part == "..") {
-        return Err(format!("release path contains an unsafe component: {value:?}"));
+    if parts
+        .iter()
+        .any(|part| part.is_empty() || *part == "." || *part == "..")
+    {
+        return Err(format!(
+            "release path contains an unsafe component: {value:?}"
+        ));
     }
     Ok(())
 }
-
 
 #[cfg(test)]
 mod digest_tests {

@@ -49,10 +49,12 @@ pub fn discover_manifests(root: &Path) -> Result<Vec<ModuleManifest>, String> {
         };
         for entry in entries {
             let entry = entry.map_err(|error| format!("{}: {error}", dir.display()))?;
-            let name = entry
-                .file_name()
-                .into_string()
-                .map_err(|_| format!("{} contains a non-UTF-8 module directory name", dir.display()))?;
+            let name = entry.file_name().into_string().map_err(|_| {
+                format!(
+                    "{} contains a non-UTF-8 module directory name",
+                    dir.display()
+                )
+            })?;
             let entry_relative = format!("{base}/{name}");
             let entry_path = resolve_contained(root, &entry_relative)?;
             let entry_metadata = std::fs::metadata(&entry_path)
@@ -66,8 +68,9 @@ pub fn discover_manifests(root: &Path) -> Result<Vec<ModuleManifest>, String> {
                 continue;
             };
             let manifest_path = resolve_contained(root, &manifest_relative)?;
-            let manifest = ModuleManifest::from_toml(&raw)
-                .map_err(|violation| format!("{}: {}", manifest_path.display(), violation.message))?;
+            let manifest = ModuleManifest::from_toml(&raw).map_err(|violation| {
+                format!("{}: {}", manifest_path.display(), violation.message)
+            })?;
             out.push(manifest);
         }
     }
@@ -252,8 +255,11 @@ mod tests {
         let outside = fresh_temp("module-symlink-outside");
         app_module(&outside, "patients", "0.1.0");
         std::fs::create_dir_all(root.join("modules")).unwrap();
-        symlink(outside.join("applications").join("patients"), root.join("modules/escape"))
-            .expect("create external module symlink");
+        symlink(
+            outside.join("applications").join("patients"),
+            root.join("modules/escape"),
+        )
+        .expect("create external module symlink");
 
         let error = discover_manifests(&root).expect_err("external module symlink refuses");
         assert!(error.contains("REGISTRY-PATH-ESCAPES-ROOT"), "{error}");
@@ -270,9 +276,16 @@ mod tests {
         let root = fresh_temp("route-symlink-escape");
         let outside = fresh_temp("route-symlink-outside");
         std::fs::create_dir_all(root.join("routes")).unwrap();
-        std::fs::write(outside.join("console.toml"), "[[command]]\nname = \"noop\"\noperation = \"alpha.noop\"\n").unwrap();
-        symlink(outside.join("console.toml"), root.join("routes/console.toml"))
-            .expect("create external route symlink");
+        std::fs::write(
+            outside.join("console.toml"),
+            "[[command]]\nname = \"noop\"\noperation = \"alpha.noop\"\n",
+        )
+        .unwrap();
+        symlink(
+            outside.join("console.toml"),
+            root.join("routes/console.toml"),
+        )
+        .expect("create external route symlink");
 
         let error = discover_route_files(&root).expect_err("external route symlink refuses");
         assert!(error.contains("REGISTRY-PATH-ESCAPES-ROOT"), "{error}");

@@ -32,9 +32,9 @@ impl OrganizationId {
 
     /// Parses an organization identifier from a string.
     pub fn parse(s: &str) -> Result<Self, AppError> {
-        Uuid::parse_str(s)
-            .map(Self)
-            .map_err(|e| AppError::validation(format!("Invalid organization identifier '{s}': {e}")))
+        Uuid::parse_str(s).map(Self).map_err(|e| {
+            AppError::validation(format!("Invalid organization identifier '{s}': {e}"))
+        })
     }
 
     /// Constructs from a 16-byte array.

@@ -54,7 +54,10 @@ impl NetworkSecurityFabric {
         if partitions.contains(&(src_cluster.to_string(), dst_cluster.to_string())) {
             return Err(InfrastructureError::ProviderUnavailable {
                 provider: "network-fabric".to_string(),
-                reason: format!("Network partition active between '{}' and '{}'", src_cluster, dst_cluster),
+                reason: format!(
+                    "Network partition active between '{}' and '{}'",
+                    src_cluster, dst_cluster
+                ),
             });
         }
 

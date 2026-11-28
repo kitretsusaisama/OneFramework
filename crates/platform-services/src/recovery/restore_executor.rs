@@ -60,14 +60,17 @@ impl PointInTimeRecoveryDrill {
 
         for component in &manifest.components {
             // Verify component existence in drill data
-            let drill_data = data_map
-                .get(&component.component_type)
-                .ok_or_else(|| RecoveryError::ComponentNotFound {
+            let drill_data = data_map.get(&component.component_type).ok_or_else(|| {
+                RecoveryError::ComponentNotFound {
                     component: format!("{}", component.component_type),
-                })?;
+                }
+            })?;
 
             // If tenant restore, verify tenant boundary isolation
-            if let RestoreType::TenantRestore { target_tenant_id, .. } = &plan.restore_type {
+            if let RestoreType::TenantRestore {
+                target_tenant_id, ..
+            } = &plan.restore_type
+            {
                 if let Some(touched) = &drill_data.touched_tenant {
                     if touched != target_tenant_id {
                         let err = RecoveryError::CrossTenantContamination {

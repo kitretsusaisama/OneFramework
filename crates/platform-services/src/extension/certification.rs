@@ -30,7 +30,10 @@ impl ExtensionCertificationEngine {
         manifest: &ExtensionManifestSpec,
     ) -> Result<ExtensionCertificationId, ExtensionError> {
         if !self.policy.approved_publishers.is_empty()
-            && !self.policy.approved_publishers.contains(&manifest.publisher_id)
+            && !self
+                .policy
+                .approved_publishers
+                .contains(&manifest.publisher_id)
         {
             return Err(ExtensionError::PublisherNotFound(format!(
                 "Publisher '{}' is not in the enterprise approved publisher list",

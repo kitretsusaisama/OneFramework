@@ -19,7 +19,10 @@ impl TestDelegationResolver {
     }
 
     fn revoke(&self, tenant: TenantId, grant_id: &str) {
-        self.grants.write().unwrap().remove(&(tenant, grant_id.to_string()));
+        self.grants
+            .write()
+            .unwrap()
+            .remove(&(tenant, grant_id.to_string()));
     }
 }
 
@@ -60,12 +63,16 @@ fn tool_step_is_rejected_before_execution_is_running() {
     );
     let resolver = TestDelegationResolver::default();
     resolver.insert(grant.clone());
-    let mut execution = AgentExecution::new("exec-before-running", agent_id, tenant_id, grant, 1, 1);
+    let mut execution =
+        AgentExecution::new("exec-before-running", agent_id, tenant_id, grant, 1, 1);
 
     let error = execution
         .execute_tool_step(&resolver, "read_record", "tools:read")
         .unwrap_err();
-    assert!(matches!(error, AgentExecutionError::InvalidTransition(_, _)));
+    assert!(matches!(
+        error,
+        AgentExecutionError::InvalidTransition(_, _)
+    ));
     assert_eq!(execution.current_step, 0);
     assert_eq!(execution.state, AgentExecutionState::Created);
 }
@@ -84,7 +91,8 @@ fn execution_cannot_complete_before_it_is_running() {
         0,
         "2099-11-18T12:00:00Z",
     );
-    let mut execution = AgentExecution::new("exec-complete-before-running", agent, tenant, grant, 1, 1);
+    let mut execution =
+        AgentExecution::new("exec-complete-before-running", agent, tenant, grant, 1, 1);
     assert!(matches!(
         execution.complete("forged completion"),
         Err(AgentExecutionError::InvalidTransition(_, _))
@@ -111,8 +119,14 @@ fn completion_rejects_unbounded_or_control_character_summary() {
     let mut execution = AgentExecution::new("exec-invalid-summary", agent, tenant, grant, 1, 1);
     execution.authorize(&resolver).unwrap();
     execution.start(&resolver).unwrap();
-    assert!(matches!(execution.complete("bad\nsummary"), Err(AgentExecutionError::InvalidSummary)));
-    assert!(matches!(execution.complete("x".repeat(4_097)), Err(AgentExecutionError::InvalidSummary)));
+    assert!(matches!(
+        execution.complete("bad\nsummary"),
+        Err(AgentExecutionError::InvalidSummary)
+    ));
+    assert!(matches!(
+        execution.complete("x".repeat(4_097)),
+        Err(AgentExecutionError::InvalidSummary)
+    ));
     assert_eq!(execution.state, AgentExecutionState::Running);
 }
 
@@ -139,7 +153,9 @@ fn test_agent_successful_lifecycle_and_step_execution() {
     assert_eq!(execution.state, AgentExecutionState::Created);
 
     // 1. Authorize
-    execution.authorize(&resolver).expect("Authorization should succeed");
+    execution
+        .authorize(&resolver)
+        .expect("Authorization should succeed");
     assert_eq!(execution.state, AgentExecutionState::Authorized);
 
     // 2. Start
@@ -163,7 +179,10 @@ fn test_agent_successful_lifecycle_and_step_execution() {
     execution
         .complete("Analyzed inventory and open orders successfully")
         .expect("Completion should succeed");
-    assert!(matches!(execution.state, AgentExecutionState::Completed { .. }));
+    assert!(matches!(
+        execution.state,
+        AgentExecutionState::Completed { .. }
+    ));
 }
 
 #[test]
@@ -185,7 +204,8 @@ fn test_default_deny_tool_boundary_rejection() {
 
     let resolver = TestDelegationResolver::default();
     resolver.insert(grant.clone());
-    let mut execution = AgentExecution::new("exec-unauth-tool", agent_id, tenant_id, grant, 10, 100);
+    let mut execution =
+        AgentExecution::new("exec-unauth-tool", agent_id, tenant_id, grant, 10, 100);
     execution.authorize(&resolver).unwrap();
     execution.start(&resolver).unwrap();
 
@@ -194,8 +214,13 @@ fn test_default_deny_tool_boundary_rejection() {
         .execute_tool_step(&resolver, "delete_database", "tools:read")
         .unwrap_err();
 
-    assert!(matches!(err, AgentExecutionError::UnauthorizedTool { ref tool, .. } if tool == "delete_database"));
-    assert!(matches!(execution.state, AgentExecutionState::Failed { .. }));
+    assert!(
+        matches!(err, AgentExecutionError::UnauthorizedTool { ref tool, .. } if tool == "delete_database")
+    );
+    assert!(matches!(
+        execution.state,
+        AgentExecutionState::Failed { .. }
+    ));
 }
 
 #[test]
@@ -227,7 +252,10 @@ fn test_default_deny_capability_boundary_rejection() {
         .unwrap_err();
 
     assert!(matches!(err, AgentExecutionError::UnauthorizedTool { .. }));
-    assert!(matches!(execution.state, AgentExecutionState::Failed { .. }));
+    assert!(matches!(
+        execution.state,
+        AgentExecutionState::Failed { .. }
+    ));
 }
 
 #[test]
@@ -249,7 +277,14 @@ fn test_revoked_grant_quarantine_fail_closed() {
 
     let resolver = TestDelegationResolver::default();
     resolver.insert(grant.clone());
-    let mut execution = AgentExecution::new("exec-quarantine", agent_id, tenant_id, grant.clone(), 10, 100);
+    let mut execution = AgentExecution::new(
+        "exec-quarantine",
+        agent_id,
+        tenant_id,
+        grant.clone(),
+        10,
+        100,
+    );
     execution.authorize(&resolver).unwrap();
     execution.start(&resolver).unwrap();
 
@@ -262,7 +297,10 @@ fn test_revoked_grant_quarantine_fail_closed() {
         .unwrap_err();
 
     assert!(matches!(err, AgentExecutionError::AgentQuarantined(_)));
-    assert!(matches!(execution.state, AgentExecutionState::Quarantined { .. }));
+    assert!(matches!(
+        execution.state,
+        AgentExecutionState::Quarantined { .. }
+    ));
 }
 
 #[test]
@@ -289,16 +327,29 @@ fn test_max_step_budget_exhaustion() {
     execution.authorize(&resolver).unwrap();
     execution.start(&resolver).unwrap();
 
-    execution.execute_tool_step(&resolver, "step_tool", "step:allowed").unwrap(); // Step 1
-    execution.execute_tool_step(&resolver, "step_tool", "step:allowed").unwrap(); // Step 2
+    execution
+        .execute_tool_step(&resolver, "step_tool", "step:allowed")
+        .unwrap(); // Step 1
+    execution
+        .execute_tool_step(&resolver, "step_tool", "step:allowed")
+        .unwrap(); // Step 2
 
     // Step 3 exceeds limit of 2!
     let err = execution
         .execute_tool_step(&resolver, "step_tool", "step:allowed")
         .unwrap_err();
 
-    assert!(matches!(err, AgentExecutionError::MaxStepsExceeded { limit: 2, current: 3 }));
-    assert!(matches!(execution.state, AgentExecutionState::Failed { .. }));
+    assert!(matches!(
+        err,
+        AgentExecutionError::MaxStepsExceeded {
+            limit: 2,
+            current: 3
+        }
+    ));
+    assert!(matches!(
+        execution.state,
+        AgentExecutionState::Failed { .. }
+    ));
 }
 
 #[test]
@@ -323,17 +374,26 @@ fn test_durable_checkpoint_and_fencing_token_validation() {
     let mut execution = AgentExecution::new("exec-chk", agent_id, tenant_id, grant, 10, 100);
     execution.authorize(&resolver).unwrap();
     execution.start(&resolver).unwrap();
-    execution.execute_tool_step(&resolver, "tool_a", "tools:read").unwrap();
+    execution
+        .execute_tool_step(&resolver, "tool_a", "tools:read")
+        .unwrap();
 
     // 1. Capture checkpoint at fencing token 101 (higher than active 100)
-    let checkpoint = AgentCheckpoint::capture(&execution, 101, 100).expect("Checkpoint should succeed");
+    let checkpoint =
+        AgentCheckpoint::capture(&execution, 101, 100).expect("Checkpoint should succeed");
     assert_eq!(checkpoint.step_number, 1);
     assert_eq!(checkpoint.fencing_token, 101);
     assert!(checkpoint.verify_digest().is_ok());
 
     // 2. Stale worker attempting to checkpoint with stale fencing token 95 (< 101) fails closed
     let err = AgentCheckpoint::capture(&execution, 95, 101).unwrap_err();
-    assert!(matches!(err, CheckpointError::StaleFencingToken { current: 101, attempted: 95 }));
+    assert!(matches!(
+        err,
+        CheckpointError::StaleFencingToken {
+            current: 101,
+            attempted: 95
+        }
+    ));
 }
 
 #[test]
@@ -343,20 +403,27 @@ fn execution_rejects_delegation_bound_to_another_agent_or_tenant() {
     let execution_agent = AgentIdentity::new();
     let tenant_id = TenantId::new();
     let grant = DelegationGrant::root(
-        "grant-mismatch", principal, grant_agent, tenant_id,
-        vec!["tools:read".into()], vec!["read_log".into()], 1,
+        "grant-mismatch",
+        principal,
+        grant_agent,
+        tenant_id,
+        vec!["tools:read".into()],
+        vec!["read_log".into()],
+        1,
         "2099-11-18T12:00:00Z",
     );
     let resolver = TestDelegationResolver::default();
     resolver.insert(grant.clone());
-    let mut execution = AgentExecution::new(
-        "exec-mismatch", execution_agent, tenant_id, grant, 10, 1,
-    );
+    let mut execution =
+        AgentExecution::new("exec-mismatch", execution_agent, tenant_id, grant, 10, 1);
     assert!(matches!(
         execution.authorize(&resolver),
         Err(AgentExecutionError::DelegationContextMismatch)
     ));
-    assert!(matches!(execution.state, AgentExecutionState::Quarantined { .. }));
+    assert!(matches!(
+        execution.state,
+        AgentExecutionState::Quarantined { .. }
+    ));
 }
 
 #[test]
@@ -365,8 +432,13 @@ fn expired_delegation_quarantines_execution_before_tool_side_effect() {
     let agent = AgentIdentity::new();
     let tenant = TenantId::new();
     let grant = DelegationGrant::root(
-        "grant-expired", principal, agent, tenant,
-        vec!["tools:read".into()], vec!["read_log".into()], 1,
+        "grant-expired",
+        principal,
+        agent,
+        tenant,
+        vec!["tools:read".into()],
+        vec!["read_log".into()],
+        1,
         "2000-01-01T00:00:00Z",
     );
     let resolver = TestDelegationResolver::default();
@@ -378,4 +450,3 @@ fn expired_delegation_quarantines_execution_before_tool_side_effect() {
     ));
     assert_eq!(execution.current_step, 0);
 }
-

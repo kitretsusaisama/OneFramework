@@ -38,10 +38,11 @@ fn manifest_error(path: &Path, message: impl std::fmt::Display) -> AppError {
 }
 
 fn field<'a>(value: &'a toml::Value, key: &str) -> Result<&'a str, AppError> {
-    value
-        .get(key)
-        .and_then(toml::Value::as_str)
-        .ok_or_else(|| persistence(format!("migration manifest: field {key:?} must be a string")))
+    value.get(key).and_then(toml::Value::as_str).ok_or_else(|| {
+        persistence(format!(
+            "migration manifest: field {key:?} must be a string"
+        ))
+    })
 }
 
 fn validate_base(base: &str) -> Result<(), AppError> {
@@ -119,10 +120,18 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
     let dir_metadata = match std::fs::symlink_metadata(&dir) {
         Ok(metadata) => metadata,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(error) => return Err(persistence(format!("cannot inspect migration pairs path {}: {error}", dir.display()))),
+        Err(error) => {
+            return Err(persistence(format!(
+                "cannot inspect migration pairs path {}: {error}",
+                dir.display()
+            )))
+        }
     };
     if dir_metadata.file_type().is_symlink() {
-        return Err(persistence(format!("migration pairs directory symlinks are refused: {}", dir.display())));
+        return Err(persistence(format!(
+            "migration pairs directory symlinks are refused: {}",
+            dir.display()
+        )));
     }
     if !dir_metadata.is_dir() {
         return Err(persistence(format!(
@@ -133,7 +142,10 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
 
     let manifest_path = dir.join(MANIFEST);
     if manifest_path.is_symlink() {
-        return Err(manifest_error(&manifest_path, "manifest symlinks are refused"));
+        return Err(manifest_error(
+            &manifest_path,
+            "manifest symlinks are refused",
+        ));
     }
     if !manifest_path.is_file() {
         return Err(persistence(format!(
@@ -143,28 +155,43 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
     }
     let manifest_text = std::fs::read_to_string(&manifest_path)
         .map_err(|error| manifest_error(&manifest_path, error))?;
-    let manifest: toml::Value = toml::from_str(&manifest_text)
-        .map_err(|error| manifest_error(&manifest_path, error))?;
-    let root_table = manifest.as_table().ok_or_else(|| {
-        manifest_error(&manifest_path, "manifest root must be a table")
-    })?;
+    let manifest: toml::Value =
+        toml::from_str(&manifest_text).map_err(|error| manifest_error(&manifest_path, error))?;
+    let root_table = manifest
+        .as_table()
+        .ok_or_else(|| manifest_error(&manifest_path, "manifest root must be a table"))?;
     for key in root_table.keys() {
-        if !matches!(key.as_str(), "schema_version" | "migration" | "allowlist_irreversible") {
+        if !matches!(
+            key.as_str(),
+            "schema_version" | "migration" | "allowlist_irreversible"
+        ) {
             return Err(manifest_error(
                 &manifest_path,
                 format!("unknown top-level field {key:?}"),
             ));
         }
     }
-    if manifest.get("schema_version").and_then(toml::Value::as_integer) != Some(1) {
-        return Err(manifest_error(&manifest_path, "unsupported schema_version (expected 1)"));
+    if manifest
+        .get("schema_version")
+        .and_then(toml::Value::as_integer)
+        != Some(1)
+    {
+        return Err(manifest_error(
+            &manifest_path,
+            "unsupported schema_version (expected 1)",
+        ));
     }
     let entries = manifest
         .get("migration")
         .and_then(toml::Value::as_array)
-        .ok_or_else(|| manifest_error(&manifest_path, "expected one or more [[migration]] entries"))?;
+        .ok_or_else(|| {
+            manifest_error(&manifest_path, "expected one or more [[migration]] entries")
+        })?;
     if entries.is_empty() {
-        return Err(manifest_error(&manifest_path, "migration manifest must not be empty"));
+        return Err(manifest_error(
+            &manifest_path,
+            "migration manifest must not be empty",
+        ));
     }
 
     let allowlist = manifest
@@ -173,11 +200,21 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
         .ok_or_else(|| manifest_error(&manifest_path, "expected [allowlist_irreversible] table"))?;
     for key in allowlist.keys() {
         if !matches!(key.as_str(), "owner" | "migrations") {
-            return Err(manifest_error(&manifest_path, format!("unknown allowlist field {key:?}")));
+            return Err(manifest_error(
+                &manifest_path,
+                format!("unknown allowlist field {key:?}"),
+            ));
         }
     }
-    if allowlist.get("owner").and_then(toml::Value::as_str).is_none_or(str::is_empty) {
-        return Err(manifest_error(&manifest_path, "allowlist owner must be a non-empty string"));
+    if allowlist
+        .get("owner")
+        .and_then(toml::Value::as_str)
+        .is_none_or(str::is_empty)
+    {
+        return Err(manifest_error(
+            &manifest_path,
+            "allowlist owner must be a non-empty string",
+        ));
     }
     let allowlist_entries = allowlist
         .get("migrations")
@@ -186,7 +223,10 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
     let mut irreversible_names = BTreeSet::new();
     for value in allowlist_entries {
         let name = value.as_str().ok_or_else(|| {
-            manifest_error(&manifest_path, "each irreversible migration identifier must be a string")
+            manifest_error(
+                &manifest_path,
+                "each irreversible migration identifier must be a string",
+            )
         })?;
         validate_base(name).map_err(|error| manifest_error(&manifest_path, error))?;
         if !irreversible_names.insert(name.to_string()) {
@@ -207,7 +247,10 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
             manifest_error(&manifest_path, "each [[migration]] entry must be a table")
         })?;
         for key in table.keys() {
-            if !matches!(key.as_str(), "name" | "up" | "down" | "mysql_up" | "mysql_down") {
+            if !matches!(
+                key.as_str(),
+                "name" | "up" | "down" | "mysql_up" | "mysql_down"
+            ) {
                 return Err(manifest_error(
                     &manifest_path,
                     format!("unknown field {key:?} in migration entry"),
@@ -216,10 +259,20 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
         }
         let name = field(entry, "name")?;
         validate_base(name)?;
-        let version = name.split_once('_').and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-            .ok_or_else(|| manifest_error(&manifest_path, format!("migration {name}: timestamp must fit SQLx i64 version")))?;
+        let version = name
+            .split_once('_')
+            .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
+            .ok_or_else(|| {
+                manifest_error(
+                    &manifest_path,
+                    format!("migration {name}: timestamp must fit SQLx i64 version"),
+                )
+            })?;
         if !logical_versions.insert(version) {
-            return Err(manifest_error(&manifest_path, format!("duplicate numeric migration version {version}")));
+            return Err(manifest_error(
+                &manifest_path,
+                format!("duplicate numeric migration version {version}"),
+            ));
         }
         if !logical_names.insert(name.to_string()) {
             return Err(manifest_error(
@@ -232,13 +285,19 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
         let pg_down_name = checked_filename(field(entry, "down")?)?;
         let mysql_up = match entry.get("mysql_up") {
             Some(value) => Some(value.as_str().ok_or_else(|| {
-                manifest_error(&manifest_path, format!("migration {name}: mysql_up must be a string"))
+                manifest_error(
+                    &manifest_path,
+                    format!("migration {name}: mysql_up must be a string"),
+                )
             })?),
             None => None,
         };
         let mysql_down = match entry.get("mysql_down") {
             Some(value) => Some(value.as_str().ok_or_else(|| {
-                manifest_error(&manifest_path, format!("migration {name}: mysql_down must be a string"))
+                manifest_error(
+                    &manifest_path,
+                    format!("migration {name}: mysql_down must be a string"),
+                )
             })?),
             None => None,
         };
@@ -252,7 +311,9 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
         if !irreversible && mysql_up.is_none() {
             return Err(manifest_error(
                 &manifest_path,
-                format!("reversible migration {name} must declare explicit mysql_up/mysql_down files"),
+                format!(
+                    "reversible migration {name} must declare explicit mysql_up/mysql_down files"
+                ),
             ));
         }
 
@@ -261,7 +322,9 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
             MigrationDialect::MySql => match (mysql_up, mysql_down) {
                 (Some(up), Some(down)) => (checked_filename(up)?, checked_filename(down)?),
                 (None, None) if irreversible => (pg_up_name, pg_down_name),
-                (None, None) => unreachable!("reversible migration requires an explicit MySQL pair"),
+                (None, None) => {
+                    unreachable!("reversible migration requires an explicit MySQL pair")
+                }
                 _ => unreachable!("paired option checked above"),
             },
         };
@@ -325,7 +388,11 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
             MigrationDialect::Postgres => (pg_up_sql, pg_down_sql),
             MigrationDialect::MySql if mysql_up.is_some() => (
                 read_file(&dir, mysql_up.expect("paired MySQL up was validated"), name)?,
-                read_file(&dir, mysql_down.expect("paired MySQL down was validated"), name)?,
+                read_file(
+                    &dir,
+                    mysql_down.expect("paired MySQL down was validated"),
+                    name,
+                )?,
             ),
             MigrationDialect::MySql => (pg_up_sql, pg_down_sql), // allowlisted legacy SQLx inventory only
         };
@@ -348,7 +415,9 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
         if declares_irreversible {
             return Err(manifest_error(
                 &manifest_path,
-                format!("migration {name} declares irreversibility but is absent from the allowlist"),
+                format!(
+                    "migration {name} declares irreversibility but is absent from the allowlist"
+                ),
             ));
         }
         resolved.insert(
@@ -362,7 +431,10 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
         );
     }
 
-    let missing_allowlist_entries: Vec<_> = irreversible_names.difference(&logical_names).cloned().collect();
+    let missing_allowlist_entries: Vec<_> = irreversible_names
+        .difference(&logical_names)
+        .cloned()
+        .collect();
     if !missing_allowlist_entries.is_empty() {
         return Err(manifest_error(
             &manifest_path,
@@ -375,10 +447,14 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
     let entries = std::fs::read_dir(&dir)
         .map_err(|error| persistence(format!("cannot list {}: {error}", dir.display())))?;
     for entry in entries {
-        let entry = entry.map_err(|error| persistence(format!("cannot list migration file: {error}")))?;
+        let entry =
+            entry.map_err(|error| persistence(format!("cannot list migration file: {error}")))?;
         let path = entry.path();
         let file_type = entry.file_type().map_err(|error| {
-            persistence(format!("cannot inspect migration directory entry {}: {error}", path.display()))
+            persistence(format!(
+                "cannot inspect migration directory entry {}: {error}",
+                path.display()
+            ))
         })?;
         if file_type.is_symlink() || file_type.is_dir() {
             return Err(persistence(format!(
@@ -386,11 +462,14 @@ pub fn scan(root: &Path, dialect: MigrationDialect) -> Result<Vec<ResolvedPair>,
                 path.display()
             )));
         }
-        if !file_type.is_file() || path.file_name().and_then(|name| name.to_str()) == Some(MANIFEST) {
+        if !file_type.is_file() || path.file_name().and_then(|name| name.to_str()) == Some(MANIFEST)
+        {
             continue;
         }
         let Some(filename) = path.file_name().and_then(|name| name.to_str()) else {
-            return Err(persistence("migration directory contains a non-UTF8 filename"));
+            return Err(persistence(
+                "migration directory contains a non-UTF8 filename",
+            ));
         };
         if !referenced_files.contains(filename) {
             return Err(persistence(format!(
@@ -442,9 +521,21 @@ mysql_down = "20261122000001_example.mysql.down.sql"
         let root = temp_root("dialect");
         write(&root, "manifest.toml", manifest());
         write(&root, "20261122000001_example.up.sql", "SELECT 'pg-up';");
-        write(&root, "20261122000001_example.down.sql", "SELECT 'pg-down';");
-        write(&root, "20261122000001_example.mysql.up.sql", "SELECT 'mysql-up';");
-        write(&root, "20261122000001_example.mysql.down.sql", "SELECT 'mysql-down';");
+        write(
+            &root,
+            "20261122000001_example.down.sql",
+            "SELECT 'pg-down';",
+        );
+        write(
+            &root,
+            "20261122000001_example.mysql.up.sql",
+            "SELECT 'mysql-up';",
+        );
+        write(
+            &root,
+            "20261122000001_example.mysql.down.sql",
+            "SELECT 'mysql-down';",
+        );
 
         let pg = scan(&root, MigrationDialect::Postgres).unwrap();
         let my = scan(&root, MigrationDialect::MySql).unwrap();
@@ -477,9 +568,21 @@ mysql_down = "20261122000001_example.mysql.down.sql"
 "#,
         );
         write(&root, "20261122000001_example.up.sql", "SELECT 'pg-up';");
-        write(&root, "20261122000001_example.down.sql", "SELECT 'pg-down';");
-        write(&root, "20261122000001_example.mysql.up.sql", "SELECT 'my-up';");
-        write(&root, "20261122000001_example.mysql.down.sql", "SELECT 'my-down';");
+        write(
+            &root,
+            "20261122000001_example.down.sql",
+            "SELECT 'pg-down';",
+        );
+        write(
+            &root,
+            "20261122000001_example.mysql.up.sql",
+            "SELECT 'my-up';",
+        );
+        write(
+            &root,
+            "20261122000001_example.mysql.down.sql",
+            "SELECT 'my-down';",
+        );
         assert!(scan(&root, MigrationDialect::Postgres).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -489,9 +592,21 @@ mysql_down = "20261122000001_example.mysql.down.sql"
         let root = temp_root("unmanifested-file");
         write(&root, "manifest.toml", manifest());
         write(&root, "20261122000001_example.up.sql", "SELECT 'pg-up';");
-        write(&root, "20261122000001_example.down.sql", "SELECT 'pg-down';");
-        write(&root, "20261122000001_example.mysql.up.sql", "SELECT 'my-up';");
-        write(&root, "20261122000001_example.mysql.down.sql", "SELECT 'my-down';");
+        write(
+            &root,
+            "20261122000001_example.down.sql",
+            "SELECT 'pg-down';",
+        );
+        write(
+            &root,
+            "20261122000001_example.mysql.up.sql",
+            "SELECT 'my-up';",
+        );
+        write(
+            &root,
+            "20261122000001_example.mysql.down.sql",
+            "SELECT 'my-down';",
+        );
         write(&root, "migration-copy.sql", "SELECT 1;");
         assert!(scan(&root, MigrationDialect::Postgres).is_err());
         std::fs::remove_dir_all(root).unwrap();
@@ -519,13 +634,29 @@ mysql_up = "20261122000001_active.mysql.up.sql"
 mysql_down = "20261122000001_active.mysql.down.sql"
 "#,
         );
-        write(&root, "20260819000001_legacy.up.sql", "CREATE TABLE legacy (id int);");
-        write(&root, "20260819000001_legacy.down.sql", "-- Declared irreversible legacy migration pair
-SELECT 1;");
+        write(
+            &root,
+            "20260819000001_legacy.up.sql",
+            "CREATE TABLE legacy (id int);",
+        );
+        write(
+            &root,
+            "20260819000001_legacy.down.sql",
+            "-- Declared irreversible legacy migration pair
+SELECT 1;",
+        );
         write(&root, "20261122000001_active.up.sql", "SELECT 'pg-up';");
         write(&root, "20261122000001_active.down.sql", "SELECT 'pg-down';");
-        write(&root, "20261122000001_active.mysql.up.sql", "SELECT 'mysql-up';");
-        write(&root, "20261122000001_active.mysql.down.sql", "SELECT 'mysql-down';");
+        write(
+            &root,
+            "20261122000001_active.mysql.up.sql",
+            "SELECT 'mysql-up';",
+        );
+        write(
+            &root,
+            "20261122000001_active.mysql.down.sql",
+            "SELECT 'mysql-down';",
+        );
 
         let pg = scan(&root, MigrationDialect::Postgres).unwrap();
         let mysql = scan(&root, MigrationDialect::MySql).unwrap();

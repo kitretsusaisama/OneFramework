@@ -14,8 +14,8 @@ use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
 use keel_foundation::BoxFuture;
 use keel_integrity::artifact::{
-    decrypt_bytes, encrypt_reader, ArtifactCryptoError, ArtifactCryptoSummary,
-    ArtifactKey, ArtifactKeyContext, ArtifactPlaintext, GeneratedArtifactKey, WrappedDataKey,
+    decrypt_bytes, encrypt_reader, ArtifactCryptoError, ArtifactCryptoSummary, ArtifactKey,
+    ArtifactKeyContext, ArtifactPlaintext, GeneratedArtifactKey, WrappedDataKey,
 };
 pub use keel_integrity::artifact::{ArtifactEncryptionManifestV1, ArtifactKeyProvider};
 
@@ -39,7 +39,10 @@ pub struct ArtifactKeyReleaseRequest {
 }
 
 impl ArtifactKeyReleaseRequest {
-    fn validate_against(&self, manifest: &ArtifactEncryptionManifestV1) -> Result<(), SecureArtifactError> {
+    fn validate_against(
+        &self,
+        manifest: &ArtifactEncryptionManifestV1,
+    ) -> Result<(), SecureArtifactError> {
         if self.challenge_id.is_empty()
             || self.challenge_id.len() > 256
             || self.challenge_id.chars().any(char::is_control)
@@ -50,7 +53,10 @@ impl ArtifactKeyReleaseRequest {
             || !is_lower_sha256(&self.envelope_sha256)
             || self.runtime_generation == 0
             || self.host_identity_sha256.len() != 64
-            || !self.host_identity_sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || !self
+                .host_identity_sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             || self.tenant_id != manifest.tenant_id
             || self.artifact_id != manifest.artifact_id
             || self.release_id != manifest.release_id
@@ -151,14 +157,16 @@ impl ArtifactKeyReleaseGrant {
             || self.issued_at_unix_seconds > now.saturating_add(5)
             || self.expires_at_unix_seconds <= now
             || self.expires_at_unix_seconds <= self.issued_at_unix_seconds
-            || self.expires_at_unix_seconds.saturating_sub(self.issued_at_unix_seconds) > MAX_GRANT_TTL_SECONDS
+            || self
+                .expires_at_unix_seconds
+                .saturating_sub(self.issued_at_unix_seconds)
+                > MAX_GRANT_TTL_SECONDS
         {
             return Err(SecureArtifactError::InvalidGrant);
         }
         Ok(())
     }
 }
-
 
 /// Recipient-side HPKE envelope for releasing the KELSA data-encryption key.
 /// The provider implementation must use the deployment-approved RFC 9180
@@ -181,7 +189,10 @@ impl std::fmt::Debug for ArtifactHpkeEnvelope {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ArtifactHpkeEnvelope")
             .field("recipient_key_id", &self.recipient_key_id)
-            .field("recipient_public_key_sha256", &self.recipient_public_key_sha256)
+            .field(
+                "recipient_public_key_sha256",
+                &self.recipient_public_key_sha256,
+            )
             .field("encapsulated_key_bytes", &self.encapsulated_key.len())
             .field("encapsulated_key", &"[REDACTED]")
             .field("ciphertext_bytes", &self.ciphertext.len())
@@ -254,7 +265,9 @@ pub trait ArtifactHpkeOpener: Send + Sync {
 
 fn is_lower_sha256(value: &str) -> bool {
     value.len() == 64
-        && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 pub trait ArtifactKeyReleaseAuthorizer: Send + Sync {
@@ -328,7 +341,9 @@ impl std::fmt::Display for SecureArtifactError {
             Self::EncryptionRejected => "encrypted artifact creation failed",
             Self::DecryptionRejected => "encrypted artifact verification failed",
             Self::AuditUnavailable => "artifact release audit could not be committed",
-            Self::KeyAgentConfigurationInvalid => "HPKE key-agent transport configuration is invalid",
+            Self::KeyAgentConfigurationInvalid => {
+                "HPKE key-agent transport configuration is invalid"
+            }
             Self::KeyAgentUnavailable => "HPKE key agent is unavailable",
             Self::KeyAgentRejected => "HPKE key agent rejected the key-release operation",
         };
@@ -359,8 +374,11 @@ where
     W: Write + Send + 'a,
 {
     Box::pin(async move {
-        let aad = context.aad().map_err(|_| SecureArtifactError::InvalidManifest)?;
-        if wrapping_key_id.is_empty() || wrapping_key_id.len() > 512
+        let aad = context
+            .aad()
+            .map_err(|_| SecureArtifactError::InvalidManifest)?;
+        if wrapping_key_id.is_empty()
+            || wrapping_key_id.len() > 512
             || wrapping_key_id.chars().any(char::is_control)
         {
             return Err(SecureArtifactError::InvalidRequest);
@@ -369,10 +387,15 @@ where
             .generate_and_wrap(wrapping_key_id, context)
             .await
             .map_err(|error| match error {
-                ArtifactCryptoError::KeyProviderUnavailable => SecureArtifactError::KeyProviderUnavailable,
+                ArtifactCryptoError::KeyProviderUnavailable => {
+                    SecureArtifactError::KeyProviderUnavailable
+                }
                 _ => SecureArtifactError::KeyProviderRejected,
             })?;
-        generated.wrapped.validate().map_err(|_| SecureArtifactError::KeyProviderRejected)?;
+        generated
+            .wrapped
+            .validate()
+            .map_err(|_| SecureArtifactError::KeyProviderRejected)?;
         if generated.wrapped.key_id != wrapping_key_id {
             return Err(SecureArtifactError::KeyProviderRejected);
         }
@@ -383,7 +406,8 @@ where
             &aad,
             plaintext_size,
             chunk_size,
-        ).map_err(|_| SecureArtifactError::EncryptionRejected)?;
+        )
+        .map_err(|_| SecureArtifactError::EncryptionRejected)?;
         let manifest = ArtifactEncryptionManifestV1 {
             format: "KELSA-v1".into(),
             profile_id: context.profile_id.clone(),
@@ -399,7 +423,9 @@ where
             wrapping_key_version: generated.wrapped.key_version,
             wrapped_dek_base64: BASE64_STANDARD.encode(generated.wrapped.ciphertext),
         };
-        manifest.validate().map_err(|_| SecureArtifactError::EncryptionRejected)?;
+        manifest
+            .validate()
+            .map_err(|_| SecureArtifactError::EncryptionRejected)?;
         Ok((manifest, summary))
     })
 }
@@ -433,7 +459,9 @@ where
     L: ArtifactReleaseAudit + 'a,
 {
     Box::pin(async move {
-        manifest.validate().map_err(|_| SecureArtifactError::InvalidManifest)?;
+        manifest
+            .validate()
+            .map_err(|_| SecureArtifactError::InvalidManifest)?;
         request.validate_against(manifest)?;
         envelope.validate()?;
         if ciphertext.len() as u64 != manifest.ciphertext_size
@@ -449,7 +477,9 @@ where
             release_id: request.release_id.clone(),
             profile_id: manifest.profile_id.clone(),
         };
-        let aad = context.aad().map_err(|_| SecureArtifactError::InvalidManifest)?;
+        let aad = context
+            .aad()
+            .map_err(|_| SecureArtifactError::InvalidManifest)?;
         let aad_digest = lower_hex(&Sha256::digest(&aad));
         if envelope.aad_sha256 != aad_digest {
             return Err(SecureArtifactError::InvalidEnvelope);
@@ -487,14 +517,18 @@ where
         let key = match hpke_opener.open(open_context).await {
             Ok(key) => key,
             Err(_) => {
-                audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+                audit
+                    .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                    .await?;
                 return Err(SecureArtifactError::DecryptionRejected);
             }
         };
 
         // This is deliberately after HPKE authentication and all envelope,
         // recipient-key, AAD, grant and ciphertext bindings have passed.
-        audit.record(event(ArtifactReleaseAuditOutcome::GrantAccepted)).await?;
+        audit
+            .record(event(ArtifactReleaseAuditOutcome::GrantAccepted))
+            .await?;
 
         let (summary, plaintext) = match decrypt_bytes(
             ciphertext,
@@ -504,19 +538,25 @@ where
         ) {
             Ok(result) => result,
             Err(_) => {
-                audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+                audit
+                    .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                    .await?;
                 return Err(SecureArtifactError::DecryptionRejected);
             }
         };
         if manifest.verify_crypto_summary(&summary).is_err() {
-            audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+            audit
+                .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                .await?;
             drop(plaintext);
             return Err(SecureArtifactError::DecryptionRejected);
         }
 
         // Audit durability is a release gate: failure drops and zeroizes the
         // plaintext rather than exposing it to the WASM compiler.
-        audit.record(event(ArtifactReleaseAuditOutcome::DecryptionSucceeded)).await?;
+        audit
+            .record(event(ArtifactReleaseAuditOutcome::DecryptionSucceeded))
+            .await?;
         Ok(plaintext)
     })
 }
@@ -540,7 +580,9 @@ where
     L: ArtifactReleaseAudit + 'a,
 {
     Box::pin(async move {
-        manifest.validate().map_err(|_| SecureArtifactError::InvalidManifest)?;
+        manifest
+            .validate()
+            .map_err(|_| SecureArtifactError::InvalidManifest)?;
         request.validate_against(manifest)?;
         if ciphertext.len() as u64 != manifest.ciphertext_size {
             return Err(SecureArtifactError::DecryptionRejected);
@@ -575,7 +617,9 @@ where
         // Validate and construct the exact key context before making any KMS
         // request. Invalid tenant/artifact/profile identifiers must never
         // reach a provider even when an authorizer implementation is buggy.
-        let aad = context.aad().map_err(|_| SecureArtifactError::InvalidManifest)?;
+        let aad = context
+            .aad()
+            .map_err(|_| SecureArtifactError::InvalidManifest)?;
         let wrapped_bytes = BASE64_STANDARD
             .decode(&manifest.wrapped_dek_base64)
             .map_err(|_| SecureArtifactError::InvalidManifest)?;
@@ -584,22 +628,30 @@ where
             key_version: manifest.wrapping_key_version.clone(),
             ciphertext: wrapped_bytes,
         };
-        wrapped.validate().map_err(|_| SecureArtifactError::InvalidManifest)?;
+        wrapped
+            .validate()
+            .map_err(|_| SecureArtifactError::InvalidManifest)?;
 
         let key = match key_provider.unwrap_data_key(&wrapped, &context).await {
             Ok(key) => key,
             Err(ArtifactCryptoError::KeyProviderUnavailable) => {
-                audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+                audit
+                    .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                    .await?;
                 return Err(SecureArtifactError::KeyProviderUnavailable);
             }
             Err(_) => {
-                audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+                audit
+                    .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                    .await?;
                 return Err(SecureArtifactError::KeyProviderRejected);
             }
         };
         // The wrapped-key context and provider authentication have succeeded;
         // only now may the accepted-grant audit event be committed.
-        audit.record(event(ArtifactReleaseAuditOutcome::GrantAccepted)).await?;
+        audit
+            .record(event(ArtifactReleaseAuditOutcome::GrantAccepted))
+            .await?;
 
         let decrypted = decrypt_bytes(
             ciphertext,
@@ -610,19 +662,25 @@ where
         let (summary, plaintext) = match decrypted {
             Ok(result) => result,
             Err(_) => {
-                audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+                audit
+                    .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                    .await?;
                 return Err(SecureArtifactError::DecryptionRejected);
             }
         };
         if manifest.verify_crypto_summary(&summary).is_err() {
-            audit.record(event(ArtifactReleaseAuditOutcome::DecryptionRejected)).await?;
+            audit
+                .record(event(ArtifactReleaseAuditOutcome::DecryptionRejected))
+                .await?;
             drop(plaintext);
             return Err(SecureArtifactError::DecryptionRejected);
         }
 
         // The audit commit is a release gate: if evidence cannot be persisted,
         // `plaintext` drops here and wipes memory instead of escaping to Wasmtime.
-        audit.record(event(ArtifactReleaseAuditOutcome::DecryptionSucceeded)).await?;
+        audit
+            .record(event(ArtifactReleaseAuditOutcome::DecryptionSucceeded))
+            .await?;
         Ok(plaintext)
     })
 }
@@ -646,7 +704,10 @@ mod grant_validation_tests {
     }
 
     fn valid_grant(request: &ArtifactKeyReleaseRequest) -> ArtifactKeyReleaseGrant {
-        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
         ArtifactKeyReleaseGrant {
             grant_id: "grant-1".into(),
             signed_capability: SignedArtifactReleaseCapability::new(vec![0xA5; 64]).unwrap(),
@@ -670,7 +731,12 @@ mod grant_validation_tests {
     #[test]
     fn signed_capability_is_bounded_and_redacted() {
         assert!(SignedArtifactReleaseCapability::new(Vec::new()).is_err());
-        assert!(SignedArtifactReleaseCapability::new(vec![0xA5; SignedArtifactReleaseCapability::MAX_BYTES + 1]).is_err());
+        assert!(SignedArtifactReleaseCapability::new(vec![
+            0xA5;
+            SignedArtifactReleaseCapability::MAX_BYTES
+                + 1
+        ])
+        .is_err());
         let capability = SignedArtifactReleaseCapability::new(vec![0xA5; 64]).unwrap();
         let rendered = format!("{capability:?}");
         assert!(!rendered.contains("A5"));
@@ -685,35 +751,60 @@ mod grant_validation_tests {
 
         let mut invalid = valid.clone();
         invalid.single_use = false;
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid.clone();
-        invalid.expires_at_unix_seconds = invalid.issued_at_unix_seconds + MAX_GRANT_TTL_SECONDS + 1;
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        invalid.expires_at_unix_seconds =
+            invalid.issued_at_unix_seconds + MAX_GRANT_TTL_SECONDS + 1;
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid.clone();
         invalid.evidence_receipt_id.push_str("-other");
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid.clone();
         invalid.recipient_public_key_sha256 = "d".repeat(64);
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid.clone();
         invalid.envelope_sha256 = "e".repeat(64);
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid.clone();
         invalid.runtime_generation += 1;
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid.clone();
         invalid.fencing_token = 0;
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
 
         let mut invalid = valid;
         invalid.policy_epoch = 0;
-        assert_eq!(invalid.validate(&request), Err(SecureArtifactError::InvalidGrant));
+        assert_eq!(
+            invalid.validate(&request),
+            Err(SecureArtifactError::InvalidGrant)
+        );
     }
 
     #[test]
@@ -730,7 +821,10 @@ mod grant_validation_tests {
         assert!(envelope.validate().is_ok());
 
         envelope.ciphertext[0] ^= 1;
-        assert_eq!(envelope.validate(), Err(SecureArtifactError::InvalidEnvelope));
+        assert_eq!(
+            envelope.validate(),
+            Err(SecureArtifactError::InvalidEnvelope)
+        );
 
         let mut invalid_encapsulation = ArtifactHpkeEnvelope {
             recipient_key_id: "host-key-7".into(),
@@ -748,14 +842,12 @@ mod grant_validation_tests {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-use sha2::{Digest, Sha256};
-use zeroize::Zeroize;
+    use sha2::Digest;
 
     struct TestKeyProvider;
 
@@ -854,7 +946,9 @@ use zeroize::Zeroize;
         .await
         .expect("artifact encrypts");
         assert_eq!(manifest.ciphertext_size, ciphertext.len() as u64);
-        manifest.verify_crypto_summary(&summary).expect("summary binds manifest");
+        manifest
+            .verify_crypto_summary(&summary)
+            .expect("summary binds manifest");
 
         let request = ArtifactKeyReleaseRequest {
             challenge_id: "challenge-1".into(),

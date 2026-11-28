@@ -55,7 +55,10 @@ async fn test_migration_runner_revert() {
 
     // Apply then revert
     runner.apply_migration(&m).await.unwrap();
-    assert_eq!(runner.applied_versions().await.unwrap(), vec![20261114000001]);
+    assert_eq!(
+        runner.applied_versions().await.unwrap(),
+        vec![20261114000001]
+    );
 
     runner.revert_migration(&m).await.unwrap();
     assert!(runner.applied_versions().await.unwrap().is_empty());

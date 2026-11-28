@@ -30,7 +30,10 @@ pub enum ToolSideEffect {
 impl ToolSideEffect {
     /// Whether this side effect requires explicit dual-control human approval under default policy.
     pub fn requires_approval(&self) -> bool {
-        matches!(self, Self::Administrative | Self::Financial | Self::NonIdempotentMutation)
+        matches!(
+            self,
+            Self::Administrative | Self::Financial | Self::NonIdempotentMutation
+        )
     }
 }
 
@@ -42,7 +45,9 @@ pub enum ToolError {
     #[error("TOOL_SCHEMA_INVALID: Argument validation failed for tool '{tool}': {details}")]
     SchemaValidationFailed { tool: String, details: String },
 
-    #[error("TOOL_PAYLOAD_TOO_LARGE: Argument payload size of {size} bytes exceeds limit of {limit}")]
+    #[error(
+        "TOOL_PAYLOAD_TOO_LARGE: Argument payload size of {size} bytes exceeds limit of {limit}"
+    )]
     PayloadSizeExceeded { size: usize, limit: usize },
 
     #[error("TOOL_TIMEOUT: Tool '{tool}' exceeded timeout limit of {timeout_millis}ms")]
@@ -90,9 +95,8 @@ pub struct ToolExecutionResult {
     pub cached_from_idempotency: bool,
 }
 
-pub type ToolHandler = Arc<
-    dyn Fn(serde_json::Value) -> Result<serde_json::Value, ToolError> + Send + Sync + 'static,
->;
+pub type ToolHandler =
+    Arc<dyn Fn(serde_json::Value) -> Result<serde_json::Value, ToolError> + Send + Sync + 'static>;
 
 struct RegisteredSandboxTool {
     definition: ToolDefinition,
@@ -120,7 +124,8 @@ struct ToolIdempotencyKey {
 #[derive(Clone, Default)]
 pub struct ToolExecutionSandbox {
     tools: Arc<RwLock<HashMap<String, RegisteredSandboxTool>>>,
-    idempotency_cache: Arc<RwLock<HashMap<ToolIdempotencyKey, (serde_json::Value, ToolExecutionResult)>>>,
+    idempotency_cache:
+        Arc<RwLock<HashMap<ToolIdempotencyKey, (serde_json::Value, ToolExecutionResult)>>>,
     idempotency_locks: Arc<Mutex<HashMap<ToolIdempotencyKey, Weak<Mutex<()>>>>>,
 }
 
@@ -179,7 +184,11 @@ impl ToolExecutionSandbox {
         }
 
         // 3. Schema validation: input must match required fields
-        if let Some(required_fields) = definition.input_schema.get("required").and_then(|v| v.as_array()) {
+        if let Some(required_fields) = definition
+            .input_schema
+            .get("required")
+            .and_then(|v| v.as_array())
+        {
             for req in required_fields {
                 if let Some(field_name) = req.as_str() {
                     if request.arguments.get(field_name).is_none() {
@@ -195,14 +204,16 @@ impl ToolExecutionSandbox {
         // 4. Idempotency check. The key is scoped by tenant and the immutable
         // tool contract identity. A process-local per-key lock closes the race
         // where two concurrent calls both miss the cache before either stores.
-        let scoped_idempotency_key = request.idempotency_key.as_ref().map(|key| {
-            ToolIdempotencyKey {
-                tenant_id: request.tenant_id,
-                tool_name: definition.tool_name.clone(),
-                tool_version: definition.version.clone(),
-                key: key.clone(),
-            }
-        });
+        let scoped_idempotency_key =
+            request
+                .idempotency_key
+                .as_ref()
+                .map(|key| ToolIdempotencyKey {
+                    tenant_id: request.tenant_id,
+                    tool_name: definition.tool_name.clone(),
+                    tool_version: definition.version.clone(),
+                    key: key.clone(),
+                });
         let _idempotency_guard = if let Some(ref cache_key) = scoped_idempotency_key {
             let lock = self.lock_for_idempotency_key(cache_key).await;
             Some(lock.lock_owned().await)
@@ -210,9 +221,10 @@ impl ToolExecutionSandbox {
             None
         };
 
-        if let (Some(cache_key), Some(idem_key)) =
-            (scoped_idempotency_key.as_ref(), request.idempotency_key.as_ref())
-        {
+        if let (Some(cache_key), Some(idem_key)) = (
+            scoped_idempotency_key.as_ref(),
+            request.idempotency_key.as_ref(),
+        ) {
             let cache_lock = self.idempotency_cache.read().await;
             if let Some((cached_args, cached_res)) = cache_lock.get(cache_key) {
                 if cached_args != &request.arguments {

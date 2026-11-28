@@ -89,11 +89,9 @@ pub use keel_caching::CachePort;
 pub use keel_config::{FrozenConfig, PlatformConfig};
 pub use keel_context::ExecutionContext;
 pub use keel_event::{ListenerRegistry, OutboxPump, OutboxStore};
-pub use kernel::error::AppError;
-pub use kernel::identity::TenantId;
 pub use keel_foundation::{
-    AuthorizationRevision, CorrelationId, ExecutionId, ExecutionProfile,
-    ExecutionProfileKind, FeatureRevision, PrincipalId,
+    AuthorizationRevision, CorrelationId, ExecutionId, ExecutionProfile, ExecutionProfileKind,
+    FeatureRevision, PrincipalId,
 };
 pub use keel_http::{CsrfGuard, SecurityHeaders};
 pub use keel_identity::PasswordParams;
@@ -113,6 +111,8 @@ pub use keel_session::{SessionManager, SessionPolicy, SessionStore};
 pub use keel_storage::StoragePort;
 pub use keel_tenancy::TenantScope;
 pub use keel_wasm::{WasmHandler, WasmPlugin};
+pub use kernel::error::AppError;
+pub use kernel::identity::TenantId;
 
 // ------------------------------------------------ public application builder
 pub mod builder;
@@ -121,15 +121,17 @@ pub use builder::{Keel, Kelson, PreparedKeelApplication};
 /// The standard framework prelude for application code.
 pub mod prelude {
     pub use crate::builder::{Keel, Kelson, PreparedKeelApplication};
+    pub use crate::AppError;
     pub use crate::ApplicationHost;
-    pub use crate::Host;
-    pub use crate::FrozenConfig;
-    pub use crate::PlatformConfig;
     pub use crate::ExecutionContext;
+    pub use crate::FrozenConfig;
+    pub use crate::Host;
+    pub use crate::PlatformConfig;
     pub use crate::PrincipalId;
     pub use crate::TenantId;
-    pub use crate::AppError;
-    pub use kernel::domain::{AggregateRoot, DomainEvent, Entity, EventBuffer, Identifiable, ValueObject};
+    pub use kernel::domain::{
+        AggregateRoot, DomainEvent, Entity, EventBuffer, Identifiable, ValueObject,
+    };
 }
 
 // -------------------------------------------------------------- the tests
@@ -160,10 +162,8 @@ mod tests {
         );
 
         // the declared data requirements
-        let field = crate::keel_views::FieldSchema::required(
-            "title",
-            crate::keel_views::FieldKind::String,
-        );
+        let field =
+            crate::keel_views::FieldSchema::required("title", crate::keel_views::FieldKind::String);
         assert_eq!(field.path, "title");
         assert_eq!(field.kind, crate::keel_views::FieldKind::String);
         assert!(field.required);
@@ -248,7 +248,10 @@ mod tests {
             .prepare()
             .await
             .expect("valid module graph prepares");
-        let plan = prepared.host().plan().expect("application plan is attached before boot");
+        let plan = prepared
+            .host()
+            .plan()
+            .expect("application plan is attached before boot");
         assert_eq!(plan.modules.len(), 1);
         assert_eq!(plan.modules[0].name, "patients");
         assert_eq!(plan.modules[0].version, "1.2.0");
@@ -267,7 +270,9 @@ mod tests {
             Ok(_) => panic!("a missing application root must refuse preparation"),
             Err(error) => error,
         };
-        assert!(error.to_string().contains("application root does not exist"));
+        assert!(error
+            .to_string()
+            .contains("application root does not exist"));
         if let Some(parent) = root.parent() {
             std::fs::remove_dir_all(parent).ok();
         }
@@ -308,7 +313,9 @@ mod tests {
             Ok(_) => panic!("conflicting declarations must not be silently selected"),
             Err(error) => error,
         };
-        assert!(error.to_string().contains("application module graph rejected"));
+        assert!(error
+            .to_string()
+            .contains("application module graph rejected"));
 
         std::fs::remove_dir_all(root).ok();
     }
@@ -319,9 +326,7 @@ mod tests {
         use axum::routing::get;
 
         let app = Kelson::app("saas-demo")
-            .with_routes(|r| {
-                r.route("/api/v1/custom", get(|| async { "custom response" }))
-            });
+            .with_routes(|r| r.route("/api/v1/custom", get(|| async { "custom response" })));
 
         assert_eq!(app.name(), "saas-demo");
         let prepared = app.prepare().await.expect("application prepares");

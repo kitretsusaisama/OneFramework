@@ -34,8 +34,16 @@ fn test_knowledge_graph_bounded_traversal_and_tenant_pruning() {
     graph.add_entity(e3);
 
     // Alpha Org -> Alpha Dept -> Beta Secret Lab (malicious edge attempt)
-    graph.add_edge(KnowledgeEdge::new(e1_id.clone(), "HAS_DEPARTMENT", e2_id.clone()));
-    graph.add_edge(KnowledgeEdge::new(e2_id.clone(), "AFFILIATED_WITH", e3_id.clone()));
+    graph.add_edge(KnowledgeEdge::new(
+        e1_id.clone(),
+        "HAS_DEPARTMENT",
+        e2_id.clone(),
+    ));
+    graph.add_edge(KnowledgeEdge::new(
+        e2_id.clone(),
+        "AFFILIATED_WITH",
+        e3_id.clone(),
+    ));
 
     // When caller is tenant_alpha, traversal must return e1 and e2, but PRUNE e3
     let results = graph.traverse(&e1_id, 3, Some(&tenant_alpha));

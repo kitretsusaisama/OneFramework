@@ -105,7 +105,9 @@ impl EnterpriseKnowledgeGraph {
         id: &SemanticEntityId,
         tenant_id: Option<&TenantId>,
     ) -> Option<&KnowledgeEntity> {
-        self.entities.get(id).filter(|e| self.is_accessible(e, tenant_id))
+        self.entities
+            .get(id)
+            .filter(|e| self.is_accessible(e, tenant_id))
     }
 
     /// Perform a bounded depth-first graph traversal, pruning unauthorized nodes.
@@ -119,7 +121,14 @@ impl EnterpriseKnowledgeGraph {
         let mut visited = HashSet::new();
         let mut results = Vec::new();
 
-        self.traverse_internal(start_id, 0, max_depth, tenant_id, &mut visited, &mut results);
+        self.traverse_internal(
+            start_id,
+            0,
+            max_depth,
+            tenant_id,
+            &mut visited,
+            &mut results,
+        );
         results
     }
 

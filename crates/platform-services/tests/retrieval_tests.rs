@@ -61,7 +61,10 @@ async fn test_pre_model_tenant_isolation_and_authorization_filtering() {
         max_results: 5,
     };
     let results_tenant_b = engine.retrieve(&query_tenant_b).await;
-    assert!(results_tenant_b.is_empty(), "Cross-tenant documents must never be returned");
+    assert!(
+        results_tenant_b.is_empty(),
+        "Cross-tenant documents must never be returned"
+    );
 
     // Query from Tenant A caller lacking required role: excluded
     let query_wrong_role = RetrievalQuery {

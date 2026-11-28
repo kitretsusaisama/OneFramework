@@ -6,12 +6,12 @@
 //! 3. Monotonic revision CAS: Incoming actions must match the session's exact current revision.
 //!    Stale actions (from concurrent browser tabs or delayed networks) are rejected immediately.
 
-use std::collections::{BTreeSet, HashMap};
-use std::sync::Arc;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use crate::engine::ViewError;
 use crate::live_wire::{state_diff, DiffEntry};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::{BTreeSet, HashMap};
+use std::sync::Arc;
 
 pub const ACTION_UNREGISTERED: &str = "ACTION-UNREGISTERED";
 pub const ACTION_UNAUTHORIZED: &str = "ACTION-UNAUTHORIZED";
@@ -38,9 +38,8 @@ pub struct MvvcActionResult {
     pub response: Value,
 }
 
-pub type ActionHandlerFn = Arc<
-    dyn Fn(&mut Value, &Value) -> Result<Value, ViewError> + Send + Sync + 'static,
->;
+pub type ActionHandlerFn =
+    Arc<dyn Fn(&mut Value, &Value) -> Result<Value, ViewError> + Send + Sync + 'static>;
 
 /// Registration entry for a typed action.
 #[derive(Clone)]

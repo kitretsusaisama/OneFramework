@@ -12,7 +12,10 @@
 use std::sync::{Arc, Mutex};
 
 use keel_consents::ConsentLedger;
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext, ContextIssuer, ContextVerifier, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard};
+use keel_context::{
+    ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
+    ExecutionContext, InMemoryContextReplayGuard, PrincipalContext, ScopeSnapshot, TenantContext,
+};
 use keel_execution::{
     AuditOutcome, AuditRecord, AuthorizationPort, AuthzDecision, AuthzRequest, BoxFuture, Engine,
     ExecutionPlan, ExecutionUnit, IdempotencyKey, InMemoryBackend, InMemoryIdempotency,
@@ -134,13 +137,17 @@ fn ctx(
 fn engine() -> (Engine, Arc<InMemoryBackend>, Arc<ContextIssuer>) {
     let backend = Arc::new(InMemoryBackend::new());
     let mut pkcs8 = vec![
-        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
-        0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+        0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04,
+        0x20,
     ];
     pkcs8.extend_from_slice(&[0x71; 32]);
     let issuer = Arc::new(
         ContextIssuer::from_pkcs8_der(
-            "consent-test-issuer", "consent-test-key", "keel-engine", 30_000, &pkcs8,
+            "consent-test-issuer",
+            "consent-test-key",
+            "keel-engine",
+            30_000,
+            &pkcs8,
         )
         .expect("test issuer"),
     );
@@ -178,7 +185,9 @@ async fn execute_attested(
     idempotency_key: Option<IdempotencyKey>,
 ) -> Result<keel_execution::OperationOutcome, AppError> {
     let signed = issuer.sign_context(&context)?;
-    engine.execute_attested(signed, handler, input, idempotency_key).await
+    engine
+        .execute_attested(signed, handler, input, idempotency_key)
+        .await
 }
 
 /// The producer op: pre-check the consent gate synchronously (so a refusal
@@ -234,9 +243,9 @@ impl OperationHandler for SendBooked {
                 });
                 let code = err.code.clone();
                 let reason = err.public_message.clone();
-                Box::pin(async move {
-                    Ok(json!({ "refused": true, "code": code, "reason": reason }))
-                })
+                Box::pin(
+                    async move { Ok(json!({ "refused": true, "code": code, "reason": reason })) },
+                )
             }
             Err(err) => Box::pin(async move { Err(err) }),
             Ok(()) => {
@@ -364,12 +373,15 @@ async fn mnc_022_a_dispatch_without_a_grant_is_refused_named_and_audited() {
     let tenant = TenantId::new();
 
     let outcome = execute_attested(
-        &eng, &issuer,
+        &eng,
+        &issuer,
         ctx(ExecutionProfileKind::Replay, principal, tenant),
-        &SendBooked::new(hub), json!({}), key("refuse"),
+        &SendBooked::new(hub),
+        json!({}),
+        key("refuse"),
     )
-        .await
-        .expect("the refusal is recorded, not thrown");
+    .await
+    .expect("the refusal is recorded, not thrown");
 
     assert_eq!(outcome.result["refused"], json!(true));
     assert_eq!(outcome.result["code"], json!(codes::CONSENT_REFUSED));
@@ -378,10 +390,7 @@ async fn mnc_022_a_dispatch_without_a_grant_is_refused_named_and_audited() {
         reason.contains(SUBJECT),
         "the reason names the missing consent subject: {reason}"
     );
-    assert!(
-        reason.contains("email"),
-        "and the kind: {reason}"
-    );
+    assert!(reason.contains("email"), "and the kind: {reason}");
     assert!(
         !reason.contains(RECIPIENT),
         "the address never enters the refusal: {reason}"
@@ -415,12 +424,15 @@ async fn mnc_022_a_grant_is_an_audited_command_and_delivers_afterwards() {
     let tenant = TenantId::new();
 
     let granted = execute_attested(
-        &eng, &issuer,
+        &eng,
+        &issuer,
         ctx(ExecutionProfileKind::Command, principal, tenant),
-        &ConsentCommand::grant(ledger.clone()), json!({}), key("grant"),
+        &ConsentCommand::grant(ledger.clone()),
+        json!({}),
+        key("grant"),
     )
-        .await
-        .expect("grant commits");
+    .await
+    .expect("grant commits");
     assert_eq!(granted.result["changed"], json!(true));
     assert_eq!(granted.receipt.deltas_written, 1);
     assert_eq!(granted.receipt.audit_written, 1);
@@ -455,19 +467,19 @@ async fn mnc_022_a_grant_is_an_audited_command_and_delivers_afterwards() {
 
     // With the grant live, the dispatch goes out.
     let delivered = execute_attested(
-        &eng, &issuer,
+        &eng,
+        &issuer,
         ctx(ExecutionProfileKind::Replay, principal, tenant),
-        &SendBooked::new(hub), json!({}), key("deliver"),
+        &SendBooked::new(hub),
+        json!({}),
+        key("deliver"),
     )
-        .await
-        .expect("dispatch runs");
+    .await
+    .expect("dispatch runs");
     assert_eq!(delivered.result["refused"], json!(false));
     assert_eq!(delivered.result["delivered"], json!(true));
     assert_eq!(mail.count(), 1, "the granted mail is delivered");
-    assert_eq!(
-        mail.sent.lock().unwrap()[0].to,
-        vec![RECIPIENT.to_string()]
-    );
+    assert_eq!(mail.sent.lock().unwrap()[0].to, vec![RECIPIENT.to_string()]);
     assert_eq!(
         backend.audits().len(),
         1,
@@ -490,12 +502,15 @@ async fn mnc_022_a_revocation_is_an_audited_command_and_refuses_again() {
         .expect("grant applies");
 
     let revoked = execute_attested(
-        &eng, &issuer,
+        &eng,
+        &issuer,
         ctx(ExecutionProfileKind::Command, principal, tenant),
-        &ConsentCommand::revoke(ledger.clone()), json!({}), key("revoke"),
+        &ConsentCommand::revoke(ledger.clone()),
+        json!({}),
+        key("revoke"),
     )
-        .await
-        .expect("revoke commits");
+    .await
+    .expect("revoke commits");
     assert_eq!(revoked.result["changed"], json!(true));
     assert!(revoked.result["revoked_at"].is_string());
     assert_eq!(revoked.receipt.deltas_written, 1);
@@ -513,12 +528,15 @@ async fn mnc_022_a_revocation_is_an_audited_command_and_refuses_again() {
     assert_eq!(err.code, codes::NOT_FOUND);
 
     let refused = execute_attested(
-        &eng, &issuer,
+        &eng,
+        &issuer,
         ctx(ExecutionProfileKind::Replay, principal, tenant),
-        &SendBooked::new(hub), json!({}), key("after-revoke"),
+        &SendBooked::new(hub),
+        json!({}),
+        key("after-revoke"),
     )
-        .await
-        .expect("refusal recorded");
+    .await
+    .expect("refusal recorded");
     assert_eq!(refused.result["refused"], json!(true));
     assert_eq!(refused.result["code"], json!(codes::CONSENT_REFUSED));
     assert_eq!(mail.count(), 0, "revoked means not delivered");
@@ -561,12 +579,15 @@ async fn mnc_022_another_tenants_grant_never_satisfies_this_one() {
 
     // The dispatch under B is refused and audited as B's refusal.
     let refused = execute_attested(
-        &eng, &issuer,
+        &eng,
+        &issuer,
         ctx(ExecutionProfileKind::Replay, principal, tenant_b),
-        &SendBooked::new(hub), json!({}), key("tenant-b"),
+        &SendBooked::new(hub),
+        json!({}),
+        key("tenant-b"),
     )
-        .await
-        .expect("refusal recorded");
+    .await
+    .expect("refusal recorded");
     assert_eq!(refused.result["refused"], json!(true));
     assert_eq!(mail.count(), 0, "A's grant never sends B's mail");
     let audits = backend.audits();

@@ -51,14 +51,18 @@ impl AssetManifest {
         }
         let mut references = 0usize;
         for (key, entry) in &entries {
-            validate_asset_path(key).map_err(|reason| format!("invalid asset manifest key: {reason}"))?;
-            validate_asset_path(&entry.file).map_err(|reason| format!("invalid asset file for {key:?}: {reason}"))?;
+            validate_asset_path(key)
+                .map_err(|reason| format!("invalid asset manifest key: {reason}"))?;
+            validate_asset_path(&entry.file)
+                .map_err(|reason| format!("invalid asset file for {key:?}: {reason}"))?;
             for css in &entry.css {
                 references = references.saturating_add(1);
-                validate_asset_path(css).map_err(|reason| format!("invalid CSS asset for {key:?}: {reason}"))?;
+                validate_asset_path(css)
+                    .map_err(|reason| format!("invalid CSS asset for {key:?}: {reason}"))?;
             }
             if let Some(src) = &entry.src {
-                validate_asset_path(src).map_err(|reason| format!("invalid asset source for {key:?}: {reason}"))?;
+                validate_asset_path(src)
+                    .map_err(|reason| format!("invalid asset source for {key:?}: {reason}"))?;
             }
         }
         if references > MAX_REFERENCES {
@@ -143,8 +147,12 @@ fn validate_asset_path(path: &str) -> Result<(), &'static str> {
     if path.is_empty() || path.len() > 2048 {
         return Err("path is empty or exceeds 2048 bytes");
     }
-    if path.starts_with('/') || path.ends_with('/')
-        || path.contains('\\') || path.contains('?') || path.contains('#') || path.contains('%')
+    if path.starts_with('/')
+        || path.ends_with('/')
+        || path.contains('\\')
+        || path.contains('?')
+        || path.contains('#')
+        || path.contains('%')
         || path.chars().any(char::is_control)
     {
         return Err("path is absolute, has an empty boundary, or contains a forbidden delimiter");

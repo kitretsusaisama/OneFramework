@@ -37,7 +37,10 @@ fn test_extension_registry_publication_and_immutability() {
 
     let err = registry.publish_package(tampered_pkg);
     assert!(err.is_err());
-    assert!(err.unwrap_err().to_string().contains("Package immutability violation"));
+    assert!(err
+        .unwrap_err()
+        .to_string()
+        .contains("Package immutability violation"));
 
     // 3. Revoked publisher rejection
     registry.revoke_publisher("pub_compromised", "Key compromised in incident INC-88");
@@ -51,5 +54,8 @@ fn test_extension_registry_publication_and_immutability() {
     let compromised_pkg = ExtensionPackage::new(compromised_manifest, "sig_hex", "key_01");
     let err_revoked = registry.publish_package(compromised_pkg);
     assert!(err_revoked.is_err());
-    assert!(err_revoked.unwrap_err().to_string().contains("Publisher is revoked"));
+    assert!(err_revoked
+        .unwrap_err()
+        .to_string()
+        .contains("Publisher is revoked"));
 }

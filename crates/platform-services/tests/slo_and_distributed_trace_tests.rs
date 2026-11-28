@@ -24,8 +24,14 @@ fn test_p76_w3c_trace_context_propagation_and_child_span_correlation() {
 
     // Spawn child span
     let (child, parent_span) = parsed.create_child_span();
-    assert_eq!(child.trace_id, root.trace_id, "Child span must inherit root trace_id");
-    assert_ne!(child.span_id, root.span_id, "Child span must have unique span_id");
+    assert_eq!(
+        child.trace_id, root.trace_id,
+        "Child span must inherit root trace_id"
+    );
+    assert_ne!(
+        child.span_id, root.span_id,
+        "Child span must have unique span_id"
+    );
     assert_eq!(parent_span, root.span_id);
 }
 
@@ -113,7 +119,8 @@ fn test_p76_slo_latency_violation_consumes_error_budget() {
 
 #[test]
 fn test_p76_sensitive_telemetry_redaction() {
-    let raw_payload = r#"{"user":"alice","password":"super_secret_password_123","token":"Bearer eyJhbGciOi..."}"#;
+    let raw_payload =
+        r#"{"user":"alice","password":"super_secret_password_123","token":"Bearer eyJhbGciOi..."}"#;
     let redacted = redact_sensitive_data(raw_payload);
 
     assert!(!redacted.contains("super_secret_password_123"));

@@ -179,4 +179,3 @@ fn test_circular_dependency_graph_validation() {
         _ => panic!("expected CircularDependency error"),
     }
 }
-

@@ -117,10 +117,7 @@ impl DeploymentPlan {
         artifact: &ContentDigest,
         strategy: &DeploymentStrategy,
     ) -> ContentDigest {
-        let serialized = format!(
-            "{}:{}:{}:{}:{}:{:?}",
-            id, app, env, gen, artifact, strategy
-        );
+        let serialized = format!("{}:{}:{}:{}:{}:{:?}", id, app, env, gen, artifact, strategy);
         ContentDigest::of_bytes(serialized.as_bytes())
     }
 }

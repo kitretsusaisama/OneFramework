@@ -20,9 +20,7 @@
 use std::sync::Arc;
 
 use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_models::{
-    FieldDef, FieldFilter, FieldType, ModelDef, ModelRuntime, ModelStore, Record,
-};
+use keel_models::{FieldDef, FieldFilter, FieldType, ModelDef, ModelRuntime, ModelStore, Record};
 use keel_notifications::{ConsentKind, ConsentPort, ConsentRequest};
 use serde_json::json;
 use time::OffsetDateTime;
@@ -223,9 +221,7 @@ impl ConsentLedger {
             input.insert("kind".into(), json!(kind.as_str()));
             input.insert("granted_at".into(), json!(now_rfc3339()));
             input.insert("revoked_at".into(), serde_json::Value::Null);
-            let stored = self
-                .runtime
-                .insert(&*self.backend, &input, Some(tenant))?;
+            let stored = self.runtime.insert(&*self.backend, &input, Some(tenant))?;
             let after = self.typed(&stored)?;
             return Ok(ConsentChange {
                 before: None,

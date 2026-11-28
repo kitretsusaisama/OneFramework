@@ -12,10 +12,9 @@ use uuid::Uuid;
 
 use super::contracts::{
     ApprovalDecision, ApprovalDecisionCommit, ApprovalDecisionCommitResult, ApprovalDecisionRecord,
-    ApprovalGateExpiryRecord, ApprovalGateSnapshot, ApprovalOperationsStore,
-    PolicyVersion, PrincipalId, WorkflowEventType, WorkflowInstanceId, WorkflowPortError,
+    ApprovalGateExpiryRecord, ApprovalGateSnapshot, ApprovalOperationsStore, PolicyVersion,
+    PrincipalId, WakeupReason, WorkflowEventType, WorkflowInstanceId, WorkflowPortError,
     WorkflowPortFuture, WorkflowRepository, WorkflowScope, WorkflowState, WorkflowWakeup,
-    WakeupReason,
 };
 
 /// Implement this only for an identity produced by the host's verified authentication layer.
@@ -95,7 +94,12 @@ impl WorkflowApprovalService {
         approvals: Arc<dyn ApprovalOperationsStore>,
         authorizer: Arc<dyn WorkflowApprovalAuthorizer>,
     ) -> Self {
-        Self { repository, approvals, authorizer, max_optimistic_retries: 4 }
+        Self {
+            repository,
+            approvals,
+            authorizer,
+            max_optimistic_retries: 4,
+        }
     }
 
     pub async fn decide(
@@ -106,49 +110,82 @@ impl WorkflowApprovalService {
     ) -> Result<ApprovalDecisionCommitResult, WorkflowApprovalError> {
         let scope = actor.workflow_scope().clone();
         let principal_id = actor.principal_id();
-        scope.validate().map_err(|_| WorkflowApprovalError::ScopeMismatch)?;
-        if principal_id.0.is_nil() { return Err(WorkflowApprovalError::Unauthorized); }
+        scope
+            .validate()
+            .map_err(|_| WorkflowApprovalError::ScopeMismatch)?;
+        if principal_id.0.is_nil() {
+            return Err(WorkflowApprovalError::Unauthorized);
+        }
         if instance_id.0.is_nil() || request.idempotency_id.is_nil() {
-            return Err(WorkflowApprovalError::Port(WorkflowPortError::IllegalTransition));
+            return Err(WorkflowApprovalError::Port(
+                WorkflowPortError::IllegalTransition,
+            ));
         }
 
         // Resolve idempotent retries before checking whether the gate remains open. A retry of
         // an already committed vote must return that durable decision, not create a new vote.
-        if let Some(prior) = self.approvals.get_decision(
-            &scope, instance_id, &request.gate_id, request.idempotency_id,
-        ).await? {
-            return self.return_prior(prior, &scope, instance_id, &request, &principal_id).await;
+        if let Some(prior) = self
+            .approvals
+            .get_decision(
+                &scope,
+                instance_id,
+                &request.gate_id,
+                request.idempotency_id,
+            )
+            .await?
+        {
+            return self
+                .return_prior(prior, &scope, instance_id, &request, &principal_id)
+                .await;
         }
 
         for _attempt in 0..self.max_optimistic_retries {
-            let gate = self.approvals.get_gate(&scope, instance_id, &request.gate_id).await?;
-            gate.validate().map_err(|error| WorkflowApprovalError::Port(
-                WorkflowPortError::Adapter(error.to_string()),
-            ))?;
-            if gate.scope != scope || gate.instance_id != instance_id || gate.gate_id != request.gate_id {
+            let gate = self
+                .approvals
+                .get_gate(&scope, instance_id, &request.gate_id)
+                .await?;
+            gate.validate().map_err(|error| {
+                WorkflowApprovalError::Port(WorkflowPortError::Adapter(error.to_string()))
+            })?;
+            if gate.scope != scope
+                || gate.instance_id != instance_id
+                || gate.gate_id != request.gate_id
+            {
                 return Err(WorkflowApprovalError::ScopeMismatch);
             }
-            if gate.resolved { return Err(WorkflowApprovalError::GateResolved); }
+            if gate.resolved {
+                return Err(WorkflowApprovalError::GateResolved);
+            }
             if gate.expires_at_epoch_ms <= gate.observed_at_epoch_ms {
                 return Err(WorkflowApprovalError::GateExpired);
             }
 
-            let grant = self.authorizer.authorize(ApprovalAuthorizationRequest {
-                scope: scope.clone(),
-                instance_id,
-                gate_id: request.gate_id.clone(),
-                principal_id: principal_id.clone(),
-                persisted_policy_version: gate.policy_version.clone(),
-                approved: request.approved,
-            }).await?;
-            if !grant.allowed { return Err(WorkflowApprovalError::Unauthorized); }
+            let grant = self
+                .authorizer
+                .authorize(ApprovalAuthorizationRequest {
+                    scope: scope.clone(),
+                    instance_id,
+                    gate_id: request.gate_id.clone(),
+                    principal_id: principal_id.clone(),
+                    persisted_policy_version: gate.policy_version.clone(),
+                    approved: request.approved,
+                })
+                .await?;
+            if !grant.allowed {
+                return Err(WorkflowApprovalError::Unauthorized);
+            }
             if grant.policy_version != gate.policy_version {
                 return Err(WorkflowApprovalError::PolicyVersionMismatch);
             }
 
-            let instance = self.repository.get(&scope, instance_id).await?
+            let instance = self
+                .repository
+                .get(&scope, instance_id)
+                .await?
                 .ok_or(WorkflowApprovalError::Port(WorkflowPortError::NotFound))?;
-            if instance.scope != scope { return Err(WorkflowApprovalError::ScopeMismatch); }
+            if instance.scope != scope {
+                return Err(WorkflowApprovalError::ScopeMismatch);
+            }
             if instance.state != WorkflowState::WaitingForApproval {
                 return Err(WorkflowApprovalError::WorkflowNotWaiting);
             }
@@ -165,26 +202,34 @@ impl WorkflowApprovalService {
                     })?,
                     not_before_delay_ms: 0,
                 })
-            } else { None };
+            } else {
+                None
+            };
             let decision = ApprovalDecision {
-            scope: scope.clone(),
-            instance_id,
-            gate_id: request.gate_id.clone(),
-            idempotency_id: request.idempotency_id,
-            principal: principal_id.clone(),
-            policy_version: grant.policy_version.clone(),
-            approved: request.approved,
-            evidence_reference: request.evidence_reference.clone(),
-             };
+                scope: scope.clone(),
+                instance_id,
+                gate_id: request.gate_id.clone(),
+                idempotency_id: request.idempotency_id,
+                principal: principal_id.clone(),
+                policy_version: grant.policy_version.clone(),
+                approved: request.approved,
+                evidence_reference: request.evidence_reference.clone(),
+            };
             let command = ApprovalDecisionCommit {
                 decision,
                 expected_instance_version: instance.version,
                 next_state,
-                next_step: if next_state == WorkflowState::Resuming { instance.current_step.clone() } else { None },
+                next_step: if next_state == WorkflowState::Resuming {
+                    instance.current_step.clone()
+                } else {
+                    None
+                },
                 event_id,
-                event_type: WorkflowEventType::parse("workflow.approval.decided").map_err(|error| {
-                    WorkflowApprovalError::Port(WorkflowPortError::Adapter(error.to_string()))
-                })?,
+                event_type: WorkflowEventType::parse("workflow.approval.decided").map_err(
+                    |error| {
+                        WorkflowApprovalError::Port(WorkflowPortError::Adapter(error.to_string()))
+                    },
+                )?,
                 event_payload: serde_json::json!({
                     "schema": "kelson.workflow.approval-decision.v1",
                     "gate_id": request.gate_id.as_str(),
@@ -195,17 +240,26 @@ impl WorkflowApprovalService {
                 }),
                 wakeup,
             };
-            command.validate().map_err(|error| WorkflowApprovalError::Port(
-                WorkflowPortError::Adapter(error.to_string()),
-            ))?;
+            command.validate().map_err(|error| {
+                WorkflowApprovalError::Port(WorkflowPortError::Adapter(error.to_string()))
+            })?;
 
             match self.approvals.decide(command).await {
                 Ok(result) => return Ok(result),
                 Err(WorkflowPortError::VersionConflict) => {
-                    if let Some(prior) = self.approvals.get_decision(
-                        &scope, instance_id, &request.gate_id, request.idempotency_id,
-                    ).await? {
-                        return self.return_prior(prior, &scope, instance_id, &request, &principal_id).await;
+                    if let Some(prior) = self
+                        .approvals
+                        .get_decision(
+                            &scope,
+                            instance_id,
+                            &request.gate_id,
+                            request.idempotency_id,
+                        )
+                        .await?
+                    {
+                        return self
+                            .return_prior(prior, &scope, instance_id, &request, &principal_id)
+                            .await;
                     }
                     // The approval count or instance version changed between the snapshot and
                     // commit. Re-read both; the SQL adapter remains the serialization authority.
@@ -214,18 +268,25 @@ impl WorkflowApprovalService {
                     // A gate can expire or be resolved after the optimistic snapshot but before
                     // the adapter obtains its instance/gate locks. Translate that race into a
                     // stable domain error; preserve unrelated illegal-transition failures.
-                    let latest = self.approvals.get_gate(&scope, instance_id, &request.gate_id).await?;
-                    latest.validate().map_err(|error| WorkflowApprovalError::Port(
-                        WorkflowPortError::Adapter(error.to_string()),
-                    ))?;
-                    if latest.resolved { return Err(WorkflowApprovalError::GateResolved); }
+                    let latest = self
+                        .approvals
+                        .get_gate(&scope, instance_id, &request.gate_id)
+                        .await?;
+                    latest.validate().map_err(|error| {
+                        WorkflowApprovalError::Port(WorkflowPortError::Adapter(error.to_string()))
+                    })?;
+                    if latest.resolved {
+                        return Err(WorkflowApprovalError::GateResolved);
+                    }
                     if latest.expires_at_epoch_ms <= latest.observed_at_epoch_ms {
                         return Err(WorkflowApprovalError::GateExpired);
                     }
                     if grant.policy_version != latest.policy_version {
                         return Err(WorkflowApprovalError::PolicyVersionMismatch);
                     }
-                    return Err(WorkflowApprovalError::Port(WorkflowPortError::IllegalTransition));
+                    return Err(WorkflowApprovalError::Port(
+                        WorkflowPortError::IllegalTransition,
+                    ));
                 }
                 Err(error) => return Err(WorkflowApprovalError::Port(error)),
             }
@@ -250,18 +311,26 @@ impl WorkflowApprovalService {
             || decision.approved != request.approved
             || decision.evidence_reference != request.evidence_reference
         {
-            return Err(WorkflowApprovalError::Port(WorkflowPortError::IdempotencyConflict));
+            return Err(WorkflowApprovalError::Port(
+                WorkflowPortError::IdempotencyConflict,
+            ));
         }
 
         // An idempotent retry is still an authenticated read. Do not return the prior approval
         // record or workflow input/output to a principal whose access has since been revoked.
         // The gate policy is immutable, so re-authorize against that exact pinned version even
         // when the gate is already resolved or expired.
-        let gate = self.approvals.get_gate(scope, instance_id, &request.gate_id).await?;
-        gate.validate().map_err(|error| WorkflowApprovalError::Port(
-            WorkflowPortError::Adapter(error.to_string()),
-        ))?;
-        if gate.scope != *scope || gate.instance_id != instance_id || gate.gate_id != request.gate_id {
+        let gate = self
+            .approvals
+            .get_gate(scope, instance_id, &request.gate_id)
+            .await?;
+        gate.validate().map_err(|error| {
+            WorkflowApprovalError::Port(WorkflowPortError::Adapter(error.to_string()))
+        })?;
+        if gate.scope != *scope
+            || gate.instance_id != instance_id
+            || gate.gate_id != request.gate_id
+        {
             return Err(WorkflowApprovalError::ScopeMismatch);
         }
         if decision.policy_version != gate.policy_version {
@@ -272,23 +341,36 @@ impl WorkflowApprovalService {
                 "persisted approval decision expiry does not match its immutable gate".into(),
             )));
         }
-        let grant = self.authorizer.authorize(ApprovalAuthorizationRequest {
-            scope: scope.clone(),
-            instance_id,
-            gate_id: request.gate_id.clone(),
-            principal_id: principal_id.clone(),
-            persisted_policy_version: gate.policy_version.clone(),
-            approved: request.approved,
-        }).await?;
-        if !grant.allowed { return Err(WorkflowApprovalError::Unauthorized); }
+        let grant = self
+            .authorizer
+            .authorize(ApprovalAuthorizationRequest {
+                scope: scope.clone(),
+                instance_id,
+                gate_id: request.gate_id.clone(),
+                principal_id: principal_id.clone(),
+                persisted_policy_version: gate.policy_version.clone(),
+                approved: request.approved,
+            })
+            .await?;
+        if !grant.allowed {
+            return Err(WorkflowApprovalError::Unauthorized);
+        }
         if grant.policy_version != gate.policy_version {
             return Err(WorkflowApprovalError::PolicyVersionMismatch);
         }
 
-        let instance = self.repository.get(scope, instance_id).await?
+        let instance = self
+            .repository
+            .get(scope, instance_id)
+            .await?
             .ok_or(WorkflowApprovalError::Port(WorkflowPortError::NotFound))?;
-        if instance.scope != *scope { return Err(WorkflowApprovalError::ScopeMismatch); }
-        Ok(ApprovalDecisionCommitResult { decision: prior, instance })
+        if instance.scope != *scope {
+            return Err(WorkflowApprovalError::ScopeMismatch);
+        }
+        Ok(ApprovalDecisionCommitResult {
+            decision: prior,
+            instance,
+        })
     }
 }
 
@@ -319,7 +401,10 @@ impl WorkflowApprovalExpirySweeper {
         max_batch_size: usize,
     ) -> Result<Self, WorkflowPortError> {
         super::contracts::validate_page_size(max_batch_size)?;
-        Ok(Self { approvals, max_batch_size })
+        Ok(Self {
+            approvals,
+            max_batch_size,
+        })
     }
 
     pub async fn sweep(
@@ -330,7 +415,9 @@ impl WorkflowApprovalExpirySweeper {
         super::contracts::validate_page_size(requested_limit)?;
         let limit = requested_limit.min(self.max_batch_size);
         let expired = self.approvals.expire_due(scope, limit).await?;
-        Ok(ApprovalExpirySweepReport { examined_and_expired: expired })
+        Ok(ApprovalExpirySweepReport {
+            examined_and_expired: expired,
+        })
     }
 }
 
@@ -338,7 +425,11 @@ impl WorkflowApprovalExpirySweeper {
 mod tests {
     use super::*;
 
-    fn gate(approved_count: u8, required_approvals: u8, dual_control: bool) -> ApprovalGateSnapshot {
+    fn gate(
+        approved_count: u8,
+        required_approvals: u8,
+        dual_control: bool,
+    ) -> ApprovalGateSnapshot {
         ApprovalGateSnapshot {
             scope: WorkflowScope::Platform,
             instance_id: WorkflowInstanceId(Uuid::from_u128(7)),
@@ -356,9 +447,18 @@ mod tests {
 
     #[test]
     fn approval_quorum_resumes_only_after_required_votes() {
-        assert_eq!(approval_target_state(&gate(0, 2, true), true), WorkflowState::WaitingForApproval);
-        assert_eq!(approval_target_state(&gate(1, 2, true), true), WorkflowState::Resuming);
-        assert_eq!(approval_target_state(&gate(0, 2, true), false), WorkflowState::Failed);
+        assert_eq!(
+            approval_target_state(&gate(0, 2, true), true),
+            WorkflowState::WaitingForApproval
+        );
+        assert_eq!(
+            approval_target_state(&gate(1, 2, true), true),
+            WorkflowState::Resuming
+        );
+        assert_eq!(
+            approval_target_state(&gate(0, 2, true), false),
+            WorkflowState::Failed
+        );
     }
 
     #[test]

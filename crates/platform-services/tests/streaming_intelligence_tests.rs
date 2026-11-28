@@ -10,7 +10,10 @@ fn test_incremental_materialization_and_deduplication() {
     let dataset = DatasetId::new("cdc.users").unwrap();
 
     let mut payload = BTreeMap::new();
-    payload.insert("username".to_string(), DataValue::String("alice".to_string()));
+    payload.insert(
+        "username".to_string(),
+        DataValue::String("alice".to_string()),
+    );
 
     let e1 = CdcEvent {
         sequence_id: 1,
@@ -27,7 +30,10 @@ fn test_incremental_materialization_and_deduplication() {
 
     // Replay of obsolete/duplicate sequence 1 must be skipped idempotently
     let mut duplicate = payload.clone();
-    duplicate.insert("username".to_string(), DataValue::String("stale_alice".to_string()));
+    duplicate.insert(
+        "username".to_string(),
+        DataValue::String("stale_alice".to_string()),
+    );
     let e1_dup = CdcEvent {
         sequence_id: 1,
         dataset_id: dataset.clone(),
@@ -44,7 +50,10 @@ fn test_incremental_materialization_and_deduplication() {
 
     // Sequence 2: Update username
     let mut updated = payload.clone();
-    updated.insert("username".to_string(), DataValue::String("alice_v2".to_string()));
+    updated.insert(
+        "username".to_string(),
+        DataValue::String("alice_v2".to_string()),
+    );
     let e2 = CdcEvent {
         sequence_id: 2,
         dataset_id: dataset.clone(),

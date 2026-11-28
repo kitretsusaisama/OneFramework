@@ -24,9 +24,9 @@ pub use agent::{
     AgentCheckpoint, AgentExecution, AgentExecutionError, AgentExecutionState, CheckpointError,
 };
 pub use component::{ComponentInstance, ComponentKind, ComponentLoader, ComponentRegistry};
-pub use engine::{Dispatcher, RuntimeInvocationContext, Executor};
 #[allow(deprecated)]
 pub use engine::ExecutionContext;
+pub use engine::{Dispatcher, Executor, RuntimeInvocationContext};
 pub use generation::{
     ActivationSet, ActiveGeneration, AuthoritativeCommitPoint, DurableGenerationCoordinator,
     EpochRegistry, Generation, GenerationError, GenerationLease, GenerationRegistry,
@@ -38,12 +38,13 @@ pub use query::{
     QueryValidator,
 };
 pub use request::{
-    NormalizerConfig, RateLimitConfig, RateLimitReceipt, RateLimiter, RequestContext, RequestNormalizer,
-    RequestPipeline, RequestScope,
+    NormalizerConfig, RateLimitConfig, RateLimitReceipt, RateLimiter, RequestContext,
+    RequestNormalizer, RequestPipeline, RequestScope,
 };
 pub use routing::{Param, RadixRouter, RouteGroup, RouteMatch, RouteSnapshot};
 pub use serving::{
-    ResponseBody, ServingActivation, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
+    ResponseBody, ServingActivation, ServingPlane, ServingRequest, ServingResponse,
+    VerifiedPrincipal,
 };
 pub use wasm::{
     ExtensionGovernanceEngine, ExtensionGovernanceError, ExtensionManifest, HostApi,

@@ -10,7 +10,10 @@ fn test_lakehouse_partition_pruning_and_columnar_scan() {
 
     let manifest = PartitionManifest {
         dataset_id: DatasetId::new("analytics.sales").unwrap(),
-        partitions: vec!["year=2026/month=10".to_string(), "year=2026/month=11".to_string()],
+        partitions: vec![
+            "year=2026/month=10".to_string(),
+            "year=2026/month=11".to_string(),
+        ],
         snapshot_id: 1042,
         file_format: "parquet".to_string(),
     };

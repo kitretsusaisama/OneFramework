@@ -52,10 +52,7 @@ pub fn selection_hint(headers: &HashMap<String, String>) -> Option<TenantId> {
 /// this function cannot check that and does not claim to. A caller with no membership
 /// store wired has no tenant authority to pass here, and should not be resolving a
 /// tenant at all.
-pub fn confirm(
-    hint: Option<TenantId>,
-    verified: Option<TenantId>,
-) -> Result<TenantId, AppError> {
+pub fn confirm(hint: Option<TenantId>, verified: Option<TenantId>) -> Result<TenantId, AppError> {
     let verified = verified.ok_or_else(|| {
         AppError::unauthorized(
             "tenant identity requires a verified credential; request metadata alone is not one \

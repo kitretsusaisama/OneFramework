@@ -1,8 +1,6 @@
 //! Adversarial Security Tests for Extension Sandbox & Host Boundary (P18.17).
 
-use kernel::extension::{
-    ExtensionCapability, ExtensionId, ExtensionPermission, PermissionScope,
-};
+use kernel::extension::{ExtensionCapability, ExtensionId, ExtensionPermission, PermissionScope};
 use kernel::identity::TenantId;
 use runtime::wasm::host_call::HostCallMediator;
 
@@ -31,7 +29,9 @@ fn test_adversarial_filesystem_escape_attempt() {
         let result = mediator.authorize_call(
             &ext_id,
             Some(&tenant),
-            &ExtensionCapability::FilesystemRead { paths: vec![path.clone()] },
+            &ExtensionCapability::FilesystemRead {
+                paths: vec![path.clone()],
+            },
         );
         assert!(result.is_err(), "Must reject path traversal: {}", path);
         let err_msg = result.unwrap_err().to_string();
@@ -56,9 +56,15 @@ fn test_adversarial_network_ssrf_attempt() {
         let result = mediator.authorize_call(
             &ext_id,
             Some(&tenant),
-            &ExtensionCapability::NetworkEgress { hosts: vec![host.clone()] },
+            &ExtensionCapability::NetworkEgress {
+                hosts: vec![host.clone()],
+            },
         );
-        assert!(result.is_err(), "Must reject localhost/metadata SSRF: {}", host);
+        assert!(
+            result.is_err(),
+            "Must reject localhost/metadata SSRF: {}",
+            host
+        );
         let err_msg = result.unwrap_err().to_string();
         assert!(err_msg.contains("Localhost or link-local SSRF attempt detected"));
     }

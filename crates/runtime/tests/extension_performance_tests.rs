@@ -1,8 +1,6 @@
 //! Performance & Scale Qualification for Extensions (P18.18).
 
-use kernel::extension::{
-    ExtensionCapability, ExtensionId, ExtensionPermission, PermissionScope,
-};
+use kernel::extension::{ExtensionCapability, ExtensionId, ExtensionPermission, PermissionScope};
 use kernel::identity::TenantId;
 use runtime::wasm::host_call::HostCallMediator;
 use std::time::Instant;
@@ -38,5 +36,9 @@ fn test_host_call_authorization_latency_benchmark() {
     );
 
     // 10,000 host call authorisations must take well below 50.0 ms (< 5 us per call)
-    assert!(elapsed_ms < 50.0, "Host call authorization too slow: {:.2} ms", elapsed_ms);
+    assert!(
+        elapsed_ms < 50.0,
+        "Host call authorization too slow: {:.2} ms",
+        elapsed_ms
+    );
 }

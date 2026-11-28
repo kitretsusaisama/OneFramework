@@ -35,8 +35,9 @@ impl RedisRateLimitStore {
     /// `noeviction`; a full backend then returns write errors and callers fail
     /// closed instead of silently losing active limiter keys.
     pub async fn new(url: &str) -> Result<Self, AppError> {
-        let client = redis::Client::open(url)
-            .map_err(|error| AppError::validation(format!("invalid Redis rate-limit URL: {error}")))?;
+        let client = redis::Client::open(url).map_err(|error| {
+            AppError::validation(format!("invalid Redis rate-limit URL: {error}"))
+        })?;
         let mut connection = tokio::time::timeout(
             REDIS_CONNECT_TIMEOUT,
             client.get_multiplexed_async_connection(),
@@ -46,7 +47,9 @@ impl RedisRateLimitStore {
         .map_err(|error| AppError::persistence(format!("Redis rate-limit connect: {error}")))?;
         let info: String = tokio::time::timeout(
             REDIS_COMMAND_TIMEOUT,
-            redis::cmd("INFO").arg("memory").query_async(&mut connection),
+            redis::cmd("INFO")
+                .arg("memory")
+                .query_async(&mut connection),
         )
         .await
         .map_err(|_| AppError::persistence("Redis rate-limit INFO memory timed out"))?
@@ -61,10 +64,15 @@ impl RedisRateLimitStore {
 
     pub fn with_prefix(mut self, prefix: impl Into<String>) -> Result<Self, AppError> {
         let prefix = prefix.into();
-        if prefix.trim().is_empty() || prefix.len() > 96
-            || prefix.bytes().any(|byte| byte == b'{' || byte == b'}' || byte == 0 || byte.is_ascii_control())
+        if prefix.trim().is_empty()
+            || prefix.len() > 96
+            || prefix
+                .bytes()
+                .any(|byte| byte == b'{' || byte == b'}' || byte == 0 || byte.is_ascii_control())
         {
-            return Err(AppError::validation("Redis rate-limit prefix is empty, oversized, or contains reserved characters"));
+            return Err(AppError::validation(
+                "Redis rate-limit prefix is empty, oversized, or contains reserved characters",
+            ));
         }
         self.prefix = Arc::from(prefix);
         Ok(self)
@@ -72,7 +80,9 @@ impl RedisRateLimitStore {
 
     pub fn with_bucket_ttl(mut self, ttl: Duration) -> Result<Self, AppError> {
         if ttl < Duration::from_secs(60) || ttl > Duration::from_secs(7 * 24 * 60 * 60) {
-            return Err(AppError::validation("Redis rate-limit bucket TTL must be between 60 seconds and 7 days"));
+            return Err(AppError::validation(
+                "Redis rate-limit bucket TTL must be between 60 seconds and 7 days",
+            ));
         }
         self.bucket_ttl = ttl;
         Ok(self)
@@ -93,8 +103,9 @@ fn validate_redis_memory_policy(info: &str) -> Result<(), AppError> {
     let maxmemory = field("maxmemory")
         .and_then(|value| value.parse::<u64>().ok())
         .ok_or_else(|| AppError::validation("Redis rate-limit backend must expose maxmemory"))?;
-    let policy = field("maxmemory_policy")
-        .ok_or_else(|| AppError::validation("Redis rate-limit backend must expose maxmemory_policy"))?;
+    let policy = field("maxmemory_policy").ok_or_else(|| {
+        AppError::validation("Redis rate-limit backend must expose maxmemory_policy")
+    })?;
     if maxmemory == 0 || policy != "noeviction" {
         return Err(AppError::validation(
             "Redis rate-limit backend requires bounded maxmemory and maxmemory-policy noeviction",
@@ -123,14 +134,23 @@ impl RateLimitStore for RedisRateLimitStore {
         refill_per_sec: f64,
     ) -> BoxFuture<'a, Result<bool, AppError>> {
         Box::pin(async move {
-            if key.is_empty() || key.len() > MAX_KEY_BYTES || capacity == 0 || capacity > MAX_CAPACITY
-                || !refill_per_sec.is_finite() || refill_per_sec <= 0.0 || refill_per_sec > 1_000_000.0
+            if key.is_empty()
+                || key.len() > MAX_KEY_BYTES
+                || capacity == 0
+                || capacity > MAX_CAPACITY
+                || !refill_per_sec.is_finite()
+                || refill_per_sec <= 0.0
+                || refill_per_sec > 1_000_000.0
             {
-                return Err(AppError::validation("invalid distributed rate-limit request"));
+                return Err(AppError::validation(
+                    "invalid distributed rate-limit request",
+                ));
             }
             let refill_window_ms = (f64::from(capacity) / refill_per_sec * 1000.0).ceil();
             let max_ttl_ms = MAX_BUCKET_TTL.as_millis() as f64;
-            if !refill_window_ms.is_finite() || refill_window_ms + TTL_SAFETY_MARGIN.as_millis() as f64 > max_ttl_ms {
+            if !refill_window_ms.is_finite()
+                || refill_window_ms + TTL_SAFETY_MARGIN.as_millis() as f64 > max_ttl_ms
+            {
                 return Err(AppError::validation("rate-limit policy requires a bucket retention window longer than the Redis maximum"));
             }
             let min_ttl_ms = refill_window_ms as u128 + TTL_SAFETY_MARGIN.as_millis();
@@ -179,7 +199,9 @@ impl RateLimitStore for RedisRateLimitStore {
             )
             .await
             .map_err(|_| AppError::persistence("Redis rate-limit operation timed out"))?
-            .map_err(|error| AppError::persistence(format!("Redis rate-limit operation failed: {error}")))?;
+            .map_err(|error| {
+                AppError::persistence(format!("Redis rate-limit operation failed: {error}"))
+            })?;
             Ok(allowed == 1)
         })
     }
@@ -197,7 +219,13 @@ mod tests {
         assert!(key.ends_with("}:bucket"));
         assert!(!key.contains("alice@example.test"));
         assert_eq!(key, redis_bucket_key("keel:ratelimit:", raw));
-        assert_ne!(key, redis_bucket_key("keel:ratelimit:", "auth:credential:192.0.2.10|bob@example.test"));
+        assert_ne!(
+            key,
+            redis_bucket_key(
+                "keel:ratelimit:",
+                "auth:credential:192.0.2.10|bob@example.test"
+            )
+        );
     }
 
     #[test]
@@ -212,8 +240,13 @@ mod tests {
     fn redis_memory_policy_must_be_bounded_and_noeviction() {
         let safe = "# Memory\nmaxmemory:268435456\nmaxmemory_policy:noeviction\n";
         assert!(validate_redis_memory_policy(safe).is_ok());
-        assert!(validate_redis_memory_policy("maxmemory:0\nmaxmemory_policy:noeviction\n").is_err());
-        assert!(validate_redis_memory_policy("maxmemory:268435456\nmaxmemory_policy:allkeys-lru\n").is_err());
+        assert!(
+            validate_redis_memory_policy("maxmemory:0\nmaxmemory_policy:noeviction\n").is_err()
+        );
+        assert!(validate_redis_memory_policy(
+            "maxmemory:268435456\nmaxmemory_policy:allkeys-lru\n"
+        )
+        .is_err());
     }
 
     #[test]
@@ -222,7 +255,10 @@ mod tests {
         // a depleted bucket cannot disappear before it would have refilled.
         let refill_window = (5.0_f64 / (5.0 / 60.0) * 1000.0).ceil() as u64;
         assert!(refill_window < DEFAULT_BUCKET_TTL.as_millis() as u64);
-        assert!(refill_window + TTL_SAFETY_MARGIN.as_millis() as u64 <= MAX_BUCKET_TTL.as_millis() as u64);
+        assert!(
+            refill_window + TTL_SAFETY_MARGIN.as_millis() as u64
+                <= MAX_BUCKET_TTL.as_millis() as u64
+        );
     }
 
     /// Live proof across independent Redis connections. Run explicitly with
@@ -231,15 +267,30 @@ mod tests {
     #[ignore = "requires a dedicated live Redis instance with bounded noeviction memory"]
     async fn redis_enforces_shared_atomic_bucket_across_connections() {
         let url = std::env::var("KEEL_TEST_REDIS_URL").expect("set KEEL_TEST_REDIS_URL");
-        let first = Arc::new(RedisRateLimitStore::new(&url).await.expect("first Redis store"));
-        let second = Arc::new(RedisRateLimitStore::new(&url).await.expect("second Redis store"));
+        let first = Arc::new(
+            RedisRateLimitStore::new(&url)
+                .await
+                .expect("first Redis store"),
+        );
+        let second = Arc::new(
+            RedisRateLimitStore::new(&url)
+                .await
+                .expect("second Redis store"),
+        );
         let key = format!("kf09-live-test:{}", uuid::Uuid::now_v7());
         let mut tasks = Vec::new();
         for index in 0..64 {
-            let store = if index % 2 == 0 { first.clone() } else { second.clone() };
+            let store = if index % 2 == 0 {
+                first.clone()
+            } else {
+                second.clone()
+            };
             let key = key.clone();
             tasks.push(tokio::spawn(async move {
-                store.take(&key, 5, 0.0001).await.expect("Redis limiter operation")
+                store
+                    .take(&key, 5, 0.0001)
+                    .await
+                    .expect("Redis limiter operation")
             }));
         }
         let mut admitted = 0usize;
@@ -248,7 +299,9 @@ mod tests {
                 admitted += 1;
             }
         }
-        assert_eq!(admitted, 5, "one shared bucket admits exactly its capacity under concurrency");
+        assert_eq!(
+            admitted, 5,
+            "one shared bucket admits exactly its capacity under concurrency"
+        );
     }
-
 }

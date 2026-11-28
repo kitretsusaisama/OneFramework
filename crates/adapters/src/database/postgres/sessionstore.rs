@@ -97,7 +97,9 @@ impl SessionStore for PgSessionStore {
             if principal != *session.principal.as_uuid()
                 || tenant != session.tenant.map(|value| *value.as_uuid())
             {
-                return Err(AppError::validation("session identity binding is immutable"));
+                return Err(AppError::validation(
+                    "session identity binding is immutable",
+                ));
             }
             sqlx::query(
                 "UPDATE http_sessions SET data = $2, last_seen = GREATEST(last_seen, $3) WHERE id = $1",
@@ -137,13 +139,12 @@ impl SessionStore for PgSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            let row: Option<sqlx::postgres::PgRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(pg)?;
+            let row: Option<sqlx::postgres::PgRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(pg)?;
             let Some(row) = row else {
                 tx.commit().await.map_err(pg)?;
                 return Ok(None);
@@ -158,13 +159,17 @@ impl SessionStore for PgSessionStore {
                 tx.commit().await.map_err(pg)?;
                 return Ok(None);
             }
-            if now > session.last_seen { session.last_seen = now; }
-            sqlx::query("UPDATE http_sessions SET last_seen = GREATEST(last_seen, $2) WHERE id = $1")
-                .bind(&id)
-                .bind(session.last_seen)
-                .execute(&mut *tx)
-                .await
-                .map_err(pg)?;
+            if now > session.last_seen {
+                session.last_seen = now;
+            }
+            sqlx::query(
+                "UPDATE http_sessions SET last_seen = GREATEST(last_seen, $2) WHERE id = $1",
+            )
+            .bind(&id)
+            .bind(session.last_seen)
+            .execute(&mut *tx)
+            .await
+            .map_err(pg)?;
             tx.commit().await.map_err(pg)?;
             Ok(Some(session))
         })
@@ -182,13 +187,12 @@ impl SessionStore for PgSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            let row: Option<sqlx::postgres::PgRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(pg)?;
+            let row: Option<sqlx::postgres::PgRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(pg)?;
             let Some(row) = row else {
                 tx.commit().await.map_err(pg)?;
                 return Ok(None);
@@ -204,7 +208,9 @@ impl SessionStore for PgSessionStore {
                 return Ok(None);
             }
             session.id = new_id;
-            if now > session.last_seen { session.last_seen = now; }
+            if now > session.last_seen {
+                session.last_seen = now;
+            }
             let data = serde_json::to_value(&session.data).map_err(pg)?;
             sqlx::query(
                 "INSERT INTO http_sessions (id, principal_id, tenant_id, data, created_at, last_seen)
@@ -242,25 +248,33 @@ impl SessionStore for PgSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            let row: Option<sqlx::postgres::PgRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(pg)?;
-            let Some(row) = row else { return Err(AppError::validation("put on unknown session")) };
+            let row: Option<sqlx::postgres::PgRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(pg)?;
+            let Some(row) = row else {
+                return Err(AppError::validation("put on unknown session"));
+            };
             let mut session = row_to_session(row)?;
             if session.expired(now, &policy) {
                 sqlx::query("DELETE FROM http_sessions WHERE id = $1")
-                    .bind(&id).execute(&mut *tx).await.map_err(pg)?;
+                    .bind(&id)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(pg)?;
                 tx.commit().await.map_err(pg)?;
                 return Err(AppError::validation("put on expired session"));
             }
             session.data.insert(key, value);
             let data = serde_json::to_value(&session.data).map_err(pg)?;
             sqlx::query("UPDATE http_sessions SET data = $2 WHERE id = $1")
-                .bind(&id).bind(data).execute(&mut *tx).await.map_err(pg)?;
+                .bind(&id)
+                .bind(data)
+                .execute(&mut *tx)
+                .await
+                .map_err(pg)?;
             tx.commit().await.map_err(pg)?;
             Ok(())
         })
@@ -279,18 +293,20 @@ impl SessionStore for PgSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            let row: Option<sqlx::postgres::PgRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(pg)?;
+            let row: Option<sqlx::postgres::PgRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = $1 FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(pg)?;
             let Some(row) = row else { return Ok(None) };
             let mut session = row_to_session(row)?;
             if session.expired(now, &policy) {
                 sqlx::query("DELETE FROM http_sessions WHERE id = $1")
-                    .bind(&id).execute(&mut *tx).await.map_err(pg)?;
+                    .bind(&id)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(pg)?;
                 tx.commit().await.map_err(pg)?;
                 return Ok(None);
             }
@@ -298,7 +314,11 @@ impl SessionStore for PgSessionStore {
             if value.is_some() {
                 let data = serde_json::to_value(&session.data).map_err(pg)?;
                 sqlx::query("UPDATE http_sessions SET data = $2 WHERE id = $1")
-                    .bind(&id).bind(data).execute(&mut *tx).await.map_err(pg)?;
+                    .bind(&id)
+                    .bind(data)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(pg)?;
             }
             tx.commit().await.map_err(pg)?;
             Ok(value)
@@ -342,12 +362,16 @@ impl SessionStore for PgSessionStore {
             binds.push(now - time::Duration::seconds(secs));
             clauses.push(format!("created_at < ${}", binds.len()));
         }
-        if clauses.is_empty() { return Ok(0); }
+        if clauses.is_empty() {
+            return Ok(0);
+        }
         let sql = format!("DELETE FROM http_sessions WHERE ({})", clauses.join(" OR "));
         let pool = self.pool.clone();
         block_on(async move {
             let mut query = sqlx::query(&sql);
-            for bind in binds { query = query.bind(bind); }
+            for bind in binds {
+                query = query.bind(bind);
+            }
             let done = query.execute(&pool).await.map_err(pg)?;
             Ok(done.rows_affected() as usize)
         })

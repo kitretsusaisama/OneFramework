@@ -112,21 +112,18 @@ pub fn pairs_dir(root: &Path) -> PathBuf {
 /// pair migrations yet" (additive); a malformed base name, a missing down
 /// file, or an orphan down file is refused (fail-closed).
 pub fn scan_pairs(root: &Path) -> Result<Vec<PairMigration>, AppError> {
-    super::super::pair_manifest::scan(
-        root,
-        super::super::pair_manifest::MigrationDialect::MySql,
-    )
-    .map(|pairs| {
-        pairs
-            .into_iter()
-            .map(|pair| PairMigration {
-                migration: pair.migration,
-                up_sql: pair.up_sql,
-                down_sql: pair.down_sql,
-                checksum_sha256: pair.checksum_sha256,
-            })
-            .collect()
-    })
+    super::super::pair_manifest::scan(root, super::super::pair_manifest::MigrationDialect::MySql)
+        .map(|pairs| {
+            pairs
+                .into_iter()
+                .map(|pair| PairMigration {
+                    migration: pair.migration,
+                    up_sql: pair.up_sql,
+                    down_sql: pair.down_sql,
+                    checksum_sha256: pair.checksum_sha256,
+                })
+                .collect()
+        })
 }
 
 /// Create the bookkeeping table if it does not exist (idempotent; runs no
@@ -250,7 +247,9 @@ pub(super) async fn verify_recorded_checksums(
         .bind(name)
         .fetch_optional(&mut *conn)
         .await
-        .map_err(|error| AppError::persistence(format!("migration checksum read {name}: {error}")))?;
+        .map_err(|error| {
+            AppError::persistence(format!("migration checksum read {name}: {error}"))
+        })?;
         let Some(recorded) = recorded else {
             return Err(AppError::persistence(format!(
                 "{name} is a legacy applied migration without a recorded checksum; applying further migrations is blocked pending an operator-reviewed baseline"
@@ -299,23 +298,28 @@ pub(super) async fn adopt_sqlx_pairs(
         .max()
         .unwrap_or(0)
         .checked_add(1)
-        .ok_or_else(|| AppError::persistence("migration batch counter exhausted during adoption"))?;
-    let mut tx = conn
-        .begin()
-        .await
-        .map_err(|error| AppError::persistence(format!("pair migration adoption: begin: {error}")))?;
+        .ok_or_else(|| {
+            AppError::persistence("migration batch counter exhausted during adoption")
+        })?;
+    let mut tx = conn.begin().await.map_err(|error| {
+        AppError::persistence(format!("pair migration adoption: begin: {error}"))
+    })?;
 
     for pair in scanned {
         if applied.iter().any(|(name, _)| name == &pair.migration) {
             continue;
         }
-        let adoption_state: Option<String> = sqlx::query_scalar(
-            "SELECT state FROM keel_migration_adoptions WHERE migration = ?",
-        )
-        .bind(&pair.migration)
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(|error| AppError::persistence(format!("{}: read adoption state: {error}", pair.migration)))?;
+        let adoption_state: Option<String> =
+            sqlx::query_scalar("SELECT state FROM keel_migration_adoptions WHERE migration = ?")
+                .bind(&pair.migration)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|error| {
+                    AppError::persistence(format!(
+                        "{}: read adoption state: {error}",
+                        pair.migration
+                    ))
+                })?;
         match adoption_state.as_deref() {
             Some("rolled_back") => continue,
             Some(state) => return Err(AppError::persistence(format!(
@@ -325,17 +329,30 @@ pub(super) async fn adopt_sqlx_pairs(
             None => {}
         }
 
-        let version = pair.migration.split_once('_')
+        let version = pair
+            .migration
+            .split_once('_')
             .and_then(|(timestamp, _)| timestamp.parse::<i64>().ok())
-            .ok_or_else(|| AppError::persistence(format!("{}: invalid SQLx migration version", pair.migration)))?;
-        let source: Option<(Vec<u8>, bool)> = sqlx::query_as(
-            "SELECT checksum, success FROM _sqlx_migrations WHERE version = ?",
-        )
-        .bind(version)
-        .fetch_optional(&mut *tx)
-        .await
-        .map_err(|error| AppError::persistence(format!("{}: read SQLx migration history: {error}", pair.migration)))?;
-        let Some((recorded_checksum, success)) = source else { continue; };
+            .ok_or_else(|| {
+                AppError::persistence(format!(
+                    "{}: invalid SQLx migration version",
+                    pair.migration
+                ))
+            })?;
+        let source: Option<(Vec<u8>, bool)> =
+            sqlx::query_as("SELECT checksum, success FROM _sqlx_migrations WHERE version = ?")
+                .bind(version)
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|error| {
+                    AppError::persistence(format!(
+                        "{}: read SQLx migration history: {error}",
+                        pair.migration
+                    ))
+                })?;
+        let Some((recorded_checksum, success)) = source else {
+            continue;
+        };
         let (expected_checksum, checksum_hex) = sqlx_checksum_sha384(&pair.up_sql);
         if !success || recorded_checksum != expected_checksum {
             return Err(AppError::persistence(format!(
@@ -349,7 +366,9 @@ pub(super) async fn adopt_sqlx_pairs(
             .bind(next_batch)
             .execute(&mut *tx)
             .await
-            .map_err(|error| AppError::persistence(format!("{}: adopt pair ledger: {error}", pair.migration)))?;
+            .map_err(|error| {
+                AppError::persistence(format!("{}: adopt pair ledger: {error}", pair.migration))
+            })?;
         sqlx::query(
             "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES (?, ?, 'mysql')",
         )
@@ -367,12 +386,13 @@ pub(super) async fn adopt_sqlx_pairs(
         .execute(&mut *tx)
         .await
         .map_err(|error| AppError::persistence(format!("{}: record SQLx adoption: {error}", pair.migration)))?;
-        next_batch = next_batch.checked_add(1)
-            .ok_or_else(|| AppError::persistence("migration batch counter exhausted during adoption"))?;
+        next_batch = next_batch.checked_add(1).ok_or_else(|| {
+            AppError::persistence("migration batch counter exhausted during adoption")
+        })?;
     }
-    tx.commit()
-        .await
-        .map_err(|error| AppError::persistence(format!("pair migration adoption: commit: {error}")))?;
+    tx.commit().await.map_err(|error| {
+        AppError::persistence(format!("pair migration adoption: commit: {error}"))
+    })?;
     Ok(())
 }
 
@@ -412,7 +432,11 @@ pub(super) async fn start_attempt(
     .bind(checksum)
     .execute(&mut *conn)
     .await
-    .map_err(|error| AppError::persistence(format!("{migration} ({direction}): write attempt journal: {error}")))?;
+    .map_err(|error| {
+        AppError::persistence(format!(
+            "{migration} ({direction}): write attempt journal: {error}"
+        ))
+    })?;
     Ok(result.last_insert_id())
 }
 
@@ -442,16 +466,19 @@ pub(super) async fn complete_up_attempt(
     checksum: &str,
     batch: i32,
 ) -> Result<(), AppError> {
-    let mut tx = conn
-        .begin()
-        .await
-        .map_err(|error| AppError::persistence(format!("{migration}: migration ledger begin: {error}")))?;
-    sqlx::query(&format!("INSERT INTO {PAIRS_TABLE} (migration, batch) VALUES (?, ?)"))
-        .bind(migration)
-        .bind(batch)
-        .execute(&mut *tx)
-        .await
-        .map_err(|error| AppError::persistence(format!("{migration}: applied ledger write: {error}")))?;
+    let mut tx = conn.begin().await.map_err(|error| {
+        AppError::persistence(format!("{migration}: migration ledger begin: {error}"))
+    })?;
+    sqlx::query(&format!(
+        "INSERT INTO {PAIRS_TABLE} (migration, batch) VALUES (?, ?)"
+    ))
+    .bind(migration)
+    .bind(batch)
+    .execute(&mut *tx)
+    .await
+    .map_err(|error| {
+        AppError::persistence(format!("{migration}: applied ledger write: {error}"))
+    })?;
     sqlx::query(
         "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES (?, ?, 'mysql')",
     )
@@ -479,9 +506,9 @@ pub(super) async fn complete_up_attempt(
             "{migration}: migration attempt {attempt_id} was not in started state; refusing ledger publication"
         )));
     }
-    tx.commit()
-        .await
-        .map_err(|error| AppError::persistence(format!("{migration}: migration ledger commit: {error}")))?;
+    tx.commit().await.map_err(|error| {
+        AppError::persistence(format!("{migration}: migration ledger commit: {error}"))
+    })?;
     Ok(())
 }
 
@@ -521,11 +548,15 @@ where
         .ok_or_else(|| AppError::persistence("migration batch counter exhausted"))?;
     let mut done = Vec::with_capacity(queued.len());
     for pair in queued {
-        let attempt_id = start_attempt(&mut conn, &pair.migration, "up", &pair.checksum_sha256).await?;
+        let attempt_id =
+            start_attempt(&mut conn, &pair.migration, "up", &pair.checksum_sha256).await?;
         if let Err(error) = sqlx::raw_sql(&pair.up_sql).execute(&mut *conn).await {
             let detail = format!("{error} ({NONTRANSACTIONAL_NOTE})");
             mark_attempt_failed(&mut conn, attempt_id, &detail).await;
-            return Err(AppError::persistence(format!("{} (up): {detail}", pair.migration)));
+            return Err(AppError::persistence(format!(
+                "{} (up): {detail}",
+                pair.migration
+            )));
         }
         // DDL has auto-committed. Keep the applied row, immutable checksum,
         // and completion of the attempt journal atomic in a separate InnoDB
@@ -618,7 +649,10 @@ where
         .fetch_all(&mut *conn)
         .await
         .map_err(|error| AppError::persistence(format!("pair rollback: inspect forward-only migrations: {error}")))?;
-        if let Some(blocking) = later_sqlx.into_iter().find(|version| !pair_versions.contains(version)) {
+        if let Some(blocking) = later_sqlx
+            .into_iter()
+            .find(|version| !pair_versions.contains(version))
+        {
             return Err(AppError::persistence(format!(
                 "pair rollback refused: later forward-only SQLx migration {blocking} is applied; rolling back an earlier pair would leave a mixed schema. Use a reviewed restore/rebuild plan"
             )));

@@ -54,7 +54,11 @@ impl MySqlTenantPoolHandle {
         tenant_id: TenantId,
         pool: MySqlPool,
     ) -> Self {
-        Self { tenant_id, execution, pool }
+        Self {
+            tenant_id,
+            execution,
+            pool,
+        }
     }
 
     fn ensure_context_live(&self) -> Result<(), AppError> {
@@ -70,11 +74,7 @@ impl MySqlTenantPoolHandle {
     /// logical rows, even if a caller supplies a different `tenant_id` to the
     /// generic ModelStore port.
     pub fn model_store(&self) -> MySqlTenantModelStore {
-        MySqlTenantModelStore::new_bound(
-            self.tenant_id,
-            self.pool.clone(),
-            self.execution.clone(),
-        )
+        MySqlTenantModelStore::new_bound(self.tenant_id, self.pool.clone(), self.execution.clone())
     }
 
     /// Construct a read-model store pinned to the same tenant. All-tenant
@@ -195,7 +195,10 @@ impl MySqlTenantModelStore {
                 "tenant-bound MySQL model store refuses a platform/unscoped model",
             ));
         }
-        if changes.keys().any(|key| key.eq_ignore_ascii_case("tenant_id")) {
+        if changes
+            .keys()
+            .any(|key| key.eq_ignore_ascii_case("tenant_id"))
+        {
             return Err(AppError::denied(
                 "tenant_id is immutable through a tenant-bound model store, regardless of identifier casing",
             ));
@@ -291,7 +294,8 @@ impl ModelStore for MySqlTenantModelStore {
     ) -> Result<Json, AppError> {
         self.ensure_context_live()?;
         Self::validate_model_scope(self.tenant_id, model, tenant)?;
-        self.inner.aggregate(model, Some(self.tenant_id), filters, op)
+        self.inner
+            .aggregate(model, Some(self.tenant_id), filters, op)
     }
 
     fn exists(
@@ -472,21 +476,13 @@ impl MySqlTenantModelTransaction {
             .await
     }
 
-    pub async fn insert(
-        &mut self,
-        model: &ModelDef,
-        record: &Record,
-    ) -> Result<Record, AppError> {
+    pub async fn insert(&mut self, model: &ModelDef, record: &Record) -> Result<Record, AppError> {
         self.ensure_context_live()?;
         MySqlTenantModelStore::validate_record_tenant(self.tenant_id, model, record)?;
         self.inner.insert(model, record).await
     }
 
-    pub async fn delete_locked(
-        &mut self,
-        model: &ModelDef,
-        id: Uuid,
-    ) -> Result<bool, AppError> {
+    pub async fn delete_locked(&mut self, model: &ModelDef, id: Uuid) -> Result<bool, AppError> {
         self.ensure_context_live()?;
         Self::validate_model_scope(self.tenant_id, model)?;
         self.inner
@@ -554,7 +550,8 @@ impl MySqlTenantReadModelStore {
     }
 
     fn denied_all_tenant_refresh(
-    ) -> Pin<Box<dyn Future<Output = Result<ReadModelRefreshResult, AppError>> + Send + 'static>> {
+    ) -> Pin<Box<dyn Future<Output = Result<ReadModelRefreshResult, AppError>> + Send + 'static>>
+    {
         Box::pin(async {
             Err(AppError::denied(
                 "tenant-bound MySQL read-model store cannot refresh all tenants",
@@ -569,7 +566,10 @@ impl ReadModelStore for MySqlTenantReadModelStore {
         read_model: &ReadModelDef,
         tenant: Option<TenantId>,
     ) -> Pin<Box<dyn Future<Output = Result<ReadModelRefreshResult, AppError>> + Send + '_>> {
-        if let Err(error) = self.ensure_context_live().and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant)) {
+        if let Err(error) = self
+            .ensure_context_live()
+            .and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant))
+        {
             return Box::pin(async move { Err(error) });
         }
         let execution = self.execution.clone();
@@ -593,7 +593,10 @@ impl ReadModelStore for MySqlTenantReadModelStore {
         read_model: &ReadModelDef,
         tenant: Option<TenantId>,
     ) -> Pin<Box<dyn Future<Output = Result<ReadModelStaleness, AppError>> + Send + '_>> {
-        if let Err(error) = self.ensure_context_live().and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant)) {
+        if let Err(error) = self
+            .ensure_context_live()
+            .and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant))
+        {
             return Box::pin(async move { Err(error) });
         }
         let execution = self.execution.clone();
@@ -612,7 +615,10 @@ impl ReadModelStore for MySqlTenantReadModelStore {
         filters: &[FieldFilter],
         opts: &ListOpts,
     ) -> Pin<Box<dyn Future<Output = Result<keel_query::Page<Record>, AppError>> + Send + '_>> {
-        if let Err(error) = self.ensure_context_live().and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant)) {
+        if let Err(error) = self
+            .ensure_context_live()
+            .and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant))
+        {
             return Box::pin(async move { Err(error) });
         }
         let execution = self.execution.clone();
@@ -630,7 +636,10 @@ impl ReadModelStore for MySqlTenantReadModelStore {
         id: Uuid,
         tenant: Option<TenantId>,
     ) -> Pin<Box<dyn Future<Output = Result<Option<Record>, AppError>> + Send + '_>> {
-        if let Err(error) = self.ensure_context_live().and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant)) {
+        if let Err(error) = self
+            .ensure_context_live()
+            .and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant))
+        {
             return Box::pin(async move { Err(error) });
         }
         let execution = self.execution.clone();
@@ -646,13 +655,16 @@ impl ReadModelStore for MySqlTenantReadModelStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
     use keel_foundation::{ExecutionProfileKind, PrincipalId};
+    use serde_json::json;
     use time::OffsetDateTime;
 
     fn context_for(tenant_id: TenantId) -> Arc<ExecutionContext> {
         ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(keel_context::PrincipalContext { id: PrincipalId::new(), display: None })
+            .principal(keel_context::PrincipalContext {
+                id: PrincipalId::new(),
+                display: None,
+            })
             .tenant(keel_context::TenantContext {
                 id: tenant_id,
                 slug: "tenant-test".into(),
@@ -707,7 +719,10 @@ mod tests {
         let tenant = TenantId::new();
         let store = store_for(tenant);
         let platform_model = ModelDef::new("Principal", "principals");
-        assert!(MySqlTenantModelStore::validate_model_scope(tenant, &platform_model, Some(tenant)).is_err());
+        assert!(
+            MySqlTenantModelStore::validate_model_scope(tenant, &platform_model, Some(tenant))
+                .is_err()
+        );
     }
 
     #[test]
@@ -716,7 +731,9 @@ mod tests {
         let tenant_model = ModelDef::new("Appointment", "appointments").tenant_scoped();
         let platform_model = ModelDef::new("Principal", "principals");
         assert!(MySqlTenantModelTransaction::validate_model_scope(tenant, &tenant_model).is_ok());
-        assert!(MySqlTenantModelTransaction::validate_model_scope(tenant, &platform_model).is_err());
+        assert!(
+            MySqlTenantModelTransaction::validate_model_scope(tenant, &platform_model).is_err()
+        );
     }
 
     #[test]
@@ -724,7 +741,9 @@ mod tests {
         let tenant = TenantId::new();
         let model = ModelDef::new("Appointment", "appointments").tenant_scoped();
         assert!(MySqlTenantModelStore::validate_model_scope(tenant, &model, Some(tenant)).is_ok());
-        assert!(MySqlTenantModelStore::validate_change_tenant(tenant, &model, &Record::new()).is_ok());
+        assert!(
+            MySqlTenantModelStore::validate_change_tenant(tenant, &model, &Record::new()).is_ok()
+        );
         let mut change = Record::new();
         change.insert("tenant_id".into(), json!(tenant.to_string()));
         assert!(MySqlTenantModelStore::validate_change_tenant(tenant, &model, &change).is_err());
@@ -750,8 +769,12 @@ mod tests {
         let tenant = TenantId::new();
         let other = TenantId::new();
         let read_model = ReadModelDef::new("appointments_daily", "appointments_daily", "unused");
-        assert!(MySqlTenantReadModelStore::validate_scope(tenant, &read_model, Some(tenant)).is_ok());
-        assert!(MySqlTenantReadModelStore::validate_scope(tenant, &read_model, Some(other)).is_err());
+        assert!(
+            MySqlTenantReadModelStore::validate_scope(tenant, &read_model, Some(tenant)).is_ok()
+        );
+        assert!(
+            MySqlTenantReadModelStore::validate_scope(tenant, &read_model, Some(other)).is_err()
+        );
         assert!(MySqlTenantReadModelStore::validate_scope(tenant, &read_model, None).is_err());
     }
 

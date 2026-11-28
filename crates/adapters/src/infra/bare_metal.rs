@@ -51,7 +51,9 @@ impl InfrastructureAdapter for BareMetalPrivateAdapter {
         &self.profile
     }
 
-    fn discover_resources(&self) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
+    fn discover_resources(
+        &self,
+    ) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
         let lock = self.resources.read().unwrap();
         Ok(lock.values().cloned().collect())
     }
@@ -74,7 +76,10 @@ impl InfrastructureAdapter for BareMetalPrivateAdapter {
         Ok(())
     }
 
-    fn provision(&self, spec: &InfrastructureResourceSpec) -> Result<ProvisioningReceipt, InfrastructureError> {
+    fn provision(
+        &self,
+        spec: &InfrastructureResourceSpec,
+    ) -> Result<ProvisioningReceipt, InfrastructureError> {
         self.validate_spec(spec)?;
 
         let mut lock = self.resources.write().unwrap();
@@ -90,7 +95,10 @@ impl InfrastructureAdapter for BareMetalPrivateAdapter {
 
         Ok(ProvisioningReceipt {
             resource_id: spec.resource_id.clone(),
-            provider_native_id: format!("baremetal:{}:slot-{}", self.rack_identifier, spec.resource_id),
+            provider_native_id: format!(
+                "baremetal:{}:slot-{}",
+                self.rack_identifier, spec.resource_id
+            ),
             provisioned_at_epoch_ms: 1700000000,
             endpoint: Some(format!("ipc:///run/kelson/{}.sock", spec.resource_id)),
         })

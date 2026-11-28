@@ -8,10 +8,10 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use adapters::database::mysql::DbPool;
 use clap::Subcommand;
 use keel_config::PlatformConfig;
 use keel_execution::TraceStore;
-use adapters::database::mysql::DbPool;
 use keel_observability::{IncidentControlPlane, TelemetryConfig};
 use serde_json::Value;
 

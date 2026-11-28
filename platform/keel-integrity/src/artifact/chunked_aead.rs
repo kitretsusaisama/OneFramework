@@ -5,11 +5,11 @@
 //! function returns `Ok`; a later chunk failure cannot roll back bytes already
 //! written to a generic `Write` implementation.
 
-use std::io::{Cursor, Read, Write};
 use aes_gcm::aead::{AeadInPlace, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce};
 use ring::rand::{SecureRandom, SystemRandom};
 use sha2::{Digest, Sha256};
+use std::io::{Cursor, Read, Write};
 use zeroize::{Zeroize, Zeroizing};
 
 use super::error::ArtifactCryptoError;
@@ -66,10 +66,17 @@ pub fn encrypt_reader<R: Read, W: Write>(
         return Err(ArtifactCryptoError::InvalidBounds);
     }
     let mut prefix = [0u8; 8];
-    SystemRandom::new().fill(&mut prefix).map_err(|_| ArtifactCryptoError::RandomUnavailable)?;
-    let header = Header { chunk_size, plaintext_size, nonce_prefix: prefix };
+    SystemRandom::new()
+        .fill(&mut prefix)
+        .map_err(|_| ArtifactCryptoError::RandomUnavailable)?;
+    let header = Header {
+        chunk_size,
+        plaintext_size,
+        nonce_prefix: prefix,
+    };
     let header_bytes = header.encode()?;
-    let cipher = Aes256Gcm::new_from_slice(key.expose()).map_err(|_| ArtifactCryptoError::InvalidKey)?;
+    let cipher =
+        Aes256Gcm::new_from_slice(key.expose()).map_err(|_| ArtifactCryptoError::InvalidKey)?;
     let mut plain_hash = Sha256::new();
     let mut cipher_hash = Sha256::new();
     output.write_all(&header_bytes)?;
@@ -79,24 +86,34 @@ pub fn encrypt_reader<R: Read, W: Write>(
     let mut buffer = Zeroizing::new(vec![0u8; chunk_size as usize]);
     while remaining > 0 {
         let length = remaining.min(chunk_size as u64) as usize;
-        input.read_exact(&mut buffer[..length]).map_err(|_| ArtifactCryptoError::Truncated)?;
+        input
+            .read_exact(&mut buffer[..length])
+            .map_err(|_| ArtifactCryptoError::Truncated)?;
         plain_hash.update(&buffer[..length]);
         let nonce_bytes = make_nonce(&prefix, chunk_index);
         let aad = make_chunk_aad(context, chunk_index, length as u32, plaintext_size);
         let mut encrypted = Zeroizing::new(buffer[..length].to_vec());
-        cipher.encrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut *encrypted)
+        cipher
+            .encrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut *encrypted)
             .map_err(|_| ArtifactCryptoError::AuthenticationFailed)?;
-        let frame_len = u32::try_from(encrypted.len()).map_err(|_| ArtifactCryptoError::InvalidBounds)?;
+        let frame_len =
+            u32::try_from(encrypted.len()).map_err(|_| ArtifactCryptoError::InvalidBounds)?;
         output.write_all(&frame_len.to_be_bytes())?;
         output.write_all(&encrypted)?;
         cipher_hash.update(frame_len.to_be_bytes());
         cipher_hash.update(&encrypted);
         buffer[..length].zeroize();
         remaining -= length as u64;
-        chunk_index = chunk_index.checked_add(1).ok_or(ArtifactCryptoError::InvalidBounds)?;
+        chunk_index = chunk_index
+            .checked_add(1)
+            .ok_or(ArtifactCryptoError::InvalidBounds)?;
     }
     let mut extra = [0u8; 1];
-    if input.read(&mut extra).map_err(|_| ArtifactCryptoError::Io)? != 0 {
+    if input
+        .read(&mut extra)
+        .map_err(|_| ArtifactCryptoError::Io)?
+        != 0
+    {
         return Err(ArtifactCryptoError::TrailingData);
     }
     output.flush()?;
@@ -125,12 +142,15 @@ pub fn decrypt_reader<R: Read, W: Write>(
     max_plaintext_size: u64,
 ) -> Result<ArtifactCryptoSummary, ArtifactCryptoError> {
     let mut header_bytes = [0u8; HEADER_LEN];
-    input.read_exact(&mut header_bytes).map_err(|_| ArtifactCryptoError::Truncated)?;
+    input
+        .read_exact(&mut header_bytes)
+        .map_err(|_| ArtifactCryptoError::Truncated)?;
     let header = Header::decode(&header_bytes)?;
     if header.plaintext_size > max_plaintext_size || context.is_empty() || context.len() > 4096 {
         return Err(ArtifactCryptoError::InvalidBounds);
     }
-    let cipher = Aes256Gcm::new_from_slice(key.expose()).map_err(|_| ArtifactCryptoError::InvalidKey)?;
+    let cipher =
+        Aes256Gcm::new_from_slice(key.expose()).map_err(|_| ArtifactCryptoError::InvalidKey)?;
     let mut plain_hash = Sha256::new();
     let mut cipher_hash = Sha256::new();
     cipher_hash.update(header_bytes);
@@ -140,25 +160,43 @@ pub fn decrypt_reader<R: Read, W: Write>(
     while remaining > 0 {
         let plain_len = remaining.min(header.chunk_size as u64) as usize;
         let mut frame_len_bytes = [0u8; 4];
-        input.read_exact(&mut frame_len_bytes).map_err(|_| ArtifactCryptoError::Truncated)?;
+        input
+            .read_exact(&mut frame_len_bytes)
+            .map_err(|_| ArtifactCryptoError::Truncated)?;
         let frame_len = u32::from_be_bytes(frame_len_bytes) as usize;
-        if frame_len != plain_len + TAG_LEN { return Err(ArtifactCryptoError::InvalidFormat); }
+        if frame_len != plain_len + TAG_LEN {
+            return Err(ArtifactCryptoError::InvalidFormat);
+        }
         let mut frame = Zeroizing::new(vec![0u8; frame_len]);
-        input.read_exact(&mut frame).map_err(|_| ArtifactCryptoError::Truncated)?;
+        input
+            .read_exact(&mut frame)
+            .map_err(|_| ArtifactCryptoError::Truncated)?;
         cipher_hash.update(frame_len_bytes);
         cipher_hash.update(&frame);
         ciphertext_size = ciphertext_size.saturating_add(4 + frame_len as u64);
         let nonce_bytes = make_nonce(&header.nonce_prefix, chunk_index);
-        let aad = make_chunk_aad(context, chunk_index, plain_len as u32, header.plaintext_size);
-        cipher.decrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut *frame)
+        let aad = make_chunk_aad(
+            context,
+            chunk_index,
+            plain_len as u32,
+            header.plaintext_size,
+        );
+        cipher
+            .decrypt_in_place(Nonce::from_slice(&nonce_bytes), &aad, &mut *frame)
             .map_err(|_| ArtifactCryptoError::AuthenticationFailed)?;
         plain_hash.update(&frame);
         output.write_all(&frame)?;
         remaining -= plain_len as u64;
-        chunk_index = chunk_index.checked_add(1).ok_or(ArtifactCryptoError::InvalidBounds)?;
+        chunk_index = chunk_index
+            .checked_add(1)
+            .ok_or(ArtifactCryptoError::InvalidBounds)?;
     }
     let mut extra = [0u8; 1];
-    if input.read(&mut extra).map_err(|_| ArtifactCryptoError::Io)? != 0 {
+    if input
+        .read(&mut extra)
+        .map_err(|_| ArtifactCryptoError::Io)?
+        != 0
+    {
         return Err(ArtifactCryptoError::TrailingData);
     }
     output.flush()?;
@@ -184,7 +222,13 @@ pub fn decrypt_bytes(
     max_plaintext_size: u64,
 ) -> Result<(ArtifactCryptoSummary, ArtifactPlaintext), ArtifactCryptoError> {
     let mut plaintext = Zeroizing::new(Vec::new());
-    let summary = decrypt_reader(Cursor::new(ciphertext), &mut *plaintext, key, context, max_plaintext_size)?;
+    let summary = decrypt_reader(
+        Cursor::new(ciphertext),
+        &mut *plaintext,
+        key,
+        context,
+        max_plaintext_size,
+    )?;
     // Move the verified bytes out only after every chunk, the trailing-data
     // check and output flush have succeeded. On every earlier error the
     // Zeroizing guard wipes any authenticated prefix already decrypted.

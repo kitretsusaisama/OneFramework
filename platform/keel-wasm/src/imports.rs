@@ -250,8 +250,7 @@ impl CallState {
         if !self.profile.can_write() {
             return false;
         }
-        let Ok(parsed) =
-            serde_json::from_str::<keel_module_contract::NotificationRequest>(request)
+        let Ok(parsed) = serde_json::from_str::<keel_module_contract::NotificationRequest>(request)
         else {
             return false;
         };
@@ -960,10 +959,10 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
         '_,
         CallState,
     >,
-                                            method_ptr: u32,
-                                            method_len: u32,
-                                            args_ptr: u32,
-                                            args_len: u32|
+                                  method_ptr: u32,
+                                  method_len: u32,
+                                  args_ptr: u32,
+                                  args_len: u32|
      -> i64 {
         let Some((method, args)) =
             seam_args(&mut caller, method_ptr, method_len, args_ptr, args_len)

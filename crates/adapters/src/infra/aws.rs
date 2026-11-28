@@ -22,7 +22,10 @@ impl AwsCloudAdapter {
     pub fn new(region: impl Into<String>) -> Self {
         let profile = ProviderCapabilityProfile {
             provider_id: ProviderId::aws(),
-            supported_architectures: vec![HardwareArchitecture::X86_64, HardwareArchitecture::Aarch64],
+            supported_architectures: vec![
+                HardwareArchitecture::X86_64,
+                HardwareArchitecture::Aarch64,
+            ],
             supported_compute_kinds: vec![ComputeKind::Container, ComputeKind::MicroVM],
             supported_operations: vec![
                 "provision".to_string(),
@@ -52,7 +55,9 @@ impl InfrastructureAdapter for AwsCloudAdapter {
         &self.profile
     }
 
-    fn discover_resources(&self) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
+    fn discover_resources(
+        &self,
+    ) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
         let lock = self.resources.read().unwrap();
         Ok(lock.values().cloned().collect())
     }
@@ -75,14 +80,19 @@ impl InfrastructureAdapter for AwsCloudAdapter {
         // AWS requires network isolation (VPC integration) for production
         if !spec.network_isolated {
             return Err(InfrastructureError::PermissionDenied {
-                reason: "AWS provider requires network_isolated = true (VPC security group mapping)".to_string(),
+                reason:
+                    "AWS provider requires network_isolated = true (VPC security group mapping)"
+                        .to_string(),
             });
         }
 
         Ok(())
     }
 
-    fn provision(&self, spec: &InfrastructureResourceSpec) -> Result<ProvisioningReceipt, InfrastructureError> {
+    fn provision(
+        &self,
+        spec: &InfrastructureResourceSpec,
+    ) -> Result<ProvisioningReceipt, InfrastructureError> {
         self.validate_spec(spec)?;
 
         let mut lock = self.resources.write().unwrap();
@@ -100,7 +110,10 @@ impl InfrastructureAdapter for AwsCloudAdapter {
             resource_id: spec.resource_id.clone(),
             provider_native_id: format!("arn:aws:ecs:{}:task/{}", self.region, spec.resource_id),
             provisioned_at_epoch_ms: 1700000000,
-            endpoint: Some(format!("https://{}.ecs.{}.amazonaws.com", spec.resource_id, self.region)),
+            endpoint: Some(format!(
+                "https://{}.ecs.{}.amazonaws.com",
+                spec.resource_id, self.region
+            )),
         })
     }
 

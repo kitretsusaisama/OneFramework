@@ -2,9 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use kernel::lifecycle::{
-    DynamicResourceEnvelope, DynamicResourceKind, ResourceScope, TrustTier,
-};
+use kernel::lifecycle::{DynamicResourceEnvelope, DynamicResourceKind, ResourceScope, TrustTier};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -23,33 +21,68 @@ pub enum TopologyError {
     #[error("resource map key `{key}` does not match envelope id `{declared}`")]
     MapKeyMismatch { key: String, declared: String },
     #[error("resource `{resource}` has too many dependencies ({actual}; maximum {maximum})")]
-    TooManyDependencies { resource: String, actual: usize, maximum: usize },
+    TooManyDependencies {
+        resource: String,
+        actual: usize,
+        maximum: usize,
+    },
     #[error("resource `{resource}` declares duplicate dependency `{dependency}`")]
-    DuplicateDependency { resource: String, dependency: String },
+    DuplicateDependency {
+        resource: String,
+        dependency: String,
+    },
     #[error("resource `{resource}` already exists with a different revision or digest")]
     ConflictingResource { resource: String },
     #[error("resource `{resource}` has missing dependency `{dependency}`")]
-    MissingDependency { resource: String, dependency: String },
+    MissingDependency {
+        resource: String,
+        dependency: String,
+    },
     #[error("resource `{resource}` requires inactive dependency `{dependency}`")]
-    InactiveDependency { resource: String, dependency: String },
+    InactiveDependency {
+        resource: String,
+        dependency: String,
+    },
     #[error("resource id `{resource}` is not canonical")]
     NonCanonicalResourceId { resource: String },
     #[error("resource `{resource}` dependency `{dependency}` has an incompatible kind")]
-    DependencyKindMismatch { resource: String, dependency: String },
+    DependencyKindMismatch {
+        resource: String,
+        dependency: String,
+    },
     #[error("resource `{resource}` dependency `{dependency}` has an invalid version requirement `{requirement}`")]
-    InvalidVersionRequirement { resource: String, dependency: String, requirement: String },
-    #[error("resource `{resource}` dependency `{dependency}` requires {requirement}, but found {found}")]
-    DependencyVersionMismatch { resource: String, dependency: String, requirement: String, found: String },
+    InvalidVersionRequirement {
+        resource: String,
+        dependency: String,
+        requirement: String,
+    },
+    #[error(
+        "resource `{resource}` dependency `{dependency}` requires {requirement}, but found {found}"
+    )]
+    DependencyVersionMismatch {
+        resource: String,
+        dependency: String,
+        requirement: String,
+        found: String,
+    },
     #[error("resource `{resource}` cannot depend on itself")]
     SelfDependency { resource: String },
     #[error("resource `{resource}` cannot depend on `{dependency}` because its scope would cross a tenant or scope boundary")]
-    DependencyScopeViolation { resource: String, dependency: String },
+    DependencyScopeViolation {
+        resource: String,
+        dependency: String,
+    },
     #[error("resource dependency graph contains a cycle involving: {resources:?}")]
     DependencyCycle { resources: Vec<String> },
     #[error("resource topology exceeds the maximum of {maximum} resources")]
     TooManyResources { maximum: usize },
     #[error("resource `{resource}` trust tier {declared:?} is below the minimum {required:?} for {kind:?}")]
-    InsufficientTrustTier { resource: String, kind: DynamicResourceKind, declared: TrustTier, required: TrustTier },
+    InsufficientTrustTier {
+        resource: String,
+        kind: DynamicResourceKind,
+        declared: TrustTier,
+        required: TrustTier,
+    },
 }
 
 impl ResourceTopologySnapshot {
@@ -60,10 +93,7 @@ impl ResourceTopologySnapshot {
     /// Add or replace a resource after validating its stable identity and
     /// bounded dependency list. Full closure, version, scope and cycle checks
     /// run again at `validate`, the publication boundary.
-    pub fn add_resource(
-        &mut self,
-        resource: DynamicResourceEnvelope,
-    ) -> Result<(), TopologyError> {
+    pub fn add_resource(&mut self, resource: DynamicResourceEnvelope) -> Result<(), TopologyError> {
         if resource.resource_id.trim().is_empty() {
             return Err(TopologyError::EmptyResourceId);
         }
@@ -82,7 +112,9 @@ impl ResourceTopologySnapshot {
         if self.resources.len() >= MAX_RESOURCES
             && !self.resources.contains_key(&resource.resource_id)
         {
-            return Err(TopologyError::TooManyResources { maximum: MAX_RESOURCES });
+            return Err(TopologyError::TooManyResources {
+                maximum: MAX_RESOURCES,
+            });
         }
         if let Some(existing) = self.resources.get(&resource.resource_id) {
             // Resource identity and kind are stable. A same-revision write is
@@ -101,7 +133,8 @@ impl ResourceTopologySnapshot {
                 return Ok(());
             }
         }
-        self.resources.insert(resource.resource_id.clone(), resource);
+        self.resources
+            .insert(resource.resource_id.clone(), resource);
         Ok(())
     }
 
@@ -115,16 +148,14 @@ impl ResourceTopologySnapshot {
 
     pub fn validate(&self) -> Result<(), TopologyError> {
         if self.resources.len() > MAX_RESOURCES {
-            return Err(TopologyError::TooManyResources { maximum: MAX_RESOURCES });
+            return Err(TopologyError::TooManyResources {
+                maximum: MAX_RESOURCES,
+            });
         }
 
         let mut adjacency: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        let mut indegree: BTreeMap<String, usize> = self
-            .resources
-            .keys()
-            .cloned()
-            .map(|id| (id, 0))
-            .collect();
+        let mut indegree: BTreeMap<String, usize> =
+            self.resources.keys().cloned().map(|id| (id, 0)).collect();
 
         for (key, resource) in &self.resources {
             if key != &resource.resource_id {
@@ -197,13 +228,14 @@ impl ResourceTopologySnapshot {
                         dependency: dependency.name.clone(),
                     });
                 }
-                let requirement = semver::VersionReq::parse(&dependency.version_req).map_err(|_| {
-                    TopologyError::InvalidVersionRequirement {
-                        resource: resource.resource_id.clone(),
-                        dependency: dependency.name.clone(),
-                        requirement: dependency.version_req.clone(),
-                    }
-                })?;
+                let requirement =
+                    semver::VersionReq::parse(&dependency.version_req).map_err(|_| {
+                        TopologyError::InvalidVersionRequirement {
+                            resource: resource.resource_id.clone(),
+                            dependency: dependency.name.clone(),
+                            requirement: dependency.version_req.clone(),
+                        }
+                    })?;
                 let found = semver::Version::new(
                     existing.schema_version.major,
                     existing.schema_version.minor,
@@ -257,7 +289,9 @@ impl ResourceTopologySnapshot {
                 .into_iter()
                 .filter_map(|(id, degree)| (degree > 0).then_some(id))
                 .collect();
-            return Err(TopologyError::DependencyCycle { resources: cycle_members });
+            return Err(TopologyError::DependencyCycle {
+                resources: cycle_members,
+            });
         }
         Ok(())
     }
@@ -269,7 +303,9 @@ impl ResourceTopologySnapshot {
 fn is_canonical_resource_id(value: &str) -> bool {
     !value.is_empty()
         && value.trim() == value
-        && !value.chars().any(|character| character.is_whitespace() || character.is_control())
+        && !value
+            .chars()
+            .any(|character| character.is_whitespace() || character.is_control())
 }
 
 fn minimum_trust_tier(kind: DynamicResourceKind) -> TrustTier {
@@ -298,21 +334,31 @@ fn scope_can_depend_on(owner: &ResourceScope, dependency: &ResourceScope) -> boo
         (ResourceScope::Environment(a), ResourceScope::Environment(b)) => a == b,
         (ResourceScope::Application(a), ResourceScope::Application(b)) => a == b,
         (ResourceScope::Tenant(a), ResourceScope::Tenant(b)) => a == b,
+        (ResourceScope::LegalEntity { tenant: a, .. }, ResourceScope::Tenant(b)) => a == b,
         (
-            ResourceScope::LegalEntity { tenant: a, .. },
-            ResourceScope::Tenant(b),
-        ) => a == b,
-        (
-            ResourceScope::LegalEntity { tenant: a, entity_id: ae, .. },
-            ResourceScope::LegalEntity { tenant: b, entity_id: be, .. },
+            ResourceScope::LegalEntity {
+                tenant: a,
+                entity_id: ae,
+                ..
+            },
+            ResourceScope::LegalEntity {
+                tenant: b,
+                entity_id: be,
+                ..
+            },
         ) => a == b && ae == be,
+        (ResourceScope::Branch { tenant: a, .. }, ResourceScope::Tenant(b)) => a == b,
         (
-            ResourceScope::Branch { tenant: a, .. },
-            ResourceScope::Tenant(b),
-        ) => a == b,
-        (
-            ResourceScope::Branch { tenant: a, branch_id: ab, .. },
-            ResourceScope::Branch { tenant: b, branch_id: bb, .. },
+            ResourceScope::Branch {
+                tenant: a,
+                branch_id: ab,
+                ..
+            },
+            ResourceScope::Branch {
+                tenant: b,
+                branch_id: bb,
+                ..
+            },
         ) => a == b && ab == bb,
         (owner, dependency) => owner == dependency,
     }
@@ -324,7 +370,10 @@ mod tests {
     use kernel::{
         digest::ContentDigest,
         identity::{ActorId, TenantId},
-        lifecycle::{DynamicResourceKind, DynamicResourceEnvelope, ResourceDependency, ResourceScope, TrustTier},
+        lifecycle::{
+            DynamicResourceEnvelope, DynamicResourceKind, ResourceDependency, ResourceScope,
+            TrustTier,
+        },
         version::SemVer,
     };
 
@@ -386,7 +435,11 @@ mod tests {
         topology
             .add_resource(resource(
                 "route",
-                vec![dependency("config", DynamicResourceKind::Configuration, ">=1.0.0")],
+                vec![dependency(
+                    "config",
+                    DynamicResourceKind::Configuration,
+                    ">=1.0.0",
+                )],
             ))
             .unwrap();
         assert!(matches!(
@@ -400,36 +453,69 @@ mod tests {
     #[test]
     fn dependency_version_constraints_are_enforced() {
         let mut topology = ResourceTopologySnapshot::new();
-        let mut owner = resource("policy", vec![dependency("config", DynamicResourceKind::Configuration, ">=2.0.0")]);
+        let mut owner = resource(
+            "policy",
+            vec![dependency(
+                "config",
+                DynamicResourceKind::Configuration,
+                ">=2.0.0",
+            )],
+        );
         owner.resource_kind = DynamicResourceKind::PolicyBundle;
         owner.trust_tier = TrustTier::D1ConstrainedPlan;
         topology.add_resource(owner).unwrap();
         let mut config = resource("config", vec![]);
         config.schema_version = SemVer::new(1, 2, 0);
         topology.add_resource(config).unwrap();
-        assert!(matches!(topology.validate(), Err(TopologyError::DependencyVersionMismatch { .. })));
+        assert!(matches!(
+            topology.validate(),
+            Err(TopologyError::DependencyVersionMismatch { .. })
+        ));
     }
 
     #[test]
     fn cycles_are_rejected_without_recursive_traversal() {
         let mut topology = ResourceTopologySnapshot::new();
-        topology.add_resource(resource("a", vec![dependency("b", DynamicResourceKind::Configuration, "*")])).unwrap();
-        topology.add_resource(resource("b", vec![dependency("a", DynamicResourceKind::Configuration, "*")])).unwrap();
-        assert!(matches!(topology.validate(), Err(TopologyError::DependencyCycle { .. })));
+        topology
+            .add_resource(resource(
+                "a",
+                vec![dependency("b", DynamicResourceKind::Configuration, "*")],
+            ))
+            .unwrap();
+        topology
+            .add_resource(resource(
+                "b",
+                vec![dependency("a", DynamicResourceKind::Configuration, "*")],
+            ))
+            .unwrap();
+        assert!(matches!(
+            topology.validate(),
+            Err(TopologyError::DependencyCycle { .. })
+        ));
     }
 
     #[test]
     fn tenant_dependency_cannot_cross_tenant_boundary() {
         let tenant_a = TenantId::new();
         let tenant_b = TenantId::new();
-        let mut owner = resource("tenant-a-config", vec![dependency("tenant-b-config", DynamicResourceKind::Configuration, "*")]);
+        let mut owner = resource(
+            "tenant-a-config",
+            vec![dependency(
+                "tenant-b-config",
+                DynamicResourceKind::Configuration,
+                "*",
+            )],
+        );
         owner.scope = ResourceScope::Tenant(tenant_a);
         let mut target = resource("tenant-b-config", vec![]);
         target.scope = ResourceScope::Tenant(tenant_b);
         let mut topology = ResourceTopologySnapshot::new();
         topology.add_resource(owner).unwrap();
         topology.add_resource(target).unwrap();
-        assert!(matches!(topology.validate(), Err(TopologyError::DependencyScopeViolation { .. })));
+        assert!(matches!(
+            topology.validate(),
+            Err(TopologyError::DependencyScopeViolation { .. })
+        ));
     }
 
     #[test]
@@ -438,7 +524,11 @@ mod tests {
         topology
             .add_resource(resource(
                 "route",
-                vec![dependency("config", DynamicResourceKind::Configuration, "*")],
+                vec![dependency(
+                    "config",
+                    DynamicResourceKind::Configuration,
+                    "*",
+                )],
             ))
             .unwrap();
         let mut config = resource("config", vec![]);
@@ -462,7 +552,12 @@ mod tests {
     #[test]
     fn map_key_must_match_envelope_identity() {
         let mut topology = ResourceTopologySnapshot::new();
-        topology.resources.insert("alias".into(), resource("canonical", vec![]));
-        assert!(matches!(topology.validate(), Err(TopologyError::MapKeyMismatch { .. })));
+        topology
+            .resources
+            .insert("alias".into(), resource("canonical", vec![]));
+        assert!(matches!(
+            topology.validate(),
+            Err(TopologyError::MapKeyMismatch { .. })
+        ));
     }
 }

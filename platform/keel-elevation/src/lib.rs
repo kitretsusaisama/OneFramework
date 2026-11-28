@@ -35,18 +35,26 @@ impl ElevationLease {
     /// P5 completeness check: reason, capability, scope, expiry must all be real.
     pub fn validate(&self, now: OffsetDateTime) -> Result<(), AppError> {
         if self.revoked_at.is_some() {
-            return Err(AppError::validation("a revoked elevation lease cannot be granted"));
+            return Err(AppError::validation(
+                "a revoked elevation lease cannot be granted",
+            ));
         }
-        if self.reason.trim().len() < 8 || self.reason.len() > 2048
+        if self.reason.trim().len() < 8
+            || self.reason.len() > 2048
             || self.reason.chars().any(char::is_control)
         {
-            return Err(AppError::validation("elevation lease reason must be 8..2048 printable characters"));
+            return Err(AppError::validation(
+                "elevation lease reason must be 8..2048 printable characters",
+            ));
         }
-        if self.capability.is_empty() || self.capability.len() > 128
+        if self.capability.is_empty()
+            || self.capability.len() > 128
             || self.capability.trim() != self.capability
             || self.capability.chars().any(char::is_control)
         {
-            return Err(AppError::validation("elevation lease requires a valid capability of at most 128 characters"));
+            return Err(AppError::validation(
+                "elevation lease requires a valid capability of at most 128 characters",
+            ));
         }
         if self.approver == self.operator {
             return Err(AppError::validation(
@@ -54,7 +62,9 @@ impl ElevationLease {
             ));
         }
         if self.granted_at > now {
-            return Err(AppError::validation("elevation lease cannot be granted in the future"));
+            return Err(AppError::validation(
+                "elevation lease cannot be granted in the future",
+            ));
         }
         if self.expires_at <= self.granted_at {
             return Err(AppError::validation(
@@ -76,15 +86,22 @@ impl ElevationLease {
             )));
         }
         if self.scope_paths.len() > 128
-            || self.scope_paths.iter().any(|path| path.len() > 512 || !valid_scope_path(path))
+            || self
+                .scope_paths
+                .iter()
+                .any(|path| path.len() > 512 || !valid_scope_path(path))
         {
-            return Err(AppError::validation("elevation lease contains an invalid or excessive scope path set"));
+            return Err(AppError::validation(
+                "elevation lease contains an invalid or excessive scope path set",
+            ));
         }
         let mut unique_scopes = self.scope_paths.clone();
         unique_scopes.sort();
         unique_scopes.dedup();
         if unique_scopes.len() != self.scope_paths.len() {
-            return Err(AppError::validation("elevation lease contains duplicate scope paths"));
+            return Err(AppError::validation(
+                "elevation lease contains duplicate scope paths",
+            ));
         }
         // Empty scope means tenant-wide read-only only. There is deliberately
         // no tenant-wide write lease in this API.
@@ -111,13 +128,19 @@ impl ElevationLease {
     ) -> Result<(), AppError> {
         self.validate(now)?;
         if self.expired(now) {
-            return Err(AppError::validation("elevation lease is expired or revoked"));
+            return Err(AppError::validation(
+                "elevation lease is expired or revoked",
+            ));
         }
         if is_write && self.read_only {
-            return Err(AppError::validation("read-only elevation cannot authorize writes"));
+            return Err(AppError::validation(
+                "read-only elevation cannot authorize writes",
+            ));
         }
         let Some(resource_path) = resource_path else {
-            return Err(AppError::validation("elevated access requires a resource scope path"));
+            return Err(AppError::validation(
+                "elevated access requires a resource scope path",
+            ));
         };
         if !valid_scope_path(resource_path) {
             return Err(AppError::validation("resource scope path is malformed"));
@@ -126,14 +149,20 @@ impl ElevationLease {
             if self.read_only {
                 return Ok(());
             }
-            return Err(AppError::validation("tenant-wide write elevation is forbidden"));
+            return Err(AppError::validation(
+                "tenant-wide write elevation is forbidden",
+            ));
         }
-        if self.scope_paths.iter().any(|scope| {
-            resource_path == scope || resource_path.starts_with(&format!("{scope}|"))
-        }) {
+        if self
+            .scope_paths
+            .iter()
+            .any(|scope| resource_path == scope || resource_path.starts_with(&format!("{scope}|")))
+        {
             Ok(())
         } else {
-            Err(AppError::validation("resource is outside elevation lease scope"))
+            Err(AppError::validation(
+                "resource is outside elevation lease scope",
+            ))
         }
     }
 }
@@ -144,9 +173,9 @@ fn valid_scope_path(path: &str) -> bool {
             !segment.is_empty()
                 && segment != "."
                 && segment != ".."
-                && segment.bytes().all(|byte| {
-                    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-')
-                })
+                && segment
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
         })
 }
 
@@ -311,7 +340,9 @@ mod tests {
         let mut l = lease(false, 60, "approved remediation");
         l.scope_paths = vec!["LE1|BR1".into()];
         assert!(l.validate(now).is_ok());
-        assert!(l.authorize_resource(Some("LE1|BR1|DEPT2"), true, now).is_ok());
+        assert!(l
+            .authorize_resource(Some("LE1|BR1|DEPT2"), true, now)
+            .is_ok());
         assert!(l.authorize_resource(Some("LE1|BR10"), true, now).is_err());
     }
 
@@ -330,7 +361,9 @@ mod tests {
         let now = OffsetDateTime::now_utc();
         let mut l = lease(false, 30, "incident");
         l.scope_paths = vec!["LE1|LOC5".into()];
-        assert!(l.authorize_resource(Some("LE1|..|ADMIN"), true, now).is_err());
+        assert!(l
+            .authorize_resource(Some("LE1|..|ADMIN"), true, now)
+            .is_err());
     }
 
     #[test]
@@ -351,9 +384,10 @@ mod tests {
         store.grant(l, now).unwrap();
         assert!(store.revoke(id));
         assert!(!store.revoke(id));
-        assert!(store.active_lease(op, tenant, "support.view", now).is_none());
+        assert!(store
+            .active_lease(op, tenant, "support.view", now)
+            .is_none());
     }
-
 }
 
 /// Actor-attributed command for durable elevation issuance. `actor` must be
@@ -380,7 +414,10 @@ pub struct RevokeElevationCommand {
 /// lookup must always exclude expired or revoked leases using database time.
 #[allow(async_fn_in_trait)]
 pub trait DurableElevationRepository: Send + Sync {
-    async fn grant_durable(&self, command: GrantElevationCommand) -> Result<ElevationLease, AppError>;
+    async fn grant_durable(
+        &self,
+        command: GrantElevationCommand,
+    ) -> Result<ElevationLease, AppError>;
 
     async fn active_lease_durable(
         &self,
@@ -410,15 +447,23 @@ pub fn validate_elevation_operation(
 ) -> Result<(), AppError> {
     let valid_key = !operation_key.is_empty()
         && operation_key.len() <= 128
-        && operation_key.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
+        && operation_key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
     if !valid_key {
-        return Err(AppError::validation("elevation operation key must be 1..128 safe ASCII characters"));
+        return Err(AppError::validation(
+            "elevation operation key must be 1..128 safe ASCII characters",
+        ));
     }
     if reason.trim().len() < 8 || reason.len() > 2048 || reason.chars().any(char::is_control) {
-        return Err(AppError::validation("elevation event reason must be 8..2048 printable characters"));
+        return Err(AppError::validation(
+            "elevation event reason must be 8..2048 printable characters",
+        ));
     }
     if actor.is_anonymous() || actor == PrincipalId::system() {
-        return Err(AppError::validation("elevation operation requires an authenticated non-system actor"));
+        return Err(AppError::validation(
+            "elevation operation requires an authenticated non-system actor",
+        ));
     }
     Ok(())
 }
@@ -432,7 +477,9 @@ pub fn validate_elevation_revocation_operation(
 ) -> Result<(), AppError> {
     validate_elevation_operation(operation_key, reason, actor)?;
     if reason.len() > 512 {
-        return Err(AppError::validation("elevation revocation reason must not exceed 512 characters"));
+        return Err(AppError::validation(
+            "elevation revocation reason must not exceed 512 characters",
+        ));
     }
     Ok(())
 }

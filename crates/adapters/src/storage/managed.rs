@@ -9,9 +9,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use keel_adapter_kit::{
-    AdapterExecutionError, AdapterLifecycle, AdapterLifecycleController,
-    AdapterOperationRuntime, DrainReport, HealthReport, HealthStatus,
-    LifecycleDeadlines, OperationFailure, ReadinessReport,
+    AdapterExecutionError, AdapterLifecycle, AdapterLifecycleController, AdapterOperationRuntime,
+    DrainReport, HealthReport, HealthStatus, LifecycleDeadlines, OperationFailure, ReadinessReport,
 };
 use keel_foundation::{futures::BoxFuture, AppError};
 use tokio::time::Instant;
@@ -123,11 +122,7 @@ impl ManagedInMemoryBlobStore {
 }
 
 impl BlobStore for ManagedInMemoryBlobStore {
-    fn put(
-        &self,
-        key: &str,
-        data: Vec<u8>,
-    ) -> impl Future<Output = Result<(), String>> + Send {
+    fn put(&self, key: &str, data: Vec<u8>) -> impl Future<Output = Result<(), String>> + Send {
         let runtime = self.runtime.clone();
         let inner = Arc::clone(&self.inner);
         let key = key.to_owned();
@@ -149,14 +144,11 @@ impl BlobStore for ManagedInMemoryBlobStore {
                         let key = key.clone();
                         let data = Arc::clone(&data);
                         async move {
-                            inner
-                                .put(&key, data.as_ref().clone())
-                                .await
-                                .map_err(|_| {
-                                    OperationFailure::permanent(AppError::internal(
-                                        "memory storage provider operation failed",
-                                    ))
-                                })?;
+                            inner.put(&key, data.as_ref().clone()).await.map_err(|_| {
+                                OperationFailure::permanent(AppError::internal(
+                                    "memory storage provider operation failed",
+                                ))
+                            })?;
                             Ok(())
                         }
                     },
@@ -166,10 +158,7 @@ impl BlobStore for ManagedInMemoryBlobStore {
         }
     }
 
-    fn get(
-        &self,
-        key: &str,
-    ) -> impl Future<Output = Result<Option<Vec<u8>>, String>> + Send {
+    fn get(&self, key: &str) -> impl Future<Output = Result<Option<Vec<u8>>, String>> + Send {
         let runtime = self.runtime.clone();
         let inner = Arc::clone(&self.inner);
         let key = key.to_owned();
@@ -248,7 +237,7 @@ fn map_execution_error(_error: AdapterExecutionError) -> String {
 mod tests {
     use super::*;
     use crate::storage::BlobStore;
-    use keel_adapter_kit::{AdapterHostSupervisor, AdapterHostState};
+    use keel_adapter_kit::{AdapterHostState, AdapterHostSupervisor};
 
     #[tokio::test]
     async fn managed_blob_store_rejects_invalid_keys_before_runtime_admission() {
@@ -261,7 +250,10 @@ mod tests {
     async fn managed_blob_store_rejects_io_before_host_start() {
         let store = ManagedInMemoryBlobStore::new().unwrap();
         assert!(store.get("object-a").await.is_err());
-        assert_eq!(store.runtime_handle().state(), keel_adapter_kit::lifecycle::AdapterState::Constructed);
+        assert_eq!(
+            store.runtime_handle().state(),
+            keel_adapter_kit::lifecycle::AdapterState::Constructed
+        );
     }
 
     #[tokio::test]

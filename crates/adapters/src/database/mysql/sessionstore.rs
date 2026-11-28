@@ -103,7 +103,9 @@ impl SessionStore for MySqlSessionStore {
             if principal != *session.principal.as_uuid()
                 || tenant != session.tenant.map(|value| *value.as_uuid())
             {
-                return Err(AppError::validation("session identity binding is immutable"));
+                return Err(AppError::validation(
+                    "session identity binding is immutable",
+                ));
             }
             sqlx::query(
                 "UPDATE http_sessions SET data = ?, last_seen = GREATEST(last_seen, ?) WHERE id = ?",
@@ -143,13 +145,12 @@ impl SessionStore for MySqlSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
-            let row: Option<sqlx::mysql::MySqlRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = ? FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(my)?;
+            let row: Option<sqlx::mysql::MySqlRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = ? FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(my)?;
             let Some(row) = row else {
                 tx.commit().await.map_err(my)?;
                 return Ok(None);
@@ -164,7 +165,9 @@ impl SessionStore for MySqlSessionStore {
                 tx.commit().await.map_err(my)?;
                 return Ok(None);
             }
-            if now > session.last_seen { session.last_seen = now; }
+            if now > session.last_seen {
+                session.last_seen = now;
+            }
             sqlx::query("UPDATE http_sessions SET last_seen = GREATEST(last_seen, ?) WHERE id = ?")
                 .bind(session.last_seen)
                 .bind(&id)
@@ -188,13 +191,12 @@ impl SessionStore for MySqlSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
-            let row: Option<sqlx::mysql::MySqlRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = ? FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(my)?;
+            let row: Option<sqlx::mysql::MySqlRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = ? FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(my)?;
             let Some(row) = row else {
                 tx.commit().await.map_err(my)?;
                 return Ok(None);
@@ -210,7 +212,9 @@ impl SessionStore for MySqlSessionStore {
                 return Ok(None);
             }
             session.id = new_id;
-            if now > session.last_seen { session.last_seen = now; }
+            if now > session.last_seen {
+                session.last_seen = now;
+            }
             let data = serde_json::to_value(&session.data).map_err(my)?;
             sqlx::query(
                 "INSERT INTO http_sessions (id, principal_id, tenant_id, data, created_at, last_seen)
@@ -248,25 +252,33 @@ impl SessionStore for MySqlSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
-            let row: Option<sqlx::mysql::MySqlRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = ? FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(my)?;
-            let Some(row) = row else { return Err(AppError::validation("put on unknown session")) };
+            let row: Option<sqlx::mysql::MySqlRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = ? FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(my)?;
+            let Some(row) = row else {
+                return Err(AppError::validation("put on unknown session"));
+            };
             let mut session = row_to_session(row)?;
             if session.expired(now, &policy) {
                 sqlx::query("DELETE FROM http_sessions WHERE id = ?")
-                    .bind(&id).execute(&mut *tx).await.map_err(my)?;
+                    .bind(&id)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(my)?;
                 tx.commit().await.map_err(my)?;
                 return Err(AppError::validation("put on expired session"));
             }
             session.data.insert(key, value);
             let data = serde_json::to_value(&session.data).map_err(my)?;
             sqlx::query("UPDATE http_sessions SET data = ? WHERE id = ?")
-                .bind(data).bind(&id).execute(&mut *tx).await.map_err(my)?;
+                .bind(data)
+                .bind(&id)
+                .execute(&mut *tx)
+                .await
+                .map_err(my)?;
             tx.commit().await.map_err(my)?;
             Ok(())
         })
@@ -285,18 +297,20 @@ impl SessionStore for MySqlSessionStore {
         let policy = *policy;
         block_on(async move {
             let mut tx = pool.begin().await.map_err(my)?;
-            let row: Option<sqlx::mysql::MySqlRow> = sqlx::query(
-                "SELECT * FROM http_sessions WHERE id = ? FOR UPDATE",
-            )
-            .bind(&id)
-            .fetch_optional(&mut *tx)
-            .await
-            .map_err(my)?;
+            let row: Option<sqlx::mysql::MySqlRow> =
+                sqlx::query("SELECT * FROM http_sessions WHERE id = ? FOR UPDATE")
+                    .bind(&id)
+                    .fetch_optional(&mut *tx)
+                    .await
+                    .map_err(my)?;
             let Some(row) = row else { return Ok(None) };
             let mut session = row_to_session(row)?;
             if session.expired(now, &policy) {
                 sqlx::query("DELETE FROM http_sessions WHERE id = ?")
-                    .bind(&id).execute(&mut *tx).await.map_err(my)?;
+                    .bind(&id)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(my)?;
                 tx.commit().await.map_err(my)?;
                 return Ok(None);
             }
@@ -304,7 +318,11 @@ impl SessionStore for MySqlSessionStore {
             if value.is_some() {
                 let data = serde_json::to_value(&session.data).map_err(my)?;
                 sqlx::query("UPDATE http_sessions SET data = ? WHERE id = ?")
-                    .bind(data).bind(&id).execute(&mut *tx).await.map_err(my)?;
+                    .bind(data)
+                    .bind(&id)
+                    .execute(&mut *tx)
+                    .await
+                    .map_err(my)?;
             }
             tx.commit().await.map_err(my)?;
             Ok(value)
@@ -348,12 +366,16 @@ impl SessionStore for MySqlSessionStore {
             binds.push(now - time::Duration::seconds(secs));
             clauses.push("created_at < ?".to_string());
         }
-        if clauses.is_empty() { return Ok(0); }
+        if clauses.is_empty() {
+            return Ok(0);
+        }
         let sql = format!("DELETE FROM http_sessions WHERE ({})", clauses.join(" OR "));
         let pool = self.pool.clone();
         block_on(async move {
             let mut query = sqlx::query(&sql);
-            for bind in binds { query = query.bind(bind); }
+            for bind in binds {
+                query = query.bind(bind);
+            }
             let done = query.execute(&pool).await.map_err(my)?;
             Ok(done.rows_affected() as usize)
         })

@@ -7,9 +7,9 @@
 use std::future::Future;
 use std::pin::Pin;
 
+pub use kernel::identity::{CorrelationId, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-pub use kernel::identity::{CorrelationId, PrincipalId, TenantId};
 
 pub use super::state_machine::WorkflowState;
 
@@ -135,9 +135,9 @@ fn validate_key(value: &str, kind: &'static str) -> Result<(), WorkflowContractE
     let valid = !value.is_empty()
         && value.len() <= MAX_WORKFLOW_KEY_BYTES
         && value.as_bytes()[0].is_ascii_lowercase()
-        && value
-            .bytes()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(&byte))
+        && value.bytes().all(|byte| {
+            byte.is_ascii_lowercase() || byte.is_ascii_digit() || b"._-".contains(&byte)
+        })
         && !value.contains("..")
         && !value.ends_with('.')
         && !value.ends_with('-');
@@ -198,10 +198,14 @@ impl DefinitionVersion {
 
 impl TryFrom<u64> for DefinitionVersion {
     type Error = WorkflowContractError;
-    fn try_from(value: u64) -> Result<Self, Self::Error> { Self::new(value) }
+    fn try_from(value: u64) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
 }
 impl From<DefinitionVersion> for u64 {
-    fn from(value: DefinitionVersion) -> Self { value.0 }
+    fn from(value: DefinitionVersion) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -227,10 +231,14 @@ impl DefinitionDigest {
 }
 impl TryFrom<String> for DefinitionDigest {
     type Error = WorkflowContractError;
-    fn try_from(value: String) -> Result<Self, Self::Error> { Self::parse(value) }
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(value)
+    }
 }
 impl From<DefinitionDigest> for String {
-    fn from(value: DefinitionDigest) -> Self { value.0 }
+    fn from(value: DefinitionDigest) -> Self {
+        value.0
+    }
 }
 
 /// Digest of the normalized external request associated with a stable effect identity.
@@ -243,14 +251,18 @@ impl EffectRequestDigest {
     pub fn parse(value: impl Into<String>) -> Result<Self, WorkflowContractError> {
         let value = value.into();
         if value.len() != 64
-            || !value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+            || !value
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
         {
             return Err(WorkflowContractError::InvalidDigest);
         }
         Ok(Self(value))
     }
 
-    pub fn as_str(&self) -> &str { &self.0 }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 
     /// Compute the request digest using the manifest's recursively sorted JSON object-key rule.
     pub fn for_payload(payload: &serde_json::Value) -> Result<Self, WorkflowContractError> {
@@ -271,10 +283,14 @@ impl EffectRequestDigest {
 }
 impl TryFrom<String> for EffectRequestDigest {
     type Error = WorkflowContractError;
-    fn try_from(value: String) -> Result<Self, Self::Error> { Self::parse(value) }
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(value)
+    }
 }
 impl From<EffectRequestDigest> for String {
-    fn from(value: EffectRequestDigest) -> Self { value.0 }
+    fn from(value: EffectRequestDigest) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -321,10 +337,14 @@ impl RunGeneration {
 }
 impl TryFrom<u64> for RunGeneration {
     type Error = WorkflowPortError;
-    fn try_from(value: u64) -> Result<Self, Self::Error> { Self::new(value) }
+    fn try_from(value: u64) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
 }
 impl From<RunGeneration> for u64 {
-    fn from(value: RunGeneration) -> Self { value.0 }
+    fn from(value: RunGeneration) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -352,10 +372,14 @@ impl InstanceVersion {
 }
 impl TryFrom<u64> for InstanceVersion {
     type Error = WorkflowPortError;
-    fn try_from(value: u64) -> Result<Self, Self::Error> { Self::new(value) }
+    fn try_from(value: u64) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
 }
 impl From<InstanceVersion> for u64 {
-    fn from(value: InstanceVersion) -> Self { value.0 }
+    fn from(value: InstanceVersion) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -376,10 +400,14 @@ impl EventSequence {
 }
 impl TryFrom<u64> for EventSequence {
     type Error = WorkflowPortError;
-    fn try_from(value: u64) -> Result<Self, Self::Error> { Self::new(value) }
+    fn try_from(value: u64) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
 }
 impl From<EventSequence> for u64 {
-    fn from(value: EventSequence) -> Self { value.0 }
+    fn from(value: EventSequence) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -388,17 +416,25 @@ pub struct FenceGeneration(u64);
 
 impl FenceGeneration {
     pub fn new(value: u64) -> Result<Self, WorkflowPortError> {
-        if value == 0 { return Err(WorkflowPortError::InvalidGeneration); }
+        if value == 0 {
+            return Err(WorkflowPortError::InvalidGeneration);
+        }
         Ok(Self(value))
     }
-    pub const fn get(self) -> u64 { self.0 }
+    pub const fn get(self) -> u64 {
+        self.0
+    }
 }
 impl TryFrom<u64> for FenceGeneration {
     type Error = WorkflowPortError;
-    fn try_from(value: u64) -> Result<Self, Self::Error> { Self::new(value) }
+    fn try_from(value: u64) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
 }
 impl From<FenceGeneration> for u64 {
-    fn from(value: FenceGeneration) -> Self { value.0 }
+    fn from(value: FenceGeneration) -> Self {
+        value.0
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -566,8 +602,13 @@ impl WorkflowDefinitionManifest {
                 *indegree.get_mut(&step.step_id).expect("step is indexed") += 1;
             }
         }
-        if let Some((step_id, _)) = outgoing.iter().find(|(_, children)| children.len() > MAX_STEP_FAN_OUT) {
-            return Err(WorkflowContractError::FanOutLimit(step_id.as_str().to_owned()));
+        if let Some((step_id, _)) = outgoing
+            .iter()
+            .find(|(_, children)| children.len() > MAX_STEP_FAN_OUT)
+        {
+            return Err(WorkflowContractError::FanOutLimit(
+                step_id.as_str().to_owned(),
+            ));
         }
 
         // Kahn's algorithm is retained even though ordinal dependencies are required
@@ -827,20 +868,29 @@ impl CreateWorkflowInstance {
     pub fn validate(&self) -> Result<(), WorkflowContractError> {
         self.scope.validate()?;
         self.definition.validate()?;
-        if self.id.0.is_nil() || self.created_event_id.is_nil() || self.scope != self.definition.scope {
+        if self.id.0.is_nil()
+            || self.created_event_id.is_nil()
+            || self.scope != self.definition.scope
+        {
             return Err(WorkflowContractError::InvalidWakeupScope);
         }
         validate_payload(&self.input, MAX_WORKFLOW_PAYLOAD_BYTES)?;
         validate_payload(&self.created_event_payload, MAX_EVENT_PAYLOAD_BYTES)?;
         if let Some(wakeup) = &self.wakeup {
-            if wakeup.scope != self.scope || wakeup.instance_id != self.id || wakeup.event_id != self.created_event_id
-                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS {
+            if wakeup.scope != self.scope
+                || wakeup.instance_id != self.id
+                || wakeup.event_id != self.created_event_id
+                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS
+            {
                 return Err(WorkflowContractError::InvalidWakeupScope);
             }
         }
         if let Some(timer) = &self.scheduled_timer {
             timer.validate()?;
-            if timer.scope != self.scope || timer.instance_id != self.id || timer.generation.get() != 1 {
+            if timer.scope != self.scope
+                || timer.instance_id != self.id
+                || timer.generation.get() != 1
+            {
                 return Err(WorkflowContractError::InvalidTimerScope);
             }
         }
@@ -891,7 +941,8 @@ impl ApprovalGateIntent {
             || self.required_approvals > 8
             || self.expires_after_ms == 0
             || self.expires_after_ms > MAX_WORKFLOW_RUNTIME_MS
-            || (self.dual_control && (self.required_approvals < 2 || !self.require_distinct_approvers))
+            || (self.dual_control
+                && (self.required_approvals < 2 || !self.require_distinct_approvers))
         {
             return Err(WorkflowContractError::InvalidApprovalGate);
         }
@@ -934,20 +985,28 @@ impl WorkflowTransitionCommit {
             return Err(WorkflowContractError::InvalidStateTransition);
         }
         if let Some(wakeup) = &self.wakeup {
-            if wakeup.scope != self.scope || wakeup.instance_id != self.instance_id || wakeup.event_id != self.event_id
-                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS {
+            if wakeup.scope != self.scope
+                || wakeup.instance_id != self.instance_id
+                || wakeup.event_id != self.event_id
+                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS
+            {
                 return Err(WorkflowContractError::InvalidWakeupScope);
             }
         }
         match (self.new_state, &self.approval_gate) {
             (WorkflowState::WaitingForApproval, Some(gate)) => gate.validate()?,
-            (WorkflowState::WaitingForApproval, None) => return Err(WorkflowContractError::InvalidApprovalGate),
+            (WorkflowState::WaitingForApproval, None) => {
+                return Err(WorkflowContractError::InvalidApprovalGate)
+            }
             (_, Some(_)) => return Err(WorkflowContractError::InvalidApprovalGate),
             _ => {}
         }
         if let Some(timer) = &self.scheduled_timer {
             timer.validate()?;
-            if timer.scope != self.scope || timer.instance_id != self.instance_id || self.new_state.is_terminal() {
+            if timer.scope != self.scope
+                || timer.instance_id != self.instance_id
+                || self.new_state.is_terminal()
+            {
                 return Err(WorkflowContractError::InvalidTimerScope);
             }
         }
@@ -1029,16 +1088,21 @@ pub struct StepCompletionCommit {
 impl StepCompletionCommit {
     pub fn validate(&self) -> Result<(), WorkflowContractError> {
         self.scope.validate()?;
-        if self.event_id.is_nil() || self.lease_id.is_nil() || self.instance_id.0.is_nil()
-            || self.attempt_id.0.is_nil() || self.effect_id.0.is_nil()
+        if self.event_id.is_nil()
+            || self.lease_id.is_nil()
+            || self.instance_id.0.is_nil()
+            || self.attempt_id.0.is_nil()
+            || self.effect_id.0.is_nil()
         {
             return Err(WorkflowContractError::InvalidWakeupScope);
         }
         match (self.outcome, self.certainty) {
             (StepAttemptState::Succeeded, OutcomeCertainty::Accepted)
                 if self.output.is_some() && self.failure_class.is_none() => {}
-            (StepAttemptState::RetryableFailure | StepAttemptState::PermanentFailure, OutcomeCertainty::NotAccepted)
-                if self.output.is_none() && self.failure_class.is_some() => {}
+            (
+                StepAttemptState::RetryableFailure | StepAttemptState::PermanentFailure,
+                OutcomeCertainty::NotAccepted,
+            ) if self.output.is_none() && self.failure_class.is_some() => {}
             (StepAttemptState::Indeterminate, OutcomeCertainty::Indeterminate)
                 if self.output.is_none() && self.failure_class.is_some() => {}
             _ => return Err(WorkflowContractError::InvalidOutcomeCertainty),
@@ -1049,11 +1113,21 @@ impl StepCompletionCommit {
         let outcome_target_is_valid = match self.outcome {
             StepAttemptState::Succeeded => matches!(
                 self.next_state,
-                WorkflowState::Running | WorkflowState::Waiting | WorkflowState::WaitingForApproval
-                    | WorkflowState::Suspended | WorkflowState::Compensating | WorkflowState::Completed
+                WorkflowState::Running
+                    | WorkflowState::Waiting
+                    | WorkflowState::WaitingForApproval
+                    | WorkflowState::Suspended
+                    | WorkflowState::Compensating
+                    | WorkflowState::Completed
             ),
-            StepAttemptState::RetryableFailure => matches!(self.next_state, WorkflowState::Running | WorkflowState::Waiting),
-            StepAttemptState::PermanentFailure => matches!(self.next_state, WorkflowState::Failed | WorkflowState::Compensating | WorkflowState::Quarantined),
+            StepAttemptState::RetryableFailure => matches!(
+                self.next_state,
+                WorkflowState::Running | WorkflowState::Waiting
+            ),
+            StepAttemptState::PermanentFailure => matches!(
+                self.next_state,
+                WorkflowState::Failed | WorkflowState::Compensating | WorkflowState::Quarantined
+            ),
             StepAttemptState::Indeterminate => self.next_state == WorkflowState::Quarantined,
             StepAttemptState::Intent | StepAttemptState::Running => false,
         };
@@ -1065,23 +1139,33 @@ impl StepCompletionCommit {
         }
         validate_payload(&self.event_payload, MAX_EVENT_PAYLOAD_BYTES)?;
         if let Some(wakeup) = &self.wakeup {
-            if wakeup.scope != self.scope || wakeup.instance_id != self.instance_id || wakeup.event_id != self.event_id
-                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS {
+            if wakeup.scope != self.scope
+                || wakeup.instance_id != self.instance_id
+                || wakeup.event_id != self.event_id
+                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS
+            {
                 return Err(WorkflowContractError::InvalidWakeupScope);
             }
         }
-        if self.outcome == StepAttemptState::Indeterminate && self.next_state != WorkflowState::Quarantined {
+        if self.outcome == StepAttemptState::Indeterminate
+            && self.next_state != WorkflowState::Quarantined
+        {
             return Err(WorkflowContractError::InvalidOutcomeCertainty);
         }
         match (self.next_state, &self.approval_gate) {
             (WorkflowState::WaitingForApproval, Some(gate)) => gate.validate()?,
-            (WorkflowState::WaitingForApproval, None) => return Err(WorkflowContractError::InvalidApprovalGate),
+            (WorkflowState::WaitingForApproval, None) => {
+                return Err(WorkflowContractError::InvalidApprovalGate)
+            }
             (_, Some(_)) => return Err(WorkflowContractError::InvalidApprovalGate),
             _ => {}
         }
         if let Some(timer) = &self.scheduled_timer {
             timer.validate()?;
-            if timer.scope != self.scope || timer.instance_id != self.instance_id || self.next_state.is_terminal() {
+            if timer.scope != self.scope
+                || timer.instance_id != self.instance_id
+                || self.next_state.is_terminal()
+            {
                 return Err(WorkflowContractError::InvalidTimerScope);
             }
         }
@@ -1120,10 +1204,14 @@ pub struct BeginCompensationCommit {
 impl BeginCompensationCommit {
     pub fn validate(&self) -> Result<(), WorkflowContractError> {
         self.scope.validate()?;
-        if self.instance_id.0.is_nil() || self.lease_id.is_nil() || self.event_id.is_nil()
+        if self.instance_id.0.is_nil()
+            || self.lease_id.is_nil()
+            || self.event_id.is_nil()
             || self.plan.is_empty()
             || self.plan.len() > MAX_STEPS_PER_WORKFLOW
-            || !self.expected_state.can_transition_to(WorkflowState::Compensating)
+            || !self
+                .expected_state
+                .can_transition_to(WorkflowState::Compensating)
         {
             return Err(WorkflowContractError::InvalidCompensationPlan);
         }
@@ -1151,8 +1239,11 @@ impl BeginCompensationCommit {
             }
         }
         if let Some(wakeup) = &self.wakeup {
-            if wakeup.scope != self.scope || wakeup.instance_id != self.instance_id || wakeup.event_id != self.event_id
-                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS {
+            if wakeup.scope != self.scope
+                || wakeup.instance_id != self.instance_id
+                || wakeup.event_id != self.event_id
+                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS
+            {
                 return Err(WorkflowContractError::InvalidWakeupScope);
             }
         }
@@ -1262,30 +1353,43 @@ pub struct CompensationOutcomeCommit {
 impl CompensationOutcomeCommit {
     pub fn validate(&self) -> Result<(), WorkflowContractError> {
         self.scope.validate()?;
-        if self.instance_id.0.is_nil() || self.effect_id.0.is_nil()
-            || self.lease_id.is_nil() || self.event_id.is_nil()
+        if self.instance_id.0.is_nil()
+            || self.effect_id.0.is_nil()
+            || self.lease_id.is_nil()
+            || self.event_id.is_nil()
         {
             return Err(WorkflowContractError::InvalidCompensationPlan);
         }
         validate_payload(&self.event_payload, MAX_EVENT_PAYLOAD_BYTES)?;
         if let Some(wakeup) = &self.wakeup {
-            if wakeup.scope != self.scope || wakeup.instance_id != self.instance_id || wakeup.event_id != self.event_id
-                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS {
+            if wakeup.scope != self.scope
+                || wakeup.instance_id != self.instance_id
+                || wakeup.event_id != self.event_id
+                || wakeup.not_before_delay_ms > MAX_RETRY_DELAY_MS
+            {
                 return Err(WorkflowContractError::InvalidWakeupScope);
             }
         }
         let valid = matches!(
             (self.outcome, self.certainty),
             (StepAttemptState::Succeeded, OutcomeCertainty::Accepted)
-                | (StepAttemptState::RetryableFailure | StepAttemptState::PermanentFailure, OutcomeCertainty::NotAccepted)
-                | (StepAttemptState::Indeterminate, OutcomeCertainty::Indeterminate)
+                | (
+                    StepAttemptState::RetryableFailure | StepAttemptState::PermanentFailure,
+                    OutcomeCertainty::NotAccepted
+                )
+                | (
+                    StepAttemptState::Indeterminate,
+                    OutcomeCertainty::Indeterminate
+                )
         );
         if !valid {
             return Err(WorkflowContractError::InvalidOutcomeCertainty);
         }
         let requires_failure_class = matches!(
             self.outcome,
-            StepAttemptState::RetryableFailure | StepAttemptState::PermanentFailure | StepAttemptState::Indeterminate
+            StepAttemptState::RetryableFailure
+                | StepAttemptState::PermanentFailure
+                | StepAttemptState::Indeterminate
         );
         if requires_failure_class != self.failure_class.is_some() {
             return Err(WorkflowContractError::InvalidCompensationPlan);
@@ -1297,7 +1401,10 @@ impl CompensationOutcomeCommit {
             return Err(WorkflowContractError::InvalidCompensationPlan);
         }
         if self.wakeup.is_some()
-            && !matches!(self.outcome, StepAttemptState::Succeeded | StepAttemptState::RetryableFailure)
+            && !matches!(
+                self.outcome,
+                StepAttemptState::Succeeded | StepAttemptState::RetryableFailure
+            )
         {
             return Err(WorkflowContractError::InvalidCompensationPlan);
         }
@@ -1320,11 +1427,15 @@ pub struct ApprovalDecision {
 impl ApprovalDecision {
     pub fn validate(&self) -> Result<(), WorkflowContractError> {
         self.scope.validate()?;
-        if self.instance_id.0.is_nil() || self.idempotency_id.is_nil() || self.principal.0.is_nil() {
+        if self.instance_id.0.is_nil() || self.idempotency_id.is_nil() || self.principal.0.is_nil()
+        {
             return Err(WorkflowContractError::InvalidApprovalDecision);
         }
         if let Some(reference) = &self.evidence_reference {
-            if reference.is_empty() || reference.len() > 512 || reference.chars().any(char::is_control) {
+            if reference.is_empty()
+                || reference.len() > 512
+                || reference.chars().any(char::is_control)
+            {
                 return Err(WorkflowContractError::InvalidEvidenceReference);
             }
         }
@@ -1357,9 +1468,20 @@ impl ApprovalDecisionCommit {
     pub fn validate(&self) -> Result<(), WorkflowContractError> {
         self.decision.validate()?;
         let target_is_valid = if self.decision.approved {
-            matches!(self.next_state, WorkflowState::WaitingForApproval | WorkflowState::Running | WorkflowState::Resuming)
+            matches!(
+                self.next_state,
+                WorkflowState::WaitingForApproval
+                    | WorkflowState::Running
+                    | WorkflowState::Resuming
+            )
         } else {
-            matches!(self.next_state, WorkflowState::WaitingForApproval | WorkflowState::Failed | WorkflowState::Cancelled | WorkflowState::Quarantined)
+            matches!(
+                self.next_state,
+                WorkflowState::WaitingForApproval
+                    | WorkflowState::Failed
+                    | WorkflowState::Cancelled
+                    | WorkflowState::Quarantined
+            )
         };
         if self.event_id.is_nil()
             || !WorkflowState::WaitingForApproval.can_transition_to(self.next_state)
@@ -1474,7 +1596,9 @@ impl WorkflowEventWaitRecord {
         }
         match self.status {
             WorkflowEventWaitStatus::Waiting => {
-                if self.timeout_timer_id.is_none_or(|timer_id| timer_id.is_nil())
+                if self
+                    .timeout_timer_id
+                    .is_none_or(|timer_id| timer_id.is_nil())
                     || self.matched_signal_id.is_some()
                     || self.matched_signal_digest.is_some()
                     || self.matched_at_epoch_ms.is_some()
@@ -1484,7 +1608,10 @@ impl WorkflowEventWaitRecord {
             }
             WorkflowEventWaitStatus::Matched | WorkflowEventWaitStatus::MatchedSuspended => {
                 if self.matched_signal_id.is_none()
-                    || self.matched_signal_digest.as_deref().is_none_or(|v| !valid_sha256(v))
+                    || self
+                        .matched_signal_digest
+                        .as_deref()
+                        .is_none_or(|v| !valid_sha256(v))
                     || self.matched_at_epoch_ms.is_none()
                 {
                     return Err(WorkflowContractError::InvalidEventWait);
@@ -1577,7 +1704,8 @@ impl WorkflowSignalRecord {
             || self.producer_id.0.is_nil()
             || self.received_at_epoch_ms == 0
             || self.expires_at_epoch_ms <= self.received_at_epoch_ms
-            || self.received_at_epoch_ms.checked_add(self.retention_ms) != Some(self.expires_at_epoch_ms)
+            || self.received_at_epoch_ms.checked_add(self.retention_ms)
+                != Some(self.expires_at_epoch_ms)
             || self.retention_ms == 0
             || self.retention_ms > MAX_SIGNAL_RETENTION_MS
             || !valid_event_correlation_key(&self.correlation_key)
@@ -1585,7 +1713,8 @@ impl WorkflowSignalRecord {
             || EffectRequestDigest::for_payload(&self.payload)
                 .map(|digest| digest.as_str().to_owned())
                 .ok()
-                .as_deref() != Some(self.payload_digest.as_str())
+                .as_deref()
+                != Some(self.payload_digest.as_str())
         {
             return Err(WorkflowContractError::InvalidWorkflowSignal);
         }
@@ -1651,7 +1780,9 @@ fn valid_event_correlation_key(value: &str) -> bool {
 
 fn valid_sha256(value: &str) -> bool {
     value.len() == 64
-        && value.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1860,12 +1991,16 @@ pub trait CompensationStore: Send + Sync {
     /// Atomically performs Intent/RetryableFailure -> Running under the current execution
     /// lease, enforces reverse-order dependencies, increments the attempt counter and appends
     /// a start event. A false result MUST NOT invoke the external handler.
-    fn mark_running<'a>(&'a self, command: CompensationStartCommit) -> WorkflowPortFuture<'a, bool>;
+    fn mark_running<'a>(&'a self, command: CompensationStartCommit)
+        -> WorkflowPortFuture<'a, bool>;
 
     /// Commits outcome, append-only event and optional wake-up atomically after verifying
     /// the exact current worker lease/fence. Only a durably Running intent may be finalized.
     /// Repeating the identical event ID is idempotent; ambiguous outcomes remain quarantined.
-    fn commit_outcome<'a>(&'a self, outcome: CompensationOutcomeCommit) -> WorkflowPortFuture<'a, ()>;
+    fn commit_outcome<'a>(
+        &'a self,
+        outcome: CompensationOutcomeCommit,
+    ) -> WorkflowPortFuture<'a, ()>;
 
     /// Only safe-to-attempt records are returned. Running, permanent and indeterminate
     /// records are deliberately excluded and must be inspected through list_reconciliation.
@@ -1913,7 +2048,8 @@ impl ApprovalGateSnapshot {
             || self.approved_count > self.required_approvals
             || self.expires_at_epoch_ms == 0
             || self.observed_at_epoch_ms == 0
-            || (self.dual_control && (self.required_approvals < 2 || !self.require_distinct_approvers))
+            || (self.dual_control
+                && (self.required_approvals < 2 || !self.require_distinct_approvers))
         {
             return Err(WorkflowContractError::InvalidApprovalGate);
         }
@@ -1937,7 +2073,10 @@ pub struct ApprovalGateExpiryRecord {
 /// gate tally/resolution, instance transition, event and wake-up in one database transaction.
 /// Distinct-approver and policy-version checks must be evaluated against the persisted gate.
 pub trait ApprovalStore: Send + Sync {
-    fn decide<'a>(&'a self, command: ApprovalDecisionCommit) -> WorkflowPortFuture<'a, ApprovalDecisionCommitResult>;
+    fn decide<'a>(
+        &'a self,
+        command: ApprovalDecisionCommit,
+    ) -> WorkflowPortFuture<'a, ApprovalDecisionCommitResult>;
 }
 
 /// Operational approval port. Reads are explicitly scope-qualified and return database-clock
@@ -1984,7 +2123,8 @@ pub trait TimerStore: Send + Sync {
         lease_ttl_ms: u64,
     ) -> WorkflowPortFuture<'a, WorkflowTimerClaim>;
     /// Atomically mark the exact claim fired, append its timer event and enqueue its wake-up.
-    fn complete_claim<'a>(&'a self, completion: TimerClaimCompletion) -> WorkflowPortFuture<'a, ()>;
+    fn complete_claim<'a>(&'a self, completion: TimerClaimCompletion)
+        -> WorkflowPortFuture<'a, ()>;
     fn cancel<'a>(
         &'a self,
         scope: &'a WorkflowScope,
@@ -2072,7 +2212,10 @@ mod tests {
         };
         assert!(wait.validate().is_ok());
         wait.timeout_timer_id = None;
-        assert_eq!(wait.validate(), Err(WorkflowContractError::InvalidEventWait));
+        assert_eq!(
+            wait.validate(),
+            Err(WorkflowContractError::InvalidEventWait)
+        );
 
         wait.status = WorkflowEventWaitStatus::Matched;
         wait.matched_signal_id = Some(Uuid::new_v4());
@@ -2082,14 +2225,20 @@ mod tests {
         wait.status = WorkflowEventWaitStatus::MatchedSuspended;
         assert!(wait.validate().is_ok());
         wait.matched_signal_digest = Some("A".repeat(64));
-        assert_eq!(wait.validate(), Err(WorkflowContractError::InvalidEventWait));
+        assert_eq!(
+            wait.validate(),
+            Err(WorkflowContractError::InvalidEventWait)
+        );
     }
 
     #[test]
     fn workflow_signal_digest_and_match_provenance_are_content_bound() {
         let scope = WorkflowScope::Platform;
         let payload = serde_json::json!({"invoice_id":"inv-42","amount":1250});
-        let digest = EffectRequestDigest::for_payload(&payload).unwrap().as_str().to_owned();
+        let digest = EffectRequestDigest::for_payload(&payload)
+            .unwrap()
+            .as_str()
+            .to_owned();
         let signal = WorkflowSignalRecord {
             scope,
             instance_id: WorkflowInstanceId::new(),
@@ -2110,13 +2259,22 @@ mod tests {
         assert!(signal.validate().is_ok());
         let mut wrong_expiry = signal.clone();
         wrong_expiry.expires_at_epoch_ms += 1;
-        assert_eq!(wrong_expiry.validate(), Err(WorkflowContractError::InvalidWorkflowSignal));
+        assert_eq!(
+            wrong_expiry.validate(),
+            Err(WorkflowContractError::InvalidWorkflowSignal)
+        );
         let mut tampered = signal.clone();
         tampered.payload["amount"] = serde_json::json!(1251);
-        assert_eq!(tampered.validate(), Err(WorkflowContractError::InvalidWorkflowSignal));
+        assert_eq!(
+            tampered.validate(),
+            Err(WorkflowContractError::InvalidWorkflowSignal)
+        );
         let mut missing_match = signal;
         missing_match.matched_wait_id = None;
-        assert_eq!(missing_match.validate(), Err(WorkflowContractError::InvalidWorkflowSignal));
+        assert_eq!(
+            missing_match.validate(),
+            Err(WorkflowContractError::InvalidWorkflowSignal)
+        );
     }
 
     #[test]
@@ -2134,9 +2292,15 @@ mod tests {
         };
         assert!(command.validate().is_ok());
         command.correlation_key.clear();
-        assert_eq!(command.validate(), Err(WorkflowContractError::InvalidWorkflowSignal));
+        assert_eq!(
+            command.validate(),
+            Err(WorkflowContractError::InvalidWorkflowSignal)
+        );
         command.correlation_key = "x".repeat(MAX_EVENT_CORRELATION_KEY_BYTES + 1);
-        assert_eq!(command.validate(), Err(WorkflowContractError::InvalidWorkflowSignal));
+        assert_eq!(
+            command.validate(),
+            Err(WorkflowContractError::InvalidWorkflowSignal)
+        );
     }
 
     fn sample_manifest() -> WorkflowDefinitionManifest {
@@ -2175,7 +2339,7 @@ mod tests {
 
     #[test]
     fn stable_identifiers_reject_noncanonical_values() {
-        assert!(WorkflowId::parse("billing.payment" ).is_ok());
+        assert!(WorkflowId::parse("billing.payment").is_ok());
         assert!(WorkflowId::parse("Billing.Payment").is_err());
         assert!(WorkflowId::parse("../billing").is_err());
         assert!(StepId::parse("authorize-payment").is_ok());
@@ -2184,8 +2348,19 @@ mod tests {
     #[test]
     fn retry_policy_enforces_total_attempt_and_delay_bounds() {
         assert!(RetryPolicy::default().validate().is_ok());
-        assert!(RetryPolicy { max_attempts: MAX_RETRY_ATTEMPTS + 1, ..RetryPolicy::default() }.validate().is_err());
-        assert!(RetryPolicy { initial_delay_ms: 100, max_delay_ms: 10, ..RetryPolicy::default() }.validate().is_err());
+        assert!(RetryPolicy {
+            max_attempts: MAX_RETRY_ATTEMPTS + 1,
+            ..RetryPolicy::default()
+        }
+        .validate()
+        .is_err());
+        assert!(RetryPolicy {
+            initial_delay_ms: 100,
+            max_delay_ms: 10,
+            ..RetryPolicy::default()
+        }
+        .validate()
+        .is_err());
     }
 
     #[test]
@@ -2229,10 +2404,14 @@ mod tests {
         };
         assert!(intent.validate().is_ok());
         let invalid = StepAttemptIntent {
-            request_digest: EffectRequestDigest::for_payload(&serde_json::json!({"amount": 901})).unwrap(),
+            request_digest: EffectRequestDigest::for_payload(&serde_json::json!({"amount": 901}))
+                .unwrap(),
             ..intent
         };
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidDigest));
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidDigest)
+        );
     }
 
     #[test]
@@ -2241,9 +2420,15 @@ mod tests {
         assert!(EffectRequestDigest::parse("A".repeat(64)).is_err());
         assert!(EffectRequestDigest::parse("z".repeat(64)).is_err());
         assert!(EffectRequestDigest::parse("a".repeat(63)).is_err());
-        let first = EffectRequestDigest::for_payload(&serde_json::json!({"amount": 10, "currency": "INR"})).unwrap();
-        let reordered = EffectRequestDigest::for_payload(&serde_json::json!({"currency": "INR", "amount": 10})).unwrap();
-        let changed = EffectRequestDigest::for_payload(&serde_json::json!({"amount": 11, "currency": "INR"})).unwrap();
+        let first =
+            EffectRequestDigest::for_payload(&serde_json::json!({"amount": 10, "currency": "INR"}))
+                .unwrap();
+        let reordered =
+            EffectRequestDigest::for_payload(&serde_json::json!({"currency": "INR", "amount": 10}))
+                .unwrap();
+        let changed =
+            EffectRequestDigest::for_payload(&serde_json::json!({"amount": 11, "currency": "INR"}))
+                .unwrap();
         assert_eq!(first, reordered);
         assert_ne!(first, changed);
     }
@@ -2254,13 +2439,45 @@ mod tests {
         let instance = WorkflowInstanceId::new();
         let step = StepId::parse("charge-card").unwrap();
         let generation = RunGeneration::new(1).unwrap();
-        let first = EffectId::derive(&scope, instance, generation, &step, EffectKind::Forward, "capture").unwrap();
-        let retry = EffectId::derive(&scope, instance, generation, &step, EffectKind::Forward, "capture").unwrap();
-        let next_run = EffectId::derive(&scope, instance, RunGeneration::new(2).unwrap(), &step, EffectKind::Forward, "capture").unwrap();
+        let first = EffectId::derive(
+            &scope,
+            instance,
+            generation,
+            &step,
+            EffectKind::Forward,
+            "capture",
+        )
+        .unwrap();
+        let retry = EffectId::derive(
+            &scope,
+            instance,
+            generation,
+            &step,
+            EffectKind::Forward,
+            "capture",
+        )
+        .unwrap();
+        let next_run = EffectId::derive(
+            &scope,
+            instance,
+            RunGeneration::new(2).unwrap(),
+            &step,
+            EffectKind::Forward,
+            "capture",
+        )
+        .unwrap();
         assert_eq!(first, retry);
         assert_ne!(first, next_run);
         let other_scope = WorkflowScope::Tenant(TenantId::new());
-        let other_tenant = EffectId::derive(&other_scope, instance, generation, &step, EffectKind::Forward, "capture").unwrap();
+        let other_tenant = EffectId::derive(
+            &other_scope,
+            instance,
+            generation,
+            &step,
+            EffectKind::Forward,
+            "capture",
+        )
+        .unwrap();
         assert_ne!(first, other_tenant);
     }
 
@@ -2271,7 +2488,8 @@ mod tests {
         let same = left.digest().unwrap();
         assert_eq!(first, same);
         let mut reordered = sample_manifest();
-        reordered.input_schema = Some(serde_json::from_str(r#"{"required":["amount"],"type":"object"}"#).unwrap());
+        reordered.input_schema =
+            Some(serde_json::from_str(r#"{"required":["amount"],"type":"object"}"#).unwrap());
         assert_eq!(first, reordered.digest().unwrap());
         left.steps[1].handler_key = HandlerKey::parse("invoice.issue.v2").unwrap();
         assert_ne!(first, left.digest().unwrap());
@@ -2304,9 +2522,11 @@ mod tests {
             approval_gate: None,
             scheduled_timer: None,
         };
-        assert_eq!(commit.validate(), Err(WorkflowContractError::InvalidOutcomeCertainty));
+        assert_eq!(
+            commit.validate(),
+            Err(WorkflowContractError::InvalidOutcomeCertainty)
+        );
     }
-
 
     #[test]
     fn wakeup_must_reference_the_same_event_and_instance_scope() {
@@ -2343,7 +2563,10 @@ mod tests {
             approval_gate: None,
             scheduled_timer: None,
         };
-        assert_eq!(commit.validate(), Err(WorkflowContractError::InvalidWakeupScope));
+        assert_eq!(
+            commit.validate(),
+            Err(WorkflowContractError::InvalidWakeupScope)
+        );
     }
 
     #[test]
@@ -2373,7 +2596,10 @@ mod tests {
             approval_gate: None,
             scheduled_timer: None,
         };
-        assert_eq!(commit.validate(), Err(WorkflowContractError::InvalidOutcomeCertainty));
+        assert_eq!(
+            commit.validate(),
+            Err(WorkflowContractError::InvalidOutcomeCertainty)
+        );
     }
 
     #[test]
@@ -2403,7 +2629,10 @@ mod tests {
             approval_gate: None,
             scheduled_timer: None,
         };
-        assert_eq!(commit.validate(), Err(WorkflowContractError::InvalidOutcomeCertainty));
+        assert_eq!(
+            commit.validate(),
+            Err(WorkflowContractError::InvalidOutcomeCertainty)
+        );
         commit.failure_class = Some(FailureClass::parse("workflow.uncertain").unwrap());
         assert!(commit.validate().is_ok());
     }
@@ -2437,7 +2666,10 @@ mod tests {
         };
         assert!(commit.validate().is_ok());
         commit.next_state = WorkflowState::Running;
-        assert_eq!(commit.validate(), Err(WorkflowContractError::InvalidOutcomeCertainty));
+        assert_eq!(
+            commit.validate(),
+            Err(WorkflowContractError::InvalidOutcomeCertainty)
+        );
     }
 
     #[test]
@@ -2461,8 +2693,14 @@ mod tests {
             dual_control: true,
         };
         assert!(valid.validate().is_ok());
-        let invalid = ApprovalGateIntent { required_approvals: 1, ..valid };
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidApprovalGate));
+        let invalid = ApprovalGateIntent {
+            required_approvals: 1,
+            ..valid
+        };
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidApprovalGate)
+        );
     }
 
     #[test]
@@ -2478,8 +2716,14 @@ mod tests {
             evidence_reference: Some("evidence://ticket/123".into()),
         };
         assert!(decision.validate().is_ok());
-        let invalid = ApprovalDecision { idempotency_id: Uuid::nil(), ..decision };
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidApprovalDecision));
+        let invalid = ApprovalDecision {
+            idempotency_id: Uuid::nil(),
+            ..decision
+        };
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidApprovalDecision)
+        );
     }
 
     #[test]
@@ -2504,7 +2748,9 @@ mod tests {
             event_type: WorkflowEventType::parse("workflow.approval.accepted").unwrap(),
             event_payload: serde_json::json!({"gate":"release"}),
             wakeup: Some(WorkflowWakeup {
-                event_id, scope: WorkflowScope::Platform, instance_id: decision.instance_id,
+                event_id,
+                scope: WorkflowScope::Platform,
+                instance_id: decision.instance_id,
                 reason: WakeupReason::parse("approval.resolved").unwrap(),
                 not_before_delay_ms: 0,
             }),
@@ -2512,7 +2758,10 @@ mod tests {
         assert!(commit.validate().is_ok());
         let mut invalid = commit;
         invalid.next_state = WorkflowState::Completed;
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidApprovalDecision));
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidApprovalDecision)
+        );
     }
 
     #[test]
@@ -2540,13 +2789,17 @@ mod tests {
         assert!(outcome.validate().is_ok());
         let mut invalid = outcome;
         invalid.wakeup = Some(WorkflowWakeup {
-            event_id: Uuid::new_v4(), scope: scope.clone(), instance_id,
+            event_id: Uuid::new_v4(),
+            scope: scope.clone(),
+            instance_id,
             reason: WakeupReason::parse("compensation.retry").unwrap(),
             not_before_delay_ms: 0,
         });
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidWakeupScope));
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidWakeupScope)
+        );
     }
-
 
     #[test]
     fn compensation_start_requires_exact_matching_lease_and_scope() {
@@ -2573,12 +2826,24 @@ mod tests {
         };
         assert!(command.validate().is_ok());
         let mismatched = CompensationStartCommit {
-            lease: WorkflowLease { scope: WorkflowScope::Platform, ..lease },
+            lease: WorkflowLease {
+                scope: WorkflowScope::Platform,
+                ..lease
+            },
             ..command.clone()
         };
-        assert_eq!(mismatched.validate(), Err(WorkflowContractError::InvalidCompensationPlan));
-        let nil_event = CompensationStartCommit { event_id: Uuid::nil(), ..command };
-        assert_eq!(nil_event.validate(), Err(WorkflowContractError::InvalidCompensationPlan));
+        assert_eq!(
+            mismatched.validate(),
+            Err(WorkflowContractError::InvalidCompensationPlan)
+        );
+        let nil_event = CompensationStartCommit {
+            event_id: Uuid::nil(),
+            ..command
+        };
+        assert_eq!(
+            nil_event.validate(),
+            Err(WorkflowContractError::InvalidCompensationPlan)
+        );
     }
 
     #[test]
@@ -2606,7 +2871,8 @@ mod tests {
             certainty: OutcomeCertainty::NotAccepted,
             failure_class: Some(FailureClass::parse("provider.unavailable").unwrap()),
             event_id,
-            event_type: WorkflowEventType::parse("workflow.compensation.retryable_failure").unwrap(),
+            event_type: WorkflowEventType::parse("workflow.compensation.retryable_failure")
+                .unwrap(),
             event_payload: serde_json::json!({}),
             wakeup: Some(wakeup.clone()),
         };
@@ -2616,7 +2882,10 @@ mod tests {
             certainty: OutcomeCertainty::Indeterminate,
             ..retryable
         };
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidCompensationPlan));
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidCompensationPlan)
+        );
     }
 
     #[test]
@@ -2650,8 +2919,14 @@ mod tests {
             },
         };
         assert!(completion.validate().is_ok());
-        let invalid = TimerClaimCompletion { event_id: Uuid::nil(), ..completion };
-        assert_eq!(invalid.validate(), Err(WorkflowContractError::InvalidWakeupScope));
+        let invalid = TimerClaimCompletion {
+            event_id: Uuid::nil(),
+            ..completion
+        };
+        assert_eq!(
+            invalid.validate(),
+            Err(WorkflowContractError::InvalidWakeupScope)
+        );
     }
 
     #[test]
@@ -2661,54 +2936,91 @@ mod tests {
         let generation = RunGeneration::new(1).unwrap();
         let plan = vec![
             CompensationIntent {
-                scope: scope.clone(), instance_id, run_generation: generation,
+                scope: scope.clone(),
+                instance_id,
+                run_generation: generation,
                 source_step_id: StepId::parse("charge").unwrap(),
                 compensation_step_id: StepId::parse("refund.charge").unwrap(),
-                reverse_ordinal: 0, effect_id: EffectId(Uuid::new_v4()),
+                reverse_ordinal: 0,
+                effect_id: EffectId(Uuid::new_v4()),
                 request_payload: serde_json::json!({"action":"refund","amount":10}),
-                request_digest: EffectRequestDigest::for_payload(&serde_json::json!({"action":"refund","amount":10})).unwrap(),
+                request_digest: EffectRequestDigest::for_payload(
+                    &serde_json::json!({"action":"refund","amount":10}),
+                )
+                .unwrap(),
             },
             CompensationIntent {
-                scope: scope.clone(), instance_id, run_generation: generation,
+                scope: scope.clone(),
+                instance_id,
+                run_generation: generation,
                 source_step_id: StepId::parse("reserve").unwrap(),
                 compensation_step_id: StepId::parse("release.reserve").unwrap(),
-                reverse_ordinal: 1, effect_id: EffectId(Uuid::new_v4()),
+                reverse_ordinal: 1,
+                effect_id: EffectId(Uuid::new_v4()),
                 request_payload: serde_json::json!({"action":"release","reservation":"r-1"}),
-                request_digest: EffectRequestDigest::for_payload(&serde_json::json!({"action":"release","reservation":"r-1"})).unwrap(),
+                request_digest: EffectRequestDigest::for_payload(
+                    &serde_json::json!({"action":"release","reservation":"r-1"}),
+                )
+                .unwrap(),
             },
         ];
         let commit = BeginCompensationCommit {
-            scope: scope.clone(), instance_id, expected_instance_version: InstanceVersion::new(2).unwrap(),
-            expected_state: WorkflowState::Running, run_generation: generation,
-            lease_id: Uuid::new_v4(), lease_owner_id: WorkerId::parse("worker-a").unwrap(),
-            fence_generation: FenceGeneration::new(3).unwrap(), event_id: Uuid::new_v4(),
+            scope: scope.clone(),
+            instance_id,
+            expected_instance_version: InstanceVersion::new(2).unwrap(),
+            expected_state: WorkflowState::Running,
+            run_generation: generation,
+            lease_id: Uuid::new_v4(),
+            lease_owner_id: WorkerId::parse("worker-a").unwrap(),
+            fence_generation: FenceGeneration::new(3).unwrap(),
+            event_id: Uuid::new_v4(),
             event_type: WorkflowEventType::parse("workflow.compensation.started").unwrap(),
-            event_payload: serde_json::json!({}), wakeup: None, plan: plan.clone(),
+            event_payload: serde_json::json!({}),
+            wakeup: None,
+            plan: plan.clone(),
         };
         assert!(commit.validate().is_ok());
         let mut sparse = commit.clone();
         sparse.plan[1].reverse_ordinal = 2;
-        assert_eq!(sparse.validate(), Err(WorkflowContractError::InvalidCompensationPlan));
+        assert_eq!(
+            sparse.validate(),
+            Err(WorkflowContractError::InvalidCompensationPlan)
+        );
         let mut duplicate = commit;
         duplicate.plan[1].effect_id = duplicate.plan[0].effect_id;
-        assert_eq!(duplicate.validate(), Err(WorkflowContractError::InvalidCompensationPlan));
+        assert_eq!(
+            duplicate.validate(),
+            Err(WorkflowContractError::InvalidCompensationPlan)
+        );
     }
 
     #[test]
     fn state_machine_terminal_states_have_no_exit_edges() {
         let states = [
-            WorkflowState::Created, WorkflowState::Validating, WorkflowState::Authorized,
-            WorkflowState::Scheduled, WorkflowState::Running, WorkflowState::Waiting,
-            WorkflowState::WaitingForApproval, WorkflowState::Compensating,
-            WorkflowState::Suspended, WorkflowState::Resuming, WorkflowState::Completed,
-            WorkflowState::Failed, WorkflowState::Cancelled, WorkflowState::Quarantined,
+            WorkflowState::Created,
+            WorkflowState::Validating,
+            WorkflowState::Authorized,
+            WorkflowState::Scheduled,
+            WorkflowState::Running,
+            WorkflowState::Waiting,
+            WorkflowState::WaitingForApproval,
+            WorkflowState::Compensating,
+            WorkflowState::Suspended,
+            WorkflowState::Resuming,
+            WorkflowState::Completed,
+            WorkflowState::Failed,
+            WorkflowState::Cancelled,
+            WorkflowState::Quarantined,
         ];
         for state in states {
             assert!(state.can_transition_to(state));
             if state.is_terminal() {
                 for target in states {
                     if target != state {
-                        assert!(!state.can_transition_to(target), "terminal state {state:?} transitioned to {target:?}");
+                        assert!(
+                            !state.can_transition_to(target),
+                            "terminal state {state:?} transitioned to {target:?}"
+                        );
                     }
                 }
             }

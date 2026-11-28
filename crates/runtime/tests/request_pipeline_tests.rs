@@ -116,9 +116,11 @@ async fn test_pipeline_payload_size_limit() {
     // Oversized payload rejected
     let big_data = "x".repeat(100);
     let err = pipeline
-        .execute(ctx, json!({"content": big_data}), |_c, p| async move {
-            Ok(p)
-        })
+        .execute(
+            ctx,
+            json!({"content": big_data}),
+            |_c, p| async move { Ok(p) },
+        )
         .await
         .unwrap_err();
 
@@ -132,9 +134,11 @@ async fn test_pipeline_tenant_boundary() {
 
     let valid_ctx = RequestContext::new(TenantId::new(), PrincipalId::new());
     let res = pipeline
-        .execute(valid_ctx, json!({"ping": true}), |_c, p| async move {
-            Ok(p)
-        })
+        .execute(
+            valid_ctx,
+            json!({"ping": true}),
+            |_c, p| async move { Ok(p) },
+        )
         .await;
     assert!(res.is_ok());
 }

@@ -4,7 +4,10 @@ use keel_module_contract::{encode_envelope, PasswordHashArgs, SeamResult};
 
 #[test]
 fn sdk_crate_compiles_and_links() {
-    assert_eq!(std::mem::size_of::<keel_module_sdk::model::HostModelStore>(), 0);
+    assert_eq!(
+        std::mem::size_of::<keel_module_sdk::model::HostModelStore>(),
+        0
+    );
 }
 
 #[test]

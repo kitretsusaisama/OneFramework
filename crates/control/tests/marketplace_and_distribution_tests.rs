@@ -42,10 +42,7 @@ fn test_publisher_lifecycle_and_verification() {
             now,
         )
         .unwrap_err();
-    assert!(matches!(
-        err,
-        MarketplaceError::PublisherNotVerified { .. }
-    ));
+    assert!(matches!(err, MarketplaceError::PublisherNotVerified { .. }));
 
     // 2. Verify publisher
     catalog.verify_publisher(&publisher_id).unwrap();

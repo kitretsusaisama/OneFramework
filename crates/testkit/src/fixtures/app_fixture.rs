@@ -77,11 +77,9 @@ impl TestResponse {
     pub fn assert_json(&self, expected: &serde_json::Value) -> &Self {
         let actual = self.json().expect("Response body was not valid JSON");
         assert_eq!(
-            &actual,
-            expected,
+            &actual, expected,
             "JSON payload mismatch.\nExpected: {}\nActual: {}",
-            expected,
-            actual
+            expected, actual
         );
         self
     }
@@ -146,7 +144,8 @@ impl AppTestHarness {
 
         if uri.starts_with("/api/v1/tenant") {
             if let Some(ref t) = self.active_tenant_id {
-                let body = serde_json::json!({ "tenant_id": t.to_string(), "active": true }).to_string();
+                let body =
+                    serde_json::json!({ "tenant_id": t.to_string(), "active": true }).to_string();
                 return TestResponse::new(200, headers, body.into_bytes());
             } else {
                 return TestResponse::new(403, headers, b"Missing tenant context".to_vec());

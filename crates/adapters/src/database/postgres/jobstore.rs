@@ -254,7 +254,10 @@ impl JobStore for PgJobStore {
         lease_secs: u64,
     ) -> Result<time::OffsetDateTime, AppError> {
         if lease_secs == 0 || lease_secs > keel_jobs::MAX_CLAIM_LEASE_SECS {
-            return Err(AppError::validation(format!("claim lease must be between 1 and {} seconds", keel_jobs::MAX_CLAIM_LEASE_SECS)));
+            return Err(AppError::validation(format!(
+                "claim lease must be between 1 and {} seconds",
+                keel_jobs::MAX_CLAIM_LEASE_SECS
+            )));
         }
         let owner = owner.to_string();
         let pool = self.pool.clone();
@@ -273,7 +276,9 @@ impl JobStore for PgJobStore {
             .fetch_optional(&pool)
             .await
             .map_err(pg)?;
-            renewed.ok_or_else(|| AppError::conflict(format!("job {id} claim is stale or cannot be renewed")))
+            renewed.ok_or_else(|| {
+                AppError::conflict(format!("job {id} claim is stale or cannot be renewed"))
+            })
         })
     }
 
@@ -524,7 +529,13 @@ impl JobStoreAdmin for PgJobStore {
         })
     }
 
-    fn kill_claim(&self, id: Uuid, claim_generation: u64, owner: &str, error: &str) -> Result<(), AppError> {
+    fn kill_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        error: &str,
+    ) -> Result<(), AppError> {
         let owner = owner.to_string();
         let error = error.to_string();
         let pool = self.pool.clone();
@@ -661,7 +672,10 @@ impl TenantJobStore for PgJobStore {
         lease_secs: u64,
     ) -> Result<time::OffsetDateTime, AppError> {
         if lease_secs == 0 || lease_secs > keel_jobs::MAX_CLAIM_LEASE_SECS {
-            return Err(AppError::validation(format!("claim lease must be between 1 and {} seconds", keel_jobs::MAX_CLAIM_LEASE_SECS)));
+            return Err(AppError::validation(format!(
+                "claim lease must be between 1 and {} seconds",
+                keel_jobs::MAX_CLAIM_LEASE_SECS
+            )));
         }
         let owner = owner.to_string();
         let tenant = *tenant.as_uuid();
@@ -687,7 +701,8 @@ impl TenantJobStore for PgJobStore {
                 Some(expires_at) => Ok(expires_at),
                 None => Err(scoped_miss(&pool, id, tenant, || {
                     AppError::conflict(format!("job {id} claim is stale or cannot be renewed"))
-                }).await?),
+                })
+                .await?),
             }
         })
     }

@@ -71,7 +71,9 @@ async fn test_pipeline_rate_limiter_and_kill_switch_enforcement() {
     pipeline.with_tenant_validator(move |t_id| {
         Box::pin(async move {
             if t_id == frozen_id {
-                Err(AppError::forbidden("Tenant is frozen by administrative kill-switch"))
+                Err(AppError::forbidden(
+                    "Tenant is frozen by administrative kill-switch",
+                ))
             } else {
                 Ok(())
             }

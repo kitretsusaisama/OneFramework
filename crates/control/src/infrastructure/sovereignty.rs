@@ -72,7 +72,10 @@ impl SovereigntyGovernor {
 
         if policy.encryption_at_rest_required && !encrypted_at_rest {
             return Err(InfrastructureError::PermissionDenied {
-                reason: format!("Tenant '{}' mandates encryption at rest for all storage volumes", tenant_id),
+                reason: format!(
+                    "Tenant '{}' mandates encryption at rest for all storage volumes",
+                    tenant_id
+                ),
             });
         }
 

@@ -7,9 +7,7 @@ pub mod identity;
 pub mod query;
 pub mod schema;
 
-pub use classification::{
-    DataAccessDecision, DataAccessRequest, DataClassification, DataResource,
-};
+pub use classification::{DataAccessDecision, DataAccessRequest, DataClassification, DataResource};
 pub use contract::{DataContract, DataContractSla};
 pub use error::DataError;
 pub use identity::{

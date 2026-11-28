@@ -33,11 +33,17 @@ async fn test_entity_in_memory_repository_persistence() {
     assert_eq!(saved, customer);
 
     // Retrieve by ID
-    let found = repo.find_by_id(tenant_id, "cust-01".to_string()).await.unwrap();
+    let found = repo
+        .find_by_id(tenant_id, "cust-01".to_string())
+        .await
+        .unwrap();
     assert_eq!(found, Some(customer));
 
     // Non-existent ID returns None
-    let missing = repo.find_by_id(tenant_id, "cust-99".to_string()).await.unwrap();
+    let missing = repo
+        .find_by_id(tenant_id, "cust-99".to_string())
+        .await
+        .unwrap();
     assert_eq!(missing, None);
 }
 
@@ -56,11 +62,17 @@ async fn test_entity_repository_tenant_isolation() {
     repo.save(tenant_a, customer.clone()).await.unwrap();
 
     // Tenant A can see it
-    let found_a = repo.find_by_id(tenant_a, "shared-id".to_string()).await.unwrap();
+    let found_a = repo
+        .find_by_id(tenant_a, "shared-id".to_string())
+        .await
+        .unwrap();
     assert!(found_a.is_some());
 
     // Tenant B CANNOT see it (strict tenant boundary)
-    let found_b = repo.find_by_id(tenant_b, "shared-id".to_string()).await.unwrap();
+    let found_b = repo
+        .find_by_id(tenant_b, "shared-id".to_string())
+        .await
+        .unwrap();
     assert_eq!(found_b, None, "Cross-tenant access must return None");
 }
 
@@ -76,12 +88,20 @@ async fn test_entity_repository_delete() {
     };
 
     repo.save(tenant_id, customer).await.unwrap();
-    assert!(repo.find_by_id(tenant_id, "cust-to-delete".to_string()).await.unwrap().is_some());
+    assert!(repo
+        .find_by_id(tenant_id, "cust-to-delete".to_string())
+        .await
+        .unwrap()
+        .is_some());
 
     // Delete
-    repo.delete(tenant_id, "cust-to-delete".to_string()).await.unwrap();
+    repo.delete(tenant_id, "cust-to-delete".to_string())
+        .await
+        .unwrap();
     assert_eq!(
-        repo.find_by_id(tenant_id, "cust-to-delete".to_string()).await.unwrap(),
+        repo.find_by_id(tenant_id, "cust-to-delete".to_string())
+            .await
+            .unwrap(),
         None
     );
 }
@@ -99,19 +119,38 @@ async fn test_keyed_in_memory_repository_genuinely_persists() {
     };
 
     repo.save(tenant_id, customer.clone()).await.unwrap();
-    let found = repo.find_by_id(tenant_id, "cust-keyed".to_string()).await.unwrap();
-    assert_eq!(found, Some(customer.clone()), "save must insert, not silently drop the write");
+    let found = repo
+        .find_by_id(tenant_id, "cust-keyed".to_string())
+        .await
+        .unwrap();
+    assert_eq!(
+        found,
+        Some(customer.clone()),
+        "save must insert, not silently drop the write"
+    );
 
     // Upsert: saving the same key replaces the stored value.
-    let renamed = Customer { name: "Carol Renamed".to_string(), ..customer };
+    let renamed = Customer {
+        name: "Carol Renamed".to_string(),
+        ..customer
+    };
     repo.save(tenant_id, renamed.clone()).await.unwrap();
     assert_eq!(
-        repo.find_by_id(tenant_id, "cust-keyed".to_string()).await.unwrap(),
+        repo.find_by_id(tenant_id, "cust-keyed".to_string())
+            .await
+            .unwrap(),
         Some(renamed)
     );
 
-    repo.delete(tenant_id, "cust-keyed".to_string()).await.unwrap();
-    assert_eq!(repo.find_by_id(tenant_id, "cust-keyed".to_string()).await.unwrap(), None);
+    repo.delete(tenant_id, "cust-keyed".to_string())
+        .await
+        .unwrap();
+    assert_eq!(
+        repo.find_by_id(tenant_id, "cust-keyed".to_string())
+            .await
+            .unwrap(),
+        None
+    );
 }
 
 #[tokio::test]
@@ -126,9 +165,15 @@ async fn test_keyed_repository_tenant_isolation() {
     };
 
     repo.save(tenant_a, customer).await.unwrap();
-    assert!(repo.find_by_id(tenant_a, "shared".to_string()).await.unwrap().is_some());
+    assert!(repo
+        .find_by_id(tenant_a, "shared".to_string())
+        .await
+        .unwrap()
+        .is_some());
     assert_eq!(
-        repo.find_by_id(tenant_b, "shared".to_string()).await.unwrap(),
+        repo.find_by_id(tenant_b, "shared".to_string())
+            .await
+            .unwrap(),
         None,
         "cross-tenant read must return None"
     );

@@ -126,27 +126,45 @@ fn parse_entity_tag_list(raw: &str) -> Option<Option<Vec<EntityTag<'_>>>> {
     let mut tags = Vec::new();
     let mut index = 0usize;
     loop {
-        while index < bytes.len() && matches!(bytes[index], b' ' | b'\t') { index += 1; }
+        while index < bytes.len() && matches!(bytes[index], b' ' | b'\t') {
+            index += 1;
+        }
         let weak = bytes.get(index..index + 2) == Some(&b"W/"[..]);
-        if weak { index += 2; }
-        if bytes.get(index) != Some(&b'"') { return None; }
+        if weak {
+            index += 2;
+        }
+        if bytes.get(index) != Some(&b'"') {
+            return None;
+        }
         index += 1;
         let start = index;
         while index < bytes.len() && bytes[index] != b'"' {
             let byte = bytes[index];
             // etagc = %x21 / %x23-7E / obs-text; DQUOTE and controls are invalid.
-            if !(byte == 0x21 || (0x23..=0x7e).contains(&byte) || byte >= 0x80) { return None; }
+            if !(byte == 0x21 || (0x23..=0x7e).contains(&byte) || byte >= 0x80) {
+                return None;
+            }
             index += 1;
         }
-        if index >= bytes.len() { return None; }
+        if index >= bytes.len() {
+            return None;
+        }
         let opaque = std::str::from_utf8(&bytes[start..index]).ok()?;
         tags.push(EntityTag { weak, opaque });
         index += 1;
-        while index < bytes.len() && matches!(bytes[index], b' ' | b'\t') { index += 1; }
-        if index == bytes.len() { break; }
-        if bytes[index] != b',' { return None; }
+        while index < bytes.len() && matches!(bytes[index], b' ' | b'\t') {
+            index += 1;
+        }
+        if index == bytes.len() {
+            break;
+        }
+        if bytes[index] != b',' {
+            return None;
+        }
         index += 1;
-        if index == bytes.len() { return None; }
+        if index == bytes.len() {
+            return None;
+        }
     }
     Some(Some(tags))
 }
@@ -162,10 +180,14 @@ fn single_entity_tag(raw: &str) -> Option<EntityTag<'_>> {
 /// weak comparison as required for cache validation. `*` matches an existing
 /// representation; malformed lists never match.
 pub fn if_none_match_hits(if_none_match: &str, etag: &str) -> bool {
-    let Some(current) = single_entity_tag(etag) else { return false; };
+    let Some(current) = single_entity_tag(etag) else {
+        return false;
+    };
     match parse_entity_tag_list(if_none_match) {
         Some(None) => true,
-        Some(Some(candidates)) => candidates.iter().any(|candidate| candidate.opaque == current.opaque),
+        Some(Some(candidates)) => candidates
+            .iter()
+            .any(|candidate| candidate.opaque == current.opaque),
         None => false,
     }
 }
@@ -177,10 +199,13 @@ pub fn if_match_satisfied(if_match: &str, current_etag: &str, representation_exi
     match parse_entity_tag_list(if_match) {
         Some(None) => representation_exists,
         Some(Some(candidates)) => {
-            let Some(current) = single_entity_tag(current_etag) else { return false; };
-            !current.weak && candidates.iter().any(|candidate| {
-                !candidate.weak && candidate.opaque == current.opaque
-            })
+            let Some(current) = single_entity_tag(current_etag) else {
+                return false;
+            };
+            !current.weak
+                && candidates
+                    .iter()
+                    .any(|candidate| !candidate.weak && candidate.opaque == current.opaque)
         }
         None => false,
     }
@@ -246,7 +271,11 @@ pub fn evaluate_if_match(
     required: bool,
 ) -> Result<(), IfMatchError> {
     let Some(supplied) = supplied else {
-        return if required { Err(IfMatchError::Required) } else { Ok(()) };
+        return if required {
+            Err(IfMatchError::Required)
+        } else {
+            Ok(())
+        };
     };
     if parse_entity_tag_list(supplied).is_none() {
         return Err(IfMatchError::Malformed);
@@ -291,10 +320,22 @@ mod tests {
     #[test]
     fn revision_etag_is_stable_and_changes_for_every_resource_revision() {
         let first = etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000001", 7);
-        assert_eq!(first, etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000001", 7));
-        assert_ne!(first, etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000001", 8));
-        assert_ne!(first, etag_for_revision("Order", "018f0000-0000-7000-8000-000000000001", 7));
-        assert_ne!(first, etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000002", 7));
+        assert_eq!(
+            first,
+            etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000001", 7)
+        );
+        assert_ne!(
+            first,
+            etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000001", 8)
+        );
+        assert_ne!(
+            first,
+            etag_for_revision("Order", "018f0000-0000-7000-8000-000000000001", 7)
+        );
+        assert_ne!(
+            first,
+            etag_for_revision("Appointment", "018f0000-0000-7000-8000-000000000002", 7)
+        );
     }
 
     #[test]
@@ -302,10 +343,22 @@ mod tests {
         let id = "018f0000-0000-7000-8000-000000000001";
         let tag = etag_for_revision("Appointment", id, 7);
         assert_eq!(revision_from_if_match(Some(&tag), "Appointment", id), Ok(7));
-        assert_eq!(revision_from_if_match(Some(&tag), "Order", id), Err(IfMatchError::Failed));
-        assert_eq!(revision_from_if_match(Some(&format!("W/{tag}")), "Appointment", id), Err(IfMatchError::Failed));
-        assert_eq!(revision_from_if_match(Some("*"), "Appointment", id), Err(IfMatchError::Malformed));
-        assert_eq!(revision_from_if_match(Some(&format!("{tag}, {tag}")), "Appointment", id), Err(IfMatchError::Malformed));
+        assert_eq!(
+            revision_from_if_match(Some(&tag), "Order", id),
+            Err(IfMatchError::Failed)
+        );
+        assert_eq!(
+            revision_from_if_match(Some(&format!("W/{tag}")), "Appointment", id),
+            Err(IfMatchError::Failed)
+        );
+        assert_eq!(
+            revision_from_if_match(Some("*"), "Appointment", id),
+            Err(IfMatchError::Malformed)
+        );
+        assert_eq!(
+            revision_from_if_match(Some(&format!("{tag}, {tag}")), "Appointment", id),
+            Err(IfMatchError::Malformed)
+        );
     }
 
     #[test]
@@ -319,7 +372,6 @@ mod tests {
         assert!(!if_none_match_hits("", &etag));
     }
 }
-
 
 #[cfg(test)]
 mod kf11_precondition_tests {
@@ -346,16 +398,30 @@ mod kf11_precondition_tests {
     #[test]
     fn missing_and_stale_preconditions_are_distinct() {
         let etag = etag_for(b"row");
-        assert_eq!(evaluate_if_match(None, &etag, true, true), Err(IfMatchError::Required));
-        assert_eq!(evaluate_if_match(Some("\"stale\""), &etag, true, true), Err(IfMatchError::Failed));
+        assert_eq!(
+            evaluate_if_match(None, &etag, true, true),
+            Err(IfMatchError::Required)
+        );
+        assert_eq!(
+            evaluate_if_match(Some("\"stale\""), &etag, true, true),
+            Err(IfMatchError::Failed)
+        );
         assert_eq!(evaluate_if_match(Some(&etag), &etag, true, true), Ok(()));
         assert_eq!(evaluate_if_match(None, &etag, true, false), Ok(()));
     }
     #[test]
     fn malformed_if_match_is_distinct_from_a_stale_revision() {
-        assert_eq!(evaluate_if_match(Some(r#""unterminated"#), r#""valid""#, true, true), Err(IfMatchError::Malformed));
-        assert_eq!(evaluate_if_match(Some(r#""other""#), r#""valid""#, true, true), Err(IfMatchError::Failed));
-        assert_eq!(evaluate_if_match(None, r#""valid""#, true, true), Err(IfMatchError::Required));
+        assert_eq!(
+            evaluate_if_match(Some(r#""unterminated"#), r#""valid""#, true, true),
+            Err(IfMatchError::Malformed)
+        );
+        assert_eq!(
+            evaluate_if_match(Some(r#""other""#), r#""valid""#, true, true),
+            Err(IfMatchError::Failed)
+        );
+        assert_eq!(
+            evaluate_if_match(None, r#""valid""#, true, true),
+            Err(IfMatchError::Required)
+        );
     }
-
 }

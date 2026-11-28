@@ -10,7 +10,8 @@ use thiserror::Error;
 use tokio::sync::RwLock;
 
 /// Genesis hash for an empty data lineage chain.
-pub const LINEAGE_GENESIS_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+pub const LINEAGE_GENESIS_HASH: &str =
+    "0000000000000000000000000000000000000000000000000000000000000000";
 
 #[derive(Debug, Error, PartialEq, Eq, Clone)]
 pub enum DataGovernanceError {
@@ -23,7 +24,9 @@ pub enum DataGovernanceError {
     #[error("DATA_GOV_LINEAGE_BROKEN: Lineage hash mismatch for '{0}': expected {1}, got {2}")]
     LineageHashMismatch(String, String, String),
 
-    #[error("DATA_GOV_INVALID_STATE: Invalid deletion request state transition from {0:?} to {1:?}")]
+    #[error(
+        "DATA_GOV_INVALID_STATE: Invalid deletion request state transition from {0:?} to {1:?}"
+    )]
     InvalidStateTransition(DataDeletionStatus, DataDeletionStatus),
 }
 
@@ -255,7 +258,9 @@ impl DataGovernanceEngine {
             .get_mut(request_id)
             .ok_or_else(|| DataGovernanceError::RequestNotFound(request_id.to_string()))?;
 
-        if req.status != DataDeletionStatus::Authorized && req.status != DataDeletionStatus::InProgress {
+        if req.status != DataDeletionStatus::Authorized
+            && req.status != DataDeletionStatus::InProgress
+        {
             return Err(DataGovernanceError::InvalidStateTransition(
                 req.status.clone(),
                 DataDeletionStatus::VerifiedDeleted,

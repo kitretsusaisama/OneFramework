@@ -8,8 +8,10 @@ use std::sync::Arc;
 use std::time::Duration as StdDuration;
 use std::time::Instant;
 
-use keel_context::{ContextIssuer, ExecutionContext, SignedExecutionContextV2, VerifiedExecutionContext};
-use keel_execution::{ExecutionFence, ExecutionFenceFuture, Engine};
+use keel_context::{
+    ContextIssuer, ExecutionContext, SignedExecutionContextV2, VerifiedExecutionContext,
+};
+use keel_execution::{Engine, ExecutionFence, ExecutionFenceFuture};
 use keel_foundation::AppError;
 use keel_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
 use time::OffsetDateTime;
@@ -61,7 +63,8 @@ impl BrokeredJobClaim {
         runner: &JobEngineRunner,
         handler: Arc<dyn crate::JobHandler>,
     ) -> Result<(DurableJob, keel_execution::OperationOutcome), AppError> {
-        self.execute_with_heartbeat(runner, handler, HeartbeatPolicy::default()).await
+        self.execute_with_heartbeat(runner, handler, HeartbeatPolicy::default())
+            .await
     }
 
     /// Execute while renewing the exact durable claim. Renewal failure is
@@ -78,7 +81,8 @@ impl BrokeredJobClaim {
         handler: Arc<dyn crate::JobHandler>,
         policy: HeartbeatPolicy,
     ) -> Result<(DurableJob, keel_execution::OperationOutcome), AppError> {
-        let policy_result = policy.validate()
+        let policy_result = policy
+            .validate()
             .and_then(|_| policy.validate_attestation_ttl(self.issuer.ttl_ms()));
         if let Err(policy_error) = policy_result {
             return match self.release_claim_fenced().await {
@@ -86,10 +90,14 @@ impl BrokeredJobClaim {
                 Err(_) => Err(AppError::internal("invalid heartbeat policy and fenced claim release failed; lease recovery is required")),
             };
         }
-        let owner = self.job.claimed_by.clone().ok_or_else(|| {
-            AppError::denied("brokered claim has no owner for heartbeat fencing")
-        })?;
-        let verified = match runner.verify_claimed_attestation(&self.job, self.signed_context.clone()).await {
+        let owner =
+            self.job.claimed_by.clone().ok_or_else(|| {
+                AppError::denied("brokered claim has no owner for heartbeat fencing")
+            })?;
+        let verified = match runner
+            .verify_claimed_attestation(&self.job, self.signed_context.clone())
+            .await
+        {
             Ok(verified) => verified,
             Err(original_error) => {
                 return match self.release_claim_fenced().await {
@@ -117,12 +125,7 @@ impl BrokeredJobClaim {
         });
 
         let result_job = self.job.clone();
-        let execution = runner.run_claimed_verified(
-            &self.job,
-            handler,
-            &verified,
-            execution_fence,
-        );
+        let execution = runner.run_claimed_verified(&self.job, handler, &verified, execution_fence);
         tokio::pin!(execution);
         tokio::select! {
             result = &mut execution => {
@@ -146,9 +149,12 @@ impl BrokeredJobClaim {
     }
 
     async fn release_claim_fenced(&self) -> Result<(), AppError> {
-        let owner = self.job.claimed_by.as_deref().ok_or_else(|| {
-            AppError::denied("brokered claim has no owner for fenced release")
-        })?.to_owned();
+        let owner = self
+            .job
+            .claimed_by
+            .as_deref()
+            .ok_or_else(|| AppError::denied("brokered claim has no owner for fenced release"))?
+            .to_owned();
         let store = Arc::clone(&self.store);
         let job_id = self.job.id;
         let generation = self.job.claim_generation;
@@ -190,8 +196,11 @@ impl HeartbeatPolicy {
             || self.lease_secs > crate::MAX_CLAIM_LEASE_SECS
             || self.interval_secs == 0
             || self.safety_margin_secs == 0
-            || self.interval_secs.saturating_add(self.max_jitter_secs)
-                .saturating_add(self.safety_margin_secs) >= self.lease_secs
+            || self
+                .interval_secs
+                .saturating_add(self.max_jitter_secs)
+                .saturating_add(self.safety_margin_secs)
+                >= self.lease_secs
         {
             return Err(AppError::validation("invalid heartbeat policy: interval and jitter must fit within the lease safety budget"));
         }
@@ -202,11 +211,16 @@ impl HeartbeatPolicy {
     /// refresh with enough time for deterministic jitter and the safety margin.
     pub fn validate_attestation_ttl(&self, ttl_ms: i64) -> Result<(), AppError> {
         if ttl_ms <= 0 {
-            return Err(AppError::validation("context issuer has no usable attestation TTL"));
+            return Err(AppError::validation(
+                "context issuer has no usable attestation TTL",
+            ));
         }
         let ttl_secs = u64::try_from(ttl_ms / 1_000).unwrap_or(0);
-        if self.interval_secs.saturating_add(self.max_jitter_secs)
-            .saturating_add(self.safety_margin_secs) >= ttl_secs
+        if self
+            .interval_secs
+            .saturating_add(self.max_jitter_secs)
+            .saturating_add(self.safety_margin_secs)
+            >= ttl_secs
         {
             return Err(AppError::validation(
                 "heartbeat interval and jitter exceed context attestation refresh budget",
@@ -226,10 +240,15 @@ async fn heartbeat_loop(
         // Deterministic per-claim positive jitter spreads workers without
         // introducing an RNG dependency or allowing an unbounded delay.
         let bytes = fence.baseline_job.id.as_bytes();
-        let seed = bytes.iter().fold(fence.baseline_job.claim_generation.wrapping_add(tick), |acc, byte| {
-            acc.rotate_left(5) ^ u64::from(*byte)
-        });
-        let jitter = if fence.policy.max_jitter_secs == 0 { 0 } else { seed % (fence.policy.max_jitter_secs + 1) };
+        let seed = bytes.iter().fold(
+            fence.baseline_job.claim_generation.wrapping_add(tick),
+            |acc, byte| acc.rotate_left(5) ^ u64::from(*byte),
+        );
+        let jitter = if fence.policy.max_jitter_secs == 0 {
+            0
+        } else {
+            seed % (fence.policy.max_jitter_secs + 1)
+        };
         let delay = StdDuration::from_secs(fence.policy.interval_secs.saturating_add(jitter));
         tokio::select! {
             _ = tokio::time::sleep(delay) => {},
@@ -237,7 +256,9 @@ async fn heartbeat_loop(
                 if changed.is_err() || *stop.borrow() { return Ok(()); }
             }
         }
-        if *stop.borrow() { return Ok(()); }
+        if *stop.borrow() {
+            return Ok(());
+        }
 
         fence.ensure_live(&verified).await?;
         tick = tick.wrapping_add(1);
@@ -320,7 +341,8 @@ impl ExecutionFence for LeaseExecutionFence {
             let lease_secs = self.policy.lease_secs;
             let id = baseline.id;
             let renewed = tokio::task::spawn_blocking(move || {
-                let mut latest = store.get(id)?
+                let mut latest = store
+                    .get(id)?
                     .ok_or_else(|| AppError::denied("durable job claim no longer exists"))?;
                 let mut expected_compare = baseline.clone();
                 let mut actual_compare = latest.clone();
@@ -332,12 +354,16 @@ impl ExecutionFence for LeaseExecutionFence {
                     || serde_json::to_vec(&expected_compare).ok()
                         != serde_json::to_vec(&actual_compare).ok()
                 {
-                    return Err(AppError::denied("durable job claim fence or immutable snapshot changed"));
+                    return Err(AppError::denied(
+                        "durable job claim fence or immutable snapshot changed",
+                    ));
                 }
                 let expires_at = store.renew_claim(id, generation, &owner, lease_secs)?;
                 latest.lease_expires_at = Some(expires_at);
                 Ok::<_, AppError>(latest)
-            }).await.map_err(|_| AppError::internal("job lease renewal worker panicked"))?;
+            })
+            .await
+            .map_err(|_| AppError::internal("job lease renewal worker panicked"))?;
 
             let renewed_job = match renewed {
                 Ok(job) => job,
@@ -373,13 +399,21 @@ impl ExecutionFence for LeaseExecutionFence {
             });
 
             let binding = job_execution_binding(&renewed_job)?;
-            let signed = self.issuer.sign_context_with_binding(&self.context_template, &binding)?;
-            match self.engine.refresh_verified_context(current, signed, &binding).await {
+            let signed = self
+                .issuer
+                .sign_context_with_binding(&self.context_template, &binding)?;
+            match self
+                .engine
+                .refresh_verified_context(current, signed, &binding)
+                .await
+            {
                 Ok(()) => {
                     self.observer.observe(JobLeaseObservation {
                         event: JobLeaseEvent::AttestationSucceeded,
                         duration_micros: started.elapsed().as_micros().min(u64::MAX as u128) as u64,
-                        lease_remaining_secs: Some((expiry - OffsetDateTime::now_utc()).whole_seconds().max(0) as u64),
+                        lease_remaining_secs: Some(
+                            (expiry - OffsetDateTime::now_utc()).whole_seconds().max(0) as u64,
+                        ),
                     });
                     Ok(())
                 }
@@ -387,7 +421,9 @@ impl ExecutionFence for LeaseExecutionFence {
                     self.observer.observe(JobLeaseObservation {
                         event: JobLeaseEvent::AttestationFailed,
                         duration_micros: started.elapsed().as_micros().min(u64::MAX as u128) as u64,
-                        lease_remaining_secs: Some((expiry - OffsetDateTime::now_utc()).whole_seconds().max(0) as u64),
+                        lease_remaining_secs: Some(
+                            (expiry - OffsetDateTime::now_utc()).whole_seconds().max(0) as u64,
+                        ),
                     });
                     match self.release_after_refresh_failure().await {
                         Ok(()) => Err(error),
@@ -416,7 +452,13 @@ impl JobClaimBroker {
         issuer: Arc<ContextIssuer>,
         snapshot_cell: Option<Arc<SnapshotCell>>,
     ) -> Self {
-        Self { store, authenticator, issuer, snapshot_cell, observer: Arc::new(NoopJobLeaseObserver) }
+        Self {
+            store,
+            authenticator,
+            issuer,
+            snapshot_cell,
+            observer: Arc::new(NoopJobLeaseObserver),
+        }
     }
 
     /// Attach a low-cardinality observer for lease/attestation lifecycle data.
@@ -429,7 +471,10 @@ impl JobClaimBroker {
     /// store-returned snapshot. A platform queue credential is required
     /// because `JobStore::claim` is intentionally cross-tenant; tenant-only
     /// workers must use a future tenant-scoped broker port instead.
-    pub fn claim_and_attest(&self, credential: &[u8]) -> Result<Option<BrokeredJobClaim>, AppError> {
+    pub fn claim_and_attest(
+        &self,
+        credential: &[u8],
+    ) -> Result<Option<BrokeredJobClaim>, AppError> {
         if credential.is_empty() || credential.len() > 16 * 1024 {
             return Err(AppError::denied("invalid worker credential"));
         }
@@ -439,7 +484,9 @@ impl JobClaimBroker {
             || principal.worker_id.chars().any(char::is_control)
             || !principal.platform_queue_access
         {
-            return Err(AppError::denied("worker is not authorized for the platform job queue"));
+            return Err(AppError::denied(
+                "worker is not authorized for the platform job queue",
+            ));
         }
 
         let job = match self.store.claim(&principal.worker_id)? {
@@ -477,14 +524,14 @@ impl JobClaimBroker {
         job: DurableJob,
     ) -> Result<(SignedExecutionContextV2, Arc<ExecutionContext>), AppError> {
         job.claimed_at.ok_or_else(|| {
-    AppError::denied("job store returned a claim without a claim timestamp")
-})?;
+            AppError::denied("job store returned a claim without a claim timestamp")
+        })?;
         let now = OffsetDateTime::now_utc();
         let lease_expires_at = job.lease_expires_at.ok_or_else(|| {
             AppError::denied("job store returned a claim without a persisted lease expiry")
         })?;
-        let safe_lease_deadline = lease_expires_at
-            - time::Duration::seconds(CLAIM_LEASE_ATTESTATION_SKEW_SECS as i64);
+        let safe_lease_deadline =
+            lease_expires_at - time::Duration::seconds(CLAIM_LEASE_ATTESTATION_SKEW_SECS as i64);
         if job.claimed_by.as_deref() != Some(worker_id)
             || job.claim_generation == 0
             || job.status != crate::JobStatus::Running
@@ -495,7 +542,9 @@ impl JobClaimBroker {
             ));
         }
 
-        let snapshot = self.snapshot_cell.as_ref()
+        let snapshot = self
+            .snapshot_cell
+            .as_ref()
             .map(|cell| cell.pin_guard())
             .unwrap_or_else(|| Arc::new(RuntimeSnapshot::boot()));
         let runner = JobEngineRunner::default_in_memory(self.snapshot_cell.clone());
@@ -514,7 +563,9 @@ impl JobClaimBroker {
         // would let a bad adapter response mutate a claim owned by another
         // worker. The ordinary lease reaper remains the recovery mechanism.
         if job.claimed_by.as_deref() != Some(worker_id) || job.claim_generation == 0 {
-            return Err(AppError::denied("claim ownership cannot be proven for compensation"));
+            return Err(AppError::denied(
+                "claim ownership cannot be proven for compensation",
+            ));
         }
         self.store.defer_claim(
             job.id,
@@ -523,9 +574,7 @@ impl JobClaimBroker {
             OffsetDateTime::now_utc(),
         )
     }
-
 }
-
 
 #[cfg(test)]
 mod heartbeat_policy_tests {
@@ -538,13 +587,21 @@ mod heartbeat_policy_tests {
 
     #[test]
     fn rejects_interval_that_can_cross_lease_safety_budget() {
-        let policy = HeartbeatPolicy { lease_secs: 60, interval_secs: 40, max_jitter_secs: 15, safety_margin_secs: 10 };
+        let policy = HeartbeatPolicy {
+            lease_secs: 60,
+            interval_secs: 40,
+            max_jitter_secs: 15,
+            safety_margin_secs: 10,
+        };
         assert!(policy.validate().is_err());
     }
 
     #[test]
     fn rejects_lease_above_store_maximum() {
-        let policy = HeartbeatPolicy { lease_secs: crate::MAX_CLAIM_LEASE_SECS + 1, ..HeartbeatPolicy::default() };
+        let policy = HeartbeatPolicy {
+            lease_secs: crate::MAX_CLAIM_LEASE_SECS + 1,
+            ..HeartbeatPolicy::default()
+        };
         assert!(policy.validate().is_err());
     }
 }

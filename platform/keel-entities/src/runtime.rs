@@ -1231,7 +1231,10 @@ impl ModelRuntime {
                             ErrorCategory::Conflict,
                             Severity::Low,
                             Retryability::NotRetryable,
-                            format!("{} {id} no longer matches the supplied If-Match revision", self.model.name),
+                            format!(
+                                "{} {id} no longer matches the supplied If-Match revision",
+                                self.model.name
+                            ),
                         )
                         .with_meta("model", &self.model.name)
                     } else {
@@ -6367,13 +6370,17 @@ mod tests {
         let row = rt.insert(&store, &note("initial"), None).unwrap();
         let id = rid(&row);
 
-        let first = rt.update_if_version(&store, id, None, 1, &note("first")).unwrap();
+        let first = rt
+            .update_if_version(&store, id, None, 1, &note("first"))
+            .unwrap();
         assert_eq!(first.get("version").and_then(Json::as_i64), Some(2));
 
         // This models an HTTP request that arrived with the original v1
         // If-Match tag after another writer committed v2. update_if_version
         // must not replace expected=1 with the freshly read current=2.
-        let stale = rt.update_if_version(&store, id, None, 1, &note("stale")).unwrap_err();
+        let stale = rt
+            .update_if_version(&store, id, None, 1, &note("stale"))
+            .unwrap_err();
         assert_eq!(stale.code, codes::PRECONDITION_FAILED);
         let current = rt.get(&store, id, None).unwrap();
         assert_eq!(current.get("note").and_then(Json::as_str), Some("first"));

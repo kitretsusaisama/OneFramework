@@ -103,7 +103,8 @@ async fn test_audit_chain_tamper_detection() {
     // We fetch records and verify what happens if internal chain is corrupted
     let mut records = ledger.get_tenant_records(tenant_id).await;
     // Malicious modification of record 1 hash
-    records[0].payload_hash = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff".to_string();
+    records[0].payload_hash =
+        "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff".to_string();
 
     // Recompute verification manually using the tampered record to prove detection logic
     let recomputed = platform_services::compliance::AuditRecord::compute_hash(

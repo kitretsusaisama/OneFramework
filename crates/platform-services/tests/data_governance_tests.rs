@@ -13,7 +13,11 @@ fn test_data_access_tenant_isolation_and_classification_ceiling() {
     let tenant_b = TenantId::new();
     let principal = PrincipalId::new();
 
-    let confidential_doc = DataResource::new("docs/strategy-2027", tenant_a, DataClassification::Confidential);
+    let confidential_doc = DataResource::new(
+        "docs/strategy-2027",
+        tenant_a,
+        DataClassification::Confidential,
+    );
 
     // 1. Success: same tenant, caller cleared up to Confidential
     let req_ok = DataAccessRequest {
@@ -24,8 +28,12 @@ fn test_data_access_tenant_isolation_and_classification_ceiling() {
         operation: "READ".to_string(),
         caller_region: None,
     };
-    let decision_ok = engine.evaluate_access(&req_ok, &confidential_doc, DataClassification::Confidential);
-    assert!(decision_ok.allowed, "Access should be allowed for authorized tenant");
+    let decision_ok =
+        engine.evaluate_access(&req_ok, &confidential_doc, DataClassification::Confidential);
+    assert!(
+        decision_ok.allowed,
+        "Access should be allowed for authorized tenant"
+    );
 
     // 2. Cross-tenant denial: tenant_b attempts to access tenant_a resource
     let req_cross = DataAccessRequest {
@@ -36,14 +44,27 @@ fn test_data_access_tenant_isolation_and_classification_ceiling() {
         operation: "READ".to_string(),
         caller_region: None,
     };
-    let decision_cross = engine.evaluate_access(&req_cross, &confidential_doc, DataClassification::Confidential);
-    assert!(!decision_cross.allowed, "Cross-tenant access must be denied fail-closed");
+    let decision_cross = engine.evaluate_access(
+        &req_cross,
+        &confidential_doc,
+        DataClassification::Confidential,
+    );
+    assert!(
+        !decision_cross.allowed,
+        "Cross-tenant access must be denied fail-closed"
+    );
     assert!(decision_cross.reason.contains("Tenant boundary violation"));
 
     // 3. Classification ceiling denial: caller only cleared for Internal
-    let decision_ceiling = engine.evaluate_access(&req_ok, &confidential_doc, DataClassification::Internal);
-    assert!(!decision_ceiling.allowed, "Classification exceeding clearance must be denied");
-    assert!(decision_ceiling.reason.contains("Classification ceiling violation"));
+    let decision_ceiling =
+        engine.evaluate_access(&req_ok, &confidential_doc, DataClassification::Internal);
+    assert!(
+        !decision_ceiling.allowed,
+        "Classification exceeding clearance must be denied"
+    );
+    assert!(decision_ceiling
+        .reason
+        .contains("Classification ceiling violation"));
 }
 
 #[test]
@@ -52,8 +73,9 @@ fn test_data_access_residency_enforcement() {
     let tenant = TenantId::new();
     let principal = PrincipalId::new();
 
-    let pinned_resource = DataResource::new("db/eu-customers", tenant, DataClassification::Restricted)
-        .with_residency("eu-west-1");
+    let pinned_resource =
+        DataResource::new("db/eu-customers", tenant, DataClassification::Restricted)
+            .with_residency("eu-west-1");
 
     // Access from same region succeeds
     let req_eu = DataAccessRequest {
@@ -64,7 +86,11 @@ fn test_data_access_residency_enforcement() {
         operation: "QUERY".to_string(),
         caller_region: Some("eu-west-1".to_string()),
     };
-    assert!(engine.evaluate_access(&req_eu, &pinned_resource, DataClassification::Restricted).allowed);
+    assert!(
+        engine
+            .evaluate_access(&req_eu, &pinned_resource, DataClassification::Restricted)
+            .allowed
+    );
 
     // Access from foreign region is blocked fail-closed
     let req_us = DataAccessRequest {
@@ -99,7 +125,10 @@ async fn test_cryptographic_lineage_hash_chaining() {
         .expect("Lineage 1 recorded");
 
     assert_eq!(r1.sequence, 1);
-    assert_eq!(r1.prev_lineage_hash, "0000000000000000000000000000000000000000000000000000000000000000");
+    assert_eq!(
+        r1.prev_lineage_hash,
+        "0000000000000000000000000000000000000000000000000000000000000000"
+    );
 
     // 2. Append step 2
     let r2 = engine
@@ -138,11 +167,18 @@ async fn test_legal_hold_and_verifiable_deletion_lifecycle() {
 
     // 2. Attempt deletion while under legal hold: must be BLOCKED fail-closed
     let err = engine
-        .request_deletion("del-001", tenant, "records/claim-9912", "2026-11-18T11:00:00Z")
+        .request_deletion(
+            "del-001",
+            tenant,
+            "records/claim-9912",
+            "2026-11-18T11:00:00Z",
+        )
         .await
         .unwrap_err();
 
-    assert!(matches!(err, DataGovernanceError::LegalHoldActive(res) if res == "records/claim-9912"));
+    assert!(
+        matches!(err, DataGovernanceError::LegalHoldActive(res) if res == "records/claim-9912")
+    );
 
     // 3. Lift legal hold
     engine
@@ -156,7 +192,12 @@ async fn test_legal_hold_and_verifiable_deletion_lifecycle() {
 
     // 4. Request deletion successfully
     let req = engine
-        .request_deletion("del-001", tenant, "records/claim-9912", "2026-11-18T11:01:00Z")
+        .request_deletion(
+            "del-001",
+            tenant,
+            "records/claim-9912",
+            "2026-11-18T11:01:00Z",
+        )
         .await
         .expect("Deletion authorized");
 
@@ -169,5 +210,8 @@ async fn test_legal_hold_and_verifiable_deletion_lifecycle() {
         .expect("Deletion verified");
 
     assert_eq!(verified.status, DataDeletionStatus::VerifiedDeleted);
-    assert_eq!(verified.completed_at_utc.as_deref(), Some("2026-11-18T11:05:00Z"));
+    assert_eq!(
+        verified.completed_at_utc.as_deref(),
+        Some("2026-11-18T11:05:00Z")
+    );
 }

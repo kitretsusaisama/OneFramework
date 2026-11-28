@@ -88,7 +88,9 @@ pub struct CapabilitySpec {
 /// `with_trashed` (Wave 3 Phase 6) additionally resolves soft-deleted rows
 /// through the resolver's `resolve_trashed` hook — fail-closed by default
 /// when the resolver does not implement it.
-fn is_false(value: &bool) -> bool { !*value }
+fn is_false(value: &bool) -> bool {
+    !*value
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct BindingSpec {
@@ -1359,7 +1361,11 @@ impl PlatformGraph {
         // rule grammar (fail closed, collect-all).
         for m in &modules {
             for r in &m.routes {
-                let versioned_bindings = r.bindings.iter().filter(|binding| binding.version_column.is_some()).count();
+                let versioned_bindings = r
+                    .bindings
+                    .iter()
+                    .filter(|binding| binding.version_column.is_some())
+                    .count();
                 if versioned_bindings > 1 {
                     violations.push(GraphViolation {
                         code: "GRAPH-BINDING-VERSIONED-DUP".into(),
@@ -1375,7 +1381,10 @@ impl PlatformGraph {
                             code: "GRAPH-BINDING-PARAM".into(),
                             message: format!(
                                 "module {}: route {} {} binds unknown path parameter {{{}}}",
-                                m.name(), r.method, r.path, b.param
+                                m.name(),
+                                r.method,
+                                r.path,
+                                b.param
                             ),
                         });
                     }
@@ -1401,7 +1410,10 @@ impl PlatformGraph {
                                 ),
                             });
                         }
-                        if b.version_column.as_deref().map_or(true, |value| value.is_empty()) {
+                        if b.version_column
+                            .as_deref()
+                            .map_or(true, |value| value.is_empty())
+                        {
                             violations.push(GraphViolation {
                                 code: "GRAPH-BINDING-IF-MATCH-VERSION".into(),
                                 message: format!(
@@ -1887,24 +1899,39 @@ bindings = [{ param = "id", model = "Thing", version_column = "version", require
         assert!(PlatformGraph::compile(vec![manifest("alpha", valid)]).is_ok());
 
         let missing_version = valid.replace(", version_column = \"version\"", "");
-        let violations = PlatformGraph::compile(vec![manifest("alpha", &missing_version)]).unwrap_err();
-        assert!(violations.iter().any(|v| v.code == "GRAPH-BINDING-IF-MATCH-VERSION"));
+        let violations =
+            PlatformGraph::compile(vec![manifest("alpha", &missing_version)]).unwrap_err();
+        assert!(violations
+            .iter()
+            .any(|v| v.code == "GRAPH-BINDING-IF-MATCH-VERSION"));
 
         let wrong_method = valid.replace("method = \"PATCH\"", "method = \"GET\"");
-        let violations = PlatformGraph::compile(vec![manifest("alpha", &wrong_method)]).unwrap_err();
-        assert!(violations.iter().any(|v| v.code == "GRAPH-BINDING-IF-MATCH-METHOD"));
+        let violations =
+            PlatformGraph::compile(vec![manifest("alpha", &wrong_method)]).unwrap_err();
+        assert!(violations
+            .iter()
+            .any(|v| v.code == "GRAPH-BINDING-IF-MATCH-METHOD"));
 
-        let unsafe_column = valid.replace("version_column = \"version\"", "version_column = \"revision.value\"");
-        let violations = PlatformGraph::compile(vec![manifest("alpha", &unsafe_column)]).unwrap_err();
-        assert!(violations.iter().any(|v| v.code == "GRAPH-BINDING-VERSION-COLUMN"));
+        let unsafe_column = valid.replace(
+            "version_column = \"version\"",
+            "version_column = \"revision.value\"",
+        );
+        let violations =
+            PlatformGraph::compile(vec![manifest("alpha", &unsafe_column)]).unwrap_err();
+        assert!(violations
+            .iter()
+            .any(|v| v.code == "GRAPH-BINDING-VERSION-COLUMN"));
 
         let overlong_column_name = "v".repeat(65);
         let overlong_column = valid.replace(
             "version_column = \"version\"",
             &format!("version_column = \"{overlong_column_name}\""),
         );
-        let violations = PlatformGraph::compile(vec![manifest("alpha", &overlong_column)]).unwrap_err();
-        assert!(violations.iter().any(|v| v.code == "GRAPH-BINDING-VERSION-COLUMN"));
+        let violations =
+            PlatformGraph::compile(vec![manifest("alpha", &overlong_column)]).unwrap_err();
+        assert!(violations
+            .iter()
+            .any(|v| v.code == "GRAPH-BINDING-VERSION-COLUMN"));
     }
 
     #[test]

@@ -75,7 +75,9 @@ impl InfrastructureAdapter for LinuxEdgeAdapter {
         &self.profile
     }
 
-    fn discover_resources(&self) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
+    fn discover_resources(
+        &self,
+    ) -> Result<Vec<ObservedInfrastructureResource>, InfrastructureError> {
         let lock = self.resources.read().unwrap();
         Ok(lock.values().cloned().collect())
     }
@@ -98,14 +100,20 @@ impl InfrastructureAdapter for LinuxEdgeAdapter {
         // Edge hardware memory limit safeguard (e.g. max 4096 MB per single edge task)
         if spec.memory_mb > 4096 {
             return Err(InfrastructureError::QuotaExceeded {
-                reason: format!("Edge node memory limit exceeded: requested {}MB > max 4096MB", spec.memory_mb),
+                reason: format!(
+                    "Edge node memory limit exceeded: requested {}MB > max 4096MB",
+                    spec.memory_mb
+                ),
             });
         }
 
         Ok(())
     }
 
-    fn provision(&self, spec: &InfrastructureResourceSpec) -> Result<ProvisioningReceipt, InfrastructureError> {
+    fn provision(
+        &self,
+        spec: &InfrastructureResourceSpec,
+    ) -> Result<ProvisioningReceipt, InfrastructureError> {
         self.validate_spec(spec)?;
 
         let mut lock = self.resources.write().unwrap();

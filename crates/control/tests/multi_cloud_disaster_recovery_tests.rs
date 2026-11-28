@@ -39,7 +39,11 @@ fn test_multi_cloud_disaster_recovery_failover_and_rpo_enforcement() {
     assert!(ok_res.is_ok());
 
     match coordinator.get_status(plan_id) {
-        Some(FailoverStatus::FailedOverToDr { dr_provider, actual_rpo_lag_seconds, .. }) => {
+        Some(FailoverStatus::FailedOverToDr {
+            dr_provider,
+            actual_rpo_lag_seconds,
+            ..
+        }) => {
             assert_eq!(dr_provider, ProviderId::bare_metal());
             assert_eq!(actual_rpo_lag_seconds, 5);
         }

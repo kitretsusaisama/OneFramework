@@ -80,7 +80,11 @@ impl DurableProvisioningEngine {
                 }
 
                 return Err(InfrastructureError::ProvisioningFailed {
-                    reason: format!("Provisioning failed at step {} ({:?}); compensated prior steps", i + 1, plan.steps[i].kind),
+                    reason: format!(
+                        "Provisioning failed at step {} ({:?}); compensated prior steps",
+                        i + 1,
+                        plan.steps[i].kind
+                    ),
                 });
             }
 

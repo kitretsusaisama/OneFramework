@@ -73,11 +73,11 @@ impl StoragePortabilityCoordinator {
         target_checksum_sha256: &str,
     ) -> Result<(), InfrastructureError> {
         let mut map = self.migrations.write().unwrap();
-        let record = map.get_mut(migration_id).ok_or_else(|| {
-            InfrastructureError::ResourceNotFound {
-                resource_id: migration_id.to_string(),
-            }
-        })?;
+        let record =
+            map.get_mut(migration_id)
+                .ok_or_else(|| InfrastructureError::ResourceNotFound {
+                    resource_id: migration_id.to_string(),
+                })?;
 
         if record.spec.source_checksum_sha256 != target_checksum_sha256 {
             record.phase = MigrationPhase::RolledBack {
@@ -87,7 +87,8 @@ impl StoragePortabilityCoordinator {
                 ),
             };
             return Err(InfrastructureError::ProvisioningFailed {
-                reason: "Data integrity verification failed: target checksum does not match source".to_string(),
+                reason: "Data integrity verification failed: target checksum does not match source"
+                    .to_string(),
             });
         }
 
@@ -98,11 +99,11 @@ impl StoragePortabilityCoordinator {
     /// Commits the migration cutover, safely transferring primary traffic to target storage.
     pub fn commit_cutover(&self, migration_id: &str) -> Result<(), InfrastructureError> {
         let mut map = self.migrations.write().unwrap();
-        let record = map.get_mut(migration_id).ok_or_else(|| {
-            InfrastructureError::ResourceNotFound {
-                resource_id: migration_id.to_string(),
-            }
-        })?;
+        let record =
+            map.get_mut(migration_id)
+                .ok_or_else(|| InfrastructureError::ResourceNotFound {
+                    resource_id: migration_id.to_string(),
+                })?;
 
         if record.phase != MigrationPhase::IntegrityVerified {
             return Err(InfrastructureError::PermissionDenied {

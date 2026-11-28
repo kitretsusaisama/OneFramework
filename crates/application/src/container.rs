@@ -1,12 +1,12 @@
 //! Type-safe Inversion of Control (IoC) Service Container (P9.3).
 //! Supports Singleton, Scoped, and Transient lifetimes with cycle detection and RAII ScopeGuard.
 
+use kernel::identity::TenantId;
 use std::any::{Any, TypeId};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ops::{Deref, DerefMut};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
-use kernel::identity::TenantId;
 use thiserror::Error;
 
 /// Classification of dependency injection failures.
@@ -80,7 +80,10 @@ impl Container {
     }
 
     /// Try registering a concrete singleton instance.
-    pub fn try_singleton<T: Send + Sync + 'static>(&self, instance: T) -> Result<(), InjectionError> {
+    pub fn try_singleton<T: Send + Sync + 'static>(
+        &self,
+        instance: T,
+    ) -> Result<(), InjectionError> {
         if self.is_frozen() {
             return Err(InjectionError::ContainerFrozen);
         }
@@ -297,10 +300,9 @@ impl Scope {
         {
             let scoped = self.scoped_instances.read().unwrap();
             if let Some(instance) = scoped.get(&type_id) {
-                return instance
-                    .clone()
-                    .downcast::<T>()
-                    .map_err(|_| InjectionError::TypeMismatch(std::any::type_name::<T>().to_string()));
+                return instance.clone().downcast::<T>().map_err(|_| {
+                    InjectionError::TypeMismatch(std::any::type_name::<T>().to_string())
+                });
             }
         }
 
@@ -312,10 +314,9 @@ impl Scope {
 
         if let Some((lifetime, factory)) = factory_info {
             let instance = factory(self)?;
-            let downcasted = instance
-                .clone()
-                .downcast::<T>()
-                .map_err(|_| InjectionError::TypeMismatch(std::any::type_name::<T>().to_string()))?;
+            let downcasted = instance.clone().downcast::<T>().map_err(|_| {
+                InjectionError::TypeMismatch(std::any::type_name::<T>().to_string())
+            })?;
 
             if lifetime == Lifetime::Scoped {
                 self.scoped_instances
@@ -327,7 +328,9 @@ impl Scope {
             return Ok(downcasted);
         }
 
-        Err(InjectionError::NotFound(std::any::type_name::<T>().to_string()))
+        Err(InjectionError::NotFound(
+            std::any::type_name::<T>().to_string(),
+        ))
     }
 
     /// Access the underlying container.

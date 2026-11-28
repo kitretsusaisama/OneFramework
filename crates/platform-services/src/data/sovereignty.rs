@@ -20,7 +20,9 @@ pub struct DataSovereigntyGovernor {
 
 impl DataSovereigntyGovernor {
     pub fn new() -> Self {
-        Self { policies: Vec::new() }
+        Self {
+            policies: Vec::new(),
+        }
     }
 
     pub fn add_policy(&mut self, policy: DataSovereigntyPolicy) {
@@ -35,7 +37,9 @@ impl DataSovereigntyGovernor {
         target_jurisdiction: &Jurisdiction,
     ) -> Result<(), DataError> {
         if let Some(policy) = self.policies.iter().find(|p| p.dataset_name == dataset) {
-            if &policy.primary_jurisdiction != target_jurisdiction && !policy.allow_cross_border_analytics {
+            if &policy.primary_jurisdiction != target_jurisdiction
+                && !policy.allow_cross_border_analytics
+            {
                 return Err(DataError::SovereigntyViolation(format!(
                     "Cross-border transfer rejected for '{}': Primary jurisdiction is {:?}, target is {:?}",
                     dataset, policy.primary_jurisdiction, target_jurisdiction

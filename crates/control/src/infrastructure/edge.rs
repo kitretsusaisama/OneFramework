@@ -61,9 +61,11 @@ impl EdgeCoordinator {
         current_epoch_ms: u64,
     ) -> Result<(), InfrastructureError> {
         let map = self.nodes.read().unwrap();
-        let record = map.get(node_id).ok_or_else(|| InfrastructureError::ResourceNotFound {
-            resource_id: node_id.to_string(),
-        })?;
+        let record = map
+            .get(node_id)
+            .ok_or_else(|| InfrastructureError::ResourceNotFound {
+                resource_id: node_id.to_string(),
+            })?;
 
         // 1. Check quarantine status
         if let EdgeNodeStatus::Quarantined { ref reason } = record.status {
@@ -116,13 +118,18 @@ impl EdgeCoordinator {
         offline_ops_count: usize,
     ) -> Result<String, InfrastructureError> {
         let mut map = self.nodes.write().unwrap();
-        let record = map.get_mut(node_id).ok_or_else(|| InfrastructureError::ResourceNotFound {
-            resource_id: node_id.to_string(),
-        })?;
+        let record = map
+            .get_mut(node_id)
+            .ok_or_else(|| InfrastructureError::ResourceNotFound {
+                resource_id: node_id.to_string(),
+            })?;
 
         if let EdgeNodeStatus::Quarantined { ref reason } = record.status {
             return Err(InfrastructureError::PermissionDenied {
-                reason: format!("Cannot reconcile quarantined node '{}': {}", node_id, reason),
+                reason: format!(
+                    "Cannot reconcile quarantined node '{}': {}",
+                    node_id, reason
+                ),
             });
         }
 

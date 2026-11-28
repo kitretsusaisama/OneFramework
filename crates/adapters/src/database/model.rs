@@ -263,17 +263,27 @@ impl ParameterizedQueryBuilder {
                 JoinType::Left => "LEFT JOIN",
                 JoinType::Right => "RIGHT JOIN",
             };
-            sql.push_str(&format!(" {} {} ON {} = {}", j_type, j.table, j.on_left, j.on_right));
+            sql.push_str(&format!(
+                " {} {} ON {} = {}",
+                j_type, j.table, j.on_left, j.on_right
+            ));
         }
 
         if let Some(ref tid) = self.tenant_id {
             params.push(SqlParam::String(tid.clone()));
-            clauses.push(format!("tenant_id = {}", self.dialect.placeholder(params.len())));
+            clauses.push(format!(
+                "tenant_id = {}",
+                self.dialect.placeholder(params.len())
+            ));
         }
 
         for (col, val) in &self.where_conditions {
             params.push(val.clone());
-            clauses.push(format!("{} = {}", col, self.dialect.placeholder(params.len())));
+            clauses.push(format!(
+                "{} = {}",
+                col,
+                self.dialect.placeholder(params.len())
+            ));
         }
 
         if !clauses.is_empty() {
@@ -345,12 +355,19 @@ impl ParameterizedQueryBuilder {
 
         if let Some(ref tid) = self.tenant_id {
             params.push(SqlParam::String(tid.clone()));
-            clauses.push(format!("tenant_id = {}", self.dialect.placeholder(params.len())));
+            clauses.push(format!(
+                "tenant_id = {}",
+                self.dialect.placeholder(params.len())
+            ));
         }
 
         for (col, val) in &self.where_conditions {
             params.push(val.clone());
-            clauses.push(format!("{} = {}", col, self.dialect.placeholder(params.len())));
+            clauses.push(format!(
+                "{} = {}",
+                col,
+                self.dialect.placeholder(params.len())
+            ));
         }
 
         if !clauses.is_empty() {

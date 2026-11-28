@@ -18,7 +18,10 @@ fn test_generation_registry_atomic_promotion() {
     // Promote to generation 2
     let lease_2 = registry.promote("promoted-gen-2").unwrap();
     assert_eq!(lease_2.generation().generation.sequence, 2);
-    assert_eq!(lease_2.generation().generation.description, "promoted-gen-2");
+    assert_eq!(
+        lease_2.generation().generation.description,
+        "promoted-gen-2"
+    );
 
     // Old lease remains valid and untouched
     assert_eq!(lease_1.generation().generation.sequence, 1);
@@ -69,7 +72,10 @@ fn test_zero_downtime_traffic_transition() {
     }
 
     let total = served_requests.load(Ordering::Relaxed);
-    assert!(total > 1000, "must have served thousands of requests without downtime; served: {total}");
+    assert!(
+        total > 1000,
+        "must have served thousands of requests without downtime; served: {total}"
+    );
 }
 
 #[test]
@@ -99,11 +105,16 @@ fn test_e2e_tampered_artifact_refusal_keeps_stable_generation() {
     let promotion_result: Result<(), &'static str> = if !is_valid {
         Err("HERM-001: Cryptographic provenance check failed; artifact tampered")
     } else {
-        registry.promote("candidate-gen-v2").map(|_| ()).map_err(|_| "promotion failed")
+        registry
+            .promote("candidate-gen-v2")
+            .map(|_| ())
+            .map_err(|_| "promotion failed")
     };
 
     assert!(promotion_result.is_err());
-    assert!(promotion_result.unwrap_err().contains("Cryptographic provenance check failed"));
+    assert!(promotion_result
+        .unwrap_err()
+        .contains("Cryptographic provenance check failed"));
 
     // Verify system remains on stable generation 1
     let post_attempt_lease = registry.acquire_lease();
@@ -136,13 +147,21 @@ fn test_e2e_monotonic_epoch_fencing_rejects_stale_coordinator() {
             }
         }
 
-        fn activate_generation(&self, coordinator_epoch: u64, desc: &str) -> Result<u64, &'static str> {
+        fn activate_generation(
+            &self,
+            coordinator_epoch: u64,
+            desc: &str,
+        ) -> Result<u64, &'static str> {
             let active_epoch = self.current_epoch.load(Ordering::SeqCst);
             if coordinator_epoch <= active_epoch {
                 return Err("FENCE-001: Monotonic epoch violation: stale coordinator rejected");
             }
-            self.current_epoch.store(coordinator_epoch, Ordering::SeqCst);
-            let lease = self.registry.promote(desc).map_err(|_| "promotion failed")?;
+            self.current_epoch
+                .store(coordinator_epoch, Ordering::SeqCst);
+            let lease = self
+                .registry
+                .promote(desc)
+                .map_err(|_| "promotion failed")?;
             Ok(lease.generation().generation.sequence)
         }
     }
@@ -180,7 +199,9 @@ fn test_release_blocker_2_request_pinned_generation_isolation() {
     assert_eq!(registry.in_flight(), 1);
 
     // 2. Concurrently, a no-rebuild dynamic activation promotes Gen 2
-    let gen2_lease = registry.promote("gen-v2-activated").expect("Promotion must succeed");
+    let gen2_lease = registry
+        .promote("gen-v2-activated")
+        .expect("Promotion must succeed");
     assert_eq!(gen2_lease.sequence(), 2);
 
     // 3. Request 2 arrives after promotion and acquires Gen 2
@@ -199,22 +220,33 @@ fn test_release_blocker_2_request_pinned_generation_isolation() {
     );
 
     // 5. Gen 1 is in draining state while Request 1 is in-flight
-    assert_eq!(registry.draining(), vec![1], "Gen 1 must be retained in draining state");
+    assert_eq!(
+        registry.draining(),
+        vec![1],
+        "Gen 1 must be retained in draining state"
+    );
     let pruned_while_active = registry.prune_drained();
-    assert_eq!(pruned_while_active, 0, "Cannot prune Gen 1 while Request 1 holds active lease");
+    assert_eq!(
+        pruned_while_active, 0,
+        "Cannot prune Gen 1 while Request 1 holds active lease"
+    );
 
     // 6. Request 1 completes and drops its lease
     drop(req1_lease);
 
     // 7. Now Gen 1 has 0 in-flight leases and is safely pruned
     let pruned_after_drain = registry.prune_drained();
-    assert_eq!(pruned_after_drain, 1, "Gen 1 must be pruned after lease drain");
-    assert!(registry.draining().is_empty(), "No generations should remain draining");
+    assert_eq!(
+        pruned_after_drain, 1,
+        "Gen 1 must be pruned after lease drain"
+    );
+    assert!(
+        registry.draining().is_empty(),
+        "No generations should remain draining"
+    );
 
     // Request 2 still holds Gen 2 cleanly
     assert_eq!(req2_lease.sequence(), 2);
     drop(req2_lease);
     drop(gen2_lease);
 }
-
-

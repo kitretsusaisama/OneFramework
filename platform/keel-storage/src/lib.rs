@@ -1,4 +1,3 @@
-
 // Copyright (c) KELSON. All rights reserved.
 
 //! # kelson-storage

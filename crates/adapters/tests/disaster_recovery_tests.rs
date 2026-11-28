@@ -34,7 +34,14 @@ impl DisasterRecoveryEngine {
         lock.insert(snapshot.tenant_id, snapshot);
     }
 
-    async fn append_wal(&self, tenant_id: TenantId, seq: u64, key: String, val: String, ts: SystemTime) {
+    async fn append_wal(
+        &self,
+        tenant_id: TenantId,
+        seq: u64,
+        key: String,
+        val: String,
+        ts: SystemTime,
+    ) {
         let mut wal = self.wal_journal.write().await;
         wal.push((tenant_id, seq, key, val, ts));
     }
@@ -54,8 +61,7 @@ impl DisasterRecoveryEngine {
             return Err("Target restore time precedes oldest base snapshot".to_string());
         }
 
-        let mut restored_state: HashMap<String, String> =
-            base.records.iter().cloned().collect();
+        let mut restored_state: HashMap<String, String> = base.records.iter().cloned().collect();
 
         let wal = self.wal_journal.read().await;
         for (t_id, _, key, val, ts) in wal.iter() {
@@ -90,10 +96,13 @@ async fn test_disaster_recovery_pitr_restore_drill_mnc_026() {
     let t2 = t0 + Duration::from_millis(200);
     let t_disaster = t0 + Duration::from_millis(300);
 
-    dr.append_wal(tenant_id, 101, "account_001".into(), "1500".into(), t1).await;
-    dr.append_wal(tenant_id, 102, "account_003".into(), "500".into(), t2).await;
+    dr.append_wal(tenant_id, 101, "account_001".into(), "1500".into(), t1)
+        .await;
+    dr.append_wal(tenant_id, 102, "account_003".into(), "500".into(), t2)
+        .await;
     // Malicious or corrupt transaction right before crash
-    dr.append_wal(tenant_id, 103, "account_001".into(), "0".into(), t_disaster).await;
+    dr.append_wal(tenant_id, 103, "account_001".into(), "0".into(), t_disaster)
+        .await;
 
     // 3. Drill: Restore exactly to point-in-time T2 (before disaster corruption)
     let restored = dr
@@ -119,7 +128,14 @@ async fn test_cold_start_boot_benchmark_rel_005() {
     let principal = PrincipalId::new();
 
     audit_ledger
-        .append(tenant_id, principal, AuditAction::Create, "SystemBoot", "boot-1", b"INIT")
+        .append(
+            tenant_id,
+            principal,
+            AuditAction::Create,
+            "SystemBoot",
+            "boot-1",
+            b"INIT",
+        )
         .await
         .expect("Cold boot audit initialization");
 
@@ -146,11 +162,25 @@ async fn test_crash_journal_reconciliation_drill() {
 
     // Sequence of completed operations
     ledger
-        .append(tenant_id, admin.clone(), AuditAction::Create, "File", "f1", b"payload1")
+        .append(
+            tenant_id,
+            admin.clone(),
+            AuditAction::Create,
+            "File",
+            "f1",
+            b"payload1",
+        )
         .await
         .unwrap();
     ledger
-        .append(tenant_id, admin.clone(), AuditAction::Update, "File", "f1", b"payload2")
+        .append(
+            tenant_id,
+            admin.clone(),
+            AuditAction::Update,
+            "File",
+            "f1",
+            b"payload2",
+        )
         .await
         .unwrap();
 

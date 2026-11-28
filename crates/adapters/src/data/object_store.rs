@@ -50,7 +50,10 @@ impl DataAdapter for ObjectStoreDataAdapter {
     }
 
     fn execute_query(&self, spec: &DataQuerySpec) -> Result<DataQueryResult, DataError> {
-        let lock = self.objects.read().map_err(|e| DataError::AdapterError(e.to_string()))?;
+        let lock = self
+            .objects
+            .read()
+            .map_err(|e| DataError::AdapterError(e.to_string()))?;
         let scanned_bytes = (lock.len() * 512) as u64;
         let mut records = lock.clone();
 

@@ -119,18 +119,28 @@ impl AdapterManifest {
             || self.adapter.version.len() > 64
         {
             return Err(fail(
-                "adapter.id must be a bounded identifier and adapter.version must be non-empty".into(),
+                "adapter.id must be a bounded identifier and adapter.version must be non-empty"
+                    .into(),
             ));
         }
         if self.adapter.modes.is_empty() {
             return Err(fail("adapter.modes must declare at least one mode".into()));
         }
         validate_unique_strings(&self.adapter.modes, "adapter.modes")?;
-        if self.adapter.modes.iter().any(|mode| !valid_identifier(mode, 64)) {
-            return Err(fail("adapter.modes contains an invalid mode identifier".into()));
+        if self
+            .adapter
+            .modes
+            .iter()
+            .any(|mode| !valid_identifier(mode, 64))
+        {
+            return Err(fail(
+                "adapter.modes contains an invalid mode identifier".into(),
+            ));
         }
         if self.adapter.implements.is_empty() {
-            return Err(fail("adapter.implements must declare at least one port".into()));
+            return Err(fail(
+                "adapter.implements must declare at least one port".into(),
+            ));
         }
         let mut ports = BTreeSet::new();
         for implementation in &self.adapter.implements {
@@ -148,23 +158,37 @@ impl AdapterManifest {
         if self.conformance.harness.trim().is_empty() {
             return Err(fail("conformance.harness must be non-empty".into()));
         }
-        validate_unique_strings(&self.conformance.declared_cases, "conformance.declared_cases")?;
+        validate_unique_strings(
+            &self.conformance.declared_cases,
+            "conformance.declared_cases",
+        )?;
         validate_unique_strings(&self.conformance.skipped_cases, "conformance.skipped_cases")?;
         let declared: BTreeSet<_> = self.conformance.declared_cases.iter().collect();
-        if self.conformance.skipped_cases.iter().any(|case| declared.contains(case)) {
+        if self
+            .conformance
+            .skipped_cases
+            .iter()
+            .any(|case| declared.contains(case))
+        {
             return Err(fail(
                 "a conformance case cannot be both declared and skipped".into(),
             ));
         }
         if self.lifecycle.drain_secs > 900 || self.lifecycle.reconnect.trim().is_empty() {
-            return Err(fail("lifecycle drain/reconnect declaration is invalid".into()));
+            return Err(fail(
+                "lifecycle drain/reconnect declaration is invalid".into(),
+            ));
         }
         if self.security.tenant_isolation.trim().is_empty()
             || self.security.secret_handling.trim().is_empty()
         {
-            return Err(fail("security tenant_isolation and secret_handling must be explicit".into()));
+            return Err(fail(
+                "security tenant_isolation and secret_handling must be explicit".into(),
+            ));
         }
-        let has_true_capability = self.capabilities.values()
+        let has_true_capability = self
+            .capabilities
+            .values()
             .any(|value| matches!(value, CapabilityValue::Bool(true)));
         for key in self.capabilities.keys() {
             if !valid_identifier(key, 128) {
@@ -180,12 +204,20 @@ impl AdapterManifest {
                     return Err(fail(format!("limit '{key}' must not be negative")));
                 }
                 LimitValue::Text(text) if text.trim().is_empty() || text.len() > 256 => {
-                    return Err(fail(format!("limit '{key}' text must be non-empty and at most 256 bytes")));
+                    return Err(fail(format!(
+                        "limit '{key}' text must be non-empty and at most 256 bytes"
+                    )));
                 }
                 _ => {}
             }
         }
-        if self.conformance.declared_cases.iter().chain(self.conformance.skipped_cases.iter()).any(|case| !valid_identifier(case, 128)) {
+        if self
+            .conformance
+            .declared_cases
+            .iter()
+            .chain(self.conformance.skipped_cases.iter())
+            .any(|case| !valid_identifier(case, 128))
+        {
             return Err(fail("conformance cases must be bounded identifiers".into()));
         }
         if has_true_capability && self.conformance.declared_cases.is_empty() {
@@ -197,7 +229,10 @@ impl AdapterManifest {
 
         if self.schema_version == "2" {
             if self.operations.is_empty() || !self.operations.contains_key("default") {
-                return Err(fail("schema v2 requires [operations.default] as an explicit fallback contract".into()));
+                return Err(fail(
+                    "schema v2 requires [operations.default] as an explicit fallback contract"
+                        .into(),
+                ));
             }
             for (name, operation) in &self.operations {
                 if !valid_identifier(name, 64) {
@@ -205,16 +240,26 @@ impl AdapterManifest {
                 }
                 operation.validate(name).map_err(fail)?;
             }
-            let resilience = self.resilience.as_ref()
+            let resilience = self
+                .resilience
+                .as_ref()
                 .ok_or_else(|| fail("schema v2 requires [resilience]".into()))?;
             resilience.validate().map_err(fail)?;
-            let credentials = self.credentials.as_ref()
+            let credentials = self
+                .credentials
+                .as_ref()
                 .ok_or_else(|| fail("schema v2 requires [credentials]".into()))?;
             credentials.validate().map_err(fail)?;
-            let readiness = self.lifecycle.readiness.as_deref()
+            let readiness = self
+                .lifecycle
+                .readiness
+                .as_deref()
                 .ok_or_else(|| fail("schema v2 requires lifecycle.readiness".into()))?;
             if !matches!(readiness, "process" | "dependency-check" | "provider-probe") {
-                return Err(fail("lifecycle.readiness must be process, dependency-check or provider-probe".into()));
+                return Err(fail(
+                    "lifecycle.readiness must be process, dependency-check or provider-probe"
+                        .into(),
+                ));
             }
             let start_timeout = self.lifecycle.start_timeout_ms.unwrap_or(0);
             let readiness_timeout = self.lifecycle.readiness_timeout_ms.unwrap_or(0);
@@ -235,21 +280,30 @@ impl AdapterManifest {
 
     /// Resolves a named operation, falling back only to an explicit `default` contract.
     pub fn operation(&self, name: &str) -> Option<&OperationSemantics> {
-        self.operations.get(name).or_else(|| self.operations.get("default"))
+        self.operations
+            .get(name)
+            .or_else(|| self.operations.get("default"))
     }
 }
 
 fn valid_identifier(value: &str, max_len: usize) -> bool {
     !value.is_empty()
         && value.len() <= max_len
-        && value.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte) || byte == b'_')
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte) || byte == b'_')
         && value.as_bytes()[0].is_ascii_alphanumeric()
 }
 
 fn validate_unique_strings(values: &[String], field: &str) -> Result<(), AppError> {
     let mut seen = BTreeSet::new();
-    if values.iter().any(|value| value.trim().is_empty() || !seen.insert(value.as_str())) {
-        return Err(AppError::validation(format!("{field} contains an empty or duplicate value")));
+    if values
+        .iter()
+        .any(|value| value.trim().is_empty() || !seen.insert(value.as_str()))
+    {
+        return Err(AppError::validation(format!(
+            "{field} contains an empty or duplicate value"
+        )));
     }
     Ok(())
 }
@@ -293,12 +347,18 @@ secret_handling = "never-logged"
     #[test]
     fn v2_operation_resolution_requires_an_explicit_fallback() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent().unwrap().parent().unwrap();
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap();
         let path = root.join("adapters/keel-persistence-postgres/adapter.toml");
         let raw = std::fs::read_to_string(path).unwrap();
         let manifest = AdapterManifest::parse_toml(&raw).unwrap();
         assert_eq!(manifest.operation("read"), manifest.operations.get("read"));
-        assert_eq!(manifest.operation("unmapped_operation"), manifest.operations.get("default"));
+        assert_eq!(
+            manifest.operation("unmapped_operation"),
+            manifest.operations.get("default")
+        );
         let mut without_default = manifest.clone();
         without_default.operations.remove("default");
         assert!(without_default.validate().is_err());
@@ -307,10 +367,16 @@ secret_handling = "never-logged"
     #[test]
     fn rejects_negative_limits_and_unbounded_operation_contracts() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .parent().unwrap().parent().unwrap();
-        let raw = std::fs::read_to_string(root.join("adapters/keel-cache-memory/adapter.toml")).unwrap();
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap();
+        let raw =
+            std::fs::read_to_string(root.join("adapters/keel-cache-memory/adapter.toml")).unwrap();
         let mut manifest = AdapterManifest::parse_toml(&raw).unwrap();
-        manifest.limits.insert("negative_limit".into(), LimitValue::Int(-1));
+        manifest
+            .limits
+            .insert("negative_limit".into(), LimitValue::Int(-1));
         assert!(manifest.validate().is_err());
         let mut manifest = AdapterManifest::parse_toml(&raw).unwrap();
         manifest.operations.get_mut("get").unwrap().timeout_ms = 0;

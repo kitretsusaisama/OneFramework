@@ -2,7 +2,7 @@
 
 use control::infrastructure::{
     EdgeCoordinator, EdgeOfflineLease, PlacementCandidateHost, PlacementDecision,
-    PolicyPlacementEngine, SovereigntyGovernor, SovereigntyPolicy,
+    PolicyPlacementEngine,
 };
 use kernel::infra::{
     ClusterId, ComputeKind, HardwareArchitecture, HostId, Jurisdiction, PlacementHardConstraints,
@@ -123,8 +123,12 @@ fn prove_safety_invariant_3_bounded_offline_authority() {
     });
 
     // Valid at exactly expiry
-    assert!(coordinator.validate_offline_execution(node_id, "log_telemetry", expiry).is_ok());
+    assert!(coordinator
+        .validate_offline_execution(node_id, "log_telemetry", expiry)
+        .is_ok());
 
     // Fails closed at expiry + 1ms
-    assert!(coordinator.validate_offline_execution(node_id, "log_telemetry", expiry + 1).is_err());
+    assert!(coordinator
+        .validate_offline_execution(node_id, "log_telemetry", expiry + 1)
+        .is_err());
 }

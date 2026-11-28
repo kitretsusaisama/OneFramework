@@ -11,7 +11,10 @@ pub mod token;
 
 pub use authorization::AuthorizationAdministrationService;
 pub use credential::{Credential, CredentialKind};
-pub use delegation::{DelegationAuthorityService, DelegationGrantRecord, DelegationGrantStore, InMemoryDelegationGrantStore};
+pub use delegation::{
+    DelegationAuthorityService, DelegationGrantRecord, DelegationGrantStore,
+    InMemoryDelegationGrantStore,
+};
 pub use federation::{
     FederatedClaims, FederatedIdentity, FederationError, GroupMappingRule,
     IdentityFederationProvider, JwksKey, JwksKeySet, StandardIdentityFederationValidator,

@@ -34,24 +34,24 @@ pub enum ExtensionGovernanceError {
     ExtensionQuarantined(String, String),
 
     #[error("EXT-004: Incompatible ABI version {extension_abi} (host supports {host_abi})")]
-    IncompatibleAbiVersion {
-        extension_abi: u32,
-        host_abi: u32,
-    },
+    IncompatibleAbiVersion { extension_abi: u32, host_abi: u32 },
 
-    #[error("EXT-005: Binary digest mismatch: manifest expected {expected}, actual binary was {actual}")]
-    BinaryDigestMismatch {
-        expected: String,
-        actual: String,
-    },
+    #[error(
+        "EXT-005: Binary digest mismatch: manifest expected {expected}, actual binary was {actual}"
+    )]
+    BinaryDigestMismatch { expected: String, actual: String },
 
-    #[error("EXT-003: Undeclared capability '{capability}' requested by extension '{extension_id}'")]
+    #[error(
+        "EXT-003: Undeclared capability '{capability}' requested by extension '{extension_id}'"
+    )]
     UndeclaredCapabilityRequested {
         extension_id: String,
         capability: String,
     },
 
-    #[error("EXT-003: Extension '{extension_id}' denied capability '{capability}' by tenant policy")]
+    #[error(
+        "EXT-003: Extension '{extension_id}' denied capability '{capability}' by tenant policy"
+    )]
     CapabilityDeniedByPolicy {
         extension_id: String,
         capability: String,
@@ -129,11 +129,7 @@ impl ExtensionGovernanceEngine {
     }
 
     /// Revokes a publisher identity across the entire cluster.
-    pub fn revoke_publisher(
-        &mut self,
-        publisher_id: impl Into<String>,
-        reason: impl Into<String>,
-    ) {
+    pub fn revoke_publisher(&mut self, publisher_id: impl Into<String>, reason: impl Into<String>) {
         let pub_id = publisher_id.into();
         self.revoked_publishers.insert(pub_id, reason.into());
     }

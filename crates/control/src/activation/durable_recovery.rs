@@ -99,7 +99,8 @@ impl DurableActivationJournal {
             if token.epoch < guard.current_token().epoch {
                 return Err(AppError::conflict(format!(
                     "Stale writer rejected: token epoch {} is not newer than current epoch {}",
-                    token.epoch, guard.current_token().epoch
+                    token.epoch,
+                    guard.current_token().epoch
                 )));
             }
         }
@@ -177,7 +178,8 @@ impl DurableActivationJournal {
 
     /// Returns the currently active generation ID according to durable journal state.
     pub fn active_generation(&self) -> GenerationId {
-        self.active_generation.expect("Active generation must be present")
+        self.active_generation
+            .expect("Active generation must be present")
     }
 
     /// Retrieves status of a generation in the journal.

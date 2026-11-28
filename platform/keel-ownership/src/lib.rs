@@ -38,7 +38,9 @@ impl OwnershipGraph {
             return Err(AppError::validation("invalid ownership resource type"));
         }
         if !valid_scope_path(&owner_scope_path) {
-            return Err(AppError::validation("invalid canonical ownership scope path"));
+            return Err(AppError::validation(
+                "invalid canonical ownership scope path",
+            ));
         }
         if self.records.iter().any(|record| {
             record.tenant_id == tenant_id
@@ -64,13 +66,11 @@ impl OwnershipGraph {
         resource_type: &str,
         resource_id: &Uuid,
     ) -> Option<&OwnershipRef> {
-        self.records
-            .iter()
-            .find(|r| {
-                r.tenant_id == tenant_id
-                    && r.resource_type == resource_type
-                    && r.resource_id == *resource_id
-            })
+        self.records.iter().find(|r| {
+            r.tenant_id == tenant_id
+                && r.resource_type == resource_type
+                && r.resource_id == *resource_id
+        })
     }
 
     /// Compatibility check: every referenced resource's owner scope must sit inside
@@ -130,7 +130,11 @@ mod tests {
         let mut scope_paths = BTreeSet::new();
         scope_paths.insert("BU4".to_string());
         let tenant = snap.entries[0].tenant_id;
-        assert!(!OwnershipGraph::compatible_with(&snap, tenant, &scope_paths));
+        assert!(!OwnershipGraph::compatible_with(
+            &snap,
+            tenant,
+            &scope_paths
+        ));
         scope_paths.insert("LE7".to_string());
         assert!(OwnershipGraph::compatible_with(&snap, tenant, &scope_paths));
         assert!(!OwnershipGraph::compatible_with(
@@ -152,12 +156,8 @@ mod tests {
         assert!(graph
             .declare(tenant_a, "invoice", resource, "LE1|BR2")
             .is_err());
-        assert!(graph
-            .owner_of(tenant_b, "invoice", &resource)
-            .is_none());
-        assert!(graph
-            .owner_of(tenant_a, "invoice", &resource)
-            .is_some());
+        assert!(graph.owner_of(tenant_b, "invoice", &resource).is_none());
+        assert!(graph.owner_of(tenant_a, "invoice", &resource).is_some());
         assert!(graph
             .declare(tenant_a, "invoice", Uuid::now_v7(), "LE1|..|ADMIN")
             .is_err());

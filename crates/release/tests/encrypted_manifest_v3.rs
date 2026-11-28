@@ -1,8 +1,8 @@
 mod common;
 
 use common::full_v2_manifest;
-use kernel::digest::ContentDigest;
 use keel_integrity::artifact::ArtifactEncryptionManifestV1;
+use kernel::digest::ContentDigest;
 use release::manifest::MigrationCompatibility;
 
 fn encrypted_descriptor() -> (Vec<u8>, ArtifactEncryptionManifestV1) {
@@ -43,7 +43,12 @@ fn mark_v3(manifest: &mut release::manifest::ReleaseManifest) {
 #[test]
 fn schema_v3_requires_encryption_for_wasm_artifacts() {
     let (ciphertext, _) = encrypted_descriptor();
-    let mut manifest = full_v2_manifest("orders", "orders-module", "modules/orders.wasm", &ciphertext);
+    let mut manifest = full_v2_manifest(
+        "orders",
+        "orders-module",
+        "modules/orders.wasm",
+        &ciphertext,
+    );
     mark_v3(&mut manifest);
     manifest.artifacts[0].media_type = "application/wasm".into();
     assert!(manifest.validate().is_err());
@@ -52,7 +57,12 @@ fn schema_v3_requires_encryption_for_wasm_artifacts() {
 #[test]
 fn schema_v3_binds_encryption_metadata_to_ciphertext_descriptor() {
     let (ciphertext, encryption) = encrypted_descriptor();
-    let mut manifest = full_v2_manifest("orders", "orders-module", "modules/orders.wasm", &ciphertext);
+    let mut manifest = full_v2_manifest(
+        "orders",
+        "orders-module",
+        "modules/orders.wasm",
+        &ciphertext,
+    );
     mark_v3(&mut manifest);
     manifest.artifacts[0].media_type = "application/wasm".into();
     manifest.artifacts[0].encryption = Some(encryption);
@@ -65,7 +75,12 @@ fn schema_v3_binds_encryption_metadata_to_ciphertext_descriptor() {
 #[test]
 fn legacy_schema_v2_rejects_v3_encryption_descriptor() {
     let (ciphertext, encryption) = encrypted_descriptor();
-    let mut manifest = full_v2_manifest("orders", "orders-module", "modules/orders.wasm", &ciphertext);
+    let mut manifest = full_v2_manifest(
+        "orders",
+        "orders-module",
+        "modules/orders.wasm",
+        &ciphertext,
+    );
     manifest.artifacts[0].encryption = Some(encryption);
     assert!(manifest.validate().is_err());
 }

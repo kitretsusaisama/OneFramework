@@ -386,12 +386,7 @@ impl ReadModelStore for DemoReadModelStore {
                     .take(end.saturating_sub(start))
                     .collect();
             }
-            Ok(keel_query::Page::new(
-                rows,
-                page_no,
-                per_page,
-                Some(total),
-            ))
+            Ok(keel_query::Page::new(rows, page_no, per_page, Some(total)))
         })
     }
 
