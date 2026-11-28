@@ -156,6 +156,7 @@ impl Factory for JobFactory {
 
     fn build(self) -> DurableJob {
         let now = OffsetDateTime::now_utc();
+        claim_generation: 0,
         DurableJob {
             id: Uuid::now_v7(),
             execution_id: ExecutionId::new(),
@@ -165,6 +166,7 @@ impl Factory for JobFactory {
             payload: self.payload,
             queue: self.queue,
             attempt: 0,
+            claim_generation: 0,
             max_attempts: self.max_attempts,
             deadline: now + Duration::minutes(5),
             available_at: now + self.available_in.unwrap_or(Duration::ZERO),
