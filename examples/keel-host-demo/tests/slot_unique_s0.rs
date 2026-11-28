@@ -79,13 +79,10 @@ fn mnc_011_a_second_patient_cannot_take_a_held_slot_on_either_guard() {
 #[test]
 fn mnc_011_a_cancelled_booking_frees_the_slot_and_the_status_pair_is_load_bearing() {
     let (_backend, store, probe, tenant) = fixture();
+    let held = store.insert(booking(tenant, "A. Patient", SLOT)).unwrap();
 
-    let held = store
-        .insert(booking(tenant, "A. Patient", SLOT))
-        .unwrap();
-
-    // Cancel using the exact revision observed when the booking was created.
-    // This prevents a stale cancellation from overwriting a concurrent update.
+    // Cancel against the revision observed at insert time. A stale caller
+    // must not overwrite a concurrent appointment update.
     let (before, cancelled) = store
         .cancel(
             tenant,
@@ -99,35 +96,27 @@ fn mnc_011_a_cancelled_booking_frees_the_slot_and_the_status_pair_is_load_bearin
         before.version, held.version,
         "cancellation must use the revision originally observed"
     );
-
     assert_eq!(
         cancelled.status,
-        AppointmentStatus::Cancelled,
+        keel_appointments_contract::AppointmentStatus::Cancelled,
         "the booking must transition to cancelled"
     );
-
     assert!(
         cancelled.version > held.version,
         "cancellation must advance the model revision"
     );
 
-    // With the rule's status=booked pair, the slot is open again.
+    // With the rule's status=booked pair the slot is open again.
     assert!(
         !probe
             .has_row(Some(tenant), "slot", SLOT, &[booked_where()], None,)
             .unwrap(),
         "a cancelled row must not hold the slot"
     );
+    assert!(!store.has_conflict(tenant, SLOT, &mut UnauditedReads).unwrap());
 
-    assert!(
-        !store
-            .has_conflict(tenant, SLOT, &mut UnauditedReads)
-            .unwrap(),
-        "a cancelled booking must not conflict with a new booking"
-    );
-
-    // Without the status predicate, the old status-blind probe would still
-    // answer "taken". The status pair is what makes the rule correct.
+    // Without it, the old status-blind probe would still answer 'taken' — the
+    // pair is what makes the rule correct, not decoration.
     assert!(
         probe
             .has_row(Some(tenant), "slot", SLOT, &[], None)
@@ -135,7 +124,7 @@ fn mnc_011_a_cancelled_booking_frees_the_slot_and_the_status_pair_is_load_bearin
         "the cancelled row still exists: only the status filter frees it"
     );
 
-    // The freed slot must accept a new booking.
+    // And the freed slot re-books.
     store
         .insert(booking(tenant, "B. Patient", SLOT))
         .expect("a cancelled booking frees the slot for the next patient");

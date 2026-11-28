@@ -3233,22 +3233,27 @@ mod wave6_mail_tests {
     /// the FR mail.
     #[tokio::test]
     async fn queue_via_enqueues_a_drainable_envelope_round_trip() {
-        use keel_jobs::JobStore as _;
+        use keel_jobs::{DurableJob, JobStore as _};
         use keel_notifications::{
             AllowAllConsent, Channel, MailPort, Mailable, NotificationContext, NotificationDef,
             NotifyHub, ResolvedMailAttachment,
         };
+        use platform_services::events::OutboxStorage as _;
 
-        // Enqueue side: the port over the in-memory job store + the
-        // registered `notification.send` def (what serve() wires pool-gated).
+        // Enqueue side: the port publishes a durable local outbox intent.
+        // The worker handoff materializes that intent into the job store.
         let jobs = std::sync::Arc::new(keel_jobs::InMemoryJobStore::new());
+        let outbox = std::sync::Arc::new(
+            platform_services::events::InMemoryOutboxStore::new(),
+        );
+        let publisher = adapters::job_intent::JobIntentPublisher::new(outbox.clone());
         let mut registry = keel_jobs::JobRegistry::new();
         registry
             .register(keel_jobs::JobDef::new(
                 keel_notifications::NOTIFICATION_SEND_JOB,
             ))
             .expect("def registers");
-        let port = crate::host::JobQueuePort::new(jobs.clone(), std::sync::Arc::new(registry));
+        let port = crate::host::JobQueuePort::new(publisher, std::sync::Arc::new(registry));
 
         struct QueuedNotice;
         impl NotificationDef for QueuedNotice {
@@ -3307,6 +3312,39 @@ mod wave6_mail_tests {
             )
             .await
             .expect("queued, never delivered inline");
+
+        // Exercise the durable outbox -> job-store handoff boundary. The
+        // production worker uses JobOutboxHandoffPump; this focused host test
+        // validates the same versioned intent envelope and only acknowledges
+        // the outbox after the stable job has been materialized.
+        let handoff_now = adapters::job_intent::system_epoch_ms();
+        let mut intents = outbox
+            .claim_topic_batch(
+                "notification-test-handoff",
+                30_000,
+                1,
+                None,
+                platform_services::events::LOCAL_JOB_ENQUEUE_TOPIC,
+                handoff_now,
+            )
+            .await
+            .expect("local job intent is claimable");
+        let intent = intents.pop().expect("one job intent was published");
+        let lease_token = intent.lease_token.expect("handoff claim is fenced");
+        let job: DurableJob = serde_json::from_value(
+            intent.payload.get("job").cloned().expect("job envelope exists"),
+        )
+        .expect("job intent contains a durable job");
+        jobs.enqueue(job).expect("job materializes once");
+        outbox
+            .mark_published_fenced(
+                intent.id,
+                "notification-test-handoff",
+                lease_token,
+                handoff_now,
+            )
+            .await
+            .expect("outbox acknowledges only after materialization");
 
         // The claim surface reads the durable job back …
         let job = jobs

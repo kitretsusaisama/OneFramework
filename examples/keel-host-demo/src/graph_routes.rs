@@ -2212,7 +2212,7 @@ async fn graph_dispatch(
             .unwrap_or_default()
             .to_string();
         let multipart_req = Request::builder()
-            .method(method.clone())
+            .method(method)
             .uri(uri.clone())
             .header(header::CONTENT_TYPE, content_type)
             .body(Body::from(body))
@@ -2680,6 +2680,7 @@ async fn graph_dispatch(
 mod tests {
     use super::*;
     use axum::body::HttpBody;
+    use keel_identity::{MembershipStore, PrincipalStore};
 
     #[test]
     fn axum_path_converts_braces() {
@@ -3486,7 +3487,7 @@ operation = "list"
             keel_http::status_for_error(&err),
             StatusCode::NOT_IMPLEMENTED
         );
-        assert!(err.message.contains("verified tenant storage context"));
+        assert!(err.public_message.contains("verified tenant storage context"));
     }
 
     #[tokio::test]

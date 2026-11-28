@@ -1245,7 +1245,7 @@ mod session_authority_tests {
     use keel_foundation::{MembershipId, PrincipalId, TenantId};
     use keel_identity::{
         InMemoryMembershipStore, InMemoryPrincipalStore, Membership, MembershipStatus,
-        Principal, PrincipalStatus,
+        MembershipStore, Principal, PrincipalStatus, PrincipalStore,
     };
     use time::OffsetDateTime;
 
