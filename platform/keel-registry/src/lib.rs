@@ -1886,7 +1886,7 @@ bindings = [{ param = "id", model = "Thing", version_column = "version", require
 "#;
         assert!(PlatformGraph::compile(vec![manifest("alpha", valid)]).is_ok());
 
-        let missing_version = valid.replace(', version_column = "version"', "");
+        let missing_version = valid.replace(", version_column = \"version\"", "");
         let violations = PlatformGraph::compile(vec![manifest("alpha", &missing_version)]).unwrap_err();
         assert!(violations.iter().any(|v| v.code == "GRAPH-BINDING-IF-MATCH-VERSION"));
 

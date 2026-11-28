@@ -120,7 +120,7 @@ pub use workflows::{
     DurableWorkflowExecutionLeaseStore,
     DurableWorkflowStep, EffectId, EffectKind, EffectRequestDigest, EventSequence, FenceGeneration, HandlerKey,
     InMemoryWorkflowDefinitionRegistry, InstanceVersion, OutcomeCertainty, PolicyVersion,
-    RetryPolicy, RunGeneration, StepAttemptIntent, StepAttemptRecord,
+    RetryPolicy as WorkflowRetryPolicy, RunGeneration, StepAttemptIntent, StepAttemptRecord,
     StepAttemptState, StepAttemptStore, StepCompletionCommit, StepId, TimerClaimCompletion, TimerStore,
     WorkerId, WorkflowCheckpoint, WorkflowCheckpointRecord, WorkflowCheckpointStore,
     WorkflowDefinition, WorkflowDefinitionManifest, WorkflowDefinitionRegistry, WorkflowEvent,

@@ -166,6 +166,18 @@ impl EngineIdempotencyGate {
     ) -> Result<(), AppError> {
         self.port.complete(claim, result).await
     }
+
+    /// Release a still-reserved claim after execution cannot proceed.
+    ///
+    /// The backing port must fence this operation by the claim token and must
+    /// never delete a completed receipt.
+    pub async fn abandon(
+        &self,
+        ctx: &ExecutionContext,
+        claim: &IdempotencyClaim,
+    ) -> Result<(), AppError> {
+        self.port.abandon(ctx, claim).await
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -336,6 +348,49 @@ mod tests {
             .block_on(gate.gate(&ctx(), &plan, None, &serde_json::json!({})))
             .unwrap_err();
         assert!(err.to_string().contains("requires an idempotency key"));
+    }
+
+    #[test]
+    fn abandon_releases_only_the_matching_uncompleted_claim() {
+        let store = Arc::new(InMemoryIdempotency::new());
+        let gate = EngineIdempotencyGate::new(store);
+        let plan = ExecutionPlan::new(
+            OperationId::from_static("demo.abandon"),
+            ExecutionProfileKind::System,
+        );
+        let key = IdempotencyKey("abandon-key".into());
+        let ctx = ctx();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+
+        let first = rt
+            .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v":1})))
+            .unwrap();
+        let first_claim = match first {
+            GateOutcome::Proceed { claim: Some(claim), .. } => claim,
+            _ => panic!("first execution must reserve the key"),
+        };
+        rt.block_on(gate.abandon(&ctx, &first_claim)).unwrap();
+
+        let second = rt
+            .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v":1})))
+            .unwrap();
+        let second_claim = match second {
+            GateOutcome::Proceed { claim: Some(claim), .. } => claim,
+            _ => panic!("abandoned key must be reservable again"),
+        };
+        assert_ne!(first_claim.token, second_claim.token);
+
+        // A stale claim cannot release the newer reservation.
+        rt.block_on(gate.abandon(&ctx, &first_claim)).unwrap();
+        let in_progress = rt
+            .block_on(gate.gate(&ctx, &plan, Some(&key), &serde_json::json!({"v":1})))
+            .unwrap_err();
+        assert_eq!(in_progress.code, codes::IDEMPOTENCY_IN_PROGRESS);
+
+        rt.block_on(gate.abandon(&ctx, &second_claim)).unwrap();
     }
 
     #[test]

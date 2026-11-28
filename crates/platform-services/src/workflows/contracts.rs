@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 pub use kernel::identity::{CorrelationId, PrincipalId, TenantId};
 
-use super::state_machine::WorkflowState;
+pub use super::state_machine::WorkflowState;
 
 pub const MAX_WORKFLOW_KEY_BYTES: usize = 128;
 pub const MAX_STEPS_PER_WORKFLOW: usize = 1_024;
@@ -75,6 +75,8 @@ pub enum WorkflowContractError {
     InvalidEvidenceReference,
     #[error("approval gate policy is invalid or exceeds configured bounds")]
     InvalidApprovalGate,
+    #[error("approval decision or requested transition is invalid")]
+    InvalidApprovalDecision,
     #[error("timer scope or instance does not match its atomic commit")]
     InvalidTimerScope,
     #[error("event-wait registration is invalid or exceeds configured bounds")]
@@ -861,7 +863,7 @@ pub struct WorkflowEvent {
     pub occurred_at_epoch_ms: u64,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorkflowWakeup {
     pub event_id: Uuid,
     pub scope: WorkflowScope,
