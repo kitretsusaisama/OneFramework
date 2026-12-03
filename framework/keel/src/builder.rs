@@ -169,6 +169,12 @@ impl Keel {
                 AppError::internal(format!("failed to generate application plan: {e:?}"))
             })?;
 
+        let declared_operations: Vec<String> = plan
+            .services
+            .iter()
+            .map(|service| service.qualified.clone())
+            .collect();
+
         let mut host_builder = ApplicationHost::builder();
         host_builder.with_plan(plan);
         for provider in self.providers {
@@ -179,6 +185,30 @@ impl Keel {
             .boot()
             .await
             .map_err(|e| AppError::internal(format!("application host boot failed: {e}")))?;
+
+        // RF11: close the compiled plan against the executable handler table
+        // before this application is handed back for serving. The demos do
+        // this by hand; the facade is the one place every application boots
+        // through, so a missing or undeclared handler must refuse here. An
+        // operation the plan declares but no booted bus can dispatch is just
+        // as unavailable as one whose handler was never registered.
+        match host.registry().get::<keel_command::CommandBus>() {
+            Ok(bus) => bus
+                .validate_declared_operations(&declared_operations)
+                .map_err(|error| {
+                    AppError::validation(format!(
+                        "application plan/handler closure rejected: {error}"
+                    ))
+                })?,
+            Err(_) if declared_operations.is_empty() => {}
+            Err(error) => {
+                return Err(AppError::validation(format!(
+                    "the application plan declares {} operation(s) but no CommandBus is \
+                     registered in the host: {error}",
+                    declared_operations.len()
+                )))
+            }
+        }
 
         Ok(PreparedKeelApplication {
             name: self.name,

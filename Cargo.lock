@@ -1490,6 +1490,7 @@ dependencies = [
  "keel-application-host",
  "keel-cache",
  "keel-client",
+ "keel-command",
  "keel-configuration",
  "keel-context",
  "keel-core",

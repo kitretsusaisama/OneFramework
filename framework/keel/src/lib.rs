@@ -28,6 +28,7 @@
 // ------------------------------------------------------------- the ports
 pub use keel_application_host;
 pub use keel_caching;
+pub use keel_command;
 pub use keel_config;
 pub use keel_consents;
 pub use keel_context;
@@ -245,6 +246,11 @@ mod tests {
 
         let prepared = Kelson::app("clinic")
             .discover_modules(&root)
+            // RF11: the manifest declares `patients.list`, so this application
+            // must also close over a handler for it before `prepare()` accepts.
+            .with_provider(BusProvider {
+                bus: test_bus(vec![declared_operation_handler()]),
+            })
             .prepare()
             .await
             .expect("valid module graph prepares");
@@ -316,6 +322,133 @@ mod tests {
         assert!(error
             .to_string()
             .contains("application module graph rejected"));
+
+        std::fs::remove_dir_all(root).ok();
+    }
+
+    // RF11: a provider that publishes the application's CommandBus, the way
+    // every real composition root does.
+    struct BusProvider {
+        bus: std::sync::Arc<crate::keel_command::CommandBus>,
+    }
+
+    impl crate::keel_lifecycle::Provider for BusProvider {
+        fn name(&self) -> &str {
+            "test.command-bus"
+        }
+        fn phase(&self) -> crate::keel_lifecycle::Phase {
+            crate::keel_lifecycle::Phase::Platform
+        }
+        fn init(
+            &self,
+            registry: &mut crate::keel_lifecycle::ServiceRegistry,
+        ) -> Result<(), crate::keel_lifecycle::BootError> {
+            registry.insert("test.command-bus", std::sync::Arc::clone(&self.bus))
+        }
+    }
+
+    struct ListHandler {
+        plan: crate::keel_execution::ExecutionPlan,
+    }
+
+    impl crate::keel_execution::OperationHandler for ListHandler {
+        fn plan(&self) -> &crate::keel_execution::ExecutionPlan {
+            &self.plan
+        }
+        fn handle(
+            &self,
+            _ctx: std::sync::Arc<crate::ExecutionContext>,
+            _input: serde_json::Value,
+            _unit: &mut dyn crate::keel_execution::ExecutionUnit,
+        ) -> crate::keel_execution::BoxFuture<
+            'static,
+            Result<serde_json::Value, crate::keel_foundation::AppError>,
+        > {
+            Box::pin(async { Ok(serde_json::Value::Null) })
+        }
+    }
+
+    fn test_bus(
+        handlers: Vec<std::sync::Arc<dyn crate::keel_execution::OperationHandler>>,
+    ) -> std::sync::Arc<crate::keel_command::CommandBus> {
+        struct AllowAll;
+        impl crate::keel_execution::AuthorizationPort for AllowAll {
+            fn authorize(
+                &self,
+                _ctx: &crate::ExecutionContext,
+                _request: &crate::keel_execution::AuthzRequest,
+            ) -> crate::keel_execution::AuthzDecision {
+                crate::keel_execution::AuthzDecision::allow("facade-test")
+            }
+        }
+        let engine = crate::keel_execution::Engine::new(
+            std::sync::Arc::new(AllowAll),
+            std::sync::Arc::new(crate::keel_execution::InMemoryBackend::new()),
+            std::sync::Arc::new(crate::keel_execution::InMemoryIdempotency::new()),
+        );
+        let mut bus = crate::keel_command::CommandBus::new(std::sync::Arc::new(engine));
+        for handler in handlers {
+            bus.register(handler).expect("test handler registers");
+        }
+        std::sync::Arc::new(bus)
+    }
+
+    fn declared_operation_handler() -> std::sync::Arc<dyn crate::keel_execution::OperationHandler> {
+        std::sync::Arc::new(ListHandler {
+            plan: crate::keel_execution::ExecutionPlan::new(
+                crate::keel_foundation::OperationId::from_static("patients.list"),
+                crate::keel_foundation::ExecutionProfileKind::Read,
+            ),
+        })
+    }
+
+    /// RF11: `prepare()` closes the compiled plan against the booted
+    /// `CommandBus`. A plan operation with no handler must refuse before the
+    /// application is handed out for serving.
+    #[tokio::test]
+    async fn facade_builder_refuses_a_plan_operation_with_no_handler() {
+        let root = fresh_application_root("closure-missing");
+        write_module(&root, "modules", "patients", "1.0.0");
+
+        let error = match Kelson::app("clinic")
+            .discover_modules(&root)
+            .with_provider(BusProvider {
+                bus: test_bus(Vec::new()),
+            })
+            .prepare()
+            .await
+        {
+            Ok(_) => panic!("a declared operation with no handler must refuse preparation"),
+            Err(error) => error,
+        };
+        let message = error.to_string();
+        assert!(
+            message.contains("closure rejected") && message.contains("patients.list"),
+            "the refusal names the unclosed operation: {message}"
+        );
+
+        std::fs::remove_dir_all(root).ok();
+    }
+
+    /// The same plan with the matching handler prepares — the check refuses
+    /// no valid application.
+    #[tokio::test]
+    async fn facade_builder_accepts_a_closed_plan_and_handler_set() {
+        let root = fresh_application_root("closure-closed");
+        write_module(&root, "modules", "patients", "1.0.0");
+
+        let prepared = Kelson::app("clinic")
+            .discover_modules(&root)
+            .with_provider(BusProvider {
+                bus: test_bus(vec![declared_operation_handler()]),
+            })
+            .prepare()
+            .await
+            .expect("a closed plan and handler set prepares");
+        assert_eq!(
+            prepared.host().plan().expect("plan attached").services[0].qualified,
+            "patients.list"
+        );
 
         std::fs::remove_dir_all(root).ok();
     }

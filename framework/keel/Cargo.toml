@@ -41,6 +41,11 @@ keel-lifecycle = { workspace = true }
 keel-application-host = { workspace = true }
 keel-config = { workspace = true }
 keel-execution = { workspace = true }
+# RF11: the facade runs the plan/handler closure check at `prepare()`, so the
+# canonical `CommandBus` must be a port of the published surface rather than a
+# demo-private import. Workspace dep only - the external budget (D-62) is not
+# touched.
+keel-command = { workspace = true }
 keel-registry = { workspace = true }
 keel-http = { workspace = true }
 keel-http-client = { workspace = true }

@@ -152,7 +152,7 @@ externals = ["axum", "serde", "serde_json", "time", "tokio", "tower", "uuid"]
 # quartet is reachable only under the experimental-ai feature (ADR 0048 §4).
 # `adapters` is deliberately NOT here and was removed from the facade manifest: it
 # is the persistence engine, and ADR 0031 §2 keeps engines off the app-facing door.
-platform = ["keel-ai", "keel-ai-agents", "keel-ai-mcp", "keel-ai-tools", "kernel", "keel-application-host", "keel-caching", "keel-config", "keel-consents", "keel-context", "keel-deployment", "keel-elevation", "keel-event", "keel-execution", "keel-feature-flags", "keel-foundation", "keel-http", "keel-http-client", "keel-identity", "keel-jobs", "keel-lifecycle", "keel-models", "keel-notifications", "keel-ownership", "keel-policy", "keel-realtime", "keel-registry", "keel-scheduling", "keel-scope", "keel-search", "keel-session", "keel-storage", "keel-tenancy", "keel-tokens", "keel-views", "keel-wasm"]
+platform = ["keel-ai", "keel-ai-agents", "keel-ai-mcp", "keel-ai-tools", "kernel", "keel-application-host", "keel-caching", "keel-config", "keel-consents", "keel-command", "keel-context", "keel-deployment", "keel-elevation", "keel-event", "keel-execution", "keel-feature-flags", "keel-foundation", "keel-http", "keel-http-client", "keel-identity", "keel-jobs", "keel-lifecycle", "keel-models", "keel-notifications", "keel-ownership", "keel-policy", "keel-realtime", "keel-registry", "keel-scheduling", "keel-scope", "keel-search", "keel-session", "keel-storage", "keel-tenancy", "keel-tokens", "keel-views", "keel-wasm"]
 
 [allow."keel-adapter-kit"]
 member = "platform/keel-adapter-kit"

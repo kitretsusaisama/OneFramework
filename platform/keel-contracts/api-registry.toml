@@ -239,6 +239,13 @@ introduced = "0.1"
 surface = "facade"
 
 [[api]]
+id = "FACADE-API-0036"
+api = "keel::keel_command"
+stability = "experimental"
+introduced = "0.1"
+surface = "facade"
+
+[[api]]
 id = "FACADE-API-0003"
 api = "keel::keel_config"
 stability = "experimental"
