@@ -6,8 +6,7 @@
 //! policy, config and flag reads cannot mix generations.
 
 use super::{
-    PrincipalIssuer, ResponseBody, ServingPlane, ServingRequest, ServingResponse,
-    VerifiedPrincipal,
+    PrincipalIssuer, ResponseBody, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
 };
 use crate::request::RequestNormalizer;
 use axum::body::to_bytes;
@@ -31,11 +30,7 @@ use tokio::net::TcpListener;
 /// own authority: a resolver can only exist at the ingress boundary, and no
 /// other code path can construct a [`VerifiedPrincipal`] (RF15).
 pub trait PrincipalResolver: Send + Sync {
-    fn resolve(
-        &self,
-        issuer: &PrincipalIssuer,
-        headers: &HeaderMap,
-    ) -> Option<VerifiedPrincipal>;
+    fn resolve(&self, issuer: &PrincipalIssuer, headers: &HeaderMap) -> Option<VerifiedPrincipal>;
 }
 
 /// Anonymous resolver: no principal. Protected operations fail closed.
@@ -449,7 +444,13 @@ fn hex_value(byte: u8) -> Option<u8> {
 }
 
 fn success_response(resp: ServingResponse) -> Response {
-    let status = StatusCode::from_u16(resp.status).unwrap_or(StatusCode::OK);
+    // A handler that names an impossible status is a handler defect; rendering it
+    // as 200 would publish an error-shaped body as success. `StatusCode` accepts
+    // 600-999 syntactically, so the ceiling is enforced here, not by `from_u16`.
+    let status = match StatusCode::from_u16(resp.status) {
+        Ok(status) if status.as_u16() <= 599 => status,
+        _ => StatusCode::INTERNAL_SERVER_ERROR,
+    };
     let generation = resp.generation.to_string();
     let request_id = resp.correlation_id.map(|c| c.to_string());
     let mut response = match resp.body {
@@ -539,6 +540,7 @@ fn error_response(err: AppError, generation: u64) -> Response {
 #[cfg(test)]
 mod ingress_contract_tests {
     use super::*;
+    use kernel::identity::CorrelationId;
 
     #[test]
     fn query_decoder_decodes_form_data_and_rejects_parameter_pollution() {
@@ -559,5 +561,153 @@ mod ingress_contract_tests {
         assert!(config.validate().is_err());
         config.max_body_bytes = 101 * 1024 * 1024;
         assert!(config.validate().is_err());
+    }
+
+    /// RF11 item 5: the wire contract is a closed table, not an accident.
+    #[test]
+    fn every_error_category_has_one_stable_wire_status() {
+        let expected = [
+            (ErrorCategory::Validation, StatusCode::BAD_REQUEST),
+            (ErrorCategory::Authentication, StatusCode::UNAUTHORIZED),
+            (ErrorCategory::Authorization, StatusCode::FORBIDDEN),
+            (ErrorCategory::NotFound, StatusCode::NOT_FOUND),
+            (ErrorCategory::Conflict, StatusCode::CONFLICT),
+            (ErrorCategory::Domain, StatusCode::UNPROCESSABLE_ENTITY),
+            (ErrorCategory::Workflow, StatusCode::UNPROCESSABLE_ENTITY),
+            (
+                ErrorCategory::Persistence,
+                StatusCode::INTERNAL_SERVER_ERROR,
+            ),
+            (ErrorCategory::External, StatusCode::INTERNAL_SERVER_ERROR),
+            (ErrorCategory::Internal, StatusCode::INTERNAL_SERVER_ERROR),
+            (
+                ErrorCategory::ResourceExhausted,
+                StatusCode::TOO_MANY_REQUESTS,
+            ),
+        ];
+        for (category, status) in expected {
+            assert_eq!(
+                category_status(category),
+                status,
+                "{category:?} must map to {status}"
+            );
+        }
+
+        // Stable codes outrank their category: a server deadline is a 504 even
+        // though it carries ResourceExhausted, and cancellation is a 503.
+        assert_eq!(
+            error_status(&AppError::timeout()),
+            StatusCode::GATEWAY_TIMEOUT
+        );
+        assert_eq!(
+            error_status(&AppError::cap_limit("too big")),
+            StatusCode::PAYLOAD_TOO_LARGE
+        );
+        let cancelled = AppError::new(
+            code::CANCELLED,
+            "cancelled",
+            ErrorCategory::ResourceExhausted,
+        );
+        assert_eq!(error_status(&cancelled), StatusCode::SERVICE_UNAVAILABLE);
+        // A rate limit shares its category with the deadline but not its status.
+        assert_eq!(
+            error_status(&AppError::new(
+                "LIMIT_RATE",
+                "slow down",
+                ErrorCategory::ResourceExhausted
+            )),
+            StatusCode::TOO_MANY_REQUESTS
+        );
+    }
+
+    /// The refusal body is `{ok:false, error:PublicError}` and never carries the
+    /// diagnostic message, details, or a status the handler chose arbitrarily.
+    #[tokio::test]
+    async fn an_error_renders_the_public_envelope_and_nothing_internal() {
+        let err = AppError::internal("connection string postgres://secret@db")
+            .with_details(serde_json::json!({"sql": "SELECT 1"}))
+            .with_correlation(CorrelationId::new());
+        let response = error_response(err, 7);
+
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(response.headers()["x-kelson-generation"], "7");
+        assert_eq!(response.headers()["cache-control"], "no-store");
+
+        let body = axum::body::to_bytes(response.into_body(), 8192)
+            .await
+            .expect("body is readable");
+        let body: Value = serde_json::from_slice(&body).expect("envelope is JSON");
+        assert_eq!(body["ok"], json!(false));
+        assert_eq!(body["error"]["code"], json!(code::INTERNAL));
+        assert_eq!(body["error"]["category"], json!("Internal"));
+        assert_eq!(
+            body["error"]["message"],
+            json!("An internal error occurred.")
+        );
+        let text = body.to_string();
+        assert!(
+            !text.contains("postgres://"),
+            "internal message leaked: {text}"
+        );
+        assert!(!text.contains("SELECT 1"), "details leaked: {text}");
+    }
+
+    /// A handler that names an impossible status must not be published as 200.
+    #[tokio::test]
+    async fn an_out_of_range_handler_status_fails_closed() {
+        let mut resp = ServingResponse::json(json!({"ok": true}));
+        resp.status = 999;
+        resp.generation = 3;
+        let response = success_response(resp);
+        assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(response.headers()["x-kelson-generation"], "3");
+    }
+
+    /// Each `ResponseBody` variant renders exactly one content type; a success
+    /// never leaks the error envelope and never loses the generation header.
+    #[tokio::test]
+    async fn each_response_body_renders_one_declared_content_type() {
+        async fn render(body: ResponseBody, status: u16) -> (Option<u64>, Option<String>, String) {
+            let mut resp = ServingResponse::json(Value::Null);
+            resp.body = body;
+            resp.status = status;
+            resp.generation = 5;
+            let response = success_response(resp);
+            let headers = response.headers().clone();
+            let body = axum::body::to_bytes(response.into_body(), 8192)
+                .await
+                .expect("body is readable");
+            (
+                headers
+                    .get("x-kelson-generation")
+                    .and_then(|v| v.to_str().ok())
+                    .map(|v| v.parse::<u64>().unwrap()),
+                headers
+                    .get(header::CONTENT_TYPE)
+                    .and_then(|v| v.to_str().ok())
+                    .map(str::to_string),
+                String::from_utf8(body.to_vec()).unwrap(),
+            )
+        }
+
+        let (generation, content_type, body) =
+            render(ResponseBody::Json(json!({"v": 1})), 200).await;
+        assert_eq!(generation, Some(5));
+        assert_eq!(content_type.as_deref(), Some("application/json"));
+        assert_eq!(body, r#"{"v":1}"#);
+
+        let (_, content_type, body) = render(ResponseBody::Html("<p>x</p>".into()), 200).await;
+        assert_eq!(content_type.as_deref(), Some("text/html; charset=utf-8"));
+        assert_eq!(body, "<p>x</p>");
+
+        let (_, content_type, body) = render(ResponseBody::Redirect("/next".into()), 303).await;
+        assert_eq!(body, "");
+        assert_ne!(content_type.as_deref(), Some("application/json"));
+
+        let mut resp = ServingResponse::json(Value::Null);
+        resp.body = ResponseBody::Redirect("/next".into());
+        resp.status = 303;
+        let response = success_response(resp);
+        assert_eq!(response.headers()[header::LOCATION], "/next");
     }
 }
