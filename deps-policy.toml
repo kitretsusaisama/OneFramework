@@ -58,9 +58,12 @@ platform = ["kernel", "keel-integrity"]
 [allow."release"]
 member = "crates/release"
 class = "security"
-externals = ["serde", "serde_json", "sha2", "thiserror", "time", "tracing", "uuid"]
+externals = ["ring", "serde", "serde_json", "sha2", "thiserror", "time", "tracing", "uuid"]
 # Release manifests, SBOM verification and trust-root workflows use the canonical
 # cryptographic implementation; Security -> Security is class-legal.
+# ring backs Ed25519 signature verification in `signing/signature_verifier.rs`
+# and `trust_root.rs`; it was consumed but never listed, so this is a reviewed
+# allow-list correction, not a new dependency.
 platform = ["kernel", "keel-integrity"]
 
 [allow."adapters"]
@@ -669,6 +672,7 @@ externals = [
   "time",
   "tokio",
   "tracing",
+  "uuid",
 ]
 platform = [
   "adapters",
