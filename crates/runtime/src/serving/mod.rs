@@ -737,3 +737,101 @@ mod admission_lease_deadline_tests {
         assert!(deadline.is_expired_at(mono_later, wall_later));
     }
 }
+
+/// RF11 item 4: the order is auth → policy → handler, and the handler is
+/// unreachable by any other path.
+///
+/// Every handler is stored in a private `HandlerTable` behind
+/// `ServingPlane::handlers` and invoked only by `handle`, so there is no
+/// alternate transport that could skip this sequence. The test uses a handler
+/// that *always* reports a violation; it reaches the response only if the
+/// boundary let it run without a verified principal or without the capability
+/// the pinned policy requires.
+#[cfg(test)]
+mod ingress_ordering_tests {
+    use super::*;
+    use crate::generation::Generation;
+    use crate::routing::RadixRouter;
+    use std::collections::BTreeSet;
+
+    fn plane() -> ServingPlane {
+        let mut router = RadixRouter::new();
+        router.get("/api/guard", "api.guard");
+        let behaviour =
+            crate::generation::ResolvedBehaviour::new(router).with_policy("api.guard", "admin");
+        ServingPlane::new(Generation::new(1, "ordering").with_behaviour(behaviour))
+    }
+
+    fn request(principal: Option<VerifiedPrincipal>) -> ServingRequest {
+        ServingRequest {
+            method: "GET".into(),
+            path: "/api/guard".into(),
+            params: BTreeMap::new(),
+            query: BTreeMap::new(),
+            body: Value::Null,
+            principal,
+            accepts_html: false,
+        }
+    }
+
+    async fn assert_never_ran(plane: &ServingPlane, principal: Option<VerifiedPrincipal>) {
+        let err = plane
+            .handle(request(principal))
+            .await
+            .expect_err("the handler must not be reached");
+        // A handler that ran returns 200 with a violation payload; either
+        // refusal below proves it did not.
+        assert!(
+            matches!(
+                err.category,
+                kernel::error::ErrorCategory::Authentication
+                    | kernel::error::ErrorCategory::Authorization
+            ),
+            "expected an ingress refusal, got {err}"
+        );
+    }
+
+    #[tokio::test]
+    async fn handler_runs_only_after_authentication_and_capability() {
+        let plane = plane();
+        plane.register("api.guard", |_req, _lease, ctx: Arc<ServingContext>| {
+            Box::pin(async move {
+                let caps = ctx.capabilities.clone();
+                Ok(ServingResponse::json(serde_json::json!({
+                    "handler_ran": true,
+                    "capabilities": caps.iter().cloned().collect::<Vec<_>>(),
+                })))
+            })
+        });
+
+        // 1. No principal: authentication is decided before selection.
+        assert_never_ran(&plane, None).await;
+
+        // 2. Verified principal without the pinned capability: authorization.
+        let weak = plane.principal_issuer().issue(
+            TenantId::new(),
+            PrincipalId::new(),
+            BTreeSet::<String>::new(),
+        );
+        assert_never_ran(&plane, Some(weak)).await;
+
+        // 3. Only the held capability reaches the handler, and the context the
+        //    handler sees carries exactly the verified capabilities.
+        let admin = plane.principal_issuer().issue(
+            TenantId::new(),
+            PrincipalId::new(),
+            ["admin".to_string()],
+        );
+        let response = plane
+            .handle(request(Some(admin)))
+            .await
+            .expect("admin is served");
+        match response.body {
+            ResponseBody::Json(value) => {
+                assert_eq!(value["handler_ran"], true);
+                assert_eq!(value["capabilities"], serde_json::json!(["admin"]));
+            }
+            other => panic!("expected json body, got {other:?}"),
+        }
+    }
+}
