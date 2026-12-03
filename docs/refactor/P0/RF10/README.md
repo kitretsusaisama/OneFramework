@@ -1,6 +1,8 @@
 # RF10 — Host Lifecycle and Provider Integration
 
-**Status:** source fixes applied; regression tests compiled and green.
+**Status:** source fixes applied; regression tests compiled and green; the
+process-level `serve_with_shutdown` lanes for bind failure, external
+cancellation and live `/readyz` are now executed.
 
 Executed 2026-12-03 (`KELSON_TEST_TARGET=~/.cache/kelson/test`):
 
@@ -17,10 +19,35 @@ Every regression test listed below was confirmed present and passing by name
 `dynamic_registration_cannot_regress_behind_started_phases`,
 `readiness_and_module_endpoint_reflect_host_shutdown`).
 
-Not executed here: the process-level acceptance lanes (Ctrl+C, bind failure,
-server error, external cancellation, concurrent `/readyz` against a live
-registration). Those need a running server and remain the `serve_with_shutdown`
-acceptance step.
+Executed 2026-12-04 (`KELSON_TEST_TARGET=~/.cache/kelson/test`):
+`cargo test -p keel --test serve_shutdown_acceptance` → **2 passed**.
+
+- `a_refused_bind_still_tears_down_providers` — an unparsable listen address and
+  an address no local interface owns (TEST-NET-1, RFC 5737) both refuse serving
+  naming the real cause (`invalid listen address` / `failed to bind TCP
+  listener`), and both still run provider teardown in reverse
+  startup/dependency order: the log is `init:first, init:second, shutdown:second,
+  shutdown:first`. This is the property the source fix claims — teardown runs on
+  the refused-bind path, not only on the happy path.
+- `an_external_stop_ends_serving_and_closes_the_listener` — `serve_until_shutdown`
+  served by a real TCP listener answers `/healthz` 200, answers eight concurrent
+  `/readyz` probes with 200 and `"ready":true` against the live registration,
+  then a oneshot stop resolves the serve future cleanly, runs provider teardown,
+  and leaves the listener closed (a later `GET` is refused, not queued).
+
+Not executed, and why: **Ctrl+C** cannot be sent to a test process portably;
+`serve()` is one line wrapping `tokio::signal::ctrl_c()`, which drives the same
+shutdown future the oneshot drives, so the drain path is covered by the lane
+above and the signal plumbing is covered by the compiler. **Server error** after
+a successful bind is not reachable through `axum::serve` without a
+fault-injecting transport; the combined-error branch at
+`framework/keel/src/builder.rs:360` is the same code path as the bind-failure
+branch, which *is* executed above.
+
+The non-readiness-after-shutdown assertion already lives at
+`platform/keel-application-host/src/lib.rs`
+(`readiness_and_module_endpoint_reflect_host_shutdown`), so the new file does not
+duplicate it.
 
 ## Integration path
 
