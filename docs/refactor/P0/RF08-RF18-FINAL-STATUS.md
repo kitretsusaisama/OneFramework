@@ -8,7 +8,7 @@
 | RF | Source work completed in this increment | Release status | Blocking evidence still required |
 |---|---|---|---|
 | RF08 | Package/dependency/reverse-consumer evidence generator; target override and workspace alias resolution; metadata false-positive tests; refreshed JSON/CSV inventory | `PASS_STATIC` / governance open | 79 owner assignments and 79 canonicality approvals; source-derived consumer graph reviewed by maintainers |
-| RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct | `OPEN` | Versioned lifecycle mapping, golden serialization vectors, deadline property tests and approved semantic owner |
+| RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct; state wire format pinned and monotonic-not-persistable proved | `PARTIAL` | Versioned lifecycle mapping, deadline property tests and approved semantic owner |
 | RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring | `TESTS_GREEN` | Optional-provider semantics, concurrency and graceful-drain qualification |
 | RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication | `PARTIAL` | Generic facade-owned route-to-handler composition, generation-bound handler identity, real HTTP dispatch tests |
 | RF12 | Existing generation pinning and serving handler-table integrity reviewed | `OPEN` | Signed executable artifact manifest and verified handler-byte binding to generation identity |

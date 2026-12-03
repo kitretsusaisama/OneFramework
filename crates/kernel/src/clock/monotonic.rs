@@ -4,6 +4,14 @@ use std::time::Duration;
 use time::OffsetDateTime;
 
 /// Monotonic instant for duration measurements without wall-clock skew.
+///
+/// Not serializable for the same reason as [`crate::deadline::Deadline`]: a
+/// monotonic tick has no cross-process epoch.
+///
+/// ```compile_fail
+/// fn needs_serde<T: serde::Serialize>() {}
+/// needs_serde::<kernel::clock::MonotonicInstant>();
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct MonotonicInstant(pub std::time::Instant);
 

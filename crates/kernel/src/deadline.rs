@@ -12,6 +12,16 @@ use crate::error::AppError;
 use std::time::Duration;
 
 /// An absolute monotonic instant after which the bounded work is expired.
+///
+/// Deliberately not `Serialize`/`Deserialize`: a monotonic tick is meaningless
+/// on another host or after a restart (it has no epoch), so persisting one would
+/// write a number that decodes to nonsense. Persisted expiry is
+/// `keel_core::Deadline`, an absolute wall-clock instant.
+///
+/// ```compile_fail
+/// fn needs_serde<T: serde::Serialize>() {}
+/// needs_serde::<kernel::deadline::Deadline>();
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Deadline {
     at: MonotonicInstant,

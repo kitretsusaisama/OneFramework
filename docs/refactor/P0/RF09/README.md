@@ -1,6 +1,29 @@
 # RF09 — Kernel and Foundation Contract Convergence
 
-**Status:** boundary map prepared; no package/type consolidation approved.
+**Status:** boundary map prepared; no package/type consolidation approved. Two
+of the five "work required" items are now executable and green — the serialized
+state contract and the monotonic-is-not-persistable invariant.
+
+## Executed 2026-12-03
+
+- `cargo test -p keel-lifecycle --test module_state_wire_contract` → **3 passed**.
+  Pins the one lifecycle enum with a hand-written serde implementation:
+  each variant keeps its persisted **name**, its legacy **numeric ordinal**,
+  and an unknown name/ordinal is refused rather than defaulted. `ModuleState`
+  crosses the wire today (`/modules` management response in `keel-host-demo`),
+  and until now a rename or renumber would have passed every existing test.
+- `cargo test -p kernel --doc` → **2 passed**. Two `compile_fail` doctests
+  assert `kernel::deadline::Deadline` and `kernel::clock::MonotonicInstant` are
+  **not** `serde::Serialize`: a monotonic tick has no cross-process epoch, so
+  persisting one would write a number that decodes to nonsense.
+- `cargo test -p kernel --test kaf001_lifecycle_contracts` → **23 passed**
+  (the pre-existing machine model tests: forward path, terminal reachability,
+  cancellation-before-readiness).
+
+Still open: the call-site map, the persisted/wire consumer inventory for
+`AppState`, the ratified host adapter mapping between `ModuleState` and
+`LifecycleState` (12 vs 22 call sites, no adapter exists), and the
+wall-clock-vs-monotonic collision at every boundary that carries both.
 
 ## Actual overlap found
 
