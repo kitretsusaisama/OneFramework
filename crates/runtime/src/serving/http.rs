@@ -5,7 +5,10 @@
 //! generation pin is acquired inside the plane, once per request, so route,
 //! policy, config and flag reads cannot mix generations.
 
-use super::{ResponseBody, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal};
+use super::{
+    PrincipalIssuer, ResponseBody, ServingPlane, ServingRequest, ServingResponse,
+    VerifiedPrincipal,
+};
 use crate::request::RequestNormalizer;
 use axum::body::to_bytes;
 use axum::extract::{Request, State};
@@ -23,17 +26,27 @@ use tokio::net::TcpListener;
 
 /// Resolves a verified principal from transport credentials.
 ///
-/// Implementations authenticate and verify membership; the plane trusts the
-/// returned value and never reads tenancy from an unverified header.
+/// Implementations authenticate and verify membership, then mint the result
+/// through the [`PrincipalIssuer`] they are handed. That issuer is the plane's
+/// own authority: a resolver can only exist at the ingress boundary, and no
+/// other code path can construct a [`VerifiedPrincipal`] (RF15).
 pub trait PrincipalResolver: Send + Sync {
-    fn resolve(&self, headers: &HeaderMap) -> Option<VerifiedPrincipal>;
+    fn resolve(
+        &self,
+        issuer: &PrincipalIssuer,
+        headers: &HeaderMap,
+    ) -> Option<VerifiedPrincipal>;
 }
 
 /// Anonymous resolver: no principal. Protected operations fail closed.
 pub struct Anonymous;
 
 impl PrincipalResolver for Anonymous {
-    fn resolve(&self, _headers: &HeaderMap) -> Option<VerifiedPrincipal> {
+    fn resolve(
+        &self,
+        _issuer: &PrincipalIssuer,
+        _headers: &HeaderMap,
+    ) -> Option<VerifiedPrincipal> {
         None
     }
 }
@@ -261,7 +274,9 @@ async fn dispatch(State(state): State<HttpState>, req: Request) -> Response {
         .and_then(|v| v.to_str().ok())
         .map(|a| a.contains("text/html"))
         .unwrap_or(false);
-    let principal = state.resolver.resolve(&parts.headers);
+    let principal = state
+        .resolver
+        .resolve(&state.plane.principal_issuer(), &parts.headers);
     let content_type = parts
         .headers
         .get(header::CONTENT_TYPE)

@@ -38,28 +38,30 @@ use std::time::{Duration, Instant, SystemTime};
 
 /// A principal whose identity and capabilities were verified upstream.
 ///
-/// The serving plane never derives tenancy from an untrusted request field;
-/// the resolver that builds this value is responsible for authentication and
-/// membership verification (AGENTS.md §7).
+/// Fields are private and there is no public constructor: the only way to hold
+/// one is to receive it from a [`PrincipalIssuer`], which the plane hands to the
+/// [`PrincipalResolver`](crate::serving::http::PrincipalResolver) at ingress.
+/// A caller with access to the API therefore cannot assert a tenant or grant
+/// itself a capability (RF15).
 #[derive(Debug, Clone)]
 pub struct VerifiedPrincipal {
-    pub tenant_id: TenantId,
-    pub principal_id: PrincipalId,
-    pub capabilities: BTreeSet<String>,
+    tenant_id: TenantId,
+    principal_id: PrincipalId,
+    capabilities: BTreeSet<String>,
+    _issuer: PrincipalIssuer,
 }
 
 impl VerifiedPrincipal {
-    pub fn new(tenant_id: TenantId, principal_id: PrincipalId) -> Self {
-        Self {
-            tenant_id,
-            principal_id,
-            capabilities: BTreeSet::new(),
-        }
+    pub fn tenant_id(&self) -> TenantId {
+        self.tenant_id
     }
 
-    pub fn with_capability(mut self, capability: impl Into<String>) -> Self {
-        self.capabilities.insert(capability.into());
-        self
+    pub fn principal_id(&self) -> PrincipalId {
+        self.principal_id
+    }
+
+    pub fn capabilities(&self) -> &BTreeSet<String> {
+        &self.capabilities
     }
 
     pub fn has(&self, capability: &str) -> bool {
@@ -68,6 +70,36 @@ impl VerifiedPrincipal {
 
     pub fn execution_context(&self) -> RuntimeInvocationContext {
         RuntimeInvocationContext::new(self.tenant_id, self.principal_id)
+    }
+}
+
+/// The plane's authority to mint [`VerifiedPrincipal`]s.
+///
+/// The seal is private, so no caller can construct one: it is obtained only from
+/// [`ServingPlane::principal_issuer`] and handed to the resolver by the HTTP
+/// bridge as [`PrincipalResolver::resolve`](crate::serving::http::PrincipalResolver::resolve)'s
+/// first argument. Holding an issuer is exactly the qualification to assert a
+/// verified identity (RF15).
+#[derive(Debug, Clone)]
+pub struct PrincipalIssuer {
+    _seal: Arc<()>,
+}
+
+impl PrincipalIssuer {
+    /// Issues a principal. Only callable with an issuer the plane created, so a
+    /// caller cannot fabricate trust without already being the ingress boundary.
+    pub fn issue(
+        &self,
+        tenant_id: TenantId,
+        principal_id: PrincipalId,
+        capabilities: impl IntoIterator<Item = String>,
+    ) -> VerifiedPrincipal {
+        VerifiedPrincipal {
+            tenant_id,
+            principal_id,
+            capabilities: capabilities.into_iter().collect(),
+            _issuer: self.clone(),
+        }
     }
 }
 
@@ -278,6 +310,8 @@ pub struct ServingPlane {
     admission_lease_deadline: Mutex<Option<AdmissionLeaseDeadline>>,
     shutdown: CancellationToken,
     request_timeout: Duration,
+    /// The single authority that mints verified principals for this plane.
+    principal_issuer: PrincipalIssuer,
 }
 
 impl ServingPlane {
@@ -293,7 +327,14 @@ impl ServingPlane {
             admission_lease_deadline: Mutex::new(None),
             shutdown: CancellationToken::new(),
             request_timeout: Duration::from_secs(30),
+            principal_issuer: PrincipalIssuer { _seal: Arc::new(()) },
         }
+    }
+
+    /// The plane's principal issuer, for the ingress boundary that authenticates
+    /// credentials. Give it to the resolver; nothing else should hold one.
+    pub fn principal_issuer(&self) -> PrincipalIssuer {
+        self.principal_issuer.clone()
     }
 
     /// Links every request's cancellation token downward from `token`, so an
@@ -598,9 +639,9 @@ impl ServingPlane {
         let now = MonotonicInstant::now();
         let (tenant_id, principal_id, capabilities) = match &request.principal {
             Some(p) => (
-                Some(p.tenant_id),
-                Some(p.principal_id),
-                Arc::new(p.capabilities.clone()),
+                Some(p.tenant_id()),
+                Some(p.principal_id()),
+                Arc::new(p.capabilities().clone()),
             ),
             None => (None, None, Arc::new(BTreeSet::new())),
         };

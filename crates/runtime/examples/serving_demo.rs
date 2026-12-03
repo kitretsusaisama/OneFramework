@@ -19,10 +19,10 @@ use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::routing::RadixRouter;
 use runtime::serving::http::{spawn, HeaderMap, PrincipalResolver};
 use runtime::serving::{
-    ServingContext, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
+    PrincipalIssuer, ServingContext, ServingPlane, ServingRequest, ServingResponse,
+    VerifiedPrincipal,
 };
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -90,7 +90,11 @@ struct DemoDirectory {
 }
 
 impl PrincipalResolver for DemoDirectory {
-    fn resolve(&self, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
+    fn resolve(
+        &self,
+        issuer: &PrincipalIssuer,
+        headers: &HeaderMap,
+    ) -> Option<VerifiedPrincipal> {
         let token = headers
             .get("authorization")?
             .to_str()
@@ -108,15 +112,11 @@ impl PrincipalResolver for DemoDirectory {
             "admin-token" => (self.tenant_a, &["admin", "appointments.read"]),
             _ => return None,
         };
-        let mut capabilities = BTreeSet::new();
-        for c in caps {
-            capabilities.insert(c.to_string());
-        }
-        Some(VerifiedPrincipal {
-            tenant_id: tenant,
-            principal_id: PrincipalId::new(),
-            capabilities,
-        })
+        Some(issuer.issue(
+            tenant,
+            PrincipalId::new(),
+            caps.iter().map(|c| (*c).to_string()),
+        ))
     }
 }
 
@@ -253,7 +253,7 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
         Box::pin(async move {
             let p = req.principal()?;
             let rows: Vec<Value> = repo
-                .list(p.tenant_id)
+                .list(p.tenant_id())
                 .into_iter()
                 .map(|a| json!({"id":a.id,"patient":a.patient,"state":a.state,"version":a.version}))
                 .collect();
@@ -272,7 +272,7 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
                 .get("expected_version")
                 .and_then(Value::as_u64)
                 .ok_or_else(|| kernel::error::AppError::validation("expected_version required"))?;
-            match repo.confirm(p.tenant_id, &id, expected) {
+            match repo.confirm(p.tenant_id(), &id, expected) {
                 Ok(a) => Ok(ServingResponse::json(
                     json!({"id":a.id,"state":a.state,"version":a.version}),
                 )),

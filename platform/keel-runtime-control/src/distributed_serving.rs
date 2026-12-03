@@ -817,7 +817,7 @@ impl DistributedServingReconciler {
                         )
                         .await;
                     self.serving.set_admission_blocked(true);
-                    return Err(error);
+                    return Err(error.into());
                 }
             }
         } else {

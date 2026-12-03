@@ -8,9 +8,7 @@ use kernel::identity::{PrincipalId, TenantId};
 use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::request::{RequestContext, RequestNormalizer, RequestPipeline};
 use runtime::routing::RadixRouter;
-use runtime::serving::{
-    ResponseBody, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
-};
+use runtime::serving::{ResponseBody, ServingPlane, ServingRequest, ServingResponse};
 use serde_json::json;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -162,7 +160,11 @@ async fn test_p31_inflight_request_pinned_to_generation_during_cutover() {
     });
 
     let plane_clone = Arc::clone(&plane);
-    let principal = VerifiedPrincipal::new(TenantId::new(), PrincipalId::new());
+    let principal = plane.principal_issuer().issue(
+        TenantId::new(),
+        PrincipalId::new(),
+        std::iter::empty::<String>(),
+    );
 
     // Dispatch long-running request on Generation 1
     let inflight_handle = tokio::spawn(async move {
@@ -183,9 +185,11 @@ async fn test_p31_inflight_request_pinned_to_generation_during_cutover() {
         tokio::time::sleep(Duration::from_millis(5)).await;
     }
 
-    // 2. Publish Generation 2 while the first request is actively in-flight
+    // 2. Publish Generation 2 while the first request is actively in-flight.
+    //    `publish` reuses the incumbent handler bundle, so the route must point
+    //    at a handler that is actually registered in it.
     let mut router_v2 = RadixRouter::new();
-    router_v2.get("/api/data", "data_handler_v2");
+    router_v2.get("/api/data", "data_handler");
     let gen2 = Generation::new(2, "gen-v2").with_behaviour(ResolvedBehaviour::new(router_v2));
 
     plane.publish(gen2).expect("promotion must succeed");

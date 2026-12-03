@@ -13,28 +13,27 @@ use kernel::identity::{PrincipalId, TenantId};
 use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::routing::RadixRouter;
 use runtime::serving::http::{spawn, Anonymous, HeaderMap, PrincipalResolver};
-use runtime::serving::{ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal};
-use std::collections::BTreeSet;
+use runtime::serving::{
+    PrincipalIssuer, ServingPlane, ServingRequest, ServingResponse, VerifiedPrincipal,
+};
 use std::sync::Arc;
 use std::time::Duration;
 
 struct TokenResolver;
 
 impl PrincipalResolver for TokenResolver {
-    fn resolve(&self, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
+    fn resolve(
+        &self,
+        issuer: &PrincipalIssuer,
+        headers: &HeaderMap,
+    ) -> Option<VerifiedPrincipal> {
         let value = headers.get("authorization")?.to_str().ok()?;
         let token = value.strip_prefix("Bearer ")?;
-        let tenant = TenantId::new();
-        let principal = PrincipalId::new();
-        let mut caps = BTreeSet::new();
+        let mut caps: Vec<String> = Vec::new();
         if token == "admin-token" {
-            caps.insert("admin".to_string());
+            caps.push("admin".to_string());
         }
-        Some(VerifiedPrincipal {
-            tenant_id: tenant,
-            principal_id: principal,
-            capabilities: caps,
-        })
+        Some(issuer.issue(TenantId::new(), PrincipalId::new(), caps))
     }
 }
 
@@ -108,7 +107,7 @@ fn register_controllers(plane: &ServingPlane) {
             let p = req.principal()?;
             Ok(ServingResponse::json(serde_json::json!({
                 "admin": true,
-                "tenant": p.tenant_id.as_uuid().to_string(),
+                "tenant": p.tenant_id().as_uuid().to_string(),
             })))
         })
     });

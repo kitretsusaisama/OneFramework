@@ -43,8 +43,8 @@ pub use request::{
 };
 pub use routing::{Param, RadixRouter, RouteGroup, RouteMatch, RouteSnapshot};
 pub use serving::{
-    ResponseBody, ServingActivation, ServingPlane, ServingRequest, ServingResponse,
-    VerifiedPrincipal,
+    PrincipalIssuer, ResponseBody, ServingActivation, ServingPlane, ServingRequest,
+    ServingResponse, VerifiedPrincipal,
 };
 pub use wasm::{
     ExtensionGovernanceEngine, ExtensionGovernanceError, ExtensionManifest, HostApi,

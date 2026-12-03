@@ -18,7 +18,6 @@
 //!   never changes what the socket serves (fail-closed);
 //! - authorization fails closed at the operation boundary across an activation.
 
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -36,7 +35,7 @@ use kernel::identity::{PrincipalId, TenantId};
 use runtime::generation::ResolvedBehaviour;
 use runtime::routing::RadixRouter;
 use runtime::serving::http::{spawn, HeaderMap, PrincipalResolver};
-use runtime::serving::{ServingPlane, ServingRequest, VerifiedPrincipal};
+use runtime::serving::{PrincipalIssuer, ServingPlane, ServingRequest, VerifiedPrincipal};
 
 // ------------------------------------------------------------------ fixtures
 
@@ -46,18 +45,19 @@ use runtime::serving::{ServingPlane, ServingRequest, VerifiedPrincipal};
 struct TokenResolver;
 
 impl PrincipalResolver for TokenResolver {
-    fn resolve(&self, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
+    fn resolve(
+        &self,
+        issuer: &PrincipalIssuer,
+        headers: &HeaderMap,
+    ) -> Option<VerifiedPrincipal> {
         let value = headers.get("authorization")?.to_str().ok()?;
         let token = value.strip_prefix("Bearer ")?;
-        let mut caps = BTreeSet::new();
-        if token == "admin-token" {
-            caps.insert("admin".to_string());
-        }
-        Some(VerifiedPrincipal {
-            tenant_id: TenantId::new(),
-            principal_id: PrincipalId::new(),
-            capabilities: caps,
-        })
+        let caps: Vec<String> = if token == "admin-token" {
+            vec!["admin".to_string()]
+        } else {
+            Vec::new()
+        };
+        Some(issuer.issue(TenantId::new(), PrincipalId::new(), caps))
     }
 }
 
@@ -144,7 +144,7 @@ fn register_controllers(plane: &ServingPlane) {
             let p = req.principal()?;
             Ok(runtime::ServingResponse::json(serde_json::json!({
                 "admin": true,
-                "tenant": p.tenant_id.as_uuid().to_string(),
+                "tenant": p.tenant_id().as_uuid().to_string(),
             })))
         })
     });
@@ -168,7 +168,7 @@ async fn boot_and_spawn(
     ServingBridge,
     Arc<ServingPlane>,
     String,
-    tokio::task::JoinHandle<()>,
+    tokio::task::JoinHandle<Result<(), kernel::error::AppError>>,
 ) {
     let plane = Arc::new(ServingPlane::new(serving_generation_for_snapshot(
         &snapshot(generation),
@@ -176,7 +176,7 @@ async fn boot_and_spawn(
         behaviour_v1(),
     )));
     register_controllers(&plane);
-    let bridge = ServingBridge::boot(
+    let mut bridge = ServingBridge::boot(
         dir,
         Arc::new(snapshot(generation)),
         epoch,

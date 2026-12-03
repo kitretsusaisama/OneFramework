@@ -21,32 +21,33 @@ use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::routing::RadixRouter;
 use runtime::serving::http::{spawn, HeaderMap, PrincipalResolver};
 use runtime::serving::{
-    ResponseBody, ServingContext, ServingHandler, ServingPlane, ServingRequest, ServingResponse,
-    VerifiedPrincipal,
+    PrincipalIssuer, ResponseBody, ServingContext, ServingHandler, ServingPlane, ServingRequest,
+    ServingResponse, VerifiedPrincipal,
 };
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::time::Duration;
 
 struct TokenResolver;
 
 impl PrincipalResolver for TokenResolver {
-    fn resolve(&self, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
+    fn resolve(
+        &self,
+        issuer: &PrincipalIssuer,
+        headers: &HeaderMap,
+    ) -> Option<VerifiedPrincipal> {
         let token = headers
             .get("authorization")?
             .to_str()
             .ok()?
             .strip_prefix("Bearer ")?;
-        let mut caps = BTreeSet::new();
-        if token == "admin-token" {
-            caps.insert("admin".to_string());
-        }
-        Some(VerifiedPrincipal {
-            tenant_id: TenantId::new(),
-            principal_id: PrincipalId::new(),
-            capabilities: caps,
-        })
+        let caps: Vec<String> = if token == "admin-token" {
+            vec!["admin".to_string()]
+        } else {
+            Vec::new()
+        };
+        Some(issuer.issue(TenantId::new(), PrincipalId::new(), caps))
     }
 }
 
@@ -150,7 +151,12 @@ async fn get(
     (status, gen, rid, body)
 }
 
-async fn boot(plane: Arc<ServingPlane>) -> (String, tokio::task::JoinHandle<()>) {
+async fn boot(
+    plane: Arc<ServingPlane>,
+) -> (
+    String,
+    tokio::task::JoinHandle<Result<(), kernel::error::AppError>>,
+) {
     let (addr, server) = spawn(
         plane,
         Arc::new(TokenResolver),
@@ -249,7 +255,9 @@ async fn execution_context_enforces_capability_and_tenant_at_the_operation_bound
     );
 
     // Authenticated but lacking the capability -> authorization.
-    let user = VerifiedPrincipal::new(TenantId::new(), PrincipalId::new());
+    let user = plane
+        .principal_issuer()
+        .issue(TenantId::new(), PrincipalId::new(), std::iter::empty::<String>());
     let denied = plane
         .handle(request("/api/secure", Some(user)))
         .await
@@ -260,8 +268,11 @@ async fn execution_context_enforces_capability_and_tenant_at_the_operation_bound
     );
 
     // Held capability + verified tenant -> served on the pinned generation.
-    let admin =
-        VerifiedPrincipal::new(TenantId::new(), PrincipalId::new()).with_capability("admin");
+    let admin = plane.principal_issuer().issue(
+        TenantId::new(),
+        PrincipalId::new(),
+        ["admin".to_string()],
+    );
     let ok = plane
         .handle(request("/api/secure", Some(admin)))
         .await
