@@ -39,7 +39,14 @@ pub const CODE: &str = "DOC-CLAIM-UNCHECKED";
 /// The docs where an affirmative posture word is scanned. The list grows as
 /// each document is baselined; the audit package itself is deliberately not
 /// here — it *describes* the gaps and must keep saying so.
-const CLAIM_DOCS: &[&str] = &["docs/20-SECURITY-COMPLIANCE.md"];
+///
+/// This named `docs/20-SECURITY-COMPLIANCE.md` until now — the false-assurance
+/// document the delta/MNC registers file as a finding (it asserted HIPAA/GDPR
+/// alignment over a stack this repo does not contain). It was never committed,
+/// so the gate had been failing on a file that does not exist. The real
+/// security posture surface is the handbook's threat-boundary chapter, which is
+/// what a compliance claim should be backed by.
+const CLAIM_DOCS: &[&str] = &["docs/handbook/15-security-model-and-threat-boundaries.md"];
 
 /// Posture words that assert a control holds.
 const AFFIRMATIVE: &[&str] = &["Aligned", "compliant", "in place"];

@@ -513,6 +513,13 @@ const SANCTIONED_ENV_PATHS: &[&str] = &[
     // every boot-time env read in them as a violation.
     "examples/keel-host-demo/src/lib.rs",
     "examples/keel-host-demo/src/shell.rs",
+    // The context-attestation bootstrap reads KEEL_SECRETS_DIR once, before the
+    // SecretProvider opens anything, to reject a group/world-writable secrets
+    // directory or a symlinked key file. That is a boot-time secrets-location
+    // check that cannot move into kelson-config: it must see the directory's
+    // mode on the real path. keel-host-demo is an EXCLUDED_BINS host (fuse.rs),
+    // so the read never reaches the fused product.
+    "examples/keel-host-demo/src/context_security.rs",
     "examples/keel-host-worker/src/main.rs",
     "tooling/keel-console/src/main.rs",
     // xtask is repo automation and never ships in the fused crate, so a
