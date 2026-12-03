@@ -964,10 +964,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .registry()
         .get::<keel_command::CommandBus>()
         .map_err(|error| format!("command bus unavailable at graph closure: {error}"))?;
-    let declared_operations: Vec<String> = boot_plan
+    let declared_operations: Vec<keel_command::DeclaredService> = boot_plan
         .services
         .iter()
-        .map(|service| service.qualified.clone())
+        .map(|service| keel_command::DeclaredService {
+            qualified: service.qualified.clone(),
+            profile: service.profile,
+        })
         .collect();
     boot_bus
         .validate_declared_operations(&declared_operations)

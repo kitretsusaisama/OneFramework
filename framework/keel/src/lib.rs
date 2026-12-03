@@ -430,6 +430,42 @@ mod tests {
         std::fs::remove_dir_all(root).ok();
     }
 
+    /// RF11 item 2: identity binding. The manifest declares `patients.list` as
+    /// `READ`; a handler for that same operation that compiled `Command`
+    /// semantics is drift the operation-set check cannot see, and must refuse.
+    #[tokio::test]
+    async fn facade_builder_refuses_a_handler_that_compiled_other_semantics() {
+        let root = fresh_application_root("closure-drift");
+        write_module(&root, "modules", "patients", "1.0.0");
+
+        let drift = std::sync::Arc::new(ListHandler {
+            plan: crate::keel_execution::ExecutionPlan::new(
+                crate::keel_foundation::OperationId::from_static("patients.list"),
+                crate::keel_foundation::ExecutionProfileKind::Command,
+            ),
+        }) as std::sync::Arc<dyn crate::keel_execution::OperationHandler>;
+
+        let error = match Kelson::app("clinic")
+            .discover_modules(&root)
+            .with_provider(BusProvider {
+                bus: test_bus(vec![drift]),
+            })
+            .prepare()
+            .await
+        {
+            Ok(_) => panic!("profile drift must refuse preparation"),
+            Err(error) => error,
+        };
+        let message = error.to_string();
+        assert!(
+            message.contains("closure rejected") && message.contains("patients.list"),
+            "the refusal names the drifted operation: {message}"
+        );
+        assert!(message.contains("drifted"), "{message}");
+
+        std::fs::remove_dir_all(root).ok();
+    }
+
     /// The same plan with the matching handler prepares — the check refuses
     /// no valid application.
     #[tokio::test]

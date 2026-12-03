@@ -1,6 +1,6 @@
 # RF11 — Application Plan to Executable Request Path
 
-**Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; the discovered-manifest → HTTP dispatch path is now executed end-to-end (item 6 done). Handler-identity binding, per-route dispatch binding and ingress middleware order remain open.
+**Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; the discovered-manifest → HTTP dispatch path is now executed end-to-end (item 6 done). The declared-versus-compiled *execution profile* is now bound at the closure check (item 2, partial); module version, policy revision and generation have no carrier on either the plan or the plan the handler compiles, and remain open. Per-route dispatch binding and ingress middleware order remain open.
 
 ## Existing source chain
 
@@ -13,9 +13,9 @@
 ## Integration applied
 
 - When an `ApplicationPlan` is attached to `ApplicationHost::builder()` before boot, the host injects a typed `Arc<ApplicationPlan>` bootstrap service into the lifecycle registry before any provider `init` runs. Providers can therefore bind to the exact plan that the host exposes through `/_host/plan`; late bootstrap insertion is refused.
-- `CommandBus::from_declared_operations()` accepts the canonical qualified operation strings from `ApplicationPlan.services` without introducing an upward dependency from the execution crate to `keel-registry`. It rejects malformed or duplicate declarations, extra handlers, duplicate handler registrations and every missing handler before returning a bus.
+- `CommandBus::from_declared_operations()` accepts the canonical service declarations from `ApplicationPlan.services` — `{qualified, profile}` — without introducing an upward dependency from the execution crate to `keel-registry`. It rejects malformed or duplicate declarations, extra handlers, duplicate handler registrations, every missing handler, and a handler whose compiled profile differs from the declared one, all before returning a bus.
 - `CommandBus::register()` now checks for duplicates before mutating the handler map. Previously a duplicate attempt returned an error after replacing the original handler.
-- `CommandBus::validate_declared_operations()` validates an already assembled command bus against the final operation list, including missing and undeclared operations. `from_declared_operations()` uses the same exact-closure check.
+- `CommandBus::validate_declared_operations()` validates an already assembled command bus against the final service table, including missing and undeclared operations and a handler whose compiled profile differs from the declared one. `from_declared_operations()` uses the same exact-closure check.
 - The production-shaped `keel-host-demo` boot now compiles the graph after module providers have registered validation extensions, constructs the canonical ApplicationPlan, validates every declared operation against the live CommandBus, and only then attaches/publishes the host plan. A missing or stale handler now refuses startup before ingress.
 - Rust regression tests cover plan availability during provider init, duplicate-registration preservation, exact construction closure and final-plan mismatch detection.
 
@@ -33,16 +33,28 @@
 
 ## Missing integration edge
 
-`Keel::prepare()` closes the **service table** against the booted handler table, but still does not build a universal `PlanRoute` → HTTP router mapping. The demo keeps its own graph-driven router. Handler identity is not yet pinned to module name/version, execution profile, policy revision and generation as a single signed executable closure. `PlanService` carries `{qualified, module, profile}` only, so view-model-versus-domain drift within a single `module.operation` pair remains invisible to the closure check.
+`Keel::prepare()` closes the **service table** against the booted handler table, but still does not build a universal `PlanRoute` → HTTP router mapping. The demo keeps its own graph-driven router. Of the identity tuple in item 2, only the execution profile is now bound (below); module version, policy revision and generation are not bound because neither `PlanService {qualified, module, profile}` nor `ExecutionPlan` carries them, and no `PolicyRevision` type exists in the workspace (`keel-core/src/revision.rs` has `PlatformRevision`, `AuthorizationRevision`, `FeatureRevision` only). Adding those fields would move the canonical plan hash (`write_pin`/`read_pin`/`matches_graph`) and change `ExecutionPlan`'s wire shape, so they are deferred rather than invented here.
 
 ## Required implementation
 
 1. ~~Move the demo's final-plan/handler closure check into reusable framework composition; use the exact attached `ApplicationPlan.services` table.~~ **Done** — `Keel::prepare()` (above).
-2. Bind handler identity to module name, module version, execution profile, policy revision and generation. **Open**
+2. Bind handler identity to module name, module version, execution profile, policy revision and generation. **Partly done** — profile is bound (below). Module name is the operation-id prefix, so it cannot drift. Module version, policy revision and generation have no carrier on either side and no `PolicyRevision` type exists; **open** for those three.
 3. Refuse plan publication when any route references a missing operation or operation references an unavailable handler. **Partly done** — the service table is closed at `prepare()`; route→operation is proven at graph compile (`GRAPH-ROUTE-OP`), but per-route dispatch binding is not yet asserted. **Open**
 4. Ensure middleware/auth/tenant resolution occurs before handler invocation and route-level capability checks are not bypassed by alternate transports. **Open**
 5. Define error mapping and request/response schema compatibility at the transport boundary. **Open**
 6. Add end-to-end tests that start from a discovered module manifest and exercise HTTP dispatch through the pinned bus and generation. **Done** — see *Executed 2026-12-03* below.
+
+## Profile binding (RF11 item 2, partial)
+
+`CommandBus` gained a public `DeclaredService { qualified: String, profile: ExecutionProfileKind }`. `from_declared_operations` and `validate_declared_operations` now take `&[DeclaredService]` instead of `&[String]`, so the declaration carries the semantics the plan promised. After the exact operation-set check passes, `validate_declared_operations` compares `handler.plan().profile.kind` against the declared profile for every operation and refuses with:
+
+```
+command handler profile differs from ApplicationPlan; drifted=[<op> (declared <X>, handler compiled <Y>), ...]
+```
+
+A handler that compiled `Command` semantics for a service the plan declared `READ` would otherwise dispatch under the wrong profile invisibly — that is precisely the view-model-versus-domain drift this row names. The check lives in the one function all three boot paths route through, so the facade (`keel/src/builder.rs`), the demo (`examples/keel-host-demo/src/lib.rs`) and the runtime end-to-end test inherit it. `PlanService` and `ApplicationPlan` are untouched, so the canonical plan hash does not move, and no `Cargo.toml` changed: `ExecutionProfileKind` arrives through the already-declared `keel-foundation` port.
+
+Two tests pin it: `keel-command`'s `declared_operation_set_rejects_a_handler_that_compiled_other_semantics` and the facade's `facade_builder_refuses_a_handler_that_compiled_other_semantics`. Executed: `cargo test -p keel-command --lib` → 11 passed; `cargo test -p keel --lib` → 11 passed; `cargo test -p runtime --test rf11_manifest_to_http_dispatch --features http` → 3 passed.
 
 ## Executed 2026-12-03
 
@@ -73,12 +85,7 @@ is that crate's own `http` feature. Declaring the same edges on
 pushed `target/` from 950 MB to 1.18 GB, failing WP-CACHE; the gate is back to
 **950.2 MB / 1.00 GB** after the move.
 
-Still **open** for this row: handler identity pinned to module name/version,
-profile, policy revision and generation (item 2); per-route dispatch binding
-asserted for *every* route rather than the one fixture (item 3); and ingress
-middleware/auth/tenant order proven before handler invocation (item 4). The
-three tests above prove the path executes and that two bypasses fail closed —
-they do not prove the acceptance sentence for an arbitrary plan.
+Still **open** for this row: the rest of item 2 — module version, policy revision and generation are unbound because no plan or handler carries them; per-route dispatch binding asserted for *every* route rather than the one fixture (item 3); and ingress middleware/auth/tenant order proven before handler invocation (item 4). The execution profile *is* now bound (see *Profile binding*), and the three tests above prove the path executes and that two bypasses fail closed — they do not prove the acceptance sentence for an arbitrary plan.
 
 ## Acceptance
 

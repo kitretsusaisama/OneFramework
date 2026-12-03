@@ -177,8 +177,16 @@ async fn compose(root: &Path) -> (Arc<ServingPlane>, Arc<CommandBus>) {
     let plan =
         ApplicationPlan::from_graph(&graph, &MiddlewareCatalog::builtin()).expect("plan builds");
 
-    // 4. exact plan/handler closure — a missing or extra handler refuses here.
-    let declared: Vec<String> = plan.services.iter().map(|s| s.qualified.clone()).collect();
+    // 4. exact plan/handler closure — a missing or extra handler, or one that
+    //    compiled different semantics than the plan declared, refuses here.
+    let declared: Vec<keel_command::DeclaredService> = plan
+        .services
+        .iter()
+        .map(|s| keel_command::DeclaredService {
+            qualified: s.qualified.clone(),
+            profile: s.profile,
+        })
+        .collect();
     let (issuer, verifier) = attestor();
     let engine = Arc::new(
         Engine::new(

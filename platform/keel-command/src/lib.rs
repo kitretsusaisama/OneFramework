@@ -13,8 +13,23 @@ use keel_context::ExecutionContext;
 #[cfg(not(target_arch = "wasm32"))]
 use keel_context::{SignedExecutionContextV2, VerifiedExecutionContext};
 use keel_execution::{Engine, IdempotencyKey, OperationHandler, OperationOutcome};
-use keel_foundation::{AppError, OperationId};
+use keel_foundation::{AppError, ExecutionProfileKind, OperationId};
 use serde_json::Value;
+
+/// One operation the compiled application plan declares.
+///
+/// The declaration carries the semantics the plan promised, so the bus can
+/// refuse a handler that compiled different semantics for the same operation
+/// id. `ApplicationPlan.services` maps onto this shape field-for-field; the
+/// execution crate accepts the plain values rather than depending upward on
+/// `keel-registry`.
+#[derive(Debug, Clone)]
+pub struct DeclaredService {
+    /// Qualified operation id (`module.operation`).
+    pub qualified: String,
+    /// Profile the plan declares for this operation.
+    pub profile: ExecutionProfileKind,
+}
 
 pub struct CommandBus {
     engine: Arc<Engine>,
@@ -46,29 +61,23 @@ impl CommandBus {
     /// operation set declared by the compiled application plan.
     ///
     /// The application/composition layer passes `ApplicationPlan.services`
-    /// as qualified operation strings. This lower execution crate accepts the
-    /// canonical identifiers without depending upward on `keel-registry`.
-    /// Missing, extra, malformed or duplicate declarations and duplicate
-    /// handlers all fail before the bus becomes visible to request dispatch.
+    /// (qualified id + declared profile). This lower execution crate accepts
+    /// the plain values without depending upward on `keel-registry`. Missing,
+    /// extra, malformed or duplicate declarations, duplicate handlers, and a
+    /// handler whose compiled profile differs from the declared one all fail
+    /// before the bus becomes visible to request dispatch.
     pub fn from_declared_operations(
         engine: Arc<Engine>,
-        declared_operations: &[String],
+        declared_operations: &[DeclaredService],
         handlers: Vec<Arc<dyn OperationHandler>>,
     ) -> Result<Self, AppError> {
-        let mut expected = HashSet::with_capacity(declared_operations.len());
-        for raw in declared_operations {
-            let operation = OperationId::parse(raw.clone())?;
-            if !expected.insert(operation.clone()) {
-                return Err(AppError::validation(format!(
-                    "application plan declares operation more than once: {operation}"
-                )));
-            }
-        }
-
         let mut bus = Self::new(engine);
         for handler in handlers {
             let operation = handler.plan().operation.clone();
-            if !expected.contains(&operation) {
+            if !declared_operations
+                .iter()
+                .any(|service| service.qualified == operation.as_str())
+            {
                 return Err(AppError::validation(format!(
                     "handler {operation} is not declared by the application plan"
                 )));
@@ -81,17 +90,21 @@ impl CommandBus {
     }
 
     /// Refuse to serve unless this already-assembled handler table exactly
-    /// matches the operation set in the final compiled ApplicationPlan.
+    /// matches the operation set in the final compiled ApplicationPlan, and
+    /// every handler compiled the profile that plan declares.
     /// This is useful for boot paths where module providers must initialize
     /// validation/catalog extensions before the graph can be compiled.
     pub fn validate_declared_operations(
         &self,
-        declared_operations: &[String],
+        declared_operations: &[DeclaredService],
     ) -> Result<(), AppError> {
-        let mut expected = HashSet::with_capacity(declared_operations.len());
-        for raw in declared_operations {
-            let operation = OperationId::parse(raw.clone())?;
-            if !expected.insert(operation.clone()) {
+        let mut expected = HashMap::with_capacity(declared_operations.len());
+        for service in declared_operations {
+            let operation = OperationId::parse(service.qualified.clone())?;
+            if expected
+                .insert(operation.clone(), service.profile)
+                .is_some()
+            {
                 return Err(AppError::validation(format!(
                     "application plan declares operation more than once: {operation}"
                 )));
@@ -100,11 +113,13 @@ impl CommandBus {
 
         let provided: HashSet<OperationId> = self.handlers.keys().cloned().collect();
         let mut missing: Vec<String> = expected
-            .difference(&provided)
+            .keys()
+            .filter(|op| !provided.contains(op))
             .map(ToString::to_string)
             .collect();
         let mut extra: Vec<String> = provided
-            .difference(&expected)
+            .iter()
+            .filter(|op| !expected.contains_key(op))
             .map(ToString::to_string)
             .collect();
         missing.sort();
@@ -114,6 +129,28 @@ impl CommandBus {
                 "command handler closure differs from ApplicationPlan; missing=[{}], undeclared=[{}]",
                 missing.join(", "),
                 extra.join(", "),
+            )));
+        }
+
+        // The operation set matched, so every planned operation has a handler.
+        // Now bind the identity the plan promised: a handler that compiled
+        // `Command` semantics for a service the plan declared `READ` would
+        // otherwise dispatch under the wrong profile invisibly.
+        let mut drifted: Vec<String> = Vec::new();
+        for (operation, declared) in &expected {
+            let handler = &self.handlers[operation];
+            let compiled = handler.plan().profile.kind;
+            if compiled != *declared {
+                drifted.push(format!(
+                    "{operation} (declared {declared:?}, handler compiled {compiled:?})"
+                ));
+            }
+        }
+        drifted.sort();
+        if !drifted.is_empty() {
+            return Err(AppError::validation(format!(
+                "command handler profile differs from ApplicationPlan; drifted=[{}]",
+                drifted.join(", ")
             )));
         }
         Ok(())
@@ -443,9 +480,18 @@ mod tests {
         assert!(Arc::ptr_eq(&retained, &original));
     }
 
+    /// A declaration matching `handler_for`'s compiled `Command` profile, so
+    /// only identity drift fails these tests.
+    fn declared(operation: &str) -> DeclaredService {
+        DeclaredService {
+            qualified: operation.to_string(),
+            profile: keel_foundation::ExecutionProfileKind::Command,
+        }
+    }
+
     #[test]
     fn declared_operation_set_requires_an_exact_handler_closure() {
-        let declared = vec!["demo.op".to_string(), "demo.read".to_string()];
+        let declared = vec![declared("demo.op"), declared("demo.read")];
         let handlers = vec![handler_for("demo.op"), handler_for("demo.read")];
         let bus = CommandBus::from_declared_operations(test_engine(), &declared, handlers)
             .expect("each declared operation has exactly one handler");
@@ -454,7 +500,7 @@ mod tests {
 
     #[test]
     fn declared_operation_set_rejects_missing_handler() {
-        let declared = vec!["demo.op".to_string(), "demo.read".to_string()];
+        let declared = vec![declared("demo.op"), declared("demo.read")];
         let error = CommandBus::from_declared_operations(
             test_engine(),
             &declared,
@@ -467,7 +513,7 @@ mod tests {
 
     #[test]
     fn declared_operation_set_rejects_undeclared_handler() {
-        let declared = vec!["demo.op".to_string()];
+        let declared = vec![declared("demo.op")];
         let error = CommandBus::from_declared_operations(
             test_engine(),
             &declared,
@@ -480,7 +526,7 @@ mod tests {
 
     #[test]
     fn declared_operation_set_rejects_duplicate_plan_entries() {
-        let declared = vec!["demo.op".to_string(), "demo.op".to_string()];
+        let declared = vec![declared("demo.op"), declared("demo.op")];
         let error = CommandBus::from_declared_operations(
             test_engine(),
             &declared,
@@ -491,15 +537,36 @@ mod tests {
         assert!(error.to_string().contains("more than once"));
     }
 
+    /// RF11 item 2: the handler's compiled profile is the identity the plan
+    /// promises. A handler that compiled `Command` semantics for a service the
+    /// plan declared `READ` must refuse, not dispatch under the wrong profile.
+    #[test]
+    fn declared_operation_set_rejects_a_handler_that_compiled_other_semantics() {
+        let declared = vec![DeclaredService {
+            qualified: "demo.read".to_string(),
+            profile: keel_foundation::ExecutionProfileKind::Read,
+        }];
+        let error = CommandBus::from_declared_operations(
+            test_engine(),
+            &declared,
+            // `handler_for` compiles `Command`, not the declared `Read`.
+            vec![handler_for("demo.read")],
+        )
+        .err()
+        .expect("profile drift must fail closed");
+        let message = error.to_string();
+        assert!(message.contains("drifted=[demo.read"), "{message}");
+        assert!(message.contains("declared Read"), "{message}");
+        assert!(message.contains("handler compiled Command"), "{message}");
+    }
+
     #[test]
     fn existing_handler_bus_can_be_checked_against_the_final_plan() {
         let mut bus = CommandBus::new(test_engine());
         bus.register(handler_for("demo.op")).unwrap();
-        assert!(bus
-            .validate_declared_operations(&["demo.op".into()])
-            .is_ok());
+        assert!(bus.validate_declared_operations(&[declared("demo.op")]).is_ok());
         let mismatch = bus
-            .validate_declared_operations(&["demo.read".into()])
+            .validate_declared_operations(&[declared("demo.read")])
             .expect_err("mismatched compiled plan must fail before serving");
         assert!(mismatch.to_string().contains("missing=[demo.read]"));
         assert!(mismatch.to_string().contains("undeclared=[demo.op]"));

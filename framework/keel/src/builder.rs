@@ -169,10 +169,13 @@ impl Keel {
                 AppError::internal(format!("failed to generate application plan: {e:?}"))
             })?;
 
-        let declared_operations: Vec<String> = plan
+        let declared_operations: Vec<keel_command::DeclaredService> = plan
             .services
             .iter()
-            .map(|service| service.qualified.clone())
+            .map(|service| keel_command::DeclaredService {
+                qualified: service.qualified.clone(),
+                profile: service.profile,
+            })
             .collect();
 
         let mut host_builder = ApplicationHost::builder();
