@@ -320,10 +320,13 @@ redis = { version = "0.27", default-features = false, features = ["script", "tok
 # `cargo update` move runtime code inside the TCB without a review.
 wasmtime = { version = "=36.0.19", default-features = false, features = ["cranelift", "runtime", "wat", "std"] }
 
+# Bounded build cache (WP-CACHE, R8): `target/` is a working directory, so
+# nothing in Cargo stops it growing once profiles, staging trees (fuse/kf/w23)
+# and stale artifacts pile up; `cargo xtask cache-size` fails when it passes
+# 1 GiB. Cargo's `release` profile already defaults to `debug = false` (no PDBs)
+# and `incremental = false`, and `test` inherits `dev`, so only `dev` needs
+# saying here. `panic = "abort"` is deliberately NOT set: tower-http
+# `catch-panic` and wasmtime's unwinder need unwinding.
 [profile.dev]
-debug = 0
-incremental = false
-
-[profile.test]
 debug = 0
 incremental = false

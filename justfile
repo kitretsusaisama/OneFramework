@@ -9,10 +9,28 @@ dev:
     docker compose up -d
     cargo run -p keel-host-demo
 
+# WP-CACHE gate. `cargo run` links xtask.exe and forces full codegen of its whole
+# closure INTO `target/` (+~230 MB), so the gate would pay for its own thermometer
+# and fail at 1.18 GB. Build it out-of-tree (same --target-dir trick as
+# fuse-verify); the gate still measures `<root>/target` since CARGO_MANIFEST_DIR
+# is compile-time.
+xtask-target := env_var_or_default("KELSON_XTASK_TARGET", "$HOME/.cache/kelson/xtask")
+# Test binaries never fit `target/`'s 1 GiB budget (measured: rlibs alone are
+# ~960 MB full-workspace, test exes ~370 MB, MSVC PDBs ~2 GB more and cannot be
+# suppressed by `debug = 0`). So `target/` is the *check* cache and the test
+# lane builds into its own persistent dir, reused across runs. Same lever as
+# fuse-verify. See docs/refactor/P0/RF18/README.md.
+test-target := env_var_or_default("KELSON_TEST_TARGET", "$HOME/.cache/kelson/test")
+
 check:
     cargo check --workspace
-    cargo test --workspace
-    cargo run -p xtask -- dep-rules
+    cargo run -p xtask --target-dir "{{xtask-target}}" -- cache-size
+    cargo test --workspace --target-dir "{{test-target}}"
+    cargo run -p xtask --target-dir "{{xtask-target}}" -- dep-rules
+
+# WP-CACHE: the build cache (`target/`) must stay at or below 1 GiB
+cache-size:
+    cargo run -p xtask --target-dir "{{xtask-target}}" -- cache-size
 
 fmt:
     cargo fmt --all
@@ -21,7 +39,7 @@ lint:
     cargo clippy --workspace -- -D warnings
 
 test:
-    cargo nextest run --profile default --workspace
+    cargo nextest run --profile default --workspace --target-dir "{{test-target}}"
 
 verify:
     cargo check --workspace --config 'profile.dev.debug=0'

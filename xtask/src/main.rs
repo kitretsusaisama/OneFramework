@@ -25,6 +25,9 @@
 //!   ready for `cargo publish --dry-run`; `fuse --check` is the determinism gate
 //! - `cargo xtask optimize`   D23 verified build cache for the fused package: stage,
 //!   key every input, reuse Cargo only when identity and artifact bytes re-verify
+//! - `cargo xtask cache-size` WP-CACHE: fail when the build cache (`target/`)
+//!   exceeds 1 GiB — every profile stays optimised, nothing is kept for later
+//!   re-use it cannot justify
 //! - `cargo xtask bench`      D23/K5 fingerprint lane: deterministic unit/target
 //!   counts for representative edits; `--timing` adds an advisory one-host clock;
 //!   `--baseline` measures the P0-H/W6 developer-loop points and `--write`
@@ -105,6 +108,7 @@
 
 mod ai_fixture;
 mod bench;
+mod cache_size;
 mod cite_audit;
 mod cite_fix;
 mod claims;
@@ -209,6 +213,7 @@ fn main() -> ExitCode {
         },
         "fuse" => fuse::run(&args[1..], root_dir()),
         "optimize" => optimize::run(&args[1..], root_dir()),
+        "cache-size" => cache_size::run(&args[1..], root_dir()),
         "bench" => bench::run(&args[1..], root_dir()),
         "fault" => fault::run(&args[1..], root_dir()),
         "gates" => matrix::run(root_dir()),
@@ -238,7 +243,7 @@ fn main() -> ExitCode {
         "name-inventory" => name_inventory::run(&args[1..], root_dir()),
         "gen-key" => gen_key(),
         _ => {
-            println!("usage: cargo xtask <dep-rules|dep-aliases|collapse|graph-coverage|surface|host-fixture|sdk-fixture|lint|claims|gates|gate-bundle|rename-plan|classes|cite-audit|cite-repoint|move-couplings|semver|publish|bump|fuse|optimize|bench|fault|rustc-counter|zero-build-trace|sbom|provenance|dist-manifest|docs-test|install-verify|sdk-clean-machine|upgrade-fixture|ai-fixture|unsafe-inventory|msrv-check|gen-key>");
+            println!("usage: cargo xtask <dep-rules|dep-aliases|collapse|graph-coverage|surface|host-fixture|sdk-fixture|lint|claims|gates|gate-bundle|rename-plan|classes|cite-audit|cite-repoint|move-couplings|semver|publish|bump|fuse|optimize|cache-size|bench|fault|rustc-counter|zero-build-trace|sbom|provenance|dist-manifest|docs-test|install-verify|sdk-clean-machine|upgrade-fixture|ai-fixture|unsafe-inventory|msrv-check|gen-key>");
             ExitCode::SUCCESS
         }
     }
