@@ -3377,6 +3377,11 @@ version = "0.1.0"
 dependencies = [
  "application",
  "axum",
+ "keel-command",
+ "keel-context",
+ "keel-core",
+ "keel-engine",
+ "keel-registry",
  "kernel",
  "reqwest",
  "serde",

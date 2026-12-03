@@ -10,7 +10,7 @@
 | RF08 | Package/dependency/reverse-consumer evidence generator; target override and workspace alias resolution; metadata false-positive tests; refreshed JSON/CSV inventory | `PASS_STATIC` / governance open | 79 owner assignments and 79 canonicality approvals; source-derived consumer graph reviewed by maintainers |
 | RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct; state wire format pinned and monotonic-not-persistable proved | `PARTIAL` | Versioned lifecycle mapping, deadline property tests and approved semantic owner |
 | RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring | `TESTS_GREEN` | Optional-provider semantics, concurrency and graceful-drain qualification |
-| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication | `PARTIAL` | Generic facade-owned route-to-handler composition, generation-bound handler identity, real HTTP dispatch tests |
+| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication; discovered-manifest → plan → bus → real HTTP dispatch proved end-to-end | `PARTIAL` | Handler-identity binding to module/profile/policy/generation, per-route binding for every route, ingress middleware order |
 | RF12 | Existing generation pinning and serving handler-table integrity reviewed | `OPEN` | Signed executable artifact manifest and verified handler-byte binding to generation identity |
 | RF13 | Control/serving authority split and existing bridge mapped | `OPEN` | Durable multi-store reconciliation, fencing proof, restart/crash injection and multi-host race tests |
 | RF14 | Outbox/inbox, adapter scopes, SQL structures and migration inventory reviewed | `OPEN` | Atomic domain+outbox and inbox transactions, least-privilege tenant tests, PG16/MySQL8 live conformance |
@@ -47,9 +47,12 @@ The RF10 Rust changes now compile and their authored regression tests run green:
 `cargo test -p keel-application-host --lib` → 10 passed (2026-12-03). The
 process-level lanes (Ctrl+C, bind failure, server error, external cancellation,
 concurrent `/readyz` against a live registration) were not executed here. The
-RF11 facade closure is likewise green on its unit tests; its real HTTP dispatch
-tests remain open. Existing KF20/KF21/KF22/KF23 CI workflows are
-source-verified, not GitHub-executed. Six KF02 warnings and 181 KF01 governance
-warnings remain.
+RF11 facade closure is likewise green on its unit tests, and its real HTTP
+dispatch path is now executed: `cargo test -p runtime --test
+rf11_manifest_to_http_dispatch --features http` → 3 passed (2026-12-03) — a
+discovered manifest driven through plan, pinned bus and generation to a real
+TCP response, plus two fail-closed bypass cases. Existing KF20/KF21/KF22/KF23
+CI workflows are source-verified, not GitHub-executed. Six KF02 warnings and 181
+KF01 governance warnings remain.
 
 **Release decision:** do not merge to production or claim RF08–RF18 complete on this evidence. RF15 is a security blocker; RF12–RF14 and RF16–RF17 still lack executable end-to-end proof. The next required environment is a canonical Git checkout with pinned Rust 1.92.0, PostgreSQL 16, MySQL 8.0 and the native TPM/HPKE test dependencies used by the existing CI workflows.

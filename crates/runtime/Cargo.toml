@@ -33,6 +33,17 @@ axum = { workspace = true, optional = true }
 [dev-dependencies]
 application = { workspace = true }
 reqwest = { workspace = true }
+# RF11 item 6: the discovered-manifest -> plan -> bus -> HTTP test lives here
+# because the HTTP stack (axum/reqwest/rustls) is already this crate's own
+# `http` feature. Declaring those edges on `application` instead pulled the
+# whole stack into the workspace check graph and pushed `target/` from 950 MB
+# to 1.18 GB, failing WP-CACHE.
+keel-registry = { workspace = true }
+keel-command = { workspace = true }
+keel-execution = { workspace = true }
+keel-context = { workspace = true }
+keel-foundation = { workspace = true }
+time = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

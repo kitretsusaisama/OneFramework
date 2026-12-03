@@ -1,6 +1,6 @@
 # RF11 — Application Plan to Executable Request Path
 
-**Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; route generation, handler identity binding and end-to-end dispatch tests remain open.
+**Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; the discovered-manifest → HTTP dispatch path is now executed end-to-end (item 6 done). Handler-identity binding, per-route dispatch binding and ingress middleware order remain open.
 
 ## Existing source chain
 
@@ -42,7 +42,43 @@
 3. Refuse plan publication when any route references a missing operation or operation references an unavailable handler. **Partly done** — the service table is closed at `prepare()`; route→operation is proven at graph compile (`GRAPH-ROUTE-OP`), but per-route dispatch binding is not yet asserted. **Open**
 4. Ensure middleware/auth/tenant resolution occurs before handler invocation and route-level capability checks are not bypassed by alternate transports. **Open**
 5. Define error mapping and request/response schema compatibility at the transport boundary. **Open**
-6. Add end-to-end tests that start from a discovered module manifest and exercise HTTP dispatch through the pinned bus and generation. **Open** (unit-level closure tests exist at `framework/keel/src/lib.rs`)
+6. Add end-to-end tests that start from a discovered module manifest and exercise HTTP dispatch through the pinned bus and generation. **Done** — see *Executed 2026-12-03* below.
+
+## Executed 2026-12-03
+
+`cargo test -p runtime --test rf11_manifest_to_http_dispatch --features http` → **3 passed**.
+Every hop is the production hop, with no test-only shortcut except `AllowAll`
+authorization (the engine's `PlanCompiler` always requires an authorization
+port, and authz semantics are RF15's blocker, not this row's):
+
+- `a_discovered_manifest_serves_http_through_the_pinned_bus` — writes a real
+  `modules/things/module.toml`, runs `discover_manifests` → `PlatformGraph::compile`
+  → `ApplicationPlan::from_graph` → `CommandBus::from_declared_operations` →
+  `RadixRouter` keyed on `route.qualified` → `ServingPlane` generation 1, then
+  makes a **real TCP `GET`** via `runtime::serving::http::spawn`. Asserts HTTP
+  200, `x-kelson-generation: 1`, and a body naming `things.index` that only the
+  registered handler could produce. It also asserts the route-less declared
+  operation `things.health` is still on the bus, so the check is over the
+  service table, not just the routes.
+- `a_published_route_with_no_handler_cannot_execute` — a route published with a
+  handler id that was never registered fails closed at the serving boundary:
+  **404** with public code `ERR_NOT_FOUND`, no handler runs.
+- `an_undeclared_operation_is_refused_by_the_bus` — `things.ghost`, dispatched
+  with a genuinely valid signed context, is refused and the error names it; the
+  bus cannot invent a handler for an operation the plan never declared.
+
+The test lives in `crates/runtime` because the HTTP stack (axum/reqwest/rustls)
+is that crate's own `http` feature. Declaring the same edges on
+`crates/application` pulled the whole stack into the workspace check graph and
+pushed `target/` from 950 MB to 1.18 GB, failing WP-CACHE; the gate is back to
+**950.2 MB / 1.00 GB** after the move.
+
+Still **open** for this row: handler identity pinned to module name/version,
+profile, policy revision and generation (item 2); per-route dispatch binding
+asserted for *every* route rather than the one fixture (item 3); and ingress
+middleware/auth/tenant order proven before handler invocation (item 4). The
+three tests above prove the path executes and that two bypasses fail closed —
+they do not prove the acceptance sentence for an arbitrary plan.
 
 ## Acceptance
 
