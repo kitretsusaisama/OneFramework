@@ -392,6 +392,7 @@ fn same_job_identity(expected: &DurableJob, found: &DurableJob) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use adapters::job_intent::job_enqueue_outbox_record;
     use keel_jobs::{build_from_def, InMemoryJobStore, JobDef, JobStoreAdmin};
     use platform_services::events::InMemoryOutboxStore;
     use serde_json::json;

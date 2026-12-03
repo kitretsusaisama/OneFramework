@@ -292,6 +292,20 @@ impl Activator {
             return Err(ActivationError::Uncertain);
         }
         let digest = CandidateDigest::of(candidate);
+        // Staleness must be refused BEFORE any `Prepared` intent. The journal
+        // treats a `Prepared` record for a generation at or below the active one
+        // as corruption, so recording intent for a stale candidate would poison
+        // the log and leave this activator `Uncertain` over a request that
+        // should be a clean refusal. It is still a refusal worth auditing, so
+        // record the `Rejected` evidence (safe with no pending intent).
+        let active = self.cell.pin();
+        if digest.generation <= active.generation {
+            self.reject(&digest)?;
+            return Err(ActivationError::Publish(PublishError::Stale {
+                active: active.generation,
+                desired: digest.generation,
+            }));
+        }
         if candidate.epoch < self.epoch {
             self.reject(&digest)?;
             return Err(ActivationError::Epoch {
@@ -778,9 +792,11 @@ mod tests {
         // converged record makes the state survivable.
         let restarted = boot(&dir, 2, ControlEpoch::FIRST);
         assert_eq!(restarted.state(), RolloutState::Converged);
+        // boot activated, boot converged, prepared, activated, converged: the
+        // restart must add none of these.
         assert_eq!(
             Journal::under(&dir).read().expect("journal").records.len(),
-            4,
+            5,
             "reconciled boot writes nothing new"
         );
 
