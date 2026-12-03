@@ -1,6 +1,6 @@
 # RF11 — Application Plan to Executable Request Path
 
-**Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; the discovered-manifest → HTTP dispatch path is now executed end-to-end (item 6 done). The declared-versus-compiled *execution profile* is now bound at the closure check (item 2, partial); module version, policy revision and generation have no carrier on either the plan or the plan the handler compiles, and remain open. Per-route dispatch binding and ingress middleware order remain open.
+**Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; the discovered-manifest → HTTP dispatch path is now executed end-to-end (item 6 done); every route is now bound to exactly one service entry with an agreeing profile at plan construction (item 3 done). The declared-versus-compiled *execution profile* is bound at the closure check (item 2, partial); module version, policy revision and generation have no carrier on either the plan or the plan the handler compiles, and remain open. Ingress middleware order remains open (item 4).
 
 ## Existing source chain
 
@@ -39,7 +39,7 @@
 
 1. ~~Move the demo's final-plan/handler closure check into reusable framework composition; use the exact attached `ApplicationPlan.services` table.~~ **Done** — `Keel::prepare()` (above).
 2. Bind handler identity to module name, module version, execution profile, policy revision and generation. **Partly done** — profile is bound (below). Module name is the operation-id prefix, so it cannot drift. Module version, policy revision and generation have no carrier on either side and no `PolicyRevision` type exists; **open** for those three.
-3. Refuse plan publication when any route references a missing operation or operation references an unavailable handler. **Partly done** — the service table is closed at `prepare()`; route→operation is proven at graph compile (`GRAPH-ROUTE-OP`), but per-route dispatch binding is not yet asserted. **Open**
+3. Refuse plan publication when any route references a missing operation or operation references an unavailable handler. **Done** — the service table is closed at `prepare()`; route→operation existence is proven at graph compile (`GRAPH-ROUTE-OP` / `GRAPH-ROUTEFILE-OP`), and `ApplicationPlan::from_graph` now asserts the binding for **every** route: `PLAN-ROUTE-SERVICE` if a route resolves an operation the service table does not carry, and `PLAN-ROUTE-PROFILE` if the route's profile disagrees with the service entry's. Fixing that exposed a real mismatch: `resolve_route_plans` read the profile from the route's *own* module, so a root route-file route (synthetic module, no capabilities) silently got `Command` while the service table held the declaring module's profile; it now resolves through `graph.operations` like the demo already did.
 4. Ensure middleware/auth/tenant resolution occurs before handler invocation and route-level capability checks are not bypassed by alternate transports. **Open**
 5. Define error mapping and request/response schema compatibility at the transport boundary. **Open**
 6. Add end-to-end tests that start from a discovered module manifest and exercise HTTP dispatch through the pinned bus and generation. **Done** — see *Executed 2026-12-03* below.
@@ -85,7 +85,18 @@ is that crate's own `http` feature. Declaring the same edges on
 pushed `target/` from 950 MB to 1.18 GB, failing WP-CACHE; the gate is back to
 **950.2 MB / 1.00 GB** after the move.
 
-Still **open** for this row: the rest of item 2 — module version, policy revision and generation are unbound because no plan or handler carries them; per-route dispatch binding asserted for *every* route rather than the one fixture (item 3); and ingress middleware/auth/tenant order proven before handler invocation (item 4). The execution profile *is* now bound (see *Profile binding*), and the three tests above prove the path executes and that two bypasses fail closed — they do not prove the acceptance sentence for an arbitrary plan.
+Still **open** for this row: the rest of item 2 — module version, policy revision and generation are unbound because no plan or handler carries them; and ingress middleware/auth/tenant order proven before handler invocation (item 4). The execution profile *is* bound (see *Profile binding*), every route's service binding *is* asserted at plan construction (see *Route binding*), and the three tests above prove the path executes and that two bypasses fail closed — they do not prove the acceptance sentence for an arbitrary plan.
+
+## Route binding (RF11 item 3)
+
+`ApplicationPlan::from_graph` now walks every route after the service table is sorted and refuses the plan on two conditions, returning them as `GraphViolation`s alongside the graph's own codes:
+
+- `PLAN-ROUTE-SERVICE` — the route's `qualified` operation has no entry in `services`. Graph compile proves the operation *exists*; this proves the plan's own service table *carries* it, so a plan cannot publish a route that the closure check would never see.
+- `PLAN-ROUTE-PROFILE` — the route's `profile` disagrees with the profile on its service entry. Without this the two tables could describe the same operation under different semantics and nothing would notice.
+
+Fixing the assertion exposed a real pre-existing defect in `resolve_route_plans`: it read the profile from the route's *own* module. A root route-file route lives on a synthetic module with no capabilities that names another module's qualified operation, so it silently received the `Command` fallback while the service table recorded the declaring module's real profile — route and service table could already disagree before the gate existed. It now resolves through `graph.operations` (the owner map `GRAPH-ROUTEFILE-OP` already proves) exactly as `examples/keel-host-demo/src/graph_routes.rs` did locally; the `Command` fallback remains only for an unresolvable route that no current gate can produce.
+
+Both tables are unchanged in shape, so the canonical plan hash does not move. Two tests pin it: `route_file_route_binds_the_declaring_modules_profile` (fixture `READ`/`alpha.list`/synthetic `routes_web` — `Command` was the old fallback, so reverting the fix fails rather than passes) and the existing golden-snapshot hash test. Executed: `cargo test -p keel-registry --lib` → 131 passed; the reverted-fix negative proof failed with `left: Command, right: Read`; `cargo test -p runtime --test rf11_manifest_to_http_dispatch --features http` → 3 passed.
 
 ## Acceptance
 

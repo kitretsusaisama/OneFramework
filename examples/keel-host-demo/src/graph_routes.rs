@@ -2753,12 +2753,9 @@ mod tests {
             registry_key_for(&OperationId::from_static("appointments.book")),
             "module.appointments"
         );
-        // A dotless operation maps to a key no provider registers — the
-        // gate treats it as untracked and dispatch proceeds.
-        assert_eq!(
-            registry_key_for(&OperationId::from_static("solo")),
-            "module.solo"
-        );
+        // A dotless id cannot reach this helper: `OperationId::parse` refuses
+        // it, so the old "dispatch proceeds untracked" leg tested a state the
+        // type system no longer permits.
     }
 
     #[test]

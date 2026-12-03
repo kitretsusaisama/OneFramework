@@ -114,9 +114,29 @@ pub fn resolve_route_plans(
             } else {
                 format!("{}.{}", m.name(), r.operation)
             };
+            // The route's profile must be the one the *declaring* module
+            // registered, not the one this module happens to carry. A root
+            // route-file route lives on a synthetic module with no
+            // capabilities and names another module's qualified operation, so
+            // looking only at `m.capabilities` would silently pin it to
+            // `Command` while the service table records the real profile.
+            // `graph.operations` is that owner map (GRAPH-ROUTEFILE-OP proved
+            // the entry exists); fall back to `Command` only if a future gate
+            // ever lets an unresolvable route through.
             let profile = m
                 .capabilities
                 .get(&r.operation)
+                .or_else(|| {
+                    graph
+                        .operations
+                        .get(&qualified)
+                        .and_then(|owner| graph.modules.iter().find(|mm| mm.name() == owner))
+                        .and_then(|owner| {
+                            owner
+                                .capabilities
+                                .get(qualified.strip_prefix(&format!("{}.", owner.name()))?)
+                        })
+                })
                 .map(|c| c.profile)
                 .unwrap_or(ExecutionProfileKind::Command);
             let validation: Vec<ValidationSpec> = m

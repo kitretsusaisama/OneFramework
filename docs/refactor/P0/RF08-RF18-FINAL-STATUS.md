@@ -10,7 +10,7 @@
 | RF08 | Package/dependency/reverse-consumer evidence generator; target override and workspace alias resolution; metadata false-positive tests; refreshed JSON/CSV inventory | `PASS_STATIC` / governance open | 79 owner assignments and 79 canonicality approvals; source-derived consumer graph reviewed by maintainers |
 | RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct; state wire format pinned and monotonic-not-persistable proved | `PARTIAL` | Versioned lifecycle mapping, deadline property tests and approved semantic owner |
 | RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring; refused-bind teardown and external-stop drain executed against a real listener | `TESTS_GREEN` | Optional-provider semantics, concurrency and graceful-drain qualification; Ctrl+C and post-bind server-error lanes unexecuted |
-| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication; declared-vs-compiled execution profile bound at the closure check; discovered-manifest → plan → bus → real HTTP dispatch proved end-to-end | `PARTIAL` | Module version / policy revision / generation identity binding (no carrier on either shape, no `PolicyRevision` type), per-route binding for every route, ingress middleware order |
+| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication; declared-vs-compiled execution profile bound at the closure check; every route bound to one service entry with an agreeing profile at plan construction (fixing a real route-file profile drift); discovered-manifest → plan → bus → real HTTP dispatch proved end-to-end | `PARTIAL` | Module version / policy revision / generation identity binding (no carrier on either shape, no `PolicyRevision` type), ingress middleware order |
 | RF12 | Existing generation pinning and serving handler-table integrity reviewed | `OPEN` | Signed executable artifact manifest and verified handler-byte binding to generation identity |
 | RF13 | Control/serving authority split and existing bridge mapped | `OPEN` | Durable multi-store reconciliation, fencing proof, restart/crash injection and multi-host race tests |
 | RF14 | Outbox/inbox, adapter scopes, SQL structures and migration inventory reviewed | `OPEN` | Atomic domain+outbox and inbox transactions, least-privilege tenant tests, PG16/MySQL8 live conformance |
@@ -54,8 +54,11 @@ port. Ctrl+C itself and a post-bind server error remain unexecuted; both drive
 the same shutdown/teardown code the executed lanes cover. The
 RF11 facade closure is likewise green on its unit tests, its declared-vs-compiled
 execution profile is now bound (2026-12-04: `cargo test -p keel-command --lib`
-→ 11 passed, `cargo test -p keel --lib` → 11 passed), and its real HTTP
-dispatch path is now executed: `cargo test -p runtime --test
+→ 11 passed, `cargo test -p keel --lib` → 11 passed), its plan construction now
+binds every route to one service entry with an agreeing profile
+(2026-12-04: `cargo test -p keel-registry --lib` → 131 passed, including a
+fix-reverted negative proof that fails with `left: Command, right: Read`), and
+its real HTTP dispatch path is now executed: `cargo test -p runtime --test
 rf11_manifest_to_http_dispatch --features http` → 3 passed (2026-12-03) — a
 discovered manifest driven through plan, pinned bus and generation to a real
 TCP response, plus two fail-closed bypass cases. Existing KF20/KF21/KF22/KF23

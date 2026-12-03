@@ -16,6 +16,7 @@
 //! requires the exact canonical field set, which also catches unknown nested
 //! route fields.
 
+use std::collections::BTreeMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
@@ -159,6 +160,40 @@ impl ApplicationPlan {
             (a.qualified.as_str(), a.module.as_str())
                 .cmp(&(b.qualified.as_str(), b.module.as_str()))
         });
+
+        // RF11 item 3: every route binds to exactly one service entry, and the
+        // two agree on the profile. Route→operation existence is already proven
+        // by GRAPH-ROUTE-OP / GRAPH-ROUTEFILE-OP at compile, so this is the
+        // binding check those gates cannot make: a route resolving an operation
+        // that the service table does not carry, and a route whose declared
+        // profile disagrees with the operation's service entry.
+        let by_operation: BTreeMap<&str, &PlanService> = services
+            .iter()
+            .map(|service| (service.qualified.as_str(), service))
+            .collect();
+        let mut violations = Vec::new();
+        for route in &routes {
+            match by_operation.get(route.qualified.as_str()) {
+                None => violations.push(GraphViolation {
+                    code: "PLAN-ROUTE-SERVICE".into(),
+                    message: format!(
+                        "route {} {} resolves {}, which the service table does not carry",
+                        route.method, route.path, route.qualified
+                    ),
+                }),
+                Some(service) if service.profile != route.profile => violations.push(GraphViolation {
+                    code: "PLAN-ROUTE-PROFILE".into(),
+                    message: format!(
+                        "route {} {} binds {} with route profile {:?} but the service table declares {:?}",
+                        route.method, route.path, route.qualified, route.profile, service.profile
+                    ),
+                }),
+                Some(_) => {}
+            }
+        }
+        if !violations.is_empty() {
+            return Err(violations);
+        }
 
         Ok(Self {
             schema: APPLICATION_PLAN_SCHEMA.to_string(),
@@ -317,6 +352,63 @@ operation = "index"
         ])
         .expect("graph compiles");
         ApplicationPlan::from_graph(&graph, &MiddlewareCatalog::builtin()).expect("plan builds")
+    }
+
+    /// RF11 item 3: a root route-file route lives on a synthetic module with
+    /// no capabilities and names another module's qualified operation. The
+    /// resolved route must carry the *declaring* module's profile — `READ`
+    /// here, deliberately not the `Command` fallback — and the service table
+    /// must agree, so the two halves cannot drift apart silently.
+    #[test]
+    fn route_file_route_binds_the_declaring_modules_profile() {
+        let owner = ModuleManifest::from_toml(
+            r#"
+[module]
+name = "alpha"
+version = "0.1.0"
+api = 1
+
+[capabilities]
+list = { profile = "READ" }
+"#,
+        )
+        .expect("owner manifest parses");
+        let file = crate::RouteFileManifest::from_toml(
+            r#"
+[[route]]
+method = "GET"
+path = "/web/things"
+operation = "alpha.list"
+"#,
+            "routes/web.toml",
+            Some("web"),
+        )
+        .expect("route file parses");
+        let graph = PlatformGraph::compile(vec![owner, file.into_module("routes_web")])
+            .expect("graph compiles");
+
+        let plans =
+            resolve_route_plans(&graph, &MiddlewareCatalog::builtin()).expect("plans resolve");
+        let route = plans
+            .iter()
+            .find(|p| p.qualified == "alpha.list")
+            .expect("the route-file route resolves to the owner's operation");
+        assert_eq!(
+            route.profile,
+            ExecutionProfileKind::Read,
+            "the route carries the declaring module's profile, not the synthetic module's"
+        );
+
+        // The plan's own binding pass must accept it, which only holds when
+        // both tables resolved the same profile.
+        let plan = ApplicationPlan::from_graph(&graph, &MiddlewareCatalog::builtin())
+            .expect("route and service tables agree");
+        let service = plan
+            .services
+            .iter()
+            .find(|s| s.qualified == "alpha.list")
+            .expect("the operation is in the service table");
+        assert_eq!(service.profile, route.profile);
     }
 
     #[test]
