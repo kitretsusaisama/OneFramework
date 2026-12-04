@@ -123,6 +123,19 @@ fn attest(root: &Path, entry: &mut WasmModuleEntry, signing: &SigningKey, capabi
     entry.attestation = Some(format!("plugins/{}/{PACKAGE_ATTESTATION_FILE}", entry.name));
 }
 
+/// The trust root, with `revoked` appended to `[policy].revoked_keys`.
+fn write_trust_root_revoking(root: &Path, signing: &SigningKey) {
+    std::fs::create_dir_all(root.join("trust")).expect("create trust directory");
+    std::fs::write(
+        root.join(keel_integrity::signature::TRUST_ROOT_FILE),
+        format!(
+            "[[key]]\nid = \"{TEST_KEY_ID}\"\npublic_key = \"{}\"\n\n[policy]\nrevoked_keys = [\"{TEST_KEY_ID}\"]\n",
+            signing.public_key_hex()
+        ),
+    )
+    .expect("write trust root");
+}
+
 // ------------------------------------------------------------- dispatch
 
 /// `MemoryUnit` is private to the engine, so a handler dispatched outside it
@@ -449,6 +462,230 @@ async fn a_signed_module_installs_into_a_running_host_and_activates_only_after_r
         "a request that arrived before the cutover completes on generation 1"
     );
     assert_eq!(plane.prune_drained(), 1, "the drained bundle is freed");
+
+    server.abort();
+    let _ = server.await;
+    std::fs::remove_dir_all(&root).ok();
+}
+
+// -------------------------------------------------------------- RF16-002
+
+fn get(path: &str) -> ServingRequest {
+    ServingRequest {
+        method: "GET".into(),
+        path: path.into(),
+        params: Default::default(),
+        query: Default::default(),
+        body: serde_json::Value::Null,
+        principal: None,
+        accepts_html: false,
+    }
+}
+
+/// RF16-002: revoke an installed module while a request is still inside it.
+///
+/// The control plane's revocation sequence is the admission gate: block
+/// admission, publish a generation that no longer routes the revoked module,
+/// reopen admission. The claims this pins:
+///
+///   * while admission is blocked no new request pins anything;
+///   * after the publish, no new request pins the revoked generation — the
+///     revoked route is gone from the router, not merely deprioritised;
+///   * a request that was already inside the revoked module keeps its lease,
+///     still runs the revoked guest, and completes on its own generation;
+///   * the revoked bundle is freed only after that last lease drains.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn revoking_an_installed_module_fences_new_admission_and_drains_old_leases() {
+    let root = fresh_root("revoke");
+    let signing = SigningKey::from_seed(&[9u8; 32]).expect("fixture signing key");
+    write_trust_root(&root, &signing);
+
+    let mut entry = stage_echo(&root);
+    attest(&root, &mut entry, &signing, &["echo"]);
+    PackageIndex {
+        package: Vec::new(),
+        wasm: vec![entry.clone()],
+    }
+    .save(&root)
+    .expect("index writes");
+    let index = PackageIndex::load(&root).expect("index reloads");
+
+    // Installed and serving before revocation, exactly as RF16-001 leaves it.
+    let sidecar = index.wasm_manifest(&root, &entry).expect("attested");
+    let binary = PackageIndex::resolve_path(&root, &entry.path).expect("contained path");
+    let bytes = std::fs::read(&binary).expect("read artifact");
+    let host = WasmHost::new().expect("wasm host");
+    let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("artifact compiles"));
+    let handlers = keel_framework::keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers");
+    let echo = Arc::clone(&handlers[0]);
+
+    let mut router = RadixRouter::new();
+    router.try_insert("GET", "/api/work", "api.work").expect("work route");
+    router
+        .try_insert("POST", "/api/echo", "echo.echo")
+        .expect("module route");
+
+    let plane = Arc::new(ServingPlane::new(
+        Generation::new(1, "rf16-revoke-armed").with_behaviour(ResolvedBehaviour::new(router)),
+    ));
+    plane.register(
+        "api.work",
+        |_req: ServingRequest, lease: Arc<_>, _ctx: Arc<_>| -> ServingFuture {
+            Box::pin(async move {
+                Ok(ServingResponse::json(serde_json::json!({
+                    "served": "api.work",
+                    "generation": lease.sequence(),
+                })))
+            })
+        },
+    );
+
+    // The module handler parks *inside the guest path* until released, so the
+    // lease under test is a lease on the revoked module, not on a stand-in.
+    let entered = Arc::new(Notify::new());
+    let gate = Arc::new(Notify::new());
+    {
+        let entered = Arc::clone(&entered);
+        let gate = Arc::clone(&gate);
+        let echo = Arc::clone(&echo);
+        plane.register(
+            "echo.echo",
+            move |req: ServingRequest, _lease: Arc<_>, _ctx: Arc<_>| -> ServingFuture {
+                let entered = Arc::clone(&entered);
+                let gate = Arc::clone(&gate);
+                let echo = Arc::clone(&echo);
+                Box::pin(async move {
+                    entered.notify_one();
+                    gate.notified().await;
+                    let mut unit = CapturingUnit::default();
+                    let value = echo.handle(module_context(), req.body, &mut unit).await?;
+                    Ok(ServingResponse::json(value))
+                })
+            },
+        );
+    }
+    plugin.commit().expect("installed module is ready");
+
+    // The control plane takes publication and admission authority; a claim is
+    // not readiness, so admission stays blocked until it is acknowledged.
+    let controller = plane
+        .claim_activation_authority()
+        .expect("control plane claims activation authority");
+    controller.set_admission_blocked(false);
+
+    let (addr, server) = spawn(
+        Arc::clone(&plane),
+        Arc::new(Anonymous),
+        "127.0.0.1:0".parse().unwrap(),
+    )
+    .await
+    .expect("host listener binds");
+    let before = wait_until_serving(addr).await;
+    assert!(before.contains("\"generation\":1"), "{before}");
+
+    // A request enters the module and pins generation 1.
+    let in_flight_plane = Arc::clone(&plane);
+    let in_flight = tokio::spawn(async move {
+        in_flight_plane
+            .handle(ServingRequest {
+                method: "POST".into(),
+                path: "/api/echo".into(),
+                params: Default::default(),
+                query: Default::default(),
+                body: serde_json::json!({"hello": "revoked"}),
+                principal: None,
+                accepts_html: false,
+            })
+            .await
+    });
+    entered.notified().await;
+    assert_eq!(plane.registry().in_flight(), 1);
+
+    // ---- revocation: fence admission, publish without the module --------
+    controller.set_admission_blocked(true);
+    let fenced = plane
+        .handle(get("/api/work"))
+        .await
+        .expect_err("a blocked plane admits nothing");
+    assert!(
+        fenced.to_string().contains("ERR_SERVING_ADMISSION_BLOCKED"),
+        "admission is fenced, not degraded: {fenced}"
+    );
+
+    let mut revoked_router = RadixRouter::new();
+    revoked_router
+        .try_insert("GET", "/api/work", "api.work")
+        .expect("work route");
+    let work: keel_framework::runtime::serving::ServingHandler = Arc::new(
+        |_req: ServingRequest, lease: Arc<_>, _ctx: Arc<_>| -> ServingFuture {
+            Box::pin(async move {
+                Ok(ServingResponse::json(serde_json::json!({
+                    "served": "api.work",
+                    "generation": lease.sequence(),
+                })))
+            })
+        },
+    );
+    controller
+        .publish_with_handlers(
+            Generation::new(2, "rf16-echo-revoked")
+                .with_behaviour(ResolvedBehaviour::new(revoked_router)),
+            HashMap::from([("api.work".to_string(), work)]),
+        )
+        .expect("the revoked generation publishes");
+
+    assert_eq!(plane.registry().current_sequence(), 2);
+    assert_eq!(plane.registry().draining(), vec![1]);
+    controller.set_admission_blocked(false);
+
+    // ---- no new request pins the revoked generation ---------------------
+    let fresh = plane.handle(get("/api/work")).await.expect("generation 2 serves");
+    assert_eq!(fresh.generation, 2);
+    let revoked = plane
+        .handle(get("/api/echo"))
+        .await
+        .expect_err("the revoked route is not routable");
+    assert_eq!(
+        revoked.category,
+        keel_framework::keel_foundation::ErrorCategory::NotFound,
+        "{revoked}"
+    );
+
+    // The revocation did not strand the request that was already inside the
+    // module: its generation's bundle is still there while the lease is live.
+    assert_eq!(
+        plane.prune_drained(),
+        0,
+        "the revoked bundle outlives its generation while a lease is live"
+    );
+
+    // ---- the old lease drains on its own generation ---------------------
+    gate.notify_one();
+    let done = in_flight
+        .await
+        .expect("in-flight join")
+        .expect("the revoked module finished the request it had already accepted");
+    assert_eq!(done.generation, 1);
+    let body = match &done.body {
+        keel_framework::runtime::serving::ResponseBody::Json(value) => value.to_string(),
+        other => panic!("expected a json body from the guest, got {other:?}"),
+    };
+    assert!(body.contains("revoked"), "the revoked guest answered: {body}");
+
+    assert_eq!(plane.prune_drained(), 1, "the drained revoked bundle is freed");
+
+    // ---- the publisher key itself is revoked ---------------------------
+    // Fencing the plane is one half; the artifact must also be refused at the
+    // gate the next time anyone tries to install it, or revocation only lasts
+    // as long as the current process.
+    write_trust_root_revoking(&root, &signing);
+    let refused = index
+        .wasm_manifest(&root, &entry)
+        .expect_err("an artifact signed by a revoked key is refused");
+    assert!(
+        refused.contains(keel_integrity::signature::REVOKED_KEY),
+        "refused at the key, not somewhere later: {refused}"
+    );
 
     server.abort();
     let _ = server.await;
