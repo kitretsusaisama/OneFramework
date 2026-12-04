@@ -1,14 +1,37 @@
 # RF15 — Identity, Tenant and Policy Enforcement
 
-**Status:** security path mapped; a serving trust-construction gap remains.
+**Status:** the serving trust-construction gap is closed for its named criterion
+(RF15-001); binding the fuller claim set, verifier-instance admission and the
+live RLS lanes remain open.
 
 ## Existing security chain
 
 The documented path is verified principal/context → tenant and membership validation → scope → ownership → capability policy → operation engine → adapter-level tenant controls. `crates/runtime/src/serving/mod.rs` accepts a `VerifiedPrincipal` and derives tenant/principal/capabilities for `ServingContext`; route-level capability checks happen before handler invocation. `platform/keel-context/src/attestation.rs` has `VerifiedExecutionContext`, an opaque wrapper created by `ContextVerifier`, with verifier-instance binding and an expiring verified-host origin. PostgreSQL RLS and explicit adapter tenant filters provide storage-side checks.
 
-## Critical gap
+## Closed 2026-12-04 — opaque verified principal (RF15-001)
 
-`crates/runtime::serving::VerifiedPrincipal` is publicly constructible: it is a public struct with public fields and public `new`/`with_capability` constructors. It is therefore an asserted trust projection, not proof that the identity, membership or capability claims passed `ContextVerifier` or another authentication authority. The serving source comments assign verification to the resolver, but the type itself cannot enforce that obligation. A caller with access to the API can construct tenant and capability claims directly.
+`crates/runtime::serving::VerifiedPrincipal` is no longer publicly constructible.
+It has **private fields**, no `pub` constructor and no `From` impl; the only way
+to hold one is to receive it from a `PrincipalIssuer`, whose seal (`Arc<()>`,
+private) is created only inside `ServingPlane` and handed to the
+`PrincipalResolver` at ingress. A caller with the API can therefore no longer
+assemble tenant or capability claims. Commit `c0f29d6` ("feat(RF15): make the
+verified principal unforgeable").
+
+The named security test now exists: two doctests on `VerifiedPrincipal`
+(`serving/mod.rs`) — a positive control that compiles against the real type and
+its accessors, and a `compile_fail` twin that tries to build the struct from its
+parts. Non-vacuity was verified mechanically (strip the marker → hard-fails with
+`E0451: fields … are private` while the control still compiles), so the guard
+fails only for the intended reason.
+
+Residual, not closed: `ServingPlane::principal_issuer()` is still `pub`, and
+`PrincipalIssuer::issue` is `pub` — so any caller that already has a `&ServingPlane`
+can still mint a principal, bypassing credential verification. The accepted
+follow-up is to demote `principal_issuer()` to `pub(crate)` (the HTTP bridge
+already holds `&ServingPlane`) and route the four direct-mint integration tests
+through a resolver. That is a visibility change with external test-crate
+fallout, tracked separately from RF15-001.
 
 ## Required integration
 

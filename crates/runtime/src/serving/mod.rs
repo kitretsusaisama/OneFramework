@@ -43,6 +43,27 @@ use std::time::{Duration, Instant, SystemTime};
 /// [`PrincipalResolver`](crate::serving::http::PrincipalResolver) at ingress.
 /// A caller with access to the API therefore cannot assert a tenant or grant
 /// itself a capability (RF15).
+///
+/// The two doctests below pin that (RF15-001). The positive control proves the
+/// type and its accessors resolve, so the `compile_fail` twin — which tries to
+/// assemble one from its parts — can only be failing because the fields are
+/// private, never because a path or method is wrong.
+///
+/// ```
+/// // Positive control: the type is reachable and its accessors exist.
+/// fn _tenant_of(p: &runtime::serving::VerifiedPrincipal) -> kernel::identity::TenantId {
+///     p.tenant_id()
+/// }
+/// ```
+///
+/// ```compile_fail
+/// let _forged = runtime::serving::VerifiedPrincipal {
+///     tenant_id: kernel::identity::TenantId::new(),
+///     principal_id: kernel::identity::PrincipalId::new(),
+///     capabilities: std::collections::BTreeSet::new(),
+///     _issuer: unimplemented!(),
+/// };
+/// ```
 #[derive(Debug, Clone)]
 pub struct VerifiedPrincipal {
     tenant_id: TenantId,
