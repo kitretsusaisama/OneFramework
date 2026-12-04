@@ -32,11 +32,7 @@ use std::time::Duration;
 struct TokenResolver;
 
 impl PrincipalResolver for TokenResolver {
-    fn resolve(
-        &self,
-        issuer: &PrincipalIssuer,
-        headers: &HeaderMap,
-    ) -> Option<VerifiedPrincipal> {
+    fn resolve(&self, issuer: &PrincipalIssuer, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
         let token = headers
             .get("authorization")?
             .to_str()
@@ -255,9 +251,11 @@ async fn execution_context_enforces_capability_and_tenant_at_the_operation_bound
     );
 
     // Authenticated but lacking the capability -> authorization.
-    let user = plane
-        .principal_issuer()
-        .issue(TenantId::new(), PrincipalId::new(), std::iter::empty::<String>());
+    let user = plane.principal_issuer().issue(
+        TenantId::new(),
+        PrincipalId::new(),
+        std::iter::empty::<String>(),
+    );
     let denied = plane
         .handle(request("/api/secure", Some(user)))
         .await
@@ -268,11 +266,10 @@ async fn execution_context_enforces_capability_and_tenant_at_the_operation_bound
     );
 
     // Held capability + verified tenant -> served on the pinned generation.
-    let admin = plane.principal_issuer().issue(
-        TenantId::new(),
-        PrincipalId::new(),
-        ["admin".to_string()],
-    );
+    let admin =
+        plane
+            .principal_issuer()
+            .issue(TenantId::new(), PrincipalId::new(), ["admin".to_string()]);
     let ok = plane
         .handle(request("/api/secure", Some(admin)))
         .await

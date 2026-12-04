@@ -654,12 +654,11 @@ mod tests {
         std::fs::write(dir.join(format!("{base}.down.sql")), down).unwrap();
         std::fs::write(dir.join(format!("{base}.mysql.up.sql")), up).unwrap();
         std::fs::write(dir.join(format!("{base}.mysql.down.sql")), down).unwrap();
-        let mut manifest = std::fs::read_to_string(dir.join("manifest.toml")).unwrap_or_else(
-            |_| {
+        let mut manifest =
+            std::fs::read_to_string(dir.join("manifest.toml")).unwrap_or_else(|_| {
                 "schema_version = 1\n[allowlist_irreversible]\nowner = \"tests\"\nmigrations = []\n"
                     .to_string()
-            },
-        );
+            });
         manifest.push_str(&format!(
             "\n[[migration]]\nname = \"{base}\"\nup = \"{base}.up.sql\"\ndown = \"{base}.down.sql\"\nmysql_up = \"{base}.mysql.up.sql\"\nmysql_down = \"{base}.mysql.down.sql\"\n"
         ));

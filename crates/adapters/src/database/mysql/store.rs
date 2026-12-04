@@ -226,16 +226,17 @@ impl IdempotencyPort for MySqlIdempotency {
                 ));
             }
             let mut conn = match tenant {
-                Some(_) => self
-                    .tenant_pools
-                    .as_ref()
-                    .ok_or_else(|| {
-                        AppError::denied(
+                Some(_) => {
+                    self.tenant_pools
+                        .as_ref()
+                        .ok_or_else(|| {
+                            AppError::denied(
                             "tenant idempotency requires the authenticated tenant pool registry",
                         )
-                    })?
-                    .acquire_for_execution(ctx)
-                    .await?,
+                        })?
+                        .acquire_for_execution(ctx)
+                        .await?
+                }
                 None => self.pool.acquire().await.map_err(|error| {
                     AppError::persistence(format!(
                         "MySQL platform idempotency abandon connection: {error}"

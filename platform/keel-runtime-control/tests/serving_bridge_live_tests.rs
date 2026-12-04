@@ -45,11 +45,7 @@ use runtime::serving::{PrincipalIssuer, ServingPlane, ServingRequest, VerifiedPr
 struct TokenResolver;
 
 impl PrincipalResolver for TokenResolver {
-    fn resolve(
-        &self,
-        issuer: &PrincipalIssuer,
-        headers: &HeaderMap,
-    ) -> Option<VerifiedPrincipal> {
+    fn resolve(&self, issuer: &PrincipalIssuer, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
         let value = headers.get("authorization")?.to_str().ok()?;
         let token = value.strip_prefix("Bearer ")?;
         let caps: Vec<String> = if token == "admin-token" {

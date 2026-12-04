@@ -640,9 +640,11 @@ async fn authorization_fails_closed_through_the_bridged_plane() {
         "{anon}"
     );
 
-    let user = plane
-        .principal_issuer()
-        .issue(TenantId::new(), PrincipalId::new(), std::iter::empty::<String>());
+    let user = plane.principal_issuer().issue(
+        TenantId::new(),
+        PrincipalId::new(),
+        std::iter::empty::<String>(),
+    );
     let denied = plane
         .handle(request("/api/admin", Some(user)))
         .await
@@ -652,11 +654,10 @@ async fn authorization_fails_closed_through_the_bridged_plane() {
         "{denied}"
     );
 
-    let admin = plane.principal_issuer().issue(
-        TenantId::new(),
-        PrincipalId::new(),
-        ["admin".to_string()],
-    );
+    let admin =
+        plane
+            .principal_issuer()
+            .issue(TenantId::new(), PrincipalId::new(), ["admin".to_string()]);
     let ok = plane
         .handle(request("/api/admin", Some(admin)))
         .await

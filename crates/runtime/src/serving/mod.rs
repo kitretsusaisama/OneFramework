@@ -327,7 +327,9 @@ impl ServingPlane {
             admission_lease_deadline: Mutex::new(None),
             shutdown: CancellationToken::new(),
             request_timeout: Duration::from_secs(30),
-            principal_issuer: PrincipalIssuer { _seal: Arc::new(()) },
+            principal_issuer: PrincipalIssuer {
+                _seal: Arc::new(()),
+            },
         }
     }
 

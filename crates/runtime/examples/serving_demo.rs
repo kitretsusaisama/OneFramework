@@ -90,11 +90,7 @@ struct DemoDirectory {
 }
 
 impl PrincipalResolver for DemoDirectory {
-    fn resolve(
-        &self,
-        issuer: &PrincipalIssuer,
-        headers: &HeaderMap,
-    ) -> Option<VerifiedPrincipal> {
+    fn resolve(&self, issuer: &PrincipalIssuer, headers: &HeaderMap) -> Option<VerifiedPrincipal> {
         let token = headers
             .get("authorization")?
             .to_str()

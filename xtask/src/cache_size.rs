@@ -122,7 +122,12 @@ fn top_children(dir: &Path) -> Vec<(String, u64)> {
     entries
         .flatten()
         .filter(|entry| entry.path().is_dir())
-        .map(|entry| (entry.file_name().to_string_lossy().to_string(), dir_size(&entry.path())))
+        .map(|entry| {
+            (
+                entry.file_name().to_string_lossy().to_string(),
+                dir_size(&entry.path()),
+            )
+        })
         .collect()
 }
 
@@ -192,7 +197,10 @@ mod tests {
 
     #[test]
     fn the_budget_is_inclusive() {
-        assert!(!over_budget(1 << 30, 1 << 30), "exactly 1 GiB is within budget");
+        assert!(
+            !over_budget(1 << 30, 1 << 30),
+            "exactly 1 GiB is within budget"
+        );
         assert!(over_budget((1 << 30) + 1, 1 << 30));
     }
 
