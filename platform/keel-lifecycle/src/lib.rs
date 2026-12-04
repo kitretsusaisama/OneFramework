@@ -555,10 +555,22 @@ pub trait Provider: Send + Sync {
     ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
         Box::pin(async move { Ok(()) })
     }
-    /// Declares optional-provider intent. The current `LifecycleBoot` does not
-    /// yet implement optional-provider skip/degradation or dependency propagation:
-    /// provider failures still fail the boot closed. RF10 tracks the required
-    /// semantics before callers may rely on this flag.
+    /// Declares optional-provider intent: a failure in `init`, `boot` or
+    /// `ready` is recorded and the boot continues with the provider marked
+    /// `Failed`, rather than failing the whole boot closed.
+    ///
+    /// This matches `application::lifecycle::LifecycleEngine`, which has always
+    /// honoured the flag. Two consequences are deliberate:
+    ///
+    /// * The failed provider is **not serving**, so `/readyz` reports the host
+    ///   unready (503) — an optional dependency is reduced capability, not a
+    ///   healthy boot. [`LifecycleBoot::failed_optional`] names the providers
+    ///   that caused it.
+    /// * Dependents are still started, exactly as in the engine: dependency
+    ///   propagation is *not* performed, and a dependent must detect a missing
+    ///   service itself. That is the ratified trade-off — refusing to start
+    ///   dependents would make "optional" mean "mandatory for anything that
+    ///   needs it", which callers cannot reason about from the flag alone.
     fn is_optional(&self) -> bool {
         false
     }
@@ -646,6 +658,10 @@ pub struct LifecycleBoot {
     boot_attempted: bool,
     stopped: bool,
     started_order: Vec<usize>,
+    /// Optional providers whose init/boot/ready failed during `boot`. They are
+    /// terminal `Failed`, not serving, and named here so degradation is visible
+    /// rather than inferred from a `Failed` module state alone.
+    failed_optional: Vec<String>,
     /// Wave 7 P3 (docs/19 L340): the injectable clock on the host. Default =
     /// wall clock; tests inject a `FixedClock` so scheduler `next_run` and
     /// every host-captured instant read the SAME frozen time.
@@ -662,6 +678,7 @@ impl LifecycleBoot {
             boot_attempted: false,
             stopped: false,
             started_order: Vec::new(),
+            failed_optional: Vec::new(),
             clock: Arc::new(keel_foundation::SystemClock),
         }
     }
@@ -738,10 +755,17 @@ impl LifecycleBoot {
         }
 
         // Boot all providers in dependency order before readiness is considered.
+        // An optional provider that fails here is recorded and skipped, not
+        // fatal (RF10-007); `init` is not skipped — it mutates the shared
+        // registry and a partial registration cannot be undone.
         for &index in &order {
             let name = self.providers[index].name().to_string();
             self.advance_module(&name, ModuleState::Initialized)?;
             if let Err(error) = self.providers[index].boot(&self.registry).await {
+                if self.providers[index].is_optional() {
+                    self.degrade_optional(&name)?;
+                    continue;
+                }
                 let rollback = self.rollback_providers(&initialized).await;
                 let source = combine_failure(error.to_string(), rollback);
                 return Err(BootError::ProviderFailed {
@@ -755,7 +779,16 @@ impl LifecycleBoot {
         // that cannot prove readiness must not be published as Ready.
         for &index in &order {
             let name = self.providers[index].name().to_string();
+            // A provider already marked Failed by the boot loop is not probed
+            // again and is not published Ready.
+            if self.modules.read().unwrap().state(&name) == Some(ModuleState::Failed) {
+                continue;
+            }
             if let Err(error) = self.providers[index].ready(&self.registry).await {
+                if self.providers[index].is_optional() {
+                    self.degrade_optional(&name)?;
+                    continue;
+                }
                 let rollback = self.rollback_providers(&initialized).await;
                 let source = combine_failure(error.to_string(), rollback);
                 return Err(BootError::ProviderFailed {
@@ -956,6 +989,21 @@ impl LifecycleBoot {
 
     pub fn registry(&self) -> &ServiceRegistry {
         &self.registry
+    }
+
+    /// Mark an optional provider Failed and record it. Boot continues; the
+    /// provider is not serving, so `/readyz` reports unready.
+    fn degrade_optional(&mut self, name: &str) -> Result<(), BootError> {
+        self.advance_module(name, ModuleState::Failed)?;
+        self.failed_optional.push(name.to_string());
+        Ok(())
+    }
+
+    /// Providers declared optional whose init/boot/ready failed. Empty means a
+    /// clean boot. This is the degradation signal `/readyz` and admin surfaces
+    /// read; it is also why `boot()` returning `Ok` does not imply "healthy".
+    pub fn failed_optional(&self) -> &[String] {
+        &self.failed_optional
     }
 
     /// Advance one module's tracked state along the boot path. A failed

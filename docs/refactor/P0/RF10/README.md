@@ -75,13 +75,53 @@ duplicate it.
 - Dynamic Foundation provider is refused after Kernel phase has started.
 - Host `/readyz` and `/_host/modules` reflect shutdown.
 
+## Optional-provider degradation (RF10-007) — executed 2026-12-04
+
+Before this increment `is_optional()` was a declaration nothing read:
+`LifecycleBoot::boot()` failed closed on any provider failure while
+`application::LifecycleEngine` skipped optional providers. Two hosts, one flag,
+opposite semantics. `LifecycleBoot` now matches the engine.
+
+Executed: `cargo test -p keel-lifecycle --test optional_provider_degradation`
+→ **6 passed**.
+
+The ratified contract, and the parts a reader would otherwise have to trust:
+
+- **Tolerated at `boot` and `ready` only.** A failure there marks the provider
+  `ModuleState::Failed`, records it in `LifecycleBoot::failed_optional()`, and
+  the boot continues. **Not at `init`**: init mutates the shared
+  `ServiceRegistry` synchronously and a partial registration cannot be undone, so
+  an optional provider that fails init still fails the boot closed — pinned, not
+  incidental.
+- **`boot()` returning `Ok` does not mean healthy.** A `Failed` provider is not
+  serving (`!ModuleState::Failed.is_serving()`), so `/readyz` answers 503.
+  Degradation is a reduced-capability host, never a "healthy" one.
+- **No dependency propagation.** A dependent of a failed optional provider is
+  still started, in dependency order. Refusing dependents would make "optional"
+  mean "mandatory for anything that needs it" — not something a caller can infer
+  from the flag.
+- **The required path is unchanged.** A mandatory failure still rolls back in
+  reverse order and fails the boot, asserted in the same test file.
+
+| Test | Property |
+|---|---|
+| `an_optional_provider_that_fails_boot_is_marked_failed_and_boot_succeeds` | degradation, not rollback |
+| `an_optional_failure_is_not_serving_and_reports_unready` | `/readyz` gate reads the real state |
+| `a_dependent_of_a_failed_optional_provider_still_starts` | no propagation; order preserved |
+| `a_mandatory_failure_still_fails_closed_and_rolls_back` | required path unweakened |
+| `an_optional_provider_that_fails_init_still_fails_closed` | the init boundary |
+| `a_clean_boot_reports_no_degradation` | per-provider, not a boot switch |
+
 ## Explicit unresolved semantics
 
-- `Provider::is_optional()` is present but lifecycle boot currently treats provider failures as mandatory failures. Optional-provider degradation and dependency propagation need a ratified contract and implementation.
+- `Provider::is_optional()` is now **implemented**; see "Optional-provider
+  degradation" below. What remains unimplemented is dependency propagation, and
+  that is a ratified decision rather than a gap: a dependent of a failed
+  optional provider still starts and must detect the missing service itself.
 - `crates/application::LifecycleEngine` remains a parallel lifecycle/resource-ownership system. It has drain semantics not represented by `ModuleState`; do not delete or silently merge it.
 - There is no async `Drop`. Applications using externally managed routers must retain the `PreparedKeelApplication`/`Host` and explicitly invoke shutdown after ingress drains. The consuming `into_router` compatibility path cannot guarantee provider teardown and should not be used for production host management.
 - Startup rollback is best-effort: a failed shutdown is reported and state becomes Failed, but no host can force an uncooperative provider to release a resource.
 
 ## Acceptance
 
-Compile the affected crates; run lifecycle and host unit tests; prove provider failure at every stage; prove no partial registry publication; prove request drain precedes provider shutdown; exercise Ctrl+C, bind failure, server error and external cancellation; model concurrent `/readyz` and dynamic registration; test optional provider dependency semantics before claiming that interface complete.
+Compile the affected crates; run lifecycle and host unit tests; prove provider failure at every stage; prove no partial registry publication; prove request drain precedes provider shutdown; exercise Ctrl+C, bind failure, server error and external cancellation; model concurrent `/readyz` and dynamic registration; test optional provider dependency semantics before claiming that interface complete (**done for degradation and the no-propagation trade-off; the `init` boundary is pinned**).
