@@ -204,6 +204,23 @@ impl ApplicationPlan {
         })
     }
 
+    /// Every service entry paired with the version its own module table
+    /// declares. `PlanService` carries `module` but not the version; the two
+    /// tables are joined here so callers bind one pair instead of re-deriving
+    /// it. `Option` only because a service naming a module the plan does not
+    /// list would be a plan the construction gate already refuses.
+    pub fn services_with_versions(&self) -> Vec<(&PlanService, Option<&str>)> {
+        let versions: BTreeMap<&str, &str> = self
+            .modules
+            .iter()
+            .map(|module| (module.name.as_str(), module.version.as_str()))
+            .collect();
+        self.services
+            .iter()
+            .map(|service| (service, versions.get(service.module.as_str()).copied()))
+            .collect()
+    }
+
     /// Canonical JSON bytes. All fields are owned, simple values and the two
     /// collections were sorted at construction, so no workstation path,
     /// timestamp, secret or unordered map can enter the document.

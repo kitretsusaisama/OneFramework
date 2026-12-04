@@ -1902,6 +1902,14 @@ impl OperationHandler for WasmHandler {
         &self.plan
     }
 
+    /// The sidecar version the guest was loaded at, drift-checked against the
+    /// manifest it embeds by `WasmHost::prepare`. A promoted generation is a
+    /// different artifact, so this is what lets the plan/handler closure
+    /// refuse a handler serving bytes the plan pinned at another version.
+    fn module_version(&self) -> Option<&str> {
+        Some(self.plugin.manifest().module.version.as_str())
+    }
+
     fn handle(
         &self,
         ctx: Arc<ExecutionContext>,

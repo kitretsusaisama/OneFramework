@@ -27,6 +27,19 @@ use keel_context::{ContextVerifier, SignedExecutionContextV2, VerifiedExecutionC
 /// The same handler serves REST, CLI, jobs, webhooks, workflows, AI tools.
 pub trait OperationHandler: Send + Sync {
     fn plan(&self) -> &ExecutionPlan;
+
+    /// The module version this handler was built from, when that artifact is
+    /// built independently of the application plan.
+    ///
+    /// A first-party handler is compiled into the same binary as the plan, so
+    /// the two cannot disagree and there is nothing to declare. A WASM handler
+    /// is a separately-built artifact activated by version, so it can serve
+    /// bytes the plan pinned at another version; it overrides this and the
+    /// closure check refuses the mismatch.
+    fn module_version(&self) -> Option<&str> {
+        None
+    }
+
     fn handle(
         &self,
         ctx: Arc<ExecutionContext>,

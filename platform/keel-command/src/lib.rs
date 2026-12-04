@@ -29,6 +29,11 @@ pub struct DeclaredService {
     pub qualified: String,
     /// Profile the plan declares for this operation.
     pub profile: ExecutionProfileKind,
+    /// Module version the plan pins for this service, when a handler built
+    /// from an independently built artifact can disagree with it. `None` means
+    /// no version is checked, which is the honest state for a first-party
+    /// handler compiled into the same binary as the plan.
+    pub version: Option<String>,
 }
 
 pub struct CommandBus {
@@ -102,7 +107,10 @@ impl CommandBus {
         for service in declared_operations {
             let operation = OperationId::parse(service.qualified.clone())?;
             if expected
-                .insert(operation.clone(), service.profile)
+                .insert(
+                    operation.clone(),
+                    (service.profile, service.version.as_deref()),
+                )
                 .is_some()
             {
                 return Err(AppError::validation(format!(
@@ -137,7 +145,8 @@ impl CommandBus {
         // `Command` semantics for a service the plan declared `READ` would
         // otherwise dispatch under the wrong profile invisibly.
         let mut drifted: Vec<String> = Vec::new();
-        for (operation, declared) in &expected {
+        let mut stale_versions: Vec<String> = Vec::new();
+        for (operation, (declared, declared_version)) in &expected {
             let handler = &self.handlers[operation];
             let compiled = handler.plan().profile.kind;
             if compiled != *declared {
@@ -145,8 +154,26 @@ impl CommandBus {
                     "{operation} (declared {declared:?}, handler compiled {compiled:?})"
                 ));
             }
+            // RF11 item 2: a handler built from an independently built artifact
+            // states the module version it came from. The plan's own module
+            // table pinned a version for that module; serving different bytes
+            // under the same operation id is the drift this row names.
+            if let (Some(pinned), Some(actual)) = (declared_version, handler.module_version()) {
+                if *pinned != actual {
+                    stale_versions.push(format!(
+                        "{operation} (plan pinned {pinned}, handler serves {actual})"
+                    ));
+                }
+            }
         }
         drifted.sort();
+        stale_versions.sort();
+        if !stale_versions.is_empty() {
+            return Err(AppError::validation(format!(
+                "command handler module version differs from ApplicationPlan; drifted=[{}]",
+                stale_versions.join(", ")
+            )));
+        }
         if !drifted.is_empty() {
             return Err(AppError::validation(format!(
                 "command handler profile differs from ApplicationPlan; drifted=[{}]",
@@ -302,10 +329,14 @@ mod tests {
 
     struct H {
         plan: ExecutionPlan,
+        module_version: Option<&'static str>,
     }
     impl OperationHandler for H {
         fn plan(&self) -> &ExecutionPlan {
             &self.plan
+        }
+        fn module_version(&self) -> Option<&str> {
+            self.module_version
         }
         fn handle(
             &self,
@@ -331,6 +362,22 @@ mod tests {
                 OperationId::from_static(operation),
                 keel_foundation::ExecutionProfileKind::Command,
             ),
+            module_version: None,
+        })
+    }
+
+    /// A handler that reports the module version it was built from, standing in
+    /// for a WASM handler whose artifact is built independently of the plan.
+    fn versioned_handler(
+        operation: &'static str,
+        module_version: &'static str,
+    ) -> Arc<dyn OperationHandler> {
+        Arc::new(H {
+            plan: ExecutionPlan::new(
+                OperationId::from_static(operation),
+                keel_foundation::ExecutionProfileKind::Command,
+            ),
+            module_version: Some(module_version),
         })
     }
 
@@ -486,7 +533,59 @@ mod tests {
         DeclaredService {
             qualified: operation.to_string(),
             profile: keel_foundation::ExecutionProfileKind::Command,
+            version: None,
         }
+    }
+
+    /// RF11 item 2: a handler built from an independently built artifact must
+    /// serve the version the plan's module table pinned. Serving other bytes
+    /// under the same operation id is drift.
+    #[test]
+    fn declared_operation_set_rejects_a_handler_serving_another_module_version() {
+        let declared = vec![DeclaredService {
+            qualified: "demo.op".to_string(),
+            profile: keel_foundation::ExecutionProfileKind::Command,
+            version: Some("1.2.0".to_string()),
+        }];
+        let error = CommandBus::from_declared_operations(
+            test_engine(),
+            &declared,
+            vec![versioned_handler("demo.op", "1.3.0")],
+        )
+        .err()
+        .expect("stale module version must fail closed");
+        let message = error.to_string();
+        assert!(message.contains("module version"), "{message}");
+        assert!(
+            message.contains("1.2.0") && message.contains("1.3.0"),
+            "{message}"
+        );
+
+        // The matching version is accepted, so the refusal above is the drift
+        // and not the presence of a version.
+        CommandBus::from_declared_operations(
+            test_engine(),
+            &declared,
+            vec![versioned_handler("demo.op", "1.2.0")],
+        )
+        .expect("a handler serving the pinned version closes");
+    }
+
+    /// A first-party handler compiled into the same binary declares no version
+    /// and is not refused merely because the plan pins one for its module.
+    #[test]
+    fn a_handler_that_declares_no_version_is_not_checked_against_the_pin() {
+        let declared = vec![DeclaredService {
+            qualified: "demo.op".to_string(),
+            profile: keel_foundation::ExecutionProfileKind::Command,
+            version: Some("1.2.0".to_string()),
+        }];
+        CommandBus::from_declared_operations(
+            test_engine(),
+            &declared,
+            vec![handler_for("demo.op")],
+        )
+        .expect("only an artifact-bearing handler can drift");
     }
 
     #[test]
@@ -545,6 +644,7 @@ mod tests {
         let declared = vec![DeclaredService {
             qualified: "demo.read".to_string(),
             profile: keel_foundation::ExecutionProfileKind::Read,
+            version: None,
         }];
         let error = CommandBus::from_declared_operations(
             test_engine(),
@@ -564,7 +664,9 @@ mod tests {
     fn existing_handler_bus_can_be_checked_against_the_final_plan() {
         let mut bus = CommandBus::new(test_engine());
         bus.register(handler_for("demo.op")).unwrap();
-        assert!(bus.validate_declared_operations(&[declared("demo.op")]).is_ok());
+        assert!(bus
+            .validate_declared_operations(&[declared("demo.op")])
+            .is_ok());
         let mismatch = bus
             .validate_declared_operations(&[declared("demo.read")])
             .expect_err("mismatched compiled plan must fail before serving");

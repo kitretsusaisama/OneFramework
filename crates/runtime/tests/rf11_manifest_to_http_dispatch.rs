@@ -180,11 +180,12 @@ async fn compose(root: &Path) -> (Arc<ServingPlane>, Arc<CommandBus>) {
     // 4. exact plan/handler closure — a missing or extra handler, or one that
     //    compiled different semantics than the plan declared, refuses here.
     let declared: Vec<keel_command::DeclaredService> = plan
-        .services
-        .iter()
-        .map(|s| keel_command::DeclaredService {
+        .services_with_versions()
+        .into_iter()
+        .map(|(s, version)| keel_command::DeclaredService {
             qualified: s.qualified.clone(),
             profile: s.profile,
+            version: version.map(str::to_string),
         })
         .collect();
     let (issuer, verifier) = attestor();
