@@ -139,7 +139,10 @@ mod tests {
     #[test]
     fn a_timeout_is_measured_from_the_clock_it_is_given() {
         let now = datetime!(2026-01-02 03:04:05 UTC);
-        assert_eq!(Deadline::from_timeout(now, 30).at, now + time::Duration::seconds(30));
+        assert_eq!(
+            Deadline::from_timeout(now, 30).at,
+            now + time::Duration::seconds(30)
+        );
         assert_eq!(
             Deadline::from_timeout(now, 0).at,
             now,
