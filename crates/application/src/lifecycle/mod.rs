@@ -9,12 +9,14 @@
 pub mod contract;
 pub mod engine;
 pub mod errors;
+pub mod module_state;
 pub mod stage;
 pub mod state_machine;
 
 pub use contract::{BoxFuture, Disposer, LifecyclePolicy};
 pub use engine::{disposer, LifecycleEngine, ResourceDisposer, WorkPermit};
 pub use errors::{DisposeFailure, LifecycleError};
+pub use module_state::{ModuleToKernelError, MAPPING_VERSION};
 pub use stage::{Stage, StageEvent, StageOutcome, StageTrace};
 pub use state_machine::{
     validate_transition, ApplicationLifecycle, ApplicationState, Compensator,

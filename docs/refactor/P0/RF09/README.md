@@ -1,9 +1,10 @@
 # RF09 — Kernel and Foundation Contract Convergence
 
-**Status:** boundary map prepared; no package/type consolidation approved. Three
-of the five "work required" items are now executable and green — the serialized
+**Status:** host adapter mapping ratified and implemented (RF09 item 3); three
+of the five "work required" items are executable and green — the serialized
 state contract, the monotonic-is-not-persistable invariant, and (item 5) the
-persisted-deadline golden wire vector plus the no-laundering compile-time guard.
+persisted-deadline golden wire vector plus the no-laundering compile-time guard,
+now with the `ModuleState`↔`LifecycleState` adapter and its model tests.
 
 ## Executed 2026-12-03
 
@@ -51,10 +52,36 @@ persisted-deadline golden wire vector plus the no-laundering compile-time guard.
   toolchain — a bogus `compile_fail,E9999` still passes — so the positive
   control, not the code annotation, is what carries the proof here.)
 
-Still open: the call-site map, the persisted/wire consumer inventory for
-`AppState`, the ratified host adapter mapping between `ModuleState` and
-`LifecycleState` (12 vs 22 call sites, no adapter exists), and the state-machine
-model tests for item 5 (only the two deadline axes are covered so far).
+## Executed 2026-12-04 — item 3 (the host adapter mapping) and item 5 (state-machine model tests)
+
+- `cargo test -p application --lib lifecycle::module_state` → **8 passed**.
+  `crates/application/src/lifecycle/module_state.rs` is the ratified adapter
+  between `keel_lifecycle::ModuleState` (9 states, the provider/module machine
+  `/readyz` reads) and `kernel::lifecycle::state::LifecycleState` (11 states,
+  the canonical component machine). Both types are foreign to `application`, so
+  the orphan rule forbids `impl From`/`TryFrom`; the adapter is two free
+  functions, `to_kernel` (total) and `to_module` (partial).
+
+  The mapping is versioned (`MAPPING_VERSION`) and **not** transition-preserving.
+  The two asymmetries are encoded, not papered over:
+  - `ModuleState` has **no drain phases**, so `Draining`/`Stopping` have no
+    source and the reverse direction returns `NoModuleState` instead of
+    inventing a serving state for a draining module.
+  - `ModuleState::Failed` **may still transition to `Stopped`** (a failed startup
+    can finish teardown) while `LifecycleState::Failed` is terminal. Both map to
+    the same observed label; the module machine remains the authority for
+    teardown, and the tests pin exactly that.
+
+  The tests assert model properties, not conversions: `Ready→Active` with every
+  other pair the identity, injectivity of the forward table, serving posture
+  preserved (`is_serving()` agrees across the boundary for all 9 states),
+  drain-tail refusal, round-trip for the other 9 kernel states, the Failed
+  terminality flip, and that the mapping wears its version.
+
+Still open: the full call-site map (this adapter makes it possible but does not
+enumerate callers), the persisted/wire consumer inventory for `AppState`, and
+the `ApplicationState`/`AppState` axes — four lifecycle enums exist and RF09
+does not merge them.
 
 ## Actual overlap found
 
