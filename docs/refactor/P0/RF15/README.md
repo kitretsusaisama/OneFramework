@@ -2,7 +2,8 @@
 
 **Status:** the serving trust-construction gap is closed for its named criterion
 (RF15-001); binding the fuller claim set, verifier-instance admission and the
-live RLS lanes remain open.
+live RLS lanes remain open. RF15-003 is analysed below and remains OPEN_SECURITY
+for a concrete, non-test reason.
 
 ## Existing security chain
 
@@ -37,6 +38,31 @@ follow-up is to demote `principal_issuer()` to `pub(crate)` (the HTTP bridge
 already holds `&ServingPlane`) and route the four direct-mint integration tests
 through a resolver. That is a visibility change with external test-crate
 fallout, tracked separately from RF15-001.
+
+## RF15-003 stays OPEN — and why it is not a test away
+
+Row RF15-003 asks that a revoked or expired verified context be rejected at
+ingress *and* execution. The verification half exists and is pinned:
+`keel-context::ContextVerifier::verify_at` refuses expired, revoked,
+wrong-audience, future-dated and oversized claim sets
+(`attestation.rs:547-620`, tests `expired_attestation_is_rejected`,
+`revoked_and_wrong_audience_keys_are_not_accepted`,
+`future_issued_context_is_rejected_beyond_clock_skew`).
+
+The *serving* half has nothing to reject. `ServingPlane::handle`
+(`crates/runtime/src/serving/mod.rs:595-647`) consumes
+`request.principal: Option<VerifiedPrincipal>` and checks only the route
+capability; `VerifiedPrincipal` carries tenant, principal and capability set — no
+expiry, no issuer identity, no revocation handle. So an already-minted principal
+is valid forever, and no test can make the plane reject an expired one because the
+plane never learns that it expired.
+
+Closing this needs a type change, not a matrix flip: carry the verified context's
+expiry (and issuer/nonce, for revocation) into `VerifiedPrincipal`, mint it from
+the verified envelope, and re-check at admission. That is a design decision about
+the serving trust boundary and is deliberately not made here. `crates/runtime`
+already depends on `keel-context`, so the wiring itself is not blocked — the
+carried fields are the open question.
 
 ## Required integration
 

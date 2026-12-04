@@ -27,7 +27,7 @@ RF14-003,RF14,Same idempotency key with different payload,Conflict is refused wi
 RF14-004,RF14,Cross-tenant outbox read/claim,Other tenant rows are never visible or mutable,Restricted-role/RLS and MySQL scope tests,OPEN_DATABASE
 RF15-001,RF15,Caller constructs arbitrary serving principal,No caller can forge trusted identity/capability context,runtime doctests: VerifiedPrincipal compile_fail + positive control (4 doctests passed),PASS
 RF15-002,RF15,Unset or spoofed tenant SQL context,Database operation denies by default,Live PostgreSQL RLS and MySQL adversarial tests,OPEN_DATABASE
-RF15-003,RF15,Revoked/expired verified context,Ingress and execution reject it,Verifier-to-serving integration test,OPEN_SECURITY
+RF15-003,RF15,Revoked/expired verified context,Ingress and execution reject it,"OPEN: verifier rejects (ContextVerifier::verify_at: 547-620); ServingPlane::handle never sees expiry -- VerifiedPrincipal carries none. Needs expiry/identity in the principal, not a test",OPEN_SECURITY
 RF16-001,RF16,Install a signed module while host is running,No host rebuild; new module activates only after verification/readiness,Native/WASM end-to-end installation test,OPEN_IMPLEMENTATION
 RF16-002,RF16,Module revocation while old requests are active,No new requests pin revoked generation; old leases drain safely,Generation/revocation concurrency test,OPEN_IMPLEMENTATION
 RF17-001,RF17,Upgrade previous supported release,Schema/API/ABI compatibility passes under supported skew,Release conformance matrix,OPEN_RELEASE
