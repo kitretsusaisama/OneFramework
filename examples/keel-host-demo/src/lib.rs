@@ -2583,6 +2583,19 @@ fn build_app_state_inner(
     );
     let dev_tenant =
         TenantId::from_uuid(uuid::Uuid::parse_str(host::DEV_TENANT_UUID).expect("static uuid"));
+    // The login path creates the principal before it grants anything; the
+    // harness skipped that half, so every dispatch as the dev principal was
+    // rejected by the live-identity gate for want of a row.
+    principals
+        .create(keel_identity::Principal {
+            id: dev_principal,
+            status: keel_identity::PrincipalStatus::Active,
+            email: None,
+            phone: None,
+            email_verified_at: None,
+            created_at: time::OffsetDateTime::now_utc(),
+        })
+        .expect("harness dev principal seeds");
     memberships
         .grant(keel_identity::Membership {
             id: keel_foundation::MembershipId::new(),

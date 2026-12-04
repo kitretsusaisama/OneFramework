@@ -15,22 +15,22 @@ const GUEST_PACKAGES: &[(&str, &str, &str)] = &[
     ),
     (
         "app-appointments",
-        "kelson_mod_appointments.wasm",
+        "keel_mod_appointments.wasm",
         "examples/app-appointments/artifact/kelson_mod_appointments.wasm",
     ),
     (
         "app-oauth2",
-        "kelson_mod_oauth2.wasm",
+        "keel_mod_oauth2.wasm",
         "examples/app-oauth2/artifact/kelson_mod_oauth2.wasm",
     ),
     (
         "app-echo",
-        "kelson_mod_echo.wasm",
+        "keel_mod_echo.wasm",
         "examples/app-echo/artifact/kelson_mod_echo.wasm",
     ),
     (
         "app-counter",
-        "kelson_mod_counter.wasm",
+        "keel_mod_counter.wasm",
         "examples/app-counter/artifact/kelson_mod_counter.wasm",
     ),
     (
@@ -39,6 +39,45 @@ const GUEST_PACKAGES: &[(&str, &str, &str)] = &[
         "examples/app-orders/artifact/kelson_mod_orders.wasm",
     ),
 ];
+
+/// The guest packages are `[workspace].exclude` members, and `-p` in a single
+/// `cargo build` cannot reach them. Build each with its own manifest instead.
+/// Build one guest. The guests are `[workspace].exclude` members, so `-p` from
+/// the root cannot reach them and `--manifest-path` refuses ("current package
+/// believes it's in a workspace when it's not"): the guest inherits the root
+/// manifest's workspace and then is not a member. `--target-dir` pins the output
+/// to the root `target/` the copy step below reads.
+fn build_guest(root: &Path, pkg: &str) -> Result<(), String> {
+    let manifest = guest_manifest(root, pkg);
+    let status = Command::new("cargo")
+        .current_dir(root)
+        .args([
+            "build",
+            "--release",
+            "--target",
+            "wasm32-wasip1",
+            "--manifest-path",
+        ])
+        .arg(&manifest)
+        .arg("--target-dir")
+        .arg(root.join("target"))
+        .status()
+        .map_err(|e| format!("failed to run cargo for {pkg}: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("cargo build for {pkg} failed with {status}"))
+    }
+}
+
+fn guest_manifest(root: &Path, pkg: &str) -> std::path::PathBuf {
+    let base = if pkg == "keel-module-marker" {
+        root.join("tooling")
+    } else {
+        root.join("examples")
+    };
+    base.join(pkg).join("Cargo.toml")
+}
 
 pub fn run(args: &[String], root: &Path) -> ExitCode {
     if args.iter().any(|a| a == "--check") {
@@ -60,20 +99,9 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
             }
         }
     } else {
-        let mut cmd = Command::new("cargo");
-        cmd.current_dir(root)
-            .args(["build", "--release", "--target", "wasm32-wasip1"]);
         for (pkg, _, _) in GUEST_PACKAGES {
-            cmd.args(["-p", pkg]);
-        }
-        match cmd.status() {
-            Ok(s) if s.success() => {}
-            Ok(s) => {
-                eprintln!("wasm-sync: cargo build failed with {s}");
-                return ExitCode::FAILURE;
-            }
-            Err(e) => {
-                eprintln!("wasm-sync: failed to run cargo: {e}");
+            if let Err(e) = build_guest(root, pkg) {
+                eprintln!("wasm-sync: {e}");
                 return ExitCode::FAILURE;
             }
         }

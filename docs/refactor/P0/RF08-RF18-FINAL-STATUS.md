@@ -10,7 +10,7 @@
 | RF08 | Package/dependency/reverse-consumer evidence generator; target override and workspace alias resolution; metadata false-positive tests; refreshed JSON/CSV inventory | `PASS_STATIC` / governance open | 79 owner assignments and 79 canonicality approvals; source-derived consumer graph reviewed by maintainers |
 | RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct; state wire format pinned and monotonic-not-persistable proved | `PARTIAL` | Versioned lifecycle mapping, deadline property tests and approved semantic owner |
 | RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring; refused-bind teardown and external-stop drain executed against a real listener | `TESTS_GREEN` | Optional-provider semantics, concurrency and graceful-drain qualification; Ctrl+C and post-bind server-error lanes unexecuted |
-| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication; declared-vs-compiled execution profile bound at the closure check; every route bound to one service entry with an agreeing profile at plan construction (fixing a real route-file profile drift); auth, pinned capability and the plan's middleware chain all ordered before handler invocation with the handler table unreachable around them; error/response wire contract and request-side schema validation closed, pinned and fail-closed in the deployed host; discovered-manifest → plan → bus → real HTTP dispatch proved end-to-end | `PARTIAL` | Module version / policy revision / generation identity binding (no carrier on either shape, no `PolicyRevision` type) |
+| RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication; declared-vs-compiled execution profile bound at the closure check; every route bound to one service entry with an agreeing profile at plan construction (fixing a real route-file profile drift); auth, pinned capability and the plan's middleware chain all ordered before handler invocation with the handler table unreachable around them; error/response wire contract and request-side schema validation closed, pinned and fail-closed in the deployed host; discovered-manifest → plan → bus → real HTTP dispatch proved end-to-end; the deployed host's own edge suites executed, exposing and closing a public-route 401 where the shared live-identity gate demanded a stored row for the credential-less anonymous principal | `PARTIAL` | Module version / policy revision / generation identity binding (no carrier on either shape, no `PolicyRevision` type) |
 | RF12 | Existing generation pinning and serving handler-table integrity reviewed | `OPEN` | Signed executable artifact manifest and verified handler-byte binding to generation identity |
 | RF13 | Control/serving authority split and existing bridge mapped | `OPEN` | Durable multi-store reconciliation, fencing proof, restart/crash injection and multi-host race tests |
 | RF14 | Outbox/inbox, adapter scopes, SQL structures and migration inventory reviewed | `OPEN` | Atomic domain+outbox and inbox transactions, least-privilege tenant tests, PG16/MySQL8 live conformance |
@@ -35,6 +35,8 @@
 | KF00 | PASS; 79 workspace members / 100 parsed manifests / 0 blockers / 3 warnings |
 | KF01 | REVIEW_REQUIRED; 721 edges / 0 dependency blockers / 181 governance warnings |
 | KF02 | REVIEW_REQUIRED; 43/49 / 0 blockers / 6 warnings |
+| RF11 demo-host edge (2026-12-04) | `routing_edge_integration` 8/8; `hot_reload` 8/8; `validation_edge_integration` 6/6; `http_integration` 86/104 (18 pre-existing, unrelated) |
+| RF11 live-identity gate self-check | `routes::session_authority_tests::anonymous_clears_the_gate_but_a_stranger_does_not` 1/1; `keel-host-demo --lib` 146 passed / 18 pre-existing failed |
 
 The authoritative current source fingerprint is recorded in the bundled KF00 JSON evidence report.
 
@@ -65,7 +67,16 @@ including a fail-closed handler status whose reverted fix fails with
 its real HTTP dispatch path is now executed: `cargo test -p runtime --test
 rf11_manifest_to_http_dispatch --features http` → 3 passed (2026-12-03) — a
 discovered manifest driven through plan, pinned bus and generation to a real
-TCP response, plus two fail-closed bypass cases. Existing KF20/KF21/KF22/KF23
+TCP response, plus two fail-closed bypass cases. Its deployed demo-host path is
+now executed too (2026-12-04): `routing_edge_integration` → 8 passed,
+`hot_reload` → 8 passed, `validation_edge_integration` → 6 passed,
+`http_integration` → 86 passed / 18 failed with every failure an unrelated
+pre-existing class. Executing them exposed and closed a real defect: every
+`public = true` route answered 401, because the shared live-identity gate
+demanded a stored principal row for the reserved anonymous id that nothing ever
+seeds. The gate now exempts only that id's stored-identity arms (plane
+invariants still enforced) and the demo harness seeds its dev principal row;
+before the fix those suites were 0/8, 7/1 and 76/28 respectively. Existing KF20/KF21/KF22/KF23
 CI workflows are source-verified, not GitHub-executed. Six KF02 warnings and 181
 KF01 governance warnings remain.
 

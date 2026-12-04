@@ -499,9 +499,15 @@ fn validate_live_execution_identity(
     principal_id: keel_foundation::PrincipalId,
     tenant_id: Option<keel_foundation::TenantId>,
 ) -> Result<(), AppError> {
-    if !principals
-        .by_id(principal_id)?
-        .is_some_and(|principal| principal.is_valid())
+    // The reserved anonymous principal is not a stored identity: it is what a
+    // caller without a credential executes as on a `public = true` route. It has
+    // no row to go stale and no membership to revoke, so skip the two
+    // stored-identity arms. The plane-consistency checks below still apply.
+    let anonymous = principal_id == crate::host::anonymous_principal();
+    if !anonymous
+        && !principals
+            .by_id(principal_id)?
+            .is_some_and(|principal| principal.is_valid())
     {
         return Err(AppError::unauthenticated());
     }
@@ -518,7 +524,7 @@ fn validate_live_execution_identity(
         }
         _ => {}
     }
-    if let Some(tenant_id) = tenant_id {
+    if let (false, Some(tenant_id)) = (anonymous, tenant_id) {
         if memberships.active_for(principal_id, tenant_id)?.is_none() {
             return Err(AppError::denied(
                 "principal has no active membership in the resolved tenant",
@@ -1344,5 +1350,48 @@ mod session_authority_tests {
             !session_authority_is_live(&principals, &memberships, PrincipalId::new(), None,)
                 .unwrap()
         );
+    }
+
+    /// The anonymous principal exists only for `public = true` routes, so it
+    /// must clear the live-identity gate without a stored row. Any other
+    /// credential-less id must still be rejected, and the plane invariants
+    /// must survive the exemption.
+    #[test]
+    fn anonymous_clears_the_gate_but_a_stranger_does_not() {
+        let principals = InMemoryPrincipalStore::new();
+        let memberships = InMemoryMembershipStore::new();
+        let tenant = TenantId::new();
+
+        validate_live_execution_identity(
+            &principals,
+            &memberships,
+            keel_foundation::SecurityPlane::Tenant,
+            crate::host::anonymous_principal(),
+            Some(tenant),
+        )
+        .expect("the anonymous principal needs no stored row or membership");
+
+        assert_eq!(
+            validate_live_execution_identity(
+                &principals,
+                &memberships,
+                keel_foundation::SecurityPlane::Tenant,
+                PrincipalId::new(),
+                Some(tenant),
+            )
+            .unwrap_err()
+            .to_string(),
+            "[AUTH_UNAUTHENTICATED] authentication required",
+        );
+
+        // The exemption does not waive the plane invariants.
+        validate_live_execution_identity(
+            &principals,
+            &memberships,
+            keel_foundation::SecurityPlane::Tenant,
+            crate::host::anonymous_principal(),
+            None,
+        )
+        .expect_err("tenant-plane execution still demands a resolved tenant");
     }
 }
