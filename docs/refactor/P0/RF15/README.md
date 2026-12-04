@@ -25,6 +25,11 @@ parts. Non-vacuity was verified mechanically (strip the marker → hard-fails wi
 `E0451: fields … are private` while the control still compiles), so the guard
 fails only for the intended reason.
 
+Executed 2026-12-04 in this worktree:
+`cargo test -p runtime --doc` → **4 passed; 0 failed**
+(`serving::VerifiedPrincipal` positive control + `compile_fail` twin, and the
+`ServingContext` pair). Matrix row RF15-001 is marked PASS against this run.
+
 Residual, not closed: `ServingPlane::principal_issuer()` is still `pub`, and
 `PrincipalIssuer::issue` is `pub` — so any caller that already has a `&ServingPlane`
 can still mint a principal, bypassing credential verification. The accepted

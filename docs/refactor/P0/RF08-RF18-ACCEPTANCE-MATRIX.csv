@@ -12,10 +12,10 @@ RF10-004,RF10,Dynamic provider phase regression,Earlier phase cannot be register
 RF10-005,RF10,Dynamic registration boot/readiness failure,No partial service registry is published,keel-lifecycle failed_dynamic_registration_does_not_publish_partial_services,PASS
 RF10-006,RF10,Host shutdown after ingress graceful drain,Readiness becomes false and providers stop in reverse dependency order,Keel serve_shutdown_acceptance + host readiness_and_module_endpoint_reflect_host_shutdown,PASS
 RF10-007,RF10,Optional provider failure,Explicit degraded state and dependent-provider behavior,keel-lifecycle optional_provider_degradation: 6 passed (init boundary pinned; no propagation by design),PASS
-RF11-001,RF11,Plan operations are available to providers before init,Provider can read the exact immutable ApplicationPlan during initialization,Rust host/lifecycle regression tests authored,AUTHORED_NOT_RUN
-RF11-002,RF11,Plan references missing or extra handler,Command bus rejects any mismatch between declared operations and executable handler set,Rust command-bus tests authored,AUTHORED_NOT_RUN
-RF11-003,RF11,Duplicate handler registration attempt,Existing handler remains installed after duplicate registration is refused,Rust command-bus regression test authored,AUTHORED_NOT_RUN
-RF11-004,RF11,Post-provider graph plan versus live command bus,Missing or undeclared operation handler refuses host plan publication before ingress,Demo boot integration source plus Rust tests authored,AUTHORED_NOT_RUN
+RF11-001,RF11,Plan operations are available to providers before init,Provider can read the exact immutable ApplicationPlan during initialization,keel-application-host lib: attached_application_plan_is_available_during_provider_initialization (10 passed),PASS
+RF11-002,RF11,Plan references missing or extra handler,Command bus rejects any mismatch between declared operations and executable handler set,keel-command declared_operation_set_{missing,undeclared,duplicate,other-semantics,module-version} + exact-closure + existing-bus (13 passed),PASS
+RF11-003,RF11,Duplicate handler registration attempt,Existing handler remains installed after duplicate registration is refused,keel-command duplicate_registration_rejected_without_replacing_original_handler (13 passed),PASS
+RF11-004,RF11,Post-provider graph plan versus live command bus,Missing or undeclared operation handler refuses host plan publication before ingress,keel-host-demo plan_equivalence: the_booted_runtime_answers_to_the_application_plan (1 passed) + command-bus closure at boot (lib.rs:964-980),PASS
 RF12-001,RF12,Executable handler bytes altered after signing,Artifact verification refuses publication,executable_manifest: altered_handler_bytes_are_refused_before_publication + 6 more passed,PASS
 RF12-002,RF12,Request crosses generation cutover,Request retains one generation and handler table,Serving concurrency tests,EXISTING_SOURCE_UNQUALIFIED
 RF12-003,RF12,Old generation lease drains,Handler bundle is pruned only after final lease release,Serving lifecycle integration test,EXISTING_SOURCE_UNQUALIFIED
@@ -25,7 +25,7 @@ RF14-001,RF14,Domain mutation and outbox append failure,Neither domain row nor o
 RF14-002,RF14,Outbox dispatch crashes after external delivery,Redelivery is safe through idempotent receiver contract,Crash/replay integration test,OPEN_DATABASE
 RF14-003,RF14,Same idempotency key with different payload,Conflict is refused without overwriting stored event,PostgreSQL/MySQL race test,OPEN_DATABASE
 RF14-004,RF14,Cross-tenant outbox read/claim,Other tenant rows are never visible or mutable,Restricted-role/RLS and MySQL scope tests,OPEN_DATABASE
-RF15-001,RF15,Caller constructs arbitrary serving principal,No caller can forge trusted identity/capability context,Opaque type and compile-fail security test,OPEN_SECURITY
+RF15-001,RF15,Caller constructs arbitrary serving principal,No caller can forge trusted identity/capability context,runtime doctests: VerifiedPrincipal compile_fail + positive control (4 doctests passed),PASS
 RF15-002,RF15,Unset or spoofed tenant SQL context,Database operation denies by default,Live PostgreSQL RLS and MySQL adversarial tests,OPEN_DATABASE
 RF15-003,RF15,Revoked/expired verified context,Ingress and execution reject it,Verifier-to-serving integration test,OPEN_SECURITY
 RF16-001,RF16,Install a signed module while host is running,No host rebuild; new module activates only after verification/readiness,Native/WASM end-to-end installation test,OPEN_IMPLEMENTATION

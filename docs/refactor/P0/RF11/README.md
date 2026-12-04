@@ -86,6 +86,17 @@ pushed `target/` from 950 MB to 1.18 GB, failing WP-CACHE; the gate is back to
 
 Still **open** for this row: the acceptance sentence is proved for the shapes above, not for an arbitrary plan; a facade-only application has no ingress to exercise. Ingress ordering (item 4) and the wire contract's request and response sides (item 5) are closed in the deployed demo host; see those sections.
 
+Matrix rows RF11-001..004 executed 2026-12-04 in this worktree:
+`cargo test -p keel-application-host --lib` → **10 passed**
+(`attached_application_plan_is_available_during_provider_initialization`);
+`cargo test -p keel-command --lib` → **13 passed** (the five
+`declared_operation_set_*` refusals, `duplicate_registration_rejected_without_replacing_original_handler`,
+`existing_handler_bus_can_be_checked_against_the_final_plan`);
+`cargo test -p keel-host-demo --test plan_equivalence` → **1 passed**, which
+boots the real demo graph, derives the plan from it, and proves every planned
+route answers on the live router and every planned service resolves to a live
+handler (with a deliberate unplanned-path control).
+
 ## Route binding (RF11 item 3)
 
 `ApplicationPlan::from_graph` now walks every route after the service table is sorted and refuses the plan on two conditions, returning them as `GraphViolation`s alongside the graph's own codes:
