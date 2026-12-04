@@ -22,6 +22,16 @@ Every regression test listed below was confirmed present and passing by name
 Executed 2026-12-04 (`KELSON_TEST_TARGET=~/.cache/kelson/test`):
 `cargo test -p keel --test serve_shutdown_acceptance` → **2 passed**.
 
+RF10-002 (shutdown hook failure) is now pinned by
+`keel-lifecycle::tests::a_failing_shutdown_hook_does_not_abort_the_remaining_teardown`
+— three providers `a`,`b`,`c` where `c` (torn down first) refuses. Asserts
+`BootError::ShutdownFailures` naming only `c`, that `b` and `a` still ran
+(`shutdown:c, shutdown:b, shutdown:a`), that `c` ends `Failed` while `b`/`a` end
+`Stopped`, and that the host is no longer booted. The negative proof was run:
+adding a `return failures` on the error arm makes the test fail with
+`left: ["shutdown:c"]`, so it bites. Executed: `cargo test -p keel-lifecycle --lib`
+→ **31 passed** (was 30; +1).
+
 - `a_refused_bind_still_tears_down_providers` — an unparsable listen address and
   an address no local interface owns (TEST-NET-1, RFC 5737) both refuse serving
   naming the real cause (`invalid listen address` / `failed to bind TCP

@@ -1576,6 +1576,8 @@ mod tests {
         name: &'static str,
         events: Arc<Mutex<Vec<String>>>,
         fail_ready: bool,
+        /// RF10-002: a teardown hook that refuses must not abort the others.
+        fail_shutdown: bool,
     }
 
     impl Provider for LifecycleProbe {
@@ -1632,7 +1634,14 @@ mod tests {
                     .lock()
                     .unwrap()
                     .push(format!("shutdown:{}", self.name));
-                Ok(())
+                if self.fail_shutdown {
+                    Err(BootError::ProviderFailed {
+                        provider: self.name.to_string(),
+                        source: "teardown refused".into(),
+                    })
+                } else {
+                    Ok(())
+                }
             })
         }
     }
@@ -1645,6 +1654,7 @@ mod tests {
             name: "unready",
             events: Arc::clone(&events),
             fail_ready: true,
+            fail_shutdown: false,
         }));
 
         let error = host
@@ -1674,11 +1684,13 @@ mod tests {
             name: "b",
             events: Arc::clone(&events),
             fail_ready: false,
+            fail_shutdown: false,
         }));
         host.add_provider(Box::new(LifecycleProbe {
             name: "a",
             events: Arc::clone(&events),
             fail_ready: false,
+            fail_shutdown: false,
         }));
 
         host.boot().await.expect("all providers become ready");
@@ -1696,6 +1708,64 @@ mod tests {
             .map(String::as_str)
             .collect();
         assert_eq!(shutdowns, vec!["shutdown:b", "shutdown:a"]);
+    }
+
+    #[tokio::test]
+    async fn a_failing_shutdown_hook_does_not_abort_the_remaining_teardown() {
+        // RF10-002: one provider's teardown refusal must not strand the
+        // providers behind it — the one failing is the *first* torn down, so a
+        // fail-fast implementation would skip "b" and "a" entirely.
+        let events = Arc::new(Mutex::new(Vec::new()));
+        let mut host = LifecycleBoot::new();
+        host.add_provider(Box::new(LifecycleProbe {
+            name: "a",
+            events: Arc::clone(&events),
+            fail_ready: false,
+            fail_shutdown: false,
+        }));
+        host.add_provider(Box::new(LifecycleProbe {
+            name: "b",
+            events: Arc::clone(&events),
+            fail_ready: false,
+            fail_shutdown: false,
+        }));
+        host.add_provider(Box::new(LifecycleProbe {
+            name: "c",
+            events: Arc::clone(&events),
+            fail_ready: false,
+            fail_shutdown: true,
+        }));
+
+        host.boot().await.expect("all providers become ready");
+
+        let error = host
+            .shutdown()
+            .await
+            .expect_err("a torn-down provider refusal must surface");
+        let BootError::ShutdownFailures(failures) = error else {
+            panic!("expected ShutdownFailures, got {error:?}");
+        };
+        assert_eq!(failures.len(), 1, "{failures:?}");
+        assert!(failures[0].starts_with("c: "), "{failures:?}");
+
+        // Every hook still ran, in reverse order, despite c's refusal.
+        let events = events.lock().unwrap();
+        let shutdowns: Vec<&str> = events
+            .iter()
+            .filter(|event| event.starts_with("shutdown:"))
+            .map(String::as_str)
+            .collect();
+        assert_eq!(
+            shutdowns,
+            vec!["shutdown:c", "shutdown:b", "shutdown:a"],
+            "a failed hook must not abort the remaining teardown"
+        );
+
+        // The failing provider is Failed and the ones behind it are Stopped.
+        assert_eq!(host.modules().state("c"), Some(ModuleState::Failed));
+        assert_eq!(host.modules().state("b"), Some(ModuleState::Stopped));
+        assert_eq!(host.modules().state("a"), Some(ModuleState::Stopped));
+        assert!(!host.is_booted());
     }
 
     #[test]

@@ -6,7 +6,7 @@ RF09-001,RF09,Monotonic deadline used in request execution,Wall-clock changes do
 RF09-002,RF09,Wall-clock expiry persisted in database,UTC instant remains comparable across hosts,DB adapter integration tests,OPEN_DATABASE
 RF09-003,RF09,Lifecycle enum serialization migration,Old state values round-trip and new values are versioned,Golden vectors plus compatibility tests (keel-lifecycle module_state_wire_contract: 3 passed),PASS
 RF10-001,RF10,Provider ready hook fails,Host boot fails and started providers roll back in reverse order,keel-lifecycle provider_readiness_is_required_and_failed_boot_rolls_back,PASS
-RF10-002,RF10,Provider shutdown hook fails,All remaining shutdown hooks are attempted and error is surfaced,Rust lifecycle fault-injection test,OPEN_RUST
+RF10-002,RF10,Provider shutdown hook fails,All remaining shutdown hooks are attempted and error is surfaced,keel-lifecycle a_failing_shutdown_hook_does_not_abort_the_remaining_teardown (31 passed; negative proof fails with left:[shutdown:c]),PASS
 RF10-003,RF10,Duplicate service type registration,Original service remains unchanged after duplicate refusal,keel-lifecycle duplicate_service_registration_does_not_replace_the_original_value,PASS
 RF10-004,RF10,Dynamic provider phase regression,Earlier phase cannot be registered after later phase has started,keel-lifecycle dynamic_registration_cannot_regress_behind_started_phases,PASS
 RF10-005,RF10,Dynamic registration boot/readiness failure,No partial service registry is published,keel-lifecycle failed_dynamic_registration_does_not_publish_partial_services,PASS
