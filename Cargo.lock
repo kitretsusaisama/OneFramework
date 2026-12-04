@@ -1503,6 +1503,7 @@ dependencies = [
  "keel-http",
  "keel-http-client",
  "keel-identity",
+ "keel-integrity",
  "keel-jobs",
  "keel-lifecycle",
  "keel-mcp",

@@ -94,3 +94,10 @@ tower = { workspace = true }
 
 [lints]
 workspace = true
+
+# RF16-001: the signed-module installation proof signs a real artifact and
+# drives it through the real attestation gate. `keel-integrity` is an operator
+# internal, so it is a test-only dependency: dev-dependencies are invisible to
+# the D-62 external budget, the E5 shipped-closure gate and `xtask surface`.
+[dev-dependencies]
+keel-integrity = { workspace = true }
