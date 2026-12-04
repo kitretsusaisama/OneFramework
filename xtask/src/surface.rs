@@ -251,7 +251,7 @@ fn reviewed_lists(root: &Path) -> Result<(BTreeSet<String>, BTreeSet<String>), S
 /// must stand in bijection with the `surface = "facade"` entries of
 /// `platform/keel-contracts/api-registry.toml`.
 pub mod registry {
-    use super::{read_toml, FACADE_MEMBER};
+    use super::{read_toml, Workspace, FACADE_MEMBER, FACADE_PACKAGE};
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
 
@@ -272,13 +272,29 @@ pub mod registry {
         adaptations: usize,
     }
 
-    /// The module re-exports the facade documents: `pub use keel_x;` lines
-    /// with neither `as` (an alias) nor `::` (a named type), not preceded by
+    /// The module re-exports the facade documents: `pub use x;` lines with
+    /// neither `as` (an alias) nor `::` (a named type), not preceded by
     /// `#[doc(hidden)]`, sorted.
+    ///
+    /// A re-export documents a module if it is a `keel_` crate (the naming
+    /// convention the whole surface follows) or names one of the facade's
+    /// direct **workspace** dependencies (compared by crate lib name, so
+    /// `keel-registry` is `keel_registry`). The second arm exists because the
+    /// first silently excluded a non-prefixed member such as `runtime`; the
+    /// manifest is now the authority for those. Third-party re-exports
+    /// (`axum`, `serde`, ...) are direct deps but not workspace members, so
+    /// they stay outside the published-surface contract.
     pub fn documented_facade(root: &Path) -> Result<Vec<String>, String> {
         let path = root.join(FACADE_MEMBER).join("src/lib.rs");
         let raw = std::fs::read_to_string(&path)
             .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+        let ws = Workspace::load(root)?;
+        let members: BTreeSet<String> = ws
+            .shipped_keys(root, FACADE_PACKAGE)?
+            .into_iter()
+            .filter(|key| ws.resolve(key).is_some())
+            .map(|key| key.replace('-', "_"))
+            .collect();
         let mut hidden = false;
         let mut modules = Vec::new();
         for line in raw.lines() {
@@ -292,10 +308,12 @@ pub mod registry {
             }
             if let Some(rest) = trimmed.strip_prefix("pub use ") {
                 let rest = rest.trim_end_matches(';').trim();
-                if !hidden && !rest.contains(" as ") && !rest.contains("::") {
-                    if rest.starts_with("keel_") {
-                        modules.push(rest.to_string());
-                    }
+                if !hidden
+                    && !rest.contains(" as ")
+                    && !rest.contains("::")
+                    && (rest.starts_with("keel_") || members.contains(rest))
+                {
+                    modules.push(rest.to_string());
                 }
             }
             if trimmed.starts_with("pub ") || trimmed.starts_with("#[") {

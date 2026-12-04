@@ -1523,6 +1523,7 @@ dependencies = [
  "keel-views",
  "keel-wasm",
  "kernel",
+ "runtime",
  "serde",
  "serde_json",
  "time",

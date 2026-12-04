@@ -49,6 +49,7 @@ pub use keel_ownership;
 pub use keel_policy;
 pub use keel_realtime;
 pub use keel_registry;
+pub use runtime;
 pub use keel_scheduling;
 pub use keel_scope;
 pub use keel_search;

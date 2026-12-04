@@ -47,6 +47,11 @@ keel-execution = { workspace = true }
 # touched.
 keel-command = { workspace = true }
 keel-registry = { workspace = true }
+# RF11: the canonical serving plane is the framework's own ingress engine, so a
+# facade-only application can mount `runtime::serving::http::into_router` through
+# `with_router` without taking a second dependency. Only `runtime`'s `http`
+# feature is enabled (axum, already a facade dep); no new external crate.
+runtime = { workspace = true, features = ["http"] }
 keel-http = { workspace = true }
 keel-http-client = { workspace = true }
 keel-jobs = { workspace = true }
