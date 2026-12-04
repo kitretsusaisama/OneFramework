@@ -24,6 +24,9 @@ use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::serving::{AdmissionLeaseDeadline, ServingActivation, ServingHandler};
 use uuid::Uuid;
 
+#[cfg(feature = "fleet-trust-enforcement")]
+use crate::executable_manifest::VerifiedExecutableManifest;
+
 /// Result of fetching and verifying an immutable KF17 generation artifact.
 /// `artifact_handle` is an opaque local staging token owned by the port
 /// implementation. It must not be a URL or caller-controlled path.
@@ -37,6 +40,12 @@ pub struct VerifiedRuntimeArtifact {
     pub canonical_verification_report: Vec<u8>,
     /// Opaque staging token owned by the trusted verifier/materializer.
     pub artifact_handle: String,
+    /// RF12: the verified signed executable manifest. When present, its digest is
+    /// folded into the generation identity and its handler digests gate every
+    /// published handler. `None` is the pre-RF12 path and is only admissible when
+    /// the caller has not enabled `fleet-trust-enforcement`.
+    #[cfg(feature = "fleet-trust-enforcement")]
+    pub verified_manifest: Option<VerifiedExecutableManifest>,
 }
 
 impl VerifiedRuntimeArtifact {
@@ -87,6 +96,11 @@ pub struct MaterializedRuntimeGeneration {
     /// derived from `snapshot` and the verified executable bundle.
     pub behaviour: ResolvedBehaviour,
     pub handlers: HashMap<String, ServingHandler>,
+    /// RF12: SHA-256 of each handler's actual executable bytes, computed by the
+    /// materializer. This is what the signed manifest is checked against — the
+    /// handler table plus its digests are the materializer's claim about code.
+    #[cfg(feature = "fleet-trust-enforcement")]
+    pub handler_digests: HashMap<String, String>,
 }
 
 /// Host-provided artifact boundary. A production implementation must use the
@@ -763,14 +777,68 @@ impl DistributedServingReconciler {
                 "KF18 artifact identity changed across retries for the same committed generation",
             ));
         }
-        let binding = format!(
-            "kelson-serving-materialization/v1\0{}\0{}\0{}",
-            identity.generation.sha256, runtime_snapshot_sha256, verified.executable_bundle_sha256,
-        );
+        // RF12: the manifest's handler digests gate the actual handler table. This
+        // runs before the generation is built, so a handler whose bytes differ
+        // from the signed claim is refused while admission is still closed; it
+        // never reaches `publish_with_handlers`.
+        #[cfg(feature = "fleet-trust-enforcement")]
+        if let Some(manifest) = verified.verified_manifest.as_ref() {
+            let produced: Vec<(&str, &str)> = materialized
+                .handlers
+                .keys()
+                .map(|id| {
+                    (
+                        id.as_str(),
+                        materialized
+                            .handler_digests
+                            .get(id)
+                            .map(String::as_str)
+                            .unwrap_or(""),
+                    )
+                })
+                .collect();
+            if let Err(error) = manifest.admit_handlers(produced) {
+                let _ = self
+                    .transition(
+                        identity.clone(),
+                        Some(&record),
+                        RuntimeServingNodeStatus::Failed,
+                        None,
+                        None,
+                        None,
+                        None,
+                        Some("executable_manifest_handler_mismatch".into()),
+                    )
+                    .await;
+                self.serving.set_admission_blocked(true);
+                return Err(error);
+            }
+        }
+
+        // RF12: when a signed executable manifest was verified, its digest joins
+        // the binding, so a generation ID can only be produced for bytes that
+        // matched a signed claim. Without a manifest the preimage is byte-identical
+        // to the pre-RF12 form, so existing activation records stay reproducible.
+        #[cfg(feature = "fleet-trust-enforcement")]
+        let manifest_digest = verified
+            .verified_manifest
+            .as_ref()
+            .map(VerifiedExecutableManifest::digest);
+        #[cfg(not(feature = "fleet-trust-enforcement"))]
+        let manifest_digest: Option<&str> = None;
+
         let generation = Generation::from_content_digest(
             identity.generation.generation,
             format!("KF18 activation {}", identity.activation_id),
-            ContentDigest::of_bytes(binding.as_bytes()),
+            ContentDigest::of_bytes(
+                materialization_binding(
+                    &identity.generation.sha256,
+                    &runtime_snapshot_sha256,
+                    &verified.executable_bundle_sha256,
+                    manifest_digest,
+                )
+                .as_bytes(),
+            ),
         )
         .with_behaviour(materialized.behaviour);
 
@@ -1205,6 +1273,28 @@ fn admission_lease_id(identity: &RuntimeServingNodeIdentity) -> Uuid {
     Uuid::new_v5(&Uuid::NAMESPACE_OID, &name)
 }
 
+/// RF12: the exact preimage a serving generation ID is derived from.
+///
+/// The manifest digest is optional only so the pre-RF12 activation records remain
+/// reproducible; when a signed manifest was verified it **must** be here, or the
+/// generation would be identical for different signed code. A test pins both
+/// forms and that the digest actually changes the result.
+fn materialization_binding(
+    generation_sha256: &str,
+    runtime_snapshot_sha256: &str,
+    executable_bundle_sha256: &str,
+    manifest_digest: Option<&str>,
+) -> String {
+    match manifest_digest {
+        Some(digest) => format!(
+            "kelson-serving-materialization/v1\0{generation_sha256}\0{runtime_snapshot_sha256}\0{executable_bundle_sha256}\0{digest}"
+        ),
+        None => format!(
+            "kelson-serving-materialization/v1\0{generation_sha256}\0{runtime_snapshot_sha256}\0{executable_bundle_sha256}"
+        ),
+    }
+}
+
 fn validate_sha256(name: &str, value: &str) -> Result<(), AppError> {
     if value.len() != 64
         || !value
@@ -1274,6 +1364,8 @@ mod tests {
             executable_bundle_sha256: "b".repeat(64),
             canonical_verification_report: b"signature_valid=true; signer=release-root-1".to_vec(),
             artifact_handle: "stage-1".into(),
+            #[cfg(feature = "fleet-trust-enforcement")]
+            verified_manifest: None,
         };
         let report_digest = exact
             .validate_for(&expected)
@@ -1288,5 +1380,28 @@ mod tests {
         oversized.canonical_verification_report =
             vec![b'x'; VerifiedRuntimeArtifact::MAX_REPORT_BYTES + 1];
         assert!(oversized.validate_for(&expected).is_err());
+    }
+
+    #[test]
+    fn the_signed_manifest_digest_changes_the_generation_binding() {
+        let generation = "a".repeat(64);
+        let snapshot = "b".repeat(64);
+        let bundle = "c".repeat(64);
+        let manifest = "d".repeat(64);
+
+        let without = materialization_binding(&generation, &snapshot, &bundle, None);
+        // Byte-identical to the pre-RF12 preimage: old activation records replay.
+        assert_eq!(
+            without,
+            format!("kelson-serving-materialization/v1\0{generation}\0{snapshot}\0{bundle}")
+        );
+
+        let with = materialization_binding(&generation, &snapshot, &bundle, Some(&manifest));
+        // Two different signed manifests over the same bytes must not share a
+        // generation identity.
+        let other = materialization_binding(&generation, &snapshot, &bundle, Some(&"e".repeat(64)));
+        assert_ne!(with, other);
+        assert_ne!(with, without);
+        assert!(with.ends_with(&manifest));
     }
 }

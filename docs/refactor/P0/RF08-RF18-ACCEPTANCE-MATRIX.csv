@@ -16,7 +16,7 @@ RF11-001,RF11,Plan operations are available to providers before init,Provider ca
 RF11-002,RF11,Plan references missing or extra handler,Command bus rejects any mismatch between declared operations and executable handler set,Rust command-bus tests authored,AUTHORED_NOT_RUN
 RF11-003,RF11,Duplicate handler registration attempt,Existing handler remains installed after duplicate registration is refused,Rust command-bus regression test authored,AUTHORED_NOT_RUN
 RF11-004,RF11,Post-provider graph plan versus live command bus,Missing or undeclared operation handler refuses host plan publication before ingress,Demo boot integration source plus Rust tests authored,AUTHORED_NOT_RUN
-RF12-001,RF12,Executable handler bytes altered after signing,Artifact verification refuses publication,Crypto/artifact integration test,OPEN_IMPLEMENTATION
+RF12-001,RF12,Executable handler bytes altered after signing,Artifact verification refuses publication,executable_manifest: altered_handler_bytes_are_refused_before_publication + 6 more passed,PASS
 RF12-002,RF12,Request crosses generation cutover,Request retains one generation and handler table,Serving concurrency tests,EXISTING_SOURCE_UNQUALIFIED
 RF12-003,RF12,Old generation lease drains,Handler bundle is pruned only after final lease release,Serving lifecycle integration test,EXISTING_SOURCE_UNQUALIFIED
 RF13-001,RF13,Crash after control commit before serving publication,Restart reconstructs exact candidate or keeps ingress blocked,Multi-process crash injection against DB,OPEN_IMPLEMENTATION

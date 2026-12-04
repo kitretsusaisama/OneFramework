@@ -50,6 +50,10 @@ pub mod serving_bridge;
 #[cfg(feature = "serving-bridge")]
 pub mod distributed_serving;
 
+/// RF12: the signed executable-artifact manifest and handler-byte binding.
+#[cfg(all(feature = "fleet-trust-enforcement", feature = "serving-bridge"))]
+pub mod executable_manifest;
+
 pub use activation::{ActivationError, Activator};
 pub use candidate::{
     Candidate, CandidateError, CheckKind, ControlEpoch, RiskLevel, ValidationCheck,
