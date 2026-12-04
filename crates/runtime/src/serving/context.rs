@@ -22,6 +22,41 @@ use std::sync::Arc;
 use std::time::Duration;
 
 /// Immutable execution context for one in-flight request.
+///
+/// The deadline here is `kernel::Deadline` — **monotonic**, deliberately not
+/// `serde::Serialize`. A monotonic tick has no epoch another host can decode, so
+/// it must never be laundered into the persisted, absolute
+/// `keel_foundation::Deadline` (`keel_core::locale::Deadline`). The two doctests
+/// below pin that trajectory (RF09 item 5). They must be read together:
+///
+/// 1. The positive control *runs* — it builds both types through their real
+///    constructors, so it proves `kernel` and `keel_foundation` resolve here and
+///    neither constructor was mistyped.
+/// 2. The `compile_fail` twin is byte-for-byte identical except it adds
+///    `.into()`. Since everything else in the block is already known to compile,
+///    the only cause left for it to fail is the absent `From<kernel::Deadline>`.
+///
+/// That positive control is what makes the `compile_fail` non-vacuous on this
+/// toolchain (a bare `compile_fail` also "passes" for an unresolved path or a
+/// typo). They live on a lib item because rustdoc only collects doctests from
+/// the crate's own targets, never from integration-test files.
+///
+/// ```
+/// let monotonic = kernel::Deadline::from_timeout(
+///     kernel::MonotonicInstant::now(),
+///     std::time::Duration::from_secs(1),
+/// );
+/// let _: kernel::Deadline = monotonic; // stays monotonic
+/// let _persisted = keel_foundation::Deadline::from_timeout(time::OffsetDateTime::now_utc(), 1);
+/// ```
+///
+/// ```compile_fail
+/// let monotonic = kernel::Deadline::from_timeout(
+///     kernel::MonotonicInstant::now(),
+///     std::time::Duration::from_secs(1),
+/// );
+/// let _: keel_foundation::Deadline = monotonic.into();
+/// ```
 #[derive(Debug, Clone)]
 pub struct ServingContext {
     pub execution_id: ExecutionId,

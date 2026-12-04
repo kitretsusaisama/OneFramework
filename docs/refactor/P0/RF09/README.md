@@ -1,8 +1,9 @@
 # RF09 — Kernel and Foundation Contract Convergence
 
-**Status:** boundary map prepared; no package/type consolidation approved. Two
+**Status:** boundary map prepared; no package/type consolidation approved. Three
 of the five "work required" items are now executable and green — the serialized
-state contract and the monotonic-is-not-persistable invariant.
+state contract, the monotonic-is-not-persistable invariant, and (item 5) the
+persisted-deadline golden wire vector plus the no-laundering compile-time guard.
 
 ## Executed 2026-12-03
 
@@ -20,10 +21,40 @@ state contract and the monotonic-is-not-persistable invariant.
   (the pre-existing machine model tests: forward path, terminal reachability,
   cancellation-before-readiness).
 
+## Executed 2026-12-04 — item 5 (partial: the two deadline axes)
+
+- `cargo test -p keel-core --lib` → **94 passed** (4 new, in `locale.rs::tests`).
+  Golden vectors for the **persisted wall-clock** `keel_core::Deadline`:
+  - `the_persisted_deadline_is_the_iso8601_form_time_emits` pins the exact wire
+    string `{"at":"+002026-01-02T03:04:05.000000000Z"}`. The persisted form is a
+    protocol: swapping the `#[serde(with = "time::serde::iso8601")]` attribute,
+    or a `time` update that changes that format, now fails a test instead of
+    silently changing every stored deadline. (Note it is *not* plain RFC3339 —
+    the six-digit signed year and nanosecond precision are `time`'s iso8601.)
+  - round-trip without instant loss; inclusive expiry on the same clock;
+    `from_timeout` measured from a supplied `now`.
+- `cargo test -p runtime --features http --doc` → **2 passed**. The
+  no-laundering guard on `ServingContext`:
+  1. a **positive control** doctest that *executes* — it builds both
+     `kernel::Deadline` (monotonic) and `keel_foundation::Deadline` (persisted)
+     through their real constructors, proving both crates resolve in the
+     doctest context and neither constructor is mistyped;
+  2. a `compile_fail` twin identical except it adds `.into()`, which fails with
+     `E0277: the trait bound keel_foundation::Deadline: From<kernel::Deadline>
+     is not satisfied`.
+
+  **Non-vacuity was verified mechanically, not assumed:** temporarily removing
+  the `compile_fail` marker made the twin hard-fail with exactly that `E0277`,
+  while the positive control still compiled. So the `compile_fail` can only be
+  failing for the absent conversion — not for a path that failed to resolve.
+  (Pinned error codes like `compile_fail,E0277` are **not** enforced on this
+  toolchain — a bogus `compile_fail,E9999` still passes — so the positive
+  control, not the code annotation, is what carries the proof here.)
+
 Still open: the call-site map, the persisted/wire consumer inventory for
 `AppState`, the ratified host adapter mapping between `ModuleState` and
-`LifecycleState` (12 vs 22 call sites, no adapter exists), and the
-wall-clock-vs-monotonic collision at every boundary that carries both.
+`LifecycleState` (12 vs 22 call sites, no adapter exists), and the state-machine
+model tests for item 5 (only the two deadline axes are covered so far).
 
 ## Actual overlap found
 
