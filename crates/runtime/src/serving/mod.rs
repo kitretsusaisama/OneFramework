@@ -858,3 +858,138 @@ mod ingress_ordering_tests {
         }
     }
 }
+
+/// RF12-002/003: a request crossing a hot cutover keeps one generation *and one
+/// handler bundle*, and the retired bundle is freed only after the last lease is
+/// released.
+///
+/// This is the plane-level counterpart to the live HTTP cutover test. Driving
+/// `handle` directly lets the test observe the private handler table, so
+/// "retained" and "pruned" are asserted against the table itself rather than
+/// inferred from request success.
+#[cfg(test)]
+mod generation_cutover_tests {
+    use super::*;
+    use crate::generation::ResolvedBehaviour;
+    use crate::routing::RadixRouter;
+    use tokio::sync::Notify;
+
+    fn request(path: &str) -> ServingRequest {
+        ServingRequest {
+            method: "GET".into(),
+            path: path.into(),
+            params: BTreeMap::new(),
+            query: BTreeMap::new(),
+            body: Value::Null,
+            principal: None,
+            accepts_html: false,
+        }
+    }
+
+    fn work_routes() -> RadixRouter {
+        let mut router = RadixRouter::new();
+        router.get("/api/work", "api.work");
+        router
+    }
+
+    fn code_of(response: &ServingResponse) -> &str {
+        match &response.body {
+            ResponseBody::Json(value) => value["code"].as_str().expect("code is a string"),
+            other => panic!("expected json body, got {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_request_pins_its_handler_bundle_until_its_lease_drains() {
+        let gen1 = Generation::new(1, "v1")
+            .with_behaviour(ResolvedBehaviour::new(work_routes()).with_config("code", "v1"));
+        let plane = Arc::new(ServingPlane::new(gen1));
+        let old_id = plane.current_generation_id();
+
+        let entered = Arc::new(Notify::new());
+        let gate = Arc::new(Notify::new());
+        {
+            let entered = Arc::clone(&entered);
+            let gate = Arc::clone(&gate);
+            plane.register("api.work", move |_req, lease, _ctx| {
+                let entered = Arc::clone(&entered);
+                let gate = Arc::clone(&gate);
+                Box::pin(async move {
+                    entered.notify_one();
+                    gate.notified().await;
+                    // Read behaviour after the cutover: it must still be v1.
+                    let code = lease
+                        .behaviour()
+                        .and_then(|b| b.config("code"))
+                        .unwrap_or("?");
+                    Ok(ServingResponse::json(serde_json::json!({
+                        "code": code,
+                        "generation": lease.sequence(),
+                    })))
+                })
+            });
+        }
+
+        // One request is in flight on generation 1 and has pinned its bundle.
+        let in_flight_plane = Arc::clone(&plane);
+        let in_flight =
+            tokio::spawn(async move { in_flight_plane.handle(request("/api/work")).await });
+        entered.notified().await;
+        assert_eq!(plane.registry().in_flight(), 1);
+
+        // Hot cutover: generation 2 carries a different handler for the same id.
+        let v2_handler: ServingHandler = Arc::new(
+            |_req: ServingRequest, _lease: Arc<GenerationLease>, _ctx: Arc<ServingContext>| {
+                Box::pin(async {
+                    Ok(ServingResponse::json(serde_json::json!({ "code": "v2" })))
+                })
+            },
+        );
+        let gen2 = Generation::new(2, "v2")
+            .with_behaviour(ResolvedBehaviour::new(work_routes()).with_config("code", "v2"));
+        plane
+            .publish_with_handlers(gen2, HashMap::from([("api.work".to_string(), v2_handler)]))
+            .expect("generation 2 publishes");
+
+        // A new request pins generation 2 and *its* handler.
+        let fresh = plane
+            .handle(request("/api/work"))
+            .await
+            .expect("generation 2 serves");
+        assert_eq!(fresh.generation, 2);
+        assert_eq!(code_of(&fresh), "v2");
+
+        // RF12-003 (before): generation 1 is retired and still draining, so its
+        // executable bundle must remain reachable — pruning now would strand the
+        // in-flight request on a handler table that no longer exists.
+        assert_eq!(plane.registry().draining(), vec![1]);
+        assert_eq!(
+            plane.prune_drained(),
+            0,
+            "a live lease must block retirement"
+        );
+        assert!(
+            plane.handlers.read().unwrap().contains_key(&old_id),
+            "the pinned handler bundle must outlive its generation's retirement"
+        );
+
+        // RF12-002: release the in-flight request. It completes on generation 1
+        // and the v1 handler, despite the cutover having already happened.
+        gate.notify_one();
+        let done = in_flight
+            .await
+            .expect("the in-flight request completes")
+            .expect("generation 1 serves");
+        assert_eq!(done.generation, 1);
+        assert_eq!(code_of(&done), "v1");
+
+        // RF12-003 (after): the last lease is gone, and only now is the bundle
+        // pruned.
+        assert_eq!(plane.prune_drained(), 1, "drained generation is pruned");
+        assert!(
+            !plane.handlers.read().unwrap().contains_key(&old_id),
+            "the retired handler bundle is freed after the final lease release"
+        );
+        assert!(plane.registry().draining().is_empty());
+    }
+}

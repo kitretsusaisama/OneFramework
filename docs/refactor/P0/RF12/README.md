@@ -65,7 +65,38 @@ new code.
 **Still open (not claimed):** `verify_signed` is a library function with no
 committed `RuntimeGenerationArtifactPort` that calls it — there was none before RF12
 either, so this is host wiring, not a regression. Persistence/reconstruction of the
-closure on recovery, and the RF12-002/003 concurrency/pruning lanes, are unchanged.
+closure on recovery is also unchanged. RF12-002/003 (cutover pinning and
+prune-after-last-lease) are now qualified, below.
+
+## Executed 2026-12-04 — cutover pinning and bundle pruning (RF12-002/003)
+
+The concurrency/pruning property had registry-level coverage and one live HTTP
+lane, but nothing asserted the *plane's* handler table — the thing that actually
+holds the executable bundle. `prune_drained` can only be a safe gate if the
+retired bundle is still there while a lease drains, and gone afterwards.
+
+New test `runtime::serving::generation_cutover_tests::a_request_pins_its_handler_bundle_until_its_lease_drains`
+(`crates/runtime/src/serving/mod.rs`), driven through `handle` so it can inspect
+the private table:
+
+1. A request enters on generation 1 and blocks inside the handler (pinned).
+2. `publish_with_handlers` swaps in generation 2 with a **different handler for
+   the same id**, so pinning cannot be satisfied by the route name alone.
+3. A new request pins generation 2 and observes `"v2"`.
+4. While generation 1 drains, `prune_drained()` returns 0 and
+   `handlers` still contains generation 1's bundle — RF12-003, before.
+5. The blocked request is released and completes on generation 1 with `"v1"` —
+   RF12-002: one generation, one handler table, across the cutover.
+6. `prune_drained()` now returns 1 and generation 1's bundle is gone — RF12-003,
+   after.
+
+The negative proof was run: making `prune_drained_ids` ignore the lease count
+(`in_flight_count() == 0` → `true`) makes the test fail at step 4 with
+`left: 1, right: 0` on "a live lease must block retirement", then the registry was
+restored. Executed: `cargo test -p runtime --lib` → **16 passed**;
+`cargo test -p runtime --features http --test live_serving_cutover_tests` →
+**2 passed**.
+
 
 ## Implemented source behavior
 
