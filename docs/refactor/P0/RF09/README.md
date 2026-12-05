@@ -5,10 +5,12 @@ of the five "work required" items are executable and green or answered with
 evidence — the serialized state contract, the monotonic-is-not-persistable
 invariant, (item 5) the persisted-deadline golden wire vector plus the
 no-laundering compile-time guard and the `ModuleState`↔`LifecycleState` adapter
-with its model tests, and (item 2) the wire-consumer inventory, which shows
+with its model tests, (item 2) the wire-consumer inventory, which shows
 `ModuleState` is the one lifecycle enum that crosses the wire and the three
-kernel enums derive serde with no consumer. Item 1 (the full call-site map) and
-the `ApplicationState`/`AppState` axis reconciliation remain open.
+kernel enums derive serde with no consumer, and (RF09-002) the persisted
+wall-clock deadline's cross-host comparability, established by source audit of
+both SQL adapters (live-server lane still owed). Item 1 (the full call-site map)
+and the `ApplicationState`/`AppState` axis reconciliation remain open.
 
 ## Executed 2026-12-03
 
@@ -107,6 +109,53 @@ tree — the same conclusion.
 Still open: the full call-site map (this adapter makes it possible but does not
 enumerate callers) and the `ApplicationState`/`AppState` axes — four lifecycle
 enums exist and RF09 does not merge them.
+
+## Executed 2026-12-05 — RF09-002 (the persisted wall-clock deadline across hosts)
+
+Row RF09-002 asks that a wall-clock expiry persisted in a database "remains
+comparable across hosts". Its stated verification method is "DB adapter
+integration tests", which needs a live server — but the property itself can be
+read off the shipped SQL, and it holds on both backends.
+
+**Deadlines are stored as an absolute instant, not a local time.**
+
+- PostgreSQL: `database/migrations/20261121000009_kf06_timer_deadline_control.sql`
+  types the column `deadline_at timestamptz` — an absolute instant with an
+  explicit zone, so two hosts reading it agree regardless of their `TimeZone`
+  setting.
+- MySQL: `database/migrations-mysql/20261121000009_...sql` types it
+  `DATETIME(6)` — zone-naive. That is safe here only because every value written
+  and every comparison is derived from the epoch, never from `NOW()`'s local
+  rendering: the adapter stores `deadline_at_epoch_ms` (`workflow_storage.rs:447`)
+  and its read path uses `TIMESTAMPDIFF(...,'1970-01-01 00:00:00',UTC_TIMESTAMP(6))`
+  (line 125). The code says so itself at lines 465-467: *"DATETIME columns
+  in this adapter carry UTC wall-clock values. FROM_UNIXTIME() depends on the
+  MySQL session time zone, so derive the value from the epoch with DATE_ADD
+  against a UTC literal instead."* All 62 `UTC_TIMESTAMP(6)` references in that
+  file are UTC; there is no `NOW()` / `NOW(3)` call anywhere in it.
+
+**Expiry is judged by the database's clock, not a host's.**
+
+Every deadline comparison is server-side — `deadline_at<=clock_timestamp()`
+(PostgreSQL, `workflow_storage.rs:2525` and again at 2566/2635; the lease check
+at line 1010 is the same shape) and `deadline_at>UTC_TIMESTAMP(6)` (MySQL, e.g.
+line 84). No host computes "is this due" from its own wall clock, so a host with
+a skewed clock cannot expire or extend another host's persisted deadline.
+
+**This is deliberately not the monotonic axis.** `kernel::Deadline` is the
+process budget and the README's existing `compile_fail` doctests prove it is not
+`serde::Serialize`; the persisted deadline is `keel_core::locale::Deadline` (an
+`OffsetDateTime` with the pinned iso8601 golden vector above, exposed on the
+facade as `keel_foundation::Deadline` — `Cargo.toml:176` aliases the package).
+The two are never converted into each other — the same no-laundering guard pins
+that on `ServingContext`. So RF09-002 is the *correct* use of wall-clock time at
+a storage boundary, which the acceptance clause ("no monotonic tick is persisted
+or sent across hosts") also requires.
+
+What stays open, honestly: no test executes this against a live PostgreSQL or
+MySQL, so the SQL is verified by reading, not by running. Matrix row RF09-002
+advances from an unexamined `OPEN_DATABASE` to **PASS_STATIC** on that basis —
+the property is established in source, the live-server lane is still owed.
 
 ## Actual overlap found
 
