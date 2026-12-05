@@ -125,10 +125,18 @@ class P0RefactorContractTests(unittest.TestCase):
         self.assertIn("duplicate_registration_rejected_without_replacing_original_handler", source)
 
     def test_rf11_command_bus_can_close_declared_plan_operations_exactly(self):
+        # The closure is enforced by an explicit missing/extra set comparison,
+        # not a `.difference(&provided)` call (that spelling was refactored away
+        # in 95775a3 while the property still held). Assert the behaviour and
+        # the tests that pin it, not one line's spelling.
         source = (ROOT / "platform/keel-command/src/lib.rs").read_text(encoding="utf-8")
         for token in (
             "pub fn from_declared_operations(",
-            ".difference(&provided)",
+            "let mut missing",
+            "let mut extra",
+            "if !missing.is_empty() || !extra.is_empty()",
+            "command handler closure differs from ApplicationPlan",
+            "declared_operation_set_requires_an_exact_handler_closure",
             "declared_operation_set_rejects_missing_handler",
             "declared_operation_set_rejects_undeclared_handler",
             "declared_operation_set_rejects_duplicate_plan_entries",

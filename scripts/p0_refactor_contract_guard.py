@@ -179,10 +179,26 @@ def audit(root: Path) -> dict:
     check("P0-RF11-COMMAND-REGISTRATION-ATOMIC", "if self.handlers.contains_key(&op)" in command_source
           and "self.handlers.insert(op, handler);" in command_source,
           "CommandBus refuses duplicate operation handlers before mutation, preserving the original executable handler.")
-    check("P0-RF11-DECLARED-HANDLER-CLOSURE", "pub fn from_declared_operations(" in command_source
+    # The property is "an exact handler closure against the plan". An earlier
+    # form grepped for `.difference(&provided)`, an implementation detail that
+    # was refactored into an explicit missing/extra set comparison (95775a3),
+    # which left the guard red while the property still held. Check the
+    # behaviour (both set differences computed and the mismatch refused) plus
+    # the tests that pin it, not one line's spelling.
+    check("P0-RF11-DECLARED-HANDLER-CLOSURE",
+          "pub fn from_declared_operations(" in command_source
           and "pub fn validate_declared_operations(" in command_source
           and "handler {operation} is not declared by the application plan" in command_source
-          and ".difference(&provided)" in command_source,
+          and "let mut missing" in command_source
+          and "let mut extra" in command_source
+          and "if !missing.is_empty() || !extra.is_empty()" in command_source
+          and "command handler closure differs from ApplicationPlan" in command_source
+          and all(token in command_source for token in (
+              "fn declared_operation_set_requires_an_exact_handler_closure",
+              "fn declared_operation_set_rejects_missing_handler",
+              "fn declared_operation_set_rejects_undeclared_handler",
+              "fn declared_operation_set_rejects_duplicate_plan_entries",
+          )),
           "CommandBus can construct or validate an exact handler closure against the compiled plan's operation set.")
     check("P0-RF11-PLAN-BOOTSTRAP-AVAILABLE", "lifecycle.insert_bootstrap_service(\"application.plan\"" in host_source
           and "pub fn insert_bootstrap_service<" in lifecycle_source

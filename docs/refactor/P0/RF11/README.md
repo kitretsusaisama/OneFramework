@@ -1,5 +1,17 @@
 # RF11 — Application Plan to Executable Request Path
 
+**Guard note (2026-12-05):** `P0-RF11-DECLARED-HANDLER-CLOSURE` had been failing
+since commit `95775a3` — not because the exact-closure property broke, but because
+the guard grepped for `.difference(&provided)`, the spelling the refactor replaced
+with an explicit `missing`/`extra` set comparison. The guard and its duplicate in
+`test_p0_refactor_contracts.py` now assert the behaviour (both set differences
+computed, mismatch refused with "command handler closure differs from
+ApplicationPlan") and the four named tests, so they fail only if the property
+does. Non-vacuity verified: breaking one assertion flips the check red. Executed:
+`cargo test -p keel-command --lib declared_operation_set` → **6 passed**; the P0
+source guard is now **37/37** for the first time. This is a guard fix, not a
+behaviour change — the code below is unchanged.
+
 **Status:** PARTIAL — operation closure is framework-owned at `Keel::prepare()`; the discovered-manifest → HTTP dispatch path is now executed end-to-end (item 6 done); every route is now bound to exactly one service entry with an agreeing profile at plan construction (item 3 done); auth, the pinned capability and the plan's middleware chain all precede handler invocation, with the handler table unreachable around them (item 4 done); the error and response wire contract and request-side schema validation are closed and pinned (item 5 done); and the facade now carries the `runtime` edge, so a facade-only application mounts the canonical `ServingPlane` as its ingress (executed 2026-12-04). The identity tuple is bound at the closure check (item 2 root cause closed): execution profile and module version are checked there, module name is the operation-id prefix, and policy revision and generation are already carried — signed — by the execution context rather than by either plan shape.
 
 ## Existing source chain
