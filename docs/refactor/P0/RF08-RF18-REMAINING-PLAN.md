@@ -14,6 +14,25 @@ The 12 still open are all in this plan.
 
 ## 0. The blocker is provisioning, not code
 
+**Configuration is `.env`-driven (Laravel-grade, no Docker).** Real connection
+strings live in a gitignored `.env`; `.env.example` documents every variable. The
+`justfile` loads `.env` natively (`set dotenv-load := true`), so no recipe ever
+inlines a secret:
+
+```sh
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+# fill in KEEL_TEST_MYSQL_PLATFORM_URL etc. for a real, migrated database
+just test-live              # runs the live outbox/inbox + conformance + fencing lanes
+just test-live kf04         # one lane
+```
+
+`just env-check` validates the loader (`scripts/env-file.ps1`), including that it
+**never overwrites a real environment variable** — so a CI secret is not clobbered
+by a stale local `.env`. Values are never printed back; `test-live` shows only the
+scheme/host shape. A lane whose variable is unset **skips**, and a skip is not a
+pass. This is the supported path; it needs no Docker and no new crate (`dotenvy` is
+not in the offline cache, hence the small PowerShell loader).
+
 The live tests for most rows already exist. They are env-gated or `#[ignore]`d so
 a developer machine without a database still builds and runs the unit suite. The
 work is therefore: **stand up the databases, run the gates, and fix whatever the

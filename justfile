@@ -1,6 +1,10 @@
 # Kelson platform — developer commands (G01)
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+# Laravel-grade secrets: a gitignored `.env` (copy `.env.example`) is loaded by
+# `just` natively into every recipe's environment. Absent `.env` is not an error,
+# so CI and a fresh checkout still work. `just --evaluate` shows what loaded.
+set dotenv-load := true
 
 default: dev
 
@@ -47,6 +51,19 @@ verify:
     cargo run -p xtask -- dep-rules
     cargo run -p xtask -- gates
     cargo run -p xtask -- graph-coverage
+
+# Validate the .env loader (parse, quotes, and "never overwrite a real CI secret").
+env-check:
+    powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/tests/env-file-guard.ps1
+
+# Live database lanes for the remaining RF08-RF18 rows. Configuration comes from
+# the gitignored `.env` (set dotenv-load above); a missing `.env` leaves every lane
+# skipped, which is NOT evidence of acceptance. See
+# docs/refactor/P0/RF08-RF18-REMAINING-PLAN.md.
+#   just test-live            → outbox/inbox (RF14) + conformance (RF15-002) + fencing (RF13-002)
+#   just test-live kf04       → one lane
+test-live LANE="all":
+    powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/test-live.ps1 -Lane "{{LANE}}" -TestTarget "{{test-target}}"
 
 db-up:
     docker compose up -d
