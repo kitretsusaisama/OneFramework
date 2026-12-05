@@ -32,7 +32,7 @@ use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -61,14 +61,23 @@ use std::time::{Duration, Instant, SystemTime};
 ///     tenant_id: kernel::identity::TenantId::new(),
 ///     principal_id: kernel::identity::PrincipalId::new(),
 ///     capabilities: std::collections::BTreeSet::new(),
+///     expires_at: unimplemented!(),
+///     epoch: 0,
 ///     _issuer: unimplemented!(),
 /// };
 /// ```
+///
+/// The principal also carries the two bounds RF15-003 needs at dispatch: the
+/// monotonic instant it expires (a credential verified once must not be
+/// replayable past its window) and the issuer's revocation epoch it was minted
+/// under. Both are stamped by the issuer and checked by `handle`.
 #[derive(Debug, Clone)]
 pub struct VerifiedPrincipal {
     tenant_id: TenantId,
     principal_id: PrincipalId,
     capabilities: BTreeSet<String>,
+    expires_at: Deadline,
+    epoch: u64,
     _issuer: PrincipalIssuer,
 }
 
@@ -92,6 +101,21 @@ impl VerifiedPrincipal {
     pub fn execution_context(&self) -> RuntimeInvocationContext {
         RuntimeInvocationContext::new(self.tenant_id, self.principal_id)
     }
+
+    /// The monotonic instant this principal stops being honoured.
+    pub fn expires_at(&self) -> Deadline {
+        self.expires_at
+    }
+
+    /// The issuer revocation epoch this principal was minted under.
+    pub fn epoch(&self) -> u64 {
+        self.epoch
+    }
+
+    /// True once the credential's window has closed.
+    pub fn is_expired(&self, now: MonotonicInstant) -> bool {
+        self.expires_at.expired(now)
+    }
 }
 
 /// The plane's authority to mint [`VerifiedPrincipal`]s.
@@ -103,12 +127,19 @@ impl VerifiedPrincipal {
 /// verified identity (RF15).
 #[derive(Debug, Clone)]
 pub struct PrincipalIssuer {
+    ttl: Duration,
+    /// Monotonic epoch bumped by [`ServingPlane::revoke_principals`]; a
+    /// principal minted before a bump is stale forever, not merely re-checked.
+    epoch: Arc<AtomicU64>,
     _seal: Arc<()>,
 }
 
 impl PrincipalIssuer {
     /// Issues a principal. Only callable with an issuer the plane created, so a
     /// caller cannot fabricate trust without already being the ingress boundary.
+    ///
+    /// The result expires `ttl` after this call and carries the issuer's current
+    /// epoch, so `handle` can refuse it if either bound has since passed.
     pub fn issue(
         &self,
         tenant_id: TenantId,
@@ -119,6 +150,8 @@ impl PrincipalIssuer {
             tenant_id,
             principal_id,
             capabilities: capabilities.into_iter().collect(),
+            expires_at: Deadline::from_timeout(MonotonicInstant::now(), self.ttl),
+            epoch: self.epoch.load(Ordering::Acquire),
             _issuer: self.clone(),
         }
     }
@@ -333,11 +366,15 @@ pub struct ServingPlane {
     request_timeout: Duration,
     /// The single authority that mints verified principals for this plane.
     principal_issuer: PrincipalIssuer,
+    /// Bumped by `revoke_principals`; every principal minted before the bump is
+    /// refused at dispatch (RF15-003).
+    principal_epoch: Arc<AtomicU64>,
 }
 
 impl ServingPlane {
     pub fn new(initial: Generation) -> Self {
         let initial_id = initial.id;
+        let principal_epoch = Arc::new(AtomicU64::new(0));
         Self {
             registry: Arc::new(GenerationRegistry::from_generation(initial)),
             handlers: RwLock::new(HashMap::from([(initial_id, Arc::new(HashMap::new()))])),
@@ -349,8 +386,11 @@ impl ServingPlane {
             shutdown: CancellationToken::new(),
             request_timeout: Duration::from_secs(30),
             principal_issuer: PrincipalIssuer {
+                ttl: Duration::from_secs(300),
+                epoch: Arc::clone(&principal_epoch),
                 _seal: Arc::new(()),
             },
+            principal_epoch,
         }
     }
 
@@ -358,6 +398,21 @@ impl ServingPlane {
     /// credentials. Give it to the resolver; nothing else should hold one.
     pub fn principal_issuer(&self) -> PrincipalIssuer {
         self.principal_issuer.clone()
+    }
+
+    /// Sets the window a minted principal stays valid for after resolution.
+    pub fn with_principal_ttl(mut self, ttl: Duration) -> Self {
+        self.principal_issuer.ttl = ttl;
+        self
+    }
+
+    /// Revokes every principal already minted by this plane: bumps the epoch, so
+    /// any credential presented after this point is refused at dispatch even if
+    /// its own expiry has not passed. New resolutions are issued under the new
+    /// epoch and remain valid. This is the in-process half of RF15-003; durable
+    /// revocation lives with the token/context stores.
+    pub fn revoke_principals(&self) {
+        self.principal_epoch.fetch_add(1, Ordering::AcqRel);
     }
 
     /// Links every request's cancellation token downward from `token`, so an
@@ -627,6 +682,24 @@ impl ServingPlane {
             .behaviour()
             .ok_or_else(|| AppError::internal("Active generation carries no resolved behaviour"))?;
 
+        // RF15-003: a principal verified at ingress is honoured only until its
+        // window closes and only under the epoch it was minted in. Both checks
+        // sit before route selection, so an expired or revoked credential cannot
+        // reach even an unauthenticated route's handler.
+        if let Some(principal) = &request.principal {
+            if principal.epoch != self.principal_epoch.load(Ordering::Acquire) {
+                return Err(AppError::unauthorized(
+                    "ERR_PRINCIPAL_REVOKED: verified context has been revoked",
+                ));
+            }
+            if principal.is_expired(MonotonicInstant::now()) {
+                return Err(AppError::unauthorized(
+                    "ERR_PRINCIPAL_EXPIRED: verified context has expired",
+                ));
+            }
+        }
+
+
         let route = behaviour
             .router
             .lookup(&request.method, &request.path)
@@ -783,6 +856,75 @@ mod ingress_ordering_tests {
         let behaviour =
             crate::generation::ResolvedBehaviour::new(router).with_policy("api.guard", "admin");
         ServingPlane::new(Generation::new(1, "ordering").with_behaviour(behaviour))
+    }
+
+    /// RF15-003: a verified principal is refused at dispatch once its window has
+    /// closed or the plane's revocation epoch has moved past the one it was
+    /// minted in — even though the credential itself was valid when resolved.
+    #[tokio::test]
+    async fn an_expired_or_revoked_principal_never_reaches_its_handler() {
+        let expired_plane = plane().with_principal_ttl(Duration::ZERO);
+        expired_plane.register("api.guard", |_req, _lease, _ctx: Arc<ServingContext>| {
+            Box::pin(async move {
+                Ok(ServingResponse::json(serde_json::json!({ "handler_ran": true })))
+            })
+        });
+
+        // A zero TTL is expired the instant it is minted: dispatch refuses it
+        // with an authentication failure and the handler is never entered.
+        let expired = expired_plane.principal_issuer().issue(
+            TenantId::new(),
+            PrincipalId::new(),
+            ["admin".to_string()],
+        );
+        let err = expired_plane
+            .handle(request(Some(expired)))
+            .await
+            .expect_err("an expired principal must be refused");
+        assert_eq!(err.category, kernel::error::ErrorCategory::Authentication);
+        assert!(
+            err.message.contains("ERR_PRINCIPAL_EXPIRED"),
+            "expected an expiry refusal, got {err}"
+        );
+
+        // The same route, a live credential: it is served.
+        let plane = plane();
+        plane.register("api.guard", |_req, _lease, _ctx: Arc<ServingContext>| {
+            Box::pin(async move {
+                Ok(ServingResponse::json(serde_json::json!({ "handler_ran": true })))
+            })
+        });
+        let live = plane.principal_issuer().issue(
+            TenantId::new(),
+            PrincipalId::new(),
+            ["admin".to_string()],
+        );
+        assert_eq!(
+            plane.handle(request(Some(live.clone()))).await.expect("served").generation,
+            1
+        );
+
+        // Revocation invalidates the credential already in hand, while a
+        // credential resolved after the bump is accepted again.
+        plane.revoke_principals();
+        let err = plane
+            .handle(request(Some(live)))
+            .await
+            .expect_err("a revoked principal must be refused");
+        assert_eq!(err.category, kernel::error::ErrorCategory::Authentication);
+        assert!(
+            err.message.contains("ERR_PRINCIPAL_REVOKED"),
+            "expected a revocation refusal, got {err}"
+        );
+        let fresh = plane.principal_issuer().issue(
+            TenantId::new(),
+            PrincipalId::new(),
+            ["admin".to_string()],
+        );
+        assert_eq!(
+            plane.handle(request(Some(fresh))).await.expect("served after re-issue").generation,
+            1
+        );
     }
 
     fn request(principal: Option<VerifiedPrincipal>) -> ServingRequest {
