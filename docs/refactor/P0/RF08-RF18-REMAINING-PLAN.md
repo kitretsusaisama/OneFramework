@@ -57,6 +57,22 @@ SQLite, an embedded stub, or a mock pool. If neither Docker nor a real server ca
 be provided, these rows stay open and are reported as such; they are not closed
 by fiat.
 
+**Environment survey (2026-12-05, this machine):** Docker is absent, but
+**MySQL Server 8.0 is installed and running** (service `MySQL80`, listening on
+3306) and **PostgreSQL 16 is installed** (`C:\Program Files\PostgreSQL\16`) though
+its `bin/` is empty and it is not running — so only MySQL is live. That makes the
+MySQL half of Phases A–D runnable locally **once a URL is supplied**; the
+PostgreSQL half still needs a built/started server.
+
+Supplying the URL is the whole gate. The project's compose file uses `keel/keel`
+on a throwaway `tmpfs` Postgres/MySQL, but those credentials are for the container
+the compose file creates, **not** for the host's persistent `MySQL80` server —
+using them against the host would be credential guessing and is out of bounds.
+The correct inputs are a real `KEEL_TEST_MYSQL_PLATFORM_URL` (and, when it exists,
+`KELSON_TEST_POSTGRES_PLATFORM_URL`) for databases seeded with `database/roles.sql`
+and the migrations, or an explicit go-ahead to use a specific existing local
+account.
+
 ---
 
 ## Phase A — RF14 (outbox/inbox) : 4 rows, highest value, tests already written
