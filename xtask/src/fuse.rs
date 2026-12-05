@@ -792,6 +792,21 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
          /// The distribution version `kelson new` pins into generated manifests.\n\
          pub const KELSON_VERSION: &str = env!(\"CARGO_PKG_VERSION\");\n",
     );
+    // Curated public surface (design 2026-12-05 §4.3): the application-facing
+    // database API. The raw member modules (`kelson::adapters`, ...) remain
+    // reachable, but the documented contract is this module. Driver selection
+    // stays explicit: an uncompiled backend is a compile error, not a fallback.
+    if order.iter().any(|n| n == "adapters") {
+        lib.push_str(
+            "\n/// Application-facing database handle and per-driver connect helpers.\n\
+             /// Reach `db::postgres::create_pool` or `db::mysql::create_pool`;\n\
+             /// the backend you use must be enabled as a cargo feature.\n\
+             pub mod db {\n\
+                 pub use crate::adapters::database::mysql::DbPool;\n\
+                 pub use crate::adapters::database::{mysql, postgres};\n\
+             }\n",
+        );
+    }
     std::fs::write(stage.join("src/lib.rs"), lib)
         .map_err(|e| format!("cannot write lib.rs: {e}"))?;
 
