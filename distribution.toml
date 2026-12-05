@@ -1,0 +1,167 @@
+# generated from Cargo.toml members
+# internal=68 tooling=8 fixtures=3 total=79
+
+schema_version = 1
+
+[distribution]
+public_package = "kelson"          # single published crate, produced by `cargo xtask fuse`
+pre_fuse_facade = "keel"            # transitional: umbrella crate consumers may use until kelson::db ships
+strategy = "fused-single-package"
+
+[classes]
+public = ["kelson"]
+internal = [
+  "adapters",  # crates/adapters
+  "application",  # crates/application
+  "build",  # crates/build
+  "control",  # crates/control
+  "keel",  # framework/keel
+  "keel-adapter-kit",  # platform/keel-adapter-kit
+  "keel-agents",  # platform/keel-agents
+  "keel-application-host",  # platform/keel-application-host
+  "keel-audit",  # platform/keel-audit
+  "keel-buffer",  # platform/keel-buffer
+  "keel-cache",  # platform/keel-cache
+  "keel-client",  # platform/keel-client
+  "keel-command",  # platform/keel-command
+  "keel-composition",  # platform/keel-composition
+  "keel-configuration",  # platform/keel-configuration
+  "keel-context",  # platform/keel-context
+  "keel-contract",  # platform/keel-contract
+  "keel-contracts",  # platform/keel-contracts
+  "keel-core",  # platform/keel-core
+  "keel-deployment",  # platform/keel-deployment
+  "keel-elevation",  # platform/keel-elevation
+  "keel-engine",  # platform/keel-engine
+  "keel-entities",  # platform/keel-entities
+  "keel-events",  # platform/keel-events
+  "keel-export",  # platform/keel-export
+  "keel-feature-flags",  # platform/keel-feature-flags
+  "keel-http",  # platform/keel-http
+  "keel-http-client",  # platform/keel-http-client
+  "keel-identity",  # platform/keel-identity
+  "keel-integrity",  # platform/keel-integrity
+  "keel-jobs",  # platform/keel-jobs
+  "keel-lifecycle",  # platform/keel-lifecycle
+  "keel-logging",  # platform/keel-logging
+  "keel-mcp",  # platform/keel-mcp
+  "keel-metrics",  # platform/keel-metrics
+  "keel-notifications",  # platform/keel-notifications
+  "keel-ownership",  # platform/keel-ownership
+  "keel-pipeline",  # platform/keel-pipeline
+  "keel-policies",  # platform/keel-policies
+  "keel-query",  # platform/keel-query
+  "keel-realtime",  # platform/keel-realtime
+  "keel-registry",  # platform/keel-registry
+  "keel-repo-appointments",  # platform/keel-repo-appointments
+  "keel-repo-consents",  # platform/keel-repo-consents
+  "keel-repo-oauth2",  # platform/keel-repo-oauth2
+  "keel-repo-orders",  # platform/keel-repo-orders
+  "keel-runtime-control",  # platform/keel-runtime-control
+  "keel-runtime-data-plane",  # platform/keel-runtime-data-plane
+  "keel-scheduler",  # platform/keel-scheduler
+  "keel-scopes",  # platform/keel-scopes
+  "keel-sdk",  # platform/keel-sdk
+  "keel-search",  # platform/keel-search
+  "keel-sessions",  # platform/keel-sessions
+  "keel-storage",  # platform/keel-storage
+  "keel-telemetry",  # platform/keel-telemetry
+  "keel-tenancy",  # platform/keel-tenancy
+  "keel-tokens",  # platform/keel-tokens
+  "keel-tools",  # platform/keel-tools
+  "keel-tracing",  # platform/keel-tracing
+  "keel-transaction",  # platform/keel-transaction
+  "keel-validation",  # platform/keel-validation
+  "keel-views",  # platform/keel-views
+  "keel-wasm",  # platform/keel-wasm
+  "kernel",  # crates/kernel
+  "platform-services",  # crates/platform-services
+  "release",  # crates/release
+  "runtime",  # crates/runtime
+  "testkit",  # crates/testkit
+]
+
+tooling = [
+  "keel-analyzer",  # automation/keel-analyzer
+  "keel-codegen",  # automation/keel-codegen
+  "keel-console",  # tooling/keel-console
+  "keel-module-marker",  # tooling/keel-module-marker
+  "keel-templates",  # tooling/keel-templates
+  "keel-testkit",  # tooling/keel-testkit
+  "kelson-cli",  # tooling/kelson-cli
+  "xtask",  # xtask
+]
+
+fixtures = [
+  "keel-arch-validation",  # conformance/keel-arch-validation
+  "keel-host-demo",  # examples/keel-host-demo
+  "keel-host-worker",  # examples/keel-host-worker
+]
+
+# ---------------------------------------------------------------------------
+# Consumer dependency enforcement (ADR-P0-06, P4).
+#
+# A "consumer root" is a directory whose manifests are checked against the
+# internal-dependency rule: they may depend on the public crate (`kelson`, or
+# pre-fuse the transition facade `keel`) plus anything NOT in [classes].internal.
+#
+# Not every manifest under examples/ is a consumer: the five WASM application
+# modules (app-*) are ADR-0020 seam guests built against internal contract
+# crates by design, and the host binaries link internals by design. They are
+# exempted below with a scoped, reviewed exception -- never a wildcard.
+# ---------------------------------------------------------------------------
+[consumer]
+roots = [
+  "your-app",                       # THE canonical generated application template
+]
+
+[[consumer.exempt]]
+path = "examples/app-appointments"
+reason = "ADR-0020 WASM seam guest: built against keel-context/identity/lifecycle/query/registry by design"
+[[consumer.exempt]]
+path = "examples/app-counter"
+reason = "ADR-0020 WASM seam guest"
+[[consumer.exempt]]
+path = "examples/app-echo"
+reason = "ADR-0020 WASM seam guest"
+[[consumer.exempt]]
+path = "examples/app-oauth2"
+reason = "ADR-0020 WASM seam guest"
+[[consumer.exempt]]
+path = "examples/app-orders"
+reason = "ADR-0020 WASM seam guest"
+# The three below are example/qualification harnesses that historically reach
+# internal crates. They are NOT the generated template (`your-app` is). They
+# should migrate to the facade under P7 but are recorded, reviewed exceptions
+# today, not silent passes.
+[[consumer.exempt]]
+path = "examples/keel-example-minimal"
+reason = "golden-path example shipped directly against internal crates; migrate to kelson in P7"
+[[consumer.exempt]]
+path = "examples/keel-example-reference"
+reason = "reference example shipped directly against internal crates; migrate to kelson in P7"
+[[consumer.exempt]]
+path = "examples/multi-tenant-saas"
+reason = "qualification harness (build/CLI/testkit) by design; not the app template"
+[[consumer.exempt]]
+path = "examples/keel-host-demo"
+reason = "host composition root: links adapters by design (ADR-0031)"
+[[consumer.exempt]]
+path = "examples/keel-host-worker"
+reason = "host composition root: links adapters by design (ADR-0031)"
+[[consumer.exempt]]
+path = "conformance/fixtures"
+reason = "compile-fail and managed-source fixtures exercise private visibility on purpose"
+[[consumer.exempt]]
+path = "conformance/keel-arch-validation"
+reason = "architecture gate depends on the analyzer by design"
+[[consumer.exempt]]
+path = "conformance/sdk-fixture"
+reason = "SDK conformance fixture"
+[[consumer.exempt]]
+path = "conformance/host-fixture"
+reason = "host-boot fixture"
+[[consumer.exempt]]
+path = "conformance/upgrade-fixture"
+reason = "upgrade fixture"
+

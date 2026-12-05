@@ -1,7 +1,11 @@
 # ADR-P0-01 — Unified Framework and Monolithic-by-Default Application
 
-- Status: PROPOSED / NOT RATIFIED
-- Decision owners: UNASSIGNED
+- Status: ACCEPTED (2026-12-05)
+- Decision owners: framework architecture (governance sign-off still required — see Verification)
+- Ratified by: design `docs/superpowers/specs/2026-12-05-unified-distribution-design.md`
+- Distribution mechanism: **Option B**, `cargo xtask fuse` → one published crate `kelson`
+  (see ADR-P0-03). Internal crates remain workspace modules; they are not separately
+  published, and consumers never depend on them.
 
 ## Context
 
@@ -26,3 +30,15 @@ Ship one KELSON framework product and one supported application-facing dependenc
 ## Acceptance
 
 A clean generated consumer compiles with the facade alone; feature matrix is documented; package ownership and API stability are governed; monolithic startup/shutdown and module dispatch pass integration tests.
+
+## Verification (2026-12-05)
+
+- **Distribution fact:** `xtask/src/fuse.rs` already publishes exactly one crate, `kelson`,
+  fusing the `keel` + `keel-console` closures including `publish = false` members.
+  This discharges the "published facade must not rely on unpublished deps" concern —
+  the published artifact *is* the fused crate.
+- **Consumer-shape gap (open):** `your-app/{apps,modules}/*/Cargo.toml` still depend on
+  `kelson-postgres`, `kelson-http`, `kelson-observability` directly, contrary to this ADR.
+  Closing it is P4 (`xtask consumer-audit`) + P7 (`kelson::db`).
+- **Acceptance not yet met:** no compiled facade-only consumer exists yet (build lane
+  required; tracked as P8). This ADR records the decision, not completion.
