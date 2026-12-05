@@ -6,7 +6,6 @@ pub mod delegation;
 pub mod federation;
 pub mod identity_mapping;
 pub mod membership;
-pub mod session;
 pub mod token;
 
 pub use authorization::AuthorizationAdministrationService;
@@ -22,5 +21,4 @@ pub use federation::{
 };
 pub use identity_mapping::IdentityMapping;
 pub use membership::Membership;
-pub use session::{Session, SessionId};
 pub use token::{AuthClaims, TokenEngine};

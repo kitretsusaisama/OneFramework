@@ -34,7 +34,6 @@ pub mod realtime;
 pub mod reconciliation;
 pub mod recovery;
 pub mod retrieval;
-pub mod routing;
 pub mod tenancy;
 pub mod workflows;
 
@@ -68,7 +67,7 @@ pub use identity::{
     AuthClaims, Credential, CredentialKind, DelegationAuthorityService, DelegationGrantRecord,
     DelegationGrantStore, FederatedClaims, FederatedIdentity, FederationError, GroupMappingRule,
     IdentityFederationProvider, IdentityMapping, InMemoryDelegationGrantStore, JwksKey, JwksKeySet,
-    Membership, Session, SessionId, StandardIdentityFederationValidator, TokenEngine,
+    Membership, StandardIdentityFederationValidator, TokenEngine,
     VerifiedFederatedClaims,
 };
 pub use jobs::{DeadLetterEntry, JobDefinition, JobQueue, RetryPolicy};
@@ -95,7 +94,6 @@ pub use recovery::{
     RecoveryPlanner, RestoreExecutionResult, RestorePhase, RestoreType,
 };
 pub use retrieval::{GovernedRetriever, RetrievalCandidate};
-pub use routing::{RouteMatcher, RouteTable};
 pub use tenancy::{
     confirm, require_membership, selection_hint, tenant_lifecycle_action,
     tenant_lifecycle_state_key, validate_lifecycle_operation, validate_lifecycle_state_reason,
