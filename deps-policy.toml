@@ -2,7 +2,14 @@
 # Clean target architecture: 9 principal packages + xtask.
 
 [policy]
-external_cap = 27
+# The cap bounds the FUSED `kelson` package's external-dependency union
+# (xtask/src/fuse.rs, D-62), not one crate. The earlier 27 was set when the
+# target was "9 principal packages + xtask"; the fused closure is the whole
+# framework surface (61 modules, incl. the console CLI), whose reviewed union is
+# 36: axum, hyper*, rustls, reqwest, sqlx, redis, wasmtime, moka, toml, tracing,
+# sha2, aes-gcm, argon2, ring, clap, regex, ... Each is load-bearing for a
+# shipped capability. Re-audit this number whenever the fused closure changes.
+external_cap = 36
 
 [allow."kernel"]
 member = "crates/kernel"

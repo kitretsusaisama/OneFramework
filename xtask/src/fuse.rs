@@ -99,7 +99,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     };
     let version = version_override.unwrap_or(ws.version.clone());
 
-    match build_package(&ws, &version, &stage_dir) {
+    match build_package(&ws, &version, &stage_dir, root) {
         Ok(report) => print!("{}", report.summary()),
         Err(e) => {
             println!("fuse [!!]: {e}");
@@ -501,7 +501,7 @@ impl FuseReport {
 
 // ---------------------------------------------------------------- build
 
-fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, String> {
+fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<FuseReport, String> {
     let (order, gated) = fusion_closure(ws)?;
     let set: BTreeSet<String> = order.iter().cloned().collect();
     let mut mod_of: BTreeMap<String, String> = BTreeMap::new();
@@ -901,11 +901,15 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
     }
     // Supply-chain budget: the fused crate is where policy v2 D-62's cap on
     // external dependencies finally means something (one artifact, one count).
-    if merged_ext.len() > keel_analyzer::EXTERNAL_CAP {
+    // Read the reviewed cap from deps-policy.toml (G-10), not the const
+    // fallback: the fused closure is the whole framework surface, so its
+    // reviewed number differs from the per-crate EXTERNAL_CAP default.
+    let ext_cap = keel_analyzer::external_cap(root);
+    if merged_ext.len() > ext_cap {
         return Err(format!(
             "fused package carries {} external dependencies, over the policy budget of {}",
             merged_ext.len(),
-            keel_analyzer::EXTERNAL_CAP
+            ext_cap
         ));
     }
     // Vestigial gates are reported, not fatal (test-skip flags legitimately
@@ -927,7 +931,7 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
     let caps = capability_map(ws, &order, &prefix_of, &merged_ext);
     std::fs::write(
         stage.join("Cargo.toml"),
-        render_manifest(ws, version, &merged_ext, &feats, &caps),
+        render_manifest(ws, version, &merged_ext, &feats, &caps, root),
     )
     .map_err(|e| format!("cannot write Cargo.toml: {e}"))?;
     std::fs::write(
@@ -1029,6 +1033,7 @@ fn render_manifest(
     ext: &BTreeMap<String, MergedDep>,
     feats: &BTreeMap<String, Vec<String>>,
     caps: &BTreeMap<String, Vec<String>>,
+    root: &Path,
 ) -> String {
     let mut s = String::new();
     s.push_str("[package]\nname = \"kelson\"\n");
@@ -1099,7 +1104,7 @@ fn render_manifest(
     s.push_str("\n[package.metadata.kelson]\n");
     s.push_str(&format!(
         "external-budget = {}\n",
-        keel_analyzer::EXTERNAL_CAP
+        keel_analyzer::external_cap(root)
     ));
     s.push_str(&format!("external-used = {}\n", ext.len()));
     let always: Vec<&String> = ext
@@ -2948,7 +2953,7 @@ mod tests {
         let ws = load_ws(&root).unwrap();
         let stage = std::env::temp_dir().join(format!("kelson-fuse-smoke-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&stage);
-        let report = build_package(&ws, "0.0.0-smoke", &stage).expect("fuse");
+        let report = build_package(&ws, "0.0.0-smoke", &stage, &root).expect("fuse");
         assert!(
             report.fused.len() > 25,
             "closure too small: {}",
@@ -3059,7 +3064,7 @@ mod tests {
         let ws = load_ws(&root).unwrap();
         let stage = std::env::temp_dir().join(format!("kelson-fuse-pins-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&stage);
-        build_package(&ws, "0.0.0-pins", &stage).expect("fuse");
+        build_package(&ws, "0.0.0-pins", &stage, &root).expect("fuse");
         let manifest = std::fs::read_to_string(stage.join("Cargo.toml")).unwrap();
         assert!(
             !manifest.contains("= \"*\""),
@@ -3171,7 +3176,7 @@ mod tests {
         let ws = load_ws(&root).unwrap();
         let stage = std::env::temp_dir().join(format!("kelson-fuse-assets-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&stage);
-        build_package(&ws, "0.0.0-assets", &stage).expect("fuse with assets");
+        build_package(&ws, "0.0.0-assets", &stage, &root).expect("fuse with assets");
         let read = |rel: &str| std::fs::read_to_string(stage.join(rel)).unwrap();
         let console = read("src/members/keel_console/src/mod.rs");
         assert!(
