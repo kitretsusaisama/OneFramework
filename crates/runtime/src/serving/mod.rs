@@ -63,7 +63,7 @@ use std::time::{Duration, Instant, SystemTime};
 ///     capabilities: std::collections::BTreeSet::new(),
 ///     expires_at: unimplemented!(),
 ///     epoch: 0,
-///     _issuer: unimplemented!(),
+///     issuer: unimplemented!(),
 /// };
 /// ```
 ///
@@ -78,7 +78,7 @@ pub struct VerifiedPrincipal {
     capabilities: BTreeSet<String>,
     expires_at: Deadline,
     epoch: u64,
-    _issuer: PrincipalIssuer,
+    issuer: PrincipalIssuer,
 }
 
 impl VerifiedPrincipal {
@@ -152,8 +152,17 @@ impl PrincipalIssuer {
             capabilities: capabilities.into_iter().collect(),
             expires_at: Deadline::from_timeout(MonotonicInstant::now(), self.ttl),
             epoch: self.epoch.load(Ordering::Acquire),
-            _issuer: self.clone(),
+            issuer: self.clone(),
         }
+    }
+
+    /// True if `principal` was minted by this issuer.
+    ///
+    /// Identity is the epoch counter's allocation, which `ServingPlane::new`
+    /// gives each plane its own of, so a principal minted by one plane is not
+    /// honoured by another even though both start at epoch 0.
+    pub(crate) fn is_issuer_of(&self, principal: &VerifiedPrincipal) -> bool {
+        Arc::ptr_eq(&self.epoch, &principal.issuer.epoch)
     }
 }
 
@@ -685,8 +694,15 @@ impl ServingPlane {
         // RF15-003: a principal verified at ingress is honoured only until its
         // window closes and only under the epoch it was minted in. Both checks
         // sit before route selection, so an expired or revoked credential cannot
-        // reach even an unauthenticated route's handler.
+        // reach even an unauthenticated route's handler. RF15-004: a principal
+        // minted by a *different* plane is refused first — two planes are two
+        // trust domains, and their epochs both start at 0.
         if let Some(principal) = &request.principal {
+            if !self.principal_issuer.is_issuer_of(principal) {
+                return Err(AppError::unauthorized(
+                    "ERR_PRINCIPAL_FOREIGN_ISSUER: verified context was not minted by this plane",
+                ));
+            }
             if principal.epoch != self.principal_epoch.load(Ordering::Acquire) {
                 return Err(AppError::unauthorized(
                     "ERR_PRINCIPAL_REVOKED: verified context has been revoked",
@@ -924,6 +940,51 @@ mod ingress_ordering_tests {
         assert_eq!(
             plane.handle(request(Some(fresh))).await.expect("served after re-issue").generation,
             1
+        );
+    }
+
+    /// RF15-004: a principal minted by one plane is refused by another. Without
+    /// this, either plane honours the other's principals, because both epochs
+    /// start at 0 and the identity is not carried by the epoch value alone.
+    #[tokio::test]
+    async fn a_principal_minted_by_another_plane_is_refused() {
+        fn serving_plane() -> ServingPlane {
+            let plane = plane();
+            plane.register("api.guard", |_req, _lease, _ctx: Arc<ServingContext>| {
+                Box::pin(async move {
+                    Ok(ServingResponse::json(serde_json::json!({ "handler_ran": true })))
+                })
+            });
+            plane
+        }
+
+        let holder = serving_plane();
+        let holder_principal = holder
+            .principal_issuer()
+            .issue(TenantId::new(), PrincipalId::new(), ["admin".to_string()]);
+
+        // Control: on its own plane the same principal is served.
+        assert_eq!(
+            holder
+                .handle(request(Some(holder_principal.clone())))
+                .await
+                .expect("its own plane honours it")
+                .generation,
+            1
+        );
+
+        // The other plane is at the same generation and the same epoch (0), so
+        // only the issuer identity can tell the principal apart.
+        let other = serving_plane();
+        assert_eq!(other.current_generation(), holder.current_generation());
+        let err = other
+            .handle(request(Some(holder_principal)))
+            .await
+            .expect_err("a foreign plane's principal must be refused");
+        assert_eq!(err.category, kernel::error::ErrorCategory::Authentication);
+        assert!(
+            err.message.contains("ERR_PRINCIPAL_FOREIGN_ISSUER"),
+            "expected a foreign-issuer refusal, got {err}"
         );
     }
 

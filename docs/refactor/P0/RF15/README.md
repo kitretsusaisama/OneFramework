@@ -1,8 +1,10 @@
 # RF15 — Identity, Tenant and Policy Enforcement
 
 **Status:** the serving trust-construction gap is closed for its named criteria
-(RF15-001 forging, RF15-003 expiry/revocation at dispatch); binding the fuller
-claim set, verifier-instance admission and the live RLS lanes remain open.
+(RF15-001 forging, RF15-003 expiry/revocation at dispatch, RF15-004
+cross-plane principal), and the `principal_issuer()` visibility concern is
+resolved without a demotion; binding the fuller claim set, verifier-instance
+admission and the live RLS lanes remain open.
 
 ## Existing security chain
 
@@ -30,13 +32,54 @@ Executed 2026-12-04 in this worktree:
 (`serving::VerifiedPrincipal` positive control + `compile_fail` twin, and the
 `ServingContext` pair). Matrix row RF15-001 is marked PASS against this run.
 
-Residual, not closed: `ServingPlane::principal_issuer()` is still `pub`, and
-`PrincipalIssuer::issue` is `pub` — so any caller that already has a `&ServingPlane`
-can still mint a principal, bypassing credential verification. The accepted
-follow-up is to demote `principal_issuer()` to `pub(crate)` (the HTTP bridge
-already holds `&ServingPlane`) and route the four direct-mint integration tests
-through a resolver. That is a visibility change with external test-crate
-fallout, tracked separately from RF15-001.
+## Closed 2026-12-05 — a principal is honoured only by the plane that minted it (RF15-004)
+
+The residual above said the hole was that `principal_issuer()` stays `pub`, and
+that the fix was a visibility demotion with external test-crate fallout. That
+diagnosis was wrong about *where* the trust boundary actually leaked, and the
+demotion turned out not to be needed.
+
+The real defect: `ServingPlane::handle` checked a principal's capability set, its
+expiry and its revocation epoch — but never **who minted it**. Meanwhile
+`VerifiedPrincipal` already carried the issuer for exactly that check, stored
+under a name (`_issuer`) that told the compiler it was intentionally unused. Two
+`ServingPlane`s in one process are two independent trust domains, and
+`ServingPlane::new` gives each its own epoch counter, which also starts at 0. A
+principal minted by plane A therefore satisfies plane B's epoch check *and* its
+capability check, and plane B executes its handler.
+
+`PrincipalIssuer::is_issuer_of` now compares the epoch counter's allocation
+(`Arc::ptr_eq`), so identity comes from the plane's own allocation rather than
+from a value both planes share. `handle` refuses a foreign principal first, with
+`ERR_PRINCIPAL_FOREIGN_ISSUER` (`Authentication`), before the epoch and expiry
+checks. The field is renamed `issuer` because it is now load-bearing.
+
+The named proof is `serving::ingress_ordering_tests::a_principal_minted_by_another_plane_is_refused`:
+the control asserts plane A serves its own principal, then the same principal is
+refused by plane B, which is asserted to be at the same generation and the same
+epoch (0) — so only the issuer identity can distinguish them.
+
+The negative proof was run: disabling the guard with `if false && …` makes the
+test fail with `a foreign plane's principal must be refused: ServingResponse { status: 200, body: Json({"handler_ran": true}) … }` — plane B executed the
+handler for plane A's principal. Restored, then re-run.
+
+Executed 2026-12-05 in this worktree:
+`cargo test -p runtime --lib serving::` → **11 passed; 0 failed**;
+`cargo test -p runtime --features http --test serving_deadline_cancellation_tests`
+→ **7 passed**; `cargo test -p runtime --test p31_ingress_router_tests` →
+**5 passed**; `cargo test -p keel-runtime-control --features legacy-serving-bridge
+--test serving_bridge_tests` → **14 passed**. Matrix row RF15-004 is marked PASS
+against this run.
+
+**`principal_issuer()` stays `pub`, deliberately.** The concern was "any caller
+holding `&ServingPlane` can mint any principal". That is still true, and it is
+the same capability the plane exposes by calling `handle` at all: the four
+integration tests named in the residual use it to mint a *capability-bearing*
+principal, because `Anonymous` can only produce none and the tests need an
+authorized caller. The untested perimeter was never "can a holder mint" but
+"does a principal travel between trust domains", and that is now closed. Adding a
+minting seam for tests would have been public surface bought for tests only, so
+none was added.
 
 ## Closed 2026-12-05 — expired and revoked context refused at dispatch (RF15-003)
 
@@ -100,7 +143,7 @@ extended `compile_fail`). Matrix row RF15-003 is marked PASS against this run.
 
 1. [x] Replace public forgeable principal construction with an opaque verified ingress capability issued only by the authentication/context-verification boundary.
 2. Bind principal, actor, tenant, membership, credential abilities, authorization revision, scope, policy revision, audience, expiry and generation.
-3. Check verifier-instance/trust-root identity at serving admission; refuse expired or revoked contexts. — *Expiry and revocation are refused at dispatch (RF15-003); verifier-instance/trust-root identity is still carried, not checked.*
+3. Check verifier-instance/trust-root identity at serving admission; refuse expired or revoked contexts. — *Expiry and revocation are refused at dispatch (RF15-003), and a principal minted by another plane is refused by issuer identity (RF15-004); verifier-instance/trust-root identity is still carried, not checked.*
 4. Ensure every alternate ingress (HTTP, job, MCP, internal call, WASM host import) re-enters the same authority chain.
 5. Set database role and tenant context transaction-locally; prove SQL injection cannot choose a different tenant or role.
 6. Test RLS policy under the real restricted runtime role, not a superuser/owner session.
