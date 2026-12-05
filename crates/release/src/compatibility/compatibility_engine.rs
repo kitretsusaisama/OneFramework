@@ -81,6 +81,20 @@ impl CompatibilityEngine {
             };
         }
 
+        // Ceiling check. The rule declares a maximum supported version; a
+        // candidate above it was never qualified against this deployment, and
+        // advertising compatibility would claim a level that was not tested
+        // (RF17 acceptance). This mirrors `VersionMatrix::is_compatible`.
+        if candidate_version > &rule.max_supported_version {
+            return CompatibilityStatus::BreakingChange {
+                reason: format!(
+                    "Candidate {} is above the maximum supported {}",
+                    candidate_version, rule.max_supported_version
+                ),
+                required_major_upgrade: false,
+            };
+        }
+
         // Downgrade protection: candidate version < active version
         if !rule.allows_downgrade && candidate_version < active_version {
             return CompatibilityStatus::BreakingChange {
