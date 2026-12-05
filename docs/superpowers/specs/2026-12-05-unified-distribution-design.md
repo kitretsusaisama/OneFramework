@@ -231,6 +231,31 @@ Every member must map to exactly one class; `consumer-audit` reads it.
 P0–P6 land without a compiler. P7–P9 are explicitly deferred until disk headroom
 (now ~250 MB) permits a build; do not fake verification without it.
 
+### 8.2 P7/P8 status (verified 2026-12-05, build lane opened)
+
+Disk was cleared (the 2.9 GB `~/.cache/kelson/test` build cache) and the build
+lane opened. Results:
+
+- **fuse is green.** Blocked first by a stale `deps-policy` cap: the fused
+  closure carries **36** externals vs the const `EXTERNAL_CAP=27`. The cap was
+  raised to 36 with a reviewed rationale, and `fuse` now reads
+  `deps-policy.toml` (via the analyzer's `external_cap(root)`) instead of the
+  per-crate const. Output: `name="kelson"`, 61 crates, external-budget=36.
+- **`kelson::db` emitted and compiles.** fuse's lib generator now writes
+  `pub mod db { pub use crate::adapters::database::mysql::DbPool; pub use
+  crate::adapters::database::{mysql, postgres}; }`. `cargo check
+  --manifest-path target/fuse/kelson/Cargo.toml` → **Finished, 0 errors**
+  (4 pre-existing warnings).
+- **P8 consumer qualification passes.** `tests/consumer/` is a standalone
+  crate (own `[workspace]`) whose only framework dep is `kelson`; it uses
+  `kelson::db::{DbPool, postgres, mysql}` and names no adapter crate.
+  `cargo check` → EXIT 0.
+- **fuse smoke test** asserts the `db` layer is present (1 passed).
+
+Remaining: wire `fuse --check` + `consumer-audit` into CI (P6); migrate
+`your-app` to `kelson`-only now that `kelson::db` exists; release qualification
+(P9: feature matrix, SBOM, licenses).
+
 ### 8.1 Fuse facts to record before P7 (from this analysis)
 
 - Fused name: `kelson`; lib `kelson`; output `target/fuse/kelson` (input to `dist-manifest`).
