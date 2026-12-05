@@ -8,7 +8,6 @@
 use crate::manifest::{validate_sha256, ReleaseManifest};
 use keel_integrity::signature::{SignatureEnvelope, TrustRoot as RevocationTrustRoot};
 use kernel::digest::ContentDigest;
-use ring::signature::{UnparsedPublicKey, ED25519};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use thiserror::Error;
@@ -545,8 +544,7 @@ impl ArtifactProvenanceVerifier {
                 signature.algorithm
             )));
         }
-        let public_key = hex_decode(&pinned_key.public_key_hex)
-            .ok_or_else(|| AttestationError::InvalidKey("public key is not valid hex".into()))?;
+        // `validate_pinned_key` above already proved the hex decodes to 32 bytes.
         let signature_bytes = hex_decode(&signature.signature_hex)
             .ok_or_else(|| AttestationError::BadSignature("signature is not valid hex".into()))?;
         if signature_bytes.len() != 64 {
@@ -558,13 +556,18 @@ impl ArtifactProvenanceVerifier {
         let payload = manifest
             .signing_bytes()
             .map_err(AttestationError::InvalidManifest)?;
-        UnparsedPublicKey::new(&ED25519, public_key)
-            .verify(&payload, &signature_bytes)
-            .map_err(|_| {
-                AttestationError::BadSignature(format!(
-                    "signature does not verify for key {key_id:?}"
-                ))
-            })?;
+        // Delegate Ed25519 to keel-integrity: this crate must not carry its own
+        // `ring` edge (the single-crypto-path guard), and the shared primitive
+        // keeps exactly one verify implementation in the workspace.
+        if !keel_integrity::signature::verify_ed25519(
+            &pinned_key.public_key_hex,
+            &payload,
+            &signature_bytes,
+        ) {
+            return Err(AttestationError::BadSignature(format!(
+                "signature does not verify for key {key_id:?}"
+            )));
+        }
 
         match (expected_sbom_digest, actual_sbom_digest) {
             (Some(expected), Some(actual)) => {

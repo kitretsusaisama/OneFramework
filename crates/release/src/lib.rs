@@ -21,7 +21,7 @@ pub use manifest::{
 pub use provenance::{
     AttestationVerifier, InTotoStatement, ProvenanceSubject, SlsaBuilder, SlsaPredicate, SlsaRecipe,
 };
-pub use signing::{InMemoryKeyProvider, KeyProvider, PublicKey, SignatureVerifier, Signer};
+pub use signing::{InMemoryKeyProvider, KeyProvider, PublicKey, Signer};
 pub use trust_root::{
     ArtifactProvenanceVerifier, AttestationError, KeyRevocationEntry, KeyRevocationList, KeyStatus,
     PinnedKey, SignedKeyRevocationList, TrustRoot,

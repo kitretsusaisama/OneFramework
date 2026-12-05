@@ -871,6 +871,25 @@ fn hex_decode(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Verify a detached 64-byte Ed25519 `signature` over `message` with a 32-byte
+/// hex-encoded public key.
+///
+/// This is the one primitive every release/attestation verifier needs, exported
+/// so a dependent crate can verify without taking its own `ring` edge. `release`
+/// uses it through `ArtifactProvenanceVerifier`; keeping the implementation here
+/// means there is exactly one Ed25519 verify path in the workspace.
+pub fn verify_ed25519(public_key_hex: &str, message: &[u8], signature: &[u8]) -> bool {
+    let Some(public_key) = hex_decode(public_key_hex) else {
+        return false;
+    };
+    if public_key.len() != 32 || signature.len() != 64 {
+        return false;
+    }
+    ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, public_key)
+        .verify(message, signature)
+        .is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -907,6 +926,30 @@ mod tests {
 
     fn capabilities() -> Vec<String> {
         CAPABILITIES.iter().map(|c| c.to_string()).collect()
+    }
+
+    /// The shared Ed25519 primitive is a real verifier, not a stub: it accepts a
+    /// genuine signature and refuses a tampered message, a wrong key and a
+    /// malformed signature length. `release` depends on this via
+    /// `ArtifactProvenanceVerifier` after dropping its own `ring` edge.
+    #[test]
+    fn verify_ed25519_accepts_a_real_signature_and_refuses_tampering() {
+        let signing = key(7);
+        let message = b"release manifest bytes";
+        let envelope = signing.sign(KEY_ID, message);
+        let signature = hex_decode(&envelope.sig).unwrap();
+        let public_key = signing.public_key_hex();
+
+        assert!(verify_ed25519(&public_key, message, &signature));
+
+        // Tampered message: same key and signature, different bytes.
+        assert!(!verify_ed25519(&public_key, b"tampered", &signature));
+        // Wrong key still fails even for the genuine message.
+        assert!(!verify_ed25519(&key(8).public_key_hex(), message, &signature));
+        // A truncated signature is refused rather than panicking.
+        assert!(!verify_ed25519(&public_key, message, &signature[..63]));
+        // A non-hex public key is refused.
+        assert!(!verify_ed25519("not-hex", message, &signature));
     }
 
     fn expected<'a>(name: &'a str, capabilities: &'a [String]) -> ExpectedArtifact<'a> {

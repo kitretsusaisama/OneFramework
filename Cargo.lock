@@ -3287,7 +3287,6 @@ version = "0.1.0"
 dependencies = [
  "keel-integrity",
  "kernel",
- "ring",
  "serde",
  "serde_json",
  "sha2",

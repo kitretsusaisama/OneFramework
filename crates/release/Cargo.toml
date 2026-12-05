@@ -25,7 +25,6 @@ sha2 = { workspace = true }
 time = { workspace = true }
 tracing = { workspace = true }
 uuid = { workspace = true }
-ring = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true
