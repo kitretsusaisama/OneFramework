@@ -194,8 +194,15 @@ def audit(root: Path) -> dict:
           "The real demo boot validates the post-provider compiled operation table against the assembled CommandBus before publishing the ApplicationPlan.")
 
     rf15_doc = (root / "docs/refactor/P0/RF15/README.md").read_text(encoding="utf-8")
-    check("P0-RF15-TRUST-GAP-EXPLICIT", "publicly constructible" in rf15_doc and "Critical gap" in rf15_doc,
-          "The serving principal's forgeable trust projection is explicitly recorded as a security blocker, not mistaken for verified identity.")
+    # The gap has since been closed, so the doc must not still read as if the
+    # principal were publicly forgeable, and the immutable-property evidence must
+    # remain. (Before RF15-001 this checked for a "Critical gap" heading; the fix
+    # landing is exactly why that heading was removed.)
+    check("P0-RF15-TRUST-GAP-EXPLICIT",
+          "publicly constructible" in rf15_doc
+          and "no longer publicly constructible" in rf15_doc
+          and "ERR_PRINCIPAL_FOREIGN_ISSUER" in rf15_doc,
+          "The serving principal's trust projection is recorded as an immutable property (no longer publicly constructible), and the cross-plane issuer refusal that closed the residual is documented.")
 
     status = "PASS" if all(f["status"] == "PASS" for f in findings) else "FAIL"
     return {"phase": "P0-RF01-RF18", "status": status, "checks": len(findings),

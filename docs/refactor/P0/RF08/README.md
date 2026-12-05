@@ -1,6 +1,10 @@
 # RF08 — Package Authority and Consumer Evidence
 
-**Status:** inventory generated; package decisions not approved.
+**Status:** inventory generated and its governance-state preservation is now
+tested (RF08-003); the package *decisions* are still not approved — 79 of 79
+owners remain `UNASSIGNED` and 79 canonicality judgements `NOT_ASSESSED` in the
+register. That the inventory reports them honestly is proven; that they have
+been made is not, and cannot be by code.
 
 ## Objective
 
@@ -36,3 +40,34 @@ For every row, the accountable maintainer must attach: ownership approval, canon
 ## RF08 parser hardening increment
 
 The inventory parser now reads dependency declarations only from package-level Cargo dependency tables and the direct target-specific dependency tables. It deliberately does not recurse through arbitrary package metadata. Workspace-inherited aliases are resolved using the root manifest's `[workspace.dependencies]` mapping, including `package =` overrides. Five focused Python tests cover target overrides, optional target build dependencies, normal aliases, inherited workspace aliases, and metadata false-positive rejection. These tests qualify the Python inventory parser only; they do not replace Cargo's authoritative dependency graph.
+
+## RF08-003 — the inventory cannot manufacture approval (tested 2026-12-05)
+
+Row RF08-003's property is *"inventory preserves unassigned and unassessed
+states"* — the generator's docstring promises it "deliberately does not assign
+owners or approve package dispositions", but only the five dependency-parser
+tests existed, and none covered that promise. The risky bug is silent: a mapping
+that defaulted an absent column to `APPROVED` would make an unreviewed tree look
+governed.
+
+`scripts/tests/test_p0_package_evidence.py::PackageEvidenceGovernanceStateTests`
+now pins both directions, each from a synthetic register:
+
+1. An all-`UNASSIGNED`/`NOT_APPROVED`/`NOT_ASSESSED` register is reported
+   verbatim, and the roll-up counters read 1 each — an unreviewed package cannot
+   disappear from the "needs a decision" count.
+2. An `APPROVED`/`CANONICAL` row is reported verbatim, so the guard is not a
+   blanket hard-code of the open states in the other direction.
+
+Negative proof run: hard-coding `owner_approval_state` to `"APPROVED"` in
+`build_inventory` fails test 1 with `'APPROVED' != 'NOT_APPROVED'`, then the
+mapping was restored. Executed: `python -m unittest discover -s scripts/tests -p
+test_p0_package_evidence.py` → **7 passed** (5 parser + 2 governance), and the
+real generator still reports `79 packages, 79 manifests; Owners unassigned: 79;
+canonicality unassessed: 79`.
+
+What this does **not** do: it does not approve a single package. The "Required
+next review" below still needs 79 accountable-owner decisions and 79 canonicality
+judgements from maintainers. RF08-003 was `OPEN_GOVERNANCE` because nobody had
+proven the *state preservation*; it is now `PASS_PYTHON` on that property, with
+the governance decisions themselves still explicitly open.

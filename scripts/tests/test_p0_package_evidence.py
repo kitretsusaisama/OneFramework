@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import csv
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from p0_package_evidence import dependency_rows
+from p0_package_evidence import build_inventory, dependency_rows
 
 
 class PackageEvidenceDependencyParserTests(unittest.TestCase):
@@ -110,6 +112,84 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
         }
 
         self.assertEqual(dependency_rows(manifest), [])
+
+
+REGISTER_HEADER = [
+    "package_name",
+    "workspace_member_path",
+    "topology_class",
+    "proposed_ownership_domain",
+    "accountable_owner",
+    "owner_approval_state",
+    "canonicality",
+    "canonicality_approval_state",
+    "target_disposition",
+]
+
+
+class PackageEvidenceGovernanceStateTests(unittest.TestCase):
+    """RF08-003: the inventory must *preserve* governance states, never approve them.
+
+    The generator's own docstring says it "deliberately does not assign owners or
+    approve package dispositions". The five parser tests above cover dependency
+    resolution; none covered that promise. These do.
+    """
+
+    def setUp(self):
+        self._temp = tempfile.TemporaryDirectory(prefix="p0-evidence-")
+        self.root = Path(self._temp.name)
+        (self.root / "docs/architecture/constitution/v2").mkdir(parents=True)
+
+    def tearDown(self):
+        self._temp.cleanup()
+
+    def _write_register(self, rows):
+        path = self.root / "docs/architecture/constitution/v2/package-ownership.csv"
+        with path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(REGISTER_HEADER)
+            writer.writerows(rows)
+
+    def _package(self, report, name):
+        return next(p for p in report["packages"] if p["package_name"] == name)
+
+    def test_unassigned_and_unassessed_states_are_preserved_not_defaulted_to_approved(self):
+        self._write_register([
+            ["alpha", "crates/alpha", "kernel", "CORE", "UNASSIGNED",
+             "NOT_APPROVED", "NOT_ASSESSED", "NOT_ASSESSED", "REVIEW_REQUIRED"],
+        ])
+
+        report = build_inventory(self.root)
+        package = self._package(report, "alpha")
+
+        # The inventory records the *open* state verbatim...
+        self.assertEqual(package["owner_state"], "UNASSIGNED")
+        self.assertEqual(package["owner_approval_state"], "NOT_APPROVED")
+        self.assertEqual(package["canonicality"], "NOT_ASSESSED")
+        self.assertEqual(package["canonicality_approval_state"], "NOT_ASSESSED")
+        # ...and the roll-up counts it, so an unreviewed tree cannot look approved.
+        self.assertEqual(report["unassigned_owners"], 1)
+        self.assertEqual(report["unapproved_owners"], 1)
+        self.assertEqual(report["unassessed_canonicality"], 1)
+
+    def test_an_approved_row_is_reported_verbatim_and_not_flattened_to_a_default(self):
+        # A guard that hard-coded NOT_ASSESSED everywhere would pass the test
+        # above. This pins the other direction: a decided row survives as decided.
+        self._write_register([
+            ["beta", "crates/beta", "facade", "CORE", "team-core",
+             "APPROVED", "CANONICAL", "APPROVED", "ACCEPTED"],
+        ])
+
+        report = build_inventory(self.root)
+        package = self._package(report, "beta")
+
+        self.assertEqual(package["owner_state"], "team-core")
+        self.assertEqual(package["owner_approval_state"], "APPROVED")
+        self.assertEqual(package["canonicality"], "CANONICAL")
+        self.assertEqual(package["canonicality_approval_state"], "APPROVED")
+        self.assertEqual(report["unassigned_owners"], 0)
+        self.assertEqual(report["unapproved_owners"], 0)
+        self.assertEqual(report["unassessed_canonicality"], 0)
 
 
 if __name__ == "__main__":

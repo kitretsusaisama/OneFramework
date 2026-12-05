@@ -150,9 +150,15 @@ class P0RefactorContractTests(unittest.TestCase):
         self.assertIn("application plan/handler closure rejected", demo)
 
     def test_rf15_forgeable_serving_principal_gap_is_not_silently_hidden(self):
+        # The gap was closed (RF15-001 seal, RF15-004 cross-plane issuer check).
+        # The guard now pins the *closed* property and the evidence for it, so a
+        # refactor that re-exposes the fields or erases the rationale still trips.
+        result = p0_refactor_contract_guard.audit(ROOT)
+        finding = next(f for f in result["findings"] if f["code"] == "P0-RF15-TRUST-GAP-EXPLICIT")
+        self.assertEqual(finding["status"], "PASS")
         source = (ROOT / "docs/refactor/P0/RF15/README.md").read_text(encoding="utf-8")
-        self.assertIn("Critical gap", source)
-        self.assertIn("publicly constructible", source)
+        self.assertIn("no longer publicly constructible", source)
+        self.assertIn("ERR_PRINCIPAL_FOREIGN_ISSUER", source)
 
     def test_release_does_not_retain_unused_direct_ring_dependency(self):
         import tomllib
