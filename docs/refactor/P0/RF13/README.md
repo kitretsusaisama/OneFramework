@@ -1,6 +1,29 @@
 # RF13 — Control-Plane Activation, Fencing and Recovery
 
-**Status:** source bridge present; distributed crash consistency remains unqualified.
+**Status:** source bridge present; the append-only journal's local crash recovery
+is now executed, distributed crash consistency remains unqualified.
+
+## What the journal already proves (local, single process)
+
+`cargo test -p keel-runtime-control --test fault_battery` → 17 passed. The
+`JournalMachine` refuses to read a history the engine cannot write, and boot
+derives its expectation only from a completed `activated` record:
+
+- `fault_15_prepared_only_record_is_never_replayed_as_active` — converge at
+  generation 1, stage a candidate, truncate the journal between the `prepared`
+  and `activated` appends (the exact kill window), then boot. The dangling
+  intent is discarded and generation 1 serves; a half-prepared candidate never
+  reaches traffic (`RUN-004`).
+- `fault_13_boot_mismatch_against_activated_journal_fails_closed` — a completed
+  activation refuses a boot at the old generation (`BootMismatch`).
+- `fault_14_boot_epoch_lower_than_durable_epoch_fails_closed` — an epoch freeze
+  survives restart: boot below the durable epoch is refused (`Epoch`).
+- `fault_11` / `fault_12` — a torn final line is discarded; a corrupt mid-file
+  line fails closed rather than being skipped.
+
+This is one process's journal on one filesystem. It does not make the control
+snapshot, journal and serving registry atomic across a host crash or across
+nodes, which is why RF13-001/RF13-002 below stay open.
 
 ## Existing authority split
 

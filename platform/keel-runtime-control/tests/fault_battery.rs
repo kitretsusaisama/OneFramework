@@ -292,8 +292,14 @@ fn fault_13_boot_mismatch_against_activated_journal_fails_closed() {
 #[test]
 fn fault_14_boot_epoch_lower_than_durable_epoch_fails_closed() {
     let dir = scratch_dir("f14");
+    // The engine only raises the epoch once the active generation has converged
+    // (`bump_epoch` refuses in `Activating`), so the durable epoch is written by
+    // a boot that was made ready first — not by a raw `bump_epoch` right after
+    // boot.
     let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
-    act.bump_epoch().unwrap();
+    let boot_token = act.readiness_token().expect("boot readiness token");
+    act.mark_converged(&boot_token).expect("boot converged");
+    act.bump_epoch().expect("epoch raised on a converged boot");
     drop(act);
 
     let err =
@@ -304,16 +310,27 @@ fn fault_14_boot_epoch_lower_than_durable_epoch_fails_closed() {
 #[test]
 fn fault_15_prepared_only_record_is_never_replayed_as_active() {
     let dir = scratch_dir("f15");
-    let act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    // A `prepared` record is only legal after the active generation converged,
+    // so the operator path that leaves one dangling is: converge boot, stage a
+    // candidate, die before its `activated` acknowledgement.
+    let mut act = boot_at(&dir, 1, ControlEpoch::FIRST);
+    let boot_token = act.readiness_token().expect("boot readiness token");
+    act.mark_converged(&boot_token).expect("boot converged");
+    act.activate(&std_candidate(2, ControlEpoch::FIRST))
+        .expect("stage generation 2");
     drop(act);
+
+    // `activate` appends `prepared` and then `activated`; a kill between the
+    // two is what leaves a dangling intent, so cut the journal there. Without
+    // this the file records a completed activation and boot rightly expects it.
     let journal_path = dir.join(ACTIVATION_JOURNAL_PATH);
-    let mut content = fs::read_to_string(&journal_path).unwrap();
-    let prepared_hash = snap(2).hash();
-    content.push_str(&format!(
-        "{{\"schema\":\"keel.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":2,\"hash\":\"{}\"}}\n",
-        prepared_hash.as_hex()
-    ));
-    fs::write(&journal_path, content).unwrap();
+    let content = fs::read_to_string(&journal_path).expect("journal present");
+    let prepared = content
+        .lines()
+        .position(|line| line.contains("\"event\":\"prepared\""))
+        .expect("activation wrote a prepared record");
+    let kept: String = content.lines().take(prepared + 1).map(|l| format!("{l}\n")).collect();
+    fs::write(&journal_path, kept).expect("truncate journal to the crash point");
 
     let rebooted = Activator::boot(&dir, Arc::new(snap(1)), ControlEpoch::FIRST, "proc-reboot")
         .expect("prepared record does not block boot at gen 1");
