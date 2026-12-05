@@ -45,14 +45,20 @@ adding a `return failures` on the error arm makes the test fail with
   then a oneshot stop resolves the serve future cleanly, runs provider teardown,
   and leaves the listener closed (a later `GET` is refused, not queued).
 
+A failing teardown hook is the third composed branch
+(`a_clean_stop_reports_a_failing_shutdown_hook`): ingress stops cleanly but a
+provider's `shutdown` returns `Err`, and `serve_with_shutdown` surfaces
+`application host shutdown failed` rather than a success, closes the listener,
+and still ran the hook.
+
 Not executed, and why: **Ctrl+C** cannot be sent to a test process portably;
 `serve()` is one line wrapping `tokio::signal::ctrl_c()`, which drives the same
 shutdown future the oneshot drives, so the drain path is covered by the lane
-above and the signal plumbing is covered by the compiler. **Server error** after
-a successful bind is not reachable through `axum::serve` without a
+above and the signal plumbing is covered by the compiler. An **axum serve error**
+after a successful bind is not reachable through `axum::serve` without a
 fault-injecting transport; the combined-error branch at
 `framework/keel/src/builder.rs:360` is the same code path as the bind-failure
-branch, which *is* executed above.
+and failing-teardown branches, both of which *are* executed above.
 
 The non-readiness-after-shutdown assertion already lives at
 `platform/keel-application-host/src/lib.rs`

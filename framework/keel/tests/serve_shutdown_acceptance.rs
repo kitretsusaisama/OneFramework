@@ -3,15 +3,18 @@
 //! The RF10 row shipped its provider-lifecycle fixes with unit tests, but left
 //! five lanes unexecuted: "Ctrl+C, bind failure, server error, external
 //! cancellation, concurrent `/readyz` against a live registration". This file
-//! executes the three that need no signal handler and no fault injection:
-//! bind failure, external cancellation (a stop signal), and concurrent
-//! `/readyz` against a live registration. `serve_until_shutdown` is the seam
+//! executes the four that need no signal handler and no fault injection:
+//! bind failure, external cancellation (a stop signal), concurrent `/readyz`
+//! against a live registration, and a provider teardown hook that fails. `serve_until_shutdown` is the seam
 //! production boot uses, so the assertions are about the real function.
 //!
 //! Not covered here: Ctrl+C (a test cannot portably send itself SIGINT; the
 //! handler is `tokio::signal::ctrl_c()`, whose resolution drives the same
-//! shutdown future as the oneshot below) and server error (axum's serve loop
-//! has no failure the test can force after a successful bind).
+//! shutdown future as the oneshot below) and an axum serve error *after* a
+//! successful bind (the serve loop has no failure the test can force). The
+//! third composed branch — ingress stops cleanly but a provider's teardown
+//! hook fails — *is* forced below, so a failing hook cannot be reported as a
+//! clean shutdown.
 //!
 //! These tests bind real ports and drive real sockets. They live in the
 //! facade's own `tests/` so the workspace check graph does not gain the edge
@@ -111,6 +114,35 @@ impl Provider for BusProvider {
 
     fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
         registry.insert("test.command-bus", Arc::clone(&self.bus))
+    }
+}
+
+/// A provider whose teardown fails, so the composed error path can be driven:
+/// serving stops cleanly and the shutdown failure is what surfaces.
+struct FailingShutdownProvider {
+    log: Arc<Mutex<Vec<String>>>,
+}
+
+impl Provider for FailingShutdownProvider {
+    fn name(&self) -> &str {
+        "failing-teardown"
+    }
+
+    fn phase(&self) -> Phase {
+        Phase::Platform
+    }
+
+    fn init(&self, _registry: &mut ServiceRegistry) -> Result<(), BootError> {
+        self.log.lock().unwrap().push("init:failing".to_string());
+        Ok(())
+    }
+
+    fn shutdown<'a>(
+        &'a self,
+        _registry: &'a ServiceRegistry,
+    ) -> keel_framework::keel_foundation::BoxFuture<'a, Result<(), BootError>> {
+        self.log.lock().unwrap().push("shutdown:failing".to_string());
+        Box::pin(async { Err(BootError::Frozen) })
     }
 }
 
@@ -329,6 +361,70 @@ async fn an_external_stop_ends_serving_and_closes_the_listener() {
     assert!(
         after.is_err(),
         "the listener is closed after the drain: {after:?}"
+    );
+
+    std::fs::remove_dir_all(&root).ok();
+}
+
+/// A clean stop whose provider teardown fails still surfaces the teardown
+/// error, not a success: `serve_with_shutdown` composes the two results and
+/// the closed listener must not mask a leaked resource. This is the third
+/// composed branch; the refused-bind test covers `(Err, Ok)` and the external
+/// stop covers `(Ok, Ok)`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_clean_stop_reports_a_failing_shutdown_hook() {
+    let root = fresh_root("teardown-fails");
+    let probe = std::net::TcpListener::bind("127.0.0.1:0").expect("probe binds");
+    let addr = probe.local_addr().expect("probe address");
+    drop(probe);
+
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let prepared = keel_framework::Kelson::app("clinic")
+        .discover_modules(&root)
+        .with_config(config_listening_on(&addr.to_string()))
+        .with_provider(BusProvider { bus: test_bus() })
+        .with_provider(FailingShutdownProvider {
+            log: Arc::clone(&log),
+        })
+        .prepare()
+        .await
+        .expect("the application prepares");
+
+    let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
+    let server = tokio::spawn(async move {
+        prepared
+            .serve_until_shutdown(async move {
+                let _ = stop_rx.await;
+            })
+            .await
+    });
+
+    let health = wait_until_serving(addr).await;
+    assert_eq!(status_line(&health), "HTTP/1.1 200 OK");
+
+    stop_tx.send(()).expect("the stop fires");
+    let served = tokio::time::timeout(Duration::from_secs(10), server)
+        .await
+        .expect("the server stops within the deadline")
+        .expect("the server task joins");
+
+    let error = served.expect_err("a failing teardown hook must not be reported as success");
+    assert!(
+        error
+            .to_string()
+            .contains("application host shutdown failed"),
+        "the error names the teardown failure: {error}"
+    );
+    assert_eq!(
+        *log.lock().unwrap(),
+        vec!["init:failing".to_string(), "shutdown:failing".to_string()],
+        "the failing hook ran and was not skipped"
+    );
+
+    let after = get(addr, "/healthz").await;
+    assert!(
+        after.is_err(),
+        "the listener is closed even when teardown fails: {after:?}"
     );
 
     std::fs::remove_dir_all(&root).ok();

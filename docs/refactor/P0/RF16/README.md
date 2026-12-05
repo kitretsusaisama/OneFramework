@@ -43,7 +43,7 @@ seven verbs above.
 
 ## Remaining limit
 
-Native (dynamic-library) module loading is not part of the accepted path; Wasm is the implemented loader with explicit ABI, fuel/memory limits, host imports and capability grants. Process-crash recovery and rollback of a partially-staged activation are not covered by an automated test (RF13 tracks the durable-activation half).
+Native (dynamic-library) module loading is not part of the accepted path; Wasm is the implemented loader with explicit ABI, fuel/memory limits, host imports and capability grants. Process-crash recovery and the rollback of a partially-staged activation are covered at the journal level by `keel-runtime-control` (RF13's `fault_battery` cuts the file between `prepared` and `activated`; `activation::tests::reconciliation_{acknowledges,rejects}_*` and `process_restart_recovers_published_candidate_with_missing_activated_ack` reconcile a staged-but-unacknowledged candidate against the live pointer). What remains unwired is the host-side `RuntimeGenerationArtifactPort` that would drive that recovery from a real artifact store (RF12).
 
 ## Required implementation
 
@@ -57,4 +57,4 @@ Native (dynamic-library) module loading is not part of the accepted path; Wasm i
 
 ## Acceptance
 
-RF16-001 (**PASS**): install a module into a running host without rebuilding it; prove signature and digest verification; serve new routes only after readiness; retain an existing in-flight request on the old generation. RF16-002 (**PASS**): revoke while old requests are active — no new request pins a revoked generation, old leases drain safely, and the revoked key is refused at the gate. Operator surface: `kelson module {install,verify,audit,revoke,rollback,activate,disable}` — proven by `module_ops::tests` (install → verify → tamper-refuse → revoke-refuse; rollback restores a drifted pin and refuses an uninstalled one). Process-crash recovery and rollback of a partially-staged activation are not covered by an automated test.
+RF16-001 (**PASS**): install a module into a running host without rebuilding it; prove signature and digest verification; serve new routes only after readiness; retain an existing in-flight request on the old generation. RF16-002 (**PASS**): revoke while old requests are active — no new request pins a revoked generation, old leases drain safely, and the revoked key is refused at the gate. Operator surface: `kelson module {install,verify,audit,revoke,rollback,activate,disable}` — proven by `module_ops::tests` (install → verify → tamper-refuse → revoke-refuse; rollback restores a drifted pin and refuses an uninstalled one). Journal-level crash recovery and partial-staging rollback are proven in `keel-runtime-control` (RF13); the host-side artifact port that would exercise them from a real store is the open RF12 item.

@@ -9,9 +9,9 @@
 |---|---|---|---|
 | RF08 | Package/dependency/reverse-consumer evidence generator; target override and workspace alias resolution; metadata false-positive tests; refreshed JSON/CSV inventory | `PASS_STATIC` / governance open | 79 owner assignments and 79 canonicality approvals; source-derived consumer graph reviewed by maintainers |
 | RF09 | State/deadline boundary analysis; identified monotonic vs UTC wall-clock semantics as distinct; state wire format pinned and monotonic-not-persistable proved | `PARTIAL` | Versioned lifecycle mapping, deadline property tests and approved semantic owner |
-| RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring; refused-bind teardown and external-stop drain executed against a real listener | `TESTS_GREEN` | Optional-provider semantics, concurrency and graceful-drain qualification; Ctrl+C and post-bind server-error lanes unexecuted |
+| RF10 | Provider readiness, reverse rollback/shutdown, staged dynamic registration, duplicate-safe services, state/health reporting and host teardown wiring; refused-bind teardown, external-stop drain and failing-teardown reporting executed against a real listener | `TESTS_GREEN` | Optional-provider semantics, concurrency and graceful-drain qualification; Ctrl+C and an axum post-bind serve error remain unexecuted (both drive branches already covered) |
 | RF11 | Duplicate-safe command bus; exact declared-operation closure API; immutable plan bootstrap; demo validates final operation set before plan publication; declared-vs-compiled execution profile and module version both bound at the closure check (version only where a handler states one, so first-party and WASM handlers are each refused honestly); every route bound to one service entry with an agreeing profile at plan construction (fixing a real route-file profile drift); auth, pinned capability and the plan's middleware chain all ordered before handler invocation with the handler table unreachable around them; error/response wire contract and request-side schema validation closed, pinned and fail-closed in the deployed host; discovered-manifest → plan → bus → real HTTP dispatch proved end-to-end; the deployed host's own edge suites executed, exposing and closing a public-route 401 where the shared live-identity gate demanded a stored row for the credential-less anonymous principal | `PARTIAL` | Six required items are done; the remaining gap is that the published facade builds no HTTP router, so a facade-only application has no ingress to order. Policy revision and generation are carried *and signed* by the execution context (`AuthorizationSnapshot.revision`, `RuntimeSnapshot` generation, tamper-tested) rather than by either plan shape — no second carrier was needed |
-| RF12 | Existing generation pinning and serving handler-table integrity reviewed | `OPEN` | Signed executable artifact manifest and verified handler-byte binding to generation identity |
+| RF12 | Signed executable-artifact manifest (`ExecutableArtifactManifest`) and handler-byte → generation binding implemented; cutover pinning and prune-after-last-lease qualified | `PARTIAL` | Verified: `cargo test -p keel-runtime-control --features "serving-bridge,fleet-trust-enforcement" --lib` → 56 passed (altered/unsigned/missing handler bytes refused with an intact-set control; digest bound into the generation ID); `cargo test -p runtime --lib` → 16 passed (a request pins its handler bundle until its lease drains). Still open: no committed host-side `RuntimeGenerationArtifactPort` calls `verify_signed` yet, and executable-closure reconstruction on recovery is unwired |
 | RF13 | Control/serving authority split and existing bridge mapped; the activation journal's single-process crash lanes are now executed | `PARTIAL` | Verified: `cargo test -p keel-runtime-control --test fault_battery` → 17 passed — a kill between the `prepared` and `activated` appends leaves no dangling intent (generation 1 keeps serving), a completed activation refuses an old-generation boot, an epoch raise survives restart, and a torn tail / corrupt mid-file line fail closed. Still open: durable multi-store reconciliation, DB-backed fencing, multi-host race tests |
 | RF14 | Outbox/inbox, adapter scopes, SQL structures and migration inventory reviewed | `OPEN` | Atomic domain+outbox and inbox transactions, least-privilege tenant tests, PG16/MySQL8 live conformance |
 | RF15 | Existing opaque `VerifiedExecutionContext` compared with serving principal boundary; serving principal made unforgeable (RF15-001) and now carries a monotonic expiry plus an issuer revocation epoch, re-checked at dispatch (RF15-003) | `PARTIAL` | Live RLS and MySQL tenant lanes still need a real database; `principal_issuer()` visibility reduction tracked separately. Verified: `cargo test -p runtime --lib serving::` → 10 passed |
@@ -46,14 +46,16 @@ This source snapshot has no Git metadata, Cargo, rustc or rustfmt. The Python te
 
 The RF10 Rust changes now compile and their authored regression tests run green:
 `cargo test -p keel-lifecycle --lib` → 30 passed, and
-`cargo test -p keel-application-host --lib` → 10 passed (2026-12-03). Three of
+`cargo test -p keel-application-host --lib` → 10 passed (2026-12-03). Four of
 the five process-level lanes are now executed as well:
-`cargo test -p keel --test serve_shutdown_acceptance` → 2 passed (2026-12-04) —
+`cargo test -p keel --test serve_shutdown_acceptance` → 3 passed (2026-12-04) —
 a refused bind (unparsable and unbindable address) still tears every provider
-down in reverse order, and an external stop drains a real listener, answers
+down in reverse order, an external stop drains a real listener, answers
 eight concurrent `/readyz` probes against the live registration, and closes the
-port. Ctrl+C itself and a post-bind server error remain unexecuted; both drive
-the same shutdown/teardown code the executed lanes cover. The
+port, and a clean stop whose provider teardown hook fails still surfaces
+`application host shutdown failed` rather than masking it as success. Ctrl+C
+itself and an axum post-bind serve error remain unexecuted; both drive the same
+shutdown/teardown code the executed lanes cover. The
 RF11 facade closure is likewise green on its unit tests, its declared-vs-compiled
 execution profile is now bound (2026-12-04: `cargo test -p keel-command --lib`
 → 11 passed, `cargo test -p keel --lib` → 11 passed), its plan construction now
