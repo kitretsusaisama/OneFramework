@@ -2,8 +2,10 @@
 
 **Status:** the signed executable-artifact manifest is **implemented** and the
 handler-byte → generation binding is in place (RF12-001, green). The remaining
-open work is host-side wiring of a `RuntimeGenerationArtifactPort` implementation
-(see "Still open").
+open work is host-side wiring of a `RuntimeGenerationArtifactPort` implementation;
+the audit in "Still open" records why no in-tree impl is committed (no consumer,
+not a small diff, no crate holds both needed edges) rather than leaving it as
+untracked work.
 
 ## Executed 2026-12-04 — the signed executable manifest and the byte binding
 
@@ -111,6 +113,33 @@ Until one exists, a deployment that enables `fleet-trust-enforcement` must suppl
 it; the library cannot attest bytes it never sees. The remote control journal and
 the serving store remain separate commits, so a crash between them still requires
 exact artifact-backed recovery.
+
+**Why no implementation is committed here (audited 2026-12-04).** This is a
+deliberate stop, not a forgotten task, and three independent checks say a
+small in-tree impl would be dead code behind a real dependency cost:
+
+1. **No consumer.** `DistributedServingReconciler` is the only taker of a
+   `RuntimeGenerationArtifactPort`, and it has **zero construction sites** in the
+   tree (`grep -rn DistributedServingReconciler` finds only the definition and
+   the `lib.rs` re-export). A port impl would have nothing to wire into.
+2. **The honest impl is not small.** `materialize` must return a real
+   `ResolvedBehaviour` (a `RadixRouter` plus config/flags/policies) and a
+   handler→bytes table with per-handler digests, derived from the actual bundle.
+   That is a runtime-snapshot decoder, not a fetch wrapper, so it would not be
+   the short honest diff the rest of RF12 was.
+3. **The only crate with both edges is the demo host.** An impl needs
+   `keel-runtime-control` (the trait, re-exported from `crates/runtime` types) and
+   a store. `keel-deployment` owns `tuf.rs`/`install.rs` but has **no**
+   `keel-runtime-control` edge; `keel-runtime-control` has no `adapters` edge
+   (that is the D-62 budget, and the RF11 lesson: a new dev-edge on a lower crate
+   costs ~230 MB of WP-CACHE headroom). Only `examples/keel-host-demo` holds both,
+   and the demo host is not the shipped serving plane.
+
+So the gap is real and correctly stated: an operator enabling
+`fleet-trust-enforcement` must supply the port. What RF12 *did* close is the
+pressable half — `verify_signed` refuses altered/unsigned/missing handler bytes
+with an intact-set control, and its digest is bound into the generation ID
+(56 passed, `serving-bridge,fleet-trust-enforcement`).
 
 ## Required integration
 

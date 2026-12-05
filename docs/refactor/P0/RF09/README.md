@@ -1,10 +1,14 @@
 # RF09 — Kernel and Foundation Contract Convergence
 
-**Status:** host adapter mapping ratified and implemented (RF09 item 3); three
-of the five "work required" items are executable and green — the serialized
-state contract, the monotonic-is-not-persistable invariant, and (item 5) the
-persisted-deadline golden wire vector plus the no-laundering compile-time guard,
-now with the `ModuleState`↔`LifecycleState` adapter and its model tests.
+**Status:** host adapter mapping ratified and implemented (RF09 item 3); four
+of the five "work required" items are executable and green or answered with
+evidence — the serialized state contract, the monotonic-is-not-persistable
+invariant, (item 5) the persisted-deadline golden wire vector plus the
+no-laundering compile-time guard and the `ModuleState`↔`LifecycleState` adapter
+with its model tests, and (item 2) the wire-consumer inventory, which shows
+`ModuleState` is the one lifecycle enum that crosses the wire and the three
+kernel enums derive serde with no consumer. Item 1 (the full call-site map) and
+the `ApplicationState`/`AppState` axis reconciliation remain open.
 
 ## Executed 2026-12-03
 
@@ -78,10 +82,31 @@ now with the `ModuleState`↔`LifecycleState` adapter and its model tests.
   drain-tail refusal, round-trip for the other 9 kernel states, the Failed
   terminality flip, and that the mapping wears its version.
 
+## Executed 2026-12-04 — item 2 (the persisted/wire consumer inventory)
+
+Item 2 asks which enums actually cross a boundary, because an enum that is never
+serialized needs no golden vector and one that is needs a versioned migration.
+The answer, from a full-tree grep rather than assumption:
+
+| enum | crate | serde | wire consumers |
+|---|---|---|---|
+| `ModuleState` | `keel-lifecycle` | yes | **yes** — `/modules` in `keel-host-demo`; pinned by `module_state_wire_contract` |
+| `AppState` | `kernel::lifecycle` | derives `Serialize`/`Deserialize` | **none** — every reference is an in-process state machine read (`engine.rs`, `transition.rs`, `ownership.rs`); no `serde_json` call, no response struct field, no numeric-discriminant cast |
+| `LifecycleState` | `kernel::lifecycle` | derives `Serialize`/`Deserialize` | **none** — held in `LifecycleEngine`'s `BTreeMap`; never serialized |
+| `ExtensionLifecycleState` | `kernel::extension` | derives `Serialize`/`Deserialize` | **none** — exercised only by in-process tests |
+
+So the single lifecycle enum on the wire already carries the golden pin it
+needs, and the other three are `Serialize` derivations with no consumer. That is
+why `AppState` has no wire vector: one would pin a contract nothing reads, and
+the trait is a public-surface liability rather than a persistence guarantee
+(`kernel` is not a published crate; the facade re-exports `keel-lifecycle`, not
+`kernel::lifecycle`). `crates/control`'s `ExtensionTransition` *contains*
+`ExtensionLifecycleState` behind serde, but has no producer or consumer in the
+tree — the same conclusion.
+
 Still open: the full call-site map (this adapter makes it possible but does not
-enumerate callers), the persisted/wire consumer inventory for `AppState`, and
-the `ApplicationState`/`AppState` axes — four lifecycle enums exist and RF09
-does not merge them.
+enumerate callers) and the `ApplicationState`/`AppState` axes — four lifecycle
+enums exist and RF09 does not merge them.
 
 ## Actual overlap found
 
