@@ -2963,6 +2963,11 @@ mod tests {
         assert!(stage.join("src/lib.rs").is_file());
         let lib = std::fs::read_to_string(stage.join("src/lib.rs")).unwrap();
         assert!(lib.contains("pub mod keel_foundation;"));
+        // P7: the curated application-facing database layer is emitted and only
+        // when adapters is in the closure (it always is today).
+        assert!(lib.contains("pub mod db {"), "kelson::db layer missing");
+        assert!(lib.contains("pub use crate::adapters::database::mysql::DbPool;"));
+        assert!(lib.contains("pub use crate::adapters::database::{mysql, postgres};"));
         // every module path is relative to the package (no absolute paths, no
         // escapes above the package root)
         for line in lib.lines() {
