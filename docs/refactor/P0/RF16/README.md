@@ -1,6 +1,6 @@
 # RF16 — Public Facade and No-Rebuild Module Integration
 
-**Status:** manifest discovery, plan generation, signed-artifact installation into a running host, and revocation under live leases are wired.
+**Status:** manifest discovery, plan generation, signed-artifact installation into a running host, revocation under live leases, and the operator lifecycle commands are wired.
 
 ## Implemented path
 
@@ -11,6 +11,35 @@
 `keel-integrity` is a `[dev-dependencies]` entry on the facade — an operator internal used only to sign the test fixture, so it stays out of the shipped closure, the D-62 external budget, and the facade's compile-fail/documentation surface.
 
 **RF16-002 — revocation under live leases.** `revoking_an_installed_module_fences_new_admission_and_drains_old_leases` drives the control-plane revocation sequence over the same real plane: `claim_activation_authority` (which fails closed — a claim is not readiness), `set_admission_blocked(true)` fences every new request with `ERR_SERVING_ADMISSION_BLOCKED`, `publish_with_handlers` promotes a generation whose router no longer carries the revoked module, and `set_admission_blocked(false)` reopens. It asserts that no request arriving after the publish pins the revoked generation (`GET /api/echo` is `NotFound`, a fresh request is generation 2), that the request already inside the revoked guest keeps its lease, completes on generation 1 with the revoked guest's answer, and that the revoked bundle is freed only after that lease drains (`prune_drained()==0` then `1`). The artifact-level half is the same gate: rewriting the trust root with `[policy].revoked_keys` makes `wasm_manifest` refuse the artifact with `REVOKED_KEY`, so revocation outlives the process that applied it.
+
+## Operator surface — `kelson module`
+
+`tooling/keel-console/src/module_ops.rs` (RF16 operator box). The seven verbs
+split on where their authority actually lives:
+
+| verb | scope | mechanism |
+| --- | --- | --- |
+| `install` | local files | `PackageIndex::resolve_path` → `ModuleManifest::from_toml` → `wasm_manifest` (the same ADR 0034 gate discovery runs) → `verify_pins_against_index` → `save` |
+| `verify` | local files | every `[[wasm]]` through `wasm_manifest`, then `verify_pinned_boot`; fail-closed, prints `ok`/`REFUSED` per module |
+| `audit` | local files | `keel_runtime_control::Journal::read` — event, epoch, generation, hash prefix, torn-tail bytes |
+| `revoke` | local files | append to `[policy].revoked_keys`, re-parse through `TrustRoot::from_toml`, refuse unless `is_revoked` then write; idempotent |
+| `rollback` | local files | `promotion::load_checkpoint` → `verify_pins_against_index` **before** writing → `ModulePinAdapter::pin_versions` |
+| `activate` | live host | `POST /admin/modules/activate` with the operator bearer |
+| `disable` | live host | `POST /admin/modules` `{"action":"disable"}` with the operator bearer |
+
+`activate` and `disable` go over HTTP because the serving plane's activation
+handle is sealed inside the process (`ServingPlane::claim_activation_authority`
+returns an `Arc`-backed handle, not a cross-process one); the demo host's
+authenticated admin routes are the only reachable lifecycle edge. Both are
+gated by session/PAT + tenant + `platform.modules.manage`. The bearer comes
+from `--token` or `KELSON_OPERATOR_TOKEN`; the read lives in `main.rs` because
+the boot env-var lint sanctions only that entrypoint.
+
+`install` and `rollback` are fail-closed at the same gates the host applies:
+neither can index bytes `wasm_manifest` would refuse, and `rollback` refuses a
+checkpoint pinning an uninstalled version so the next boot cannot fail on a bad
+pin. `degrade`/`recover` are deliberately not exposed — RF16 names only the
+seven verbs above.
 
 ## Remaining limit
 
@@ -24,8 +53,8 @@ Native (dynamic-library) module loading is not part of the accepted path; Wasm i
 - [x] ApplicationPlan and serving Generation closure updated together; no route may point at an unloaded handler.
 - [x] Atomic staged activation with rollback and old-generation leases retained until drained.
 - [x] Revocation while leases are active (RF16-002).
-- [ ] Operator-visible install, verify, activate, disable, revoke, rollback and audit commands.
+- [x] Operator-visible install, verify, activate, disable, revoke, rollback and audit commands.
 
 ## Acceptance
 
-RF16-001 (**PASS**): install a module into a running host without rebuilding it; prove signature and digest verification; serve new routes only after readiness; retain an existing in-flight request on the old generation. RF16-002 (**PASS**): revoke while old requests are active — no new request pins a revoked generation, old leases drain safely, and the revoked key is refused at the gate. Process-crash recovery and rollback of a partially-staged activation are not covered by an automated test.
+RF16-001 (**PASS**): install a module into a running host without rebuilding it; prove signature and digest verification; serve new routes only after readiness; retain an existing in-flight request on the old generation. RF16-002 (**PASS**): revoke while old requests are active — no new request pins a revoked generation, old leases drain safely, and the revoked key is refused at the gate. Operator surface: `kelson module {install,verify,audit,revoke,rollback,activate,disable}` — proven by `module_ops::tests` (install → verify → tamper-refuse → revoke-refuse; rollback restores a drifted pin and refuses an uninstalled one). Process-crash recovery and rollback of a partially-staged activation are not covered by an automated test.

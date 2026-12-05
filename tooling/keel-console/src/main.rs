@@ -24,6 +24,7 @@ mod ai_spec;
 mod attest;
 mod config_optimize;
 mod dev;
+mod module_ops;
 mod observe;
 mod promotion;
 mod upgrade;
@@ -787,6 +788,14 @@ enum Cmd {
         #[arg(long)]
         dry_run: bool,
     },
+    /// RF16: operator-visible module lifecycle — install, verify, audit,
+    /// revoke, rollback (local files) and activate, disable (the running
+    /// host's own control edge).
+    #[command(name = "module")]
+    Module {
+        #[command(subcommand)]
+        what: module_ops::ModuleCmd,
+    },
 }
 
 /// B-27 `kelson profile` targets: the two long-running runtimes.
@@ -841,6 +850,12 @@ fn config_path(root: &Path) -> PathBuf {
         Ok(path) => PathBuf::from(path),
         Err(_) => root.join("config/dev.toml"),
     }
+}
+
+/// The module-control bearer, read here rather than in `module_ops` because the
+/// boot env-var lint sanctions only this entrypoint (Wave 4 Phase 5).
+fn operator_token() -> Option<String> {
+    std::env::var(module_ops::OPERATOR_TOKEN_ENV).ok()
 }
 
 fn load_config(root: &Path) -> anyhow::Result<PlatformConfig> {
@@ -1200,6 +1215,7 @@ fn run() -> ExitCode {
             checkpoint,
             dry_run,
         } => rt(rollback(checkpoint, dry_run)),
+        Cmd::Module { what } => module_ops::dispatch(what),
     };
     match result {
         Ok(code) => code,
