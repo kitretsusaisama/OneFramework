@@ -1,16 +1,17 @@
 # RF09 — Kernel and Foundation Contract Convergence
 
-**Status:** host adapter mapping ratified and implemented (RF09 item 3); four
-of the five "work required" items are executable and green or answered with
-evidence — the serialized state contract, the monotonic-is-not-persistable
-invariant, (item 5) the persisted-deadline golden wire vector plus the
-no-laundering compile-time guard and the `ModuleState`↔`LifecycleState` adapter
-with its model tests, (item 2) the wire-consumer inventory, which shows
-`ModuleState` is the one lifecycle enum that crosses the wire and the three
-kernel enums derive serde with no consumer, and (RF09-002) the persisted
-wall-clock deadline's cross-host comparability, established by source audit of
-both SQL adapters (live-server lane still owed). Item 1 (the full call-site map)
-and the `ApplicationState`/`AppState` axis reconciliation remain open.
+**Status:** host adapter mapping ratified and implemented (RF09 item 3); all
+five "work required" items are executable and green or answered with evidence —
+the serialized state contract, the monotonic-is-not-persistable invariant,
+(item 5) the persisted-deadline golden wire vector plus the no-laundering
+compile-time guard and the `ModuleState`↔`LifecycleState` adapter with its model
+tests, (item 2) the wire-consumer inventory, (RF09-002) the persisted wall-clock
+deadline's cross-host comparability by source audit, and (item 1) the full
+call-site map, which shows `ModuleState` is the one enum the shipped host drives
+and surfaces a fifth enum and two unrouted application machines. What remains is
+a *decision*, not more analysis: which application-lifecycle machine survives.
+Item 5's "ratify" half — the `ApplicationState`/`AppState` axis reconciliation —
+is still open, with three costed options recorded below.
 
 ## Executed 2026-12-03
 
@@ -110,6 +111,30 @@ Still open: the full call-site map (this adapter makes it possible but does not
 enumerate callers) and the `ApplicationState`/`AppState` axes — four lifecycle
 enums exist and RF09 does not merge them.
 
+**Update 2026-12-05:** the call-site map is now done (section above), and it
+found a *fifth* enum. The remaining decision is which application machine
+survives, and it is a product call, not a doc edit:
+
+- **(a) Delete `ApplicationState`/`app.rs`.** Makes `kernel::AppState` +
+  `LifecycleEngine` the sole application authority, satisfying the acceptance
+  clause by removal. Cost: ~470 source lines + ~512 test lines, and losing the
+  compensating-rollback boot path if nothing uses it. Cheapest to *justify* —
+  nothing on the published path constructs either machine, so nothing observable
+  changes — but deleting working code needs a real sign-off.
+- **(b) Promote one machine onto the facade.** Makes `ApplicationBuilder` (or
+  `LifecycleEngine`) reachable from `framework/keel`, so the application axis
+  exists on the shipped path. Cost: facade surface + a new edge, and the WP-CACHE
+  footprint lesson (a new dev-edge on a lower crate cost ~230 MB once). Only
+  worth it if a real host is meant to drive it.
+- **(c) Wire the `ModuleState`↔`LifecycleState` adapter.** `to_kernel`/`to_module`
+  are dead today (re-exported nowhere useful; the host it names does not depend
+  on `application`). Either route it through a crate both the host and
+  `application` can share, or delete it.
+
+No option is a shortcut around a decision a maintainer has to make, so this stays
+open rather than guessed. What is now established is the *evidence* to decide:
+five enums, two unrouted application machines, and one unrouted adapter.
+
 ## Executed 2026-12-05 — RF09-002 (the persisted wall-clock deadline across hosts)
 
 Row RF09-002 asks that a wall-clock expiry persisted in a database "remains
@@ -156,6 +181,88 @@ What stays open, honestly: no test executes this against a live PostgreSQL or
 MySQL, so the SQL is verified by reading, not by running. Matrix row RF09-002
 advances from an unexamined `OPEN_DATABASE` to **PASS_STATIC** on that basis —
 the property is established in source, the live-server lane is still owed.
+
+## Executed 2026-12-05 — item 1 (the call-site map)
+
+Work item 1 asked for a call-site map for every enum, every state transition and
+every deadline constructor. The map below is the answer, with the disambiguation
+traps called out because two of them are what made the earlier "four enums"
+count misleading.
+
+### Lifecycle enums — who actually drives what
+
+| enum | defined | real (non-doc, non-test) consumer sites | character of its role |
+|---|---|---|---|
+| `ModuleState` | `platform/keel-lifecycle/src/lib.rs:51` | `keel-lifecycle` itself (145 mentions, the machine); `platform/keel-application-host/src/lib.rs` (9, `/readyz` + module registry); `examples/keel-host-demo` (12 + 8 in tests); `keel-repo-{appointments,oauth2,orders}` (4/4/5, provider impls); `application::lifecycle::module_state` (44, the adapter) | **The shipped component authority.** The published host boots providers through this machine and `/readyz` publishes it. |
+| `LifecycleState` | `crates/kernel/src/lifecycle/state.rs:28` | `crates/application/src/lifecycle/engine.rs` (11); `application::lifecycle::module_state` (40, adapter target); `kernel::lifecycle::transition` (1); `kernel/tests/primitives_test.rs` (14) and `kaf001_lifecycle_contracts.rs` (32, tests) | **The kernel component axis.** Driven only by `crates/application`'s engine, which is itself not on the published path (see below). |
+| `AppState` (kernel) | `crates/kernel/src/lifecycle/state.rs:77` | `crates/application/src/lifecycle/engine.rs` (22); `kernel::lifecycle::transition` (1); `kernel/tests/kaf001_lifecycle_contracts.rs` (49) and `application/tests/kaf001_lifecycle_engine.rs` (23) | **The kernel application axis.** One driver (`application`'s engine), plus tests. Not reachable from the facade. |
+| `ExtensionLifecycleState` | `crates/kernel/src/extension/capability.rs:78` | `crates/control/src/extension/lifecycle.rs` (21, the transition table) + its test (12); `kernel/src/extension` re-export | **Extension install/revoke axis.** Separate from all three above: `Draft→Staged→Installed→Activated→Suspended/Quarantined→Revoked→Retired`. |
+
+Two disambiguation traps, both verified:
+
+- **`kernel::AppState` vs the demo's `routes::AppState`.** `examples/keel-host-demo`
+  hits `AppState` in `routes.rs`, `auth_routes.rs`, `graph_routes.rs` and
+  `lib.rs` — every one is the demo's own `#[derive(Clone)]` axum state container
+  (`crate::routes::AppState`), not the kernel enum. Counted as **zero** real
+  sites.
+- **`LifecycleState` vs `TenantLifecycleState` vs `ExtensionLifecycleState`.**
+  A substring grep for `LifecycleState::` matches all three. `crates/platform-services`
+  (92), `crates/adapters/.../tenant_lifecycle.rs`, and the whole tenancy lane use
+  **`TenantLifecycleState`** (a distinct enum: `Requested/Provisioning/Active/…`),
+  not the kernel enum; `crates/kernel/tests/extension_contracts_tests.rs` matches
+  are `ExtensionLifecycleState`.
+
+### The three deadline/serialization constructors
+
+- **`kernel::Deadline` (monotonic)** — 8 non-doc construction sites, all inside
+  kernel/runtime/testkit: `kernel/src/deadline.rs` (5, its own tests),
+  `runtime/src/serving/context.rs:151`, `runtime/src/serving/mod.rs:153,767`,
+  `testkit/src/clock/deterministic_clock.rs:142`,
+  `platform/keel-context/src/lib.rs:291`. Never persisted, never crosses a wire
+  (the `compile_fail` doctest pins that it is not `serde::Serialize`).
+- **`keel_core::locale::Deadline` (persisted wall-clock)** — construction is
+  concentrated: `keel-core/src/locale.rs` (the type + its golden-vector tests),
+  `keel-context/src/attestation.rs:1096,1133`, `keel-context/src/lib.rs:291`,
+  `keel-jobs/src/engine_adapter.rs:192`. This is the only deadline that is
+  serialized, and its one wire form is pinned by the iso8601 golden vector.
+- **`kernel::clock::MonotonicInstant::now`** — 13 sites, all in kernel/runtime
+  (`kernel/src/clock/monotonic.rs:47`, `kernel/src/deadline.rs` ×6 tests,
+  `runtime/src/serving/{context,mod}.rs`). It is the only monotonic source, so a
+  deterministic clock replaces every process deadline at one seam
+  (`testkit::Clock`).
+
+### The finding item 1 surfaces: two *application* machines, one unreachable
+
+The map forced a question the earlier enumeration skipped: there are **five**
+lifecycle enums, not four, and two of them are application-level machines:
+
+1. `kernel::lifecycle::AppState` — driven by `crates/application`'s
+   `LifecycleEngine` (`engine.rs`), high-level `Created…Cancelled`.
+2. `application::lifecycle::ApplicationState` — `state_machine.rs:16`, its own
+   `Created=0…Failed=8`, with its **own** `validate_transition` at
+   `state_machine.rs:79` and an `ApplicationLifecycle` trait (`state_machine.rs:131`)
+   that has **zero implementations**. Driven only by `app.rs`'s
+   `ApplicationBuilder`/`ApplicationInstance`.
+
+`ApplicationState` is a second, independent authority for the same axis
+(acceptance clause: "no state has two independent authorities"), and it is
+**unreachable from the published product**: `framework/keel` re-exports
+`keel_application_host` but not `crates/application`'s builder; the shipped
+`keel-application-host` drives `ModuleState`/`LifecycleBoot` and does not even
+depend on `application`; `application` is a **dev-dependency** of `crates/runtime`.
+So neither `ApplicationBuilder` nor `LifecycleEngine` is ever constructed by a
+deployed binary — they exist for `crates/application`'s own tests.
+
+This is recorded, not yet fixed: deleting `ApplicationState`/`app.rs` (~470 lines
++ 512 lines of tests) or promoting one machine onto the facade is a real
+behavioural call, not a doc edit, and the acceptance clause clearly prefers one
+authority. The concrete options are written up in 'Still open' below. The two
+component enums (`ModuleState`/`LifecycleState`) → one mapping table version 1
+**exists** (`application::lifecycle::module_state`) but is **also unreachable**:
+`to_kernel`/`to_module` are `pub` in `module_state.rs` yet `lifecycle/mod.rs:19`
+re-exports only `ModuleToKernelError` and `MAPPING_VERSION`, and the host layers
+the doc comment names as consumers do not call it (`keel-application-host` does
+not depend on `application`). So the ratified adapter is itself dead code today.
 
 ## Actual overlap found
 
