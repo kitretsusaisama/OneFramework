@@ -256,6 +256,23 @@ Remaining: wire `fuse --check` + `consumer-audit` into CI (P6); migrate
 `your-app` to `kelson`-only now that `kelson::db` exists; release qualification
 (P9: feature matrix, SBOM, licenses).
 
+### 8.3 P6 wired; `your-app` finding (2026-12-05)
+
+- **P6 done:** `kf00-integrity.yml` gains a `distribution-contracts` job running
+  `consumer_audit.py`, its unit tests, and `fuse` + `fuse --check`. Gate root is
+  `tests/consumer` (the P8 qualification), which is green.
+- **`your-app` is tracked debt, not migrated.** It is a standalone *excluded*
+  workspace whose boot path uses `TenantGuardedPool` (from `adapters`) and
+  `keel_logging` directly. The **source** facade cannot expose either without
+  breaching ADR-0031 (`surface.rs` forbids facade→adapters; `keel_logging` is
+  not re-exported). So `your-app` can only become facade-only against the
+  **fused `kelson`** — its manifest must point at `target/fuse/kelson`, a
+  build-ordering change for a template that is reproduced by codegen. Recorded
+  as a scoped `[[consumer.exempt]]` entry with a "remove when migrated" note;
+  the P8 fixture (`tests/consumer`) is the executable proof until then.
+- **P9 not done:** `dist-manifest` requires a built per-target binary archive
+  matrix (cargo-dist pipeline), which this lane does not produce. Deferred.
+
 ### 8.1 Fuse facts to record before P7 (from this analysis)
 
 - Fused name: `kelson`; lib `kelson`; output `target/fuse/kelson` (input to `dist-manifest`).
