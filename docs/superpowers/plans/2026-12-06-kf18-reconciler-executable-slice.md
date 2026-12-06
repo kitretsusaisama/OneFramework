@@ -184,9 +184,13 @@ incrementing `state_sequence` / `membership_epoch` on success.
 
 - [ ] **Step 1: Write the test** — a `#[tokio::test]` that:
 1. builds `ServingPlane::new(Generation::new(0))`, claims activation authority;
-2. seeds `MemoryFleet` with `Enrolled` for `node-1 <incarnation>` (protocol 19, capabilities digest);
+2. seeds `MemoryFleet` by calling its `transition` TWICE — first `Expected` with
+   `expected_membership_epoch: None`, then `Enrolled` with `expected_membership_epoch: Some(0)`.
+   **Do not insert `Enrolled` directly**: `validate_fleet_transition` rejects a first event that
+   is not `Expected`. The `Enrolled` event must carry a non-nil incarnation, protocol 19 and a
+   capabilities digest (all required by `RuntimeFleetMembershipTransition::validate`);
 3. seeds `MemoryAuthority` with `status: Active`, `active: Some(target)`, `active_activation_id: Some(uuid)`, `event_sequence: 1`, `fencing_epoch: 1`;
-4. builds `SingleArtifactPort` whose `materialize` returns a `MaterializedRuntimeGeneration` whose `snapshot.generation.value()` equals `target.generation` and whose `behaviour` is `ResolvedBehaviour::default()`;
+4. builds `SingleArtifactPort` whose `materialize` returns a `MaterializedRuntimeGeneration` whose `snapshot.generation.value()` equals `target.generation` and whose `behaviour` is `ResolvedBehaviour::default()`. **The snapshot must pass `RuntimeSnapshot::validate()`:** schema is set by `RuntimeSnapshot::new`, generation must be non-zero, and `routes.manifests_hash`, `routes.artifact_digest` and `config.hash` must all be non-empty;
 5. constructs `DistributedServingReconciler::new(...)` with `request_timeout` exactly `plane.request_timeout()`;
 6. asserts `reconcile().await` returns `Ok(target.generation)`, the node record is `Serving`, the fleet member is `Serving`, and the plane is not admission-blocked.
 
