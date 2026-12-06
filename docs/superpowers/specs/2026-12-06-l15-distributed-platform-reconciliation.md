@@ -113,13 +113,16 @@ type-only-but-orphaned.** The distributed *authority* substrate is real; the dis
    `executable_manifest_handler_mismatch`, and keep admission closed. That is the
    bytes-to-claim half, and it runs the real `verify_signed`.
 
-   **The remaining blocker is a design decision, not code volume.** A production
-   `RuntimeGenerationArtifactPort` must turn verified bytes into a
-   `HashMap<String, ServingHandler>`, and a `ServingHandler` is a Rust closure
-   (`Arc<dyn Fn(ServingRequest, Arc<GenerationLease>, Arc<ServingContext>) -> …>`). Deciding
-   how a WASM artifact becomes one of those — the `keel-wasm` ↔ `ServingPlane` bridge — is
-   required before a verifier can exist. Building it on a guessed design would be worse than
-   leaving the gap documented.
+   **The remaining blocker is a missing bundle format, not a design mystery.** A
+   `RuntimeGenerationArtifactPort` needs three inputs from durable state: bytes (the `.wasm`),
+   its reviewed sidecar `ModuleManifest`, and a `RuntimeSnapshot` (revision hashes — the
+   reconciler hashes it itself and requires it to validate). `keel-registry`'s index pins
+   `WasmModuleEntry { name, version, path, manifest, attestation }` but no snapshot, and the
+   wasm→`ServingHandler` bridge already exists (`keel_wasm::handlers`, used in production by
+   `examples/keel-host-demo` and proven in `framework/keel/tests/rf16_signed_module_install.rs`).
+   So the ask is a **serving-bundle format** that binds all three to one generation — the
+   artifact the KF17 `prepare` step should reference. Building a verifier before that format
+   exists would force each host to invent one privately.
 
 2. **D01 — membership is not a protocol.** Liveness/failure detection must exist on the
    durable path before any placement decision can be trusted. Reuse `membership_epoch`; do
