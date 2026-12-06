@@ -646,6 +646,24 @@ where
     }
 }
 
+/// One provider's readiness at probe time.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProviderReadiness {
+    pub name: String,
+    pub ready: bool,
+    pub reason: Option<String>,
+}
+
+/// Aggregate of a readiness re-probe. `ready` is true iff every required
+/// provider is ready; `degraded` lists optional providers that are not ready.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ReadinessSnapshot {
+    pub ready: bool,
+    pub unready: Vec<String>,
+    pub degraded: Vec<String>,
+    pub providers: Vec<ProviderReadiness>,
+}
+
 pub struct LifecycleBoot {
     providers: Vec<Box<dyn Provider>>,
     registry: ServiceRegistry,
@@ -1042,6 +1060,42 @@ impl LifecycleBoot {
 
     pub fn is_booted(&self) -> bool {
         self.booted
+    }
+
+    /// Re-run every provider's `ready()` and aggregate. Live readiness behind
+    /// `/readyz`: a Failed or not-ready provider makes a required layer unready;
+    /// an unready OPTIONAL provider is `degraded`, not blocking.
+    pub async fn reprobe_readiness(&self) -> ReadinessSnapshot {
+        let mut snap = ReadinessSnapshot::default();
+        let states = self.modules.read().unwrap().snapshot();
+        for index in &self.started_order {
+            let p = &self.providers[*index];
+            let name = p.name().to_string();
+            let optional = p.is_optional();
+            let state = states.get(&name).copied();
+            let (ready, reason) = if state == Some(ModuleState::Failed) {
+                (false, Some("failed".to_string()))
+            } else {
+                match p.ready(&self.registry).await {
+                    Ok(()) => (true, None),
+                    Err(e) => (false, Some(e.to_string())),
+                }
+            };
+            snap.providers.push(ProviderReadiness {
+                name: name.clone(),
+                ready,
+                reason,
+            });
+            if !ready {
+                if optional {
+                    snap.degraded.push(name);
+                } else {
+                    snap.unready.push(name);
+                }
+            }
+        }
+        snap.ready = snap.unready.is_empty();
+        snap
     }
 }
 
@@ -1879,5 +1933,62 @@ mod tests {
         assert!(matches!(error, BootError::DynamicPhaseRegression { .. }));
         assert_eq!(host.modules().state("late-foundation"), None);
         host.shutdown().await.expect("original providers shut down");
+    }
+
+    #[tokio::test]
+    async fn reprobe_reports_unready_optional_as_degraded_and_blocks_on_required() {
+        struct Probe {
+            name: &'static str,
+            ok: bool,
+            optional: bool,
+        }
+        impl Provider for Probe {
+            fn name(&self) -> &str {
+                self.name
+            }
+            fn phase(&self) -> Phase {
+                Phase::Foundation
+            }
+            fn init(&self, _r: &mut ServiceRegistry) -> Result<(), BootError> {
+                Ok(())
+            }
+            fn is_optional(&self) -> bool {
+                self.optional
+            }
+            fn ready<'a>(
+                &'a self,
+                _r: &'a ServiceRegistry,
+            ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+                let ok = self.ok;
+                Box::pin(async move {
+                    if ok {
+                        Ok(())
+                    } else {
+                        Err(BootError::ProviderFailed {
+                            provider: "probe".into(),
+                            source: "not ready".into(),
+                        })
+                    }
+                })
+            }
+        }
+        let mut boot = LifecycleBoot::new();
+        boot.add_provider(Box::new(Probe {
+            name: "good",
+            ok: true,
+            optional: false,
+        }));
+        boot.add_provider(Box::new(Probe {
+            name: "opt",
+            ok: false,
+            optional: true,
+        }));
+        boot.boot().await.expect("optional failure does not fail boot");
+
+        let snap = boot.reprobe_readiness().await;
+        assert!(snap.ready, "only an optional provider is unready -> still ready");
+        assert_eq!(snap.degraded, vec!["opt".to_string()]);
+        assert!(snap.unready.is_empty());
+        assert!(snap.providers.iter().any(|p| p.name == "good" && p.ready));
     }
 }
