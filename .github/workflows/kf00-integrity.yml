@@ -124,3 +124,26 @@ jobs:
           path: target/p0/refactor-contract-report.json
           if-no-files-found: warn
           retention-days: 30
+
+  distribution-contracts:
+    name: Unified distribution (consumer audit + fuse determinism)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.92.0
+      CARGO_TARGET_DIR: target/fuse-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Consumer dependency audit (ADR-P0-06)
+        run: python scripts/consumer_audit.py
+      - name: Unit-test the consumer audit
+        run: python -m unittest discover -s scripts/tests -p "test_consumer_audit.py" -v
+      - name: Install declared MSRV toolchain
+        run: rustup toolchain install 1.92.0 --profile minimal
+      - name: Fuse determinism gate (D17)
+        run: |
+          cargo run --manifest-path Cargo.toml -p xtask --offline -- fuse
+          cargo run --manifest-path Cargo.toml -p xtask --offline -- fuse --check
+
