@@ -138,8 +138,12 @@ jobs:
           python-version: '3.12'
       - name: Consumer dependency audit (ADR-P0-06)
         run: python scripts/consumer_audit.py
+      - name: Generated-template one-dependency audit
+        run: python scripts/template_audit.py
       - name: Unit-test the consumer audit
         run: python -m unittest discover -s scripts/tests -p "test_consumer_audit.py" -v
+      - name: Unit-test the template audit
+        run: python -m unittest discover -s scripts/tests -p "test_template_audit.py" -v
       - name: Install declared MSRV toolchain
         run: rustup toolchain install 1.92.0 --profile minimal
       - name: Fuse determinism gate (D17)

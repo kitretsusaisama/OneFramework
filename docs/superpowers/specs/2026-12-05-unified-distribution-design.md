@@ -273,6 +273,25 @@ Remaining: wire `fuse --check` + `consumer-audit` into CI (P6); migrate
 - **P9 not done:** `dist-manifest` requires a built per-target binary archive
   matrix (cargo-dist pipeline), which this lane does not produce. Deferred.
 
+### 8.4 The real consumer surface is the generator, and it is gated
+
+Correction to §8.3's framing: `your-app` is **not** what `kelson new` emits. The
+generator renders `tooling/keel-templates/{starter,project}-template`, and both
+already declare exactly one dependency (`kelson = { … }` via the
+`__KELSON_DEPENDENCY__` marker) with `kelson::`-only source imports — the console's
+`verify_manifest` machine-checks that invariant at generation time.
+
+- New `scripts/template_audit.py` asserts the same invariant statically: every
+  template manifest renders to exactly one `kelson` dep, and no `.rs` file imports
+  a `keel_*`/`adapters`/`kernel` crate directly. Both real templates pass
+  (`violations=0`); 3 unit tests cover the negative cases. Wired into the
+  `distribution-contracts` CI job.
+- `your-app` is a legacy hand-maintained SDK-001 specimen (an *excluded* workspace
+  proving a consumer builds against the source facade in-tree), not generator
+  output and not built by any CI job. It is left as scoped tracked debt; migrating
+  it to the fused crate would break the in-tree independence it exists to prove.
+  The generator templates + `tests/consumer` are the executable proofs instead.
+
 ### 8.1 Fuse facts to record before P7 (from this analysis)
 
 - Fused name: `kelson`; lib `kelson`; output `target/fuse/kelson` (input to `dist-manifest`).
