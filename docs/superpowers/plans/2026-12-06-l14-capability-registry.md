@@ -31,8 +31,11 @@ mod tests {
 
     /// Build a valid manifest. The REQUIRED sections/fields are fixed by
     /// `manifest.rs` + the real `adapters/*/adapter.toml` (verified): every
-    /// manifest needs [lifecycle], [conformance], [security], and at least
-    /// [operations.default]. This helper supplies minimal valid ones.
+    /// manifest needs [adapter] (id/version/modes/implements), [capabilities],
+    /// [limits], [lifecycle], [conformance], [security]. Schema v1 is used here
+    /// to avoid v2's extra [resilience]/[credentials]/[operations.default]
+    /// requirements (v2 validation is already covered by manifest.rs tests).
+    /// NOTE: a truthy capability requires at least one declared conformance case.
     fn manifest(id: &str, ports: &[(&str, &[&str])], caps: &[(&str, bool)]) -> AdapterManifest {
         let ports_toml: String = ports
             .iter()
@@ -52,7 +55,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         let raw = format!(
-            r#"schema_version = "2"
+            r#"schema_version = "1"
 
 [adapter]
 id = "{id}"
@@ -67,33 +70,16 @@ implements = [{ports_toml}]
 
 [lifecycle]
 drain_secs = 30
-reconnect = "backoff(default-retry-policy)"
-readiness = "dependency-check"
-start_timeout_ms = 15000
-readiness_timeout_ms = 5000
-health_timeout_ms = 3000
-close_timeout_ms = 10000
-drain_secs = 30
-drain_timeout_ms = 30000
+reconnect = "none"
 
 [conformance]
 harness = "default@1"
-declared_cases = []
+declared_cases = ["basic"]
 skipped_cases = []
 
 [security]
 tenant_isolation = "none"
 secret_handling = "never-logged"
-
-[operations.default]
-timeout_ms = 15000
-consistency = "strong"
-ordering = "transactional"
-durability = "persistent"
-idempotency = "transaction-bound"
-cancellation = "cooperative"
-retry_safety = "idempotent-only"
-failure_modes = ["timeout"]
 "#
         );
         AdapterManifest::parse_toml(&raw).expect("minimal manifest parses")
@@ -139,10 +125,11 @@ failure_modes = ["timeout"]
 > **Verified from `manifest.rs`:** `LifecycleSpec` REQUIRES `drain_secs` + `reconnect`
 > (rest are `#[serde(default)]` `Option`); `ConformanceSpec` requires `harness`,
 > `declared_cases`, `skipped_cases`; `SecuritySpec` requires `tenant_isolation`,
-> `secret_handling`; `OperationSemantics` requires all 7 of timeout_ms/consistency/
-> ordering/durability/idempotency/cancellation/retry_safety (`failure_modes` is
-> defaulted). The helper above supplies them all. Port names are fully-qualified
-> (`keel.port.transaction`, …) — NOT `database`.
+> `secret_handling`. Schema v2 additionally requires `[operations.default]`,
+> `[resilience]`, `[credentials]` and non-empty `declared_cases` when any capability is
+> truthy — so this unit helper stays on schema v1 (the real workspace adapters are v2 and
+> are exercised in Task 2). Port names are fully-qualified (`keel.port.transaction`, …) —
+> NOT `database`.
 
 - [ ] **Step 2: Run — expect FAIL** (`no module registry`). Timeout 600000:
 `cargo test -p keel-adapter-kit --offline registry`
