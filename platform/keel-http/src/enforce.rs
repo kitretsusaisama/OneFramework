@@ -10,6 +10,7 @@ use axum::extract::State;
 use axum::http::{Request, Response, StatusCode};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
+use keel_contracts::{AuthzRequest, AuthorizationPort};
 use platform_services::authorization::{Permission, PolicyEvaluator};
 
 use crate::guard::GuardedPrincipal;
@@ -84,21 +85,20 @@ impl TenantBudget {
     }
 }
 
-/// Layer state: the policy engine, the permission this surface requires, and the
-/// per-tenant in-flight limit.
+/// Layer state: the authorization port, the capability this surface requires,
+/// and the per-tenant in-flight limit.
 #[derive(Clone)]
 pub struct Enforcer {
-    evaluator: Arc<PolicyEvaluator>,
-    required: Permission,
+    port: Arc<dyn AuthorizationPort>,
+    required: String,
     budget: TenantBudget,
 }
 
 impl Enforcer {
-    pub fn new(evaluator: Arc<PolicyEvaluator>, required: &str, per_tenant_max: usize) -> Self {
-        let (resource, action) = required.split_once(':').unwrap_or((required, ""));
+    pub fn new(port: Arc<dyn AuthorizationPort>, required: &str, per_tenant_max: usize) -> Self {
         Self {
-            evaluator,
-            required: Permission::new(resource, action),
+            port,
+            required: required.to_string(),
             budget: TenantBudget::new(per_tenant_max),
         }
     }
@@ -115,17 +115,39 @@ pub async fn enforce_fn(State(e): State<Enforcer>, mut req: Request<Body>, next:
     let Some(tenant) = principal.tenant_id else {
         return (StatusCode::FORBIDDEN, "tenant scope required").into_response();
     };
-    // 3. policy
-    let roles: Vec<String> = principal.abilities.clone().unwrap_or_default();
-    if decide(&e.evaluator, &roles, &e.required) != EnforcementOutcome::Allowed {
+    // 3. build context from the verified principal (Read profile: authorization
+    //    keys on tenant+principal+capability, not profile; Read avoids the
+    //    tenant-plane mutation scope requirement).
+    let mut b = keel_context::ExecutionContext::builder(
+            keel_foundation::ExecutionProfileKind::Read,
+            time::OffsetDateTime::now_utc(),
+        )
+        .principal(keel_context::PrincipalContext { id: principal.principal_id, display: None })
+        .tenant(keel_context::TenantContext { id: tenant, slug: String::new(), plan: String::new() });
+    if let Some(abilities) = principal.abilities.clone() {
+        b = b.with_credential_abilities(abilities);
+    }
+    let ctx = match b.build() {
+        Ok(ctx) => ctx,
+        Err(_) => return (StatusCode::INTERNAL_SERVER_ERROR, "context build failed").into_response(),
+    };
+    // 4. authorize via the security port (fail-closed).
+    let decision = e.port.authorize(&ctx, &AuthzRequest {
+        capability: Some(&e.required),
+        resource_owner_path: None,
+        resource_state: None,
+        module_enabled: Some(true),
+        attributes: None,
+    });
+    if !decision.allowed {
         return (StatusCode::FORBIDDEN, "forbidden").into_response();
     }
-    // 4. admission
+    // 5. admission
     let _reservation = match e.budget.try_reserve(&tenant.to_string()) {
         Some(r) => r,
         None => return (StatusCode::TOO_MANY_REQUESTS, "tenant budget exhausted").into_response(),
     };
-    // 5. dispatch
+    // 6. dispatch
     req.extensions_mut().insert(principal);
     next.run(req).await
 }
