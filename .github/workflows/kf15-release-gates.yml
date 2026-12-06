@@ -88,3 +88,20 @@ jobs:
         run: cargo test --locked -p release -p keel-integrity -p keel-deployment --all-targets
       - name: Signed Unix installer integration
         run: bash install/tests/run.sh
+
+  fused-distribution-gates:
+    name: Fused kelson packaging and feature matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Stage the fused single crate
+        run: cargo run --locked -p xtask -- fuse
+      - name: Fuse determinism (D17)
+        run: cargo run --locked -p xtask -- fuse --check
+      - name: Supported feature matrix (RFC §8.1)
+        run: python scripts/feature_matrix.py
+      - name: Consumer dependency audit (ADR-P0-06)
+        run: python scripts/consumer_audit.py
+
