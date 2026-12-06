@@ -65,7 +65,7 @@ Legend: **EXISTS** = usable today (file cited) · **PARTIAL** = real pieces, nam
 | K06 | Policy enforcement point | **EXISTS** | `AuthorizationPort` (`platform/keel-contracts`) with production impl `PolicyAuthz`/`PolicyEngine` (`platform/keel-policies`); enforcement point in `platform/keel-http/src/enforce.rs` | Implemented: identity(401)→tenant(403)→context-build→`port.authorize`→admission(429)→dispatch, fail-closed, 7 tests. Builds `ExecutionContext` (Read profile — authorization keys on tenant+principal+capability, not profile). **Limitations (recorded, not hidden):** (a) passes `module_enabled: Some(true)` — matches the existing production caller but means per-tenant module disablement is NOT enforced here (needs the K15 module registry); (b) context is built locally per request from `GuardedPrincipal`, not yet plumbed as one shared `Extension<Arc<ExecutionContext>>` (separate K03-integration task); (c) a Command/mutation profile needs a resolved scope snapshot, so write-profile enforcement waits on scope plumbing. The old role-list `decide()`/`PolicyEvaluator` path is dead but retained as public API. |
 | K07 | Configuration & generation engine | PARTIAL | `platform/keel-composition` (schema/resolver/profiles), `FrozenConfig` | No immutable `ConfigGeneration` id + atomic activation/rollback |
 | K08 | Provider graph & orchestration | **EXISTS** | `platform/keel-lifecycle/src/lib.rs:589` Kahn topo-sort, cycle = boot refusal, deterministic; reverse-order shutdown | — |
-| K09 | Task orchestration & supervision | **MISSING** | `JoinSet` used ad-hoc in `platform-services/events/worker.rs` etc. | No structured `TaskSupervisor` (ownership, cancellation, panic isolation, shutdown coordination) |
+| K09 | Task orchestration & supervision | **EXISTS** (unwired) | `crates/runtime/src/supervisor/mod.rs` (`TaskSupervisor`: single-run + fallible, panic isolation via inner spawn, restart budget via `CircuitBreaker`, `Notify` shutdown; 4 tests) | Capability present but no production caller yet — `serving/http.rs` and the demo still spawn bare `JoinHandle`s. Wiring is deferred until a consumer needs supervision (YAGNI). |
 | K10 | Internal signals / events | PARTIAL | `keel-lifecycle` provider callbacks; `platform-services/events` for domain events | No typed `KernelSignal` contract separated from domain events |
 | K11 | Error / fault / recovery coordinator | PARTIAL | `crates/kernel/src/error/classification.rs`, `error/code.rs` | Classification exists; no fault→system-reaction policy (degrade/fail-readiness) |
 | K12 | Resource governance & admission | PARTIAL | `crates/kernel/src/limits/{budget,resource}.rs` | No admission controller (global+tenant budgets, cancellation-safe reservations) |
@@ -74,9 +74,10 @@ Legend: **EXISTS** = usable today (file cited) · **PARTIAL** = real pieces, nam
 | K15 | Extension & module governance | PARTIAL | `crates/kernel/src/extension/manifest.rs`, `crates/control` extension registry, WASM in `keel-wasm` | No unified trust-level gate (first-party/in-process vs WASM vs sandbox) at activation |
 | K16 | Shutdown & resource release | **EXISTS** | `keel-lifecycle::shutdown:938` idempotent, reverse-order, all-providers-attempted; `keel-application-host::shutdown:277` | Drain deadline / admission-closure wiring into the host |
 
-Net: **5 exist (K02, K03, K04, K08, K16), 10 partial (K01, K05–K07, K10–K15), 1 missing (K09).**
-The proposal is ~60% already built under different names — the work is *unifying and enforcing*,
-not greenfield.
+Net (updated 2026-12-06 after K06/K09 landed): **7 exist (K02, K03, K04, K06, K08, K09,
+K16), 9 partial (K01, K05, K07, K10–K15), 0 missing.** The proposal was ~60% already built
+under different names; the work was *unifying and enforcing*, not greenfield. K09's supervisor
+exists but is not yet wired into a production spawn site (no consumer needs it — YAGNI).
 
 ---
 
