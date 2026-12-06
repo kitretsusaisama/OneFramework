@@ -1308,6 +1308,100 @@ fn validate_sha256(name: &str, value: &str) -> Result<(), AppError> {
     Ok(())
 }
 
+/// Reference (non-production) artifact port: holds one already-verified
+/// artifact and one materialization, and answers only for that exact target.
+///
+/// This is NOT the KF18 §13.6 production verifier. It performs no fetch, no
+/// signature check and no byte hashing; it exists so the reconciler's state
+/// machine can be exercised without a real artifact pipeline. A production
+/// host must supply a port that actually verifies.
+pub struct SingleArtifactPort {
+    verified: VerifiedRuntimeArtifact,
+    materialize: Box<
+        dyn Fn(VerifiedRuntimeArtifact) -> Result<MaterializedRuntimeGeneration, AppError>
+            + Send
+            + Sync,
+    >,
+}
+
+impl SingleArtifactPort {
+    pub fn new(
+        verified: VerifiedRuntimeArtifact,
+        materialize: impl Fn(VerifiedRuntimeArtifact) -> Result<MaterializedRuntimeGeneration, AppError>
+            + Send
+            + Sync
+            + 'static,
+    ) -> Self {
+        Self {
+            verified,
+            materialize: Box::new(materialize),
+        }
+    }
+
+    /// Synchronous core, so tests can assert without an executor.
+    pub fn fetch_and_verify_sync(
+        &self,
+        target: &RuntimeGenerationRef,
+    ) -> Result<&VerifiedRuntimeArtifact, AppError> {
+        if &self.verified.target != target {
+            return Err(AppError::conflict(
+                "single artifact port holds a different generation than the requested target",
+            ));
+        }
+        Ok(&self.verified)
+    }
+}
+
+impl RuntimeGenerationArtifactPort for SingleArtifactPort {
+    fn fetch_and_verify<'a>(
+        &'a self,
+        target: &'a RuntimeGenerationRef,
+    ) -> BoxFuture<'a, Result<VerifiedRuntimeArtifact, AppError>> {
+        let result = self.fetch_and_verify_sync(target).map(Clone::clone);
+        Box::pin(async move { result })
+    }
+
+    fn materialize<'a>(
+        &'a self,
+        artifact: VerifiedRuntimeArtifact,
+    ) -> BoxFuture<'a, Result<MaterializedRuntimeGeneration, AppError>> {
+        let result = (self.materialize)(artifact);
+        Box::pin(async move { result })
+    }
+}
+
+/// Reference readiness probe: returns a report bound to the exact generation
+/// it is asked about. Production must actually probe the serving plane; this
+/// only proves the binding path.
+pub struct StaticReadinessProbe {
+    canonical_report: Vec<u8>,
+}
+
+impl StaticReadinessProbe {
+    pub fn new(canonical_report: impl Into<Vec<u8>>) -> Self {
+        Self {
+            canonical_report: canonical_report.into(),
+        }
+    }
+}
+
+impl RuntimeServingReadinessProbe for StaticReadinessProbe {
+    fn probe<'a>(
+        &'a self,
+        target: &'a RuntimeGenerationRef,
+        activation_id: Uuid,
+        serving_generation_id: kernel::identity::GenerationId,
+    ) -> BoxFuture<'a, Result<RuntimeServingReadinessReport, AppError>> {
+        let report = RuntimeServingReadinessReport {
+            target: target.clone(),
+            activation_id,
+            serving_generation_id,
+            canonical_report: self.canonical_report.clone(),
+        };
+        Box::pin(async move { Ok(report) })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1403,5 +1497,24 @@ mod tests {
         assert_ne!(with, other);
         assert_ne!(with, without);
         assert!(with.ends_with(&manifest));
+    }
+
+    #[test]
+    fn single_artifact_port_refuses_a_target_it_was_not_built_for() {
+        let target = RuntimeGenerationRef { generation: 7, sha256: "a".repeat(64) };
+        let other = RuntimeGenerationRef { generation: 8, sha256: "b".repeat(64) };
+        let port = SingleArtifactPort::new(
+            VerifiedRuntimeArtifact {
+                target: target.clone(),
+                executable_bundle_sha256: "c".repeat(64),
+                canonical_verification_report: b"ok".to_vec(),
+                artifact_handle: "stage".into(),
+                #[cfg(feature = "fleet-trust-enforcement")]
+                verified_manifest: None,
+            },
+            |_| Err(AppError::validation("not used in this test")),
+        );
+        assert!(port.fetch_and_verify_sync(&target).is_ok());
+        assert!(port.fetch_and_verify_sync(&other).is_err());
     }
 }

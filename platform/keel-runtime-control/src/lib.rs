@@ -73,7 +73,7 @@ pub use serving_bridge::{serving_generation_for_snapshot, BridgeError, ServingBr
 pub use distributed_serving::{
     DistributedServingConfig, DistributedServingReconciler, MaterializedRuntimeGeneration,
     RuntimeGenerationArtifactPort, RuntimeServingReadinessProbe, RuntimeServingReadinessReport,
-    VerifiedRuntimeArtifact,
+    SingleArtifactPort, StaticReadinessProbe, VerifiedRuntimeArtifact,
 };
 
 #[cfg(feature = "fleet-trust-enforcement")]
