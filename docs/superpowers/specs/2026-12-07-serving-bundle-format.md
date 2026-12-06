@@ -1,8 +1,21 @@
 # Serving Bundle Format — Design Note
 
-Status: PROPOSED (design only, no code) · Date: 2026-12-07
+Status: **PARTIAL — type + producer implemented; consumer port pending.** Date: 2026-12-07
 Binds to: `2026-12-06-l15-distributed-platform-reconciliation.md` §3 gap 1;
 `docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md` §4.
+
+**Implemented (2026-12-07):** `ServingBundle` lives in
+`platform/keel-runtime-data-plane/src/bundle.rs` (class `foundation`, so both the
+application-class reconciler and the enterprise-class producer may read it — the matrix
+forbids either from depending on the other). Its `validate()` checks internal consistency
+only; it does **not** verify bytes. `assemble_serving_bundle` in
+`platform/keel-deployment/src/serving_bundle.rs` computes every digest from files on disk —
+`artifact_digest` for the wasm and sidecar, `keel_registry::route_cache_path` for the route
+artifact, `manifests_hash` and `PackageIndex::module_pins` for the snapshot — and refuses
+escaping paths via `resolve_contained`. Three tests each side.
+**Still missing:** the consumer `RuntimeGenerationArtifactPort` that reads a bundle and
+produces `VerifiedRuntimeArtifact` + `MaterializedRuntimeGeneration`. That is Task 4, and it
+can only be written against a host that enables `serving-bridge`.
 
 ## 1. Why this exists
 
