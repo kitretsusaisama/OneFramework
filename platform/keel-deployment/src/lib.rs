@@ -14,9 +14,12 @@ pub mod lock;
 pub mod ports;
 pub mod promote;
 pub mod rollback;
+pub mod serving_bundle;
 pub mod transaction;
 pub mod tuf;
 pub mod uninstall;
+
+pub use serving_bundle::{assemble_serving_bundle, PlanInputs};
 
 #[cfg(test)]
 mod fakes;

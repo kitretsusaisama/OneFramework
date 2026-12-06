@@ -301,7 +301,7 @@ platform = ["kernel"]
 member = "platform/keel-deployment"
 class = "enterprise"
 externals = ["serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-foundation", "keel-integrity"]
+platform = ["keel-foundation", "keel-integrity", "keel-registry", "keel-runtime-data-plane"]
 
 [allow."keel-elevation"]
 member = "platform/keel-elevation"
