@@ -86,6 +86,24 @@ so its engines stop seeding `default`), or make `sqlx` optional and gate the
 adapters modules behind it. Recorded here because ADR-P0-04 claimed the invariant
 before it was verified; it is not satisfied today. Do not silently flip `default`.
 
+### Measured verdict (2026-12-06, `scripts/feature_matrix.py`, `-j 1`, no debuginfo)
+
+- `default` (both engines) → **compiles** (EXIT 0).
+- `--no-default-features`, `adapters-postgres` alone, `adapters-mysql` alone →
+  **128 errors each**, all in `keel_console`, e.g.
+  `error[E0432]: unresolved import crate::adapters::database::mysql` /
+  `::postgres::PgOutboxStore` — the CLI names both engine modules unconditionally
+  while `adapters/src/database/mod.rs` gates them
+  (`#[cfg(feature = "adapters-mysql")] pub mod mysql;`).
+
+**Conclusion: the fused `kelson` is all-or-nothing on engines.** It cannot build
+without BOTH `adapters-postgres` and `adapters-mysql`, because the console CLI is
+in the closure and depends on both. A library-only / engine-optional kelson
+requires decoupling the console from the adapters modules (feature-gate the
+console's DB code, or drop the console from the fuse roots). Until then
+`default = [both engines]` is load-bearing, and level 2 is unreachable by flag
+edits alone.
+
 ## Supersession
 
 None.

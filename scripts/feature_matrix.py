@@ -46,11 +46,16 @@ def main() -> int:
 
     matrix = MATRIX[:2] if args.quick else MATRIX
     target_dir = os.environ.get("CARGO_TARGET_DIR", str(Path.home() / ".cache/kelson/feature-matrix"))
-    env = dict(os.environ, CARGO_TARGET_DIR=target_dir)
+    # The fused crate is large; parallel rustc jobs and debuginfo exhaust RAM on
+    # workstations (observed: "memory allocation ... failed",
+    # STATUS_STACK_BUFFER_OVERRUN). Serial, no debuginfo makes the verdict about
+    # CODE, not host resources. Override by exporting CARGO_BUILD_JOBS.
+    env = dict(os.environ, CARGO_TARGET_DIR=target_dir, CARGO_PROFILE_DEV_DEBUG="0")
+    jobs = os.environ.get("CARGO_BUILD_JOBS", "1")
 
     results = []
     for label, flags in matrix:
-        cmd = ["cargo", "check", "--manifest-path", str(manifest), "--offline", *flags]
+        cmd = ["cargo", "check", "--manifest-path", str(manifest), "--offline", "-j", jobs, *flags]
         print(f"[matrix] {label}: {' '.join(cmd[3:])}")
         proc = subprocess.run(cmd, env=env, capture_output=True, text=True)
         ok = proc.returncode == 0
