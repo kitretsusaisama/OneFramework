@@ -1,5 +1,6 @@
 //! Task supervisor (L14 Gap A): owns spawned tasks, isolates panics, shuts down.
 
+use keel_adapter_kit::resilience::CircuitBreaker;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -29,16 +30,24 @@ pub struct SupervisorReport {
 }
 
 type TaskFn = Arc<dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+type FallibleTaskFn =
+    Arc<dyn Fn() -> Pin<Box<dyn Future<Output = Result<(), ()>> + Send>> + Send + Sync>;
 
 pub struct TaskSupervisor {
     policy: RestartPolicy,
     tasks: Vec<(String, TaskFn)>,
+    fallible: Vec<(String, FallibleTaskFn)>,
     shutdown: Arc<Notify>,
 }
 
 impl TaskSupervisor {
     pub fn new(policy: RestartPolicy) -> Self {
-        Self { policy, tasks: Vec::new(), shutdown: Arc::new(Notify::new()) }
+        Self {
+            policy,
+            tasks: Vec::new(),
+            fallible: Vec::new(),
+            shutdown: Arc::new(Notify::new()),
+        }
     }
 
     pub fn spawn<F, Fut>(&mut self, name: impl Into<String>, f: F)
@@ -88,6 +97,66 @@ impl TaskSupervisor {
             }
         }
         set.abort_all();
+        report
+    }
+
+    pub fn spawn_fallible<F, Fut>(&mut self, name: impl Into<String>, f: F)
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<(), ()>> + Send + 'static,
+    {
+        self.fallible.push((name.into(), Arc::new(move || Box::pin(f()))));
+    }
+
+    /// Initial attempt + up to `max_restarts` restarts, each gated by a
+    /// per-task CircuitBreaker. A spent budget records `exhausted`. A panic is
+    /// isolated into `panicked` (inner spawn JoinError), never restarted.
+    pub async fn run_fallible(&mut self) -> SupervisorReport {
+        let mut report = SupervisorReport::default();
+        for (name, f) in std::mem::take(&mut self.fallible) {
+            // threshold = max_restarts + 1 so the breaker opens only after the
+            // final (max_restarts+1)-th attempt fails; the restarts counter
+            // below decides exhaustion, the breaker gates a runaway loop.
+            let breaker = CircuitBreaker::new(
+                self.policy.max_restarts.max(1) + 1,
+                Duration::from_secs(30),
+            )
+            .expect("valid breaker");
+            let mut restarts = 0u32;
+            loop {
+                let permit = match breaker.try_acquire() {
+                    Ok(p) => p,
+                    Err(_) => {
+                        report.exhausted.push(name.clone());
+                        break;
+                    }
+                };
+                if restarts > 0 {
+                    tokio::time::sleep(self.policy.backoff).await;
+                }
+                match tokio::spawn(f()).await {
+                    Ok(Ok(())) => {
+                        breaker.record_success(permit);
+                        report.completed.push(name.clone());
+                        break;
+                    }
+                    Ok(Err(())) => {
+                        breaker.record_failure(permit);
+                        if restarts < self.policy.max_restarts {
+                            restarts += 1;
+                            report.restarted.push(name.clone());
+                            continue;
+                        }
+                        report.exhausted.push(name.clone());
+                        break;
+                    }
+                    Err(_) => {
+                        report.panicked.push(name.clone());
+                        break;
+                    }
+                }
+            }
+        }
         report
     }
 }
