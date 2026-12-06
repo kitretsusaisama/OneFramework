@@ -67,6 +67,15 @@ surface.
 **Owner:** `keel-adapter-kit` already owns the descriptor type; the gap is a **registry +
 capability query** over the manifests it already defines. This is the smallest high-value slice.
 
+**IMPLEMENTED (2026-12-06)** — `platform/keel-adapter-kit/src/registry.rs`:
+`CapabilityRegistry` / `ProviderRef` index `Vec<AdapterManifest>` by id, port and truthy
+capability; `from_manifests` rejects duplicate ids, `from_workspace` loads the shipped
+`adapters/*/adapter.toml` (15 today), `providers_for_port` / `providers_with_capability`
+answer "who provides X with guarantee Y?", and `ProviderRef::guarantees(port)` returns the
+declared per-port guarantees. 4 unit tests, including one that indexes the real workspace
+adapters and confirms `keel.persistence.postgres` implements `keel.port.transaction`.
+Reuses `AdapterManifest` — no second descriptor. No new crate or dependency.
+
 Everything else is: documented contract refinements (S02 storage families, S04 delivery
 taxonomy, S05 KMS leases), or prerequisites already tracked elsewhere (S06↔K07 config
 generations, S07 discovery↔L15, S11↔K13 diagnostics).
@@ -120,5 +129,6 @@ The doc's §24 sequence, mapped to what's real:
 ## 7. Acceptance for this RFC
 
 Every S-domain has a cited owner; the shared-contract foundation is confirmed to be
-`keel-adapter-kit`; the one cross-cutting gap (capability registry) is agreed as the next
-slice. Implementation gets its own spec.
+`keel-adapter-kit`; the one cross-cutting gap (capability registry) is **implemented**
+(`registry.rs`, 4 tests green) as the first slice. Further slices (CLI listing, runtime
+wiring, conformance-status join) are follow-ups, not part of this RFC.
