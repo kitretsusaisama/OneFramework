@@ -24,7 +24,9 @@ class = "execution"
 # pins one generation at entry. axum is optional (feature-gated); the default
 # engine stays web-server-free. reqwest is a dev-only live-test HTTP client.
 externals = ["axum", "reqwest", "serde", "serde_json", "thiserror", "time", "tokio", "tracing", "uuid", "wasmtime"]
-platform = ["kernel"]
+# ADR-supervisor: the task supervisor reuses RetryPolicy/CircuitBreaker/RetryBudget
+# (keel-adapter-kit) instead of duplicating them.
+platform = ["kernel", "keel-adapter-kit"]
 
 [allow."platform-services"]
 member = "crates/platform-services"

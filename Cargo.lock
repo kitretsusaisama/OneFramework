@@ -3379,6 +3379,7 @@ version = "0.1.0"
 dependencies = [
  "application",
  "axum",
+ "keel-adapter-kit",
  "keel-command",
  "keel-context",
  "keel-core",
