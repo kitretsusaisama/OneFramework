@@ -1908,6 +1908,8 @@ mod tests {
             snapshot,
             behaviour: ResolvedBehaviour::default(),
             handlers: HashMap::new(),
+            #[cfg(feature = "fleet-trust-enforcement")]
+            handler_digests: HashMap::new(),
         }
     }
 
@@ -2067,6 +2069,163 @@ mod tests {
         assert!(
             admission_is_blocked(&plane).await,
             "admission must stay closed when the head conflicts with the artifact"
+        );
+    }
+
+    /// RF12 gate, exercised inside the live reconcile loop: a verified signed
+    /// manifest whose handler digests do not match what was materialized must
+    /// prevent `Serving`, mark the node `Failed`, and keep admission closed.
+    ///
+    /// This is the half of the artifact contract that the reference ports can
+    /// honestly test without a production verifier: the bytes-to-claim binding.
+    /// The cryptographic half (`verify_signed`) needs a host-supplied trust root
+    /// and a real artifact pipeline, and is not claimed here.
+    #[cfg(feature = "fleet-trust-enforcement")]
+    #[tokio::test]
+    async fn a_signed_manifest_handler_mismatch_fails_the_node_and_stays_closed() {
+        use crate::executable_manifest::{
+            verify_signed, BuildProvenance, ExecutableArtifactManifest, ExecutableHandler,
+            ExecutableManifestExpectation, ExecutableModule, EXECUTABLE_ARTIFACT_ROLE,
+            EXECUTABLE_MANIFEST_SCHEMA,
+        };
+        use keel_integrity::signature::{sha256_hex, SigningKey, TrustRoot};
+
+        let plane = Arc::new(ServingPlane::new(Generation::new(0, "cold-boot")));
+        let activation = plane
+            .claim_activation_authority()
+            .expect("claiming the activation authority");
+        let request_timeout = activation.request_timeout();
+
+        let incarnation = Uuid::new_v4();
+        let activation_id = Uuid::new_v4();
+        let target = RuntimeGenerationRef {
+            generation: 1,
+            sha256: "a".repeat(64),
+        };
+        let bundle_sha256 = "b".repeat(64);
+
+        // A real Ed25519 key and a trust root that authorises it for the
+        // executable-artifact role.
+        let signing = SigningKey::from_seed(&[3u8; 32]).expect("fixture signing key");
+        let trust = TrustRoot::from_toml(&format!(
+            r#"
+[policy]
+mode = "enforce"
+
+[roles]
+{role} = ["builder-1"]
+
+[[key]]
+id = "builder-1"
+public_key = "{pubkey}"
+"#,
+            role = EXECUTABLE_ARTIFACT_ROLE,
+            pubkey = signing.public_key_hex()
+        ))
+        .expect("trust root parses");
+
+        // The manifest attests handler "svc" with bytes the materializer will
+        // NOT produce — the mismatch the gate must catch.
+        let manifest = ExecutableArtifactManifest {
+            schema: EXECUTABLE_MANIFEST_SCHEMA.into(),
+            generation: target.clone(),
+            abi: "kelson.handler.v1".into(),
+            module: ExecutableModule {
+                name: "svc".into(),
+                version: "1.0.0".into(),
+                sha256: "c".repeat(64),
+            },
+            dependency_closure: Vec::new(),
+            build_provenance: BuildProvenance {
+                builder: "ci".into(),
+                source_commit: "0".repeat(40),
+                reproducible: true,
+            },
+            executable_bundle_sha256: bundle_sha256.clone(),
+            handlers: vec![ExecutableHandler {
+                id: "svc".into(),
+                sha256: "d".repeat(64),
+            }],
+        };
+        let statement = serde_json::to_vec(&manifest).expect("manifest serialises");
+        let envelope = signing.sign("builder-1", &statement);
+        let verified_manifest = verify_signed(
+            &statement,
+            &serde_json::to_string(&envelope).expect("envelope serialises"),
+            &trust,
+            &ExecutableManifestExpectation {
+                generation: &target,
+                abi: "kelson.handler.v1",
+                executable_bundle_sha256: &bundle_sha256,
+            },
+        )
+        .expect("signed manifest verifies");
+
+        let fleet = Arc::new(MemoryFleet::new());
+        seed_fleet_enrolled(&fleet, incarnation).await;
+        let authority = Arc::new(MemoryAuthority::new(active_state(1, activation_id)));
+        let nodes = Arc::new(MemoryNodes::new());
+        let admission = Arc::new(MemoryAdmission::new());
+
+        let mut artifact = artifact_for(&target);
+        artifact.executable_bundle_sha256 = bundle_sha256;
+        artifact.verified_manifest = Some(verified_manifest);
+        let artifacts = Arc::new(SingleArtifactPort::new(artifact, move |_a| {
+            let mut m = materialized_for(1);
+            // What the materializer really produced differs from the signed
+            // claim digest for handler "svc" ("d"*64).
+            // The handler is never executed: the manifest gate refuses the
+            // generation before publication, which is the behaviour under test.
+            let handler: ServingHandler = Arc::new(|_, _, _| Box::pin(async { unreachable!() }));
+            m.handlers.insert("svc".into(), handler);
+            m.handler_digests.insert("svc".into(), sha256_hex(b"altered bytes"));
+            Ok(m)
+        }));
+        let readiness = Arc::new(StaticReadinessProbe::new(b"ready".to_vec()));
+
+        let mut reconciler = DistributedServingReconciler::new(
+            AUTHORITY_KEY.into(),
+            NODE_ID.into(),
+            incarnation,
+            authority,
+            nodes.clone(),
+            admission,
+            fleet,
+            artifacts,
+            readiness,
+            activation,
+            DistributedServingConfig {
+                admission_lease_ttl: Duration::from_secs(45),
+                admission_rpc_budget: Duration::from_secs(2),
+                request_timeout,
+                admission_safety_margin: Duration::from_secs(1),
+                max_clock_skew: Duration::from_millis(250),
+            },
+        )
+        .expect("reconciler config is valid");
+
+        let result = reconciler.reconcile().await;
+        assert!(
+            result.is_err(),
+            "a handler that differs from the signed manifest must not reach serving"
+        );
+        let record = nodes
+            .read(AUTHORITY_KEY, NODE_ID)
+            .await
+            .unwrap()
+            .expect("node record exists");
+        assert_eq!(
+            record.status,
+            RuntimeServingNodeStatus::Failed,
+            "the reconciler must record the manifest mismatch as a terminal failure"
+        );
+        assert_eq!(
+            record.failure_code.as_deref(),
+            Some("executable_manifest_handler_mismatch")
+        );
+        assert!(
+            admission_is_blocked(&plane).await,
+            "admission must stay closed when handler bytes do not match the signed claim"
         );
     }
 }
