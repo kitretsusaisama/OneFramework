@@ -348,7 +348,9 @@ class = "web"
 # a handler against a deadline (`tokio::time::timeout`). tokio is already
 # ubiquitous (the demo, worker and every adapter allow it).
 externals = ["axum", "rand", "serde", "serde_json", "sha2", "time", "tokio", "tower-http", "tracing", "uuid"]
-platform = ["keel-command", "keel-context", "keel-foundation", "keel-registry", "keel-session", "keel-storage", "keel-tokens", "platform-services"]
+# keel-contracts: the K06 enforcement point consumes the ratified
+# AuthorizationPort/AuthzRequest contract (added with enforce.rs).
+platform = ["keel-command", "keel-context", "keel-contracts", "keel-foundation", "keel-registry", "keel-session", "keel-storage", "keel-tokens", "platform-services"]
 
 [allow."keel-http-client"]
 member = "platform/keel-http-client"
