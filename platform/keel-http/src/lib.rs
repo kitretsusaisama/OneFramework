@@ -8,6 +8,7 @@ pub mod assets;
 pub mod cache;
 pub mod cookie;
 pub mod csrf;
+pub mod enforce;
 pub mod error_render;
 pub mod flash;
 pub mod guard;
