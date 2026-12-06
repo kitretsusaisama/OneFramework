@@ -87,6 +87,25 @@ type-only-but-orphaned.** The distributed *authority* substrate is real; the dis
 1. **D10 — the reconciler cannot run.** The single most valuable existing asset
    (`DistributedServingReconciler`) is unreachable: no construction site, two unimplemented
    ports, one un-enabled feature. *This is a wiring + two-adapter gap, not a redesign.*
+
+   **PARTIALLY CLOSED (2026-12-07).** The reconcile state machine now provably runs:
+   `SingleArtifactPort` and `StaticReadinessProbe` (`distributed_serving.rs`) are honest
+   non-production reference adapters, and two tests drive `reconcile()` end-to-end against a
+   real `ServingPlane` using in-memory doubles that delegate to the real
+   `validate_node_transition` / `validate_fleet_transition` — one reaches `Serving` with a
+   live admission lease, the other proves a stale authority head fails closed with admission
+   blocked. Two claims stay open and must not be overstated: (a) **no production artifact
+   verifier exists** — KF18 §13.6 still requires signer-chain verification, revocation,
+   anti-replay and bounded fetch before this is a serving path; (b) **no host enables
+   `serving-bridge` or spawns the loop** — verified: no workspace crate turns the feature on
+   and `DistributedServingReconciler` has zero construction sites outside tests.
+
+   This work also fixed a **latent contract defect**: `validate_fleet_transition` listed
+   `Expected → Enrolled` as legal but its incarnation guard rejected it, so no node could ever
+   enrol. The contract's own test was red at baseline. The guard now exempts exactly the
+   first-enrolment edge, matching the `Expected | Drained` precondition `fleet_management.rs`
+   documents and the Pg/MySql adapters enforce through that one function.
+
 2. **D01 — membership is not a protocol.** Liveness/failure detection must exist on the
    durable path before any placement decision can be trusted. Reuse `membership_epoch`; do
    not add a second roster.
@@ -169,7 +188,6 @@ a workload abstraction, a wired scheduler loop, and a runnable reconciler.
 
 Done when every D-domain has a cited owner; the KF17–KF22 substrate is confirmed as the
 authority owner and `crates/control` is recorded as unwired; the five gaps in §3 are agreed
-in order; and the first vertical slice's blockers are named. The immediate recommendation is
-**gap 1** — make `DistributedServingReconciler` runnable (implement its two ports, enable the
-feature, give it one host) — because it converts the largest existing asset from a diagram
-into a working loop, and it needs no new architectural decisions.
+in order; and the first vertical slice's blockers are named. Gap 1's *executable* half is
+done (§3.1); what remains before L15 can claim a distributed serving path is the production
+artifact verifier and a host that enables the feature and spawns the loop.
