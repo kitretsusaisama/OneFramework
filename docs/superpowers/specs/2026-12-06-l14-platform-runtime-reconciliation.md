@@ -90,6 +90,19 @@ runtime readiness state (READY/DEGRADED/DRAINING/...) with explicit dependency s
 `ReadinessReport`s. Reuse `keel-adapter-kit::HealthStatus`/`ReadinessReport`; don't invent
 new status enums.
 
+**IMPLEMENTED (2026-12-06)** — `/readyz` re-probes live readiness instead of reporting
+boot-time state:
+
+- `LifecycleBoot::reprobe_readiness()` + a cloneable `ReadinessProbeHandle` (`reprobe()`)
+  re-run each provider's existing `Provider::ready()` and aggregate: a required-unready
+  provider makes the runtime unready; an optional-unready provider is `degraded`.
+- `HostShared` carries the `ReadinessProbeHandle`; `Host`/`DerefMut`/`shutdown` are
+  unchanged (an `Arc<LifecycleHost>` was impossible — `shutdown()` needs `&mut`).
+- `/readyz` returns `ready`, `booted`, `degraded`, `unready`, `providers`.
+- **Known limitation (snapshot semantics):** the host captures the probe handle at boot;
+  a module registered AFTER boot is not re-probed by an already-built router's `/readyz`
+  until the handle is refreshed. The `booted` flag still forces 503 after `shutdown()`.
+
 Everything else in the L14 list exists; the work there is **wiring and documentation**, not
 new subsystems.
 
