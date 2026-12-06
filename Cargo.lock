@@ -1793,6 +1793,8 @@ version = "0.1.0"
 dependencies = [
  "keel-core",
  "keel-integrity",
+ "keel-registry",
+ "keel-runtime-data-plane",
  "serde",
  "serde_json",
  "sha2",
