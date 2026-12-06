@@ -357,11 +357,14 @@ pub fn validate_fleet_transition(
             | RuntimeFleetMemberStatus::Drained
             | RuntimeFleetMemberStatus::Quarantined
     ) && next.node_incarnation_id != current.node_incarnation_id
-        && !(current.status == RuntimeFleetMemberStatus::Drained
-            && next.next_status == RuntimeFleetMemberStatus::Enrolled)
+        && !(next.next_status == RuntimeFleetMemberStatus::Enrolled
+            && matches!(
+                current.status,
+                RuntimeFleetMemberStatus::Expected | RuntimeFleetMemberStatus::Drained
+            ))
     {
         return Err(AppError::conflict(
-            "KF19 process incarnation can change only when enrolling after a durable drained state",
+            "KF19 process incarnation can change only on enrollment from expected or after a durable drained state",
         ));
     }
     if matches!(

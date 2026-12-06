@@ -1501,8 +1501,14 @@ mod tests {
 
     #[test]
     fn single_artifact_port_refuses_a_target_it_was_not_built_for() {
-        let target = RuntimeGenerationRef { generation: 7, sha256: "a".repeat(64) };
-        let other = RuntimeGenerationRef { generation: 8, sha256: "b".repeat(64) };
+        let target = RuntimeGenerationRef {
+            generation: 7,
+            sha256: "a".repeat(64),
+        };
+        let other = RuntimeGenerationRef {
+            generation: 8,
+            sha256: "b".repeat(64),
+        };
         let port = SingleArtifactPort::new(
             VerifiedRuntimeArtifact {
                 target: target.clone(),
@@ -1516,5 +1522,551 @@ mod tests {
         );
         assert!(port.fetch_and_verify_sync(&target).is_ok());
         assert!(port.fetch_and_verify_sync(&other).is_err());
+    }
+
+    // --- KF18 durable-port doubles ---------------------------------------
+    //
+    // These are test-only in-memory stand-ins for the durable stores. Their
+    // `transition` methods call the real `keel_contracts` validators before
+    // storing, so the end-to-end test exercises the actual state machines
+    // rather than a permissive stub.
+
+    use std::collections::BTreeMap;
+    use std::sync::Mutex;
+
+    use keel_foundation::{AuthorizationRevision, FeatureRevision};
+    use keel_runtime_data_plane::{
+        ConfigRevision, Generation as SnapshotGeneration, ModulePins, RouteRevision,
+        RuntimeSnapshot as DataPlaneSnapshot,
+    };
+    use runtime::serving::{ServingPlane, ServingRequest};
+
+    struct MemoryAuthority {
+        state: Mutex<Option<keel_contracts::RuntimeActivationState>>,
+    }
+
+    impl MemoryAuthority {
+        fn new(state: keel_contracts::RuntimeActivationState) -> Self {
+            Self {
+                state: Mutex::new(Some(state)),
+            }
+        }
+    }
+
+    impl RuntimeActivationAuthority for MemoryAuthority {
+        fn read<'a>(
+            &'a self,
+            _authority_key: &'a str,
+        ) -> BoxFuture<'a, Result<Option<keel_contracts::RuntimeActivationState>, AppError>>
+        {
+            Box::pin(async move { Ok(self.state.lock().unwrap().clone()) })
+        }
+
+        fn prepare<'a>(
+            &'a self,
+            _intent: keel_contracts::RuntimeActivationIntent,
+        ) -> BoxFuture<'a, Result<keel_contracts::RuntimeActivationState, AppError>> {
+            Box::pin(async move { Err(AppError::internal("MemoryAuthority::prepare is not used")) })
+        }
+
+        fn commit<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            _activation_id: Uuid,
+            _fencing_epoch: u64,
+        ) -> BoxFuture<'a, Result<keel_contracts::RuntimeActivationState, AppError>> {
+            Box::pin(async move { Err(AppError::internal("MemoryAuthority::commit is not used")) })
+        }
+
+        fn reject<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            _activation_id: Uuid,
+            _fencing_epoch: u64,
+            _reason_code: &'a str,
+        ) -> BoxFuture<'a, Result<keel_contracts::RuntimeActivationState, AppError>> {
+            Box::pin(async move { Err(AppError::internal("MemoryAuthority::reject is not used")) })
+        }
+
+        fn abandon_stale<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            _activation_id: Uuid,
+            _fencing_epoch: u64,
+        ) -> BoxFuture<'a, Result<keel_contracts::RuntimeActivationState, AppError>> {
+            Box::pin(async move {
+                Err(AppError::internal(
+                    "MemoryAuthority::abandon_stale is not used",
+                ))
+            })
+        }
+    }
+
+    struct MemoryNodes {
+        record: Mutex<Option<RuntimeServingNodeRecord>>,
+    }
+
+    impl MemoryNodes {
+        fn new() -> Self {
+            Self {
+                record: Mutex::new(None),
+            }
+        }
+    }
+
+    impl RuntimeServingNodeLedger for MemoryNodes {
+        fn read<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            _node_id: &'a str,
+        ) -> BoxFuture<'a, Result<Option<RuntimeServingNodeRecord>, AppError>> {
+            Box::pin(async move { Ok(self.record.lock().unwrap().clone()) })
+        }
+
+        fn transition<'a>(
+            &'a self,
+            transition: RuntimeServingNodeTransition,
+        ) -> BoxFuture<'a, Result<RuntimeServingNodeRecord, AppError>> {
+            Box::pin(async move {
+                let mut slot = self.record.lock().unwrap();
+                // Real state-machine validation, exactly as the DB adapters do.
+                keel_contracts::validate_node_transition(slot.as_ref(), &transition)?;
+                let state_sequence = slot
+                    .as_ref()
+                    .map_or(1, |current| current.state_sequence + 1);
+                let record = RuntimeServingNodeRecord {
+                    identity: transition.identity,
+                    status: transition.next_status,
+                    state_sequence,
+                    runtime_snapshot_sha256: transition.runtime_snapshot_sha256,
+                    executable_bundle_sha256: transition.executable_bundle_sha256,
+                    verification_report_sha256: transition.verification_report_sha256,
+                    readiness_report_sha256: transition.readiness_report_sha256,
+                    failure_code: transition.failure_code,
+                };
+                *slot = Some(record.clone());
+                Ok(record)
+            })
+        }
+    }
+
+    struct MemoryAdmission {
+        live: Mutex<Option<RuntimeServingAdmissionLease>>,
+    }
+
+    impl MemoryAdmission {
+        fn new() -> Self {
+            Self {
+                live: Mutex::new(None),
+            }
+        }
+    }
+
+    impl RuntimeServingAdmissionAuthority for MemoryAdmission {
+        fn acquire<'a>(
+            &'a self,
+            lease: RuntimeServingAdmissionLease,
+        ) -> BoxFuture<'a, Result<(), AppError>> {
+            Box::pin(async move {
+                lease.validate()?;
+                let mut live = self.live.lock().unwrap();
+                if let Some(existing) = live.as_ref() {
+                    if existing.lease_id != lease.lease_id {
+                        return Err(AppError::conflict(
+                            "another admission lease is already live for a different identity",
+                        ));
+                    }
+                }
+                *live = Some(lease);
+                Ok(())
+            })
+        }
+
+        fn renew<'a>(
+            &'a self,
+            lease: RuntimeServingAdmissionLease,
+        ) -> BoxFuture<'a, Result<(), AppError>> {
+            Box::pin(async move {
+                lease.validate()?;
+                let mut live = self.live.lock().unwrap();
+                match live.as_ref() {
+                    Some(existing) if existing.lease_id == lease.lease_id => {
+                        *live = Some(lease);
+                        Ok(())
+                    }
+                    _ => Err(AppError::conflict(
+                        "no matching live admission lease to renew",
+                    )),
+                }
+            })
+        }
+
+        fn release<'a>(
+            &'a self,
+            authority_key: &'a str,
+            node_id: &'a str,
+            node_incarnation_id: Uuid,
+            lease_id: Uuid,
+        ) -> BoxFuture<'a, Result<bool, AppError>> {
+            Box::pin(async move {
+                let mut live = self.live.lock().unwrap();
+                let matched = live.as_ref().is_some_and(|lease| {
+                    lease.lease_id == lease_id
+                        && lease.identity.node_incarnation_id == node_incarnation_id
+                        && lease.identity.authority_key == authority_key
+                        && lease.identity.node_id == node_id
+                });
+                if matched {
+                    *live = None;
+                }
+                Ok(matched)
+            })
+        }
+    }
+
+    struct MemoryFleet {
+        records: Mutex<BTreeMap<String, RuntimeFleetMemberRecord>>,
+    }
+
+    impl MemoryFleet {
+        fn new() -> Self {
+            Self {
+                records: Mutex::new(BTreeMap::new()),
+            }
+        }
+    }
+
+    impl RuntimeServingFleetAuthority for MemoryFleet {
+        fn read_member<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            node_id: &'a str,
+        ) -> BoxFuture<'a, Result<Option<RuntimeFleetMemberRecord>, AppError>> {
+            Box::pin(async move { Ok(self.records.lock().unwrap().get(node_id).cloned()) })
+        }
+
+        fn transition<'a>(
+            &'a self,
+            transition: RuntimeFleetMembershipTransition,
+        ) -> BoxFuture<'a, Result<RuntimeFleetMemberRecord, AppError>> {
+            Box::pin(async move {
+                let mut records = self.records.lock().unwrap();
+                let current = records.get(&transition.node_id).cloned();
+                // Real state-machine validation, exactly as the DB adapters do.
+                keel_contracts::validate_fleet_transition(current.as_ref(), &transition)?;
+                let membership_epoch = current
+                    .as_ref()
+                    .map_or(1, |record| record.membership_epoch + 1);
+                let record = RuntimeFleetMemberRecord {
+                    authority_key: transition.authority_key,
+                    node_id: transition.node_id,
+                    status: transition.next_status,
+                    membership_epoch,
+                    node_incarnation_id: transition.node_incarnation_id,
+                    protocol_version: transition.protocol_version,
+                    capabilities_sha256: transition.capabilities_sha256,
+                    failure_code: transition.failure_code,
+                };
+                records.insert(record.node_id.clone(), record.clone());
+                Ok(record)
+            })
+        }
+
+        fn read_status<'a>(
+            &'a self,
+            _authority_key: &'a str,
+        ) -> BoxFuture<'a, Result<Option<keel_contracts::RuntimeServingFleetStatus>, AppError>>
+        {
+            Box::pin(async move { Ok(None) })
+        }
+
+        fn seal_legacy_bridge<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            _expected_membership_epoch: u64,
+            _expected_inventory_sha256: &'a str,
+        ) -> BoxFuture<'a, Result<keel_contracts::RuntimeServingFleetStatus, AppError>> {
+            Box::pin(async move {
+                Err(AppError::internal(
+                    "MemoryFleet::seal_legacy_bridge is not used",
+                ))
+            })
+        }
+
+        fn assert_node_eligible<'a>(
+            &'a self,
+            _authority_key: &'a str,
+            node_id: &'a str,
+            incarnation: Uuid,
+        ) -> BoxFuture<'a, Result<(), AppError>> {
+            Box::pin(async move {
+                let records = self.records.lock().unwrap();
+                let member = records.get(node_id).ok_or_else(|| {
+                    AppError::denied("serving node is absent from the fleet inventory")
+                })?;
+                if member.node_incarnation_id != Some(incarnation)
+                    || member.protocol_version < KF19_SERVING_PROTOCOL_VERSION
+                    || member.capabilities_sha256.is_none()
+                    || !matches!(
+                        member.status,
+                        RuntimeFleetMemberStatus::Enrolled | RuntimeFleetMemberStatus::Serving
+                    )
+                {
+                    return Err(AppError::denied(
+                        "serving node is not enrolled for this process incarnation and KF19 protocol",
+                    ));
+                }
+                Ok(())
+            })
+        }
+    }
+
+    const AUTHORITY_KEY: &str = "kf18-test";
+    const NODE_ID: &str = "node-1";
+
+    fn active_state(
+        generation: u64,
+        activation_id: Uuid,
+    ) -> keel_contracts::RuntimeActivationState {
+        keel_contracts::RuntimeActivationState {
+            authority_key: AUTHORITY_KEY.into(),
+            event_sequence: 1,
+            highest_generation: generation,
+            fencing_epoch: 1,
+            active: Some(RuntimeGenerationRef {
+                generation,
+                sha256: "a".repeat(64),
+            }),
+            active_activation_id: Some(activation_id),
+            pending: None,
+            status: RuntimeActivationStatus::Active,
+        }
+    }
+
+    /// Seed the fleet through its real state machine: a first `Expected` event
+    /// (no epoch, no incarnation) then `Enrolled` (protocol 19, capabilities
+    /// digest, exact incarnation). `validate_fleet_transition` rejects any other
+    /// first event, so the fixture cannot shortcut this.
+    async fn seed_fleet_enrolled(fleet: &MemoryFleet, incarnation: Uuid) {
+        fleet
+            .transition(RuntimeFleetMembershipTransition {
+                authority_key: AUTHORITY_KEY.into(),
+                node_id: NODE_ID.into(),
+                operation_id: Uuid::new_v4(),
+                expected_membership_epoch: None,
+                next_status: RuntimeFleetMemberStatus::Expected,
+                node_incarnation_id: None,
+                protocol_version: 0,
+                capabilities_sha256: None,
+                failure_code: None,
+            })
+            .await
+            .expect("declare expected fleet member");
+        fleet
+            .transition(RuntimeFleetMembershipTransition {
+                authority_key: AUTHORITY_KEY.into(),
+                node_id: NODE_ID.into(),
+                operation_id: Uuid::new_v4(),
+                expected_membership_epoch: Some(1),
+                next_status: RuntimeFleetMemberStatus::Enrolled,
+                node_incarnation_id: Some(incarnation),
+                protocol_version: KF19_SERVING_PROTOCOL_VERSION,
+                capabilities_sha256: Some("c".repeat(64)),
+                failure_code: None,
+            })
+            .await
+            .expect("enroll exact process incarnation");
+    }
+
+    fn artifact_for(target: &RuntimeGenerationRef) -> VerifiedRuntimeArtifact {
+        VerifiedRuntimeArtifact {
+            target: target.clone(),
+            executable_bundle_sha256: "b".repeat(64),
+            canonical_verification_report: b"signature_valid=true".to_vec(),
+            artifact_handle: "stage-1".into(),
+            #[cfg(feature = "fleet-trust-enforcement")]
+            verified_manifest: None,
+        }
+    }
+
+    fn materialized_for(generation: u64) -> MaterializedRuntimeGeneration {
+        let snapshot = DataPlaneSnapshot::new(
+            SnapshotGeneration::new(generation),
+            RouteRevision {
+                manifests_hash: "d".repeat(64),
+                artifact_digest: "e".repeat(64),
+            },
+            ConfigRevision {
+                version: 1,
+                hash: "f".repeat(64),
+            },
+            FeatureRevision(1),
+            AuthorizationRevision(1),
+            ModulePins::default(),
+        );
+        MaterializedRuntimeGeneration {
+            snapshot,
+            behaviour: ResolvedBehaviour::default(),
+            handlers: HashMap::new(),
+        }
+    }
+
+    /// No public accessor exposes the plane's admission gate, so observe it
+    /// through the same request path a request would take: an unblocked plane
+    /// falls through to routing (not-found here) while a blocked one fails with
+    /// the `ADMISSION_BLOCKED` conflict.
+    async fn admission_is_blocked(plane: &Arc<ServingPlane>) -> bool {
+        let request = ServingRequest {
+            method: "GET".into(),
+            path: "/probe".into(),
+            params: BTreeMap::new(),
+            query: BTreeMap::new(),
+            body: serde_json::Value::Null,
+            principal: None,
+            accepts_html: false,
+        };
+        match plane.handle(request).await {
+            Ok(_) => false,
+            Err(error) => error.message.contains("ADMISSION_BLOCKED"),
+        }
+    }
+
+    #[tokio::test]
+    async fn reconcile_reaches_serving_against_a_real_plane() {
+        let plane = Arc::new(ServingPlane::new(Generation::new(0, "cold-boot")));
+        let activation = plane
+            .claim_activation_authority()
+            .expect("claiming the activation authority");
+        let request_timeout = activation.request_timeout();
+
+        let incarnation = Uuid::new_v4();
+        let activation_id = Uuid::new_v4();
+        let target = RuntimeGenerationRef {
+            generation: 1,
+            sha256: "a".repeat(64),
+        };
+
+        let fleet = Arc::new(MemoryFleet::new());
+        seed_fleet_enrolled(&fleet, incarnation).await;
+
+        let authority = Arc::new(MemoryAuthority::new(active_state(1, activation_id)));
+        let nodes = Arc::new(MemoryNodes::new());
+        let admission = Arc::new(MemoryAdmission::new());
+
+        let artifacts = Arc::new(SingleArtifactPort::new(
+            artifact_for(&target),
+            move |_artifact| Ok(materialized_for(1)),
+        ));
+        let readiness = Arc::new(StaticReadinessProbe::new(b"ready".to_vec()));
+
+        let mut reconciler = DistributedServingReconciler::new(
+            AUTHORITY_KEY.into(),
+            NODE_ID.into(),
+            incarnation,
+            authority.clone(),
+            nodes.clone(),
+            admission.clone(),
+            fleet.clone(),
+            artifacts,
+            readiness,
+            activation,
+            DistributedServingConfig {
+                admission_lease_ttl: Duration::from_secs(45),
+                admission_rpc_budget: Duration::from_secs(2),
+                request_timeout,
+                admission_safety_margin: Duration::from_secs(1),
+                max_clock_skew: Duration::from_millis(250),
+            },
+        )
+        .expect("reconciler config is valid");
+
+        let reached = reconciler
+            .reconcile()
+            .await
+            .expect("reconcile drives the state machine to serving");
+        assert_eq!(reached, 1);
+
+        let record = nodes
+            .read(AUTHORITY_KEY, NODE_ID)
+            .await
+            .unwrap()
+            .expect("node record exists");
+        assert_eq!(record.status, RuntimeServingNodeStatus::Serving);
+        assert_eq!(record.identity.activation_id, activation_id);
+
+        let member = fleet
+            .read_member(AUTHORITY_KEY, NODE_ID)
+            .await
+            .unwrap()
+            .expect("fleet member exists");
+        assert_eq!(member.status, RuntimeFleetMemberStatus::Serving);
+
+        assert!(reconciler.is_locally_leased());
+        assert!(
+            !admission_is_blocked(&plane).await,
+            "admission must be open after a successful reconcile"
+        );
+    }
+
+    #[tokio::test]
+    async fn stale_authority_head_is_rejected_and_keeps_admission_blocked() {
+        let plane = Arc::new(ServingPlane::new(Generation::new(0, "cold-boot")));
+        let activation = plane
+            .claim_activation_authority()
+            .expect("claiming the activation authority");
+        let request_timeout = activation.request_timeout();
+
+        let incarnation = Uuid::new_v4();
+        let activation_id = Uuid::new_v4();
+
+        let fleet = Arc::new(MemoryFleet::new());
+        seed_fleet_enrolled(&fleet, incarnation).await;
+
+        // Authority head says generation 7; the artifact port only holds 8.
+        let authority = Arc::new(MemoryAuthority::new(active_state(7, activation_id)));
+        let nodes = Arc::new(MemoryNodes::new());
+        let admission = Arc::new(MemoryAdmission::new());
+
+        let held = RuntimeGenerationRef {
+            generation: 8,
+            sha256: "b".repeat(64),
+        };
+        let artifacts = Arc::new(SingleArtifactPort::new(artifact_for(&held), |_| {
+            Err(AppError::internal(
+                "materialize must not be called for a stale head",
+            ))
+        }));
+        let readiness = Arc::new(StaticReadinessProbe::new(b"ready".to_vec()));
+
+        let mut reconciler = DistributedServingReconciler::new(
+            AUTHORITY_KEY.into(),
+            NODE_ID.into(),
+            incarnation,
+            authority.clone(),
+            nodes.clone(),
+            admission.clone(),
+            fleet.clone(),
+            artifacts,
+            readiness,
+            activation,
+            DistributedServingConfig {
+                admission_lease_ttl: Duration::from_secs(45),
+                admission_rpc_budget: Duration::from_secs(2),
+                request_timeout,
+                admission_safety_margin: Duration::from_secs(1),
+                max_clock_skew: Duration::from_millis(250),
+            },
+        )
+        .expect("reconciler config is valid");
+
+        let result = reconciler.reconcile().await;
+        assert!(
+            result.is_err(),
+            "a stale authority head must not be reconciled to serving"
+        );
+        assert!(
+            admission_is_blocked(&plane).await,
+            "admission must stay closed when the head conflicts with the artifact"
+        );
     }
 }
