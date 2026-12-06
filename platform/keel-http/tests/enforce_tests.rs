@@ -51,3 +51,52 @@ async fn anonymous_request_on_protected_route_is_401() {
         .unwrap();
     assert_eq!(res.status(), axum::http::StatusCode::UNAUTHORIZED);
 }
+
+use keel_http::guard::{guarded_unchecked_with_abilities, GuardStrategy};
+use platform_services::authorization::Role;
+
+fn app_with(roles: &[(&str, &[&str])], required: &str, max: usize) -> Router {
+    let mut ev = PolicyEvaluator::new();
+    for (name, allows) in roles {
+        let mut role = Role::new(*name);
+        for p in *allows {
+            let (r, a) = p.split_once(':').unwrap();
+            role = role.with_permission(Permission::new(r, a));
+        }
+        ev.register_role(role);
+    }
+    let enforcer = Enforcer::new(std::sync::Arc::new(ev), required, max);
+    protected_app(enforcer)
+}
+
+fn req_with_principal(p: keel_http::guard::GuardedPrincipal) -> axum::http::Request<axum::body::Body> {
+    let mut r = axum::http::Request::builder().uri("/ok").body(axum::body::Body::empty()).unwrap();
+    r.extensions_mut().insert(p);
+    r
+}
+
+#[tokio::test]
+async fn allowed_principal_reaches_handler() {
+    let app = app_with(&[("admin", &["appointment:create"])], "appointment:create", 10);
+    let p = guarded_unchecked_with_abilities(
+        keel_foundation::PrincipalId::from_uuid(uuid::Uuid::new_v4()),
+        Some(keel_foundation::TenantId::from_uuid(uuid::Uuid::new_v4())),
+        GuardStrategy::Token,
+        vec!["admin".to_string()],
+    );
+    let res = app.oneshot(req_with_principal(p)).await.unwrap();
+    assert_eq!(res.status(), axum::http::StatusCode::OK);
+}
+
+#[tokio::test]
+async fn principal_without_permission_is_forbidden() {
+    let app = app_with(&[("viewer", &["appointment:read"])], "appointment:create", 10);
+    let p = guarded_unchecked_with_abilities(
+        keel_foundation::PrincipalId::from_uuid(uuid::Uuid::new_v4()),
+        Some(keel_foundation::TenantId::from_uuid(uuid::Uuid::new_v4())),
+        GuardStrategy::Token,
+        vec!["viewer".to_string()],
+    );
+    let res = app.oneshot(req_with_principal(p)).await.unwrap();
+    assert_eq!(res.status(), axum::http::StatusCode::FORBIDDEN);
+}
