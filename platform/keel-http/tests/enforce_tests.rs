@@ -107,3 +107,51 @@ fn require_wraps_a_router_without_panicking() {
     let enforcer = Enforcer::new(evaluator, "x:y", 4);
     let _ = enforcer.require(Router::new());
 }
+
+use keel_contracts::{AuthzDecision, AuthzRequest, AuthorizationPort};
+use keel_context::ExecutionContext;
+
+struct TestPort {
+    allow: Vec<&'static str>,
+}
+impl AuthorizationPort for TestPort {
+    fn authorize(&self, _ctx: &ExecutionContext, req: &AuthzRequest<'_>) -> AuthzDecision {
+        match req.capability {
+            Some(c) if self.allow.contains(&c) => AuthzDecision::allow("test"),
+            _ => AuthzDecision::deny("test", "not granted"),
+        }
+    }
+}
+
+#[test]
+fn port_denies_when_capability_absent() {
+    let port = TestPort { allow: vec![] };
+    // ExecutionProfileKind lives in keel_foundation (crate keel-core), not keel_context.
+    // Read is readonly, so tenant-plane build needs no resolved scope snapshot.
+    let ctx = keel_context::ExecutionContext::builder(
+        keel_foundation::ExecutionProfileKind::Read,
+        time::OffsetDateTime::now_utc(),
+    )
+    .principal(keel_context::PrincipalContext {
+        id: keel_foundation::PrincipalId::from_uuid(uuid::Uuid::new_v4()),
+        display: None,
+    })
+    .tenant(keel_context::TenantContext {
+        id: keel_foundation::TenantId::from_uuid(uuid::Uuid::new_v4()),
+        slug: String::new(),
+        plan: String::new(),
+    })
+    .build()
+    .unwrap();
+    let d = port.authorize(
+        &ctx,
+        &AuthzRequest {
+            capability: Some("appointment:create"),
+            resource_owner_path: None,
+            resource_state: None,
+            module_enabled: Some(true),
+            attributes: None,
+        },
+    );
+    assert!(!d.allowed);
+}

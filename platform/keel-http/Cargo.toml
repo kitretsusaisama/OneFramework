@@ -16,6 +16,7 @@ name = "keel_http"
 keel-foundation = { workspace = true }
 platform-services = { workspace = true }
 keel-context = { workspace = true }
+keel-contracts = { workspace = true }
 keel-command = { workspace = true }
 keel-registry = { workspace = true }
 keel-session = { workspace = true }

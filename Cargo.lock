@@ -1975,6 +1975,7 @@ dependencies = [
  "axum",
  "keel-command",
  "keel-context",
+ "keel-contracts",
  "keel-core",
  "keel-registry",
  "keel-sessions",
