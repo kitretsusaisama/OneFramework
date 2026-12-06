@@ -24,9 +24,11 @@
 //! and journaling live in the control plane; the data plane's only publication
 //! primitive is the compare-and-set swap in [`SnapshotCell::publish`].
 
+pub mod bundle;
 pub mod cell;
 pub mod snapshot;
 
+pub use bundle::ServingBundle;
 pub use cell::{PinGuard, PublishError, RetiredGeneration, SnapshotCell};
 pub use snapshot::{
     ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot, SnapshotError,
