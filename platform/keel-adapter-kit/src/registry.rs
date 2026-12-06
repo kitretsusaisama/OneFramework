@@ -118,7 +118,7 @@ impl CapabilityRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::manifest::{AdapterManifest, CapabilityValue};
+    use crate::manifest::AdapterManifest;
 
     /// Build a valid manifest. Schema v1 keeps the helper minimal: v2 would also
     /// require [operations.default], [resilience], [credentials].
@@ -205,5 +205,26 @@ secret_handling = "never-logged"
         let a = manifest("dup", &[("keel.port.x", &[])], &[]);
         let b = manifest("dup", &[("keel.port.y", &[])], &[]);
         assert!(CapabilityRegistry::from_manifests(vec![a, b]).is_err());
+    }
+
+    #[test]
+    fn loads_and_indexes_the_real_workspace_adapters() {
+        // The repo ships adapters/*/adapter.toml; the registry must index them.
+        let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let workspace_root = manifest_dir
+            .ancestors()
+            .nth(2) // platform/keel-adapter-kit -> repo root
+            .expect("repo root")
+            .to_path_buf();
+        let reg = CapabilityRegistry::from_workspace(&workspace_root)
+            .expect("workspace adapters parse and index");
+        assert!(reg.len() >= 10, "expected the shipped adapters, got {}", reg.len());
+        // The postgres persistence adapter implements the transaction port.
+        let tx = reg.providers_for_port("keel.port.transaction");
+        assert!(
+            tx.iter().any(|p| p.id == "keel.persistence.postgres"),
+            "postgres must implement keel.port.transaction; got {:?}",
+            tx.iter().map(|p| &p.id).collect::<Vec<_>>()
+        );
     }
 }
