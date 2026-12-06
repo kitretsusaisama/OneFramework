@@ -29,3 +29,25 @@ fn separate_tenants_have_separate_budgets() {
     let _a = budget.try_reserve("a").unwrap();
     assert!(budget.try_reserve("b").is_some(), "b is not limited by a");
 }
+
+use axum::routing::get;
+use axum::Router;
+use keel_http::enforce::Enforcer;
+use tower::ServiceExt;
+
+fn protected_app(enforcer: Enforcer) -> Router {
+    Router::new()
+        .route("/ok", get(|| async { "ok" }))
+        .layer(axum::middleware::from_fn_with_state(enforcer, keel_http::enforce::enforce_fn))
+}
+
+#[tokio::test]
+async fn anonymous_request_on_protected_route_is_401() {
+    let evaluator = std::sync::Arc::new(PolicyEvaluator::new());
+    let enforcer = Enforcer::new(evaluator, "appointment:create", 10);
+    let res = protected_app(enforcer)
+        .oneshot(axum::http::Request::builder().uri("/ok").body(axum::body::Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(res.status(), axum::http::StatusCode::UNAUTHORIZED);
+}

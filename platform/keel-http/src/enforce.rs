@@ -2,7 +2,17 @@
 //! identity -> tenant -> capability -> policy -> admission before a handler
 //! runs. Fail-closed: an absent decision is a denial.
 
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use axum::body::Body;
+use axum::extract::State;
+use axum::http::{Request, Response, StatusCode};
+use axum::middleware::Next;
+use axum::response::IntoResponse;
 use platform_services::authorization::{Permission, PolicyEvaluator};
+
+use crate::guard::GuardedPrincipal;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EnforcementOutcome {
@@ -27,9 +37,6 @@ pub fn decide(
         Err(_) => EnforcementOutcome::Denied,
     }
 }
-
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 
 /// Per-tenant in-flight reservation. A reservation is released when the guard is
 /// dropped, so every execution path (success, error, timeout, panic-unwind) gives
@@ -75,4 +82,50 @@ impl TenantBudget {
         *entry += 1;
         Some(Reservation { tenant: tenant.to_string(), counts: self.counts.clone() })
     }
+}
+
+/// Layer state: the policy engine, the permission this surface requires, and the
+/// per-tenant in-flight limit.
+#[derive(Clone)]
+pub struct Enforcer {
+    evaluator: Arc<PolicyEvaluator>,
+    required: Permission,
+    budget: TenantBudget,
+}
+
+impl Enforcer {
+    pub fn new(evaluator: Arc<PolicyEvaluator>, required: &str, per_tenant_max: usize) -> Self {
+        let (resource, action) = required.split_once(':').unwrap_or((required, ""));
+        Self {
+            evaluator,
+            required: Permission::new(resource, action),
+            budget: TenantBudget::new(per_tenant_max),
+        }
+    }
+}
+
+/// Middleware: run the pipeline, fail closed, reserve before the handler, and
+/// leave the resolved identity in extensions for the handler to read.
+pub async fn enforce_fn(State(e): State<Enforcer>, mut req: Request<Body>, next: Next) -> Response<Body> {
+    // 1. identity
+    let Some(principal) = req.extensions().get::<GuardedPrincipal>().cloned() else {
+        return (StatusCode::UNAUTHORIZED, "unauthenticated").into_response();
+    };
+    // 2. tenant
+    let Some(tenant) = principal.tenant_id else {
+        return (StatusCode::FORBIDDEN, "tenant scope required").into_response();
+    };
+    // 3. policy
+    let roles: Vec<String> = principal.abilities.clone().unwrap_or_default();
+    if decide(&e.evaluator, &roles, &e.required) != EnforcementOutcome::Allowed {
+        return (StatusCode::FORBIDDEN, "forbidden").into_response();
+    }
+    // 4. admission
+    let _reservation = match e.budget.try_reserve(&tenant.to_string()) {
+        Some(r) => r,
+        None => return (StatusCode::TOO_MANY_REQUESTS, "tenant budget exhausted").into_response(),
+    };
+    // 5. dispatch
+    req.extensions_mut().insert(principal);
+    next.run(req).await
 }
