@@ -104,4 +104,22 @@ jobs:
         run: python scripts/feature_matrix.py
       - name: Consumer dependency audit (ADR-P0-06)
         run: python scripts/consumer_audit.py
+      - name: License inventory (P9)
+        run: python scripts/license_inventory.py --json target/p9/kelson-licenses.json
+      - name: CycloneDX SBOM, reproducible (P9)
+        env:
+          SOURCE_DATE_EPOCH: "1767225600"
+        run: |
+          cargo run --locked -p xtask -- sbom --version 0.1.0 --out target/p9/kelson-sbom.json
+          cargo run --locked -p xtask -- sbom --version 0.1.0 --out target/p9/kelson-sbom.json --verify
+      - name: Upload release artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kelson-release-artifacts
+          path: |
+            target/p9/kelson-sbom.json
+            target/p9/kelson-licenses.json
+          if-no-files-found: warn
+          retention-days: 30
 
