@@ -60,6 +60,32 @@ has no engine feature against a real fuse run (build lane).
 - `xtask/src/fuse.rs:632-638, 716-730, 825-827` (how fused `default` is derived).
 - Pending: `features.toml` registry check (P5).
 
+## Open finding (2026-12-06) — level 2 "engines not in default" is NOT yet met
+
+The fused `kelson` `[features] default` currently reads:
+
+```
+default = ["adapters-mysql", "adapters-postgres", "caching-tenant-ports",
+           "runtime-http", "storage-tenant-ports"]
+```
+
+Two invariants above are therefore violated in the artifact:
+
+1. **Engines are in `default`** (level 2). Cause: `tooling/keel-console` declares
+   `adapters = { features = ["postgres","mysql"] }`, and fuse promotes an
+   internal-dep feature request into the fused `default` (`fuse.rs:632-638`).
+2. **`sqlx` is non-optional** in the fused manifest (`sqlx = {…}` with no
+   `optional = true`), so the database stack links regardless of feature; the
+   `adapters-*` features gate dialect *code* (13 modules), not whether the engine
+   ships.
+
+These are properties of the current fusion of the console+adapters, not defects
+introduced by the distribution work. Meeting level 2 requires a deliberate change:
+either ship the CLI separately (drop `keel-console` from the fuse closure roots,
+so its engines stop seeding `default`), or make `sqlx` optional and gate the
+adapters modules behind it. Recorded here because ADR-P0-04 claimed the invariant
+before it was verified; it is not satisfied today. Do not silently flip `default`.
+
 ## Supersession
 
 None.
