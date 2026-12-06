@@ -106,6 +106,21 @@ type-only-but-orphaned.** The distributed *authority* substrate is real; the dis
    first-enrolment edge, matching the `Expected | Drained` precondition `fleet_management.rs`
    documents and the Pg/MySql adapters enforce through that one function.
 
+   **RF12 manifest gate now proven in the live loop (2026-12-07).** With
+   `serving-bridge,fleet-trust-enforcement` — a feature combination **nothing had ever
+   compiled** — a real Ed25519-signed manifest whose handler digest disagrees with the
+   materialized bytes makes `reconcile()` refuse publication, record
+   `executable_manifest_handler_mismatch`, and keep admission closed. That is the
+   bytes-to-claim half, and it runs the real `verify_signed`.
+
+   **The remaining blocker is a design decision, not code volume.** A production
+   `RuntimeGenerationArtifactPort` must turn verified bytes into a
+   `HashMap<String, ServingHandler>`, and a `ServingHandler` is a Rust closure
+   (`Arc<dyn Fn(ServingRequest, Arc<GenerationLease>, Arc<ServingContext>) -> …>`). Deciding
+   how a WASM artifact becomes one of those — the `keel-wasm` ↔ `ServingPlane` bridge — is
+   required before a verifier can exist. Building it on a guessed design would be worse than
+   leaving the gap documented.
+
 2. **D01 — membership is not a protocol.** Liveness/failure detection must exist on the
    durable path before any placement decision can be trusted. Reuse `membership_epoch`; do
    not add a second roster.
