@@ -96,13 +96,30 @@ before it was verified; it is not satisfied today. Do not silently flip `default
   while `adapters/src/database/mod.rs` gates them
   (`#[cfg(feature = "adapters-mysql")] pub mod mysql;`).
 
-**Conclusion: the fused `kelson` is all-or-nothing on engines.** It cannot build
-without BOTH `adapters-postgres` and `adapters-mysql`, because the console CLI is
-in the closure and depends on both. A library-only / engine-optional kelson
-requires decoupling the console from the adapters modules (feature-gate the
-console's DB code, or drop the console from the fuse roots). Until then
-`default = [both engines]` is load-bearing, and level 2 is unreachable by flag
-edits alone.
+**Conclusion: the fused `kelson` WAS all-or-nothing on engines.** It could not build
+without BOTH `adapters-postgres` and `adapters-mysql`, because the console CLI was
+in the closure and depended on both.
+
+### Resolution (2026-12-06) — level 2 met
+
+The console CLI was moved behind a `keel_console` feature that carries both
+engines; it and `kelson::db` are gated, `default` no longer names any engine, and
+the bin declares `required-features = ["keel_console"]`. A member's *required*
+internal feature requests (keel-tenancy -> caching/storage `tenant-ports`, which
+its source needs) are now unioned into every feature and `default`, so they
+survive `--no-default-features`. Verified engine-free build:
+
+```
+--no-default-features --features caching-tenant-ports,storage-tenant-ports,runtime-http
+  -> Finished (0 engines, 0 console, full tenancy)
+```
+
+`default` (the shipped CLI, with both engines) is unchanged and re-verified. The
+fused `default` is now `["caching-tenant-ports", "runtime-http",
+"storage-tenant-ports"]` — **no engine feature**. Note a literally empty feature
+set (`--no-default-features` alone) still fails because tenancy requires the port
+features; that pathological config is documented as known-unsupported, and the
+`engine-free` config above is the supported no-engine build.
 
 ## Supersession
 
