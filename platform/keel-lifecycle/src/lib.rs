@@ -664,8 +664,56 @@ pub struct ReadinessSnapshot {
     pub providers: Vec<ProviderReadiness>,
 }
 
+/// A cloneable handle that re-runs provider readiness without owning the boot
+/// engine, so a router can outlive the `Host` borrow.
+#[derive(Clone)]
+pub struct ReadinessProbeHandle {
+    providers: Arc<Vec<Arc<dyn Provider>>>,
+    registry: ServiceRegistry,
+    modules: Arc<std::sync::RwLock<ModuleRegistry>>,
+    started_order: Arc<Vec<usize>>,
+}
+
+impl ReadinessProbeHandle {
+    /// Re-run every provider's `ready()` and aggregate. Same contract as
+    /// [`LifecycleBoot::reprobe_readiness`], evaluated against the inputs
+    /// snapshotted by [`LifecycleBoot::readiness_probe`].
+    pub async fn reprobe(&self) -> ReadinessSnapshot {
+        let mut snap = ReadinessSnapshot::default();
+        let states = self.modules.read().unwrap().snapshot();
+        for index in self.started_order.iter() {
+            let p = &self.providers[*index];
+            let name = p.name().to_string();
+            let optional = p.is_optional();
+            let state = states.get(&name).copied();
+            let (ready, reason) = if state == Some(ModuleState::Failed) {
+                (false, Some("failed".to_string()))
+            } else {
+                match p.ready(&self.registry).await {
+                    Ok(()) => (true, None),
+                    Err(e) => (false, Some(e.to_string())),
+                }
+            };
+            snap.providers.push(ProviderReadiness {
+                name: name.clone(),
+                ready,
+                reason,
+            });
+            if !ready {
+                if optional {
+                    snap.degraded.push(name);
+                } else {
+                    snap.unready.push(name);
+                }
+            }
+        }
+        snap.ready = snap.unready.is_empty();
+        snap
+    }
+}
+
 pub struct LifecycleBoot {
-    providers: Vec<Box<dyn Provider>>,
+    providers: Vec<Arc<dyn Provider>>,
     registry: ServiceRegistry,
     /// Runtime module states (docs/15-EXTENSION). Shared (not owned outright)
     /// so a runtime can hold the SAME registry the host populated: the health
@@ -729,7 +777,7 @@ impl LifecycleBoot {
     }
 
     pub fn add_provider(&mut self, provider: Box<dyn Provider>) {
-        self.providers.push(provider);
+        self.providers.push(Arc::from(provider));
     }
 
     /// register → dependency topo-sort → init → boot → readiness → FREEZE.
@@ -946,7 +994,7 @@ impl LifecycleBoot {
         // Commit is synchronous and occurs only after init + boot + readiness.
         self.registry = candidate_registry;
         *self.modules.write().unwrap() = candidate_modules;
-        self.providers.push(provider);
+        self.providers.push(Arc::from(provider));
         self.started_order.push(self.providers.len() - 1);
         Ok(())
     }
@@ -1062,40 +1110,22 @@ impl LifecycleBoot {
         self.booted
     }
 
+    /// Snapshot the probe inputs. Cheap: shares provider/module Arcs, clones the
+    /// (Arc-of-values) service registry and the small started_order vector.
+    pub fn readiness_probe(&self) -> ReadinessProbeHandle {
+        ReadinessProbeHandle {
+            providers: Arc::new(self.providers.clone()),
+            registry: self.registry.clone(),
+            modules: Arc::clone(&self.modules),
+            started_order: Arc::new(self.started_order.clone()),
+        }
+    }
+
     /// Re-run every provider's `ready()` and aggregate. Live readiness behind
     /// `/readyz`: a Failed or not-ready provider makes a required layer unready;
     /// an unready OPTIONAL provider is `degraded`, not blocking.
     pub async fn reprobe_readiness(&self) -> ReadinessSnapshot {
-        let mut snap = ReadinessSnapshot::default();
-        let states = self.modules.read().unwrap().snapshot();
-        for index in &self.started_order {
-            let p = &self.providers[*index];
-            let name = p.name().to_string();
-            let optional = p.is_optional();
-            let state = states.get(&name).copied();
-            let (ready, reason) = if state == Some(ModuleState::Failed) {
-                (false, Some("failed".to_string()))
-            } else {
-                match p.ready(&self.registry).await {
-                    Ok(()) => (true, None),
-                    Err(e) => (false, Some(e.to_string())),
-                }
-            };
-            snap.providers.push(ProviderReadiness {
-                name: name.clone(),
-                ready,
-                reason,
-            });
-            if !ready {
-                if optional {
-                    snap.degraded.push(name);
-                } else {
-                    snap.unready.push(name);
-                }
-            }
-        }
-        snap.ready = snap.unready.is_empty();
-        snap
+        self.readiness_probe().reprobe().await
     }
 }
 

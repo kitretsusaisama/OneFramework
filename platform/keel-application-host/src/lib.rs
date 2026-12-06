@@ -176,10 +176,12 @@ impl ApplicationBuilder {
             lifecycle.add_provider(adapter);
         }
         lifecycle.boot().await?;
+        let readiness = lifecycle.readiness_probe();
         let shared = Arc::new(HostShared {
             plan: RwLock::new(self.plan.take().map(PlanRecord::new)),
             modules: lifecycle.modules_shared(),
             booted: Arc::new(AtomicBool::new(true)),
+            readiness,
         });
         Ok(Host { lifecycle, shared })
     }
@@ -204,6 +206,8 @@ struct HostShared {
     modules: Arc<RwLock<keel_lifecycle::ModuleRegistry>>,
     /// Shared process-host lifecycle flag observed by already-built routers.
     booted: Arc<AtomicBool>,
+    /// Probe inputs snapshotted at boot so `/readyz` re-runs `ready()` live.
+    readiness: keel_lifecycle::ReadinessProbeHandle,
 }
 
 #[derive(Clone)]
@@ -311,30 +315,20 @@ async fn healthz() -> &'static str {
 }
 
 async fn readyz(State(state): State<RouterState>) -> Response {
-    let snapshot = state.0.modules.read().unwrap().snapshot();
     let booted = state.0.booted.load(Ordering::Acquire);
-    let mut modules = serde_json::Map::new();
-    let mut unready = Vec::new();
+    let snapshot = state.0.readiness.reprobe().await;
+    let mut unready = snapshot.unready.clone();
     if !booted {
         unready.push("$host".to_string());
     }
-    for (name, module_state) in &snapshot {
-        modules.insert(name.clone(), json!(state_label(*module_state)));
-        if !module_state.is_serving() {
-            unready.push(name.clone());
-        }
-    }
-    let status = if unready.is_empty() {
-        StatusCode::OK
-    } else {
-        StatusCode::SERVICE_UNAVAILABLE
-    };
     let ready = unready.is_empty();
-    (
-        status,
-        Json(json!({ "ready": ready, "booted": booted, "unready": unready, "modules": modules })),
-    )
-        .into_response()
+    let status = if ready { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
+    let providers: serde_json::Map<String, serde_json::Value> = snapshot
+        .providers
+        .iter()
+        .map(|p| (p.name.clone(), json!({ "ready": p.ready, "reason": p.reason })))
+        .collect();
+    (status, Json(json!({ "ready": ready, "booted": booted, "degraded": snapshot.degraded, "unready": unready, "providers": providers }))).into_response()
 }
 
 async fn plan_document(State(state): State<RouterState>) -> Response {
@@ -576,6 +570,35 @@ mod tests {
         let (status, body) = fetch(router, "/_host/modules").await;
         assert_eq!(status, StatusCode::OK);
         assert!(body.contains("\"booted\":false"), "{body}");
+    }
+
+    #[tokio::test]
+    async fn readyz_recomputes_readiness_after_boot() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+        struct Probe(Arc<AtomicBool>);
+        impl Provider for Probe {
+            fn name(&self) -> &str { "flip" }
+            fn phase(&self) -> Phase { Phase::Foundation }
+            fn init(&self, _r: &mut ServiceRegistry) -> Result<(), BootError> { Ok(()) }
+            fn ready<'a>(&'a self, _r: &'a ServiceRegistry)
+                -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+                let ok = self.0.load(Ordering::Acquire);
+                Box::pin(async move {
+                    if ok { Ok(()) } else { Err(BootError::ProviderFailed { provider: "flip".into(), source: "down".into() }) }
+                })
+            }
+        }
+        let ok = Arc::new(AtomicBool::new(true));
+        let mut builder = ApplicationHost::builder();
+        builder.add_adapter(Box::new(Probe(ok.clone())));
+        let host = builder.boot().await.expect("boots ready");
+        let router = host.router();
+        let (s1, _) = fetch(router.clone(), "/readyz").await;
+        assert_eq!(s1, StatusCode::OK);
+        ok.store(false, Ordering::Release);
+        let (s2, _) = fetch(router, "/readyz").await;
+        assert_eq!(s2, StatusCode::SERVICE_UNAVAILABLE, "readiness must be recomputed after boot");
     }
 
     #[tokio::test]
