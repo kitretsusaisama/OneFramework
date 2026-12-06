@@ -14,11 +14,13 @@ pub mod credentials;
 pub mod host;
 pub mod lifecycle;
 pub mod manifest;
+pub mod registry;
 pub mod resilience;
 pub mod runtime;
 pub mod seeders;
 
 pub use host::{AdapterHostShutdownReport, AdapterHostState, AdapterHostSupervisor};
+pub use registry::{CapabilityRegistry, ProviderRef};
 pub use lifecycle::{
     AdapterLifecycle, AdapterLifecycleController, AdapterState, DrainReport, HealthReport,
     HealthStatus, LifecycleDeadlines, ReadinessReport,
