@@ -547,6 +547,12 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
     let mut merged_ext: BTreeMap<String, MergedDep> = BTreeMap::new();
     let mut fused_features: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut default_needs: BTreeSet<String> = BTreeSet::new();
+    // Feature requests that are REQUIRED by a member's source (not optional
+    // ergonomics), e.g. keel-tenancy -> keel-caching/tenant-ports. These must be
+    // on in every build, so they are unioned into `default` AND listed on every
+    // member-derived feature below (a `--no-default-features` build still names
+    // whatever feature the user chose, and that feature must carry them).
+    let mut required_union: BTreeSet<String> = BTreeSet::new();
     // prefixed-name registry across all members, for value mapping
     let mut member_feat_prefixed: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
 
@@ -632,8 +638,21 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
                 // internal: now a module; feature requests become default needs
                 let dep_prefixed = member_feat_prefixed.get(&d.package);
                 for fr in &d.features {
+                    // An explicit `features = [...]` request is required to build
+                    // the requesting crate AT ALL (e.g. keel-tenancy needs
+                    // keel-caching/tenant-ports or its scoped module won't
+                    // compile). Such a request must hold in EVERY build, so it is
+                    // unioned unconditionally -- NOT only in `default`, or a
+                    // `--no-default-features` build silently drops it.
                     if let Some(p) = dep_prefixed.and_then(|fm| fm.get(fr)) {
-                        default_needs.insert(p.clone());
+                        // The console's own engine requests belong to the
+                        // `keel_console` feature (added separately), not to a
+                        // global required union.
+                        if is_console {
+                            default_needs.insert(p.clone());
+                        } else {
+                            required_union.insert(p.clone());
+                        }
                     } else if fr != "default" {
                         notes.push(format!("{name}: feature request {fr} on internal dep {} unresolved — left to default", d.package));
                     }
@@ -728,6 +747,19 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
 
     // Internal-dep feature requests (e.g. tenancy -> caching/tenant-ports)
     // already landed in default_needs via dep tables; member defaults too.
+    // `required_union` features must survive `--no-default-features`, so append
+    // them to EVERY feature (any build enables at least the chosen feature) and
+    // to `default`.
+    if !required_union.is_empty() {
+        for (fname, vals) in fused_features.iter_mut() {
+            for r in &required_union {
+                if r != fname && !vals.contains(r) {
+                    vals.push(r.clone());
+                }
+            }
+        }
+        default_needs.extend(required_union.iter().cloned());
+    }
     // Optional dep that lost optionality: strip its dep: references.
     for (fname, vals) in fused_features.iter_mut() {
         vals.retain(|v| match v.strip_prefix("dep:") {
@@ -761,9 +793,17 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
     );
     for name in &order {
         let modn = &mod_of[name];
-        lib.push_str(&format!(
-            "#[path = \"members/{modn}/src/mod.rs\"]\npub mod {modn};\n\n"
-        ));
+        if *name == ROOT_CONSOLE {
+            // The CLI is gated behind its own module-named feature, which carries
+            // the engines. Default builds are engine-free (ADR-P0-04).
+            lib.push_str(&format!(
+                "#[cfg(feature = \"{modn}\")]\n#[path = \"members/{modn}/src/mod.rs\"]\npub mod {modn};\n\n"
+            ));
+        } else {
+            lib.push_str(&format!(
+                "#[path = \"members/{modn}/src/mod.rs\"]\npub mod {modn};\n\n"
+            ));
+        }
     }
     lib.push_str(
         "// ADR 0022 §3: the W16 identifier sweep renamed the member modules from\n\
@@ -772,7 +812,16 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
     for name in &order {
         let modn = &mod_of[name];
         if let Some(suffix) = modn.strip_prefix("keel_") {
-            lib.push_str(&format!("pub use crate::{modn} as kelson_{suffix};\n"));
+            // Mirror the module gate: the console alias is only valid when the
+            // console (and its engines) are enabled.
+            let gate = if *name == ROOT_CONSOLE {
+                format!("#[cfg(feature = \"{modn}\")]\n")
+            } else {
+                String::new()
+            };
+            lib.push_str(&format!(
+                "{gate}pub use crate::{modn} as kelson_{suffix};\n"
+            ));
         }
     }
     lib.push('\n');
@@ -794,13 +843,16 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
     );
     // Curated public surface (design 2026-12-05 §4.3): the application-facing
     // database API. The raw member modules (`kelson::adapters`, ...) remain
-    // reachable, but the documented contract is this module. Driver selection
-    // stays explicit: an uncompiled backend is a compile error, not a fallback.
+    // reachable, but the documented contract is this module. `DbPool` lives in
+    // the engine modules, so the whole module is gated on the console feature
+    // (which carries the engines); an engine-free `kelson` has no `kelson::db`.
     if order.iter().any(|n| n == "adapters") {
         lib.push_str(
             "\n/// Application-facing database handle and per-driver connect helpers.\n\
-             /// Reach `db::postgres::create_pool` or `db::mysql::create_pool`;\n\
-             /// the backend you use must be enabled as a cargo feature.\n\
+             /// The application-facing database API. The whole module is gated\n\
+             /// on the console feature because `DbPool` is defined in the\n\
+             /// engine modules; an engine-free `kelson` has no `kelson::db`.\n\
+             #[cfg(feature = \"keel_console\")]\n\
              pub mod db {\n\
                  pub use crate::adapters::database::mysql::DbPool;\n\
                  pub use crate::adapters::database::{mysql, postgres};\n\
@@ -810,7 +862,8 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
     std::fs::write(stage.join("src/lib.rs"), lib)
         .map_err(|e| format!("cannot write lib.rs: {e}"))?;
 
-    // ---- bin shim (the published `kelson` binary)
+    // ---- bin shim (the published `kelson` binary). It only builds when the
+    // console (and therefore the engines) are enabled; `default` includes them.
     std::fs::write(
         stage.join("src/bin_kelson.rs"),
         "// The `kelson` CLI: a thin shim over the fused console module.\n\
@@ -838,6 +891,37 @@ fn build_package(ws: &Ws, version: &str, stage: &Path, root: &Path) -> Result<Fu
     }
     let mut feats = fused_features;
     let mut default_vals: Vec<String> = default_needs.into_iter().collect();
+    // ADR-P0-04 ("engines never in default"): the console CLI is the only
+    // unconditional consumer of the DB engines, so it must not sit in the
+    // library default. Move the console module behind a `cli` feature, and carry
+    // both engines there (the CLI hard-depends on DbPool::Postgres|MySql). The
+    // library then defaults to engine-free, but still ships an engine-free
+    // `kelson::db` (the app-facing types are dialect-neutral).
+    let console_mod = mod_of.get(ROOT_CONSOLE).cloned();
+    let has_console = order.iter().any(|n| n == ROOT_CONSOLE);
+    if has_console {
+        let engines = ["adapters-mysql", "adapters-postgres"];
+        default_vals.retain(|f| !engines.contains(&f.as_str()));
+        let console_feat = console_mod.as_deref().map(|m| m.to_string());
+        if let Some(modname) = console_feat {
+            // feature name == module name, so `#[cfg(feature = "keel_console")]`
+            // on the console module selects exactly this. The console is NOT in
+            // `default`: the library default ships engine-free (ADR-P0-04); the
+            // CLI is built explicitly (`--features keel_console`) or by the bin.
+            feats.insert(
+                modname,
+                engines
+                    .iter()
+                    .map(|e| e.to_string())
+                    .chain(required_union.iter().cloned())
+                    .collect(),
+            );
+        } else {
+            for e in engines {
+                feats.insert(e.to_string(), vec![]);
+            }
+        }
+    }
     default_vals.sort();
     feats.insert("default".into(), default_vals);
     // ---- distribution feature aliases (D19). `kelson new` writes these
@@ -1055,7 +1139,10 @@ fn render_manifest(
     s.push_str("include = [\"src/**\", \"assets/**\", \"README.md\"]\n\n");
     s.push_str("# standalone: detach from any parent workspace discovery\n[workspace]\n\n");
     s.push_str("[lib]\nname = \"kelson\"\npath = \"src/lib.rs\"\n\n");
-    s.push_str("[[bin]]\nname = \"kelson\"\npath = \"src/bin_kelson.rs\"\n\n");
+    // The CLI needs the console (and therefore the engines), which are not in
+    // the library default; `required-features` keeps an engine-free `cargo check`
+    // from trying to build the bin.
+    s.push_str("[[bin]]\nname = \"kelson\"\npath = \"src/bin_kelson.rs\"\nrequired-features = [\"keel_console\"]\n\n");
     s.push_str("[dependencies]\n");
     for (pkg, d) in ext {
         let local = d.local_key.as_ref().unwrap_or(pkg);
@@ -2963,11 +3050,27 @@ mod tests {
         assert!(stage.join("src/lib.rs").is_file());
         let lib = std::fs::read_to_string(stage.join("src/lib.rs")).unwrap();
         assert!(lib.contains("pub mod keel_foundation;"));
-        // P7: the curated application-facing database layer is emitted and only
-        // when adapters is in the closure (it always is today).
+        // P7: the curated application-facing database layer is emitted (gated on
+        // the console feature, which carries the engines; DbPool lives there).
         assert!(lib.contains("pub mod db {"), "kelson::db layer missing");
         assert!(lib.contains("pub use crate::adapters::database::mysql::DbPool;"));
         assert!(lib.contains("pub use crate::adapters::database::{mysql, postgres};"));
+        // ADR-P0-04: the console (and its engines) live behind the console
+        // feature; a default library build must not name them unconditionally.
+        assert!(
+            lib.contains("#[cfg(feature = \"keel_console\")]\n#[path = \"members/keel_console"),
+            "console module is not feature-gated"
+        );
+        let manifest = std::fs::read_to_string(stage.join("Cargo.toml")).unwrap();
+        let default_line = manifest
+            .lines()
+            .find(|l| l.starts_with("default = "))
+            .unwrap_or("");
+        assert!(
+            !default_line.contains("adapters-postgres")
+                && !default_line.contains("adapters-mysql"),
+            "engines leaked into default: {default_line}"
+        );
         // every module path is relative to the package (no absolute paths, no
         // escapes above the package root)
         for line in lib.lines() {

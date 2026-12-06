@@ -26,7 +26,7 @@ class FeatureMatrixTests(unittest.TestCase):
 
     def test_supported_matrix_covers_shipped_configs(self):
         labels = {label for label, _ in self.mod.SUPPORTED}
-        for required in ("default", "+redis", "+realtime", "+serving-bridge", "full-ish"):
+        for required in ("default", "engine-free", "+redis", "+realtime", "+serving-bridge", "full-ish"):
             self.assertIn(required, labels)
 
     def test_engine_optional_configs_are_known_unsupported_not_gated(self):

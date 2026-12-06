@@ -27,6 +27,8 @@ DEFAULT_MANIFEST = ROOT / "target/fuse/kelson/Cargo.toml"
 # real product surface.
 SUPPORTED = [
     ("default", []),
+    ("engine-free", ["--no-default-features", "--features",
+                     "caching-tenant-ports,storage-tenant-ports,runtime-http"]),
     ("+redis", ["--features", "adapters-redis"]),
     ("+realtime", ["--features", "framework-realtime"]),
     ("+serving-bridge", ["--features", "runtime_control-serving-bridge-http"]),
@@ -35,15 +37,14 @@ SUPPORTED = [
 ]
 
 # KNOWN-UNSUPPORTED configurations -- reported for transparency, NOT gate failures.
-# The fused crate cannot build without both engines: keel-console imports
-# adapters::database::{mysql,postgres} unconditionally. Enabling these requires
-# decoupling the CLI from the adapters modules (a product decision + ~160-site
-# refactor), not a flag edit. Discovered 2026-12-06; see ADR-P0-04.
+# A literally empty feature set (--no-default-features alone) drops the
+# tenant-ports that keel-tenancy requires by its own source; "engine-free" above
+# is the correct no-engine build. `postgres-only`/`mysql-only` also stay
+# unsupported because the console feature carries both engines. See ADR-P0-04.
 KNOWN_UNSUPPORTED = [
-    ("no-default", ["--no-default-features"]),
+    ("empty", ["--no-default-features"]),
     ("postgres-only", ["--no-default-features", "--features", "adapters-postgres"]),
     ("mysql-only", ["--no-default-features", "--features", "adapters-mysql"]),
-    ("both-engines(explicit)", ["--no-default-features", "--features", "adapters-postgres,adapters-mysql"]),
 ]
 
 
