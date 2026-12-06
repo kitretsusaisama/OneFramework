@@ -182,56 +182,88 @@ async fn readyz_recomputes_readiness_after_boot() {
 
 - [ ] **Step 2: Run — expect FAIL** (readyz is cached: second call still 200).
 
-- [ ] **Step 3: Implement.** Share the booted lifecycle via `Arc` and probe through it.
+- [ ] **Step 3: Implement.** Do NOT wrap `Host.lifecycle` in `Arc` — `Host` has `DerefMut → &mut LifecycleHost` and `shutdown()` mutates it, so an `Arc<LifecycleHost>` cannot provide `&mut`. Instead, expose a cheap, cloneable **probe handle** from `LifecycleBoot` and share *that*.
 
-**(a)** Change `Host` to hold the lifecycle behind `Arc` (keep the `Deref` working):
+**(a) In `platform/keel-lifecycle/src/lib.rs`** — make the probe inputs cheaply shareable. Change the field and the two push sites so `reprobe` can be reached from a clone:
 
 ```rust
-pub struct Host {
-    lifecycle: std::sync::Arc<LifecycleHost>,
-    shared: Arc<HostShared>,
+// field (was: providers: Vec<Box<dyn Provider>>)
+providers: Vec<std::sync::Arc<dyn Provider>>,
+```
+At both push sites (in `add_provider` and `register_module`) wrap:
+```rust
+self.providers.push(std::sync::Arc::from(provider)); // provider: Box<dyn Provider>
+```
+`topo_order` already accepts `P: Deref<Target = dyn Provider>` so `&self.providers` (a `&[Arc<dyn Provider>]`) still type-checks.
+
+Add a public handle type + constructor:
+```rust
+/// A cloneable handle that re-runs provider readiness without owning the boot
+/// engine (so a router can outlive the `Host` borrow).
+#[derive(Clone)]
+pub struct ReadinessProbeHandle {
+    providers: std::sync::Arc<Vec<std::sync::Arc<dyn Provider>>>,
+    registry: ServiceRegistry, // Clone: HashMap<TypeId,(…, Arc<…>)>
+    modules: std::sync::Arc<std::sync::RwLock<ModuleRegistry>>,
+    started_order: std::sync::Arc<Vec<usize>>,
 }
-impl std::ops::Deref for Host {
-    type Target = LifecycleHost;
-    fn deref(&self) -> &Self::Target { &self.lifecycle }
+
+impl LifecycleBoot {
+    /// Snapshot the probe inputs. Cheap: shares the provider Arcs and module
+    /// registry; clones the (Arc-of-values) service registry.
+    pub fn readiness_probe(&self) -> ReadinessProbeHandle {
+        ReadinessProbeHandle {
+            providers: std::sync::Arc::new(self.providers.clone()),
+            registry: self.registry.clone(),
+            modules: std::sync::Arc::clone(&self.modules),
+            started_order: std::sync::Arc::new(self.started_order.clone()),
+        }
+    }
+}
+
+impl ReadinessProbeHandle {
+    pub async fn reprobe(&self) -> ReadinessSnapshot {
+        let mut snap = ReadinessSnapshot::default();
+        let states = self.modules.read().unwrap().snapshot();
+        for index in self.started_order.iter() {
+            let p = &self.providers[*index];
+            let name = p.name().to_string();
+            let optional = p.is_optional();
+            let (ready, reason) = if states.get(&name).copied() == Some(ModuleState::Failed) {
+                (false, Some("failed".to_string()))
+            } else {
+                match p.ready(&self.registry).await {
+                    Ok(()) => (true, None),
+                    Err(e) => (false, Some(e.to_string())),
+                }
+            };
+            snap.providers.push(ProviderReadiness { name: name.clone(), ready, reason });
+            if !ready {
+                if optional { snap.degraded.push(name); } else { snap.unready.push(name); }
+            }
+        }
+        snap.ready = snap.unready.is_empty();
+        snap
+    }
 }
 ```
-(If `Deref` already exists pointing at `lifecycle: LifecycleHost`, change only its target expression to `&self.lifecycle` — the type change is transparent to callers via deref.)
+Then `LifecycleBoot::reprobe_readiness()` (from Task 1) can simply delegate: `self.readiness_probe().reprobe().await` — or keep its body; either is fine. Keep Task 1's test green.
 
-**(b)** In `boot()`, wrap **before** building `HostShared` (this exact order is required — `HostShared` needs `Arc::clone`):
+**(b) In `platform/keel-application-host/src/lib.rs`** — add `readiness: keel_lifecycle::ReadinessProbeHandle` to `HostShared`. In `boot()`, after `lifecycle.boot().await?` and before building `HostShared`, capture the handle:
 
 ```rust
-let lifecycle = std::sync::Arc::new(lifecycle); // after `lifecycle.boot().await?`
+let readiness = lifecycle.readiness_probe();
 let shared = Arc::new(HostShared {
     plan: RwLock::new(self.plan.take().map(PlanRecord::new)),
     modules: lifecycle.modules_shared(),
     booted: Arc::new(AtomicBool::new(true)),
-    readiness: Arc::new(LifecycleProbe(std::sync::Arc::clone(&lifecycle))),
+    readiness,               // <-- new field
 });
 Ok(Host { lifecycle, shared })
 ```
+`Host`, `Deref`/`DerefMut`, and `shutdown()` stay **unchanged** — no Arc on the lifecycle.
 
-**(c)** Add beside `HostShared`:
-
-```rust
-/// Object-safe probe so `/readyz` re-runs provider readiness without the router
-/// naming the concrete lifecycle type.
-pub trait ReadyProbe: Send + Sync {
-    fn reprobe<'a>(&'a self)
-        -> keel_foundation::futures::BoxFuture<'a, keel_lifecycle::ReadinessSnapshot>;
-}
-
-struct LifecycleProbe(std::sync::Arc<LifecycleHost>);
-impl ReadyProbe for LifecycleProbe {
-    fn reprobe<'a>(&'a self)
-        -> keel_foundation::futures::BoxFuture<'a, keel_lifecycle::ReadinessSnapshot> {
-        Box::pin(async move { self.0.reprobe_readiness().await })
-    }
-}
-```
-Add `readiness: Arc<dyn ReadyProbe>,` to `HostShared`.
-
-**(d)** Rewrite `readyz`:
+**(c) Rewrite `readyz`** (same body as the plan's original snippet; the handle's method is named `reprobe`, so `state.0.readiness.reprobe().await` works directly — it is an inherent method, no trait needed):
 
 ```rust
 async fn readyz(State(state): State<RouterState>) -> Response {
@@ -261,6 +293,8 @@ async fn readyz(State(state): State<RouterState>) -> Response {
 }
 ```
 
+> **Why not `Arc<LifecycleHost>`:** `Host::shutdown()` calls `self.lifecycle.shutdown()` (needs `&mut`) and `DerefMut` exposes `&mut LifecycleHost`. An `Arc` cannot give `&mut`, so that design fails to compile. The probe-handle approach shares only what readiness needs and leaves `Host` untouched. If you hit a different blocker, report it — do not force the Arc.
+
 - [ ] **Step 4: Run the whole host suite** (existing readiness/shutdown tests must still pass):
 `cargo test -p keel-application-host --offline`
 Expect: all pass, including `readiness_and_module_endpoint_reflect_host_shutdown` and the new test.
@@ -288,5 +322,5 @@ git commit -m "feat(runtime): /readyz recomputes provider readiness"
 - **Spec coverage:** implements Gap B (computed, dependency-aggregated readiness). Reuses the existing `Provider::ready()` primitive — no new health model.
 - **Corrected RFC claim:** per-provider readiness exists; only aggregation/re-probe was missing. Reflected in the header.
 - **Type consistency:** `ProviderReadiness`, `ReadinessSnapshot{ready,unready,degraded,providers}`, `ReadyProbe::reprobe`, `LifecycleProbe` used consistently across tasks.
-- **Single real risk (flagged inline):** how `boot()` builds `Host`/`HostShared` and whether `Host` can hold `Arc<LifecycleHost>` cleanly — Task 2 Step 3 says read the construction first and share one `Arc`, do not invent a second lifecycle.
+- **Single real risk (resolved):** `Host` has `DerefMut → &mut lifecycle` and `shutdown()` mutates it, so `Arc<LifecycleHost>` is impossible. Task 2 uses a cloneable `ReadinessProbeHandle` (Arc'd providers + cheap registry clone) instead, leaving `Host`/`DerefMut` untouched.
 - **Deliberately out of scope:** dashboards, SLOs, per-check latency, `HealthStatus` severity — this is the aggregation invariant, not the full observability plane.
