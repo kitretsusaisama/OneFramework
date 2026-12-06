@@ -341,7 +341,12 @@ tenant_isolation = "query-scope"
 secret_handling = "never-logged"
 "#;
         let err = AdapterManifest::parse_toml(raw).unwrap_err();
-        assert!(err.public_message.contains("MNC-P5-3"));
+        assert!(
+            err.public_message
+                .contains("declares true capabilities without conformance.declared_cases"),
+            "unexpected error: {}",
+            err.public_message
+        );
     }
 
     #[test]
