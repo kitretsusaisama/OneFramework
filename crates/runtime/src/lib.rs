@@ -17,6 +17,7 @@ pub mod query;
 pub mod request;
 pub mod routing;
 pub mod serving;
+pub mod supervisor;
 pub mod wasm;
 
 // Top-level re-exports
