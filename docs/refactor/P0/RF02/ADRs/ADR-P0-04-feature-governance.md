@@ -114,7 +114,8 @@ survive `--no-default-features`. Verified engine-free build:
   -> Finished (0 engines, 0 console, full tenancy)
 ```
 
-`default` (the shipped CLI, with both engines) is unchanged and re-verified. The
+`default` (the shipped CLI, with both engines) is unchanged and re-verified:
+`cargo check` on the fused package → **Finished, EXIT 0** (9m19s, cold). The
 fused `default` is now `["caching-tenant-ports", "runtime-http",
 "storage-tenant-ports"]` — **no engine feature**. Note a literally empty feature
 set (`--no-default-features` alone) still fails because tenancy requires the port
