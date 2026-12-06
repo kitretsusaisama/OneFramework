@@ -100,3 +100,10 @@ async fn principal_without_permission_is_forbidden() {
     let res = app.oneshot(req_with_principal(p)).await.unwrap();
     assert_eq!(res.status(), axum::http::StatusCode::FORBIDDEN);
 }
+
+#[test]
+fn require_wraps_a_router_without_panicking() {
+    let evaluator = std::sync::Arc::new(PolicyEvaluator::new());
+    let enforcer = Enforcer::new(evaluator, "x:y", 4);
+    let _ = enforcer.require(Router::new());
+}

@@ -96,6 +96,7 @@ pub use keel_foundation::{
     FeatureRevision, PrincipalId,
 };
 pub use keel_http::{CsrfGuard, SecurityHeaders};
+pub use keel_http::enforce::{EnforcementOutcome, Enforcer};
 pub use keel_identity::PasswordParams;
 pub use keel_jobs::{
     queue_restart_requested, DurableJob, InMemoryJobStore, JobRegistry, JobStatus, JobStore,

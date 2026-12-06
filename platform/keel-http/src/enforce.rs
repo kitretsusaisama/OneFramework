@@ -129,3 +129,11 @@ pub async fn enforce_fn(State(e): State<Enforcer>, mut req: Request<Body>, next:
     req.extensions_mut().insert(principal);
     next.run(req).await
 }
+
+impl Enforcer {
+    /// Wrap a router so every route runs the enforcement pipeline. Mirrors
+    /// `csrf::apply`; attach it before serving.
+    pub fn require(self, router: axum::Router) -> axum::Router {
+        router.layer(axum::middleware::from_fn_with_state(self, enforce_fn))
+    }
+}
