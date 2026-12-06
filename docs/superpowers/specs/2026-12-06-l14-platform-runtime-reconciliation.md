@@ -80,6 +80,19 @@ appears ad-hoc in `platform-services/events/worker.rs`. This is the real absence
 **Owner:** System 3 (`crates/runtime`), because it owns execution/lifecycle. New
 `runtime/supervisor/` composing the existing resilience primitives (do not reimplement them).
 
+**IMPLEMENTED (2026-12-06)** — `crates/runtime/src/supervisor/mod.rs`:
+
+- `TaskSupervisor` owns a task set; `run_until_idle` runs each once and isolates a panic
+  (inner `tokio::spawn` + `JoinError::is_panic`) into `SupervisorReport.panicked` — a panic
+  never restarts and never crashes the supervisor.
+- `spawn_fallible`/`run_fallible` restart a transient failure up to `max_restarts`, each
+  attempt gated by a per-task `CircuitBreaker` (`keel-adapter-kit`), then mark `exhausted`.
+- `shutdown()`/`shutdown_handle()` (`tokio::sync::Notify`) end a long run promptly.
+- Dependency edge `runtime → keel-adapter-kit` added to `deps-policy.toml` (ADR
+  `ADR-supervisor-dep-runtime-adapter-kit`); `cargo xtask dep-rules` clean.
+- Panic payload is swallowed (reported as `panicked`), consistent with the earlier path.
+  Durable restart across process death is the queue's job, not the supervisor's.
+
 ### Gap B — Unified health aggregator
 
 Every adapter reports `ReadinessReport`; `crates/application::is_ready()` exists; the host

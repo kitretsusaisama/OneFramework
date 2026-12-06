@@ -53,3 +53,22 @@ async fn success_after_retry_is_completed() {
     let report = sup.run_fallible().await;
     assert_eq!(report.completed, vec!["eventually".to_string()]);
 }
+
+#[tokio::test]
+async fn shutdown_ends_a_long_run_promptly() {
+    // run_until_idle would wait the full 30s idle; shutdown() must end it fast.
+    let mut sup = TaskSupervisor::new(RestartPolicy::default());
+    sup.spawn("forever", || async { std::future::pending::<()>().await });
+    let sig = sup.shutdown_handle();
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        sig.notify_waiters();
+    });
+    let report = tokio::time::timeout(
+        Duration::from_millis(500),
+        sup.run_until_idle(Duration::from_secs(30)),
+    )
+    .await
+    .expect("supervisor stopped promptly on shutdown");
+    assert!(report.completed.is_empty(), "the forever task never completes");
+}
