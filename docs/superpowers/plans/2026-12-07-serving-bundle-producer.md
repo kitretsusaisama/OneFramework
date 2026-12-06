@@ -228,7 +228,9 @@ git commit -m "feat(distribution): ServingBundle value type for KF18 generations
 mod tests {
     use super::*;
 
-    /// A scratch workspace with one module and one artifact, removed before use.
+    /// A scratch workspace with one module, one artifact and a compiled route
+    /// artifact, removed before use. The route artifact is REQUIRED: the
+    /// producer hashes it into `RouteRevision.artifact_digest`.
     fn fixture(name: &str) -> std::path::PathBuf {
         let root = std::env::temp_dir().join(format!("kelson-serving-bundle-{name}"));
         std::fs::remove_dir_all(&root).ok();
@@ -236,6 +238,8 @@ mod tests {
         std::fs::write(root.join("modules/svc/module.toml"), "name = \"svc\"\nversion = \"0.1.0\"\n").unwrap();
         std::fs::create_dir_all(root.join("artifacts")).unwrap();
         std::fs::write(root.join("artifacts/svc.wasm"), b"\0asm fixture bytes").unwrap();
+        std::fs::create_dir_all(root.join("storage/framework")).unwrap();
+        std::fs::write(root.join("storage/framework/routes.json"), br#"{"module_abi":1,"manifest_hash":"f","plans":[]}"#).unwrap();
         root
     }
 
@@ -306,11 +310,10 @@ mod tests {
 
 use std::path::Path;
 
-use keel_foundation::AppError;
+use keel_foundation::{AppError, AuthorizationRevision, FeatureRevision};
 use keel_runtime_data_plane::{
-    bundle::ServingBundle, ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot,
+    ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot, ServingBundle,
 };
-use keel_foundation::{AuthorizationRevision, FeatureRevision};
 
 /// What the caller already knows about the generation being assembled.
 #[derive(Debug, Clone)]
@@ -333,10 +336,10 @@ pub fn assemble_serving_bundle(root: &Path, inputs: &PlanInputs) -> Result<Servi
     let artifact_sha256 = crate::artifact_digest(&artifact)?;
     let manifest_sha256 = crate::artifact_digest(&manifest)?;
     let route_artifact = keel_registry::route_cache_path(root);
-    let route_digest = crate::artifact_digest(&route_artifact).or_else(|_| {
-        Err(AppError::internal(
+    let route_digest = crate::artifact_digest(&route_artifact).map_err(|_| {
+        AppError::internal(
             "serving bundle needs a compiled route artifact; run the route compiler first",
-        ))
+        )
     })?;
     let snapshot = RuntimeSnapshot::new(
         Generation::new(inputs.generation),
