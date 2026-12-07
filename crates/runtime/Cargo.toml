@@ -32,7 +32,6 @@ wasmtime = { workspace = true }
 axum = { workspace = true, optional = true }
 
 [dev-dependencies]
-application = { workspace = true }
 reqwest = { workspace = true }
 # RF11 item 6: the discovered-manifest -> plan -> bus -> HTTP test lives here
 # because the HTTP stack (axum/reqwest/rustls) is already this crate's own

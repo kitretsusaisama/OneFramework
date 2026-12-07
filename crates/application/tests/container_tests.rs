@@ -1,5 +1,9 @@
+//! The DI kernel's own contract. Everything else that used to live in this
+//! crate (validation, manifests, module traits, plans) duplicated an
+//! implementation that is already on the boot path — see
+//! `docs/superpowers/plans/2026-12-07-l16-app-platform-gaps.md` Task A.
+
 use application::container::{Container, InjectionError};
-use application::validation::{Rules, Validate, ValidationError};
 
 // 1. Container Services
 trait PaymentGateway: Send + Sync {
@@ -49,60 +53,7 @@ fn test_ioc_container_resolution_and_missing_safety() {
     }
 }
 
-// 2. Validation DTO
-#[derive(Debug)]
-struct CreateUserRequest {
-    pub name: String,
-    pub email: String,
-    pub age: u32,
-}
-
-impl Validate for CreateUserRequest {
-    fn validate(&self) -> Result<(), ValidationError> {
-        let mut errors = ValidationError::new();
-        Rules::not_empty(&self.name, "name", &mut errors);
-        Rules::min_length(&self.name, 3, "name", &mut errors);
-        Rules::email(&self.email, "email", &mut errors);
-        Rules::range(self.age, 18, 120, "age", &mut errors);
-        errors.into_result()
-    }
-}
-
-#[test]
-fn test_typed_validation_rules_and_rfc7807_envelopes() {
-    // Valid Request
-    let valid_req = CreateUserRequest {
-        name: "Ada Lovelace".into(),
-        email: "ada@analytical-engine.org".into(),
-        age: 36,
-    };
-    assert!(valid_req.validate().is_ok());
-
-    // Invalid Request
-    let invalid_req = CreateUserRequest {
-        name: "".into(),
-        email: "not_an_email".into(),
-        age: 12,
-    };
-    let err = invalid_req.validate().expect_err("must fail validation");
-    assert_eq!(err.status, 422);
-    assert_eq!(err.title, "Unprocessable Entity");
-    assert_eq!(err.violations.len(), 4); // name required, name min_len, email invalid, age out of range
-
-    let fields: Vec<&str> = err.violations.iter().map(|v| v.field.as_str()).collect();
-    assert!(fields.contains(&"name"));
-    assert!(fields.contains(&"email"));
-    assert!(fields.contains(&"age"));
-
-    // DEF-07 / CX-1.5: Success with no rules evaluated is rejected
-    let empty_errors = ValidationError::new();
-    let no_rules_err = empty_errors
-        .into_result()
-        .expect_err("must reject validation when 0 rules were evaluated");
-    assert_eq!(no_rules_err.violations[0].rule, "no_rules");
-}
-
-// 3. Advanced IoC Lifetimes and Graph Validation Tests
+// 2. Advanced IoC Lifetimes and Graph Validation Tests
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 

@@ -12,6 +12,7 @@ keywords = ["kelson", "framework", "host"]
 name = "keel_application_host"
 
 [dependencies]
+application = { workspace = true }
 keel-foundation = { workspace = true }
 keel-lifecycle = { workspace = true }
 keel-registry = { workspace = true }

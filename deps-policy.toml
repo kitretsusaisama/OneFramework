@@ -37,12 +37,12 @@ platform = ["kernel", "keel-context", "keel-contracts", "keel-elevation", "keel-
 [allow."application"]
 member = "crates/application"
 class = "application"
-# tokio joins KAF-001 (ADR 0053 §1): the application engine owns the ASYNC half of
-# the lifecycle — staged boot with rollback, provider shutdown, scope disposal and
-# drain deadlines. crates/kernel stays async-free (ADR 0051), so the engine is the
-# lowest layer allowed to await. No new external crate: `tokio` was already in the
-# graph via runtime/platform-services, so external_cap is unchanged.
-externals = ["serde", "serde_json", "thiserror", "tokio", "toml", "tracing", "uuid"]
+# The crate is now the DI kernel only: the service container and the
+# unit-of-work/outbox port. Manifests, module traits, plans and a second
+# lifecycle engine moved to their already-booted owners (keel-registry,
+# keel-lifecycle, the engine's ExecutionBackend), so the crate's dependency
+# surface shrank with them.
+externals = ["serde", "thiserror", "uuid"]
 # keel-lifecycle is the async `Provider` contract carrier (ADR 0053 §3): the layer
 # matrix allows application -> foundation but forbids foundation -> application, so
 # the contract the engine consumes cannot move upward into crates/application. This
@@ -194,8 +194,11 @@ platform = []
 [allow."keel-application-host"]
 member = "platform/keel-application-host"
 class = "application"
+# `application` is the DI kernel (`Container`) this crate now owns: the host is
+# the one place the container is created, frozen and published to providers.
+# Application -> Application is same-class and class-legal.
 externals = ["axum", "serde_json"]
-platform = ["keel-foundation", "keel-lifecycle", "keel-registry"]
+platform = ["application", "keel-foundation", "keel-lifecycle", "keel-registry"]
 
 [allow."keel-arch-validation"]
 member = "conformance/keel-arch-validation"

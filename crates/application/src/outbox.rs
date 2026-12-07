@@ -6,6 +6,20 @@
 //! - If persistence, outbox append, or transaction commit fails, transaction rolls back
 //!   and events are retained in the aggregate's buffer for retry (zero event loss).
 //! - Events are acknowledged and cleared only after verified transaction commit.
+//!
+//! # Scope: in-process reference implementation only
+//!
+//! This is **not** the production atomic path. A `UnitOfWorkContext` implementation
+//! decides what "the same transaction" means, and every implementation in this tree is
+//! in-memory. The real one is the engine's `ExecutionBackend`: `PostgresBackend::run`
+//! writes domain rows, audit rows and `platform_outbox` rows on one SQL transaction
+//! (`crates/adapters/src/database/postgres/tx.rs`, "Canonical cutover" — do not
+//! dual-write the legacy `outbox` table), and `MySqlBackend` mirrors it.
+//!
+//! It survives as the reference example's coordinator
+//! (`examples/multi-tenant-saas`). Production code should reach the engine path
+//! instead. `ponytail:` two atomicity mechanisms exist; delete this one when the
+//! example is ported to `ExecutionUnit::queue_outbox`, not before.
 
 use kernel::domain::AggregateRoot;
 use kernel::error::AppError;

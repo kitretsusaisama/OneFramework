@@ -7,6 +7,10 @@
 //!
 //! - [`ApplicationHost::builder`] collects adapters ([`keel_lifecycle::Provider`]s)
 //!   and an optional [`ApplicationPlan`], then boots them once.
+//! - The builder also owns the process's [`application::Container`] — the DI
+//!   kernel. It is registered before boot, so a `Provider::init` can resolve
+//!   from it, and frozen after boot, so no provider can grow the graph later.
+//!   [`Host::container`] hands back the same object the providers saw.
 //! - [`Host`] derefs to the lifecycle host, so the registry, module states and
 //!   `register_module` are the same objects boot populated — not copies.
 //! - The plan is a *product* of the host with an explicit state: attached
@@ -110,6 +114,7 @@ impl ApplicationHost {
             plan: None,
             clock: None,
             adapters: Vec::new(),
+            container: Arc::new(application::Container::new()),
             boot_attempted: false,
         }
     }
@@ -120,10 +125,18 @@ pub struct ApplicationBuilder {
     plan: Option<ApplicationPlan>,
     clock: Option<Arc<dyn Clock>>,
     adapters: Vec<Box<dyn Provider>>,
+    /// The DI kernel for this process. Created with the builder so a caller can
+    /// seed singletons before boot, and frozen once boot completes.
+    container: Arc<application::Container>,
     boot_attempted: bool,
 }
 
 impl ApplicationBuilder {
+    /// The container this builder will boot. Registrations made here are
+    /// visible to every provider's `init`, and survive into the booted `Host`.
+    pub fn container(&self) -> &Arc<application::Container> {
+        &self.container
+    }
     /// Attach the ADR 0027 plan before boot. An application whose graph gate
     /// runs after provider boot attaches it with [`Host::attach_plan`] instead.
     pub fn with_plan(&mut self, plan: ApplicationPlan) -> &mut Self {
@@ -169,6 +182,10 @@ impl ApplicationBuilder {
             Some(clock) => LifecycleHost::new().with_clock(clock),
             None => LifecycleHost::new(),
         };
+        // The DI kernel is registered before any provider: an `init` may need
+        // to resolve (or contribute to) the service graph, and the graph must
+        // be closed before the application starts serving.
+        lifecycle.insert_bootstrap_service("application.container", Arc::clone(&self.container))?;
         if let Some(plan) = self.plan.as_ref() {
             lifecycle.insert_bootstrap_service("application.plan", Arc::new(plan.clone()))?;
         }
@@ -176,6 +193,9 @@ impl ApplicationBuilder {
             lifecycle.add_provider(adapter);
         }
         lifecycle.boot().await?;
+        // Boot is the last moment registrations are legal. Freezing publishes
+        // that fact instead of leaving "no late registration" a convention.
+        self.container.freeze();
         let readiness = lifecycle.readiness_probe();
         let shared = Arc::new(HostShared {
             plan: RwLock::new(self.plan.take().map(PlanRecord::new)),
@@ -183,7 +203,11 @@ impl ApplicationBuilder {
             booted: Arc::new(AtomicBool::new(true)),
             readiness,
         });
-        Ok(Host { lifecycle, shared })
+        Ok(Host {
+            lifecycle,
+            shared,
+            container: Arc::clone(&self.container),
+        })
     }
 }
 
@@ -218,9 +242,15 @@ struct RouterState(Arc<HostShared>);
 pub struct Host {
     lifecycle: LifecycleHost,
     shared: Arc<HostShared>,
+    container: Arc<application::Container>,
 }
 
 impl Host {
+    /// The DI kernel this host booted. Frozen by the time the host exists, so
+    /// resolution is the only permitted operation.
+    pub fn container(&self) -> &Arc<application::Container> {
+        &self.container
+    }
     /// Attach (or replace) the plan after boot. Replacement is deliberate:
     /// a hot reload that recompiles the graph swaps the document the
     /// operational edge serves, and the hash moves with it.
@@ -614,6 +644,74 @@ mod tests {
             "{error}"
         );
     }
+    #[tokio::test]
+    async fn a_provider_can_contribute_to_the_container_and_the_host_publishes_it() {
+        struct Service;
+
+        struct ContributingProvider;
+        impl Provider for ContributingProvider {
+            fn name(&self) -> &str {
+                "contributing"
+            }
+            fn phase(&self) -> Phase {
+                Phase::Foundation
+            }
+            fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
+                // Providers reach the same container the host returns — not a copy.
+                let container = registry.get::<application::Container>()?;
+                container.try_singleton(Service).map_err(|error| {
+                    BootError::ProviderFailed {
+                        provider: self.name().into(),
+                        source: error.to_string(),
+                    }
+                })
+            }
+        }
+
+        let mut builder = ApplicationHost::builder();
+        builder.add_adapter(Box::new(ContributingProvider));
+        let host = builder.boot().await.expect("the host boots");
+
+        host.container()
+            .resolve::<Service>()
+            .expect("the provider's singleton resolves after boot");
+        assert!(
+            host.container().is_frozen(),
+            "boot closes the service graph before serving"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_scoped_service_is_one_per_scope_and_fresh_across_scopes() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        struct PerRequest(usize);
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = Arc::clone(&calls);
+        let mut builder = ApplicationHost::builder();
+        builder.container().scoped(move |_scope| {
+            Ok(PerRequest(counter.fetch_add(1, Ordering::SeqCst)))
+        });
+        let host = builder.boot().await.expect("the host boots");
+
+        let first = host.container().create_scope();
+        let inside = first.resolve::<PerRequest>().expect("scoped resolves");
+        let again = first.resolve::<PerRequest>().expect("scoped resolves again");
+        assert!(
+            Arc::ptr_eq(&inside, &again),
+            "one instance per scope, not per resolution"
+        );
+
+        let second = host.container().create_scope();
+        let other = second.resolve::<PerRequest>().expect("scoped resolves");
+        assert!(
+            !Arc::ptr_eq(&inside, &other),
+            "a new scope must not reuse the previous scope's instance"
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+    }
+
     #[tokio::test]
     async fn a_host_builder_cannot_be_booted_twice() {
         let mut builder = ApplicationHost::builder();

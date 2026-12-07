@@ -1,6 +1,6 @@
 [package]
 name = "application"
-description = "Kelson application composition: manifests, module resolution, application plans, and modules."
+description = "Kelson application DI kernel: the service container (singleton/scoped/transient) the application host boots."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,23 +17,9 @@ default = []
 
 [dependencies]
 kernel = { workspace = true }
-# ADR 0053 §3: the async Provider contract carrier. Legal edge (application ->
-# foundation); the reverse is forbidden by the layer matrix.
-keel-lifecycle = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true }
-toml = { workspace = true }
-tracing = { workspace = true }
 uuid = { workspace = true }
-
-[dev-dependencies]
-adapters = { path = "../adapters" }
-runtime = { path = "../runtime" }
-# `test-util` gives the lifecycle tests a paused clock, so deadline and drain
-# assertions are deterministic instead of racing a loaded CI host.
-tokio = { workspace = true, features = ["test-util"] }
 
 [package.metadata.docs.rs]
 all-features = true
