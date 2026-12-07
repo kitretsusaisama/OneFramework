@@ -17,6 +17,12 @@ pub struct AuthorizationPlan {
     /// Lifecycle state of the target resource, when the operation is state-sensitive.
     #[serde(default)]
     pub resource_state: Option<String>,
+    /// The owning module (the part of the capability before the first `.`), when
+    /// this operation is module-scoped. `PolicyAuthz` resolves its enablement
+    /// against the tenant's snapshot; `None` means the operation is not gated by
+    /// per-tenant activation.
+    #[serde(default)]
+    pub module: Option<String>,
     pub required: bool,
 }
 

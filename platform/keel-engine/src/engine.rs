@@ -399,7 +399,8 @@ impl Engine {
                     capability: plan.authorization.capability.as_deref(),
                     resource_owner_path: plan.authorization.resource_owner_path.as_deref(),
                     resource_state: plan.authorization.resource_state.as_deref(),
-                    module_enabled: Some(true),
+                    module: plan.authorization.module.as_deref(),
+                    module_enabled: None,
                     attributes: None,
                 },
             );

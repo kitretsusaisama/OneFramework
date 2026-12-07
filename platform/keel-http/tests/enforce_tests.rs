@@ -129,6 +129,7 @@ fn port_denies_when_capability_absent() {
             resource_owner_path: None,
             resource_state: None,
             module_enabled: Some(true),
+            module: None,
             attributes: None,
         },
     );

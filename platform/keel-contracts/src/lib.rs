@@ -108,7 +108,22 @@ pub struct AuthzRequest<'a> {
     /// Resource lifecycle state captured for state-sensitive operations.
     pub resource_state: Option<&'a str>,
     /// Runtime module enablement. None means the operation is not module-gated.
+    ///
+    /// **Advisory only.** The caller that builds this request (the execution
+    /// engine) has no tenant activation source, so a value here is not a
+    /// decision. `PolicyAuthz` ignores it and resolves the module against the
+    /// tenant's hydrated `AccessSnapshot` instead: a module is enabled if the
+    /// tenant holds the `module.<name>` capability. Kept for source
+    /// compatibility with callers that predate per-tenant activation.
     pub module_enabled: Option<bool>,
+    /// The owning module of `capability` (the part before the first `.`), or
+    /// `None` when the operation is not module-scoped.
+    ///
+    /// This is what `PolicyAuthz` consults: it looks `module.<module>` up in
+    /// the tenant's snapshot capabilities. Supplying the module rather than a
+    /// pre-computed boolean keeps the decision in the security layer, which is
+    /// the only layer that holds the tenant's grants.
+    pub module: Option<&'a str>,
     /// Safe, non-secret ABAC attributes supplied by the domain boundary.
     pub attributes: Option<&'a serde_json::Value>,
 }

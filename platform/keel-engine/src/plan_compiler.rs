@@ -91,6 +91,13 @@ impl PlanCompiler {
             operation: intent.operation.clone(),
             plane: intent.plane,
             authorization: AuthorizationPlan {
+                // The owning module is the capability's prefix (`module.operation`),
+                // so activation gating needs no separate manifest declaration.
+                module: intent
+                    .capability
+                    .as_deref()
+                    .and_then(|capability| capability.split_once('.'))
+                    .map(|(module, _)| module.to_string()),
                 capability: intent.capability.clone(),
                 resource_owner_path: None,
                 resource_state: None,

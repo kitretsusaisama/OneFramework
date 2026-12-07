@@ -95,7 +95,15 @@ pub struct DecisionInput<'a> {
     /// Resource lifecycle state (e.g. `locked`, `posted`) — state conjunct.
     pub resource_state: Option<&'a str>,
     /// Module enablement at decision time (ModuleEnabled conjunct).
+    ///
+    /// Always `true` from `PolicyAuthz`: the security layer decides enablement
+    /// itself from [`DecisionInput::module`] and the snapshot, because only the
+    /// security layer holds the tenant's grants. `PlatformPolicyAuthz` (no
+    /// tenant grants) still honours it.
     pub module_enabled: bool,
+    /// The operation's owning module, resolved against the snapshot as
+    /// `module.<module>` — the tenant-scoped activation gate. `None` = not gated.
+    pub module: Option<&'a str>,
     /// ABAC fields from the payload/safe metadata (never PHI).
     pub attributes: Option<&'a serde_json::Value>,
     /// Per-capability conditions attached to the grant.
@@ -304,8 +312,25 @@ impl PolicyEngine {
             }
         }
 
-        if !input.module_enabled {
-            return AuthzDecision::deny("policy.module", "module disabled for tenant");
+        // Per-tenant module activation: the capability that enables a module is
+        // `module.<name>`, resolved from the SAME snapshot as the operation
+        // capability. A named module overrides the caller flag (the engine has
+        // no tenant grants and cannot decide); an unnamed operation falls back
+        // to the flag, which is what platform adapters still set.
+        match input.module {
+            Some(module) => {
+                if !snap.has_capability(&format!("module.{module}")) {
+                    return AuthzDecision::deny(
+                        "policy.module",
+                        format!("module {module} is not enabled for this tenant"),
+                    );
+                }
+            }
+            None => {
+                if !input.module_enabled {
+                    return AuthzDecision::deny("policy.module", "module disabled for tenant");
+                }
+            }
         }
 
         if let Some(state) = input.resource_state {
@@ -400,7 +425,8 @@ impl AuthorizationPort for PolicyAuthz {
             capability,
             resource_owner_path: request.resource_owner_path,
             resource_state: request.resource_state,
-            module_enabled: request.module_enabled.unwrap_or(true),
+            module_enabled: true,
+            module: request.module,
             attributes: request.attributes,
             conditions: &[],
             // The credential's narrowing rides the execution context (F-7) —
@@ -466,6 +492,7 @@ impl AuthorizationPort for PlatformPolicyAuthz {
             resource_owner_path: request.resource_owner_path,
             resource_state: request.resource_state,
             module_enabled: request.module_enabled.unwrap_or(true),
+            module: None,
             attributes: request.attributes,
             conditions: &[],
             credential_abilities: ctx.credential_abilities.as_deref(),
@@ -616,6 +643,7 @@ mod tests {
             resource_owner_path: owner,
             resource_state: None,
             module_enabled: true,
+            module: None,
             attributes: None,
             conditions: &[],
             credential_abilities: None,
@@ -886,6 +914,7 @@ mod tests {
             resource_owner_path: None,
             resource_state: None,
             module_enabled: Some(true),
+            module: None,
             attributes: Some(&attributes),
         };
         assert!(authz.authorize(&ctx, &request).allowed);
@@ -916,6 +945,7 @@ mod tests {
             resource_owner_path: None,
             resource_state: None,
             module_enabled: Some(true),
+            module: None,
             attributes: None,
         };
         assert!(!authz.authorize(&platform_ctx, &request).allowed);
@@ -937,5 +967,60 @@ mod tests {
         let denied = authz.authorize(&tenant_ctx, &request);
         assert!(!denied.allowed);
         assert_eq!(denied.via, "policy.platform-plane");
+    }
+
+    /// Per-tenant module activation (L16 A16): the security layer decides
+    /// enablement from the tenant's snapshot, not from a caller-supplied flag.
+    #[test]
+    fn a_named_module_is_gated_by_the_tenant_snapshot() {
+        let (principal, tenant) = ids();
+
+        // The tenant holds the operation capability but NOT `module.billing`.
+        let engine = engine_with(principal, tenant, 1, &["billing.charge"], &["/"]);
+        let mut request = input(principal, tenant, "billing.charge", None);
+        request.module = Some("billing");
+        let denied = engine.decide(&request);
+        assert!(!denied.allowed, "an ungranted module must not serve");
+        assert_eq!(denied.via, "policy.module");
+
+        // The same tenant, now granted `module.billing`: allowed.
+        let engine = engine_with(
+            principal,
+            tenant,
+            1,
+            &["billing.charge", "module.billing"],
+            &["/"],
+        );
+        let mut request = input(principal, tenant, "billing.charge", None);
+        request.module = Some("billing");
+        assert!(
+            engine.decide(&request).allowed,
+            "the granted module serves"
+        );
+
+        // The caller's flag is advisory: it cannot grant a module the tenant lacks.
+        let engine = engine_with(principal, tenant, 1, &["billing.charge"], &["/"]);
+        let mut request = input(principal, tenant, "billing.charge", None);
+        request.module = Some("billing");
+        request.module_enabled = true;
+        assert!(
+            !engine.decide(&request).allowed,
+            "module_enabled=true must not bypass a missing module grant"
+        );
+    }
+
+    /// An operation that names no module keeps the pre-activation behaviour.
+    #[test]
+    fn an_unnamed_operation_falls_back_to_the_flag() {
+        let (principal, tenant) = ids();
+        let engine = engine_with(principal, tenant, 1, &["invoice.read"], &["/"]);
+
+        let mut request = input(principal, tenant, "invoice.read", None);
+        request.module = None;
+        request.module_enabled = false;
+        assert_eq!(engine.decide(&request).via, "policy.module");
+
+        request.module_enabled = true;
+        assert!(engine.decide(&request).allowed);
     }
 }

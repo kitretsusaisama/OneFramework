@@ -7919,6 +7919,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         resource_owner_path: None,
         resource_state: None,
         module_enabled: true,
+        module: None,
         attributes: None,
         conditions: &[],
         // The console acts as the principal (no credential narrowing) ✓.

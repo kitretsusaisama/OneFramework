@@ -52,6 +52,7 @@ impl AuthorizationAdministrationService {
                 resource_owner_path: None,
                 resource_state: None,
                 module_enabled: Some(true),
+                module: None,
                 attributes: None,
             },
         );

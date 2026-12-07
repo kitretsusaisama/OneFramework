@@ -179,6 +179,10 @@ pub async fn enforce_fn(State(e): State<Enforcer>, mut req: Request<Body>, next:
         resource_owner_path: None,
         resource_state: None,
         module_enabled: Some(e.module_enabled_for(keel_foundation::TenantId::from_uuid(*tenant.as_uuid()))),
+        // The enforcer already resolved enablement above via its own
+        // `ModuleActivation` source (for an enforcer whose authz port is not
+        // `PolicyAuthz`, which would otherwise re-resolve from a snapshot).
+        module: None,
         attributes: None,
     });
     if !decision.allowed {
