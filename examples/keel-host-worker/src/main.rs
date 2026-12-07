@@ -1091,6 +1091,11 @@ impl keel_contracts::ErasurePort for NoPoolErasurePort {
 struct DispatchCtx<'a> {
     handlers: &'a WorkerRegistry,
     defs: &'a JobRegistry,
+    /// The worker credential verifier. `None` means this host has no trust
+    /// path to authenticate a claim, so handlers must not run. Modelled as a
+    /// value rather than a bool so "untrusted" cannot be mistaken for
+    /// "configured but disabled".
+    authenticator: Option<Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator>>,
     stacks: &'a JobMiddlewareStacks,
     store: &'a dyn JobStore,
     admin: &'a dyn JobStoreAdmin,
@@ -1099,6 +1104,27 @@ struct DispatchCtx<'a> {
 }
 
 impl DispatchCtx<'_> {
+    /// Fail closed unless a dispatch trust path exists.
+    ///
+    /// There is no `WorkerAuthenticator`/`ContextIssuer` bootstrap in this
+    /// binary, so handlers must not run. Returned as an error rather than a
+    /// silent skip so the operator sees *why* the queue is not draining; the
+    /// poll loop logs it and backs off.
+    ///
+    /// This must be checked BEFORE `claim`. Claiming advances `attempt`, and a
+    /// refusal routed through `fail_claim` burns one retry of every queued job
+    /// — with `max_attempts = 3` that marches the whole queue to `dead` in
+    /// three polls (~6s at the default interval). Checking first leaves the
+    /// queue untouched: no attempt consumed, no lease taken, no book closed.
+    fn ensure_dispatch_trust(&self) -> Result<(), AppError> {
+        match self.authenticator {
+            Some(_) => Ok(()),
+            None => Err(AppError::denied(
+                "job execution is disabled: authenticated JobClaimBroker bootstrap is not configured",
+            )),
+        }
+    }
+
     /// One claim+dispatch pass. Returns the claimed job, if any.
     ///
     /// Admission runs BEFORE the handler — a `Hold` returns the claim
@@ -1107,6 +1133,20 @@ impl DispatchCtx<'_> {
     /// close like a dead failure), and the composed post-hooks observe
     /// every Proceeded execution.
     async fn once(&self, worker_name: &str) -> Result<Option<DurableJob>, AppError> {
+        // This host currently has no production credential authenticator /
+        // JobClaimBroker bootstrap. A worker name is an ownership label, not an
+        // authentication credential.
+        //
+        // This check MUST run before `claim`. Claiming advances `attempt`, and
+        // a refusal routed through `fail_claim` burns one retry of every queued
+        // job — with `max_attempts = 3` that marches the whole queue to `dead`
+        // in three polls (~6s at the default interval). Refusing before the
+        // claim leaves the queue untouched: no attempt consumed, no lease taken,
+        // no batch or chain book closed.
+        //
+        // Fail closed and do not busy-loop: the caller polls every `poll_ms`,
+        // so this is a quiet no-op per pass until a trust path is provisioned.
+        self.ensure_dispatch_trust()?;
         let Some(job) = self.store.claim(worker_name)? else {
             return Ok(None);
         };
@@ -1158,11 +1198,10 @@ impl DispatchCtx<'_> {
                         "no handler registered for {name}"
                     ))),
                     Some(_handler) => {
-                        // This host currently has no production credential
-                        // authenticator / JobClaimBroker bootstrap. A worker
-                        // name is an ownership label, not an authentication
-                        // credential. Refuse execution until that trust path
-                        // is provisioned; never fall back to runner-side signing.
+                        // Reached only if `ensure_dispatch_trust` passed, which
+                        // it cannot until a credential authenticator is wired.
+                        // Kept as a second guard: a future change that relaxes
+                        // the pre-claim check must not silently run handlers.
                         Err(AppError::denied(
                             "job execution is disabled: authenticated JobClaimBroker bootstrap is not configured",
                         ))
@@ -2108,6 +2147,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let dispatch = DispatchCtx {
             handlers: &handlers,
             defs: &job_defs,
+            authenticator: None,
             stacks: &stacks,
             store: &*jobs,
             admin: &*jobs_admin,
@@ -2734,6 +2774,92 @@ mod tests {
         }
     }
 
+    /// Regression: the untrusted-dispatch refusal must not consume the queue.
+    ///
+    /// The refusal used to sit AFTER `claim`, so every poll claimed a job,
+    /// advanced its `attempt`, and failed it — marching the whole queue to
+    /// `dead` (max_attempts = 3) while the worker reported "disabled". The
+    /// guard now runs first: repeated passes leave every job pending with its
+    /// attempt budget untouched.
+    #[tokio::test]
+    async fn untrusted_dispatch_refuses_without_consuming_the_queue() {
+        let mut def = JobDef::new("p8.trust_job");
+        def.max_attempts = 3;
+        let mut defs = JobRegistry::new();
+        defs.register(def.clone()).unwrap();
+        let mut handlers = WorkerRegistry::new();
+        handlers
+            .register(Arc::new(TraceHandler {
+                name: "p8.trust_job".into(),
+                trace: Arc::new(Mutex::new(Vec::new())),
+            }))
+            .unwrap();
+        let stacks = JobMiddlewareStacks::new(Arc::new(MemoryUniqueLock::new()));
+        let store = Arc::new(InMemoryJobStore::new());
+        let batches = BatchRuntime::new(store.clone());
+        let chains = ChainRuntime::new(store.clone());
+
+        store
+            .enqueue(build_from_def(
+                &def,
+                serde_json::Value::Null,
+                OffsetDateTime::now_utc(),
+            ))
+            .unwrap();
+
+        // More passes than max_attempts: the old order would have killed it.
+        // Built directly with `authenticator: None` — the production shape —
+        // rather than through `p8_dispatch`, which supplies a test verifier.
+        for _ in 0..5 {
+            let outcome = DispatchCtx {
+                handlers: &handlers,
+                defs: &defs,
+                authenticator: None,
+                stacks: &stacks,
+                store: &*store,
+                admin: &*store,
+                batches: &batches,
+                chains: &chains,
+            }
+            .once("untrusted-worker")
+            .await;
+            assert!(
+                outcome.is_err(),
+                "untrusted dispatch must refuse, not silently report no work"
+            );
+        }
+
+        let pending = store.list(Some(JobStatus::Pending), 10).unwrap();
+        assert_eq!(pending.len(), 1, "the job is still pending");
+        assert_eq!(pending[0].attempt, 0, "no retry attempt was consumed");
+        assert!(
+            store.list(Some(JobStatus::Dead), 10).unwrap().is_empty(),
+            "the refusal must never dead-letter the queue"
+        );
+    }
+
+    /// Test-only credential adapter: the in-memory harness has no real trust
+    /// root, and production is the code that must never do this. Confining the
+    /// permissive verifier to this module is what keeps the production
+    /// `DispatchCtx` honest — it is constructed with `authenticator: None`.
+    fn permissive_test_authenticator() -> Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator> {
+        struct TestAuthenticator;
+        impl keel_jobs::claim_broker::WorkerAuthenticator for TestAuthenticator {
+            fn authenticate(
+                &self,
+                credential: &[u8],
+            ) -> Result<keel_jobs::claim_broker::WorkerPrincipal, AppError> {
+                let worker_id = std::str::from_utf8(credential)
+                    .map_err(|_| AppError::denied("invalid test worker credential"))?;
+                Ok(keel_jobs::claim_broker::WorkerPrincipal {
+                    worker_id: worker_id.to_string(),
+                    platform_queue_access: true,
+                })
+            }
+        }
+        Arc::new(TestAuthenticator)
+    }
+
     /// One P8 claim+dispatch pass against the in-memory store (the store is
     /// its own admin twin, so both trait views point at one instance).
     async fn p8_dispatch(
@@ -2747,6 +2873,7 @@ mod tests {
         DispatchCtx {
             handlers,
             defs,
+            authenticator: Some(permissive_test_authenticator()),
             stacks,
             store,
             admin: store,
@@ -2761,8 +2888,7 @@ mod tests {
     /// requeued without failing (attempt given back, no last_error), the
     /// handler never ran for it, and nothing dead-lettered.
     #[tokio::test]
-    async fn dispatch_holds_a_rate_limited_job_without_failing_it() {
-        let trace = Arc::new(Mutex::new(Vec::new()));
+    async fn dispatch_holds_a_rate_limited_job_without_failing_it() {        let trace = Arc::new(Mutex::new(Vec::new()));
         let mut def = JobDef::new("p8.rate_job");
         def.rate_limit = Some(RateLimit {
             capacity: 1,
@@ -3118,6 +3244,7 @@ mod tests {
         let ctx = DispatchCtx {
             handlers: &handlers,
             defs: &defs,
+            authenticator: Some(permissive_test_authenticator()),
             stacks: &stacks,
             store: &*store,
             admin: &*store,
@@ -3385,6 +3512,7 @@ mod tests {
         let ctx = DispatchCtx {
             handlers: &handlers,
             defs: &defs,
+            authenticator: Some(permissive_test_authenticator()),
             stacks: &stacks,
             store: &*store,
             admin: &*store,
