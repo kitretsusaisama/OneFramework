@@ -2,6 +2,22 @@
 //! Rows only ever exist post-commit (D-53); the pump marks them published
 //! after every listener succeeded. At-least-once: a failed event simply
 //! stays unpublished and is redelivered on the next pass.
+//!
+//! # Single-pump only
+//!
+//! `claim_unpublished` is a plain `SELECT ... WHERE published = false`. It
+//! takes no row lock and marks no lease, so two concurrent pumps read the same
+//! rows and both dispatch them — the listeners then run twice. That is
+//! acceptable only because exactly one pump exists per database:
+//! `examples/keel-host-worker` runs a single `outbox-pump` task and refuses to
+//! start at all under `KEEL_CLUSTER_MODE` (for the process-local cache lock).
+//!
+//! **Do not run two workers against one database, and do not lift the cluster
+//! gate, until this claim is leased.** The foundation `outbox` table has no
+//! `lease_owner`/`lease_expires_at` columns; the leased design already exists
+//! on `platform_outbox` (`PgOutboxStorage::claim_*`, `FOR UPDATE SKIP LOCKED`)
+//! and is what a multi-pump deployment must adopt. Marking rows published
+//! after dispatch without a lease cannot express "someone else owns this row".
 
 use keel_event::{BoxFuture, OutboxEvent, OutboxStore};
 use keel_foundation::AppError;

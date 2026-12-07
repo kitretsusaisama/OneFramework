@@ -206,6 +206,30 @@ next step is a choice, not another audit.
 | 5. Module migrations + tenant activation | A `ModuleMigration` type and a per-tenant activation store | Where do module migrations run — the app migration runner, or per-tenant? Migrations are per-tenant in this repo (`tenant-migrations-mysql/`), which makes "module migration" ambiguous. |
 | 6. Tenant-scoped configuration | Wiring `ConfigOverlay`/`ConfigResolver` | `platform/keel-configuration` is class `application`; the overlay is in `platform-services` (`services`). Which crate owns tenant layering? |
 
+### 8.1 Newly found: the event outbox pump is single-process-only, by luck (2026-12-07)
+
+Not one of the six, but a live risk on the shipped worker path and worth recording here
+because it is the same "unowned constraint" pattern.
+
+The worker runs **two** outbox systems:
+
+| Table | Adapter | Claim protocol |
+|---|---|---|
+| `platform_outbox` (KF04) | `PgOutboxStorage` | leased: `FOR UPDATE SKIP LOCKED`, `lease_owner`, `lease_token`, `lease_expires_at`, attempt counts, dead-letter |
+| `outbox` (foundation) | `PgOutboxStore` (event pump) | **none**: plain `SELECT … WHERE published = false` |
+
+The event pump dispatches through the second. Two workers against one database would read
+the same rows and run every listener twice (duplicate emails, webhooks, payments). Nothing in
+the outbox path prevents it — the only thing that does is the `KEEL_CLUSTER_MODE` refusal in
+`examples/keel-host-worker/src/main.rs`, which exists for the *cache lock* and never mentions
+the outbox.
+
+Documented at both stores (`outboxstore.rs`, postgres + mysql) and the cluster-gate message
+now names both reasons. **The real fix is to dispatch through the leased `platform_outbox`
+claim**, which already exists — that is a migration decision (the legacy `outbox` table has no
+lease columns), not a code fix.
+
+
 **Also verified while investigating** (so they are not re-audited):
 
 - Module dependency **cycles and missing deps are enforced**: `GRAPH-CYCLE`

@@ -6,6 +6,15 @@
 //! MySQL port notes (B-31): `= ANY($1)` over an array becomes a rebuilt
 //! `IN (?, ...)` list (empty list = no ids = no-op), and `LIMIT ?` takes a
 //! placeholder directly.
+//!
+//! # Single-pump only
+//!
+//! Same constraint as the PostgreSQL twin: `claim_unpublished` is a plain
+//! `SELECT ... WHERE published = 0` with no row lock and no lease, so two
+//! concurrent pumps dispatch the same events twice. It is safe only because
+//! one pump runs per database and the worker refuses to start under
+//! `KEEL_CLUSTER_MODE`. Lifting that gate requires a leased claim (the
+//! `platform_outbox` design in `MySqlOutboxStorage`), not this one.
 
 use keel_event::{BoxFuture, OutboxEvent, OutboxStore};
 use keel_foundation::AppError;

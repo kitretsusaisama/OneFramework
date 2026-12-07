@@ -1363,11 +1363,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The current worker source wires process-local cache coordination only.
     // Never silently deploy that fallback as a cluster-wide unique-job or
     // scheduler lock: there is no cross-process cache adapter in this binary.
+    //
+    // This gate also protects the outbox pump, for a second and independent
+    // reason: `PgOutboxStore`/`MySqlOutboxStore::claim_unpublished` take no row
+    // lock and no lease, so a second worker would dispatch the same events and
+    // run every listener twice. One pump per database is the only safe
+    // configuration until that claim is leased — do not lift this gate for the
+    // lock alone.
     let cluster_mode = cluster_mode_enabled(std::env::var("KEEL_CLUSTER_MODE").ok().as_deref());
     if cluster_mode {
         return Err(std::io::Error::new(
             std::io::ErrorKind::Unsupported,
-            "KEEL_CLUSTER_MODE is enabled but the worker is wired to process-local coordination; configure an approved distributed lock adapter before cluster deployment",
+            "KEEL_CLUSTER_MODE is enabled but the worker is wired to process-local coordination and an unleased outbox pump; configure an approved distributed lock adapter and a leased outbox claim before cluster deployment",
         ).into());
     }
     // Wave 4 Phase 5: frozen here — post-boot mutation is impossible by type.
