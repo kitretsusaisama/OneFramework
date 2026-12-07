@@ -640,11 +640,17 @@ mod tests {
         let principal = session.principal.expect("logged in");
         let tenant = session.tenant.expect("tenant resolved");
 
-        // Downgrade the installed snapshot: only demo.echo remains granted.
-        // The edge is already granted by login; the membership bit is read
-        // back from the store, never fabricated here.
-        crate::auth_routes::install_access_snapshot(&state, principal, tenant)
-            .expect("authoritative access snapshot installs");
+        // Downgrade the installed snapshot: only demo.echo remains granted, so
+        // appointments.book is withheld. The membership bit still comes from
+        // the store — never fabricated here.
+        crate::auth_routes::install_snapshot_fields(
+            &state.policy,
+            &["demo.echo".to_string()],
+            state.memberships.as_ref(),
+            principal,
+            tenant,
+        )
+        .expect("narrowed access snapshot installs");
 
         let Outcome::Reply(text) = execute_line(
             &state,

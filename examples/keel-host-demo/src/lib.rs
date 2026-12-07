@@ -1058,7 +1058,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         graph
             .modules
             .iter()
-            .flat_map(|m| m.capabilities.keys().map(|c| format!("{}.{}", m.name(), c)))
+            .flat_map(|m| {
+                // `module.<name>` is the per-tenant activation grant the
+                // fixture activates: a Dev/Test tenant has every shipped module
+                // enabled, which is exactly what the fixture stands in for.
+                std::iter::once(format!("module.{}", m.name()))
+                    .chain(m.capabilities.keys().map(|c| format!("{}.{}", m.name(), c)))
+            })
             .chain(
                 notification_routes::FRAMEWORK_CAPABILITIES
                     .iter()
@@ -2540,7 +2546,11 @@ fn build_app_state_inner(
     let granted_capabilities: Vec<String> = graph
         .modules
         .iter()
-        .flat_map(|m| m.capabilities.keys().map(|c| format!("{}.{}", m.name(), c)))
+        .flat_map(|m| {
+            // The fixture tenant has every shipped module activated.
+            std::iter::once(format!("module.{}", m.name()))
+                .chain(m.capabilities.keys().map(|c| format!("{}.{}", m.name(), c)))
+        })
         .chain(
             notification_routes::FRAMEWORK_CAPABILITIES
                 .iter()

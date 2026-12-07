@@ -91,12 +91,16 @@ impl PlanCompiler {
             operation: intent.operation.clone(),
             plane: intent.plane,
             authorization: AuthorizationPlan {
-                // The owning module is the capability's prefix (`module.operation`),
-                // so activation gating needs no separate manifest declaration.
+                // The owning module is the operation id's prefix
+                // (`module.operation`) — the naming every manifest-shipping
+                // provider and `registry_key_for` already rely on. NOT the
+                // capability: capabilities are frequently module-local
+                // (`with_capability(OP_BOOK)`), and deriving from them would
+                // also make an operation without a grant silently ungated.
                 module: intent
-                    .capability
-                    .as_deref()
-                    .and_then(|capability| capability.split_once('.'))
+                    .operation
+                    .as_str()
+                    .split_once('.')
                     .map(|(module, _)| module.to_string()),
                 capability: intent.capability.clone(),
                 resource_owner_path: None,

@@ -106,6 +106,15 @@ impl ExecutionPlan {
         self
     }
 
+    /// Bind this plan to the module that owns it, enabling per-tenant
+    /// activation gating (`PolicyAuthz` requires `module.<module>` in the
+    /// tenant's snapshot). The kernel default is the operation id's prefix;
+    /// host composition may override it here.
+    pub fn with_module(mut self, module: impl Into<String>) -> Self {
+        self.authorization.module = Some(module.into());
+        self
+    }
+
     pub fn with_resource_scope(mut self, owner_path: impl Into<String>) -> Self {
         self.authorization.resource_owner_path = Some(owner_path.into());
         self
