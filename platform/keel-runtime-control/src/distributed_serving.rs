@@ -1133,37 +1133,67 @@ impl DistributedServingReconciler {
     /// Renew the current node's short admission lease. Call on a cadence that
     /// leaves at least RPC budget + request timeout + safety margin before the
     /// old deadline. A rejected/ambiguous renewal closes ingress immediately.
+    ///
+    /// Every failure path here closes ingress and drops the local lease. That
+    /// is not cosmetic: this method is the only place a *successful* renewal
+    /// extends the local deadline, so a renewal that did not happen must not
+    /// leave ingress open on an estimate the store no longer backs. The fleet
+    /// read can fail with `?` — it is folded into the same fail-closed handling
+    /// rather than returning early, because an unread fleet is exactly an
+    /// unknown-authority case.
     pub async fn renew_admission_lease(&mut self) -> Result<(), AppError> {
         let lease = self
             .local_lease
             .clone()
             .ok_or_else(|| AppError::conflict("node has no local admission lease to renew"))?;
-        let member = self
+        let fail_closed = |reconciler: &mut Self| {
+            reconciler.serving.set_admission_blocked(true);
+            reconciler.local_lease = None;
+            reconciler.local_lease_deadline = None;
+            reconciler.local_serving_generation_id = None;
+        };
+        let member = match self
             .fleet
             .read_member(&self.authority_key, &self.node_id)
-            .await?
-            .ok_or_else(|| {
-                AppError::denied("KF19 serving member disappeared from fleet inventory")
-            })?;
+            .await
+        {
+            Ok(Some(member)) => member,
+            Ok(None) => {
+                fail_closed(self);
+                return Err(AppError::denied(
+                    "KF19 serving member disappeared from fleet inventory",
+                ));
+            }
+            Err(error) => {
+                fail_closed(self);
+                return Err(error);
+            }
+        };
         if member.status != RuntimeFleetMemberStatus::Serving
             || member.node_incarnation_id != Some(self.node_incarnation_id)
             || member.protocol_version < KF19_SERVING_PROTOCOL_VERSION
         {
-            self.serving.set_admission_blocked(true);
-            self.local_lease = None;
-            self.local_lease_deadline = None;
-            self.local_serving_generation_id = None;
+            fail_closed(self);
             return Err(AppError::denied(
                 "KF19 fleet membership no longer authorizes serving lease renewal",
             ));
         }
-        let deadline = AdmissionLeaseDeadline::from_ttl_before_rpc(
+        let deadline = match AdmissionLeaseDeadline::from_ttl_before_rpc(
             self.config.admission_lease_ttl,
             self.config.admission_rpc_budget,
             self.config.request_timeout,
             self.config.admission_safety_margin,
             self.config.max_clock_skew,
-        )?;
+        ) {
+            Ok(deadline) => deadline,
+            Err(error) => {
+                fail_closed(self);
+                // The serving plane yields `kernel::AppError`; this reconciler
+                // speaks `keel_foundation::AppError`. The `From` impl carries
+                // the public message without copying kernel diagnostics.
+                return Err(error.into());
+            }
+        };
         if let Err(error) = self.admission.renew(lease.clone()).await {
             self.serving.set_admission_blocked(true);
             self.local_lease = None;
@@ -2034,6 +2064,82 @@ mod tests {
         assert!(
             admission.live.lock().unwrap().is_none(),
             "the database admission lease must be released even though drain failed"
+        );
+    }
+
+    /// Regression: every failed renewal must close ingress, including the
+    /// fleet-read failures that previously returned through `?` before the
+    /// fail-closed block. A renewal that did not happen must not leave ingress
+    /// open on a local deadline the store no longer backs.
+    #[tokio::test]
+    async fn a_fleet_read_failure_during_renewal_closes_ingress() {
+        let plane = Arc::new(ServingPlane::new(Generation::new(0, "cold-boot")));
+        let activation = plane
+            .claim_activation_authority()
+            .expect("claiming the activation authority");
+        let request_timeout = activation.request_timeout();
+
+        let incarnation = Uuid::new_v4();
+        let activation_id = Uuid::new_v4();
+        let target = RuntimeGenerationRef {
+            generation: 1,
+            sha256: "a".repeat(64),
+        };
+
+        let fleet = Arc::new(MemoryFleet::new());
+        seed_fleet_enrolled(&fleet, incarnation).await;
+        let authority = Arc::new(MemoryAuthority::new(active_state(1, activation_id)));
+        let nodes = Arc::new(MemoryNodes::new());
+        let admission = Arc::new(MemoryAdmission::new());
+
+        let artifacts = Arc::new(SingleArtifactPort::new(
+            artifact_for(&target),
+            move |_artifact| Ok(materialized_for(1)),
+        ));
+        let readiness = Arc::new(StaticReadinessProbe::new(b"ready".to_vec()));
+
+        let mut reconciler = DistributedServingReconciler::new(
+            AUTHORITY_KEY.into(),
+            NODE_ID.into(),
+            incarnation,
+            authority,
+            nodes,
+            admission,
+            fleet.clone(),
+            artifacts,
+            readiness,
+            activation,
+            DistributedServingConfig {
+                admission_lease_ttl: Duration::from_secs(45),
+                admission_rpc_budget: Duration::from_secs(2),
+                request_timeout,
+                admission_safety_margin: Duration::from_secs(1),
+                max_clock_skew: Duration::from_millis(250),
+            },
+        )
+        .expect("reconciler config is valid");
+
+        reconciler
+            .reconcile()
+            .await
+            .expect("reconcile reaches serving");
+        assert!(
+            !admission_is_blocked(&plane).await,
+            "ingress is open after a successful reconcile"
+        );
+
+        // The member disappears: the renewal's fleet read yields Ok(None).
+        fleet.records.lock().unwrap().remove(NODE_ID);
+
+        let outcome = reconciler.renew_admission_lease().await;
+        assert!(outcome.is_err(), "renewal fails when the member is gone");
+        assert!(
+            admission_is_blocked(&plane).await,
+            "a failed renewal must close ingress"
+        );
+        assert!(
+            !reconciler.is_locally_leased(),
+            "the stale local lease is dropped"
         );
     }
 
