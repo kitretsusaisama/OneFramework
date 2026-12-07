@@ -282,6 +282,40 @@ impl JobStore for PgJobStore {
         })
     }
 
+    fn migrate_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        migrated: keel_jobs::DurableJob,
+    ) -> Result<(), AppError> {
+        let owner = owner.to_string();
+        let pool = self.pool.clone();
+        block_on(async move {
+            let done = sqlx::query(
+                "UPDATE jobs_queue
+                 SET schema_version = $4, payload = $5
+                 WHERE id = $1 AND status = 'running' AND claim_generation = $2 AND claimed_by = $3
+                   AND lease_expires_at IS NOT NULL AND lease_expires_at > clock_timestamp()
+                   AND deadline > clock_timestamp()",
+            )
+            .bind(id)
+            .bind(claim_generation as i64)
+            .bind(&owner)
+            .bind(migrated.schema_version as i32)
+            .bind(&migrated.payload)
+            .execute(&pool)
+            .await
+            .map_err(pg)?;
+            if done.rows_affected() != 1 {
+                return Err(AppError::conflict(format!(
+                    "job {id} claim is stale or cannot be migrated"
+                )));
+            }
+            Ok(())
+        })
+    }
+
     fn complete_claim(&self, id: Uuid, claim_generation: u64, owner: &str) -> Result<(), AppError> {
         let owner = owner.to_string();
         let pool = self.pool.clone();

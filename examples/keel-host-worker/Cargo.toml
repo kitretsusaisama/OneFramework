@@ -32,6 +32,8 @@ adapters = { workspace = true, features = ["postgres", "mysql"] }
 keel-caching = { workspace = true }
 keel-foundation = { workspace = true }
 keel-contracts = { workspace = true }
+keel-context = { workspace = true }
+keel-integrity = { workspace = true }
 keel-config = { workspace = true }
 keel-lifecycle = { workspace = true }
 keel-jobs = { workspace = true }
@@ -43,6 +45,7 @@ keel-observability = { workspace = true }
 keel-runtime-data-plane = { workspace = true }
 platform-services = { workspace = true }
 clap = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }
 tokio = { workspace = true }

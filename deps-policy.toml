@@ -686,6 +686,7 @@ member = "examples/keel-host-worker"
 class = "runtime"
 externals = [
   "clap",
+  "serde",
   "serde_json",
   "time",
   "tokio",
@@ -697,8 +698,10 @@ platform = [
   "keel-caching",
   "keel-config",
   "keel-contracts",
+  "keel-context",
   "keel-event",
   "keel-foundation",
+  "keel-integrity",
   "keel-jobs",
   "keel-lifecycle",
   "keel-notifications",

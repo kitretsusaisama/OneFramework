@@ -492,6 +492,40 @@ impl JobStore for MySqlJobStore {
         })
     }
 
+    fn migrate_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        migrated: keel_jobs::DurableJob,
+    ) -> Result<(), AppError> {
+        let owner = owner.to_string();
+        let pool = self.pool.clone();
+        block_on(async move {
+            let done = sqlx::query(
+                "UPDATE jobs_queue
+                 SET schema_version = ?, payload = ?
+                 WHERE id = ? AND status = 'running' AND claim_generation = ? AND claimed_by = ?
+                   AND lease_expires_at IS NOT NULL AND lease_expires_at > UTC_TIMESTAMP(6)
+                   AND deadline > UTC_TIMESTAMP(6)",
+            )
+            .bind(migrated.schema_version as i32)
+            .bind(migrated.payload.to_string())
+            .bind(id)
+            .bind(claim_generation as i64)
+            .bind(&owner)
+            .execute(&pool)
+            .await
+            .map_err(my)?;
+            if done.rows_affected() == 0 {
+                return Err(AppError::conflict(format!(
+                    "job {id} claim is stale (generation {claim_generation} of {owner} was reclaimed); migration refused"
+                )));
+            }
+            Ok(())
+        })
+    }
+
     fn complete_claim(&self, id: Uuid, claim_generation: u64, owner: &str) -> Result<(), AppError> {
         let owner = owner.to_string();
         let pool = self.pool.clone();

@@ -38,6 +38,7 @@ mod job_handoff;
 mod local_disk;
 mod mail;
 mod memory_cache;
+mod trust;
 
 #[derive(Debug, Parser)]
 #[command(name = "kelson-worker", about = "Kelson durable job worker")]
@@ -54,6 +55,18 @@ struct Args {
     /// Exit after processing this many jobs (0 = unlimited).
     #[arg(long, default_value_t = 0)]
     max_jobs: usize,
+    /// Mint a worker token instead of running: sign `<worker_name>` with the
+    /// signing key and print the token JSON to stdout. Write it to
+    /// `<secrets-dir>/worker-token.json`; the worker then presents it.
+    #[arg(long)]
+    mint_token: bool,
+    /// `key_id` the minted token is signed under; must match a `[[key]]` id in
+    /// the worker's `worker-tokens.toml` trust root.
+    #[arg(long, default_value = "worker-tokens-v1")]
+    token_key_id: String,
+    /// Lifetime of the minted token in seconds.
+    #[arg(long, default_value_t = 86_400)]
+    token_ttl_secs: i64,
 }
 
 fn cluster_mode_enabled(value: Option<&str>) -> bool {
@@ -76,19 +89,20 @@ fn fallback_job_stores(
     Arc<dyn JobStore>,
     Arc<dyn JobStoreAdmin>,
     Arc<dyn job_handoff::JobEnqueueStore>,
+    Arc<dyn keel_jobs::JobClaimStore>,
 ) {
     match pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => {
             let store = Arc::new(adapters::database::postgres::PgJobStore::new(pool.clone()));
-            (store.clone(), store.clone(), store)
+            (store.clone(), store.clone(), store.clone(), store)
         }
         Some(adapters::database::mysql::DbPool::MySql(pool)) => {
             let store = Arc::new(adapters::database::mysql::MySqlJobStore::new(pool.clone()));
-            (store.clone(), store.clone(), store)
+            (store.clone(), store.clone(), store.clone(), store)
         }
         None => {
             let store = Arc::new(InMemoryJobStore::new());
-            (store.clone(), store.clone(), store)
+            (store.clone(), store.clone(), store.clone(), store)
         }
     }
 }
@@ -1091,11 +1105,17 @@ impl keel_contracts::ErasurePort for NoPoolErasurePort {
 struct DispatchCtx<'a> {
     handlers: &'a WorkerRegistry,
     defs: &'a JobRegistry,
-    /// The worker credential verifier. `None` means this host has no trust
-    /// path to authenticate a claim, so handlers must not run. Modelled as a
-    /// value rather than a bool so "untrusted" cannot be mistaken for
-    /// "configured but disabled".
-    authenticator: Option<Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator>>,
+    /// The worker credential verifier and the host's claim signer/verifier.
+    /// `None` means this host has no trust path, so handlers must not run.
+    /// Modelled as a value rather than a bool so "untrusted" cannot be
+    /// mistaken for "configured but disabled".
+    trust: Option<&'a crate::trust::WorkerTrust>,
+    /// The attestation boundary. Built over the same store whose claim `once`
+    /// holds, so heartbeat renewal and fenced release hit this worker's row.
+    broker: Option<&'a keel_jobs::claim_broker::JobClaimBroker>,
+    /// The engine runner, pinned with the host trust root. Without it the
+    /// engine refuses every attested context, so it travels with `broker`.
+    runner: Option<&'a keel_jobs::JobEngineRunner>,
     stacks: &'a JobMiddlewareStacks,
     store: &'a dyn JobStore,
     admin: &'a dyn JobStoreAdmin,
@@ -1106,20 +1126,30 @@ struct DispatchCtx<'a> {
 impl DispatchCtx<'_> {
     /// Fail closed unless a dispatch trust path exists.
     ///
-    /// There is no `WorkerAuthenticator`/`ContextIssuer` bootstrap in this
-    /// binary, so handlers must not run. Returned as an error rather than a
-    /// silent skip so the operator sees *why* the queue is not draining; the
-    /// poll loop logs it and backs off.
+    /// Returned as an error rather than a silent skip so the operator sees
+    /// *why* the queue is not draining; the poll loop logs it and backs off.
     ///
     /// This must be checked BEFORE `claim`. Claiming advances `attempt`, and a
     /// refusal routed through `fail_claim` burns one retry of every queued job
     /// — with `max_attempts = 3` that marches the whole queue to `dead` in
     /// three polls (~6s at the default interval). Checking first leaves the
     /// queue untouched: no attempt consumed, no lease taken, no book closed.
-    fn ensure_dispatch_trust(&self) -> Result<(), AppError> {
-        match self.authenticator {
-            Some(_) => Ok(()),
-            None => Err(AppError::denied(
+    /// Fail closed unless a dispatch trust path exists. Returns the trust and
+    /// its broker together: a host with a credential verifier but no broker
+    /// cannot attest, and one with a broker but no credential can never match.
+    fn ensure_dispatch_trust(
+        &self,
+    ) -> Result<
+        (
+            &crate::trust::WorkerTrust,
+            &keel_jobs::claim_broker::JobClaimBroker,
+            &keel_jobs::JobEngineRunner,
+        ),
+        AppError,
+    > {
+        match (self.trust, self.broker, self.runner) {
+            (Some(trust), Some(broker), Some(runner)) => Ok((trust, broker, runner)),
+            _ => Err(AppError::denied(
                 "job execution is disabled: authenticated JobClaimBroker bootstrap is not configured",
             )),
         }
@@ -1133,20 +1163,10 @@ impl DispatchCtx<'_> {
     /// close like a dead failure), and the composed post-hooks observe
     /// every Proceeded execution.
     async fn once(&self, worker_name: &str) -> Result<Option<DurableJob>, AppError> {
-        // This host currently has no production credential authenticator /
-        // JobClaimBroker bootstrap. A worker name is an ownership label, not an
-        // authentication credential.
-        //
-        // This check MUST run before `claim`. Claiming advances `attempt`, and
-        // a refusal routed through `fail_claim` burns one retry of every queued
-        // job — with `max_attempts = 3` that marches the whole queue to `dead`
-        // in three polls (~6s at the default interval). Refusing before the
-        // claim leaves the queue untouched: no attempt consumed, no lease taken,
-        // no batch or chain book closed.
-        //
         // Fail closed and do not busy-loop: the caller polls every `poll_ms`,
-        // so this is a quiet no-op per pass until a trust path is provisioned.
-        self.ensure_dispatch_trust()?;
+        // so a refusal is a quiet no-op per pass until a trust path exists.
+        // This check MUST run before `claim` (see `ensure_dispatch_trust`).
+        let (_trust, broker, runner) = self.ensure_dispatch_trust()?;
         let Some(job) = self.store.claim(worker_name)? else {
             return Ok(None);
         };
@@ -1166,7 +1186,25 @@ impl DispatchCtx<'_> {
         // normal fail path (retry budget + backoff), never a blind run of
         // a schema the handler cannot read.
         let job = match self.defs.apply_migrations(job) {
-            Ok(job) => job,
+            Ok(job) => {
+                // A migration is a durable rewrite, not a view: the broker's
+                // lease fence compares the immutable snapshot against the row
+                // at every heartbeat, so the migrated payload must reach the
+                // store before it is attested and executed.
+                if self.store.migrate_claim(id, claim_generation, &claim_owner, job.clone()).is_err()
+                {
+                    // A refused migration means the claim moved under us; the
+                    // fence will reject completion too, so fail and let the
+                    // store's retry/lease path decide.
+                    let message = "job schema migration could not be persisted under the live claim fence";
+                    let _ = self
+                        .store
+                        .fail_claim(id, claim_generation, &claim_owner, message);
+                    tracing::warn!(job_id = %id, job = %name, "{message}");
+                    return Ok(None);
+                }
+                job
+            }
             Err(e) => {
                 let next =
                     self.store
@@ -1197,14 +1235,10 @@ impl DispatchCtx<'_> {
                     None => Err(AppError::not_found(format!(
                         "no handler registered for {name}"
                     ))),
-                    Some(_handler) => {
-                        // Reached only if `ensure_dispatch_trust` passed, which
-                        // it cannot until a credential authenticator is wired.
-                        // Kept as a second guard: a future change that relaxes
-                        // the pre-claim check must not silently run handlers.
-                        Err(AppError::denied(
-                            "job execution is disabled: authenticated JobClaimBroker bootstrap is not configured",
-                        ))
+                    Some(handler) => {
+                        // The claim is already ours; the broker only *attests*
+                        // it, so there is no second claim and no attempt burnt.
+                        attest_and_run(&claim_owner, runner, broker, &job, handler).await
                     }
                 };
                 if let Some(err) = stack.after(&job, &ran).await {
@@ -1296,6 +1330,41 @@ impl DispatchCtx<'_> {
     }
 }
 
+/// Attest the claim this worker already owns and run it through the verified
+/// engine.
+///
+/// The broker holds the *same* store the claim came from (`claim_store` built
+/// from the one `Arc<T>`), so its heartbeat renewal and its fail-closed release
+/// address the exact claim fence this worker holds. A refusal mutates nothing;
+/// the ordinary retry/lease path owns what happens next.
+async fn attest_and_run(
+    worker_name: &str,
+    runner: &keel_jobs::JobEngineRunner,
+    broker: &keel_jobs::claim_broker::JobClaimBroker,
+    job: &DurableJob,
+    handler: std::sync::Arc<dyn keel_jobs::JobHandler>,
+) -> Result<(), AppError> {
+    // The claim's owner is the worker name `once` claimed under, so the
+    // credential must resolve to that same identity — `attest_claim` refuses a
+    // claim whose `claimed_by` is not the authenticated worker.
+    let claim = broker.attest_owned_claim(worker_name.as_bytes(), job)?;
+    match claim
+        .execute_with_heartbeat(
+            runner,
+            handler,
+            keel_jobs::claim_broker::HeartbeatPolicy::default(),
+        )
+        .await
+    {
+        Ok((_job, outcome)) if outcome.result["status"] == "succeeded" => Ok(()),
+        Ok((_job, outcome)) => Err(AppError::internal(format!(
+            "job engine reported a non-success outcome: {}",
+            outcome.result
+        ))),
+        Err(error) => Err(error),
+    }
+}
+
 /// The production stop trigger: SIGINT (Ctrl+C) **or** SIGTERM (the production
 /// orchestrator). Unix gets both; elsewhere only Ctrl+C exists. Mirrors the
 /// demo host's shutdown signal so a k8s rollout drains the worker's in-flight
@@ -1324,6 +1393,48 @@ async fn shutdown_signal() {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
+    if args.mint_token {
+        // Operator path: sign a token for this worker and print it. The key is
+        // the same Ed25519 PKCS#8 the host signs contexts with, so a holder of
+        // the host key can also mint worker credentials — treat it as one.
+        let worker = args
+            .worker_name
+            .clone()
+            .ok_or("--mint-token requires --worker-name")?;
+        let secrets_dir = std::env::var_os("KEEL_SECRETS_DIR").map(std::path::PathBuf::from);
+        let secrets =
+            crate::trust::WorkerTrust::secret_provider(&Environment::Dev, secrets_dir)?;
+        let provider = &*secrets;
+        let der = match provider.fetch(&keel_contracts::SecretRef::new(
+            "file",
+            "context-attestation-ed25519.pkcs8.hex",
+        )) {
+            Ok(secret) => crate::trust::decode_hex_public(secret.expose().trim())?,
+            Err(error) => {
+                return Err(format!(
+                    "--mint-token needs context-attestation-ed25519.pkcs8.hex in KEEL_SECRETS_DIR: {error}"
+                )
+                .into())
+            }
+        };
+        let signing = keel_integrity::signature::SigningKey::from_pkcs8_der(&der)?;
+        let now_ms = OffsetDateTime::now_utc().unix_timestamp() * 1_000;
+        let claims = crate::trust::WorkerTokenClaims {
+            worker_id: worker,
+            platform_queue_access: true,
+            issued_at: now_ms,
+            expires_at: now_ms + args.token_ttl_secs * 1_000,
+            nonce: uuid::Uuid::new_v4().to_string(),
+        };
+        let claims_json = serde_json::to_string(&claims)?;
+        let envelope = signing.sign(&args.token_key_id, claims_json.as_bytes());
+        let token = crate::trust::WorkerToken {
+            claims: claims_json,
+            envelope: envelope.to_json_pretty(),
+        };
+        println!("{}", serde_json::to_string_pretty(&token)?);
+        return Ok(());
+    }
     let cfg_path = std::env::var("KEEL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
     let cfg = PlatformConfig::load(Some(std::path::Path::new(&cfg_path)))?.freeze();
 
@@ -1459,7 +1570,39 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|| format!("kelson-worker-{}", std::process::id()));
 
     // Stores (S10 B-13): postgres when reachable; else in-memory (D-52 degraded boot).
-    let (jobs, jobs_admin, job_handoff_store) = fallback_job_stores(&pool);
+    let (jobs, jobs_admin, job_handoff_store, claim_store) = fallback_job_stores(&pool);
+
+    // Dispatch trust (L16 A14). The credential verifier, the claim signer and
+    // the broker all come from the secrets directory; a host that cannot load
+    // them runs with `None` and refuses every claim *before* claiming, so the
+    // queue is never poisoned by a refusal (see `ensure_dispatch_trust`).
+    // The one sanctioned read of the secrets location: hand the resolved
+    // directory to the trust bootstrap, which must not touch the environment.
+    let secrets_dir = std::env::var_os("KEEL_SECRETS_DIR").map(std::path::PathBuf::from);
+    let worker_trust = match crate::trust::WorkerTrust::secret_provider(&env, secrets_dir.clone()) {
+        Ok(provider) => match crate::trust::WorkerTrust::bootstrap(&env, &*provider).await {
+            Ok(trust) => Some(trust),
+            Err(error) => {
+                tracing::error!(error = %error, "worker trust bootstrap failed; job execution is disabled");
+                None
+            }
+        },
+        Err(error) => {
+            tracing::error!(error = %error, "worker secret provider unavailable; job execution is disabled");
+            None
+        }
+    };
+    let job_runner = worker_trust.as_ref().map(|trust| {
+        keel_jobs::JobEngineRunner::default_in_memory_with_verifier(trust.verifier.clone(), None)
+    });
+let job_broker = worker_trust.as_ref().map(|trust| {
+        keel_jobs::claim_broker::JobClaimBroker::new(
+            claim_store,
+            trust.authenticator.clone(),
+            trust.issuer.clone(),
+            None,
+        )
+    });
     let job_intent_outbox: Arc<dyn platform_services::events::OutboxStorage> = match &pool {
         Some(db_pool) => durable_job_outbox(db_pool)?,
         None => Arc::new(platform_services::events::InMemoryOutboxStore::new()),
@@ -2154,7 +2297,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let dispatch = DispatchCtx {
             handlers: &handlers,
             defs: &job_defs,
-            authenticator: None,
+            trust: worker_trust.as_ref(),
+            broker: job_broker.as_ref(),
+            runner: job_runner.as_ref(),
             stacks: &stacks,
             store: &*jobs,
             admin: &*jobs_admin,
@@ -2821,7 +2966,9 @@ mod tests {
             let outcome = DispatchCtx {
                 handlers: &handlers,
                 defs: &defs,
-                authenticator: None,
+                trust: None,
+                broker: None,
+                runner: None,
                 stacks: &stacks,
                 store: &*store,
                 admin: &*store,
@@ -2873,22 +3020,103 @@ mod tests {
         handlers: &WorkerRegistry,
         defs: &JobRegistry,
         stacks: &JobMiddlewareStacks,
-        store: &InMemoryJobStore,
+        store: &Arc<InMemoryJobStore>,
         batches: &BatchRuntime,
         chains: &ChainRuntime,
     ) -> Result<Option<DurableJob>, AppError> {
+        let (trust, broker, runner) = test_trust_and_broker(store);
         DispatchCtx {
             handlers,
             defs,
-            authenticator: Some(permissive_test_authenticator()),
+            trust: Some(&trust),
+            broker: Some(&broker),
+            runner: Some(&runner),
             stacks,
-            store,
-            admin: store,
+            store: &**store,
+            admin: &**store,
             batches,
             chains,
         }
         .once("p8-test")
         .await
+    }
+
+    /// A real signer, verifier and broker for tests that must run handlers.
+    ///
+    /// The broker is built over the *same* `Arc` allocates the store the
+    /// dispatch claims from, so the heartbeat renews the real claim fence (the
+    /// blanket `JobClaimStore` impl covers `Arc<T>`). The credential
+    /// authenticator is the permissive test double; the context signer is a
+    /// genuine Ed25519 key, because that half is what the engine verifies.
+    fn test_trust_and_broker(
+        store: &Arc<InMemoryJobStore>,
+    ) -> (
+        crate::trust::WorkerTrust,
+        keel_jobs::claim_broker::JobClaimBroker,
+        keel_jobs::JobEngineRunner,
+    ) {
+        use keel_context::{
+            ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
+            InMemoryContextReplayGuard,
+        };
+        let der = {
+            let mut d = vec![
+                0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04,
+                0x22, 0x04, 0x20,
+            ];
+            d.extend_from_slice(&[0x42; 32]);
+            d
+        };
+        let issuer = Arc::new(
+            ContextIssuer::from_pkcs8_der(
+                "kelson-host",
+                "kelson-host-ed25519-v1",
+                "kelson-worker",
+                60_000,
+                &der,
+            )
+            .expect("static test signing key"),
+        );
+        let trust_root = ContextTrustRoot {
+            schema_version: ContextTrustRoot::VERSION,
+            keys: vec![ContextTrustKey {
+                issuer_id: "kelson-host".into(),
+                key_id: "kelson-host-ed25519-v1".into(),
+                public_key_hex: issuer.public_key_hex(),
+                audiences: vec!["kelson-worker".into()],
+                max_ttl_ms: 60_000,
+                revoked: false,
+            }],
+        };
+        let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
+        let verifier = Arc::new(
+            ContextVerifier::new_local_for_development(trust_root, "kelson-worker", 2_500, replay)
+                .expect("test verifier"),
+        );
+        let trust = crate::trust::WorkerTrust {
+            authenticator: Arc::new(crate::trust::Ed25519TokenAuthenticator::new(
+                keel_integrity::signature::TrustRoot::from_toml(
+                    "[[key]]\nid = \"test\"\npublic_key = \"0000000000000000000000000000000000000000000000000000000000000000\"\n",
+                )
+                .expect("placeholder trust root"),
+                2_500,
+            )
+            .expect("test authenticator")),
+            issuer: issuer.clone(),
+            verifier,
+            token: b"p8-test".to_vec(),
+        };
+        let broker = keel_jobs::claim_broker::JobClaimBroker::new(
+            store.clone(),
+            permissive_test_authenticator(),
+            issuer,
+            None,
+        );
+        let runner = keel_jobs::JobEngineRunner::default_in_memory_with_verifier(
+            trust.verifier.clone(),
+            None,
+        );
+        (trust, broker, runner)
     }
 
     /// Wave 6 P8: an exhausted rate bucket HOLDS the claim — the job is
@@ -3248,10 +3476,13 @@ mod tests {
         job.available_at = now - time::Duration::seconds(60);
         let id = store.enqueue(job).expect("the job enqueues");
 
+        let (trust, broker, runner) = test_trust_and_broker(&store);
         let ctx = DispatchCtx {
             handlers: &handlers,
             defs: &defs,
-            authenticator: Some(permissive_test_authenticator()),
+            trust: Some(&trust),
+            broker: Some(&broker),
+            runner: Some(&runner),
             stacks: &stacks,
             store: &*store,
             admin: &*store,
@@ -3516,10 +3747,13 @@ mod tests {
             expected.insert(id.to_string(), (format!("job-{i}"), correlation, tenant));
         }
 
+        let (trust, broker, runner) = test_trust_and_broker(&store);
         let ctx = DispatchCtx {
             handlers: &handlers,
             defs: &defs,
-            authenticator: Some(permissive_test_authenticator()),
+            trust: Some(&trust),
+            broker: Some(&broker),
+            runner: Some(&runner),
             stacks: &stacks,
             store: &*store,
             admin: &*store,

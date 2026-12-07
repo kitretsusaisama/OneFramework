@@ -7,6 +7,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod claim_broker;
 pub mod engine_adapter;
+mod panic_boundary;
 pub use engine_adapter::{JobEngineRunner, JobExecutionTrace, SystemJobAuthz};
 
 use std::collections::HashMap;
@@ -683,6 +684,30 @@ pub trait JobStore: Send + Sync {
         ))
     }
 
+    /// Fenced schema migration of a claim this worker holds.
+    ///
+    /// A payload migration is a *durable* rewrite, not a view: the broker's
+    /// lease fence requires the immutable job snapshot (everything but the
+    /// lease expiry) to match the row at every heartbeat, so a handler must
+    /// neither read nor attest a payload the store never saw. Call this after
+    /// [`JobRegistry::apply_migrations`] when the schema actually moved.
+    ///
+    /// Same fence as `renew_claim`: the live generation and owner must both
+    /// match, or the migration is refused rather than applied to a claim the
+    /// worker no longer owns. Default is fail-closed so a new adapter cannot
+    /// silently inherit an unfenced payload write.
+    fn migrate_claim(
+        &self,
+        _id: Uuid,
+        _claim_generation: u64,
+        _owner: &str,
+        _job: DurableJob,
+    ) -> Result<(), AppError> {
+        Err(AppError::internal(
+            "JobStore::migrate_claim must be implemented with claim fencing",
+        ))
+    }
+
     /// P0 crash recovery: fenced completion. Only the holder of the CURRENT
     /// claim may finish the job: `claim_generation` is a monotonic epoch
     /// advanced by every claim/reclaim and never refunded by admission defer;
@@ -870,6 +895,10 @@ pub trait JobStoreAdmin: Send + Sync {
 /// Composite capability required by the claim broker. Requiring both ports
 /// prevents a broker from claiming durable work without also possessing the
 /// fenced compensation operation needed if post-claim attestation fails.
+/// A host that keeps `JobStore` and `JobStoreAdmin` as separate trait objects
+/// must build this composite from the *single* `Arc<T>` they were cloned from —
+/// never from two independent stores, or the broker's renewal fence would
+/// address a row nobody holds.
 pub trait JobClaimStore: JobStore + JobStoreAdmin {}
 impl<T: JobStore + JobStoreAdmin> JobClaimStore for T {}
 
@@ -1094,8 +1123,28 @@ impl JobStore for InMemoryJobStore {
         Ok(expires_at)
     }
 
-    fn complete_claim(&self, id: Uuid, claim_generation: u64, owner: &str) -> Result<(), AppError> {
+    fn migrate_claim(
+        &self,
+        id: Uuid,
+        claim_generation: u64,
+        owner: &str,
+        migrated: DurableJob,
+    ) -> Result<(), AppError> {
         let mut jobs = self.jobs.lock().unwrap();
+        let now = OffsetDateTime::now_utc();
+        let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
+        let job = &mut jobs[idx];
+        if migrated.id != id {
+            return Err(AppError::validation(
+                "migrated job id does not match the claim being migrated",
+            ));
+        }
+        job.schema_version = migrated.schema_version;
+        job.payload = migrated.payload;
+        Ok(())
+    }
+
+    fn complete_claim(&self, id: Uuid, claim_generation: u64, owner: &str) -> Result<(), AppError> {        let mut jobs = self.jobs.lock().unwrap();
         let now = OffsetDateTime::now_utc();
         let idx = Self::current_claim_index(&jobs, None, id, claim_generation, owner, now)?;
         let job = &mut jobs[idx];

@@ -106,8 +106,11 @@ impl OperationHandler for JobOperationAdapter {
         let handler = Arc::clone(&self.handler);
         let job = self.job.clone();
         Box::pin(async move {
-            handler.handle(&job).await?;
-            Ok(json!({
+            // A panicking handler must fail the attempt, not unwind the worker
+            // (F-25). The engine path is the only place a job handler runs on
+            // this host, so the boundary belongs here — before it, the panic
+            // escaped to the caller's task and killed the worker.
+            crate::panic_boundary::panic_boundary(handler.handle(&job)).await?;            Ok(json!({
                 "job_id": job.id,
                 "attempt": job.attempt,
                 "status": "succeeded",
@@ -141,6 +144,28 @@ impl JobEngineRunner {
             Arc::new(InMemoryBackend::new()),
             Arc::new(InMemoryIdempotency::new()),
         ));
+        Self::new(engine, snapshot_cell)
+    }
+
+    /// [`JobEngineRunner::default_in_memory`] with the host trust root installed.
+    ///
+    /// The engine refuses a broker-attested claim unless it can verify the
+    /// signed context (`verify_context` → "host context verifier is not
+    /// configured"). A host executing claims it claimed itself must use this
+    /// constructor, passing the verifier built from the same trust root its
+    /// issuer signs under.
+    pub fn default_in_memory_with_verifier(
+        verifier: Arc<keel_context::ContextVerifier>,
+        snapshot_cell: Option<Arc<SnapshotCell>>,
+    ) -> Self {
+        let engine = Arc::new(
+            Engine::new(
+                Arc::new(SystemJobAuthz),
+                Arc::new(InMemoryBackend::new()),
+                Arc::new(InMemoryIdempotency::new()),
+            )
+            .with_context_verifier(verifier),
+        );
         Self::new(engine, snapshot_cell)
     }
 

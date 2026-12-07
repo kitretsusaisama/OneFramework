@@ -554,14 +554,58 @@ impl JobClaimBroker {
         Ok((signed, context))
     }
 
+    /// Attest a claim the caller already owns.
+    ///
+    /// The ordinary ingress is [`JobClaimBroker::claim_and_attest`], which
+    /// claims *and* attests in one step and is the right choice for a runner
+    /// whose store it controls. A host that manages its own claim lifecycle
+    /// (the worker dispatches through its own `JobStore` and needs admission,
+    /// migration and middleware between claim and run) calls this instead: the
+    /// claim must already be `Running`, owned by `worker_id`, unexpired, and
+    /// carry its persisted lease. Anything else is refused — a caller must not
+    /// be able to sign a snapshot it merely fabricated.
+    ///
+    /// On refusal nothing is mutated. On success the store is untouched: the
+    /// caller keeps its claim fence and remains responsible for the terminal
+    /// `complete_claim`/`fail_claim` (or the broker's own
+    /// [`BrokeredJobClaim`] heartbeat, which renews the exact fence).
+    pub fn attest_owned_claim(
+        &self,
+        credential: &[u8],
+        job: &DurableJob,
+    ) -> Result<BrokeredJobClaim, AppError> {
+        if credential.is_empty() || credential.len() > 16 * 1024 {
+            return Err(AppError::denied("invalid worker credential"));
+        }
+        let principal = self.authenticator.authenticate(credential)?;
+        if principal.worker_id.trim().is_empty()
+            || principal.worker_id.len() > 256
+            || principal.worker_id.chars().any(char::is_control)
+            || !principal.platform_queue_access
+        {
+            return Err(AppError::denied(
+                "worker is not authorized for the platform job queue",
+            ));
+        }
+        // `attest_claim` re-checks owner, generation, status and lease expiry;
+        // this call adds no weaker path, it only skips the store's `claim`.
+        let (signed_context, context_template) =
+            self.attest_claim(&principal.worker_id, job.clone())?;
+        Ok(BrokeredJobClaim {
+            job: job.clone(),
+            signed_context,
+            store: Arc::clone(&self.store),
+            issuer: Arc::clone(&self.issuer),
+            context_template,
+            observer: Arc::clone(&self.observer),
+        })
+    }
+
     fn release_failed_attestation(
         &self,
         job: &DurableJob,
         worker_id: &str,
     ) -> Result<(), AppError> {
-        // A malformed or foreign claim cannot safely be compensated: doing so
-        // would let a bad adapter response mutate a claim owned by another
-        // worker. The ordinary lease reaper remains the recovery mechanism.
         if job.claimed_by.as_deref() != Some(worker_id) || job.claim_generation == 0 {
             return Err(AppError::denied(
                 "claim ownership cannot be proven for compensation",
