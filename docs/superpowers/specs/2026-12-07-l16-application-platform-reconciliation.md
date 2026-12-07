@@ -188,3 +188,34 @@ recommendation (§3 gap 1); the seven gaps are agreed in order; and the vertical
 blockers are named. The immediate recommendation is **gap 1** — resolve the `crates/application`
 vs `keel-registry` duplication — because every later L16 decision inherits it. Gap 3 (job
 execution disabled) is the most urgent because it is a fail-closed refusal in shipped code.
+
+---
+
+## 8. Why the remaining gaps are blocked on decisions, not code (2026-12-07)
+
+Each of the six open gaps was investigated to the point of implementation. None can be closed
+without a decision that is a maintainer's, not an implementer's. Recording the evidence so the
+next step is a choice, not another audit.
+
+| Gap | What implementation would need | Decision required |
+|---|---|---|
+| 1. `crates/application` duplication | Either delete ~6 modules or wire `Container` into `builder.rs` | Keep scoped/transient DI, or keep the simpler `ServiceRegistry`? |
+| 2. Application manifest gating boot | A richer `ApplicationManifest` on the boot path | Which fields (doc §4.2) are mandatory, and does it supersede `module.toml`? |
+| 3. Job execution | A `WorkerAuthenticator` **and** a `ContextIssuer` | `ContextIssuer` requires an **Ed25519 PKCS#8 private key** (`keel-context/src/attestation.rs:212`) and has **zero constructions** outside its own file. Where do worker keys live — secret manager, file, KMS? Which credential format (HMAC, PASETO, mTLS peer identity)? |
+| 4. Transaction↔outbox atomicity | A production `UnitOfWorkContext` over `TransactionPort` | `adapters` cannot depend on `application` (broker rule, `deps-policy.toml:501`), so the port must move to `keel-events` (`async`) or `keel-contracts` (`foundation`). Which one owns it? The Pg append already exists (`outbox_storage.rs:307`, savepoints). |
+| 5. Module migrations + tenant activation | A `ModuleMigration` type and a per-tenant activation store | Where do module migrations run — the app migration runner, or per-tenant? Migrations are per-tenant in this repo (`tenant-migrations-mysql/`), which makes "module migration" ambiguous. |
+| 6. Tenant-scoped configuration | Wiring `ConfigOverlay`/`ConfigResolver` | `platform/keel-configuration` is class `application`; the overlay is in `platform-services` (`services`). Which crate owns tenant layering? |
+
+**Also verified while investigating** (so they are not re-audited):
+
+- Module dependency **cycles and missing deps are enforced**: `GRAPH-CYCLE`
+  (`keel-registry/src/lib.rs:1650`, `find_cycle`) and `GRAPH-MISSING-DEP`. `dependencies.contracts`
+  is the manifest's only dependency field, so the check is complete.
+- OpenAPI **is wired to the CLI**: `kelson sdk:openapi` → `emit_openapi` (`main.rs:1029, 2621`).
+- A pre-existing `ModulePlane::{Edge,Platform,Tenant}` already exists but routes to a
+  `SecurityPlane`, it does not gate module enablement per tenant — the natural seam for gap 5.
+- **The facade cannot simply re-export `platform-services`**: it pulls in `ring`, and
+  `framework/keel`'s documented contract is "no external dependencies of its own" (`lib.rs:20`).
+  The class matrix does permit `Framework → Services`; the blocker is the transitive weight, so
+  the fix is to move the value types or feature-gate the re-export.
+
