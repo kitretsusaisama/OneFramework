@@ -124,21 +124,29 @@ type-only-but-orphaned.** The distributed *authority* substrate is real; the dis
    artifact the KF17 `prepare` step should reference. Building a verifier before that format
    exists would force each host to invent one privately.
 
-   **Corrected 2026-12-07 — a real port can only live in a host binary.** Earlier drafts
-   located the port in `keel-runtime-control`. It cannot: that crate is class `application`,
-   and `Class::Application.allowed_deps()` excludes `Extension`. In fact **only the two example
-   host binaries are class `runtime`**, and `Runtime => [… Extension …]`
-   (`automation/keel-analyzer/src/lib.rs:364`) is the *only* matrix row permitting a dependency
-   on `keel-wasm`. Every library crate is walled off from the WASM host by design. So the port
-   is a host-side adapter, and `examples/keel-host-demo` is the natural home — it already
-   depends on `keel-wasm`, `keel-registry`, `keel-runtime-control` and `keel-runtime-data-plane`,
-   and its allow-list already covers them.
+   **Corrected 2026-12-07 — a real port can only live in a host binary or the facade.**
+   Earlier drafts located the port in `keel-runtime-control`. It cannot: that crate is class
+   `application`, and `Class::Application.allowed_deps()` excludes `Extension`. An earlier
+   version of this note then claimed *only* the two example host binaries (class `runtime`) may
+   reach `keel-wasm`; that was too strong. The matrix also lets class `framework` depend on
+   `Extension`, and `framework/keel` **already** ships `keel-wasm` and re-exports `WasmHandler`,
+   `WasmPlugin` and `keel_wasm` itself (`Cargo.toml:78`, `src/lib.rs:61,116`).
+
+   So there are two legal homes, and neither is where the reconciler lives:
+   - **`framework/keel`** — legal (`Framework → Extension`, `Framework → Application`), and it
+     already re-exports the WASM host. It does **not** depend on `keel-runtime-control` today,
+     so adding the port there means adding that crate to the facade, which its own contract
+     calls "ports, contracts and app-facing types only".
+   - **`examples/keel-host-demo`** — legal and already depends on all four pieces
+     (`keel-wasm`, `keel-registry`, `keel-runtime-control`, `keel-runtime-data-plane`); its
+     allow-list already covers them.
 
    **But the demo cannot host it as-is.** The demo serves through axum routes plus
    `Activator`; it never constructs a `ServingPlane` (`grep ServingPlane` → zero) and builds a
    `RuntimeSnapshot` only at boot (`runtime_status.rs:96`). The reconciler publishes into
    `ServingPlane`. Wiring the two is a serving-stack integration, not an adapter — which is why
    this remains open rather than done.
+
 
 
 2. **D01 — membership is not a protocol.** Liveness/failure detection must exist on the
