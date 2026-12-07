@@ -32,9 +32,16 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 /// The adopter documents whose examples are part of the contract.
+///
+/// `APP-AUTHORING.md` and `API-STABILITY.md` were the original two; they no
+/// longer exist in the tree (the documentation set was rebuilt). Their
+/// contract — "the adopter's own code is exercised against the real types" —
+/// is carried today by the build-an-application walkthrough (the authoring
+/// path), the API surface reference (the stability path) and the repository
+/// README (the entry point).
 pub const CORPUS: [&str; 3] = [
-    "docs/APP-AUTHORING.md",
-    "docs/API-STABILITY.md",
+    "docs/01-learn/07-building-an-application.md",
+    "docs/02-reference/api.md",
     "README.md",
 ];
 

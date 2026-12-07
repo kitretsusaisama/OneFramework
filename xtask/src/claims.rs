@@ -46,7 +46,8 @@ pub const CODE: &str = "DOC-CLAIM-UNCHECKED";
 /// so the gate had been failing on a file that does not exist. The real
 /// security posture surface is the handbook's threat-boundary chapter, which is
 /// what a compliance claim should be backed by.
-const CLAIM_DOCS: &[&str] = &["docs/handbook/15-security-model-and-threat-boundaries.md"];
+const CLAIM_DOCS: &[&str] =
+    &["docs/_archive/handbook/15-security-model-and-threat-boundaries.md"];
 
 /// Posture words that assert a control holds.
 const AFFIRMATIVE: &[&str] = &["Aligned", "compliant", "in place"];
