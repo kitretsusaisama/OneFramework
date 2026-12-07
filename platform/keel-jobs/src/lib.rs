@@ -623,6 +623,20 @@ pub trait JobStore: Send + Sync {
     /// Insert one new job. Reusing an existing job ID MUST return a conflict;
     /// stores must not silently upsert or append a second in-memory row.
     fn enqueue(&self, job: DurableJob) -> Result<Uuid, AppError>;
+    /// Lease the next due job for `worker`, or `None` when the queue is empty.
+    ///
+    /// **Claiming costs an attempt.** Every implementation sets
+    /// `status = running`, increments `attempt`, and takes a lease; the only
+    /// ways back are `complete_claim` (done) and `fail_claim`/`defer_claim`
+    /// (requeue, and `fail_claim` dead-letters once `attempt >= max_attempts`).
+    ///
+    /// Therefore any precondition a caller can check *before* taking the work —
+    /// "is dispatch even configured?", "does this handler exist for this name?"
+    /// — MUST be checked before calling `claim`, not after. Checking after
+    /// burns a retry per poll and marches the whole queue to `dead` while the
+    /// worker reports its refusal; that exact bug shipped in the host worker
+    /// and is covered by `untrusted_dispatch_refuses_without_consuming_the_queue`
+    /// in `examples/keel-host-worker`.
     fn claim(&self, worker: &str) -> Result<Option<DurableJob>, AppError>;
     /// Claim only jobs from one named queue. The default fails closed: a worker
     /// dedicated to a subsystem must never claim an unrelated job and fail or
