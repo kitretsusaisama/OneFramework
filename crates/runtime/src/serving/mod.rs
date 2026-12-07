@@ -735,6 +735,19 @@ impl ServingPlane {
             }
         }
 
+        // Per-tenant module activation (L16 A16). A route's handler id is
+        // `module.operation`, so the owning module is the part before the first
+        // dot. Enablement is pinned with the generation; an unknown module is
+        // disabled, so a host that never resolved activation for this tenant
+        // serves nothing tenant-scoped rather than everything.
+        if let Some((module, _operation)) = route.handler_id.split_once('.') {
+            if !behaviour.module_enabled(module) {
+                return Err(AppError::denied(format!(
+                    "ERR_MODULE_DISABLED: module '{module}' is not enabled for this tenant"
+                )));
+            }
+        }
+
         for param in &route.params {
             request
                 .params
@@ -985,6 +998,83 @@ mod ingress_ordering_tests {
         assert!(
             err.message.contains("ERR_PRINCIPAL_FOREIGN_ISSUER"),
             "expected a foreign-issuer refusal, got {err}"
+        );
+    }
+
+    /// L16 A16: a module the generation did not enable never reaches its
+    /// handler, and a module it did enable is served. The principal already
+    /// carries the capability — enablement is a separate, tenant-scoped gate.
+    #[tokio::test]
+    async fn a_module_not_enabled_for_the_tenant_does_not_serve() {
+        fn activated(behaviour: crate::generation::ResolvedBehaviour) -> ServingPlane {
+            let plane =
+                ServingPlane::new(Generation::new(1, "activation").with_behaviour(behaviour));
+            plane.register("billing.charge", |_req, _lease, _ctx: Arc<ServingContext>| {
+                Box::pin(async move {
+                    Ok(ServingResponse::json(serde_json::json!({ "handler_ran": true })))
+                })
+            });
+            plane
+        }
+        fn billing_router() -> RadixRouter {
+            let mut router = RadixRouter::new();
+            router.get("/api/charge", "billing.charge");
+            router
+        }
+        fn billed_request(plane: &ServingPlane) -> ServingRequest {
+            let principal = plane.principal_issuer().issue(
+                TenantId::new(),
+                PrincipalId::new(),
+                ["admin".to_string()],
+            );
+            ServingRequest {
+                method: "GET".into(),
+                path: "/api/charge".into(),
+                params: BTreeMap::new(),
+                query: BTreeMap::new(),
+                body: Value::Null,
+                principal: Some(principal),
+                accepts_html: false,
+            }
+        }
+
+        // Activation configured, module absent -> refused, handler unreachable.
+        let disabled = activated(
+            crate::generation::ResolvedBehaviour::new(billing_router())
+                .with_enabled_modules(["clinic"]),
+        );
+        let err = disabled
+            .handle(billed_request(&disabled))
+            .await
+            .expect_err("a disabled module must be refused");
+        assert!(
+            err.message.contains("ERR_MODULE_DISABLED"),
+            "expected a module activation refusal, got {err}"
+        );
+
+        // Activation configured, module present -> served.
+        let enabled = activated(
+            crate::generation::ResolvedBehaviour::new(billing_router())
+                .with_enabled_modules(["billing"]),
+        );
+        assert_eq!(
+            enabled
+                .handle(billed_request(&enabled))
+                .await
+                .expect("an enabled module serves")
+                .generation,
+            1
+        );
+
+        // Activation never configured -> the gate is inactive (legacy hosts).
+        let unconfigured = activated(crate::generation::ResolvedBehaviour::new(billing_router()));
+        assert_eq!(
+            unconfigured
+                .handle(billed_request(&unconfigured))
+                .await
+                .expect("an unconfigured host keeps serving")
+                .generation,
+            1
         );
     }
 

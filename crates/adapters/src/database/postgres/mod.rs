@@ -22,6 +22,7 @@ pub mod erasure;
 pub mod fencing;
 pub mod inbox_storage;
 pub mod jobstore;
+pub mod module_activation;
 pub mod jwt_revocation_store;
 pub mod membershipstore;
 pub mod modelstore;
@@ -51,6 +52,7 @@ pub mod workflow_storage;
 pub use authorizationstore::PgAuthorizationGrantStore;
 pub use batchledger::PgBatchLedger;
 pub use context_replay::PgContextReplayGuard;
+pub use module_activation::PgModuleActivation;
 pub use delegationstore::PgDelegationGrantStore;
 pub use erasure::{
     ErasureReport, PgErasureJob, RetentionReport, RetentionSchedule, RetentionTable,

@@ -24,6 +24,7 @@
 pub mod hpke_key_agent;
 
 pub mod authorizationstore;
+pub mod module_activation;
 pub mod batchledger;
 pub mod bridge;
 pub mod cost;
@@ -68,6 +69,7 @@ pub mod upgrade;
 pub mod workflow_storage;
 
 pub use authorizationstore::MySqlAuthorizationGrantStore;
+pub use module_activation::MySqlModuleActivation;
 pub use batchledger::MySqlBatchLedger;
 pub use cost::{CostBudget, CostGuard, MySqlCostLedger, StatementCost, StatementKind, TenantCost};
 pub use delegationstore::MySqlDelegationGrantStore;

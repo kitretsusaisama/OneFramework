@@ -7,6 +7,7 @@ pub mod appointments;
 pub mod erasure;
 pub mod key_agent;
 pub mod messaging;
+pub mod module_activation;
 pub mod runtime_activation;
 pub mod runtime_fleet_trust;
 pub mod runtime_serving_fleet;
@@ -19,6 +20,7 @@ pub use appointments::{
 };
 pub use erasure::{ErasurePort, ErasureReport};
 pub use messaging::{MessagingDelivery, MessagingEnvelope, MessagingPort, PublishReceipt};
+pub use module_activation::{DenyAllModuleActivation, ModuleActivation, MODULE_CAPABILITY_PREFIX};
 pub use runtime_activation::{
     validate_authority_key, RuntimeActivationAuthority, RuntimeActivationIntent,
     RuntimeActivationState, RuntimeActivationStatus, RuntimeGenerationRef,
