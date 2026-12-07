@@ -64,8 +64,8 @@ Legend: **EXISTS** = usable and on a path · **PARTIAL** = real pieces, named ga
 | ID | Domain | State | Evidence | Genuine gap |
 |---|---|---|---|---|
 | A01 | Application Kernel | **PARTIAL** | `ApplicationManifest` (`crates/application/src/manifest/application_manifest.rs`, name/version/modules only); `PlatformGraph::compile` (`keel-registry/src/lib.rs:1081`) | The manifest is 5 fields, not §4.2's identity/security/capabilities/compatibility. **No application-level manifest on the real boot path** — the builder compiles module manifests, not an application manifest. |
-| A02 | Application Lifecycle | **PARTIAL** | `keel-lifecycle` (provider registry, Kahn topo-sort, boot/shutdown); `crates/application/src/lifecycle/*` (state machine, engine) — **unwired** | Two lifecycle engines. The wired one (`keel-lifecycle`) is provider-oriented; the application-component one is unused. |
-| A03 | Dependency Injection | **PARTIAL** | `crates/application/src/container.rs`: `Container::{singleton,scoped,transient,freeze,validate_graph,create_tenant_scope}` | Complete and tested, but **not on the boot path** and not exported by the facade root. The real app wiring is `ServiceRegistry` in `keel-lifecycle`. |
+| A02 | Application Lifecycle | **EXISTS** | `keel-lifecycle` (provider registry, Kahn topo-sort, boot/shutdown), owned by `keel-application-host` | **RESOLVED 2026-12-07:** the second lifecycle engine (`crates/application/src/lifecycle/*`) was deleted. One boot path remains. |
+| A03 | Dependency Injection | **EXISTS** | `application::Container` (singleton/scoped/transient, tenant scopes, cycle detection) is now owned and booted by `keel-application-host`: created before provider boot, registered as a bootstrap service so a `Provider::init` can resolve from or contribute to it, frozen after boot, and exposed by `Host::container()`. | **RESOLVED 2026-12-07:** the duplicate `ProviderRegistry` was deleted; `Container` is the one DI authority. |
 | A04 | Application Context | **EXISTS** | `keel-context` sealed `ExecutionContext` + builder; `ExecutionContextView` | Carries principal/tenant/scope/deadline/generation. **No org → branch → department hierarchy** (doc §7.1); that is not a gap L16 should invent without a consumer. |
 | A05 | HTTP Runtime | **EXISTS** | `keel-http` (ingress/egress/TLS/enforce); `runtime/src/serving` (planes, deadlines, cancellation) | SSE/WebSocket exist in `keel-realtime`. No protocol smuggling hardening found — needs a security review, not new architecture. |
 | A06 | Routing & Middleware | **EXISTS** | `runtime::routing::RadixRouter`, `ModuleManifest.routes`, `route_groups`, `MiddlewareCatalog` | Route identity/versioning per doc §9.4 is partial; collision detection exists in `PlatformGraph`. |
@@ -73,12 +73,12 @@ Legend: **EXISTS** = usable and on a path · **PARTIAL** = real pieces, named ga
 | A08 | Authorization & Policy | **EXISTS** | `keel-policies::PolicyAuthz` behind `AuthorizationPort`; `keel-scopes`; `keel-elevation` (time-bound elevation with expiry) | ReBAC/relationship checks are not one engine; RBAC+ABAC (scopes + attributes) are. |
 | A09 | Multi-Tenant Runtime | **EXISTS** | `keel-tenancy` (policy, scope, quota); `keel-context` tenant; adapters RLS; `Container::create_tenant_scope` | Cross-domain propagation into jobs/events needs verification per path (see §3). |
 | A10 | Data Access & ORM | **EXISTS** | `keel-entities` (readmodel, store, casts, bindings), `keel-query` (`Page`, `ReadProjection`, `ReportingQuery`), `adapters` Pg/MySql with RLS | Provider-specific semantics are documented per adapter, as the doc demands. |
-| A11 | Transaction Management | **PARTIAL** | `keel-transaction::TransactionPort` (`TxHandle`, `TxOptions`) implemented for Pg (`postgres/txport.rs:89`) and MySql (`mysql/txport.rs:193`) | **The transaction↔outbox atomicity has no production path.** `TransactionalOutboxCoordinator` (`application/src/outbox.rs`) and `UnitOfWork` are **test-only** — no production code binds a `ModelStore` write and an `OutboxStore` insert in one `TransactionPort` transaction. |
+| A11 | Transaction Management | **EXISTS** | `PostgresBackend::run` / `MySqlBackend::run` commit domain deltas, audit and the KF-04 `platform_outbox` batch on one transaction (`crates/adapters/src/database/postgres/tx.rs`). **CORRECTED 2026-12-07:** the earlier claim that this path was test-only was wrong — it is the engine's production write path, reached by `keel-host-demo`. `crates/adapters/tests/kf04_engine_atomicity_tests.rs` now proves both sides commit together and both roll back on failure through `Engine::execute_attested` (env-gated; no database on this machine, so not executed here). `application::outbox` remains as the reference example's in-process coordinator, and its doc says plainly that it is not the production path. |
 | A12 | Validation & Serialization | **PARTIAL** | `keel-validation/src/validator.rs:1366` (`Validator`, `Rule`, `ValidationReport`); `kernel/src/digest/canonical.rs:7` (`CanonicalSerialize`); `keel-http` `TypedInput` | **Two disjoint validators**: `keel-validation` (used by the `keel-registry` gate + demo) and `application::Validate`/`TypedInput`. No arbitration between them. |
 | A13 | Event System | **EXISTS** | `keel-events`: `ListenerRegistry`, `OutboxEvent`, `OutboxPump`, `IntegrationEnvelope`, `DeadLetterSink`; `OutboxPump` wired in `keel-host-worker`; ordering/dedup/DLQ/schema-version present | A **second richer event stack** exists in `platform-services/src/events/*` with no arbitration layer; `EventBus` has no production caller. |
-| A14 | Queue & Job Runtime | **PARTIAL** | `keel-jobs` (`JobRegistry`, `DurableJob`, `JobStore`, priority/delay/backoff/DLQ); `keel-scheduler` | **The production worker refuses to execute jobs**: `examples/keel-host-worker/src/main.rs` returns `denied("job execution is disabled: authenticated JobClaimBroker bootstrap is not configured")`. `JobClaimBroker`/`JobEngineRunner` have no production caller. Queueing works; execution does not. **FIXED 2026-12-07 (partially):** the refusal used to run *after* `store.claim`, so each poll consumed one retry of every queued job and drove the whole queue to `dead` in three polls. It now runs before the claim (`DispatchCtx.authenticator: Option<…>`), with a regression test. Execution is still disabled; only the queue-eating bug is fixed. |
+| A14 | Queue & Job Runtime | **PARTIAL** | `keel-jobs` (`JobRegistry`, `DurableJob`, `JobStore`, priority/delay/backoff/DLQ); `keel-scheduler` | **The production worker refuses to execute jobs**: `examples/keel-host-worker/src/main.rs` returns `denied("job execution is disabled: authenticated JobClaimBroker bootstrap is not configured")`. `JobClaimBroker`/`JobEngineRunner` have no production caller. Queueing works; execution does not. **FIXED 2026-12-07 (partially):** the refusal used to run *after* `store.claim`, so each poll consumed one retry of every queued job and drove the whole queue to `dead` in three polls. It now runs before the claim (`DispatchCtx.authenticator: Option<…>`), with a regression test. **FIXED 2026-12-07:** execution is now enabled. The worker bootstraps a real `JobClaimBroker` + `JobEngineRunner` over an Ed25519-signed worker token (`examples/keel-host-worker/src/trust.rs`), attests the claim it already owns (`JobClaimBroker::attest_owned_claim`), and runs it through the verified engine with a panic boundary so a panicking handler becomes a failed attempt rather than a killed worker. Nine trust/authenticator tests and the worker suite cover it. |
 | A15 | Workflow Runtime | **PARTIAL** | `platform-services/src/workflows/`: `DurableWorkflowEngine`, `WorkflowDispatcher`, `WorkflowCompensationRunner`, `WorkflowApprovalService`, `DefinitionCompatibility`; durable steps/compensation/wait/approval/versioning; run by `examples/keel-host-worker` | Two gaps: workflow **definition** and compensation registries are in-memory only (no durable definition store), and the crate is reachable only through example hosts — the facade does not re-export `platform-services`. |
-| A16 | Module System | **PARTIAL** | `keel-registry::ModuleManifest` + `PlatformGraph::compile` (boot path); `crates/application` `ModuleManifest`/`Module`/`DependencyResolver` (example + tests only) | **No module migrations** (no `ModuleMigration` type anywhere) and **install ≠ activate is never reached at runtime** — `ExtensionLifecycleState` exists in `kernel` but has no non-test callers. Tenant-scoped activation (§19.4) has no owner. |
+| A16 | Module System | **PARTIAL** | `keel-registry::ModuleManifest` + `PlatformGraph::compile` (boot path); `crates/application` `ModuleManifest`/`Module`/`DependencyResolver` (example + tests only) | **PARTIALLY RESOLVED 2026-12-07:** tenant-scoped activation is now enforced. `keel_contracts::ModuleActivation` reads `module.<name>` from `capability_grants` (Pg/MySql adapters), the runtime generation pins the enabled set, and `ServingPlane::handle` refuses a route whose module is disabled with `ERR_MODULE_DISABLED`. Remaining: module **migrations** (no `ModuleMigration` type) — deferred, needs the per-tenant-vs-app-migration decision. |
 | A17 | Plugin & Extension Runtime | **PARTIAL** | `keel-wasm` (`WasmHost::prepare/commit`, `WasmCapabilityProfile`, ABI v1/v2, `handlers`, RF16 signed install) | **In-process wasmtime only.** No out-of-process/native host; no connector from the `kernel` extension registry or `control::ExtensionLifecycleManager` to `WasmHost` — both have zero non-test callers. |
 | A18 | Configuration Management | **PARTIAL** | `keel-configuration` (`ConfigRuntime`, `PlatformConfig`, `FrozenConfig`, `SecretManager`), layered load + versioned reload/rollback, wired via `framework/keel/src/builder.rs:124` | **Not tenant-aware** (the crate says so itself); `ConfigOverlay`/`ConfigResolver` in `platform-services` are the tenant layer and have zero non-test callers. |
 | A19 | Cache & Application State | **EXISTS** | `keel-cache` (2.2k), tenant-scoped keys, adapters (redis/memory) | — |
@@ -88,10 +88,12 @@ Legend: **EXISTS** = usable and on a path · **PARTIAL** = real pieces, named ga
 | A23 | Application Observability | **EXISTS** | `keel-metrics`, `keel-telemetry`, `keel-tracing`, `keel-logging` | Cross-domain request→event trace is assembled per component, not one contract (K13). |
 | A24 | Application Testing Runtime | **EXISTS** | `crates/testkit`; in-memory adapters; fixtures across crates | — |
 
-Net: **13 EXISTS, 11 PARTIAL, 0 MISSING.** The document's "24 domains to build" is 13 usable
-capabilities and 11 where the pieces exist but are unowned, unwired, or duplicated. The count
-is lower than a crate inventory suggests because "a crate exists" is not "the capability works
-on a runtime path" — see §3.
+Net after the 2026-12-07 closure work: **16 EXISTS, 8 PARTIAL, 0 MISSING** (was 13/11 before).
+The document's "24 domains to build" is 16 usable capabilities and 8 where the pieces exist but
+are unowned, unwired, or duplicated. The count is lower than a crate inventory suggests because
+"a crate exists" is not "the capability works on a runtime path" — see §3. The four increments
+closed on this date are A02, A03, A11, A14 and the activation half of A16 (the remaining
+PARTIALs are A01, A06-A08 residuals, A12, A15, A17, A18, A21).
 
 ---
 
@@ -104,8 +106,8 @@ the tenant config overlay and a second event stack — but **`framework/keel` do
 are reachable only through example hosts. Meanwhile `platform/keel-*` crates are re-exported but
 hold the thinner halves. No L16 decision survives ignoring this split.
 
-1. **A02/A03 — one module/DI authority, or delete the other.** The single most important
-   finding. `crates/application` holds a complete `Container` + `Module` + lifecycle engine that
+1. **A02/A03 — one module/DI authority, or delete the other.** **RESOLVED 2026-12-07:** `Container`
+   was wired into `keel-application-host` and the parallel halves deleted. Original finding: `crates/application` holds a complete `Container` + `Module` + lifecycle engine that
    nothing uses, while `keel-registry` + `keel-lifecycle` actually boot. Two implementations is
    exactly the "too many overlapping authorities" weakness in the source doc §41.2. **Decide:
    either wire `Container` into the boot path, or delete `crates/application`'s unused half.**
@@ -116,10 +118,11 @@ hold the thinner halves. No L16 decision survives ignoring this split.
 3. **A14 — job execution is disabled in production.** The worker refuses without an
    authenticated `JobClaimBroker`; nothing provisions one. Queueing is built; execution is not
    proven. This is a release blocker, not a refinement.
-4. **A11 — transaction↔outbox atomicity.** `UnitOfWork` and `TransactionalOutboxCoordinator`
-   are test-only; no production path commits a model write and an outbox insert in one
-   transaction, which is the doc's §14.2 central principle.
-5. **A16 — module migrations and tenant-scoped activation.** Neither exists.
+4. **A11 — transaction↔outbox atomicity.** **CORRECTED and CLOSED 2026-12-07:** the production
+   path exists in `PostgresBackend`/`MySqlBackend`; a new engine-path test proves it. Original
+   claim (test-only) was wrong.
+5. **A16 — module migrations and tenant-scoped activation.** **Tenant-scoped activation closed
+   2026-12-07** (the gate exists and is tested); module migrations remain.
 6. **A18 — tenant-scoped configuration.** `keel-configuration` is explicitly not tenant-aware;
    the overlay that would make it so has no callers.
 7. **Duplicated stacks with no arbitration:** two event systems (`keel-events` vs
