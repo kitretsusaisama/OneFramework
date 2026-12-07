@@ -124,6 +124,23 @@ type-only-but-orphaned.** The distributed *authority* substrate is real; the dis
    artifact the KF17 `prepare` step should reference. Building a verifier before that format
    exists would force each host to invent one privately.
 
+   **Corrected 2026-12-07 — a real port can only live in a host binary.** Earlier drafts
+   located the port in `keel-runtime-control`. It cannot: that crate is class `application`,
+   and `Class::Application.allowed_deps()` excludes `Extension`. In fact **only the two example
+   host binaries are class `runtime`**, and `Runtime => [… Extension …]`
+   (`automation/keel-analyzer/src/lib.rs:364`) is the *only* matrix row permitting a dependency
+   on `keel-wasm`. Every library crate is walled off from the WASM host by design. So the port
+   is a host-side adapter, and `examples/keel-host-demo` is the natural home — it already
+   depends on `keel-wasm`, `keel-registry`, `keel-runtime-control` and `keel-runtime-data-plane`,
+   and its allow-list already covers them.
+
+   **But the demo cannot host it as-is.** The demo serves through axum routes plus
+   `Activator`; it never constructs a `ServingPlane` (`grep ServingPlane` → zero) and builds a
+   `RuntimeSnapshot` only at boot (`runtime_status.rs:96`). The reconciler publishes into
+   `ServingPlane`. Wiring the two is a serving-stack integration, not an adapter — which is why
+   this remains open rather than done.
+
+
 2. **D01 — membership is not a protocol.** Liveness/failure detection must exist on the
    durable path before any placement decision can be trusted. Reuse `membership_epoch`; do
    not add a second roster.
