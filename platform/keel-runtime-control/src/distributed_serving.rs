@@ -1197,10 +1197,44 @@ impl DistributedServingReconciler {
 
     /// Stop new requests before releasing the database lease. Releasing is
     /// best-effort safe: lease expiry remains the crash/recovery boundary.
+    ///
+    /// Ingress is closed first, then the database lease is released, and only
+    /// then are the fleet transitions attempted. Order matters twice: the
+    /// adapter refuses `Drained` while an admission lease is live, and a fleet
+    /// read can fail with `?` — if the release came after those reads, that
+    /// early return would orphan a live lease until TTL and block the next KF17
+    /// commit. Releasing first makes every later error path harmless.
+    ///
+    /// On a release error the local lease is kept so the caller can retry; it
+    /// is cleared only once the store confirms the lease is gone.
     pub async fn drain(&mut self) -> Result<(), AppError> {
         self.serving.set_admission_blocked(true);
         self.local_lease_deadline = None;
         self.local_serving_generation_id = None;
+        if let Some(lease) = self.local_lease.take() {
+            let released = match self
+                .admission
+                .release(
+                    &lease.identity.authority_key,
+                    &lease.identity.node_id,
+                    lease.identity.node_incarnation_id,
+                    lease.lease_id,
+                )
+                .await
+            {
+                Ok(released) => released,
+                Err(error) => {
+                    // Keep the handle: the lease is still ours to release.
+                    self.local_lease = Some(lease);
+                    return Err(error);
+                }
+            };
+            if !released {
+                return Err(AppError::conflict(
+                    "serving admission lease was already replaced or absent",
+                ));
+            }
+        }
         let member = self
             .fleet
             .read_member(&self.authority_key, &self.node_id)
@@ -1225,22 +1259,6 @@ impl DistributedServingReconciler {
         } else {
             None
         };
-        if let Some(lease) = self.local_lease.take() {
-            let released = self
-                .admission
-                .release(
-                    &lease.identity.authority_key,
-                    &lease.identity.node_id,
-                    lease.identity.node_incarnation_id,
-                    lease.lease_id,
-                )
-                .await?;
-            if !released {
-                return Err(AppError::conflict(
-                    "serving admission lease was already replaced or absent",
-                ));
-            }
-        }
         if let Some(member) = draining.take() {
             self.transition_fleet(&member, RuntimeFleetMemberStatus::Drained)
                 .await?;
@@ -1931,6 +1949,92 @@ mod tests {
             Ok(_) => false,
             Err(error) => error.message.contains("ADMISSION_BLOCKED"),
         }
+    }
+
+    /// Regression: a failed drain must not strand the database admission lease.
+    ///
+    /// `drain` clears the local deadline but a fleet check can still fail with
+    /// `?` before the release. If the local lease were only taken at the
+    /// release site, that early return would orphan a live DB lease until TTL,
+    /// which blocks a KF17 commit. Taking it up front means the lease is
+    /// released even on the error path.
+    #[tokio::test]
+    async fn a_failed_drain_still_releases_the_admission_lease() {
+        let plane = Arc::new(ServingPlane::new(Generation::new(0, "cold-boot")));
+        let activation = plane
+            .claim_activation_authority()
+            .expect("claiming the activation authority");
+        let request_timeout = activation.request_timeout();
+
+        let incarnation = Uuid::new_v4();
+        let activation_id = Uuid::new_v4();
+        let target = RuntimeGenerationRef {
+            generation: 1,
+            sha256: "a".repeat(64),
+        };
+
+        let fleet = Arc::new(MemoryFleet::new());
+        seed_fleet_enrolled(&fleet, incarnation).await;
+        let authority = Arc::new(MemoryAuthority::new(active_state(1, activation_id)));
+        let nodes = Arc::new(MemoryNodes::new());
+        let admission = Arc::new(MemoryAdmission::new());
+
+        let artifacts = Arc::new(SingleArtifactPort::new(
+            artifact_for(&target),
+            move |_artifact| Ok(materialized_for(1)),
+        ));
+        let readiness = Arc::new(StaticReadinessProbe::new(b"ready".to_vec()));
+
+        let mut reconciler = DistributedServingReconciler::new(
+            AUTHORITY_KEY.into(),
+            NODE_ID.into(),
+            incarnation,
+            authority,
+            nodes,
+            admission.clone(),
+            fleet.clone(),
+            artifacts,
+            readiness,
+            activation,
+            DistributedServingConfig {
+                admission_lease_ttl: Duration::from_secs(45),
+                admission_rpc_budget: Duration::from_secs(2),
+                request_timeout,
+                admission_safety_margin: Duration::from_secs(1),
+                max_clock_skew: Duration::from_millis(250),
+            },
+        )
+        .expect("reconciler config is valid");
+
+        reconciler
+            .reconcile()
+            .await
+            .expect("reconcile reaches serving and takes a lease");
+        assert!(reconciler.is_locally_leased(), "a live lease is held");
+
+        // Make the fleet look like another process incarnation so `drain`'s
+        // first fallible step fails, exercising the early-return path.
+        let mut member = fleet
+            .read_member(AUTHORITY_KEY, NODE_ID)
+            .await
+            .unwrap()
+            .expect("member exists");
+        member.node_incarnation_id = Some(Uuid::new_v4());
+        fleet
+            .records
+            .lock()
+            .unwrap()
+            .insert(NODE_ID.to_string(), member);
+
+        let outcome = reconciler.drain().await;
+        assert!(
+            outcome.is_err(),
+            "drain refuses when the fleet member belongs to another incarnation"
+        );
+        assert!(
+            admission.live.lock().unwrap().is_none(),
+            "the database admission lease must be released even though drain failed"
+        );
     }
 
     #[tokio::test]
