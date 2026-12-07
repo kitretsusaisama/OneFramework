@@ -10,7 +10,7 @@ use axum::extract::State;
 use axum::http::{Request, Response, StatusCode};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
-use keel_contracts::{AuthzRequest, AuthorizationPort};
+use keel_contracts::{AuthzRequest, AuthorizationPort, ModuleActivation};
 use platform_services::authorization::{Permission, PolicyEvaluator};
 
 use crate::guard::GuardedPrincipal;
@@ -92,6 +92,16 @@ pub struct Enforcer {
     port: Arc<dyn AuthorizationPort>,
     required: String,
     budget: TenantBudget,
+    /// The module this route belongs to, when it is module-scoped. `None` means
+    /// the route is not gated by per-tenant activation (platform-level surface).
+    module: Option<String>,
+    /// Whether per-tenant activation is enforced for `module`.
+    ///
+    /// `None` = this enforcer was not given an activation source, so the gate
+    /// is inactive (the pre-activation contract: `module_enabled: Some(true)`).
+    /// `Some(port)` = consult it per request and fail closed: an activation
+    /// lookup error denies, never allows.
+    activation: Option<Arc<dyn ModuleActivation>>,
 }
 
 impl Enforcer {
@@ -100,6 +110,38 @@ impl Enforcer {
             port,
             required: required.to_string(),
             budget: TenantBudget::new(per_tenant_max),
+            module: None,
+            activation: None,
+        }
+    }
+
+    /// Gate this surface on per-tenant activation of `module`.
+    ///
+    /// Without this the enforcer behaves exactly as before (`module_enabled:
+    /// Some(true)`); with it, a tenant that has not been granted
+    /// `module.<module>` is refused before authorization, and an activation
+    /// lookup that errors is a denial. `keel_contracts::ModuleActivation`
+    /// reads the same `capability_grants` rows `PolicyAuthz` does.
+    pub fn requiring_module(
+        mut self,
+        module: impl Into<String>,
+        activation: Arc<dyn ModuleActivation>,
+    ) -> Self {
+        self.module = Some(module.into());
+        self.activation = Some(activation);
+        self
+    }
+
+    /// Whether `module` is enabled for `tenant`, fail-closed. `None` module
+    /// (not activation-scoped) is always enabled, matching the old contract.
+    fn module_enabled_for(&self, tenant: keel_foundation::TenantId) -> bool {
+        match (&self.module, &self.activation) {
+            (Some(module), Some(port)) => match port.enabled_modules(tenant) {
+                Ok(enabled) => enabled.contains(module),
+                // Fail closed: a store error must not grant access.
+                Err(_) => false,
+            },
+            _ => true,
         }
     }
 }
@@ -136,7 +178,7 @@ pub async fn enforce_fn(State(e): State<Enforcer>, mut req: Request<Body>, next:
         capability: Some(&e.required),
         resource_owner_path: None,
         resource_state: None,
-        module_enabled: Some(true),
+        module_enabled: Some(e.module_enabled_for(keel_foundation::TenantId::from_uuid(*tenant.as_uuid()))),
         attributes: None,
     });
     if !decision.allowed {
