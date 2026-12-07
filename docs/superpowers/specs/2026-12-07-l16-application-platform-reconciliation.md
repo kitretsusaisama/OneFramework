@@ -73,14 +73,14 @@ Legend: **EXISTS** = usable and on a path · **PARTIAL** = real pieces, named ga
 | A08 | Authorization & Policy | **EXISTS** | `keel-policies::PolicyAuthz` behind `AuthorizationPort`; `keel-scopes`; `keel-elevation` (time-bound elevation with expiry) | ReBAC/relationship checks are not one engine; RBAC+ABAC (scopes + attributes) are. |
 | A09 | Multi-Tenant Runtime | **EXISTS** | `keel-tenancy` (policy, scope, quota); `keel-context` tenant; adapters RLS; `Container::create_tenant_scope` | Cross-domain propagation into jobs/events needs verification per path (see §3). |
 | A10 | Data Access & ORM | **EXISTS** | `keel-entities` (readmodel, store, casts, bindings), `keel-query` (`Page`, `ReadProjection`, `ReportingQuery`), `adapters` Pg/MySql with RLS | Provider-specific semantics are documented per adapter, as the doc demands. |
-| A11 | Transaction Management | **EXISTS** | `keel-transaction`; `adapters` outbox/inbox; `crates/application/src/outbox.rs` (`TransactionalOutboxCoordinator`, `UnitOfWorkContext`) used by `examples/multi-tenant-saas` | Saga/compensation is not one contract — workflows own that. |
-| A12 | Validation & Serialization | **EXISTS** | `keel-validation`; manifest `validation: Vec<ValidationSpec>` (FormRequest wiring) | — |
-| A13 | Event System | **EXISTS** | `keel-events`, `ModuleManifest.events`, outbox/inbox, dedup, ordering, DLQ | Domain vs integration event taxonomy is not one type; `keel-events` covers the runtime. |
-| A14 | Queue & Job Runtime | **EXISTS** | `keel-jobs` (5.7k), `keel-scheduler` (cron, `ScheduleLock`) | Job envelope per doc §17.2 needs checking against the real type before claiming parity. |
-| A15 | Workflow Runtime | **PARTIAL** | `ModuleManifest.workflows`, `WorkflowRef`; `platform-services` workflow storage with operator recovery and approval quorum | Durable step orchestration exists in the workflow storage layer; **no single `WorkflowRuntime` façade** the doc describes. |
-| A16 | Module System | **PARTIAL** | `keel-registry::ModuleManifest` + `PlatformGraph::compile`, install/activation in KF19/KF20 fleet contracts | **Install ≠ activate is only proven for serving nodes**, not for application modules; tenant-scoped module activation (doc §19.4) has **no owner**. |
-| A17 | Plugin & Extension Runtime | **EXISTS** | `keel-wasm`: `WasmHost::prepare/commit`, ABI v1/v2, `keel_wasm::handlers`, capability sandbox, RF16 signed install | In-process native plugins are correctly not offered. |
-| A18 | Configuration Management | **EXISTS** | `keel-configuration` (5.5k, `ConfigSnapshot{version,hash}`), `keel-feature-flags` | Generations with atomic activate/rollback = K07 gap, already tracked. |
+| A11 | Transaction Management | **PARTIAL** | `keel-transaction::TransactionPort` (`TxHandle`, `TxOptions`) implemented for Pg (`postgres/txport.rs:89`) and MySql (`mysql/txport.rs:193`) | **The transaction↔outbox atomicity has no production path.** `TransactionalOutboxCoordinator` (`application/src/outbox.rs`) and `UnitOfWork` are **test-only** — no production code binds a `ModelStore` write and an `OutboxStore` insert in one `TransactionPort` transaction. |
+| A12 | Validation & Serialization | **PARTIAL** | `keel-validation/src/validator.rs:1366` (`Validator`, `Rule`, `ValidationReport`); `kernel/src/digest/canonical.rs:7` (`CanonicalSerialize`); `keel-http` `TypedInput` | **Two disjoint validators**: `keel-validation` (used by the `keel-registry` gate + demo) and `application::Validate`/`TypedInput`. No arbitration between them. |
+| A13 | Event System | **EXISTS** | `keel-events`: `ListenerRegistry`, `OutboxEvent`, `OutboxPump`, `IntegrationEnvelope`, `DeadLetterSink`; `OutboxPump` wired in `keel-host-worker`; ordering/dedup/DLQ/schema-version present | A **second richer event stack** exists in `platform-services/src/events/*` with no arbitration layer; `EventBus` has no production caller. |
+| A14 | Queue & Job Runtime | **PARTIAL** | `keel-jobs` (`JobRegistry`, `DurableJob`, `JobStore`, priority/delay/backoff/DLQ); `keel-scheduler` | **The production worker refuses to execute jobs**: `examples/keel-host-worker/src/main.rs:1167` returns `denied("job execution is disabled: authenticated JobClaimBroker bootstrap is not configured")`. `JobClaimBroker`/`JobEngineRunner` have no production caller. Queueing works; execution does not. |
+| A15 | Workflow Runtime | **EXISTS (unfaceted)** | `platform-services/src/workflows/`: `DurableWorkflowEngine`, `WorkflowDispatcher`, `WorkflowCompensationRunner`, `WorkflowApprovalService`, `DefinitionCompatibility`; durable steps/compensation/wait/approval/versioning; run by `examples/keel-host-worker` | Two gaps: workflow **definition** and compensation registries are in-memory only (no durable definition store), and the crate is reachable only through example hosts — the facade does not re-export `platform-services`. |
+| A16 | Module System | **PARTIAL** | `keel-registry::ModuleManifest` + `PlatformGraph::compile` (boot path); `crates/application` `ModuleManifest`/`Module`/`DependencyResolver` (example + tests only) | **No module migrations** (no `ModuleMigration` type anywhere) and **install ≠ activate is never reached at runtime** — `ExtensionLifecycleState` exists in `kernel` but has no non-test callers. Tenant-scoped activation (§19.4) has no owner. |
+| A17 | Plugin & Extension Runtime | **PARTIAL** | `keel-wasm` (`WasmHost::prepare/commit`, `WasmCapabilityProfile`, ABI v1/v2, `handlers`, RF16 signed install) | **In-process wasmtime only.** No out-of-process/native host; no connector from the `kernel` extension registry or `control::ExtensionLifecycleManager` to `WasmHost` — both have zero non-test callers. |
+| A18 | Configuration Management | **PARTIAL** | `keel-configuration` (`ConfigRuntime`, `PlatformConfig`, `FrozenConfig`, `SecretManager`), layered load + versioned reload/rollback, wired via `framework/keel/src/builder.rs:124` | **Not tenant-aware** (the crate says so itself); `ConfigOverlay`/`ConfigResolver` in `platform-services` are the tenant layer and have zero non-test callers. |
 | A19 | Cache & Application State | **EXISTS** | `keel-cache` (2.2k), tenant-scoped keys, adapters (redis/memory) | — |
 | A20 | API & Integration Runtime | **EXISTS** | `keel-http-client`, `keel-webhooks`, adapter registry, idempotency keys; **OpenAPI 3.1 generation**: `automation/keel-codegen/src/openapi.rs:251` `emit_openapi(&PlatformGraph, title, version)`, called from `tooling/keel-console/src/main.rs:2621` | None material — the API surface is generated from the compiled graph, which is the doc's §23.1 ask. |
 | A21 | File & Media Management | **PARTIAL** | `keel-storage` (`StoragePort`, `ObjectWriter`, `TenantStoragePort`), `keel-storage-s3/local` | Upload lifecycle/quarantine/scan-hook (§24) is not one contract. |
@@ -88,14 +88,23 @@ Legend: **EXISTS** = usable and on a path · **PARTIAL** = real pieces, named ga
 | A23 | Application Observability | **EXISTS** | `keel-metrics`, `keel-telemetry`, `keel-tracing`, `keel-logging` | Cross-domain request→event trace is assembled per component, not one contract (K13). |
 | A24 | Application Testing Runtime | **EXISTS** | `crates/testkit`; in-memory adapters; fixtures across crates | — |
 
-Net: **18 EXISTS, 6 PARTIAL, 0 MISSING.** The document's "24 domains to build" is 18 existing
-capabilities and 6 places where the pieces exist but are not unified or not wired.
+Net: **11 EXISTS, 13 PARTIAL, 0 MISSING.** The document's "24 domains to build" is 11 usable
+capabilities and 13 where the pieces exist but are unowned, unwired, or duplicated. The count
+is lower than a crate inventory suggests because "a crate exists" is not "the capability works
+on a runtime path" — see §3.
 
 ---
 
 ## 3. The genuine gaps (only these justify new work)
 
-1. **A03/A02 — one module/DI authority, or delete the other.** The single most important
+**The structural issue comes first: the richer halves live in the wrong place.**
+`crates/platform-services` holds the real workflow engine, the unit-of-work/outbox coordinator,
+the tenant config overlay and a second event stack — but **`framework/keel` does not re-export
+`platform-services`** (verified: zero references). So the capabilities an application needs most
+are reachable only through example hosts. Meanwhile `platform/keel-*` crates are re-exported but
+hold the thinner halves. No L16 decision survives ignoring this split.
+
+1. **A02/A03 — one module/DI authority, or delete the other.** The single most important
    finding. `crates/application` holds a complete `Container` + `Module` + lifecycle engine that
    nothing uses, while `keel-registry` + `keel-lifecycle` actually boot. Two implementations is
    exactly the "too many overlapping authorities" weakness in the source doc §41.2. **Decide:
@@ -104,11 +113,18 @@ capabilities and 6 places where the pieces exist but are not unified or not wire
 2. **A01 — an application manifest that actually gates boot.** `ApplicationManifest` is
    name/version/modules. The doc's §4.2 (identity, security, capabilities, compatibility, ABI)
    has no owner on the boot path.
-3. **A16 — tenant-scoped module activation.** `ModuleManifest` is global; per-tenant enablement
-   (doc §19.4 table) has no store. This is the one L16 gap with a clear consumer (the
-   multi-tenant reference app).
-4. **A15 — a workflow façade.** The storage/approval machinery exists; a single typed
-   `WorkflowRuntime` contract spanning it does not.
+3. **A14 — job execution is disabled in production.** The worker refuses without an
+   authenticated `JobClaimBroker`; nothing provisions one. Queueing is built; execution is not
+   proven. This is a release blocker, not a refinement.
+4. **A11 — transaction↔outbox atomicity.** `UnitOfWork` and `TransactionalOutboxCoordinator`
+   are test-only; no production path commits a model write and an outbox insert in one
+   transaction, which is the doc's §14.2 central principle.
+5. **A16 — module migrations and tenant-scoped activation.** Neither exists.
+6. **A18 — tenant-scoped configuration.** `keel-configuration` is explicitly not tenant-aware;
+   the overlay that would make it so has no callers.
+7. **Duplicated stacks with no arbitration:** two event systems (`keel-events` vs
+   `platform-services::events`), two validators (`keel-validation` vs `application::Validate`),
+   two module systems. Each pair must pick one owner.
 
 Everything else is wiring or documentation over existing crates.
 
@@ -141,15 +157,16 @@ The doc's §39 two-tenant booking app, mapped:
 | Role/permission enforcement | EXISTS (`PolicyAuthz` + scopes) |
 | HTTP API + routing | EXISTS (`keel-http`, RadixRouter) |
 | ORM + PostgreSQL | EXISTS (entities/query/adapters) |
-| Booking transaction + outbox | EXISTS (`keel-transaction`, outbox) |
-| Event consumer | EXISTS (`keel-events`) |
-| Background job | EXISTS (`keel-jobs`) |
+| Booking transaction + outbox | PARTIAL — `TransactionPort` real, the atomic outbox path is test-only |
+| Event consumer | EXISTS (`keel-events`, `OutboxPump` wired) |
+| Background job | **PARTIAL — the worker refuses execution without a claim-broker trust path** |
 | **Module activation per tenant** | **MISSING** |
 | Tenant-specific configuration | EXISTS (`keel-configuration`) |
 | Integration tests | EXISTS (`testkit`) |
 
-**Ten of eleven steps already have an owner.** The slice is blocked on exactly one thing:
-per-tenant module activation.
+**Eight of eleven steps have an owner; three are partial.** The slice is blocked on more than
+one thing: per-tenant module activation (missing), the atomic transaction+outbox path
+(test-only), and a job claim-broker trust path (refused at runtime).
 
 ---
 
@@ -167,7 +184,7 @@ per-tenant module activation.
 ## 7. Acceptance for this RFC
 
 Done when every A-domain has a cited owner; the two-module-system split is recorded with a
-recommendation (§3 gap 1); the four gaps are agreed in order; and the vertical slice's single
-blocker (tenant-scoped module activation) is named. The immediate recommendation is **gap 1** —
-resolve the `crates/application` vs `keel-registry` duplication — because every later L16
-decision inherits it.
+recommendation (§3 gap 1); the seven gaps are agreed in order; and the vertical slice's three
+blockers are named. The immediate recommendation is **gap 1** — resolve the `crates/application`
+vs `keel-registry` duplication — because every later L16 decision inherits it. Gap 3 (job
+execution disabled) is the most urgent because it is a fail-closed refusal in shipped code.
