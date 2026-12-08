@@ -1,4 +1,4 @@
----
+﻿---
 doc_id: KELSON-GOV-030
 title: Developer Journey Audit
 document_type: audit-report
@@ -29,8 +29,8 @@ related_packages:
 related_requirements: []
 related_tests: []
 related_evidence:
-  - .tmp/dx/my-app/application.toml
-  - .tmp/dx/my-app/.kelson/starter.lock
+  - tooling/kelson-cli/src/scaffold.rs
+  - tooling/kelson-cli/src/lib.rs
 related_releases: []
 
 implementation_status: NOT_RUN
@@ -39,7 +39,7 @@ review_cycle: on-change
 
 # Developer Journey Audit
 
-The directive's Â§20 acceptance criterion is that "an independent engineering
+The directive's Ã‚Â§20 acceptance criterion is that "an independent engineering
 team can generate an application, understand the generated structure, configure
 a database, and run the application locally."
 
@@ -66,14 +66,14 @@ declaring the framework version, database adapters (`postgres`, `mysql`,
 The CLI emits structured JSON with a versioned schema (`kelson.cli.output/v1`)
 and an `ok` flag. That is a better contract than most CLIs offer.
 
-## 3. What did not work â€” the central finding
+## 3. What did not work Ã¢â‚¬â€ the central finding
 
 ### `kelson new my-app` writes two files
 
 ```
 my-app/
-â”œâ”€â”€ application.toml          661 bytes
-â””â”€â”€ .kelson/starter.lock      218 bytes
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ application.toml          661 bytes
+Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ .kelson/starter.lock      218 bytes
 ```
 
 There is **no `Cargo.toml`**, **no `src/`**, **no `main.rs`**, **no routes**,
@@ -91,7 +91,7 @@ There is **no `Cargo.toml`**, **no `src/`**, **no `main.rs`**, **no routes**,
 }
 ```
 
-It reports hot-reload categories and starts nothing. `dry_run: true` is honest â€”
+It reports hot-reload categories and starts nothing. `dry_run: true` is honest Ã¢â‚¬â€
 the command does not claim to serve.
 
 ### The gap, stated precisely
@@ -111,7 +111,7 @@ unverified durability, missing releases. This one is about the **entry point**.
 
 An external developer's first five minutes are `kelson new`, then `kelson dev`.
 Both succeed with exit 0 and produce nothing runnable. A developer following the
-documented journey would conclude the framework is broken â€” and they would be
+documented journey would conclude the framework is broken Ã¢â‚¬â€ and they would be
 right, from their point of view.
 
 ## 5. What `kelson new` must produce
@@ -120,17 +120,17 @@ Minimum viable, for the directive's Phase 2 exit criterion:
 
 ```
 my-app/
-â”œâ”€â”€ Cargo.toml                 # depends on the kelson facade
-â”œâ”€â”€ application.toml           # already produced â€” keep it
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ main.rs                # boot the host
-â”‚   â”œâ”€â”€ routes.rs              # one working GET /
-â”‚   â””â”€â”€ controllers/mod.rs
-â”œâ”€â”€ migrations/                # empty, ready
-â”œâ”€â”€ tests/
-â”‚   â””â”€â”€ smoke.rs               # requests `/` and asserts 200
-â”œâ”€â”€ .env.example
-â””â”€â”€ README.md                  # how to run it
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Cargo.toml                 # depends on the kelson facade
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ application.toml           # already produced Ã¢â‚¬â€ keep it
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ main.rs                # boot the host
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ routes.rs              # one working GET /
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ controllers/mod.rs
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ migrations/                # empty, ready
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ tests/
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ smoke.rs               # requests `/` and asserts 200
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .env.example
+Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md                  # how to run it
 ```
 
 Acceptance: after `kelson new`, `cargo run` serves `GET /` returning 200, and
@@ -139,7 +139,7 @@ other item in this programme.
 
 ---
 
-## 5a. RESOLVED — the scaffold now exists and is verified
+## 5a. RESOLVED â€” the scaffold now exists and is verified
 
 **Closed in the commit following `3bed817`.**
 
@@ -191,7 +191,7 @@ Both were found by *running the output*, not by reading the code:
 
 ### Still missing from the scaffold
 
-- No `migrations/` directory — the migration format is not settled.
+- No `migrations/` directory â€” the migration format is not settled.
 - No `config/` beyond `.env.example`.
 - No controller/service/model split; the directive's fuller layout is authoring
   guidance, not scaffold scope.
@@ -201,12 +201,12 @@ Both were found by *running the output*, not by reading the code:
 
 | Claim | Term |
 |---|---|
-| `kelson new` produces a compiling application | **verified — `cargo test` passes** |
-| The application serves 200 on `/` and `/health` | **verified — responses observed** |
-| `kelson dev` starts a server | **`FAILED`** — still a dry-run stub |
+| `kelson new` produces a compiling application | **verified â€” `cargo test` passes** |
+| The application serves 200 on `/` and `/health` | **verified â€” responses observed** |
+| `kelson dev` starts a server | **`FAILED`** â€” still a dry-run stub |
 | All 15 `make:*` generators verified | `NOT_RUN` |
 
-## 6. Secondary finding â€” the config is real, the runtime is not
+## 6. Secondary finding Ã¢â‚¬â€ the config is real, the runtime is not
 
 `application.toml` is a genuine, well-formed capability manifest:
 
@@ -221,7 +221,7 @@ declares what it needs and that the host provides it. But it also means the
 framework's contract is declared in TOML while the binding of that contract to
 real crates is not generated.
 
-Note the schema is `keel.application/v1` while the framework is named KELSON â€”
+Note the schema is `keel.application/v1` while the framework is named KELSON Ã¢â‚¬â€
 evidence of the naming migration recorded in `14-architecture-conflicts.md`.
 
 ## 7. Honest status
@@ -231,7 +231,7 @@ evidence of the naming migration recorded in `14-architecture-conflicts.md`.
 | CLI builds and executes | `STATIC_PASS` + executed |
 | `kelson new` produces a config manifest | **executed, verified** |
 | `kelson new` produces a runnable application | **`FAILED`** |
-| `kelson dev` starts a server | **`FAILED`** â€” it is a dry-run stub |
+| `kelson dev` starts a server | **`FAILED`** Ã¢â‚¬â€ it is a dry-run stub |
 | All 15 `make:*` generators verified | **`NOT_RUN`** |
 
 ## 8. Recommended fix and cost
