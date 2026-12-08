@@ -1,7 +1,7 @@
 # Phase Zero documentation audit — summary
 
-**Generated:** 2026-12-08T09:05:04Z  
-**Source commit:** `b6bb80bb5a40c62e514c2cff30b2187dc57d759d`  
+**Generated:** 2026-12-08T09:56:18Z  
+**Source commit:** `57e1391bd89bcf2f30f2e693f447f57da073f29b`  
 **Commit date:** 2026-12-08  
 **Generator:** `python tools/docs/doc_audit.py`
 
@@ -13,16 +13,16 @@
 
 | Metric | Value |
 |---|---:|
-| Documentation files | 265 |
-| With YAML frontmatter | 12 |
+| Documentation files | 320 |
+| With YAML frontmatter | 67 |
 | With a declared owner | 0 |
 | Duplicated content or identifier | 0 |
 | Stale at the audited commit | 0 |
-| Links total / broken | 291 / 44 |
+| Links total / broken | 428 / 44 |
 | Workspace packages | 79 |
 | Packages with README | 1 |
 | Registered public APIs | 58 |
-| Required domains absent | 10 |
+| Required domains absent | 1 |
 | Recorded implementation conflicts | 6 |
 | Declared evidence artifacts missing | 6 |
 
@@ -30,19 +30,19 @@
 
 | Domain | Docs | In canonical dir | State |
 |---|---:|---:|---|
-| `project` | 1 | 0 | PRESENT_UNMETADATAED |
-| `architecture` | 6 | 18 | PRESENT_METADATAED |
-| `kernel` | 0 | 0 | ABSENT |
-| `specification` | 0 | 0 | ABSENT |
-| `subsystem` | 0 | 0 | ABSENT |
-| `developer-experience` | 0 | 0 | ABSENT |
-| `api` | 0 | 0 | ABSENT |
-| `database` | 1 | 0 | PRESENT_UNMETADATAED |
-| `security` | 0 | 0 | ABSENT |
-| `quality` | 0 | 0 | ABSENT |
-| `build-release` | 0 | 0 | ABSENT |
-| `operations` | 30 | 16 | PRESENT_UNMETADATAED |
-| `compatibility` | 0 | 0 | ABSENT |
+| `project` | 5 | 4 | PRESENT_METADATAED |
+| `architecture` | 7 | 19 | PRESENT_METADATAED |
+| `kernel` | 1 | 1 | PRESENT_METADATAED |
+| `specification` | 1 | 1 | PRESENT_METADATAED |
+| `subsystem` | 9 | 9 | PRESENT_METADATAED |
+| `developer-experience` | 1 | 1 | PRESENT_METADATAED |
+| `api` | 1 | 1 | PRESENT_METADATAED |
+| `database` | 2 | 1 | PRESENT_METADATAED |
+| `security` | 1 | 1 | PRESENT_METADATAED |
+| `quality` | 1 | 1 | PRESENT_METADATAED |
+| `build-release` | 1 | 1 | PRESENT_METADATAED |
+| `operations` | 31 | 17 | PRESENT_METADATAED |
+| `compatibility` | 1 | 1 | PRESENT_METADATAED |
 | `governance` | 0 | 10 | ABSENT |
 
 ## 3. Implementation status conflicts
@@ -166,17 +166,8 @@ repairing a historical plan's links would alter evidence.
 
 ## 7. Gaps
 
-17 gap(s) registered in `documentation-gap-register.csv`.
+8 gap(s) registered in `documentation-gap-register.csv`.
 
-- **GAP-DOMAIN-kernel** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-specification** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-subsystem** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-developer-experience** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-api** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-security** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-quality** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-build-release** (HIGH): Target-architecture domain has no documentation
-- **GAP-DOMAIN-compatibility** (HIGH): Target-architecture domain has no documentation
 - **GAP-DOMAIN-governance** (HIGH): Target-architecture domain has no documentation
 - **GAP-PACKAGE-README** (MEDIUM): 78 of 79 workspace members carry no README.md
 - **GAP-CONFLICT-001** (CRITICAL): No row binds a commit, toolchain, command, timestamp or signer; 7 of the named evidence artifacts do not exist at the declared path

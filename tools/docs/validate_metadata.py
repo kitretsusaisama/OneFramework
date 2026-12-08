@@ -55,6 +55,7 @@ GOVERNED_PREFIXES = (
     "docs/compatibility/",
     "docs/governance/",
     "docs/registry/",
+    "docs/templates/",
 )
 
 #: Directories exempt from the metadata contract, with the reason.
@@ -70,10 +71,14 @@ EXEMPT_PREFIXES = {
     "docs/refactor/": "retained execution plans, predates the standard",
     "docs/audits/": "retained historical audits, predates the standard",
     "docs/runbooks/": "retained operational procedures, predates the standard",
-    "docs/templates/": "templates carry placeholders by design",
     "docs/architecture/constitution/": "KF01 architecture governance set, status DRAFT_NOT_RATIFIED; predates the standard",
     "docs/architecture/foundation/": "KF01 foundation registers, predates the standard",
 }
+
+#: Directories validated for structure but exempt from the "no unresolved
+#: marker" rule. Templates are empty forms: they carry {{PLACEHOLDER}} by design
+#: yet must still satisfy every other part of the frontmatter contract.
+PLACEHOLDER_TOLERANT_PREFIXES = ("docs/templates/",)
 
 #: Basename patterns exempt wherever they appear. A `KFnn-*` document is a
 #: milestone record written before this standard existed; several live inside
@@ -340,7 +345,12 @@ def check_document(
         )
 
     # --- unresolved markers in a published document ------------------------
-    if status in ("APPROVED", "PUBLISHED"):
+    # Templates are exempt: they are forms, and a form with no blanks is not a
+    # form. Every other document must have its placeholders resolved before it
+    # can be approved.
+    if status in ("APPROVED", "PUBLISHED") and not relative.startswith(
+        PLACEHOLDER_TOLERANT_PREFIXES
+    ):
         for marker in lib.UNRESOLVED_MARKERS:
             if marker in text:
                 report.error(

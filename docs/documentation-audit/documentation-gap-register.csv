@@ -1,13 +1,4 @@
 gap_id,area,description,current_state,severity,acceptance_criterion,blocked_by
-GAP-DOMAIN-kernel,kernel,Target-architecture domain has no documentation,ABSENT,HIGH,docs/kernel/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-specification,specification,Target-architecture domain has no documentation,ABSENT,HIGH,docs/specifications/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-subsystem,subsystem,Target-architecture domain has no documentation,ABSENT,HIGH,docs/subsystems/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-developer-experience,developer-experience,Target-architecture domain has no documentation,ABSENT,HIGH,docs/developer-guide/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-api,api,Target-architecture domain has no documentation,ABSENT,HIGH,docs/api/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-security,security,Target-architecture domain has no documentation,ABSENT,HIGH,docs/security/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-quality,quality,Target-architecture domain has no documentation,ABSENT,HIGH,docs/quality/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-build-release,build-release,Target-architecture domain has no documentation,ABSENT,HIGH,docs/build-release/ contains at least one metadata-bearing document covering the domain,
-GAP-DOMAIN-compatibility,compatibility,Target-architecture domain has no documentation,ABSENT,HIGH,docs/compatibility/ contains at least one metadata-bearing document covering the domain,
 GAP-DOMAIN-governance,governance,Target-architecture domain has no documentation,ABSENT,HIGH,docs/governance/ contains at least one metadata-bearing document covering the domain,
 GAP-PACKAGE-README,package-documentation,78 of 79 workspace members carry no README.md,1/79 documented,MEDIUM,"every publishable member has a README stating purpose, public surface and stability",CONFLICT-006 (ownership unassigned)
 GAP-CONFLICT-001,Acceptance matrix status,"No row binds a commit, toolchain, command, timestamp or signer; 7 of the named evidence artifacts do not exist at the declared path",CONFLICT,CRITICAL,"the claim and the tree agree, or the claim is withdrawn with a recorded decision",CONFLICT-001

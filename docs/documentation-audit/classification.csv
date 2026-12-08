@@ -20,12 +20,19 @@ KF23-SCOPED-RECIPIENT-KEY-IDENTITY-REPORT.md,engineering-record,implementation-r
 README.md,project,index,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 adapters/keel-storage-memory/README.md,package-doc,index,UNDECLARED,UNASSIGNED,md,PACKAGE-README,[]
 database/tenant-migrations-mysql/README.md,database,index,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/00-project/executive-overview.md,project,executive,DRAFT,UNASSIGNED,md,CANONICAL,"['executive', 'product']"
+docs/00-project/glossary.md,project,executive,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations', 'product', 'auditor']"
+docs/00-project/project-charter.md,project,charter,DRAFT,UNASSIGNED,md,CANONICAL,"['executive', 'engineering', 'architecture']"
+docs/00-project/risk-register.md,project,executive,DRAFT,UNASSIGNED,md,CANONICAL,"['executive', 'engineering', 'security', 'auditor']"
 docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md,docs-misc,unspecified,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
+docs/README.md,docs-misc,index,DRAFT,UNASSIGNED,md,SECONDARY,"['engineering', 'architecture', 'security', 'operations', 'quality', 'executive', 'external-developer', 'auditor']"
+docs/api/README.md,api,index,DRAFT,UNASSIGNED,md,CANONICAL,"['external-developer', 'engineering']"
 docs/architecture/KF18-DISTRIBUTED-SERVING-ACTIVATION.md,architecture,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md,architecture,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,architecture,qualification-report,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md,architecture,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md,architecture,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/architecture/README.md,architecture,architecture,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security', 'executive']"
 docs/architecture/adr-register.md,architecture,architecture,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security', 'auditor']"
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0001-authoritative-policy-sources.md,architecture-governance,adr,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0002-package-disposition-and-ownership.md,architecture-governance,adr,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
@@ -39,6 +46,10 @@ docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md,kernel-foundation,unsp
 docs/architecture/foundation/v1/ERROR_CONTRACT.md,kernel-foundation,specification,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
 docs/architecture/foundation/v1/TYPE_OWNERSHIP.md,kernel-foundation,unspecified,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
 docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md,kernel-foundation,unspecified,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
+docs/build-release/README.md,build-release,index,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'operations', 'security']"
+docs/compatibility/README.md,compatibility,compatibility,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'external-developer', 'operations']"
+docs/database/README.md,database,database,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations']"
+docs/developer-guide/README.md,developer-experience,tutorial,DRAFT,UNASSIGNED,md,CANONICAL,"['external-developer', 'engineering']"
 docs/engineering/KF00-REPOSITORY-INTEGRITY.md,engineering-record,unspecified,UNDECLARED,UNASSIGNED,md,EVIDENCE-ARCHIVE,[]
 docs/engineering/KF01-ARCHITECTURE-GOVERNANCE.md,engineering-record,governance,UNDECLARED,UNASSIGNED,md,EVIDENCE-ARCHIVE,[]
 docs/engineering/KF02-JOB-CLAIM-FENCING.md,engineering-record,unspecified,UNDECLARED,UNASSIGNED,md,EVIDENCE-ARCHIVE,[]
@@ -153,6 +164,7 @@ docs/handbook/23-glossary-and-troubleshooting.md,handbook,unspecified,UNDECLARED
 docs/handbook/24-subsystem-integration-map.md,handbook,unspecified,UNDECLARED,UNASSIGNED,md,NARRATIVE-OVERVIEW,[]
 docs/handbook/DOCUMENTATION-COMPLETION-REPORT.md,handbook,implementation-report,UNDECLARED,UNASSIGNED,md,NARRATIVE-OVERVIEW,[]
 docs/handbook/README.md,handbook,index,UNDECLARED,UNASSIGNED,md,NARRATIVE-OVERVIEW,[]
+docs/kernel/README.md,kernel,index,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture']"
 docs/operations/KF18-SERVING-NODE-INTEGRATION.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/operations/KF18-VERIFICATION-RESULTS.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/operations/KF19-DISTRIBUTED-FAILURE-QUALIFICATION.md,operations,qualification-report,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
@@ -169,6 +181,8 @@ docs/operations/KF22-11-EVENTLOG-REPLAY.md,operations,unspecified,UNDECLARED,UNA
 docs/operations/KF22-12-EK-ACTIVATE-CREDENTIAL.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/operations/KF22-TPM2-QUALIFICATION-MATRIX.md,operations,qualification-report,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/operations/README.md,operations,index,DRAFT,UNASSIGNED,md,CANONICAL,"['operations', 'engineering', 'security']"
+docs/quality/README.md,quality,index,DRAFT,UNASSIGNED,md,CANONICAL,"['quality', 'engineering', 'auditor']"
 docs/refactor/P0/CHANGELOG.md,refactor-plan-p0,unspecified,UNDECLARED,UNASSIGNED,md,SUPERSEDED-CANDIDATE,[]
 docs/refactor/P0/IMPLEMENTATION-STATUS.md,refactor-plan-p0,unspecified,UNDECLARED,UNASSIGNED,md,SUPERSEDED-CANDIDATE,[]
 docs/refactor/P0/README.md,refactor-plan-p0,index,UNDECLARED,UNASSIGNED,md,SUPERSEDED-CANDIDATE,[]
@@ -259,7 +273,48 @@ docs/runbooks/KF06_TIMER_OPERATIONS.md,operations,unspecified,UNDECLARED,UNASSIG
 docs/runbooks/KF06_WORKFLOW_DISPATCHER.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/runbooks/KF06_WORKFLOW_OPERATIONS.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/security/README.md,security,security,DRAFT,UNASSIGNED,md,CANONICAL,"['security', 'engineering', 'architecture', 'auditor']"
+docs/specifications/README.md,specification,index,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture']"
+docs/subsystems/README.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security', 'quality']"
+docs/subsystems/application-lifecycle.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations']"
+docs/subsystems/configuration.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'operations', 'external-developer']"
+docs/subsystems/data-and-adapters.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations']"
+docs/subsystems/durable-execution.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations']"
+docs/subsystems/identity-and-tenancy.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'security', 'architecture']"
+docs/subsystems/kernel-and-foundation.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security']"
+docs/subsystems/runtime-control.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations', 'security']"
+docs/subsystems/wasm-modules.md,subsystem,subsystem,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'security', 'external-developer']"
+docs/templates/README.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'quality', 'product']"
+docs/templates/api-specification.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'external-developer', 'architecture']"
+docs/templates/architecture-decision-record.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['architecture', 'engineering']"
+docs/templates/architecture-overview.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['architecture', 'engineering', 'operations']"
+docs/templates/audit-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['auditor', 'executive', 'architecture', 'security']"
+docs/templates/benchmark-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'quality']"
+docs/templates/compatibility-record.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations', 'external-developer']"
+docs/templates/database-specification.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations']"
+docs/templates/deployment-guide.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['operations', 'engineering']"
+docs/templates/developer-tutorial.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'external-developer']"
+docs/templates/enterprise-assurance-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['auditor', 'executive', 'security', 'architecture']"
+docs/templates/high-level-design.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['architecture', 'engineering']"
+docs/templates/implementation-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'quality']"
+docs/templates/incident-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['operations', 'engineering', 'security', 'executive']"
+docs/templates/kernel-layer-specification.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['architecture', 'engineering', 'security']"
+docs/templates/low-level-design.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture']"
+docs/templates/migration-guide.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'external-developer', 'operations']"
+docs/templates/package-readme.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'external-developer']"
+docs/templates/postmortem.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['operations', 'engineering', 'architecture', 'executive']"
+docs/templates/product-requirements.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['product', 'engineering', 'quality']"
 docs/templates/project-charter.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['product', 'executive', 'architecture']"
+docs/templates/qualification-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['quality', 'engineering', 'auditor', 'executive']"
+docs/templates/release-notes.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'external-developer', 'operations', 'product']"
+docs/templates/request-for-comments.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['architecture', 'engineering', 'security']"
+docs/templates/runbook.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['operations', 'engineering']"
+docs/templates/security-threat-model.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['security', 'architecture', 'engineering', 'auditor']"
+docs/templates/subsystem-specification.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security', 'quality', 'operations']"
+docs/templates/system-requirements.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'quality']"
+docs/templates/test-plan.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['quality', 'engineering', 'operations']"
+docs/templates/test-report.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['quality', 'engineering', 'auditor']"
+docs/templates/troubleshooting-guide.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'operations', 'external-developer']"
 framework/keel/README.md,package-doc,index,UNDECLARED,UNASSIGNED,md,PACKAGE-README,[]
 runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 tooling/keel-templates/project-template/README.md,package-doc,index,UNDECLARED,UNASSIGNED,md,PACKAGE-README,[]

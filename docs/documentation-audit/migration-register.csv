@@ -19,6 +19,7 @@ KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md,engineering-record,REVIEW,human revie
 KF23-SCOPED-RECIPIENT-KEY-IDENTITY-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
 adapters/keel-storage-memory/README.md,package-doc,EXPAND,package README (expand in place),false,no document is moved or deleted by this programme
 docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md,docs-misc,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/README.md,docs-misc,REVIEW,human review,false,no document is moved or deleted by this programme
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0001-authoritative-policy-sources.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0002-package-disposition-and-ownership.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0003-transitional-dependency-exceptions.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
