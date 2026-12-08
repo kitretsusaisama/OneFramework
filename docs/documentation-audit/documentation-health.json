@@ -1,60 +1,32 @@
 {
-  "generated_utc": "2026-12-08T10:05:36Z",
-  "generated_by": "tools/docs/report_health.py",
-  "inventory": {
-    "documents": 321,
-    "with_frontmatter": 68,
-    "with_owner": 0,
-    "source_commit": "04f00e1d659b2342901298f76d7f35dada21b983"
+  "generated_utc": "2026-12-08T10:07:50Z",
+  "source_commit": "33d1603c0fc7ce8e4b16194e1ff19aafb032a445",
+  "generator": "tools/docs/doc_audit.py",
+  "metrics": {
+    "documents_total": 321,
+    "documents_with_frontmatter": 68,
+    "documents_without_frontmatter": 253,
+    "frontmatter_coverage_pct": 21.2,
+    "documents_with_owner": 0,
+    "owner_coverage_pct": 0.0,
+    "documents_duplicated": 0,
+    "documents_stale": 0,
+    "links_total": 428,
+    "links_broken": 44,
+    "link_integrity_pct": 89.7,
+    "packages_total": 79,
+    "packages_with_readme": 1,
+    "packages_without_readme": 78,
+    "apis_registered": 58,
+    "domains_required": 14,
+    "domains_absent": 1,
+    "known_conflicts": 6,
+    "evidence_artifacts_declared": 18,
+    "evidence_artifacts_absent": 6
   },
-  "validators": {
-    "metadata": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "metadata: 67 governed document(s) checked, 249 exempt, 67 unique doc_id(s), 0 error(s), 67 warning(s)"
-    },
-    "links": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "links: 100 authored document(s) checked (0 error(s), 0 warning(s)); 194 retained document(s) (44 broken link(s) recorded, not repaired)"
-    },
-    "ids": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "ids: 79 authored document(s), 68 unique doc_id(s), 0 error(s), 12 warning(s)"
-    },
-    "registry": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "registry: 8 registry file(s) checked, 0 problem(s)"
-    },
-    "traceability": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "traceability: report -> docs/documentation-audit/traceability-report.md"
-    },
-    "coverage": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "coverage: report -> docs/documentation-audit/coverage-report.md"
-    },
-    "documents_registry": {
-      "exit_code": 0,
-      "state": "PASS",
-      "last_line": "documents-registry: current (67 document(s))"
-    }
-  },
-  "summary": {
-    "validators_run": 7,
-    "validators_failing": 0,
-    "failing": []
-  },
-  "does_not_measure": [
-    "whether any documented claim is true",
-    "whether the workspace compiles or its tests pass",
-    "whether any capability is qualified for production",
-    "whether any document has been reviewed or approved by a person",
-    "whether documentation checks run in CI (they do not)"
-  ],
-  "note": "A health score here measures metadata and inventory completeness only. It is a navigation aid, not a certification. Engineering maturity is tracked separately and is NOT_ASSESSED by this file."
+  "grading": {
+    "note": "A health score is a navigation aid, not a certification. It measures metadata and inventory completeness only; it says nothing about whether the documented claims are true.",
+    "metadata_completeness": "PARTIAL",
+    "engineering_qualification": "NOT_ASSESSED"
+  }
 }

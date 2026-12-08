@@ -1,7 +1,7 @@
 # Phase Zero documentation audit — summary
 
-**Generated:** 2026-12-08T10:04:02Z  
-**Source commit:** `04f00e1d659b2342901298f76d7f35dada21b983`  
+**Generated:** 2026-12-08T10:07:50Z  
+**Source commit:** `33d1603c0fc7ce8e4b16194e1ff19aafb032a445`  
 **Commit date:** 2026-12-08  
 **Generator:** `python tools/docs/doc_audit.py`
 
