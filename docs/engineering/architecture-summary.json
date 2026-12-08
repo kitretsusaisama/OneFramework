@@ -1,0 +1,27 @@
+{
+  "packages_measured": 90,
+  "generations": {
+    "umbrella (crates/*)": 9,
+    "granular (platform/keel-*)": 58,
+    "facade (framework/*)": 1,
+    "tooling": 5,
+    "example": 10,
+    "automation": 2,
+    "root (xtask)": 1,
+    "conformance fixture": 4
+  },
+  "lines_by_generation": {
+    "umbrella (crates/*)": 142050,
+    "granular (platform/keel-*)": 158478,
+    "facade (framework/*)": 674,
+    "tooling": 29617,
+    "example": 52292,
+    "automation": 6468,
+    "root (xtask)": 29304,
+    "conformance fixture": 2484
+  },
+  "overlapping_descriptions": 27,
+  "naming_mismatches": 10,
+  "cross_generation_dependencies": 137,
+  "unresolved_workspace_deps": 582
+}

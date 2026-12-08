@@ -1,0 +1,184 @@
+{
+  "source_commit": "f6296b7b369482e64b533163f6746e3de199541d",
+  "workspace_members_declared": 79,
+  "crates_measured": 90,
+  "crates_in_root_workspace": 79,
+  "crates_outside_root_workspace": 11,
+  "rust_files": 1180,
+  "rust_lines": 421367,
+  "rust_lines_in_workspace": 412506,
+  "rust_lines_outside_workspace": 8861,
+  "test_functions": 3981,
+  "test_functions_indexed": 3081,
+  "by_kind": {
+    "crates": 9,
+    "platform": 58,
+    "framework": 1,
+    "tooling": 5,
+    "examples": 10,
+    "other": 7
+  },
+  "feature_status_counts": {
+    "IMPLEMENTED_UNVERIFIED": 47
+  },
+  "documentation_families": {
+    "docs/handbook": 26,
+    "docs/engineering": 90,
+    "docs/refactor/P0": 32,
+    "docs/refactor/P1": 44,
+    "docs/audits": 0,
+    "docs/operations": 17,
+    "docs/architecture/constitution": 7,
+    "docs/architecture/foundation": 5,
+    "docs/research": 1,
+    "docs/governance": 10,
+    "docs/subsystems": 9
+  },
+  "ci": {
+    "workflows": [
+      {
+        "file": "kf00-integrity.yml",
+        "runs_on": [
+          "${{",
+          "ubuntu-latest"
+        ],
+        "cargo_commands": [
+          "cargo check --workspace --all-targets --locked",
+          "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+          "cargo fmt --all -- --check",
+          "cargo metadata --locked --format-version 1",
+          "cargo test --workspace --all-features --locked"
+        ],
+        "steps": 17
+      },
+      {
+        "file": "kf02-contracts.yml",
+        "runs_on": [
+          "${{"
+        ],
+        "cargo_commands": [],
+        "steps": 4
+      },
+      {
+        "file": "kf15-release-gates.yml",
+        "runs_on": [
+          "ubuntu-latest"
+        ],
+        "cargo_commands": [
+          "cargo check --locked -p release -p keel-integrity -p keel-deployment --all-targets",
+          "cargo clippy --locked -p release -p keel-integrity -p keel-deployment --all-targets -- -D warnings",
+          "cargo fmt --all -- --check",
+          "cargo test --locked -p release -p keel-integrity -p keel-deployment --all-targets"
+        ],
+        "steps": 9
+      },
+      {
+        "file": "kf20-production-qualification.yml",
+        "runs_on": [
+          "ubuntu-latest"
+        ],
+        "cargo_commands": [
+          "cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets",
+          "cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets",
+          "cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-trust-enforcement",
+          "cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets",
+          "cargo check --locked -p keel-runtime-control --features key-agent-server --all-targets",
+          "cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings",
+          "cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings",
+          "cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings",
+          "cargo clippy --locked -p keel-runtime-control --features key-agent-server --all-targets -- -D warnings",
+          "cargo fmt --all -- --check",
+          "cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored",
+          "cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored",
+          "cargo test --locked -p keel-contracts",
+          "cargo test --locked -p keel-runtime-control --features encrypted-artifacts",
+          "cargo test --locked -p keel-runtime-control --features fleet-trust-enforcement",
+          "cargo test --locked -p keel-runtime-control --features key-agent-server"
+        ],
+        "steps": 21
+      },
+      {
+        "file": "kf21-native-evidence-qualification.yml",
+        "runs_on": [
+          "ubuntu-latest"
+        ],
+        "cargo_commands": [
+          "cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets",
+          "cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets",
+          "cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-attestation-broker",
+          "cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings",
+          "cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings",
+          "cargo clippy --locked -p keel-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings",
+          "cargo fmt --all -- --check",
+          "cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored",
+          "cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored",
+          "cargo test --locked -p keel-contracts",
+          "cargo test --locked -p keel-runtime-control --features fleet-attestation-broker"
+        ],
+        "steps": 15
+      },
+      {
+        "file": "kf22-tpm2-qualification.yml",
+        "runs_on": [
+          "ubuntu-latest"
+        ],
+        "cargo_commands": [
+          "cargo check --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets",
+          "cargo clippy --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets -- -D warnings",
+          "cargo fmt --all -- --check",
+          "cargo test --locked -p keel-runtime-control --features fleet-attestation-tpm2"
+        ],
+        "steps": 19
+      }
+    ],
+    "gate_usage": {
+      "fuse": 0,
+      "dist": 0,
+      "docs-test": 0,
+      "surface": 0,
+      "claims": 0,
+      "gates": 0,
+      "dep-rules": 0,
+      "wasm-sync": 0,
+      "migration-pairs": 0,
+      "rls-sync": 0,
+      "unsafe-inventory": 0,
+      "graph-coverage": 0,
+      "classes": 0,
+      "msrv-check": 0,
+      "zero-build-trace": 0
+    }
+  },
+  "build_evidence": {
+    "present": true,
+    "path": "docs\\documentation-audit\\build-evidence.md",
+    "commit": "dfddd20534ac30f571a14196a54778ad71324adc",
+    "runs": [
+      {
+        "run": "1",
+        "passed": "3,166",
+        "failed": "233"
+      },
+      {
+        "run": "2",
+        "passed": "3,257",
+        "failed": "142"
+      },
+      {
+        "run": "3",
+        "passed": "3,288",
+        "failed": "111"
+      },
+      {
+        "run": "4",
+        "passed": "3,311",
+        "failed": "88"
+      },
+      {
+        "run": "5",
+        "passed": "3,314",
+        "failed": "85"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "plans": {
+    "V6": {
+      "file": "KELSON-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md",
+      "bytes": 381705,
+      "sections": 234,
+      "role": "scope and roadmap"
+    },
+    "V8": {
+      "file": "KELSON-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md",
+      "bytes": 144554,
+      "sections": 110,
+      "role": "architecture"
+    },
+    "V9": {
+      "file": "Tab 1.md",
+      "bytes": 163999,
+      "sections": 31,
+      "role": "engineering critique of V8"
+    }
+  },
+  "sections_total": 375,
+  "dispositions": {
+    "UNVERIFIED": 305,
+    "ALREADY_TRUE": 56,
+    "PLANNED": 8,
+    "SUPERSEDED": 6
+  },
+  "note": "Dispositions are mechanical heuristics over section text. UNVERIFIED is the honest default: it means a human must rule, not that the section is wrong."
+}

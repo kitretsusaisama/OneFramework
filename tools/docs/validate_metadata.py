@@ -56,6 +56,10 @@ GOVERNED_PREFIXES = (
     "docs/governance/",
     "docs/registry/",
     "docs/templates/",
+    # Added by the research and forensic audit programmes. interiors use
+    # per-file exemptions, not a directory exemption, so these still govern.
+    "docs/research/",
+    "docs/engineering/",
 )
 
 #: Directories exempt from the metadata contract, with the reason.
@@ -67,13 +71,34 @@ GOVERNED_PREFIXES = (
 EXEMPT_PREFIXES = {
     "docs/documentation-audit/": "generated output",
     "docs/handbook/": "retained narrative overview, predates the standard",
-    "docs/engineering/": "retained KF evidence archive, predates the standard",
     "docs/refactor/": "retained execution plans, predates the standard",
     "docs/audits/": "retained historical audits, predates the standard",
     "docs/runbooks/": "retained operational procedures, predates the standard",
     "docs/architecture/constitution/": "KF01 architecture governance set, status DRAFT_NOT_RATIFIED; predates the standard",
     "docs/architecture/foundation/": "KF01 foundation registers, predates the standard",
 }
+
+#: `docs/engineering/` holds two populations: the retained KF00-KF15 evidence
+#: archive (predates this standard) and the new forensic audit written to the
+#: same directory. Exempting the whole directory would skip the audit silently.
+#: The retained archive is identified positively instead: every file in it is
+#: either a `KFnn_`-prefixed record or one of the known non-prefixed reports.
+#: Anything else under docs/engineering/ is governed.
+ENGINEERING_EXEMPT_BASENAMES = {
+    # Non-prefixed reports that belong to the retained archive.
+    "KF10_ARCHITECTURE.dot",
+    "KF07_KF20_EXECUTION_STATUS.json",
+}
+ENGINEERING_EXEMPT_PATTERN = re.compile(r"^KF\d{2}[-_]")
+
+
+def is_retained_engineering(relative: str) -> bool:
+    if not relative.startswith("docs/engineering/"):
+        return False
+    name = Path(relative).name
+    if name in ENGINEERING_EXEMPT_BASENAMES:
+        return True
+    return bool(ENGINEERING_EXEMPT_PATTERN.match(name))
 
 #: Directories validated for structure but exempt from the "no unresolved
 #: marker" rule. Templates are empty forms: they carry {{PLACEHOLDER}} by design
@@ -173,10 +198,12 @@ def exemption_reason(relative: str) -> str | None:
     for prefix, reason in EXEMPT_PREFIXES.items():
         if relative.startswith(prefix):
             return reason
+    if is_retained_engineering(relative):
+        return "KF milestone record, predates the standard"
     name = Path(relative).name
     for pattern in EXEMPT_BASENAME_PATTERNS:
         if pattern.match(name):
-            return "KF milestone record, predates the standard"
+            return "retained non-standard document, predates the standard"
     return None
 
 

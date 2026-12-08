@@ -1,0 +1,376 @@
+plan,role,heading,line,span_lines,disposition,evidence,reason
+V6,scope and roadmap,Document purpose,13,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Controlling decisions and precedence,19,13,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,How to read this plan,32,10,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,Product outcome,42,23,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Master table of contents,65,28,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.0 Executive decision,93,40,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.0.1 Product promise,133,8,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.0.2 Non-negotiable architectural invariants,141,14,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.1 Layer 0 — Kernel: detailed architecture contract,155,99,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.2 Layer 1 — Framework / Platform: complete enterprise capability plane,254,84,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.3 Layer 2 — Application: how enterprises build software on KELSON,338,95,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.4 Cross-layer dependency and ownership rules,433,33,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.5 No-rebuild as a first-class Framework capability,466,74,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.6 Security and authority architecture,540,51,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,V4.7 Data architecture and persistence,591,29,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V4.8 Performance and efficiency architecture,620,27,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V4.9 Developer experience and enterprise adoption,647,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"V4.10 SDLC, governance and supply-chain requirements",662,21,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V4.11 Testing and production qualification model,683,22,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V4.12 Repository migration plan — do not flatten the workspace,705,45,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,V4.13 Master implementation roadmap,750,40,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.14 Production gates and non-negotiable acceptance criteria,790,62,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,"V4.15 Governance, ownership and decision rights",852,15,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.16 Principal risks and adversarial review,867,20,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.17 Research basis and standards mapping,887,35,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V4.18 Definition of done for the whole KELSON product,922,29,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,0. Executive decision,951,49,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,1. Research: what Laravel and Next.js actually teach us,1000,68,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,2. Target developer journey,1068,93,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,3. KELSON installation strategy,1161,55,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,4. Application generation and blueprint system,1216,112,ALREADY_TRUE,keel-runtime-control,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,5. Framework facade and package ecosystem,1328,106,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,6. Developer command model,1434,84,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,7. Application lifecycle and runtime model,1518,36,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,8. No-rebuild architecture as a first-class developer feature,1554,85,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,9. Build and deployment experience,1639,42,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,10. Versioning and upgrade model,1681,55,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,11. Documentation and learning ecosystem,1736,62,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,12. Developer tooling and ecosystem,1798,49,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,13. Registry and distribution topology,1847,51,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,14. Enterprise and self-hosted product modes,1898,38,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,15. Security and supply-chain requirements,1936,20,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,16. Performance and developer productivity targets,1956,28,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,17. Release engineering and compatibility gates,1984,58,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,18. Golden-path qualification suite,2042,29,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,19. Implementation roadmap,2071,95,PLANNED,,schedule or milestone content
+V6,scope and roadmap,20. Critical design decisions and anti-patterns,2166,42,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,21. Hard questions that must be resolved before implementation,2208,20,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,22. Brutal assessment,2228,23,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,23. Research references,2251,50,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,0.1 The actual product outcome,2301,14,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,0.2 What this specification is and is not,2315,10,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"1.1 One framework, not one giant crate",2325,6,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,"1.2 Opinionated core, replaceable infrastructure",2331,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,1.3 Safe defaults with explicit escape hatches,2335,13,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,1.4 Compile-time guarantees where possible; runtime checks where necessary,2348,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,1.5 Vertical slices over abstraction accumulation,2352,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,1.6 Evidence is part of the product,2356,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,1.7 Maintainability is a first-class quality attribute,2360,10,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,2.1 Existing foundations,2370,11,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,2.2 Baseline limits that must remain visible,2381,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,2.3 Mandatory baseline refresh,2396,34,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,3.1 Developer experience promise,2430,31,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,4.1 Reference application suite,2461,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,4.2 Deployment profiles,2476,14,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,4.3 Explicit non-goals for the framework,2490,8,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,5.1 Logical architecture,2498,55,ALREADY_TRUE,keel-logging,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,5.2 Authority boundaries,2553,17,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,5.3 Three non-interchangeable graphs,2570,8,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,5.4 Internal communication rule,2578,8,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,6.1 Default generated application structure,2586,67,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,6.2 Module contract,2653,21,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,6.3 Application composition pipeline,2674,21,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,6.4 Operation model,2695,19,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,6.5 Application module interaction,2714,13,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,7.1 Rust-native object model,2727,13,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,7.2 Node taxonomy,2740,15,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,7.3 Relationship model,2755,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,7.4 Lifecycle state machines,2759,17,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,7.5 Polymorphism and substitution,2776,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,8.1 Dependency injection,2784,11,PLANNED,,schedule or milestone content
+V6,scope and roadmap,8.2 Resource ownership,2795,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,8.3 Lifecycle model,2799,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"8.4 Boot, readiness and shutdown",2807,9,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,8.5 Configuration changes and reload,2816,8,ALREADY_TRUE,keel-configuration,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,9.1 Identity lifecycle,2824,6,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,9.2 Authorization model,2830,16,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,9.3 Multi-tenant model,2846,21,ALREADY_TRUE,keel-tenancy,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,9.4 Delegation and elevation,2867,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,9.5 Policy cache safety,2871,8,ALREADY_TRUE,keel-cache;keel-policies,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,10.1 Recommended data philosophy,2879,19,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,10.2 Database support policy,2898,4,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,10.3 Transaction rules,2902,11,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,10.4 Migration governance,2913,4,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,10.5 Query safety and performance,2917,14,ALREADY_TRUE,keel-query,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,11.1 Delivery semantics,2931,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,11.2 Job contract,2935,16,ALREADY_TRUE,keel-jobs,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,11.3 Worker lifecycle,2951,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,11.4 Workflow and saga model,2955,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,11.5 Scheduler,2959,4,ALREADY_TRUE,keel-scheduler,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,11.6 Messaging integration,2963,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,12.1 Transport-neutral use cases,2971,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,12.2 Supported transport roadmap,2975,4,PLANNED,,schedule or milestone content
+V6,scope and roadmap,12.3 API contract governance,2979,11,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,12.4 Client SDK and frontend integrations,2990,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,12.5 Error model,2994,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,13.1 Configuration contract,3002,4,ALREADY_TRUE,keel-configuration,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,13.2 Environment profiles,3006,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,13.3 Secret handling,3010,10,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,13.4 Feature and kill-switch policy,3020,29,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,14.1 Capability maturity levels,3049,17,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,15.1 Threat model by default,3066,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,15.2 Mandatory security properties,3070,17,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,15.3 Extension and agent security,3087,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,15.4 Security acceptance,3091,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,16.1 Signals,3099,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,16.2 Redaction and cardinality,3103,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,16.3 Standard operational endpoints,3107,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,16.4 SLO framework,3111,14,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,16.5 Failure behavior,3125,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,16.6 Runbook requirements,3129,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,17.1 No arbitrary performance promises,3137,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,17.2 Required benchmark suite,3141,19,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,17.3 Capacity model,3160,14,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,17.4 Performance acceptance,3174,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,18.1 Supported extension surface,3182,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,18.2 Extension manifest,3186,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,18.3 Activation protocol,3190,6,ALREADY_TRUE,keel-runtime-control,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,18.4 No-rebuild definition,3196,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"18.5 Marketplace later, not first",3200,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,19.1 Control plane,3208,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,19.2 Node lifecycle,3212,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,19.3 Serving plane,3216,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,19.4 Deployment and rollout,3220,4,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,19.5 Release supply chain,3224,43,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,20.1 Golden path,3267,20,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,20.2 Diagnostics and explainability,3287,19,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,21.1 Test layers,3306,17,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,21.2 Mandatory negative tests,3323,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,21.3 Rust qualification,3327,17,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,21.4 Database qualification,3344,4,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,21.5 Evidence record,3348,8,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,22.1 Independently versioned contracts,3356,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,22.2 Compatibility policy,3371,10,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,22.3 Upgrade rehearsal,3381,8,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,23.1 Required registries,3389,19,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,23.2 ADR/RFC process,3408,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,23.3 Exception policy,3412,4,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,23.4 Package retirement,3416,60,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,25.1 Avoid meaningless aggregate scores,3476,10,PLANNED,,schedule or milestone content
+V6,scope and roadmap,Wave 0 — Preserve baseline and establish truth,3486,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Wave 1 — Ratify architecture and governance,3492,6,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,Wave 2 — Facade and golden-path application,3498,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"Wave 3 — Kernel, contracts and type/object model",3504,6,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,Wave 4 — Domain/application module model,3510,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"Wave 5 — Identity, access, tenant and audit",3516,6,ALREADY_TRUE,keel-audit;keel-identity;keel-tenancy,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,Wave 6 — Data platform,3522,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Wave 7 — Runtime and async execution,3528,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"Wave 8 — API, integration and developer capabilities",3534,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"Wave 9 — Extensions, WASM and agents",3540,6,ALREADY_TRUE,keel-wasm,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,"Wave 10 — Control plane, nodes and fleet profiles",3546,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"Wave 11 — Security, supply chain and enterprise governance",3552,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"Wave 12 — SRE, operations and capacity",3558,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Wave 13 — Full application portfolio qualification,3564,6,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Wave 14 — Production release approval,3570,76,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,29.1 Adversarial questions every major review must answer,3646,29,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,EPIC K1 — Repository and evidence baseline,3675,11,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,EPIC K2 — Governance and architecture ratification package,3686,11,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,EPIC K3 — Facade-only generated application,3697,12,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,EPIC K4 — Reference application and developer productivity,3709,11,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,EPIC K5 — Architecture and contract hardening,3720,10,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"EPIC K6+ — Security, data, runtime, extension, operations and release",3730,43,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,Repository sources inspected,3773,15,PLANNED,,schedule or milestone content
+V6,scope and roadmap,Standards and official references,3788,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,B.1 Synchronous order creation,3803,14,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,B.2 Asynchronous fulfillment,3817,12,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,B.3 Failure behavior matrix,3829,23,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,C.1 Regional deployment decisions,3852,15,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,C.2 Tenant placement,3867,14,ALREADY_TRUE,keel-tenancy,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,C.3 Backup and restore,3881,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,C.4 Failover and split-brain protection,3896,13,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,D.1 Release channels,3909,11,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,D.2 Support matrix,3920,13,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,D.3 Vulnerability response,3933,4,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,D.4 Deprecation policy,3937,4,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,D.5 Enterprise operability,3941,88,SUPERSEDED,,plan-internal critique of an earlier plan
+V6,scope and roadmap,0. Executive decision,4029,18,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,1. Baseline facts and current limitations,4047,30,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,2. Product goals and non-goals,4077,27,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,3. Architecture constitution,4104,60,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,4. Target logical architecture,4164,48,ALREADY_TRUE,keel-logging,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,5. Logical module architecture and ownership,4212,42,ALREADY_TRUE,keel-logging,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,"6. Unified object, node and graph model",4254,48,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,"7. Type system, inheritance, polymorphism and DI",4302,36,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,"8. Lifecycle, runtime and no-rebuild architecture",4338,47,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,9. Data architecture and multi-tenancy,4385,63,ALREADY_TRUE,keel-tenancy,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,10. Security and identity architecture,4448,40,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,11. Module and extension ecosystem,4488,12,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,"12. Control plane, nodes and deployment",4500,39,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,"13. API, compatibility and configuration governance",4539,13,ALREADY_TRUE,keel-configuration,section heading names only capabilities whose crates exist in source
+V6,scope and roadmap,"14. Observability, reliability and operations",4552,39,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"15. SDLC, build, release and supply-chain architecture",4591,35,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,16. Enterprise standards and control mapping,4626,19,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,17. Master implementation roadmap,4645,167,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,18. Per-change engineering protocol,4812,21,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,19. Production acceptance gates,4833,77,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,20. Proposed quantitative engineering targets,4910,15,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,21. Architecture and engineering risks,4925,17,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,22. Definition of done for One Framework,4942,21,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,23. Immediate next execution sequence,4963,15,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,24. Standards and references,4978,18,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,"V3.2. No-rebuild architecture — preserve, formalize and complete",4996,287,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V3.3. Developer experience as a first-class product,5283,100,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V3.4. Enterprise reliability and security contracts,5383,66,SUPERSEDED,,plan-internal critique of an earlier plan
+V6,scope and roadmap,"V3.5. Performance architecture — faster by measurement, not adjectives",5449,66,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"V3.6. API, contracts and compatibility governance",5515,35,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V3.7. Observability and operational governance,5550,48,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V3.8. Enterprise reference applications and adoption strategy,5598,18,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V3.9. Threat model and adversarial failure matrix,5616,28,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V3.10. Evidence and production qualification system,5644,77,SUPERSEDED,,plan-internal critique of an earlier plan
+V6,scope and roadmap,V3.11. Standards and technical references,5721,33,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,"V3.12. Implementation programme — sequence by prerequisite, not feature count",5754,65,PLANNED,,schedule or milestone content
+V6,scope and roadmap,V3.13. Acceptance criteria — measurable and non-negotiable,5819,66,SUPERSEDED,,plan-internal critique of an earlier plan
+V6,scope and roadmap,"V3.14. Critical review — what must be challenged, not assumed",5885,31,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V3.15. Source repository evidence reviewed,5916,21,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V3.16. External research references reviewed 29 November 2026,5937,22,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V.1 The implementation order is dependency-driven,5959,39,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V.2 First external golden path (release blocker),5998,27,PLANNED,,schedule or milestone content
+V6,scope and roadmap,V.3 Production release gates,6025,67,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V.4 Evidence status vocabulary,6092,23,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,V.5 Current-source revalidation rule,6115,19,UNVERIFIED,,governance or decision text; needs a human ruling
+V6,scope and roadmap,V.6 Non-negotiable architecture outcomes,6134,13,UNVERIFIED,,could not be settled mechanically
+V6,scope and roadmap,Consolidation source map,6147,16,PLANNED,,schedule or milestone content
+V6,scope and roadmap,Final engineering verdict,6163,7,SUPERSEDED,,plan-internal critique of an earlier plan
+V8,architecture,0.1 Architecture decision,27,32,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,0.2 Non-negotiable rules,59,302,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,3.1 Kernel responsibility,361,25,UNVERIFIED,,could not be settled mechanically
+V8,architecture,3.2 Target Kernel package,386,69,UNVERIFIED,,could not be settled mechanically
+V8,architecture,3.3 Kernel file responsibilities,455,19,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,3.4 Kernel dependency policy,474,18,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V8,architecture,4.1 Framework capability domains,492,71,UNVERIFIED,,could not be settled mechanically
+V8,architecture,4.2 Public facade structure,563,57,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,4.3 Umbrella crate responsibilities,620,112,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,4.4 Granular platform crate organization,732,26,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,5.1 Default generated project,758,100,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,5.2 File responsibilities,858,31,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,5.3 Application dependency rules,889,121,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,6.1 CLI command contract,1010,29,UNVERIFIED,,could not be settled mechanically
+V8,architecture,7.1 Runtime source ownership,1039,42,UNVERIFIED,,could not be settled mechanically
+V8,architecture,7.2 No-rebuild artifact and authority layout,1081,38,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V8,architecture,7.3 D0–D3 change classes,1119,181,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,11.1 Specifications,1300,40,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,11.2 Documentation,1340,115,UNVERIFIED,,could not be settled mechanically
+V8,architecture,13.1 Workspace rules,1455,11,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,13.2 Package registry fields,1466,29,UNVERIFIED,,could not be settled mechanically
+V8,architecture,13.3 Public API registry,1495,83,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,M0 — Inventory and freeze the baseline,1578,13,UNVERIFIED,,could not be settled mechanically
+V8,architecture,M1 — Ratify ownership and dependency rules,1591,13,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,M2 — Kernel audit and narrowing,1604,16,ALREADY_TRUE,keel-audit,section heading names only capabilities whose crates exist in source
+V8,architecture,M3 — Framework canonical path,1620,12,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,M4 — Application golden path,1632,13,UNVERIFIED,,could not be settled mechanically
+V8,architecture,M5 — No-rebuild integration,1645,11,UNVERIFIED,,could not be settled mechanically
+V8,architecture,M6 — Enterprise operations,1656,17,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,17.1 Create a file only when,1673,10,UNVERIFIED,,could not be settled mechanically
+V8,architecture,17.2 Do not create,1683,12,UNVERIFIED,,could not be settled mechanically
+V8,architecture,17.3 Delete or retire only when,1695,14,UNVERIFIED,,could not be settled mechanically
+V8,architecture,Architecture,1709,7,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,Developer experience,1716,8,UNVERIFIED,,could not be settled mechanically
+V8,architecture,Runtime,1724,6,UNVERIFIED,,could not be settled mechanically
+V8,architecture,Security,1730,7,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,No-rebuild,1737,11,UNVERIFIED,,could not be settled mechanically
+V8,architecture,Data,1748,7,UNVERIFIED,,could not be settled mechanically
+V8,architecture,Production,1755,80,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,0.3 V8 authority and evidence rules,1835,25,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V8,architecture,21.1 Audit performed for this V8 revision,1860,40,ALREADY_TRUE,keel-audit,section heading names only capabilities whose crates exist in source
+V8,architecture,21.2 Existing governance is already present and must be reused,1900,19,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,21.3 Required governance closure order,1919,18,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,22.1 Maintain three logical layers and five orthogonal maps,1937,12,ALREADY_TRUE,keel-logging,section heading names only capabilities whose crates exist in source
+V8,architecture,22.2 Dependency direction,1949,28,UNVERIFIED,,could not be settled mechanically
+V8,architecture,22.3 Package boundaries: do not confuse package count with modularity,1977,14,UNVERIFIED,,could not be settled mechanically
+V8,architecture,22.4 Physical deployment modes,1991,16,ALREADY_TRUE,keel-deployment,section heading names only capabilities whose crates exist in source
+V8,architecture,23.1 Authority matrix,2007,16,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V8,architecture,23.2 Trusted context construction,2023,16,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,23.3 Workload identity,2039,14,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V8,architecture,23.4 Cross-boundary contract requirements,2053,20,UNVERIFIED,,could not be settled mechanically
+V8,architecture,24.1 Kernel admission test,2073,15,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,24.2 Increment 18 Kernel candidate review matrix,2088,23,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,24.3 Kernel hard limits,2111,16,UNVERIFIED,,could not be settled mechanically
+V8,architecture,25.1 Contract taxonomy,2127,15,UNVERIFIED,,could not be settled mechanically
+V8,architecture,"25.2 Commands, queries and events",2142,8,ALREADY_TRUE,keel-events,section heading names only capabilities whose crates exist in source
+V8,architecture,25.3 Error model,2150,18,UNVERIFIED,,could not be settled mechanically
+V8,architecture,25.4 Public API admission,2168,15,UNVERIFIED,,could not be settled mechanically
+V8,architecture,25.5 Compatibility envelope,2183,12,UNVERIFIED,,could not be settled mechanically
+V8,architecture,26.1 Single canonical composition root,2195,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,26.2 Lifecycle state machine,2212,24,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,26.3 Shutdown and drain,2236,19,UNVERIFIED,,could not be settled mechanically
+V8,architecture,27.1 Bounded execution is mandatory,2255,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,27.2 Admission control and backpressure,2272,9,UNVERIFIED,,could not be settled mechanically
+V8,architecture,"27.3 Timeouts, cancellation, retry and circuit breakers",2281,9,UNVERIFIED,,could not be settled mechanically
+V8,architecture,27.4 Runtime generation invariants,2290,11,ALREADY_TRUE,keel-runtime-control,section heading names only capabilities whose crates exist in source
+V8,architecture,27.5 Distributed consistency and delivery claims,2301,23,UNVERIFIED,,could not be settled mechanically
+V8,architecture,28.1 Database adapter contract,2324,20,UNVERIFIED,,could not be settled mechanically
+V8,architecture,28.2 PostgreSQL RLS requirements,2344,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,28.3 Tenant isolation matrix,2361,18,ALREADY_TRUE,keel-tenancy,section heading names only capabilities whose crates exist in source
+V8,architecture,28.4 MySQL qualification,2379,4,UNVERIFIED,,could not be settled mechanically
+V8,architecture,28.5 Schema evolution and data safety,2383,10,UNVERIFIED,,could not be settled mechanically
+V8,architecture,"29.1 Adopt a security profile, not a slogan",2393,16,UNVERIFIED,,could not be settled mechanically
+V8,architecture,29.2 Required API security controls,2409,18,UNVERIFIED,,could not be settled mechanically
+V8,architecture,29.3 Secret and key lifecycle,2427,10,UNVERIFIED,,could not be settled mechanically
+V8,architecture,29.4 Audit versus diagnostic telemetry,2437,17,ALREADY_TRUE,keel-audit;keel-tracing,section heading names only capabilities whose crates exist in source
+V8,architecture,"29.5 Extension, agent and tool security",2454,20,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,30.1 Separate no-rebuild promises,2474,12,UNVERIFIED,,could not be settled mechanically
+V8,architecture,30.2 Artifact admission pipeline,2486,34,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,30.3 Required release metadata,2520,20,UNVERIFIED,,could not be settled mechanically
+V8,architecture,30.4 Verification policy,2540,17,ALREADY_TRUE,keel-policies,section heading names only capabilities whose crates exist in source
+V8,architecture,30.5 Distribution,2557,6,UNVERIFIED,,could not be settled mechanically
+V8,architecture,30.6 Rollback and anti-rollback,2563,8,UNVERIFIED,,could not be settled mechanically
+V8,architecture,31.1 Maintain ABI generations explicitly,2571,11,ALREADY_TRUE,keel-runtime-control,section heading names only capabilities whose crates exist in source
+V8,architecture,31.2 Module contract,2582,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,31.3 Isolation requirements,2599,11,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,31.4 Upgrade compatibility,2610,18,UNVERIFIED,,could not be settled mechanically
+V8,architecture,32.1 Standard telemetry model,2628,16,ALREADY_TRUE,keel-tracing,section heading names only capabilities whose crates exist in source
+V8,architecture,32.2 Four golden signals plus platform-specific signals,2644,19,UNVERIFIED,,could not be settled mechanically
+V8,architecture,32.3 Service-level objectives,2663,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,32.4 Runbook contract,2680,21,UNVERIFIED,,could not be settled mechanically
+V8,architecture,33.1 Failure model,2701,18,UNVERIFIED,,could not be settled mechanically
+V8,architecture,33.2 RPO and RTO,2719,16,UNVERIFIED,,could not be settled mechanically
+V8,architecture,33.3 Multi-region behavior,2735,4,UNVERIFIED,,could not be settled mechanically
+V8,architecture,33.4 Data retention and deletion,2739,8,UNVERIFIED,,could not be settled mechanically
+V8,architecture,34.1 Test layers,2747,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,34.2 Required baseline CI stages,2764,19,UNVERIFIED,,could not be settled mechanically
+V8,architecture,34.3 Adversarial test catalogue,2783,24,UNVERIFIED,,could not be settled mechanically
+V8,architecture,34.4 Release gate states,2807,14,UNVERIFIED,,could not be settled mechanically
+V8,architecture,"35.1 Developer-facing simplicity, internal rigor",2821,26,UNVERIFIED,,could not be settled mechanically
+V8,architecture,35.2 `kelson new` generated project acceptance,2847,16,UNVERIFIED,,could not be settled mechanically
+V8,architecture,35.3 CLI contract,2863,17,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,35.4 Distribution channels,2880,22,UNVERIFIED,,could not be settled mechanically
+V8,architecture,36.1 No unmeasured “fast” claim,2902,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,36.2 Performance budgets,2919,17,UNVERIFIED,,could not be settled mechanically
+V8,architecture,36.3 Capacity model,2936,4,UNVERIFIED,,could not be settled mechanically
+V8,architecture,36.4 Cost and noisy-neighbor guardrails,2940,24,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,37.1 First executable vertical slice,2964,80,UNVERIFIED,,governance or decision text; needs a human ruling
+V8,architecture,39.1 Explicit anti-goals,3044,58,UNVERIFIED,,could not be settled mechanically
+V8,architecture,Appendix A.1 Source URLs,3102,42,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,0. Status and authority,5,16,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V9,engineering critique of V8,1. Gap analysis: where V8 stops short of production,21,23,SUPERSEDED,,plan-internal critique of an earlier plan
+V9,engineering critique of V8,2. Authority as types: making forgery a compile error,44,90,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V9,engineering critique of V8,3. Runtime generation activation protocol,134,116,ALREADY_TRUE,keel-runtime-control,section heading names only capabilities whose crates exist in source
+V9,engineering critique of V8,4. Formal verification and deterministic simulation,250,42,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,5. Authorization engine and delegation,292,72,ALREADY_TRUE,keel-identity,section heading names only capabilities whose crates exist in source
+V9,engineering critique of V8,6. Tenant data plane,364,101,ALREADY_TRUE,keel-tenancy,section heading names only capabilities whose crates exist in source
+V9,engineering critique of V8,7. Durable execution,465,137,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,8. Overload control,602,59,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,9. WASM extension runtime,661,69,ALREADY_TRUE,keel-wasm,section heading names only capabilities whose crates exist in source
+V9,engineering critique of V8,10. Software supply chain,730,64,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,"11. Cryptography, keys and post-quantum readiness",794,41,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,12. Performance engineering and benchmark methodology,835,45,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,13. Observability and SLO alerting,880,67,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,"14. Cells, shuffle sharding and disaster recovery",947,56,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,15. Progressive delivery and automated canary analysis,1003,49,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,16. Architecture fitness functions in CI,1052,50,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,17. Production readiness review and evidence schema,1102,63,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,18. Execution plan: V9 increments inside V8's phases,1165,28,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,"19. Risks, rejected alternatives and required ADRs",1193,60,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,20. No-rebuild architecture,1253,62,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,21. Self-healing runtime,1315,82,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,22. Speed and efficiency,1397,69,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,23. Threat model,1466,43,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,"24. Proprietary distribution, licensing and encryption",1509,95,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,25. Methodology: building projects on KELSON,1604,64,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,26. References,1668,18,UNVERIFIED,,could not be settled mechanically
+V9,engineering critique of V8,Appendix A. Project details,1686,73,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,Appendix B. Repository structure,1759,78,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,Appendix C. Reference code,1837,667,UNVERIFIED,,governance or decision text; needs a human ruling
+V9,engineering critique of V8,Appendix D. Generated application and an end-to-end handler,2504,109,UNVERIFIED,,governance or decision text; needs a human ruling

@@ -1,0 +1,91 @@
+path,package,generation,files,lines,tests,externals,workspace_deps
+automation/keel-codegen,keel-codegen,automation,6,3471,43,,keel-registry;keel-validation;serde_json;toml
+automation/keel-analyzer,keel-analyzer,automation,4,2997,30,,serde;serde_json;sha2;toml
+conformance/sdk-fixture,keel-sdk-fixture,conformance fixture,9,2313,20,keel;keel-testkit,
+conformance/host-fixture,keel-host-fixture,conformance fixture,2,76,0,keel,
+conformance/keel-arch-validation,keel-arch-validation,conformance fixture,1,67,3,,keel-analyzer;keel-registry
+conformance/upgrade-fixture,upgrade-fixture,conformance fixture,1,28,1,kelson,
+examples/keel-host-demo,keel-host-demo,example,56,40803,396,hyper;hyper-util,adapters;axum;keel-application-host;keel-appointments-contract;keel-caching;keel-command;keel-config;keel-consents;keel-context;keel-contracts;keel-execution;keel-feature-flags;keel-foundation;keel-http;keel-identity;keel-jobs;keel-lifecycle;keel-metrics;keel-models;keel-module-contract;keel-notifications;keel-oauth2-contract;keel-observability;keel-orders-contract;keel-policy;keel-query;keel-realtime;keel-registry;keel-runtime-control;keel-runtime-data-plane;keel-scheduling;keel-scope;keel-session;keel-storage;keel-tenancy;keel-tokens;keel-validation;keel-views;keel-wasm;platform-services;serde;serde_json;testkit;time;tokio;tokio-stream;tower;tower-http;tracing;uuid;wasmtime
+examples/keel-host-worker,keel-host-worker,example,5,5045,30,,adapters;clap;keel-caching;keel-config;keel-contracts;keel-event;keel-foundation;keel-jobs;keel-lifecycle;keel-notifications;keel-observability;keel-runtime-data-plane;keel-scheduling;keel-storage;platform-services;serde_json;time;tokio;tracing;uuid
+examples/multi-tenant-saas,multi-tenant-saas,example,2,1754,10,adapters;application;build;keel-feature-flags;keel-framework;keel-realtime;keel-testkit;keel-validation;keel-views;kernel;platform-services;runtime;serde;serde_json;time;tokio;uuid,
+examples/app-appointments,app-appointments,example,1,1437,20,,keel-appointments-contract;keel-context;keel-execution;keel-foundation;keel-identity;keel-lifecycle;keel-models;keel-module-sdk;keel-notifications;keel-policy;keel-query;keel-registry;serde;serde_json;time;tokio;uuid
+examples/app-orders,app-orders,example,1,1050,14,keel-context;keel-execution;keel-foundation;keel-identity;keel-lifecycle;keel-models;keel-module-sdk;keel-orders-contract;keel-policy;keel-query;keel-registry;serde_json;time;tokio;uuid,
+examples/app-oauth2,app-oauth2,example,1,776,0,,keel-context;keel-execution;keel-foundation;keel-lifecycle;keel-models;keel-module-sdk;keel-oauth2-contract;keel-tokens;serde;serde_json;time;uuid
+examples/keel-example-reference,keel-example-reference,example,3,548,2,,keel-ai-mcp;keel-command;keel-context;keel-execution;keel-foundation;keel-identity;keel-lifecycle;keel-observability;keel-policy;keel-registry;keel-search;serde_json;time;tokio;uuid
+examples/app-counter,app-counter,example,1,484,7,,keel-context;keel-execution;keel-foundation;keel-models;keel-module-sdk;serde;serde_json;uuid
+examples/keel-example-minimal,keel-example-minimal,example,3,299,1,,keel-command;keel-context;keel-execution;keel-foundation;keel-identity;keel-lifecycle;keel-observability;keel-policy;serde_json;time;tokio;uuid
+examples/app-echo,app-echo,example,1,96,3,,keel-context;keel-execution;keel-foundation;keel-module-sdk;serde;serde_json
+framework/keel,keel,facade (framework/*),2,674,8,,axum;keel-ai;keel-ai-agents;keel-ai-mcp;keel-ai-tools;keel-application-host;keel-caching;keel-config;keel-consents;keel-context;keel-deployment;keel-elevation;keel-event;keel-execution;keel-feature-flags;keel-foundation;keel-http;keel-http-client;keel-identity;keel-jobs;keel-lifecycle;keel-models;keel-notifications;keel-ownership;keel-policy;keel-realtime;keel-registry;keel-scheduling;keel-scope;keel-search;keel-session;keel-storage;keel-tenancy;keel-tokens;keel-views;keel-wasm;kernel;serde;serde_json;time;tokio;tower;uuid
+platform/keel-entities,keel-entities,granular (platform/keel-*),10,14054,156,async-trait,keel-foundation;keel-identity;keel-query;keel-tokens;serde;serde_json;time;uuid
+platform/keel-runtime-control,keel-runtime-control,granular (platform/keel-*),20,13903,125,bytes;http-body-util;hyper;hyper-util;rustls;tokio-rustls,base64;keel-contracts;keel-foundation;keel-integrity;keel-runtime-data-plane;kernel;reqwest;runtime;serde;serde_json;sha1;sha2;tokio;uuid;zeroize
+platform/keel-http,keel-http,granular (platform/keel-*),23,11214,226,,axum;keel-command;keel-context;keel-foundation;keel-registry;keel-session;keel-storage;keel-tokens;platform-services;rand;serde;serde_json;sha2;time;tokio;tower;tower-http;tracing;uuid
+platform/keel-views,keel-views,granular (platform/keel-*),16,8879,121,,keel-foundation;keel-http;keel-realtime;regex;serde;serde_json;sha2;time;toml
+platform/keel-deployment,keel-deployment,granular (platform/keel-*),14,8339,79,,keel-foundation;keel-integrity;serde;serde_json;sha2;time;tokio;uuid
+platform/keel-registry,keel-registry,granular (platform/keel-*),9,7936,132,,keel-foundation;keel-integrity;keel-validation;serde;serde_json;sha2;toml
+platform/keel-jobs,keel-jobs,granular (platform/keel-*),4,6424,80,,keel-context;keel-execution;keel-foundation;keel-runtime-data-plane;serde;serde_json;time;tokio;uuid
+platform/keel-query,keel-query,granular (platform/keel-*),11,5827,87,,keel-foundation;serde;serde_json;time;uuid
+platform/keel-validation,keel-validation,granular (platform/keel-*),5,5639,54,,keel-foundation;serde_json;time;uuid
+platform/keel-configuration,keel-configuration,granular (platform/keel-*),9,5547,90,,keel-contracts;keel-foundation;keel-registry;rand;serde;serde_json;toml
+platform/keel-core,keel-core,granular (platform/keel-*),23,4855,90,,kernel;rand;serde;serde_json;time;uuid
+platform/keel-adapter-kit,keel-adapter-kit,granular (platform/keel-*),11,4483,43,,keel-foundation;serde;serde_json;tokio;toml;tracing
+platform/keel-logging,keel-logging,granular (platform/keel-*),9,4141,32,,keel-buffer;keel-export;keel-foundation;keel-lifecycle;keel-metrics;keel-pipeline;keel-telemetry;keel-tracing;moka;serde;serde_json;time;toml;tracing;tracing-subscriber;uuid
+platform/keel-contracts,keel-contracts,granular (platform/keel-*),12,4102,28,,keel-context;keel-foundation;serde;serde_json;sha2;time;toml;uuid
+platform/keel-wasm,keel-wasm,granular (platform/keel-*),5,3959,41,,keel-context;keel-execution;keel-foundation;keel-module-contract;keel-registry;rand;serde_json;tokio;tracing;uuid;wasmtime
+platform/keel-engine,keel-engine,granular (platform/keel-*),11,2999,26,tokio,keel-context;keel-contracts;keel-foundation;serde;serde_json;sha2;time;tokio;uuid
+platform/keel-scheduler,keel-scheduler,granular (platform/keel-*),3,2640,41,,keel-foundation;serde;serde_json;time;uuid
+platform/keel-integrity,keel-integrity,granular (platform/keel-*),15,2630,25,,aes-gcm;keel-foundation;serde;serde_json;sha2;time;toml;uuid;zeroize
+platform/keel-notifications,keel-notifications,granular (platform/keel-*),1,2612,23,,keel-foundation;keel-storage;serde;serde_json;sha2;time;tokio;uuid
+platform/keel-context,keel-context,granular (platform/keel-*),2,2379,40,,keel-foundation;keel-runtime-data-plane;serde;serde_json;time;tokio;uuid
+platform/keel-repo-orders,keel-repo-orders,granular (platform/keel-*),12,2373,28,,keel-foundation;keel-lifecycle;keel-models;keel-notifications;keel-query;kernel;serde;serde_json;uuid
+platform/keel-cache,keel-cache,granular (platform/keel-*),5,2231,33,,keel-foundation;serde_json
+platform/keel-http-client,keel-http-client,granular (platform/keel-*),2,2080,27,,keel-foundation;keel-storage;reqwest;serde;serde_json;time;tokio
+platform/keel-lifecycle,keel-lifecycle,granular (platform/keel-*),1,1765,30,,keel-foundation;serde;serde_json;tokio
+platform/keel-identity,keel-identity,granular (platform/keel-*),3,1734,17,rand,argon2;keel-foundation;serde;serde_json;time;uuid
+platform/keel-tokens,keel-tokens,granular (platform/keel-*),4,1486,32,,aes-gcm;keel-foundation;keel-identity;keel-integrity;rand;serde;sha2;time;uuid
+platform/keel-sdk,keel-sdk,granular (platform/keel-*),5,1445,2,,keel-context;keel-execution;keel-foundation;keel-models;keel-module-contract;keel-tokens;serde;serde_json;time;uuid
+platform/keel-export,keel-export,granular (platform/keel-*),10,1361,10,,keel-buffer;keel-foundation;keel-telemetry;rand;reqwest;serde;serde_json;time;uuid
+platform/keel-composition,keel-composition,granular (platform/keel-*),7,1264,11,,axum;keel-adapter-kit;keel-application-host;keel-contracts;keel-foundation;keel-registry;serde;serde_json;sha2;tokio;toml;tower
+platform/keel-pipeline,keel-pipeline,granular (platform/keel-*),5,1256,10,,keel-foundation;keel-telemetry;moka;serde;serde_json;sha2;time
+platform/keel-events,keel-events,granular (platform/keel-*),3,1222,16,,keel-contracts;keel-foundation;keel-registry;serde;serde_json;time;tokio;tracing;uuid
+platform/keel-tenancy,keel-tenancy,granular (platform/keel-*),2,1188,12,,keel-caching;keel-context;keel-event;keel-foundation;keel-jobs;keel-scheduling;keel-storage;serde;serde_json;thiserror;time;uuid
+platform/keel-storage,keel-storage,granular (platform/keel-*),2,1186,13,,keel-foundation;serde
+platform/keel-repo-appointments,keel-repo-appointments,granular (platform/keel-*),3,1082,9,,keel-foundation;keel-lifecycle;keel-models;keel-notifications;keel-query;keel-tokens;serde;serde_json;uuid
+platform/keel-telemetry,keel-telemetry,granular (platform/keel-*),6,1056,13,,keel-foundation;serde;serde_json;sha2;time;uuid
+platform/keel-contract,keel-contract,granular (platform/keel-*),2,1053,6,,keel-foundation;keel-identity;keel-models;keel-tokens;serde;serde_json;time;uuid
+platform/keel-runtime-data-plane,keel-runtime-data-plane,granular (platform/keel-*),3,959,14,,keel-foundation;serde;serde_json;sha2
+platform/keel-policies,keel-policies,granular (platform/keel-*),1,941,13,,keel-context;keel-contracts;keel-foundation;keel-identity;serde;serde_json;time;uuid
+platform/keel-repo-consents,keel-repo-consents,granular (platform/keel-*),2,917,5,,keel-context;keel-execution;keel-foundation;keel-models;keel-notifications;serde;serde_json;time;tokio;uuid
+platform/keel-feature-flags,keel-feature-flags,granular (platform/keel-*),1,865,10,,keel-context;keel-foundation;serde;serde_json;sha2;time;uuid
+platform/keel-sessions,keel-sessions,granular (platform/keel-*),1,861,17,,keel-foundation;rand;serde;serde_json;sha2;time;uuid
+platform/keel-metrics,keel-metrics,granular (platform/keel-*),5,798,14,,keel-foundation;moka;serde;serde_json;time
+platform/keel-command,keel-command,granular (platform/keel-*),2,781,10,,keel-context;keel-execution;keel-foundation;serde;serde_json;time;tokio
+platform/keel-agents,keel-agents,granular (platform/keel-*),1,756,6,,keel-ai;keel-ai-tools;keel-context;keel-execution;keel-foundation;keel-identity;keel-policy;serde;serde_json;time;tokio;uuid
+platform/keel-realtime,keel-realtime,granular (platform/keel-*),1,731,9,,axum;keel-foundation;serde;serde_json;time;tokio;tokio-stream;tower
+platform/keel-search,keel-search,granular (platform/keel-*),1,651,6,,keel-foundation;serde;serde_json
+platform/keel-application-host,keel-application-host,granular (platform/keel-*),1,642,10,,axum;keel-foundation;keel-lifecycle;keel-registry;serde_json;tokio;tower
+platform/keel-buffer,keel-buffer,granular (platform/keel-*),4,557,7,,keel-foundation;keel-telemetry;serde;serde_json;sha2;time;uuid
+platform/keel-elevation,keel-elevation,granular (platform/keel-*),1,485,12,,keel-foundation;serde;time
+platform/keel-scopes,keel-scopes,granular (platform/keel-*),1,419,12,,keel-context;keel-foundation;serde;time;uuid
+platform/keel-repo-oauth2,keel-repo-oauth2,granular (platform/keel-*),1,369,0,,keel-execution;keel-foundation;keel-identity;keel-lifecycle;keel-models;keel-tokens;serde;serde_json;time;uuid
+platform/keel-transaction,keel-transaction,granular (platform/keel-*),1,324,8,,keel-foundation
+platform/keel-client,keel-client,granular (platform/keel-*),1,240,3,,keel-foundation;serde;serde_json
+platform/keel-tracing,keel-tracing,granular (platform/keel-*),3,221,4,,keel-foundation;keel-telemetry;rand;serde;serde_json;time;uuid
+platform/keel-tools,keel-tools,granular (platform/keel-*),1,186,3,,keel-ai;keel-contracts;keel-foundation;serde;serde_json
+platform/keel-ownership,keel-ownership,granular (platform/keel-*),1,165,2,,keel-context;keel-foundation;keel-scope;serde;uuid
+platform/keel-audit,keel-audit,granular (platform/keel-*),1,146,2,,keel-foundation;keel-telemetry;serde;serde_json;time;uuid
+platform/keel-mcp,keel-mcp,granular (platform/keel-*),1,120,3,,keel-ai-tools;keel-foundation;keel-registry;serde_json
+xtask,xtask,root (xtask),39,29304,274,,build;keel-analyzer;keel-composition;keel-contracts;keel-deployment;keel-integrity;serde;serde_json;sha2;time;toml
+tooling/keel-console,keel-console,tooling,8,20746,137,,adapters;anyhow;clap;keel-ai-mcp;keel-ai-tools;keel-analyzer;keel-codegen;keel-config;keel-context;keel-contracts;keel-deployment;keel-event;keel-execution;keel-feature-flags;keel-foundation;keel-http;keel-identity;keel-integrity;keel-jobs;keel-observability;keel-policy;keel-registry;keel-runtime-control;keel-runtime-data-plane;keel-scheduling;keel-templates;keel-views;reqwest;serde;serde_json;sqlx;time;tokio;toml;uuid
+tooling/keel-testkit,keel-testkit,tooling,9,4229,99,,axum;keel-application-host;keel-caching;keel-event;keel-execution;keel-foundation;keel-http;keel-http-client;keel-jobs;keel-models;keel-notifications;keel-registry;keel-scheduling;keel-search;keel-session;keel-storage;keel-views;serde;serde_json;time;tokio;tower;uuid
+tooling/kelson-cli,kelson-cli,tooling,6,3109,17,,keel-application-host;keel-composition;keel-deployment;keel-integrity;serde;serde_json;sha2;tokio;toml
+tooling/keel-templates,keel-templates,tooling,3,1346,11,,
+tooling/keel-module-marker,keel-module-marker,tooling,1,187,0,,
+crates/adapters,adapters,umbrella (crates/*),162,67220,218,,keel-adapter-kit;keel-caching;keel-context;keel-contracts;keel-elevation;keel-event;keel-execution;keel-foundation;keel-identity;keel-integrity;keel-jobs;keel-models;keel-notifications;keel-query;keel-scheduling;keel-session;keel-storage;keel-tokens;keel-transaction;kernel;platform-services;redis;serde;serde_json;sha2;sqlx;thiserror;time;tokio;toml;tracing;uuid
+crates/platform-services,platform-services,umbrella (crates/*),188,33696,286,,keel-context;keel-contracts;keel-elevation;keel-foundation;keel-identity;kernel;ring;serde;serde_json;sha2;thiserror;time;tokio;toml;tracing;uuid
+crates/control,control,umbrella (crates/*),113,11578,92,,keel-integrity;kernel;serde;serde_json;thiserror;time;tokio;tracing;uuid
+crates/runtime,runtime,umbrella (crates/*),75,11162,118,,application;axum;kernel;reqwest;serde;serde_json;thiserror;time;tokio;tracing;uuid;wasmtime
+crates/kernel,kernel,umbrella (crates/*),65,6441,75,,serde;serde_json;sha2;thiserror;time;uuid
+crates/application,application,umbrella (crates/*),40,5987,27,adapters;runtime,keel-lifecycle;kernel;serde;serde_json;thiserror;tokio;toml;tracing;uuid
+crates/release,release,umbrella (crates/*),28,3779,35,,keel-integrity;kernel;ring;serde;serde_json;sha2;thiserror;time;tracing;uuid
+crates/build,build,umbrella (crates/*),4,1110,15,,kernel;semver;serde;serde_json;thiserror;time
+crates/testkit,testkit,umbrella (crates/*),20,1077,11,,kernel;serde;serde_json;thiserror;time;tokio;tracing;uuid

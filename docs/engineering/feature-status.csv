@@ -1,0 +1,48 @@
+feature,crate,implemented,loc,tests,status,reason
+HTTP routing,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+HTTP middleware,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+CSRF protection,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Sessions,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Encrypted cookies,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Flash messages,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Signed URLs,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+File uploads,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+API resources,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+JWT,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Pagination,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Security headers,keel-http,True,11214,226,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Query builder,keel-query,True,5827,87,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+ORM models,keel-entities,True,14054,156,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+ORM relationships,keel-entities,True,14054,156,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Soft deletes,keel-entities,True,14054,156,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Attribute casts,keel-entities,True,14054,156,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Route model binding,keel-entities,True,14054,156,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Template engine,keel-views,True,8879,121,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Template linting,keel-views,True,8879,121,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Reactive components,keel-views,True,8879,121,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Validation,keel-validation,True,5639,54,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Identity,keel-identity,True,1734,17,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Policies / gates,keel-policies,True,941,13,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Scopes / abilities,keel-scopes,True,419,12,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Elevation,keel-elevation,True,485,12,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Multi-tenancy,keel-tenancy,True,1188,12,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Jobs / queues,keel-jobs,True,6424,80,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Scheduling,keel-scheduler,True,2640,41,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Events,keel-events,True,1222,16,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Cache,keel-cache,True,2231,33,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Storage,keel-storage,True,1186,13,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Search,keel-search,True,651,6,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Realtime,keel-realtime,True,731,9,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Notifications,keel-notifications,True,2612,23,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Logging,keel-logging,True,4141,32,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Metrics,keel-metrics,True,798,14,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Tracing,keel-tracing,True,221,4,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Audit,keel-audit,True,146,2,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+WASM modules,keel-wasm,True,3959,41,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Runtime generations,keel-runtime-control,True,13903,125,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Configuration,keel-configuration,True,5547,90,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Feature flags,keel-feature-flags,True,865,10,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Deployment,keel-deployment,True,8339,79,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Integrity / signing,keel-integrity,True,2630,25,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+AI / MCP tooling,keel-mcp,True,120,3,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit
+Transactions,keel-transaction,True,324,8,IMPLEMENTED_UNVERIFIED,tests exist but no recorded run at a commit

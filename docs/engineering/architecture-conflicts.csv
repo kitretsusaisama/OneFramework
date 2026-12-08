@@ -1,0 +1,165 @@
+kind,left,right,detail
+description_overlap,platform/keel-repo-appointments,platform/keel-repo-oauth2,contract;host;module;record;side;store
+description_overlap,crates/control,platform/keel-runtime-control,activation;control;plane;rollout;state
+description_overlap,platform/keel-mcp,platform/keel-tools,command;generated;item;query;tool
+description_overlap,platform/keel-repo-appointments,platform/keel-repo-orders,contract;host;model;side;store
+description_overlap,platform/keel-repo-appointments,platform/keel-sdk,contract;host;module;side
+description_overlap,platform/keel-repo-oauth2,platform/keel-repo-orders,contract;host;side;store
+description_overlap,platform/keel-repo-oauth2,platform/keel-sdk,contract;host;module;side
+description_overlap,automation/keel-analyzer,conformance/keel-arch-validation,architecture;dependency;gate;matrix
+description_overlap,crates/application,platform/keel-sdk,application;module;modules
+description_overlap,platform/keel-agents,platform/keel-mcp,item;tool;unchanged
+description_overlap,platform/keel-agents,platform/keel-tools,capability;item;tool
+description_overlap,platform/keel-application-host,examples/keel-example-minimal,boot;host;path
+description_overlap,platform/keel-application-host,examples/keel-host-demo,applicationhost;host;routes
+description_overlap,platform/keel-audit,platform/keel-logging,event;policy;sentinel
+description_overlap,platform/keel-audit,platform/keel-telemetry,event;schema;sentinel
+description_overlap,platform/keel-cache,platform/keel-contracts,authorization;ports;query
+description_overlap,platform/keel-composition,examples/keel-example-reference,application;delta;manifest
+description_overlap,platform/keel-contract,platform/keel-sdk,contract;module;wasm
+description_overlap,platform/keel-contracts,platform/keel-mcp,authorization;command;query
+description_overlap,platform/keel-contracts,platform/keel-tools,command;contract;query
+description_overlap,platform/keel-deployment,platform/keel-feature-flags,control;enterprise;plane
+description_overlap,platform/keel-deployment,platform/keel-tenancy,control;enterprise;plane
+description_overlap,platform/keel-feature-flags,platform/keel-tenancy,control;enterprise;plane
+description_overlap,platform/keel-logging,platform/keel-telemetry,event;sentinel;telemetry
+description_overlap,platform/keel-ownership,platform/keel-scopes,graph;scope;security
+description_overlap,platform/keel-repo-orders,platform/keel-sdk,contract;host;side
+description_overlap,examples/app-counter,examples/app-echo,module;phase;proof
+cross_generation_dep,crates/adapters,platform/keel-adapter-kit,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-context,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-contracts,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-elevation,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-identity,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-integrity,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-jobs,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-notifications,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-query,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-storage,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-tokens,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/adapters,platform/keel-transaction,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/application,platform/keel-lifecycle,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/control,platform/keel-integrity,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/platform-services,platform/keel-context,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/platform-services,platform/keel-contracts,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/platform-services,platform/keel-elevation,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/platform-services,platform/keel-identity,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,crates/release,platform/keel-integrity,umbrella (crates/*) -> granular (platform/keel-*)
+cross_generation_dep,platform/keel-core,crates/kernel,granular (platform/keel-*) -> umbrella (crates/*)
+cross_generation_dep,platform/keel-http,crates/platform-services,granular (platform/keel-*) -> umbrella (crates/*)
+cross_generation_dep,platform/keel-repo-orders,crates/kernel,granular (platform/keel-*) -> umbrella (crates/*)
+cross_generation_dep,platform/keel-runtime-control,crates/kernel,granular (platform/keel-*) -> umbrella (crates/*)
+cross_generation_dep,platform/keel-runtime-control,crates/runtime,granular (platform/keel-*) -> umbrella (crates/*)
+cross_generation_dep,framework/keel,platform/keel-application-host,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-context,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-deployment,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-elevation,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-feature-flags,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-http,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-http-client,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-identity,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-jobs,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-lifecycle,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-notifications,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-ownership,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-realtime,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-registry,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-search,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-storage,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-tenancy,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-tokens,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-views,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,platform/keel-wasm,facade (framework/*) -> granular (platform/keel-*)
+cross_generation_dep,framework/keel,crates/kernel,facade (framework/*) -> umbrella (crates/*)
+cross_generation_dep,tooling/keel-console,crates/adapters,tooling -> umbrella (crates/*)
+cross_generation_dep,tooling/keel-console,automation/keel-analyzer,tooling -> automation
+cross_generation_dep,tooling/keel-console,automation/keel-codegen,tooling -> automation
+cross_generation_dep,tooling/keel-console,platform/keel-context,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-contracts,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-deployment,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-feature-flags,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-http,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-identity,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-integrity,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-jobs,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-registry,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-runtime-control,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-runtime-data-plane,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-console,platform/keel-views,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-application-host,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-http,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-http-client,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-jobs,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-notifications,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-registry,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-search,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-storage,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/keel-testkit,platform/keel-views,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/kelson-cli,platform/keel-application-host,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/kelson-cli,platform/keel-composition,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/kelson-cli,platform/keel-deployment,tooling -> granular (platform/keel-*)
+cross_generation_dep,tooling/kelson-cli,platform/keel-integrity,tooling -> granular (platform/keel-*)
+cross_generation_dep,examples/app-appointments,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-appointments,platform/keel-identity,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-appointments,platform/keel-lifecycle,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-appointments,platform/keel-notifications,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-appointments,platform/keel-query,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-appointments,platform/keel-registry,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-counter,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-echo,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-oauth2,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-oauth2,platform/keel-lifecycle,example -> granular (platform/keel-*)
+cross_generation_dep,examples/app-oauth2,platform/keel-tokens,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-minimal,platform/keel-command,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-minimal,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-minimal,platform/keel-identity,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-minimal,platform/keel-lifecycle,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-reference,platform/keel-command,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-reference,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-reference,platform/keel-identity,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-reference,platform/keel-lifecycle,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-reference,platform/keel-registry,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-example-reference,platform/keel-search,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,crates/adapters,example -> umbrella (crates/*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-application-host,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-command,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-context,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-contracts,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-feature-flags,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-http,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-identity,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-jobs,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-lifecycle,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-metrics,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-notifications,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-query,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-realtime,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-registry,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-runtime-control,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-runtime-data-plane,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-storage,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-tenancy,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-tokens,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-validation,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-views,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,platform/keel-wasm,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-demo,crates/platform-services,example -> umbrella (crates/*)
+cross_generation_dep,examples/keel-host-demo,crates/testkit,example -> umbrella (crates/*)
+cross_generation_dep,examples/keel-host-worker,crates/adapters,example -> umbrella (crates/*)
+cross_generation_dep,examples/keel-host-worker,platform/keel-contracts,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-worker,platform/keel-jobs,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-worker,platform/keel-lifecycle,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-worker,platform/keel-notifications,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-worker,platform/keel-runtime-data-plane,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-worker,platform/keel-storage,example -> granular (platform/keel-*)
+cross_generation_dep,examples/keel-host-worker,crates/platform-services,example -> umbrella (crates/*)
+cross_generation_dep,automation/keel-codegen,platform/keel-registry,automation -> granular (platform/keel-*)
+cross_generation_dep,automation/keel-codegen,platform/keel-validation,automation -> granular (platform/keel-*)
+cross_generation_dep,xtask,crates/build,root (xtask) -> umbrella (crates/*)
+cross_generation_dep,xtask,automation/keel-analyzer,root (xtask) -> automation
+cross_generation_dep,xtask,platform/keel-composition,root (xtask) -> granular (platform/keel-*)
+cross_generation_dep,xtask,platform/keel-contracts,root (xtask) -> granular (platform/keel-*)
+cross_generation_dep,xtask,platform/keel-deployment,root (xtask) -> granular (platform/keel-*)
+cross_generation_dep,xtask,platform/keel-integrity,root (xtask) -> granular (platform/keel-*)
+cross_generation_dep,conformance/keel-arch-validation,automation/keel-analyzer,conformance fixture -> automation
+cross_generation_dep,conformance/keel-arch-validation,platform/keel-registry,conformance fixture -> granular (platform/keel-*)
