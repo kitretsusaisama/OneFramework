@@ -44,6 +44,16 @@ impl DeploymentApproval {
             return Err(DeploymentError::ApprovalMissing(*plan.id.as_uuid()));
         }
 
+        // Separation of duties (L18 §12.3): the approver must be independent
+        // of the requester. Bind both to the immutable plan so the check cannot
+        // be defeated by mutating either side after submission.
+        if self.approved_by == plan.requested_by {
+            return Err(DeploymentError::SelfApproval {
+                deployment_id: *plan.id.as_uuid(),
+                principal: *self.approved_by.as_uuid(),
+            });
+        }
+
         if self.approved_plan_digest != plan.plan_digest {
             return Err(DeploymentError::ApprovalDigestMismatch {
                 plan_digest: plan.plan_digest.to_string(),

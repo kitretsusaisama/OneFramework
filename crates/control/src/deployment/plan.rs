@@ -2,7 +2,7 @@
 
 use crate::rollout::CanaryThresholds;
 use kernel::digest::ContentDigest;
-use kernel::identity::{ApplicationId, EnvironmentId, GenerationId, RegionId};
+use kernel::identity::{ApplicationId, EnvironmentId, GenerationId, PrincipalId, RegionId};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use time::OffsetDateTime;
@@ -73,11 +73,16 @@ pub struct DeploymentPlan {
     pub target_generation: GenerationId,
     pub target_artifact_digest: ContentDigest,
     pub strategy: DeploymentStrategy,
+    /// The principal who requested this deployment. Part of the digest so it
+    /// cannot be changed after the fact, and the party an approval must be
+    /// independent of (separation of duties, L18 §12.3).
+    pub requested_by: PrincipalId,
     pub plan_digest: ContentDigest,
     pub created_at: OffsetDateTime,
 }
 
 impl DeploymentPlan {
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         id: DeploymentId,
         application_id: ApplicationId,
@@ -85,6 +90,7 @@ impl DeploymentPlan {
         target_generation: GenerationId,
         target_artifact_digest: ContentDigest,
         strategy: DeploymentStrategy,
+        requested_by: PrincipalId,
         now: OffsetDateTime,
     ) -> Self {
         let plan_digest = Self::compute_digest(
@@ -94,6 +100,7 @@ impl DeploymentPlan {
             &target_generation,
             &target_artifact_digest,
             &strategy,
+            &requested_by,
         );
 
         Self {
@@ -103,6 +110,7 @@ impl DeploymentPlan {
             target_generation,
             target_artifact_digest,
             strategy,
+            requested_by,
             plan_digest,
             created_at: now,
         }
@@ -116,8 +124,12 @@ impl DeploymentPlan {
         gen: &GenerationId,
         artifact: &ContentDigest,
         strategy: &DeploymentStrategy,
+        requested_by: &PrincipalId,
     ) -> ContentDigest {
-        let serialized = format!("{}:{}:{}:{}:{}:{:?}", id, app, env, gen, artifact, strategy);
+        let serialized = format!(
+            "{}:{}:{}:{}:{}:{:?}:{}",
+            id, app, env, gen, artifact, strategy, requested_by
+        );
         ContentDigest::of_bytes(serialized.as_bytes())
     }
 }

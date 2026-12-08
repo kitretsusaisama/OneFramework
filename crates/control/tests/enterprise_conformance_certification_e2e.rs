@@ -171,6 +171,8 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         },
     };
 
+    // The requester must be independent of the approver (devops_lead).
+    let requester = PrincipalId::new();
     let plan = DeploymentPlan::new(
         deployment_id,
         app_id,
@@ -178,6 +180,7 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         target_gen,
         artifact_digest,
         strategy,
+        requester,
         now_utc,
     );
 

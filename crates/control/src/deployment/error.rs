@@ -30,6 +30,14 @@ pub enum DeploymentError {
         now: i64,
     },
 
+    #[error(
+        "Separation of duties violated: principal {principal} requested and approved deployment {deployment_id}"
+    )]
+    SelfApproval {
+        deployment_id: Uuid,
+        principal: Uuid,
+    },
+
     #[error("Health gate failed during verification: {reason}")]
     HealthGateFailed { reason: String },
 

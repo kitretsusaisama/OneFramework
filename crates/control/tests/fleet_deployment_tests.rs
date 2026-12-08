@@ -35,6 +35,7 @@ async fn test_deployment_plan_digest_and_approval_binding() {
         target_gen,
         artifact_digest,
         strategy,
+        PrincipalId::new(),
         now,
     );
 
@@ -73,6 +74,54 @@ async fn test_deployment_plan_digest_and_approval_binding() {
 }
 
 #[tokio::test]
+async fn test_self_approval_is_refused() {
+    let executor = InMemoryDeploymentExecutor::new();
+    let now = OffsetDateTime::now_utc();
+
+    let deployment_id = DeploymentId::new();
+    let requester = PrincipalId::new();
+    let plan = DeploymentPlan::new(
+        deployment_id,
+        ApplicationId::new(),
+        EnvironmentId::new(),
+        GenerationId::new(),
+        ContentDigest::of_bytes(b"self-approve-bin"),
+        DeploymentStrategy::default(),
+        requester,
+        now,
+    );
+
+    executor
+        .create_deployment(plan.clone(), None)
+        .await
+        .unwrap();
+    executor.validate_plan(&deployment_id).await.unwrap();
+
+    // L18 §12.3 separation of duties: the requester cannot approve their own
+    // deployment, even with a perfectly matching, unexpired digest.
+    let self_approval =
+        DeploymentApproval::new(deployment_id, plan.plan_digest, requester, 3600, now);
+    let err = executor
+        .approve_deployment(self_approval)
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(err, DeploymentError::SelfApproval { .. }),
+        "{err:?}"
+    );
+
+    // An independent approver still succeeds.
+    let independent = DeploymentApproval::new(
+        deployment_id,
+        plan.plan_digest,
+        PrincipalId::new(),
+        3600,
+        now,
+    );
+    executor.approve_deployment(independent).await.unwrap();
+}
+
+#[tokio::test]
 async fn test_expired_approval_refusal() {
     let executor = InMemoryDeploymentExecutor::new();
     let now = OffsetDateTime::now_utc();
@@ -85,6 +134,7 @@ async fn test_expired_approval_refusal() {
         GenerationId::new(),
         ContentDigest::of_bytes(b"bin"),
         DeploymentStrategy::default(),
+        PrincipalId::new(),
         now,
     );
 
@@ -131,6 +181,7 @@ async fn test_canary_deployment_progression_and_health_gates() {
                 max_p99_latency_ms: 300,
             },
         },
+        PrincipalId::new(),
         now,
     );
 
@@ -200,6 +251,7 @@ async fn test_canary_violation_triggers_automated_rollback() {
                 max_p99_latency_ms: 200,
             },
         },
+        PrincipalId::new(),
         now,
     );
 
