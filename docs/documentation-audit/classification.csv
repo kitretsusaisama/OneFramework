@@ -26,6 +26,7 @@ docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md,architecture,un
 docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,architecture,qualification-report,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md,architecture,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md,architecture,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/architecture/adr-register.md,architecture,architecture,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security', 'auditor']"
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0001-authoritative-policy-sources.md,architecture-governance,adr,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0002-package-disposition-and-ownership.md,architecture-governance,adr,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0003-transitional-dependency-exceptions.md,architecture-governance,adr,UNDECLARED,UNASSIGNED,md,SECONDARY,[]
@@ -258,6 +259,7 @@ docs/runbooks/KF06_TIMER_OPERATIONS.md,operations,unspecified,UNDECLARED,UNASSIG
 docs/runbooks/KF06_WORKFLOW_DISPATCHER.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 docs/runbooks/KF06_WORKFLOW_OPERATIONS.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/templates/project-charter.md,template,template,DRAFT,UNASSIGNED,md,CANONICAL,"['product', 'executive', 'architecture']"
 framework/keel/README.md,package-doc,index,UNDECLARED,UNASSIGNED,md,PACKAGE-README,[]
 runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md,operations,unspecified,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 tooling/keel-templates/project-template/README.md,package-doc,index,UNDECLARED,UNASSIGNED,md,PACKAGE-README,[]

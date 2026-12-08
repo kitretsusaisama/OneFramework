@@ -26,6 +26,7 @@ docs/architecture/KF19-FLEET-MEMBERSHIP-AND-LEGACY-RETIREMENT.md,architecture,un
 docs/architecture/KF20-PRODUCTION-QUALIFICATION-AND-FLEET-TRUST.md,architecture,qualification-report,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/architecture/KF21-NATIVE-EVIDENCE-BROKER-AND-PROVENANCE.md,architecture,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/architecture/KF22-TPM2-HARDWARE-ROOT-OF-TRUST.md,architecture,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/architecture/adr-register.md,architecture,architecture,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0001-authoritative-policy-sources.md,architecture-governance,adr,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0002-package-disposition-and-ownership.md,architecture-governance,adr,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/architecture/constitution/v2/ADRs/ADR-KF01-0003-transitional-dependency-exceptions.md,architecture-governance,adr,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
@@ -258,6 +259,7 @@ docs/runbooks/KF06_TIMER_OPERATIONS.md,operations,unspecified,UNASSIGNED,ASSIGN-
 docs/runbooks/KF06_WORKFLOW_DISPATCHER.md,operations,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md,operations,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/runbooks/KF06_WORKFLOW_OPERATIONS.md,operations,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/templates/project-charter.md,template,template,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 framework/keel/README.md,package-doc,index,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 runbooks/release/KF15_RELEASE_SIGNING_AND_RECOVERY.md,operations,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 tooling/keel-templates/project-template/README.md,package-doc,index,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER

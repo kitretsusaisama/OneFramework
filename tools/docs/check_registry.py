@@ -137,68 +137,10 @@ def check_registry_schema(root: Path, registry_name: str, schema_name: str) -> l
 def collect_test_names(root: Path) -> set[str]:
     """Every function name declared immediately after a ``#[test]`` attribute.
 
-    The attribute and the ``fn`` line may be separated by other attributes
-    (``#[tokio::test]``, ``#[should_panic]``, ``#[ignore]``) and by comments, so
-    the scan carries a "the previous non-blank, non-attribute line ended a test
-    attribute" flag rather than assuming adjacency.
-
-    The result is cached under ``target/docs-tools/`` keyed by the source paths
-    and their sizes. Scanning ~1,200 Rust files takes minutes; re-scanning an
-    unchanged tree on every validator run would make the toolchain unusable.
+    Extraction lives in :func:`doclib.source_index` so this validator and the
+    audit generator share one cached pass over the source tree.
     """
-    sources = list(lib.iter_source_files(root, {".rs"}))
-    fingerprint = hashlib.sha256()
-    for source in sources:
-        try:
-            stat = source.stat()
-        except OSError:
-            continue
-        fingerprint.update(
-            f"{lib.rel_posix(source, root)}:{stat.st_size}:{stat.st_mtime_ns}\n".encode()
-        )
-    key = fingerprint.hexdigest()
-
-    cache_path = root / "target" / "docs-tools" / "test-names.json"
-    try:
-        cached = json.loads(cache_path.read_text(encoding="utf-8"))
-        if cached.get("key") == key:
-            return set(cached.get("names", []))
-    except (OSError, json.JSONDecodeError, ValueError):
-        pass
-
-    names: set[str] = set()
-    attribute = re.compile(r"^#\[(?:[\w:]+::)?test\b")
-    function = re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)\s*[(<]")
-
-    for source in sources:
-        try:
-            lines = source.read_text(encoding="utf-8", errors="replace").splitlines()
-        except OSError:
-            continue
-        armed = False
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if attribute.match(stripped):
-                armed = True
-                continue
-            if stripped.startswith("#[") and armed:
-                continue  # another attribute between the test attribute and fn
-            if armed:
-                match = function.match(line)
-                if match:
-                    names.add(match.group(1))
-                armed = False
-
-    try:
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(
-            json.dumps({"key": key, "names": sorted(names)}), encoding="utf-8"
-        )
-    except OSError:
-        pass  # a read-only checkout still gets a correct, slower answer
-    return names
+    return set(lib.source_index(root).get("test_names", []))
 
 
 def check_requirement_cross_references(root: Path) -> list[str]:

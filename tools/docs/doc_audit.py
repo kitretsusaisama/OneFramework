@@ -159,13 +159,14 @@ KNOWN_CONFLICTS: tuple[dict[str, str], ...] = (
     {
         "id": "CONFLICT-002",
         "subject": "ADR authority",
-        "claim": "Architecture decisions ADR-0007..ADR-0053 govern the source tree",
+        "claim": "Architecture decision records ADR-0007..ADR-0053 govern the source tree",
         "claim_source": "platform/keel-contracts/api-registry.toml; Cargo.toml; deps-policy.toml",
         "tree_shows": (
             "specs/ADR/ does not exist and no ADR-NNNN document is present for any "
-            "of the 28 cited identifiers"
+            "of the ADR identifiers cited by source (see adr-citation-matrix.csv "
+            "for the derived count and the exact citing files)"
         ),
-        "evidence_source": "specs/ ; tools/ci/adr-index.sh",
+        "evidence_source": "specs/ ; tools/ci/adr-index.sh ; docs/documentation-audit/adr-citation-matrix.csv",
         "severity": "BLOCKER",
         "owner": "UNASSIGNED",
     },
@@ -347,6 +348,37 @@ def md5_of(path: Path) -> str:
 # ---------------------------------------------------------------------------
 # Inventory
 # ---------------------------------------------------------------------------
+
+
+#: Pattern for an architecture-decision citation in source.
+ADR_CITATION = re.compile(r"ADR[- ](\d{4})")
+
+
+def adr_citation_matrix(root: Path) -> list[dict[str, object]]:
+    """Every ADR identifier cited by source, and the files that cite it.
+
+    Derived, never hand-maintained: a prose count of "28 ADRs" drifts the moment
+    someone adds a comment. This is the authority for the number. The scan
+    itself is shared with `check_registry.py` through the cached source index.
+    """
+    index = lib.source_index(root)
+    citations = index.get("adr_citations", {})
+    rows = []
+    for identifier in sorted(citations):
+        citing = sorted(citations[identifier])
+        directory = root / "specs" / "ADR"
+        document = sorted(p.name for p in directory.glob(f"{identifier}-*.md")) if directory.is_dir() else []
+        rows.append(
+            {
+                "adr_id": f"ADR-{identifier}",
+                "citing_file_count": len(citing),
+                "citing_files": citing,
+                "document_present": bool(document),
+                "document_path": f"specs/ADR/{document[0]}" if document else "",
+                "status": "DOCUMENT_PRESENT" if document else "MISSING_DOCUMENT",
+            }
+        )
+    return rows
 
 
 def build_inventory(root: Path, commit: str) -> list[dict[str, object]]:
@@ -690,6 +722,15 @@ def write_artifacts(root: Path, out: Path, commit: str, commit_date: str | None)
         "api-documentation-matrix.csv",
         apis,
         ["api_id", "api_path", "stability", "surface", "has_adaptation", "source"],
+    )
+
+    # 6b. adr-citation-matrix.csv
+    adrs = adr_citation_matrix(root)
+    emit_csv(
+        "adr-citation-matrix.csv",
+        adrs,
+        ["adr_id", "citing_file_count", "citing_files", "document_present",
+         "document_path", "status"],
     )
 
     # 7. duplicate-register.csv

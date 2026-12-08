@@ -539,3 +539,98 @@ def escape_cell(value: object) -> str:
     if isinstance(value, dict):
         return "; ".join(f"{k}={escape_cell(v)}" for k, v in sorted(value.items()))
     return str(value).replace("\r", " ").replace("\n", " ")
+
+
+# ---------------------------------------------------------------------------
+# Cached source index
+# ---------------------------------------------------------------------------
+
+_TEST_ATTRIBUTE = re.compile(r"^#\[(?:[\w:]+::)?test\b")
+_FUNCTION_DECL = re.compile(r"^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)\s*[(<]")
+_ADR_CITATION = re.compile(r"ADR[- ](\d{4})")
+
+#: Bump when the extraction logic changes, so stale caches are discarded.
+_SOURCE_INDEX_VERSION = 1
+
+
+def source_index(root: Path) -> dict[str, object]:
+    """Cached extraction of facts that require reading every source file.
+
+    Reading ~2,000 Rust and TOML files takes minutes on this repository. Two
+    independent validators need the same pass, so the result is computed once
+    and cached under ``target/docs-tools/``, keyed by the path/size/mtime
+    fingerprint of the source set.
+
+    Returns a dict with:
+      ``test_names``      -- functions declared after a ``#[test]`` attribute
+      ``adr_citations``   -- ``{adr_number: [citing paths]}``
+    """
+    import hashlib
+    import json
+
+    sources = list(iter_source_files(root, {".rs", ".toml"}))
+    fingerprint = hashlib.sha256()
+    for source in sources:
+        try:
+            stat = source.stat()
+        except OSError:
+            continue
+        fingerprint.update(
+            f"{rel_posix(source, root)}:{stat.st_size}:{stat.st_mtime_ns}\n".encode()
+        )
+    fingerprint.update(str(_SOURCE_INDEX_VERSION).encode())
+    key = fingerprint.hexdigest()
+
+    cache_path = root / "target" / "docs-tools" / "source-index.json"
+    try:
+        cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        if cached.get("key") == key:
+            return cached["data"]
+    except (OSError, json.JSONDecodeError, KeyError, ValueError):
+        pass
+
+    test_names: set[str] = set()
+    adr_citations: dict[str, list[str]] = {}
+
+    for source in sources:
+        try:
+            text = source.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        relative = rel_posix(source, root)
+
+        if source.suffix.lower() == ".rs":
+            armed = False
+            for line in text.splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if _TEST_ATTRIBUTE.match(stripped):
+                    armed = True
+                    continue
+                if stripped.startswith("#[") and armed:
+                    continue  # another attribute between the test attribute and fn
+                if armed:
+                    match = _FUNCTION_DECL.match(line)
+                    if match:
+                        test_names.add(match.group(1))
+                    armed = False
+
+        for match in _ADR_CITATION.finditer(text):
+            identifier = match.group(1)
+            bucket = adr_citations.setdefault(identifier, [])
+            if relative not in bucket:
+                bucket.append(relative)
+
+    data = {
+        "test_names": sorted(test_names),
+        "adr_citations": {k: sorted(v) for k, v in sorted(adr_citations.items())},
+    }
+
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.write_text(json.dumps({"key": key, "data": data}), encoding="utf-8")
+    except OSError:
+        pass  # a read-only checkout still gets a correct, slower answer
+
+    return data

@@ -58,6 +58,11 @@ GOVERNED_PREFIXES = (
 )
 
 #: Directories exempt from the metadata contract, with the reason.
+#:
+#: Every entry here is a body of material that predates the documentation
+#: standard and is retained as evidence. Retro-fitting frontmatter onto these
+#: would alter historical records; the correct move is for an owner to decide
+#: per family whether to migrate, supersede or retain.
 EXEMPT_PREFIXES = {
     "docs/documentation-audit/": "generated output",
     "docs/handbook/": "retained narrative overview, predates the standard",
@@ -66,6 +71,8 @@ EXEMPT_PREFIXES = {
     "docs/audits/": "retained historical audits, predates the standard",
     "docs/runbooks/": "retained operational procedures, predates the standard",
     "docs/templates/": "templates carry placeholders by design",
+    "docs/architecture/constitution/": "KF01 architecture governance set, status DRAFT_NOT_RATIFIED; predates the standard",
+    "docs/architecture/foundation/": "KF01 foundation registers, predates the standard",
 }
 
 #: Basename patterns exempt wherever they appear. A `KFnn-*` document is a

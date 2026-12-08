@@ -1,6 +1,6 @@
 domain,required_by_target_architecture,canonical_directory,documents_in_domain,documents_in_canonical_directory,documents_with_frontmatter,coverage_state
 project,True,docs/00-project,1,0,0,PRESENT_UNMETADATAED
-architecture,True,docs/architecture,5,17,0,PRESENT_UNMETADATAED
+architecture,True,docs/architecture,6,18,1,PRESENT_METADATAED
 kernel,True,docs/kernel,0,0,0,ABSENT
 specification,True,docs/specifications,0,0,0,ABSENT
 subsystem,True,docs/subsystems,0,0,0,ABSENT
@@ -22,3 +22,4 @@ package-doc,False,,4,0,0,PRESENT_UNMETADATAED
 refactor-plan,False,,1,0,0,PRESENT_UNMETADATAED
 refactor-plan-p0,False,,32,0,0,PRESENT_UNMETADATAED
 refactor-plan-p1,False,,44,0,0,PRESENT_UNMETADATAED
+template,False,,1,0,1,PRESENT_METADATAED

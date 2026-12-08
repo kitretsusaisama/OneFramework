@@ -1,7 +1,7 @@
 # Phase Zero documentation audit — summary
 
-**Generated:** 2026-12-08T08:49:44Z  
-**Source commit:** `a01defd5604fa51a75b640e67bbb790d73456a32`  
+**Generated:** 2026-12-08T09:05:04Z  
+**Source commit:** `b6bb80bb5a40c62e514c2cff30b2187dc57d759d`  
 **Commit date:** 2026-12-08  
 **Generator:** `python tools/docs/doc_audit.py`
 
@@ -13,12 +13,12 @@
 
 | Metric | Value |
 |---|---:|
-| Documentation files | 263 |
-| With YAML frontmatter | 10 |
+| Documentation files | 265 |
+| With YAML frontmatter | 12 |
 | With a declared owner | 0 |
 | Duplicated content or identifier | 0 |
 | Stale at the audited commit | 0 |
-| Links total / broken | 289 / 44 |
+| Links total / broken | 291 / 44 |
 | Workspace packages | 79 |
 | Packages with README | 1 |
 | Registered public APIs | 58 |
@@ -31,7 +31,7 @@
 | Domain | Docs | In canonical dir | State |
 |---|---:|---:|---|
 | `project` | 1 | 0 | PRESENT_UNMETADATAED |
-| `architecture` | 5 | 17 | PRESENT_UNMETADATAED |
+| `architecture` | 6 | 18 | PRESENT_METADATAED |
 | `kernel` | 0 | 0 | ABSENT |
 | `specification` | 0 | 0 | ABSENT |
 | `subsystem` | 0 | 0 | ABSENT |
@@ -54,7 +54,7 @@ requires an authorized human owner.
 | ID | Severity | Subject | Claim | Tree shows |
 |---|---|---|---|---|
 | CONFLICT-001 | CRITICAL | Acceptance matrix status | All 69 rows of conformance/acceptance-matrix.csv are PASSED | No row binds a commit, toolchain, command, timestamp or signer; 7 of the named evidence artifacts do not exist at the declared path |
-| CONFLICT-002 | BLOCKER | ADR authority | Architecture decisions ADR-0007..ADR-0053 govern the source tree | specs/ADR/ does not exist and no ADR-NNNN document is present for any of the 28 cited identifiers |
+| CONFLICT-002 | BLOCKER | ADR authority | Architecture decision records ADR-0007..ADR-0053 govern the source tree | specs/ADR/ does not exist and no ADR-NNNN document is present for any of the ADR identifiers cited by source (see adr-citation-matrix.csv for the derived count and the exact citing files) |
 | CONFLICT-003 | HIGH | Adopter doc-test corpus | cargo xtask docs-test compiles every declared corpus document | 2 of the 3 declared corpus documents (docs/APP-AUTHORING.md, docs/API-STABILITY.md) do not exist, so the lane refuses with DOCS-TEST-CORPUS-MISSING and its own unit test cannot pass |
 | CONFLICT-004 | HIGH | Root governance documents | Governance, security, compatibility and dependency policy are documented at the repository root | GOVERNANCE.md, CONTRIBUTING.md, ARCHITECTURE.md, SECURITY.md, COMPATIBILITY.md, DEPENDENCY-POLICY.md and specs/ADR/README.md are all absent; both gates silently skip the files they cannot find |
 | CONFLICT-005 | HIGH | Documentation CI | Documentation checks run in continuous integration | None of the 6 workflows in .github/workflows invokes just, tools/ci/*, rustdoc or any documentation validator |
@@ -180,7 +180,7 @@ repairing a historical plan's links would alter evidence.
 - **GAP-DOMAIN-governance** (HIGH): Target-architecture domain has no documentation
 - **GAP-PACKAGE-README** (MEDIUM): 78 of 79 workspace members carry no README.md
 - **GAP-CONFLICT-001** (CRITICAL): No row binds a commit, toolchain, command, timestamp or signer; 7 of the named evidence artifacts do not exist at the declared path
-- **GAP-CONFLICT-002** (BLOCKER): specs/ADR/ does not exist and no ADR-NNNN document is present for any of the 28 cited identifiers
+- **GAP-CONFLICT-002** (BLOCKER): specs/ADR/ does not exist and no ADR-NNNN document is present for any of the ADR identifiers cited by source (see adr-citation-matrix.csv for the derived count and the exact citing files)
 - **GAP-CONFLICT-003** (HIGH): 2 of the 3 declared corpus documents (docs/APP-AUTHORING.md, docs/API-STABILITY.md) do not exist, so the lane refuses with DOCS-TEST-CORPUS-MISSING and its own unit test cannot pass
 - **GAP-CONFLICT-004** (HIGH): GOVERNANCE.md, CONTRIBUTING.md, ARCHITECTURE.md, SECURITY.md, COMPATIBILITY.md, DEPENDENCY-POLICY.md and specs/ADR/README.md are all absent; both gates silently skip the files they cannot find
 - **GAP-CONFLICT-005** (HIGH): None of the 6 workflows in .github/workflows invokes just, tools/ci/*, rustdoc or any documentation validator
