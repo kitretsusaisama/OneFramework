@@ -33,6 +33,12 @@ const TENANT_UNSET_PREDICATE: &str = "kelson_current_tenant() IS NULL";
 struct PairsManifest {
     schema_version: u32,
     allowlist_irreversible: AllowlistIrreversible,
+    // A manifest that only freeze-lists legacy irreversible migrations and
+    // declares no reversible pairs is legitimate — the real manifest's own
+    // header says every legacy single-file migration is frozen in the
+    // allowlist. Without `default`, serde demands at least one `[[migration]]`
+    // table and the whole manifest fails to parse before any check runs.
+    #[serde(default)]
     migration: Vec<MigrationManifestEntry>,
 }
 

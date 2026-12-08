@@ -6,6 +6,11 @@ target/
 **/*.rs.bk
 *.log
 
+# Toolchain scratch. This is set as TMP/TEMP for cargo when the system temp
+# directory is unusable (the ACL sandbox makes a recreated one read-only), so
+# rustc can create its own temporary files inside the workspace.
+.tmp/
+
 # Secrets: config/.env carries a real base64 app key.
 .env
 
