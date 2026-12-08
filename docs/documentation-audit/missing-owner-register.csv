@@ -20,6 +20,7 @@ KF23-SCOPED-RECIPIENT-KEY-IDENTITY-REPORT.md,engineering-record,implementation-r
 README.md,project,index,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 adapters/keel-storage-memory/README.md,package-doc,index,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 database/tenant-migrations-mysql/README.md,database,index,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/00-project/acceptance-report.md,project,audit-report,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/00-project/executive-overview.md,project,executive,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/00-project/glossary.md,project,executive,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/00-project/project-charter.md,project,charter,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER

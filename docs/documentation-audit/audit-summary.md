@@ -1,7 +1,7 @@
 # Phase Zero documentation audit — summary
 
-**Generated:** 2026-12-08T09:56:18Z  
-**Source commit:** `57e1391bd89bcf2f30f2e693f447f57da073f29b`  
+**Generated:** 2026-12-08T10:04:02Z  
+**Source commit:** `04f00e1d659b2342901298f76d7f35dada21b983`  
 **Commit date:** 2026-12-08  
 **Generator:** `python tools/docs/doc_audit.py`
 
@@ -13,8 +13,8 @@
 
 | Metric | Value |
 |---|---:|
-| Documentation files | 320 |
-| With YAML frontmatter | 67 |
+| Documentation files | 321 |
+| With YAML frontmatter | 68 |
 | With a declared owner | 0 |
 | Duplicated content or identifier | 0 |
 | Stale at the audited commit | 0 |
@@ -30,7 +30,7 @@
 
 | Domain | Docs | In canonical dir | State |
 |---|---:|---:|---|
-| `project` | 5 | 4 | PRESENT_METADATAED |
+| `project` | 6 | 5 | PRESENT_METADATAED |
 | `architecture` | 7 | 19 | PRESENT_METADATAED |
 | `kernel` | 1 | 1 | PRESENT_METADATAED |
 | `specification` | 1 | 1 | PRESENT_METADATAED |

@@ -1,5 +1,5 @@
 domain,required_by_target_architecture,canonical_directory,documents_in_domain,documents_in_canonical_directory,documents_with_frontmatter,coverage_state
-project,True,docs/00-project,5,4,4,PRESENT_METADATAED
+project,True,docs/00-project,6,5,5,PRESENT_METADATAED
 architecture,True,docs/architecture,7,19,2,PRESENT_METADATAED
 kernel,True,docs/kernel,1,1,1,PRESENT_METADATAED
 specification,True,docs/specifications,1,1,1,PRESENT_METADATAED

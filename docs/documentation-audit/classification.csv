@@ -20,6 +20,7 @@ KF23-SCOPED-RECIPIENT-KEY-IDENTITY-REPORT.md,engineering-record,implementation-r
 README.md,project,index,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
 adapters/keel-storage-memory/README.md,package-doc,index,UNDECLARED,UNASSIGNED,md,PACKAGE-README,[]
 database/tenant-migrations-mysql/README.md,database,index,UNDECLARED,UNASSIGNED,md,CANONICAL,[]
+docs/00-project/acceptance-report.md,project,audit-report,DRAFT,UNASSIGNED,md,CANONICAL,"['executive', 'engineering', 'auditor']"
 docs/00-project/executive-overview.md,project,executive,DRAFT,UNASSIGNED,md,CANONICAL,"['executive', 'product']"
 docs/00-project/glossary.md,project,executive,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'operations', 'product', 'auditor']"
 docs/00-project/project-charter.md,project,charter,DRAFT,UNASSIGNED,md,CANONICAL,"['executive', 'engineering', 'architecture']"

@@ -10,7 +10,7 @@
 
 | Domain | Directory | Docs | Metadata | Owner | Approved | State |
 |---|---|---:|---:|---:|---:|---|
-| `project` | `docs/00-project` | 4 | 4 | 0 | 0 | PARTIAL |
+| `project` | `docs/00-project` | 5 | 5 | 0 | 0 | PARTIAL |
 | `architecture` | `docs/architecture` | 19 | 2 | 0 | 0 | PARTIAL |
 | `kernel` | `docs/kernel` | 1 | 1 | 0 | 0 | PARTIAL |
 | `specification` | `docs/specifications` | 1 | 1 | 0 | 0 | PARTIAL |

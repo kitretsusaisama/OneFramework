@@ -2,7 +2,7 @@
   "schema_version": 1,
   "generated_by": "tools/docs/gen_documents_registry.py (generated; do not hand-edit)",
   "note": "Derived view of every document carrying a doc_id. Regenerate with `python tools/docs/gen_documents_registry.py`.",
-  "document_count": 66,
+  "document_count": 67,
   "documents": [
     {
       "doc_id": "KELSON-API-001",
@@ -362,6 +362,22 @@
       "title": "Risk Register",
       "domain": "project",
       "document_type": "executive",
+      "status": "DRAFT",
+      "version": "1.0.0",
+      "owner": "UNASSIGNED",
+      "classification": "internal",
+      "implementation_status": "",
+      "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+      "updated": "2026-12-08",
+      "supersedes": [],
+      "superseded_by": ""
+    },
+    {
+      "doc_id": "KELSON-PROJ-006",
+      "path": "docs/00-project/acceptance-report.md",
+      "title": "Programme Acceptance Report",
+      "domain": "project",
+      "document_type": "audit-report",
       "status": "DRAFT",
       "version": "1.0.0",
       "owner": "UNASSIGNED",
