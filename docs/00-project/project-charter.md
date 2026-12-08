@@ -78,8 +78,8 @@ per-subsystem question answered in `docs/subsystems/`, with evidence.
 
 | Dimension | Measured state |
 |---|---|
-| Workspace builds | `NOT_RUN` — no build recorded |
-| Test suite passes | `NOT_RUN` — 3,715 test functions exist, none recorded as run |
+| Workspace builds | **`STATIC_PASS`** — `cargo check --workspace` passed at `dfddd20` (first recorded build) |
+| Test suite passes | **3,166 pass / 233 fail / 93.1%** at `dfddd20`; 107 failures are disk-caused |
 | Live database qualification | `NOT_RUN` — no PostgreSQL/MySQL run recorded |
 | Release produced | None — `docs/registry/releases.json` is empty by design |
 | Public API registry | 58 entries in `platform/keel-contracts/api-registry.toml` |

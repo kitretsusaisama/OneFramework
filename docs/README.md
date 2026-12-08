@@ -56,7 +56,8 @@ This documentation set is **honest about what it knows.** At source commit
 | Workspace packages | 79, of which **0 have an assigned owner** |
 | Architecture decisions cited in source | 33, of which **0 have documents** |
 | Test functions in source | 4,022 |
-| Build or test runs recorded | **0** |
+| Workspace build | **passes** — `cargo check --workspace`, 79 members, first recorded build |
+| Tests executed | 338 targets: **3,166 pass, 233 fail, 93.1%**; ≥107 failures are disk-caused |
 | Acceptance gates marked `PASSED` with evidence | **0 of 69** |
 
 If you read only one more page, read

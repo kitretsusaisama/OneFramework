@@ -101,15 +101,20 @@ Every command below was run; none is asserted from memory.
 
 ## 5. What is NOT verified — stated plainly
 
-**No engineering qualification was performed.** Specifically `NOT_RUN`:
+**A build and test run were subsequently performed** and are recorded in
+[`build-evidence.md`](../documentation-audit/build-evidence.md): `cargo check
+--workspace` passes all 79 members, and 3,166 of 3,399 executed tests pass
+(93.1%). 233 fail, at least 107 of them only because the machine has zero free
+disk space.
 
-- `cargo check` — the workspace has never been built at a recorded commit
-- `cargo test` — 4,022 test functions exist; none recorded as run
+Still `NOT_RUN` at any commit:
+
 - `cargo clippy`, `cargo fmt --check`
 - rustdoc generation
 - Live PostgreSQL or MySQL qualification
 - Any release, signature, SBOM or provenance artifact
 - Every one of the 18 runbooks
+- Any runtime, load, chaos or production verification
 
 The 1.76 GB `target/release` tree has no recorded provenance and must not be
 treated as evidence.
@@ -160,7 +165,7 @@ hidden:
 | Documentation accuracy | **Partial** — every claim is tagged, many are `SOURCE_PRESENT` because nothing ran |
 | Governance | **Drafted, unratified** — all owners `UNASSIGNED` |
 | Automation | **Built and green locally**; **not wired into CI** |
-| Engineering qualification | **Not assessed** — no build, test or database run |
+| Engineering qualification | **Partial** — build passes; 93.1% of tests pass; no database or runtime qualification |
 | Production readiness | **Not supported** for any capability |
 
 The documentation system is now capable of carrying an honest engineering

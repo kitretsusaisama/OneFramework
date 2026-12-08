@@ -84,14 +84,22 @@ signer. Six of the evidence files it names do not exist.
 **Consequence:** if any release, audit or customer conversation has relied on
 that file, it relied on nothing. Every row is `NOT_RUN` in fact.
 
-### 2.4 Nothing has been verified end to end (severity: high)
+### 2.4 The code builds; the suite is 93.1% green; nothing has run against a real system (severity: high)
 
-No build, test run, clippy pass, rustdoc build, live database qualification or
-release exists at a recorded commit. The repository contains 3,715 test
-functions and a `target/release` tree of 1.76 GB whose provenance is unknown.
+`cargo check --workspace` now passes at commit `dfddd20` — the first recorded
+build in the repository's history — and 3,166 of 3,399 executed tests pass.
 
-**Consequence:** "it compiles" and "the tests pass" are currently hopes, not
-facts. The first build attempt may surface anything.
+That is genuinely good news and it changes the picture materially. It does not
+close the gap, because:
+
+- 233 tests fail. At least 107 fail only because the machine has **zero free
+  disk space**; the remaining ~126 are untriaged.
+- No live database qualification exists. Seven failures need a real PostgreSQL
+  or MySQL.
+- No runtime, load, chaos or production run exists.
+
+**Consequence:** "it compiles and mostly passes its own tests" is now a fact.
+"it works" is still not.
 
 ## 3. What is genuinely strong
 

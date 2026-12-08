@@ -1,4 +1,4 @@
-﻿---
+---
 doc_id: KELSON-QA-001
 title: Quality and Verification Index
 document_type: index
@@ -43,19 +43,26 @@ the one artifact that must not be trusted until it is fixed.
 
 ## 1. The state in one table
 
+Measured at commit `dfddd20` — the first recorded run in the repository:
+
 | Measure | Value | Term |
 |---|---|---|
+| Workspace builds | **passes**, all 79 members | `STATIC_PASS` |
 | Test functions in source | 4,022 | `SOURCE_PRESENT` |
-| Test runs at a recorded commit | 0 | `NOT_RUN` |
-| Conformance suites declared | 69 gates | `SOURCE_PRESENT` |
+| Test targets executed | 338 | — |
+| **Tests passed** | **3,166** | `UNIT_PASS` |
+| **Tests failed** | **233** | `FAILED` |
+| Tests ignored | 19 | — |
+| Failures caused by the full disk | ≥107 | environmental |
+| Failures needing triage | ~126 | mixed |
 | Conformance results with evidence | 0 | `NOT_RUN` |
 | Live database qualifications | 0 | `NOT_RUN` |
 | Benchmarks with a recorded baseline | 0 | `NOT_RUN` |
-| Fuzz targets present | `fuzz/` exists | `SOURCE_PRESENT` |
 | Chaos scenarios executed | 0 | `NOT_RUN` |
 
-The gap between the first row and the second is the whole quality story of this
-repository.
+The gap between test functions written and tests passing has narrowed sharply:
+93.1% of the executed suite is green. The gap that remains is triage, then
+databases, then everything operational.
 
 ## 2. The acceptance matrix must not be trusted
 

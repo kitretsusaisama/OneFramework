@@ -62,12 +62,18 @@ compiled.
 The assessment searches source for one capability marker per row. All 61 were
 found.
 
-**It means every capability is written.** It does **not** mean any of them
-works. No build has completed, no test has run, no database has been touched.
-Every row in that JSON is `SOURCE_PRESENT`.
+**It means every capability is written.** The workspace now also **compiles** —
+`cargo check --workspace` passed at commit `dfddd20`, the first recorded build
+in the repository's history — and **93.1% of its tests pass** (3,166 of 3,399
+executed; 107 of the 233 failures are caused by the machine having zero free
+disk space, not by code).
+
+So the number means more than it did: the capability is written *and the code
+type-checks and mostly passes its own tests*. It still does **not** mean any
+capability works at runtime, against a real database, or in production.
 
 Read the number as: *nothing on the Laravel feature list is missing from the
-codebase.* Not as: *KELSON matches Laravel.*
+codebase, and the codebase builds.* Not as: *KELSON matches Laravel.*
 
 ## 3. Feature parity by domain
 
@@ -127,7 +133,7 @@ Those seven are real differentiators. None of them is verified.
 | **Community** | Zero external users recorded |
 | **Hosting** | No Forge/Vapor/Cloud equivalent |
 | **Learning curve** | Rust, not PHP |
-| **Verification** | **Never compiled.** This dominates everything else. |
+| **Verification** | Build passes; 93.1% tests pass; **no database or runtime qualification.** This dominates everything else. |
 
 ## 4. The competitive verdict, stated honestly
 
@@ -138,14 +144,17 @@ and ready for enterprise use.
 genuine novel capabilities that Laravel and its competitors do not have. This is
 a better feature position than I expected to find.
 
-**On readiness: it is nowhere near.** A framework that has never been compiled
-cannot be battle-tested. No amount of feature depth substitutes for that. Every
-competitor you named has shipped thousands of releases and had thousands of
-developers find its bugs. KELSON has had none.
+**On readiness: closer than it was, and still not there.** The workspace now
+compiles and 93.1% of its tests pass — both firsts, both established at commit
+`dfddd20`. But 233 tests fail (107 of them only because the disk is full), no
+database has ever been qualified, and no release has ever been produced. A
+framework that has never been deployed cannot be battle-tested. Every competitor
+you named has shipped thousands of releases and had thousands of developers find
+its bugs. KELSON has had none.
 
-The distance between KELSON and "battle-tested enterprise framework" is not
-features. It is **distribution, verification and adoption** — and those are
-sequential, not parallel.
+The distance between KELSON and "battle-tested enterprise framework" is no
+longer *features*, and no longer *does it compile*. It is **failure triage,
+distribution and adoption** — and those are sequential, not parallel.
 
 ## 5. What blocks readiness, in dependency order
 
@@ -154,14 +163,13 @@ work.
 
 | # | Blocker | Why it is first |
 |---|---|---|
-| 1 | **Disk space** | 0 bytes free. No build can complete. Nothing else can start. |
-| 2 | **First successful compile** | 61/61 features are unproven until `cargo check` passes |
-| 3 | **First test run** | 4,022 test functions exist; none has run |
-| 4 | **Database qualification** | MySQL tenant coverage is 11 of 64 relations |
-| 5 | **Owner assignment** | 0 of 79 packages owned; nothing can be ratified |
-| 6 | **First release** | No manifest, SBOM, signature or provenance has ever been produced |
-| 7 | **Package registry** | No way for a third party to publish an extension |
-| 8 | **Adoption** | No external user exists |
+| 1 | **Disk space** | 0 bytes free. 107 test failures are caused by it and the demo test binary crashes `rustc`. |
+| 2 | **Triage ~126 real test failures** | The build passes; now each failing test is either a defect or a wrong assertion. |
+| 3 | **Database qualification** | MySQL tenant coverage is 11 of 64 relations; 7 tests need a live engine. |
+| 4 | **Owner assignment** | 0 of 79 packages owned; nothing can be ratified |
+| 5 | **First release** | No manifest, SBOM, signature or provenance has ever been produced |
+| 6 | **Package registry** | No way for a third party to publish an extension |
+| 7 | **Adoption** | No external user exists |
 
 ## 6. The distribution gap, specifically
 
@@ -189,14 +197,16 @@ The machinery is written. The pipeline has never run once.
 ## 7. What I recommend, in order
 
 ### This week
-1. **Free disk space.** Nothing else is possible until this is done.
-2. **`cargo check --workspace` passes.** This is the single most valuable
-   artifact the project can produce right now.
+1. **Free disk space.** 107 of the 233 test failures are caused by it, and the
+   demo test binary crashes `rustc` for the same reason.
+2. **Triage the ~126 real test failures.** Each is either a defect or a wrong
+   assertion. That triage is the highest-value work available.
 
 ### This month
-3. **`cargo test --workspace` passes.** Then the 4,022 test functions become
-   evidence instead of decoration.
-4. **Bring up PostgreSQL, apply 62 migrations, run the persistence lane.**
+3. **Bring up PostgreSQL, apply 62 migrations, run the persistence lane.**
+   Seven failures are `DB_ERROR` and need a live engine.
+4. **Fix `keel-host-worker` job dispatch.** 6 of 30 tests fail because jobs are
+   claimed but never executed.
 5. **Assign owners** to at least the nine umbrella crates.
 
 ### This quarter
@@ -215,13 +225,13 @@ The machinery is written. The pipeline has never run once.
 | Feature breadth | **9/10** | 61/61 markers; 7 novel capabilities |
 | Code depth | **8/10** | 363k lines, real internals, not scaffolding |
 | Test volume | **7/10** | 4,022 tests written |
-| **Test evidence** | **0/10** | Zero recorded runs |
-| **Build evidence** | **0/10** | Never compiled |
+| **Test evidence** | **7/10** | 3,166 pass, 233 fail (107 disk-caused) — first ever run |
+| **Build evidence** | **9/10** | `cargo check --workspace` passes, all 79 members |
 | Distribution | **2/10** | Machinery written, never executed |
 | Documentation | **6/10** | Extensive; now governed, unowned |
 | Governance | **2/10** | 0 owners, 33 missing ADRs |
 | Adoption | **0/10** | No external users |
-| **Battle-tested** | **0/10** | Cannot be, without the above |
+| **Battle-tested** | **1/10** | Builds and mostly passes unit tests; zero runtime or production use |
 
 **Readiness verdict: not production-ready, and no honest path to claiming it
 without items 1–6 in §5.**
