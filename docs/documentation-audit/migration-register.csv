@@ -1,0 +1,217 @@
+path,domain,current_action,proposed_destination,executed,note
+BACKLOG.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF18-IMPLEMENTATION-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF18-SOURCE-AUDIT-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF19-IMPLEMENTATION-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF20-IMPLEMENTATION-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF20-PATCH-INSTRUCTIONS.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF21-IMPLEMENTATION-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF21-PATCH-INSTRUCTIONS.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF22-IMPLEMENTATION-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF22-PATCH-INSTRUCTIONS.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-CI-QUALIFICATION-HARDENING-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-DB-ADVERSARIAL-TEST-PLAN.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-HPKE-KEY-AGENT-PROTOCOL.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-IMPLEMENTATION-STATUS.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-MTLS-LISTENER-IMPLEMENTATION-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+KF23-SCOPED-RECIPIENT-KEY-IDENTITY-REPORT.md,engineering-record,REVIEW,human review,false,no document is moved or deleted by this programme
+adapters/keel-storage-memory/README.md,package-doc,EXPAND,package README (expand in place),false,no document is moved or deleted by this programme
+docs/KF17-DURABLE-RUNTIME-ACTIVATION-AUTHORITY.md,docs-misc,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/ADRs/ADR-KF01-0001-authoritative-policy-sources.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/ADRs/ADR-KF01-0002-package-disposition-and-ownership.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/ADRs/ADR-KF01-0003-transitional-dependency-exceptions.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/ADRs/ADR-KF01-0004-architecture-conformance-in-ci.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/ADRs/ADR-TEMPLATE.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/constitution/v2/README.md,architecture-governance,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/foundation/v1/CLOCK_DEADLINE_BUDGET.md,kernel-foundation,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/foundation/v1/CONTEXT_TRUST_BOUNDARY.md,kernel-foundation,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/foundation/v1/ERROR_CONTRACT.md,kernel-foundation,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/foundation/v1/TYPE_OWNERSHIP.md,kernel-foundation,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/architecture/foundation/v2/HOST-CONTEXT-ATTESTATION.md,kernel-foundation,REVIEW,human review,false,no document is moved or deleted by this programme
+docs/engineering/KF00-REPOSITORY-INTEGRITY.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF01-ARCHITECTURE-GOVERNANCE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02-JOB-CLAIM-FENCING.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT02_VERIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03B_BROKER_EXECUTION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03C_FENCED_COMPENSATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03C_VERIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03D_BROKER_ONLY_SIGNING.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03D_VERIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03_CLAIM_BROKER.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_CONT03_VERIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF02_IMPLEMENTATION_REPORT.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_CONT01_VERIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_CONT02_HEARTBEAT.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_CONT02_VERIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_CONT03_LEASE_AUTHORITY.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_CONT04_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_CONT05_OPERATIONS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF03_DURABLE_JOB_LEASE_RENEWAL.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_COMPLETION_SUMMARY.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT02_OUTBOX_CORRECTNESS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT03A_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT03B_CANONICAL_CUTOVER.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT03_DURABLE_ADAPTERS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT04_PUBLISHER_CERTAINTY.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT05_DURABLE_INBOX.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_CONT06_OPERATIONS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF04_FINAL_ACCEPTANCE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF05_CONT01_BASELINE_AUDIT.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF05_CONT02_06_COMPLETION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF05_CONT02_06_IMPLEMENTATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF05_DISTRIBUTED_COORDINATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT01_BASELINE_AUDIT.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT01_IMPLEMENTATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT02_CANONICAL_CONTRACTS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT03_DURABLE_PERSISTENCE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT03_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT04_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT04_02_KF03_JOB_BRIDGE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT04_02_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT04_03_INBOX_HANDOFF.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT04_03_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT04_DISPATCHER.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_01_SAGA_COMPENSATION_LIFECYCLE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_02_COMPENSATION_RUNNER.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_02_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_03_01_APPROVAL_OPERATIONS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_03_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_03_02_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_03_02_02_EVENT_WAIT_SIGNAL_OPERATIONS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_03_02_02_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_04_01_GOVERNED_OPERATOR_RECOVERY.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_04_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_04_02_01_FENCED_EXECUTION_CLAIMS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_04_02_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_04_02_02_01_OPERATION_HANDLERS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_CONT05_04_02_02_01_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_DURABLE_WORKFLOW_RUNTIME.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF06_END_TO_END_CLOSURE_PLAN.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF08_REPAIR_AND_CLOSURE_2026-11-22.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF09_IDENTITY_AUTH_DELEGATION_CLOSURE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF09_INCREMENT_03_DISTRIBUTED_THROTTLE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF10_INCREMENT_08_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF10_INCREMENT_09_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF10_INCREMENT_10_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF10_INCREMENT_10_TRUSTED_EXECUTION_INGRESS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF11_HTTP_API_INGRESS_IMPLEMENTATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF12_INFRASTRUCTURE_CAPABILITY_CONTRACTS.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF13_CONTINUATION_01_LOCAL_JOB_OUTBOX_HANDOFF.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF13_CONTINUATION_02_ORDERED_INBOX_PRODUCER_AND_QUALIFICATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF13_SCOPE_RECONCILIATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,engineering-record,RETAIN-AS-EVIDENCE,docs/engineering/ (retained; evidence archive),false,no document is moved or deleted by this programme
+docs/handbook/01-project-overview.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/02-architecture-and-data-flow.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/03-repository-map.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/04-getting-started.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/05-application-development.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/06-runtime-execution.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/07-identity-authorization-and-tenancy.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/08-data-and-adapters.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/09-http-api-and-presentation.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/10-modules-extensions-and-wasm.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/11-ai-agents-tools-and-mcp.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/12-control-plane-and-runtime-generations.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/13-build-release-and-supply-chain.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/14-operations-and-deployment.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/15-security-model-and-threat-boundaries.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/16-testing-and-qualification.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/17-cli-and-engineering-workflows.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/18-engineering-milestones.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/19-configuration-reference.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/20-workspace-package-catalogue.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/21-kf23-encrypted-artifacts.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/22-user-journeys-and-roles.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/23-glossary-and-troubleshooting.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/24-subsystem-integration-map.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/DOCUMENTATION-COMPLETION-REPORT.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/handbook/README.md,handbook,RETAIN-AS-OVERVIEW,docs/handbook/ (retained; marked narrative overview),false,no document is moved or deleted by this programme
+docs/refactor/P0/CHANGELOG.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/IMPLEMENTATION-STATUS.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF01/SOURCE-AUDIT.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-01-unified-framework-and-monolith.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-02-package-disposition.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-03-kernel-foundation-boundary.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-04-application-composition.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-05-runtime-authority.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-06-control-plane-and-generation.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-07-dependency-policy.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ADRs/ADR-P0-08-compatibility-and-migration.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/ARCHITECTURE-CONSTITUTION-V3-DRAFT.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF02/MISSING-AUTHORITY-REFERENCES.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF03/PACKAGE-DISPOSITION-DECISION-RULES.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF04/KERNEL-OWNERSHIP.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF05/RUNTIME-AUTHORITY.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF06/APPLICATION-COMPOSITION.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF07/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF08-RF18-FINAL-STATUS.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF08-RF18-INTEGRATION-PLAN.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF08/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF09/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF10/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF11/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF12/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF13/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF14/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF15/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF16/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF17/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P0/RF18/README.md,refactor-plan-p0,REVIEW-FOR-SUPERSESSION,"docs/architecture/ (supersede via ADR, never delete)",false,no document is moved or deleted by this programme
+docs/refactor/P1/AUDIT-PLANS-VS-SOURCE-AND-ARTIFACTS.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/CAPABILITY-WORK-PACKAGES.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/CODE-ANCHORS-AND-CORRECTIONS.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/CONTROL-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/CRATES-APPLICATION-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DATA-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-CONTROL-ARCHITECTURE.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-COVERAGE-MATRIX.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-CRATES-APPLICATION.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-DATA-ARCHITECTURE.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-GOVERNANCE-ARCHITECTURE.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-INDEX.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-NO-REBUILD.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-PLATFORM-DATA.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-PLATFORM-RUNTIME.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R1-GOV.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R2-KERNEL.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R3-COMPOSITION.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R4-FACADE.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R5-AUTH.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R6-DURABLE.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R7-NR.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-R8-QUAL.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-RUNTIME-ARCHITECTURE.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DEEP-TENANCY.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/DELTA-CLOSURE-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/GOVERNANCE-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/MNC-GRADE-REFRACTOR-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/MNC-GRADE-REFRACTOR-STEP-LEDGER.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/NO-REBUILD-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/PLATFORM-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R0/BASELINE-TRUTH-REPORT.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R1/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R2/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R2/KERNEL-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R3/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R4/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R5/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R6/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R7/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/R8/IMPLEMENTATION-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/RF-TRACEABILITY-AND-WORK-PACKAGES.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/RUNTIME-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/P1/TENANCY-ALL-TO-ALL-MASTER-PLAN.md,refactor-plan-p1,RETAIN-AS-PLAN,docs/refactor/P1/ (retained; canonical plan),false,no document is moved or deleted by this programme
+docs/refactor/README.md,refactor-plan,REVIEW,human review,false,no document is moved or deleted by this programme
+framework/keel/README.md,package-doc,EXPAND,package README (expand in place),false,no document is moved or deleted by this programme
+tooling/keel-templates/project-template/README.md,package-doc,EXPAND,package README (expand in place),false,no document is moved or deleted by this programme
+tooling/keel-templates/starter-template/README.md,package-doc,EXPAND,package README (expand in place),false,no document is moved or deleted by this programme
