@@ -1014,9 +1014,17 @@ mod tests {
         let manager = Arc::new(SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret",
+            // `SessionManager::new` refuses a CSRF secret under 32 bytes, which
+            // is the correct production guard. The harness is a caller like any
+            // other, so it must supply an adequate fixture key rather than rely
+            // on a lenient constructor.
+            b"testkit-session-csrf-secret-32-bytes-min",
         ));
-        let mw = SessionMiddleware::new(manager.clone(), b"cookie-secret");
+        // Same 32-byte floor applies to the cookie-signing key.
+        let mw = SessionMiddleware::new(
+            manager.clone(),
+            b"testkit-cookie-signing-secret-32-bytes",
+        );
 
         let login_manager = manager.clone();
         let login_mw = mw.clone();

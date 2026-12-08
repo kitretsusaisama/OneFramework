@@ -183,7 +183,7 @@ impl InstallManifest {
     pub fn validate(&self) -> Result<(), AppError> {
         if self.schema != INSTALL_MANIFEST_SCHEMA
             || !release_id_ok(&self.version)
-            || !release_id_ok(&self.tag)
+            || !release_tag_ok(&self.tag)
             || self.channel.trim().is_empty()
             || self.assets.is_empty()
         {
@@ -367,11 +367,30 @@ pub fn evidence_ref(dist: &Path, label: &str, file: &str) -> Result<EvidenceRef,
     })
 }
 
+/// A version string may not carry a path separator: it becomes an archive and
+/// file name, so it must stay a single path segment.
 fn release_id_ok(value: &str) -> bool {
     !value.is_empty()
         && value
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+' | '_'))
+}
+
+/// A release tag is a *git* tag, and the release convention in this repository
+/// is `kelson/platform-v0.1.0` (see the `just changelog` example in the
+/// justfile). Rejecting `/` therefore rejected every tag the project actually
+/// produces. The tag is only ever compared for equality and embedded as JSON,
+/// never used as a path component, so the path-segment rule does not apply.
+/// Everything else `release_id_ok` rejects stays rejected, including control
+/// characters and whitespace.
+fn release_tag_ok(value: &str) -> bool {
+    !value.is_empty()
+        && !value.starts_with('/')
+        && !value.ends_with('/')
+        && !value.contains("//")
+        && value.chars().all(|c| {
+            c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+' | '_' | '/')
+        })
 }
 
 /// Fail-closed generator: every supported target must have a non-empty
