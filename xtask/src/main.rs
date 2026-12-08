@@ -1,15 +1,15 @@
-//! xtask: repo-level automation for the Kelson platform.
+﻿//! xtask: repo-level automation for the Kelson platform.
 //!
 //! - `cargo xtask dep-rules`  architecture analyzer gate (same engine as `kelson check` and CI)
-//!   plus the Wave 4 boot env-var lint â€” the one gate command enforces both
-//! - `cargo xtask surface`    W18/SDK-001 (ADR 0031): the consumable-surface fence â€”
+//!   plus the Wave 4 boot env-var lint Ã¢â‚¬â€ the one gate command enforces both
+//! - `cargo xtask surface`    W18/SDK-001 (ADR 0031): the consumable-surface fence Ã¢â‚¬â€
 //!   no engine or operator pipeline in the facade closure, and a bijection
 //!   between the facade's documented exports and the registry's
 //!   `surface = "facade"` entries (`--write` regenerates the block)
-//! - `cargo xtask host-fixture` W18 (ADR 0031 Â§4): the out-of-tree proof â€” the
+//! - `cargo xtask host-fixture` W18 (ADR 0031 Ã‚Â§4): the out-of-tree proof Ã¢â‚¬â€ the
 //!   fixture's sources must name the facade alone, then its tests boot through
 //!   `ApplicationHost` and assert the reserved host paths
-//! - `cargo xtask sdk-fixture` W19 (ADR 0032 Â§4): the two-door proof â€” the
+//! - `cargo xtask sdk-fixture` W19 (ADR 0032 Ã‚Â§4): the two-door proof Ã¢â‚¬â€ the
 //!   fixture's sources may name only the facade and the testkit (an internal
 //!   crate behind `::` is the door's own path), then its eight family suites run
 //!   the behaviour each door publishes
@@ -28,7 +28,7 @@
 //! - `cargo xtask bench`      D23/K5 fingerprint lane: deterministic unit/target
 //!   counts for representative edits; `--timing` adds an advisory one-host clock;
 //!   `--baseline` measures the P0-H/W6 developer-loop points and `--write`
-//!   records `conformance/dev-loop-baseline.json` (ADR 0030 Â§7)
+//!   records `conformance/dev-loop-baseline.json` (ADR 0030 Ã‚Â§7)
 //! - `cargo xtask zero-build-trace`
 //!   ETW process-tracing evidence for zero-build validation;
 //!   `--write` writes the validated report to `conformance/evidence/`.
@@ -37,7 +37,7 @@
 //!   database lanes are NOT-RUN, never PASS (`--strict` fails on any NOT-RUN);
 //!   `--bundle <dir>` writes per-lane evidence records binding each outcome to
 //!   the commit, Cargo.lock, tool and gate definition
-//! - `cargo xtask gate-bundle` W21â€“W23 close-out: the row-bound evidence bundler â€”
+//! - `cargo xtask gate-bundle` W21Ã¢â‚¬â€œW23 close-out: the row-bound evidence bundler Ã¢â‚¬â€
 //!   `fault --bundle` keys its records by fault *lane class*, which is not a Gate
 //!   ID, so this command binds a lane *report* to an acceptance-matrix *row*
 //!   (report bytes, gate-definition digest, run identity). Rows whose report
@@ -48,7 +48,7 @@
 //!   `exceptions.toml` gate reference resolves in `conformance/acceptance-matrix.csv`,
 //!   and no analyzer diagnostic wears a gate prefix (ADR 0023)
 //! - `cargo xtask rename-plan` W10 refactor freeze: derive `conformance/rename-manifest.toml`
-//!   from the live workspace â€” every member mapped to its KSAE-ARCH-002 Â§3.4 group and
+//!   from the live workspace Ã¢â‚¬â€ every member mapped to its KSAE-ARCH-002 Ã‚Â§3.4 group and
 //!   `keel-*` name, nothing colliding, the committed file never stale. Plans only:
 //!   W11 performs the moves (`--write` emits, `--json` feeds the scoreboard)
 //! - `cargo xtask classes`     ADR 0024 topology declarations: every member carries
@@ -56,11 +56,11 @@
 //!   folder, so the layer matrix survives W11 instead of collapsing into one group
 //!   class (`--write` stamps, `--json` feeds the scoreboard)
 //! - `cargo xtask dep-aliases` ADR 0051 collapsed-package alias rule: no member may
-//!   declare the same package under two dependency keys — Cargo refuses that at
+//!   declare the same package under two dependency keys â€” Cargo refuses that at
 //!   manifest resolution, so one such pair stops the whole workspace from building.
 //!   Also enforced inside `dep-rules`, which is why the aliases can never come back
 //!   by accident (`keel-postgres` + `keel-mysql` in one manifest was the original break)
-//! - `cargo xtask cite-repoint` ADR 0022 Â§6 citation repointing for the W11 moves:
+//! - `cargo xtask cite-repoint` ADR 0022 Ã‚Â§6 citation repointing for the W11 moves:
 //!   which ledger citations name a path `conformance/rename-manifest.toml` moves, and
 //!   what each would become. Dry-run reports the blast radius; `--apply` rewrites only
 //!   the moves whose stage has landed, never guesses a tree, and fails on a citation
@@ -71,36 +71,36 @@
 //!   for the fused release; `--verify` regenerates and compares byte-for-byte
 //! - `cargo xtask provenance`  D24: in-toto v1 / SLSA v1 statement over the
 //!   manifest, SBOM and every archive; `--verify` re-derives every digest
-//! - `cargo xtask docs-test`  W23/SDK-005: the documentation gate â€” the corpus is
+//! - `cargo xtask docs-test`  W23/SDK-005: the documentation gate Ã¢â‚¬â€ the corpus is
 //!   declared in code, every fence must be marked `rust,doc-test` (compiled and
 //!   run against the fused package) or `rust,ignore` (explicitly exempt), and
 //!   `--stale-proof` proves a stale snippet is refused with a compiler error
-//! - `cargo xtask install-verify` W23/SDK-007: the consumer-side install proof â€”
+//! - `cargo xtask install-verify` W23/SDK-007: the consumer-side install proof Ã¢â‚¬â€
 //!   sign a release-like directory, verify it through the same path a consumer
 //!   uses, prove tampering and a missing signature both fail, then install and
 //!   smoke-test the binary
-//! - `cargo xtask sdk-clean-machine` W23/SDK-004: the checkout-free build proof â€”
+//! - `cargo xtask sdk-clean-machine` W23/SDK-004: the checkout-free build proof Ã¢â‚¬â€
 //!   generate a project from the fused package in a fresh temporary directory,
 //!   assert the one-door dependency graph, build and test it, then re-run
 //!   offline and plan with `kelson up --dry-run`
-//! - `cargo xtask upgrade-fixture` W23/SDK-006: the codemod/upgrade proof â€”
+//! - `cargo xtask upgrade-fixture` W23/SDK-006: the codemod/upgrade proof Ã¢â‚¬â€
 //!   upgrade the previous-minor fixture to the fused package, build the result,
 //!   prove `kelson fix` is a byte-exact no-op, and prove a stale wasm guest
 //!   rolls the transaction back byte-exact
-//! - `cargo xtask ai-fixture` W23/SDK-008: the authoring-gate proof â€” the local
+//! - `cargo xtask ai-fixture` W23/SDK-008: the authoring-gate proof Ã¢â‚¬â€ the local
 //!   composer and an external candidate are gated identically, every malformed
 //!   candidate is refused with nothing written, a traversal module name is
 //!   refused (D-101), and the accepted spec is wired into a scaffold that
 //!   `kelson check` compiles and `cargo test` builds
 //! - `cargo xtask unsafe-inventory` W15/SEC-002 (threat T4): the `unsafe` sites in
-//!   the tree against the reviewed allowlist `conformance/unsafe-inventory.toml` â€”
+//!   the tree against the reviewed allowlist `conformance/unsafe-inventory.toml` Ã¢â‚¬â€
 //!   an unreviewed crate, a count that drifted either way, or a stale entry fails
 //!   (`--write` re-freezes the counts, `--json` feeds the scoreboard)
 //!
 //! `dep-rules`, `fuse --check` and `semver` run in CI; `publish`, `fuse`,
 //! `optimize`, `bench`, `sbom`, `provenance`, `dist-manifest` and `bump` drive
 //! the release process documented in PUBLISHING.md. `cite-audit` is the gate
-//! behind the ledger documents' `file:line` citations â€” see
+//! behind the ledger documents' `file:line` citations Ã¢â‚¬â€ see
 //! `docs/20-ARCHITECTURE-VERIFICATION.md`.
 
 mod ai_fixture;
@@ -109,6 +109,7 @@ mod cite_audit;
 mod cite_fix;
 mod claims;
 mod classes;
+mod kernel_async_free;
 mod clean_machine;
 mod collapse;
 mod couplings;
@@ -183,7 +184,7 @@ fn main() -> ExitCode {
         "cite-audit" => {
             match args.get(1) {
                 None => {
-                    println!("usage: cargo xtask cite-audit [--ledger] [<doc> â€¦]   (paths relative to the repo root)");
+                    println!("usage: cargo xtask cite-audit [--ledger] [<doc> Ã¢â‚¬Â¦]   (paths relative to the repo root)");
                     println!("example: cargo xtask cite-audit platform/keel-platform/docs/20-ARCHITECTURE-VERIFICATION.md");
                     println!("  --ledger audits every subject: the named ledger documents plus conformance/**");
                     ExitCode::FAILURE
@@ -221,6 +222,7 @@ fn main() -> ExitCode {
         "gate-bundle" => gate_evidence::run(&args[1..], root_dir()),
         "rename-plan" => rename::run(&args[1..], root_dir()),
         "classes" => classes::run(&args[1..], root_dir()),
+            "kernel-async-free" => kernel_async_free::run(&root_dir()),
         "dep-aliases" => dep_aliases::run(&args[1..], root_dir()),
         "cite-repoint" => repoint::run(&args[1..], root_dir()),
         "cite-fix" => cite_fix::run(&args[1..], root_dir()),
@@ -251,8 +253,8 @@ fn root_dir() -> &'static Path {
 }
 
 /// G14 / API-versioning gate (L72, D-71): run the external `cargo-semver-checks`
-/// release gate over the public crates. The tool is an external binary â€” not a
-/// workspace dependency â€” so it is invoked, never compiled in. When it is not
+/// release gate over the public crates. The tool is an external binary Ã¢â‚¬â€ not a
+/// workspace dependency Ã¢â‚¬â€ so it is invoked, never compiled in. When it is not
 /// installed we warn and pass, so CI pins it in its own toolchain step.
 ///
 /// MNC-051: before the first release tag there is no baseline to diff against,
@@ -272,13 +274,13 @@ fn semver() -> ExitCode {
             if String::from_utf8_lossy(&out.stdout).trim().is_empty() {
                 println!(
                     "{}",
-                    semver_skip("no kelson/platform-v* release tag yet â€” no baseline to compare")
+                    semver_skip("no kelson/platform-v* release tag yet Ã¢â‚¬â€ no baseline to compare")
                 );
                 return semver_skip_exit();
             }
         }
-        Ok(_) => println!("semver [WARN]: git tag query failed â€” proceeding to tool check"),
-        Err(_) => println!("semver [WARN]: git unavailable â€” proceeding to tool check"),
+        Ok(_) => println!("semver [WARN]: git tag query failed Ã¢â‚¬â€ proceeding to tool check"),
+        Err(_) => println!("semver [WARN]: git unavailable Ã¢â‚¬â€ proceeding to tool check"),
     }
     // Probe first: a missing subcommand still returns an Ok status from cargo,
     // so only run the gate when the tool is actually installed.
@@ -292,7 +294,7 @@ fn semver() -> ExitCode {
         println!(
             "{}",
             semver_skip(
-                "cargo-semver-checks is not installed â€” `cargo install cargo-semver-checks`"
+                "cargo-semver-checks is not installed Ã¢â‚¬â€ `cargo install cargo-semver-checks`"
             )
         );
         return semver_skip_exit();
@@ -327,7 +329,7 @@ const SEMVER_LANE: &str = "cargo xtask semver";
 /// silent again.
 fn semver_skip(reason: &str) -> String {
     format!(
-        "semver [SKIP]: {reason}. This is NOT a pass â€” the API-versioning gate has no baseline \
+        "semver [SKIP]: {reason}. This is NOT a pass Ã¢â‚¬â€ the API-versioning gate has no baseline \
          and breaking changes are unverified. Until the first `kelson/platform-v*` tag exists \
          this must be its own named CI lane (`{SEMVER_LANE}`), and this line must stay in the \
          job log. Set KSN_SEMVER_STRICT=1 to make the skip fail."
@@ -390,7 +392,7 @@ fn dep_rules() -> ExitCode {
         }
         code = ExitCode::FAILURE;
     }
-    // ADR 0024 Â§4: every member declares its topology class, so the layer matrix
+    // ADR 0024 Ã‚Â§4: every member declares its topology class, so the layer matrix
     // keeps its teeth when W11 moves the crate out of the folder that implied it.
     let classes = classes::check(root);
     if classes.is_empty() {
@@ -415,7 +417,7 @@ fn dep_rules() -> ExitCode {
         }
         code = ExitCode::FAILURE;
     }
-    // W18 (ADR 0031 Â§3): the facade is ports and contracts - its closure
+    // W18 (ADR 0031 Ã‚Â§3): the facade is ports and contracts - its closure
     // carries no engine or operator internal, its direct deps are reviewed,
     // and the old-name aliases stay hidden (HOST-002).
     let surface = surface_violations(root);
@@ -493,7 +495,7 @@ fn adr_resolves(dir: &Path, adr: &str) -> bool {
 
 // ------------------------------------------------- boot env-var lint (Wave 4)
 
-/// Wave 4 Phase 5 (docs/19 L209, closes L02): sanctioned boot paths â€” the
+/// Wave 4 Phase 5 (docs/19 L209, closes L02): sanctioned boot paths Ã¢â‚¬â€ the
 /// only files outside `tests/` allowed to read the process environment
 /// directly. Configuration layering belongs in kelson-config (`apply_env` +
 /// dotenv); everything else here is a binary entrypoint's boot concern
@@ -530,7 +532,7 @@ const SANCTIONED_ENV_PATHS: &[&str] = &[
     // lane-local: KEEL_RUSTC_COUNTER_LOG names this lane's ledger so it cannot
     // accumulate over a previous run, and SOURCE_DATE_EPOCH pins the artefact
     // timestamp exactly as sbom.rs does. Like sbom/fault, neither file ships in
-    // the fused crate, so no product boot can observe them (ADR 0052 §4).
+    // the fused crate, so no product boot can observe them (ADR 0052 Â§4).
     "xtask/src/delta.rs",
     "xtask/src/zero_build_trace.rs",
     "tooling/keel-testkit/src/live.rs",
@@ -556,7 +558,7 @@ fn env_read_needles() -> [String; 2] {
 }
 
 /// Recursively collect `*.rs` files, skipping build/VCS trees. Shared by the
-/// boot env-var lint and the SEC-002 unsafe scan (ADR 0029 Â§2): both gates must
+/// boot env-var lint and the SEC-002 unsafe scan (ADR 0029 Ã‚Â§2): both gates must
 /// see the same tree or one of them reports a clean surface the other can walk
 /// straight into.
 pub(crate) fn collect_rs_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
@@ -732,7 +734,7 @@ fn load_workspace(root: &Path) -> Result<Vec<Pkg>, String> {
     // A workspace-inherited dependency is keyed `kelson-*` while the member it
     // resolves to may already be named `keel-*`: W11 renames packages, not the
     // dependency keys, and `[workspace.dependencies]`'s `package` field is the
-    // alias between them (ADR 0022 Â§3, D-84's two-wave window). `publish_order`
+    // alias between them (ADR 0022 Ã‚Â§3, D-84's two-wave window). `publish_order`
     // visits by package name, so a key is translated as it is collected.
     let root_value = root_toml.parse::<toml::Value>().ok();
     let alias: BTreeMap<&str, &str> = root_value
@@ -913,14 +915,14 @@ fn publish_one(root: &Path, name: &str, dry_run: bool) -> PublishOutcome {
             if let Some(missing) = bootstrap_missing(&stderr) {
                 println!(
                     "publish: {name} deferred (first-publish bootstrap gap: \
-                     `{missing}` is not on crates.io yet â€” manifest and files \
+                     `{missing}` is not on crates.io yet Ã¢â‚¬â€ manifest and files \
                      validated; the real wave packages it in dependency order)"
                 );
                 return PublishOutcome::Deferred(missing.to_string());
             }
         }
         if !dry_run && (stderr.contains("already exists") || stderr.contains("already uploaded")) {
-            println!("publish: {name} already published at this version â€” continuing");
+            println!("publish: {name} already published at this version Ã¢â‚¬â€ continuing");
             return PublishOutcome::Ok;
         }
         println!(
@@ -941,7 +943,7 @@ fn publish_one(root: &Path, name: &str, dry_run: bool) -> PublishOutcome {
 ///
 /// `--dry-run` packages and validates without uploading (no retries: a dry-run
 /// failure is a real problem). Crates whose workspace-internal `kelson-*` deps
-/// are not on crates.io yet are reported as `deferred` â€” the first-publish
+/// are not on crates.io yet are reported as `deferred` Ã¢â‚¬â€ the first-publish
 /// bootstrap gap; the real wave publishes in dependency order, which resolves
 /// each dep before its dependents are attempted. `--only a,b,c` restricts the
 /// run to a subset. The final `XTASK-PUBLISH:` line is machine-readable for CI.
@@ -1111,7 +1113,7 @@ fn bump(new_version: &str) -> ExitCode {
         }
     };
     if old == new_version {
-        println!("bump: version is already {old} â€” nothing to do");
+        println!("bump: version is already {old} Ã¢â‚¬â€ nothing to do");
         return ExitCode::SUCCESS;
     }
 
@@ -1133,7 +1135,7 @@ fn bump(new_version: &str) -> ExitCode {
         }
     }
     if expected == 0 {
-        println!("bump [!!]: no versioned internal dependency entries found â€” aborting");
+        println!("bump [!!]: no versioned internal dependency entries found Ã¢â‚¬â€ aborting");
         return ExitCode::FAILURE;
     }
 
@@ -1163,7 +1165,7 @@ fn bump(new_version: &str) -> ExitCode {
     }
     if pkg_hits != 1 || dep_hits != expected {
         println!(
-            "bump [!!]: replacement mismatch (workspace.package lines = {pkg_hits}, dep entries = {dep_hits}/{expected}) â€” aborting"
+            "bump [!!]: replacement mismatch (workspace.package lines = {pkg_hits}, dep entries = {dep_hits}/{expected}) Ã¢â‚¬â€ aborting"
         );
         return ExitCode::FAILURE;
     }
@@ -1174,7 +1176,7 @@ fn bump(new_version: &str) -> ExitCode {
     println!(
         "bump: {old} -> {new_version} (workspace.package + {dep_hits} internal dependency entries)"
     );
-    println!("bump: next â€” update CHANGELOG.md, then `just publish-dry`");
+    println!("bump: next Ã¢â‚¬â€ update CHANGELOG.md, then `just publish-dry`");
     ExitCode::SUCCESS
 }
 

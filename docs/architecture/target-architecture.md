@@ -41,7 +41,7 @@ review_cycle: on-change
 # Target Architecture and Package Ownership
 
 Directive Steps 7. What the architecture should be, what it is, and the exact
-gap between them — derived from the measurements in
+gap between them â€” derived from the measurements in
 [`14-architecture-conflicts.md`](../engineering/14-architecture-conflicts.md).
 
 ## 1. The target: two layers, one facade
@@ -51,13 +51,13 @@ flowchart TB
     subgraph app [Application]
         A[Developer code]
     end
-    subgraph facade [Facade — one published crate]
+    subgraph facade [Facade â€” one published crate]
         F["keel / kelson"]
     end
-    subgraph umbrella [Umbrella — 9 packages]
+    subgraph umbrella [Umbrella â€” 9 packages]
         U[crates/*]
     end
-    subgraph base [Foundation — n packages]
+    subgraph base [Foundation â€” n packages]
         B["crates/kernel + platform/keel-*"]
     end
     subgraph adapters [Adapters]
@@ -84,11 +84,11 @@ times; three are the kernel migration and two are real inversions.
 | `framework/keel` facade | 1 | 2,890 | **The published surface** |
 | tooling | 5 | 12,071 | Stays |
 | examples | 10 | 8,861 | Stays, must be tested |
-| conformance fixtures | 4 | — | Stays, must be built |
-| automation | 2 | — | Stays |
+| conformance fixtures | 4 | â€” | Stays, must be built |
+| automation | 2 | â€” | Stays |
 
 The granular layer is **not** to be deleted. It holds 265k of 421k lines and the
-actual implementations. The target is not "delete platform/" — it is "make
+actual implementations. The target is not "delete platform/" â€” it is "make
 `crates/*` compose it, and stop the two inversions."
 
 **This is the opposite of what a naive cleanup would do.** Flattening or
@@ -101,8 +101,8 @@ deleting the granular layer would discard the majority of the working code.
 | `platform/keel-core` | `crates/kernel` | Kernel migration; expected |
 | `platform/keel-repo-orders` | `crates/kernel` | Kernel migration; expected |
 | `platform/keel-runtime-control` | `crates/kernel` | Kernel migration; expected |
-| `platform/keel-runtime-control` | `crates/runtime` | **Real inversion — cut** |
-| `platform/keel-http` | `crates/platform-services` | **Real inversion — cut** |
+| `platform/keel-runtime-control` | `crates/runtime` | **Real inversion â€” cut** |
+| `platform/keel-http` | `crates/platform-services` | **Real inversion â€” cut** |
 
 Two edges. That is the entire structural debt, and it is small.
 
@@ -116,11 +116,11 @@ packages actually do:
 
 | Domain | Packages | Ownership unit |
 |---|---|---|
-| Foundation | `crates/kernel`, `keel-core`, `keel-context`, `keel-contracts`, `keel-contract`, `keel-validation`, `keel-lifecycle`, `keel-adapter-kit` | One owner — this is one contract surface |
+| Foundation | `crates/kernel`, `keel-core`, `keel-context`, `keel-contracts`, `keel-contract`, `keel-validation`, `keel-lifecycle`, `keel-adapter-kit` | One owner â€” this is one contract surface |
 | HTTP and views | `keel-http`, `keel-views`, `keel-http-client`, `keel-export` | One owner |
-| Data | `keel-entities`, `keel-query`, `keel-transaction`, `keel-models`, `crates/adapters` | One owner — engine differences make split ownership unsafe |
-| Identity and tenancy | `keel-identity`, `keel-policies`, `keel-scopes`, `keel-tenancy`, `keel-ownership`, `keel-elevation`, `keel-tokens`, `keel-sessions` | One owner — the isolation claim crosses all eight |
-| Durable execution | `keel-jobs`, `keel-events`, `keel-scheduler`, `keel-pipeline`, `keel-buffer` | One owner — outbox/inbox/lease/fencing is one protocol |
+| Data | `keel-entities`, `keel-query`, `keel-transaction`, `keel-models`, `crates/adapters` | One owner â€” engine differences make split ownership unsafe |
+| Identity and tenancy | `keel-identity`, `keel-policies`, `keel-scopes`, `keel-tenancy`, `keel-ownership`, `keel-elevation`, `keel-tokens`, `keel-sessions` | One owner â€” the isolation claim crosses all eight |
+| Durable execution | `keel-jobs`, `keel-events`, `keel-scheduler`, `keel-pipeline`, `keel-buffer` | One owner â€” outbox/inbox/lease/fencing is one protocol |
 | Runtime | `keel-runtime-control`, `keel-runtime-data-plane`, `keel-engine`, `crates/runtime`, `crates/application`, `keel-application-host`, `keel-composition` | One owner |
 | Observability | `keel-logging`, `keel-metrics`, `keel-tracing`, `keel-telemetry`, `keel-audit` | One owner |
 | Extensions | `keel-wasm`, `keel-sdk`, `keel-module-*`, `keel-mcp`, AI crates | One owner |
@@ -128,7 +128,7 @@ packages actually do:
 | Tooling | `tooling/*`, `xtask`, `automation/*` | One owner |
 
 **Nine owners** would cover 90 packages. That is the minimum viable ownership
-structure — small enough that nine people could hold it, large enough that no
+structure â€” small enough that nine people could hold it, large enough that no
 domain is split across owners who cannot see each other's decisions.
 
 ## 5. Public API policy
@@ -142,10 +142,10 @@ mean in practice**:
 
 | Tier | What a consumer may assume | Enforcement today |
 |---|---|---|
-| `stable` | Breaking change requires a major version | Registry tier only — no test |
+| `stable` | Breaking change requires a major version | Registry tier only â€” no test |
 | `beta` | May change in a minor with notice | Registry tier only |
 | `experimental` | May change any time | Registry tier only |
-| `deprecated` | Removal scheduled; codemod exists | **Enforced** — `surface` refuses without an adaptation rule |
+| `deprecated` | Removal scheduled; codemod exists | **Enforced** â€” `surface` refuses without an adaptation rule |
 
 **Decision required:** the workspace version is `0.1.0`, and under semver nothing
 is stable before 1.0.0. A `stable` tier inside a 0.1.0 crate is an intention,
@@ -171,9 +171,14 @@ capabilities each pulls.
 That is a genuinely good kernel: small, dependency-light, and the only crate
 everything may depend on.
 
-The claim that it is **async-free** (`ADR-0051`, which does not exist) is
-**not enforced by any check**. It is a comment. If the constraint matters — and
-it does, because it is what keeps the kernel reusable — it needs a test.
+The claim that it is **async-free** (`ADR-0051`, which does not exist) was
+**unenforced** until this programme added `cargo xtask kernel-async-free`. The
+constraint now has a control: the gate scans `crates/kernel/src` after stripping
+comments, and fails on any `async fn`, `impl Future` or async-runtime dependency.
+
+It is verified both ways — it passes on the current tree, and it **fails** when a
+probe file containing `pub async fn violates() {}` is added. A gate that cannot
+fail protects nothing, so that second check is the one that matters.
 
 ## 8. What must happen, in dependency order
 
@@ -181,9 +186,9 @@ it does, because it is what keeps the kernel reusable — it needs a test.
 |---|---|---|---|
 | 1 | Assign nine domain owners | Everything downstream | Human decision |
 | 2 | Recover or re-ratify the 33 missing ADRs | Architectural authority | Human decision |
-| 3 | Cut `keel-http → platform-services` | Clean layering | Small |
-| 4 | Cut `keel-runtime-control → runtime` | Clean layering | Small |
-| 5 | Add a check that `crates/kernel` contains no `async fn` | Kernel constraint is real | Small |
+| 3 | Cut `keel-http â†’ platform-services` | Clean layering | Small |
+| 4 | Cut `keel-runtime-control â†’ runtime` | Clean layering | Small |
+| 5 | ~~Add a check that `crates/kernel` contains no `async fn`~~ **DONE — `cargo xtask kernel-async-free`** | Kernel constraint is now enforced | Done |
 | 6 | Publish 1.0.0 or downgrade all API tiers to advisory | API honesty | Decision + work |
 | 7 | Retire `platform/keel-core` after dependents move | Two-layer target | Medium |
 
@@ -196,8 +201,8 @@ Items 3, 4 and 5 are small and unblocked. Items 1, 2 and 6 need people.
 | Three generations, quantified | `STATIC_PASS` |
 | Five upward edges, two are real debt | `STATIC_PASS` |
 | Kernel has 4 external deps and no workspace deps | `STATIC_PASS` |
-| Kernel is async-free | **`PROPOSED`** — unenforced comment |
-| Nine owners would suffice | **`PROPOSED`** — needs ratification |
+| Kernel is async-free | **`STATIC_PASS`** — enforced by `cargo xtask kernel-async-free`, verified failing on a probe violation |
+| Nine owners would suffice | **`PROPOSED`** â€” needs ratification |
 | Two-layer target is achievable without deleting work | **`PROPOSED`** |
 
 ## Revision history
