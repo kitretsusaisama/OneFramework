@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/requirements.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY. Every entry is derived from an artefact that already exists in the tree; the 'source' field names it. Nothing here is invented requirement text, and no entry claims more than its source supports. Status values reflect what the tree can prove at the recorded commit, not aspiration.",
+  "requirements": [
+    {
+      "id": "BR-0001",
+      "level": "business",
+      "statement": "Deliver a Rust application framework an adopter can depend on through a single published crate.",
+      "source": "framework/keel (publishable facade); claims.toml:one-crate-distribution",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel"],
+      "related_tests": ["fuse_end_to_end_smoke"]
+    },
+    {
+      "id": "BR-0002",
+      "level": "business",
+      "statement": "Support multi-tenant applications with enforced tenant isolation on read and write paths.",
+      "source": "claims.toml:no-cross-tenant-tautology; docs/engineering/KF10_TENANT_AUTHORITY_ISOLATION_LIFECYCLE.md",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-tenancy", "keel-scopes", "adapters"],
+      "related_tests": []
+    },
+    {
+      "id": "BR-0003",
+      "level": "business",
+      "statement": "Ship releases whose provenance, SBOM and signatures a consumer can verify before install.",
+      "source": "claims.toml:release-evidence-chain; specs/release/*.schema.json",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["release", "keel-integrity"],
+      "related_tests": ["a_complete_release_verifies_every_subject_of_the_chain"]
+    },
+    {
+      "id": "BR-0004",
+      "level": "business",
+      "statement": "Permit extension of a running application without rebuilding the host binary.",
+      "source": "packages.toml (WASM module index); platform/keel-wasm; ADR 0020 cited in packages.toml",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-wasm", "keel-contract", "keel-sdk"],
+      "related_tests": []
+    },
+    {
+      "id": "REQ-0001",
+      "level": "system",
+      "parent": "BR-0001",
+      "statement": "The kernel must not depend on an automation framework, application crate or concrete adapter.",
+      "source": "conformance/acceptance-matrix.csv ARCH-001; claims.toml:dependency-posture",
+      "verification": "cargo xtask dep-rules (check DEP-EXTERNAL-NOT-ALLOWED)",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["kernel"],
+      "related_adrs": ["ADR-0031"]
+    },
+    {
+      "id": "REQ-0002",
+      "level": "system",
+      "parent": "BR-0001",
+      "statement": "Every workspace member must declare a topology class so the dependency matrix covers the whole tree.",
+      "source": "claims.toml:topology-declared; deps-policy.toml",
+      "verification": "cargo xtask classes (check DEP-CLASS-MISMATCH)",
+      "status": "SOURCE_PRESENT",
+      "related_packages": []
+    },
+    {
+      "id": "REQ-0003",
+      "level": "system",
+      "parent": "BR-0002",
+      "statement": "A read-model call without a tenant scope must refuse rather than match every row.",
+      "source": "claims.toml:no-cross-tenant-tautology",
+      "verification": "cargo xtask dep-rules (check SQL-TAUTOLOGY)",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-tenancy"],
+      "related_tests": []
+    },
+    {
+      "id": "REQ-0004",
+      "level": "system",
+      "parent": "BR-0003",
+      "statement": "A release manifest must exist only when every supported target has its archive; an unsupported target must refuse the release.",
+      "source": "claims.toml:install-manifest-is-fail-closed",
+      "verification": "test an_archive_outside_the_supported_matrix_is_fatal",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["release", "keel-integrity"],
+      "related_tests": ["an_archive_outside_the_supported_matrix_is_fatal"]
+    },
+    {
+      "id": "REQ-0005",
+      "level": "system",
+      "parent": "BR-0003",
+      "statement": "An install manifest's SBOM digest must be derived from the shipped bytes, never trusted from the caller.",
+      "source": "claims.toml:sbom-digest-is-derived",
+      "verification": "test the_sbom_digest_is_derived_from_the_shipped_bytes",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["release"],
+      "related_tests": ["the_sbom_digest_is_derived_from_the_shipped_bytes"]
+    },
+    {
+      "id": "REQ-0006",
+      "level": "system",
+      "parent": "BR-0001",
+      "statement": "Unsafe code must be forbidden unless a crate declares a reviewed level, and the manifest wiring must agree with the sites the scan found.",
+      "source": "claims.toml:unsafe-is-forbidden-unless-reviewed-by-hand; conformance/unsafe-inventory.toml",
+      "verification": "cargo xtask unsafe-inventory (check UNSAFE-LINT-WIRING)",
+      "status": "SOURCE_PRESENT",
+      "related_packages": []
+    },
+    {
+      "id": "REQ-0007",
+      "level": "system",
+      "parent": "BR-0001",
+      "statement": "A package or plugin path that is absolute, escapes the workspace root, or resolves through a link out of it must be refused before it becomes a filesystem read.",
+      "source": "claims.toml:index-paths-cannot-leave-the-workspace",
+      "verification": "cargo xtask dep-rules (check REGISTRY-PATH-ESCAPES-ROOT)",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-registry"],
+      "related_tests": ["a_link_that_leaves_the_root_is_refused"]
+    },
+    {
+      "id": "REQ-0008",
+      "level": "system",
+      "parent": "BR-0004",
+      "statement": "A guest module's declared manifest must normalise to the reviewed sidecar or the load must be refused before any request reaches it.",
+      "source": "packages.toml comment: WasmError::Drift; tooling/keel-module-marker/module.toml",
+      "verification": "cargo xtask wasm-sync --check",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-wasm", "keel-module-marker"]
+    },
+    {
+      "id": "REQ-0009",
+      "level": "system",
+      "parent": "BR-0003",
+      "statement": "A stalled request handler must not be able to wedge shutdown; the drain ceiling must cut the connection.",
+      "source": "claims.toml:drain-ceiling-cuts-the-connection",
+      "verification": "test mnc_036_the_drain_ceiling_releases_a_stalled_handler",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-application-host"],
+      "related_tests": ["mnc_036_the_drain_ceiling_releases_a_stalled_handler"]
+    },
+    {
+      "id": "REQ-0010",
+      "level": "system",
+      "parent": "BR-0001",
+      "statement": "An authored specification must compile into the real graph; it must not be accepted on the author's word.",
+      "source": "claims.toml:ai-output-is-untrusted-input",
+      "verification": "test an_authored_spec_compiles_into_the_real_graph",
+      "status": "SOURCE_PRESENT",
+      "related_packages": ["keel-composition"],
+      "related_tests": ["an_authored_spec_compiles_into_the_real_graph"]
+    }
+  ]
+}

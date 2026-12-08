@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/releases.schema.json",
+  "title": "KELSON release registry",
+  "description": "Releases actually produced. An entry requires a manifest, an SBOM, every target archive and a provenance statement that names them; see claims.toml:release-evidence-chain.",
+  "type": "object",
+  "required": ["schema_version", "releases"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "note": { "type": "string" },
+    "releases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "commit", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^REL-\\d{4}$" },
+          "version": { "type": "string" },
+          "commit": { "type": "string" },
+          "tag": { "type": "string" },
+          "manifest": { "type": "string" },
+          "sbom": { "type": "string" },
+          "provenance": { "type": "string" },
+          "signature": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "status": {
+            "type": "string",
+            "enum": ["PROPOSED", "BUILT", "SIGNED", "PUBLISHED", "WITHDRAWN", "FAILED"]
+          }
+        }
+      }
+    }
+  }
+}

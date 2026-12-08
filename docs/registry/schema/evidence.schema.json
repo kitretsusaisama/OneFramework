@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/evidence.schema.json",
+  "title": "KELSON evidence registry",
+  "description": "Records of verification artefacts. Every record states what it proves and what it does not. A pass without a commit is refused by tools/docs/check_registry.py.",
+  "type": "object",
+  "required": ["schema_version", "evidence"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "note": { "type": "string" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "subject", "artifact", "kind", "result", "proves", "does_not_prove"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^EVID-\\d{4}$" },
+          "subject": { "type": "string", "minLength": 1 },
+          "artifact": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["static-register", "derived-inventory", "test-run", "scan-report", "benchmark", "chaos-run", "acceptance-record"]
+          },
+          "commit": { "type": "string" },
+          "toolchain": { "type": "string" },
+          "command": { "type": "string" },
+          "result": {
+            "type": "string",
+            "enum": [
+              "NOT_RUN",
+              "BLOCKED",
+              "FAILED",
+              "STATIC_PASS",
+              "UNIT_PASS",
+              "INTEGRATION_PASS",
+              "CONFORMANCE_PASS",
+              "SECURITY_PASS",
+              "PERFORMANCE_PASS",
+              "CHAOS_PASS",
+              "QUALIFIED"
+            ]
+          },
+          "proves": { "type": "string", "minLength": 1 },
+          "does_not_prove": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

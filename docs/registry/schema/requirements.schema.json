@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/requirements.schema.json",
+  "title": "KELSON requirement registry",
+  "description": "Business and system requirements, seeded from existing artefacts. A requirement here is a claim that something must be true; it is not evidence that anything is. Enforced by tools/docs/check_registry.py.",
+  "type": "object",
+  "required": ["schema_version", "generated_by", "requirements"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "note": { "type": "string" },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "statement", "source", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(BR|REQ)-\\d{4}$" },
+          "level": { "type": "string", "enum": ["business", "system"] },
+          "statement": { "type": "string", "minLength": 1 },
+          "parent": { "type": "string", "pattern": "^(BR|REQ)-\\d{4}$" },
+          "source": { "type": "string", "minLength": 1 },
+          "verification": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PROPOSED",
+              "SOURCE_PRESENT",
+              "IMPLEMENTED",
+              "INTEGRATED",
+              "TESTED",
+              "QUALIFIED",
+              "PRODUCTION_APPROVED",
+              "DEPRECATED",
+              "REMOVED",
+              "NOT_RUN",
+              "BLOCKED",
+              "FAILED"
+            ]
+          },
+          "related_packages": { "type": "array", "items": { "type": "string" } },
+          "related_tests": { "type": "array", "items": { "type": "string" } },
+          "related_adrs": { "type": "array", "items": { "type": "string" } },
+          "blocked_by": { "type": "string" }
+        }
+      }
+    }
+  }
+}

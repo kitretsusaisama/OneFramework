@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/tests.schema.json",
+  "title": "KELSON test registry",
+  "description": "The verification surface. A test existing is SOURCE_PRESENT; only a recorded run bound to a commit may claim more.",
+  "type": "object",
+  "required": ["schema_version", "tests"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "note": { "type": "string" },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "verifies", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^TEST-\\d{4}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "path": { "type": "string" },
+          "verifies": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PROPOSED",
+              "SOURCE_PRESENT",
+              "UNIT_PASS",
+              "INTEGRATION_PASS",
+              "CONFORMANCE_PASS",
+              "NOT_RUN",
+              "BLOCKED",
+              "FAILED"
+            ]
+          },
+          "evidence": { "type": "string" }
+        }
+      }
+    }
+  }
+}

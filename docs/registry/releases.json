@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/releases.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY, DELIBERATELY EMPTY. No release has been produced from this tree in any recorded run. The workspace version is 0.1.0 (Cargo.toml [workspace.package]) and the release schemas exist in specs/release/, but no release manifest, SBOM, provenance statement, signature or qualification record exists in the repository. Recording a release here without those artefacts would be the exact false-green this programme documents elsewhere.",
+  "releases": []
+}

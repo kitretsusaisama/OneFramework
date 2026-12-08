@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/domains.schema.json",
+  "title": "KELSON documentation domain registry",
+  "description": "The fourteen target-architecture domains and the measured state of each. Mirrors docs/governance/document-metadata-schema.md section 4.",
+  "type": "object",
+  "required": ["schema_version", "domains"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "note": { "type": "string" },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["domain", "canonical_directory", "owner", "state"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "enum": [
+              "project",
+              "architecture",
+              "kernel",
+              "specification",
+              "subsystem",
+              "developer-experience",
+              "api",
+              "database",
+              "security",
+              "quality",
+              "build-release",
+              "operations",
+              "compatibility",
+              "governance"
+            ]
+          },
+          "canonical_directory": { "type": "string" },
+          "owner": { "type": "string" },
+          "state": {
+            "type": "string",
+            "enum": ["ABSENT", "PRESENT_UNMETADATAED", "PRESENT_METADATAED", "COMPLETE"]
+          }
+        }
+      }
+    }
+  }
+}

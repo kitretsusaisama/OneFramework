@@ -116,6 +116,16 @@ docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,engineering-record,u
 docs/engineering/KF13_SCOPE_RECONCILIATION.md,engineering-record,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,engineering-record,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,engineering-record,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/README.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/document-id-registry.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/document-lifecycle.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/document-metadata-schema.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/documentation-standard.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/engineering-maturity.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/evidence-vocabulary.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/ownership-and-raci.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/source-authority-register.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
+docs/governance/traceability-model.md,docs-misc,governance,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/handbook/01-project-overview.md,handbook,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/handbook/02-architecture-and-data-flow.md,handbook,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER
 docs/handbook/03-repository-map.md,handbook,unspecified,UNASSIGNED,ASSIGN-ACCOUNTABLE-OWNER

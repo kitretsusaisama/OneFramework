@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/tests.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY. Records the verification surface that EXISTS in source. Every entry is SOURCE_PRESENT: the test function is defined in the tree and no run is recorded against this commit. Counts are derived from source by tools/docs/check_registry.py; they are not maintained by hand.",
+  "tests": [
+    {
+      "id": "TEST-0001",
+      "name": "mnc_036_the_drain_ceiling_releases_a_stalled_handler",
+      "path": "examples/keel-host-demo/tests/graceful_shutdown.rs",
+      "verifies": "REQ-0009",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    },
+    {
+      "id": "TEST-0002",
+      "name": "a_complete_release_verifies_every_subject_of_the_chain",
+      "path": "",
+      "verifies": "BR-0003",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    },
+    {
+      "id": "TEST-0003",
+      "name": "fuse_end_to_end_smoke",
+      "path": "",
+      "verifies": "BR-0001",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    },
+    {
+      "id": "TEST-0004",
+      "name": "an_authored_spec_compiles_into_the_real_graph",
+      "path": "",
+      "verifies": "REQ-0010",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    },
+    {
+      "id": "TEST-0005",
+      "name": "a_link_that_leaves_the_root_is_refused",
+      "path": "",
+      "verifies": "REQ-0007",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    },
+    {
+      "id": "TEST-0006",
+      "name": "the_sbom_digest_is_derived_from_the_shipped_bytes",
+      "path": "",
+      "verifies": "REQ-0005",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    },
+    {
+      "id": "TEST-0007",
+      "name": "an_archive_outside_the_supported_matrix_is_fatal",
+      "path": "",
+      "verifies": "REQ-0004",
+      "status": "SOURCE_PRESENT",
+      "evidence": ""
+    }
+  ]
+}

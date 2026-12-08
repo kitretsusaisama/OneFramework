@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/evidence.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY. An entry exists only where an artefact is present in the tree. Every entry records what the artefact is and what it does NOT prove. An entry with result NOT_RUN records a lane that exists but was not executed; it is not a failure and it is not a pass.",
+  "evidence": [
+    {
+      "id": "EVID-0001",
+      "subject": "Conformance evidence bundle",
+      "artifact": "conformance/evidence/release-evidence.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists and declares release-evidence structure",
+      "does_not_prove": "that any release was produced, signed or verified"
+    },
+    {
+      "id": "EVID-0002",
+      "subject": "Unsafe site inventory",
+      "artifact": "conformance/unsafe-inventory.toml",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "a reviewed inventory of unsafe sites exists",
+      "does_not_prove": "that `cargo xtask unsafe-inventory` was run on any commit"
+    },
+    {
+      "id": "EVID-0003",
+      "subject": "CI wiring register",
+      "artifact": "conformance/evidence/ci-wiring.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that the wiring it describes runs"
+    },
+    {
+      "id": "EVID-0004",
+      "subject": "Composition evidence",
+      "artifact": "conformance/evidence/composition.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that composition was exercised at runtime"
+    },
+    {
+      "id": "EVID-0005",
+      "subject": "Persistence evidence",
+      "artifact": "conformance/evidence/persistence.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that any database was qualified; no live PostgreSQL/MySQL run is recorded"
+    },
+    {
+      "id": "EVID-0006",
+      "subject": "Host fixture evidence",
+      "artifact": "conformance/evidence/host-fixture.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that `cargo xtask host-fixture` was run on this commit"
+    },
+    {
+      "id": "EVID-0007",
+      "subject": "SDK fixture evidence",
+      "artifact": "conformance/evidence/sdk-fixture.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that an out-of-tree adopter build succeeded on this commit"
+    },
+    {
+      "id": "EVID-0008",
+      "subject": "Operations evidence",
+      "artifact": "conformance/evidence/operations.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that any operational procedure was executed"
+    },
+    {
+      "id": "EVID-0009",
+      "subject": "Government baseline evidence",
+      "artifact": "conformance/evidence/gov-baseline.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that governance gates were executed"
+    },
+    {
+      "id": "EVID-0010",
+      "subject": "Benchmark baseline",
+      "artifact": "conformance/evidence/benchmarks/baseline.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that any benchmark met any target on this hardware"
+    },
+    {
+      "id": "EVID-0011",
+      "subject": "Dev-loop evidence",
+      "artifact": "conformance/evidence/dev-loop.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that fast-restart semantics were exercised"
+    },
+    {
+      "id": "EVID-0012",
+      "subject": "Citation audit report",
+      "artifact": "conformance/evidence/cite-audit.json",
+      "kind": "static-register",
+      "commit": "",
+      "result": "NOT_RUN",
+      "proves": "the file exists",
+      "does_not_prove": "that every citation currently resolves; see `cargo xtask cite-audit`"
+    },
+    {
+      "id": "EVID-0013",
+      "subject": "Phase Zero documentation audit",
+      "artifact": "docs/documentation-audit/audit-summary.md",
+      "kind": "derived-inventory",
+      "commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+      "result": "STATIC_PASS",
+      "proves": "the generator ran to completion on this commit and produced the inventory",
+      "does_not_prove": "that any documented claim in the tree is true"
+    }
+  ]
+}

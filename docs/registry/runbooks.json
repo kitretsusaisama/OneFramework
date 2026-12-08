@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/runbooks.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY. Every runbook listed already exists in the tree; this registry adds ownership and last-verification status, both of which are currently absent. An empty verified_commit means the procedure has not been executed at a recorded commit.",
+  "runbooks": [
+    {
+      "id": "OPS-0001",
+      "path": "runbooks/KF15_RELEASE_SIGNING_AND_RECOVERY.md",
+      "title": "Release signing and recovery",
+      "domain": "build-release",
+      "owner": "UNASSIGNED",
+      "trigger": "a release signing key is lost, compromised or unavailable",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0002",
+      "path": "docs/runbooks/KF04_OUTBOX_INBOX_OPERATIONS.md",
+      "title": "Outbox and inbox operations",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "outbox backlog or inbox dispatch stall",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0003",
+      "path": "docs/runbooks/KF05_COORDINATION_OPERATIONS.md",
+      "title": "Distributed coordination operations",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "lease, fencing or coordination failure",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0004",
+      "path": "docs/runbooks/KF06_APPROVAL_OPERATIONS.md",
+      "title": "Workflow approval operations",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "a workflow is blocked awaiting approval",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0005",
+      "path": "docs/runbooks/KF06_EVENT_WAIT_OPERATIONS.md",
+      "title": "Workflow event-wait operations",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "a workflow is waiting on an event that never arrives",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0006",
+      "path": "docs/runbooks/KF06_OPERATOR_RECOVERY.md",
+      "title": "Governed operator recovery",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "a durable workflow instance must be recovered",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0007",
+      "path": "docs/runbooks/KF06_RECOVERY_EXECUTION.md",
+      "title": "Recovery execution",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "an approved recovery request must be executed",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0008",
+      "path": "docs/runbooks/KF06_RECOVERY_OPERATION_HANDLERS.md",
+      "title": "Recovery operation handlers",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "a recovery operation must be dispatched",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0009",
+      "path": "docs/runbooks/KF06_SAGA_COMPENSATION.md",
+      "title": "Saga compensation",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "a saga step failed and compensation is required",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0010",
+      "path": "docs/runbooks/KF06_SAGA_COMPENSATION_RUNNER.md",
+      "title": "Saga compensation runner",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "pending compensations are not draining",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0011",
+      "path": "docs/runbooks/KF06_TIMER_OPERATIONS.md",
+      "title": "Workflow timer operations",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "a workflow timer fired late or not at all",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0012",
+      "path": "docs/runbooks/KF06_WORKFLOW_DISPATCHER.md",
+      "title": "Workflow dispatcher",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "workflow dispatch has stalled",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0013",
+      "path": "docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md",
+      "title": "Workflow job worker",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "the job worker is not claiming work",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0014",
+      "path": "docs/runbooks/KF06_WORKFLOW_OPERATIONS.md",
+      "title": "Workflow operations",
+      "domain": "operations",
+      "owner": "UNASSIGNED",
+      "trigger": "general durable workflow investigation",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0015",
+      "path": "KF23-KEY-LIFECYCLE-ROTATION-RUNBOOK.md",
+      "title": "Key lifecycle and rotation",
+      "domain": "security",
+      "owner": "UNASSIGNED",
+      "trigger": "a scoped recipient key must be rotated",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0016",
+      "path": "docs/operations/KF22-TPM2-PROVIDER-OPERATIONS.md",
+      "title": "TPM2 provider operations",
+      "domain": "security",
+      "owner": "UNASSIGNED",
+      "trigger": "the TPM2 hardware root of trust must be enrolled or recovered",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0017",
+      "path": "docs/operations/KF22-11-EVENTLOG-REPLAY.md",
+      "title": "TPM event-log replay",
+      "domain": "security",
+      "owner": "UNASSIGNED",
+      "trigger": "attestation evidence must be reconstructed from the event log",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "OPS-0018",
+      "path": "docs/operations/KF22-12-EK-ACTIVATE-CREDENTIAL.md",
+      "title": "EK activation credential",
+      "domain": "security",
+      "owner": "UNASSIGNED",
+      "trigger": "an endorsement-key activation credential must be produced",
+      "verified_commit": "",
+      "status": "NOT_RUN"
+    }
+  ]
+}

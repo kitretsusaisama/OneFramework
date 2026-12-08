@@ -1,19 +1,19 @@
 {
-  "generated_utc": "2026-12-08T08:06:25Z",
-  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "generated_utc": "2026-12-08T08:49:44Z",
+  "source_commit": "a01defd5604fa51a75b640e67bbb790d73456a32",
   "generator": "tools/docs/doc_audit.py",
   "metrics": {
-    "documents_total": 253,
-    "documents_with_frontmatter": 0,
+    "documents_total": 263,
+    "documents_with_frontmatter": 10,
     "documents_without_frontmatter": 253,
-    "frontmatter_coverage_pct": 0.0,
+    "frontmatter_coverage_pct": 3.8,
     "documents_with_owner": 0,
     "owner_coverage_pct": 0.0,
     "documents_duplicated": 0,
     "documents_stale": 0,
-    "links_total": 272,
+    "links_total": 289,
     "links_broken": 44,
-    "link_integrity_pct": 83.8,
+    "link_integrity_pct": 84.8,
     "packages_total": 79,
     "packages_with_readme": 1,
     "packages_without_readme": 78,
@@ -26,7 +26,7 @@
   },
   "grading": {
     "note": "A health score is a navigation aid, not a certification. It measures metadata and inventory completeness only; it says nothing about whether the documented claims are true.",
-    "metadata_completeness": "NONE",
+    "metadata_completeness": "PARTIAL",
     "engineering_qualification": "NOT_ASSESSED"
   }
 }

@@ -116,6 +116,16 @@ docs/engineering/KF13_FULL_13_01_TO_13_07_IMPLEMENTATION.md,engineering-record,u
 docs/engineering/KF13_SCOPE_RECONCILIATION.md,engineering-record,unspecified,UNDECLARED,UNASSIGNED,md,EVIDENCE-ARCHIVE,[]
 docs/engineering/KF15_CONTINUATION_03_VALIDATION.md,engineering-record,unspecified,UNDECLARED,UNASSIGNED,md,EVIDENCE-ARCHIVE,[]
 docs/engineering/KF15_RELEASE_TRUST_INSTALLATION_IMPLEMENTATION.md,engineering-record,unspecified,UNDECLARED,UNASSIGNED,md,EVIDENCE-ARCHIVE,[]
+docs/governance/README.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'security']"
+docs/governance/document-id-registry.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,['engineering']
+docs/governance/document-lifecycle.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture']"
+docs/governance/document-metadata-schema.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture']"
+docs/governance/documentation-standard.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture']"
+docs/governance/engineering-maturity.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'quality', 'security']"
+docs/governance/evidence-vocabulary.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'quality', 'security', 'auditor']"
+docs/governance/ownership-and-raci.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'executive']"
+docs/governance/source-authority-register.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'auditor']"
+docs/governance/traceability-model.md,docs-misc,governance,DRAFT,UNASSIGNED,md,CANONICAL,"['engineering', 'architecture', 'quality', 'auditor']"
 docs/handbook/01-project-overview.md,handbook,unspecified,UNDECLARED,UNASSIGNED,md,NARRATIVE-OVERVIEW,[]
 docs/handbook/02-architecture-and-data-flow.md,handbook,unspecified,UNDECLARED,UNASSIGNED,md,NARRATIVE-OVERVIEW,[]
 docs/handbook/03-repository-map.md,handbook,unspecified,UNDECLARED,UNASSIGNED,md,NARRATIVE-OVERVIEW,[]

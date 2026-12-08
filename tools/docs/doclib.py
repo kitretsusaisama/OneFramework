@@ -196,17 +196,41 @@ def is_excluded(path: Path, root: Path) -> bool:
     return any(part in EXCLUDED_DIR_NAMES for part in parts)
 
 
+def _walk_pruned(root: Path) -> Iterator[Path]:
+    """Walk ``root`` yielding files, skipping excluded directories entirely.
+
+    ``Path.rglob`` visits every descendant and only then lets the caller filter,
+    which on this repository means descending into a 1.7 GB ``target/`` tree for
+    no reason. Pruning at the directory level is the difference between a
+    validator that finishes in seconds and one that takes minutes.
+    """
+    stack: list[Path] = [root]
+    while stack:
+        current = stack.pop()
+        try:
+            entries = sorted(current.iterdir(), key=lambda p: p.name)
+        except (OSError, PermissionError):
+            continue
+        for entry in entries:
+            if entry.is_symlink():
+                continue
+            if entry.is_dir():
+                if entry.name in EXCLUDED_DIR_NAMES:
+                    continue
+                if entry.parent == root and entry.name in EXCLUDED_ROOT_ENTRIES:
+                    continue
+                stack.append(entry)
+            elif entry.is_file():
+                yield entry
+
+
 def iter_documents(root: Path) -> Iterator[Path]:
     """Yield every documentation file under ``root`` in deterministic order."""
-    found: list[Path] = []
-    for directory in sorted(root.rglob("*")):
-        if not directory.is_file():
-            continue
-        if directory.suffix.lower() not in DOC_SUFFIXES:
-            continue
-        if is_excluded(directory, root):
-            continue
-        found.append(directory)
+    found = [
+        path
+        for path in _walk_pruned(root)
+        if path.suffix.lower() in DOC_SUFFIXES and not is_excluded(path, root)
+    ]
     found.sort(key=lambda p: rel_posix(p, root))
     yield from found
 
@@ -215,9 +239,9 @@ def iter_source_files(root: Path, suffixes: Iterable[str]) -> Iterator[Path]:
     """Yield every source file with one of ``suffixes`` under ``root``."""
     wanted = {s.lower() for s in suffixes}
     found = [
-        p
-        for p in root.rglob("*")
-        if p.is_file() and p.suffix.lower() in wanted and not is_excluded(p, root)
+        path
+        for path in _walk_pruned(root)
+        if path.suffix.lower() in wanted and not is_excluded(path, root)
     ]
     found.sort(key=lambda p: rel_posix(p, root))
     yield from found

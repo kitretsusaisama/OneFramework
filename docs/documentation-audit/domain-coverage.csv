@@ -12,9 +12,9 @@ quality,True,docs/quality,0,0,0,ABSENT
 build-release,True,docs/build-release,0,0,0,ABSENT
 operations,True,docs/operations,30,16,0,PRESENT_UNMETADATAED
 compatibility,True,docs/compatibility,0,0,0,ABSENT
-governance,True,docs/governance,0,0,0,ABSENT
+governance,True,docs/governance,0,10,0,ABSENT
 architecture-governance,False,,7,0,0,PRESENT_UNMETADATAED
-docs-misc,False,,1,0,0,PRESENT_UNMETADATAED
+docs-misc,False,,11,0,10,PRESENT_METADATAED
 engineering-record,False,,96,0,0,PRESENT_UNMETADATAED
 handbook,False,,26,0,0,PRESENT_UNMETADATAED
 kernel-foundation,False,,5,0,0,PRESENT_UNMETADATAED

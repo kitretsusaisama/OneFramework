@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/documents.schema.json",
+  "title": "KELSON document index",
+  "description": "Generated index of every document carrying a doc_id. Never hand-edited; regenerate with tools/docs/gen_documents_registry.py.",
+  "type": "object",
+  "required": ["schema_version", "documents"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["doc_id", "path", "title", "domain", "status", "owner"],
+        "properties": {
+          "doc_id": { "type": "string" },
+          "path": { "type": "string" },
+          "title": { "type": "string" },
+          "domain": { "type": "string" },
+          "document_type": { "type": "string" },
+          "status": { "type": "string" },
+          "version": { "type": "string" },
+          "owner": { "type": "string" },
+          "classification": { "type": "string" },
+          "implementation_status": { "type": "string" },
+          "source_commit": { "type": "string" },
+          "updated": { "type": "string" },
+          "supersedes": { "type": "array", "items": { "type": "string" } },
+          "superseded_by": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/domains.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY. Mirrors docs/governance/document-metadata-schema.md section 4. A domain is listed as ABSENT when its canonical directory holds no metadata-bearing document at the recorded commit; that is a measured state, not an aspiration.",
+  "domains": [
+    { "domain": "project", "canonical_directory": "docs/00-project", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "architecture", "canonical_directory": "docs/architecture", "owner": "UNASSIGNED", "state": "PRESENT_UNMETADATAED" },
+    { "domain": "kernel", "canonical_directory": "docs/kernel", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "specification", "canonical_directory": "docs/specifications", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "subsystem", "canonical_directory": "docs/subsystems", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "developer-experience", "canonical_directory": "docs/developer-guide", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "api", "canonical_directory": "docs/api", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "database", "canonical_directory": "docs/database", "owner": "UNASSIGNED", "state": "PRESENT_UNMETADATAED" },
+    { "domain": "security", "canonical_directory": "docs/security", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "quality", "canonical_directory": "docs/quality", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "build-release", "canonical_directory": "docs/build-release", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "operations", "canonical_directory": "docs/operations", "owner": "UNASSIGNED", "state": "PRESENT_UNMETADATAED" },
+    { "domain": "compatibility", "canonical_directory": "docs/compatibility", "owner": "UNASSIGNED", "state": "ABSENT" },
+    { "domain": "governance", "canonical_directory": "docs/governance", "owner": "UNASSIGNED", "state": "ABSENT" }
+  ]
+}

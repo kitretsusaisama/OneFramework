@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kelson.local/schema/compatibility.schema.json",
+  "title": "KELSON compatibility registry",
+  "description": "Toolchain, database and ABI compatibility facts, each read from a checked-in manifest or toolchain file.",
+  "type": "object",
+  "required": ["schema_version", "toolchain", "databases"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "generated_by": { "type": "string" },
+    "source_commit": { "type": "string" },
+    "note": { "type": "string" },
+    "toolchain": {
+      "type": "object",
+      "required": ["msrv", "pinned_channel"],
+      "properties": {
+        "msrv": { "type": "string" },
+        "msrv_source": { "type": "string" },
+        "pinned_channel": { "type": "string" },
+        "pin_source": { "type": "string" },
+        "components": { "type": "array", "items": { "type": "string" } },
+        "targets": { "type": "array", "items": { "type": "string" } },
+        "edition": { "type": "string" },
+        "edition_source": { "type": "string" }
+      }
+    },
+    "workspace_version": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "source": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" },
+        "source": { "type": "string" }
+      }
+    },
+    "databases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["engine", "adapter_package", "support_level", "qualified"],
+        "properties": {
+          "engine": { "type": "string" },
+          "adapter_feature": { "type": "string" },
+          "adapter_package": { "type": "string" },
+          "support_level": { "type": "string" },
+          "qualified": { "type": "string", "enum": ["true", "false"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "external_dependency_budget": {
+      "type": "object",
+      "properties": {
+        "cap": { "type": "integer" },
+        "source": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "wasm": {
+      "type": "object",
+      "properties": {
+        "abi": { "type": "string" },
+        "wasmtime_pin": { "type": "string" },
+        "source": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "api_stability_tiers": { "type": "array", "items": { "type": "string" } },
+    "api_registry": { "type": "string" }
+  }
+}

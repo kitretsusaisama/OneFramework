@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "generated_by": "hand-authored seed (docs/registry/compatibility.json)",
+  "source_commit": "7bf91e31dd82863879ab92c1285c0225a991fd0d",
+  "note": "SEED REGISTRY. Every value here is read from a checked-in manifest or toolchain file, not from a promise. Adapters are recorded independently because they have not been proven equivalent; see docs/database/README.md.",
+  "toolchain": {
+    "msrv": "1.92",
+    "msrv_source": "Cargo.toml [workspace.package].rust-version",
+    "pinned_channel": "1.92.0",
+    "pin_source": "rust-toolchain.toml",
+    "components": ["rustfmt", "clippy"],
+    "targets": ["wasm32-wasip1"],
+    "edition": "2021",
+    "edition_source": "Cargo.toml [workspace.package].edition"
+  },
+  "workspace_version": {
+    "version": "0.1.0",
+    "source": "Cargo.toml [workspace.package].version",
+    "note": "Every member inherits this version. No release has been published from this tree (see releases.json)."
+  },
+  "license": {
+    "value": "MIT OR Apache-2.0",
+    "source": "Cargo.toml [workspace.package].license"
+  },
+  "databases": [
+    {
+      "engine": "PostgreSQL",
+      "adapter_feature": "postgres",
+      "adapter_package": "adapters",
+      "support_level": "SOURCE_PRESENT",
+      "qualified": "false",
+      "note": "Migrations and RLS policies exist in database/. No live qualification run is recorded."
+    },
+    {
+      "engine": "MySQL",
+      "adapter_feature": "mysql",
+      "adapter_package": "adapters",
+      "support_level": "SOURCE_PRESENT",
+      "qualified": "false",
+      "note": "Separate migration tree and tenant schema shipment. Independent of PostgreSQL until conformance proves equivalence."
+    }
+  ],
+  "external_dependency_budget": {
+    "cap": 27,
+    "source": "deps-policy.toml [policy].external_cap",
+    "note": "Cargo.toml comment records the cap was raised 26 -> 27 for `ring` (ADR 0034, D-99)."
+  },
+  "wasm": {
+    "abi": "component-model via wasmtime",
+    "wasmtime_pin": "=36.0.19",
+    "source": "Cargo.toml [workspace.dependencies].wasmtime",
+    "note": "Exact pin: a range would let `cargo update` move runtime code inside the TCB without review (MNC-009)."
+  },
+  "api_stability_tiers": ["stable", "beta", "experimental", "deprecated"],
+  "api_registry": "platform/keel-contracts/api-registry.toml"
+}

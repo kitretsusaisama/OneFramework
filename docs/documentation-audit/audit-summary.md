@@ -1,8 +1,8 @@
 # Phase Zero documentation audit — summary
 
-**Generated:** 2026-12-08T08:06:25Z  
-**Source commit:** `7bf91e31dd82863879ab92c1285c0225a991fd0d`  
-**Commit date:** 2026-11-28  
+**Generated:** 2026-12-08T08:49:44Z  
+**Source commit:** `a01defd5604fa51a75b640e67bbb790d73456a32`  
+**Commit date:** 2026-12-08  
 **Generator:** `python tools/docs/doc_audit.py`
 
 > This file and every artifact beside it are **derived output**, not
@@ -13,12 +13,12 @@
 
 | Metric | Value |
 |---|---:|
-| Documentation files | 253 |
-| With YAML frontmatter | 0 |
+| Documentation files | 263 |
+| With YAML frontmatter | 10 |
 | With a declared owner | 0 |
 | Duplicated content or identifier | 0 |
 | Stale at the audited commit | 0 |
-| Links total / broken | 272 / 44 |
+| Links total / broken | 289 / 44 |
 | Workspace packages | 79 |
 | Packages with README | 1 |
 | Registered public APIs | 58 |
@@ -43,7 +43,7 @@
 | `build-release` | 0 | 0 | ABSENT |
 | `operations` | 30 | 16 | PRESENT_UNMETADATAED |
 | `compatibility` | 0 | 0 | ABSENT |
-| `governance` | 0 | 0 | ABSENT |
+| `governance` | 0 | 10 | ABSENT |
 
 ## 3. Implementation status conflicts
 
