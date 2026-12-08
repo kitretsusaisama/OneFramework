@@ -1,4 +1,4 @@
-﻿---
+---
 doc_id: KELSON-GOV-032
 title: "Competitive Research: Composition Models and Framework Gaps"
 document_type: governance
@@ -28,7 +28,7 @@ related_packages: []
 related_requirements: []
 related_tests: []
 related_evidence:
-  - docs/engineering/competitive-js.md
+  - docs/engineering/research/competitive-js.md
   - docs/engineering/parity-matrix.md
 related_releases: []
 

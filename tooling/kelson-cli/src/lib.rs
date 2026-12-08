@@ -4,6 +4,7 @@
 //! RFC §12.2 structured diagnostics, and `kelson.cli.output/v1` JSON output.
 
 pub mod generator;
+pub mod scaffold;
 pub mod starter;
 pub mod upgrade;
 
@@ -116,13 +117,29 @@ pub fn cmd_new(
 
     let acm_rel = "application.toml".to_string();
     let lock_rel = ".kelson/starter.lock".to_string();
-    let files_planned = vec![acm_rel.clone(), lock_rel.clone()];
+
+    // The capability manifest alone is not an application: it cannot be
+    // compiled, run or served. Emit a real scaffold alongside it so the very
+    // first command a developer runs produces something that works.
+    let scaffold_files = scaffold::application_files(app_id, "0.1.0");
+
+    let mut files_planned: Vec<String> = vec![acm_rel.clone(), lock_rel.clone()];
+    files_planned.extend(scaffold_files.iter().map(|(path, _)| path.clone()));
     let mut files_written = Vec::new();
 
     if !dry_run {
         fs::create_dir_all(target_dir.join(".kelson")).map_err(|e| io_diag(&lock_rel, e))?;
         fs::write(target_dir.join(&acm_rel), &acm_toml).map_err(|e| io_diag(&acm_rel, e))?;
         fs::write(target_dir.join(&lock_rel), &lock_json).map_err(|e| io_diag(&lock_rel, e))?;
+
+        for (rel, contents) in &scaffold_files {
+            let dest = target_dir.join(rel);
+            if let Some(parent) = dest.parent() {
+                fs::create_dir_all(parent).map_err(|e| io_diag(rel, e))?;
+            }
+            fs::write(&dest, contents).map_err(|e| io_diag(rel, e))?;
+        }
+
         files_written = files_planned.clone();
     }
 

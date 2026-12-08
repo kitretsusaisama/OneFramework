@@ -1,4 +1,4 @@
-﻿---
+---
 doc_id: KELSON-GOV-030
 title: Developer Journey Audit
 document_type: audit-report
@@ -136,6 +136,75 @@ my-app/
 Acceptance: after `kelson new`, `cargo run` serves `GET /` returning 200, and
 `cargo test` passes. That single capability would do more for adoption than any
 other item in this programme.
+
+---
+
+## 5a. RESOLVED — the scaffold now exists and is verified
+
+**Closed in the commit following `3bed817`.**
+
+`tooling/kelson-cli/src/scaffold.rs` supplies the missing scaffold and `cmd_new`
+writes it alongside the capability manifest. `kelson new orders-api` now emits
+**10 files**:
+
+| File | Purpose |
+|---|---|
+| `application.toml` | capability manifest (pre-existing) |
+| `.kelson/starter.lock` | starter pin (pre-existing) |
+| `Cargo.toml` | package, with `[workspace]` so it is its own root |
+| `src/main.rs` | boots an axum server on `APP_ADDR` |
+| `src/routes.rs` | `GET /` and `GET /health` |
+| `src/lib.rs` | library target so tests reach the router |
+| `tests/smoke.rs` | proves the router builds |
+| `.env.example` | `APP_ADDR`, `DATABASE_URL`, `APP_KEY` |
+| `.gitignore` | `/target`, `.env` |
+| `README.md` | how to run, test and extend |
+
+### Verified end to end
+
+```
+kelson new orders-api
+cd orders-api
+cargo generate-lockfile --offline   -> 51 packages locked
+cargo test --offline                -> 1 passed, 0 failed
+cargo run --offline                 -> GET /       -> 200
+                                       {"application":"orders-api",
+                                        "message":"Edit src/routes.rs...",
+                                        "status":"ok"}
+                                       GET /health -> 200 {"status":"healthy"}
+```
+
+Both HTTP responses were observed, not inferred. This is the first time in this
+repository's history that `kelson new` has produced a working application.
+
+### Two defects found and fixed while building it
+
+Both were found by *running the output*, not by reading the code:
+
+1. **`{{keel_path}}` was emitted literally** into the generated `Cargo.toml`
+   because no substitution applied to that placeholder. Every generated project
+   would have failed to build. A test now asserts no `{{` survives into any
+   emitted file.
+2. **cargo reported "current package believes it's in a workspace when it's
+   not"** when generating inside the KELSON tree. The scaffold now emits an
+   empty `[workspace]` table so a generated application is always its own root.
+
+### Still missing from the scaffold
+
+- No `migrations/` directory — the migration format is not settled.
+- No `config/` beyond `.env.example`.
+- No controller/service/model split; the directive's fuller layout is authoring
+  guidance, not scaffold scope.
+- **`kelson dev` still does not serve.** `cargo run` is the run command today.
+
+### Status after the fix
+
+| Claim | Term |
+|---|---|
+| `kelson new` produces a compiling application | **verified — `cargo test` passes** |
+| The application serves 200 on `/` and `/health` | **verified — responses observed** |
+| `kelson dev` starts a server | **`FAILED`** — still a dry-run stub |
+| All 15 `make:*` generators verified | `NOT_RUN` |
 
 ## 6. Secondary finding â€” the config is real, the runtime is not
 
