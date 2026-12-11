@@ -47,7 +47,7 @@ pub const RULES_FILE: &str = "xtask/src/rename.rs";
 pub struct Row {
     /// Current directory, relative to the workspace root (`crates/foundation/core`).
     pub source: String,
-    /// Current package name (`kelson-core`).
+    /// Current package name (`kelson-core`) at the W10 freeze - the pre-eghil name.
     pub current_package: String,
     /// The identifier the crate exports: its `[lib] name` (or the bin-derived
     /// form for a bin-only member). Pinned at `kelson_*` through W11-W12 and
@@ -61,9 +61,9 @@ pub struct Row {
     /// here is what makes a reclassification during W11 a reviewed diff instead
     /// of a green gate.
     pub class: &'static str,
-    /// Planned package name (`keel-core`).
+    /// Planned package name (`eghil-core`).
     pub package: String,
-    /// Planned directory (`platform/keel-core`).
+    /// Planned directory (`platform/eghil-core`).
     pub target: String,
     /// ADR 0022 §8 stage in which the move lands.
     pub stage: &'static str,
@@ -74,7 +74,7 @@ pub struct Row {
 /// Returns `None` for a source no rule claims, and the gate turns that into a
 /// violation. Order matters: the specific `crates/data/...` arms come before the
 /// catch-all, because `data` is the one layer that splits across three targets
-/// (entities to `platform/`, repositories to `platform/keel-repo-*`, engines to
+/// (entities to `platform/`, repositories to `platform/eghil-repo-*`, engines to
 /// `adapters/`) — that split *is* the ARCH-001 gate's reclassification.
 fn plan(source: &str) -> Option<(&'static str, String, &'static str)> {
     let group_package = |group: &'static str, stage, package: String| Some((group, package, stage));
@@ -94,7 +94,7 @@ fn plan(source: &str) -> Option<(&'static str, String, &'static str)> {
         "crates/security/release" => return group_package("crates", "R2", "release".into()),
         "crates/adapters/adapters" => return group_package("crates", "R4", "adapters".into()),
         "crates/testing/testkit" => return group_package("crates", "R6", "testkit".into()),
-        "crates/framework" => return group_package("framework", "R5", "keel".into()),
+        "crates/framework" => return group_package("framework", "R5", "eghil".into()),
         // ADR 0022 §2 (line 102) named the empty `crates/kernel/runtime-core/`
         // directory as what becomes the two NEW W14 runtime crates (ADR 0028),
         // and §8 folded "the empty runtime-core pair" into R6. The pair has no
@@ -102,32 +102,32 @@ fn plan(source: &str) -> Option<(&'static str, String, &'static str)> {
         // the freeze records: coverage stays total, and neither row maps a crate
         // to itself.
         "crates/kernel/runtime-core/control" => {
-            return group_package("platform", "R6", "keel-runtime-control".into())
+            return group_package("platform", "R6", "eghil-runtime-control".into())
         }
         "crates/kernel/runtime-core/data-plane" => {
-            return group_package("platform", "R6", "keel-runtime-data-plane".into())
+            return group_package("platform", "R6", "eghil-runtime-data-plane".into())
         }
         // W18 (ADR 0031) created the application host. The composition root
         // lived inside `runtime/kelson-demo`; the predecessor path held no
         // crate, so the row records a creation (ADR 0022 §8), not a move.
         "crates/application/host" => {
-            return group_package("platform", "R6", "keel-application-host".into())
+            return group_package("platform", "R6", "eghil-application-host".into())
         }
         "crates/data/postgres" => {
-            return group_package("adapters", "R4", "keel-persistence-postgres".into())
+            return group_package("adapters", "R4", "eghil-persistence-postgres".into())
         }
         "crates/data/mysql" => {
-            return group_package("adapters", "R4", "keel-persistence-mysql".into())
+            return group_package("adapters", "R4", "eghil-persistence-mysql".into())
         }
-        "crates/data/models" => return group_package("platform", "R4", "keel-entities".into()),
+        "crates/data/models" => return group_package("platform", "R4", "eghil-entities".into()),
         "crates/foundation/context" => {
-            return group_package("platform", "R2", "keel-context".into())
+            return group_package("platform", "R2", "eghil-context".into())
         }
-        "crates/adapters/kit" => return group_package("platform", "R4", "keel-adapter-kit".into()),
+        "crates/adapters/kit" => return group_package("platform", "R4", "eghil-adapter-kit".into()),
         _ => {}
     }
     if let Some(rest) = source.strip_prefix("crates/data/") {
-        return group_package("platform", "R4", format!("keel-repo-{rest}"));
+        return group_package("platform", "R4", format!("eghil-repo-{rest}"));
     }
     for (prefix, group, stage) in [
         ("crates/foundation/", "platform", "R1"),
@@ -144,45 +144,45 @@ fn plan(source: &str) -> Option<(&'static str, String, &'static str)> {
         ("crates/ai/", "platform", "R5"),
     ] {
         if let Some(rest) = source.strip_prefix(prefix) {
-            // `crates/foundation/core` -> keel-core; a nested member keeps its path
+            // `crates/foundation/core` -> eghil-core; a nested member keeps its path
             // so two leaves under different parents cannot collide.
             let name = rest.replace('/', "-");
-            return group_package(group, stage, format!("keel-{name}"));
+            return group_package(group, stage, format!("eghil-{name}"));
         }
     }
 
     // Already-grouped trees: the package name changes, the directory does not.
     if let Some(rest) = source.strip_prefix("adapters/") {
         let name = rest.strip_prefix("kelson-").unwrap_or(rest);
-        return group_package("adapters", "R4", format!("keel-{name}"));
+        return group_package("adapters", "R4", format!("eghil-{name}"));
     }
     if let Some(rest) = source.strip_prefix("applications/") {
         return group_package("examples", "R6", format!("app-{rest}"));
     }
     if let Some(rest) = source.strip_prefix("examples/") {
         let name = rest.strip_prefix("kelson-").unwrap_or(rest);
-        return group_package("examples", "R6", format!("keel-example-{name}"));
+        return group_package("examples", "R6", format!("eghil-example-{name}"));
     }
     match source {
-        "runtime/kelson-demo" => return group_package("examples", "R6", "keel-host-demo".into()),
+        "runtime/kelson-demo" => return group_package("examples", "R6", "eghil-host-demo".into()),
         "runtime/kelson-worker" => {
-            return group_package("examples", "R6", "keel-host-worker".into())
+            return group_package("examples", "R6", "eghil-host-worker".into())
         }
-        "tools/kelson-console" => return group_package("tooling", "R6", "keel-console".into()),
-        "tools/kelson-cli" => return group_package("tooling", "R6", "kelson-cli".into()),
+        "tools/kelson-console" => return group_package("tooling", "R6", "eghil-console".into()),
+        "tools/kelson-cli" => return group_package("tooling", "R6", "eghil-cli".into()),
         "tools/kelson-analyzer" => {
-            return group_package("automation", "R6", "keel-analyzer".into())
+            return group_package("automation", "R6", "eghil-analyzer".into())
         }
-        "tools/kelson-codegen" => return group_package("automation", "R6", "keel-codegen".into()),
-        "testing/testkit" => return group_package("tooling", "R6", "keel-testkit".into()),
+        "tools/kelson-codegen" => return group_package("automation", "R6", "eghil-codegen".into()),
+        "testing/testkit" => return group_package("tooling", "R6", "eghil-testkit".into()),
         "testing/module-marker" => {
-            return group_package("tooling", "R6", "keel-module-marker".into())
+            return group_package("tooling", "R6", "eghil-module-marker".into())
         }
         "tests/architecture" => {
-            return group_package("conformance", "R6", "keel-arch-validation".into())
+            return group_package("conformance", "R6", "eghil-arch-validation".into())
         }
-        "templates" => return group_package("tooling", "R6", "keel-templates".into()),
-        "xtask" => return group_package("tooling", "R6", "keel-xtask".into()),
+        "templates" => return group_package("tooling", "R6", "eghil-templates".into()),
+        "xtask" => return group_package("tooling", "R6", "eghil-xtask".into()),
         _ => {}
     }
     None
@@ -243,34 +243,34 @@ fn identities(root: &Path, source: &str) -> Result<(String, String), String> {
 /// *creates* from a predecessor that held nothing, in that crate's own commit,
 /// with the ADR that names the predecessor as its `source`.
 const LANDED: &[(&str, &str)] = &[
-    ("adapters/keel-cache-memory", "adapters/kelson-cache-memory"),
-    ("adapters/keel-cache-redis", "adapters/kelson-cache-redis"),
-    ("adapters/keel-mail-smtp", "adapters/kelson-mail-smtp"),
-    ("adapters/keel-persistence-mysql", "crates/data/mysql"),
-    ("adapters/keel-persistence-postgres", "crates/data/postgres"),
-    ("adapters/keel-push-fcm", "adapters/kelson-push-fcm"),
+    ("adapters/eghil-cache-memory", "adapters/kelson-cache-memory"),
+    ("adapters/eghil-cache-redis", "adapters/kelson-cache-redis"),
+    ("adapters/eghil-mail-smtp", "adapters/kelson-mail-smtp"),
+    ("adapters/eghil-persistence-mysql", "crates/data/mysql"),
+    ("adapters/eghil-persistence-postgres", "crates/data/postgres"),
+    ("adapters/eghil-push-fcm", "adapters/kelson-push-fcm"),
     (
-        "adapters/keel-ratelimit-redis",
+        "adapters/eghil-ratelimit-redis",
         "adapters/kelson-ratelimit-redis",
     ),
     (
-        "adapters/keel-search-pgvector",
+        "adapters/eghil-search-pgvector",
         "adapters/kelson-search-pgvector",
     ),
     (
-        "adapters/keel-session-redis",
+        "adapters/eghil-session-redis",
         "adapters/kelson-session-redis",
     ),
-    ("adapters/keel-sms-msg91", "adapters/kelson-sms-msg91"),
+    ("adapters/eghil-sms-msg91", "adapters/kelson-sms-msg91"),
     (
-        "adapters/keel-storage-local",
+        "adapters/eghil-storage-local",
         "adapters/kelson-storage-local",
     ),
-    ("adapters/keel-storage-s3", "adapters/kelson-storage-s3"),
-    ("adapters/keel-webhooks", "adapters/kelson-webhooks"),
-    ("automation/keel-analyzer", "tools/kelson-analyzer"),
-    ("automation/keel-codegen", "tools/kelson-codegen"),
-    ("conformance/keel-arch-validation", "tests/architecture"),
+    ("adapters/eghil-storage-s3", "adapters/kelson-storage-s3"),
+    ("adapters/eghil-webhooks", "adapters/kelson-webhooks"),
+    ("automation/eghil-analyzer", "tools/kelson-analyzer"),
+    ("automation/eghil-codegen", "tools/kelson-codegen"),
+    ("conformance/eghil-arch-validation", "tests/architecture"),
     ("crates/adapters", "crates/adapters/adapters"),
     ("crates/application", "crates/application/application"),
     ("crates/build", "crates/tools/build"),
@@ -287,104 +287,104 @@ const LANDED: &[(&str, &str)] = &[
     ("examples/app-counter", "applications/counter"),
     ("examples/app-echo", "applications/echo"),
     ("examples/app-oauth2", "applications/oauth2"),
-    ("examples/keel-example-minimal", "examples/minimal"),
-    ("examples/keel-example-reference", "examples/reference"),
-    ("examples/keel-host-demo", "runtime/kelson-demo"),
-    ("examples/keel-host-worker", "runtime/kelson-worker"),
-    ("framework/keel", "crates/framework"),
-    ("platform/keel-adapter-kit", "crates/adapters/kit"),
-    ("platform/keel-agents", "crates/ai/agents"),
+    ("examples/eghil-example-minimal", "examples/minimal"),
+    ("examples/eghil-example-reference", "examples/reference"),
+    ("examples/eghil-host-demo", "runtime/kelson-demo"),
+    ("examples/eghil-host-worker", "runtime/kelson-worker"),
+    ("framework/eghil", "crates/framework"),
+    ("platform/eghil-adapter-kit", "crates/adapters/kit"),
+    ("platform/eghil-agents", "crates/ai/agents"),
     // Created in W18 (ADR 0031) from a predecessor that held nothing.
-    ("platform/keel-application-host", "crates/application/host"),
-    ("platform/keel-audit", "crates/observability/audit"),
-    ("platform/keel-buffer", "crates/observability/buffer"),
-    ("platform/keel-cache", "crates/services/cache"),
-    ("platform/keel-client", "crates/ai/client"),
-    ("platform/keel-command", "crates/execution/command"),
+    ("platform/eghil-application-host", "crates/application/host"),
+    ("platform/eghil-audit", "crates/observability/audit"),
+    ("platform/eghil-buffer", "crates/observability/buffer"),
+    ("platform/eghil-cache", "crates/services/cache"),
+    ("platform/eghil-client", "crates/ai/client"),
+    ("platform/eghil-command", "crates/execution/command"),
     (
-        "platform/keel-composition",
+        "platform/eghil-composition",
         "crates/application/composition",
     ),
     (
-        "platform/keel-configuration",
+        "platform/eghil-configuration",
         "crates/application/configuration",
     ),
-    ("platform/keel-context", "crates/foundation/context"),
-    ("platform/keel-contract", "crates/module/contract"),
-    ("platform/keel-contracts", "crates/foundation/contracts"),
-    ("platform/keel-core", "crates/foundation/core"),
-    ("platform/keel-deployment", "crates/enterprise/deployment"),
-    ("platform/keel-elevation", "crates/security/elevation"),
-    ("platform/keel-engine", "crates/execution/engine"),
-    ("platform/keel-entities", "crates/data/models"),
-    ("platform/keel-events", "crates/async/events"),
-    ("platform/keel-export", "crates/observability/export"),
+    ("platform/eghil-context", "crates/foundation/context"),
+    ("platform/eghil-contract", "crates/module/contract"),
+    ("platform/eghil-contracts", "crates/foundation/contracts"),
+    ("platform/eghil-core", "crates/foundation/core"),
+    ("platform/eghil-deployment", "crates/enterprise/deployment"),
+    ("platform/eghil-elevation", "crates/security/elevation"),
+    ("platform/eghil-engine", "crates/execution/engine"),
+    ("platform/eghil-entities", "crates/data/models"),
+    ("platform/eghil-events", "crates/async/events"),
+    ("platform/eghil-export", "crates/observability/export"),
     (
-        "platform/keel-feature-flags",
+        "platform/eghil-feature-flags",
         "crates/enterprise/feature-flags",
     ),
-    ("platform/keel-http", "crates/web/http"),
-    ("platform/keel-http-client", "crates/services/http-client"),
-    ("platform/keel-identity", "crates/security/identity"),
-    ("platform/keel-integrity", "crates/security/integrity"),
-    ("platform/keel-jobs", "crates/async/jobs"),
-    ("platform/keel-lifecycle", "crates/foundation/lifecycle"),
-    ("platform/keel-logging", "crates/observability/logging"),
-    ("platform/keel-mcp", "crates/ai/mcp"),
-    ("platform/keel-metrics", "crates/observability/metrics"),
+    ("platform/eghil-http", "crates/web/http"),
+    ("platform/eghil-http-client", "crates/services/http-client"),
+    ("platform/eghil-identity", "crates/security/identity"),
+    ("platform/eghil-integrity", "crates/security/integrity"),
+    ("platform/eghil-jobs", "crates/async/jobs"),
+    ("platform/eghil-lifecycle", "crates/foundation/lifecycle"),
+    ("platform/eghil-logging", "crates/observability/logging"),
+    ("platform/eghil-mcp", "crates/ai/mcp"),
+    ("platform/eghil-metrics", "crates/observability/metrics"),
     (
-        "platform/keel-notifications",
+        "platform/eghil-notifications",
         "crates/services/notifications",
     ),
-    ("platform/keel-ownership", "crates/security/ownership"),
-    ("platform/keel-pipeline", "crates/observability/pipeline"),
-    ("platform/keel-policies", "crates/security/policies"),
-    ("platform/keel-query", "crates/execution/query"),
-    ("platform/keel-realtime", "crates/services/realtime"),
-    ("platform/keel-registry", "crates/application/registry"),
+    ("platform/eghil-ownership", "crates/security/ownership"),
+    ("platform/eghil-pipeline", "crates/observability/pipeline"),
+    ("platform/eghil-policies", "crates/security/policies"),
+    ("platform/eghil-query", "crates/execution/query"),
+    ("platform/eghil-realtime", "crates/services/realtime"),
+    ("platform/eghil-registry", "crates/application/registry"),
     (
-        "platform/keel-repo-appointments",
+        "platform/eghil-repo-appointments",
         "crates/data/appointments",
     ),
-    ("platform/keel-repo-consents", "crates/data/consents"),
-    ("platform/keel-repo-oauth2", "crates/data/oauth2"),
+    ("platform/eghil-repo-consents", "crates/data/consents"),
+    ("platform/eghil-repo-oauth2", "crates/data/oauth2"),
     // Orders shipped after the freeze alongside the other two repo contracts;
     // without a row here it was the one member of 79 that resolved to no target,
     // so the coverage gate refused the whole tree over a single missing line.
-    ("platform/keel-repo-orders", "crates/data/orders"),
+    ("platform/eghil-repo-orders", "crates/data/orders"),
     // Created, not moved: ADR 0022 §2's empty `crates/kernel/runtime-core/` pair
     // became these two crates in W14 (ADR 0028). The predecessor held no manifest
     // and no tracked file (§8), so the "move" needed no `git mv` — the rows exist
     // so coverage stays total and each crate's birth class is frozen here.
     (
-        "platform/keel-runtime-control",
+        "platform/eghil-runtime-control",
         "crates/kernel/runtime-core/control",
     ),
     (
-        "platform/keel-runtime-data-plane",
+        "platform/eghil-runtime-data-plane",
         "crates/kernel/runtime-core/data-plane",
     ),
-    ("platform/keel-scheduler", "crates/async/scheduler"),
-    ("platform/keel-scopes", "crates/security/scopes"),
-    ("platform/keel-sdk", "crates/module/sdk"),
-    ("platform/keel-search", "crates/services/search"),
-    ("platform/keel-sessions", "crates/security/sessions"),
-    ("platform/keel-storage", "crates/services/storage"),
-    ("platform/keel-telemetry", "crates/observability/telemetry"),
-    ("platform/keel-tenancy", "crates/enterprise/tenancy"),
-    ("platform/keel-tokens", "crates/security/tokens"),
-    ("platform/keel-tools", "crates/ai/tools"),
-    ("platform/keel-tracing", "crates/observability/tracing"),
-    ("platform/keel-transaction", "crates/execution/transaction"),
-    ("platform/keel-validation", "crates/foundation/validation"),
-    ("platform/keel-views", "crates/web/views"),
-    ("platform/keel-wasm", "crates/extension/wasm"),
-    ("tooling/keel-console", "tools/kelson-console"),
-    ("tooling/keel-module-marker", "testing/module-marker"),
-    ("tooling/keel-templates", "templates"),
-    ("tooling/keel-testkit", "testing/testkit"),
-    ("tooling/keel-xtask", "xtask"),
-    ("tooling/kelson-cli", "tools/kelson-cli"),
+    ("platform/eghil-scheduler", "crates/async/scheduler"),
+    ("platform/eghil-scopes", "crates/security/scopes"),
+    ("platform/eghil-sdk", "crates/module/sdk"),
+    ("platform/eghil-search", "crates/services/search"),
+    ("platform/eghil-sessions", "crates/security/sessions"),
+    ("platform/eghil-storage", "crates/services/storage"),
+    ("platform/eghil-telemetry", "crates/observability/telemetry"),
+    ("platform/eghil-tenancy", "crates/enterprise/tenancy"),
+    ("platform/eghil-tokens", "crates/security/tokens"),
+    ("platform/eghil-tools", "crates/ai/tools"),
+    ("platform/eghil-tracing", "crates/observability/tracing"),
+    ("platform/eghil-transaction", "crates/execution/transaction"),
+    ("platform/eghil-validation", "crates/foundation/validation"),
+    ("platform/eghil-views", "crates/web/views"),
+    ("platform/eghil-wasm", "crates/extension/wasm"),
+    ("tooling/eghil-console", "tools/kelson-console"),
+    ("tooling/eghil-module-marker", "testing/module-marker"),
+    ("tooling/eghil-templates", "templates"),
+    ("tooling/eghil-testkit", "testing/testkit"),
+    ("tooling/eghil-xtask", "xtask"),
+    ("tooling/eghil-cli", "tools/kelson-cli"),
 ];
 
 /// The pre-move source of a member that has already moved, if it has.
@@ -442,7 +442,7 @@ pub fn derive(root: &Path) -> (Vec<Row>, Vec<String>) {
         };
         let Some((group, package, stage)) = plan(source) else {
             violations.push(format!(
-                "{source}: no rename rule — add it to tooling/keel-xtask/src/rename.rs (ADR 0022 §2) rather than letting the member keep a kelson-* name in a keel-* tree"
+                "{source}: no rename rule — add it to tooling/eghil-xtask/src/rename.rs (ADR 0022 §2) rather than letting the member keep a kelson-* name in an eghil-* tree"
             ));
             continue;
         };
@@ -507,7 +507,7 @@ pub fn render(rows: &[Row]) -> String {
         "# conformance/rename-manifest.toml - the W10 refactor freeze (ADR 0022 §2).\n\
          # GENERATED by `cargo xtask rename-plan --write`; `cargo xtask rename-plan`\n\
          # refuses it when the bytes no longer match what this workspace derives. Edit\n\
-         # the rules in tooling/keel-xtask/src/rename.rs, never this file.\n\
+         # the rules in tooling/eghil-xtask/src/rename.rs, never this file.\n\
          #\n\
          # `target` is the W11 directory; `package` the W11 package name; `lib_name` is\n\
          # the identifier the crate exports after W16's flip (ADR 0022 §3), so a `use`\n\
@@ -666,7 +666,7 @@ mod tests {
     use super::*;
 
     fn fixture(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-rename-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-rename-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -675,7 +675,7 @@ mod tests {
     #[test]
     fn every_live_member_maps_to_a_target() {
         // The coverage rule. A new crate with no rule is a failure here, not a
-        // silent kelson-* straggler in a keel-* tree.
+        // silent kelson-* straggler in an eghil-* tree.
         let (rows, violations) = derive(crate::root_dir());
         assert_eq!(violations, Vec::<String>::new(), "{violations:?}");
         // Every live member must yield exactly one move row. Compare against
@@ -703,11 +703,11 @@ mod tests {
         let (group, pkg, stage) =
             plan("crates/kernel/runtime-core/data-plane").expect("data-plane");
         assert_eq!(group, "platform");
-        assert_eq!(pkg, "keel-runtime-data-plane");
+        assert_eq!(pkg, "eghil-runtime-data-plane");
         assert_eq!(stage, "R6");
         let (group, pkg, stage) = plan("crates/kernel/runtime-core/control").expect("control");
         assert_eq!(group, "platform");
-        assert_eq!(pkg, "keel-runtime-control");
+        assert_eq!(pkg, "eghil-runtime-control");
         assert_eq!(stage, "R6");
     }
 
@@ -719,38 +719,38 @@ mod tests {
         };
         assert_eq!(
             target("crates/data/postgres"),
-            "adapters/keel-persistence-postgres"
+            "adapters/eghil-persistence-postgres"
         );
         assert_eq!(
             target("crates/data/mysql"),
-            "adapters/keel-persistence-mysql"
+            "adapters/eghil-persistence-mysql"
         );
-        assert_eq!(target("crates/data/models"), "platform/keel-entities");
+        assert_eq!(target("crates/data/models"), "platform/eghil-entities");
         assert_eq!(
             target("crates/data/appointments"),
-            "platform/keel-repo-appointments"
+            "platform/eghil-repo-appointments"
         );
         // The two "appointments" crates must not end up in one directory.
         assert_eq!(
             target("applications/appointments"),
             "examples/app-appointments"
         );
-        assert_eq!(target("crates/foundation/core"), "platform/keel-core");
-        assert_eq!(target("crates/framework"), "framework/keel");
-        assert_eq!(target("runtime/kelson-demo"), "examples/keel-host-demo");
-        assert_eq!(target("xtask"), "tooling/keel-xtask");
+        assert_eq!(target("crates/foundation/core"), "platform/eghil-core");
+        assert_eq!(target("crates/framework"), "framework/eghil");
+        assert_eq!(target("runtime/kelson-demo"), "examples/eghil-host-demo");
+        assert_eq!(target("xtask"), "tooling/eghil-xtask");
     }
 
     #[test]
     fn a_binary_keeps_its_name_even_when_the_package_moves() {
-        // ADR 0022 §3: directories and packages became `keel-*`, W16 flipped the
+        // ADR 0022 §3: directories and packages became `eghil-*`, W16 flipped the
         // lib identifiers, and binary names are never aliased - a user-visible
         // `kelson-demo` / `kelson-worker` must still resolve.
         let (group, pkg, _) = plan("runtime/kelson-demo").unwrap();
-        assert_eq!(pkg, "keel-host-demo");
+        assert_eq!(pkg, "eghil-host-demo");
         assert_eq!(group, "examples");
         let (group, pkg, _) = plan("runtime/kelson-worker").unwrap();
-        assert_eq!(pkg, "keel-host-worker");
+        assert_eq!(pkg, "eghil-host-worker");
         assert_eq!(group, "examples");
     }
 
