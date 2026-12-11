@@ -557,6 +557,33 @@ fn grant_refusal(module: &Module, grant: &imports::ImportGrant, e: wasmtime::Err
     withheld.unwrap_or_else(|| WasmError::Load(format!("link: {e}")))
 }
 
+/// Explain a missing ABI export, naming the rename when that is the cause.
+///
+/// ADR-0054 renamed the guest ABI (`kelson_manifest` -> `eghil_manifest`), which
+/// is a breaking change for any module built against the old SDK. Without this,
+/// such a guest fails with "unknown export" — true, but it tells an operator
+/// nothing about what to do. Probing for the retired spelling turns a confusing
+/// load failure into a one-line diagnosis: the guest is stale, rebuild it.
+///
+/// The probe is cheap (an export-table lookup on an instance already built) and
+/// only runs on the failure path, so a healthy load pays nothing for it.
+fn abi_load_error<T>(
+    store: &mut Store<T>,
+    instance: &Instance,
+    expected: &str,
+    e: &wasmtime::Error,
+) -> WasmError {
+    let legacy = expected.replace("eghil_", "kelson_");
+    if instance.get_func(&mut *store, legacy.as_str()).is_some() {
+        return WasmError::Load(format!(
+            "ABI mismatch: this guest exports {legacy}, but the host requires {expected} \
+             (ADR-0054 renamed the guest ABI). Rebuild the module against the current \
+             eghil-sdk, or bump its manifest `abi` field once rebuilt: {e}"
+        ));
+    }
+    WasmError::Load(format!("export {expected}: {e}"))
+}
+
 /// Releases a concurrency slot taken by [`WasmPlugin::call`] when it drops.
 ///
 /// The slot is acquired before the guest is instantiated and released on
@@ -1145,13 +1172,13 @@ impl WasmHost {
                         .map_err(|e| WasmError::Load(format!("instantiate: {e}")))?;
                     let manifest_fn = instance
                         .get_typed_func::<(), i64>(&mut store, "eghil_manifest")
-                        .map_err(|e| WasmError::Load(format!("export eghil_manifest: {e}")))?;
+                        .map_err(|e| abi_load_error(&mut store, &instance, "eghil_manifest", &e))?;
                     instance
                         .get_typed_func::<i32, i32>(&mut store, "eghil_alloc")
-                        .map_err(|e| WasmError::Load(format!("export eghil_alloc: {e}")))?;
+                        .map_err(|e| abi_load_error(&mut store, &instance, "eghil_alloc", &e))?;
                     instance
                         .get_typed_func::<(i32, i32, i32, i32), i64>(&mut store, "eghil_call")
-                        .map_err(|e| WasmError::Load(format!("export eghil_call: {e}")))?;
+                        .map_err(|e| abi_load_error(&mut store, &instance, "eghil_call", &e))?;
 
                     let packed = manifest_fn
                         .call(&mut store, ())
