@@ -78,11 +78,11 @@ field set, from `platform/eghil-contracts/src/api_registry.rs:33-64`:
 ```toml
 [[api]]
 id = "CFG-API-0002"
-api = "keel_config::LegacyKey"
+api = "eghil_config::LegacyKey"
 stability = "deprecated"          # required for K11 to fire
 introduced = "0.1"
 deprecated = "0.2.0"              # the version that deprecated it
-replacement = "keel_config::NewKey"   # successor
+replacement = "eghil_config::NewKey"   # successor
 breaking_version = "1.0.0"        # next major allowed to remove it
 surface = "workspace"
 

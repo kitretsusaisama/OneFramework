@@ -44,7 +44,7 @@ BEGIN
         END IF;
     END LOOP;
 END $$;
-DROP FUNCTION IF EXISTS kelson_session_tenant();
+DROP FUNCTION IF EXISTS eghil_session_tenant();
 DROP TABLE IF EXISTS eghil_tenant_db_principals;
 DROP TABLE IF EXISTS kf10_rls_force_state;
 -- Restore only the exact direct privileges held by eghil_tenant before KF10.
@@ -68,7 +68,7 @@ DROP TABLE IF EXISTS kf10_tenant_acl_state;
 -- Remove the anchor only when no platform operator membership or other FK-backed
 -- tenant record references it. A populated platform authority is not silently
 -- erased by rolling back KF10.
-ALTER TABLE tenants DROP CONSTRAINT IF EXISTS ck_kelson_system_tenant_reserved;
+ALTER TABLE tenants DROP CONSTRAINT IF EXISTS ck_eghil_system_tenant_reserved;
 DELETE FROM tenants
 WHERE id = '00000000-0000-0000-0000-000000000000'::uuid
   AND slug = 'eghil-system';

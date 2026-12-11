@@ -129,7 +129,7 @@ impl PostgresMigrationRunner {
     pub fn new(pool: sqlx::PgPool) -> Self {
         Self {
             pool,
-            table_name: "_kelson_migrations".to_string(),
+            table_name: "_eghil_migrations".to_string(),
         }
     }
 

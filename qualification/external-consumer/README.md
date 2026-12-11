@@ -7,7 +7,7 @@ depends on exactly two published doors:
 [workspace]                                   # mandatory — see below
 
 [dependencies]
-keel_framework = { package = "eghil", path = "../../framework/eghil" }
+eghil_framework = { package = "eghil", path = "../../framework/eghil" }
 eghil-testkit = { path = "../../tooling/eghil-testkit" }
 ```
 
@@ -41,9 +41,9 @@ accepted, and that `prepare()` fails closed on a missing application root.
 
 **P3 — the web layer is reachable through the facade alone.**
 The fixture declares no `axum`, `tower`, `tokio`, `serde` or `serde_json`
-dependency. Every one of those is used via `keel_framework::axum`,
-`keel_framework::tower::ServiceExt`, `keel_framework::tokio`,
-`keel_framework::serde_json`. If the facade stops re-exporting one of them, this
+dependency. Every one of those is used via `eghil_framework::axum`,
+`eghil_framework::tower::ServiceExt`, `eghil_framework::tokio`,
+`eghil_framework::serde_json`. If the facade stops re-exporting one of them, this
 crate stops compiling — which is what makes the re-export part of the contract
 and not a convenience.
 
@@ -133,13 +133,13 @@ not be caught here.
 
 ## 3. The traps this fixture is built around
 
-### 3.1 The crate-name mismatch (`eghil` vs `keel_framework`)
+### 3.1 The crate-name mismatch (`eghil` vs `eghil_framework`)
 
 `framework/eghil/Cargo.toml` declares:
 
 ```toml
 [package] name = "eghil"
-[lib]     name = "keel_framework"
+[lib]     name = "eghil_framework"
 ```
 
 Cargo links the **lib** name. So this manifest/import pair does not compile:
@@ -154,10 +154,10 @@ use eghil::prelude::*;                      // E0433: unresolved crate `eghil`
 and this pair does:
 
 ```toml
-keel_framework = { package = "eghil", path = "../../framework/eghil" }   # RIGHT
+eghil_framework = { package = "eghil", path = "../../framework/eghil" }   # RIGHT
 ```
 ```rust
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 ```
 
 The alias keeps **package** resolution (`package = "eghil"`) while naming the
@@ -192,7 +192,7 @@ pins the observed behaviour: it passes today by asserting the directory is
 *refused*, and it will fail loudly the day `configuration()` learns to accept a
 directory — at which point this README and the constant `CONFIG_DIR` get revisited.
 
-### 3.3 `#[keel_framework::tokio::main]` does not compile
+### 3.3 `#[eghil_framework::tokio::main]` does not compile
 
 The `tokio` macros expand to code that names their crate **unqualified**
 (`use tokio::runtime::Builder;`, `tokio::pin!(body)`), so the attribute path is
@@ -200,14 +200,14 @@ irrelevant to the expansion — it resolves whatever `tokio` is in scope. An
 aliased attribute path therefore fails:
 
 ```rust
-#[keel_framework::tokio::main]     // E0433: use of unresolved module or unlinked crate `tokio`
+#[eghil_framework::tokio::main]     // E0433: use of unresolved module or unlinked crate `tokio`
 ```
 
 The working form binds the re-export at the crate root, which keeps the fixture
 at exactly two dependencies:
 
 ```rust
-use keel_framework::tokio;         // a real `use`, not an aliased attribute path
+use eghil_framework::tokio;         // a real `use`, not an aliased attribute path
 #[tokio::main]
 ```
 
@@ -251,7 +251,7 @@ assertion idioms. It is recorded here rather than worked around silently, and
 
 ### 3.5 A note on the `prelude` import warning
 
-`tests/routes.rs` originally imported `keel_framework::prelude::*` and never used
+`tests/routes.rs` originally imported `eghil_framework::prelude::*` and never used
 it; the compiler said so. The import was **removed** rather than silenced,
 because an unused prelude import in a fixture is worse than untidy: it suggests
 the file reaches the facade and it does not. `tests/boot.rs` still uses the
@@ -348,7 +348,7 @@ integration-test fixture, so they carry none.)
 ```text
 check_consumer: qualification\external-consumer
   sources inspected  5
-  dependencies       {'keel_framework': 'eghil', 'eghil-testkit': 'eghil-testkit'}
+  dependencies       {'eghil_framework': 'eghil', 'eghil-testkit': 'eghil-testkit'}
 
 OK: the fixture is facade-only.
 ```
@@ -370,12 +370,12 @@ signatures (N2).
 
 **Found by this fixture, reported rather than worked around:**
 
-1. §3.1 — package `eghil` vs lib `keel_framework`: the plain package name does not
+1. §3.1 — package `eghil` vs lib `eghil_framework`: the plain package name does not
    compile, and nothing in the workspace catches it because every member already
    aliases it.
 2. §3.2 — `.configuration(..)` is documented as accepting a directory and does
    not; it needs a file.
-3. §3.3 — `#[keel_framework::tokio::main]` does not compile; the re-export must be
+3. §3.3 — `#[eghil_framework::tokio::main]` does not compile; the re-export must be
    `use`-bound first.
 4. §3.4 — `PreparedEghilApplication` does not implement `Debug`, so `expect()` and
    `expect_err()` on `prepare()`'s documented return type fail with `E0277`.

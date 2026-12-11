@@ -309,7 +309,7 @@ def audit(root: Path) -> dict[str, Any]:
         and "ON CONFLICT (issuer_id, nonce) DO UPDATE" in pg_replay
         and "RETURNING 1" in pg_replay
         and "FOR UPDATE SKIP LOCKED" in pg_replay
-        and "GRANT SELECT, INSERT, UPDATE, DELETE ON keel_context_replay_nonces TO eghil_platform" in pg_replay_migration
+        and "GRANT SELECT, INSERT, UPDATE, DELETE ON eghil_context_replay_nonces TO eghil_platform" in pg_replay_migration
         and "FORCE ROW LEVEL SECURITY" in pg_replay_migration
     )
     require("KF02-SRC-026", postgres_replay,

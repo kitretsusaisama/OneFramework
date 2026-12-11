@@ -29,8 +29,8 @@ CREATE INDEX IF NOT EXISTS ix_delegation_grants_parent
 ALTER TABLE delegation_grants ENABLE ROW LEVEL SECURITY;
 CREATE POLICY delegation_grants_tenant_isolation ON delegation_grants
     FOR ALL
-    USING (tenant_id = kelson_current_tenant())
-    WITH CHECK (tenant_id = kelson_current_tenant());
+    USING (tenant_id = eghil_current_tenant())
+    WITH CHECK (tenant_id = eghil_current_tenant());
 
 -- A grant's authority payload is immutable. Only a one-way revoked_at
 -- transition is permitted after issue; rows cannot be deleted/revived.

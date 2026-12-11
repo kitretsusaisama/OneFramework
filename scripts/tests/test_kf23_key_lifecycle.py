@@ -68,8 +68,8 @@ def test_lifecycle_migrations_are_paired_reversible_and_action_epoch_unique() ->
     manifest = read("database/migrations-pairs/manifest.toml")
     assert "UNIQUE(authority_key,node_id,credential_kind,epoch,action)" in pg
     assert "UNIQUE KEY uq_kf23_key_lifecycle_epoch_action(authority_key,node_id,credential_kind,epoch,action)" in mysql
-    assert "DROP TABLE IF EXISTS keel_runtime_hpke_key_lifecycle_events" in pg_down
-    assert "DROP TABLE IF EXISTS keel_runtime_hpke_key_lifecycle_events" in mysql_down
+    assert "DROP TABLE IF EXISTS eghil_runtime_hpke_key_lifecycle_events" in pg_down
+    assert "DROP TABLE IF EXISTS eghil_runtime_hpke_key_lifecycle_events" in mysql_down
     assert "20261127000003_kf23_key_lifecycle" in manifest
     assert (ROOT / "database/migrations/20261127000003_kf23_key_lifecycle.sql").read_bytes() == (ROOT / "database/migrations-pairs/20261127000003_kf23_key_lifecycle.up.sql").read_bytes()
     assert (ROOT / "database/migrations-mysql/20261127000003_kf23_key_lifecycle.sql").read_bytes() == (ROOT / "database/migrations-pairs/20261127000003_kf23_key_lifecycle.mysql.up.sql").read_bytes()
@@ -78,20 +78,20 @@ def test_lifecycle_migrations_are_paired_reversible_and_action_epoch_unique() ->
 def test_credential_epochs_use_transactional_counters_and_safe_mysql_triggers() -> None:
     pg = read("database/migrations/20261127000003_kf23_key_lifecycle.sql")
     mysql = read("database/migrations-mysql/20261127000003_kf23_key_lifecycle.sql")
-    assert "keel_runtime_hpke_credential_epoch_counters" in pg
-    assert "keel_runtime_hpke_credential_epoch_counters" in mysql
+    assert "eghil_runtime_hpke_credential_epoch_counters" in pg
+    assert "eghil_runtime_hpke_credential_epoch_counters" in mysql
     assert "FOR UPDATE" in pg and "FOR UPDATE" in mysql
     peer_trigger = mysql.split("CREATE TRIGGER trg_kf23_peer_certificate_epoch_guard", 1)[1].split("END$$", 1)[0]
     key_trigger = mysql.split("CREATE TRIGGER trg_kf23_recipient_key_epoch_guard", 1)[1].split("END$$", 1)[0]
-    assert "FROM keel_runtime_hpke_peer_certificates" not in peer_trigger
-    assert "FROM keel_runtime_hpke_recipient_keys" not in key_trigger
-    assert "FROM keel_runtime_hpke_credential_epoch_counters" in peer_trigger
-    assert "FROM keel_runtime_hpke_credential_epoch_counters" in key_trigger
+    assert "FROM eghil_runtime_hpke_peer_certificates" not in peer_trigger
+    assert "FROM eghil_runtime_hpke_recipient_keys" not in key_trigger
+    assert "FROM eghil_runtime_hpke_credential_epoch_counters" in peer_trigger
+    assert "FROM eghil_runtime_hpke_credential_epoch_counters" in key_trigger
 
 
 def test_mysql_provisioning_removes_wide_kf20_update_before_scoped_lifecycle_update() -> None:
     provision = read("database/provisioning/mysql_kf23_key_agent.sql")
-    for table in ("keel_runtime_hpke_peer_certificates", "keel_runtime_hpke_recipient_keys"):
+    for table in ("eghil_runtime_hpke_peer_certificates", "eghil_runtime_hpke_recipient_keys"):
         revoke = f"REVOKE SELECT, INSERT, UPDATE ON `YOUR_DB`.{table} FROM 'eghil_trust_verifier'@'%'"
         narrow = f"GRANT UPDATE (status, revoked_at) ON `YOUR_DB`.{table} TO 'eghil_trust_verifier'@'%'"
         assert revoke in provision
@@ -133,15 +133,15 @@ def test_live_pg_and_mysql_tests_cover_rotation_revocation_and_post_revocation_r
         assert "RotatePeerCertificate" in block
         assert "RevokePeerCertificate" in block
         assert "record_success_if_current(&claims, post_revocation_success).await.is_err()" in block
-        assert "lifecycle_events" in block and "COUNT(*) FROM keel_runtime_hpke_key_lifecycle_events" in block
-        assert "keel_runtime_hpke_credential_epoch_counters" in block
+        assert "lifecycle_events" in block and "COUNT(*) FROM eghil_runtime_hpke_key_lifecycle_events" in block
+        assert "eghil_runtime_hpke_credential_epoch_counters" in block
 
 
 def test_kf20_mysql_bootstrap_cannot_restore_wide_credential_update() -> None:
     bootstrap = read("database/provisioning/mysql_kf20_trust_verifier.sql")
-    assert "GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_hpke_peer_certificates" not in bootstrap
-    assert "GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_hpke_recipient_keys" not in bootstrap
-    assert bootstrap.count("REVOKE SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_hpke_") == 2
+    assert "GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.eghil_runtime_hpke_peer_certificates" not in bootstrap
+    assert "GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.eghil_runtime_hpke_recipient_keys" not in bootstrap
+    assert bootstrap.count("REVOKE SELECT, INSERT, UPDATE ON `YOUR_DB`.eghil_runtime_hpke_") == 2
     assert bootstrap.count("GRANT UPDATE (status, revoked_at)") == 2
 
 
@@ -158,9 +158,9 @@ def test_postgres_trust_verifier_has_column_scoped_credential_updates() -> None:
     original_down = read("database/migrations/20261127000001_kf23_key_agent_durable_grants.down.sql")
     up = read("database/migrations/20261127000004_kf23_credential_privilege_narrowing.up.sql")
     down = read("database/migrations/20261127000004_kf23_credential_privilege_narrowing.down.sql")
-    assert "GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys TO eghil_trust_verifier" in original_up
-    assert "REVOKE SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys FROM eghil_trust_verifier" in original_down
-    assert "REVOKE UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys" in up
+    assert "GRANT SELECT,INSERT,UPDATE ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys TO eghil_trust_verifier" in original_up
+    assert "REVOKE SELECT,INSERT,UPDATE ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys FROM eghil_trust_verifier" in original_down
+    assert "REVOKE UPDATE ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys" in up
     assert "GRANT UPDATE (status,revoked_at)" in up
     assert "REVOKE UPDATE (status,revoked_at)" in down
-    assert "GRANT UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys" in down
+    assert "GRANT UPDATE ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys" in down

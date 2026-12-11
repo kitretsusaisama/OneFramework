@@ -1196,7 +1196,7 @@ impl ModelStore for MySqlModelStore {
             )?
             .build(&eghil_query::MYSQL)?;
             let count_sql = format!(
-                "SELECT COUNT(*) FROM ({}) AS _kelson_count",
+                "SELECT COUNT(*) FROM ({}) AS _eghil_count",
                 count_select.sql
             );
             let params = count_select.params.clone();

@@ -39,16 +39,16 @@ check("MySQL node ledger has transactional event/projection and CAS",
       all(x in my_node for x in ["begin MySQL serving node transition", "FOR UPDATE", "append_event", "state_sequence", "request_payload_sha256"]),
       "transaction, row lock, append and idempotency evidence present")
 check("PostgreSQL admission checks head, readiness event and DB-clock expiry",
-      all(x in pg_lease for x in ["FOR SHARE", "keel_runtime_serving_node_events", "clock_timestamp()", "verify_platform_role"]),
+      all(x in pg_lease for x in ["FOR SHARE", "eghil_runtime_serving_node_events", "clock_timestamp()", "verify_platform_role"]),
       "head/node/event lock and DB clock evidence present")
 check("MySQL admission checks head, readiness event and DB-clock expiry",
-      all(x in my_lease for x in ["FOR SHARE", "keel_runtime_serving_node_events", "UTC_TIMESTAMP(6)"]),
+      all(x in my_lease for x in ["FOR SHARE", "eghil_runtime_serving_node_events", "UTC_TIMESTAMP(6)"]),
       "head/node/event lock and DB clock evidence present")
 check("KF17 PostgreSQL commit has incumbent lease barrier",
-      "keel_runtime_serving_admission_leases" in pg_activation and "clock_timestamp()" in pg_activation,
+      "eghil_runtime_serving_admission_leases" in pg_activation and "clock_timestamp()" in pg_activation,
       "commit path counts live leases")
 check("KF17 MySQL commit has incumbent lease barrier",
-      "keel_runtime_serving_admission_leases" in my_activation and "UTC_TIMESTAMP(6)" in my_activation,
+      "eghil_runtime_serving_admission_leases" in my_activation and "UTC_TIMESTAMP(6)" in my_activation,
       "commit path counts live leases")
 check("serving request admission checks lease deadline under publication lock",
       "admission_lease_deadline" in serving and "let _gate = self.publication_lock.lock().unwrap();" in serving,
@@ -72,8 +72,8 @@ check("MySQL migration mirror equals paired up migration",
       my_up.read_text() == (ROOT / f"database/migrations-mysql/{base}.sql").read_text(),
       "single-file MySQL mirror byte-identical")
 check("migrations include reversible schema and immutable histories",
-      all(x in pg_up.read_text() for x in ["keel_runtime_serving_nodes", "keel_runtime_serving_node_events", "keel_runtime_serving_admission_leases", "BEFORE UPDATE OR DELETE"])
-      and all(x in my_up.read_text() for x in ["keel_runtime_serving_nodes", "keel_runtime_serving_node_events", "keel_runtime_serving_admission_leases", "BEFORE UPDATE", "BEFORE DELETE"])
+      all(x in pg_up.read_text() for x in ["eghil_runtime_serving_nodes", "eghil_runtime_serving_node_events", "eghil_runtime_serving_admission_leases", "BEFORE UPDATE OR DELETE"])
+      and all(x in my_up.read_text() for x in ["eghil_runtime_serving_nodes", "eghil_runtime_serving_node_events", "eghil_runtime_serving_admission_leases", "BEFORE UPDATE", "BEFORE DELETE"])
       and all(x in pg_down.read_text() for x in ["DROP TABLE"])
       and all(x in my_down.read_text() for x in ["DROP TRIGGER", "DROP TABLE"]),
       "PG/MySQL up/down and append-only mechanisms present")

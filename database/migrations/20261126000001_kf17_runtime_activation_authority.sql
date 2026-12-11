@@ -1,7 +1,7 @@
 -- KF17: durable cross-host runtime activation authority.
 -- Activation head and immutable event records are mutated in the same transaction
 -- that validates the live KF05 fencing token. Local serving pointers are projections.
-CREATE TABLE keel_runtime_activation_heads (
+CREATE TABLE eghil_runtime_activation_heads (
     authority_key VARCHAR(160) PRIMARY KEY CHECK (authority_key <> '' AND authority_key ~ '^[ -~]+$'),
     event_sequence BIGINT NOT NULL DEFAULT 0 CHECK (event_sequence >= 0),
     highest_generation BIGINT NOT NULL DEFAULT 0 CHECK (highest_generation >= 0),
@@ -36,8 +36,8 @@ CREATE TABLE keel_runtime_activation_heads (
     )
 );
 
-CREATE TABLE keel_runtime_activation_events (
-    authority_key VARCHAR(160) NOT NULL REFERENCES keel_runtime_activation_heads(authority_key) ON DELETE RESTRICT CHECK (authority_key ~ '^[ -~]+$'),
+CREATE TABLE eghil_runtime_activation_events (
+    authority_key VARCHAR(160) NOT NULL REFERENCES eghil_runtime_activation_heads(authority_key) ON DELETE RESTRICT CHECK (authority_key ~ '^[ -~]+$'),
     event_sequence BIGINT NOT NULL CHECK (event_sequence > 0),
     activation_id UUID NOT NULL,
     event_type TEXT NOT NULL CHECK (event_type IN ('prepared','activated','rejected')),
@@ -63,30 +63,30 @@ CREATE TABLE keel_runtime_activation_events (
 );
 
 CREATE INDEX ix_kf17_runtime_activation_events_activation
-    ON keel_runtime_activation_events(authority_key, activation_id, event_sequence);
+    ON eghil_runtime_activation_events(authority_key, activation_id, event_sequence);
 
 -- This authority is platform-global. RLS prevents tenant-scoped application
 -- credentials from reading or mutating cluster activation state.
-ALTER TABLE keel_runtime_activation_heads ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_activation_heads FORCE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_activation_heads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_activation_heads FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf17_runtime_activation_heads_platform_only
-    ON keel_runtime_activation_heads FOR ALL
+    ON eghil_runtime_activation_heads FOR ALL
     USING (current_user = 'eghil_platform')
     WITH CHECK (current_user = 'eghil_platform');
 
-ALTER TABLE keel_runtime_activation_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_activation_events FORCE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_activation_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_activation_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf17_runtime_activation_events_platform_only
-    ON keel_runtime_activation_events FOR ALL
+    ON eghil_runtime_activation_events FOR ALL
     USING (current_user = 'eghil_platform')
     WITH CHECK (current_user = 'eghil_platform');
 
-REVOKE ALL ON keel_runtime_activation_heads FROM PUBLIC;
-REVOKE ALL ON keel_runtime_activation_events FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_activation_heads TO eghil_platform;
-GRANT SELECT, INSERT ON keel_runtime_activation_events TO eghil_platform;
-REVOKE ALL ON TABLE keel_coordination_fence_counters, keel_resource_fences FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE ON TABLE keel_coordination_fence_counters, keel_resource_fences TO eghil_platform;
+REVOKE ALL ON eghil_runtime_activation_heads FROM PUBLIC;
+REVOKE ALL ON eghil_runtime_activation_events FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE ON eghil_runtime_activation_heads TO eghil_platform;
+GRANT SELECT, INSERT ON eghil_runtime_activation_events TO eghil_platform;
+REVOKE ALL ON TABLE eghil_coordination_fence_counters, eghil_resource_fences FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE ON TABLE eghil_coordination_fence_counters, eghil_resource_fences TO eghil_platform;
 
 CREATE OR REPLACE FUNCTION kf17_reject_runtime_activation_event_mutation() RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -95,5 +95,5 @@ BEGIN
 END;
 $$;
 CREATE TRIGGER trg_kf17_runtime_activation_events_immutable
-    BEFORE UPDATE OR DELETE ON keel_runtime_activation_events
+    BEFORE UPDATE OR DELETE ON eghil_runtime_activation_events
     FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();

@@ -905,7 +905,7 @@ impl ModelStore for PgModelStore {
             )?
             .build(&eghil_query::POSTGRES)?;
             let count_sql = format!(
-                "SELECT COUNT(*) FROM ({}) AS _kelson_count",
+                "SELECT COUNT(*) FROM ({}) AS _eghil_count",
                 count_select.sql
             );
             let params = count_select.params.clone();

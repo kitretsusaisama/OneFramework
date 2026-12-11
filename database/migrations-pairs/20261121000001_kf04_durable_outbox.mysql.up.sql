@@ -1,5 +1,5 @@
 -- MySQL 8.0.16+: KF-04 CONT-03 durable OutboxStorage contract.
--- This is deliberately separate from legacy `outbox` / keel_event::OutboxStore.
+-- This is deliberately separate from legacy `outbox` / eghil_event::OutboxStore.
 CREATE TABLE platform_outbox (
     id                         BINARY(16) NOT NULL PRIMARY KEY,
     tenant_id                  BINARY(16) NULL,

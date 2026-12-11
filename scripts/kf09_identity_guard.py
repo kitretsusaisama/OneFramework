@@ -81,7 +81,7 @@ check("Stale session authority is removed and cookie cleared",
 check("Malformed present JWT tenant claim is rejected, not defaulted",
       "Some(raw) => Some(TenantId::from_uuid(uuid::Uuid::parse_str(raw).ok()?))" in graph)
 check("Malformed tenant PAT labels are rejected",
-      "fn tenant_from_label(" in graph and "map_err(|_| keel_foundation::AppError::unauthenticated())?" in graph)
+      "fn tenant_from_label(" in graph and "map_err(|_| eghil_foundation::AppError::unauthenticated())?" in graph)
 check("PAT/JWT resolver checks principal validity",
       "if !principal.is_valid()" in graph)
 check("Production/Staging self-service registration cannot create arbitrary tenant membership",
@@ -230,7 +230,7 @@ check("Production login and JWT bearer paths hydrate only durable principal gran
       "durable authorization hydrator is not configured" in read("examples/eghil-host-demo/src/auth_routes.rs")
       and "hydrator.hydrate(principal, tenant)" in read("examples/eghil-host-demo/src/auth_routes.rs")
       and "hydrator.hydrate(principal, tenant)" in identity_graph
-      and "self.env, keel_config::Environment::Dev | keel_config::Environment::Test" in identity_graph)
+      and "self.env, eghil_config::Environment::Dev | eghil_config::Environment::Test" in identity_graph)
 check("In-memory authorization fixture allows capability regrant only after old grant tombstoned",
       "row.revoked_at.is_none()" in authorization_domain
       and "revoked_role_capability_does_not_block_regrant" in authorization_domain)

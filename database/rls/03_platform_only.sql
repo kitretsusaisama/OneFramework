@@ -1,5 +1,5 @@
 -- Canonical RLS policies for platform-plane / global tables (7 tables).
--- Accessible only to `eghil_platform` (never `eghil_tenant` or `kelson_report`).
+-- Accessible only to `eghil_platform` (never `eghil_tenant` or `eghil_report`).
 
 ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS platform_only_tenants ON tenants;

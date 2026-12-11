@@ -23,7 +23,7 @@ DROP TABLE IF EXISTS tenant_db_bindings;
 
 -- Removing the anchor is allowed only when no operator membership or other
 -- FK-backed tenant record references it. A populated authority is not erased.
-ALTER TABLE tenants DROP CHECK ck_kelson_system_tenant_reserved;
+ALTER TABLE tenants DROP CHECK ck_eghil_system_tenant_reserved;
 DELETE FROM tenants
 WHERE id = UNHEX('00000000000000000000000000000000')
   AND slug = 'eghil-system';

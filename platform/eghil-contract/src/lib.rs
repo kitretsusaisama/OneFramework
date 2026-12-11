@@ -698,7 +698,7 @@ pub fn notify_enqueue(
 /// sides from agreeing on it by coincidence — which is exactly the failure a
 /// guest reports as "execution context is not readable" and a host reports as
 /// a module that mysteriously has no principal.
-pub const ENVELOPE_CTX: &str = "__kelson_ctx";
+pub const ENVELOPE_CTX: &str = "__eghil_ctx";
 
 /// The key the caller's own payload travels under, beside the context.
 pub const ENVELOPE_INPUT: &str = "input";
@@ -711,7 +711,7 @@ pub const ENVELOPE_INPUT: &str = "input";
 /// refusal once reached the caller as a 200 carrying the error text. The value
 /// is the whole [`eghil_foundation::AppError`], so nothing is lost crossing
 /// the boundary but the stack.
-pub const ENVELOPE_ERR: &str = "__kelson_err";
+pub const ENVELOPE_ERR: &str = "__eghil_err";
 
 /// Wrap a payload and its executing context into the document a guest reads.
 ///

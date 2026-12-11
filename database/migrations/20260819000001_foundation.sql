@@ -178,23 +178,23 @@ ALTER TABLE outbox             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE idempotency_keys   ENABLE ROW LEVEL SECURITY;
 
 -- Tenant GUC anchor: SET LOCAL eghil.tenant_id (transaction-scoped).
-CREATE OR REPLACE FUNCTION kelson_current_tenant() RETURNS uuid AS $$
+CREATE OR REPLACE FUNCTION eghil_current_tenant() RETURNS uuid AS $$
     SELECT NULLIF(current_setting('eghil.tenant_id', true), '')::uuid
 $$ LANGUAGE sql STABLE;
 
 CREATE POLICY tenant_isolation_memberships ON memberships
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_scope_nodes ON scope_nodes
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_scope_grants ON scope_grants
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_capability_grants ON capability_grants
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_delta_stones ON delta_stones
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_audit ON audit_records
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_outbox ON outbox
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);
 CREATE POLICY tenant_isolation_idempotency ON idempotency_keys
-    USING (tenant_id = kelson_current_tenant() OR kelson_current_tenant() IS NULL);
+    USING (tenant_id = eghil_current_tenant() OR eghil_current_tenant() IS NULL);

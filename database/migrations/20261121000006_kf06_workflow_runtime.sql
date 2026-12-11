@@ -244,6 +244,6 @@ BEGIN
     'platform_workflow_checkpoints','platform_workflow_compensations','platform_workflow_approval_gates','platform_workflow_approvals','platform_workflow_timers']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('CREATE POLICY tenant_isolation_%I ON %I USING (tenant_id = kelson_current_tenant() OR current_user = ''eghil_platform'') WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = ''eghil_platform'')', t, t);
+    EXECUTE format('CREATE POLICY tenant_isolation_%I ON %I USING (tenant_id = eghil_current_tenant() OR current_user = ''eghil_platform'') WITH CHECK (tenant_id = eghil_current_tenant() OR current_user = ''eghil_platform'')', t, t);
   END LOOP;
 END $$;

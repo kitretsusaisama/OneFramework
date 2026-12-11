@@ -81,16 +81,16 @@ CREATE TABLE platform_workflow_recovery_audit (
 
 ALTER TABLE platform_workflow_recovery_actions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_actions ON platform_workflow_recovery_actions
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');
 ALTER TABLE platform_workflow_recovery_approvals ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_approvals ON platform_workflow_recovery_approvals
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');
 ALTER TABLE platform_workflow_recovery_audit ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_workflow_recovery_audit ON platform_workflow_recovery_audit
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');
 
 -- Runtime roles can move the current action projection, but cannot alter or delete votes/audit.
 REVOKE ALL ON TABLE platform_workflow_recovery_actions, platform_workflow_recovery_approvals, platform_workflow_recovery_audit FROM eghil_platform, eghil_tenant;

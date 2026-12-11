@@ -55,14 +55,14 @@ CREATE INDEX IF NOT EXISTS ix_invoices_tenant ON invoices (tenant_id);
 ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_orders ON orders;
 CREATE POLICY tenant_isolation_orders ON orders
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE order_lines ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_order_lines ON order_lines;
 CREATE POLICY tenant_isolation_order_lines ON order_lines
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');
 
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS tenant_isolation_invoices ON invoices;
 CREATE POLICY tenant_isolation_invoices ON invoices
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');

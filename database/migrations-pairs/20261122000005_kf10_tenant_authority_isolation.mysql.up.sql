@@ -11,7 +11,7 @@ ON DUPLICATE KEY UPDATE id = id;
 -- Adding the constraint both reserves the nil UUID/slug pair and makes an
 -- incompatible pre-existing row fail closed without a client-side procedure.
 ALTER TABLE tenants
-    ADD CONSTRAINT ck_kelson_system_tenant_reserved CHECK (
+    ADD CONSTRAINT ck_eghil_system_tenant_reserved CHECK (
         (id = UNHEX('00000000000000000000000000000000')
             AND slug = 'eghil-system'
             AND name = 'Eghil Platform Authority Anchor'
@@ -42,12 +42,12 @@ CREATE TABLE tenant_db_bindings (
     UNIQUE KEY uq_tenant_db_principal (principal_name),
     UNIQUE KEY uq_tenant_db_migration_principal (migration_principal_name),
     CONSTRAINT fk_tenant_db_binding_tenant FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE RESTRICT,
-    CONSTRAINT ck_tenant_db_schema_name CHECK (schema_name REGEXP '^kelson_t_[0-9a-f]{32}$'),
-    CONSTRAINT ck_tenant_db_principal_name CHECK (principal_name REGEXP '^kelson_t_[0-9a-f]{32}$'),
+    CONSTRAINT ck_tenant_db_schema_name CHECK (schema_name REGEXP '^eghil_t_[0-9a-f]{32}$'),
+    CONSTRAINT ck_tenant_db_principal_name CHECK (principal_name REGEXP '^eghil_t_[0-9a-f]{32}$'),
     CONSTRAINT ck_tenant_db_account_host CHECK (account_host REGEXP '^[A-Za-z0-9.:-]{1,255}$'),
     CONSTRAINT ck_tenant_db_credential_provider CHECK (credential_secret_provider REGEXP '^[a-z][a-z0-9_-]{0,31}$'),
     CONSTRAINT ck_tenant_db_credential_name CHECK (credential_secret_name REGEXP '^[A-Za-z0-9._-]{1,128}$'),
-    CONSTRAINT ck_tenant_db_migration_principal CHECK (migration_principal_name REGEXP '^kelson_m_[0-9a-f]{32}$'),
+    CONSTRAINT ck_tenant_db_migration_principal CHECK (migration_principal_name REGEXP '^eghil_m_[0-9a-f]{32}$'),
     CONSTRAINT ck_tenant_db_migration_provider CHECK (migration_secret_provider REGEXP '^[a-z][a-z0-9_-]{0,31}$'),
     CONSTRAINT ck_tenant_db_migration_name CHECK (migration_secret_name REGEXP '^[A-Za-z0-9._-]{1,128}$'),
     CONSTRAINT ck_tenant_db_binding_revision CHECK (binding_revision >= 0),

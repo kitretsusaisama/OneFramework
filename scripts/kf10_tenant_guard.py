@@ -110,7 +110,7 @@ def run_checks() -> dict:
         and "new tenants must start with zero resource usage" in mysql_lifecycle_repo,
         "caller-controlled state fields are validated, timestamps use trusted time and new tenant usage starts at zero")
     add("postgres_session_user_is_authority_not_mutable_guc",
-        "SECURITY DEFINER" in pg_up and "session_user::name" in pg_up and "AS RESTRICTIVE" in pg_up and "kelson_session_tenant" in pg_tx,
+        "SECURITY DEFINER" in pg_up and "session_user::name" in pg_up and "AS RESTRICTIVE" in pg_up and "eghil_session_tenant" in pg_tx,
         "DB identity resolves from authenticated session_user with restrictive RLS")
     add("postgres_force_rls_and_tenant_registry_guard",
         "FORCE ROW LEVEL SECURITY" in pg_up and "kf10_tenant_registry_identity_guard" in pg_up and "REVOKE ALL PRIVILEGES ON ALL TABLES" in pg_up,
@@ -119,10 +119,10 @@ def run_checks() -> dict:
         "ALTER ROLE eghil_tenant NOLOGIN" in roles and "REVOKE ALL ON TABLES FROM eghil_tenant" in roles and "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO eghil_platform" in roles,
         "tenant group cannot authenticate directly; new table grants are deny-by-default")
     add("postgres_runtime_requires_tenant_principal_mapping",
-        "kelson_session_tenant()" in pg_pool and "ensure_verified_tenant" in pg_pool and "session_user" in pg_up,
+        "eghil_session_tenant()" in pg_pool and "ensure_verified_tenant" in pg_pool and "session_user" in pg_up,
         "guarded pool binds verified execution tenant to database principal")
     add("postgres_principal_provisioning_derives_role_name",
-        "kelson_t_" in pg_provision and "GRANT eghil_tenant TO" in pg_provision and "tenant_password" in pg_provision,
+        "eghil_t_" in pg_provision and "GRANT eghil_tenant TO" in pg_provision and "tenant_password" in pg_provision,
         "login name is derived from canonical tenant ID")
     add("mysql_principal_schema_registry_checks_identity_and_grants",
         "CURRENT_USER()" in mysql_pool and "DATABASE()" in mysql_pool and "SHOW GRANTS" in mysql_pool and "WITH GRANT OPTION" in mysql_pool,
@@ -163,7 +163,7 @@ def run_checks() -> dict:
         "migration_principal_name" in mysql_up
         and "migration_secret_provider" in mysql_up
         and "migration_secret_name" in mysql_up
-        and "kelson_m_" in mysql_provision
+        and "eghil_m_" in mysql_provision
         and "GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW ON" in mysql_provision
         and "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP" in mysql_provision
         and "migration_principal" in mysql_provision
@@ -439,7 +439,7 @@ def run_checks() -> dict:
         "tenant DDL is a closed manifest allowlist with checksum and path validation; v3 adds tenant-local KF11 idempotency receipts without copying platform identity tables")
     add("mysql_tenant_shipment_rejects_workspace_or_global_ddl",
         "reject_legacy_global_ledger" in mysql_tenant_migrations
-        and "keel_migrations" in mysql_tenant_migrations
+        and "eghil_migrations" in mysql_tenant_migrations
         and "CREATE DATABASE" in mysql_tenant_migrations
         and "GRANT " in mysql_tenant_migrations
         and "tenant-only migration contains forbidden server/account operation" in mysql_tenant_migrations,
@@ -620,7 +620,7 @@ def run_checks() -> dict:
         "upload route authenticates and then fails closed; it cannot write or roll back through a raw disk port")
     tenant_multipart_guard = graph_routes.find("if dispatch.plane == SecurityPlane::Tenant && is_multipart")
     graph_body_buffer = graph_routes.find("axum::body::to_bytes(req.into_body(), state.body_limit)")
-    graph_raw_multipart = graph_routes.find("keel_http::ingest_multipart_mixed(")
+    graph_raw_multipart = graph_routes.find("eghil_http::ingest_multipart_mixed(")
     add("tenant_graph_multipart_refuses_before_body_buffer_and_storage",
         tenant_multipart_guard >= 0
         and graph_body_buffer > tenant_multipart_guard
@@ -628,7 +628,7 @@ def run_checks() -> dict:
         and "tenant multipart intake requires a verified tenant storage context" in graph_routes,
         "tenant graph multipart is rejected before body buffering; the legacy physical-port multipart path is platform-plane only")
     add("http_not_implemented_maps_to_501",
-        "err.code == keel_foundation::codes::NOT_IMPLEMENTED" in http_lib
+        "err.code == eghil_foundation::codes::NOT_IMPLEMENTED" in http_lib
         and "return StatusCode::NOT_IMPLEMENTED;" in http_lib,
         "unavailable tenant data-plane routes use HTTP 501 rather than a misleading generic 500")
 

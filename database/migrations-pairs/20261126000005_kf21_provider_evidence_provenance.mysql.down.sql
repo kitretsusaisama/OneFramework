@@ -1,4 +1,4 @@
-ALTER TABLE keel_runtime_fleet_host_attestations
+ALTER TABLE eghil_runtime_fleet_host_attestations
     DROP CHECK ck_kf21_provider_evidence_all_or_none,
     DROP COLUMN evidence_verifier_version,
     DROP COLUMN evidence_verifier_id,

@@ -279,10 +279,10 @@ warning: unused import: `FenceGeneration`
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `keel_identity::authorization::AuthorizationRevisionReader`
+warning: unused import: `eghil_identity::authorization::AuthorizationRevisionReader`
    --> crates/platform-services/src/identity/authorization.rs:145:9
     |
-145 |     use keel_identity::authorization::AuthorizationRevisionReader;
+145 |     use eghil_identity::authorization::AuthorizationRevisionReader;
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: `platform-services` (lib test) generated 5 warnings (3 duplicates) (run `cargo fix --lib -p platform-services --tests` to apply 1 suggestion)
@@ -494,7 +494,7 @@ warning: unused variable: `audit_approved_count`
 warning: unused imports: `FeatureRevision` and `ModuleRevision`
   --> examples/eghil-host-demo/src/auth_routes.rs:16:33
    |
-16 | use keel_foundation::{AppError, FeatureRevision, ModuleRevision, PrincipalId, TenantId};
+16 | use eghil_foundation::{AppError, FeatureRevision, ModuleRevision, PrincipalId, TenantId};
    |                                 ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
@@ -505,18 +505,18 @@ warning: unused import: `Arc`
 5 | use std::sync::{Arc, Mutex};
   |                 ^^^
 
-warning: use of deprecated function `keel_http::guarded_with_abilities`: use guarded_unchecked_with_abilities or a verified guard; hand-crafting principals bypasses tenant isolation
+warning: use of deprecated function `eghil_http::guarded_with_abilities`: use guarded_unchecked_with_abilities or a verified guard; hand-crafting principals bypasses tenant isolation
     --> examples/eghil-host-demo/src/graph_routes.rs:1176:36
      |
-1176 |                 Ok(Some(keel_http::guarded_with_abilities(
+1176 |                 Ok(Some(eghil_http::guarded_with_abilities(
      |                                    ^^^^^^^^^^^^^^^^^^^^^^
      |
      = note: `#[warn(deprecated)]` on by default
 
-warning: use of deprecated function `keel_http::guarded`: use guarded_unchecked or a verified guard; hand-crafting principals bypasses tenant isolation
+warning: use of deprecated function `eghil_http::guarded`: use guarded_unchecked or a verified guard; hand-crafting principals bypasses tenant isolation
     --> examples/eghil-host-demo/src/graph_routes.rs:1199:36
      |
-1199 |                 Ok(Some(keel_http::guarded(
+1199 |                 Ok(Some(eghil_http::guarded(
      |                                    ^^^^^^^
 
 warning: unused import: `PgPool`
@@ -701,115 +701,115 @@ help: use `let _ = ...` to ignore the resulting value
      |             +++++++
 
 warning: `eghil-host-demo` (test "http_integration") generated 2 warnings
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:399:13
     |
 399 |         bus.dispatch(ctx, &op("capcheck.probe"), input, None)
     |             ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:345:10
     |
 345 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:353:10
     |
 353 |         .dispatch(ctx(), &op("fib.fib"), json!({"n": 10}), None)
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:374:10
     |
 374 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:524:10
     |
 524 |         .dispatch(
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:557:10
     |
 557 |         .dispatch(
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:633:10
     |
 633 |         .dispatch(ctx(), &op("spin.spin"), json!({}), None)
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:695:10
     |
 695 |         .dispatch(ctx(), &op("hog.hog"), json!({}), None)
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:880:10
     |
 880 |         .dispatch(ctx(), &op("spin.spin"), json!({}), None)
     |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
    --> examples/eghil-host-demo/src/wasm_tests.rs:950:39
     |
 950 |         tokio::spawn(async move { bus.dispatch(ctx(), &op("spin.spin"), json!({}), None).await });
     |                                       ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:1009:10
      |
 1009 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:1133:10
      |
 1133 |         .dispatch(ctx(), &op("spin.spin"), json!({}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:2394:10
      |
 2394 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "after"}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:2402:10
      |
 2402 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "stale"}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:2561:10
      |
 2561 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "still"}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:2854:47
      |
 2854 |             let result = runtime.block_on(bus.dispatch(
      |                                               ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:2876:10
      |
 2876 |         .dispatch(ctx(), &op("echo.echo"), json!({}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:3013:10
      |
 3013 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "race"}), None)
      |          ^^^^^^^^
 
-warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
+warning: use of deprecated method `eghil_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
     --> examples/eghil-host-demo/src/wasm_tests.rs:3072:10
      |
 3072 |         .dispatch(ctx(), &op("marker.read"), json!({}), None)

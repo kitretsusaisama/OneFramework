@@ -49,7 +49,7 @@
   ],
   "not_run": {
     "application_resource_adapter_fencing": "APPLICATION_ADAPTER_INTEGRATION_REQUIRED",
-    "keel_host_worker_composition": "NOT_INTEGRATED",
+    "eghil_host_worker_composition": "NOT_INTEGRATED",
     "multi_process_lease_turnover": "NOT_RUN",
     "mysql_resource_fence_integration": "ENDPOINT_UNAVAILABLE",
     "postgres_resource_fence_integration": "ENDPOINT_UNAVAILABLE",

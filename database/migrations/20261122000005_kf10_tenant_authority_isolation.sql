@@ -31,7 +31,7 @@ BEGIN
     END IF;
 END $$;
 ALTER TABLE tenants
-    ADD CONSTRAINT ck_kelson_system_tenant_reserved CHECK (
+    ADD CONSTRAINT ck_eghil_system_tenant_reserved CHECK (
         (id = '00000000-0000-0000-0000-000000000000'::uuid
             AND slug = 'eghil-system' AND plan = 'system')
         OR
@@ -44,10 +44,10 @@ CREATE TABLE IF NOT EXISTS eghil_tenant_db_principals (
     tenant_id   uuid NOT NULL UNIQUE REFERENCES tenants(id) ON DELETE RESTRICT,
     created_at  timestamptz NOT NULL DEFAULT now(),
     disabled_at timestamptz,
-    CHECK (role_name::text ~ '^kelson_t_[0-9a-f]{32}$')
+    CHECK (role_name::text ~ '^eghil_t_[0-9a-f]{32}$')
 );
 
-CREATE OR REPLACE FUNCTION kelson_session_tenant() RETURNS uuid
+CREATE OR REPLACE FUNCTION eghil_session_tenant() RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $$
@@ -56,15 +56,15 @@ AS $$
     WHERE p.role_name = session_user::name
       AND p.disabled_at IS NULL
 $$;
-ALTER FUNCTION kelson_session_tenant() OWNER TO kelson_owner;
-REVOKE ALL ON FUNCTION kelson_session_tenant() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION kelson_session_tenant() TO eghil_tenant, eghil_platform;
+ALTER FUNCTION eghil_session_tenant() OWNER TO eghil_owner;
+REVOKE ALL ON FUNCTION eghil_session_tenant() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION eghil_session_tenant() TO eghil_tenant, eghil_platform;
 
 ALTER TABLE eghil_tenant_db_principals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE eghil_tenant_db_principals FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf10_tenant_principal_owner ON eghil_tenant_db_principals
-    FOR ALL USING (current_user = 'kelson_owner')
-    WITH CHECK (current_user = 'kelson_owner');
+    FOR ALL USING (current_user = 'eghil_owner')
+    WITH CHECK (current_user = 'eghil_owner');
 
 
 -- Preserve pre-migration FORCE/ENABLE flags so rollback does not silently
@@ -79,7 +79,7 @@ INSERT INTO kf10_rls_force_state (relation_name, was_enabled, was_forced)
 SELECT format('%I.%I', n.nspname, c.relname), c.relrowsecurity, c.relforcerowsecurity
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p');
-REVOKE ALL ON kf10_rls_force_state FROM PUBLIC, eghil_tenant, eghil_platform, kelson_report;
+REVOKE ALL ON kf10_rls_force_state FROM PUBLIC, eghil_tenant, eghil_platform, eghil_report;
 
 -- Record direct tenant-role grants before revoking broad historical access.
 -- Rollback replays only grants that existed at migration time; it does not
@@ -105,7 +105,7 @@ WHERE n.nspname = 'public'
   AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
   AND c.relname NOT IN ('eghil_tenant_db_principals', 'kf10_rls_force_state', 'kf10_tenant_acl_state')
   AND acl.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'eghil_tenant');
-REVOKE ALL ON kf10_tenant_acl_state FROM PUBLIC, eghil_tenant, eghil_platform, kelson_report;
+REVOKE ALL ON kf10_tenant_acl_state FROM PUBLIC, eghil_tenant, eghil_platform, eghil_report;
 
 -- Remove historical broad default-table grants from tenant runtime. Access
 -- is re-granted below only to tables with an explicit tenant_id contract or
@@ -135,16 +135,16 @@ BEGIN
         EXECUTE format('DROP POLICY IF EXISTS kf10_tenant_access ON %s', r.table_ref);
         EXECUTE format('DROP POLICY IF EXISTS kf10_tenant_identity_guard ON %s', r.table_ref);
         EXECUTE format(
-            'CREATE POLICY kf10_tenant_access ON %s FOR ALL USING (tenant_id = public.kelson_session_tenant() OR current_user IN (''eghil_platform'', ''kelson_owner'')) WITH CHECK (tenant_id = public.kelson_session_tenant() OR current_user IN (''eghil_platform'', ''kelson_owner''))',
+            'CREATE POLICY kf10_tenant_access ON %s FOR ALL USING (tenant_id = public.eghil_session_tenant() OR current_user IN (''eghil_platform'', ''eghil_owner'')) WITH CHECK (tenant_id = public.eghil_session_tenant() OR current_user IN (''eghil_platform'', ''eghil_owner''))',
             r.table_ref
         );
         EXECUTE format(
-            'CREATE POLICY kf10_tenant_identity_guard ON %s AS RESTRICTIVE FOR ALL USING (tenant_id = public.kelson_session_tenant() OR current_user IN (''eghil_platform'', ''kelson_owner'')) WITH CHECK (tenant_id = public.kelson_session_tenant() OR current_user IN (''eghil_platform'', ''kelson_owner''))',
+            'CREATE POLICY kf10_tenant_identity_guard ON %s AS RESTRICTIVE FOR ALL USING (tenant_id = public.eghil_session_tenant() OR current_user IN (''eghil_platform'', ''eghil_owner'')) WITH CHECK (tenant_id = public.eghil_session_tenant() OR current_user IN (''eghil_platform'', ''eghil_owner''))',
             r.table_ref
         );
         EXECUTE format('DROP POLICY IF EXISTS kf10_owner_maintenance ON %s', r.table_ref);
         EXECUTE format(
-            'CREATE POLICY kf10_owner_maintenance ON %s FOR ALL USING (current_user = ''kelson_owner'') WITH CHECK (current_user = ''kelson_owner'')',
+            'CREATE POLICY kf10_owner_maintenance ON %s FOR ALL USING (current_user = ''eghil_owner'') WITH CHECK (current_user = ''eghil_owner'')',
             r.table_ref
         );
         EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %s TO eghil_tenant', r.table_ref);
@@ -156,29 +156,29 @@ END $$;
 ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tenants FORCE ROW LEVEL SECURITY;
 CREATE POLICY kf10_tenant_registry_access ON tenants FOR ALL
-    USING (id = public.kelson_session_tenant() OR current_user IN ('eghil_platform', 'kelson_owner'))
-    WITH CHECK (id = public.kelson_session_tenant() OR current_user IN ('eghil_platform', 'kelson_owner'));
+    USING (id = public.eghil_session_tenant() OR current_user IN ('eghil_platform', 'eghil_owner'))
+    WITH CHECK (id = public.eghil_session_tenant() OR current_user IN ('eghil_platform', 'eghil_owner'));
 CREATE POLICY kf10_tenant_registry_identity_guard ON tenants AS RESTRICTIVE FOR ALL
-    USING (id = public.kelson_session_tenant() OR current_user IN ('eghil_platform', 'kelson_owner'))
-    WITH CHECK (id = public.kelson_session_tenant() OR current_user IN ('eghil_platform', 'kelson_owner'));
+    USING (id = public.eghil_session_tenant() OR current_user IN ('eghil_platform', 'eghil_owner'))
+    WITH CHECK (id = public.eghil_session_tenant() OR current_user IN ('eghil_platform', 'eghil_owner'));
 CREATE POLICY kf10_tenant_registry_owner ON tenants FOR ALL
-    USING (current_user = 'kelson_owner') WITH CHECK (current_user = 'kelson_owner');
+    USING (current_user = 'eghil_owner') WITH CHECK (current_user = 'eghil_owner');
 GRANT SELECT ON tenants TO eghil_tenant;
 
 -- Membership-owned identity rows have no tenant_id column. Resolve visibility
 -- through the session-bound tenant, never through the mutable GUC.
 CREATE POLICY kf10_tenant_identity_guard ON principals AS RESTRICTIVE FOR ALL
-    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = principals.id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'))
-    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = principals.id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'));
+    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = principals.id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'))
+    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = principals.id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'));
 CREATE POLICY kf10_tenant_identity_guard ON credentials AS RESTRICTIVE FOR ALL
-    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = credentials.principal_id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'))
-    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = credentials.principal_id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'));
+    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = credentials.principal_id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'))
+    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = credentials.principal_id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'));
 CREATE POLICY kf10_tenant_identity_guard ON sessions AS RESTRICTIVE FOR ALL
-    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = sessions.principal_id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'))
-    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = sessions.principal_id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'));
+    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = sessions.principal_id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'))
+    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = sessions.principal_id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'));
 CREATE POLICY kf10_tenant_identity_guard ON auth_tokens AS RESTRICTIVE FOR ALL
-    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = auth_tokens.principal_id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'))
-    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = auth_tokens.principal_id AND m.tenant_id = public.kelson_session_tenant()) OR current_user IN ('eghil_platform', 'kelson_owner'));
+    USING (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = auth_tokens.principal_id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'))
+    WITH CHECK (EXISTS (SELECT 1 FROM memberships m WHERE m.principal_id = auth_tokens.principal_id AND m.tenant_id = public.eghil_session_tenant()) OR current_user IN ('eghil_platform', 'eghil_owner'));
 GRANT SELECT, INSERT, UPDATE, DELETE ON principals, credentials, sessions, auth_tokens TO eghil_tenant;
 
 -- FORCE RLS on all previously RLS-enabled public tables and retain a narrow
@@ -194,7 +194,7 @@ BEGIN
     LOOP
         EXECUTE format('ALTER TABLE %s FORCE ROW LEVEL SECURITY', r.table_ref);
         EXECUTE format('DROP POLICY IF EXISTS kf10_owner_maintenance ON %s', r.table_ref);
-        EXECUTE format('CREATE POLICY kf10_owner_maintenance ON %s FOR ALL USING (current_user = ''kelson_owner'') WITH CHECK (current_user = ''kelson_owner'')', r.table_ref);
+        EXECUTE format('CREATE POLICY kf10_owner_maintenance ON %s FOR ALL USING (current_user = ''eghil_owner'') WITH CHECK (current_user = ''eghil_owner'')', r.table_ref);
     END LOOP;
 END $$;
 
@@ -285,7 +285,7 @@ BEGIN
     FOREACH t IN ARRAY ARRAY['tenant_lifecycle_records','tenant_lifecycle_events','tenant_lifecycle_idempotency','elevation_lease_events'] LOOP
         EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
         EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
-        EXECUTE format('CREATE POLICY kf10_platform_governance ON %I FOR ALL USING (current_user IN (''eghil_platform'', ''kelson_owner'')) WITH CHECK (current_user IN (''eghil_platform'', ''kelson_owner''))', t);
+        EXECUTE format('CREATE POLICY kf10_platform_governance ON %I FOR ALL USING (current_user IN (''eghil_platform'', ''eghil_owner'')) WITH CHECK (current_user IN (''eghil_platform'', ''eghil_owner''))', t);
     END LOOP;
 END $$;
 

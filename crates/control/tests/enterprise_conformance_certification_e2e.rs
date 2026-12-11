@@ -263,7 +263,7 @@ async fn test_phase10_independent_enterprise_platform_conformance_lifecycle() {
         description: "Zero-latency in-memory packet inspection".to_string(),
         requested_capabilities: vec![ExtensionCapability::Network],
         supported_abi_versions: vec![1, 2],
-        min_kelson_version: "10.0.0".to_string(),
+        min_eghil_version: "10.0.0".to_string(),
     };
 
     let wasm_bytes = b"\x00asm\x01\x00\x00\x00_threat_guard_payload".to_vec();

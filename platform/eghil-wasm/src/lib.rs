@@ -559,7 +559,7 @@ fn grant_refusal(module: &Module, grant: &imports::ImportGrant, e: wasmtime::Err
 
 /// Explain a missing ABI export, naming the rename when that is the cause.
 ///
-/// ADR-0054 renamed the guest ABI (`kelson_manifest` -> `eghil_manifest`), which
+/// ADR-0054 renamed the guest ABI (`eghil_manifest` -> `eghil_manifest`), which
 /// is a breaking change for any module built against the old SDK. Without this,
 /// such a guest fails with "unknown export" — true, but it tells an operator
 /// nothing about what to do. Probing for the retired spelling turns a confusing

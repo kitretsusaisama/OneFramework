@@ -157,7 +157,7 @@
       "status": "IMPLEMENTED",
       "dry_run": "read-only",
       "test": "mnc_p9b_1_dry_run_never_mutates_disk_and_apply_writes_starter_lock",
-      "note": "Reads application.toml, parses it, resolves via keel_composition::resolve."
+      "note": "Reads application.toml, parses it, resolves via eghil_composition::resolve."
     },
     {
       "command": "explain",

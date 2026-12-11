@@ -33,7 +33,7 @@
     {
       "phase": "KF20",
       "file": "platform/keel-metrics/src/slo.rs",
-      "change": "SLO missing-metric status is NoData; exports kelson_slo_data_available gauge; regression coverage."
+      "change": "SLO missing-metric status is NoData; exports eghil_slo_data_available gauge; regression coverage."
     },
     {
       "phase": "KF08",

@@ -45,4 +45,4 @@ CREATE INDEX IF NOT EXISTS ix_consent_records_lookup
 
 ALTER TABLE consent_records ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_consent_records ON consent_records
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');

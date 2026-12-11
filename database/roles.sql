@@ -19,9 +19,9 @@
 
 -- Owns schema objects. The only role allowed to run migrations (`EGHIL_MIGRATIONS_URL`).
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'kelson_owner') THEN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'eghil_owner') THEN
     EXECUTE format(
-      'CREATE ROLE kelson_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L',
+      'CREATE ROLE eghil_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD %L',
       :'owner_password'
     );
   END IF;
@@ -64,7 +64,7 @@ ALTER ROLE eghil_key_agent LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE N
 REVOKE eghil_platform, eghil_trust_verifier FROM eghil_key_agent;
 
 -- Tenant-plane group role. It is deliberately NOLOGIN: every tenant gets a distinct
--- LOGIN principal `kelson_t_<uuid-without-dashes>` mapped in
+-- LOGIN principal `eghil_t_<uuid-without-dashes>` mapped in
 -- `eghil_tenant_db_principals`; the GUC is only a consistency hint.
 DO $$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'eghil_tenant') THEN
@@ -77,26 +77,26 @@ ALTER ROLE eghil_tenant NOLOGIN;
 
 -- Read-only reporting replica access (no writes, NOBYPASSRLS, no tenant leakage).
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'kelson_report') THEN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'eghil_report') THEN
     EXECUTE format(
-      'CREATE ROLE kelson_report LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L',
+      'CREATE ROLE eghil_report LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L',
       :'report_password'
     );
   END IF;
 END $$;
 
-GRANT USAGE, CREATE ON SCHEMA public TO kelson_owner;
-GRANT USAGE ON SCHEMA public TO eghil_platform, eghil_tenant, kelson_report, eghil_trust_verifier, eghil_key_agent;
+GRANT USAGE, CREATE ON SCHEMA public TO eghil_owner;
+GRANT USAGE ON SCHEMA public TO eghil_platform, eghil_tenant, eghil_report, eghil_trust_verifier, eghil_key_agent;
 
 -- Grant owner-produced objects to runtimes. Owner still owns; runtimes use.
 -- Fail closed by default: new tables are platform-only until their tenant
 -- identity/RLS contract has been reviewed and an explicit grant is added.
-ALTER DEFAULT PRIVILEGES FOR ROLE kelson_owner REVOKE ALL ON TABLES FROM eghil_tenant;
-ALTER DEFAULT PRIVILEGES FOR ROLE kelson_owner REVOKE ALL ON SEQUENCES FROM eghil_tenant;
-ALTER DEFAULT PRIVILEGES FOR ROLE kelson_owner GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO eghil_platform;
-ALTER DEFAULT PRIVILEGES FOR ROLE kelson_owner GRANT SELECT ON TABLES TO kelson_report;
-ALTER DEFAULT PRIVILEGES FOR ROLE kelson_owner GRANT USAGE, SELECT ON SEQUENCES TO eghil_platform;
+ALTER DEFAULT PRIVILEGES FOR ROLE eghil_owner REVOKE ALL ON TABLES FROM eghil_tenant;
+ALTER DEFAULT PRIVILEGES FOR ROLE eghil_owner REVOKE ALL ON SEQUENCES FROM eghil_tenant;
+ALTER DEFAULT PRIVILEGES FOR ROLE eghil_owner GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO eghil_platform;
+ALTER DEFAULT PRIVILEGES FOR ROLE eghil_owner GRANT SELECT ON TABLES TO eghil_report;
+ALTER DEFAULT PRIVILEGES FOR ROLE eghil_owner GRANT USAGE, SELECT ON SEQUENCES TO eghil_platform;
 
 -- Runtime roles never own tables; they cannot escalate via ownership.
-REASSIGN OWNED BY eghil_platform TO kelson_owner;
-REASSIGN OWNED BY eghil_tenant TO kelson_owner;
+REASSIGN OWNED BY eghil_platform TO eghil_owner;
+REASSIGN OWNED BY eghil_tenant TO eghil_owner;

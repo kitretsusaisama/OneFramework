@@ -46,8 +46,8 @@ def audit(root: Path) -> dict:
     facade_pkg = facade_manifest["package"]["name"]
     facade_lib = facade_manifest.get("lib", {}).get("name")
     facade_deps = set(facade_manifest.get("dependencies", {}))
-    check("P0-FACADE-IDENTITY", facade_pkg == "eghil" and facade_lib == "keel_framework",
-          "The public facade keeps the package/library identity eghil/keel_framework.")
+    check("P0-FACADE-IDENTITY", facade_pkg == "eghil" and facade_lib == "eghil_framework",
+          "The public facade keeps the package/library identity eghil/eghil_framework.")
     check("P0-FACADE-NO-ADAPTER-ENGINE", "adapters" not in facade_deps and "eghil-postgres" not in facade_deps and "eghil-mysql" not in facade_deps,
           "The public facade does not directly depend on concrete database adapter packages.")
 
@@ -58,7 +58,7 @@ def audit(root: Path) -> dict:
           "Kernel has no forbidden infrastructure/runtime dependencies: " + (", ".join(forbidden) or "none found") + ".")
 
     builder = (root / "framework/eghil/src/builder.rs").read_text(encoding="utf-8")
-    check("P0-APP-DISCOVERY-WIRED", "keel_registry::discover_manifests(&self.application_root)" in builder,
+    check("P0-APP-DISCOVERY-WIRED", "eghil_registry::discover_manifests(&self.application_root)" in builder,
           "Facade prepare() calls the canonical manifest discovery implementation.")
     check("P0-APP-GRAPH-FAIL-CLOSED", "PlatformGraph::compile(manifests)" in builder and "application module graph rejected" in builder,
           "Facade prepare() compiles discovered manifests and refuses graph violations.")
@@ -110,7 +110,7 @@ def audit(root: Path) -> dict:
     check("P0-KF23-PORTS-OWNED-BY-CONTRACTS", key_agent_contract.is_file() and
           "pub trait ArtifactKeyAgentReplayLedger" in key_agent_source and
           "pub struct KeyAgentPeerScope" in key_agent_source and
-          "keel_contracts::key_agent" in adapter_pg and "keel_contracts::key_agent" in adapter_my and
+          "eghil_contracts::key_agent" in adapter_pg and "eghil_contracts::key_agent" in adapter_my and
           "AuthenticatedKeyAgentPeer" not in adapter_pg and "AuthenticatedKeyAgentPeer" not in adapter_my,
           "KF23 persistence DTOs/ports are in Foundation; adapters consume contracts, not runtime-control.")
     check("P0-KF23-AUTHENTICATION-REMAINS-APPLICATION",

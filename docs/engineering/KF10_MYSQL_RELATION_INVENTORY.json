@@ -236,7 +236,7 @@
       "tenant_schema_disposition": "not_shipped_requires_review"
     },
     {
-      "name": "keel_coordination_fence_counters",
+      "name": "eghil_coordination_fence_counters",
       "migration_sources": [
         "database/migrations-mysql/20261121000004_kf05_fencing.sql",
         "database/migrations-pairs/20261121000004_kf05_fencing.mysql.up.sql"
@@ -246,7 +246,7 @@
       "tenant_schema_disposition": "not_shipped_requires_review"
     },
     {
-      "name": "keel_resource_fences",
+      "name": "eghil_resource_fences",
       "migration_sources": [
         "database/migrations-mysql/20261121000004_kf05_fencing.sql",
         "database/migrations-pairs/20261121000004_kf05_fencing.mysql.up.sql"

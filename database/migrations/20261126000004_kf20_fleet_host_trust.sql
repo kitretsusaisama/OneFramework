@@ -1,5 +1,5 @@
 -- KF20: database-persisted host trust policy, single-use challenges and immutable proofs.
-CREATE TABLE keel_runtime_fleet_trust_policies (
+CREATE TABLE eghil_runtime_fleet_trust_policies (
     authority_key VARCHAR(160) PRIMARY KEY,
     policy_epoch BIGINT NOT NULL CHECK (policy_epoch > 0),
     operation_id UUID NOT NULL,
@@ -16,7 +16,7 @@ CREATE TABLE keel_runtime_fleet_trust_policies (
     CHECK (required_runtime_measurement_sha256 IS NULL OR required_runtime_measurement_sha256 ~ '^[0-9a-f]{64}$')
 );
 
-CREATE TABLE keel_runtime_fleet_trust_policy_events (
+CREATE TABLE eghil_runtime_fleet_trust_policy_events (
     authority_key VARCHAR(160) NOT NULL,
     policy_epoch BIGINT NOT NULL CHECK (policy_epoch > 0),
     operation_id UUID NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE keel_runtime_fleet_trust_policy_events (
     UNIQUE(authority_key, policy_epoch, trust_root_sha256, identity_provider_root_sha256)
 );
 
-CREATE TABLE keel_runtime_fleet_expected_host_identities (
+CREATE TABLE eghil_runtime_fleet_expected_host_identities (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     identity_epoch BIGINT NOT NULL CHECK (identity_epoch > 0),
@@ -40,9 +40,9 @@ CREATE TABLE keel_runtime_fleet_expected_host_identities (
     PRIMARY KEY(authority_key,node_id),
     UNIQUE(authority_key,operation_id),
     FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT
+      REFERENCES eghil_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT
 );
-CREATE TABLE keel_runtime_fleet_expected_host_identity_events (
+CREATE TABLE eghil_runtime_fleet_expected_host_identity_events (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     identity_epoch BIGINT NOT NULL CHECK (identity_epoch > 0),
@@ -53,10 +53,10 @@ CREATE TABLE keel_runtime_fleet_expected_host_identity_events (
     PRIMARY KEY(authority_key,node_id,identity_epoch),
     UNIQUE(authority_key,operation_id),
     FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT
+      REFERENCES eghil_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT
 );
 
-CREATE TABLE keel_runtime_fleet_attestation_challenges (
+CREATE TABLE eghil_runtime_fleet_attestation_challenges (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     challenge_id UUID NOT NULL,
@@ -71,19 +71,19 @@ CREATE TABLE keel_runtime_fleet_attestation_challenges (
     PRIMARY KEY(authority_key, node_id, challenge_id),
     UNIQUE(authority_key, nonce),
     FOREIGN KEY(authority_key, node_id)
-        REFERENCES keel_runtime_fleet_members(authority_key, node_id) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_members(authority_key, node_id) ON DELETE RESTRICT,
     FOREIGN KEY(authority_key, node_id)
-        REFERENCES keel_runtime_fleet_expected_host_identities(authority_key, node_id) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key, node_id) ON DELETE RESTRICT,
     FOREIGN KEY(authority_key, node_id, host_identity_epoch)
-        REFERENCES keel_runtime_fleet_expected_host_identity_events(authority_key, node_id, identity_epoch) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_expected_host_identity_events(authority_key, node_id, identity_epoch) ON DELETE RESTRICT,
     FOREIGN KEY(authority_key, policy_epoch, trust_root_sha256, identity_provider_root_sha256)
-        REFERENCES keel_runtime_fleet_trust_policy_events(authority_key, policy_epoch, trust_root_sha256, identity_provider_root_sha256) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_trust_policy_events(authority_key, policy_epoch, trust_root_sha256, identity_provider_root_sha256) ON DELETE RESTRICT,
     CHECK (expires_at > issued_at),
     CHECK (consumed_at IS NULL OR consumed_at >= issued_at)
 );
-CREATE INDEX ix_kf20_challenge_expiry ON keel_runtime_fleet_attestation_challenges(expires_at) WHERE consumed_at IS NULL;
+CREATE INDEX ix_kf20_challenge_expiry ON eghil_runtime_fleet_attestation_challenges(expires_at) WHERE consumed_at IS NULL;
 
-CREATE TABLE keel_runtime_fleet_host_attestations (
+CREATE TABLE eghil_runtime_fleet_host_attestations (
     attestation_id UUID PRIMARY KEY,
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
@@ -110,14 +110,14 @@ CREATE TABLE keel_runtime_fleet_host_attestations (
     verified_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     UNIQUE(authority_key, node_id, challenge_id),
     FOREIGN KEY(authority_key, node_id, challenge_id)
-        REFERENCES keel_runtime_fleet_attestation_challenges(authority_key, node_id, challenge_id) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_attestation_challenges(authority_key, node_id, challenge_id) ON DELETE RESTRICT,
     FOREIGN KEY(authority_key, node_id)
-        REFERENCES keel_runtime_fleet_expected_host_identities(authority_key, node_id) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key, node_id) ON DELETE RESTRICT,
     FOREIGN KEY(authority_key, node_id, host_identity_epoch)
-        REFERENCES keel_runtime_fleet_expected_host_identity_events(authority_key, node_id, identity_epoch) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_fleet_expected_host_identity_events(authority_key, node_id, identity_epoch) ON DELETE RESTRICT,
     CHECK (expires_at > issued_at)
 );
-CREATE INDEX ix_kf20_host_attestation_current ON keel_runtime_fleet_host_attestations(authority_key, node_id, verified_at DESC);
+CREATE INDEX ix_kf20_host_attestation_current ON eghil_runtime_fleet_host_attestations(authority_key, node_id, verified_at DESC);
 
 CREATE OR REPLACE FUNCTION kf20_challenge_consume_once() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -132,83 +132,83 @@ BEGIN
     RETURN NEW;
 END $$;
 CREATE TRIGGER trg_kf20_challenge_consume_once
-BEFORE UPDATE ON keel_runtime_fleet_attestation_challenges
+BEFORE UPDATE ON eghil_runtime_fleet_attestation_challenges
 FOR EACH ROW EXECUTE FUNCTION kf20_challenge_consume_once();
 CREATE TRIGGER trg_kf20_attestations_immutable
-BEFORE UPDATE OR DELETE ON keel_runtime_fleet_host_attestations
+BEFORE UPDATE OR DELETE ON eghil_runtime_fleet_host_attestations
 FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();
 CREATE TRIGGER trg_kf20_host_identity_events_immutable
-BEFORE UPDATE OR DELETE ON keel_runtime_fleet_expected_host_identity_events
+BEFORE UPDATE OR DELETE ON eghil_runtime_fleet_expected_host_identity_events
 FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();
 CREATE TRIGGER trg_kf20_policy_events_immutable
-BEFORE UPDATE OR DELETE ON keel_runtime_fleet_trust_policy_events
+BEFORE UPDATE OR DELETE ON eghil_runtime_fleet_trust_policy_events
 FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();
 
 -- The verifier is permitted to inspect membership and incumbent leases, but
 -- cannot mutate KF18/KF19 serving state. UPDATE privilege on one inert member
 -- column is needed by PostgreSQL SELECT ... FOR UPDATE; no UPDATE RLS policy is
 -- granted to this principal, so it cannot change membership rows.
-CREATE POLICY kf20_fleet_members_verifier_read ON keel_runtime_fleet_members FOR SELECT
+CREATE POLICY kf20_fleet_members_verifier_read ON eghil_runtime_fleet_members FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf20_serving_leases_verifier_read ON keel_runtime_serving_admission_leases FOR SELECT
+CREATE POLICY kf20_serving_leases_verifier_read ON eghil_runtime_serving_admission_leases FOR SELECT
   USING(current_user='eghil_trust_verifier');
-GRANT SELECT, UPDATE (membership_epoch) ON keel_runtime_fleet_members TO eghil_trust_verifier;
-GRANT SELECT ON keel_runtime_serving_admission_leases TO eghil_trust_verifier;
+GRANT SELECT, UPDATE (membership_epoch) ON eghil_runtime_fleet_members TO eghil_trust_verifier;
+GRANT SELECT ON eghil_runtime_serving_admission_leases TO eghil_trust_verifier;
 
-ALTER TABLE keel_runtime_fleet_trust_policies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_fleet_trust_policies FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf20_trust_policies_read ON keel_runtime_fleet_trust_policies FOR SELECT
+ALTER TABLE eghil_runtime_fleet_trust_policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_fleet_trust_policies FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf20_trust_policies_read ON eghil_runtime_fleet_trust_policies FOR SELECT
   USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
-CREATE POLICY kf20_trust_policies_verifier_insert ON keel_runtime_fleet_trust_policies FOR INSERT
+CREATE POLICY kf20_trust_policies_verifier_insert ON eghil_runtime_fleet_trust_policies FOR INSERT
   WITH CHECK(current_user='eghil_trust_verifier');
-CREATE POLICY kf20_trust_policies_verifier_update ON keel_runtime_fleet_trust_policies FOR UPDATE
+CREATE POLICY kf20_trust_policies_verifier_update ON eghil_runtime_fleet_trust_policies FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 
-ALTER TABLE keel_runtime_fleet_trust_policy_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_fleet_trust_policy_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf20_trust_policy_events_read ON keel_runtime_fleet_trust_policy_events FOR SELECT
+ALTER TABLE eghil_runtime_fleet_trust_policy_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_fleet_trust_policy_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf20_trust_policy_events_read ON eghil_runtime_fleet_trust_policy_events FOR SELECT
   USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
-CREATE POLICY kf20_trust_policy_events_verifier_insert ON keel_runtime_fleet_trust_policy_events FOR INSERT
+CREATE POLICY kf20_trust_policy_events_verifier_insert ON eghil_runtime_fleet_trust_policy_events FOR INSERT
   WITH CHECK(current_user='eghil_trust_verifier');
 
-ALTER TABLE keel_runtime_fleet_expected_host_identities ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_fleet_expected_host_identities FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf20_expected_host_identities_read ON keel_runtime_fleet_expected_host_identities FOR SELECT
+ALTER TABLE eghil_runtime_fleet_expected_host_identities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_fleet_expected_host_identities FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf20_expected_host_identities_read ON eghil_runtime_fleet_expected_host_identities FOR SELECT
   USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
-CREATE POLICY kf20_expected_host_identities_verifier_insert ON keel_runtime_fleet_expected_host_identities FOR INSERT
+CREATE POLICY kf20_expected_host_identities_verifier_insert ON eghil_runtime_fleet_expected_host_identities FOR INSERT
   WITH CHECK(current_user='eghil_trust_verifier');
-CREATE POLICY kf20_expected_host_identities_verifier_update ON keel_runtime_fleet_expected_host_identities FOR UPDATE
+CREATE POLICY kf20_expected_host_identities_verifier_update ON eghil_runtime_fleet_expected_host_identities FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 
-ALTER TABLE keel_runtime_fleet_expected_host_identity_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_fleet_expected_host_identity_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf20_expected_host_identity_events_read ON keel_runtime_fleet_expected_host_identity_events FOR SELECT
+ALTER TABLE eghil_runtime_fleet_expected_host_identity_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_fleet_expected_host_identity_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf20_expected_host_identity_events_read ON eghil_runtime_fleet_expected_host_identity_events FOR SELECT
   USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
-CREATE POLICY kf20_expected_host_identity_events_verifier_insert ON keel_runtime_fleet_expected_host_identity_events FOR INSERT
+CREATE POLICY kf20_expected_host_identity_events_verifier_insert ON eghil_runtime_fleet_expected_host_identity_events FOR INSERT
   WITH CHECK(current_user='eghil_trust_verifier');
 
-ALTER TABLE keel_runtime_fleet_attestation_challenges ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_fleet_attestation_challenges FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf20_challenges_verifier_only ON keel_runtime_fleet_attestation_challenges FOR ALL
+ALTER TABLE eghil_runtime_fleet_attestation_challenges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_fleet_attestation_challenges FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf20_challenges_verifier_only ON eghil_runtime_fleet_attestation_challenges FOR ALL
   USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
 
-ALTER TABLE keel_runtime_fleet_host_attestations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_fleet_host_attestations FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf20_host_attestations_read ON keel_runtime_fleet_host_attestations FOR SELECT
+ALTER TABLE eghil_runtime_fleet_host_attestations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_fleet_host_attestations FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf20_host_attestations_read ON eghil_runtime_fleet_host_attestations FOR SELECT
   USING(current_user IN ('eghil_platform','eghil_trust_verifier'));
-CREATE POLICY kf20_host_attestations_verifier_insert ON keel_runtime_fleet_host_attestations FOR INSERT
+CREATE POLICY kf20_host_attestations_verifier_insert ON eghil_runtime_fleet_host_attestations FOR INSERT
   WITH CHECK(current_user='eghil_trust_verifier');
 
-REVOKE ALL ON keel_runtime_fleet_trust_policies, keel_runtime_fleet_trust_policy_events,
-  keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_expected_host_identity_events,
-  keel_runtime_fleet_attestation_challenges, keel_runtime_fleet_host_attestations FROM PUBLIC;
-REVOKE ALL ON keel_runtime_fleet_trust_policies, keel_runtime_fleet_trust_policy_events,
-  keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_expected_host_identity_events,
-  keel_runtime_fleet_attestation_challenges, keel_runtime_fleet_host_attestations FROM eghil_platform;
-GRANT SELECT ON keel_runtime_fleet_trust_policies, keel_runtime_fleet_trust_policy_events,
-  keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_expected_host_identity_events,
-  keel_runtime_fleet_host_attestations TO eghil_platform;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_fleet_trust_policies,
-  keel_runtime_fleet_expected_host_identities, keel_runtime_fleet_attestation_challenges TO eghil_trust_verifier;
-GRANT SELECT, INSERT ON keel_runtime_fleet_trust_policy_events,
-  keel_runtime_fleet_expected_host_identity_events, keel_runtime_fleet_host_attestations TO eghil_trust_verifier;
+REVOKE ALL ON eghil_runtime_fleet_trust_policies, eghil_runtime_fleet_trust_policy_events,
+  eghil_runtime_fleet_expected_host_identities, eghil_runtime_fleet_expected_host_identity_events,
+  eghil_runtime_fleet_attestation_challenges, eghil_runtime_fleet_host_attestations FROM PUBLIC;
+REVOKE ALL ON eghil_runtime_fleet_trust_policies, eghil_runtime_fleet_trust_policy_events,
+  eghil_runtime_fleet_expected_host_identities, eghil_runtime_fleet_expected_host_identity_events,
+  eghil_runtime_fleet_attestation_challenges, eghil_runtime_fleet_host_attestations FROM eghil_platform;
+GRANT SELECT ON eghil_runtime_fleet_trust_policies, eghil_runtime_fleet_trust_policy_events,
+  eghil_runtime_fleet_expected_host_identities, eghil_runtime_fleet_expected_host_identity_events,
+  eghil_runtime_fleet_host_attestations TO eghil_platform;
+GRANT SELECT, INSERT, UPDATE ON eghil_runtime_fleet_trust_policies,
+  eghil_runtime_fleet_expected_host_identities, eghil_runtime_fleet_attestation_challenges TO eghil_trust_verifier;
+GRANT SELECT, INSERT ON eghil_runtime_fleet_trust_policy_events,
+  eghil_runtime_fleet_expected_host_identity_events, eghil_runtime_fleet_host_attestations TO eghil_trust_verifier;

@@ -139,7 +139,7 @@ def run_checks() -> dict:
     )
     add(
         "host_engine_is_boot_pinned_to_configured_context_verifier",
-        "pub context_verifier: Arc<keel_context::ContextVerifier>" in host
+        "pub context_verifier: Arc<eghil_context::ContextVerifier>" in host
         and ".with_context_verifier(self.context_verifier.clone())" in host
         and "context_verifier: context_security.verifier.clone()" in host_lib,
         "production Engine receives the single verifier created by the host security bootstrap",
@@ -147,8 +147,8 @@ def run_checks() -> dict:
     add(
         "dispatch_bus_pins_host_signer_and_identity_stores",
         "context_issuer: Arc<ContextIssuer>" in routes
-        and "principals: Arc<dyn keel_identity::PrincipalStore>" in routes
-        and "memberships: Arc<dyn keel_identity::MembershipStore>" in routes
+        and "principals: Arc<dyn eghil_identity::PrincipalStore>" in routes
+        and "memberships: Arc<dyn eghil_identity::MembershipStore>" in routes
         and "context_security.issuer.clone()" in host_lib
         and "principals.clone()" in host_lib
         and "memberships.clone()" in host_lib,

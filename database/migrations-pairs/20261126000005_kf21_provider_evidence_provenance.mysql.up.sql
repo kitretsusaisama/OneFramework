@@ -1,5 +1,5 @@
 -- KF21: retain exact signed provider statement and evidence provenance, not raw evidence.
-ALTER TABLE keel_runtime_fleet_host_attestations
+ALTER TABLE eghil_runtime_fleet_host_attestations
     ADD COLUMN provider_statement_sha256 CHAR(64) NULL,
     ADD COLUMN provider_signed_statement MEDIUMBLOB NULL,
     ADD COLUMN provider_signature_envelope_json TEXT NULL,

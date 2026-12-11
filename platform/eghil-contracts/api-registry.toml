@@ -74,14 +74,14 @@ surface = "workspace"
 
 [[api]]
 id = "HTTP-API-0001"
-api = "keel_http front doors (HTTP/CLI/JOB/SCHEDULE/EVENT/WEBHOOK/WORKFLOW/BATCH/IMPORT/EXPORT/AI/MCP/INTERNAL/REPLAY)"
+api = "eghil_http front doors (HTTP/CLI/JOB/SCHEDULE/EVENT/WEBHOOK/WORKFLOW/BATCH/IMPORT/EXPORT/AI/MCP/INTERNAL/REPLAY)"
 stability = "stable"
 introduced = "0.1"
 surface = "workspace"
 
 [[api]]
 id = "JOB-API-0001"
-api = "eghil_contracts::Job + keel_jobs runtime"
+api = "eghil_contracts::Job + eghil_jobs runtime"
 stability = "stable"
 introduced = "0.1"
 surface = "workspace"

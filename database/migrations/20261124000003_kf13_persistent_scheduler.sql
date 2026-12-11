@@ -56,12 +56,12 @@ CREATE INDEX ix_platform_scheduler_occurrences_schedule
 
 ALTER TABLE platform_scheduler_schedules ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_scheduler_schedules ON platform_scheduler_schedules
-    USING (tenant_id=kelson_current_tenant() OR current_user='eghil_platform')
-    WITH CHECK (tenant_id=kelson_current_tenant() OR current_user='eghil_platform');
+    USING (tenant_id=eghil_current_tenant() OR current_user='eghil_platform')
+    WITH CHECK (tenant_id=eghil_current_tenant() OR current_user='eghil_platform');
 ALTER TABLE platform_scheduler_occurrences ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_scheduler_occurrences ON platform_scheduler_occurrences
-    USING (tenant_id=kelson_current_tenant() OR current_user='eghil_platform')
-    WITH CHECK (tenant_id=kelson_current_tenant() OR current_user='eghil_platform');
+    USING (tenant_id=eghil_current_tenant() OR current_user='eghil_platform')
+    WITH CHECK (tenant_id=eghil_current_tenant() OR current_user='eghil_platform');
 REVOKE ALL ON TABLE platform_scheduler_schedules,platform_scheduler_occurrences FROM eghil_platform,eghil_tenant;
 GRANT SELECT,INSERT,UPDATE,DELETE ON TABLE platform_scheduler_schedules,platform_scheduler_occurrences TO eghil_platform;
 GRANT SELECT,INSERT,UPDATE ON TABLE platform_scheduler_schedules,platform_scheduler_occurrences TO eghil_tenant;

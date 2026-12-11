@@ -1,11 +1,11 @@
 -- KF23 credential lifecycle: monotonic peer-certificate/recipient-key epochs,
 -- explicit one-way retirement/revocation and append-only operation receipts.
-ALTER TABLE keel_runtime_hpke_peer_certificates
+ALTER TABLE eghil_runtime_hpke_peer_certificates
   ADD UNIQUE KEY uq_kf23_peer_certificate_epoch(authority_key,node_id,certificate_epoch);
-ALTER TABLE keel_runtime_hpke_recipient_keys
+ALTER TABLE eghil_runtime_hpke_recipient_keys
   ADD UNIQUE KEY uq_kf23_recipient_key_epoch(authority_key,node_id,key_epoch);
 
-CREATE TABLE keel_runtime_hpke_key_lifecycle_events (
+CREATE TABLE eghil_runtime_hpke_key_lifecycle_events (
     event_id BINARY(16) NOT NULL PRIMARY KEY,
     correlation_id BINARY(16) NOT NULL,
     command_sha256 CHAR(64) NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE keel_runtime_hpke_key_lifecycle_events (
     UNIQUE KEY uq_kf23_key_lifecycle_epoch_action(authority_key,node_id,credential_kind,epoch,action),
     KEY ix_kf23_key_lifecycle_host_time(authority_key,node_id,occurred_at),
     CONSTRAINT fk_kf23_key_lifecycle_host FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
     CONSTRAINT ck_kf23_key_lifecycle_kind CHECK (credential_kind IN ('peer_certificate','recipient_key')),
     CONSTRAINT ck_kf23_key_lifecycle_action CHECK (action IN ('enrolled','rotated','revoked')),
     CONSTRAINT ck_kf23_key_lifecycle_digest CHECK (command_sha256 REGEXP '^[0-9a-f]{64}$' AND credential_sha256 REGEXP '^[0-9a-f]{64}$'),
@@ -34,7 +34,7 @@ CREATE TABLE keel_runtime_hpke_key_lifecycle_events (
 
 -- Transactional counters replace unsafe reads of the table currently modified
 -- by a BEFORE INSERT trigger. Existing rows seed the monotonic epoch values.
-CREATE TABLE keel_runtime_hpke_credential_epoch_counters (
+CREATE TABLE eghil_runtime_hpke_credential_epoch_counters (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     credential_kind VARCHAR(32) NOT NULL,
@@ -43,31 +43,31 @@ CREATE TABLE keel_runtime_hpke_credential_epoch_counters (
     CONSTRAINT ck_kf23_credential_epoch_kind CHECK (credential_kind IN ('peer_certificate','recipient_key')),
     CONSTRAINT ck_kf23_credential_epoch_nonnegative CHECK (last_epoch >= 0),
     CONSTRAINT fk_kf23_credential_epoch_host FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT
+      REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
-INSERT INTO keel_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
+INSERT INTO eghil_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
 SELECT authority_key,node_id,'peer_certificate',MAX(certificate_epoch)
-FROM keel_runtime_hpke_peer_certificates GROUP BY authority_key,node_id;
-INSERT INTO keel_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
+FROM eghil_runtime_hpke_peer_certificates GROUP BY authority_key,node_id;
+INSERT INTO eghil_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
 SELECT authority_key,node_id,'recipient_key',MAX(key_epoch)
-FROM keel_runtime_hpke_recipient_keys GROUP BY authority_key,node_id;
+FROM eghil_runtime_hpke_recipient_keys GROUP BY authority_key,node_id;
 
 DELIMITER $$
 CREATE TRIGGER trg_kf23_peer_certificate_epoch_guard
-BEFORE INSERT ON keel_runtime_hpke_peer_certificates
+BEFORE INSERT ON eghil_runtime_hpke_peer_certificates
 FOR EACH ROW
 BEGIN
   DECLARE expected_epoch BIGINT;
   DECLARE current_epoch BIGINT;
   DECLARE expected_host VARCHAR(64);
   SELECT host_identity_sha256 INTO expected_host
-    FROM keel_runtime_fleet_expected_host_identities
+    FROM eghil_runtime_fleet_expected_host_identities
     WHERE authority_key=NEW.authority_key AND node_id=NEW.node_id FOR UPDATE;
-  INSERT INTO keel_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
+  INSERT INTO eghil_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
     VALUES(NEW.authority_key,NEW.node_id,'peer_certificate',0)
     ON DUPLICATE KEY UPDATE last_epoch=last_epoch;
   SELECT last_epoch INTO current_epoch
-    FROM keel_runtime_hpke_credential_epoch_counters
+    FROM eghil_runtime_hpke_credential_epoch_counters
     WHERE authority_key=NEW.authority_key AND node_id=NEW.node_id
       AND credential_kind='peer_certificate' FOR UPDATE;
   SET expected_epoch = current_epoch + 1;
@@ -75,37 +75,37 @@ BEGIN
      OR NEW.certificate_epoch <> expected_epoch THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF23 peer certificate identity/epoch is not the next enrolled value';
   END IF;
-  UPDATE keel_runtime_hpke_credential_epoch_counters SET last_epoch=expected_epoch
+  UPDATE eghil_runtime_hpke_credential_epoch_counters SET last_epoch=expected_epoch
     WHERE authority_key=NEW.authority_key AND node_id=NEW.node_id AND credential_kind='peer_certificate';
 END$$
 
 CREATE TRIGGER trg_kf23_recipient_key_epoch_guard
-BEFORE INSERT ON keel_runtime_hpke_recipient_keys
+BEFORE INSERT ON eghil_runtime_hpke_recipient_keys
 FOR EACH ROW
 BEGIN
   DECLARE expected_epoch BIGINT;
   DECLARE current_epoch BIGINT;
   DECLARE locked_authority VARCHAR(160);
   SELECT authority_key INTO locked_authority
-    FROM keel_runtime_fleet_expected_host_identities
+    FROM eghil_runtime_fleet_expected_host_identities
     WHERE authority_key=NEW.authority_key AND node_id=NEW.node_id FOR UPDATE;
-  INSERT INTO keel_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
+  INSERT INTO eghil_runtime_hpke_credential_epoch_counters(authority_key,node_id,credential_kind,last_epoch)
     VALUES(NEW.authority_key,NEW.node_id,'recipient_key',0)
     ON DUPLICATE KEY UPDATE last_epoch=last_epoch;
   SELECT last_epoch INTO current_epoch
-    FROM keel_runtime_hpke_credential_epoch_counters
+    FROM eghil_runtime_hpke_credential_epoch_counters
     WHERE authority_key=NEW.authority_key AND node_id=NEW.node_id
       AND credential_kind='recipient_key' FOR UPDATE;
   SET expected_epoch = current_epoch + 1;
   IF expected_epoch IS NULL OR NEW.key_epoch <> expected_epoch THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF23 recipient key epoch is not the next enrolled value';
   END IF;
-  UPDATE keel_runtime_hpke_credential_epoch_counters SET last_epoch=expected_epoch
+  UPDATE eghil_runtime_hpke_credential_epoch_counters SET last_epoch=expected_epoch
     WHERE authority_key=NEW.authority_key AND node_id=NEW.node_id AND credential_kind='recipient_key';
 END$$
 
 CREATE TRIGGER trg_kf23_peer_certificate_lifecycle_immutable
-BEFORE UPDATE ON keel_runtime_hpke_peer_certificates
+BEFORE UPDATE ON eghil_runtime_hpke_peer_certificates
 FOR EACH ROW
 BEGIN
   IF NEW.authority_key <> OLD.authority_key OR NEW.node_id <> OLD.node_id
@@ -121,14 +121,14 @@ BEGIN
   END IF;
 END$$
 CREATE TRIGGER trg_kf23_peer_certificate_no_delete
-BEFORE DELETE ON keel_runtime_hpke_peer_certificates
+BEFORE DELETE ON eghil_runtime_hpke_peer_certificates
 FOR EACH ROW
 BEGIN
   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF23 peer certificate lifecycle rows cannot be deleted';
 END$$
 
 CREATE TRIGGER trg_kf23_recipient_key_lifecycle_immutable
-BEFORE UPDATE ON keel_runtime_hpke_recipient_keys
+BEFORE UPDATE ON eghil_runtime_hpke_recipient_keys
 FOR EACH ROW
 BEGIN
   IF NEW.authority_key <> OLD.authority_key OR NEW.node_id <> OLD.node_id
@@ -144,26 +144,26 @@ BEGIN
   END IF;
 END$$
 CREATE TRIGGER trg_kf23_recipient_key_no_delete
-BEFORE DELETE ON keel_runtime_hpke_recipient_keys
+BEFORE DELETE ON eghil_runtime_hpke_recipient_keys
 FOR EACH ROW
 BEGIN
   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF23 recipient key lifecycle rows cannot be deleted';
 END$$
 
 CREATE TRIGGER trg_kf23_key_lifecycle_event_immutable_update
-BEFORE UPDATE ON keel_runtime_hpke_key_lifecycle_events
+BEFORE UPDATE ON eghil_runtime_hpke_key_lifecycle_events
 FOR EACH ROW
 BEGIN
   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF23 key lifecycle events are append-only';
 END$$
 CREATE TRIGGER trg_kf23_key_lifecycle_event_immutable_delete
-BEFORE DELETE ON keel_runtime_hpke_key_lifecycle_events
+BEFORE DELETE ON eghil_runtime_hpke_key_lifecycle_events
 FOR EACH ROW
 BEGIN
   SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF23 key lifecycle events are append-only';
 END$$
 DELIMITER ;
 
-GRANT SELECT,INSERT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events TO 'eghil_trust_verifier'@'%';
-GRANT SELECT ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events TO 'eghil_platform'@'%';
-REVOKE ALL PRIVILEGES ON `YOUR_DB`.keel_runtime_hpke_key_lifecycle_events FROM 'eghil_key_agent'@'%';
+GRANT SELECT,INSERT ON `YOUR_DB`.eghil_runtime_hpke_key_lifecycle_events TO 'eghil_trust_verifier'@'%';
+GRANT SELECT ON `YOUR_DB`.eghil_runtime_hpke_key_lifecycle_events TO 'eghil_platform'@'%';
+REVOKE ALL PRIVILEGES ON `YOUR_DB`.eghil_runtime_hpke_key_lifecycle_events FROM 'eghil_key_agent'@'%';

@@ -31,7 +31,7 @@ class Kf04OutboxGuardTests(unittest.TestCase):
         self.assertGreaterEqual(core.count("OutboxStorageError::UnsupportedOperation"), 3)
 
     def test_database_gap_is_explicit(self):
-        self.assertTrue(any("separate legacy keel_event" in item for item in self.report["limitations"]))
+        self.assertTrue(any("separate legacy eghil_event" in item for item in self.report["limitations"]))
 
     def test_publisher_default_is_conservative(self):
         publisher = (ROOT / "crates/platform-services/src/events/publisher.rs").read_text()

@@ -3,7 +3,7 @@
 -- The grant row is created by the trusted release authority before it signs
 -- and returns a capability. The key agent consumes that exact row exactly once.
 
-CREATE TABLE keel_runtime_hpke_peer_certificates (
+CREATE TABLE eghil_runtime_hpke_peer_certificates (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     certificate_sha256 CHAR(64) NOT NULL CHECK (certificate_sha256 ~ '^[0-9a-f]{64}$'),
@@ -17,14 +17,14 @@ CREATE TABLE keel_runtime_hpke_peer_certificates (
     PRIMARY KEY(authority_key,node_id,certificate_sha256),
     UNIQUE(certificate_sha256),
     FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
     CHECK (not_after > not_before),
     CHECK ((status = 'revoked' AND revoked_at IS NOT NULL) OR (status <> 'revoked' AND revoked_at IS NULL))
 );
 CREATE UNIQUE INDEX uq_kf23_one_active_peer_certificate
-  ON keel_runtime_hpke_peer_certificates(authority_key,node_id) WHERE status='active';
+  ON eghil_runtime_hpke_peer_certificates(authority_key,node_id) WHERE status='active';
 
-CREATE TABLE keel_runtime_hpke_recipient_keys (
+CREATE TABLE eghil_runtime_hpke_recipient_keys (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     recipient_key_id VARCHAR(512) NOT NULL,
@@ -38,20 +38,20 @@ CREATE TABLE keel_runtime_hpke_recipient_keys (
     PRIMARY KEY(authority_key,node_id,recipient_key_id),
     UNIQUE(authority_key,node_id,public_key_sha256),
     FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
     CHECK (not_after > not_before),
     CHECK ((status = 'revoked' AND revoked_at IS NOT NULL) OR (status <> 'revoked' AND revoked_at IS NULL))
 );
 CREATE UNIQUE INDEX uq_kf23_one_active_recipient_key
-  ON keel_runtime_hpke_recipient_keys(authority_key,node_id) WHERE status='active';
+  ON eghil_runtime_hpke_recipient_keys(authority_key,node_id) WHERE status='active';
 
-CREATE TABLE keel_runtime_hpke_key_agent_grants (
+CREATE TABLE eghil_runtime_hpke_key_agent_grants (
     jti VARCHAR(256) PRIMARY KEY CHECK (jti <> ''),
     grant_id VARCHAR(256) NOT NULL UNIQUE CHECK (grant_id <> ''),
     challenge_id UUID NOT NULL UNIQUE,
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
-    attestation_id UUID NOT NULL REFERENCES keel_runtime_fleet_host_attestations(attestation_id) ON DELETE RESTRICT,
+    attestation_id UUID NOT NULL REFERENCES eghil_runtime_fleet_host_attestations(attestation_id) ON DELETE RESTRICT,
     claims_sha256 CHAR(64) NOT NULL CHECK (claims_sha256 ~ '^[0-9a-f]{64}$'),
     host_identity_sha256 CHAR(64) NOT NULL CHECK (host_identity_sha256 ~ '^[0-9a-f]{64}$'),
     client_certificate_sha256 CHAR(64) NOT NULL CHECK (client_certificate_sha256 ~ '^[0-9a-f]{64}$'),
@@ -70,24 +70,24 @@ CREATE TABLE keel_runtime_hpke_key_agent_grants (
     consumed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     FOREIGN KEY(authority_key,node_id,recipient_key_id)
-      REFERENCES keel_runtime_hpke_recipient_keys(authority_key,node_id,recipient_key_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_hpke_recipient_keys(authority_key,node_id,recipient_key_id) ON DELETE RESTRICT,
     FOREIGN KEY(authority_key,node_id,challenge_id)
-      REFERENCES keel_runtime_fleet_attestation_challenges(authority_key,node_id,challenge_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_attestation_challenges(authority_key,node_id,challenge_id) ON DELETE RESTRICT,
     UNIQUE (jti,grant_id,challenge_id),
     CHECK (expires_at > issued_at),
     CHECK (expires_at - issued_at <= INTERVAL '5 minutes'),
     CHECK (consumed_at IS NULL OR consumed_at >= created_at)
 );
 CREATE INDEX ix_kf23_key_agent_grants_pending
-  ON keel_runtime_hpke_key_agent_grants(authority_key,node_id,expires_at) WHERE consumed_at IS NULL;
+  ON eghil_runtime_hpke_key_agent_grants(authority_key,node_id,expires_at) WHERE consumed_at IS NULL;
 
-CREATE TABLE keel_runtime_hpke_key_agent_audit (
+CREATE TABLE eghil_runtime_hpke_key_agent_audit (
     event_id UUID PRIMARY KEY,
     outcome TEXT NOT NULL CHECK (outcome IN ('authorization_consumed','decryption_succeeded','decryption_rejected')),
     jti VARCHAR(256) NOT NULL,
     grant_id VARCHAR(256) NOT NULL,
     challenge_id UUID NOT NULL,
-    attestation_id UUID NOT NULL REFERENCES keel_runtime_fleet_host_attestations(attestation_id) ON DELETE RESTRICT,
+    attestation_id UUID NOT NULL REFERENCES eghil_runtime_fleet_host_attestations(attestation_id) ON DELETE RESTRICT,
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     host_identity_sha256 CHAR(64) NOT NULL CHECK (host_identity_sha256 ~ '^[0-9a-f]{64}$'),
@@ -103,16 +103,16 @@ CREATE TABLE keel_runtime_hpke_key_agent_audit (
     fencing_token BIGINT NOT NULL CHECK (fencing_token > 0),
     policy_epoch BIGINT NOT NULL CHECK (policy_epoch > 0),
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
-    FOREIGN KEY(authority_key,node_id) REFERENCES keel_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
+    FOREIGN KEY(authority_key,node_id) REFERENCES eghil_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
     FOREIGN KEY(jti,grant_id,challenge_id)
-      REFERENCES keel_runtime_hpke_key_agent_grants(jti,grant_id,challenge_id) ON DELETE RESTRICT
+      REFERENCES eghil_runtime_hpke_key_agent_grants(jti,grant_id,challenge_id) ON DELETE RESTRICT
 );
 CREATE UNIQUE INDEX uq_kf23_key_agent_audit_grant_outcome
-  ON keel_runtime_hpke_key_agent_audit(grant_id,outcome);
+  ON eghil_runtime_hpke_key_agent_audit(grant_id,outcome);
 CREATE UNIQUE INDEX uq_kf23_key_agent_audit_one_terminal_outcome
-  ON keel_runtime_hpke_key_agent_audit(grant_id)
+  ON eghil_runtime_hpke_key_agent_audit(grant_id)
   WHERE outcome IN ('decryption_succeeded','decryption_rejected');
-CREATE INDEX ix_kf23_key_agent_audit_grant ON keel_runtime_hpke_key_agent_audit(grant_id,recorded_at);
+CREATE INDEX ix_kf23_key_agent_audit_grant ON eghil_runtime_hpke_key_agent_audit(grant_id,recorded_at);
 
 CREATE OR REPLACE FUNCTION kf23_grant_consume_once() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -134,7 +134,7 @@ BEGIN
     RETURN NEW;
 END $$;
 CREATE TRIGGER trg_kf23_grant_consume_once
-BEFORE UPDATE ON keel_runtime_hpke_key_agent_grants
+BEFORE UPDATE ON eghil_runtime_hpke_key_agent_grants
 FOR EACH ROW EXECUTE FUNCTION kf23_grant_consume_once();
 
 CREATE OR REPLACE FUNCTION kf23_key_agent_audit_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -142,7 +142,7 @@ BEGIN
     RAISE EXCEPTION 'KF23 key-agent audit is append-only' USING ERRCODE='55000';
 END $$;
 CREATE TRIGGER trg_kf23_key_agent_audit_immutable
-BEFORE UPDATE OR DELETE ON keel_runtime_hpke_key_agent_audit
+BEFORE UPDATE OR DELETE ON eghil_runtime_hpke_key_agent_audit
 FOR EACH ROW EXECUTE FUNCTION kf23_key_agent_audit_immutable();
 
 -- Dedicated runtime identity. It can read only trust/activation projections,
@@ -153,75 +153,75 @@ DO $$ BEGIN
   END IF;
 END $$;
 
-CREATE POLICY kf23_key_agent_activation_read ON keel_runtime_activation_heads FOR SELECT
+CREATE POLICY kf23_key_agent_activation_read ON eghil_runtime_activation_heads FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_activation_read ON keel_runtime_activation_heads FOR SELECT
+CREATE POLICY kf23_trust_verifier_activation_read ON eghil_runtime_activation_heads FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_activation_events_read ON keel_runtime_activation_events FOR SELECT
+CREATE POLICY kf23_key_agent_activation_events_read ON eghil_runtime_activation_events FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_activation_events_read ON keel_runtime_activation_events FOR SELECT
+CREATE POLICY kf23_trust_verifier_activation_events_read ON eghil_runtime_activation_events FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_fleet_heads_read ON keel_runtime_fleet_heads FOR SELECT
+CREATE POLICY kf23_key_agent_fleet_heads_read ON eghil_runtime_fleet_heads FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_fleet_heads_read ON keel_runtime_fleet_heads FOR SELECT
+CREATE POLICY kf23_trust_verifier_fleet_heads_read ON eghil_runtime_fleet_heads FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_fleet_head_events_read ON keel_runtime_fleet_head_events FOR SELECT
+CREATE POLICY kf23_key_agent_fleet_head_events_read ON eghil_runtime_fleet_head_events FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_fleet_head_events_read ON keel_runtime_fleet_head_events FOR SELECT
+CREATE POLICY kf23_trust_verifier_fleet_head_events_read ON eghil_runtime_fleet_head_events FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_fleet_member_events_read ON keel_runtime_fleet_member_events FOR SELECT
+CREATE POLICY kf23_key_agent_fleet_member_events_read ON eghil_runtime_fleet_member_events FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_fleet_member_events_read ON keel_runtime_fleet_member_events FOR SELECT
+CREATE POLICY kf23_trust_verifier_fleet_member_events_read ON eghil_runtime_fleet_member_events FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_serving_node_events_read ON keel_runtime_serving_node_events FOR SELECT
+CREATE POLICY kf23_key_agent_serving_node_events_read ON eghil_runtime_serving_node_events FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_serving_node_events_read ON keel_runtime_serving_node_events FOR SELECT
+CREATE POLICY kf23_trust_verifier_serving_node_events_read ON eghil_runtime_serving_node_events FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_fleet_members_read ON keel_runtime_fleet_members FOR SELECT
+CREATE POLICY kf23_key_agent_fleet_members_read ON eghil_runtime_fleet_members FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_key_agent_serving_nodes_read ON keel_runtime_serving_nodes FOR SELECT
+CREATE POLICY kf23_key_agent_serving_nodes_read ON eghil_runtime_serving_nodes FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_trust_verifier_serving_nodes_read ON keel_runtime_serving_nodes FOR SELECT
+CREATE POLICY kf23_trust_verifier_serving_nodes_read ON eghil_runtime_serving_nodes FOR SELECT
   USING(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_key_agent_admission_leases_read ON keel_runtime_serving_admission_leases FOR SELECT
+CREATE POLICY kf23_key_agent_admission_leases_read ON eghil_runtime_serving_admission_leases FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_key_agent_trust_policies_read ON keel_runtime_fleet_trust_policies FOR SELECT
+CREATE POLICY kf23_key_agent_trust_policies_read ON eghil_runtime_fleet_trust_policies FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_key_agent_expected_identity_read ON keel_runtime_fleet_expected_host_identities FOR SELECT
+CREATE POLICY kf23_key_agent_expected_identity_read ON eghil_runtime_fleet_expected_host_identities FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_key_agent_attestations_read ON keel_runtime_fleet_host_attestations FOR SELECT
+CREATE POLICY kf23_key_agent_attestations_read ON eghil_runtime_fleet_host_attestations FOR SELECT
   USING(current_user='eghil_key_agent');
-CREATE POLICY kf23_key_agent_consumed_challenge_read ON keel_runtime_fleet_attestation_challenges FOR SELECT
+CREATE POLICY kf23_key_agent_consumed_challenge_read ON eghil_runtime_fleet_attestation_challenges FOR SELECT
   USING(current_user='eghil_key_agent');
 GRANT SELECT (authority_key,node_id,challenge_id,consumed_at)
-  ON keel_runtime_fleet_attestation_challenges TO eghil_key_agent;
+  ON eghil_runtime_fleet_attestation_challenges TO eghil_key_agent;
 
-ALTER TABLE keel_runtime_hpke_peer_certificates ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_hpke_peer_certificates FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf23_peer_certificate_read ON keel_runtime_hpke_peer_certificates FOR SELECT
+ALTER TABLE eghil_runtime_hpke_peer_certificates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_hpke_peer_certificates FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf23_peer_certificate_read ON eghil_runtime_hpke_peer_certificates FOR SELECT
   USING(current_user IN ('eghil_trust_verifier','eghil_key_agent'));
-CREATE POLICY kf23_peer_certificate_verifier_write ON keel_runtime_hpke_peer_certificates FOR ALL
+CREATE POLICY kf23_peer_certificate_verifier_write ON eghil_runtime_hpke_peer_certificates FOR ALL
   USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
-ALTER TABLE keel_runtime_hpke_recipient_keys ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_hpke_recipient_keys FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf23_recipient_key_read ON keel_runtime_hpke_recipient_keys FOR SELECT
+ALTER TABLE eghil_runtime_hpke_recipient_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_hpke_recipient_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf23_recipient_key_read ON eghil_runtime_hpke_recipient_keys FOR SELECT
   USING(current_user IN ('eghil_trust_verifier','eghil_key_agent'));
-CREATE POLICY kf23_recipient_key_verifier_write ON keel_runtime_hpke_recipient_keys FOR ALL
+CREATE POLICY kf23_recipient_key_verifier_write ON eghil_runtime_hpke_recipient_keys FOR ALL
   USING(current_user='eghil_trust_verifier') WITH CHECK(current_user='eghil_trust_verifier');
-ALTER TABLE keel_runtime_hpke_key_agent_grants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_hpke_key_agent_grants FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf23_grant_read ON keel_runtime_hpke_key_agent_grants FOR SELECT
+ALTER TABLE eghil_runtime_hpke_key_agent_grants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_hpke_key_agent_grants FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf23_grant_read ON eghil_runtime_hpke_key_agent_grants FOR SELECT
   USING(current_user IN ('eghil_trust_verifier','eghil_key_agent'));
-CREATE POLICY kf23_grant_verifier_insert ON keel_runtime_hpke_key_agent_grants FOR INSERT
+CREATE POLICY kf23_grant_verifier_insert ON eghil_runtime_hpke_key_agent_grants FOR INSERT
   WITH CHECK(current_user='eghil_trust_verifier');
-CREATE POLICY kf23_grant_agent_consume ON keel_runtime_hpke_key_agent_grants FOR UPDATE
+CREATE POLICY kf23_grant_agent_consume ON eghil_runtime_hpke_key_agent_grants FOR UPDATE
   USING(current_user='eghil_key_agent' AND consumed_at IS NULL)
   WITH CHECK(current_user='eghil_key_agent' AND consumed_at IS NOT NULL);
-ALTER TABLE keel_runtime_hpke_key_agent_audit ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_hpke_key_agent_audit FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf23_key_agent_audit_insert ON keel_runtime_hpke_key_agent_audit FOR INSERT
+ALTER TABLE eghil_runtime_hpke_key_agent_audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_hpke_key_agent_audit FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf23_key_agent_audit_insert ON eghil_runtime_hpke_key_agent_audit FOR INSERT
   WITH CHECK(current_user='eghil_key_agent');
-CREATE POLICY kf23_platform_key_agent_audit_read ON keel_runtime_hpke_key_agent_audit FOR SELECT
+CREATE POLICY kf23_platform_key_agent_audit_read ON eghil_runtime_hpke_key_agent_audit FOR SELECT
   USING(current_user='eghil_platform');
 
 -- PostgreSQL requires UPDATE privilege on at least one column of each relation
@@ -229,68 +229,68 @@ CREATE POLICY kf23_platform_key_agent_audit_read ON keel_runtime_hpke_key_agent_
 -- FOR SHARE row locks while validating current authority. The key-agent UPDATE
 -- policies below admit row locking but WITH CHECK(false) denies row mutation.
 -- Identity replacement is fenced separately with FOR UPDATE on the parent row.
-GRANT UPDATE (attestation_id) ON keel_runtime_fleet_host_attestations TO eghil_key_agent, eghil_trust_verifier;
-GRANT UPDATE (policy_epoch) ON keel_runtime_fleet_trust_policies TO eghil_key_agent;
-GRANT UPDATE (identity_epoch) ON keel_runtime_fleet_expected_host_identities TO eghil_key_agent;
-GRANT UPDATE (authority_key) ON keel_runtime_fleet_heads TO eghil_key_agent, eghil_trust_verifier;
-GRANT UPDATE (membership_epoch) ON keel_runtime_fleet_members TO eghil_key_agent, eghil_trust_verifier;
-GRANT UPDATE (active_generation) ON keel_runtime_activation_heads TO eghil_key_agent, eghil_trust_verifier;
-GRANT UPDATE (state_sequence) ON keel_runtime_serving_nodes TO eghil_key_agent, eghil_trust_verifier;
-GRANT UPDATE (lease_expires_at) ON keel_runtime_serving_admission_leases TO eghil_key_agent, eghil_trust_verifier;
-GRANT UPDATE (certificate_epoch) ON keel_runtime_hpke_peer_certificates TO eghil_key_agent;
-GRANT UPDATE (key_epoch) ON keel_runtime_hpke_recipient_keys TO eghil_key_agent;
+GRANT UPDATE (attestation_id) ON eghil_runtime_fleet_host_attestations TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (policy_epoch) ON eghil_runtime_fleet_trust_policies TO eghil_key_agent;
+GRANT UPDATE (identity_epoch) ON eghil_runtime_fleet_expected_host_identities TO eghil_key_agent;
+GRANT UPDATE (authority_key) ON eghil_runtime_fleet_heads TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (membership_epoch) ON eghil_runtime_fleet_members TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (active_generation) ON eghil_runtime_activation_heads TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (state_sequence) ON eghil_runtime_serving_nodes TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (lease_expires_at) ON eghil_runtime_serving_admission_leases TO eghil_key_agent, eghil_trust_verifier;
+GRANT UPDATE (certificate_epoch) ON eghil_runtime_hpke_peer_certificates TO eghil_key_agent;
+GRANT UPDATE (key_epoch) ON eghil_runtime_hpke_recipient_keys TO eghil_key_agent;
 
 -- UPDATE policies are also consulted by SELECT FOR SHARE. USING admits the
 -- read-lock operation; WITH CHECK(false) categorically rejects actual row updates.
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_host_attestations FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_fleet_host_attestations FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_trust_policies FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_fleet_trust_policies FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_expected_host_identities FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_fleet_expected_host_identities FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_heads FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_fleet_heads FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_fleet_members FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_fleet_members FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_activation_heads FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_activation_heads FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_serving_nodes FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_serving_nodes FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_serving_admission_leases FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_serving_admission_leases FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_hpke_peer_certificates FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_hpke_peer_certificates FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_key_agent_lock_only ON keel_runtime_hpke_recipient_keys FOR UPDATE
+CREATE POLICY kf23_key_agent_lock_only ON eghil_runtime_hpke_recipient_keys FOR UPDATE
   USING(current_user='eghil_key_agent') WITH CHECK(false);
-CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_fleet_host_attestations FOR UPDATE
+CREATE POLICY kf23_trust_verifier_lock_only ON eghil_runtime_fleet_host_attestations FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(false);
-CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_fleet_heads FOR UPDATE
+CREATE POLICY kf23_trust_verifier_lock_only ON eghil_runtime_fleet_heads FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(false);
-CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_fleet_members FOR UPDATE
+CREATE POLICY kf23_trust_verifier_lock_only ON eghil_runtime_fleet_members FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(false);
-CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_activation_heads FOR UPDATE
+CREATE POLICY kf23_trust_verifier_lock_only ON eghil_runtime_activation_heads FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(false);
-CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_serving_nodes FOR UPDATE
+CREATE POLICY kf23_trust_verifier_lock_only ON eghil_runtime_serving_nodes FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(false);
-CREATE POLICY kf23_trust_verifier_lock_only ON keel_runtime_serving_admission_leases FOR UPDATE
+CREATE POLICY kf23_trust_verifier_lock_only ON eghil_runtime_serving_admission_leases FOR UPDATE
   USING(current_user='eghil_trust_verifier') WITH CHECK(false);
 
 -- The trust verifier performs grant registration and therefore independently
 -- reads every authority/serving projection used by CURRENT_BINDING_SQL.
-GRANT SELECT ON keel_runtime_activation_heads,keel_runtime_activation_events,
-  keel_runtime_fleet_heads,keel_runtime_fleet_member_events,keel_runtime_fleet_head_events,
-  keel_runtime_serving_nodes,keel_runtime_serving_node_events TO eghil_trust_verifier;
-GRANT SELECT ON keel_runtime_activation_heads,keel_runtime_activation_events,
-  keel_runtime_fleet_heads,keel_runtime_fleet_members,keel_runtime_fleet_member_events,
-  keel_runtime_fleet_head_events,keel_runtime_serving_nodes,keel_runtime_serving_node_events,keel_runtime_serving_admission_leases,
-  keel_runtime_fleet_trust_policies,keel_runtime_fleet_expected_host_identities,
-  keel_runtime_fleet_host_attestations TO eghil_key_agent;
-GRANT SELECT ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys,
-  keel_runtime_hpke_key_agent_grants TO eghil_key_agent;
-GRANT UPDATE (consumed_at) ON keel_runtime_hpke_key_agent_grants TO eghil_key_agent;
-GRANT INSERT ON keel_runtime_hpke_key_agent_audit TO eghil_key_agent;
-GRANT SELECT,INSERT,UPDATE ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys TO eghil_trust_verifier;
-GRANT SELECT,INSERT ON keel_runtime_hpke_key_agent_grants TO eghil_trust_verifier;
-GRANT SELECT ON keel_runtime_hpke_key_agent_audit TO eghil_platform;
-REVOKE ALL ON keel_runtime_hpke_peer_certificates,keel_runtime_hpke_recipient_keys,
-  keel_runtime_hpke_key_agent_grants,keel_runtime_hpke_key_agent_audit FROM PUBLIC;
+GRANT SELECT ON eghil_runtime_activation_heads,eghil_runtime_activation_events,
+  eghil_runtime_fleet_heads,eghil_runtime_fleet_member_events,eghil_runtime_fleet_head_events,
+  eghil_runtime_serving_nodes,eghil_runtime_serving_node_events TO eghil_trust_verifier;
+GRANT SELECT ON eghil_runtime_activation_heads,eghil_runtime_activation_events,
+  eghil_runtime_fleet_heads,eghil_runtime_fleet_members,eghil_runtime_fleet_member_events,
+  eghil_runtime_fleet_head_events,eghil_runtime_serving_nodes,eghil_runtime_serving_node_events,eghil_runtime_serving_admission_leases,
+  eghil_runtime_fleet_trust_policies,eghil_runtime_fleet_expected_host_identities,
+  eghil_runtime_fleet_host_attestations TO eghil_key_agent;
+GRANT SELECT ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys,
+  eghil_runtime_hpke_key_agent_grants TO eghil_key_agent;
+GRANT UPDATE (consumed_at) ON eghil_runtime_hpke_key_agent_grants TO eghil_key_agent;
+GRANT INSERT ON eghil_runtime_hpke_key_agent_audit TO eghil_key_agent;
+GRANT SELECT,INSERT,UPDATE ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys TO eghil_trust_verifier;
+GRANT SELECT,INSERT ON eghil_runtime_hpke_key_agent_grants TO eghil_trust_verifier;
+GRANT SELECT ON eghil_runtime_hpke_key_agent_audit TO eghil_platform;
+REVOKE ALL ON eghil_runtime_hpke_peer_certificates,eghil_runtime_hpke_recipient_keys,
+  eghil_runtime_hpke_key_agent_grants,eghil_runtime_hpke_key_agent_audit FROM PUBLIC;

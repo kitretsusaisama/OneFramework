@@ -227,7 +227,7 @@ def inspect(root: Path) -> dict:
         "limitations": [
             "Source checks do not replace Rust compilation, Clippy, or runtime tests.",
             "PostgreSQL/MySQL live tests are environment-gated and must run against migrated servers.",
-            "The separate legacy keel_event::OutboxStore remains implemented by PgOutboxStore/MySqlOutboxStore; canonical PostgresBackend/MySqlBackend now append to platform_outbox.",
+            "The separate legacy eghil_event::OutboxStore remains implemented by PgOutboxStore/MySqlOutboxStore; canonical PostgresBackend/MySqlBackend now append to platform_outbox.",
             "Canonical caller-owned appends require explicit tenant scope; PostgreSQL additionally verifies the transaction-local tenant GUC.",
             "MySQL tenant enforcement depends on adapter composition and dedicated credentials; the engine has no native RLS.",
             "No concrete Kafka/NATS/RabbitMQ provider client exists in this repository; the broker transport contract is provider-neutral and requires a provider implementation plus live broker qualification.",

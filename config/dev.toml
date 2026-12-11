@@ -7,7 +7,7 @@ listen = "127.0.0.1:8180"
 debug = true
 
 [database]
-url = "postgres://eghil:keel_dev_only@localhost:5432/eghil"
+url = "postgres://eghil:eghil_dev_only@localhost:5432/eghil"
 max_connections = 8
 run_migrations = true
 

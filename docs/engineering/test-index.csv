@@ -3005,7 +3005,7 @@ a_dev_dependency_section_is_refused,xtask/src/sdk_fixture.rs,364
 a_missing_door_is_refused,xtask/src/sdk_fixture.rs,375
 a_manifest_that_joins_the_workspace_above_it_is_refused,xtask/src/sdk_fixture.rs,391
 a_member_instead_of_an_excluded_proof_is_refused,xtask/src/sdk_fixture.rs,404
-a_kelson_spelling_is_a_leak,xtask/src/sdk_fixture.rs,426
+a_eghil_spelling_is_a_leak,xtask/src/sdk_fixture.rs,426
 a_fixture_that_carries_no_sources_proves_nothing,xtask/src/sdk_fixture.rs,441
 a_missing_fixture_is_named_as_such,xtask/src/sdk_fixture.rs,454
 a_ports_only_closure_is_clean,xtask/src/surface.rs,561

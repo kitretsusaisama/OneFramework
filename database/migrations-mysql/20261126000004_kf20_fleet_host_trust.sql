@@ -1,5 +1,5 @@
 -- KF20: MySQL/InnoDB mirror of challenge-bound serving-host trust persistence.
-CREATE TABLE keel_runtime_fleet_trust_policies (
+CREATE TABLE eghil_runtime_fleet_trust_policies (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
     policy_epoch BIGINT NOT NULL,
     operation_id BINARY(16) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE keel_runtime_fleet_trust_policies (
     CONSTRAINT ck_kf20_policy_skew CHECK (clock_skew_allowance_ms BETWEEN 0 AND 120000)
 ) ENGINE=InnoDB;
 
-CREATE TABLE keel_runtime_fleet_trust_policy_events (
+CREATE TABLE eghil_runtime_fleet_trust_policy_events (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     policy_epoch BIGINT NOT NULL,
     operation_id BINARY(16) NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE keel_runtime_fleet_trust_policy_events (
     CONSTRAINT ck_kf20_policy_event_roots CHECK (trust_root_sha256 REGEXP '^[0-9a-f]{64}$' AND identity_provider_root_sha256 REGEXP '^[0-9a-f]{64}$')
 ) ENGINE=InnoDB;
 
-CREATE TABLE keel_runtime_fleet_expected_host_identities (
+CREATE TABLE eghil_runtime_fleet_expected_host_identities (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     node_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     identity_epoch BIGINT NOT NULL,
@@ -46,12 +46,12 @@ CREATE TABLE keel_runtime_fleet_expected_host_identities (
     PRIMARY KEY(authority_key,node_id),
     UNIQUE KEY uq_kf20_expected_host_operation(authority_key,operation_id),
     CONSTRAINT fk_kf20_expected_host_member FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
     CONSTRAINT ck_kf20_expected_host_epoch CHECK (identity_epoch > 0),
     CONSTRAINT ck_kf20_expected_host_digest CHECK (host_identity_sha256 REGEXP '^[0-9a-f]{64}$')
 ) ENGINE=InnoDB;
 
-CREATE TABLE keel_runtime_fleet_expected_host_identity_events (
+CREATE TABLE eghil_runtime_fleet_expected_host_identity_events (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     node_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     identity_epoch BIGINT NOT NULL,
@@ -62,12 +62,12 @@ CREATE TABLE keel_runtime_fleet_expected_host_identity_events (
     PRIMARY KEY(authority_key,node_id,identity_epoch),
     UNIQUE KEY uq_kf20_expected_host_event_operation(authority_key,operation_id),
     CONSTRAINT fk_kf20_expected_host_event_member FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
     CONSTRAINT ck_kf20_expected_host_event_epoch CHECK (identity_epoch > 0),
     CONSTRAINT ck_kf20_expected_host_event_digest CHECK (host_identity_sha256 REGEXP '^[0-9a-f]{64}$')
 ) ENGINE=InnoDB;
 
-CREATE TABLE keel_runtime_fleet_attestation_challenges (
+CREATE TABLE eghil_runtime_fleet_attestation_challenges (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     node_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     challenge_id BINARY(16) NOT NULL,
@@ -83,17 +83,17 @@ CREATE TABLE keel_runtime_fleet_attestation_challenges (
     UNIQUE KEY uq_kf20_challenge_nonce(authority_key, nonce),
     KEY ix_kf20_challenge_expiry(expires_at),
     CONSTRAINT fk_kf20_challenge_member FOREIGN KEY(authority_key,node_id)
-      REFERENCES keel_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_kf20_challenge_host_identity FOREIGN KEY(authority_key,node_id) REFERENCES keel_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_kf20_challenge_identity_event FOREIGN KEY(authority_key,node_id,host_identity_epoch) REFERENCES keel_runtime_fleet_expected_host_identity_events(authority_key,node_id,identity_epoch) ON DELETE RESTRICT,
-    CONSTRAINT fk_kf20_challenge_policy_event FOREIGN KEY(authority_key,policy_epoch,trust_root_sha256,identity_provider_root_sha256) REFERENCES keel_runtime_fleet_trust_policy_events(authority_key,policy_epoch,trust_root_sha256,identity_provider_root_sha256) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_members(authority_key,node_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_kf20_challenge_host_identity FOREIGN KEY(authority_key,node_id) REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_kf20_challenge_identity_event FOREIGN KEY(authority_key,node_id,host_identity_epoch) REFERENCES eghil_runtime_fleet_expected_host_identity_events(authority_key,node_id,identity_epoch) ON DELETE RESTRICT,
+    CONSTRAINT fk_kf20_challenge_policy_event FOREIGN KEY(authority_key,policy_epoch,trust_root_sha256,identity_provider_root_sha256) REFERENCES eghil_runtime_fleet_trust_policy_events(authority_key,policy_epoch,trust_root_sha256,identity_provider_root_sha256) ON DELETE RESTRICT,
     CONSTRAINT ck_kf20_challenge_epoch CHECK (host_identity_epoch > 0 AND policy_epoch > 0),
     CONSTRAINT ck_kf20_challenge_roots CHECK (trust_root_sha256 REGEXP '^[0-9a-f]{64}$' AND identity_provider_root_sha256 REGEXP '^[0-9a-f]{64}$'),
     CONSTRAINT ck_kf20_challenge_nonce CHECK (nonce REGEXP '^[0-9a-f]{32}$'),
     CONSTRAINT ck_kf20_challenge_time CHECK (expires_at > issued_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE keel_runtime_fleet_host_attestations (
+CREATE TABLE eghil_runtime_fleet_host_attestations (
     attestation_id BINARY(16) PRIMARY KEY,
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     node_id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -121,16 +121,16 @@ CREATE TABLE keel_runtime_fleet_host_attestations (
     UNIQUE KEY uq_kf20_attestation_challenge(authority_key,node_id,challenge_id),
     KEY ix_kf20_attestation_current(authority_key,node_id,verified_at),
     CONSTRAINT fk_kf20_attestation_challenge FOREIGN KEY(authority_key,node_id,challenge_id)
-      REFERENCES keel_runtime_fleet_attestation_challenges(authority_key,node_id,challenge_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_kf20_attestation_host_identity FOREIGN KEY(authority_key,node_id) REFERENCES keel_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_kf20_attestation_identity_event FOREIGN KEY(authority_key,node_id,host_identity_epoch) REFERENCES keel_runtime_fleet_expected_host_identity_events(authority_key,node_id,identity_epoch) ON DELETE RESTRICT,
+      REFERENCES eghil_runtime_fleet_attestation_challenges(authority_key,node_id,challenge_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_kf20_attestation_host_identity FOREIGN KEY(authority_key,node_id) REFERENCES eghil_runtime_fleet_expected_host_identities(authority_key,node_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_kf20_attestation_identity_event FOREIGN KEY(authority_key,node_id,host_identity_epoch) REFERENCES eghil_runtime_fleet_expected_host_identity_events(authority_key,node_id,identity_epoch) ON DELETE RESTRICT,
     CONSTRAINT ck_kf20_attestation_epoch CHECK (host_identity_epoch > 0),
     CONSTRAINT ck_kf20_attestation_protocol CHECK (protocol_version >= 20),
     CONSTRAINT ck_kf20_attestation_expiry CHECK (expires_at > issued_at)
 ) ENGINE=InnoDB;
 
 DELIMITER $$
-CREATE TRIGGER trg_kf20_challenge_consume_once BEFORE UPDATE ON keel_runtime_fleet_attestation_challenges FOR EACH ROW
+CREATE TRIGGER trg_kf20_challenge_consume_once BEFORE UPDATE ON eghil_runtime_fleet_attestation_challenges FOR EACH ROW
 BEGIN
   IF OLD.consumed_at IS NOT NULL OR NEW.consumed_at IS NULL
      OR NEW.authority_key <> OLD.authority_key OR NEW.node_id <> OLD.node_id
@@ -141,17 +141,17 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 challenge is immutable and may be consumed exactly once';
   END IF;
 END$$
-CREATE TRIGGER trg_kf20_attestations_no_update BEFORE UPDATE ON keel_runtime_fleet_host_attestations FOR EACH ROW
+CREATE TRIGGER trg_kf20_attestations_no_update BEFORE UPDATE ON eghil_runtime_fleet_host_attestations FOR EACH ROW
 BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 host attestations are append-only'; END$$
-CREATE TRIGGER trg_kf20_attestations_no_delete BEFORE DELETE ON keel_runtime_fleet_host_attestations FOR EACH ROW
+CREATE TRIGGER trg_kf20_attestations_no_delete BEFORE DELETE ON eghil_runtime_fleet_host_attestations FOR EACH ROW
 BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 host attestations are append-only'; END$$
-CREATE TRIGGER trg_kf20_expected_host_events_no_update BEFORE UPDATE ON keel_runtime_fleet_expected_host_identity_events FOR EACH ROW
+CREATE TRIGGER trg_kf20_expected_host_events_no_update BEFORE UPDATE ON eghil_runtime_fleet_expected_host_identity_events FOR EACH ROW
 BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 expected host identity events are append-only'; END$$
-CREATE TRIGGER trg_kf20_expected_host_events_no_delete BEFORE DELETE ON keel_runtime_fleet_expected_host_identity_events FOR EACH ROW
+CREATE TRIGGER trg_kf20_expected_host_events_no_delete BEFORE DELETE ON eghil_runtime_fleet_expected_host_identity_events FOR EACH ROW
 BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 expected host identity events are append-only'; END$$
-CREATE TRIGGER trg_kf20_policy_events_no_update BEFORE UPDATE ON keel_runtime_fleet_trust_policy_events FOR EACH ROW
+CREATE TRIGGER trg_kf20_policy_events_no_update BEFORE UPDATE ON eghil_runtime_fleet_trust_policy_events FOR EACH ROW
 BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 trust policy events are append-only'; END$$
-CREATE TRIGGER trg_kf20_policy_events_no_delete BEFORE DELETE ON keel_runtime_fleet_trust_policy_events FOR EACH ROW
+CREATE TRIGGER trg_kf20_policy_events_no_delete BEFORE DELETE ON eghil_runtime_fleet_trust_policy_events FOR EACH ROW
 BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='KF20 trust policy events are append-only'; END$$
 DELIMITER ;
 

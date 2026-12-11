@@ -144,7 +144,7 @@ where
              checksum_sha256 CHAR(64) NOT NULL,
              dialect VARCHAR(16) NOT NULL,
              recorded_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-             CONSTRAINT chk_keel_migration_checksum_dialect CHECK (dialect = 'mysql')
+             CONSTRAINT chk_eghil_migration_checksum_dialect CHECK (dialect = 'mysql')
          );
          CREATE TABLE IF NOT EXISTS eghil_migration_adoptions (
              migration VARCHAR(255) PRIMARY KEY,
@@ -153,7 +153,7 @@ where
              state VARCHAR(16) NOT NULL,
              adopted_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
              updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-             CONSTRAINT chk_keel_migration_adoption_state CHECK (state IN ('adopted', 'rolled_back', 'reapplied'))
+             CONSTRAINT chk_eghil_migration_adoption_state CHECK (state IN ('adopted', 'rolled_back', 'reapplied'))
          );
          CREATE TABLE IF NOT EXISTS eghil_migration_attempts (
              id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -164,9 +164,9 @@ where
              detail VARCHAR(1024) NULL,
              started_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
              finished_at DATETIME(6) NULL,
-             INDEX idx_keel_migration_attempt_state (state, id),
-             CONSTRAINT chk_keel_migration_attempt_direction CHECK (direction IN ('up', 'down')),
-             CONSTRAINT chk_keel_migration_attempt_state CHECK (state IN ('started', 'completed', 'failed'))
+             INDEX idx_eghil_migration_attempt_state (state, id),
+             CONSTRAINT chk_eghil_migration_attempt_direction CHECK (direction IN ('up', 'down')),
+             CONSTRAINT chk_eghil_migration_attempt_state CHECK (state IN ('started', 'completed', 'failed'))
          );
     "#;
     sqlx::raw_sql(INSTALL_DDL)

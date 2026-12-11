@@ -46,7 +46,7 @@ def run_checks(root: Path) -> dict[str, Any]:
         "timers_have_database_claim_lease_fields": "lease_expires_at timestamptz NULL" in pg and "lease_expires_at DATETIME(6) NULL" in my,
         "fired_timer_persists_completion_event_identity": "fired_event_id uuid NULL" in pg and "fired_event_id BINARY(16) NULL" in my and "ck_kf06_timer_fired_event" in my,
         "postgres_rls_enabled_on_all_ledgers": "ALTER TABLE %I ENABLE ROW LEVEL SECURITY" in pg and all(t in pg for t in TABLES),
-        "postgres_rls_fails_closed_to_tenant_or_platform_role": "tenant_id = kelson_current_tenant() OR current_user = ''eghil_platform''" in pg,
+        "postgres_rls_fails_closed_to_tenant_or_platform_role": "tenant_id = eghil_current_tenant() OR current_user = ''eghil_platform''" in pg,
         "postgres_immutable_history_is_guarded_by_triggers_and_runtime_grants": all(x in pg for x in ["trg_kf06_workflow_definitions_immutable", "trg_kf06_workflow_events_append_only", "REVOKE UPDATE, DELETE", "GRANT SELECT, INSERT"]),
         "mysql_immutable_history_is_guarded_by_update_delete_triggers": all(x in my for x in ["trg_kf06_workflow_definitions_no_update", "trg_kf06_workflow_definitions_no_delete", "trg_kf06_workflow_events_no_update", "trg_kf06_workflow_events_no_delete"]),
         "mysql_explicitly_documents_no_rls": "MySQL has no native RLS" in my,

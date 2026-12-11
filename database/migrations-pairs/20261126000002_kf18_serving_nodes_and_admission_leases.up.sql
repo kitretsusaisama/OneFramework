@@ -1,7 +1,7 @@
 -- KF18: durable per-node serving reconciliation evidence and DB-clock admission leases.
 -- Node projections are not activation authority. The FK ties every node record to KF17.
-CREATE TABLE keel_runtime_serving_nodes (
-    authority_key VARCHAR(160) NOT NULL REFERENCES keel_runtime_activation_heads(authority_key) ON DELETE RESTRICT,
+CREATE TABLE eghil_runtime_serving_nodes (
+    authority_key VARCHAR(160) NOT NULL REFERENCES eghil_runtime_activation_heads(authority_key) ON DELETE RESTRICT,
     node_id VARCHAR(128) NOT NULL CHECK (node_id <> '' AND node_id ~ '^[!-~]+$'),
     node_incarnation_id UUID NOT NULL,
     activation_id UUID NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE keel_runtime_serving_nodes (
     CONSTRAINT ck_kf18_ready_evidence CHECK (status NOT IN ('ready','serving') OR readiness_report_sha256 IS NOT NULL)
 );
 
-CREATE TABLE keel_runtime_serving_node_events (
+CREATE TABLE eghil_runtime_serving_node_events (
     authority_key VARCHAR(160) NOT NULL,
     node_id VARCHAR(128) NOT NULL,
     state_sequence BIGINT NOT NULL CHECK (state_sequence > 0),
@@ -46,7 +46,7 @@ CREATE TABLE keel_runtime_serving_node_events (
     PRIMARY KEY (authority_key, node_id, state_sequence),
     CONSTRAINT uq_kf18_node_operation UNIQUE (authority_key, node_id, operation_id),
     CONSTRAINT fk_kf18_node_event_projection FOREIGN KEY (authority_key, node_id)
-        REFERENCES keel_runtime_serving_nodes(authority_key, node_id) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_serving_nodes(authority_key, node_id) ON DELETE RESTRICT,
     CONSTRAINT ck_kf18_node_event_failed_code CHECK ((status = 'failed' AND failure_code IS NOT NULL) OR status <> 'failed'),
     CONSTRAINT ck_kf18_node_event_verified_evidence CHECK (status NOT IN ('verified','materialized','published','probing','ready','serving') OR (executable_bundle_sha256 IS NOT NULL AND verification_report_sha256 IS NOT NULL)),
     CONSTRAINT ck_kf18_node_event_materialized_evidence CHECK (status NOT IN ('materialized','published','probing','ready','serving') OR runtime_snapshot_sha256 IS NOT NULL),
@@ -54,15 +54,15 @@ CREATE TABLE keel_runtime_serving_node_events (
 );
 
 CREATE INDEX ix_kf18_node_events_activation
-    ON keel_runtime_serving_node_events(authority_key, activation_id, node_id, state_sequence);
+    ON eghil_runtime_serving_node_events(authority_key, activation_id, node_id, state_sequence);
 CREATE INDEX ix_kf18_nodes_activation
-    ON keel_runtime_serving_nodes(authority_key, activation_id, status);
+    ON eghil_runtime_serving_nodes(authority_key, activation_id, status);
 
 -- One current DB-clock admission lease per stable node identity. Renewal is
 -- impossible while KF17 has a pending activation; KF17 commit locks the head
 -- and waits for all leases belonging to the incumbent activation to expire.
-CREATE TABLE keel_runtime_serving_admission_leases (
-    authority_key VARCHAR(160) NOT NULL REFERENCES keel_runtime_activation_heads(authority_key) ON DELETE RESTRICT,
+CREATE TABLE eghil_runtime_serving_admission_leases (
+    authority_key VARCHAR(160) NOT NULL REFERENCES eghil_runtime_activation_heads(authority_key) ON DELETE RESTRICT,
     node_id VARCHAR(128) NOT NULL,
     node_incarnation_id UUID NOT NULL,
     lease_id UUID NOT NULL,
@@ -76,31 +76,31 @@ CREATE TABLE keel_runtime_serving_admission_leases (
     PRIMARY KEY (authority_key, node_id),
     CONSTRAINT uq_kf18_admission_lease UNIQUE (authority_key, lease_id),
     CONSTRAINT fk_kf18_admission_node FOREIGN KEY (authority_key, node_id)
-        REFERENCES keel_runtime_serving_nodes(authority_key, node_id) ON DELETE RESTRICT
+        REFERENCES eghil_runtime_serving_nodes(authority_key, node_id) ON DELETE RESTRICT
 );
 CREATE INDEX ix_kf18_admission_expiry
-    ON keel_runtime_serving_admission_leases(authority_key, lease_expires_at);
+    ON eghil_runtime_serving_admission_leases(authority_key, lease_expires_at);
 CREATE INDEX ix_kf18_admission_activation_expiry
-    ON keel_runtime_serving_admission_leases(authority_key, activation_id, lease_expires_at);
+    ON eghil_runtime_serving_admission_leases(authority_key, activation_id, lease_expires_at);
 
-ALTER TABLE keel_runtime_serving_nodes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_serving_nodes FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf18_serving_nodes_platform_only ON keel_runtime_serving_nodes FOR ALL
+ALTER TABLE eghil_runtime_serving_nodes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_serving_nodes FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf18_serving_nodes_platform_only ON eghil_runtime_serving_nodes FOR ALL
     USING (current_user = 'eghil_platform') WITH CHECK (current_user = 'eghil_platform');
-ALTER TABLE keel_runtime_serving_node_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_serving_node_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf18_serving_node_events_platform_only ON keel_runtime_serving_node_events FOR ALL
+ALTER TABLE eghil_runtime_serving_node_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_serving_node_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf18_serving_node_events_platform_only ON eghil_runtime_serving_node_events FOR ALL
     USING (current_user = 'eghil_platform') WITH CHECK (current_user = 'eghil_platform');
-ALTER TABLE keel_runtime_serving_admission_leases ENABLE ROW LEVEL SECURITY;
-ALTER TABLE keel_runtime_serving_admission_leases FORCE ROW LEVEL SECURITY;
-CREATE POLICY kf18_admission_leases_platform_only ON keel_runtime_serving_admission_leases FOR ALL
+ALTER TABLE eghil_runtime_serving_admission_leases ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eghil_runtime_serving_admission_leases FORCE ROW LEVEL SECURITY;
+CREATE POLICY kf18_admission_leases_platform_only ON eghil_runtime_serving_admission_leases FOR ALL
     USING (current_user = 'eghil_platform') WITH CHECK (current_user = 'eghil_platform');
 
-REVOKE ALL ON keel_runtime_serving_nodes, keel_runtime_serving_node_events, keel_runtime_serving_admission_leases FROM PUBLIC;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_serving_nodes TO eghil_platform;
-GRANT SELECT, INSERT ON keel_runtime_serving_node_events TO eghil_platform;
-GRANT SELECT, INSERT, UPDATE ON keel_runtime_serving_admission_leases TO eghil_platform;
+REVOKE ALL ON eghil_runtime_serving_nodes, eghil_runtime_serving_node_events, eghil_runtime_serving_admission_leases FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE ON eghil_runtime_serving_nodes TO eghil_platform;
+GRANT SELECT, INSERT ON eghil_runtime_serving_node_events TO eghil_platform;
+GRANT SELECT, INSERT, UPDATE ON eghil_runtime_serving_admission_leases TO eghil_platform;
 
 CREATE TRIGGER trg_kf18_serving_node_events_immutable
-    BEFORE UPDATE OR DELETE ON keel_runtime_serving_node_events
+    BEFORE UPDATE OR DELETE ON eghil_runtime_serving_node_events
     FOR EACH ROW EXECUTE FUNCTION kf17_reject_runtime_activation_event_mutation();

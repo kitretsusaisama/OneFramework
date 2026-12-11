@@ -424,7 +424,7 @@ mod tests {
     }
 
     #[test]
-    fn a_kelson_spelling_is_a_leak() {
+    fn a_eghil_spelling_is_a_leak() {
         let root = fixture("retired-name", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/authn.rs"),

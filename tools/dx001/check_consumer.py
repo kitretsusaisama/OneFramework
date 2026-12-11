@@ -9,12 +9,12 @@ internal crate proves the internal crate works, not that the public surface does
 This gate reads `qualification/external-consumer/` and fails when:
 
   * a source file imports a framework crate by its internal name
-    (`keel_context`, `kernel`, `kelson_*`, …) instead of through the facade;
+    (`eghil_context`, `kernel`, `kelson_*`, …) instead of through the facade;
   * the manifest declares a dependency other than the two permitted packages;
   * the manifest reaches the facade by a name that does not compile.
 
 The third check exists because the repo shipped a real mismatch: the package is
-`eghil` but its `[lib] name` is `keel_framework`, so `use eghil::` does not build.
+`eghil` but its `[lib] name` is `eghil_framework`, so `use eghil::` does not build.
 A fixture written against the wrong spelling would be a broken fixture that
 reports success — exactly what this programme is built to prevent.
 
@@ -40,29 +40,29 @@ FIXTURE = os.path.join("qualification", "external-consumer")
 # The only two dependency keys the fixture may name. Both are project crates, so
 # the key is an alias and the `package` field names the real package.
 PERMITTED_DEPS = {
-    "keel_framework": "eghil",  # package `eghil`, lib name `keel_framework`
+    "eghil_framework": "eghil",  # package `eghil`, lib name `eghil_framework`
     "eghil-testkit": "eghil-testkit",
 }
 
-# Internal crate roots a consumer must never name. `keel_framework` is excluded
+# Internal crate roots a consumer must never name. `eghil_framework` is excluded
 # from the `keel_` prefix check explicitly below because it is the door itself.
 FORBIDDEN_PREFIXES = (
-    "keel_context",
-    "keel_foundation",
-    "keel_lifecycle",
-    "keel_execution",
-    "keel_registry",
-    "keel_http",
-    "keel_identity",
-    "keel_tenancy",
-    "keel_policy",
-    "keel_jobs",
-    "keel_event",
-    "keel_models",
-    "keel_wasm",
-    "keel_views",
-    "keel_config",
-    "keel_deployment",
+    "eghil_context",
+    "eghil_foundation",
+    "eghil_lifecycle",
+    "eghil_execution",
+    "eghil_registry",
+    "eghil_http",
+    "eghil_identity",
+    "eghil_tenancy",
+    "eghil_policy",
+    "eghil_jobs",
+    "eghil_event",
+    "eghil_models",
+    "eghil_wasm",
+    "eghil_views",
+    "eghil_config",
+    "eghil_deployment",
     "kernel",
     "kelson_",
 )
@@ -129,15 +129,15 @@ def main(argv: list[str]) -> int:
                     f"{FIXTURE}/Cargo.toml: dependency {key!r} names package {package!r}; "
                     f"expected {PERMITTED_DEPS[key]!r}"
                 )
-        # The facade's lib name is `keel_framework`; a manifest that names the
+        # The facade's lib name is `eghil_framework`; a manifest that names the
         # dependency `eghil` and is used as `use eghil::` will not compile.
         if "eghil" in deps:
             violations.append(
                 f"{FIXTURE}/Cargo.toml: key 'eghil' will not compile — the facade's "
-                "[lib] name is `keel_framework`; alias it with "
-                "`keel_framework = { package = \"eghil\", path = ... }`"
+                "[lib] name is `eghil_framework`; alias it with "
+                "`eghil_framework = { package = \"eghil\", path = ... }`"
             )
-        for required in ("keel_framework", "eghil-testkit"):
+        for required in ("eghil_framework", "eghil-testkit"):
             if required not in deps:
                 violations.append(f"{FIXTURE}/Cargo.toml: missing permitted dependency {required!r}")
 
@@ -171,7 +171,7 @@ def main(argv: list[str]) -> int:
                             f"(matches forbidden prefix {prefix!r})"
                         )
             for used in sorted(set(MACRO_RE.findall(text))):
-                if used == "keel_framework" or len(used) < 4:
+                if used == "eghil_framework" or len(used) < 4:
                     continue
                 for prefix in FORBIDDEN_PREFIXES:
                     if used.startswith(prefix):

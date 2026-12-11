@@ -24,7 +24,7 @@ pub struct ExtensionManifest {
     pub description: String,
     pub requested_capabilities: Vec<ExtensionCapability>,
     pub supported_abi_versions: Vec<u32>,
-    pub min_kelson_version: String,
+    pub min_eghil_version: String,
 }
 
 /// An immutable published release of an extension.

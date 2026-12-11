@@ -1,5 +1,5 @@
 -- KF-04 CONT-03: a separate durable contract for platform_services::events::OutboxStorage.
--- The legacy `outbox` table and keel_event::OutboxStore remain unchanged.
+-- The legacy `outbox` table and eghil_event::OutboxStore remain unchanged.
 CREATE TABLE platform_outbox (
     id                         uuid PRIMARY KEY,
     tenant_id                  uuid NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -64,5 +64,5 @@ CREATE INDEX ix_platform_outbox_tenant_created
 -- Tenant-role access remains strictly tenant anchored, including when the GUC is unset.
 ALTER TABLE platform_outbox ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation_platform_outbox ON platform_outbox
-    USING (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform')
-    WITH CHECK (tenant_id = kelson_current_tenant() OR current_user = 'eghil_platform');
+    USING (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform')
+    WITH CHECK (tenant_id = eghil_current_tenant() OR current_user = 'eghil_platform');

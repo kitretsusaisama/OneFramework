@@ -69,9 +69,9 @@ BEGIN
     END IF;
 
     SET v_uuid_hex = REPLACE(LOWER(p_tenant_uuid), '-', '');
-    SET v_schema = CONCAT('kelson_t_', v_uuid_hex);
+    SET v_schema = CONCAT('eghil_t_', v_uuid_hex);
     SET v_principal = v_schema;
-    SET v_migration_principal = CONCAT('kelson_m_', v_uuid_hex);
+    SET v_migration_principal = CONCAT('eghil_m_', v_uuid_hex);
 
     -- Detect an existing conflicting binding before creating credentials.
     SELECT MAX(schema_name), MAX(principal_name), MAX(account_host),

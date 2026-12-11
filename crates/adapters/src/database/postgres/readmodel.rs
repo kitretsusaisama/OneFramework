@@ -403,7 +403,7 @@ impl ReadModelStore for PostgresReadModelStore {
                 .build(&eghil_query::POSTGRES)
                 .map_err(|e| AppError::internal(format!("read model count: {e}")))?;
             let count_sql = format!(
-                "SELECT COUNT(*) FROM ({}) AS _kelson_rm_count",
+                "SELECT COUNT(*) FROM ({}) AS _eghil_rm_count",
                 count_compiled.sql
             );
             let params = count_compiled.params.clone();

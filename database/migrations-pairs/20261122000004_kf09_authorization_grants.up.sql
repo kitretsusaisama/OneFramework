@@ -176,23 +176,23 @@ CREATE TRIGGER trg_authorization_audit_actor BEFORE INSERT ON authorization_audi
 ALTER TABLE authorization_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE authorization_roles FORCE ROW LEVEL SECURITY;
 CREATE POLICY authorization_roles_tenant_isolation ON authorization_roles
-    FOR ALL USING (tenant_id = kelson_current_tenant())
-    WITH CHECK (tenant_id = kelson_current_tenant());
+    FOR ALL USING (tenant_id = eghil_current_tenant())
+    WITH CHECK (tenant_id = eghil_current_tenant());
 ALTER TABLE authorization_role_capabilities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE authorization_role_capabilities FORCE ROW LEVEL SECURITY;
 CREATE POLICY authorization_role_capabilities_tenant_isolation ON authorization_role_capabilities
-    FOR ALL USING (tenant_id = kelson_current_tenant())
-    WITH CHECK (tenant_id = kelson_current_tenant());
+    FOR ALL USING (tenant_id = eghil_current_tenant())
+    WITH CHECK (tenant_id = eghil_current_tenant());
 ALTER TABLE membership_role_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE membership_role_assignments FORCE ROW LEVEL SECURITY;
 CREATE POLICY membership_role_assignments_tenant_isolation ON membership_role_assignments
-    FOR ALL USING (tenant_id = kelson_current_tenant())
-    WITH CHECK (tenant_id = kelson_current_tenant());
+    FOR ALL USING (tenant_id = eghil_current_tenant())
+    WITH CHECK (tenant_id = eghil_current_tenant());
 ALTER TABLE authorization_audit_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE authorization_audit_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY authorization_audit_events_tenant_isolation ON authorization_audit_events
-    FOR ALL USING (tenant_id = kelson_current_tenant())
-    WITH CHECK (tenant_id = kelson_current_tenant());
+    FOR ALL USING (tenant_id = eghil_current_tenant())
+    WITH CHECK (tenant_id = eghil_current_tenant());
 
 -- Direct grants, role capability grants and role assignments are immutable
 -- except for one-way revocation tombstones. No application hard-delete path.

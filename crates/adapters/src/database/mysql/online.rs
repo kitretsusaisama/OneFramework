@@ -12,9 +12,9 @@ use eghil_foundation::AppError;
 use sqlx::Row;
 
 /// The prefix of the shadow table.
-pub const SHADOW_PREFIX: &str = "_kelson_new_";
+pub const SHADOW_PREFIX: &str = "_eghil_new_";
 /// The prefix of the retired table (kept briefly, dropped at the end).
-pub const RETIRED_PREFIX: &str = "_kelson_old_";
+pub const RETIRED_PREFIX: &str = "_eghil_old_";
 
 /// What an online change did.
 #[derive(Debug, Clone, PartialEq, Eq)]

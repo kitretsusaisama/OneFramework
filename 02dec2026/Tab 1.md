@@ -370,12 +370,12 @@ Tenant isolation in PostgreSQL rests on four mechanisms that must all hold: a no
 ### 6.1 Roles
 
 ```sql
-CREATE ROLE keel_owner    NOLOGIN;                        -- owns schemas and tables
-CREATE ROLE keel_migrator LOGIN IN ROLE keel_owner;       -- migration job only
-CREATE ROLE keel_app      LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
-CREATE ROLE keel_worker   LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
-GRANT USAGE ON SCHEMA app TO keel_app, keel_worker;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app TO keel_app, keel_worker;
+CREATE ROLE eghil_owner    NOLOGIN;                        -- owns schemas and tables
+CREATE ROLE eghil_migrator LOGIN IN ROLE eghil_owner;       -- migration job only
+CREATE ROLE eghil_app      LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+CREATE ROLE eghil_worker   LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
+GRANT USAGE ON SCHEMA app TO eghil_app, eghil_worker;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app TO eghil_app, eghil_worker;
 -- No role used by a serving or worker process owns a table or holds BYPASSRLS.
 ```
 
@@ -409,13 +409,13 @@ ALTER TABLE app.orders FORCE  ROW LEVEL SECURITY;
 
 -- Restrictive: ANDed with every other policy, so no future permissive policy can widen it
 CREATE POLICY tenant_isolation ON app.orders AS RESTRICTIVE FOR ALL
-  TO keel_app, keel_worker
+  TO eghil_app, eghil_worker
   USING      (tenant_id = keel.current_tenant())
   WITH CHECK (tenant_id = keel.current_tenant());
 
 -- At least one permissive policy is required for any row to be visible
 CREATE POLICY app_access ON app.orders AS PERMISSIVE FOR ALL
-  TO keel_app, keel_worker USING (true) WITH CHECK (true);
+  TO eghil_app, eghil_worker USING (true) WITH CHECK (true);
 ```
 
 Every unique constraint and index leads with `tenant_id`. This keeps queries tenant-local and stops a unique-violation error from revealing that a value exists in another tenant.
@@ -431,7 +431,7 @@ SELECT c.relname
                         WHERE p.polrelid = c.oid
                           AND p.polname = 'tenant_isolation'
                           AND NOT p.polpermissive));
--- And: SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname IN ('keel_app','keel_worker') -> all false
+-- And: SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname IN ('eghil_app','eghil_worker') -> all false
 ```
 
 ### 6.5 Cross-tenant and administrative paths
@@ -458,7 +458,7 @@ Sensitive columns and objects use envelope encryption with a per-tenant data key
 2. **Cancellation leak:** cancel A mid-statement and mid-commit; repeat test 1.
 3. **Upsert:** `INSERT … ON CONFLICT DO UPDATE` cannot update another tenant's row.
 4. **Side channel:** inserting a duplicate key value that exists only in another tenant succeeds.
-5. **Role audit:** the whole suite asserts `current_user` is `keel_app` or `keel_worker` with `rolbypassrls = false`.
+5. **Role audit:** the whole suite asserts `current_user` is `eghil_app` or `eghil_worker` with `rolbypassrls = false`.
 
 MySQL has no row-level security, so it needs a separate isolation design (database-per-tenant or tenant-bound credentials) and its own suite. Until that passes, tenant-isolated features are declared PostgreSQL-only.
 
@@ -488,7 +488,7 @@ CREATE TABLE app.outbox (
 CREATE INDEX ON app.outbox (created_at) WHERE published_at IS NULL;
 ```
 
-The business write and the outbox insert share one `TenantTx`. A relay process owns a set of partitions of `hash(aggregate_id) mod P`, each held by a fenced lease, so one aggregate is always published by one relay in sequence order. The relay uses a dedicated `keel_relay` role whose policies grant `SELECT` and `UPDATE` on `app.outbox` only.
+The business write and the outbox insert share one `TenantTx`. A relay process owns a set of partitions of `hash(aggregate_id) mod P`, each held by a fenced lease, so one aggregate is always published by one relay in sequence order. The relay uses a dedicated `eghil_relay` role whose policies grant `SELECT` and `UPDATE` on `app.outbox` only.
 
 ```sql
 SELECT tenant_id, event_id, payload FROM app.outbox
@@ -2484,7 +2484,7 @@ jobs:
     services: { postgres: { image: "postgres:<pinned>", ports: ["5432:5432"] } }
     steps:
       - uses: actions/checkout@<pinned-sha>
-      - run: cargo xtask db migrate --role keel_migrator
+      - run: cargo xtask db migrate --role eghil_migrator
       - run: cargo xtask db catalog-proof                # F9, must return zero rows
       - run: cargo nextest run -p adapters --features leak-probe --run-ignored all
   simulation:

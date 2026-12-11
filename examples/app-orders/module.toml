@@ -81,7 +81,7 @@ name = "invoice.issued"
 
 # Manifest validation enforced at the HTTP edge before CommandBus dispatch
 # (422 envelope with fields meta). Rule grammar:
-# kelson_validation::Rule::from_token (GRAPH-VALIDATION-RULE gate). The domain
+# eghil_validation::Rule::from_token (GRAPH-VALIDATION-RULE gate). The domain
 # value objects re-validate fail-closed inside the handler regardless.
 [[validation]]
 operation = "place"

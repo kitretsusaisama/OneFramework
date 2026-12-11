@@ -299,7 +299,7 @@ def run_checks() -> dict:
         "resource_etag_survives_bufferless_response_paths",
         "let etag = match resource_etag" in graph
         and "let Some(bytes) = buffer else" in graph
-        and "keel_http::etag_for_revision" in graph,
+        and "eghil_http::etag_for_revision" in graph,
         "revision-derived validators are emitted for versioned resources even when the response has no buffered body; body hashing remains bounded to buffered representations",
     )
     add(

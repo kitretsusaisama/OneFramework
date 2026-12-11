@@ -69,7 +69,7 @@ def run_checks(root: Path) -> dict[str, Any]:
             "provider_idempotency_lost_response": "NOT_RUN",
             "multi_process_lease_turnover": "NOT_RUN",
             "application_resource_adapter_instrumentation": "APPLICATION_ADAPTER_INTEGRATION_REQUIRED",
-            "keel_host_worker_composition": "NOT_INTEGRATED",
+            "eghil_host_worker_composition": "NOT_INTEGRATED",
             "production_release_acceptance": "BLOCKED",
         },
     }

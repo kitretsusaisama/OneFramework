@@ -11,7 +11,7 @@
     "laravel_tier": {"enum": ["L0_CORE", "L1_FIRST_PARTY", "L2_INTEGRATION", "L3_ECOSYSTEM", "L4_INFRA_TOOLING"]},
     "laravel_version": {"type": "string"},
     "official_sources": {"type": "array", "items": {"type": "string", "format": "uri"}},
-    "kelson_paths": {"type": "array", "items": {"type": "string"}},
+    "eghil_paths": {"type": "array", "items": {"type": "string"}},
     "test_names": {"type": "array", "items": {"type": "string"}},
     "raw_evidence_paths": {"type": "array", "items": {"type": "string"}},
     "implementation_status": {"enum": ["FULL", "EQUIVALENT_DIFFERENT_API", "PARTIAL", "API_ONLY", "STUB_NOOP", "MISSING", "BROKEN", "INSECURE", "DEAD_OR_UNREACHABLE", "EXCLUDED_BY_DESIGN", "EXTERNAL_ADAPTER", "UNKNOWN"]},

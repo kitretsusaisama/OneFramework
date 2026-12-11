@@ -51,7 +51,7 @@ relations require a separately reviewed migration, manifest digest update,
 repository routing, compatibility tests and live MySQL qualification.
 
 Existing schemas that were previously exposed to the old workspace migration
-runner may contain `keel_migrations` or `keel_migration_checksums`. They are
+runner may contain `eghil_migrations` or `eghil_migration_checksums`. They are
 intentionally refused by this runner pending an operator-led inventory and
 reconciliation; this shipment does not attempt automatic cleanup or rollback.
 

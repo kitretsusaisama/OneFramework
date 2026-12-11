@@ -37,7 +37,7 @@ Older KF20 MySQL bootstrap versions granted table-wide `UPDATE` on peer-certific
 
 The revised KF20 trust-verifier bootstrap and KF23 key-agent provisioning explicitly revoke `SELECT, INSERT, UPDATE` table grants on those two credential tables, then re-grant `SELECT, INSERT` and `UPDATE(status, revoked_at)` only. Do not restore broad table-level `UPDATE` in another provisioning script. Digests, key IDs, host identity, epochs and validity windows must remain immutable to the trust-verifier principal.
 
-The MySQL epoch triggers use the separate `keel_runtime_hpke_credential_epoch_counters` table, not a `SELECT` against the same credential table being inserted. Apply migrations with a controlled migration/trigger definer whose privileges remain valid for the trigger lifetime. Verify trigger definer and grants in the deployment environment.
+The MySQL epoch triggers use the separate `eghil_runtime_hpke_credential_epoch_counters` table, not a `SELECT` against the same credential table being inserted. Apply migrations with a controlled migration/trigger definer whose privileges remain valid for the trigger lifetime. Verify trigger definer and grants in the deployment environment.
 
 PostgreSQL trigger functions run with invoker privileges; the trust-verifier therefore has the counter-table `SELECT`, `INSERT`, and `UPDATE` rights needed for the transactional counter update. On the credential tables, PostgreSQL grants the verifier `SELECT, INSERT` plus column-scoped `UPDATE(status, revoked_at)`; the key-agent retains only its separate lock-only `UPDATE(certificate_epoch)` privilege. Tenant and platform roles do not receive counter-table access.
 

@@ -14,11 +14,11 @@ def test_postgres_consumption_and_authorization_audit_are_one_transaction() -> N
     body = text.split("impl ArtifactKeyAgentReplayLedger", 1)[1].split(
         "impl ArtifactKeyAgentAudit", 1
     )[0]
-    consume = body.index("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at")
+    consume = body.index("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at")
     audit = body.index("insert_audit_event_tx(&mut tx, &authorization_consumed_event(claims))")
     commit = body.index("tx.commit().await", audit)
     assert consume < audit < commit
-    assert "INSERT INTO keel_runtime_hpke_key_agent_audit" in text
+    assert "INSERT INTO eghil_runtime_hpke_key_agent_audit" in text
 
 
 def test_mysql_consumption_and_authorization_audit_are_one_transaction() -> None:
@@ -26,11 +26,11 @@ def test_mysql_consumption_and_authorization_audit_are_one_transaction() -> None
     body = text.split("impl ArtifactKeyAgentReplayLedger", 1)[1].split(
         "impl ArtifactKeyAgentAudit", 1
     )[0]
-    consume = body.index("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at")
+    consume = body.index("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at")
     audit = body.index("insert_audit_event_tx(&mut tx, &authorization_consumed_event(claims))")
     commit = body.index("tx.commit().await", audit)
     assert consume < audit < commit
-    assert "INSERT INTO keel_runtime_hpke_key_agent_audit" in text
+    assert "INSERT INTO eghil_runtime_hpke_key_agent_audit" in text
 
 
 def test_service_does_not_split_authorization_audit_from_replay_ledger_commit() -> None:
@@ -71,10 +71,10 @@ def test_database_harness_observes_audit_without_expanding_key_agent_privileges(
     test = source("crates/adapters/tests/kf20_fleet_trust_tests.rs")
     mysql_provision = source("database/provisioning/mysql_kf23_key_agent.sql")
     pg_migration = source("database/migrations/20261127000001_kf23_key_agent_durable_grants.sql")
-    assert "GRANT INSERT ON `YOUR_DB`.keel_runtime_hpke_key_agent_audit" in mysql_provision
-    assert "GRANT SELECT ON `YOUR_DB`.keel_runtime_hpke_key_agent_audit" not in mysql_provision
-    assert "GRANT INSERT ON keel_runtime_hpke_key_agent_audit TO eghil_key_agent" in pg_migration
-    assert "GRANT SELECT ON keel_runtime_hpke_key_agent_audit TO eghil_key_agent" not in pg_migration
+    assert "GRANT INSERT ON `YOUR_DB`.eghil_runtime_hpke_key_agent_audit" in mysql_provision
+    assert "GRANT SELECT ON `YOUR_DB`.eghil_runtime_hpke_key_agent_audit" not in mysql_provision
+    assert "GRANT INSERT ON eghil_runtime_hpke_key_agent_audit TO eghil_key_agent" in pg_migration
+    assert "GRANT SELECT ON eghil_runtime_hpke_key_agent_audit TO eghil_key_agent" not in pg_migration
     assert "fetch_one(observer).await.unwrap()" in test
     assert "observer: &PgPool" in test and "observer: &MySqlPool" in test
 

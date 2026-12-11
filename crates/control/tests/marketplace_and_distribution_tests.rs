@@ -25,7 +25,7 @@ fn test_publisher_lifecycle_and_verification() {
         description: "Zero-trust network gateway extension".to_string(),
         requested_capabilities: vec![ExtensionCapability::Network],
         supported_abi_versions: vec![1, 2],
-        min_kelson_version: "10.0.0".to_string(),
+        min_eghil_version: "10.0.0".to_string(),
     };
 
     let wasm_bytes = b"\x00asm\x01\x00\x00\x00_sample_wasm_binary";
@@ -102,7 +102,7 @@ fn test_publisher_revocation_cascades_quarantine_fail_closed() {
         description: "Standard telemetry collector".to_string(),
         requested_capabilities: vec![ExtensionCapability::Network],
         supported_abi_versions: vec![1],
-        min_kelson_version: "10.0.0".to_string(),
+        min_eghil_version: "10.0.0".to_string(),
     };
 
     let wasm_bytes = b"\x00asm\x01\x00\x00\x00_telemetry_collector";
@@ -151,7 +151,7 @@ fn test_fleet_extension_distribution_package_and_revocation_list() {
         description: "Exports metrics via OpenTelemetry".to_string(),
         requested_capabilities: vec![ExtensionCapability::Network],
         supported_abi_versions: vec![1, 2],
-        min_kelson_version: "10.0.0".to_string(),
+        min_eghil_version: "10.0.0".to_string(),
     };
 
     let wasm_bytes = b"\x00asm\x01\x00\x00\x00_metrics_exporter".to_vec();

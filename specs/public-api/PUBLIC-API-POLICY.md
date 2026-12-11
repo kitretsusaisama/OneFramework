@@ -83,14 +83,14 @@ The registry's `surface` field decides which door an entry belongs to
 ### 1.1 The two doors, concretely
 
 An **application** (out of tree) takes exactly one dependency and writes
-`keel_framework::` or aliases the package. A **workspace member** (in repo) may
+`eghil_framework::` or aliases the package. A **workspace member** (in repo) may
 name any of the 79 members directly but is held to the `platform/` port set in
 `deps-policy.toml`. Neither door is "everything in the repository".
 
 ## 2. The crate-name mismatch — measured, and it matters
 
 `framework/eghil/Cargo.toml:2` declares `name = "eghil"` and
-`framework/eghil/Cargo.toml:24` declares `[lib] name = "keel_framework"`.
+`framework/eghil/Cargo.toml:24` declares `[lib] name = "eghil_framework"`.
 
 The consequence is measured and awkward: the crate's *package* name and its
 *lib* name differ, so the spelling an out-of-tree consumer writes depends on how
@@ -98,15 +98,15 @@ they declared the dependency.
 
 | Where the consumer is | Dependency declaration | Root they must write |
 |---|---|---|
-| A workspace member, or any consumer using the plain path | `eghil = { path = "framework/eghil" }` | `keel_framework::` |
-| A consumer that aliases the package | `keel_framework = { package = "eghil", path = "..." }` | `keel_framework::` |
+| A workspace member, or any consumer using the plain path | `eghil = { path = "framework/eghil" }` | `eghil_framework::` |
+| A consumer that aliases the package | `eghil_framework = { package = "eghil", path = "..." }` | `eghil_framework::` |
 | A consumer naming the package `eghil` out of tree | `eghil = "0.1.0"` | `eghil::` |
 
 **Measured:** a crate that writes `use eghil::prelude::*;` against an unaliased
 path dependency fails to compile. This is why
 `docs/APP-AUTHORING.md:13-34` ("How the crate name resolves") exists, and why
 the external-consumer fixture under `qualification/` aliases the package as
-`keel_framework = { package = "eghil", path = "..." }`.
+`eghil_framework = { package = "eghil", path = "..." }`.
 
 **Status of the fix:** the mismatch is *real and currently unfixed*. Changing
 `[lib] name` would break every in-repo consumer and the registry's
@@ -121,7 +121,7 @@ who may name it and what a change costs.
 | Class | Example | Who may name it | Gate that decides |
 |---|---|---|---|
 | **Facade public** | `eghil::prelude::*`, `eghil::Eghil`, `eghil::ApplicationHost` | any consumer, one dependency | `cargo xtask surface` (registry bijection + `SURFACE-ENGINE-LEAK`) |
-| **Workspace public** | `keel_execution::Engine::execute` with `surface = "workspace"` | workspace members only | `cargo xtask dep-rules` (`deps-policy.toml` allow-lists) |
+| **Workspace public** | `eghil_execution::Engine::execute` with `surface = "workspace"` | workspace members only | `cargo xtask dep-rules` (`deps-policy.toml` allow-lists) |
 | **Third-party pass-through** | `eghil::serde`, `eghil::axum`, `eghil::tokio` | any consumer through the facade | none — carries no tier; upstream's compatibility applies (`docs/API-STABILITY.md:31-34`) |
 | **Adapter / engine** | `eghil-postgres`, `eghil-mysql` | composition root only; **never** the facade | `cargo xtask surface` (`SURFACE-ENGINE-LEAK` closure fence) |
 | **Operator internal** | `eghil-telemetry`, `eghil-integrity` | nothing outside the workspace | `cargo xtask surface` (`SURFACE-ENGINE-LEAK`) |

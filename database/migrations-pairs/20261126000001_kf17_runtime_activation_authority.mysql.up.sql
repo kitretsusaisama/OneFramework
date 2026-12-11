@@ -1,6 +1,6 @@
 -- KF17: durable cross-host runtime activation authority (MySQL/InnoDB).
 -- All head/event mutations must share a transaction with the live KF05 fence check.
-CREATE TABLE keel_runtime_activation_heads (
+CREATE TABLE eghil_runtime_activation_heads (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
     CONSTRAINT ck_kf17_authority_key CHECK (authority_key <> '' AND authority_key REGEXP '^[ -~]+$'),
     event_sequence BIGINT NOT NULL DEFAULT 0,
@@ -40,7 +40,7 @@ CREATE TABLE keel_runtime_activation_heads (
     )
 ) ENGINE=InnoDB;
 
-CREATE TABLE keel_runtime_activation_events (
+CREATE TABLE eghil_runtime_activation_events (
     authority_key VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     event_sequence BIGINT NOT NULL,
     activation_id BINARY(16) NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE keel_runtime_activation_events (
     UNIQUE KEY uq_kf17_activation_event (authority_key, activation_id, event_type),
     KEY ix_kf17_activation_event_id (authority_key, activation_id, event_sequence),
     CONSTRAINT fk_kf17_activation_event_head FOREIGN KEY (authority_key)
-        REFERENCES keel_runtime_activation_heads(authority_key) ON DELETE RESTRICT,
+        REFERENCES eghil_runtime_activation_heads(authority_key) ON DELETE RESTRICT,
     CONSTRAINT ck_kf17_event_authority_key CHECK (authority_key REGEXP '^[ -~]+$'),
     CONSTRAINT ck_kf17_event_type CHECK (event_type IN ('prepared','activated','rejected')),
     CONSTRAINT ck_kf17_event_fencing CHECK (fencing_epoch > 0 AND intent_fencing_epoch > 0 AND intent_fencing_epoch <= fencing_epoch),
@@ -74,9 +74,9 @@ CREATE TABLE keel_runtime_activation_events (
 
 
 CREATE TRIGGER trg_kf17_runtime_activation_events_no_update
-BEFORE UPDATE ON keel_runtime_activation_events FOR EACH ROW
+BEFORE UPDATE ON eghil_runtime_activation_events FOR EACH ROW
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'runtime activation events are append-only';
 
 CREATE TRIGGER trg_kf17_runtime_activation_events_no_delete
-BEFORE DELETE ON keel_runtime_activation_events FOR EACH ROW
+BEFORE DELETE ON eghil_runtime_activation_events FOR EACH ROW
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'runtime activation events are append-only';

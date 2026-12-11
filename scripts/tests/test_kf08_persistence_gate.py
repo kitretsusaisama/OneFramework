@@ -129,11 +129,11 @@ def test_migration_checksums_fail_closed_for_legacy_or_missing_history():
 
 def test_mysql_ddl_attempt_journal_blocks_ambiguous_restart():
     mysql = source("crates/adapters/src/database/mysql/pairs.rs")
-    assert "CREATE TABLE IF NOT EXISTS keel_migration_attempts" in mysql
+    assert "CREATE TABLE IF NOT EXISTS eghil_migration_attempts" in mysql
     assert "verify_no_incomplete_attempts" in mysql
     assert "state IN ('started', 'failed')" in mysql
     assert "automatic migration is blocked" in mysql
-    assert "UPDATE keel_migration_attempts SET state = 'completed'" in mysql
+    assert "UPDATE eghil_migration_attempts SET state = 'completed'" in mysql
     assert "start_attempt(&mut conn" in mysql
 
 

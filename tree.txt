@@ -1177,28 +1177,28 @@ C:\Users\Victo\Downloads\webproj\EGHIL\eghil-platform
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── artifact
-│   │   │   └── kelson_mod_appointments.wasm
+│   │   │   └── eghil_mod_appointments.wasm
 │   │   ├── module.toml
 │   │   └── src
 │   │       └── lib.rs
 │   ├── app-counter
 │   │   ├── Cargo.toml
 │   │   ├── artifact
-│   │   │   └── kelson_mod_counter.wasm
+│   │   │   └── eghil_mod_counter.wasm
 │   │   ├── module.toml
 │   │   └── src
 │   │       └── lib.rs
 │   ├── app-echo
 │   │   ├── Cargo.toml
 │   │   ├── artifact
-│   │   │   └── kelson_mod_echo.wasm
+│   │   │   └── eghil_mod_echo.wasm
 │   │   ├── module.toml
 │   │   └── src
 │   │       └── lib.rs
 │   ├── app-oauth2
 │   │   ├── Cargo.toml
 │   │   ├── artifact
-│   │   │   └── kelson_mod_oauth2.wasm
+│   │   │   └── eghil_mod_oauth2.wasm
 │   │   ├── module.toml
 │   │   └── src
 │   │       └── lib.rs
@@ -2023,7 +2023,7 @@ C:\Users\Victo\Downloads\webproj\EGHIL\eghil-platform
 │   ├── eghil-module-marker
 │   │   ├── Cargo.toml
 │   │   ├── artifact
-│   │   │   └── keel_module_marker.wasm
+│   │   │   └── eghil_module_marker.wasm
 │   │   ├── module.toml
 │   │   └── src
 │   │       └── lib.rs

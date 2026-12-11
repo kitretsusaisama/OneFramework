@@ -1,6 +1,6 @@
 -- KF21: retain the exact provider-broker attestation and provenance with the
 -- serving-host receipt. Raw native evidence is NOT persisted; only its digest.
-ALTER TABLE keel_runtime_fleet_host_attestations
+ALTER TABLE eghil_runtime_fleet_host_attestations
     ADD COLUMN provider_statement_sha256 CHAR(64),
     ADD COLUMN provider_signed_statement BYTEA,
     ADD COLUMN provider_signature_envelope_json TEXT,
@@ -27,7 +27,7 @@ ALTER TABLE keel_runtime_fleet_host_attestations
          AND evidence_verifier_version IS NOT NULL AND length(evidence_verifier_version) BETWEEN 1 AND 64)
     );
 
-COMMENT ON COLUMN keel_runtime_fleet_host_attestations.provider_signed_statement IS
+COMMENT ON COLUMN eghil_runtime_fleet_host_attestations.provider_signed_statement IS
     'KF21 canonical provider identity statement; raw native evidence is intentionally not stored';
-COMMENT ON COLUMN keel_runtime_fleet_host_attestations.evidence_sha256 IS
+COMMENT ON COLUMN eghil_runtime_fleet_host_attestations.evidence_sha256 IS
     'KF21 SHA-256 of exact raw native evidence bytes presented to the provider verifier';

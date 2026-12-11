@@ -1654,7 +1654,7 @@ fn make_module(name: &str, plane: &str, description: &str) -> anyhow::Result<Exi
 fn module_target(root: &Path, name: &str) -> anyhow::Result<eghil_codegen::ModuleTarget> {
     let profile = root.join("eghil.toml");
     if profile.exists() {
-        if let Some(dependency) = project_kelson_dependency(root)? {
+        if let Some(dependency) = project_eghil_dependency(root)? {
             return Ok(eghil_codegen::ModuleTarget::Standalone {
                 eghil_dependency: dependency,
             });
@@ -1686,7 +1686,7 @@ fn module_target(root: &Path, name: &str) -> anyhow::Result<eghil_codegen::Modul
 /// The project root's `eghil` dependency, rendered as a TOML inline table.
 /// Only the generated shape is accepted: a path (optionally aliased to
 /// `eghil`) or an exact version, plus the feature list.
-fn project_kelson_dependency(root: &Path) -> anyhow::Result<Option<String>> {
+fn project_eghil_dependency(root: &Path) -> anyhow::Result<Option<String>> {
     let manifest = root.join("Cargo.toml");
     let raw = match std::fs::read_to_string(&manifest) {
         Ok(raw) => raw,
