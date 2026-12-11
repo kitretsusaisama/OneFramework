@@ -1022,37 +1022,33 @@ fn publish_one(root: &Path, name: &str, dry_run: bool) -> PublishOutcome {
     PublishOutcome::Failed
 }
 
-/// Publish all publishable workspace crates to crates.io, in dependency order.
+/// Publish the ONE crate the release ships, from the fused staging directory.
 ///
-/// `--dry-run` packages and validates without uploading (no retries: a dry-run
-/// failure is a real problem). Crates whose workspace-internal `kelson-*` deps
-/// are not on crates.io yet are reported as `deferred` Ã¢â‚¬â€ the first-publish
-/// bootstrap gap; the real wave publishes in dependency order, which resolves
-/// each dep before its dependents are attempted. `--only a,b,c` restricts the
-/// run to a subset. The final `XTASK-PUBLISH:` line is machine-readable for CI.
+/// ADR-0054 §2.2: the release publishes exactly one crate, `eghil`, and that
+/// crate is the *fused* package — the whole publishable closure flattened into
+/// a single directory under `target/fuse/`. Publishing workspace members
+/// directly was the old path, and it was the reason the first-publish bootstrap
+/// gap existed: 66 crates had to reach crates.io in topological order before any
+/// consumer could resolve one.
+///
+/// Fusion removes the gap rather than papering over it. The fused manifest has
+/// no internal `path` dependencies at all (they were rewritten to modules), so
+/// there is nothing left to be "not on crates.io yet" — one `cargo publish` is
+/// the complete release.
+///
+/// `--dry-run` packages and validates without uploading. `--fuse-only` stops
+/// after staging. The final `XTASK-PUBLISH:` line is machine-readable for CI.
 fn publish(args: &[String]) -> ExitCode {
     let mut dry_run = false;
-    let mut only: Option<Vec<String>> = None;
+    let mut fuse_only = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--dry-run" => dry_run = true,
-            "--only" => {
-                i += 1;
-                let Some(spec) = args.get(i) else {
-                    println!("publish: --only needs a comma-separated crate list");
-                    return ExitCode::FAILURE;
-                };
-                only = Some(
-                    spec.split(',')
-                        .map(|s| s.trim().to_string())
-                        .filter(|s| !s.is_empty())
-                        .collect(),
-                );
-            }
+            "--fuse-only" => fuse_only = true,
             other => {
                 println!("publish [!!]: unknown flag {other}");
-                println!("usage: cargo xtask publish [--dry-run] [--only crate1,crate2]");
+                println!("usage: cargo xtask publish [--dry-run] [--fuse-only]");
                 return ExitCode::FAILURE;
             }
         }
@@ -1060,101 +1056,79 @@ fn publish(args: &[String]) -> ExitCode {
     }
 
     let root = root_dir();
-    let pkgs = match load_workspace(root) {
-        Ok(p) => p,
-        Err(e) => {
-            println!("publish [!!]: {e}");
-            return ExitCode::FAILURE;
-        }
-    };
-    let order = match publish_order(&pkgs) {
-        Ok(o) => o,
-        Err(e) => {
-            println!("publish [!!]: {e}");
-            return ExitCode::FAILURE;
-        }
-    };
-    let by_name: BTreeMap<&str, &Pkg> = pkgs.iter().map(|p| (p.name.as_str(), p)).collect();
 
-    if let Some(list) = &only {
-        for name in list {
-            match by_name.get(name.as_str()) {
-                None => {
-                    println!("publish [!!]: --only crate {name} is not a workspace member");
-                    return ExitCode::FAILURE;
-                }
-                Some(p) if !p.publishable => {
-                    println!("publish [!!]: --only crate {name} is gated (publish = false)");
-                    return ExitCode::FAILURE;
-                }
-                Some(_) => {}
-            }
+    // 1. The published set must be exactly the facade (ADR-0054 §2.2). Refuse
+    //    before spending a fuse run on a tree that violates it.
+    let problems = publish_surface::violations(&root);
+    if !problems.is_empty() {
+        for problem in &problems {
+            println!("publish [!!]: {problem}");
         }
+        return ExitCode::FAILURE;
     }
 
-    let selected: Vec<&Pkg> = order
-        .iter()
-        .filter(|name| only.as_ref().map(|o| o.contains(name)).unwrap_or(true))
-        .map(|name| by_name[name.as_str()])
-        .collect();
-
-    let mut skipped = 0;
-    for pkg in &pkgs {
-        if !pkg.publishable {
-            println!("publish: skip {:<24} (publish = false)", pkg.name);
-            skipped += 1;
-        }
+    // 2. Fuse. The staged package IS the release artifact.
+    print!("publish: ");
+    let fuse = fuse::run(&[], root);
+    if fuse != ExitCode::SUCCESS {
+        println!("publish [!!]: fuse failed — the release artifact could not be staged");
+        return ExitCode::FAILURE;
     }
-
-    if selected.is_empty() {
-        println!("publish: nothing selected to publish ({skipped} gated)");
-        println!("XTASK-PUBLISH: version= crates= count=0 dry-run={dry_run}");
+    let stage = root.join("target").join("fuse").join("eghil");
+    if !stage.join("Cargo.toml").is_file() {
+        println!(
+            "publish [!!]: fuse reported success but {} carries no manifest",
+            stage.display()
+        );
+        return ExitCode::FAILURE;
+    }
+    if fuse_only {
+        println!("publish: staged {} (--fuse-only, nothing published)", stage.display());
         return ExitCode::SUCCESS;
     }
 
-    println!(
-        "publish: {} crate(s) in dependency order, dry-run = {dry_run}",
-        selected.len()
-    );
-    for (n, pkg) in selected.iter().enumerate() {
-        println!(
-            "publish: [{}/{}] {} v{} ({})",
-            n + 1,
-            selected.len(),
-            pkg.name,
-            pkg.version,
-            pkg.member
-        );
+    // 3. Publish the staged package. `cargo publish --manifest-path` is the
+    //    whole release now; there is no ordered wave to walk.
+    let mut cmd = std::process::Command::new("cargo");
+    cmd.arg("publish")
+        .arg("--manifest-path")
+        .arg(stage.join("Cargo.toml"));
+    if dry_run {
+        // The compile proof is `just fuse-verify`; CI runs the full dry-run.
+        cmd.args(["--dry-run", "--no-verify"]);
     }
-
-    let version = selected[0].version.clone();
-    let mut published = Vec::new();
-    let mut deferred = Vec::new();
-    for pkg in &selected {
-        match publish_one(root, &pkg.name, dry_run) {
-            PublishOutcome::Ok => published.push(pkg.name.clone()),
-            PublishOutcome::Deferred(missing) => {
-                published.push(pkg.name.clone());
-                deferred.push(format!("{}({missing})", pkg.name));
-            }
-            PublishOutcome::Failed => return ExitCode::FAILURE,
+    cmd.current_dir(&stage);
+    print!("publish: ");
+    let status = match cmd.status() {
+        Ok(s) => s,
+        Err(e) => {
+            println!("publish [!!]: failed to invoke cargo publish: {e}");
+            return ExitCode::FAILURE;
         }
+    };
+    if !status.success() {
+        println!("publish [!!]: cargo publish failed for the fused `eghil` package");
+        return ExitCode::FAILURE;
     }
 
-    if !deferred.is_empty() {
-        println!(
-            "publish: {} crate(s) deferred to the real ordered wave (bootstrap gap)",
-            deferred.len()
-        );
-    }
+    let version = std::fs::read_to_string(stage.join("Cargo.toml"))
+        .ok()
+        .and_then(|raw| {
+            raw.parse::<toml::Value>().ok().and_then(|v| {
+                v.get("package")
+                    .and_then(|p| p.get("version"))
+                    .and_then(|x| x.as_str())
+                    .map(str::to_string)
+            })
+        })
+        .unwrap_or_default();
     println!(
-        "XTASK-PUBLISH: version={version} crates={} count={} dry-run={dry_run} deferred={}",
-        published.join(","),
-        published.len(),
-        deferred.len()
+        "XTASK-PUBLISH: version={version} crates=eghil count=1 dry-run={dry_run} deferred=0"
     );
     ExitCode::SUCCESS
 }
+
+
 
 /// Bump the lockstep workspace version: `[workspace.package].version` plus
 /// every versioned internal dependency entry in `[workspace.dependencies]`.

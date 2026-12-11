@@ -1,11 +1,11 @@
 //! `cargo xtask fuse` — the one-crate packaging machine (W8 / D17).
 //!
-//! Publishes Kelson as EXACTLY ONE crates.io package: `kelson`, the entire
-//! framework surface plus the `kelson` CLI binary, mechanically flattened out
+//! Publishes Eghil as EXACTLY ONE crates.io package: `eghil`, the entire
+//! framework surface plus the `eghil` CLI binary, mechanically flattened out
 //! of the workspace. The workspace keeps its multi-crate shape for development;
 //! fusion is a packaging artifact only.
 //!
-//! - closure roots are `keel` (the umbrella) and `kelson-console`
+//! - closure roots are `eghil` (the umbrella) and `eghil-console`
 //!   (the CLI); every member transitively reachable from them is fused, gated
 //!   (`publish = false`) members included — they no longer need to exist on
 //!   crates.io, which kills the first-publish bootstrap gap entirely.
@@ -15,7 +15,7 @@
 //! - sources are rewritten: `eghil_x::` -> `crate::eghil_x::`, `crate::` ->
 //!   `crate::<own>::`; inside `macro_rules!` bodies `$crate::item` is
 //!   retargeted at the member module so exported macros stay hygienic for
-//!   downstream users of the single `kelson` crate (`$crate::mac!()` calls
+//!   downstream users of the single `eghil` crate (`$crate::mac!()` calls
 //!   stay at the crate root where macro_export keeps them).
 //! - `#[macro_export]` macros are hoisted: a macro exported by any member
 //!   lives at the FUSED crate root (`crate::fields!`), not at its module
@@ -42,12 +42,12 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const ROOT_UMBRELLA: &str = "eghil";
-const ROOT_CONSOLE: &str = "keel-console";
+const ROOT_CONSOLE: &str = "eghil-console";
 /// Members that must never enter the fused closure, even if reachable.
-const NEVER_FUSE: &[&str] = &["keel-xtask", "keel-arch-validation", "keel-module-marker"];
+const NEVER_FUSE: &[&str] = &["eghil-xtask", "eghil-arch-validation", "eghil-module-marker"];
 /// Gated members that are host binaries, not framework surface: fused only if
 /// something in the closure links them (nothing does today; belt and braces).
-const EXCLUDED_BINS: &[&str] = &["keel-host-demo", "keel-host-worker"];
+const EXCLUDED_BINS: &[&str] = &["eghil-host-demo", "eghil-host-worker"];
 
 pub fn run(args: &[String], root: &Path) -> ExitCode {
     let mut out: Option<PathBuf> = None;
@@ -84,10 +84,10 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         i += 1;
     }
 
-    let default_stage = root.join("target/fuse/kelson");
+    let default_stage = root.join("target/fuse/eghil");
     let committed = out.clone().unwrap_or_else(|| default_stage.clone());
     let stage_dir = if check {
-        std::env::temp_dir().join(format!("kelson-fuse-check-{}", std::process::id()))
+        std::env::temp_dir().join(format!("eghil-fuse-check-{}", std::process::id()))
     } else {
         committed.clone()
     };
@@ -293,8 +293,8 @@ fn load_ws(root: &Path) -> Result<Ws, String> {
                             .unwrap_or(false);
                         // A workspace-inherited dependency names its package in
                         // the ROOT table, not here: W11 renames packages while
-                        // the keys the allow-list and the `kelson-` prefix
-                        // detection are keyed on stay `kelson-*`, so
+                        // the keys the allow-list and the `eghil-` prefix
+                        // detection are keyed on stay `eghil-*`, so
                         // `[workspace.dependencies]`'s `package` field is the
                         // only place the real name appears. Without it the
                         // member's key would be mistaken for its package and a
@@ -338,7 +338,7 @@ fn load_ws(root: &Path) -> Result<Ws, String> {
         }
         // The fused module is named after the crate that source imports: the
         // `[lib] name` when the manifest pins one (after W16 the names are
-        // `keel_*`, matching the packages' `keel-*`), and the package
+        // `eghil_*`, matching the packages' `eghil-*`), and the package
         // name otherwise. Deriving it from the package alone would emit
         // `pub mod eghil_core;` while every `use eghil_foundation::` in the tree
         // names the lib.
@@ -478,7 +478,7 @@ struct FuseReport {
 impl FuseReport {
     fn summary(&self) -> String {
         let mut s = format!(
-            "fuse: {} crate(s) fused into the single `kelson` package\n",
+            "fuse: {} crate(s) fused into the single `eghil` package\n",
             self.fused.len()
         );
         s.push_str(&format!("fuse: order {}\n", self.fused.join(", ")));
@@ -511,7 +511,7 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
         mod_of.insert(n.clone(), m.mod_name.clone());
         prefix_of.insert(
             n.clone(),
-            m.mod_name.trim_start_matches("keel_").to_string(),
+            m.mod_name.trim_start_matches("eghil_").to_string(),
         );
     }
     let mut internal_mods: BTreeSet<String> = BTreeSet::new();
@@ -594,7 +594,7 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
             }
         }
         for im in &internal_mods {
-            if im.starts_with("keel_") || im.starts_with("kelson_") {
+            if im.starts_with("eghil_") {
                 member_internal.insert(im.clone());
             }
         }
@@ -754,7 +754,7 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
 
     // ---- generate lib.rs
     let mut lib = String::from(
-        "//! `kelson` - the fused single-crate framework distribution.\n\
+        "//! `eghil` - the fused single-crate framework distribution.\n\
          //! Generated by `cargo xtask fuse` (W8/D17). Do not edit: the workspace\n\
          //! under platform/eghil-platform is the source of truth.\n\
          #![allow(dead_code, unused_imports, unused_variables)]\n\n",
@@ -765,23 +765,19 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
             "#[path = \"members/{modn}/src/mod.rs\"]\npub mod {modn};\n\n"
         ));
     }
-    lib.push_str(
-        "// ADR 0022 §3: the W16 identifier sweep renamed the member modules from\n\
-         // `kelson_*` to `keel_*`; the old paths keep resolving for one window.\n",
-    );
-    for name in &order {
-        let modn = &mod_of[name];
-        if let Some(suffix) = modn.strip_prefix("keel_") {
-            lib.push_str(&format!("pub use crate::{modn} as kelson_{suffix};\n"));
-        }
-    }
+    // ADR-0054 section 3.1: the two-wave deprecation window is closed. The
+    // W11-W12 pin and its kelson_* alias generation existed to keep
+    // use kelson_...:: resolving while the tree was rearranged; W16 moved the
+    // identifiers and this ADR retired the names. Re-emitting those aliases
+    // would keep publishing three names for one framework, which is the defect
+    // the ADR exists to remove.
     lib.push('\n');
     lib.push_str(
         "/// Ergonomy alias: the public framework surface via the umbrella module.\n\
          pub use crate::eghil_framework as framework;\n\
          \n\
          // One-dependency projects name these through the framework root\n\
-         // (`use kelson::serde_json;`), so their manifests stay a single line\n\
+         // (`use eghil::serde_json;`), so their manifests stay a single line\n\
          // pinned to the versions this package was built against.\n\
          pub use serde;\n\
          pub use serde_json;\n\
@@ -789,17 +785,17 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
          pub use tokio;\n\
          pub use uuid;\n\
          \n\
-         /// The distribution version `kelson new` pins into generated manifests.\n\
-         pub const KELSON_VERSION: &str = env!(\"CARGO_PKG_VERSION\");\n",
+         /// The distribution version `eghil new` pins into generated manifests.\n\
+         pub const EGHIL_VERSION: &str = env!(\"CARGO_PKG_VERSION\");\n",
     );
     std::fs::write(stage.join("src/lib.rs"), lib)
         .map_err(|e| format!("cannot write lib.rs: {e}"))?;
 
-    // ---- bin shim (the published `kelson` binary)
+    // ---- bin shim (the published `eghil` binary)
     std::fs::write(
-        stage.join("src/bin_kelson.rs"),
-        "// The `kelson` CLI: a thin shim over the fused console module.\n\
-         fn main() -> std::process::ExitCode {\n    kelson::eghil_console::main()\n}\n",
+        stage.join("src/bin_eghil.rs"),
+        "// The `eghil` CLI: a thin shim over the fused console module.\n\
+         fn main() -> std::process::ExitCode {\n    eghil::eghil_console::main()\n}\n",
     )
     .map_err(|e| format!("cannot write bin shim: {e}"))?;
 
@@ -825,7 +821,7 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
     let mut default_vals: Vec<String> = default_needs.into_iter().collect();
     default_vals.sort();
     feats.insert("default".into(), default_vals);
-    // ---- distribution feature aliases (D19). `kelson new` writes these
+    // ---- distribution feature aliases (D19). `eghil new` writes these
     // stable names into generated manifests; they forward to the
     // member-derived feature names above, so an internal rename cannot
     // silently change what a project asked for.
@@ -925,9 +921,9 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
     .map_err(|e| format!("cannot write Cargo.toml: {e}"))?;
     std::fs::write(
         stage.join("README.md"),
-        "# kelson\n\nThe Kelson framework as one crate: fused from the keel-platform\n\
+        "# eghil\n\nThe Eghil framework as one crate: fused from the eghil-platform\n\
          workspace by `cargo xtask fuse`. Get the CLI from the prebuilt-binary\n\
-         installer (install.sh / install.ps1) or `cargo install kelson`.\n\n\
+         installer (install.sh / install.ps1) or `cargo install eghil`.\n\n\
          Generated artifact: the workspace is the source of truth and the test\n\
          host, so do not edit this package in place and do not expect its\n\
          `#[cfg(test)]` modules to run — send changes upstream.\n",
@@ -945,7 +941,7 @@ fn build_package(ws: &Ws, version: &str, stage: &Path) -> Result<FuseReport, Str
 
 /// Resolve a feature value's dependency name, which is the member's
 /// manifest KEY, to the package it names in this workspace. W11 renames
-/// packages to `keel-*` while the keys stay `kelson-*`, so a raw key must
+/// packages to `eghil-*` while the keys stay `eghil-*`, so a raw key must
 /// never be compared against the fused set of package names.
 fn resolve_dep_package<'a>(ws: &'a Ws, owner: &str, key: &str) -> Option<&'a str> {
     ws.members
@@ -1024,7 +1020,7 @@ fn render_manifest(
     caps: &BTreeMap<String, Vec<String>>,
 ) -> String {
     let mut s = String::new();
-    s.push_str("[package]\nname = \"kelson\"\n");
+    s.push_str("[package]\nname = \"eghil\"\n");
     s.push_str(&format!("version = \"{version}\"\n"));
     s.push_str(&format!("edition = \"{}\"\n", ws.edition));
     s.push_str(&format!("rust-version = \"{}\"\n", ws.rust_version));
@@ -1032,8 +1028,8 @@ fn render_manifest(
     if !ws.repository.is_empty() {
         s.push_str(&format!("repository = \"{}\"\n", ws.repository));
     }
-    s.push_str("description = \"Kelson: the MVVC-first Rust web framework and CLI, distributed as one fused crate\"\n");
-    s.push_str("keywords = [\"kelson\", \"framework\", \"web\", \"mvc\"]\n");
+    s.push_str("description = \"Eghil: the MVVC-first Rust web framework and CLI, distributed as one fused crate\"\n");
+    s.push_str("keywords = [\"eghil\", \"framework\", \"web\", \"mvc\"]\n");
     s.push_str("categories = [\"web-programming::http-server\", \"web-programming::websocket\"]\n");
     s.push_str("readme = \"README.md\"\n");
     // The staging tree lives under the repository's gitignored `target/`, so
@@ -1042,8 +1038,8 @@ fn render_manifest(
     // not of wherever the packager happened to run.
     s.push_str("include = [\"src/**\", \"assets/**\", \"README.md\"]\n\n");
     s.push_str("# standalone: detach from any parent workspace discovery\n[workspace]\n\n");
-    s.push_str("[lib]\nname = \"kelson\"\npath = \"src/lib.rs\"\n\n");
-    s.push_str("[[bin]]\nname = \"kelson\"\npath = \"src/bin_kelson.rs\"\n\n");
+    s.push_str("[lib]\nname = \"eghil\"\npath = \"src/lib.rs\"\n\n");
+    s.push_str("[[bin]]\nname = \"eghil\"\npath = \"src/bin_eghil.rs\"\n\n");
     s.push_str("[dependencies]\n");
     for (pkg, d) in ext {
         let local = d.local_key.as_ref().unwrap_or(pkg);
@@ -1087,9 +1083,9 @@ fn render_manifest(
     // Capability declaration (D17): what the artifact needs from the host.
     // `always-external` is compiled regardless of any feature; a feature's own
     // list is what it can additionally pull in. The installer,
-    // `kelson release --verify` and `kelson doctor --capabilities` read this
+    // `eghil release --verify` and `eghil doctor --capabilities` read this
     // to refuse a host that cannot satisfy a feature *before* deploy.
-    s.push_str("\n[package.metadata.kelson]\n");
+    s.push_str("\n[package.metadata.eghil]\n");
     // Read the budget from the reviewed policy, matching what `build_package`
     // enforces. A manifest that advertises a different number than the gate
     // applies makes the published metadata a guess.
@@ -1109,7 +1105,7 @@ fn render_manifest(
         .collect::<Vec<_>>()
         .join(", ");
     s.push_str(&format!("always-external = [{aw}]\n"));
-    s.push_str("\n[package.metadata.kelson.capabilities]\n");
+    s.push_str("\n[package.metadata.eghil.capabilities]\n");
     for (f, deps) in caps {
         let ds = deps
             .iter()
@@ -1126,7 +1122,7 @@ fn render_manifest(
 /// A path that names an internal crate without going through the fused module
 /// tree: `eghil_x::…` or `::eghil_x::…` not preceded by `crate::`/`$crate::`,
 /// found in a *code* span. Comments and strings are the rewriter's blind spot
-/// by design (scaffold templates in `kelson-codegen` legitimately name
+/// by design (scaffold templates in `eghil-codegen` legitimately name
 /// workspace crates that a generated project pulls in), so they are skipped
 /// here for the same reason they are skipped there.
 /// Returned as `(byte offset, token)`.
@@ -1295,8 +1291,8 @@ fn feature_refs(dir: &Path, skip: &BTreeSet<PathBuf>) -> (Vec<(String, String)>,
 /// member feature graph to *external* crates. Internal (fused) crates are not
 /// capabilities — they compile either way — so they resolve through.
 ///
-/// Emitted into the package as `[package.metadata.kelson]` so the installer,
-/// `release --verify` and `kelson doctor --capabilities` can refuse a target
+/// Emitted into the package as `[package.metadata.eghil]` so the installer,
+/// `release --verify` and `eghil doctor --capabilities` can refuse a target
 /// host that lacks the service a feature needs, instead of failing at runtime.
 fn capability_map(
     ws: &Ws,
@@ -1439,7 +1435,7 @@ fn collect_rs(dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// Rust sources that a member ships as *data* (`include_str!`/`include_bytes!`)
 /// rather than compiles. The scaffold templates live here: a generated project
-/// imports `kelson::eghil_foundation`, a path that only exists in the fused
+/// imports `eghil::eghil_foundation`, a path that only exists in the fused
 /// package, so rewriting them to `crate::eghil_foundation` would emit projects
 /// that cannot build anywhere. They keep their bytes; only the staged copy of
 /// each literal is re-pointed by `vendor_assets` when needed.
@@ -2140,7 +2136,7 @@ fn looks_like_use(buf: &str) -> bool {
 
 /// `$crate::` -> `$crate::<own>::`, except `$crate::macname!` for an
 /// `#[macro_export]`ed name, which stays at the crate root — for a downstream
-/// user of the fused crate `$crate` IS `::kelson`, and its exported macros sit
+/// user of the fused crate `$crate` IS `::eghil`, and its exported macros sit
 /// at that root.
 fn materialize_dcrate(s: &str, own_mod: &str, exported: &BTreeSet<String>) -> String {
     let b = s.as_bytes();
@@ -2191,7 +2187,7 @@ fn manifest_anchored(name: &str) -> bool {
 }
 
 /// Find the asset-macro literals in *code* position. The distinction matters:
-/// a doc comment in `kelson-templates` quotes an `include_str!("../../…")`
+/// a doc comment in `eghil-templates` quotes an `include_str!("../../…")`
 /// path that is history, not a file the package must ship. `bindgen!`'s asset
 /// is its `path:` value; the rest take the literal positionally.
 fn asset_lits(src: &str) -> Vec<AssetLit> {
@@ -2894,25 +2890,25 @@ mod tests {
         let ws = load_ws(&root).expect("load real workspace");
         let (order, gated) = fusion_closure(&ws).expect("closure");
         assert!(
-            order.iter().any(|n| n == "keel-wasm"),
+            order.iter().any(|n| n == "eghil-wasm"),
             "gated wasm module fused"
         );
-        assert!(gated.iter().any(|n| n == "keel-wasm"), "reported as gated");
+        assert!(gated.iter().any(|n| n == "eghil-wasm"), "reported as gated");
         assert!(
-            !order.iter().any(|n| n == "keel-host-demo"),
+            !order.iter().any(|n| n == "eghil-host-demo"),
             "demo never fused"
         );
         assert!(
-            !order.iter().any(|n| n == "keel-xtask"),
+            !order.iter().any(|n| n == "eghil-xtask"),
             "xtask never fused"
         );
         assert!(
-            !order.iter().any(|n| n == "kelson-testkit"),
+            !order.iter().any(|n| n == "eghil-testkit"),
             "testkit is dev-only"
         );
         let idx = |n: &str| order.iter().position(|x| x == n).unwrap();
-        assert!(idx("keel-core") < idx("keel-http"));
-        assert!(idx("keel-templates") < idx("keel-console"));
+        assert!(idx("eghil-core") < idx("eghil-http"));
+        assert!(idx("eghil-templates") < idx("eghil-console"));
     }
 
     #[test]
@@ -2942,7 +2938,7 @@ mod tests {
     fn fuse_end_to_end_smoke() {
         let root = crate::root_dir().to_path_buf();
         let ws = load_ws(&root).unwrap();
-        let stage = std::env::temp_dir().join(format!("kelson-fuse-smoke-{}", std::process::id()));
+        let stage = std::env::temp_dir().join(format!("eghil-fuse-smoke-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&stage);
         let report = build_package(&ws, "0.0.0-smoke", &stage).expect("fuse");
         assert!(
@@ -3053,7 +3049,7 @@ mod tests {
     fn version_pins_survive_the_plain_string_dep_form() {
         let root = crate::root_dir().to_path_buf();
         let ws = load_ws(&root).unwrap();
-        let stage = std::env::temp_dir().join(format!("kelson-fuse-pins-{}", std::process::id()));
+        let stage = std::env::temp_dir().join(format!("eghil-fuse-pins-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&stage);
         build_package(&ws, "0.0.0-pins", &stage).expect("fuse");
         let manifest = std::fs::read_to_string(stage.join("Cargo.toml")).unwrap();
@@ -3138,7 +3134,7 @@ mod tests {
 
     #[test]
     fn nested_manifests_copy_as_templates_only_for_member_trees() {
-        let base = std::env::temp_dir().join(format!("kelson-copy-tree-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("eghil-copy-tree-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let src = base.join("src");
         std::fs::create_dir_all(src.join("tpl/src")).unwrap();
@@ -3165,7 +3161,7 @@ mod tests {
         // and nothing may still point outside the package.
         let root = crate::root_dir().to_path_buf();
         let ws = load_ws(&root).unwrap();
-        let stage = std::env::temp_dir().join(format!("kelson-fuse-assets-{}", std::process::id()));
+        let stage = std::env::temp_dir().join(format!("eghil-fuse-assets-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&stage);
         build_package(&ws, "0.0.0-assets", &stage).expect("fuse with assets");
         let read = |rel: &str| std::fs::read_to_string(stage.join(rel)).unwrap();
@@ -3261,7 +3257,7 @@ mod tests {
             }
         }
         for im in mod_of.values() {
-            if im.starts_with("keel_") || im.starts_with("kelson_") {
+            if im.starts_with("eghil_") {
                 member_internal.insert(im.clone());
             }
         }
