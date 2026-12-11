@@ -678,10 +678,10 @@ fn shipped_deps(manifest: &toml::Value) -> (Vec<String>, Vec<String>) {
                     | "release"
                     | "adapters"
                     | "testkit"
-                    | "keel"
+                    | "eghil"
             );
-            let is_workspace_crate = name.starts_with("kelson-")
-                || name.starts_with("keel-")
+            let is_workspace_crate = name.starts_with("eghil-")
+                || name.starts_with("eghil-") || name.starts_with("kelson-")
                 || is_umbrella
                 || spec.get("path").is_some();
             if is_workspace_crate {

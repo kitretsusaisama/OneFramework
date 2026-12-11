@@ -23,12 +23,12 @@ pub const FIXTURE_DIR: &str = "conformance/sdk-fixture";
 /// The fixture's own package name: never a workspace member.
 const FIXTURE_PACKAGE: &str = "keel-sdk-fixture";
 /// The two doors, as manifest dependency keys (ADR 0032 §1).
-const DOOR_KEYS: [&str; 2] = ["keel", "keel-testkit"];
+const DOOR_KEYS: [&str; 2] = ["eghil", "keel-testkit"];
 /// Names the two-door rule never refuses: the doors in either spelling and the
 /// fixture's own package. Everything else starting `keel_`/`keel-` names an
 /// internal crate, and is legal only behind `::`.
 const DOOR_NAMES: [&str; 6] = [
-    "keel",
+    "eghil",
     "keel-testkit",
     "eghil_framework",
     "eghil_testkit",
@@ -276,18 +276,18 @@ mod tests {
         ));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("platform/eghil-session/src")).unwrap();
-        std::fs::create_dir_all(root.join("framework/keel/src")).unwrap();
+        std::fs::create_dir_all(root.join("framework/eghil/src")).unwrap();
         std::fs::create_dir_all(root.join("tooling/eghil-testkit/src")).unwrap();
         std::fs::write(
             root.join("Cargo.toml"),
             "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-session\", \
-             \"framework/keel\", \"tooling/eghil-testkit\"]\n\
+             \"framework/eghil\", \"tooling/eghil-testkit\"]\n\
              exclude = [\"conformance/sdk-fixture\"]\n",
         )
         .unwrap();
         for (member, package) in [
             ("platform/eghil-session", "keel-session"),
-            ("framework/keel", "keel"),
+            ("framework/eghil", "eghil"),
             ("tooling/eghil-testkit", "keel-testkit"),
         ] {
             std::fs::write(
@@ -305,7 +305,7 @@ mod tests {
 
     const MANIFEST: &str = "[package]\nname = \"keel-sdk-fixture\"\nversion = \"0.1.0\"\n\
                             edition = \"2021\"\npublish = false\n\n[workspace]\n\n\
-                            [dependencies]\nkeel = { path = \"../../framework/keel\" }\n\
+                            [dependencies]\nkeel = { path = \"../../framework/eghil\" }\n\
                             keel-testkit = { path = \"../../tooling/eghil-testkit\" }\n";
 
     /// The freeze itself, against the live tree (ADR 0032 §4): the gate that
@@ -407,7 +407,7 @@ mod tests {
         std::fs::write(
             root.join("Cargo.toml"),
             "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-session\", \
-             \"framework/keel\", \"tooling/eghil-testkit\", \"conformance/sdk-fixture\"]\n",
+             \"framework/eghil\", \"tooling/eghil-testkit\", \"conformance/sdk-fixture\"]\n",
         )
         .unwrap();
         let violations = violations(&root);

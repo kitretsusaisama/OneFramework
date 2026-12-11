@@ -20,7 +20,7 @@ pub const FIXTURE_DIR: &str = "conformance/host-fixture";
 /// The fixture's own package name: not a workspace member.
 const FIXTURE_PACKAGE: &str = "keel-host-fixture";
 /// The one dependency the fixture may name: the facade crate.
-const FACADE_KEY: &str = "keel";
+const FACADE_KEY: &str = "eghil";
 
 /// The sources the scan reads: every manifest and Rust file below the
 /// fixture, never build output or the generated lock file. Shared with
@@ -228,10 +228,10 @@ mod tests {
         ));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("platform/eghil-port/src")).unwrap();
-        std::fs::create_dir_all(root.join("framework/keel/src")).unwrap();
+        std::fs::create_dir_all(root.join("framework/eghil/src")).unwrap();
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-port\", \"framework/keel\"]\n\
+            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-port\", \"framework/eghil\"]\n\
              exclude = [\"conformance/host-fixture\"]\n",
         )
         .unwrap();
@@ -241,7 +241,7 @@ mod tests {
         )
         .unwrap();
         std::fs::write(
-            root.join("framework/keel/Cargo.toml"),
+            root.join("framework/eghil/Cargo.toml"),
             "[package]\nname = \"keel\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
@@ -254,7 +254,7 @@ mod tests {
 
     const MANIFEST: &str = "[package]\nname = \"keel-host-fixture\"\nversion = \"0.1.0\"\n\
                             edition = \"2021\"\n\n[dependencies]\n\
-                            keel = { path = \"../../framework/keel\" }\n";
+                            eghil = { path = \"../../framework/eghil\" }\n";
 
     #[test]
     fn the_live_fixture_is_facade_only() {
@@ -312,7 +312,7 @@ mod tests {
     #[test]
     fn a_dev_dependency_section_is_refused() {
         let manifest = format!(
-            "{MANIFEST}\n[dev-dependencies]\nkeel = {{ path = \"../../framework/keel\" }}\n"
+            "{MANIFEST}\n[dev-dependencies]\nkeel = {{ path = \"../../framework/eghil\" }}\n"
         );
         let root = fixture("dev-dep", &manifest);
         let violations = violations(&root);
@@ -327,7 +327,7 @@ mod tests {
         let root = fixture("member", MANIFEST);
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-port\", \"framework/keel\", \
+            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-port\", \"framework/eghil\", \
              \"conformance/host-fixture\"]\n",
         )
         .unwrap();

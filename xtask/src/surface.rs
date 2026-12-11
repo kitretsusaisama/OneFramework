@@ -1,12 +1,12 @@
 //! W18 (ADR 0031 §3): the consumable-surface fence.
 //!
-//! Starting at `framework/keel`, a transitive walk over workspace path
+//! Starting at `framework/eghil`, a transitive walk over workspace path
 //! dependencies answers HOST-002: the facade is ports and contracts, so an
 //! `adapters/**` crate, a persistence engine or an operator internal
 //! (`keel-integrity`, `keel-telemetry`) anywhere in the closure is a refusal.
 //! Direct dependencies must also sit on the reviewed allow-list in
 //! `deps-policy.toml` — a new facade dep nobody reviewed is a refusal, not a
-//! wildcard. Finally, the `kelson_*` compatibility aliases must stay
+//! wildcard. Finally, the `eghil_*` compatibility aliases must stay
 //! `#[doc(hidden)]`: the old-name window is a decision, and a documented alias
 //! would silently re-promise the pre-W16 surface.
 //!
@@ -25,13 +25,13 @@ pub const CODE: &str = "SURFACE-ENGINE-LEAK";
 /// hash/HMAC primitive (D-74), not an engine, and `keel-tokens` — which
 /// `keel-http` needs for signed URLs — legitimately builds on it.
 const FORBIDDEN_PACKAGES: &[&str] = &[
-    "keel-persistence-postgres",
-    "keel-persistence-mysql",
-    "keel-telemetry",
+    "eghil-persistence-postgres",
+    "eghil-persistence-mysql",
+    "eghil-telemetry",
 ];
 
-const FACADE_MEMBER: &str = "framework/keel";
-const FACADE_PACKAGE: &str = "keel";
+const FACADE_MEMBER: &str = "framework/eghil";
+const FACADE_PACKAGE: &str = "eghil";
 const POLICY_FILE: &str = "deps-policy.toml";
 
 /// The workspace as the fence reads it: members and the dependency-key aliases
@@ -118,7 +118,7 @@ pub fn graph_violations(root: &Path) -> Vec<String> {
     };
     let Some(dir) = ws.members.get(FACADE_PACKAGE) else {
         // In the collapsed 9-package architecture (ADR 0051 / CX-1), the 9 umbrella packages
-        // are the public surface and legacy `keel` is not a workspace member.
+        // are the public surface and legacy `eghil` is the only workspace member.
         return Vec::new();
     };
     if dir != FACADE_MEMBER {
@@ -185,13 +185,13 @@ pub fn graph_violations(root: &Path) -> Vec<String> {
         }
     }
 
-    // The old-name window: every `kelson_*` alias is hidden.
+    // The old-name window: every `eghil_*` alias is hidden.
     let facade_src =
         std::fs::read_to_string(root.join(FACADE_MEMBER).join("src/lib.rs")).unwrap_or_default();
     let lines: Vec<&str> = facade_src.lines().collect();
     let mut aliases = 0usize;
     for (index, line) in lines.iter().enumerate() {
-        if !line.trim_start().starts_with("pub use ") || !line.contains(" as kelson_") {
+        if !line.trim_start().starts_with("pub use ") || !line.contains(" as eghil_") {
             continue;
         }
         aliases += 1;
@@ -214,7 +214,7 @@ pub fn graph_violations(root: &Path) -> Vec<String> {
         // that retires them, and this fires again.
         if !facade_src.contains("ADR 0052") {
             violations.push(format!(
-                "{CODE}: the facade declares no `kelson_*` alias and does not cite \
+                "{CODE}: the facade declares no `eghil_*` alias and does not cite \
                  ADR 0052 §5, the decision that closed the old-name window (ADR 0031 §2)"
             ));
         }
@@ -293,7 +293,7 @@ pub mod registry {
             if let Some(rest) = trimmed.strip_prefix("pub use ") {
                 let rest = rest.trim_end_matches(';').trim();
                 if !hidden && !rest.contains(" as ") && !rest.contains("::") {
-                    if rest.starts_with("keel_") {
+                    if rest.starts_with("eghil_") {
                         modules.push(rest.to_string());
                     }
                 }
@@ -335,9 +335,9 @@ pub mod registry {
         Ok(out)
     }
 
-    /// A crate-level facade path: `keel::<module>`, exactly two segments.
+    /// A crate-level facade path: `eghil::<module>`, exactly two segments.
     fn is_crate_path(api: &str) -> bool {
-        api.strip_prefix("keel::")
+        api.strip_prefix("eghil::")
             .is_some_and(|rest| !rest.is_empty() && !rest.contains("::"))
     }
 
@@ -385,7 +385,7 @@ pub mod registry {
             .filter(|entry| entry.surface == "facade" && is_crate_path(&entry.api))
             .collect();
         for module in &documented {
-            let api = format!("keel::{module}");
+            let api = format!("eghil::{module}");
             let found = facade.iter().filter(|entry| entry.api == api).count();
             match found {
                 0 => out.push(format!(
@@ -399,7 +399,7 @@ pub mod registry {
             }
         }
         for entry in &facade {
-            let module = entry.api.trim_start_matches("keel::");
+            let module = entry.api.trim_start_matches("eghil::");
             if !documented.iter().any(|documented| documented == module) {
                 out.push(format!(
                     "{CODE}: {} records {}, but the facade does not document that module \
@@ -415,7 +415,7 @@ pub mod registry {
         {
             let module = entry
                 .api
-                .strip_prefix("keel::")
+                .strip_prefix("eghil::")
                 .and_then(|rest| rest.split("::").next());
             let covered = module
                 .is_some_and(|module| documented.iter().any(|documented| documented == module));
@@ -463,7 +463,7 @@ pub mod registry {
         let mut max_serial = 0u32;
         for entry in entries(root)? {
             if entry.surface == "facade" && is_crate_path(&entry.api) {
-                let module = entry.api.trim_start_matches("keel::").to_string();
+                let module = entry.api.trim_start_matches("eghil::").to_string();
                 preserved.insert(module, (entry.id.clone(), entry.stability.clone()));
             }
             if let Some(serial) = entry
@@ -492,7 +492,7 @@ pub mod registry {
                 }
             };
             block.push_str(&format!(
-                "\n[[api]]\nid = \"{id}\"\napi = \"keel::{module}\"\n\
+                "\n[[api]]\nid = \"{id}\"\napi = \"eghil::{module}\"\n\
                  stability = \"{stability}\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n"
             ));
         }
@@ -508,16 +508,16 @@ mod tests {
 
     fn temp_workspace(tag: &str, facade_deps: &[(&str, &str)]) -> std::path::PathBuf {
         let root =
-            std::env::temp_dir().join(format!("kelson-surface-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("eghil-surface-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         // One port, one adapter, one operator internal.
         let members = [
-            ("framework/keel", "keel"),
+            ("framework/eghil", "eghil"),
             ("platform/port", "port"),
             ("adapters/db", "db"),
-            ("platform/telemetry", "keel-telemetry"),
-            ("platform/integrity", "keel-integrity"),
+            ("platform/telemetry", "eghil-telemetry"),
+            ("platform/integrity", "eghil-integrity"),
         ];
         std::fs::write(
             root.join("Cargo.toml"),
@@ -527,15 +527,15 @@ mod tests {
             ),
         )
         .unwrap();
-        std::fs::create_dir_all(root.join("framework/keel/src")).unwrap();
+        std::fs::create_dir_all(root.join("framework/eghil/src")).unwrap();
         let mut facade =
             String::from("[package]\nname = \"keel\"\nversion = \"0.1.0\"\n\n[dependencies]\n");
         for (key, path) in facade_deps {
             facade.push_str(&format!("{key} = {{ path = \"{path}\" }}\n"));
         }
-        std::fs::write(root.join("framework/keel/Cargo.toml"), facade).unwrap();
+        std::fs::write(root.join("framework/eghil/Cargo.toml"), facade).unwrap();
         std::fs::write(
-            root.join("framework/keel/src/lib.rs"),
+            root.join("framework/eghil/src/lib.rs"),
             "#[doc(hidden)]\npub use port as eghil_port;\npub use port;\n",
         )
         .unwrap();
@@ -551,7 +551,7 @@ mod tests {
         // the one external.
         std::fs::write(
             root.join(POLICY_FILE),
-            "[allow.\"keel\"]\nmember = \"framework/keel\"\nclass = \"framework\"\n\
+            "[allow.\"keel\"]\nmember = \"framework/eghil\"\nclass = \"framework\"\n\
              externals = [\"serde\"]\nplatform = [\"port\"]\n",
         )
         .unwrap();
@@ -620,7 +620,7 @@ mod tests {
     fn an_unreviewed_direct_dependency_is_refused() {
         let root = temp_workspace("unreviewed", &[("port", "../../platform/port")]);
         std::fs::write(
-            root.join("framework/keel/Cargo.toml"),
+            root.join("framework/eghil/Cargo.toml"),
             "[package]\nname = \"keel\"\nversion = \"0.1.0\"\n\n[dependencies]\n\
              port = { path = \"../../platform/port\" }\nserde_json = \"1\"\n",
         )
@@ -638,7 +638,7 @@ mod tests {
     fn a_documented_old_name_is_refused() {
         let root = temp_workspace("alias", &[("port", "../../platform/port")]);
         std::fs::write(
-            root.join("framework/keel/src/lib.rs"),
+            root.join("framework/eghil/src/lib.rs"),
             "pub use port as eghil_port;\npub use port;\n",
         )
         .unwrap();

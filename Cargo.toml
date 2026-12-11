@@ -127,6 +127,11 @@ exclude = [
   "conformance/fixtures/managed-source/auto-002-multi-file",
   "conformance/fixtures/managed-source/auto-003-diagnostics",
   "conformance/fixtures/managed-source/runner",
+  # out-of-tree-proof: RFC-DX-001 section 61. A consumer-shaped crate that
+  # takes the two published doors and nothing else; `tools/dx001/check_consumer.py`
+  # enforces that reading. It carries its own empty [workspace], so it resolves
+  # standalone and must never be a member.
+  "qualification/external-consumer",
   # fixture: cargo-fuzz needs a nightly toolchain and its own target dir
   "fuzz",
   # consumer-app: the generated project, a standalone workspace with its own

@@ -41,7 +41,7 @@ use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const ROOT_UMBRELLA: &str = "keel";
+const ROOT_UMBRELLA: &str = "eghil";
 const ROOT_CONSOLE: &str = "keel-console";
 /// Members that must never enter the fused closure, even if reachable.
 const NEVER_FUSE: &[&str] = &["keel-xtask", "keel-arch-validation", "keel-module-marker"];
@@ -219,7 +219,7 @@ fn load_ws(root: &Path) -> Result<Ws, String> {
         workspace_dependencies = t.clone();
     }
     let mut member_paths = eghil_analyzer::parse_members(&raw)?;
-    if !member_paths.iter().any(|p| p == "framework/keel") {
+    if !member_paths.iter().any(|p| p == "framework/eghil") {
         for group in [
             "platform",
             "adapters",

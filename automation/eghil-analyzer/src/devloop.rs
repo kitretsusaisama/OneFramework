@@ -857,7 +857,7 @@ mod tests {
         // by those prefixes. Asserting the reason is the point: every `.rs`
         // reaches ChangeClass::Kernel somehow, and a path that arrives there by
         // the conservative fallback is a path no rule covers.
-        for landed in ["platform/eghil-core/src/lib.rs", "framework/keel/src/lib.rs"] {
+        for landed in ["platform/eghil-core/src/lib.rs", "framework/eghil/src/lib.rs"] {
             let change = classify(&root, landed);
             assert_eq!(change.class, ChangeClass::Kernel, "{landed}");
             assert!(
