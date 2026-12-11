@@ -1,5 +1,6 @@
 [package]
 name = "application"
+publish = false
 description = "Kelson application composition: manifests, module resolution, application plans, and modules."
 version.workspace = true
 edition.workspace = true

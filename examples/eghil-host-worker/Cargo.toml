@@ -1,5 +1,6 @@
 [package]
 name = "eghil-host-worker"
+publish = false
 description = "Kelson worker host: durable job runner (claim loop, handlers, outbox pump)"
 version.workspace = true
 edition.workspace = true

@@ -1,5 +1,6 @@
 [package]
 name = "eghil-configuration"
+publish = false
 description = "Kelson typed configuration: defaults <- file <- env, with boot-time secret asserts"
 version.workspace = true
 edition.workspace = true

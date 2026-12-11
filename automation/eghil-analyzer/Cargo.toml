@@ -1,5 +1,6 @@
 [package]
 name = "eghil-analyzer"
+publish = false
 description = "Kelson architecture analyzer: dependency-matrix enforcement (11-SPEC §9, gate G07)"
 version.workspace = true
 edition.workspace = true

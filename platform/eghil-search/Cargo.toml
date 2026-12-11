@@ -1,5 +1,6 @@
 [package]
 name = "eghil-search"
+publish = false
 description = "Kelson search contract (item 32, L45/L46): Searchable/SearchQuery/SearchResult/Facet/VectorQuery/HybridQuery + in-memory engine."
 version.workspace = true
 edition.workspace = true

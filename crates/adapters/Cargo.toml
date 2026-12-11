@@ -1,5 +1,6 @@
 [package]
 name = "adapters"
+publish = false
 description = "Kelson infrastructure adapters: database, message broker, object storage, telemetry, and external integrations."
 version.workspace = true
 edition.workspace = true

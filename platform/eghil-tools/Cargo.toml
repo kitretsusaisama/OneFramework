@@ -1,5 +1,6 @@
 [package]
 name = "eghil-tools"
+publish = false
 description = "Kelson AI tool contract (item 33/34): tools bind names to operations with capability metadata; generated from Command/Query contracts."
 version.workspace = true
 edition.workspace = true

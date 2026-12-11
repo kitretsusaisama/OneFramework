@@ -1,5 +1,6 @@
 [package]
 name = "runtime"
+publish = false
 description = "Kelson runtime engine: request, job, component, and generation execution."
 version.workspace = true
 edition.workspace = true

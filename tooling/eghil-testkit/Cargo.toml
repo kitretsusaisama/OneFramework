@@ -1,5 +1,6 @@
 [package]
 name = "eghil-testkit"
+publish = false
 description = "Kelson testkit v1: TestApp harness, fakes, time control, factory primitives (item 28, L58)."
 version.workspace = true
 edition.workspace = true

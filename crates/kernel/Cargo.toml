@@ -1,5 +1,6 @@
 [package]
 name = "kernel"
+publish = false
 description = "Kelson stable kernel: minimal trusted foundation, error contracts, lifecycle, and identity primitives."
 version.workspace = true
 edition.workspace = true

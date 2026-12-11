@@ -1,5 +1,6 @@
 [package]
 name = "eghil-application-host"
+publish = false
 description = "The public boot path: ApplicationHost::builder() over keel-lifecycle, the Application Plan carrier and the reserved host routes"
 version.workspace = true
 edition.workspace = true

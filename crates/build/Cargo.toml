@@ -1,5 +1,6 @@
 [package]
 name = "build"
+publish = false
 description = "Kelson semantic change planning and build-observation primitives."
 version.workspace = true
 edition.workspace = true

@@ -95,9 +95,9 @@ check = "DOC-CLAIM-UNCHECKED"
 [[claim]]
 id = "one-crate-distribution"
 clause = "W8/D17"
-statement = "The release ships exactly one crate: the publishable closure is flattened into a single `kelson` package and a fresh fuse must match the staging byte for byte."
+statement = "The release ships exactly one crate: the publishable closure is flattened into a single `eghil` package and a fresh fuse must match the staging byte for byte. Exactly one workspace member (framework/eghil) is publishable; every other member declares publish = false, and `cargo xtask publish-surface` refuses the tree when that stops being true."
 status = "enforced"
-test = "fuse_end_to_end_smoke"
+check = "PUBLISH-SURFACE"
 
 [[claim]]
 id = "install-manifest-is-fail-closed"

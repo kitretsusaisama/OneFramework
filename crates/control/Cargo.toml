@@ -1,5 +1,6 @@
 [package]
 name = "control"
+publish = false
 description = "Kelson control plane: activation coordination, desired state, generation management, fleet reconciliation, and rollout."
 version.workspace = true
 edition.workspace = true

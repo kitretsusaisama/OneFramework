@@ -133,6 +133,7 @@ mod msrv;
 mod name_inventory;
 mod optimize;
 mod provenance;
+mod publish_surface;
 mod rename;
 mod repoint;
 mod sbom;
@@ -163,6 +164,7 @@ fn main() -> ExitCode {
         "collapse" => collapse::run(&args[1..], root_dir()),
         "graph-coverage" => graph_coverage::run(root_dir()),
         "surface" => surface_cmd(&args[1..]),
+        "publish-surface" => publish_surface::run(&args[1..], root_dir()),
         "host-fixture" => host_fixture::run(&args[1..], root_dir()),
         "sdk-fixture" => sdk_fixture::run(&args[1..], root_dir()),
         "lint" => lint(),
@@ -246,7 +248,7 @@ fn main() -> ExitCode {
         "name-inventory" => name_inventory::run(&args[1..], root_dir()),
         "gen-key" => gen_key(),
         _ => {
-            println!("usage: cargo xtask <dep-rules|dep-aliases|collapse|graph-coverage|surface|host-fixture|sdk-fixture|lint|claims|gates|gate-bundle|rename-plan|classes|cite-audit|cite-repoint|move-couplings|semver|publish|bump|fuse|optimize|bench|fault|rustc-counter|zero-build-trace|sbom|provenance|dist-manifest|docs-test|install-verify|sdk-clean-machine|upgrade-fixture|ai-fixture|unsafe-inventory|msrv-check|gen-key>");
+            println!("usage: cargo xtask <dep-rules|dep-aliases|collapse|graph-coverage|surface|publish-surface|host-fixture|sdk-fixture|lint|claims|gates|gate-bundle|rename-plan|classes|cite-audit|cite-repoint|move-couplings|semver|publish|bump|fuse|optimize|bench|fault|rustc-counter|zero-build-trace|sbom|provenance|dist-manifest|docs-test|install-verify|sdk-clean-machine|upgrade-fixture|ai-fixture|unsafe-inventory|msrv-check|gen-key>");
             ExitCode::SUCCESS
         }
     }

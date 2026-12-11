@@ -1,5 +1,6 @@
 [package]
 name = "eghil-cli"
+publish = false
 description = "Standalone Kelson product CLI (`kelson new/dev/check/doctor/explain/outdated/upgrade/release`, L-11)."
 version.workspace = true
 edition.workspace = true

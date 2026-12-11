@@ -1,5 +1,6 @@
 [package]
 name = "eghil-client"
+publish = false
 description = "Kelson AI client contract (item 33, L47, D-67): AiClient port + deterministic stub provider. Live providers plug in behind the port."
 version.workspace = true
 edition.workspace = true

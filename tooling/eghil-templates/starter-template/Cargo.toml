@@ -1,5 +1,6 @@
 [package]
 name = "__PROJECT_CRATE__"
+publish = false
 description = "__PROJECT_DESCRIPTION__"
 version = "0.1.0"
 edition = "2021"

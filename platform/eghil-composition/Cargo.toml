@@ -1,5 +1,6 @@
 [package]
 name = "eghil-composition"
+publish = false
 description = "Kelson Application Composition Manifest (ACM), deterministic resolver, C0-C5 extension precedence, and delta graphs (P8, L-10)."
 version.workspace = true
 edition.workspace = true

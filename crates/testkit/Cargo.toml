@@ -1,5 +1,6 @@
 [package]
 name = "testkit"
+publish = false
 description = "Kelson testkit: reusable test fixtures, deterministic clocks, fake providers, fault injection, and conformance utilities."
 version.workspace = true
 edition.workspace = true

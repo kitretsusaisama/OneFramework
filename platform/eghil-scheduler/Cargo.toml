@@ -1,5 +1,6 @@
 [package]
 name = "eghil-scheduler"
+publish = false
 description = "Kelson scheduling: deterministic recurring-execution contracts (schedules become durable jobs)"
 version.workspace = true
 edition.workspace = true

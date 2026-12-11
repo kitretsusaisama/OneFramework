@@ -1,5 +1,6 @@
 [package]
 name = "eghil-console"
+publish = false
 description = "Kelson CLI: doctor, check, graph, migrations, seed, keys, maintenance, queues and the operational parity surface"
 version.workspace = true
 edition.workspace = true

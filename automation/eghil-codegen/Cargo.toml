@@ -1,5 +1,6 @@
 [package]
 name = "eghil-codegen"
+publish = false
 description = "Kelson codegen: module scaffolding templates (kelson make:module, 11-SPEC §8 module tree)"
 version.workspace = true
 edition.workspace = true

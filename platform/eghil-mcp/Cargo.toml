@@ -1,5 +1,6 @@
 [package]
 name = "eghil-mcp"
+publish = false
 description = "Kelson MCP surface (item 34, L49): tool manifests generated from Command/Query contracts; MCP calls enter the same ToolSpec -> operation -> Engine path, so authorization is unchanged."
 version.workspace = true
 edition.workspace = true
