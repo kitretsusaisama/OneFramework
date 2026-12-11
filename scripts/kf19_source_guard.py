@@ -10,12 +10,12 @@ checks: list[tuple[str, bool, str]] = []
 def check(name: str, ok: bool, evidence: str) -> None:
     checks.append((name, bool(ok), evidence))
 
-contract = (ROOT / "platform/keel-contracts/src/runtime_serving_fleet.rs").read_text()
-contracts_lib = (ROOT / "platform/keel-contracts/src/lib.rs").read_text()
-reconciler = (ROOT / "platform/keel-runtime-control/src/distributed_serving.rs").read_text()
-fleet_manager = (ROOT / "platform/keel-runtime-control/src/fleet_management.rs").read_text()
-control_lib = (ROOT / "platform/keel-runtime-control/src/lib.rs").read_text()
-control_cargo = (ROOT / "platform/keel-runtime-control/Cargo.toml").read_text()
+contract = (ROOT / "platform/eghil-contracts/src/runtime_serving_fleet.rs").read_text()
+contracts_lib = (ROOT / "platform/eghil-contracts/src/lib.rs").read_text()
+reconciler = (ROOT / "platform/eghil-runtime-control/src/distributed_serving.rs").read_text()
+fleet_manager = (ROOT / "platform/eghil-runtime-control/src/fleet_management.rs").read_text()
+control_lib = (ROOT / "platform/eghil-runtime-control/src/lib.rs").read_text()
+control_cargo = (ROOT / "platform/eghil-runtime-control/Cargo.toml").read_text()
 control_features = tomllib.loads(control_cargo).get("features", {})
 pg = (ROOT / "crates/adapters/src/database/postgres/runtime_serving_fleet.rs").read_text()
 my = (ROOT / "crates/adapters/src/database/mysql/runtime_serving_fleet.rs").read_text()
@@ -43,7 +43,7 @@ check("protocol floor and SQL integer range checked",
       "KF19_SERVING_PROTOCOL_VERSION: u32 = 19" in contract and "protocol version exceeds database INTEGER range" in contract,
       "protocol is versioned and bounded before database conversion")
 check("fleet inventory digest is stable, sorted and duplicate-safe",
-      all(token in contract for token in ["rows.sort_by", "duplicate node ids", "kelson-kf19-fleet-roster/v1"]),
+      all(token in contract for token in ["rows.sort_by", "duplicate node ids", "eghil-kf19-fleet-roster/v1"]),
       "stable node IDs sorted and duplicates rejected")
 check("membership state transitions are monotonic and CAS-bound",
       all(token in contract for token in ["expected_membership_epoch", "illegal KF19 fleet member transition", "Retired => false", "can change only when enrolling after a durable drained state"]),
@@ -158,7 +158,7 @@ check("legacy ServingBridge is an explicit opt-in only",
       and '#[cfg(feature = "serving-bridge")]\npub mod serving_bridge;' not in control_lib,
       "default KF19 serving feature no longer exports process-local bridge")
 check("legacy bridge tests require explicit migration feature",
-      '#![cfg(feature = "legacy-serving-bridge")]' in (ROOT / "platform/keel-runtime-control/tests/serving_bridge_tests.rs").read_text()
+      '#![cfg(feature = "legacy-serving-bridge")]' in (ROOT / "platform/eghil-runtime-control/tests/serving_bridge_tests.rs").read_text()
       and "serving-bridge" in control_features.get("legacy-serving-bridge", [])
       and {"legacy-serving-bridge", "runtime/http", "dep:reqwest"}.issubset(set(control_features.get("serving-bridge-http", []))),
       "test-only/controlled compatibility is explicit; HTTP qualification also enables its reqwest test client")

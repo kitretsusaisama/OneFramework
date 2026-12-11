@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: data model + relationship contracts (blueprint L15/L16)."
+description = "Eghil framework: data model + relationship contracts (blueprint L15/L16)."
 
 [lib]
 name = "eghil_models"

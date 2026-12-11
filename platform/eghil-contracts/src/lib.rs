@@ -1,4 +1,4 @@
-//! # kelson-contracts
+//! # eghil-contracts
 //! The public contract traits (11-SPEC §10). This is the surface modules implement;
 //! everything else stays crate-private until proven.
 
@@ -112,7 +112,7 @@ pub struct AuthzRequest<'a> {
 }
 
 /// Authorization boundary of the execution engine. Real implementation =
-/// kelson-policy ALLOW conjunction; dev/test may inject allow-all (never in prod
+/// eghil-policy ALLOW conjunction; dev/test may inject allow-all (never in prod
 /// config).
 pub trait AuthorizationPort: Send + Sync {
     fn authorize(&self, ctx: &ExecutionContext, request: &AuthzRequest<'_>) -> AuthzDecision;

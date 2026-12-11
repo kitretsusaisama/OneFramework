@@ -1,5 +1,5 @@
 -- Appointments domain table (S8 C3/B-04): first real module table persisted
--- through the framework ModelStore port (PgModelStore over kelson-models).
+-- through the framework ModelStore port (PgModelStore over eghil-models).
 -- Partial unique index = the real double-booking contention guard: one BOOKED
 -- appointment per (tenant, patient, slot); cancelled rows do not block.
 CREATE TABLE IF NOT EXISTS appointments (

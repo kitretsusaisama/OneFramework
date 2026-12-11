@@ -1,4 +1,4 @@
-//! Conformance test suite for KELSON Data Access Adapters (P17.2).
+//! Conformance test suite for EGHIL Data Access Adapters (P17.2).
 
 use adapters::data::{
     DataAdapter, DataFilter, DataQuerySpec, DataRecord, DataValue, FilterOp, GraphStoreDataAdapter,

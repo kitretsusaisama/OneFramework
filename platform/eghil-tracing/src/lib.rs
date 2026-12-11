@@ -1,6 +1,6 @@
-//! # kelson-tracing
+//! # eghil-tracing
 //! Sentinel (S5) span-side primitives: W3C `traceparent` parse/serialize over
-//! kelson-foundation typed ids, and the deterministic adaptive sampling ladder.
+//! eghil-foundation typed ids, and the deterministic adaptive sampling ladder.
 
 pub mod sampler;
 pub mod traceparent;

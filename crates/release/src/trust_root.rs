@@ -153,7 +153,7 @@ impl KeyRevocationList {
     }
 
     pub fn signing_bytes(&self) -> Result<Vec<u8>, AttestationError> {
-        let mut bytes = b"KELSON-RELEASE-CRL-V1\0".to_vec();
+        let mut bytes = b"EGHIL-RELEASE-CRL-V1\0".to_vec();
         bytes.extend(
             serde_json::to_vec(self)
                 .map_err(|e| AttestationError::InvalidCrl(format!("serialize CRL: {e}")))?,

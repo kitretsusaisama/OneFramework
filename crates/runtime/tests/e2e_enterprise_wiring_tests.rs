@@ -4,7 +4,7 @@
 //! - Payload size limit enforcement (>10MB rejected with PayloadTooLarge, HTTP-002).
 //! - Generation lease pinning across ingress lifecycle.
 //! - Lock-free Radix router parameter extraction.
-//! - Multi-tenant context boundary and PostgreSQL RLS tenant context setting (`SET LOCAL kelson.tenant_id = $1`, TEN-002, TEN-003).
+//! - Multi-tenant context boundary and PostgreSQL RLS tenant context setting (`SET LOCAL eghil.tenant_id = $1`, TEN-002, TEN-003).
 //! - Cross-tenant isolation rejection at persistence boundary.
 //! - Atomic commit of aggregate state and transactional outbox.
 
@@ -26,7 +26,7 @@ impl MockPostgresPool {
     }
 
     fn begin_transaction(&self, tenant_id: TenantId) -> Result<ActiveTransaction, AppError> {
-        // Enforce SET LOCAL kelson.tenant_id = $1
+        // Enforce SET LOCAL eghil.tenant_id = $1
         Ok(ActiveTransaction {
             tenant_id,
             records: Vec::new(),
@@ -147,7 +147,7 @@ async fn test_e2e_http_ingress_to_database_rls_commit() {
         .execute(ctx, payload.clone(), move |ctx, payload| {
             let pool = pool_clone;
             async move {
-                // Begin RLS-scoped transaction: SET LOCAL kelson.tenant_id = $1
+                // Begin RLS-scoped transaction: SET LOCAL eghil.tenant_id = $1
                 let mut tx = pool.begin_transaction(ctx.tenant_id)?;
 
                 // Insert aggregate state within RLS boundary
@@ -220,7 +220,7 @@ async fn test_e2e_cross_tenant_access_denied_at_database_boundary() {
     let tenant_a = TenantId::new();
     let tenant_b = TenantId::new();
 
-    // Session established for Tenant A: SET LOCAL kelson.tenant_id = tenant_a
+    // Session established for Tenant A: SET LOCAL eghil.tenant_id = tenant_a
     let mut tx_a = pool.begin_transaction(tenant_a).unwrap();
 
     // 1. Tenant A attempts to insert data on behalf of Tenant B -> Denied by RLS

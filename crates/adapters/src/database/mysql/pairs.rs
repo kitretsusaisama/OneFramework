@@ -4,13 +4,13 @@
 //! `eghil_postgres::pairs` — same `<ts>_<name>.up.sql` / `<ts>_<name>.down.sql`
 //! files under `database/migrations-pairs`, same `eghil_migrations` table,
 //! same Laravel batch semantics, same fail-closed scan — so one directory
-//! drives both fabrics and `kelson migrate:status` reads one bookkeeping
+//! drives both fabrics and `eghil migrate:status` reads one bookkeeping
 //! table with one statement. What differs is execution, and only because
 //! MySQL DDL cannot be transactional:
 //!
 //! ```text
-//! <ts>_<name>.up.sql     applied by `kelson migrate` (filename order)
-//! <ts>_<name>.down.sql   required; applied by `kelson migrate:rollback`
+//! <ts>_<name>.up.sql     applied by `eghil migrate` (filename order)
+//! <ts>_<name>.down.sql   required; applied by `eghil migrate:rollback`
 //! ```
 //!
 //! Applied pairs are recorded in the [`PAIRS_TABLE`] bookkeeping table with
@@ -127,7 +127,7 @@ pub fn scan_pairs(root: &Path) -> Result<Vec<PairMigration>, AppError> {
 }
 
 /// Create the bookkeeping table if it does not exist (idempotent; runs no
-/// migration files — this is `kelson migrate:install`). Any executor works:
+/// migration files — this is `eghil migrate:install`). Any executor works:
 /// a pool, or the connection currently holding the migration lock.
 pub async fn install<'e, E>(exec: E) -> Result<(), AppError>
 where

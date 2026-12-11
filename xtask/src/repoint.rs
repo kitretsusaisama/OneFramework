@@ -7,7 +7,7 @@
 //! out as three rules:
 //!
 //! 1. **Never decide a tree the document did not.** A citation may pin its tree
-//!    in its own path (`keel-platform/…`), in the prose before it (the same
+//!    in its own path (`eghil-platform/…`), in the prose before it (the same
 //!    90-character rule `cite_audit` uses), or not at all. A bare
 //!    `crates/foundation/core/src/lib.rs:197` is *also* a path in the root tree,
 //!    and the root tree is not in this manifest — ADR 0022 §1 fences it as a
@@ -117,9 +117,9 @@ fn split(file: &str) -> Written {
             rel: rel.to_string(),
         };
     }
-    if let Some(rel) = norm.strip_prefix("keel-platform/") {
+    if let Some(rel) = norm.strip_prefix("eghil-platform/") {
         return Written::Canonical {
-            prefix: "keel-platform/",
+            prefix: "eghil-platform/",
             rel: rel.to_string(),
         };
     }
@@ -306,17 +306,17 @@ fn tail_len(text: &str, after: usize) -> usize {
 }
 
 /// Whether a rewritten path has to carry its tree prefix. `platform/…` and
-/// `keel-platform/…` are read as *tree names* before they are read as
+/// `eghil-platform/…` are read as *tree names* before they are read as
 /// directories, so a target like `platform/eghil-core` written bare would silently
 /// become a root-tree citation — the one failure mode this tool exists to avoid.
 fn must_pin(rel: &str) -> bool {
-    rel.starts_with("platform/") || rel.starts_with("keel-platform/")
+    rel.starts_with("platform/") || rel.starts_with("eghil-platform/")
 }
 
 /// A path that cannot be written bare, written with its tree named.
 fn pinned(moved: &str) -> String {
     if must_pin(moved) {
-        format!("keel-platform/{moved}")
+        format!("eghil-platform/{moved}")
     } else {
         moved.to_string()
     }
@@ -752,7 +752,7 @@ mod tests {
     fn lab(tag: &str) -> Lab {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "kelson-xtask-repoint-{tag}-{}-{}",
+            "eghil-xtask-repoint-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -815,7 +815,7 @@ mod tests {
         let lab = lab("pending");
         lab.canonical("crates/foundation/core/src/lib.rs", LIB);
         lab.manifest(MOVE);
-        let doc = lab.doc("the gate is `keel-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
+        let doc = lab.doc("the gate is `eghil-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
         assert_eq!(hits.len(), 1);
         assert!(
@@ -844,13 +844,13 @@ mod tests {
         let Verdict::Apply(r) = &hits[0].verdict else {
             panic!("expected an applicable rewrite, got {:?}", hits[0].verdict);
         };
-        assert_eq!(r.path, "keel-platform/platform/eghil-core/src/lib.rs");
+        assert_eq!(r.path, "eghil-platform/platform/eghil-core/src/lib.rs");
         assert_eq!((r.start, r.end, r.shifted), (2, 3, false));
         let (rewritten, count) = lab.rewritten(&doc);
         assert_eq!(count, 1);
         assert_eq!(
             rewritten,
-            "the gate is `keel-platform/platform/eghil-core/src/lib.rs:2-3`.\n"
+            "the gate is `eghil-platform/platform/eghil-core/src/lib.rs:2-3`.\n"
         );
     }
 
@@ -905,7 +905,7 @@ mod tests {
         );
         assert_eq!(
             hits[0].verdict.rewrite().unwrap().path,
-            "keel-platform/platform/eghil-core/src/lib.rs"
+            "eghil-platform/platform/eghil-core/src/lib.rs"
         );
         let (rewritten, count) = lab.rewritten(&doc);
         assert_eq!(
@@ -924,7 +924,7 @@ mod tests {
         lab.legacy("crates/foundation/core/src/lib.rs", "stale legacy copy\n");
         lab.manifest(MOVE);
         let doc =
-            lab.doc("`keel-platform` — the gate is `crates/foundation/core/src/lib.rs:2-3`.\n");
+            lab.doc("`eghil-platform` — the gate is `crates/foundation/core/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
         assert!(
             matches!(hits[0].verdict, Verdict::Apply(_)),
@@ -968,7 +968,7 @@ mod tests {
         );
         lab.manifest(MOVE);
         let doc = lab
-            .doc("the `prepare` gate is `keel-platform/crates/foundation/core/src/lib.rs:1-2`.\n");
+            .doc("the `prepare` gate is `eghil-platform/crates/foundation/core/src/lib.rs:1-2`.\n");
         let hits = lab.hits(&doc);
         let Verdict::Apply(r) = &hits[0].verdict else {
             panic!("{:?}", hits[0].verdict);
@@ -992,7 +992,7 @@ mod tests {
         assert_eq!(count, 1);
         assert_eq!(
             rewritten,
-            "the `prepare` gate is `keel-platform/platform/eghil-core/src/lib.rs:3-4`.\n"
+            "the `prepare` gate is `eghil-platform/platform/eghil-core/src/lib.rs:3-4`.\n"
         );
     }
 
@@ -1002,7 +1002,7 @@ mod tests {
         let lab = lab("dead");
         lab.canonical("platform/eghil-core/src/lib.rs", "pub fn unrelated() {}\n");
         lab.manifest(MOVE);
-        let doc = lab.doc("the gate is `keel-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
+        let doc = lab.doc("the gate is `eghil-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
         let Verdict::Dead(why) = &hits[0].verdict else {
             panic!("expected DEAD, got {:?}", hits[0].verdict);
@@ -1021,7 +1021,7 @@ mod tests {
         );
         lab.manifest(MOVE);
         let doc = lab.doc(
-            "parsed from disk without recompiling — `keel-platform/crates/foundation/core/src/lib.rs:1`.\n",
+            "parsed from disk without recompiling — `eghil-platform/crates/foundation/core/src/lib.rs:1`.\n",
         );
         let hits = lab.hits(&doc);
         let Verdict::Apply(r) = &hits[0].verdict else {
@@ -1055,8 +1055,8 @@ mod tests {
             })
             .collect();
         assert_eq!(paths.len(), 2, "{paths:?}");
-        assert!(paths[0].contains("keel-core"), "{paths:?}");
-        assert!(paths[1].contains("keel-tiny"), "{paths:?}");
+        assert!(paths[0].contains("eghil-core"), "{paths:?}");
+        assert!(paths[1].contains("eghil-tiny"), "{paths:?}");
     }
 
     /// A manifest row with no endpoint on either side is a finding: the plan and
@@ -1065,7 +1065,7 @@ mod tests {
     fn a_move_that_landed_nowhere_is_dead() {
         let lab = lab("nowhere");
         lab.manifest(MOVE);
-        let doc = lab.doc("the gate is `keel-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
+        let doc = lab.doc("the gate is `eghil-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
         assert!(
             matches!(hits[0].verdict, Verdict::Dead(_)),
@@ -1097,7 +1097,7 @@ mod tests {
         let (rewritten, count) = lab.rewritten(&doc);
         assert_eq!(count, 1);
         assert!(
-            rewritten.contains("keel-platform/platform/eghil-core/src/lib.rs:2-3"),
+            rewritten.contains("eghil-platform/platform/eghil-core/src/lib.rs:2-3"),
             "{rewritten}"
         );
     }
@@ -1110,7 +1110,7 @@ mod tests {
     #[test]
     fn the_live_ledger_cites_the_landed_tree() {
         let workspace = crate::root_dir();
-        let trees = Trees::from_workspace(workspace).expect("keel-platform has two parents");
+        let trees = Trees::from_workspace(workspace).expect("eghil-platform has two parents");
         let moves = read_moves(workspace).expect("the reviewed manifest is readable");
         // The plan is reviewed in the manifest, not frozen at a number here: a
         // hard-coded `88` is a second copy of a fact the manifest owns, and it

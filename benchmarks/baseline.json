@@ -1,5 +1,5 @@
 {
-  "schema": "kelson.bench/v1",
+  "schema": "eghil.bench/v1",
   "commit": "baseline-p1",
   "toolchain": "1.92.0",
   "host": "ubuntu-24.04-standard",

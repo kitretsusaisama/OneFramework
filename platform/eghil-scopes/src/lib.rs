@@ -1,4 +1,4 @@
-//! # kelson-scope
+//! # eghil-scope
 //! Scope graph (11-SPEC §3): NOT one strict tree — a tenant has many parallel
 //! hierarchies (LE / BU / Region / Location / Branch / Department / CostCenter /
 //! Warehouse / custom). Effective scope = grant nodes + their descendants, computed

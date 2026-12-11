@@ -1,4 +1,4 @@
-//! # KELSON Runtime Engine
+//! # EGHIL Runtime Engine
 //!
 //! Purpose: Execute applications safely, consistently, and deterministically (ADR 0051).
 //!

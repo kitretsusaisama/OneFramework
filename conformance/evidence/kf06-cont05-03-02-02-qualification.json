@@ -41,7 +41,7 @@
       "total": 38
     },
     "artifact_packaging": {
-      "baseline": "keel-platform-kf06-cont05-03-02-01.zip",
+      "baseline": "eghil-platform-kf06-cont05-03-02-01.zip",
       "baseline_relative_patch_apply": "PASS",
       "patched_tree_file_count": 3234,
       "patched_tree_matches_source": "PASS",

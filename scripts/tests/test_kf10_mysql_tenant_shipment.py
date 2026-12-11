@@ -25,7 +25,7 @@ class TenantShipmentTests(unittest.TestCase):
         versions = [m["version"] for m in migrations]
         self.assertEqual(versions, sorted(set(versions)))
         self.assertEqual(self.manifest["schema_version"], 1)
-        self.assertEqual(self.manifest["profile"], "kelson-tenant-data-plane-v2")
+        self.assertEqual(self.manifest["profile"], "eghil-tenant-data-plane-v2")
         for migration in migrations:
             actual = hashlib.sha256((SHIPMENT / migration["file"]).read_bytes()).hexdigest()
             self.assertEqual(actual, migration["sha256"], migration["file"])

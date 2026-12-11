@@ -2,7 +2,7 @@
 # Workflow lint gate (TST-01 / TST-02 / MNC-P1-2a):
 #   (i)   No working-directory pointing outside the repo or containing 'medicare-'
 #   (ii)  Every -p <pkg> token in .github/workflows/*.yml exists in cargo metadata
-#   (iii) No stale package names (kelson-analyzer, kelson-postgres, kelson-observability, kelson-mod-ci-probe) or `cargo run -p xtask`
+#   (iii) No stale package names (eghil-analyzer, eghil-postgres, eghil-observability, eghil-mod-ci-probe) or `cargo run -p xtask`
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -23,7 +23,7 @@ done < <(grep -rnE 'working-directory:[[:space:]]*.*(medicare-|\.\.)' "$WF_DIR" 
 while IFS= read -r match; do
   echo "workflow-lint [FAIL]: stale package/command token in $match" >&2
   fail=1
-done < <(grep -rnE '(kelson-analyzer|kelson-postgres|kelson-observability|kelson-mod-ci-probe|cargo run -p xtask)' "$WF_DIR" || true)
+done < <(grep -rnE '(eghil-analyzer|eghil-postgres|eghil-observability|eghil-mod-ci-probe|cargo run -p xtask)' "$WF_DIR" || true)
 
 # (ii) Every -p <pkg> flag in workflows must resolve in cargo metadata
 pkgs="$(cargo metadata --no-deps --format-version 1 | python -c 'import sys,json; print("\n".join(p["name"] for p in json.load(sys.stdin)["packages"]))' 2>/dev/null || \

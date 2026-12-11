@@ -9,10 +9,10 @@ checks: list[tuple[str, bool, str]] = []
 def check(name: str, ok: bool, evidence: str) -> None:
     checks.append((name, bool(ok), evidence))
 
-contract = (ROOT / "platform/keel-contracts/src/runtime_fleet_trust.rs").read_text()
-contracts_lib = (ROOT / "platform/keel-contracts/src/lib.rs").read_text()
-manager = (ROOT / "platform/keel-runtime-control/src/fleet_trust.rs").read_text()
-manager_lib = (ROOT / "platform/keel-runtime-control/src/lib.rs").read_text()
+contract = (ROOT / "platform/eghil-contracts/src/runtime_fleet_trust.rs").read_text()
+contracts_lib = (ROOT / "platform/eghil-contracts/src/lib.rs").read_text()
+manager = (ROOT / "platform/eghil-runtime-control/src/fleet_trust.rs").read_text()
+manager_lib = (ROOT / "platform/eghil-runtime-control/src/lib.rs").read_text()
 pg = (ROOT / "crates/adapters/src/database/postgres/runtime_fleet_trust.rs").read_text()
 my = (ROOT / "crates/adapters/src/database/mysql/runtime_fleet_trust.rs").read_text()
 pg_admission = (ROOT / "crates/adapters/src/database/postgres/runtime_serving_admission.rs").read_text()

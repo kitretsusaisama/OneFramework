@@ -100,7 +100,7 @@ impl InfrastructureAdapter for BareMetalPrivateAdapter {
                 self.rack_identifier, spec.resource_id
             ),
             provisioned_at_epoch_ms: 1700000000,
-            endpoint: Some(format!("ipc:///run/kelson/{}.sock", spec.resource_id)),
+            endpoint: Some(format!("ipc:///run/eghil/{}.sock", spec.resource_id)),
         })
     }
 

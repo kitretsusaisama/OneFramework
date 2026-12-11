@@ -1,7 +1,7 @@
 //! Durable job-intent publication over the canonical KF04 transactional outbox.
 //!
 //! This module is shared by API/business producers and the worker-side local
-//! handoff consumer. It creates only the local `kelson.jobs.enqueue` topic;
+//! handoff consumer. It creates only the local `eghil.jobs.enqueue` topic;
 //! broker relays must continue excluding that topic.
 
 use std::sync::Arc;
@@ -12,8 +12,8 @@ use platform_services::events::{
 };
 use serde_json::json;
 
-pub const JOB_ENQUEUE_EVENT_TYPE: &str = "kelson.jobs.enqueue.v1";
-pub const JOB_ENQUEUE_SCHEMA: &str = "kelson.jobs.enqueue.v1";
+pub const JOB_ENQUEUE_EVENT_TYPE: &str = "eghil.jobs.enqueue.v1";
+pub const JOB_ENQUEUE_SCHEMA: &str = "eghil.jobs.enqueue.v1";
 
 /// Application-facing publisher. This is an at-least-once handoff contract,
 /// not a two-database transaction: the consumer materializes the stable job

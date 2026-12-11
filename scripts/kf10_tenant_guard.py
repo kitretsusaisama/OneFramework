@@ -15,24 +15,24 @@ def read(rel: str) -> str:
 
 
 def run_checks() -> dict:
-    ownership = read("platform/keel-ownership/src/lib.rs")
-    scopes = read("platform/keel-scopes/src/lib.rs")
-    context = read("platform/keel-context/src/lib.rs")
-    tenancy = read("platform/keel-tenancy/src/lib.rs")
+    ownership = read("platform/eghil-ownership/src/lib.rs")
+    scopes = read("platform/eghil-scopes/src/lib.rs")
+    context = read("platform/eghil-context/src/lib.rs")
+    tenancy = read("platform/eghil-tenancy/src/lib.rs")
     lifecycle = read("crates/platform-services/src/tenancy/lifecycle.rs")
     lifecycle_admin = read("crates/platform-services/src/tenancy/lifecycle_admin.rs")
     elevation_admin = read("crates/platform-services/src/tenancy/elevation_admin.rs")
     platform_services_manifest = read("crates/platform-services/Cargo.toml")
     tenant_authority_composition = read("crates/adapters/src/database/tenant_authority.rs")
     adapter_database_mod = read("crates/adapters/src/database/mod.rs")
-    platform_policy = read("platform/keel-policies/src/lib.rs")
-    host = read("examples/keel-host-demo/src/host.rs")
-    host_lib = read("examples/keel-host-demo/src/lib.rs")
+    platform_policy = read("platform/eghil-policies/src/lib.rs")
+    host = read("examples/eghil-host-demo/src/host.rs")
+    host_lib = read("examples/eghil-host-demo/src/lib.rs")
     pg_lifecycle_repo = read("crates/adapters/src/database/postgres/tenant_lifecycle.rs")
     mysql_lifecycle_repo = read("crates/adapters/src/database/mysql/tenant_lifecycle.rs")
     pg_elevation_repo = read("crates/adapters/src/database/postgres/elevationstore.rs")
     mysql_elevation_repo = read("crates/adapters/src/database/mysql/elevationstore.rs")
-    elevation_contract = read("platform/keel-elevation/src/lib.rs")
+    elevation_contract = read("platform/eghil-elevation/src/lib.rs")
     common_lifecycle_codec = read("crates/adapters/src/database/tenant_lifecycle.rs")
     pg_tx = read("crates/adapters/src/database/postgres/tx.rs")
     pg_pool = read("crates/adapters/src/database/postgres/mod.rs")
@@ -42,9 +42,9 @@ def run_checks() -> dict:
     mysql_tenant_jobstore = read("crates/adapters/src/database/mysql/tenant_jobstore.rs")
     tenant_cache = read("crates/adapters/src/cache/verified_tenant.rs")
     tenant_storage = read("crates/adapters/src/storage/verified_tenant.rs")
-    graph_routes = read("examples/keel-host-demo/src/graph_routes.rs")
-    upload_routes = read("examples/keel-host-demo/src/upload_routes.rs")
-    http_lib = read("platform/keel-http/src/lib.rs")
+    graph_routes = read("examples/eghil-host-demo/src/graph_routes.rs")
+    upload_routes = read("examples/eghil-host-demo/src/upload_routes.rs")
+    http_lib = read("platform/eghil-http/src/lib.rs")
     adapters_manifest = tomllib.loads(read("crates/adapters/Cargo.toml"))
     mysql_jobstore = read("crates/adapters/src/database/mysql/jobstore.rs")
     mysql_tenant_migrations = read("crates/adapters/src/database/mysql/tenant_migrations.rs")
@@ -275,7 +275,7 @@ def run_checks() -> dict:
         and "self.repository.release_quarantine_durable" in lifecycle_admin
         and "self.repository.allocate_resource_durable" in lifecycle_admin
         and "InMemoryTenantLifecycleService" not in lifecycle_admin
-        and "keel-foundation = { workspace = true }" in platform_services_manifest,
+        and "eghil-foundation = { workspace = true }" in platform_services_manifest,
         "application lifecycle service derives actor from verified platform context and authorizes an explicit target tenant")
     add("elevation_application_boundary_requires_dual_verified_approval",
         "context.ensure_verified_host()?" in elevation_admin
@@ -362,7 +362,7 @@ def run_checks() -> dict:
         "PostgreSQL and MySQL preserve immutable grant fields and irreversible revocation tombstones")
     adapter_policy = deps_policy.get("allow", {}).get("adapters", {})
     add("adapter_dependency_policy_covers_kf10_storage_dependencies",
-        "keel-elevation" in adapter_policy.get("platform", [])
+        "eghil-elevation" in adapter_policy.get("platform", [])
         and "sha2" in adapter_policy.get("externals", []),
         "new elevation-port and SHA-256 adapter dependencies are declared in the architecture allowlist")
     add("database_repositories_are_registered_in_driver_modules",
@@ -387,9 +387,9 @@ def run_checks() -> dict:
         and "env: cfg.app().env.clone()" in host_lib,
         "the serving host publishes SQL-backed lifecycle/elevation façades per selected database driver and denies volatile staging/production composition")
     add("reserved_system_tenant_anchor_is_migration_owned_and_no_root_is_fabricated",
-        "kelson-system" in pg_up and "Kelson Platform Authority Anchor" in pg_up
+        "eghil-system" in pg_up and "Eghil Platform Authority Anchor" in pg_up
         and "ck_kelson_system_tenant_reserved" in pg_up
-        and "kelson-system" in mysql_up and "Kelson Platform Authority Anchor" in mysql_up
+        and "eghil-system" in mysql_up and "Eghil Platform Authority Anchor" in mysql_up
         and "ck_kelson_system_tenant_reserved" in mysql_up
         and "first-operator" in pg_up and "first-operator" in mysql_up,
         "both dialects create and constrain a reserved system authority anchor while leaving operator, membership and grants to controlled bootstrap")
@@ -418,7 +418,7 @@ def run_checks() -> dict:
 
     add("mysql_tenant_shipment_is_closed_and_versioned",
         mysql_tenant_manifest.get("schema_version") == 1
-        and mysql_tenant_manifest.get("profile") == "kelson-tenant-data-plane-v2"
+        and mysql_tenant_manifest.get("profile") == "eghil-tenant-data-plane-v2"
         and len(mysql_tenant_manifest.get("migration", [])) == 3
         and mysql_tenant_manifest["migration"][1].get("name") == "tenant_business_domains"
         and mysql_tenant_manifest["migration"][2].get("name") == "kf11_transactional_idempotency"
@@ -583,8 +583,8 @@ def run_checks() -> dict:
         and "Self::validate_invalidation_prefix(prefix)?" in tenant_cache
         and '"cache.tenant_resolver"' in host
         and "VerifiedTenantCacheResolver::new(port)" in host
-        and "dep:keel-caching" in adapters_manifest["features"]["mysql"]
-        and "dep:keel-caching" in adapters_manifest["features"]["postgres"],
+        and "dep:eghil-caching" in adapters_manifest["features"]["mysql"]
+        and "dep:eghil-caching" in adapters_manifest["features"]["postgres"],
         "tenant cache API has no caller-supplied tenant selector, retains verified context and is published by the host")
     add("verified_tenant_storage_handle_is_context_minted",
         "pub struct VerifiedTenantStorageResolver" in tenant_storage
@@ -600,8 +600,8 @@ def run_checks() -> dict:
         and "Self::validate_delete_prefix(prefix)?" in tenant_storage
         and '"storage.tenant_resolver"' in host
         and "VerifiedTenantStorageResolver::new(port.clone())" in host
-        and "dep:keel-storage" in adapters_manifest["features"]["mysql"]
-        and "dep:keel-storage" in adapters_manifest["features"]["postgres"],
+        and "dep:eghil-storage" in adapters_manifest["features"]["mysql"]
+        and "dep:eghil-storage" in adapters_manifest["features"]["postgres"],
         "tenant storage API has no caller-supplied tenant selector, rewrites object keys under tenant namespace and is published by the host")
     add("tenant_graph_download_fails_closed_without_verified_storage",
         "ResponseKind::Download => Ok((download_response(state, dispatch.plane, result)?, None))" in graph_routes
@@ -643,7 +643,7 @@ def run_checks() -> dict:
         "Tenant upload and download HTTP routes currently fail closed (501) pending trusted context issuance/verification and context-bound storage integration; this includes the graph multipart endpoint, which rejects tenant multipart before body buffering. Functional tenant file transfer is therefore intentionally unavailable.",
     ]
     return {
-        "schema": "kelson.kf10.static-guard.v1",
+        "schema": "eghil.kf10.static-guard.v1",
         "passed": sum(1 for _, passed, _ in checks if passed),
         "failed": sum(1 for _, passed, _ in checks if not passed),
         "total": len(checks),

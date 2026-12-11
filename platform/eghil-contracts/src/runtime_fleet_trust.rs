@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 pub const KF20_MIN_SERVING_PROTOCOL_VERSION: u32 = 20;
-pub const KF20_HOST_ATTESTATION_SCHEMA: &str = "https://kelson.dev/attestation/serving-host/v1";
-pub const KF20_PROVIDER_IDENTITY_SCHEMA: &str = "https://kelson.dev/attestation/host-identity/v1";
+pub const KF20_HOST_ATTESTATION_SCHEMA: &str = "https://eghil.dev/attestation/serving-host/v1";
+pub const KF20_PROVIDER_IDENTITY_SCHEMA: &str = "https://eghil.dev/attestation/host-identity/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -655,7 +655,7 @@ mod admin_authorization_tests {
 /// KF21 provider identity statement schema. Unlike the KF20 broker projection,
 /// this version carries immutable provenance for the provider evidence format,
 /// raw-evidence digest and verifier implementation that produced the claims.
-pub const KF21_PROVIDER_IDENTITY_SCHEMA: &str = "https://kelson.dev/attestation/host-identity/v2";
+pub const KF21_PROVIDER_IDENTITY_SCHEMA: &str = "https://eghil.dev/attestation/host-identity/v2";
 pub const KF21_MAX_NATIVE_EVIDENCE_BYTES: usize = 256 * 1024;
 /// Fail-fast concurrency cap for evidence parsing and remote signing in one broker.
 pub const KF21_MAX_CONCURRENT_NATIVE_EVIDENCE: usize = 16;

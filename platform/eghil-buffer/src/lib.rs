@@ -1,7 +1,7 @@
-//! # kelson-buffer
+//! # eghil-buffer
 //! Sentinel (S5) buffering: bounded ingest queue with counted overflow,
 //! backpressure shed ladder, and a checksummed disk-backed WAL with watermark
-//! replay (durability classes are defined in `kelson-telemetry::envelope`).
+//! replay (durability classes are defined in `eghil-telemetry::envelope`).
 
 pub mod backpressure;
 pub mod memqueue;

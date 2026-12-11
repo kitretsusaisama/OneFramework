@@ -34,11 +34,11 @@ pub const PROMOTION_STAGES: [&str; 4] = ["post-deploy", "post-migrate", "post-tr
 /// What is being promoted: the release's identity plus the five-dimension
 /// target it moves the system TO (§7.2's `ReleaseArtifact` argument).
 ///
-/// Serde so `kelson promote` can read it from the promotion plan file
+/// Serde so `eghil promote` can read it from the promotion plan file
 /// (`storage/framework/promotion.json`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReleaseArtifact {
-    /// Release identity — the `version` from the `kelson build` manifest, so a
+    /// Release identity — the `version` from the `eghil build` manifest, so a
     /// failure report names exactly what was attempted.
     pub release: String,
     /// Where each dimension should land.

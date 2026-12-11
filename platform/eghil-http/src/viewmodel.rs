@@ -98,10 +98,10 @@ mod tests {
     #[test]
     fn validated_parses_then_validates() {
         let ok = <Validated<NameForm> as TypedInput>::from_value(
-            serde_json::json!({ "name": " kelson " }),
+            serde_json::json!({ "name": " eghil " }),
         )
         .unwrap();
-        assert_eq!(ok.input, "kelson");
+        assert_eq!(ok.input, "eghil");
 
         let blank =
             <Validated<NameForm> as TypedInput>::from_value(serde_json::json!({ "name": "  " }));
@@ -116,11 +116,11 @@ mod tests {
     #[test]
     fn resource_renders_the_wire_representation() {
         let resource = TypedResource::<NameResource> {
-            source: "kelson".to_string(),
+            source: "eghil".to_string(),
         };
         assert_eq!(
             <TypedResource<NameResource> as TypedOutput>::into_value(resource),
-            serde_json::json!({ "upper": "KELSON" })
+            serde_json::json!({ "upper": "EGHIL" })
         );
     }
 }

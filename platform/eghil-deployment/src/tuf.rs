@@ -555,7 +555,7 @@ mod tests {
 
     #[tokio::test]
     async fn tuf_state_store_persists_and_cas_blocks_stale_writers() {
-        let root = std::env::temp_dir().join(format!("kelson-tuf-state-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("eghil-tuf-state-{}", Uuid::new_v4()));
         let store = FileTufStateStore::new(&root).unwrap();
         let initial = TufState::default();
         let state = TufState {
@@ -590,7 +590,7 @@ mod tests {
             expires_epoch_secs: 2000,
             targets: BTreeMap::from([
                 (
-                    "kelson-0.1.0".into(),
+                    "eghil-0.1.0".into(),
                     TargetEntry {
                         version: "0.1.0".into(),
                         sha256: "a".repeat(64),
@@ -599,7 +599,7 @@ mod tests {
                     },
                 ),
                 (
-                    "kelson-0.0.9".into(),
+                    "eghil-0.0.9".into(),
                     TargetEntry {
                         version: "0.0.9".into(),
                         sha256: "b".repeat(64),
@@ -699,7 +699,7 @@ mod tests {
 
         // Revoked release
         assert!(matches!(
-            verify_target_release(&tg.signed, "kelson-0.0.9"),
+            verify_target_release(&tg.signed, "eghil-0.0.9"),
             Err(TufError::RevokedRelease(_))
         ));
     }

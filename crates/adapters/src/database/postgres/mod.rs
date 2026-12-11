@@ -1,9 +1,9 @@
-//! # kelson-postgres
+//! # eghil-postgres
 //! The resource fabric for PostgreSQL (11-SPEC §5): pool + migrations + the
 //! transaction engine + delta/audit/outbox writers + execution-level idempotency.
 //!
 //! Invariants implemented here:
-//! - tenant anchor via `SET LOCAL kelson.tenant_id` + RLS (final containment barrier)
+//! - tenant anchor via `SET LOCAL eghil.tenant_id` + RLS (final containment barrier)
 //! - single transaction: business state → DeltaStone → Audit → Outbox → COMMIT
 //! - events dispatch only after commit (D-53)
 //! - per-stream monotonic delta sequences
@@ -560,7 +560,7 @@ impl TenantGuardedPool {
         // The GUC is consistency metadata only; identity comes from session_user.
         // `true` makes the value transaction-local so rollback/cancellation cannot
         // leave another tenant's state on a pooled connection.
-        sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+        sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
             .bind(tenant_id.to_string())
             .execute(&mut *tx)
             .await
@@ -569,13 +569,13 @@ impl TenantGuardedPool {
         let result = f(&mut tx).await?;
 
         // Verify GUC still set before commit (catches handler bugs that RESET it)
-        let guc: Option<String> = sqlx::query_scalar("SHOW kelson.tenant_id")
+        let guc: Option<String> = sqlx::query_scalar("SHOW eghil.tenant_id")
             .fetch_one(&mut *tx)
             .await
             .map_err(|e| kernel::error::AppError::persistence(format!("verify guc: {e}")))?;
         if guc != Some(tenant_id.to_string()) {
             return Err(kernel::error::AppError::persistence(
-                "tenant GUC mismatch: handler must not RESET kelson.tenant_id",
+                "tenant GUC mismatch: handler must not RESET eghil.tenant_id",
             ));
         }
 
@@ -593,7 +593,7 @@ impl TenantGuardedPool {
     }
 
     /// Execute an async closure within a platform (break-glass) transaction.
-    /// NEVER sets `kelson.tenant_id` — uses separate pool with `eghil_platform` role.
+    /// NEVER sets `eghil.tenant_id` — uses separate pool with `eghil_platform` role.
     /// RLS policies do NOT apply to this role. Same call shape as
     /// [`with_tenant`](Self::with_tenant): `|tx| Box::pin(async move { ... })`.
     pub async fn platform<T, F>(&self, f: F) -> Result<T, kernel::error::AppError>

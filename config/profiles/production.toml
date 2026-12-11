@@ -10,7 +10,7 @@
 # deliberately NOT production configuration: it writes pretty logs to stdout
 # and pins no collector. This profile is the shipped production answer.
 #
-# Metrics are not pushed over OTLP by this build — `kelson-export` ships
+# Metrics are not pushed over OTLP by this build — `eghil-export` ships
 # `/v1/logs` and `/v1/traces` only. The metrics export path is the scrape
 # endpoint `GET /metrics` (enable the `app.metrics` feature flag and scrape it
 # with a principal holding `ops.metrics`, or set `OPS_METRICS_PUBLIC=1` only on

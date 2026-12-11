@@ -2,7 +2,7 @@
 
 use super::error::ArtifactCryptoError;
 
-const AAD_DOMAIN: &[u8] = b"KELSON-KELSA-ARTIFACT-V1\0";
+const AAD_DOMAIN: &[u8] = b"EGHIL-KELSA-ARTIFACT-V1\0";
 
 /// Build canonical AAD. Values are length-prefixed so concatenation cannot
 /// produce ambiguous identities. Empty identity fields are rejected.

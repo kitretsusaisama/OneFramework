@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/uninstall-ownership/v1.json",
-  "title": "Kelson Signed Uninstall Ownership Manifest",
+  "$id": "https://eghil.dev/schemas/uninstall-ownership/v1.json",
+  "title": "Eghil Signed Uninstall Ownership Manifest",
   "type": "object",
   "additionalProperties": false,
   "required": ["manifest", "signature"],

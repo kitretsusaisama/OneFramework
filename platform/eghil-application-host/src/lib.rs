@@ -3,7 +3,7 @@
 //! `eghil_lifecycle::LifecycleBoot` is the boot engine — phase/name order,
 //! typed dependency topo-sort, init, async boot and the freeze. This crate is
 //! the composition surface over it that an application outside this workspace
-//! consumes through the `keel` facade:
+//! consumes through the `eghil` facade:
 //!
 //! - [`ApplicationHost::builder`] collects adapters ([`eghil_lifecycle::Provider`]s)
 //!   and an optional [`ApplicationPlan`], then boots them once.
@@ -456,7 +456,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK, "{body}");
         let document: serde_json::Value = serde_json::from_str(&body).unwrap();
         assert_eq!(document["hash"], json!(hash));
-        assert_eq!(document["plan"]["schema"], json!("keel.application-plan/1"));
+        assert_eq!(document["plan"]["schema"], json!("eghil.application-plan/1"));
 
         let (status, body) = fetch(host.router(), "/_host/modules").await;
         assert_eq!(status, StatusCode::OK, "{body}");

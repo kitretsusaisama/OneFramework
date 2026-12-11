@@ -37,7 +37,7 @@ impl PgOutboxStorage {
     /// Append a batch to a caller-owned transaction. Call this from the same
     /// transaction that mutates the aggregate/domain rows; do not commit either
     /// side separately. The transaction must already carry the matching
-    /// `kelson.tenant_id` before domain writes. A savepoint ensures a failed
+    /// `eghil.tenant_id` before domain writes. A savepoint ensures a failed
     /// append cannot leave a committed prefix if the caller continues the outer transaction.
     pub async fn enqueue_batch_in_transaction(
         &self,
@@ -109,7 +109,7 @@ async fn set_transaction_tenant(
     };
 
     let current: Option<Uuid> =
-        sqlx::query_scalar("SELECT NULLIF(current_setting('kelson.tenant_id', true), '')::uuid")
+        sqlx::query_scalar("SELECT NULLIF(current_setting('eghil.tenant_id', true), '')::uuid")
             .fetch_one(&mut **tx)
             .await
             .map_err(pg_error)?;
@@ -125,7 +125,7 @@ async fn set_transaction_tenant(
     }
 
     let tenant_text = tenant_id.to_string();
-    let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id', $1, true)")
+    let _: String = sqlx::query_scalar("SELECT set_config('eghil.tenant_id', $1, true)")
         .bind(&tenant_text)
         .fetch_one(&mut **tx)
         .await
@@ -514,7 +514,7 @@ impl OutboxStorage for PgOutboxStorage {
                        SELECT o.id
                        FROM platform_outbox o
                        WHERE ($1::uuid IS NULL OR o.tenant_id = $1)
-                         AND o.topic <> 'kelson.jobs.enqueue'
+                         AND o.topic <> 'eghil.jobs.enqueue'
                          AND (
                            (o.delivery_status IN ('pending', 'retrying')
                             AND o.available_at_epoch_ms <= floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint)
@@ -679,7 +679,7 @@ impl OutboxStorage for PgOutboxStorage {
                        SELECT o.id
                        FROM platform_outbox o
                        WHERE o.delivery_status = 'indeterminate'
-                         AND o.topic <> 'kelson.jobs.enqueue'
+                         AND o.topic <> 'eghil.jobs.enqueue'
                          AND o.lease_expires_at_epoch_ms <= floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint
                          AND ($1::uuid IS NULL OR o.tenant_id = $1)
                        ORDER BY o.created_at_epoch_ms, o.id
@@ -692,7 +692,7 @@ impl OutboxStorage for PgOutboxStorage {
                        lease_expires_at_epoch_ms = floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint + $4
                    FROM candidate_ids c
                    WHERE o.id = c.id AND o.delivery_status = 'indeterminate'
-                     AND o.topic <> 'kelson.jobs.enqueue'
+                     AND o.topic <> 'eghil.jobs.enqueue'
                    RETURNING o.*"#,
             )
             .bind(scope_tenant)

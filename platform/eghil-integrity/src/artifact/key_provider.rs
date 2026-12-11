@@ -127,7 +127,7 @@ mod tests {
             tenant_id: "tenant-1".into(),
             artifact_id: "artifact-1".into(),
             release_id: "release-1".into(),
-            profile_id: "kelson.aes-256-gcm.chunked.v1".into(),
+            profile_id: "eghil.aes-256-gcm.chunked.v1".into(),
         };
         assert!(good.aad().is_ok());
         let mut invalid = good;

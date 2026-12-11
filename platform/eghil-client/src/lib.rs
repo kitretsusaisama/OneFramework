@@ -1,4 +1,4 @@
-//! # kelson-ai — AI client contract (item 33, L47, D-67)
+//! # eghil-ai — AI client contract (item 33, L47, D-67)
 //!
 //! AI plugs into the execution system, it is not an isolated module:
 //! agent -> tool -> execution -> capability -> scope -> policy -> command.

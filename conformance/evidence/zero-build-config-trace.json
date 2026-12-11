@@ -1,5 +1,5 @@
 {
-  "schema": "kelson.evidence/v1",
+  "schema": "eghil.evidence/v1",
   "gate_id": "RUN-01",
   "phase": "P05.4",
   "status": "UNVERIFIED",
@@ -12,10 +12,10 @@
     "why": "the counts were never observed. crates/build/tests/zero_build_tracer_tests.rs computed them with `let (rustc_calls, linker_calls) = if is_zero_build { (0, 0) } else { (1, 1) };` — a restatement of SemanticChangeClassifier's own enum — and serialized the result here. A number derived from the classification of the thing it claims to measure is an assertion, not a measurement, so this file recorded nothing about any compiler.",
     "rule": "AGENTS.md §2.1 (no claim without reproducible evidence) and §2.2; ADR 0052 §Decision 4 (the Measurement Evidence Rule)",
     "downstream_claims_now_unproven": [
-      "docs/audits/kelson-p05-resource-lifecycle-2026-11-13/06-P05-TRACEABILITY.csv rows KEL-0522..KEL-0525, each recorded VERIFIED against this artifact",
-      "docs/audits/kelson-p05-resource-lifecycle-2026-11-13/07-P05-ACCEPTANCE-AND-SIGNOFF.md, which records PASS for the zero-rebuild path on this artifact",
+      "docs/audits/eghil-p05-resource-lifecycle-2026-11-13/06-P05-TRACEABILITY.csv rows KEL-0522..KEL-0525, each recorded VERIFIED against this artifact",
+      "docs/audits/eghil-p05-resource-lifecycle-2026-11-13/07-P05-ACCEPTANCE-AND-SIGNOFF.md, which records PASS for the zero-rebuild path on this artifact",
       "cx.md CX-2 evidence list, which names this artifact alongside activation and wasm-ext",
-      "conformance/kdef-implementation-and-regression-plan.md §Evidence and kelson-master-laravel-competitor-plan.md §Verification"
+      "conformance/kdef-implementation-and-regression-plan.md §Evidence and eghil-master-laravel-competitor-plan.md §Verification"
     ],
     "not_a_deletion": "the path is retained and the status changed rather than the file removed, so every citation above resolves to the withdrawal instead of dangling"
   },

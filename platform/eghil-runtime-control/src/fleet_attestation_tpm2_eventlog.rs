@@ -16,7 +16,7 @@ use eghil_foundation::AppError;
 use sha1::Sha1;
 use sha2::{Digest, Sha256, Sha384, Sha512};
 
-pub const KF22_TPM2_EVENTLOG_VALIDATOR_ID: &str = "kelson-tcg-pc-client-eventlog-v2";
+pub const KF22_TPM2_EVENTLOG_VALIDATOR_ID: &str = "eghil-tcg-pc-client-eventlog-v2";
 pub const KF22_TPM2_MAX_EVENT_COUNT: usize = 4096;
 pub const KF22_TPM2_MAX_SPEC_ALGORITHMS: usize = 16;
 pub const TCG_EV_NO_ACTION: u32 = 0x0000_0003;

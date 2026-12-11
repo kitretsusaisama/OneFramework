@@ -21,7 +21,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/kitretsusaisama/kelson"
+repository = "https://github.com/kitretsusaisama/eghil"
 publish = false
 description = "Counter module: increment, decrement, get with storage and notifications (Phase 5 complex module proof)"
 
@@ -30,8 +30,8 @@ description = "Counter module: increment, decrement, get with storage and notifi
 [workspace]
 
 [dependencies]
-# Renamed keys: the workspace aliases `keel-execution` to `keel-engine`,
-# `keel-module-sdk` to `keel-sdk` and `keel-models` to `keel-entities`. An
+# Renamed keys: the workspace aliases `eghil-execution` to `eghil-engine`,
+# `eghil-module-sdk` to `eghil-sdk` and `eghil-models` to `eghil-entities`. An
 # excluded crate inherits nothing, so each entry names its real package.
 eghil-module-sdk = { package = "eghil-sdk", path = "../../platform/eghil-sdk" }
 eghil-foundation = { package = "eghil-core", path = "../../platform/eghil-core" }

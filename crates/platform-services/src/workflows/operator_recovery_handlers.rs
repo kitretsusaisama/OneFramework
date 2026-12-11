@@ -698,7 +698,7 @@ impl WorkflowRecoveryOperationCommitCommand {
         let event_suffix = self.mutation.event_suffix();
         let expected_event_type = format!("workflow.recovery.{event_suffix}");
         let expected_event_payload = serde_json::json!({
-            "schema": "kelson.workflow.recovery.operation.v1",
+            "schema": "eghil.workflow.recovery.operation.v1",
             "action_id": self.action.action_id.0,
             "execution_id": self.execution.execution_id,
             "attempt_number": self.execution.attempt_number,
@@ -1152,7 +1152,7 @@ impl WorkflowRecoveryOperationExecutor {
         };
 
         let mut event_payload = serde_json::json!({
-            "schema": "kelson.workflow.recovery.operation.v1",
+            "schema": "eghil.workflow.recovery.operation.v1",
             "action_id": action.action_id.0,
             "execution_id": execution.execution_id,
             "attempt_number": execution.attempt_number,

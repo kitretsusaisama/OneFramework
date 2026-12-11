@@ -1,4 +1,4 @@
-//! Tests for KELSON Enterprise Data Catalog & Registry (P17.3).
+//! Tests for EGHIL Enterprise Data Catalog & Registry (P17.3).
 
 use control::catalog::{DataCatalogRegistry, DataProduct, DatasetLifecycle, RegisteredDataset};
 use kernel::data::{DataClassification, DataProductId, DataSchemaVersion, DataSourceId, DatasetId};

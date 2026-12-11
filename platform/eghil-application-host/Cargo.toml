@@ -1,13 +1,13 @@
 [package]
 name = "eghil-application-host"
 publish = false
-description = "The public boot path: ApplicationHost::builder() over keel-lifecycle, the Application Plan carrier and the reserved host routes"
+description = "The public boot path: ApplicationHost::builder() over eghil-lifecycle, the Application Plan carrier and the reserved host routes"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-keywords = ["kelson", "framework", "host"]
+keywords = ["eghil", "framework", "host"]
 
 [lib]
 name = "eghil_application_host"

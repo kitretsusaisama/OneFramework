@@ -1,7 +1,7 @@
 [package]
 name = "kernel"
 publish = false
-description = "Kelson stable kernel: minimal trusted foundation, error contracts, lifecycle, and identity primitives."
+description = "Eghil stable kernel: minimal trusted foundation, error contracts, lifecycle, and identity primitives."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

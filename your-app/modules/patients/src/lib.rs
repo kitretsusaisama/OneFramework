@@ -1,7 +1,7 @@
 //! Patients module — tenant-scoped CRUD example for the `your-app` workspace.
 //!
 //! Every handler executes inside [`TenantGuardedPool::with_tenant`], so the
-//! queries run with `kelson.tenant_id` set and PostgreSQL RLS policies
+//! queries run with `eghil.tenant_id` set and PostgreSQL RLS policies
 //! enforcing isolation — the handlers never filter by tenant themselves.
 //!
 //! The module's graph contract ships beside this crate as `module.toml`

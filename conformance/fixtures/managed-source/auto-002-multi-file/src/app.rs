@@ -1,4 +1,4 @@
-// Multi-file user source. No Kelson imports and no route registration: the
+// Multi-file user source. No Eghil imports and no route registration: the
 // generated wrapper includes this file and resolves its module tree in place.
 //
 // This fixture exercises nested modules, `#[path]`, `cfg`, derive/macro use,

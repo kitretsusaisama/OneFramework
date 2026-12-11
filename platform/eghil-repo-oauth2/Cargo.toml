@@ -26,7 +26,7 @@ uuid = { workspace = true }
 [lib]
 name = "eghil_oauth2_contract"
 # The contract carries the module's shapes and its client store, not its
-# behaviour: the four handlers that exercise both live in `kelson-mod-oauth2`
+# behaviour: the four handlers that exercise both live in `eghil-mod-oauth2`
 # and its suite stays the one that runs them (this crate opts out of its own
 # test target so `cargo test --workspace` keeps its existing suite count).
 test = false

@@ -42,7 +42,7 @@ fn spawn_bridge(label: &'static str) -> Bridge {
                 .worker_threads(2)
                 .enable_all()
                 .build()
-                .expect("keel-adapter-kit bridge runtime");
+                .expect("eghil-adapter-kit bridge runtime");
             for job in rx {
                 let handle = runtime.spawn(job);
                 if runtime.block_on(handle).is_err() {
@@ -50,7 +50,7 @@ fn spawn_bridge(label: &'static str) -> Bridge {
                 }
             }
         })
-        .expect("keel-adapter-kit bridge thread");
+        .expect("eghil-adapter-kit bridge thread");
     Bridge { tx }
 }
 
@@ -69,13 +69,13 @@ impl Bridge {
         });
         if self.tx.send(job).is_err() {
             reset_bridge();
-            panic!("keel-adapter-kit bridge disconnected");
+            panic!("eghil-adapter-kit bridge disconnected");
         }
         match done_rx.recv() {
             Ok(out) => out,
             Err(_) => {
                 reset_bridge();
-                panic!("keel-adapter-kit bridged job dropped without result");
+                panic!("eghil-adapter-kit bridged job dropped without result");
             }
         }
     }
@@ -85,7 +85,7 @@ impl Bridge {
 /// calling `block_in_place`. Safe on `current_thread`, `multi_thread`, and
 /// non-Tokio threads.
 pub fn block_on<T: Send + 'static>(fut: impl Future<Output = T> + Send + 'static) -> T {
-    bridge_handle("keel-adapter-bridge").submit(fut)
+    bridge_handle("eghil-adapter-bridge").submit(fut)
 }
 
 #[cfg(test)]

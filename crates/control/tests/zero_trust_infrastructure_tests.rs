@@ -10,7 +10,7 @@ fn test_zero_trust_infrastructure_authentication_and_revocation() {
 
     let cred = security.issue_credential(
         "edge-agent-node-12",
-        "spiffe://kelson.internal/ns/prod/sa/edge-node-12",
+        "spiffe://eghil.internal/ns/prod/sa/edge-node-12",
         validity_ms,
         now_epoch_ms,
     );
@@ -19,7 +19,7 @@ fn test_zero_trust_infrastructure_authentication_and_revocation() {
     let identity = security
         .authenticate("edge-agent-node-12", &cred.token, now_epoch_ms + 10_000)
         .expect("Valid credential should authenticate");
-    assert_eq!(identity, "spiffe://kelson.internal/ns/prod/sa/edge-node-12");
+    assert_eq!(identity, "spiffe://eghil.internal/ns/prod/sa/edge-node-12");
 
     // 2. Tampered token rejected
     let bad_token_res = security.authenticate(

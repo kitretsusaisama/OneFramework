@@ -71,4 +71,4 @@ DROP TABLE IF EXISTS kf10_tenant_acl_state;
 ALTER TABLE tenants DROP CONSTRAINT IF EXISTS ck_kelson_system_tenant_reserved;
 DELETE FROM tenants
 WHERE id = '00000000-0000-0000-0000-000000000000'::uuid
-  AND slug = 'kelson-system';
+  AND slug = 'eghil-system';

@@ -78,7 +78,7 @@ def main() -> int:
         })
 
     output = {
-        "schema": "kelson.kf10.mysql-relation-inventory.v1",
+        "schema": "eghil.kf10.mysql-relation-inventory.v1",
         "evidence_kind": "static_migration_source_inventory",
         "relation_count": len(relations),
         "shipped_relation_count": sum(1 for row in relations if row["tenant_schema_disposition"] == "shipped"),

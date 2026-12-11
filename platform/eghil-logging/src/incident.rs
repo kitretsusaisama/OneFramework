@@ -1,7 +1,7 @@
 //! Incident control plane (Sentinel S5 §16, D-76): a file under
 //! `storage/framework/telemetry/control/` is the single source of truth for
-//! incident mode. `kelson observe incident start|stop` writes/removes the file;
-//! the kelson-demo admin endpoint writes the same file; every host polls it
+//! incident mode. `eghil observe incident start|stop` writes/removes the file;
+//! the eghil-demo admin endpoint writes the same file; every host polls it
 //! (2 s) and applies it to `TelemetryControlState`.
 
 use std::collections::BTreeMap;
@@ -139,7 +139,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-incident-test-{name}-{}",
+            "eghil-incident-test-{name}-{}",
             uuid::Uuid::now_v7()
         ));
         std::fs::create_dir_all(&dir).unwrap();

@@ -1,4 +1,4 @@
-//! # kelson-context
+//! # eghil-context
 //! `ExecutionContext` — the resolved carrier of authority for one execution
 //! (spec §2). It has no ambient state and is not a Serde transport type.
 //!

@@ -1,4 +1,4 @@
-//! Typed domain error model for KELSON Extension Ecosystem (P18.1).
+//! Typed domain error model for EGHIL Extension Ecosystem (P18.1).
 
 use serde::{Deserialize, Serialize};
 use std::fmt;

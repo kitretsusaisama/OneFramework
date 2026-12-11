@@ -84,7 +84,7 @@ pub fn compile_graph(root: &Path) -> Result<PlatformGraph, String> {
 /// Boot gate (Wave 1 route cache): absent artifact -> Ok(None) (live
 /// compile); present artifact must match the current manifest + middleware
 /// content and the current module ABI, else boot is refused with a pointer
-/// to kelson route:cache. Corrupt artifacts refuse boot too (fail closed,
+/// to eghil route:cache. Corrupt artifacts refuse boot too (fail closed,
 /// strictly stricter than Laravel: the graph always recompiles).
 pub fn route_cache_check(root: &Path) -> Result<Option<Vec<RoutePlan>>, String> {
     let path = eghil_registry::route_cache_path(root);
@@ -93,7 +93,7 @@ pub fn route_cache_check(root: &Path) -> Result<Option<Vec<RoutePlan>>, String> 
     };
     if !artifact.matches(root)? {
         return Err(format!(
-            "route cache {} is stale (manifest or middleware.toml drift, or module ABI change); run kelson route:cache to rebuild or kelson route:clear to drop it",
+            "route cache {} is stale (manifest or middleware.toml drift, or module ABI change); run eghil route:cache to rebuild or eghil route:clear to drop it",
             path.display()
         ));
     }
@@ -103,7 +103,7 @@ pub fn route_cache_check(root: &Path) -> Result<Option<Vec<RoutePlan>>, String> 
 /// Boot gate (W13, ADR 0027 / T7 "boot refuses on plan-hash mismatch"):
 /// absent pin -> Ok(None) (live derivation); a present pin must equal the
 /// canonical plan this graph derives now, byte for byte, or boot is refused
-/// with a pointer to `kelson plan:cache`. A corrupt pin or a foreign schema
+/// with a pointer to `eghil plan:cache`. A corrupt pin or a foreign schema
 /// refuses boot too (fail closed).
 ///
 /// The pin is a conformance artifact, not a dispatch source: request
@@ -130,7 +130,7 @@ pub fn plan_pin_check(
         })?;
     if pinned.canonical_bytes() != fresh.canonical_bytes() {
         return Err(format!(
-            "application plan {} is stale (module, route or service drift); run kelson plan:cache to rebuild or kelson plan:clear to drop it",
+            "application plan {} is stale (module, route or service drift); run eghil plan:cache to rebuild or eghil plan:clear to drop it",
             path.display()
         ));
     }
@@ -264,7 +264,7 @@ fn route_methods(method: &str) -> Option<(Vec<&'static str>, MethodFilter)> {
     Some((declared, filter))
 }
 
-/// Registered route inventory (for kelson route:list-style introspection).
+/// Registered route inventory (for eghil route:list-style introspection).
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct RouteEntry {
     pub module: String,
@@ -289,7 +289,7 @@ fn cached_plan<'a>(
     })
 }
 
-/// Wave 4 Phase 4: adapt the `model.probes` registry (kelson-models) behind
+/// Wave 4 Phase 4: adapt the `model.probes` registry (eghil-models) behind
 /// the foundation's `DbProbeLookup`, so the validator evaluates `unique`/
 /// `exists` without the data layer leaking downward. An unregistered model
 /// yields `None` → the rule fails closed with a 503, never a pass.
@@ -349,7 +349,7 @@ fn compile_validator(
 /// middleware chain at registration time (Wave 1 middleware model). Skips
 /// (with a warning) any route whose method/operation id is malformed or
 /// whose middleware chain fails to resolve rather than failing boot here —
-/// the boot gates (GRAPH-MW-UNKNOWN, kelson check) refuse those in production.
+/// the boot gates (GRAPH-MW-UNKNOWN, eghil check) refuse those in production.
 pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
     // One shared edge-auth port + one shared bucket map: a named throttle
     // group is ONE limiter across all routes (Laravel semantics).
@@ -1463,7 +1463,7 @@ fn dispatch_error(
 /// MVA-007: the per-page head an HTML dispatch authors.
 ///
 /// The title derives from the view the route declared —
-/// `pages.book-appointment` → "Book Appointment · Kelson" — so the page's
+/// `pages.book-appointment` → "Book Appointment · Eghil" — so the page's
 /// identity is its own declaration and the edge can never ship another
 /// page's hard-coded title again. A dispatch without a view keeps the
 /// framework's fallback title (the render still refuses before head
@@ -1472,10 +1472,10 @@ pub(crate) fn page_head(view: Option<&str>) -> eghil_foundation::HeadStore {
     let title = view
         .and_then(|declared| declared.rsplit('.').next())
         .map(titled_leaf)
-        .unwrap_or_else(|| String::from("Kelson"));
+        .unwrap_or_else(|| String::from("Eghil"));
     eghil_foundation::HeadBuilder::new()
         .title(title)
-        .meta("description", "Kelson application")
+        .meta("description", "Eghil application")
         .build()
 }
 
@@ -1493,9 +1493,9 @@ fn titled_leaf(leaf: &str) -> String {
         })
         .collect();
     if words.is_empty() {
-        String::from("Kelson")
+        String::from("Eghil")
     } else {
-        format!("{} · Kelson", words.join(" "))
+        format!("{} · Eghil", words.join(" "))
     }
 }
 
@@ -1788,7 +1788,7 @@ fn store_flash(
 ) {
     let (Some(middleware), Some(session)) = (state.sessions.as_ref(), session) else {
         tracing::warn!(
-            target: "kelson::redirect",
+            target: "eghil::redirect",
             "redirect flash dropped: no session on this request"
         );
         return;
@@ -1798,7 +1798,7 @@ fn store_flash(
             eghil_http::flash_put(&middleware.manager, &session.session.id, key, value.clone())
         {
             tracing::warn!(
-                target: "kelson::redirect",
+                target: "eghil::redirect",
                 key = %key,
                 error = %error.public_message,
                 "flash value dropped"
@@ -2906,7 +2906,7 @@ operation = "index"
     fn manifest_dir(tag: &str) -> std::path::PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-demo-routecache-{tag}-{}-{}",
+            "eghil-demo-routecache-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -3031,7 +3031,7 @@ operation = "list"
 "#;
 
     fn command_manifest_dir() -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("kelson-demo-command-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-demo-command-{}", std::process::id()));
         let app_dir = dir.join("applications").join("kennel");
         std::fs::create_dir_all(&app_dir).unwrap();
         std::fs::write(app_dir.join("module.toml"), COMMAND_MODULE).unwrap();
@@ -3044,7 +3044,7 @@ operation = "list"
         let graph = compile_graph(&dir).expect("graph compiles");
 
         let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
-            paths: vec![std::env::temp_dir().join("kelson-demo-command-views")],
+            paths: vec![std::env::temp_dir().join("eghil-demo-command-views")],
             cache_dir: None,
             env: "test".into(),
         });
@@ -3280,7 +3280,7 @@ operation = "list"
 
     /// State only — the response-kind helpers take `&AppState`, not a graph.
     fn response_state(tag: &str) -> crate::routes::AppState {
-        let dir = std::env::temp_dir().join(format!("kelson-resp-{tag}-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-resp-{tag}-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&dir).expect("temp dir");
         let (state, _, _) = crate::build_app_state(&dir, true, true);
         state
@@ -3325,7 +3325,7 @@ operation = "list"
         let head = page_head(Some("pages.book-appointment"));
         assert_eq!(
             head.title(),
-            Some("Book Appointment · Kelson"),
+            Some("Book Appointment · Eghil"),
             "the view leaf titles its own page"
         );
 
@@ -3333,13 +3333,13 @@ operation = "list"
         dispatch.view = Some("pages.mvc-report".into());
         assert_eq!(
             page_head(dispatch.view.as_deref()).title(),
-            Some("Mvc Report · Kelson"),
+            Some("Mvc Report · Eghil"),
             "each declared view authors its own head"
         );
 
         assert_eq!(
             page_head(None).title(),
-            Some("Kelson"),
+            Some("Eghil"),
             "no declaration keeps the fallback title"
         );
     }

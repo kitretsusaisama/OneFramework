@@ -278,7 +278,7 @@ impl MiddlewareCatalog {
     }
 
     /// Boot gate helper: validate one route's middleware entries (used by
-    /// kelson-demo boot and `kelson check` before any route is registered). The
+    /// eghil-demo boot and `eghil check` before any route is registered). The
     /// route's method/path only shape the violation message.
     pub fn validate_route(
         &self,
@@ -436,7 +436,7 @@ mod tests {
     fn middleware_toml_loads_and_rejects_bad_references() {
         static DIR_SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-mw-reg-{}-{}",
+            "eghil-mw-reg-{}-{}",
             std::process::id(),
             DIR_SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));

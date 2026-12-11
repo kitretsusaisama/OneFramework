@@ -101,12 +101,12 @@ fn log_record(event: &Event, body: String, level: Level) -> serde_json::Value {
         record["spanId"] = serde_json::json!(hex_8(span.as_uuid()));
     }
     let mut attrs = vec![
-        kv("kelson.schema", &serde_json::json!(event.schema)),
-        kv("kelson.service", &serde_json::json!(event.service.name)),
-        kv("kelson.env", &serde_json::json!(event.service.environment)),
+        kv("eghil.schema", &serde_json::json!(event.schema)),
+        kv("eghil.service", &serde_json::json!(event.service.name)),
+        kv("eghil.env", &serde_json::json!(event.service.environment)),
     ];
     if let Some(tenant) = event.context.tenant_id {
-        attrs.push(kv("kelson.tenant", &serde_json::json!(tenant.to_string())));
+        attrs.push(kv("eghil.tenant", &serde_json::json!(tenant.to_string())));
     }
     if let Some(fields) = event.payload.fields_ref() {
         for (k, v) in fields.iter().take(32) {

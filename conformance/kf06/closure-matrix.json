@@ -1,6 +1,6 @@
 {
   "assessment_date": "2026-11-22",
-  "assessment_source": "keel-platform-kf06-cont05-04-02-02-01.zip",
+  "assessment_source": "eghil-platform-kf06-cont05-04-02-02-01.zip",
   "assessment_type": "STATIC_SOURCE_AUDIT_ONLY",
   "baseline_python_regression": {
     "command": "python3 -m pytest -q scripts/tests",
@@ -85,7 +85,7 @@
     "production_observability": "NOT_QUALIFIED",
     "redis_live": "NOT_RUN"
   },
-  "schema": "kelson.kf06.end-to-end-closure.v1",
+  "schema": "eghil.kf06.end-to-end-closure.v1",
   "workstreams": [
     {
       "id": "CONT-01",

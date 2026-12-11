@@ -23,15 +23,15 @@ class Kf23QualificationWorkflowTests(unittest.TestCase):
 
     def test_ci_compiles_and_executes_encrypted_artifact_server_core(self):
         self.assertIn(
-            "cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets",
+            "cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets",
             self.workflow,
         )
         self.assertIn(
-            "cargo test --locked -p keel-runtime-control --features encrypted-artifacts",
+            "cargo test --locked -p eghil-runtime-control --features encrypted-artifacts",
             self.workflow,
         )
         self.assertIn(
-            "cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings",
+            "cargo clippy --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets -- -D warnings",
             self.workflow,
         )
 
@@ -49,15 +49,15 @@ class Kf23QualificationWorkflowTests(unittest.TestCase):
 
     def test_qualification_script_has_same_server_core_gates(self):
         self.assertIn(
-            "cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets",
+            "cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets",
             self.qualification,
         )
         self.assertIn(
-            "cargo test --locked -p keel-runtime-control --features encrypted-artifacts",
+            "cargo test --locked -p eghil-runtime-control --features encrypted-artifacts",
             self.qualification,
         )
         self.assertIn(
-            "cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings",
+            "cargo clippy --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets -- -D warnings",
             self.qualification,
         )
 

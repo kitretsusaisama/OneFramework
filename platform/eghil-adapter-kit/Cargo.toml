@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson infrastructure adapter contracts, lifecycle, resilience, credential rotation and conformance."
+description = "Eghil infrastructure adapter contracts, lifecycle, resilience, credential rotation and conformance."
 
 [dependencies]
 eghil-foundation = { workspace = true }

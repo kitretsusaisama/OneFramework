@@ -254,7 +254,7 @@ impl Cast for EnumCast {
 impl Cast for HashedCast {
     fn to_db(&self, wire: &Json) -> Result<Json, AppError> {
         let plain = require_string(wire, "hashed cast")?;
-        // kelson-identity carries its own `Secret` wrapper (argon2 PHC at rest).
+        // eghil-identity carries its own `Secret` wrapper (argon2 PHC at rest).
         let hash = eghil_identity::hash_password(&eghil_identity::CredentialValue::new(plain))?;
         Ok(Json::String(hash))
     }
@@ -330,7 +330,7 @@ pub(crate) fn builtin_cast(spec: &str) -> Result<Box<dyn Cast>, AppError> {
         "hashed" => Ok(Box::new(HashedCast)),
         ENCRYPTED_CAST => Err(AppError::validation(
             "cast \"encrypted\" needs a sealing key — bind one with ModelRuntime::with_sealer \
-             (foundation Sealer port; AES-256-GCM ships as kelson-tokens::AesGcmSealer)",
+             (foundation Sealer port; AES-256-GCM ships as eghil-tokens::AesGcmSealer)",
         )),
         _ => Err(AppError::validation(format!(
             "unknown cast {spec:?} — register it with ModelRuntime::with_cast"
@@ -621,7 +621,7 @@ mod tests {
             .err()
             .expect("encrypted without a bound sealer must fail");
         assert!(err.public_message.contains("with_sealer"));
-        assert!(err.public_message.contains("kelson-tokens"));
+        assert!(err.public_message.contains("eghil-tokens"));
     }
 
     #[test]

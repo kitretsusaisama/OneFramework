@@ -7,7 +7,7 @@ Usage::
 
 Runs a stdlib-only JSON Schema subset validator against the files in
 ``docs/registry/`` using the schemas in ``docs/registry/schema/``. The subset
-implemented here covers exactly the keywords the KELSON schemas use:
+implemented here covers exactly the keywords the EGHIL schemas use:
 ``type``, ``required``, ``properties``, ``items``, ``enum``, ``const``,
 ``pattern``, ``minLength``, ``minItems``, ``additionalProperties``.
 

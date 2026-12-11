@@ -40,7 +40,7 @@ impl InfrastructureSpec {
     pub const MIN_POSTGRES_VERSION: u32 = 16;
     pub const MIN_MEMORY_MB: u64 = 1024;
 
-    /// Validates that target infrastructure satisfies all Kelson enterprise hosting requirements.
+    /// Validates that target infrastructure satisfies all Eghil enterprise hosting requirements.
     pub fn validate(&self) -> Result<(), InfrastructureError> {
         if self.postgres_version < Self::MIN_POSTGRES_VERSION {
             return Err(InfrastructureError::PostgresVersionUnsupported {

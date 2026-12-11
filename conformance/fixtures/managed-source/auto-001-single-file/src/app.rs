@@ -1,4 +1,4 @@
-// User-authored managed source. Deliberately has no Kelson imports and no
+// User-authored managed source. Deliberately has no Eghil imports and no
 // route registration: the generated wrapper supplies the framework surface and
 // calls the handler named by `module.toml`.
 //
@@ -29,6 +29,6 @@ mod tests {
 
     #[test]
     fn the_service_is_usable_without_framework_imports() {
-        assert_eq!(GreetingService::default().greet("kelson"), "Hello, kelson!");
+        assert_eq!(GreetingService::default().greet("eghil"), "Hello, eghil!");
     }
 }

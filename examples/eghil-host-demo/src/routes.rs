@@ -1,4 +1,4 @@
-//! HTTP edge for kelson-demo (11-SPEC SS20 + S7 edge wiring): health/readiness,
+//! HTTP edge for eghil-demo (11-SPEC SS20 + S7 edge wiring): health/readiness,
 //! meta endpoints and the dev demo route. Graph-driven module routes live in
 //! `graph_routes.rs`; auth flows in `auth_routes.rs`; uploads in
 //! `upload_routes.rs`. Everything returns the public Envelope shape.
@@ -121,7 +121,7 @@ pub struct AppState {
     /// `None` today — registration is programmatic (docs/13), so the
     /// schedule section reports the honest note instead of a lie.
     pub schedule: Option<Arc<eghil_scheduling::ScheduleRegistry>>,
-    /// Execution traces on the byte-identical file plane `kelson inspect`
+    /// Execution traces on the byte-identical file plane `eghil inspect`
     /// reads (ADR 0009): production wires `FileTraceStore::standard(root)`;
     /// `None` on a degraded boot (D-52) degrades the section inline. Rows
     /// are rendered from a whitelist — `input` never leaves the environment.
@@ -298,7 +298,7 @@ impl AppState {
         let plan = self.error_renders.plan(err);
         if plan.reportable {
             tracing::warn!(
-                target: "kelson::error_render",
+                target: "eghil::error_render",
                 code = %err.code,
                 status = plan.status.as_u16(),
                 category = ?err.category,
@@ -508,7 +508,7 @@ fn validate_live_execution_identity(
     // handler plan correctly said `authorization.required == false`, dispatch
     // correctly admitted an anonymous caller, and this gate then demanded a
     // principal row for the reserved anonymous id that nothing ever seeds.
-    // (Carried over from the RF11 fix on `worktree-kelson-cache-and-deps`,
+    // (Carried over from the RF11 fix on `worktree-eghil-cache-and-deps`,
     // commit 3bffd05, which this branch never merged.)
     let anonymous = principal_id == crate::host::anonymous_principal();
     if !anonymous
@@ -979,7 +979,7 @@ async fn boot_meta(
         }
     }
     Json(Envelope::ok(BootBody {
-        name: "kelson-demo",
+        name: "eghil-demo",
         version: env!("CARGO_PKG_VERSION"),
         services: s.health.services.lock().unwrap().clone(),
         modules: s.modules.read().unwrap().snapshot().into_iter().collect(),

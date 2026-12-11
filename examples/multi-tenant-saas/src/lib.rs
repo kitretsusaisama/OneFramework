@@ -1,11 +1,11 @@
-//! # Kelson Multi-Tenant SaaS Reference Application: Clinic Management System (P7.3).
+//! # Eghil Multi-Tenant SaaS Reference Application: Clinic Management System (P7.3).
 //!
 //! A complete reference SaaS application exercising:
 //! - Multi-tenant isolation with TenantId scoping.
 //! - Role-based authorization (`Owner`, `Doctor`, `Patient`).
 //! - Appointment aggregate with state machine (`Scheduled -> Confirmed -> Completed`).
 //! - Pennant feature flags per clinic (e.g., `telehealth_enabled`).
-//! - Realtime broadcasting of schedule updates (`keel-realtime`).
+//! - Realtime broadcasting of schedule updates (`eghil-realtime`).
 //! - Full-text search over medical notes and patients.
 //! - Embedded AI scheduling assistant tool-calls within tenant scope (SDK-008).
 

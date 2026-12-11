@@ -3,7 +3,7 @@
 //! applied by updating available_at (exponential, 30s base, 10min cap).
 //!
 //! The JobStore contract is sync (frozen, STAGE-0-SPEC §5); pg calls bridge
-//! through crate::bridge (dedicated multi-thread bridge runtime via keel-adapter-kit).
+//! through crate::bridge (dedicated multi-thread bridge runtime via eghil-adapter-kit).
 //! persistent bridge runtime otherwise).
 
 use eghil_foundation::{AppError, TenantId};

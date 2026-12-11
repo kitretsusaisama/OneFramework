@@ -1,6 +1,6 @@
 # Package index (Wave 8 B-24, docs/19): local-path packages merged into graph
-# compile (kelson graph/check/boot) and boot config defaults ([config] in the
-# package manifest). Maintained by `kelson pkg:add` / `pkg:list`.
+# compile (eghil graph/check/boot) and boot config defaults ([config] in the
+# package manifest). Maintained by `eghil pkg:add` / `pkg:list`.
 #
 # Six `[[wasm]]` entries: the Stage C marker module, plus the five application
 # modules (`appointments`, `oauth2`, `echo`, `counter`, `orders`). They are here rather than left to an
@@ -9,7 +9,7 @@
 # runs at boot from this index, and every generation-swap commit that follows
 # starts from the generation this entry produced.
 #
-# `appointments` and `oauth2` are why `kelson-demo` no longer links
+# `appointments` and `oauth2` are why `eghil-demo` no longer links
 # `eghil-mod-appointments`/`eghil-mod-oauth2`: their handlers cross the ADR
 # 0020 seam instead of being statically linked into the kernel, so these bytes
 # are the only path from a route to a handler. The manifest each guest

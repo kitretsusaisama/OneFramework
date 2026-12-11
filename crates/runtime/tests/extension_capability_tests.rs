@@ -10,7 +10,7 @@ fn test_milestone_1_vertical_slice_grant_execute_revoke_fail_closed() {
 
     let tenant_alpha = TenantId::new();
     let tenant_beta = TenantId::new();
-    let ext_id = ExtensionId::new("kelson.finance.tax_calculator").unwrap();
+    let ext_id = ExtensionId::new("eghil.finance.tax_calculator").unwrap();
 
     // 1. Initial State: No capabilities granted -> Call MUST fail closed
     let initial_call = mediator.authorize_call(

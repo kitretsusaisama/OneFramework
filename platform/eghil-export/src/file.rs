@@ -155,10 +155,10 @@ mod tests {
 
     #[test]
     fn rotation_path_shape() {
-        let p = PathBuf::from("/var/log/kelson/app.log");
+        let p = PathBuf::from("/var/log/eghil/app.log");
         assert_eq!(
             rotation_path(&p, 1),
-            PathBuf::from("/var/log/kelson/app.1.log")
+            PathBuf::from("/var/log/eghil/app.1.log")
         );
     }
 }

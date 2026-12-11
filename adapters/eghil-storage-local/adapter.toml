@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.storage.local"
+id = "eghil.storage.local"
 version = "0.1.0"
 modes = ["live"]
-implements = [{ port = "keel.port.storage", since = "0.1" }]
+implements = [{ port = "eghil.port.storage", since = "0.1" }]
 
 [capabilities]
 put_get_delete = true

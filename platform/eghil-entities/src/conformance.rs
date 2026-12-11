@@ -5,7 +5,7 @@
 //! (through the same [`ModelRuntime`] prepare pipeline the domain layers use)
 //! exactly once, and every backend runs the same code —
 //! [`InMemoryModelStore`](crate::store::InMemoryModelStore) from this crate's
-//! own tests, `PgModelStore` / `MySqlModelStore` from `kelson-postgres`'s
+//! own tests, `PgModelStore` / `MySqlModelStore` from `eghil-postgres`'s
 //! matrix test files.
 //!
 //! ## Why this exists

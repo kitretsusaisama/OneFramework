@@ -1,11 +1,11 @@
 //! Module: oauth2 -- the guest half (Stage C.2).
 //!
-//! Everything this module *is* lives in `kelson-oauth2-contract`, the
+//! Everything this module *is* lives in `eghil-oauth2-contract`, the
 //! host-side contract the kernel links: the `OauthClient` record, the client
 //! store, the handler-bundle carrier and the `ModuleProvider`. What lives
 //! here is what the module *does* -- the four RFC 6749 handlers -- and it
 //! ships as a `cdylib` the runtime loads from `packages.toml` instead of a
-//! library `kelson-demo` links.
+//! library `eghil-demo` links.
 //!
 //! That separation is the whole point of Stage C.2: the kernel must not
 //! statically link business behaviour. The artifact build is the only reason
@@ -114,7 +114,7 @@ fn string_list(input: &Value, field: &str) -> Result<Vec<String>, AppError> {
 // ----------------------------------------------------------------- claims
 
 /// What an authorization code is bound to, carried in the token row's
-/// `label` (the only claim channel `kelson-tokens` persists).
+/// `label` (the only claim channel `eghil-tokens` persists).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct CodeClaims {
     client_id: String,
@@ -554,7 +554,7 @@ impl OperationHandler for RevokeHandler {
 // --------------------------------------------------------- clients.manage
 
 /// `oauth2.clients.manage` (COMMAND): registry administration through
-/// `kelson call oauth2.clients.manage` (routes/console.toml) — no HTTP
+/// `eghil call oauth2.clients.manage` (routes/console.toml) — no HTTP
 /// surface, the protocol endpoints stay exactly the four docs/19 names.
 /// One operation, an `action` discriminator: create / list / update /
 /// delete. Create returns the client secret EXACTLY once.

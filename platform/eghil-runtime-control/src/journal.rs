@@ -35,7 +35,7 @@ use crate::candidate::ControlEpoch;
 pub const ACTIVATION_JOURNAL_PATH: &str = "storage/framework/activation-journal.jsonl";
 
 /// The one record encoding this reader understands.
-pub const JOURNAL_SCHEMA: &str = "keel.activation-journal/1";
+pub const JOURNAL_SCHEMA: &str = "eghil.activation-journal/1";
 /// Bound memory use and recovery time when reading a damaged or unexpectedly
 /// large journal. Long-lived deployments must checkpoint/rotate before this
 /// safety ceiling; silently truncating a valid history is never permitted.
@@ -741,7 +741,7 @@ mod tests {
     }
 
     fn temp_journal(name: &str) -> Journal {
-        let dir = std::env::temp_dir().join(format!("kelson-activation-journal-{name}"));
+        let dir = std::env::temp_dir().join(format!("eghil-activation-journal-{name}"));
         // A previous run's file would otherwise read as this run's evidence.
         std::fs::remove_dir_all(&dir).ok();
         std::fs::create_dir_all(&dir).expect("temp dir");
@@ -800,7 +800,7 @@ mod tests {
     fn an_absent_journal_is_empty_not_broken() {
         let journal = Journal::at(
             std::env::temp_dir()
-                .join("kelson-activation-journal-absent")
+                .join("eghil-activation-journal-absent")
                 .join("nope.jsonl"),
         );
         let log = journal.read().expect("absent journal reads empty");
@@ -857,7 +857,7 @@ mod tests {
         std::fs::OpenOptions::new()
             .append(true)
             .open(journal.path())
-            .and_then(|mut file| file.write_all(br#"{"schema":"keel.activation-journal/1","e"#))
+            .and_then(|mut file| file.write_all(br#"{"schema":"eghil.activation-journal/1","e"#))
             .expect("torn write");
 
         let log = journal.read().expect("torn tail is a crash artifact");
@@ -991,7 +991,7 @@ mod tests {
         let journal = temp_journal("corrupt-middle");
         std::fs::write(
             journal.path(),
-            "{\"schema\":\"keel.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":4,\"hash\":\"not-a-digest\"}\n{\"schema\":\"keel.activation-journal/1\",\"event\":\"activated\",\"epoch\":1,\"generation\":5,\"hash\":\"a\"}\n",
+            "{\"schema\":\"eghil.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":4,\"hash\":\"not-a-digest\"}\n{\"schema\":\"eghil.activation-journal/1\",\"event\":\"activated\",\"epoch\":1,\"generation\":5,\"hash\":\"a\"}\n",
         )
         .expect("write");
         let error = journal.read().expect_err("a bad line cannot be skipped");
@@ -1028,7 +1028,7 @@ mod tests {
     #[test]
     fn a_foreign_record_schema_is_refused_before_it_is_written() {
         let mut foreign = record(JournalEvent::Activated, 1);
-        foreign.schema = "keel.activation-journal/2".to_string();
+        foreign.schema = "eghil.activation-journal/2".to_string();
         let journal = temp_journal("foreign-schema");
         assert!(matches!(
             journal.append(&foreign),

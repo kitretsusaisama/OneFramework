@@ -34,20 +34,20 @@ class Kf13AsyncExecutionGuardTests(unittest.TestCase):
         self.assertIn("exact_topic_claims_and_reconciles_local_job_intents", messaging)
 
     def test_application_modules_receive_job_intent_publisher(self):
-        host = (ROOT / "examples/keel-host-worker/src/main.rs").read_text()
+        host = (ROOT / "examples/eghil-host-worker/src/main.rs").read_text()
         self.assertIn('r.insert("jobs.intent_publisher", job_intents.clone())?', host)
         self.assertIn("JobIntentPublisher::new(", host)
         self.assertIn("job_intent_outbox.clone()", host)
 
     def test_scheduler_and_notification_producer_use_job_intents(self):
-        worker = (ROOT / "examples/keel-host-worker/src/main.rs").read_text()
-        demo_host = (ROOT / "examples/keel-host-demo/src/host.rs").read_text()
+        worker = (ROOT / "examples/eghil-host-worker/src/main.rs").read_text()
+        demo_host = (ROOT / "examples/eghil-host-demo/src/host.rs").read_text()
         self.assertIn("scheduler.tick_async(now", worker)
         self.assertNotIn("jobs.enqueue(job)?;", worker)
         self.assertIn("self.publisher", demo_host)
         self.assertIn("job.tenant_id = delivery.tenant_id;", demo_host)
         self.assertNotIn("self.store.enqueue(job)", demo_host)
-        notify = (ROOT / "platform/keel-notifications/src/lib.rs").read_text()
+        notify = (ROOT / "platform/eghil-notifications/src/lib.rs").read_text()
         self.assertIn("ctx.origin,\n                ).await?;", notify)
 
     def test_database_job_state_machine_regressions_are_authored(self):
@@ -58,7 +58,7 @@ class Kf13AsyncExecutionGuardTests(unittest.TestCase):
         self.assertIn("claim_generation", tests)
 
     def test_scheduler_has_cooperative_bounded_shutdown(self):
-        host = (ROOT / "examples/keel-host-worker/src/main.rs").read_text()
+        host = (ROOT / "examples/eghil-host-worker/src/main.rs").read_text()
         self.assertIn("tokio::sync::watch::channel(false)", host)
         self.assertIn("scheduler_shutdown.changed()", host)
         self.assertIn("scheduler_shutdown_tx.send(true)", host)
@@ -94,7 +94,7 @@ class Kf13AsyncExecutionGuardTests(unittest.TestCase):
         }.issubset(names))
 
     def test_host_uses_the_same_selected_database_driver(self):
-        host = (ROOT / "examples/keel-host-worker/src/main.rs").read_text()
+        host = (ROOT / "examples/eghil-host-worker/src/main.rs").read_text()
         self.assertIn("DbPool::Postgres(pool) =>", host)
         self.assertIn("PgOutboxStorage::new", host)
         self.assertIn("DbPool::MySql(pool) =>", host)

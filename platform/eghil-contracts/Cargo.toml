@@ -8,9 +8,9 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson TCB: public contract traits — Command, Query, Event, Job, Resource, authorization ports."
+description = "Eghil TCB: public contract traits — Command, Query, Event, Job, Resource, authorization ports."
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use eghil_contracts::...` keeps resolving.
 [lib]
 name = "eghil_contracts"

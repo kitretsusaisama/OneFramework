@@ -1,4 +1,4 @@
-//! kelson-demo binary entrypoint: config -> tracing -> db probe -> host boot ->
+//! eghil-demo binary entrypoint: config -> tracing -> db probe -> host boot ->
 //! graph compile -> edge wiring -> serve (see lib.rs::run).
 
 /// The stack the boot runs on.
@@ -18,7 +18,7 @@ const BOOT_STACK_BYTES: usize = 16 * 1024 * 1024;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let boot = std::thread::Builder::new()
-        .name("kelson-demo-boot".into())
+        .name("eghil-demo-boot".into())
         .stack_size(BOOT_STACK_BYTES)
         .spawn(|| {
             let runtime = tokio::runtime::Builder::new_multi_thread()

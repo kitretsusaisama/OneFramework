@@ -4,7 +4,7 @@ use kernel::identity::TenantId;
 #[tokio::test]
 async fn test_sdk_tenant_scoped_invocation_and_retry() {
     let tenant_id = TenantId::new();
-    let config = SdkConfig::new("https://kelson.local").with_api_key("sk_test_valid_key_12345");
+    let config = SdkConfig::new("https://eghil.local").with_api_key("sk_test_valid_key_12345");
 
     let client = KelsonClient::new(config);
     assert!(client.health_check().is_ok());
@@ -32,7 +32,7 @@ async fn test_sdk_tenant_scoped_invocation_and_retry() {
     assert!(matches!(err, SdkError::InvalidRequest { .. }));
 
     // 3. Revoked key authentication failure
-    let revoked_config = SdkConfig::new("https://kelson.local").with_api_key("revoked_key");
+    let revoked_config = SdkConfig::new("https://eghil.local").with_api_key("revoked_key");
     let revoked_client = KelsonClient::new(revoked_config);
     let revoked_tenant_client = revoked_client.with_tenant(tenant_id);
 

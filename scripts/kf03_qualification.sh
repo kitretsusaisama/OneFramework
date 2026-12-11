@@ -62,8 +62,8 @@ if [[ ! -f crates/build/Cargo.toml ]]; then
 fi
 
 cargo fmt --all -- --check
-cargo test -p keel-context -p keel-engine -p keel-jobs --all-targets
-cargo clippy -p keel-context -p keel-engine -p keel-jobs --all-targets -- -D warnings
+cargo test -p eghil-context -p eghil-engine -p eghil-jobs --all-targets
+cargo clippy -p eghil-context -p eghil-engine -p eghil-jobs --all-targets -- -D warnings
 cargo test -p adapters --no-default-features --features postgres,mysql --lib --tests
 
 echo "NATIVE TARGETED: Rust checks passed. Live PostgreSQL/MySQL race qualification remains a separate CONT-04 gate."

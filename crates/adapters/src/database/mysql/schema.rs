@@ -1,6 +1,6 @@
 //! B-31 Phase D: the fluent, byte-stable MySQL schema builder.
 //!
-//! Laravel's migration DX is `Schema::create(...)` over a `Blueprint`; kelson's
+//! Laravel's migration DX is `Schema::create(...)` over a `Blueprint`; eghil's
 //! migrations are SQL-first, so this builder's job is different and narrower:
 //! it is an *authoring* surface that renders the exact DDL bytes the shipped
 //! `database/migrations-mysql/*.sql` files contain.
@@ -10,7 +10,7 @@
 //! This header previously claimed the byte-equality was "enforced, not
 //! asserted" by `tests/schema_roundtrip.rs`, which regenerated every shipped
 //! migration and byte-compared it to the file, and it named an env var that
-//! would do the regenerating inside a package called `keel-persistence-mysql`.
+//! would do the regenerating inside a package called `eghil-persistence-mysql`.
 //!
 //! **None of that is true.** The test does not exist, the package does not
 //! exist, and no command re-renders a shipped migration. The claim survived in
@@ -50,7 +50,7 @@
 //!   own header line with each generated expression on an eight-space
 //!   continuation line (MySQL's generated-column syntax);
 //! - tables close with `) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;`
-//!   (utf8mb4 plus the 0900_ai_ci collation is kelson's uniform MySQL default);
+//!   (utf8mb4 plus the 0900_ai_ci collation is eghil's uniform MySQL default);
 //! - blank lines are explicit (`Migration::blank`): layout belongs to the
 //!   program that authors the file.
 //!
@@ -112,7 +112,7 @@ impl Column {
         self.default("CURRENT_TIMESTAMP(6)")
     }
 
-    /// Inline column-level `PRIMARY KEY` (MySQL keys the row here; kelson ids
+    /// Inline column-level `PRIMARY KEY` (MySQL keys the row here; eghil ids
     /// are application-generated uuids, so there is no auto-increment).
     pub fn primary_key(&mut self) -> &mut Column {
         self.primary_key = true;
@@ -209,14 +209,14 @@ fn name_field_width(columns: &[Column]) -> usize {
 macro_rules! column_helpers {
     () => {
         /// A column with a literal SQL type (`bigint`, `BIGINT UNSIGNED`, …)
-        /// — the escape hatch for types with no kelson convention.
+        /// — the escape hatch for types with no eghil convention.
         pub fn col(&mut self, name: &str, ty: &str) -> &mut Column {
             self.columns_mut().push(Column::new(name, ty));
             let index = self.columns_mut().len() - 1;
             &mut self.columns_mut()[index]
         }
 
-        /// `BINARY(16)` — kelson's uuid (sqlx's MySQL codec writes raw bytes).
+        /// `BINARY(16)` — eghil's uuid (sqlx's MySQL codec writes raw bytes).
         pub fn uuid(&mut self, name: &str) -> &mut Column {
             self.col(name, "BINARY(16)")
         }
@@ -231,17 +231,17 @@ macro_rules! column_helpers {
             self.col(name, "TEXT")
         }
 
-        /// `DATETIME(6)` — kelson's timestamp (UTC, microsecond precision).
+        /// `DATETIME(6)` — eghil's timestamp (UTC, microsecond precision).
         pub fn datetime6(&mut self, name: &str) -> &mut Column {
             self.col(name, "DATETIME(6)")
         }
 
-        /// `JSON` — kelson's document type (MySQL has no `jsonb`).
+        /// `JSON` — eghil's document type (MySQL has no `jsonb`).
         pub fn json(&mut self, name: &str) -> &mut Column {
             self.col(name, "JSON")
         }
 
-        /// `TINYINT(1)` — kelson's boolean.
+        /// `TINYINT(1)` — eghil's boolean.
         pub fn tinyint1(&mut self, name: &str) -> &mut Column {
             self.col(name, "TINYINT(1)")
         }
@@ -293,7 +293,7 @@ impl Table {
     }
 
     /// Table-level `FOREIGN KEY (<column>) REFERENCES <table>(<column>)` —
-    /// MySQL parses but ignores inline `REFERENCES`, so every kelson foreign
+    /// MySQL parses but ignores inline `REFERENCES`, so every eghil foreign
     /// key is rewritten into this clause.
     pub fn foreign_key(&mut self, column: &str, referenced_table: &str, referenced_column: &str) {
         self.constraints.push(format!(

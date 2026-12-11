@@ -1,5 +1,5 @@
 {
-  "schema": "kelson.kf11.ingress-source-guard.v1",
+  "schema": "eghil.kf11.ingress-source-guard.v1",
   "passed": 26,
   "failed": 0,
   "total": 26,
@@ -82,7 +82,7 @@
     {
       "name": "openapi_documents_error_envelopes_and_boundary_response_classes",
       "result": "PASS",
-      "evidence": "OpenAPI 3.1 emitter describes shared success/error envelope, expected HTTP failures, closed schema objects and Kelson plane/capability metadata"
+      "evidence": "OpenAPI 3.1 emitter describes shared success/error envelope, expected HTTP failures, closed schema objects and Eghil plane/capability metadata"
     },
     {
       "name": "idempotency_claim_is_sha256_fingerprinted_and_fenced",

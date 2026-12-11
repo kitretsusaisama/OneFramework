@@ -1,5 +1,5 @@
 //! Durable HTTP sessions on PostgreSQL (S7 C6/B-03): http_sessions table.
-//! Implements the kelson-session `SessionStore` port so browser sessions
+//! Implements the eghil-session `SessionStore` port so browser sessions
 //! survive restarts and scale across instances.
 
 use eghil_foundation::{AppError, PrincipalId, TenantId};

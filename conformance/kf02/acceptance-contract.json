@@ -16,8 +16,8 @@
       "title": "Single canonical type graph",
       "status": "PARTIAL",
       "evidence": [
-        "kernel owns shared UUID identity types and OperationId; keel-core re-exports exact definitions",
-        "kernel owns shared error classification enums; keel-core re-exports them",
+        "kernel owns shared UUID identity types and OperationId; eghil-core re-exports exact definitions",
+        "kernel owns shared error classification enums; eghil-core re-exports them",
         "legacy AppError remains an explicitly named LegacyAppError compatibility payload with safe generic Serde projection",
         "active ExecutionContext is non-Serde, carries a private construction seal, and stores authority state behind a private Arc view with immutable Deref only",
         "ContextBuilder remains a public local construction API and does not authenticate identity or membership claims"
@@ -194,7 +194,7 @@
     }
   ],
   "verification": {
-    "source_snapshot": "keel-platform-kf02-lease-fencing.zip",
+    "source_snapshot": "eghil-platform-kf02-lease-fencing.zip",
     "python_regression_suite": {
       "tests": 58,
       "passed": 58,

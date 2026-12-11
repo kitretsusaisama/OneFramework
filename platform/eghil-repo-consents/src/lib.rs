@@ -1,4 +1,4 @@
-//! # kelson-consents
+//! # eghil-consents
 //! MNC-022: the consent ledger — where a live grant lives, and the
 //! [`ConsentPort`] the notification hub consults before every
 //! principal-addressed routing-channel dispatch.

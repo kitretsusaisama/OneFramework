@@ -1,11 +1,11 @@
-//! `kelson` — standalone KELSON product CLI (L-11, RFC §9.2, RFC §9.6).
+//! `eghil` — standalone EGHIL product CLI (L-11, RFC §9.2, RFC §9.6).
 //!
 //! This is a `clap` derive front end. It replaced a hand-rolled
 //! `match args.first()` over 48 string literals that had three problems worth
 //! naming, because each one is a regression test in `tests/cli_tests.rs`:
 //!
 //! 1. **Usage errors exited 0.** `--help` and every unknown command fell into a
-//!    `_` arm that printed the usage line and returned `SUCCESS`. `kelson bogus`
+//!    `_` arm that printed the usage line and returned `SUCCESS`. `eghil bogus`
 //!    therefore passed any CI step that only checks the exit code.
 //! 2. **`--json` was a lie.** It appeared in the usage string and was never
 //!    parsed, so output was unconditionally pretty JSON.
@@ -40,11 +40,11 @@ use eghil_cli::{
 };
 
 const ABOUT: &str = "\
-Standalone KELSON product CLI.
+Standalone EGHIL product CLI.
 
 Commands marked STATIC_DEMO emit a fixed illustrative example, and commands marked
 NOT_IMPLEMENTED are recognised but do nothing. Both exit 3, so a script cannot
-mistake either for a measurement. Run `kelson <command> --help` for one command.";
+mistake either for a measurement. Run `eghil <command> --help` for one command.";
 
 const AFTER_HELP: &str = "\
 Exit codes:
@@ -83,8 +83,8 @@ pub struct GlobalArgs {
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "kelson",
-    bin_name = "kelson",
+    name = "eghil",
+    bin_name = "eghil",
     version,
     about = ABOUT,
     after_help = AFTER_HELP,
@@ -112,7 +112,7 @@ pub struct Cli {
 #[derive(Debug, Subcommand)]
 pub enum Command {
     // ---- project creation -------------------------------------------------
-    /// Create a new KELSON application from a starter profile.
+    /// Create a new EGHIL application from a starter profile.
     New(NewArgs),
 
     // ---- code generation --------------------------------------------------
@@ -322,7 +322,7 @@ pub enum Command {
     ReleaseInspect(ReleaseInspectArgs),
 }
 
-/// A required positional name, defaulted so `kelson make:controller` alone works
+/// A required positional name, defaulted so `eghil make:controller` alone works
 /// exactly as it did before.
 #[derive(Debug, Args)]
 pub struct MakeArgs {
@@ -660,11 +660,11 @@ fn main() -> ExitCode {
         Command::ExtensionList => emit_ok(cmd_extension_list(&cwd)),
         Command::ExtensionInspect(args) => emit_ok(cmd_extension_inspect(
             &cwd,
-            args.value.as_deref().unwrap_or("kelson.auth.saml"),
+            args.value.as_deref().unwrap_or("eghil.auth.saml"),
         )),
         Command::ExtensionPermissions(args) => emit_ok(cmd_extension_permissions(
             &cwd,
-            args.value.as_deref().unwrap_or("kelson.auth.saml"),
+            args.value.as_deref().unwrap_or("eghil.auth.saml"),
         )),
 
         // ---- not implemented: report the refused intent, exit 3 ----------
@@ -701,7 +701,7 @@ fn emit_ok<T: serde::Serialize>(out: CliOutput<T>) -> ExitCode {
         // reading a fixture as if it were an answer.
         if let Some(spec) = catalog::find(&out.command) {
             eprintln!(
-                "kelson: {} is {} — this output is not a measurement",
+                "eghil: {} is {} — this output is not a measurement",
                 spec.name,
                 status.as_str()
             );
@@ -841,22 +841,22 @@ mod tests {
     fn an_unknown_command_is_a_usage_error() {
         // `try_parse_from` is what the real parser runs; assert the error kind
         // rather than only that it failed, because "failed" is not the contract.
-        let err = Cli::try_parse_from(["kelson", "bogus"]).expect_err("bogus must not parse");
+        let err = Cli::try_parse_from(["eghil", "bogus"]).expect_err("bogus must not parse");
         assert_eq!(err.kind(), clap::error::ErrorKind::InvalidSubcommand);
         assert_eq!(err.exit_code(), i32::from(codes::USAGE));
     }
 
     #[test]
     fn missing_required_value_is_a_usage_error() {
-        let err = Cli::try_parse_from(["kelson", "release"]).expect_err("release needs a verb");
+        let err = Cli::try_parse_from(["eghil", "release"]).expect_err("release needs a verb");
         assert_eq!(err.exit_code(), i32::from(codes::USAGE));
     }
 
     #[test]
     fn global_flags_parse_before_and_after_the_subcommand() {
         for argv in [
-            vec!["kelson", "--json", "--dry-run", "about"],
-            vec!["kelson", "about", "--json", "--dry-run"],
+            vec!["eghil", "--json", "--dry-run", "about"],
+            vec!["eghil", "about", "--json", "--dry-run"],
         ] {
             let cli = Cli::try_parse_from(&argv).expect("global flags are global");
             assert!(cli.global.json);
@@ -866,7 +866,7 @@ mod tests {
 
     #[test]
     fn help_and_version_are_success() {
-        for argv in [vec!["kelson", "--help"], vec!["kelson", "--version"]] {
+        for argv in [vec!["eghil", "--help"], vec!["eghil", "--version"]] {
             let err = Cli::try_parse_from(&argv).expect_err("help/version stop parsing");
             assert!(
                 matches!(

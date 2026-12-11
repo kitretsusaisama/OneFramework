@@ -136,13 +136,13 @@ async fn get(
     let status = resp.status().as_u16();
     let gen = resp
         .headers()
-        .get("x-kelson-generation")
+        .get("x-eghil-generation")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("")
         .to_string();
     let rid = resp
         .headers()
-        .get("x-kelson-request-id")
+        .get("x-eghil-request-id")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("")
         .to_string();

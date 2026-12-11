@@ -1,4 +1,4 @@
-//! Kelson control plane: activation coordination, desired state,
+//! Eghil control plane: activation coordination, desired state,
 //! generation management, fleet reconciliation, and rollout.
 
 pub mod activation;

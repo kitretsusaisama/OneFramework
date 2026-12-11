@@ -143,7 +143,7 @@ mod tests {
         "Gate ID,Priority,Area,Acceptance criterion,Test method,Trigger,Owner role,Status,Evidence required";
 
     fn fixture(tag: &str, rows: &[&str]) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-gates-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-gates-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join(MATRIX_FILE);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

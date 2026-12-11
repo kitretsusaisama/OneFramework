@@ -229,7 +229,7 @@ impl WorkflowTimerEventBuilder for DefaultWorkflowTimerEventBuilder {
             };
             let event_id = deterministic_timer_event_id(&claim)?;
             let payload = serde_json::json!({
-                "schema": "kelson.workflow.timer.v1",
+                "schema": "eghil.workflow.timer.v1",
                 "timer_id": claim.timer.timer_id,
                 "timer_kind": claim.timer.kind.as_str(),
                 "run_generation": claim.timer.generation.get(),

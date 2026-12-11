@@ -1,7 +1,7 @@
 //! The cache driver subscriber: the configuration chooses the
 //! infrastructure, and a reload changes it **under the running service**.
 //!
-//! The registry (kelson-caching) owns the selection, the capability
+//! The registry (eghil-caching) owns the selection, the capability
 //! manifest and the runtime holder. This subscriber is the wiring that
 //! connects a configuration reload to the selection: when `[cache].driver`
 //! changes, the named driver is activated, its store is built, and the

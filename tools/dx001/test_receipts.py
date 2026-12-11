@@ -10,7 +10,7 @@ A receipt is a JSON file under `tools/dx001/receipts/<lane>.json`:
     {
       "lane": "L-CLI",
       "status": "PASS" | "FAIL" | "NOT_RUN",
-      "command": "cargo test -p kelson-cli --target-dir target/k --offline",
+      "command": "cargo test -p eghil-cli --target-dir target/k --offline",
       "exit_code": 0,
       "passed": 20, "failed": 0, "ignored": 0,
       "duration_s": 91.4,
@@ -66,7 +66,7 @@ WARM_FLOOR_GB = 1.5
 # are not part of the fast gate.
 LANES: dict[str, dict] = {
     "L-CLI": {
-        "command": ["cargo", "test", "-p", "kelson-cli", "--offline", "--target-dir", "target/k"],
+        "command": ["cargo", "test", "-p", "eghil-cli", "--offline", "--target-dir", "target/k"],
         "needs_build": True,
         "note": "CLI unit + integration tests (fast gate).",
     },
@@ -88,7 +88,7 @@ LANES: dict[str, dict] = {
         "note": "Workspace type-check: the compile proof. Not a test run.",
     },
     "L-FACADE": {
-        "command": ["cargo", "test", "-p", "keel", "--offline", "--target-dir", "target/k"],
+        "command": ["cargo", "test", "-p", "eghil", "--offline", "--target-dir", "target/k"],
         "needs_build": True,
         "note": "Facade re-export and builder tests.",
     },
@@ -97,7 +97,7 @@ LANES: dict[str, dict] = {
             "cargo",
             "test",
             "-p",
-            "kelson-cli",
+            "eghil-cli",
             "--offline",
             "--target-dir",
             "target/k",

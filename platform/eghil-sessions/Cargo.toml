@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson security: opt-in server sessions (REQUEST lifetime backing) with idle + absolute TTL enforcement."
+description = "Eghil security: opt-in server sessions (REQUEST lifetime backing) with idle + absolute TTL enforcement."
 
 [lib]
 name = "eghil_session"

@@ -2,22 +2,22 @@
 
 __PROJECT_DESCRIPTION__
 
-A Kelson application generated with the `--with-starter` template.
+A Eghil application generated with the `--with-starter` template.
 
 ## What is included
 
 - A Rust application crate (`Cargo.toml` and `src/lib.rs`).
-- A Kelson module manifest (`module.toml`).
+- A Eghil module manifest (`module.toml`).
 - A browser application shell (`web/index.html` and `web/app.js`).
 - HTML error pages for 404, 500, and maintenance responses.
 - Playwright browser smoke tests for authentication and notes workflows.
 
 ## Getting started
 
-1. Install the Kelson CLI and the Rust toolchain required by your workspace.
+1. Install the Eghil CLI and the Rust toolchain required by your workspace.
 2. Review `module.toml` and the generated crate manifest.
 3. Configure the application and its required runtime services for your environment.
-4. Start the application using the command supported by the Kelson CLI version installed in your environment.
+4. Start the application using the command supported by the Eghil CLI version installed in your environment.
 5. From `e2e/`, install the Node.js test dependencies and run the Playwright suite.
 
 ## Configuration and security
@@ -36,7 +36,7 @@ base URL and test credentials using the environment variables expected by the te
 ## Project structure
 
 - `src/` — application Rust source.
-- `module.toml` — Kelson module metadata.
+- `module.toml` — Eghil module metadata.
 - `web/` — browser shell and client-side application code.
 - `resources/views/errors/` — static error response pages.
 - `e2e/` — browser-level smoke tests.

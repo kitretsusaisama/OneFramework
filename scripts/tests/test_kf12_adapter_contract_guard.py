@@ -66,7 +66,7 @@ def test_fixture_catalog_and_acceptance_contract_do_not_overclaim() -> None:
 
 
 def test_managed_runtime_composes_lifecycle_resilience_and_deadlines() -> None:
-    runtime_source = (ROOT / "platform/keel-adapter-kit/src/runtime.rs").read_text(encoding="utf-8")
+    runtime_source = (ROOT / "platform/eghil-adapter-kit/src/runtime.rs").read_text(encoding="utf-8")
     assert "pub struct AdapterOperationRuntime" in runtime_source
     assert "struct OperationAdmissionGate" in runtime_source
     assert "self.admission.try_enter()" in runtime_source
@@ -83,7 +83,7 @@ def test_managed_runtime_composes_lifecycle_resilience_and_deadlines() -> None:
 
 
 def test_runtime_does_not_retry_ambiguous_effect_without_reconciliation() -> None:
-    runtime_source = (ROOT / "platform/keel-adapter-kit/src/runtime.rs").read_text(encoding="utf-8")
+    runtime_source = (ROOT / "platform/eghil-adapter-kit/src/runtime.rs").read_text(encoding="utf-8")
     assert "RetryDecision::ReconcileFirst" in runtime_source
     assert "AdapterExecutionError::ReconciliationRequired" in runtime_source
     assert "impl Drop for BreakerExecutionGuard" in runtime_source

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P0 source-level regression guard for the KELSON unified-framework direction.
+"""P0 source-level regression guard for the EGHIL unified-framework direction.
 
 This is deliberately a static source guard. It does not replace cargo metadata,
 Rust compilation, runtime integration, security tests or governance approval.
@@ -42,13 +42,13 @@ def audit(root: Path) -> dict:
         check(f"P0-UMBRELLA-{name}", path in members and (root / path / "Cargo.toml").is_file(),
               f"Umbrella {name} is an explicit member with a manifest at {path}.")
 
-    facade_manifest = tomllib.loads((root / "framework/keel/Cargo.toml").read_text(encoding="utf-8"))
+    facade_manifest = tomllib.loads((root / "framework/eghil/Cargo.toml").read_text(encoding="utf-8"))
     facade_pkg = facade_manifest["package"]["name"]
     facade_lib = facade_manifest.get("lib", {}).get("name")
     facade_deps = set(facade_manifest.get("dependencies", {}))
-    check("P0-FACADE-IDENTITY", facade_pkg == "keel" and facade_lib == "keel_framework",
-          "The public facade keeps the package/library identity keel/keel_framework.")
-    check("P0-FACADE-NO-ADAPTER-ENGINE", "adapters" not in facade_deps and "keel-postgres" not in facade_deps and "keel-mysql" not in facade_deps,
+    check("P0-FACADE-IDENTITY", facade_pkg == "eghil" and facade_lib == "keel_framework",
+          "The public facade keeps the package/library identity eghil/keel_framework.")
+    check("P0-FACADE-NO-ADAPTER-ENGINE", "adapters" not in facade_deps and "eghil-postgres" not in facade_deps and "eghil-mysql" not in facade_deps,
           "The public facade does not directly depend on concrete database adapter packages.")
 
     kernel_manifest = tomllib.loads((root / "crates/kernel/Cargo.toml").read_text(encoding="utf-8"))
@@ -57,7 +57,7 @@ def audit(root: Path) -> dict:
     check("P0-KERNEL-DEPENDENCY-BOUNDARY", not forbidden,
           "Kernel has no forbidden infrastructure/runtime dependencies: " + (", ".join(forbidden) or "none found") + ".")
 
-    builder = (root / "framework/keel/src/builder.rs").read_text(encoding="utf-8")
+    builder = (root / "framework/eghil/src/builder.rs").read_text(encoding="utf-8")
     check("P0-APP-DISCOVERY-WIRED", "keel_registry::discover_manifests(&self.application_root)" in builder,
           "Facade prepare() calls the canonical manifest discovery implementation.")
     check("P0-APP-GRAPH-FAIL-CLOSED", "PlatformGraph::compile(manifests)" in builder and "application module graph rejected" in builder,
@@ -70,7 +70,7 @@ def audit(root: Path) -> dict:
           "This method does not install observability providers" in builder and
           "enable_http" not in builder and "enable_observability" not in builder,
           "No-op HTTP/observability compatibility methods are deprecated and do not imply unimplemented wiring.")
-    discovery = (root / "platform/keel-registry/src/discovery.rs").read_text(encoding="utf-8")
+    discovery = (root / "platform/eghil-registry/src/discovery.rs").read_text(encoding="utf-8")
     check("P0-DISCOVERY-PATH-CONTAINMENT", "resolve_contained(root, base)" in discovery and
           "read_optional_contained_file(root, &relative)" in discovery and
           "a_module_directory_symlink_that_escapes_root_is_rejected" in discovery and
@@ -97,13 +97,13 @@ def audit(root: Path) -> dict:
     dependency_policy = tomllib.loads((root / "deps-policy.toml").read_text(encoding="utf-8"))["allow"]
     adapter_policy = dependency_policy["adapters"]
     adapter_manifest = tomllib.loads((root / "crates/adapters/Cargo.toml").read_text(encoding="utf-8"))
-    check("P0-ADAPTER-SCHEDULER-EDGE-REVIEWED", "keel-scheduling" in adapter_policy.get("platform", []),
+    check("P0-ADAPTER-SCHEDULER-EDGE-REVIEWED", "eghil-scheduling" in adapter_policy.get("platform", []),
           "The adapter-to-scheduler edge is source-backed and explicitly allowlisted (Adapters -> Async).")
-    check("P0-ADAPTER-APPLICATION-EDGE-INVERTED", "keel-runtime-control" not in adapter_policy.get("platform", []) and
-          "keel-runtime-control" not in adapter_manifest.get("dependencies", {}) and
-          "dep:keel-runtime-control" not in str(adapter_manifest.get("features", {})),
+    check("P0-ADAPTER-APPLICATION-EDGE-INVERTED", "eghil-runtime-control" not in adapter_policy.get("platform", []) and
+          "eghil-runtime-control" not in adapter_manifest.get("dependencies", {}) and
+          "dep:eghil-runtime-control" not in str(adapter_manifest.get("features", {})),
           "Adapters no longer depend on Application for KF23 persistence ports.")
-    key_agent_contract = root / "platform/keel-contracts/src/key_agent.rs"
+    key_agent_contract = root / "platform/eghil-contracts/src/key_agent.rs"
     adapter_pg = (root / "crates/adapters/src/database/postgres/hpke_key_agent.rs").read_text(encoding="utf-8")
     adapter_my = (root / "crates/adapters/src/database/mysql/hpke_key_agent.rs").read_text(encoding="utf-8")
     key_agent_source = key_agent_contract.read_text(encoding="utf-8") if key_agent_contract.is_file() else ""
@@ -114,13 +114,13 @@ def audit(root: Path) -> dict:
           "AuthenticatedKeyAgentPeer" not in adapter_pg and "AuthenticatedKeyAgentPeer" not in adapter_my,
           "KF23 persistence DTOs/ports are in Foundation; adapters consume contracts, not runtime-control.")
     check("P0-KF23-AUTHENTICATION-REMAINS-APPLICATION",
-          "pub(crate) fn from_verified_mtls" in (root / "platform/keel-runtime-control/src/hpke_key_agent_server.rs").read_text(encoding="utf-8") and
-          "pub fn scope(&self) -> Result<KeyAgentPeerScope, KeyAgentServiceError>" in (root / "platform/keel-runtime-control/src/hpke_key_agent_server.rs").read_text(encoding="utf-8") and
+          "pub(crate) fn from_verified_mtls" in (root / "platform/eghil-runtime-control/src/hpke_key_agent_server.rs").read_text(encoding="utf-8") and
+          "pub fn scope(&self) -> Result<KeyAgentPeerScope, KeyAgentServiceError>" in (root / "platform/eghil-runtime-control/src/hpke_key_agent_server.rs").read_text(encoding="utf-8") and
           "NOT evidence of authentication" in key_agent_source,
           "mTLS proof remains inside runtime-control; the foundation scope is explicitly non-authoritative.")
     release_manifest = tomllib.loads((root / "crates/release/Cargo.toml").read_text(encoding="utf-8"))
     check("P0-RELEASE-NO-UNUSED-RING", "ring" not in release_manifest.get("dependencies", {}),
-          "Release does not carry a redundant direct ring dependency; cryptographic implementation is delegated to keel-integrity.")
+          "Release does not carry a redundant direct ring dependency; cryptographic implementation is delegated to eghil-integrity.")
     edge_review_path = root / "docs/refactor/P0/RF07/KF01-DEPENDENCY-EDGE-REVIEW.csv"
     if edge_review_path.is_file():
         with edge_review_path.open(newline="", encoding="utf-8") as f:
@@ -159,9 +159,9 @@ def audit(root: Path) -> dict:
     check("P0-RF08-RF18-WORKSTREAM-TRACEABILITY", workstream_docs_ok,
           "RF08–RF18 each have a source-backed workstream record and explicit acceptance criteria.")
 
-    lifecycle_source = (root / "platform/keel-lifecycle/src/lib.rs").read_text(encoding="utf-8")
-    host_source = (root / "platform/keel-application-host/src/lib.rs").read_text(encoding="utf-8")
-    framework_builder = (root / "framework/keel/src/builder.rs").read_text(encoding="utf-8")
+    lifecycle_source = (root / "platform/eghil-lifecycle/src/lib.rs").read_text(encoding="utf-8")
+    host_source = (root / "platform/eghil-application-host/src/lib.rs").read_text(encoding="utf-8")
+    framework_builder = (root / "framework/eghil/src/builder.rs").read_text(encoding="utf-8")
     check("P0-RF10-LIFECYCLE-INVARIANTS", "self.providers[index].ready(&self.registry).await" in lifecycle_source
           and "pub async fn shutdown(&mut self)" in lifecycle_source
           and "staging_clone()" in lifecycle_source
@@ -175,7 +175,7 @@ def audit(root: Path) -> dict:
           and "host.shutdown().await" in framework_builder,
           "Host shutdown is observable, a lifecycle owner can be transferred with its router, and the facade's serving path shuts providers down after ingress.")
 
-    command_source = (root / "platform/keel-command/src/lib.rs").read_text(encoding="utf-8")
+    command_source = (root / "platform/eghil-command/src/lib.rs").read_text(encoding="utf-8")
     check("P0-RF11-COMMAND-REGISTRATION-ATOMIC", "if self.handlers.contains_key(&op)" in command_source
           and "self.handlers.insert(op, handler);" in command_source,
           "CommandBus refuses duplicate operation handlers before mutation, preserving the original executable handler.")
@@ -188,7 +188,7 @@ def audit(root: Path) -> dict:
           and "pub fn insert_bootstrap_service<" in lifecycle_source
           and "attached_application_plan_is_available_during_provider_initialization" in host_source,
           "An ApplicationPlan attached before boot is available to provider init as an immutable typed bootstrap service.")
-    demo_boot_source = (root / "examples/keel-host-demo/src/lib.rs").read_text(encoding="utf-8")
+    demo_boot_source = (root / "examples/eghil-host-demo/src/lib.rs").read_text(encoding="utf-8")
     check("P0-RF11-FINAL-PLAN-CLOSURE-BEFORE-PUBLISH", "validate_declared_operations(&declared_operations)" in demo_boot_source
           and demo_boot_source.index("validate_declared_operations(&declared_operations)") < demo_boot_source.index("host.attach_plan(boot_plan)"),
           "The real demo boot validates the post-provider compiled operation table against the assembled CommandBus before publishing the ApplicationPlan.")

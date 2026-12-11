@@ -6,7 +6,7 @@ use kernel::extension::ExtensionId;
 #[test]
 fn test_extension_quarantine_and_revocation_sequence() {
     let mut coordinator = ExtensionRevocationCoordinator::new();
-    let ext_id = ExtensionId::new("kelson.vulnerable.connector").unwrap();
+    let ext_id = ExtensionId::new("eghil.vulnerable.connector").unwrap();
 
     // Initial eligibility: Allowed
     assert!(coordinator.verify_execution_eligibility(&ext_id).is_ok());

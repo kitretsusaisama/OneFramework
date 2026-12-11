@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: audit event schema, retention policy, verification/tamper report models."
+description = "Eghil Sentinel: audit event schema, retention policy, verification/tamper report models."
 publish = false
 
 [lib]

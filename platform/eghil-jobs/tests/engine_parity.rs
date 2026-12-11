@@ -161,7 +161,7 @@ fn test_context_attestor_with_ttl(ttl_ms: i64) -> (Arc<ContextIssuer>, Arc<Conte
         ContextIssuer::from_pkcs8_der(
             "jobs-test-issuer",
             "jobs-test-key",
-            "keel-engine",
+            "eghil-engine",
             ttl_ms,
             &pkcs8,
         )
@@ -173,14 +173,14 @@ fn test_context_attestor_with_ttl(ttl_ms: i64) -> (Arc<ContextIssuer>, Arc<Conte
             issuer_id: "jobs-test-issuer".into(),
             key_id: "jobs-test-key".into(),
             public_key_hex: issuer.public_key_hex(),
-            audiences: vec!["keel-engine".into()],
+            audiences: vec!["eghil-engine".into()],
             max_ttl_ms: ttl_ms,
             revoked: false,
         }],
     };
     let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
     let verifier = Arc::new(
-        ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay)
+        ContextVerifier::new_local_for_development(trust, "eghil-engine", 1_000, replay)
             .expect("test verifier"),
     );
     (issuer, verifier)

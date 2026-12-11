@@ -2,7 +2,7 @@
 name = "eghil-example-reference"
 # Internal-only crate: not published to crates.io.
 publish = false
-description = "Kelson reference application (S6): appointments domain end-to-end — manifest graph, policy-gated execution, delta+outbox, search, MCP tools"
+description = "Eghil reference application (S6): appointments domain end-to-end — manifest graph, policy-gated execution, delta+outbox, search, MCP tools"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
 name = "eghil_example_reference"

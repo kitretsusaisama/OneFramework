@@ -6,7 +6,7 @@ use kernel::extension::{ExtensionId, ExtensionLifecycleState};
 #[test]
 fn test_extension_lifecycle_transitions() {
     let mut manager = ExtensionLifecycleManager::new();
-    let ext_id = ExtensionId::new("kelson.analytics.realtime").unwrap();
+    let ext_id = ExtensionId::new("eghil.analytics.realtime").unwrap();
 
     assert_eq!(manager.get_state(&ext_id), ExtensionLifecycleState::Draft);
 

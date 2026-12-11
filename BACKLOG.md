@@ -1,4 +1,4 @@
-# KELSON Engineering Backlog
+# EGHIL Engineering Backlog
 
 > Repository state captured after KF-06 CONT-05-03-01 approval operations source candidate. This is the execution backlog, not an acceptance certificate. A source change marked complete below is still subject to native compilation, database integration, concurrency qualification and operational validation.
 
@@ -527,7 +527,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [x] Quarantine malformed or identity-mismatched dispatch jobs through fenced `kill_claim`; use normal fenced `fail_claim` only for retryable dispatch errors.
 - [x] CONT-04-03 source: register a KF04 at-least-once outbox listener; atomically persist the inbox receipt, deterministic KF03 workflow job, wake-up consumption and inbox completion in one PostgreSQL/MySQL transaction. The listener returns success only after commit; no workflow handler runs in that transaction.
 - [x] CONT-04-03 source: add bounded pending-wake-up replay/re-pump with `FOR UPDATE SKIP LOCKED`, durable consumer identity, payload-digest conflict detection, deterministic job verification and exact database `available_at` preservation.
-- [x] CONT-04-03 source: compose both database adapters, dispatcher and queue-isolated workflow worker into `keel-host-worker`; expose handler/definition/repository/dispatcher and health services, readiness, bounded polling, cancellation and 30-second drain.
+- [x] CONT-04-03 source: compose both database adapters, dispatcher and queue-isolated workflow worker into `eghil-host-worker`; expose handler/definition/repository/dispatcher and health services, readiness, bounded polling, cancellation and 30-second drain.
 - [x] CONT-04-03 source: fail closed when no immutable handler bindings are registered; defer a job with its current KF03 claim fence when the exact pinned handler is temporarily unavailable, rather than burning retries or dispatching a different handler.
 - [ ] CONT-04-03 runtime: execute native Rust feature builds, rustfmt/Clippy/Tokio tests, PostgreSQL/MySQL transactions, outbox acknowledgement-loss/process-crash and multi-worker re-pump/claim tests.
 - [ ] Execute migration install/rollback/reapply and review PostgreSQL/MySQL query plans plus index storage cost with representative queue cardinality.
@@ -535,7 +535,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 
 **CONT-04-02 status:** KF03 durable job-queue bridge source candidate implemented, including queue-isolated durable claims, idempotent wake-up-to-job identity, claim heartbeat and claim-fenced settlement. See `docs/engineering/KF06_CONT04_02_KF03_JOB_BRIDGE.md`.
 
-**CONT-04-03 status:** PostgreSQL/MySQL inbox-to-job transactional handoff, pending wake-up re-pump and `keel-host-worker` lifecycle composition are implemented at source level. Source evidence: 39/39 CONT-04-03 checks; 85/85 Python regression tests; 317/317 cross-increment source checks. Rust unit tests are authored but not executed. The host registers an at-least-once listener, verifies outbox metadata against the payload, exposes the workflow definition/repository/handler/dispatcher services, and runs the workflow queue only after handler bindings are registered. Runtime/native/database and chaos qualification remain open. See `docs/engineering/KF06_CONT04_03_INBOX_HANDOFF.md`, `docs/engineering/KF06_CONT04_03_QUALIFICATION.md`, `conformance/evidence/kf06-cont04-03-source.json`, `conformance/evidence/kf06-cont04-03-qualification.json` and `docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md`.
+**CONT-04-03 status:** PostgreSQL/MySQL inbox-to-job transactional handoff, pending wake-up re-pump and `eghil-host-worker` lifecycle composition are implemented at source level. Source evidence: 39/39 CONT-04-03 checks; 85/85 Python regression tests; 317/317 cross-increment source checks. Rust unit tests are authored but not executed. The host registers an at-least-once listener, verifies outbox metadata against the payload, exposes the workflow definition/repository/handler/dispatcher services, and runs the workflow queue only after handler bindings are registered. Runtime/native/database and chaos qualification remain open. See `docs/engineering/KF06_CONT04_03_INBOX_HANDOFF.md`, `docs/engineering/KF06_CONT04_03_QUALIFICATION.md`, `conformance/evidence/kf06-cont04-03-source.json`, `conformance/evidence/kf06-cont04-03-qualification.json` and `docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md`.
 
 ### CONT-05 — Saga compensation, approval and timers
 
@@ -563,7 +563,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [x] Add PostgreSQL/MySQL transaction-bound workflow-lease verification helpers for protected resource adapters; heartbeat renewal calls have an explicit deadline.
 - [ ] Instrument every application resource adapter with KF05 resource-specific token validation in the same transaction as its protected mutation; per-workflow fence generations are not comparable across workflows.
 - [ ] Add provider lost-ack/idempotency tests, PostgreSQL/MySQL resource-fence integration, multi-process lease-turnover and process-crash tests.
-- [ ] Compose the compensation runner and immutable bindings into `keel-host-worker` readiness and graceful drain.
+- [ ] Compose the compensation runner and immutable bindings into `eghil-host-worker` readiness and graceful drain.
 
 **CONT-05-02 status:** source candidate implemented for the runner/registry, workflow lease heartbeat with bounded renewal-call deadline, stable provider idempotency identity, bounded proven-not-accepted retries and PostgreSQL/MySQL transaction-bound workflow lease checks. Source guard 31/31 and repository Python regression 87/87 passed on 2026-11-21. Application-specific shared-resource fencing, provider acceptance/lost-response tests, host composition and native/live DB qualification remain open. `WorkflowLease.fence_generation` is per-instance and MUST NOT be reused as the KF05 resource-scoped token for resources shared across workflows. See `docs/engineering/KF06_CONT05_02_COMPENSATION_RUNNER.md`, `docs/engineering/KF06_CONT05_02_QUALIFICATION.md` and `docs/runbooks/KF06_SAGA_COMPENSATION_RUNNER.md`.
 
@@ -594,7 +594,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [x] Add reversible PostgreSQL/MySQL migration pair, deadline indexes, legacy lease-row backfill and rollback-safe timer remaining-time conversion.
 - [x] Add source guard, operational runbook and qualification evidence.
 - [ ] Run Rust formatting/build/Clippy/Tokio tests and live PostgreSQL/MySQL clean-install/upgrade/rollback/locking/race tests.
-- [ ] Integrate recurring timer and deadline loops into `keel-host-worker`; add readiness, health, shutdown, metrics and alerts.
+- [ ] Integrate recurring timer and deadline loops into `eghil-host-worker`; add readiness, health, shutdown, metrics and alerts.
 - [ ] Run multi-process deadline-vs-completion, timer-claim turnover, suspension-vs-renewal, process-kill and DB failover chaos; measure timer and deadline SLOs.
 
 **CONT-05-03-02-01 status:** source candidate implemented; source guard **50/50** and repository Python regression **90/90** passed on 2026-11-21. Rust/native/live DB/multi-process tests were not run. Timer worker and deadline sweeper are service APIs, not host-wired recurring loops. Shared cross-workflow resource writes still require application-specific KF05 resource fencing. Timer poison/dead-letter policy is not defined. See `docs/engineering/KF06_CONT05_03_02_01_TIMER_DEADLINE_OPERATIONS.md`, `docs/engineering/KF06_CONT05_03_02_01_QUALIFICATION.md`, `docs/runbooks/KF06_TIMER_OPERATIONS.md`, `conformance/evidence/kf06-cont05-03-02-01-source.json` and `conformance/evidence/kf06-cont05-03-02-01-qualification.json`.
@@ -698,7 +698,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [ ] Resolve KF00 missing `crates/build` by restoring exact source or approving a complete retirement/migration ADR. No stub is permitted.
 - [ ] Complete pinned Rust 1.92 workspace metadata, format, all-target check, all-features test, doc-test and Clippy matrix.
 - [ ] Implement PostgreSQL and MySQL `WorkflowRecoveryOperationCommitStore` atomically and complete CONT-05-04-02-02 operation-specific persistence.
-- [ ] Wire timer, deadline, approval-expiry, event-wait/signal, compensation and recovery loops into supervised `keel-host-worker` lifecycle.
+- [ ] Wire timer, deadline, approval-expiry, event-wait/signal, compensation and recovery loops into supervised `eghil-host-worker` lifecycle.
 - [ ] Add reusable cross-adapter conformance fixtures and run live migration/upgrade/rollback/RLS/lock/race suites on both databases.
 - [ ] Complete CONT-06 isolation, chaos/failover, provider uncertainty, backup/restore, benchmark, telemetry, SLO and operational sign-off evidence.
 - [ ] Obtain release-owner approval and mark KF06 accepted only after every `KF06-FINAL` gate passes.
@@ -838,7 +838,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 ### KF10 continuation — dedicated MySQL tenant migration shipment
 
 - [x] Remove the tenant coordinator's call to the workspace/control-plane MySQL migration runner.
-- [x] Add `database/tenant-migrations-mysql/manifest.toml` and the `kelson-tenant-data-plane-v2` allowlisted shipment.
+- [x] Add `database/tenant-migrations-mysql/manifest.toml` and the `eghil-tenant-data-plane-v2` allowlisted shipment.
 - [x] Add checksum, canonical path, file count/size, unknown-file, legacy-ledger and server/account-operation checks.
 - [x] Add exact tenant relation allowlisting; reject views, triggers, routines and scheduled events outside the approved tenant data-plane profile.
 - [x] Persist per-version started/completed/failed attempts and reconcile attempt rows one-to-one with completed ledger rows. Failed/interrupted MySQL DDL requires manual reconciliation because DDL may auto-commit.
@@ -854,7 +854,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 
 ### KF10.08 — tenant MySQL business-domain shipment
 
-- [x] Advance the closed shipment to `kelson-tenant-data-plane-v2` with migration version 2.
+- [x] Advance the closed shipment to `eghil-tenant-data-plane-v2` with migration version 2.
 - [x] Add tenant-local appointments and daily read-model relations with active-booking uniqueness preserved.
 - [x] Add tenant-local consent rows without duplicating platform principal/membership/credential stores; mark principal IDs as opaque cross-database references.
 - [x] Add orders, order_lines and invoices with composite tenant-qualified parent foreign keys.
@@ -919,7 +919,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [ ] Configure authenticated worker credentials and `JobClaimBroker`; the worker currently explicitly disables job execution and does not consume `MySqlTenantJobStoreResolver`.
 - [ ] Migrate model/read-model routes to `MySqlTenantPoolHandle`, and finish event/outbox, idempotency, search, read replicas, audit/analytics and query/vector tenant isolation.
 
-**Increment 09 continuation evidence:** KF10 static source guard 76/76; Python regression suite 166/166; five selected TOML manifests/policy files parsed; KF00 has 4 pre-existing blockers caused by missing `crates/build`; KF01 has 2 blockers for the same missing package and 181 review warnings. The newly introduced `adapters -> keel-caching` and `adapters -> keel-storage` edges are allowlisted. Rust formatting/compilation/unit tests and live PostgreSQL/MySQL execution remain `NOT_RUN` because Rust/database toolchains are unavailable. Detailed findings and exact open route paths: `docs/engineering/KF10_INCREMENT_09_QUALIFICATION.md`. KF10 remains `NOT_ACCEPTED`.
+**Increment 09 continuation evidence:** KF10 static source guard 76/76; Python regression suite 166/166; five selected TOML manifests/policy files parsed; KF00 has 4 pre-existing blockers caused by missing `crates/build`; KF01 has 2 blockers for the same missing package and 181 review warnings. The newly introduced `adapters -> eghil-caching` and `adapters -> eghil-storage` edges are allowlisted. Rust formatting/compilation/unit tests and live PostgreSQL/MySQL execution remain `NOT_RUN` because Rust/database toolchains are unavailable. Detailed findings and exact open route paths: `docs/engineering/KF10_INCREMENT_09_QUALIFICATION.md`. KF10 remains `NOT_ACCEPTED`.
 
 
 ### KF10.09 continuation — tenant file-transfer route containment
@@ -947,7 +947,7 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 - [x] Inject the verifier into the production Engine and pin the signer, principal store and membership store in `DispatchBus`.
 - [x] Make `DispatchBus::dispatch` re-read active principal state and exact tenant membership itself immediately before signing. Require a tenant for Tenant-plane work; require tenantless Platform-plane context; validate membership for any tenant-bound Edge context.
 - [x] Replace the host wrapper's raw handler dispatch with sign -> verify/replay -> `dispatch_handler_verified`.
-- [x] Recheck principal/membership and token-bound tenant versus host tenant before graph request-body buffering; use the shared identity gate from one-shot `kelson call` and shell.
+- [x] Recheck principal/membership and token-bound tenant versus host tenant before graph request-body buffering; use the shared identity gate from one-shot `eghil call` and shell.
 - [x] Add a direct-dispatch regression case proving an internal caller cannot bypass membership revalidation by calling `DispatchBus` without the CLI helper.
 - [x] Add a focused KF10.10 static guard for protected secret loading, replay pool role/primary/update/delete checks, bounded supervised pruner lifecycle, Engine verifier injection, final DispatchBus trust boundary and worker fail-closed status.
 - [ ] Close the principal/membership revocation race by checking authorization revision or membership fence inside the same transaction as every protected side effect (KF05 dependency).
@@ -1027,20 +1027,20 @@ Turn the existing P14.3 workflow/saga primitives into a durable, versioned, mult
 **KF12 managed-runtime shutdown continuation (2026-11-23):** Source review identified a time-of-check/time-of-use race in the previous lifecycle gate: an operation could observe `Ready` while drain began concurrently, and lifecycle drain had no count of accepted runtime operations. `AdapterOperationRuntime` now uses an atomic admission mutex plus RAII in-flight leases; configure/start/health/drain/close are serialized; drain closes admission and waits for all accepted operations under the manifest drain deadline before provider drain; close enforces drain-before-close even when called directly. A cancelled lifecycle drain can resume from `Draining`, with an explicit idempotent-resume contract for provider implementations. Two shutdown fixtures and two Rust concurrency tests were added (13 total authored Rust runtime tests); fixtures and Rust tests remain `NOT_RUN`. Native Rust/provider and durable-intent qualification remain open.
 
 
-**KF12 latest managed-runtime shutdown evidence (superseded by host/reference-adapter continuation, 2026-11-23):** Atomic operation admission and drain/close coordination are implemented in `platform/keel-adapter-kit/src/runtime.rs`. The admission decision and drain closure share a mutex; operation leases are RAII-released; lifecycle transitions serialize; drain/close stop new work and await accepted work under the manifest deadline. At that earlier checkpoint the source guard was 39/39, the scripts Python suite was 181/181 as reported by that run, 14 manifests passed schema validation, 21 fixtures and 13 Rust runtime tests were authored. These are historical checkpoint figures, not the current evidence. No native Rust or live provider qualification is claimed. KF12 remains `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`.
+**KF12 latest managed-runtime shutdown evidence (superseded by host/reference-adapter continuation, 2026-11-23):** Atomic operation admission and drain/close coordination are implemented in `platform/eghil-adapter-kit/src/runtime.rs`. The admission decision and drain closure share a mutex; operation leases are RAII-released; lifecycle transitions serialize; drain/close stop new work and await accepted work under the manifest deadline. At that earlier checkpoint the source guard was 39/39, the scripts Python suite was 181/181 as reported by that run, 14 manifests passed schema validation, 21 fixtures and 13 Rust runtime tests were authored. These are historical checkpoint figures, not the current evidence. No native Rust or live provider qualification is claimed. KF12 remains `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`.
 
 
-**KF12 host/reference-adapter continuation (2026-11-23):** Added `AdapterHostSupervisor` in `platform/keel-adapter-kit/src/host.rs`: it registers unique constructed runtimes, starts in registration order, rolls back the failing/previous runtimes in reverse order, and performs reverse-order shutdown while continuing across close failures. Added `adapters/keel-storage-memory/adapter.toml` and `ManagedInMemoryBlobStore` in `crates/adapters/src/storage/managed.rs`; this uses one long-lived `AdapterOperationRuntime` for put/get/delete and enforces declared key/object byte limits. The adapter is explicitly process-local/volatile and single-tenant-instance-only; it is not persistent local storage or a production cloud client. The `adapters` crate now depends on adapter-kit/foundation in its default feature set. Current evidence: KF12 guard 42/42; `scripts/tests` Python suite 88/88; Draft 2020-12 schemas 15/15; 23 shared fixtures and 223 failure-mode rows remain `NOT_RUN`; 20 Rust test cases are authored but not compiled/executed. KF10 static 80/80, KF10.10 18/18, KF11 ingress 26/26. Native Rust, external providers, live credentials, and shutdown-under-load remain unqualified. KF12 remains `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`.
+**KF12 host/reference-adapter continuation (2026-11-23):** Added `AdapterHostSupervisor` in `platform/eghil-adapter-kit/src/host.rs`: it registers unique constructed runtimes, starts in registration order, rolls back the failing/previous runtimes in reverse order, and performs reverse-order shutdown while continuing across close failures. Added `adapters/eghil-storage-memory/adapter.toml` and `ManagedInMemoryBlobStore` in `crates/adapters/src/storage/managed.rs`; this uses one long-lived `AdapterOperationRuntime` for put/get/delete and enforces declared key/object byte limits. The adapter is explicitly process-local/volatile and single-tenant-instance-only; it is not persistent local storage or a production cloud client. The `adapters` crate now depends on adapter-kit/foundation in its default feature set. Current evidence: KF12 guard 42/42; `scripts/tests` Python suite 88/88; Draft 2020-12 schemas 15/15; 23 shared fixtures and 223 failure-mode rows remain `NOT_RUN`; 20 Rust test cases are authored but not compiled/executed. KF10 static 80/80, KF10.10 18/18, KF11 ingress 26/26. Native Rust, external providers, live credentials, and shutdown-under-load remain unqualified. KF12 remains `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`.
 
 ## KF13 — Durable events, outbox/inbox, jobs, schedulers, workflows and sagas
 
-**Current disposition (2026-11-24): `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`.** Continuation 02 was implemented against `KELSON-KF13-DURABLE-ASYNC-EXECUTION-CANDIDATE.zip`. This status distinguishes existing durable workflow primitives from the missing recovery-store implementation, scheduler persistence and worker-host integration. No Rust compilation or live database qualification is claimed.
+**Current disposition (2026-11-24): `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`.** Continuation 02 was implemented against `EGHIL-KF13-DURABLE-ASYNC-EXECUTION-CANDIDATE.zip`. This status distinguishes existing durable workflow primitives from the missing recovery-store implementation, scheduler persistence and worker-host integration. No Rust compilation or live database qualification is claimed.
 
 ### Delivered source — local job-intent outbox handoff and business-producer path
 
-- [x] Add exact-topic and exact-topic-indeterminate claim ports for `kelson.jobs.enqueue`; unsupported adapters fail closed.
+- [x] Add exact-topic and exact-topic-indeterminate claim ports for `eghil.jobs.enqueue`; unsupported adapters fail closed.
 - [x] Exclude the local job-intent topic from generic broker delivery and generic indeterminate reconciliation claims in the in-memory, PostgreSQL and MySQL outbox stores.
-- [x] Add versioned `kelson.jobs.enqueue.v1` envelope, stable job UUID/idempotency key, strict payload shape checks, tenant consistency validation and fresh-pending-state validation.
+- [x] Add versioned `eghil.jobs.enqueue.v1` envelope, stable job UUID/idempotency key, strict payload shape checks, tenant consistency validation and fresh-pending-state validation.
 - [x] Add shared `JobIntentPublisher` and `JobOutboxHandoffPump`; move the publisher into `crates/adapters/src/job_intent.rs` for reusable application producer access.
 - [x] Run synchronous job-store insert/read-back operations on Tokio's blocking pool; acknowledge only after durable job presence; reconcile uncertain inserts by stable UUID and immutable enqueue identity.
 - [x] Reconcile expired `Indeterminate` intents before retrying insertion; use token-fenced ack/retry/dead-letter/indeterminate transitions and bounded retry/backoff.
@@ -1109,7 +1109,7 @@ The continuation-02 source checkpoint above is historical and is superseded by t
 
 ## KF-15 — Release trust, installation and channel governance
 
-**State: source implementation candidate; not production accepted.** KF15.01–KF15.07 source paths are consolidated in `crates/release`, `platform/keel-integrity`, `platform/keel-deployment`, `xtask`, `install/` and `specs/release/`.
+**State: source implementation candidate; not production accepted.** KF15.01–KF15.07 source paths are consolidated in `crates/release`, `platform/eghil-integrity`, `platform/eghil-deployment`, `xtask`, `install/` and `specs/release/`.
 
 Latest source hardening:
 - Signed installer manifests are strictly parsed before archive URLs/digests are trusted; detached manifest and provenance signatures are required by the shipped installers. The in-toto/SLSA gate validates predicate metadata and the exact subject set for all supported platform archives.

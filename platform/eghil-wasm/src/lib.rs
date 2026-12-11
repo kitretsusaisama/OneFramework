@@ -1,8 +1,8 @@
-//! # kelson-wasm — Wave 9 B-30: the sandboxed WASM plugin runtime.
+//! # eghil-wasm — Wave 9 B-30: the sandboxed WASM plugin runtime.
 //!
 //! Executes plugin binaries (docs/19 Wave 9) inside a fuel-metered
 //! [`wasmtime`] store with a fail-closed import surface (see [`mod imports`]).
-//! The runtime is discovery-agnostic: the kelson-demo boot path reads the root
+//! The runtime is discovery-agnostic: the eghil-demo boot path reads the root
 //! `packages.toml` `[[wasm]]` sidecar entries, and this crate validates,
 //! instantiates and dispatches them.
 //!
@@ -720,7 +720,7 @@ pub enum GuestAbi {
     /// `eghil_call`. The contract every module that ships today implements.
     V1,
     /// ABI v2 — a Component Model component exporting the
-    /// `kelson:plugin/dispatch` world (`wit/kelson-plugin.wit`).
+    /// `eghil:plugin/dispatch` world (`wit/eghil-plugin.wit`).
     V2,
 }
 
@@ -758,7 +758,7 @@ impl GuestAbi {
 /// caller hands those to `Module::new` and takes its `compile:` refusal as
 /// the authoritative one. The *exports* are likewise the load path's business
 /// — v1 needs `eghil_manifest`/`eghil_alloc`/`eghil_call`, v2 needs
-/// `kelson:plugin/dispatch` — so this never has to guess what is inside.
+/// `eghil:plugin/dispatch` — so this never has to guess what is inside.
 fn detect_abi(bytes: &[u8]) -> Option<GuestAbi> {
     const MAGIC: [u8; 4] = [0x00, b'a', b's', b'm'];
     /// `01 00 00 00` — the core WebAssembly module version.
@@ -1325,7 +1325,7 @@ impl WasmHost {
     }
 
     /// Compile and link an ABI v2 component against the generated
-    /// `kelson:plugin/host` bindings.
+    /// `eghil:plugin/host` bindings.
     ///
     /// The component linker is built here rather than held by [`WasmHost`]
     /// because it only exists for components: a host whose plugins are all v1
@@ -1346,15 +1346,15 @@ impl WasmHost {
             &mut linker,
             |state| state,
         )
-        .map_err(|e| WasmError::Load(format!("link kelson:plugin/host: {e}")))?;
+        .map_err(|e| WasmError::Load(format!("link eghil:plugin/host: {e}")))?;
         let pre = linker
             .instantiate_pre(&component)
             .map_err(|e| WasmError::Load(format!("link component: {e}")))?;
         // The structural half of ADR 0019 §2's v2 detection: this fails
-        // unless the component exports `kelson:plugin/dispatch`.
+        // unless the component exports `eghil:plugin/dispatch`.
         let pre = crate::component::PluginPre::new(pre).map_err(|e| {
             WasmError::Load(format!(
-                "component does not export the kelson:plugin/dispatch world: {e}"
+                "component does not export the eghil:plugin/dispatch world: {e}"
             ))
         })?;
         Ok(Guest::V2(pre))
@@ -1389,8 +1389,8 @@ enum Guest {
     /// surface registered by [`imports::define`].
     V1(InstancePre<CallState>),
     /// ABI v2 Component Model component, pre-linked against the generated
-    /// `kelson:plugin/host` bindings and pre-checked for the
-    /// `kelson:plugin/dispatch` export.
+    /// `eghil:plugin/host` bindings and pre-checked for the
+    /// `eghil:plugin/dispatch` export.
     #[cfg(feature = "component-model")]
     V2(crate::component::PluginPre<CallState>),
 }
@@ -1807,7 +1807,7 @@ fn dispatch_v1(
 }
 
 /// Run one ABI **v2** call: instantiate the component and dispatch through
-/// the generated `kelson:plugin/dispatch` bindings.
+/// the generated `eghil:plugin/dispatch` bindings.
 ///
 /// The guest's `op` and `input` strings are lowered into guest memory by the
 /// canonical ABI rather than copied by the host, so there is no `eghil_alloc`
@@ -1824,7 +1824,7 @@ fn dispatch_v2(
     input_json: &str,
     budget: CallBudget,
 ) -> Result<String, WasmError> {
-    use crate::component::exports::kelson::plugin::dispatch::CallError;
+    use crate::component::exports::eghil::plugin::dispatch::CallError;
 
     // The same explicit input bound v1 applies before allocating: the one
     // place a too-large request can be refused before any of it happens.
@@ -1939,7 +1939,7 @@ impl OperationHandler for WasmHandler {
         // worker thread either way — the pre-existing posture), so the
         // side effects can be recorded on `unit` directly: `unit` cannot
         // cross into the `'static` future, exactly like every first-party
-        // handler (see `CreateNote` in kelson-execution's own tests).
+        // handler (see `CreateNote` in eghil-execution's own tests).
         let plugin = Arc::clone(&self.plugin);
         let local = self.local.clone();
         let profile = self.profile;
@@ -2298,8 +2298,8 @@ impl std::fmt::Debug for WasmHandlerBundle {
 ///
 /// Compiled **only** when the `component-model` cargo feature is on, which is
 /// what turns "the world is valid" from a claim into a compile-time fact:
-/// `wasmtime::component::bindgen!` parses `wit/kelson-plugin.wit`, resolves the
-/// `plugin` world out of the `kelson:plugin` package, and fails the build if
+/// `wasmtime::component::bindgen!` parses `wit/eghil-plugin.wit`, resolves the
+/// `plugin` world out of the `eghil:plugin` package, and fails the build if
 /// either stops holding. A default build never reads that file, so nothing here
 /// changes the surface this crate ships.
 ///

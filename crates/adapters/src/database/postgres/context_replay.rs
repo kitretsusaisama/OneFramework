@@ -62,7 +62,7 @@ impl PgContextReplayGuard {
         // used by reserve_once. Testing only INSERT would miss a deployment
         // where UPDATE privilege or the RLS UPDATE policy had drifted.
         let seed = sqlx::query(
-            "INSERT INTO eghil_context_replay_nonces (issuer_id, nonce, expires_at) VALUES ('kelson-startup-check', $1, now() - interval '1 second')",
+            "INSERT INTO eghil_context_replay_nonces (issuer_id, nonce, expires_at) VALUES ('eghil-startup-check', $1, now() - interval '1 second')",
         )
         .bind(&nonce)
         .execute(&mut *tx)
@@ -71,7 +71,7 @@ impl PgContextReplayGuard {
             Some(
                 sqlx::query_scalar::<_, i32>(
                     r#"INSERT INTO eghil_context_replay_nonces (issuer_id, nonce, expires_at)
-                   VALUES ('kelson-startup-check', $1, now() + interval '60 seconds')
+                   VALUES ('eghil-startup-check', $1, now() + interval '60 seconds')
                    ON CONFLICT (issuer_id, nonce) DO UPDATE
                      SET expires_at = EXCLUDED.expires_at
                    WHERE eghil_context_replay_nonces.expires_at <= now()
@@ -88,7 +88,7 @@ impl PgContextReplayGuard {
         let delete_probe = if replay_update_ok {
             Some(
                 sqlx::query(
-                    "DELETE FROM eghil_context_replay_nonces WHERE issuer_id = 'kelson-startup-check' AND nonce = $1",
+                    "DELETE FROM eghil_context_replay_nonces WHERE issuer_id = 'eghil-startup-check' AND nonce = $1",
                 )
                 .bind(&nonce)
                 .execute(&mut *tx)

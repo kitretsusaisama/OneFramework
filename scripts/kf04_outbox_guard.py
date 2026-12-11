@@ -133,7 +133,7 @@ def inspect(root: Path) -> dict:
           and "tenant_id = $2" in pg and "tenant_scope_id = COALESCE(?, tenant_scope_id)" in mysql,
           "Tenant-scoped adapter operations carry explicit tenant authorization filters")
     check("KF04-SQL-010", "set_transaction_tenant" in pg
-          and "set_config('kelson.tenant_id', $1, true)" in pg
+          and "set_config('eghil.tenant_id', $1, true)" in pg
           and "transaction tenant context does not match" in pg,
           "PostgreSQL tenant scope is applied transaction-locally and conflicting caller context fails closed")
     check("KF04-SQL-011", "require_existing_tenant_context" in pg

@@ -2,7 +2,7 @@
 //!
 //! Ownership (ADR-0053): the kernel owns the state tables and the resource
 //! ledger; this module owns the async orchestration that drives them. The
-//! provider contract is consumed from `keel-lifecycle` — the layer matrix
+//! provider contract is consumed from `eghil-lifecycle` — the layer matrix
 //! admits `application -> foundation` and forbids the reverse, so the engine
 //! cannot delegate to the legacy host.
 

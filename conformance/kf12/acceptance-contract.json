@@ -57,11 +57,11 @@
     "shared_contract_fixtures": 23,
     "failure_mode_rows": 223,
     "reference_adapter": {
-      "id": "keel.storage.memory",
+      "id": "eghil.storage.memory",
       "implementation": "crates/adapters/src/storage/managed.rs",
       "kind": "process-local volatile reference adapter",
       "not_a_claim": "not persistent; not a production local/S3 storage replacement",
-      "host_supervisor": "platform/keel-adapter-kit/src/host.rs"
+      "host_supervisor": "platform/eghil-adapter-kit/src/host.rs"
     }
   },
   "evidence": {

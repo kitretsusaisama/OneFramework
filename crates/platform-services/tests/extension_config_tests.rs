@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 #[test]
 fn test_extension_config_redaction_and_tenant_scoping() {
     let mut mediator = ExtensionConfigMediator::new();
-    let ext_id = ExtensionId::new("kelson.connectors.stripe").unwrap();
+    let ext_id = ExtensionId::new("eghil.connectors.stripe").unwrap();
     let tenant = TenantId::new();
 
     let mut entries = HashMap::new();

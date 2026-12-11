@@ -1,4 +1,4 @@
-﻿"""Forensic repository audit for KELSON.
+"""Forensic repository audit for EGHIL.
 
 Produces docs/engineering/00-16 from measurement, never from assumption.
 Every number in the generated documents is computed here; every feature status
@@ -305,53 +305,53 @@ def feature_status(crates: list[Crate]) -> list[dict[str, object]]:
 
     # (feature, crate that should own it, symbol proving implementation)
     features = [
-        ("HTTP routing", "keel-http", r"pub fn route|Router"),
-        ("HTTP middleware", "keel-http", r"pub mod middleware"),
-        ("CSRF protection", "keel-http", r"pub mod csrf"),
-        ("Sessions", "keel-http", r"SessionMiddleware|session_mw"),
-        ("Encrypted cookies", "keel-http", r"CookieCipher"),
-        ("Flash messages", "keel-http", r"pub mod flash"),
-        ("Signed URLs", "keel-http", r"pub mod signed"),
-        ("File uploads", "keel-http", r"pub mod upload"),
-        ("API resources", "keel-http", r"pub mod resource"),
-        ("JWT", "keel-http", r"pub mod jwt"),
-        ("Pagination", "keel-http", r"pub mod pagination"),
-        ("Security headers", "keel-http", r"pub mod security_headers"),
-        ("Query builder", "keel-query", r"pub fn where_eq"),
-        ("ORM models", "keel-entities", r"pub struct ModelDef"),
-        ("ORM relationships", "keel-entities", r"RelationKind::(BelongsTo|HasMany|HasOne)"),
-        ("Soft deletes", "keel-entities", r"fn restore\("),
-        ("Attribute casts", "keel-entities", r"EncryptedCast"),
-        ("Route model binding", "keel-entities", r"RouteBindingRegistry"),
-        ("Template engine", "keel-views", r"pub (struct|mod) (Engine|engine)"),
-        ("Template linting", "keel-views", r"pub mod lint"),
-        ("Reactive components", "keel-views", r"live_wire"),
-        ("Validation", "keel-validation", r"pub (struct|trait) (Rule|Validator)"),
-        ("Identity", "keel-identity", r"pub "),
-        ("Policies / gates", "keel-policies", r"pub "),
-        ("Scopes / abilities", "keel-scopes", r"pub "),
-        ("Elevation", "keel-elevation", r"pub "),
-        ("Multi-tenancy", "keel-tenancy", r"pub "),
-        ("Jobs / queues", "keel-jobs", r"pub "),
-        ("Scheduling", "keel-scheduler", r"pub "),
-        ("Events", "keel-events", r"pub "),
-        ("Cache", "keel-cache", r"pub "),
-        ("Storage", "keel-storage", r"pub "),
-        ("Search", "keel-search", r"pub "),
-        ("Realtime", "keel-realtime", r"pub "),
-        ("Notifications", "keel-notifications", r"pub "),
-        ("Logging", "keel-logging", r"pub "),
-        ("Metrics", "keel-metrics", r"pub "),
-        ("Tracing", "keel-tracing", r"pub "),
-        ("Audit", "keel-audit", r"pub "),
-        ("WASM modules", "keel-wasm", r"pub "),
-        ("Runtime generations", "keel-runtime-control", r"pub "),
-        ("Configuration", "keel-configuration", r"pub "),
-        ("Feature flags", "keel-feature-flags", r"pub "),
-        ("Deployment", "keel-deployment", r"pub "),
-        ("Integrity / signing", "keel-integrity", r"pub "),
-        ("AI / MCP tooling", "keel-mcp", r"pub "),
-        ("Transactions", "keel-transaction", r"pub "),
+        ("HTTP routing", "eghil-http", r"pub fn route|Router"),
+        ("HTTP middleware", "eghil-http", r"pub mod middleware"),
+        ("CSRF protection", "eghil-http", r"pub mod csrf"),
+        ("Sessions", "eghil-http", r"SessionMiddleware|session_mw"),
+        ("Encrypted cookies", "eghil-http", r"CookieCipher"),
+        ("Flash messages", "eghil-http", r"pub mod flash"),
+        ("Signed URLs", "eghil-http", r"pub mod signed"),
+        ("File uploads", "eghil-http", r"pub mod upload"),
+        ("API resources", "eghil-http", r"pub mod resource"),
+        ("JWT", "eghil-http", r"pub mod jwt"),
+        ("Pagination", "eghil-http", r"pub mod pagination"),
+        ("Security headers", "eghil-http", r"pub mod security_headers"),
+        ("Query builder", "eghil-query", r"pub fn where_eq"),
+        ("ORM models", "eghil-entities", r"pub struct ModelDef"),
+        ("ORM relationships", "eghil-entities", r"RelationKind::(BelongsTo|HasMany|HasOne)"),
+        ("Soft deletes", "eghil-entities", r"fn restore\("),
+        ("Attribute casts", "eghil-entities", r"EncryptedCast"),
+        ("Route model binding", "eghil-entities", r"RouteBindingRegistry"),
+        ("Template engine", "eghil-views", r"pub (struct|mod) (Engine|engine)"),
+        ("Template linting", "eghil-views", r"pub mod lint"),
+        ("Reactive components", "eghil-views", r"live_wire"),
+        ("Validation", "eghil-validation", r"pub (struct|trait) (Rule|Validator)"),
+        ("Identity", "eghil-identity", r"pub "),
+        ("Policies / gates", "eghil-policies", r"pub "),
+        ("Scopes / abilities", "eghil-scopes", r"pub "),
+        ("Elevation", "eghil-elevation", r"pub "),
+        ("Multi-tenancy", "eghil-tenancy", r"pub "),
+        ("Jobs / queues", "eghil-jobs", r"pub "),
+        ("Scheduling", "eghil-scheduler", r"pub "),
+        ("Events", "eghil-events", r"pub "),
+        ("Cache", "eghil-cache", r"pub "),
+        ("Storage", "eghil-storage", r"pub "),
+        ("Search", "eghil-search", r"pub "),
+        ("Realtime", "eghil-realtime", r"pub "),
+        ("Notifications", "eghil-notifications", r"pub "),
+        ("Logging", "eghil-logging", r"pub "),
+        ("Metrics", "eghil-metrics", r"pub "),
+        ("Tracing", "eghil-tracing", r"pub "),
+        ("Audit", "eghil-audit", r"pub "),
+        ("WASM modules", "eghil-wasm", r"pub "),
+        ("Runtime generations", "eghil-runtime-control", r"pub "),
+        ("Configuration", "eghil-configuration", r"pub "),
+        ("Feature flags", "eghil-feature-flags", r"pub "),
+        ("Deployment", "eghil-deployment", r"pub "),
+        ("Integrity / signing", "eghil-integrity", r"pub "),
+        ("AI / MCP tooling", "eghil-mcp", r"pub "),
+        ("Transactions", "eghil-transaction", r"pub "),
     ]
 
     rows = []
@@ -526,7 +526,7 @@ def main() -> int:
     (OUT / "audit-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     # ---------- 00 executive summary ----------
-    lines = fm("KELSON-GOV-020", "Executive Summary: Repository Forensic Audit")
+    lines = fm("EGHIL-GOV-020", "Executive Summary: Repository Forensic Audit")
     lines += [
         "# Executive Summary: Repository Forensic Audit",
         "",
@@ -583,7 +583,7 @@ def main() -> int:
         "## The four findings that matter",
         "",
         f"**1. The code is real.** {total_lines:,} lines across {total_files:,} files and",
-        f"{len(crates)} crates. This is not scaffolding: `keel-runtime-control` alone is",
+        f"{len(crates)} crates. This is not scaffolding: `eghil-runtime-control` alone is",
         "13,903 lines with 125 tests.",
         "",
         "**2. Nothing operational is verified.** No database has been qualified, no",
@@ -617,7 +617,7 @@ def main() -> int:
     write("00-executive-summary.md", lines)
 
     # ---------- 01 inventory ----------
-    lines = fm("KELSON-GOV-021", "Repository Inventory")
+    lines = fm("EGHIL-GOV-021", "Repository Inventory")
     lines += [
         "# Repository Inventory",
         "",
@@ -650,7 +650,7 @@ def main() -> int:
     write("01-repository-inventory.md", lines)
 
     # ---------- 05 feature audit ----------
-    lines = fm("KELSON-GOV-022", "Feature Implementation Audit")
+    lines = fm("EGHIL-GOV-022", "Feature Implementation Audit")
     lines += [
         "# Feature Implementation Audit",
         "",
@@ -702,7 +702,7 @@ def main() -> int:
     write("05-feature-implementation-audit.md", lines)
 
     # ---------- 06 test audit ----------
-    lines = fm("KELSON-GOV-023", "Test Coverage Audit")
+    lines = fm("EGHIL-GOV-023", "Test Coverage Audit")
     lines += [
         "# Test Coverage Audit",
         "",
@@ -750,7 +750,7 @@ def main() -> int:
     write("06-test-coverage-audit.md", lines)
 
     # ---------- 09 build and CI audit ----------
-    lines = fm("KELSON-GOV-024", "Build and CI Audit")
+    lines = fm("EGHIL-GOV-024", "Build and CI Audit")
     lines += [
         "# Build and CI Audit",
         "",
@@ -791,7 +791,7 @@ def main() -> int:
     write("09-build-and-ci-audit.md", lines)
 
     # ---------- 12 documentation audit ----------
-    lines = fm("KELSON-GOV-025", "Documentation Audit")
+    lines = fm("EGHIL-GOV-025", "Documentation Audit")
     lines += [
         "# Documentation Audit",
         "",
@@ -811,8 +811,8 @@ def main() -> int:
         "",
         "Three untracked research plans coexist and openly disagree:",
         "",
-        "- `02dec2026/KELSON-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` â€” 234 sections",
-        "- `02dec2026/KELSON-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` â€” 110 sections",
+        "- `02dec2026/EGHIL-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` â€” 234 sections",
+        "- `02dec2026/EGHIL-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` â€” 110 sections",
         "- `02dec2026/Tab 1.md` (V9) â€” 31 sections, containing",
         "  *\"1. Gap analysis: where V8 stops short of production\"*",
         "",
@@ -823,7 +823,7 @@ def main() -> int:
     write("12-documentation-audit.md", lines)
 
     # ---------- 13 technical debt ----------
-    lines = fm("KELSON-GOV-026", "Technical Debt Register")
+    lines = fm("EGHIL-GOV-026", "Technical Debt Register")
     lines += [
         "# Technical Debt Register",
         "",
@@ -837,7 +837,7 @@ def main() -> int:
         "| TD-04 | Release pipeline never executed | `11-release-audit.md` | Any distribution claim |",
         "| TD-05 | No database qualified | 0 recorded PostgreSQL/MySQL runs | Persistence claims |",
         "| TD-06 | 11 xtask gates not wired into CI | `09-build-and-ci-audit.md` | Regression detection |",
-        "| TD-07 | CLI and 15 generators never run | `tooling/kelson-cli` has no execution record | Developer onboarding |",
+        "| TD-07 | CLI and 15 generators never run | `tooling/eghil-cli` has no execution record | Developer onboarding |",
         "| TD-08 | `conformance/acceptance-matrix.csv` all-PASSED with no evidence | 69/69 rows, 6 evidence files absent | Trust in the gate register |",
         "| TD-09 | Three competing master plans, untracked | `02dec2026/` | Roadmap coherence |",
         "| TD-10 | `0` of 79 crates have a README | `01-repository-inventory.md` | Discoverability |",
@@ -848,7 +848,7 @@ def main() -> int:
     write("13-technical-debt-register.md", lines)
 
     # ---------- 15 risk register ----------
-    lines = fm("KELSON-GOV-027", "Engineering Risk Register")
+    lines = fm("EGHIL-GOV-027", "Engineering Risk Register")
     lines += [
         "# Engineering Risk Register",
         "",
@@ -857,19 +857,19 @@ def main() -> int:
         "| R-01 | Tenant isolation unproven on either engine | Critical | `claims.toml` static scan only; 0 DB runs |",
         "| R-02 | MySQL tenant shipment covers 11 of 64 relations | Critical | `README.md` Â§KF10 |",
         "| R-03 | Durable execution guarantees all `NOT_RUN` | Critical | outbox/inbox/lease/fencing untested against a DB |",
-        "| R-04 | Worker claims jobs but handlers never run | High | 6 of 30 `keel-host-worker` tests |",
+        "| R-04 | Worker claims jobs but handlers never run | High | 6 of 30 `eghil-host-worker` tests |",
         "| R-05 | Release artifacts unverifiable | High | no release ever produced |",
         "| R-06 | No owner for any package | High | TD-01 |",
         "| R-07 | Chambers: 33 missing ADRs leave rules uncited | High | TD-02 |",
         "| R-08 | Documentation decay after unification | Medium | no doc gate in CI |",
         "| R-09 | Compile-time and binary-size cost unmeasured | Medium | `08-performance-audit.md` |",
-        "| R-10 | WASM sandbox escape untested | Medium | `keel-wasm` has no hostile-guest test |",
+        "| R-10 | WASM sandbox escape untested | Medium | `eghil-wasm` has no hostile-guest test |",
         "",
     ]
     write("15-risk-register.md", lines)
 
     # ---------- 16 target state ----------
-    lines = fm("KELSON-GOV-028", "Target State Definition")
+    lines = fm("EGHIL-GOV-028", "Target State Definition")
     lines += [
         "# Target State Definition",
         "",
@@ -885,7 +885,7 @@ def main() -> int:
         "| Release reproducible | `just fuse-check` | byte-identical | `NOT_RUN` |",
         "| Release shippable | signed artifact + installer | verifies | `NOT_RUN` |",
         "| Upgrade proven | upgrade fixture vNâ†’vN+1 | pass | `NOT_RUN` |",
-        "| Developer can start | `kelson new` â†’ `dev` â†’ `release` | executes | `NOT_RUN` |",
+        "| Developer can start | `eghil new` â†’ `dev` â†’ `release` | executes | `NOT_RUN` |",
         "",
         "\"Battle-tested\" is not an adjective in this programme. It is this table,",
         "with every row passing.",

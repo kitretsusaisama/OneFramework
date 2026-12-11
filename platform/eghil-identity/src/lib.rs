@@ -1,4 +1,4 @@
-//! # kelson-identity
+//! # eghil-identity
 //! Identity model (11-SPEC §3): `Principal ≠ Actor ≠ Membership ≠ Credential ≠ Session`.
 //! No `user_id == principal_id == actor_id` shortcuts.
 

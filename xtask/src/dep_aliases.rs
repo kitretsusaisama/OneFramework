@@ -2,13 +2,13 @@
 //!
 //! ADR 0051 collapsed the adapter crates into `crates/adapters` (package
 //! `adapters`) and kept the old crate names alive as `[workspace.dependencies]`
-//! ALIASES — `keel-postgres`, `keel-mysql`, `keel-cache-redis`, … each pointing
+//! ALIASES — `eghil-postgres`, `eghil-mysql`, `eghil-cache-redis`, … each pointing
 //! at the same path. That is legal right up to the moment one member declares
 //! two of them, because Cargo refuses a crate that depends on the same package
 //! under two different names:
 //!
 //! ```text
-//! error: the crate `keel-console v0.1.0 (…/tooling/eghil-console)` depends on
+//! error: the crate `eghil-console v0.1.0 (…/tooling/eghil-console)` depends on
 //!   crate `adapters v0.1.0 (…/crates/adapters)` multiple times with different names
 //! ```
 //!
@@ -16,7 +16,7 @@
 //! resolution, before a single line of the workspace compiles, so every lane
 //! that runs `cargo check --workspace`, `cargo test`, `cargo xtask *` or a
 //! release build dies at once. Nothing in the existing rule set saw it coming —
-//! `keel-analyzer` judges each dependency alias separately (each resolves to a
+//! `eghil-analyzer` judges each dependency alias separately (each resolves to a
 //! real member, each is class-legal), so no individual edge was wrong.
 //!
 //! This module owns the missing invariant: **a member manifest may declare a
@@ -33,7 +33,7 @@
 //! rename wins, `{ workspace = true }` inherits from the root
 //! `[workspace.dependencies]` table, and a path dependency is judged by the
 //! `[package] name` actually declared at that path. That last step is what makes
-//! the gate catch the real defect: `keel-postgres` and `keel-mysql` look like
+//! the gate catch the real defect: `eghil-postgres` and `eghil-mysql` look like
 //! two unrelated names, and only the manifest at `crates/adapters` says they are
 //! one package.
 
@@ -122,7 +122,7 @@ fn resolve_spec(
 ///
 /// `{ workspace = true }` entries are expanded against the root
 /// `[workspace.dependencies]` table, because that is where ADR 0051 hid the
-/// alias — a member that spells `keel-postgres = { workspace = true }` carries
+/// alias — a member that spells `eghil-postgres = { workspace = true }` carries
 /// no `package` field of its own.
 fn declarations(
     manifest: &toml::Value,
@@ -234,7 +234,7 @@ pub fn manifest_violations(
 pub fn check(root: &Path) -> Vec<String> {
     let mut violations = Vec::new();
     let Ok(root_manifest) = std::fs::read_to_string(root.join("Cargo.toml")) else {
-        // `keel-analyzer::analyze_workspace` reports the unreadable root as
+        // `eghil-analyzer::analyze_workspace` reports the unreadable root as
         // DEP-MISSING-MANIFEST and fails the same gate; this rule adds nothing.
         return violations;
     };
@@ -295,17 +295,17 @@ members = ["tooling/console"]
 
 [workspace.dependencies]
 adapters = { version = "0.1.0", path = "crates/adapters" }
-keel-postgres = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["postgres"] }
-keel-mysql = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["mysql"] }
-keel-cache-redis = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
-keel-foundation = { version = "0.1.0", path = "platform/eghil-core" }
+eghil-postgres = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["postgres"] }
+eghil-mysql = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["mysql"] }
+eghil-cache-redis = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
+eghil-foundation = { version = "0.1.0", path = "platform/eghil-core" }
 "#;
 
     /// Build the fixture tree: the root manifest, the `adapters` package the
     /// aliases point at, and a member whose manifest is the caller's text.
     fn fixture(tag: &str, member_manifest: &str) -> std::path::PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("keel-dep-aliases-{tag}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("eghil-dep-aliases-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for sub in ["crates/adapters", "platform/eghil-core", "tooling/console"] {
             std::fs::create_dir_all(dir.join(sub)).unwrap();
@@ -318,7 +318,7 @@ keel-foundation = { version = "0.1.0", path = "platform/eghil-core" }
         .unwrap();
         std::fs::write(
             dir.join("platform/eghil-core/Cargo.toml"),
-            "[package]\nname = \"keel-core\"\n",
+            "[package]\nname = \"eghil-core\"\n",
         )
         .unwrap();
         std::fs::write(dir.join("tooling/console/Cargo.toml"), member_manifest).unwrap();
@@ -346,16 +346,16 @@ keel-foundation = { version = "0.1.0", path = "platform/eghil-core" }
         )
     }
 
-    /// The exact shape that broke the build: keel-console declared `keel-postgres`
-    /// and `keel-mysql`, both `{ workspace = true }`.
+    /// The exact shape that broke the build: eghil-console declared `eghil-postgres`
+    /// and `eghil-mysql`, both `{ workspace = true }`.
     const BAD: &str = r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-postgres = { workspace = true }
-keel-mysql = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-postgres = { workspace = true }
+eghil-mysql = { workspace = true }
 "#;
 
     #[test]
@@ -365,8 +365,8 @@ keel-mysql = { workspace = true }
         let violations = check_fixture(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
         let v = &violations[0];
-        assert!(v.contains("keel-postgres"), "{v}");
-        assert!(v.contains("keel-mysql"), "{v}");
+        assert!(v.contains("eghil-postgres"), "{v}");
+        assert!(v.contains("eghil-mysql"), "{v}");
         assert!(v.contains("adapters"), "{v}");
         assert!(v.contains("tooling/console"), "{v}");
         assert!(v.contains("manifest resolution"), "{v}");
@@ -381,7 +381,7 @@ keel-mysql = { workspace = true }
             "inline",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
 pg = { version = "0.1.0", path = "../../crates/adapters", features = ["postgres"] }
@@ -402,10 +402,10 @@ my = { version = "0.1.0", path = "../../crates/adapters", features = ["mysql"] }
             "fixed",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 adapters = { workspace = true, features = ["postgres", "mysql"] }
 "#,
         );
@@ -420,11 +420,11 @@ adapters = { workspace = true, features = ["postgres", "mysql"] }
             "distinct",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
-keel-postgres = { workspace = true }
-keel-foundation = { workspace = true }
+eghil-postgres = { workspace = true }
+eghil-foundation = { workspace = true }
 "#,
         );
         assert_eq!(check_fixture(&dir), Vec::<String>::new());
@@ -439,13 +439,13 @@ keel-foundation = { workspace = true }
             "dev",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
-keel-postgres = { workspace = true }
+eghil-postgres = { workspace = true }
 
 [dev-dependencies]
-keel-mysql = { workspace = true }
+eghil-mysql = { workspace = true }
 "#,
         );
         let violations = check_fixture(&dir);
@@ -461,13 +461,13 @@ keel-mysql = { workspace = true }
             "build-dev",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dev-dependencies]
-keel-postgres = { workspace = true }
+eghil-postgres = { workspace = true }
 
 [build-dependencies]
-keel-mysql = { workspace = true }
+eghil-mysql = { workspace = true }
 "#,
         );
         assert_eq!(check_fixture(&dir), Vec::<String>::new());
@@ -482,13 +482,13 @@ keel-mysql = { workspace = true }
             "same-key",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 
 [dev-dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 "#,
         );
         assert_eq!(check_fixture(&dir), Vec::<String>::new());
@@ -503,18 +503,18 @@ keel-foundation = { workspace = true }
             "three",
             r#"
 [package]
-name = "keel-console"
+name = "eghil-console"
 
 [dependencies]
-keel-postgres = { workspace = true }
-keel-mysql = { workspace = true }
-keel-cache-redis = { workspace = true }
+eghil-postgres = { workspace = true }
+eghil-mysql = { workspace = true }
+eghil-cache-redis = { workspace = true }
 "#,
         );
         let violations = check_fixture(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
         assert!(
-            violations[0].contains("keel-cache-redis"),
+            violations[0].contains("eghil-cache-redis"),
             "{:?}",
             violations
         );
@@ -529,7 +529,7 @@ keel-cache-redis = { workspace = true }
         assert_eq!(violations.len(), 1, "{violations:?}");
         std::fs::write(
             dir.join("tooling/console/Cargo.toml"),
-            "[package]\nname = \"keel-console\"\n\n[dependencies]\nadapters = { workspace = true, features = [\"postgres\", \"mysql\"] }\n",
+            "[package]\nname = \"eghil-console\"\n\n[dependencies]\nadapters = { workspace = true, features = [\"postgres\", \"mysql\"] }\n",
         )
         .unwrap();
         assert_eq!(check(&dir), Vec::<String>::new());

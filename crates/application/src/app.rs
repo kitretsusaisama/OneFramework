@@ -1,4 +1,4 @@
-//! Unified application bootstrap builder for KELSON (Phase 9 P9.2).
+//! Unified application bootstrap builder for EGHIL (Phase 9 P9.2).
 //!
 //! Brings together IoC `Container`, `RouteTable`, provider lifecycle, and transactional boot state machine.
 
@@ -139,7 +139,7 @@ impl ApplicationBuilder {
     }
 }
 
-/// A fully initialized, immutable running KELSON application.
+/// A fully initialized, immutable running EGHIL application.
 #[derive(Clone)]
 pub struct ApplicationInstance {
     name: String,

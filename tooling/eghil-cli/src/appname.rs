@@ -1,14 +1,14 @@
-//! `kelson new` name validation and destination safety (RFC DX-005 / DX-006).
+//! `eghil new` name validation and destination safety (RFC DX-005 / DX-006).
 //!
 //! The original `cmd_new` was `args.get(1).unwrap_or("my-app")` followed by
 //! `fs::write(cwd.join(app), ...)`. Three things were wrong with that:
 //!
-//! 1. `cwd.join(app)` is not a containment check. `kelson new ../EVIL` wrote ten
+//! 1. `cwd.join(app)` is not a containment check. `eghil new ../EVIL` wrote ten
 //!    files into the parent of the working directory, outside the project the
 //!    user thought they were creating.
 //! 2. A non-empty destination was silently overwritten. There was no `--force`
 //!    and no conflict detection.
-//! 3. Nothing validated the name, so `kelson new /etc` and `kelson new CON`
+//! 3. Nothing validated the name, so `eghil new /etc` and `eghil new CON`
 //!    were accepted on Windows, where `CON` is a device, not a file.
 //!
 //! This module is the single place those rules live. It is pure except for the
@@ -41,8 +41,8 @@ const RESERVED: &[&str] = &[
     "docs",
     "examples",
     "framework",
-    "kelson",
-    "keel",
+    "eghil",
+    "eghil",
     "kernel",
     "lib",
     "main",
@@ -97,8 +97,8 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
             "empty application name".into(),
             "an application needs a name".into(),
             "ERR_INVALID_NAME",
-            "pass a name, for example `kelson new my-app`".into(),
-            vec!["kelson new my-app".into()],
+            "pass a name, for example `eghil new my-app`".into(),
+            vec!["eghil new my-app".into()],
         ));
     }
 
@@ -113,7 +113,7 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
             "`..` would resolve to the parent directory and escape the intended target".into(),
             "ERR_PATH_TRAVERSAL",
             "pass a bare name such as `my-app`".into(),
-            vec!["kelson new my-app".into()],
+            vec!["eghil new my-app".into()],
         ));
     }
     if app_id.contains('/') || app_id.contains('\\') {
@@ -125,7 +125,7 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
             "ERR_UNSAFE_NAME",
             "pass a bare name such as `my-app`; create nested projects from their parent directory"
                 .into(),
-            vec!["kelson new my-app".into()],
+            vec!["eghil new my-app".into()],
         ));
     }
     if app_id.starts_with('-') {
@@ -134,7 +134,7 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
             "a value starting with `-` is parsed as a flag".into(),
             "ERR_INVALID_NAME",
             "pass a name that starts with a lowercase letter".into(),
-            vec!["kelson new my-app".into()],
+            vec!["eghil new my-app".into()],
         ));
     }
     if is_windows_device_name(app_id) {
@@ -145,7 +145,7 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
                 .into(),
             "ERR_RESERVED_NAME",
             "pick a different name".into(),
-            vec!["kelson new my-app".into()],
+            vec!["eghil new my-app".into()],
         ));
     }
     if is_reserved(app_id) {
@@ -157,7 +157,7 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
             ),
             "ERR_RESERVED_NAME",
             "pick a project-specific name such as `my-app`".into(),
-            vec!["kelson new my-app".into()],
+            vec!["eghil new my-app".into()],
         ));
     }
 
@@ -173,7 +173,7 @@ pub fn validate_app_id(app_id: &str) -> Result<(), CliDiagnostic> {
             "ERR_INVALID_NAME",
             "use lowercase letters, digits and hyphens, starting with a letter".into(),
             vec![format!(
-                "kelson new {}",
+                "eghil new {}",
                 app_id.to_ascii_lowercase().replace([' ', '_'], "-")
             )],
         ));
@@ -245,7 +245,7 @@ fn is_reserved(app_id: &str) -> bool {
     RESERVED.contains(&lower.as_str())
 }
 
-/// Resolve the directory `kelson new` is allowed to write into.
+/// Resolve the directory `eghil new` is allowed to write into.
 ///
 /// The name has already been validated as a single component, but this does the
 /// enforcement rather than trusting the caller:
@@ -299,7 +299,7 @@ pub fn resolve_destination(parent: &Path, app_id: &str) -> Result<PathBuf, CliDi
                 "the destination must be exactly one directory below where the command runs".into(),
                 "ERR_UNSAFE_DESTINATION",
                 "pass a bare application name such as `my-app`".into(),
-                vec!["kelson new my-app".into()],
+                vec!["eghil new my-app".into()],
             ))
         }
     }
@@ -342,9 +342,9 @@ pub fn resolve_destination(parent: &Path, app_id: &str) -> Result<PathBuf, CliDi
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DestinationState {
-    /// Does not exist. `kelson new` creates it.
+    /// Does not exist. `eghil new` creates it.
     Absent,
-    /// Exists and is empty. `kelson new` uses it.
+    /// Exists and is empty. `eghil new` uses it.
     Empty,
     /// Exists and already looks like the same application: safe to re-run.
     SameApplication,
@@ -427,7 +427,7 @@ pub fn refuse_destination(
         DestinationState::Occupied if force => {
             let foreign = read_manifest_package_name(destination).unwrap_or_default();
             name_diagonal(
-                format!("{path} is not a Kelson application for {app_id:?}"),
+                format!("{path} is not a Eghil application for {app_id:?}"),
                 if foreign.is_empty() {
                     format!("--force only overwrites the generated project for {app_id:?}; this directory's contents are not recognisably that project")
                 } else {
@@ -436,18 +436,18 @@ pub fn refuse_destination(
                 "ERR_FOREIGN_MANIFEST",
                 "pick a fresh name, or delete the directory yourself once you have checked what is in it"
                     .into(),
-                vec![format!("kelson new {app_id}-2")],
+                vec![format!("eghil new {app_id}-2")],
             )
         }
         _ => name_diagonal(
             format!("{path} is not empty"),
-            "kelson new writes a whole project; it will not merge into an existing directory"
+            "eghil new writes a whole project; it will not merge into an existing directory"
                 .into(),
             "ERR_FILE_EXISTS",
             format!(
                 "choose a fresh name, remove the directory, or pass --force if it is the project for {app_id:?} that you want regenerated"
             ),
-            vec![format!("kelson new {}", app_id)],
+            vec![format!("eghil new {}", app_id)],
         ),
     }
 }
@@ -462,7 +462,7 @@ mod tests {
 
     #[test]
     fn accepts_the_documented_grammar() {
-        for ok in ["my-app", "orders", "a1", "kelson-app-2", "x9"] {
+        for ok in ["my-app", "orders", "a1", "eghil-app-2", "x9"] {
             assert!(validate_app_id(ok).is_ok(), "{ok} should be accepted");
         }
     }
@@ -500,7 +500,7 @@ mod tests {
 
     #[test]
     fn rejects_reserved_project_names() {
-        for bad in ["src", "target", "kelson", "kernel", "tests"] {
+        for bad in ["src", "target", "eghil", "kernel", "tests"] {
             assert_eq!(code(bad).as_deref(), Some("ERR_RESERVED_NAME"));
         }
     }
@@ -526,7 +526,7 @@ mod tests {
 
     #[test]
     fn resolve_destination_refuses_escape_and_links() {
-        let base = std::env::temp_dir().join(format!("kelson-appname-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("eghil-appname-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
 
@@ -543,7 +543,7 @@ mod tests {
 
     #[test]
     fn inspect_destination_distinguishes_the_states() {
-        let base = std::env::temp_dir().join(format!("kelson-dest-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("eghil-dest-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
 

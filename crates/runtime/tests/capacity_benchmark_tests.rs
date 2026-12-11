@@ -1,4 +1,4 @@
-//! P6.5 Capacity & Performance Benchmark Suite for KELSON Runtime.
+//! P6.5 Capacity & Performance Benchmark Suite for EGHIL Runtime.
 //!
 //! Provides reproducible, empirical performance measurements for:
 //! - 64-way partitioned atomic lease acquisition and release under high concurrency.

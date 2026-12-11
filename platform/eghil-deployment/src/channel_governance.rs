@@ -21,7 +21,7 @@ use crate::channels::ChannelKind;
 use crate::fs_guard::FileOperationGuard;
 use crate::ports::BoxFuture;
 
-const CHANNEL_PROMOTION_DOMAIN: &[u8] = b"KELSON-CHANNEL-PROMOTION-V1\0";
+const CHANNEL_PROMOTION_DOMAIN: &[u8] = b"EGHIL-CHANNEL-PROMOTION-V1\0";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChannelPromotionRequest {
@@ -128,7 +128,7 @@ impl ChannelApproval {
             key_id: &self.key_id,
             approved_at_epoch: self.approved_at_epoch,
         };
-        let mut bytes = b"KELSON-CHANNEL-APPROVAL-V1\0".to_vec();
+        let mut bytes = b"EGHIL-CHANNEL-APPROVAL-V1\0".to_vec();
         bytes.extend(
             serde_json::to_vec(&payload)
                 .map_err(|e| AppError::internal(format!("serialize channel approval: {e}")))?,
@@ -860,7 +860,7 @@ mod tests {
 
     #[tokio::test]
     async fn channel_head_store_rejects_sequence_gaps_and_accepts_only_next_sequence() {
-        let root = std::env::temp_dir().join(format!("kelson-channel-head-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("eghil-channel-head-{}", Uuid::new_v4()));
         let store = FileChannelHeadStore::new(&root).unwrap();
         let first = ChannelHead {
             schema: 1,

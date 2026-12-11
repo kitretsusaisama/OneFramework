@@ -150,7 +150,7 @@ pub(crate) fn dummy_hash(state: &AppState) -> String {
         .get_or_init(|| {
             hash_password_with(
                 &state.password_params,
-                &CredentialValue::new("kelson-dummy-password-for-timing"),
+                &CredentialValue::new("eghil-dummy-password-for-timing"),
             )
             .expect("argon2 works")
         })
@@ -268,7 +268,7 @@ pub(crate) fn install_access_snapshot(
     hydrator.hydrate(principal, tenant).map(|_| ())
 }
 
-/// Local-dispatch bootstrap (`kelson call`, the REPL): grant the dev/test
+/// Local-dispatch bootstrap (`eghil call`, the REPL): grant the dev/test
 /// operator's membership edge when it does not exist yet. Running the CLI in
 /// the environment IS the local trust act; the HTTP edge never grants here —
 /// only `POST /auth/register` does.

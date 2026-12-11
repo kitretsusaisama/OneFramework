@@ -2,7 +2,7 @@
 name = "xtask"
 # Internal-only crate: not published to crates.io.
 publish = false
-description = "Kelson xtask: repo-level automation entry (dep-rules gate)"
+description = "Eghil xtask: repo-level automation entry (dep-rules gate)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
 
-# ADR 0022 s3: the package becomes keel-xtask; the binary stays `xtask`, the
+# ADR 0022 s3: the package becomes eghil-xtask; the binary stays `xtask`, the
 # name every `cargo xtask` user types. Without this pin cargo would rename the
 # binary after the package and the tool would silently change its own name.
 [[bin]]

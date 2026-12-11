@@ -36,7 +36,7 @@ pub fn record_blocked(evidence_dir: &Path, gate_id: &str, reason: &str) -> std::
     std::fs::create_dir_all(evidence_dir)?;
     let path = evidence_dir.join(format!("{}.json", gate_id.to_lowercase()));
     let body = format!(
-        "{{\n  \"schema\": \"kelson.evidence/v1\",\n  \"gate_id\": \"{gate_id}\",\n  \"status\": \"BLOCKED\",\n  \"reason\": \"{reason}\"\n}}\n"
+        "{{\n  \"schema\": \"eghil.evidence/v1\",\n  \"gate_id\": \"{gate_id}\",\n  \"status\": \"BLOCKED\",\n  \"reason\": \"{reason}\"\n}}\n"
     );
     std::fs::write(path, body)
 }

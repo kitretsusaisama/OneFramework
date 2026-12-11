@@ -10,7 +10,7 @@
 //! and see exactly what each engine receives.
 //!
 //! Re-record after an INTENDED change with:
-//!   EGHIL_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_parity
+//!   EGHIL_REGEN_GOLDEN=1 cargo test -p eghil-query --test golden_parity
 
 use eghil_query::{Direction, Ident, JsonPath, Operator, Select, Update, Value, MYSQL, POSTGRES};
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/sbom-policy/v1.json",
-  "title": "Kelson SBOM and Vulnerability Release Policy",
+  "$id": "https://eghil.dev/schemas/sbom-policy/v1.json",
+  "title": "Eghil SBOM and Vulnerability Release Policy",
   "type": "object",
   "additionalProperties": false,
   "required": [

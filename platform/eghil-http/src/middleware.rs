@@ -1267,7 +1267,7 @@ mod tests {
 
     #[test]
     fn down_file_roundtrip() {
-        let dir = std::env::temp_dir().join(format!("kelson-down-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-down-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&dir).unwrap();
         assert!(read_down_file(&dir).is_none());
         let file = MaintenanceFile {

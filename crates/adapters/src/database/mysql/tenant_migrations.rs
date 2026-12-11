@@ -111,7 +111,7 @@ fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
         AppError::validation(format!("tenant migration manifest is invalid: {error}"))
     })?;
     if shipment.schema_version != 1
-        || shipment.profile != "kelson-tenant-data-plane-v2"
+        || shipment.profile != "eghil-tenant-data-plane-v2"
         || shipment.migrations.is_empty()
         || shipment.migrations.len() > MAX_MIGRATION_COUNT
     {
@@ -127,7 +127,7 @@ fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
     let mut previous_version = 0_u64;
     let mut total_sql_bytes = 0_u64;
     let mut digest = Sha256::new();
-    digest.update(b"kelson-tenant-mysql-schema-shipment:v1\0");
+    digest.update(b"eghil-tenant-mysql-schema-shipment:v1\0");
     digest.update(shipment.schema_version.to_be_bytes());
     digest.update(shipment.profile.as_bytes());
 
@@ -562,7 +562,7 @@ pub async fn run_migrations(
     reject_unknown_relations(&mut conn).await?;
     let schema_hash = format!("{:x}", Sha256::digest(schema.as_bytes()));
     let lock_suffix = &schema_hash[..32];
-    let lock_name = format!("kelson.tenant.migration:{lock_suffix}");
+    let lock_name = format!("eghil.tenant.migration:{lock_suffix}");
     let acquired: Option<i64> = sqlx::query_scalar("SELECT GET_LOCK(?, 30)")
         .bind(&lock_name)
         .fetch_one(&mut *conn)
@@ -635,7 +635,7 @@ mod tests {
             Ok(shipment) => shipment,
             Err(_) => panic!("checked-in tenant data-plane shipment must validate"),
         };
-        assert_eq!(shipment.profile, "kelson-tenant-data-plane-v2");
+        assert_eq!(shipment.profile, "eghil-tenant-data-plane-v2");
         // Three migrations ship in the tenant data plane: the base tenant
         // schema, the KF11 idempotency table and its index pass. The manifest
         // and the checked-in SHA-256s are authoritative — this assertion pins

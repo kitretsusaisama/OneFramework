@@ -77,9 +77,9 @@ The PostgreSQL and MySQL KF17 commit paths lock the KF19 fleet head. Once the le
 
 ## Main source paths
 
-- `platform/keel-contracts/src/runtime_serving_fleet.rs`
-- `platform/keel-runtime-control/src/fleet_management.rs`
-- `platform/keel-runtime-control/src/distributed_serving.rs`
+- `platform/eghil-contracts/src/runtime_serving_fleet.rs`
+- `platform/eghil-runtime-control/src/fleet_management.rs`
+- `platform/eghil-runtime-control/src/distributed_serving.rs`
 - `crates/adapters/src/database/postgres/runtime_serving_fleet.rs`
 - `crates/adapters/src/database/mysql/runtime_serving_fleet.rs`
 - `crates/adapters/src/database/postgres/runtime_serving_admission.rs`

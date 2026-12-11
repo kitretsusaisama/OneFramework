@@ -10,7 +10,7 @@
 //! fingerprint. A different rustc build sharing a version string, or an
 //! environment input that changes codegen (`RUSTFLAGS`, a different target),
 //! is invisible here — the caller folds those into the key it passes. What
-//! the record does guarantee is that `kelson build --use-cache` skips Cargo
+//! the record does guarantee is that `eghil build --use-cache` skips Cargo
 //! only when the source tree, toolchain, profile, package set, feature set
 //! *and* the bytes of every recorded artifact are identical to the build that
 //! produced them.
@@ -273,7 +273,7 @@ mod tests {
 
     fn fixture_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-cache-{tag}-{}-{}",
+            "eghil-cache-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -288,7 +288,7 @@ mod tests {
         CacheInput {
             version: "0.1.0".into(),
             profile: BuildProfile::Release,
-            target: "kelson-demo,kelson-worker".into(),
+            target: "eghil-demo,eghil-worker".into(),
             output_dir: String::new(),
             features: vec!["storage-tenant-ports".into(), "caching-tenant-ports".into()],
             toolchain: format!("rustc 1.90.0 ({tag})"),
@@ -335,7 +335,7 @@ mod tests {
         for mutate in [
             (|i: &mut CacheInput| i.toolchain = "rustc 1.91.0".into()) as fn(&mut CacheInput),
             |i: &mut CacheInput| i.source_digest = "other".into(),
-            |i: &mut CacheInput| i.target = "kelson-demo".into(),
+            |i: &mut CacheInput| i.target = "eghil-demo".into(),
             |i: &mut CacheInput| i.output_dir = "cache/target".into(),
             |i: &mut CacheInput| i.profile = BuildProfile::Dev,
             |i: &mut CacheInput| i.version = "0.2.0".into(),
@@ -383,7 +383,7 @@ mod tests {
         let mut profile = base.clone();
         profile.profile = BuildProfile::Dev;
         let mut target = base.clone();
-        target.target = "kelson-demo".into();
+        target.target = "eghil-demo".into();
         let mut output = base.clone();
         output.output_dir = "elsewhere/target".into();
         let mut features = base.clone();
@@ -415,15 +415,15 @@ mod tests {
     #[test]
     fn artifact_bytes_are_rechecked_not_trusted() {
         let root = fixture_root("artifacts");
-        let binary = root.join("target/release/kelson-demo");
+        let binary = root.join("target/release/eghil-demo");
         std::fs::create_dir_all(binary.parent().unwrap()).unwrap();
         std::fs::write(&binary, b"v1").unwrap();
         let artifact = CachedArtifact {
-            name: "kelson-demo".into(),
+            name: "eghil-demo".into(),
             path: artifact_path_text(&root, &binary),
             sha256: sha256_hex(b"v1"),
         };
-        assert_eq!(artifact.path, "target/release/kelson-demo");
+        assert_eq!(artifact.path, "target/release/eghil-demo");
         let record = manifest("one", vec![artifact.clone()]);
         assert_eq!(verify_artifacts(&root, &record), CacheVerdict::Hit);
 
@@ -457,14 +457,14 @@ mod tests {
     fn an_absolute_artifact_path_survives_the_record() {
         let root = fixture_root("absolute");
         let outside = fixture_root("outside");
-        std::fs::write(outside.join("kelson"), b"bytes").unwrap();
-        let path = outside.join("kelson");
+        std::fs::write(outside.join("eghil"), b"bytes").unwrap();
+        let path = outside.join("eghil");
         assert_eq!(
             artifact_path_text(&root, &path),
             path.to_string_lossy().replace('\\', "/")
         );
         let artifact = CachedArtifact {
-            name: "kelson".into(),
+            name: "eghil".into(),
             path: artifact_path_text(&root, &path),
             sha256: sha256_hex(b"bytes"),
         };

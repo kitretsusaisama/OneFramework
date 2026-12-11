@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson TCB: ExecutionPlan, execution engine, ports, in-memory backend."
+description = "Eghil TCB: ExecutionPlan, execution engine, ports, in-memory backend."
 
 [lib]
 name = "eghil_execution"

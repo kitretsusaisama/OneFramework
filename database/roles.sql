@@ -1,4 +1,4 @@
--- Kelson PostgreSQL role separation (11-SPEC §24, P6.1.2).
+-- Eghil PostgreSQL role separation (11-SPEC §24, P6.1.2).
 -- Migration owner ≠ platform runtime ≠ tenant runtime ≠ reporting.
 -- Executed automatically by `docker/postgres-init/01-roles.sh` in dev/CI, and
 -- run ONCE by operators in production as cluster bootstrap superuser:

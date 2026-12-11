@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: MVVM presentation adapter — axum, envelope, problem+json, view models."
+description = "Eghil framework: MVVM presentation adapter — axum, envelope, problem+json, view models."
 
 [lib]
 name = "eghil_http"

@@ -1,6 +1,6 @@
 //! Identity stores on MySQL 8 (S7, B-31 second driver): principals +
 //! credentials tables. Mirrors the tokenstore.rs pattern: sync trait over
-//! sqlx via block_on; implements kelson-identity's `PrincipalStore` and
+//! sqlx via block_on; implements eghil-identity's `PrincipalStore` and
 //! `CredentialStore` on the foundation tables.
 //!
 //! MySQL port notes (vs the Postgres twin `eghil_postgres::principalstore`):

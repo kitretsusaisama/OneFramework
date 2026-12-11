@@ -3,7 +3,7 @@ name = "multi-tenant-saas"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "Kelson Multi-Tenant SaaS Reference Application: Clinic Management System"
+description = "Eghil Multi-Tenant SaaS Reference Application: Clinic Management System"
 
 [workspace]
 

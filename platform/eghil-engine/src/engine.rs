@@ -255,7 +255,7 @@ impl Engine {
         execution_fence: Option<Arc<dyn ExecutionFence>>,
     ) -> Result<OperationOutcome, AppError> {
         // Enforce provenance before tracing, authorization, concurrency or handler work.
-        // The origin seal is private to keel-context and the expiry is retained in
+        // The origin seal is private to eghil-context and the expiry is retained in
         // the immutable context, so downstream clones cannot extend an admission lease.
         if execution_fence.is_none() {
             ctx.ensure_verified_host()?;
@@ -417,7 +417,7 @@ impl Engine {
         // Concurrency boundary (S1): Serialized ops take centralized exclusive
         // sequencing before any work; the lease is held until the execution
         // completes. Optimistic/Pessimistic strategies are enforced by the data
-        // layer (CAS / FOR UPDATE — see kelson-transaction locks).
+        // layer (CAS / FOR UPDATE — see eghil-transaction locks).
         let _serialized_lease = if plan.concurrency.strategy == ConcurrencyStrategy::Serialized
             && plan.transaction.required
         {

@@ -90,9 +90,9 @@ const PATH_MAP: &[(&str, &str)] = &[
     ),
     // The demo and the console kept their code and changed their home. The
     // demo kept its `src/` shape; the console did too.
-    ("runtime/kelson-demo/", "examples/eghil-host-demo/"),
-    ("platform/tools/kelson-console/", "tooling/eghil-console/"),
-    ("tools/kelson-console/", "tooling/eghil-console/"),
+    ("runtime/eghil-demo/", "examples/eghil-host-demo/"),
+    ("platform/tools/eghil-console/", "tooling/eghil-console/"),
+    ("tools/eghil-console/", "tooling/eghil-console/"),
     // The repo automation moved to the canonical top-level `xtask/`.
     ("tooling/eghil-xtask/", "xtask/"),
     // An enterprise sub-tree that was flattened into the platform umbrella.
@@ -414,7 +414,7 @@ fn bare_path(file: &str) -> String {
     if let Some(rest) = norm.strip_prefix("platform/eghil-platform/") {
         return rest.to_string();
     }
-    if let Some(rest) = norm.strip_prefix("keel-platform/") {
+    if let Some(rest) = norm.strip_prefix("eghil-platform/") {
         return rest.to_string();
     }
     if let Some(rest) = norm.strip_prefix("platform/") {
@@ -462,7 +462,7 @@ fn locate(repo_root: &Path, written: &str) -> Option<PathBuf> {
     if let Some(rest) = norm.strip_prefix("platform/eghil-platform/") {
         candidates.push(repo_root.join(rest));
     }
-    if let Some(rest) = norm.strip_prefix("keel-platform/") {
+    if let Some(rest) = norm.strip_prefix("eghil-platform/") {
         candidates.push(repo_root.join(rest));
         candidates.push(repo_root.join("platform/eghil-platform").join(rest));
     }
@@ -862,7 +862,7 @@ mod tests {
         fn new(tag: &str) -> Lab {
             static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             let root = std::env::temp_dir().join(format!(
-                "kelson-xtask-citefix-{tag}-{}-{}",
+                "eghil-xtask-citefix-{tag}-{}-{}",
                 std::process::id(),
                 SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
             ));

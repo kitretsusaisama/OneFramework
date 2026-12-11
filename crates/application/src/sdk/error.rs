@@ -1,10 +1,10 @@
-//! Error types for the Kelson external developer SDK (P10.13).
+//! Error types for the Eghil external developer SDK (P10.13).
 
 use thiserror::Error;
 
 #[derive(Debug, Error, Clone, PartialEq, Eq)]
 pub enum SdkError {
-    #[error("Network error communicating with Kelson fleet: {0}")]
+    #[error("Network error communicating with Eghil fleet: {0}")]
     Network(String),
 
     #[error("Authentication failed: {0}")]

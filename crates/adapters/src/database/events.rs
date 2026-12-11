@@ -2,7 +2,7 @@
 //!
 //! # What was missing
 //!
-//! `keel-engine/src/trace.rs` has a `QueryTap` that records a label and an
+//! `eghil-engine/src/trace.rs` has a `QueryTap` that records a label and an
 //! elapsed time for TESTS, and the tracing span covers telemetry. Neither is a
 //! user-facing hook: an application could not subscribe to "a query ran" and
 //! decide what to do about it. The parity map recorded that as `PARTIAL` —
@@ -14,7 +14,7 @@
 //! matrix gives the `adapters` class `Foundation`, `Security`, `Services`,
 //! `Async` and `AdapterSupport` — not `Observability`. So this module defines
 //! its own event type and its own listener registry, with no dependency on
-//! `keel-telemetry` or `keel-tracing`. A deployment that wants OTel converts
+//! `eghil-telemetry` or `eghil-tracing`. A deployment that wants OTel converts
 //! the event at the wiring layer, where it is allowed to.
 //!
 //! **2. A listener must never be able to break the database.** A panic in a

@@ -6,7 +6,7 @@
 //! 2. [`snapshot_tree`]/[`changed_between`] fingerprint every watched input by
 //!    content — an mtime-preserving rewrite still counts as a change.
 //! 3. [`unit_digests`]/[`unit_schedule`] fold the tree into content-digested
-//!    compilation units, so `kelson dev` builds exactly the units whose
+//!    compilation units, so `eghil dev` builds exactly the units whose
 //!    semantics moved and cargo is skipped entirely when digests match the
 //!    last successful build.
 //!
@@ -144,7 +144,7 @@ pub fn classify(root: &Path, raw: &str) -> Classification {
     // The architecture suite moved with its crate in R6; it is still the only
     // tree a change to which means "run the tests", not "rebuild the host".
     if path.starts_with("conformance/eghil-arch-validation/tests/") {
-        return ignored(&path, "test-only change (run `kelson test`)");
+        return ignored(&path, "test-only change (run `eghil test`)");
     }
 
     // Module source and manifests: examples/app-<name>/...
@@ -326,7 +326,7 @@ pub fn classify_batch(root: &Path, paths: &[String]) -> BatchReport {
             changes,
             scope: BuildScope::Host,
             kernel_rebuild: true,
-            build_targets: vec!["kelson-demo".to_string()],
+            build_targets: vec!["eghil-demo".to_string()],
             reason: "kernel-owned source changed: full build, gates and controlled restart".into(),
         };
     }
@@ -335,7 +335,7 @@ pub fn classify_batch(root: &Path, paths: &[String]) -> BatchReport {
             changes,
             scope: BuildScope::Host,
             kernel_rebuild: true,
-            build_targets: vec!["kelson-demo".to_string()],
+            build_targets: vec!["eghil-demo".to_string()],
             reason: "contract crates link into the host in this workspace layout, so the host rebuilds; separately compiled modules are versioned at the boundary".into(),
         };
     }
@@ -682,7 +682,7 @@ pub fn unit_schedule(root: &Path, last_success: &BTreeMap<String, String>) -> Un
         if unit == UNIT_KERNEL {
             decisions.push(UnitDecision {
                 unit,
-                target: Some("kelson-demo".into()),
+                target: Some("eghil-demo".into()),
                 scope: BuildScope::Host,
                 reason:
                     "kernel-owned unit content changed: rebuild the host and restart it under supervision"
@@ -700,7 +700,7 @@ pub fn unit_schedule(root: &Path, last_success: &BTreeMap<String, String>) -> Un
                 }),
                 None => decisions.push(UnitDecision {
                     unit,
-                    target: Some("kelson-demo".into()),
+                    target: Some("eghil-demo".into()),
                     scope: BuildScope::Host,
                     reason: "module unit changed but its manifest no longer names a package: rebuild the host to fail honestly".into(),
                 }),
@@ -803,7 +803,7 @@ mod tests {
         write(
             root,
             &format!("examples/app-{name}/Cargo.toml"),
-            &format!("[package]\nname = \"kelson-mod-{name}\"\nversion = \"0.1.0\"\n"),
+            &format!("[package]\nname = \"eghil-mod-{name}\"\nversion = \"0.1.0\"\n"),
         );
         write(
             root,
@@ -836,7 +836,7 @@ mod tests {
 
         let source = classify(&root, "examples/app-billing/src/refund.rs");
         assert_eq!(source.class, ChangeClass::ModuleSource);
-        assert_eq!(source.package.as_deref(), Some("kelson-mod-billing"));
+        assert_eq!(source.package.as_deref(), Some("eghil-mod-billing"));
         assert_eq!(
             unit_of(&source).as_deref(),
             Some("module:billing"),
@@ -964,11 +964,11 @@ mod tests {
         assert!(!schedule.kernel_rebuild);
         assert_eq!(
             schedule.module_targets,
-            vec!["kelson-mod-billing".to_string()]
+            vec!["eghil-mod-billing".to_string()]
         );
         assert_eq!(
             schedule.build_targets(),
-            vec!["kelson-mod-billing".to_string()]
+            vec!["eghil-mod-billing".to_string()]
         );
         assert_eq!(schedule.decisions.len(), 1, "{:?}", schedule.decisions);
         assert_eq!(schedule.decisions[0].unit, "module:billing");
@@ -987,7 +987,7 @@ mod tests {
         let schedule = unit_schedule(&root, &baseline);
         assert_eq!(schedule.scope, BuildScope::Host);
         assert!(schedule.kernel_rebuild);
-        assert_eq!(schedule.host_target.as_deref(), Some("kelson-demo"));
+        assert_eq!(schedule.host_target.as_deref(), Some("eghil-demo"));
         assert!(schedule.module_targets.is_empty());
         assert_eq!(schedule.decisions.len(), 1);
         assert_eq!(schedule.decisions[0].unit, UNIT_KERNEL);

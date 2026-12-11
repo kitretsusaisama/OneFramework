@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: span model, causality, W3C traceparent, adaptive sampling."
+description = "Eghil Sentinel: span model, causality, W3C traceparent, adaptive sampling."
 
 [lib]
 name = "eghil_tracing"

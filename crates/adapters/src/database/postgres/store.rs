@@ -53,7 +53,7 @@ async fn establish_execution_scope(
                     "authenticated database principal is not bound to the idempotency tenant",
                 ));
             }
-            sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+            sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
                 .bind(tenant.to_string())
                 .execute(&mut **tx)
                 .await

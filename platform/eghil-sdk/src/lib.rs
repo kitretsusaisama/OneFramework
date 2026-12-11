@@ -9,7 +9,7 @@
 //!
 //! That is the whole design, and it is why the port of 2,381 lines of module
 //! code is entry points and a backend rather than a rewrite: the contract
-//! crates (`kelson-models`, `kelson-execution`, `kelson-tokens`) compile for
+//! crates (`eghil-models`, `eghil-execution`, `eghil-tokens`) compile for
 //! the guest target, so the traits a module names are the *same traits* on
 //! both sides of the seam.
 //!

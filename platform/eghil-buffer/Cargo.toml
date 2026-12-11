@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: bounded buffers, durability classes, disk-backed WAL with checksummed replay, backpressure."
+description = "Eghil Sentinel: bounded buffers, durability classes, disk-backed WAL with checksummed replay, backpressure."
 
 [lib]
 name = "eghil_buffer"

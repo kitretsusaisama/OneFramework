@@ -3,7 +3,7 @@
 //! Starting at `framework/eghil`, a transitive walk over workspace path
 //! dependencies answers HOST-002: the facade is ports and contracts, so an
 //! `adapters/**` crate, a persistence engine or an operator internal
-//! (`keel-integrity`, `keel-telemetry`) anywhere in the closure is a refusal.
+//! (`eghil-integrity`, `eghil-telemetry`) anywhere in the closure is a refusal.
 //! Direct dependencies must also sit on the reviewed allow-list in
 //! `deps-policy.toml` — a new facade dep nobody reviewed is a refusal, not a
 //! wildcard. Finally, the `eghil_*` compatibility aliases must stay
@@ -20,10 +20,10 @@ use std::path::Path;
 pub const CODE: &str = "SURFACE-ENGINE-LEAK";
 
 /// Package names the facade must never reach, whatever their directory says.
-/// A persisted engine is a composition-root decision; `keel-telemetry` is the
-/// operator pipeline. `keel-integrity` is deliberately absent: it is a
-/// hash/HMAC primitive (D-74), not an engine, and `keel-tokens` — which
-/// `keel-http` needs for signed URLs — legitimately builds on it.
+/// A persisted engine is a composition-root decision; `eghil-telemetry` is the
+/// operator pipeline. `eghil-integrity` is deliberately absent: it is a
+/// hash/HMAC primitive (D-74), not an engine, and `eghil-tokens` — which
+/// `eghil-http` needs for signed URLs — legitimately builds on it.
 const FORBIDDEN_PACKAGES: &[&str] = &[
     "eghil-persistence-postgres",
     "eghil-persistence-mysql",
@@ -529,7 +529,7 @@ mod tests {
         .unwrap();
         std::fs::create_dir_all(root.join("framework/eghil/src")).unwrap();
         let mut facade =
-            String::from("[package]\nname = \"keel\"\nversion = \"0.1.0\"\n\n[dependencies]\n");
+            String::from("[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n\n[dependencies]\n");
         for (key, path) in facade_deps {
             facade.push_str(&format!("{key} = {{ path = \"{path}\" }}\n"));
         }
@@ -551,7 +551,7 @@ mod tests {
         // the one external.
         std::fs::write(
             root.join(POLICY_FILE),
-            "[allow.\"keel\"]\nmember = \"framework/eghil\"\nclass = \"framework\"\n\
+            "[allow.\"eghil\"]\nmember = \"framework/eghil\"\nclass = \"framework\"\n\
              externals = [\"serde\"]\nplatform = [\"port\"]\n",
         )
         .unwrap();
@@ -589,20 +589,20 @@ mod tests {
         std::fs::write(
             root.join("platform/port/Cargo.toml"),
             "[package]\nname = \"port\"\nversion = \"0.1.0\"\n\n[dependencies]\n\
-             keel-telemetry = { path = \"../telemetry\" }\n",
+             eghil-telemetry = { path = \"../telemetry\" }\n",
         )
         .unwrap();
         let violations = graph_violations(&root);
         assert!(
             violations
                 .iter()
-                .any(|v| v.contains("reachably depends on keel-telemetry")),
+                .any(|v| v.contains("reachably depends on eghil-telemetry")),
             "{violations:?}"
         );
     }
 
-    /// The other half of the boundary: `keel-integrity` is a hash/HMAC
-    /// primitive (D-74), and `keel-tokens` → `keel-http` is a real port edge.
+    /// The other half of the boundary: `eghil-integrity` is a hash/HMAC
+    /// primitive (D-74), and `eghil-tokens` → `eghil-http` is a real port edge.
     /// Banning the primitive would refuse the framework's own ports.
     #[test]
     fn a_hash_primitive_below_a_port_is_admitted() {
@@ -610,7 +610,7 @@ mod tests {
         std::fs::write(
             root.join("platform/port/Cargo.toml"),
             "[package]\nname = \"port\"\nversion = \"0.1.0\"\n\n[dependencies]\n\
-             keel-integrity = { path = \"../integrity\" }\n",
+             eghil-integrity = { path = \"../integrity\" }\n",
         )
         .unwrap();
         assert_eq!(graph_violations(&root), Vec::<String>::new());
@@ -621,7 +621,7 @@ mod tests {
         let root = temp_workspace("unreviewed", &[("port", "../../platform/port")]);
         std::fs::write(
             root.join("framework/eghil/Cargo.toml"),
-            "[package]\nname = \"keel\"\nversion = \"0.1.0\"\n\n[dependencies]\n\
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n\n[dependencies]\n\
              port = { path = \"../../platform/port\" }\nserde_json = \"1\"\n",
         )
         .unwrap();
@@ -686,7 +686,7 @@ mod tests {
             "[[api]]\nid = \"PORT-API-0001\"\napi = \"port::Port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\n\n\
              # ---- the facade surface (ADR 0031 §3) ----\n\n\
-             [[api]]\nid = \"FACADE-API-0003\"\napi = \"keel::eghil_port\"\n\
+             [[api]]\nid = \"FACADE-API-0003\"\napi = \"eghil::eghil_port\"\n\
              stability = \"beta\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n",
         );
         let count = registry::write(&root).expect("write succeeds");
@@ -697,7 +697,7 @@ mod tests {
             "the reviewed id and tier survive the rewrite: {raw}"
         );
         assert!(
-            raw.contains("FACADE-API-0004") && raw.contains("keel::eghil_new"),
+            raw.contains("FACADE-API-0004") && raw.contains("eghil::eghil_new"),
             "a new export gets the next serial: {raw}"
         );
         assert_eq!(registry::violations(&root), Vec::<String>::new());
@@ -708,9 +708,9 @@ mod tests {
         let root = registry_fixture(
             "registry-override",
             "pub use eghil_port;\n",
-            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"keel::eghil_port\"\n\
+            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"eghil::eghil_port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n\n\
-             [[api]]\nid = \"FACADE-API-0002\"\napi = \"keel::eghil_ghost::Thing\"\n\
+             [[api]]\nid = \"FACADE-API-0002\"\napi = \"eghil::eghil_ghost::Thing\"\n\
              stability = \"beta\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n",
         );
         let violations = registry::violations(&root);
@@ -727,7 +727,7 @@ mod tests {
         let root = registry_fixture(
             "registry-above-marker",
             "pub use eghil_port;\n",
-            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"keel::eghil_port\"\n\
+            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"eghil::eghil_port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n",
         );
         let err = registry::write(&root).expect_err("a marker-less facade record is refused");

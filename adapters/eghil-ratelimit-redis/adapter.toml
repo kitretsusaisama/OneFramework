@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.ratelimit.redis"
+id = "eghil.ratelimit.redis"
 version = "0.1.0"
 modes = ["live"]
-implements = [{ port = "keel.port.ratelimit", since = "0.1" }]
+implements = [{ port = "eghil.port.ratelimit", since = "0.1" }]
 
 [capabilities]
 sliding_window = true

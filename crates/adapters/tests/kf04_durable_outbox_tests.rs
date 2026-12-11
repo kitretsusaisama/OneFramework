@@ -256,7 +256,7 @@ mod postgres {
         );
         let scoped_id = explicitly_scoped.id;
         let mut canonical_tx = pool.begin().await.unwrap();
-        let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id', $1, true)")
+        let _: String = sqlx::query_scalar("SELECT set_config('eghil.tenant_id', $1, true)")
             .bind(tenant_a.to_string())
             .fetch_one(&mut *canonical_tx)
             .await
@@ -299,7 +299,7 @@ mod postgres {
             1,
         );
         let mut conflicting_tx = pool.begin().await.unwrap();
-        let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id', $1, true)")
+        let _: String = sqlx::query_scalar("SELECT set_config('eghil.tenant_id', $1, true)")
             .bind(tenant_b.to_string())
             .fetch_one(&mut *conflicting_tx)
             .await
@@ -321,7 +321,7 @@ mod postgres {
             1,
         );
         let mut authorized_tx = pool.begin().await.unwrap();
-        let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id', $1, true)")
+        let _: String = sqlx::query_scalar("SELECT set_config('eghil.tenant_id', $1, true)")
             .bind(tenant_a.to_string())
             .fetch_one(&mut *authorized_tx)
             .await

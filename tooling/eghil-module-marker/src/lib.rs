@@ -1,6 +1,6 @@
 //! Stage C module artifact: the workspace's first compiled application module.
 //!
-//! Kelson already had everything *around* a module runtime. `WasmHost::prepare`
+//! Eghil already had everything *around* a module runtime. `WasmHost::prepare`
 //! compiles a guest, refuses manifest drift and hands back a staged plugin;
 //! `packages.toml` already declares where an artifact and its reviewed sidecar
 //! live; ADR 0019 §2 fixes the ABI v1 surface (`eghil_manifest`,
@@ -20,8 +20,8 @@
 //! builds of byte-identical source produce different artifacts:
 //!
 //! ```text
-//! cargo build --release --target wasm32-wasip1 -p keel-module-marker
-//! EGHIL_MODULE_MARKER=v2 cargo build --release --target wasm32-wasip1 -p keel-module-marker
+//! cargo build --release --target wasm32-wasip1 -p eghil-module-marker
+//! EGHIL_MODULE_MARKER=v2 cargo build --release --target wasm32-wasip1 -p eghil-module-marker
 //! ```
 //!
 //! The correct target is `wasm32-wasip1`, not `wasm32-unknown-unknown`: the

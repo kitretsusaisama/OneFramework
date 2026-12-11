@@ -8,9 +8,9 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson TCB: ApplicationHost, Provider lifecycle, typed service registry."
+description = "Eghil TCB: ApplicationHost, Provider lifecycle, typed service registry."
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use eghil_lifecycle::...` keeps resolving.
 [lib]
 name = "eghil_lifecycle"

@@ -10,10 +10,10 @@
 //! catalogue is the only available regression signal for that engine.
 //!
 //! Run it with:
-//!   cargo test -p keel-query --test golden_capture
+//!   cargo test -p eghil-query --test golden_capture
 //!
 //! To re-record the fixture after an INTENDED change:
-//!   EGHIL_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_capture
+//!   EGHIL_REGEN_GOLDEN=1 cargo test -p eghil-query --test golden_capture
 
 use eghil_query::{
     ConflictPolicy, Delete, Ident, Insert, Operator, Select, Truncate, Update, Value, POSTGRES,

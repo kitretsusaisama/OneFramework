@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/channel-promotion/v1.json",
-  "title": "Kelson Signed Channel Promotion",
+  "$id": "https://eghil.dev/schemas/channel-promotion/v1.json",
+  "title": "Eghil Signed Channel Promotion",
   "type": "object",
   "additionalProperties": false,
   "required": ["request", "approvals"],

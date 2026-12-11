@@ -1,4 +1,4 @@
-//! # kelson-event
+//! # eghil-event
 //! Events are business facts, split into:
 //! - `domain`: internal transactional facts & outbox pump (`at-least-once`)
 //! - `integration`: external cross-boundary `IntegrationEnvelope` (`ARC-040`)

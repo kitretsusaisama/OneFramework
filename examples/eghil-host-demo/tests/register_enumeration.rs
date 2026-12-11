@@ -37,7 +37,7 @@ struct Fixture {
 /// mail port installed BEFORE the router is built — the router holds its
 /// own clone of the state.
 fn boot_with_mail(port: Option<Arc<dyn eghil_notifications::MailPort>>) -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-mnc005-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-mnc005-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("fixture root");
     let (mut state, _graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     if let Some(port) = port {

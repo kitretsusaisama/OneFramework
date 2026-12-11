@@ -11,16 +11,16 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: keel
-      POSTGRES_PASSWORD: keel
+      POSTGRES_USER: eghil
+      POSTGRES_PASSWORD: eghil
       POSTGRES_DB: eghil
     ports:
       - "5432:5432"
     volumes:
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
-      - ./database/roles.sql:/etc/keel/roles.sql:ro
+      - ./database/roles.sql:/etc/eghil/roles.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U keel"]
+      test: ["CMD-SHELL", "pg_isready -U eghil"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -32,8 +32,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: eghil
-      MYSQL_USER: keel
-      MYSQL_PASSWORD: keel
+      MYSQL_USER: eghil
+      MYSQL_PASSWORD: eghil
     ports:
       - "3306:3306"
     healthcheck:

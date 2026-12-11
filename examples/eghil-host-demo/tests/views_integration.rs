@@ -92,7 +92,7 @@ struct Fixture {
 /// `with_error_view = false` the engine has no `errors/404` page, so the
 /// error path must fall back to the JSON envelope.
 fn fixture(with_error_view: bool) -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-views-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-views-it-{}", uuid::Uuid::now_v7()));
     let pages = dir.join("views").join("pages");
     std::fs::create_dir_all(&pages).expect("views fixture dir");
     std::fs::write(pages.join("availability.html"), AVAILABILITY_VIEW).expect("view writes");
@@ -455,7 +455,7 @@ const I18N_AVAILABILITY_VIEW: &str = r#"<!doctype html>
 /// (`build_app_state` reads `<dir>/lang`, absent = empty catalog) and a view
 /// that consumes the locale injections.
 fn i18n_fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-i18n-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-i18n-it-{}", uuid::Uuid::now_v7()));
     let pages = dir.join("views").join("pages");
     std::fs::create_dir_all(&pages).expect("views fixture dir");
     std::fs::write(pages.join("availability.html"), I18N_AVAILABILITY_VIEW).expect("view writes");

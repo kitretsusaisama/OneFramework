@@ -59,7 +59,7 @@ fn claims(overrides: serde_json::Value) -> serde_json::Value {
     let mut base = json!({
         "iss": "https://auth.enterprise.example",
         "sub": "user-12345",
-        "aud": ["kelson-platform-api", "billing-api"],
+        "aud": ["eghil-platform-api", "billing-api"],
         "exp": now + 300,
         "nbf": now - 10,
         "iat": now - 10,
@@ -102,7 +102,7 @@ fn valid_ed25519_jws_is_verified_before_group_mapping() {
     let identity = verify_map(
         &token,
         "https://auth.enterprise.example",
-        "kelson-platform-api",
+        "eghil-platform-api",
         30,
     )
     .expect("valid signed token should verify and map");
@@ -152,7 +152,7 @@ fn issuer_and_audience_mismatch_fail_closed_after_signature_verification() {
         verify_map(
             &token,
             "https://auth.enterprise.example",
-            "kelson-platform-api",
+            "eghil-platform-api",
             30
         ),
         Err(FederationError::IssuerMismatch { .. })
@@ -163,7 +163,7 @@ fn issuer_and_audience_mismatch_fail_closed_after_signature_verification() {
         verify_map(
             &token,
             "https://auth.enterprise.example",
-            "kelson-platform-api",
+            "eghil-platform-api",
             30
         ),
         Err(FederationError::AudienceMismatch { .. })
@@ -180,7 +180,7 @@ fn temporal_claims_and_profile_bounds_are_enforced() {
         verify_map(
             &expired,
             "https://auth.enterprise.example",
-            "kelson-platform-api",
+            "eghil-platform-api",
             30
         ),
         Err(FederationError::TokenExpired { .. })
@@ -191,7 +191,7 @@ fn temporal_claims_and_profile_bounds_are_enforced() {
         verify_map(
             &not_yet_valid,
             "https://auth.enterprise.example",
-            "kelson-platform-api",
+            "eghil-platform-api",
             30
         ),
         Err(FederationError::TokenNotYetValid { .. })
@@ -202,7 +202,7 @@ fn temporal_claims_and_profile_bounds_are_enforced() {
         verify_map(
             &future_iat,
             "https://auth.enterprise.example",
-            "kelson-platform-api",
+            "eghil-platform-api",
             30
         ),
         Err(FederationError::InvalidClaims(_))
@@ -213,7 +213,7 @@ fn temporal_claims_and_profile_bounds_are_enforced() {
         verify_map(
             &invalid_skew,
             "https://auth.enterprise.example",
-            "kelson-platform-api",
+            "eghil-platform-api",
             301
         ),
         Err(FederationError::InvalidClaims(_))

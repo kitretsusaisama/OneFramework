@@ -30,10 +30,10 @@ async fn get(router: Router, path: &str) -> (StatusCode, String) {
 
 /// The documented builder path prepares an application and yields a router.
 ///
-/// This is the claim the fixture exists to test: `Kelson::app(..)` →
+/// This is the claim the fixture exists to test: `Eghil::app(..)` →
 /// `.configuration(..)` → `.with_routes(..)` → `.prepare().await` works from
 /// outside the workspace, against a manifest whose only framework dependency is
-/// the alias `eghil_framework = { package = "keel", .. }`.
+/// the alias `eghil_framework = { package = "eghil", .. }`.
 #[tokio::test]
 async fn the_documented_builder_path_prepares_and_yields_a_router() {
     let prepared = eghil_external_consumer::prepared()
@@ -45,7 +45,7 @@ async fn the_documented_builder_path_prepares_and_yields_a_router() {
 
     // The frozen configuration is the one on disk, not the compiled defaults:
     // `config/app.toml` sets this name, and a missing/unread/file-backed load
-    // would leave it at the `kelson` default.
+    // would leave it at the `eghil` default.
     assert_eq!(
         prepared.config().app().name,
         eghil_external_consumer::APPLICATION_NAME,
@@ -94,7 +94,7 @@ fn the_builder_reports_identity_before_preparing() {
 /// type. Matching on the variant is the spelling that works.
 #[tokio::test]
 async fn a_missing_application_root_refuses_preparation() {
-    let result = Kelson::app("external-consumer")
+    let result = Eghil::app("external-consumer")
         .configuration(eghil_external_consumer::CONFIG_FILE)
         .discover_modules("this/root/does/not/exist")
         .prepare()
@@ -124,7 +124,7 @@ async fn a_missing_application_root_refuses_preparation() {
 /// behaviour*, not as an opinion, and the day it is fixed this test says so.
 #[tokio::test]
 async fn the_configuration_directory_does_not_load() {
-    let result = Kelson::app("external-consumer")
+    let result = Eghil::app("external-consumer")
         .configuration(eghil_external_consumer::CONFIG_DIR)
         .prepare()
         .await;

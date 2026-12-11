@@ -1,5 +1,5 @@
-//! One discovery path for every caller: `kelson graph`/`check`/`route:cache`/
-//! `optimize` (the console), `kelson-demo` boot, and the `tests/architecture`
+//! One discovery path for every caller: `eghil graph`/`check`/`route:cache`/
+//! `optimize` (the console), `eghil-demo` boot, and the `tests/architecture`
 //! gate.
 //!
 //! History worth keeping: the collapse rule below is the fix from 26a653a
@@ -10,7 +10,7 @@
 //! `GRAPH-DUP-MODULE: module appointments declared more than once` plus a dup
 //! line for every operation, event and route. That fix lived only in the
 //! demo's private copy, so the console — which kept its own, never-updated
-//! copy — went on refusing `kelson graph`/`route:cache`/`optimize` on the
+//! copy — went on refusing `eghil graph`/`route:cache`/`optimize` on the
 //! shipped workspace (P0 finding F3). This module is now the single
 //! implementation; the console and demo delegate to it.
 
@@ -20,7 +20,7 @@ use crate::containment::resolve_contained;
 use crate::{ModuleManifest, PackageIndex, RouteFileManifest};
 
 /// Discover module manifests under `applications/` and `modules/` (the layout
-/// `kelson graph` documents), plus every package indexed by the root
+/// `eghil graph` documents), plus every package indexed by the root
 /// `packages.toml` (Wave 8 B-24), plus the Wave 2 root route files
 /// (`routes/*.toml` as synthetic modules), sorted by module name.
 ///
@@ -151,7 +151,7 @@ mod tests {
     fn fresh_temp(tag: &str) -> std::path::PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-registry-{tag}-{}-{}",
+            "eghil-registry-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -170,7 +170,7 @@ mod tests {
         dir
     }
 
-    /// P0 finding F3: the `kelson pkg:add applications/alpha` shape — the
+    /// P0 finding F3: the `eghil pkg:add applications/alpha` shape — the
     /// index points at the file the layout walk just read — is ONE
     /// declaration, and the graph gate must accept it.
     #[test]

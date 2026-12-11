@@ -7,7 +7,7 @@ license.workspace = true
 
 [dependencies]
 # Kernel facade ONLY — application modules depend on the re-exported
-# surface, never on keel-platform internals directly.
+# surface, never on eghil-platform internals directly.
 eghil-framework = { workspace = true }
 eghil-postgres = { workspace = true }
 eghil-http = { workspace = true }

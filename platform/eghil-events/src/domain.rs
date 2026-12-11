@@ -186,7 +186,7 @@ impl ListenerRegistry {
 
 // ------------------------------------------------------------------- outbox
 
-/// Outbox access port. Implemented by kelson-postgres (outbox table) and by
+/// Outbox access port. Implemented by eghil-postgres (outbox table) and by
 /// InMemoryOutbox for degraded boot/tests.
 pub trait OutboxStore: Send + Sync {
     /// Unpublished rows, oldest first, up to batch.

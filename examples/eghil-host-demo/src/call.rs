@@ -1,6 +1,6 @@
-//! Wave 5 Phase 7: `kelson call <name> [json]` — one-shot dispatch of a
+//! Wave 5 Phase 7: `eghil call <name> [json]` — one-shot dispatch of a
 //! `routes/console.toml` command through the CommandBus under the operator
-//! principal (docs/19). kelson-console (Tools-class) spawns `kelson-demo --call
+//! principal (docs/19). eghil-console (Tools-class) spawns `eghil-demo --call
 //! ...` exactly like `--shell`/`--prune`: the dep-rules matrix keeps tools
 //! from linking runtime crates, so the dispatch lives here — same production
 //! boot, same graph gates (a console.toml entry referencing an unknown
@@ -12,7 +12,7 @@
 //! `--principal <uuid>`. There is no admin-role column yet — first active is
 //! "first admin" (documented gap, docs/18 §11). Input is dispatched verbatim:
 //! edge-stage validation and route-binding injection are not applied (the
-//! operator surface, like `kelson shell`'s `run`).
+//! operator surface, like `eghil shell`'s `run`).
 
 use eghil_config::Environment;
 use eghil_foundation::{AppError, OperationId, PrincipalId, TenantId};
@@ -20,7 +20,7 @@ use eghil_registry::{ConsoleCommandSpec, ModuleManifest, PlatformGraph};
 
 use crate::routes::AppState;
 
-/// Everything `kelson-demo --call` receives from the CLI spawn. Raw strings are
+/// Everything `eghil-demo --call` receives from the CLI spawn. Raw strings are
 /// parsed here (never silently dropped) so a typo fails closed.
 pub struct CallRequest<'a> {
     pub state: &'a AppState,
@@ -144,7 +144,7 @@ fn resolve_tenant(state: &AppState, explicit: Option<&str>) -> Result<TenantId, 
 }
 
 /// Dispatch one operation under the given principal + tenant: input parse,
-/// handler lookup, context build (same builder as `kelson shell`), engine
+/// handler lookup, context build (same builder as `eghil shell`), engine
 /// authorization (PolicyAuthz against whatever snapshot is installed) and
 /// the CommandBus round-trip. Kept free of snapshot installation so tests
 /// can prove capability denial is enforced, not skipped.
@@ -185,7 +185,7 @@ mod tests {
     /// empty principal store.
     fn app() -> AppState {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-demo-call-test-{}-{}",
+            "eghil-demo-call-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

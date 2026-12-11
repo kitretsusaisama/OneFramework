@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson TCB: module manifests (module.toml), PlatformGraph compilation + validation."
+description = "Eghil TCB: module manifests (module.toml), PlatformGraph compilation + validation."
 
 [lib]
 name = "eghil_registry"

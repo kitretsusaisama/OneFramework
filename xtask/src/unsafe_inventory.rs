@@ -61,7 +61,7 @@ pub const REGISTER_FILE: &str = "conformance/unsafe-inventory.toml";
 
 /// The register's shape token, so a renamed field is a parse failure rather
 /// than a silently empty allowlist.
-pub const SCHEMA: &str = "keel-unsafe-inventory/1";
+pub const SCHEMA: &str = "eghil-unsafe-inventory/1";
 
 /// Violation codes (ADR 0029 §1). Free-form literals, not gate prefixes: ADR
 /// 0023 keeps the diagnostic namespace disjoint from `PREFIX-NNN`, and
@@ -976,7 +976,7 @@ mod tests {
     fn fixture(tag: &str, members: &[&str], files: &[(&str, &str)]) -> std::path::PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-unsafe-{tag}-{}-{}",
+            "eghil-unsafe-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -1201,7 +1201,7 @@ mod tests {
         std::fs::create_dir_all(root.join("conformance")).unwrap();
         std::fs::write(
             root.join(REGISTER_FILE),
-            "schema = \"keel-unsafe-inventory/1\"\nsites = 9\n\n[[crate]]\npackage = \
+            "schema = \"eghil-unsafe-inventory/1\"\nsites = 9\n\n[[crate]]\npackage = \
              \"eghil_zeta\"\npath = \"platform/eghil-zeta\"\nsites = 1\nreview = \"ok\"\n\n[[crate]]\n\
              package = \"eghil_alpha\"\npath = \"platform/eghil-alpha\"\nsites = 2\nreview = \"  \
              \"\n\n",
@@ -1260,20 +1260,20 @@ mod tests {
     fn the_nested_member_keeps_its_own_sites() {
         let root = fixture(
             "nested",
-            &["platform/eghil-parent", "platform/eghil-parent/keel-child"],
+            &["platform/eghil-parent", "platform/eghil-parent/eghil-child"],
             &[
                 ("platform/eghil-parent/src/lib.rs", "unsafe {}\n"),
                 (
-                    "platform/eghil-parent/keel-child/src/lib.rs",
+                    "platform/eghil-parent/eghil-child/src/lib.rs",
                     "unsafe {}\nunsafe {}\n",
                 ),
             ],
         );
         let live = scan(&root).unwrap();
         assert_eq!(live["platform/eghil-parent"].sites.len(), 1);
-        assert_eq!(live["platform/eghil-parent/keel-child"].sites.len(), 2);
+        assert_eq!(live["platform/eghil-parent/eghil-child"].sites.len(), 2);
         assert_eq!(
-            live["platform/eghil-parent/keel-child"].package,
+            live["platform/eghil-parent/eghil-child"].package,
             "eghil_child"
         );
     }
@@ -1352,7 +1352,7 @@ mod tests {
         live.insert(
             "platform/eghil-x".to_string(),
             LiveCrate {
-                package: "keel-x".into(),
+                package: "eghil-x".into(),
                 sites: vec![Site {
                     rel: "platform/eghil-x/src/lib.rs".into(),
                     line: 1,
@@ -1363,7 +1363,7 @@ mod tests {
             schema: SCHEMA.into(),
             sites: 1,
             entries: vec![Entry {
-                package: "keel-x".into(),
+                package: "eghil-x".into(),
                 path: "platform/eghil-x".into(),
                 sites: 1,
                 review: "host says \"hello\" \\ and means both".into(),
@@ -1548,7 +1548,7 @@ mod tests {
 
     #[test]
     fn the_live_tree_matches_the_frozen_register() {
-        // The gate, run as a test: `cargo test -p keel-xtask` refuses an unsafe
+        // The gate, run as a test: `cargo test -p eghil-xtask` refuses an unsafe
         // surface that `conformance/unsafe-inventory.toml` no longer describes,
         // so the register cannot rot between CI runs.
         let report = check(crate::root_dir());
@@ -1562,7 +1562,7 @@ mod tests {
         // W16's sweep, frozen: the root forbids, every clean member inherits,
         // and the four registered crates declare their exemption by hand.
         // ADR 0052 §1 is what makes `exempt = 4` observable at all: while
-        // keel-core, keel-sdk, keel-tokens and keel-module-marker sat outside the
+        // eghil-core, eghil-sdk, eghil-tokens and eghil-module-marker sat outside the
         // workspace the backstop scan never reached them, so this asserted 0 and
         // the sentence above described four exemptions the gate could not see.
         assert_eq!(report.backstop.root_level.as_deref(), Some(FORBID));

@@ -22,7 +22,7 @@ pub const TRUST_ROOT_FILE: &str = "trust/release-signing.toml";
 /// The in-toto statement type every attestation carries.
 pub const STATEMENT_TYPE: &str = "https://in-toto.io/Statement/v1";
 /// The module attestation predicate type.
-pub const MODULE_PREDICATE_TYPE: &str = "https://kelson.dev/attestation/module/v1";
+pub const MODULE_PREDICATE_TYPE: &str = "https://eghil.dev/attestation/module/v1";
 /// The only signature algorithm v1 accepts.
 pub const ENVELOPE_ALG: &str = "ed25519";
 
@@ -881,7 +881,7 @@ mod tests {
     fn temp_dir(tag: &str) -> PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-attest-{tag}-{}-{}",
+            "eghil-attest-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -1208,7 +1208,7 @@ mod tests {
 
     #[test]
     fn enforces_explicit_trust_root_policy_and_revocation_and_anti_replay() {
-        let missing = std::env::temp_dir().join("keel-no-trust-root-test");
+        let missing = std::env::temp_dir().join("eghil-no-trust-root-test");
         let _ = std::fs::remove_dir_all(&missing);
         assert_eq!(
             TrustRoot::load_workspace_explicit(&missing)

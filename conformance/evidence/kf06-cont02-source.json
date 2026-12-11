@@ -67,7 +67,7 @@
   "limitations": [
     "Source checks inspect declarations and authored tests; they do not compile Rust.",
     "The in-memory definition registry is a test/reference adapter and loses data on process restart.",
-    "Canonicalization v1 is a versioned Kelson serde_json algorithm, not a claim of RFC 8785/JCS conformance.",
+    "Canonicalization v1 is a versioned Eghil serde_json algorithm, not a claim of RFC 8785/JCS conformance.",
     "The contracts do not implement the durable SQL stores or prove transaction/lease behavior.",
     "KF06 remains not production accepted."
   ],

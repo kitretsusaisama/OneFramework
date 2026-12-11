@@ -1,4 +1,4 @@
-//! # kelson-feature-flags
+//! # eghil-feature-flags
 //! Feature-flag service (blueprint L68, STAGE-0-SPEC §11, S3). Dimensions:
 //! global · environment · tenant · region · percentage · capability · actor.
 //! Rollout ladder: disabled → internal → 1% → 10% → 50% → 100%, one step at a
@@ -7,7 +7,7 @@
 //!
 //! Evaluation is deterministic and pure: `evaluate(def, input)` never
 //! touches clocks or IO, so flag decisions are replayable and testable. A
-//! request resolves its `FeatureSnapshot` ONCE (kelson-context) and carries it
+//! request resolves its `FeatureSnapshot` ONCE (eghil-context) and carries it
 //! through the whole execution — no mid-request flips.
 
 use std::collections::BTreeSet;
@@ -112,7 +112,7 @@ pub enum FlagRule {
     Tenant { id: TenantId, enable: bool },
     /// Deployment region (`in`, `eu`, ...).
     Region { name: String, enable: bool },
-    /// Named capability granted to the tenant (kelson-tenancy capabilities).
+    /// Named capability granted to the tenant (eghil-tenancy capabilities).
     Capability { name: String, enable: bool },
     /// Explicit actor allow/deny (support staff, beta users).
     Actor { id: PrincipalId, enable: bool },
@@ -850,7 +850,7 @@ mod tests {
 
     #[test]
     fn file_store_persists_across_instances() {
-        let dir = std::env::temp_dir().join(format!("kelson-flags-test-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-flags-test-{}", uuid::Uuid::now_v7()));
         let path = dir.join("flags.json");
         let store = FileFlagStore::new(&path);
         store

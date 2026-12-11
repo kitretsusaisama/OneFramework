@@ -275,9 +275,9 @@ mod tests {
             nodes: BTreeMap::new(),
         };
         g.nodes.insert(
-            "keel-core".into(),
+            "eghil-core".into(),
             CompileNode {
-                crate_name: "keel-core".into(),
+                crate_name: "eghil-core".into(),
                 src_digest: "abc".into(),
                 features: vec![],
                 dependencies: vec![],
@@ -289,7 +289,7 @@ mod tests {
         assert!(!noop.steps[0].scheduled);
 
         let mut g_opaque = g.clone();
-        g_opaque.nodes.get_mut("keel-core").unwrap().opaque = true;
+        g_opaque.nodes.get_mut("eghil-core").unwrap().opaque = true;
         let full = plan_delta(&g, &g_opaque);
         assert_eq!(full.cargo_invocations, vec!["cargo build --workspace"]);
         assert!(full.steps[0].scheduled);

@@ -1,7 +1,7 @@
-# `kelson` CLI reference
+# `eghil` CLI reference
 
-<!-- Generated from tooling/kelson-cli/src/catalog.rs by
-     `cargo test -p kelson-cli reference_document_matches_the_catalogue -- --nocapture`.
+<!-- Generated from tooling/eghil-cli/src/catalog.rs by
+     `cargo test -p eghil-cli reference_document_matches_the_catalogue -- --nocapture`.
      Edit the catalogue, not this file. -->
 
 This is the CLI reference RFC §9.6 asks for. Every command is listed with
@@ -60,10 +60,10 @@ its synopsis, its flags, the exit codes it can return, and its
 
 ### `new`
 
-Create a new KELSON application from a starter profile.
+Create a new EGHIL application from a starter profile.
 
 ```
-kelson new <name> [--profile <p>] [--starter <s@channel>] [--force] [--dry-run]
+eghil new <name> [--profile <p>] [--starter <s@channel>] [--force] [--dry-run]
 ```
 
 - **Flags:** --profile, --starter, --force, --dry-run
@@ -75,7 +75,7 @@ kelson new <name> [--profile <p>] [--starter <s@channel>] [--force] [--dry-run]
 Generate a controller.
 
 ```
-kelson make:controller <Name> [--resource] [--dry-run]
+eghil make:controller <Name> [--resource] [--dry-run]
 ```
 
 - **Flags:** --resource, --dry-run
@@ -87,7 +87,7 @@ kelson make:controller <Name> [--resource] [--dry-run]
 Generate a model and optional migration.
 
 ```
-kelson make:model <Name> [--migration|-m] [--dry-run]
+eghil make:model <Name> [--migration|-m] [--dry-run]
 ```
 
 - **Flags:** --migration, -m, --dry-run
@@ -99,7 +99,7 @@ kelson make:model <Name> [--migration|-m] [--dry-run]
 Generate a module crate tree.
 
 ```
-kelson make:module <Name> [--dry-run]
+eghil make:module <Name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -111,7 +111,7 @@ kelson make:module <Name> [--dry-run]
 Generate a SQL migration pair.
 
 ```
-kelson make:migration <name> [--dry-run]
+eghil make:migration <name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -123,7 +123,7 @@ kelson make:migration <name> [--dry-run]
 Generate a queue job.
 
 ```
-kelson make:job <Name> [--dry-run]
+eghil make:job <Name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -135,7 +135,7 @@ kelson make:job <Name> [--dry-run]
 Generate a domain event.
 
 ```
-kelson make:event <Name> [--dry-run]
+eghil make:event <Name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -147,7 +147,7 @@ kelson make:event <Name> [--dry-run]
 Generate an authorization policy.
 
 ```
-kelson make:policy <Name> [--model <M>] [--resource <r>] [--dry-run]
+eghil make:policy <Name> [--model <M>] [--resource <r>] [--dry-run]
 ```
 
 - **Flags:** --model, --resource, --dry-run
@@ -159,7 +159,7 @@ kelson make:policy <Name> [--model <M>] [--resource <r>] [--dry-run]
 Generate a form.
 
 ```
-kelson make:form <Name> [--model <M>] [--api] [--dry-run]
+eghil make:form <Name> [--model <M>] [--api] [--dry-run]
 ```
 
 - **Flags:** --model, --api, --dry-run
@@ -171,7 +171,7 @@ kelson make:form <Name> [--model <M>] [--api] [--dry-run]
 Generate a test in the unit/integration/e2e suite.
 
 ```
-kelson make:test <Name> [--type unit|integration|e2e] [--dry-run]
+eghil make:test <Name> [--type unit|integration|e2e] [--dry-run]
 ```
 
 - **Flags:** --type, --dry-run
@@ -183,7 +183,7 @@ kelson make:test <Name> [--type unit|integration|e2e] [--dry-run]
 Generate a synchronised Rust + TypeScript contract.
 
 ```
-kelson make:contract <Name> [--dry-run]
+eghil make:contract <Name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -195,7 +195,7 @@ kelson make:contract <Name> [--dry-run]
 Generate an autonomous agent.
 
 ```
-kelson make:agent <Name> [--model <M>] [--force] [--dry-run]
+eghil make:agent <Name> [--model <M>] [--force] [--dry-run]
 ```
 
 - **Flags:** --model, --force, --dry-run
@@ -207,7 +207,7 @@ kelson make:agent <Name> [--model <M>] [--force] [--dry-run]
 Generate an agent tool.
 
 ```
-kelson make:tool <Name> [--operation <o>] [--capability <c>] [--force] [--dry-run]
+eghil make:tool <Name> [--operation <o>] [--capability <c>] [--force] [--dry-run]
 ```
 
 - **Flags:** --operation, --capability, --force, --dry-run
@@ -219,7 +219,7 @@ kelson make:tool <Name> [--operation <o>] [--capability <c>] [--force] [--dry-ru
 Generate an MCP server manifest.
 
 ```
-kelson make:mcp <Name> [--force] [--dry-run]
+eghil make:mcp <Name> [--force] [--dry-run]
 ```
 
 - **Flags:** --force, --dry-run
@@ -231,7 +231,7 @@ kelson make:mcp <Name> [--force] [--dry-run]
 Generate an HTTP middleware.
 
 ```
-kelson make:middleware <Name> [--dry-run]
+eghil make:middleware <Name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -243,7 +243,7 @@ kelson make:middleware <Name> [--dry-run]
 Generate a database seeder.
 
 ```
-kelson make:seeder <Name> [--dry-run]
+eghil make:seeder <Name> [--dry-run]
 ```
 
 - **Flags:** --dry-run
@@ -255,7 +255,7 @@ kelson make:seeder <Name> [--dry-run]
 Validate application.toml and resolve its capability graph.
 
 ```
-kelson check
+eghil check
 ```
 
 - **Flags:** global flags only
@@ -267,7 +267,7 @@ kelson check
 Check the toolchain, wasm target, application.toml and env shape.
 
 ```
-kelson doctor
+eghil doctor
 ```
 
 - **Flags:** global flags only
@@ -279,7 +279,7 @@ kelson doctor
 Look up an ADR or gate by id across every ADR directory.
 
 ```
-kelson explain <id>
+eghil explain <id>
 ```
 
 - **Flags:** global flags only
@@ -291,7 +291,7 @@ kelson explain <id>
 Read application.toml and print it with secrets redacted.
 
 ```
-kelson config:show
+eghil config:show
 ```
 
 - **Flags:** global flags only
@@ -303,7 +303,7 @@ kelson config:show
 Verify an install manifest's signatures against the trust root.
 
 ```
-kelson release verify <install-manifest.json>
+eghil release verify <install-manifest.json>
 ```
 
 - **Flags:** global flags only
@@ -315,7 +315,7 @@ kelson release verify <install-manifest.json>
 Open a release manifest and report what is actually in it.
 
 ```
-kelson release:inspect <manifest.json>
+eghil release:inspect <manifest.json>
 ```
 
 - **Flags:** global flags only
@@ -327,7 +327,7 @@ kelson release:inspect <manifest.json>
 Report the framework version from Cargo.toml and the declared driver surface.
 
 ```
-kelson about
+eghil about
 ```
 
 - **Flags:** global flags only
@@ -339,7 +339,7 @@ kelson about
 Report which classes are hot-reloadable.
 
 ```
-kelson dev
+eghil dev
 ```
 
 - **Flags:** global flags only
@@ -351,7 +351,7 @@ kelson dev
 List application routes (example table; no router is introspected).
 
 ```
-kelson route:list
+eghil route:list
 ```
 
 - **Flags:** global flags only
@@ -363,7 +363,7 @@ kelson route:list
 Show migration state (example batch; no database is queried).
 
 ```
-kelson migrate:status
+eghil migrate:status
 ```
 
 - **Flags:** global flags only
@@ -375,7 +375,7 @@ kelson migrate:status
 List registered agents (example registry).
 
 ```
-kelson agent:list
+eghil agent:list
 ```
 
 - **Flags:** global flags only
@@ -387,7 +387,7 @@ kelson agent:list
 List registered tools (example registry).
 
 ```
-kelson tool:list
+eghil tool:list
 ```
 
 - **Flags:** global flags only
@@ -399,7 +399,7 @@ kelson tool:list
 List durable workflows (example registry).
 
 ```
-kelson workflow:list
+eghil workflow:list
 ```
 
 - **Flags:** global flags only
@@ -411,7 +411,7 @@ kelson workflow:list
 List runtime generations (example fleet).
 
 ```
-kelson generation:list
+eghil generation:list
 ```
 
 - **Flags:** global flags only
@@ -423,7 +423,7 @@ kelson generation:list
 Show rollout status (example environment).
 
 ```
-kelson rollout:status
+eghil rollout:status
 ```
 
 - **Flags:** global flags only
@@ -435,7 +435,7 @@ kelson rollout:status
 List qualified infrastructure providers (declared capability matrix).
 
 ```
-kelson infra:providers
+eghil infra:providers
 ```
 
 - **Flags:** global flags only
@@ -447,7 +447,7 @@ kelson infra:providers
 Summarise infrastructure inventory (example snapshot).
 
 ```
-kelson infra:inventory
+eghil infra:inventory
 ```
 
 - **Flags:** global flags only
@@ -459,7 +459,7 @@ kelson infra:inventory
 Explain a placement decision (example decision).
 
 ```
-kelson placement:explain <workload>
+eghil placement:explain <workload>
 ```
 
 - **Flags:** global flags only
@@ -471,7 +471,7 @@ kelson placement:explain <workload>
 List edge nodes (example fleet).
 
 ```
-kelson edge:list
+eghil edge:list
 ```
 
 - **Flags:** global flags only
@@ -483,7 +483,7 @@ kelson edge:list
 List registered datasets (example catalog).
 
 ```
-kelson data:catalog
+eghil data:catalog
 ```
 
 - **Flags:** global flags only
@@ -495,7 +495,7 @@ kelson data:catalog
 List data products (example catalog).
 
 ```
-kelson data:products
+eghil data:products
 ```
 
 - **Flags:** global flags only
@@ -507,7 +507,7 @@ kelson data:products
 Explain a federated query plan (example plan).
 
 ```
-kelson query:explain <name>
+eghil query:explain <name>
 ```
 
 - **Flags:** global flags only
@@ -519,7 +519,7 @@ kelson query:explain <name>
 Trace lineage for an artifact (example trace).
 
 ```
-kelson lineage:trace <artifact>
+eghil lineage:trace <artifact>
 ```
 
 - **Flags:** global flags only
@@ -531,7 +531,7 @@ kelson lineage:trace <artifact>
 List installed extensions (example registry).
 
 ```
-kelson extension:list
+eghil extension:list
 ```
 
 - **Flags:** global flags only
@@ -543,7 +543,7 @@ kelson extension:list
 Inspect an extension manifest (example manifest).
 
 ```
-kelson extension:inspect <id>
+eghil extension:inspect <id>
 ```
 
 - **Flags:** global flags only
@@ -555,7 +555,7 @@ kelson extension:inspect <id>
 Show extension permission grants (example grants).
 
 ```
-kelson extension:permissions <id>
+eghil extension:permissions <id>
 ```
 
 - **Flags:** global flags only
@@ -567,7 +567,7 @@ kelson extension:permissions <id>
 Start the application HTTP server. Binds no socket; not implemented.
 
 ```
-kelson serve [--host <h>] [--port <p>] [--dry-run]
+eghil serve [--host <h>] [--port <p>] [--dry-run]
 ```
 
 - **Flags:** --host, --port, --dry-run
@@ -579,7 +579,7 @@ kelson serve [--host <h>] [--port <p>] [--dry-run]
 Run a queue worker. Starts no worker; not implemented.
 
 ```
-kelson queue:work [--queue <name>] [--dry-run]
+eghil queue:work [--queue <name>] [--dry-run]
 ```
 
 - **Flags:** --queue, --dry-run
@@ -591,7 +591,7 @@ kelson queue:work [--queue <name>] [--dry-run]
 Roll back migrations. Touches no database; not implemented.
 
 ```
-kelson migrate:rollback [--step <n>] [--dry-run]
+eghil migrate:rollback [--step <n>] [--dry-run]
 ```
 
 - **Flags:** --step, --dry-run
@@ -603,7 +603,7 @@ kelson migrate:rollback [--step <n>] [--dry-run]
 Replay historical events. Replays nothing; not implemented.
 
 ```
-kelson event:replay [--mode <m>] [--tenant <t>] [--dry-run]
+eghil event:replay [--mode <m>] [--tenant <t>] [--dry-run]
 ```
 
 - **Flags:** --mode, --tenant, --dry-run
@@ -615,7 +615,7 @@ kelson event:replay [--mode <m>] [--tenant <t>] [--dry-run]
 Drain a worker under lease fencing. Contacts nothing; not implemented.
 
 ```
-kelson worker:drain [--worker <id>] [--dry-run]
+eghil worker:drain [--worker <id>] [--dry-run]
 ```
 
 - **Flags:** --worker, --dry-run
@@ -627,7 +627,7 @@ kelson worker:drain [--worker <id>] [--dry-run]
 Roll back a fleet environment. Reaches no control plane; not implemented.
 
 ```
-kelson rollout:rollback <environment> [--dry-run]
+eghil rollout:rollback <environment> [--dry-run]
 ```
 
 - **Flags:** --dry-run

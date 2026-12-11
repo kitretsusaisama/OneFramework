@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson security: capability model, AccessSnapshot, ALLOW conjunction, revision cache."
+description = "Eghil security: capability model, AccessSnapshot, ALLOW conjunction, revision cache."
 
 [lib]
 name = "eghil_policy"

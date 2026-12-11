@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-/// Configuration options for the Kelson client SDK.
+/// Configuration options for the Eghil client SDK.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SdkConfig {
     pub base_url: String,
@@ -16,7 +16,7 @@ pub struct SdkConfig {
 impl Default for SdkConfig {
     fn default() -> Self {
         Self {
-            base_url: "https://api.kelson.enterprise".to_string(),
+            base_url: "https://api.eghil.enterprise".to_string(),
             api_key: None,
             timeout_ms: 10_000,
             max_retries: 3,

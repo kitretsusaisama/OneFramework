@@ -110,7 +110,7 @@ struct PendingServingPublication {
 /// generation UUID. The UUID and activation-set digest then attest to the same
 /// immutable snapshot identity across the two planes.
 fn serving_content_digest(hash: &SnapshotHash) -> ContentDigest {
-    ContentDigest::of_bytes(format!("kelson-serving-generation/v1:{}", hash.as_hex()).as_bytes())
+    ContentDigest::of_bytes(format!("eghil-serving-generation/v1:{}", hash.as_hex()).as_bytes())
 }
 
 /// Materialize a serving generation whose identity is bound to a control

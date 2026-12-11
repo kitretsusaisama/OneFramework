@@ -589,7 +589,7 @@ mod multipart_tests {
     fn multipart(
         body_parts: Vec<(&'static str, Option<&'static str>, &'static str, Vec<u8>)>,
     ) -> Request<Body> {
-        let boundary = "kelson-boundary";
+        let boundary = "eghil-boundary";
         let mut body = Vec::new();
         for (name, filename, content_type, data) in body_parts {
             body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());

@@ -1,22 +1,22 @@
-//! §7 (Phase 4): the concrete adapters behind `kelson promote` / `kelson rollback`.
+//! §7 (Phase 4): the concrete adapters behind `eghil promote` / `eghil rollback`.
 //!
-//! `kelson-deployment` defines the five rollback dimensions as PORTS because it
-//! is Enterprise-class and may reach neither `Data` (`kelson-postgres`) nor
+//! `eghil-deployment` defines the five rollback dimensions as PORTS because it
+//! is Enterprise-class and may reach neither `Data` (`eghil-postgres`) nor
 //! `Extension` (the WASM host). The wiring therefore lives here, in
-//! `kelson-console` — Tools class, which the layer matrix lets reach
-//! everything. See `kelson-deployment::ports` for the full rationale.
+//! `eghil-console` — Tools class, which the layer matrix lets reach
+//! everything. See `eghil-deployment::ports` for the full rationale.
 //!
 //! ## Known limitation — the config dimension is process-local
 //!
 //! `ConfigRuntime::rollback` swaps a REVISION HELD BY THE RUNNING PROCESS and
 //! deliberately does **not** rewrite the source file (runtime.rs §5.4:
 //! "rollback is a runtime-state decision"). Revisions are minted per process,
-//! so a `kelson` invocation boots its own runtime at revision 1.
+//! so a `eghil` invocation boots its own runtime at revision 1.
 //!
 //! Consequences, stated rather than hidden:
 //!
-//! * the checkpoint `kelson promote` writes records THIS process's revision,
-//!   and `kelson rollback` restores it in its own process — consistent, and
+//! * the checkpoint `eghil promote` writes records THIS process's revision,
+//!   and `eghil rollback` restores it in its own process — consistent, and
 //!   fails closed (`KSN_NOT_FOUND`) if a target revision isn't held;
 //! * moving config CONTENT between releases is a file-level operation
 //!   (`config:clear` + restart, or a source control revert), not something
@@ -39,14 +39,14 @@ use eghil_registry::PackageIndex;
 
 // ------------------------------------------------------- plan / checkpoint IO
 
-/// Where `kelson promote` reads its plan (the §7.2 `ReleaseArtifact`).
+/// Where `eghil promote` reads its plan (the §7.2 `ReleaseArtifact`).
 pub const PLAN_PATH: &str = "storage/framework/promotion.json";
-/// Where `kelson promote` persists the pre-promotion checkpoint (§7.2
-/// `create_checkpoint`) that a later `kelson rollback` restores.
+/// Where `eghil promote` persists the pre-promotion checkpoint (§7.2
+/// `create_checkpoint`) that a later `eghil rollback` restores.
 pub const CHECKPOINT_PATH: &str = "storage/framework/promotion.checkpoint.json";
 /// §7.1 step 3: WASM module version pins.
 ///
-/// The path and the meaning of the file are owned by `kelson-registry`, which
+/// The path and the meaning of the file are owned by `eghil-registry`, which
 /// enforces the pins at boot (`PackageIndex::verify_pins_against_index`). This
 /// re-export keeps the console's existing `promotion::MODULE_PINS_PATH` path
 /// working while making the registry the single definition — the boot gate and
@@ -98,7 +98,7 @@ pub fn save_checkpoint(path: &Path, target: &PromotionTarget) -> Result<(), AppE
     std::fs::write(path, raw).map_err(|e| io(&format!("write {}", path.display()), e))
 }
 
-/// Read the checkpoint `kelson rollback` restores.
+/// Read the checkpoint `eghil rollback` restores.
 pub fn load_checkpoint(path: &Path) -> Result<PromotionTarget, AppError> {
     let raw =
         std::fs::read_to_string(path).map_err(|e| io(&format!("read {}", path.display()), e))?;
@@ -428,8 +428,8 @@ impl ModulePort for ModulePinAdapter {
 /// Two sources, deliberately:
 ///
 /// * the **registry**, when the caller has one — what the running code is
-///   capable of (`kelson-worker`/`kernel-api` build one from application code;
-///   the `kelson` CLI cannot, because it does not link application handlers);
+///   capable of (`eghil-worker`/`kernel-api` build one from application code;
+///   the `eghil` CLI cannot, because it does not link application handlers);
 /// * the **queue**, always — what is ACTUALLY in flight. This is the load-
 ///   bearing check: a rollback is unsafe exactly when a row is stamped
 ///   newer than the target understands.
@@ -516,10 +516,10 @@ impl JobPort for JobAdapter {
 /// rows would silently stop deduplicating (or start colliding).
 ///
 /// Rows with an empty/NULL key are skipped: they predate the column and are
-/// dispatched WITHOUT dedup by design (`kelson-event`'s documented back-compat).
+/// dispatched WITHOUT dedup by design (`eghil-event`'s documented back-compat).
 ///
-/// `claim_unpublished` is a pure `SELECT` (see `kelson-postgres::outboxstore`
-/// and its `kelson-mysql::outboxstore` twin) — it never writes, so
+/// `claim_unpublished` is a pure `SELECT` (see `eghil-postgres::outboxstore`
+/// and its `eghil-mysql::outboxstore` twin) — it never writes, so
 /// verification cannot perturb the queue.
 pub struct EventAdapter {
     store: Arc<dyn eghil_event::OutboxStore>,

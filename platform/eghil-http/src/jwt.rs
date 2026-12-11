@@ -1,7 +1,7 @@
 //! Stateless HS256 JWT bearer interop (B-22, report R5). Opt-in behind the
 //! `app.jwt` feature flag; hashed PAT + HMAC session stays the default auth
 //! model. This is an *interop verifier*: it accepts externally-issued HS256
-//! bearer tokens so stateless clients can call Kelson without a PAT exchange.
+//! bearer tokens so stateless clients can call Eghil without a PAT exchange.
 //!
 //! Security posture:
 //! - Only `alg = HS256` is accepted. `none` and every other algorithm are
@@ -43,7 +43,7 @@ impl JwtAudience {
     }
 }
 
-/// JWT claims carried by a KELSON bearer token. The verifier requires `exp`,
+/// JWT claims carried by a EGHIL bearer token. The verifier requires `exp`,
 /// `iat` and a bounded `jti`; `iss` and `aud` become mandatory when a strict
 /// validation policy is configured.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -377,7 +377,7 @@ fn valid_kid(kid: &str) -> bool {
 
 // ------------------------------------------------------------- base64url
 
-/// URL-safe base64 without padding (RFC 4648 §5), matching kelson-tokens.
+/// URL-safe base64 without padding (RFC 4648 §5), matching eghil-tokens.
 pub(crate) fn b64url_encode(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
@@ -529,14 +529,14 @@ mod tests {
         let strict = JwtHs256::new_with_keyring(
             "primary",
             keys,
-            JwtValidationPolicy::strict("https://issuer.example.test", "kelson-api"),
+            JwtValidationPolicy::strict("https://issuer.example.test", "eghil-api"),
         )
         .unwrap();
         let mut valid = claims(Duration::minutes(5));
         valid.iss = Some("https://issuer.example.test".into());
         valid.aud = Some(JwtAudience::Many(vec![
             "other-api".into(),
-            "kelson-api".into(),
+            "eghil-api".into(),
         ]));
         assert!(strict.verify(&strict.sign(&valid)).is_ok());
 
@@ -760,12 +760,12 @@ mod tests {
         let jwt = JwtHs256::new_with_keyring(
             "primary",
             keys,
-            JwtValidationPolicy::strict("https://issuer.example.test", "kelson-api"),
+            JwtValidationPolicy::strict("https://issuer.example.test", "eghil-api"),
         )
         .unwrap();
         let mut old_claims = claims(Duration::minutes(5));
         old_claims.iss = Some("https://issuer.example.test".into());
-        old_claims.aud = Some(JwtAudience::One("kelson-api".into()));
+        old_claims.aud = Some(JwtAudience::One("eghil-api".into()));
         let old = jwt.sign(&old_claims);
         jwt.revoke_subject("11111111-1111-7111-8111-111111111111")
             .unwrap();

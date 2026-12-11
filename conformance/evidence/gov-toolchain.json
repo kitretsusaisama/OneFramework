@@ -1,5 +1,5 @@
 {
-  "schema": "kelson.evidence/v1",
+  "schema": "eghil.evidence/v1",
   "gate_id": "GOV-02",
   "phase": "P0",
   "status": "NOT_RUN",

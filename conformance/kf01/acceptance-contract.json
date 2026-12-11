@@ -37,7 +37,7 @@
         "The effective Cargo graph is confirmed using cargo metadata --locked."
       ],
       "current_evidence": "669 direct dependency entries scanned: 320 internal and 349 external; no unlisted shipped dependency edges and no cycle were found in the scanned source graph.",
-      "remaining": "Run Cargo metadata and keel-analyzer/conformance checks after KF-00 workspace closure."
+      "remaining": "Run Cargo metadata and eghil-analyzer/conformance checks after KF-00 workspace closure."
     },
     {
       "gate_id": "KF01-G03",

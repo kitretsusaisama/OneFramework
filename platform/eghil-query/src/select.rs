@@ -1,7 +1,7 @@
 //! Typed SELECT builder (blueprint L14, S3 item 42).
 //!
 //! Builds parameterized SQL plus ordered bind values WITHOUT executing:
-//! execution is owned by the data class (kelson-postgres / stores). Safety
+//! execution is owned by the data class (eghil-postgres / stores). Safety
 //! posture: values NEVER interpolate into the SQL text — they travel only as
 //! `$N` bind parameters; every identifier is validated at construction
 //! ([`Ident`] rejects anything outside the SQL-identifier charset).
@@ -1077,7 +1077,7 @@ impl Select {
     ///
     /// **Divergence from Laravel (LDB-028):** Laravel's `whereLike` renders a
     /// plain `LIKE`, which on PostgreSQL is case-SENSITIVE and on MySQL is
-    /// case-insensitive under the default `utf8mb4_*_ci` collation. Kelson's
+    /// case-insensitive under the default `utf8mb4_*_ci` collation. Eghil's
     /// `where_like` is case-insensitive by intent on both engines — the caller
     /// asked for a like, not for a collation-dependent comparison. A caller
     /// that needs exact `LIKE` semantics uses [`Select::where_like_exact`].

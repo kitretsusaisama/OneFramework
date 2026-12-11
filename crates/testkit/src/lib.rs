@@ -1,4 +1,4 @@
-//! Kelson testkit: reusable test fixtures, deterministic clocks,
+//! Eghil testkit: reusable test fixtures, deterministic clocks,
 //! fake providers, fault injection, and conformance utilities.
 
 pub mod browser;

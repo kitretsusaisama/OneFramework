@@ -494,7 +494,7 @@ mod tests {
 
     #[tokio::test]
     async fn install_commits_after_activation_and_health_check() {
-        let root = std::env::temp_dir().join(format!("kelson-install-journal-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("eghil-install-journal-{}", Uuid::new_v4()));
         let journal = Arc::new(FileInstallJournalStore::new(&root).unwrap());
         let runtime = Arc::new(MemoryRuntime {
             active: Mutex::new(Some("v1".into())),
@@ -512,7 +512,7 @@ mod tests {
 
     #[tokio::test]
     async fn recovery_resumes_durable_rolling_back_intent() {
-        let root = std::env::temp_dir().join(format!("kelson-install-journal-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("eghil-install-journal-{}", Uuid::new_v4()));
         let journal = Arc::new(FileInstallJournalStore::new(&root).unwrap());
         let runtime = Arc::new(MemoryRuntime {
             active: Mutex::new(Some("v2".into())),
@@ -534,7 +534,7 @@ mod tests {
 
     #[tokio::test]
     async fn unhealthy_activation_rolls_back_to_previous_release() {
-        let root = std::env::temp_dir().join(format!("kelson-install-journal-{}", Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("eghil-install-journal-{}", Uuid::new_v4()));
         let journal = Arc::new(FileInstallJournalStore::new(&root).unwrap());
         let runtime = Arc::new(MemoryRuntime {
             active: Mutex::new(Some("v1".into())),

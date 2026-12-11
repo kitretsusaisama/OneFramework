@@ -1,6 +1,6 @@
 //! Module: orders -- the guest half of the Orders & Invoicing bounded context.
 //!
-//! Everything this module *is* lives in `keel-orders-contract`, the host-side
+//! Everything this module *is* lives in `eghil-orders-contract`, the host-side
 //! contract the kernel links: the `Order` aggregate, its value objects and
 //! domain events, the persistence model/store, the route-binding resolver, the
 //! notification definitions and the `ModuleProvider`. What lives here is what

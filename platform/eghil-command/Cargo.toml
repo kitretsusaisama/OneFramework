@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: command bus — registry + dispatch through the execution engine."
+description = "Eghil framework: command bus — registry + dispatch through the execution engine."
 
 [lib]
 name = "eghil_command"

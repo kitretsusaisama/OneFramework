@@ -1,4 +1,4 @@
-//! # kelson-storage-local
+//! # eghil-storage-local
 //! Local-disk StoragePort adapter (S2 item 27, L38/L39). Objects live under
 //! <root>/<bucket>/<key>. Every key is traversal-guarded: no absolute paths,
 //! no backslashes, no dot-dot segments, and the resolved path must stay under

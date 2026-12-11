@@ -35,7 +35,7 @@ const LANES: &[Lane] = &[
         boundary: "all",
         ci_only: false,
         skip_marker: None,
-        commands: &[&["-p", "keel-core", "--lib", "failure::tests"]],
+        commands: &[&["-p", "eghil-core", "--lib", "failure::tests"]],
     },
     Lane {
         class: "boot",
@@ -43,12 +43,12 @@ const LANES: &[Lane] = &[
         ci_only: false,
         skip_marker: None,
         commands: &[
-            &["-p", "keel-host-demo", "--test", "boot_matrix"],
-            &["-p", "keel-host-demo", "--test", "degraded_boot"],
+            &["-p", "eghil-host-demo", "--test", "boot_matrix"],
+            &["-p", "eghil-host-demo", "--test", "degraded_boot"],
             // ADR 0027: booting is only correct if the application answers to
             // the plan it publishes, so the plan/runtime agreement check is
             // part of the boot boundary's evidence.
-            &["-p", "keel-host-demo", "--test", "plan_equivalence"],
+            &["-p", "eghil-host-demo", "--test", "plan_equivalence"],
         ],
     },
     Lane {
@@ -58,7 +58,7 @@ const LANES: &[Lane] = &[
         skip_marker: None,
         commands: &[&[
             "-p",
-            "keel-host-demo",
+            "eghil-host-demo",
             "--test",
             "error_rendering_integration",
         ]],
@@ -68,7 +68,7 @@ const LANES: &[Lane] = &[
         boundary: "dispatch",
         ci_only: false,
         skip_marker: None,
-        commands: &[&["-p", "keel-host-demo", "--test", "routing_edge_integration"]],
+        commands: &[&["-p", "eghil-host-demo", "--test", "routing_edge_integration"]],
     },
     Lane {
         class: "transport",
@@ -76,8 +76,8 @@ const LANES: &[Lane] = &[
         ci_only: false,
         skip_marker: None,
         commands: &[
-            &["-p", "keel-host-demo", "--test", "transport_posture"],
-            &["-p", "keel-host-demo", "--test", "graceful_shutdown"],
+            &["-p", "eghil-host-demo", "--test", "transport_posture"],
+            &["-p", "eghil-host-demo", "--test", "graceful_shutdown"],
         ],
     },
     Lane {
@@ -85,7 +85,7 @@ const LANES: &[Lane] = &[
         boundary: "persistence",
         ci_only: true,
         skip_marker: Some("skipping"),
-        commands: &[&["-p", "keel-host-demo", "--test", "pg_http_integration"]],
+        commands: &[&["-p", "eghil-host-demo", "--test", "pg_http_integration"]],
     },
     Lane {
         class: "worker",
@@ -94,9 +94,9 @@ const LANES: &[Lane] = &[
         skip_marker: None,
         commands: &[&[
             "-p",
-            "keel-host-worker",
+            "eghil-host-worker",
             "--bin",
-            "kelson-worker",
+            "eghil-worker",
             "a_panicking_job_handler_does_not_take_the_worker_down",
         ]],
     },
@@ -107,9 +107,9 @@ const LANES: &[Lane] = &[
         skip_marker: None,
         commands: &[&[
             "-p",
-            "keel-host-worker",
+            "eghil-host-worker",
             "--bin",
-            "kelson-worker",
+            "eghil-worker",
             "a_job_that_passes_its_deadline_fails_the_attempt",
         ]],
     },
@@ -118,7 +118,7 @@ const LANES: &[Lane] = &[
         boundary: "wasm-guest",
         ci_only: false,
         skip_marker: None,
-        commands: &[&["-p", "keel-host-demo", "--lib", "wasm_tests::"]],
+        commands: &[&["-p", "eghil-host-demo", "--lib", "wasm_tests::"]],
     },
     Lane {
         class: "filesystem",
@@ -127,7 +127,7 @@ const LANES: &[Lane] = &[
         skip_marker: None,
         commands: &[&[
             "-p",
-            "keel-deployment",
+            "eghil-deployment",
             "a_missing_or_empty_archive_is_fatal",
         ]],
     },
@@ -138,7 +138,7 @@ const LANES: &[Lane] = &[
         skip_marker: None,
         commands: &[&[
             "-p",
-            "keel-http-client",
+            "eghil-http-client",
             "retry_off_for_5xx_fails_on_the_first_response",
         ]],
     },

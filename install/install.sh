@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Kelson installer (W8/D18).
+# Eghil installer (W8/D18).
 #
 # Resolves a release's install-manifest.json, verifies the archive's SHA-256,
-# and installs `kelson` into ~/.kelson/bin. No admin, no piping a download
+# and installs `eghil` into ~/.eghil/bin. No admin, no piping a download
 # into a shell, no silent fallback when a checksum disagrees.
 #
 # Usage: install.sh [--version X.Y.Z] [--dry-run] [--base-url URL]
@@ -10,9 +10,9 @@
 #
 # Environment:
 #   EGHIL_RELEASE_BASE  release download root (default: newest GitHub Release)
-#   EGHIL_INSTALL_DIR   install directory (default: ~/.kelson/bin)
+#   EGHIL_INSTALL_DIR   install directory (default: ~/.eghil/bin)
 #   EGHIL_TARGET        override the detected Rust target (see below)
-#   EGHIL_REPOSITORY    owner/repo override (default: kitretsusaisama/kelson)
+#   EGHIL_REPOSITORY    owner/repo override (default: kitretsusaisama/eghil)
 #   EGHIL_RELEASE_TRUST_DIR  out-of-band directory of <key-id>.pem release-role keys
 #   EGHIL_REQUIRE_PROVENANCE  defaults to required; 0/false/no is staging-only
 #                        and is refused for HTTPS release origins
@@ -24,9 +24,9 @@
 set -euo pipefail
 
 INSTALLER_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO="${EGHIL_REPOSITORY:-kitretsusaisama/kelson}"
+REPO="${EGHIL_REPOSITORY:-kitretsusaisama/eghil}"
 DEFAULT_BASE="https://github.com/${REPO}/releases/latest/download"
-INSTALL_DIR="${EGHIL_INSTALL_DIR:-${HOME}/.kelson/bin}"
+INSTALL_DIR="${EGHIL_INSTALL_DIR:-${HOME}/.eghil/bin}"
 VERSION=""
 BASE_URL="${EGHIL_RELEASE_BASE:-}"
 BASE_URL_EXPLICIT=0
@@ -41,11 +41,11 @@ trap cleanup EXIT
 
 usage() {
     cat <<'EOF'
-Kelson installer
+Eghil installer
 
   --version X.Y.Z     install that exact release (default: newest)
   --base-url URL      release download root, or a full install-manifest.json
-  --install-dir DIR   where the kelson binary lands (default ~/.kelson/bin)
+  --install-dir DIR   where the eghil binary lands (default ~/.eghil/bin)
   --dry-run           resolve + print the plan; download and write nothing
   -h, --help          this text
 
@@ -134,11 +134,11 @@ detect_target() {
 
 TARGET=$(detect_target)
 KIND=tar.gz
-BIN=kelson
+BIN=eghil
 
 if [ -z "$BASE_URL" ]; then
     if [ -n "$VERSION" ]; then
-        BASE_URL="https://github.com/${REPO}/releases/download/kelson%2Fplatform-v${VERSION}"
+        BASE_URL="https://github.com/${REPO}/releases/download/eghil%2Fplatform-v${VERSION}"
     else
         BASE_URL="$DEFAULT_BASE"
     fi
@@ -218,7 +218,7 @@ sha256_of() {
     fi
 }
 
-TMP=$(mktemp -d "${TMPDIR:-/tmp}/kelson-install.XXXXXX") \
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/eghil-install.XXXXXX") \
     || die "cannot create a temporary directory"
 
 MANIFEST="$TMP/install-manifest.json"
@@ -265,7 +265,7 @@ case "$sha" in
 esac
 [ "${#sha}" -eq 64 ] || die "the $TARGET asset sha256 is not 64 hex characters"
 
-archive_name="kelson-${manifest_version}-${TARGET}.${kind}"
+archive_name="eghil-${manifest_version}-${TARGET}.${kind}"
 case "$url" in
     */"$archive_name") ;;
     *) die "asset URL does not end in $archive_name: $url" ;;
@@ -296,7 +296,7 @@ case "$sbom_line" in
         ;;
 esac
 
-provenance_file="kelson-${manifest_version}.intoto.json"
+provenance_file="eghil-${manifest_version}.intoto.json"
 if [ "$REQUIRE_PROVENANCE" -eq 1 ] && [ -z "$SBOM_FILE" ]; then
     die "EGHIL_REQUIRE_PROVENANCE=1 but the manifest declares no SBOM evidence to chain"
 fi
@@ -355,7 +355,7 @@ tar -xzf "$archive" -C "$unpack" || die "cannot unpack $archive_name"
 
 mkdir -p "$INSTALL_DIR" || die "cannot create $INSTALL_DIR"
 dest="$INSTALL_DIR/$BIN"
-staged="$INSTALL_DIR/.kelson.new.$$"
+staged="$INSTALL_DIR/.eghil.new.$$"
 cp "$unpack/$BIN" "$staged" || die "cannot write $staged"
 chmod 755 "$staged"
 if ! mv -f "$staged" "$dest"; then

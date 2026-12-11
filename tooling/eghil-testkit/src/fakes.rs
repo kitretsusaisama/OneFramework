@@ -868,7 +868,7 @@ mod tests {
             bcc: vec![],
             from: None,
             reply_to: None,
-            subject: "Welcome to Kelson".into(),
+            subject: "Welcome to Eghil".into(),
             text: Some("hello".into()),
             html: None,
             headers: vec![],
@@ -892,7 +892,7 @@ mod tests {
             bcc: vec![],
             from: None,
             reply_to: None,
-            subject: "Welcome to Kelson".into(),
+            subject: "Welcome to Eghil".into(),
             text: Some("hello".into()),
             html: None,
             headers: vec![],
@@ -997,7 +997,7 @@ mod tests {
             .expect("valid mailable sends");
 
         let sent = fake.assert_sent(|m| {
-            m.subject == "Welcome to Kelson"
+            m.subject == "Welcome to Eghil"
                 && m.to.len() == 1
                 && m.to[0] == "ada@example.com"
                 && m.attachments.len() == 1
@@ -1181,7 +1181,7 @@ mod tests {
         fake.assert_sent_to(principal, "testkit.note", Channel::Email);
         // The dispatcher filled the recipient and delivered through the
         // wired MailFake.
-        let delivered = mail.assert_sent(|m| m.subject == "Welcome to Kelson");
+        let delivered = mail.assert_sent(|m| m.subject == "Welcome to Eghil");
         assert_eq!(delivered.to, vec!["ada@example.com".to_string()]);
         assert_eq!(mail.mailables().len(), 1);
     }

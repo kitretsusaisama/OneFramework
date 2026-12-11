@@ -53,7 +53,7 @@ def run_checks(root: Path) -> dict[str, Any]:
         "repository_exposes_atomic_step_completion": "fn commit_step_completion" in contracts and "atomically finalize the attempt" in contracts,
         "transition_is_optimistic_and_event_atomic": "expected_version: InstanceVersion" in contracts and "transition commits append event/outbox rows" in contracts and "same database transaction" in contracts,
         "lease_contract_requires_exact_lease_and_fence": all(token in contracts for token in ["lease_id", "fence_generation", "database time"]),
-        "effect_identity_is_uuid_v5_and_domain_separated": "Uuid::new_v5" in contracts and "kelson-workflow-effect-v1" in contracts,
+        "effect_identity_is_uuid_v5_and_domain_separated": "Uuid::new_v5" in contracts and "eghil-workflow-effect-v1" in contracts,
         "effect_identity_uses_scope_run_step_and_slot": all(token in contracts for token in ["scope: &'a WorkflowScope", "generation: u64", "step_id: &'a StepId", "effect_slot: &'a str"]),
         "step_and_compensation_intents_bind_request_digest": "pub struct EffectRequestDigest(String)" in contracts and contracts.count("request_digest: EffectRequestDigest") >= 2,
         "request_digest_rejects_noncanonical_sha256": "effect_request_digest_is_strict_sha256_hex" in tests and "step_attempt_intent_digest_must_match_normalized_input" in tests and "pub fn for_payload" in contracts and "self.request_digest != EffectRequestDigest::for_payload(&self.input)?" in contracts,
@@ -103,7 +103,7 @@ def run_checks(root: Path) -> dict[str, Any]:
         "limitations": [
             "Source checks inspect declarations and authored tests; they do not compile Rust.",
             "The in-memory definition registry is a test/reference adapter and loses data on process restart.",
-            "Canonicalization v1 is a versioned Kelson serde_json algorithm, not a claim of RFC 8785/JCS conformance.",
+            "Canonicalization v1 is a versioned Eghil serde_json algorithm, not a claim of RFC 8785/JCS conformance.",
             "The contracts do not implement the durable SQL stores or prove transaction/lease behavior.",
             "KF06 remains not production accepted.",
         ],

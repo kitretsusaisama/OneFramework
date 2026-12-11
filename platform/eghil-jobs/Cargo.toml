@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: durable executions (jobs are executions, not queue items)."
+description = "Eghil framework: durable executions (jobs are executions, not queue items)."
 
 [lib]
 name = "eghil_jobs"

@@ -19,7 +19,7 @@ fn complete_slsa_v1_provenance_binds_source_environment_dependencies_and_artifac
     assert_eq!(statement.predicate_type, "https://slsa.dev/provenance/v1");
     assert!(AttestationVerifier::verify_builder(
         &statement,
-        "https://ci.example/kelson"
+        "https://ci.example/eghil"
     ));
     assert!(AttestationVerifier::verify_subject_digest(
         &statement,
@@ -28,7 +28,7 @@ fn complete_slsa_v1_provenance_binds_source_environment_dependencies_and_artifac
     ));
     assert!(AttestationVerifier::verify_complete_build_provenance(
         &statement,
-        "https://ci.example/kelson"
+        "https://ci.example/eghil"
     )
     .is_ok());
 }
@@ -67,7 +67,7 @@ fn untrusted_builder_is_rejected() {
     );
     assert!(AttestationVerifier::verify_complete_build_provenance(
         &statement,
-        "https://ci.example/kelson"
+        "https://ci.example/eghil"
     )
     .is_err());
 }
@@ -80,7 +80,7 @@ fn missing_toolchain_or_dependency_materials_are_rejected() {
     let statement = InTotoStatement::new("libkernel.rlib", subject_hash, predicate);
     assert!(AttestationVerifier::verify_complete_build_provenance(
         &statement,
-        "https://ci.example/kelson"
+        "https://ci.example/eghil"
     )
     .is_err());
 }

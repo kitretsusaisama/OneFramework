@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: telemetry event model (envelopes, schema versioning, classification, fingerprinting, plugin registry)."
+description = "Eghil Sentinel: telemetry event model (envelopes, schema versioning, classification, fingerprinting, plugin registry)."
 
 [lib]
 name = "eghil_telemetry"

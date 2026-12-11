@@ -10,5 +10,5 @@ psql -v ON_ERROR_STOP=1 \
   -v report_password="${EGHIL_REPORT_PASSWORD:-dev_report_pw}" \
   -v trust_verifier_password="${EGHIL_TRUST_VERIFIER_PASSWORD:-dev_trust_verifier_pw}" \
   -v key_agent_password="${EGHIL_KEY_AGENT_PASSWORD:-dev_key_agent_pw}" \
-  -f /etc/keel/roles.sql
+  -f /etc/eghil/roles.sql
 

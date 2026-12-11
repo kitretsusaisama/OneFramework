@@ -4,7 +4,7 @@
 // no token handling in JS for the web flow.
 //
 // Generate a typed OpenAPI client for your framework surface with:
-//   kelson sdk:openapi
+//   eghil sdk:openapi
 
 const API = {
   // MNC-005: register answers a uniform 202 and mints NO session (it also

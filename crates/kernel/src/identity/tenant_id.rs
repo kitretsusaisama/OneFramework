@@ -1,4 +1,4 @@
-//! Strongly typed tenant identifier — the isolation anchor of Kelson.
+//! Strongly typed tenant identifier — the isolation anchor of Eghil.
 
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};

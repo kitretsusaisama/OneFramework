@@ -17,7 +17,7 @@ use eghil_cli::{
 
 #[test]
 fn mnc_p9b_1_dry_run_never_mutates_disk_and_apply_writes_starter_lock() {
-    let base = std::env::temp_dir().join(format!("kelson-cli-test-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-cli-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
 
@@ -32,7 +32,7 @@ fn mnc_p9b_1_dry_run_never_mutates_disk_and_apply_writes_starter_lock() {
     let out2 = cmd_new(&real_dir, "real-app", "starter", "minimal@stable", false).expect("apply");
     assert!(!out2.dry_run);
     assert!(real_dir.join("application.toml").exists());
-    assert!(real_dir.join(".kelson/starter.lock").exists());
+    assert!(real_dir.join(".eghil/starter.lock").exists());
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -123,7 +123,7 @@ async fn run_003_runtime_boots_with_metadata_service_unreachable() {
 
 #[test]
 fn test_cli_generators_controller_model_migration_job_event() {
-    let base = std::env::temp_dir().join(format!("kelson-generators-test-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-generators-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
 
@@ -227,7 +227,7 @@ fn test_cli_generators_controller_model_migration_job_event() {
         !lib_code.contains("ModuleLifecycle"),
         "the generated module must not name a trait that does not exist"
     );
-    // eghil_postgres is not a crate (the workspace key is keel-postgres, whose
+    // eghil_postgres is not a crate (the workspace key is eghil-postgres, whose
     // package is dapters) and the facade deliberately excludes persistence
     // engines (ADR 0031), so a generated store cannot name a pool at all. The
     // persistence seam is a trait over facade types.
@@ -338,7 +338,7 @@ fn test_cli_generators_controller_model_migration_job_event() {
 
 #[test]
 fn test_p61_make_agent_generator_safety_and_conflict_handling() {
-    let base = std::env::temp_dir().join(format!("kelson-agent-test-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-agent-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
 
@@ -395,7 +395,7 @@ fn test_p61_make_agent_generator_safety_and_conflict_handling() {
 
 #[test]
 fn test_p61_make_tool_and_mcp_generators() {
-    let base = std::env::temp_dir().join(format!("kelson-tool-test-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-tool-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
 
@@ -431,7 +431,7 @@ fn test_p61_make_tool_and_mcp_generators() {
 
 #[test]
 fn test_p61_generator_path_traversal_refusal() {
-    let base = std::env::temp_dir().join(format!("kelson-traversal-test-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-traversal-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
 
@@ -447,7 +447,7 @@ fn test_p61_generator_path_traversal_refusal() {
 
 #[test]
 fn test_p14_cli_commands() {
-    let base = std::env::temp_dir().join(format!("kelson-p14-cli-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-p14-cli-{}", std::process::id()));
 
     let wf_list = eghil_cli::cmd_workflow_list(&base);
     assert!(wf_list.ok);
@@ -466,7 +466,7 @@ fn test_p14_cli_commands() {
 
 #[test]
 fn test_p15_cli_commands() {
-    let base = std::env::temp_dir().join(format!("kelson-p15-cli-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-p15-cli-{}", std::process::id()));
 
     // 1. Release inspection.
     //
@@ -507,7 +507,7 @@ fn test_p15_cli_commands() {
 
 #[test]
 fn test_p16_cli_commands() {
-    let base = std::env::temp_dir().join(format!("kelson-p16-cli-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-p16-cli-{}", std::process::id()));
 
     // 1. Qualified providers
     let provs = eghil_cli::cmd_infra_providers(&base);
@@ -544,7 +544,7 @@ fn test_p16_cli_commands() {
 
 #[test]
 fn test_p17_cli_data_commands() {
-    let base = std::env::temp_dir().join(format!("kelson-p17-cli-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-p17-cli-{}", std::process::id()));
 
     // 1. Data catalog
     let catalog = eghil_cli::cmd_data_catalog(&base);
@@ -585,7 +585,7 @@ fn test_p17_cli_data_commands() {
 
 #[test]
 fn test_p18_cli_extension_commands() {
-    let base = std::env::temp_dir().join(format!("kelson-p18-cli-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("eghil-p18-cli-{}", std::process::id()));
 
     // 1. Extension list
     let list = eghil_cli::cmd_extension_list(&base);
@@ -595,17 +595,17 @@ fn test_p18_cli_extension_commands() {
     assert_eq!(ext_arr.len(), 2);
     assert!(ext_arr
         .iter()
-        .any(|e| e["extension_id"] == "kelson.auth.saml"));
+        .any(|e| e["extension_id"] == "eghil.auth.saml"));
 
     // 2. Extension inspect
-    let inspect = eghil_cli::cmd_extension_inspect(&base, "kelson.auth.saml");
+    let inspect = eghil_cli::cmd_extension_inspect(&base, "eghil.auth.saml");
     assert!(inspect.ok);
     assert_eq!(inspect.command, "extension:inspect");
-    assert_eq!(inspect.data["extension_id"], "kelson.auth.saml");
+    assert_eq!(inspect.data["extension_id"], "eghil.auth.saml");
     assert_eq!(inspect.data["target_abi"], 1);
 
     // 3. Extension permissions
-    let perms = eghil_cli::cmd_extension_permissions(&base, "kelson.auth.saml");
+    let perms = eghil_cli::cmd_extension_permissions(&base, "eghil.auth.saml");
     assert!(perms.ok);
     assert_eq!(perms.command, "extension:permissions");
     assert_eq!(perms.data["mediator_enforcement"], "FailClosed");

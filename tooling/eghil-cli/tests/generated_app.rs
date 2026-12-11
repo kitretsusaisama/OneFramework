@@ -1,16 +1,16 @@
 //! The generated application actually works — end to end, out of tree.
 //!
 //! This is the acceptance test for RFC §10.1's guarantees, and it is the test
-//! that would have caught the defect that made `kelson new` a lie: the scaffold
+//! that would have caught the defect that made `eghil new` a lie: the scaffold
 //! produced a plain Axum application that compiled and served while containing
-//! zero KELSON code.
+//! zero EGHIL code.
 //!
 //! It is `#[ignore]`d because it is a lane test, not a fast-gate test: it
 //! compiles the whole facade closure (273 crates on a cold cache) and spawns a
 //! real process. Run it with:
 //!
 //! ```text
-//! cargo test -p kelson-cli --target-dir target/k --test generated_app -- --ignored --nocapture
+//! cargo test -p eghil-cli --target-dir target/k --test generated_app -- --ignored --nocapture
 //! ```
 //!
 //! What is proven, in order, by this file:
@@ -24,7 +24,7 @@
 //! | 5 | At least one executable test | `cargo test --offline` in the project |
 //! | 6 | Configuration validation | the app boots from `config/app.toml`; a malformed config is refused |
 //! | 7 | No hardcoded secrets | `.env.example` placeholders only |
-//! | 8 | Locking strategy | `.kelson/starter.lock` records identity+version+digest; `Cargo.lock` is produced |
+//! | 8 | Locking strategy | `.eghil/starter.lock` records identity+version+digest; `Cargo.lock` is produced |
 //! | 9 | Explains how to add a feature | `README.md` carries the steps |
 //! | 10 | Production warning | README/config document the non-dev posture |
 
@@ -174,7 +174,7 @@ fn remove_readonly_recursive(path: &Path) -> std::io::Result<()> {
 
 /// Write a generated application for `profile` into `dest`.
 ///
-/// Calls the real scaffold, so this test exercises exactly the code `kelson new`
+/// Calls the real scaffold, so this test exercises exactly the code `eghil new`
 /// runs — not a copy of the template.
 fn generate(dest: &Path, app_id: &str, profile: Profile) -> Vec<(String, String)> {
     if dest.exists() {
@@ -187,21 +187,21 @@ fn generate(dest: &Path, app_id: &str, profile: Profile) -> Vec<(String, String)
     let files = scaffold::application_files_for(app_id, "0.1.0", &options);
 
     // `lib.rs` owns the ACM and the lock; mirror it here so the fixture is what
-    // `kelson new` produces.
+    // `eghil new` produces.
     let selection =
         starter::resolve_default_starter(profile, &scaffold::template_digest_source(&files));
     let lock = StarterLock::from_selection(&selection);
 
     let mut all = files.clone();
     all.push((
-        ".kelson/starter.lock".to_string(),
+        ".eghil/starter.lock".to_string(),
         serde_json::to_string_pretty(&lock).expect("the starter lock serializes"),
     ));
     // The ACM the CLI writes; only its presence matters to this test.
     all.push((
         "application.toml".to_string(),
         format!(
-            "schema = \"keel.application/v1\"\napplication_id = \"{app_id}\"\nprofile = \"{}\"\n",
+            "schema = \"eghil.application/v1\"\napplication_id = \"{app_id}\"\nprofile = \"{}\"\n",
             profile.as_str()
         ),
     ));
@@ -340,8 +340,8 @@ fn a_generated_application_compiles_boots_and_serves_through_the_facade() {
         .map(|(_, body)| body.clone())
         .expect("the scaffold writes a Cargo.toml");
     assert!(
-        manifest.contains(r#"eghil_framework = { package = "keel", path = "#),
-        "the generated application takes no KELSON dependency:\n{manifest}"
+        manifest.contains(r#"eghil_framework = { package = "eghil", path = "#),
+        "the generated application takes no EGHIL dependency:\n{manifest}"
     );
     assert!(
         !manifest.contains("\naxum = "),
@@ -490,10 +490,10 @@ fn a_generated_application_compiles_boots_and_serves_through_the_facade() {
     );
 
     // ---- 6. the lock records the identity, version and digest ------------
-    let lock_raw = std::fs::read_to_string(app.join(".kelson").join("starter.lock"))
+    let lock_raw = std::fs::read_to_string(app.join(".eghil").join("starter.lock"))
         .expect("the starter lock is written");
     let lock: StarterLock = serde_json::from_str(&lock_raw).expect("the starter lock parses");
-    assert_eq!(lock.schema, "keel.starter-lock/1");
+    assert_eq!(lock.schema, "eghil.starter-lock/1");
     assert_eq!(
         lock.starter, "minimal",
         "the lock names the selected starter"
@@ -576,12 +576,12 @@ fn every_rfc_10_profile_generates_a_self_consistent_project() {
                 "profile {profile}: {path} carries an unsubstituted marker:\n{body}"
             );
             // Only real import lines count: the generated `Cargo.toml` quotes
-            // `use keel::` in a comment explaining why it does not compile.
+            // `use eghil::` in a comment explaining why it does not compile.
             for line in body.lines() {
                 let code = line.trim();
                 let code = code.strip_prefix("//").unwrap_or(code).trim();
                 assert!(
-                    !code.starts_with("use keel::"),
+                    !code.starts_with("use eghil::"),
                     "profile {profile}: {path} imports the package name instead of the lib name: {code}"
                 );
             }
@@ -592,7 +592,7 @@ fn every_rfc_10_profile_generates_a_self_consistent_project() {
             .expect("Cargo.toml present")
             .1;
         assert!(
-            manifest.contains(r#"eghil_framework = { package = "keel""#),
+            manifest.contains(r#"eghil_framework = { package = "eghil""#),
             "profile {profile}: manifest does not depend on the facade:\n{manifest}"
         );
         assert!(
@@ -637,7 +637,7 @@ fn the_selected_starter_is_recorded_in_the_generated_project() {
     let options = ScaffoldOptions {
         profile: Profile::Modular,
         starter: Some(&selection),
-        eghil_path: Some(Path::new("../../../framework/keel")),
+        eghil_path: Some(Path::new("../../../framework/eghil")),
         destination: None,
     };
     let files = scaffold::application_files_for("starter-app", "0.1.0", &options);

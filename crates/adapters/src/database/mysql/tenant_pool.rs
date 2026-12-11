@@ -834,7 +834,7 @@ fn tenant_binding_request_hash(
     schema_version: &str,
 ) -> [u8; 32] {
     let material = format!(
-        "kelson-kf10-tenant-db-binding:v1\0{}\0{}\0{}\0{}",
+        "eghil-kf10-tenant-db-binding:v1\0{}\0{}\0{}\0{}",
         tenant_id, actor, operation_key, schema_version
     );
     Sha256::digest(material.as_bytes()).into()
@@ -850,7 +850,7 @@ fn tenant_binding_event_hash(
     request_hash: &[u8; 32],
 ) -> [u8; 32] {
     let mut digest = Sha256::new();
-    digest.update(b"kelson-kf10-tenant-db-binding-event:v1\0");
+    digest.update(b"eghil-kf10-tenant-db-binding-event:v1\0");
     digest.update(previous_hash);
     digest.update(tenant_id.as_uuid().as_bytes());
     digest.update(revision.to_be_bytes());

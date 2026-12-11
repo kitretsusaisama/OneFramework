@@ -43,7 +43,7 @@
       "status": "COMPLETE"
     },
     "cx_0_2": {
-      "description": "Repair broken keel-xtask entrypoints in justfile, wire verify recipe",
+      "description": "Repair broken eghil-xtask entrypoints in justfile, wire verify recipe",
       "status": "COMPLETE"
     },
     "cx_0_3": {
@@ -59,7 +59,7 @@
       "status": "COMPLETE"
     },
     "cx_0_6": {
-      "description": "Re-verify Xplanner.md Appendix B, downgrade unverified claims, mark keel prefix removed = false",
+      "description": "Re-verify Xplanner.md Appendix B, downgrade unverified claims, mark eghil prefix removed = false",
       "status": "COMPLETE"
     },
     "cx_0_7": {

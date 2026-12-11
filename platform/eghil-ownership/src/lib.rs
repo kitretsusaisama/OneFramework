@@ -1,4 +1,4 @@
-//! # kelson-ownership
+//! # eghil-ownership
 //! Scope answers "where may I operate?"; ownership answers "who owns this resource?"
 //! (11-SPEC §3 §15). A finance user may reach BU-4 without controlling the invoice
 //! owned by LE-7.

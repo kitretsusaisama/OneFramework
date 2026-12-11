@@ -16,7 +16,7 @@
     "version"
   ],
   "zero_io_purity": "PASS (0 matches for tokio/async_trait/reqwest/sqlx/axum)",
-  "zero_prefix_check": "PASS (0 matches for keel_/keel-/kelson_/kelson-/prefix_)",
+  "zero_prefix_check": "PASS (0 matches for keel_/eghil-/kelson_/eghil-/prefix_)",
   "compilation_check": "PASS",
   "members_count": 90
 }

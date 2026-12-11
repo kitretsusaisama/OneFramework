@@ -5,7 +5,7 @@
 //! registered on the shared CommandBus like any other module.
 //!
 //! Design posture (docs/19 B-21):
-//! - **Codes and refresh tokens reuse `kelson-tokens`** — hashed, single-use,
+//! - **Codes and refresh tokens reuse `eghil-tokens`** — hashed, single-use,
 //!   TTL rows (`TokenPurpose::OauthCode` / `OauthRefresh`, landed earlier
 //!   for exactly this). Only sha256 hex of the plaintext is persisted.
 //! - **Access tokens are the platform's existing PATs** (`TokenPurpose::Api`)

@@ -1,4 +1,4 @@
-//! # kelson-caching
+//! # eghil-caching
 //! Six named caches, never one blob (11-SPEC §43): Identity · Authorization ·
 //! Configuration · ReferenceData · Query · Edge. Authorization keys must include
 //! principal + tenant + scope fingerprint + authorization/feature revisions.
@@ -39,7 +39,7 @@ impl CacheName {
     }
 }
 
-/// Sync byte-level port. Adapters (kelson-cache-memory, later redis) implement it.
+/// Sync byte-level port. Adapters (eghil-cache-memory, later redis) implement it.
 /// S3 (L37) adds two atomic primitives used by cache locks: `put_if_absent`
 /// (set-if-not-exists) and `delete_if_equals` (compare-and-delete). Redis
 /// maps these to SET NX and Lua CAS; the in-memory adapter fakes atomicity

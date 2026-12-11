@@ -40,7 +40,7 @@ fn identity_digest(ak_pem: &[u8]) -> String {
     use sha2::Digest;
     let issuer = KF22_TPM2_ISSUER.as_bytes();
     let opaque = ak_digest.as_bytes();
-    digest.update(b"kelson-kf20-host-identity/v1\0");
+    digest.update(b"eghil-kf20-host-identity/v1\0");
     digest.update((issuer.len() as u64).to_be_bytes());
     digest.update(issuer);
     digest.update((opaque.len() as u64).to_be_bytes());

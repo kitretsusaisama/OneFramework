@@ -37,7 +37,7 @@ async fn test_mcp_tool_manifest_generation() {
         .await;
 
     let manifest = host.generate_manifest(tenant_id, &principal).await;
-    assert_eq!(manifest["name"], "kelson-mcp-host");
+    assert_eq!(manifest["name"], "eghil-mcp-host");
     let tools = manifest["tools"]
         .as_array()
         .expect("Tools list in manifest");

@@ -1,4 +1,4 @@
-//! # KELSON Application Composition
+//! # EGHIL Application Composition
 //!
 //! Purpose: Application manifests, composition, module resolution, and application plans (ADR 0051).
 //!

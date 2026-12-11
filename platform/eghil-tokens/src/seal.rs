@@ -193,7 +193,7 @@ impl Sealer for RotatingSealer {
 }
 
 /// The HKDF-SHA256 (RFC 5869) salt for the PHI lane.
-const PHI_SALT: &[u8] = b"kelson-phi-hkdf-salt-v1";
+const PHI_SALT: &[u8] = b"eghil-phi-hkdf-salt-v1";
 
 /// MNC-019: derive the PHI master key from the application key.
 ///
@@ -211,7 +211,7 @@ pub fn derive_phi_key(app_key: &[u8], key_id: &str) -> [u8; KEY_LEN] {
     // extract: PRK = HMAC(salt, IKM)
     let prk = eghil_integrity::hmac_sha256(PHI_SALT, app_key);
     // expand, one block (T(1) = HMAC(PRK, info || 0x01)) — exactly KEY_LEN out
-    let info = format!("kelson.phi.{key_id}");
+    let info = format!("eghil.phi.{key_id}");
     let mut block = Vec::with_capacity(info.len() + 1);
     block.extend_from_slice(info.as_bytes());
     block.push(0x01);

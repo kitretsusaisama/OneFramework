@@ -15,9 +15,9 @@ use eghil_deployment::cache::{self, CacheInput, CacheManifest, CacheVerdict, Cac
 use eghil_deployment::BuildProfile;
 
 const PROFILE: &str = "release";
-const STAGE_REL: &str = "target/fuse/kelson";
+const STAGE_REL: &str = "target/fuse/eghil";
 const BUILD_TARGET_REL: &str = "target/kf/fused";
-const PACKAGE: &str = "kelson";
+const PACKAGE: &str = "eghil";
 
 pub fn run(args: &[String], root: &Path) -> ExitCode {
     let options = match Options::parse(args) {
@@ -46,7 +46,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         }
     };
 
-    println!("kelson optimize — fused one-crate build cache (D23)");
+    println!("eghil optimize — fused one-crate build cache (D23)");
 
     // Stage freshness is part of the identity: a record keyed on today's
     // sources must never be satisfied by artifacts built from yesterday's
@@ -403,7 +403,7 @@ mod tests {
             binary_path(target_dir, BuildProfile::Release, None),
             target_dir
                 .join("release")
-                .join(format!("kelson{}", std::env::consts::EXE_SUFFIX))
+                .join(format!("eghil{}", std::env::consts::EXE_SUFFIX))
         );
         assert_eq!(
             binary_path(
@@ -414,7 +414,7 @@ mod tests {
             target_dir
                 .join("x86_64-unknown-linux-gnu")
                 .join("debug")
-                .join(format!("kelson{}", std::env::consts::EXE_SUFFIX))
+                .join(format!("eghil{}", std::env::consts::EXE_SUFFIX))
         );
     }
 }

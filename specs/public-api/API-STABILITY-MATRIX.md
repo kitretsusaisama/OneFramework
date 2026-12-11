@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-011
+doc_id: EGHIL-DX-011
 title: API Stability Matrix
 document_type: governance
 domain: developer-experience
@@ -26,14 +26,14 @@ related_adrs:
   - ADR-0052
 related_specs: []
 related_packages:
-  - keel
+  - eghil
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
   - docs/API-STABILITY.md
-  - platform/keel-contracts/api-registry.toml
-  - framework/keel/src/lib.rs
+  - platform/eghil-contracts/api-registry.toml
+  - framework/eghil/src/lib.rs
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -45,7 +45,7 @@ review_cycle: on-change
 The tiers, what each one permits, and where the current facade actually stands.
 
 **Authority.** The policy itself is `docs/API-STABILITY.md`; the per-item tiers
-are `platform/keel-contracts/api-registry.toml`. This page is a *matrix view* of
+are `platform/eghil-contracts/api-registry.toml`. This page is a *matrix view* of
 those two files, not a second source of truth. If this page and the registry
 disagree, the registry wins.
 
@@ -88,7 +88,7 @@ compatible changes; the rows above are its tier projection.
 
 ## 3. The facade's current re-export set — measured
 
-Read from `framework/keel/src/lib.rs` and cross-checked against the registry in
+Read from `framework/eghil/src/lib.rs` and cross-checked against the registry in
 this session. Counts are exact, not approximate.
 
 **42 crate-level `pub use` statements** at the facade root, of which:
@@ -97,7 +97,7 @@ this session. Counts are exact, not approximate.
 - **4 are feature-gated** behind `experimental-ai` (`keel_ai`, `keel_ai_agents`,
   `keel_ai_mcp`, `keel_ai_tools`) — they are still in the registry;
 - **7 are third-party pass-throughs** with **no tier** (`axum`, `serde`,
-  `serde_json`, `time`, `tokio`, `tower`, `uuid`), because they are not Kelson
+  `serde_json`, `time`, `tokio`, `tower`, `uuid`), because they are not Eghil
   surface (`docs/API-STABILITY.md:31-34`).
 
 The bijection was verified with a script in this session: **0** facade modules
@@ -106,55 +106,55 @@ facade does not document.
 
 ### 3.1 The full module table
 
-Every row below is one `pub use` in `framework/keel/src/lib.rs` and one entry in
+Every row below is one `pub use` in `framework/eghil/src/lib.rs` and one entry in
 the registry. The tier column is the registry's `stability` value.
 
 | # | Facade module | Registry API-ID | Tier |
 |---|---|---|---|
-| 1 | `keel::keel_application_host` | `FACADE-API-0001` | `experimental` |
-| 2 | `keel::keel_caching` | `FACADE-API-0002` | `experimental` |
-| 3 | `keel::keel_config` | `FACADE-API-0003` | `experimental` |
-| 4 | `keel::keel_consents` | `FACADE-API-0004` | `experimental` |
-| 5 | `keel::keel_context` | `FACADE-API-0005` | `experimental` |
-| 6 | `keel::keel_deployment` | `FACADE-API-0006` | `experimental` |
-| 7 | `keel::keel_elevation` | `FACADE-API-0007` | `experimental` |
-| 8 | `keel::keel_event` | `FACADE-API-0008` | `experimental` |
-| 9 | `keel::keel_execution` | `FACADE-API-0009` | `experimental` |
-| 10 | `keel::keel_feature_flags` | `FACADE-API-0010` | `experimental` |
-| 11 | `keel::keel_foundation` | `FACADE-API-0011` | `experimental` |
-| 12 | `keel::keel_http` | `FACADE-API-0012` | `experimental` |
-| 13 | `keel::keel_http_client` | `FACADE-API-0013` | `experimental` |
-| 14 | `keel::keel_identity` | `FACADE-API-0014` | `experimental` |
-| 15 | `keel::keel_jobs` | `FACADE-API-0015` | `experimental` |
-| 16 | `keel::keel_lifecycle` | `FACADE-API-0016` | `experimental` |
-| 17 | `keel::keel_models` | `FACADE-API-0017` | `experimental` |
-| 18 | `keel::keel_notifications` | `FACADE-API-0018` | `experimental` |
-| 19 | `keel::keel_ownership` | `FACADE-API-0019` | `experimental` |
-| 20 | `keel::keel_policy` | `FACADE-API-0020` | `experimental` |
-| 21 | `keel::keel_realtime` | `FACADE-API-0021` | `experimental` |
-| 22 | `keel::keel_registry` | `FACADE-API-0022` | `experimental` |
-| 23 | `keel::keel_scheduling` | `FACADE-API-0023` | `experimental` |
-| 24 | `keel::keel_scope` | `FACADE-API-0024` | `experimental` |
-| 25 | `keel::keel_search` | `FACADE-API-0025` | `experimental` |
-| 26 | `keel::keel_session` | `FACADE-API-0026` | `experimental` |
-| 27 | `keel::keel_storage` | `FACADE-API-0027` | `experimental` |
-| 28 | `keel::keel_tenancy` | `FACADE-API-0028` | `experimental` |
-| 29 | `keel::keel_tokens` | `FACADE-API-0029` | `experimental` |
-| 30 | `keel::keel_views` | `FACADE-API-0030` | `experimental` |
-| 31 | `keel::keel_wasm` | `FACADE-API-0031` | `experimental` |
-| 32 | `keel::keel_ai` | `FACADE-API-0032` | `experimental` |
-| 33 | `keel::keel_ai_agents` | `FACADE-API-0033` | `experimental` |
-| 34 | `keel::keel_ai_mcp` | `FACADE-API-0034` | `experimental` |
-| 35 | `keel::keel_ai_tools` | `FACADE-API-0035` | `experimental` |
+| 1 | `eghil::keel_application_host` | `FACADE-API-0001` | `experimental` |
+| 2 | `eghil::keel_caching` | `FACADE-API-0002` | `experimental` |
+| 3 | `eghil::keel_config` | `FACADE-API-0003` | `experimental` |
+| 4 | `eghil::keel_consents` | `FACADE-API-0004` | `experimental` |
+| 5 | `eghil::keel_context` | `FACADE-API-0005` | `experimental` |
+| 6 | `eghil::keel_deployment` | `FACADE-API-0006` | `experimental` |
+| 7 | `eghil::keel_elevation` | `FACADE-API-0007` | `experimental` |
+| 8 | `eghil::keel_event` | `FACADE-API-0008` | `experimental` |
+| 9 | `eghil::keel_execution` | `FACADE-API-0009` | `experimental` |
+| 10 | `eghil::keel_feature_flags` | `FACADE-API-0010` | `experimental` |
+| 11 | `eghil::keel_foundation` | `FACADE-API-0011` | `experimental` |
+| 12 | `eghil::keel_http` | `FACADE-API-0012` | `experimental` |
+| 13 | `eghil::keel_http_client` | `FACADE-API-0013` | `experimental` |
+| 14 | `eghil::keel_identity` | `FACADE-API-0014` | `experimental` |
+| 15 | `eghil::keel_jobs` | `FACADE-API-0015` | `experimental` |
+| 16 | `eghil::keel_lifecycle` | `FACADE-API-0016` | `experimental` |
+| 17 | `eghil::keel_models` | `FACADE-API-0017` | `experimental` |
+| 18 | `eghil::keel_notifications` | `FACADE-API-0018` | `experimental` |
+| 19 | `eghil::keel_ownership` | `FACADE-API-0019` | `experimental` |
+| 20 | `eghil::keel_policy` | `FACADE-API-0020` | `experimental` |
+| 21 | `eghil::keel_realtime` | `FACADE-API-0021` | `experimental` |
+| 22 | `eghil::keel_registry` | `FACADE-API-0022` | `experimental` |
+| 23 | `eghil::keel_scheduling` | `FACADE-API-0023` | `experimental` |
+| 24 | `eghil::keel_scope` | `FACADE-API-0024` | `experimental` |
+| 25 | `eghil::keel_search` | `FACADE-API-0025` | `experimental` |
+| 26 | `eghil::keel_session` | `FACADE-API-0026` | `experimental` |
+| 27 | `eghil::keel_storage` | `FACADE-API-0027` | `experimental` |
+| 28 | `eghil::keel_tenancy` | `FACADE-API-0028` | `experimental` |
+| 29 | `eghil::keel_tokens` | `FACADE-API-0029` | `experimental` |
+| 30 | `eghil::keel_views` | `FACADE-API-0030` | `experimental` |
+| 31 | `eghil::keel_wasm` | `FACADE-API-0031` | `experimental` |
+| 32 | `eghil::keel_ai` | `FACADE-API-0032` | `experimental` |
+| 33 | `eghil::keel_ai_agents` | `FACADE-API-0033` | `experimental` |
+| 34 | `eghil::keel_ai_mcp` | `FACADE-API-0034` | `experimental` |
+| 35 | `eghil::keel_ai_tools` | `FACADE-API-0035` | `experimental` |
 
-Item-level exports at the facade root — `keel::ApplicationHost`,
-`keel::ExecutionContext`, `keel::TenantId`, `keel::AppError`, the `builder`
+Item-level exports at the facade root — `eghil::ApplicationHost`,
+`eghil::ExecutionContext`, `eghil::TenantId`, `eghil::AppError`, the `builder`
 module and the `prelude` — are covered by the crate-level tier of the module
 they come from. `docs/APP-AUTHORING.md` documents them against the real surface.
 
 ## 4. Registry composition — measured
 
-Parsed from `platform/keel-contracts/api-registry.toml` with `tomllib` in this
+Parsed from `platform/eghil-contracts/api-registry.toml` with `tomllib` in this
 session:
 
 | Measure | Count |
@@ -183,7 +183,7 @@ implemented and unit-tested, but it has never run against real registry data.
   promise at all*. A customer reading "the facade is tiered" should understand
   that the tier currently says "this may change at any time".
 - `cargo xtask semver` **has not diffed anything**. Measured output:
-  `semver [SKIP]: no kelson/platform-v* release tag yet … This is NOT a pass`.
+  `semver [SKIP]: no eghil/platform-v* release tag yet … This is NOT a pass`.
   No breaking-change detection has ever run on this tree.
 - The whole surface is pre-1.0 (`0.1.0`), so under semver anything may change
   regardless of tier.
@@ -191,7 +191,7 @@ implemented and unit-tested, but it has never run against real registry data.
 ## 6. Acceptance criteria
 
 - [ ] At least one facade module reaches `stable` through a recorded review
-- [ ] A `kelson/platform-v*` tag exists so `cargo xtask semver` produces a real
+- [ ] A `eghil/platform-v*` tag exists so `cargo xtask semver` produces a real
       diff instead of `[SKIP]`
 - [ ] The tier of every facade module is reviewed rather than defaulting to
       `experimental`
@@ -201,4 +201,4 @@ implemented and unit-tested, but it has never run against real registry data.
 
 | Date | Version | Change |
 |---|---|---|
-| 2026-12-10 | 1.0.0 | Matrix derived from `framework/keel/src/lib.rs` and the registry at commit `4f97196`; counts measured in-session |
+| 2026-12-10 | 1.0.0 | Matrix derived from `framework/eghil/src/lib.rs` and the registry at commit `4f97196`; counts measured in-session |

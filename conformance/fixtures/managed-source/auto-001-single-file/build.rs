@@ -1,6 +1,6 @@
 //! Generate the managed-source wrapper under Cargo's OUT_DIR.
 //!
-//! The fixture owns no registration code and no Kelson imports in `src/app.rs`;
+//! The fixture owns no registration code and no Eghil imports in `src/app.rs`;
 //! the wrapper is the only generated file and is never written back to source.
 
 fn main() {

@@ -4,7 +4,7 @@
 //!
 //! Ordering matters: this is a *router fallback*, so a path the graph
 //! declares (platform, module, auth, telemetry) can never be shadowed by a
-//! file that happens to share its name; the resolver in `kelson-http` then
+//! file that happens to share its name; the resolver in `eghil-http` then
 //! decides whether the request is a file at all.
 
 use std::sync::Arc;

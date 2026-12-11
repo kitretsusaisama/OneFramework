@@ -15,7 +15,7 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
                 "cfg(unix)": {
                     "dependencies": {
                         "contracts_alias": {
-                            "package": "keel-contracts",
+                            "package": "eghil-contracts",
                             "version": "1",
                         }
                     }
@@ -29,7 +29,7 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
             rows,
             [(
                 "contracts_alias",
-                "keel-contracts",
+                "eghil-contracts",
                 "normal",
                 False,
                 "target.cfg(unix).dependencies",
@@ -42,7 +42,7 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
                 "cfg(windows)": {
                     "build-dependencies": {
                         "platform_probe": {
-                            "package": "keel-platform-probe",
+                            "package": "eghil-platform-probe",
                             "version": "2",
                             "optional": True,
                         }
@@ -56,7 +56,7 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0][0:4], (
             "platform_probe",
-            "keel-platform-probe",
+            "eghil-platform-probe",
             "build",
             True,
         ))
@@ -85,7 +85,7 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
         }
         workspace_dependencies = {
             "contracts_alias": {
-                "package": "keel-contracts",
+                "package": "eghil-contracts",
                 "version": "1",
             }
         }
@@ -94,7 +94,7 @@ class PackageEvidenceDependencyParserTests(unittest.TestCase):
 
         self.assertEqual(rows, [(
             "contracts_alias",
-            "keel-contracts",
+            "eghil-contracts",
             "normal",
             False,
             "dependencies",

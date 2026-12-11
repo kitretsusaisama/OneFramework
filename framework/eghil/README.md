@@ -1,12 +1,12 @@
-# `keel` — public KEEL framework facade
+# `eghil` — public KEEL framework facade
 
-This package is the intended application-facing facade. Its source re-exports public framework modules and exposes the `Keel` / `Kelson` application builder. It is designed to keep ordinary applications from depending directly on internal platform implementation crates.
+This package is the intended application-facing facade. Its source re-exports public framework modules and exposes the `Keel` / `Eghil` application builder. It is designed to keep ordinary applications from depending directly on internal platform implementation crates.
 
 ## Public surface
 
 The facade currently re-exports application-host types, configuration, execution context, lifecycle/provider contracts, HTTP primitives, identity, policy, registry/plan types, jobs, events, storage, search, sessions, tenancy, views and WASM. The optional `experimental-ai` feature exposes the AI-related crates; the `realtime` feature forwards the view layer's live transport feature. Default features are empty.
 
-The exact export set is defined by `src/lib.rs` and the API registry at `platform/keel-contracts/api-registry.toml`. The facade should remain a re-export boundary rather than becoming a second implementation of platform behavior.
+The exact export set is defined by `src/lib.rs` and the API registry at `platform/eghil-contracts/api-registry.toml`. The facade should remain a re-export boundary rather than becoming a second implementation of platform behavior.
 
 ## Builder entry point
 
@@ -30,9 +30,9 @@ The facade intentionally omits concrete database engines and operator-only integ
 From the workspace root, after KF-00 repository integrity is clear:
 
 ```bash
-cargo check -p keel --all-targets
-cargo test -p keel
-cargo doc -p keel --no-deps
+cargo check -p eghil --all-targets
+cargo test -p eghil
+cargo doc -p eghil --no-deps
 ```
 
 These commands have not been run in the current documentation environment because Cargo/rustc are unavailable. The current KF-00 preflight confirms that `crates/build` is present and the repository structure has no KF-00 blockers; this does not substitute for compilation, tests or rustdoc generation. The application builder's module-discovery code path has been wired in source, but the new Rust regression tests have not yet been run in this environment.

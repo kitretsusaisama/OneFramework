@@ -1,4 +1,4 @@
-//! # KELSON Platform Services
+//! # EGHIL Platform Services
 //!
 //! Purpose: Reusable platform infrastructure and services (ADR 0051).
 //!

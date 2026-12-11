@@ -1,6 +1,6 @@
 //! Password reset flows (S2 item 21, L23 completion): request -> deliver token
 //! (transport's job) -> consume once -> set new password hash. Password
-//! strength policy lives here; hashing stays in kelson-identity (argon2id).
+//! strength policy lives here; hashing stays in eghil-identity (argon2id).
 
 use std::sync::Arc;
 

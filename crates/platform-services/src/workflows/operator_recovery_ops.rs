@@ -474,7 +474,7 @@ impl WorkflowRecoverySubmissionRequest {
             expires_after_ms: u64,
         }
         let identity = Identity {
-            contract: "kelson-workflow-operator-recovery-request-v1",
+            contract: "eghil-workflow-operator-recovery-request-v1",
             scope,
             instance_id,
             idempotency_id: self.idempotency_id,
@@ -520,7 +520,7 @@ impl WorkflowRecoveryDecisionRequest {
             evidence_reference: &'a RecoveryEvidenceReference,
         }
         let identity = Identity {
-            contract: "kelson-workflow-operator-recovery-decision-v1",
+            contract: "eghil-workflow-operator-recovery-decision-v1",
             approval_id: self.approval_id.0,
             action_id: action_id.0,
             principal,
@@ -996,7 +996,7 @@ pub fn recovery_audit_hash(
         occurred_at_epoch_ms: u64,
     }
     let input = AuditHashInput {
-        contract: "kelson-workflow-recovery-audit-v1",
+        contract: "eghil-workflow-recovery-audit-v1",
         scope,
         instance_id,
         previous_hash,

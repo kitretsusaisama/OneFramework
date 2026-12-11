@@ -1,9 +1,9 @@
-//! # kelson-deployment
+//! # eghil-deployment
 //! Deployment model (blueprint L66, STAGE-0-SPEC §12, S3). Releases are
 //! described by an explicit manifest written at build time — what an
 //! operator promotes is a named artifact, never "whatever is in target/".
 //! The build matrix (which binaries, which profile) is documented in
-//! RELEASE.md at the workspace root and encoded here for `kelson build`.
+//! RELEASE.md at the workspace root and encoded here for `eghil build`.
 
 pub mod cache;
 pub mod channel_governance;
@@ -27,8 +27,8 @@ use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
-/// Workspace-relative runtime binaries produced by `kelson build`.
-pub const RELEASE_BINARIES: &[&str] = &["kelson-demo", "kelson-worker", "kelson"];
+/// Workspace-relative runtime binaries produced by `eghil build`.
+pub const RELEASE_BINARIES: &[&str] = &["eghil-demo", "eghil-worker", "eghil"];
 
 /// Build profile selection (§12: dev/test/release postures).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,7 +46,7 @@ impl BuildProfile {
         }
     }
 
-    /// Cargo's target subdirectory for this profile — where `kelson build`
+    /// Cargo's target subdirectory for this profile — where `eghil build`
     /// puts the binaries this crate describes.
     pub fn target_dir(self) -> &'static str {
         match self {
@@ -79,13 +79,13 @@ pub struct Artifact {
     pub name: String,
     pub version: String,
     pub profile: BuildProfile,
-    /// SHA-256 (hex) of the binary as `kelson build` found it on disk (Wave M4).
+    /// SHA-256 (hex) of the binary as `eghil build` found it on disk (Wave M4).
     ///
     /// This is what makes a release *content-addressed* rather than merely
-    /// named: "kelson-demo 0.1.0" is a claim anybody can make, and an operator
+    /// named: "eghil-demo 0.1.0" is a claim anybody can make, and an operator
     /// promoting a binary off a mirror needs the bytes to match what was built.
     ///
-    /// `None` only for manifests written before digests existed. `kelson
+    /// `None` only for manifests written before digests existed. `eghil
     /// release --verify` reports that as *cannot tell* and fails — it never
     /// skips the artifact, because skipping would report a clean bill of health
     /// for something that was never checked. Hence the same default Phase S
@@ -94,7 +94,7 @@ pub struct Artifact {
     pub sha256: Option<String>,
 }
 
-/// Release manifest (storage/framework/release.json). Written by `kelson build`,
+/// Release manifest (storage/framework/release.json). Written by `eghil build`,
 /// read by operators and runtime self-reporting (`/meta/boot` style endpoints).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReleaseManifest {
@@ -113,7 +113,7 @@ pub struct ReleaseManifest {
     /// The pair migrations present in `database/migrations-pairs` when this
     /// release was built, in filename order.
     ///
-    /// This is what lets `kelson upgrade` tell an operator which framework
+    /// This is what lets `eghil upgrade` tell an operator which framework
     /// schema changes they owe after installing a newer release: the applied
     /// set lives in `eghil_migrations`, the shipped set lives here, and the
     /// difference is the pending work. Manifests written before Phase S have
@@ -215,7 +215,7 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// Where `kelson build` puts `name` under `profile`.
+/// Where `eghil build` puts `name` under `profile`.
 pub fn artifact_path(root: &Path, name: &str, profile: BuildProfile) -> PathBuf {
     let mut file = name.to_string();
     if cfg!(windows) {
@@ -315,7 +315,7 @@ pub const PAIRS_DIR: &str = "database/migrations-pairs";
 
 /// `<ts>_<name>` shape: numeric timestamp prefix, non-empty name. Same rule
 /// the migration runners enforce, so a set the manifest calls shippable is one
-/// `kelson migrate` would actually apply.
+/// `eghil migrate` would actually apply.
 fn validate_pair_base(base: &str) -> Result<(), AppError> {
     let Some((ts, name)) = base.split_once('_') else {
         return Err(AppError::internal(format!(
@@ -414,7 +414,7 @@ pub fn shipped_migrations(root: &Path) -> Result<Vec<ShippedMigration>, AppError
 /// again. That is what [`Self::changed`] exists to surface.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct MigrationDrift {
-    /// Present now, absent from the manifest (added after `kelson build`).
+    /// Present now, absent from the manifest (added after `eghil build`).
     pub added: Vec<String>,
     /// In the manifest, gone from the tree (deleted or renamed).
     pub removed: Vec<String>,
@@ -539,7 +539,7 @@ mod tests {
     #[test]
     fn manifest_roundtrip() {
         let root =
-            std::env::temp_dir().join(format!("kelson-deploy-test-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-deploy-test-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).unwrap();
         let written = write_manifest(&root, &sample_manifest()).unwrap();
         assert!(written.exists());
@@ -553,7 +553,7 @@ mod tests {
     #[test]
     fn missing_manifest_is_none_not_error() {
         let root =
-            std::env::temp_dir().join(format!("kelson-deploy-none-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-deploy-none-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).unwrap();
         assert!(read_manifest(&root).unwrap().is_none());
         std::fs::remove_dir_all(&root).ok();
@@ -569,7 +569,7 @@ mod tests {
             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         );
         assert_eq!(
-            sha256_hex(b"kelson"),
+            sha256_hex(b"eghil"),
             "59979eeff2a1c8d9b5008047fc3e344feca5e4624f153330b7b929dc0bb38e2c"
         );
     }
@@ -579,10 +579,10 @@ mod tests {
     /// string, so the bytes are asserted, not the shape.
     #[test]
     fn artifact_digest_hashes_the_file_it_is_given() {
-        let root = std::env::temp_dir().join(format!("kelson-digest-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-digest-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).unwrap();
         let file = root.join("blob.bin");
-        std::fs::write(&file, b"kelson").unwrap();
+        std::fs::write(&file, b"eghil").unwrap();
         assert_eq!(
             artifact_digest(&file).unwrap(),
             "59979eeff2a1c8d9b5008047fc3e344feca5e4624f153330b7b929dc0bb38e2c"
@@ -596,25 +596,25 @@ mod tests {
     fn artifact_path_follows_profile_and_platform() {
         let root = Path::new("/ws");
         assert_eq!(
-            artifact_path(root, "kelson", BuildProfile::Release),
+            artifact_path(root, "eghil", BuildProfile::Release),
             Path::new("/ws/target/release")
-                .join(format!("kelson{}", if cfg!(windows) { ".exe" } else { "" }))
+                .join(format!("eghil{}", if cfg!(windows) { ".exe" } else { "" }))
         );
         assert_eq!(
-            artifact_path(root, "kelson", BuildProfile::Dev),
+            artifact_path(root, "eghil", BuildProfile::Dev),
             Path::new("/ws/target/debug")
-                .join(format!("kelson{}", if cfg!(windows) { ".exe" } else { "" }))
+                .join(format!("eghil{}", if cfg!(windows) { ".exe" } else { "" }))
         );
     }
 
     /// Backward-compat pin: a manifest written before Wave M4 carries no
     /// digest, and must keep reading as `None`. Without the default, upgrading
-    /// Kelson would make `kelson release` fail to parse every existing
+    /// Eghil would make `eghil release` fail to parse every existing
     /// `release.json` until somebody rebuilt — turning a new feature into an
     /// outage for deployments that did nothing wrong.
     #[test]
     fn a_manifest_built_before_digests_still_reads() {
-        let root = std::env::temp_dir().join(format!("kelson-legacy-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-legacy-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).unwrap();
         let mut pre_m4 = sample_manifest();
         for artifact in &mut pre_m4.artifacts {
@@ -659,15 +659,15 @@ mod tests {
     /// collapsed into one "not ok" — each has a different remedy.
     #[test]
     fn verify_artifacts_catches_a_swapped_binary_and_never_skips_one() {
-        let root = std::env::temp_dir().join(format!("kelson-verify-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-verify-{}", uuid::Uuid::now_v7()));
         let profile = BuildProfile::Dev;
-        let path = artifact_path(&root, "kelson-demo", profile);
+        let path = artifact_path(&root, "eghil-demo", profile);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, b"the bytes build one").unwrap();
 
         let mut manifest = sample_manifest();
         manifest.artifacts = vec![Artifact {
-            name: "kelson-demo".into(),
+            name: "eghil-demo".into(),
             version: "0.1.0".into(),
             profile,
             sha256: Some(sha256_hex(b"the bytes build one")),
@@ -676,7 +676,7 @@ mod tests {
         assert_eq!(
             verify_artifacts(&root, &manifest),
             vec![ArtifactVerdict::Match {
-                name: "kelson-demo".into()
+                name: "eghil-demo".into()
             }]
         );
 
@@ -685,7 +685,7 @@ mod tests {
         assert_eq!(
             verify_artifacts(&root, &manifest),
             vec![ArtifactVerdict::Mismatch {
-                name: "kelson-demo".into(),
+                name: "eghil-demo".into(),
                 expected: sha256_hex(b"the bytes build one"),
                 actual: sha256_hex(b"the bytes build two"),
             }]
@@ -697,7 +697,7 @@ mod tests {
         assert_eq!(
             verify_artifacts(&root, &undigested),
             vec![ArtifactVerdict::Undigested {
-                name: "kelson-demo".into()
+                name: "eghil-demo".into()
             }]
         );
 
@@ -707,7 +707,7 @@ mod tests {
         assert_eq!(
             verify_artifacts(&root, &manifest),
             vec![ArtifactVerdict::Missing {
-                name: "kelson-demo".into(),
+                name: "eghil-demo".into(),
                 path,
             }]
         );
@@ -741,7 +741,7 @@ mod tests {
 
     #[test]
     fn missing_pairs_directory_ships_nothing() {
-        let root = std::env::temp_dir().join(format!("kelson-ship-none-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-ship-none-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).unwrap();
         assert!(shipped_migrations(&root).unwrap().is_empty());
         std::fs::remove_dir_all(&root).ok();
@@ -749,7 +749,7 @@ mod tests {
 
     #[test]
     fn shipped_migrations_are_filename_ordered_and_hashed() {
-        let root = std::env::temp_dir().join(format!("kelson-ship-ord-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-ship-ord-{}", uuid::Uuid::now_v7()));
         // Written out of order on purpose: discovery must sort, not trust the
         // directory listing.
         write_pair(&root, "20260202000000_second", "SELECT 2;", "SELECT 0;");
@@ -775,7 +775,7 @@ mod tests {
     /// it, so the name matches — only the bytes moved.
     #[test]
     fn a_migration_edited_after_the_release_changes_its_hash() {
-        let root = std::env::temp_dir().join(format!("kelson-ship-drift-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-ship-drift-{}", uuid::Uuid::now_v7()));
         write_pair(
             &root,
             "20260101000000_widgets",
@@ -803,7 +803,7 @@ mod tests {
 
     #[test]
     fn incomplete_pairs_are_refused_not_skipped() {
-        let root = std::env::temp_dir().join(format!("kelson-ship-bad-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-ship-bad-{}", uuid::Uuid::now_v7()));
         let dir = root.join(PAIRS_DIR);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -839,7 +839,7 @@ mod tests {
     #[test]
     fn a_manifest_without_the_migrations_field_still_reads() {
         let root =
-            std::env::temp_dir().join(format!("kelson-ship-legacy-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-ship-legacy-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).unwrap();
         let mut legacy = serde_json::to_value(sample_manifest()).unwrap();
         legacy
@@ -895,7 +895,7 @@ mod tests {
     }
 
     /// The case this whole feature exists for: the name is unchanged, so
-    /// `eghil_migrations` reports the migration as applied and `kelson migrate`
+    /// `eghil_migrations` reports the migration as applied and `eghil migrate`
     /// will never run it again — yet the bytes the release shipped are not the
     /// bytes in the tree. Only the hash can see it.
     #[test]

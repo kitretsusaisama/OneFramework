@@ -65,7 +65,7 @@ impl Exporter for SyslogExporter {
 
     fn export(&self, batch: &[Event]) -> Result<ExportOk, ExportError> {
         let mut guard = self.stream()?;
-        let host = "kelson";
+        let host = "eghil";
 
         let result = {
             let stream = guard.as_mut().expect("connected above");

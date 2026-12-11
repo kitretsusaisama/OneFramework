@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use super::contracts::{WorkflowContractError, WorkflowWakeup, MAX_RETRY_DELAY_MS};
 
-pub const WORKFLOW_DISPATCH_JOB_SCHEMA: &str = "kelson.workflow.dispatch-job.v1";
+pub const WORKFLOW_DISPATCH_JOB_SCHEMA: &str = "eghil.workflow.dispatch-job.v1";
 pub const WORKFLOW_DISPATCH_JOB_NAME: &str = "platform.workflow.dispatch.v1";
 pub const WORKFLOW_DISPATCH_QUEUE: &str = "workflow";
 pub const WORKFLOW_DISPATCH_MAX_ATTEMPTS: u32 = 16;

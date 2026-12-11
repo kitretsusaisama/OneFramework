@@ -1,7 +1,7 @@
-//! # kelson-transaction
+//! # eghil-transaction
 //! Transaction contracts (S1 split, STAGE-0-SPEC §8/S1 item 14): execution-neutral
 //! traits + deterministic lock helpers. The SQL implementations live in
-//! `kelson-postgres` (data layer); this crate carries no SQL client.
+//! `eghil-postgres` (data layer); this crate carries no SQL client.
 //!
 //! Consumers: the execution backend (plan-driven options), and later the outbox
 //! pump / job store / migration runners — all open transactions through the same

@@ -7,8 +7,8 @@
 //! opinion next to the framework; it is the framework's own rules.
 //!
 //! The spec below is the output of
-//! `kelson ai:spec "book an appointment with a patient email and a date"`
-//! (the authoring seam and its gate live in `kelson-codegen` and the console;
+//! `eghil ai:spec "book an appointment with a patient email and a date"`
+//! (the authoring seam and its gate live in `eghil-codegen` and the console;
 //! the runtime may not depend on the tooling class, so the fixture is
 //! inlined here and the framework's answer to it is proven against the real
 //! graph).

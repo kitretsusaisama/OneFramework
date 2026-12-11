@@ -1,4 +1,4 @@
-//! # kelson-ai-agents — agent runtime (item 33, L48)
+//! # eghil-ai-agents — agent runtime (item 33, L48)
 //!
 //! The execution path is fixed: AI Agent -> Tool -> Execution -> Capability ->
 //! Scope -> Policy -> Command. An agent can never magically obtain elevated
@@ -369,7 +369,7 @@ mod tests {
             eghil_context::ContextIssuer::from_pkcs8_der(
                 "agents-test-issuer",
                 "agents-test-key",
-                "keel-engine",
+                "eghil-engine",
                 30_000,
                 &pkcs8,
             )
@@ -381,7 +381,7 @@ mod tests {
                 issuer_id: "agents-test-issuer".into(),
                 key_id: "agents-test-key".into(),
                 public_key_hex: issuer.public_key_hex(),
-                audiences: vec!["keel-engine".into()],
+                audiences: vec!["eghil-engine".into()],
                 max_ttl_ms: 30_000,
                 revoked: false,
             }],
@@ -390,7 +390,7 @@ mod tests {
         let verifier = Arc::new(
             eghil_context::ContextVerifier::new_local_for_development(
                 trust,
-                "keel-engine",
+                "eghil-engine",
                 1_000,
                 replay,
             )

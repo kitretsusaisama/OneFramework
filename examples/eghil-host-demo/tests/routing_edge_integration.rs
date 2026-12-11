@@ -163,7 +163,7 @@ struct Fixture {
 }
 
 fn fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-route-edge-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-route-edge-{}", uuid::Uuid::now_v7()));
     let (state, _, store) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_ROUTES}",

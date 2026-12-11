@@ -4,8 +4,8 @@
 //! The release job runs this **after** the fused package exists:
 //!
 //! ```text
-//! cargo xtask sbom --lock target/fuse/kelson/Cargo.lock --version 0.1.0 \
-//!     --timestamp 2026-01-01T00:00:00Z --out dist/kelson-0.1.0.cdx.json
+//! cargo xtask sbom --lock target/fuse/eghil/Cargo.lock --version 0.1.0 \
+//!     --timestamp 2026-01-01T00:00:00Z --out dist/eghil-0.1.0.cdx.json
 //! ```
 //!
 //! Every byte is a function of the lock file, the app identity and the
@@ -13,7 +13,7 @@
 //! timestamp is pinned and no map iteration order leaking into the output —
 //! `--verify` regenerates and compares, and `dist-manifest --sbom` records the
 //! digest installers enforce. The bill of materials covers the **external**
-//! components; workspace packages are the `kelson` component itself, not
+//! components; workspace packages are the `eghil` component itself, not
 //! dependencies of it.
 
 use std::collections::BTreeMap;
@@ -23,7 +23,7 @@ use std::process::ExitCode;
 use serde::Serialize;
 
 const SPEC_VERSION: &str = "1.5";
-const TOOL_VENDOR: &str = "Kelson";
+const TOOL_VENDOR: &str = "Eghil";
 const TOOL_NAME: &str = "xtask sbom";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,7 +102,7 @@ struct Dependency {
 
 pub fn run(args: &[String], root: &Path) -> ExitCode {
     let mut lock: Option<PathBuf> = None;
-    let mut name = "kelson".to_string();
+    let mut name = "eghil".to_string();
     let mut version: Option<String> = None;
     let mut out: Option<PathBuf> = None;
     let mut timestamp: Option<String> = None;
@@ -122,7 +122,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
                 Ok(())
             }
             "--help" | "-h" => {
-                println!("usage: cargo xtask sbom --version X.Y.Z --out <file> [--lock <Cargo.lock>] [--name kelson] [--timestamp RFC3339] [--verify]");
+                println!("usage: cargo xtask sbom --version X.Y.Z --out <file> [--lock <Cargo.lock>] [--name eghil] [--timestamp RFC3339] [--verify]");
                 println!("  --verify  regenerate from the same inputs and fail unless the file is byte-identical");
                 println!("  timestamp defaults to SOURCE_DATE_EPOCH, else the wall clock");
                 return ExitCode::SUCCESS;
@@ -276,7 +276,7 @@ pub(crate) fn build_sbom(
     let app_ref = purl(name, version);
 
     // Components are the external packages: anything the lock resolved to a
-    // source. Workspace members (no source) are the kelson component itself.
+    // source. Workspace members (no source) are the eghil component itself.
     let mut components: Vec<Component> = packages
         .iter()
         .filter(|p| p.source.is_some() && !(p.name == name && p.version == version))
@@ -284,7 +284,7 @@ pub(crate) fn build_sbom(
             let mut properties = Vec::new();
             if !p.source.as_deref().unwrap_or("").starts_with("registry+") {
                 properties.push(Property {
-                    name: "kelson:source".into(),
+                    name: "eghil:source".into(),
                     value: p.source.clone().unwrap_or_default(),
                 });
             }
@@ -415,7 +415,7 @@ fn as_uuid(digest_hex: &str) -> String {
 
 /// Resolve Cargo.lock dependency entries ("name", "name version",
 /// "name version (source)") to component refs. An entry naming a workspace
-/// member is dropped: that code lives inside the kelson component.
+/// member is dropped: that code lives inside the eghil component.
 fn resolve_deps(
     package: &Locked,
     packages: &[Locked],
@@ -516,16 +516,16 @@ mod tests {
 version = 4
 
 [[package]]
-name = "kelson"
+name = "eghil"
 version = "0.1.0"
 dependencies = [
  "serde",
  "tokio",
- "kelson-foundation",
+ "eghil-foundation",
 ]
 
 [[package]]
-name = "kelson-foundation"
+name = "eghil-foundation"
 version = "0.1.0"
 dependencies = ["serde"]
 
@@ -544,7 +544,7 @@ checksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
     #[test]
     fn the_bill_of_materials_covers_externals_not_workspace_members() {
-        let (json, count) = build_sbom(LOCK, "kelson", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
+        let (json, count) = build_sbom(LOCK, "eghil", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
         assert_eq!(count, 2);
         let sbom: serde_json::Value = serde_json::from_str(&json).unwrap();
         assert_eq!(sbom["bomFormat"], "CycloneDX");
@@ -557,10 +557,10 @@ checksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         assert_eq!(components[0]["hashes"][0]["alg"], "SHA-256");
         assert_eq!(
             sbom["metadata"]["component"]["bom-ref"],
-            "pkg:cargo/kelson@0.1.0"
+            "pkg:cargo/eghil@0.1.0"
         );
         let root = &sbom["dependencies"][0];
-        assert_eq!(root["ref"], "pkg:cargo/kelson@0.1.0");
+        assert_eq!(root["ref"], "pkg:cargo/eghil@0.1.0");
         assert_eq!(
             root["dependsOn"],
             serde_json::json!(["pkg:cargo/serde@1.0.219", "pkg:cargo/tokio@1.54.1"])
@@ -577,14 +577,14 @@ checksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
     #[test]
     fn the_same_inputs_render_byte_identical_boms() {
-        let (a, _) = build_sbom(LOCK, "kelson", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
-        let (b, _) = build_sbom(LOCK, "kelson", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
+        let (a, _) = build_sbom(LOCK, "eghil", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
+        let (b, _) = build_sbom(LOCK, "eghil", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
         assert_eq!(a, b);
         let serial = |json: &str| -> String {
             let v: serde_json::Value = serde_json::from_str(json).unwrap();
             v["serialNumber"].as_str().unwrap().to_string()
         };
-        let (later, _) = build_sbom(LOCK, "kelson", "0.1.0", "2026-02-02T00:00:00Z").unwrap();
+        let (later, _) = build_sbom(LOCK, "eghil", "0.1.0", "2026-02-02T00:00:00Z").unwrap();
         assert_eq!(
             serial(&a),
             serial(&later),
@@ -595,11 +595,11 @@ checksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
     #[test]
     fn a_malformed_lock_is_refused_instead_of_guessed() {
-        let err = build_sbom("", "kelson", "0.1.0", "2026-01-01T00:00:00Z").unwrap_err();
+        let err = build_sbom("", "eghil", "0.1.0", "2026-01-01T00:00:00Z").unwrap_err();
         assert!(err.contains("no [[package]]"), "{err}");
         let err = build_sbom(
             "[[package]]\nname = \"x\"\n",
-            "kelson",
+            "eghil",
             "0.1.0",
             "2026-01-01T00:00:00Z",
         )
@@ -607,7 +607,7 @@ checksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         assert!(err.contains("missing version"), "{err}");
         let err = build_sbom(
             "[[package]]\nname = \"x\"\nversion = \"1\"\nchecksum = \"bad\"\n",
-            "kelson",
+            "eghil",
             "0.1.0",
             "2026-01-01T00:00:00Z",
         )
@@ -625,7 +625,7 @@ checksum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     fn a_git_source_is_carried_as_a_property_not_dropped() {
         let lock = r#"
 [[package]]
-name = "kelson"
+name = "eghil"
 version = "0.1.0"
 dependencies = ["patch"]
 
@@ -634,7 +634,7 @@ name = "patch"
 version = "0.2.0"
 source = "git+https://example.test/patch?rev=abc#abc"
 "#;
-        let (json, count) = build_sbom(lock, "kelson", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
+        let (json, count) = build_sbom(lock, "eghil", "0.1.0", "2026-01-01T00:00:00Z").unwrap();
         assert_eq!(count, 1);
         let sbom: serde_json::Value = serde_json::from_str(&json).unwrap();
         assert_eq!(

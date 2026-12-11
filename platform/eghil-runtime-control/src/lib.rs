@@ -1,4 +1,4 @@
-//! The Kelson runtime **control plane** (ADR 0028 / D-90).
+//! The Eghil runtime **control plane** (ADR 0028 / D-90).
 //!
 //! `harness-tester/ARCHITECTURE-CONTRACT.md` §5 says what must remain separate:
 //! the control plane owns *desired release, validation reports, artifact

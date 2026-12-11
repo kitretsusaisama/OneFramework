@@ -1,7 +1,7 @@
 //! D20 — upgrade & adaptation engine.
 //!
 //! The contract this module enforces is deliberately narrow and machine
-//! checkable: an upgrade changes the project's single `kelson` dependency,
+//! checkable: an upgrade changes the project's single `eghil` dependency,
 //! applies registry-approved codemods, and must leave the project's boot
 //! contract byte-for-byte identical unless a codemod *declares* the contract
 //! dimension it moves. A declared surface delta is recorded; an undeclared
@@ -26,9 +26,9 @@ use serde_json::{json, Value};
 use crate::EGHIL_DIST_VERSION;
 
 /// Machine-readable plan written by `--dry-run` / `--apply`.
-pub const PLAN_FILE: &str = "kelson-upgrade-plan.json";
+pub const PLAN_FILE: &str = "eghil-upgrade-plan.json";
 /// Evidence artifact written by `--apply` (success or rollback).
-pub const REPORT_FILE: &str = "kelson-upgrade-report.json";
+pub const REPORT_FILE: &str = "eghil-upgrade-report.json";
 /// Where before-images live, one directory per transaction.
 pub const BACKUP_ROOT: &str = "storage/framework/upgrades";
 /// Schema tag on both artifacts; a future engine refuses what it does not know.
@@ -40,7 +40,7 @@ pub const UPGRADE_SCHEMA: u32 = 1;
 pub struct UpgradeOptions {
     /// Target framework version; defaults to the version this CLI ships.
     pub to: Option<String>,
-    /// Point the `kelson` dependency at a fused package or a checkout.
+    /// Point the `eghil` dependency at a fused package or a checkout.
     pub deps_root: Option<String>,
     /// A MAJOR jump is refused unless this is set *and* the API-stability
     /// decision document names the target version.
@@ -58,7 +58,7 @@ pub struct ApplyOptions {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DependencySpec {
-    /// The rendered `kelson = { ... }` line as written.
+    /// The rendered `eghil = { ... }` line as written.
     pub line: String,
     pub package: Option<String>,
     pub path: Option<String>,
@@ -383,13 +383,13 @@ pub fn previous_minor(version: &str) -> Option<String> {
     Some(format!("{major}.{}.0", minor - 1))
 }
 
-/// Two lines `kelson about` prints: what interoperates, and how upgrades gate.
+/// Two lines `eghil about` prints: what interoperates, and how upgrades gate.
 pub fn compatibility_lines(current: &str) -> (String, String) {
     let n_minus_one = previous_minor(current)
         .map(|v| format!("v{v} (previous minor)"))
         .unwrap_or_else(|| "none (first minor on this major line)".to_string());
     let support = format!(
-        "projects pinned v{current} and {n_minus_one} upgrade with `kelson upgrade`; \
+        "projects pinned v{current} and {n_minus_one} upgrade with `eghil upgrade`; \
          newer MAJOR lines require --allow-breaking"
     );
     let policy = "PATCH/MINOR auto-apply behind a contract-regression gate; \
@@ -400,7 +400,7 @@ pub fn compatibility_lines(current: &str) -> (String, String) {
 
 // --------------------------------------------------------------- dependency
 
-/// Read the project's one `kelson` dependency. Absent is a hard error: the
+/// Read the project's one `eghil` dependency. Absent is a hard error: the
 /// upgrade engine only ever moves projects that carry the generated shape.
 pub fn read_dependency(root: &Path) -> Result<DependencySpec, String> {
     let manifest = root.join("Cargo.toml");
@@ -411,11 +411,11 @@ pub fn read_dependency(root: &Path) -> Result<DependencySpec, String> {
         .map_err(|e| format!("{}: {e}", manifest.display()))?;
     let table = parsed
         .get("dependencies")
-        .and_then(|d| d.get("kelson"))
+        .and_then(|d| d.get("eghil"))
         .ok_or_else(|| {
             format!(
-                "{} has no [dependencies].kelson — this is not a generated kelson project \
-                 (run `kelson upgrade` in the project root)",
+                "{} has no [dependencies].eghil — this is not a generated eghil project \
+                 (run `eghil upgrade` in the project root)",
                 manifest.display()
             )
         })?;
@@ -460,7 +460,7 @@ pub fn read_dependency(root: &Path) -> Result<DependencySpec, String> {
         }
         _ => {
             return Err(format!(
-                "{} [dependencies].kelson is neither a version string nor a table",
+                "{} [dependencies].eghil is neither a version string nor a table",
                 manifest.display()
             ))
         }
@@ -506,11 +506,11 @@ fn find_dep_line_index(raw: &str) -> Result<usize, String> {
             continue;
         }
         if table == "[dependencies]" {
-            if let Some(rest) = trimmed.strip_prefix("kelson") {
+            if let Some(rest) = trimmed.strip_prefix("eghil") {
                 if rest.trim_start().starts_with('=') {
                     if !trimmed.contains('{') || !trimmed.ends_with('}') {
                         return Err(
-                            "the `kelson` dependency must be a one-line inline table for the \
+                            "the `eghil` dependency must be a one-line inline table for the \
                              upgrader to rewrite it safely"
                                 .into(),
                         );
@@ -520,7 +520,7 @@ fn find_dep_line_index(raw: &str) -> Result<usize, String> {
             }
         }
     }
-    Err("[dependencies] has no single-line `kelson = ...` entry".into())
+    Err("[dependencies] has no single-line `eghil = ...` entry".into())
 }
 
 fn render_dep_line(
@@ -551,10 +551,10 @@ fn render_dep_line(
             .join(", ");
         parts.push(format!("features = [{list}]"));
     }
-    format!("kelson = {{ {} }}", parts.join(", "))
+    format!("eghil = {{ {} }}", parts.join(", "))
 }
 
-/// Rewrite exactly the `kelson` line. Every other byte is preserved.
+/// Rewrite exactly the `eghil` line. Every other byte is preserved.
 fn rewrite_dep_line(raw: &str, new_line: &str) -> Result<String, String> {
     let index = find_dep_line_index(raw)?;
     let mut lines: Vec<&str> = raw.lines().collect();
@@ -570,8 +570,8 @@ fn rewrite_dep_line(raw: &str, new_line: &str) -> Result<String, String> {
         .get("dependencies")
         .and_then(|d| d.as_table())
         .ok_or_else(|| "rewritten manifest lost [dependencies]".to_string())?;
-    if deps.len() != 1 || !deps.contains_key("kelson") {
-        return Err("rewritten manifest must keep exactly one dependency (`kelson`)".into());
+    if deps.len() != 1 || !deps.contains_key("eghil") {
+        return Err("rewritten manifest must keep exactly one dependency (`eghil`)".into());
     }
     Ok(out)
 }
@@ -590,7 +590,7 @@ fn target_dependency(
         let dep = crate::classify_deps_root(raw).map_err(|e| format!("{e:#}"))?;
         let (package, path) = match dep {
             crate::KelsonDep::FusedPath(path) => (None, path),
-            crate::KelsonDep::UmbrellaPath(path) => (Some("keel".to_string()), path),
+            crate::KelsonDep::UmbrellaPath(path) => (Some("eghil".to_string()), path),
             crate::KelsonDep::Version => {
                 return Err("--deps-root resolved to version mode; pass a package directory".into())
             }
@@ -772,8 +772,8 @@ pub fn write_plan(root: &Path, plan: &UpgradePlan) -> Result<(), String> {
 
 // ---------------------------------------------------------------------- fix
 
-/// `kelson fix` (D-100): the codemod-only surface over the same engine. The
-/// registry's adaptations are planned exactly as `kelson upgrade` plans them,
+/// `eghil fix` (D-100): the codemod-only surface over the same engine. The
+/// registry's adaptations are planned exactly as `eghil upgrade` plans them,
 /// but the dependency pin and the profile's framework line are held still —
 /// a fix run can only rewrite what a codemod addresses.
 pub fn fix_plan(root: &Path, options: &UpgradeOptions) -> Result<UpgradePlan, String> {
@@ -802,8 +802,8 @@ pub fn fix_plan_with_registry(
         .collect();
     plan.up_to_date = plan.codemods.is_empty();
     plan.notes.push(
-        "kelson fix: codemods only — the dependency pin and the eghil.toml framework line \
-         are not moved; `kelson upgrade --apply` owns the version move"
+        "eghil fix: codemods only — the dependency pin and the eghil.toml framework line \
+         are not moved; `eghil upgrade --apply` owns the version move"
             .into(),
     );
     Ok(plan)
@@ -1105,7 +1105,7 @@ fn migration_plan(root: &Path) -> Result<MigrationPlan, String> {
             }
         }
         None => plan.notes.push(
-            "no release manifest — run `kelson build` to record the migration set this \
+            "no release manifest — run `eghil build` to record the migration set this \
              project ships"
                 .into(),
         ),
@@ -1147,7 +1147,7 @@ fn plan_wasm(root: &Path, to_version: &str) -> Result<Vec<WasmGuestPlan>, String
     Ok(out)
 }
 
-/// A guest built from source carries a `Cargo.toml` whose `kelson` dependency
+/// A guest built from source carries a `Cargo.toml` whose `eghil` dependency
 /// pins the framework it was compiled against. When that pin differs from the
 /// upgrade target the guest must be rebuilt before activation; a prebuilt
 /// guest with no manifest is opaque, which the plan states honestly.
@@ -1184,7 +1184,7 @@ fn guest_recompile_status(
         .map_err(|e| format!("{}: {e}", dir.join("Cargo.toml").display()))?;
     let dep = parsed
         .get("dependencies")
-        .and_then(|d| d.get("kelson"))
+        .and_then(|d| d.get("eghil"))
         .and_then(|d| d.as_table());
     let pinned = dep
         .and_then(|d| d.get("version"))
@@ -1205,7 +1205,7 @@ fn guest_recompile_status(
             true,
             Some(dir_display.clone()),
             Some(format!(
-                "guest {name} is built against kelson {version}; rebuild with \
+                "guest {name} is built against eghil {version}; rebuild with \
                  `cargo build --release --target wasm32-wasip1` in {dir_display:?} \
                  before activation"
             )),
@@ -1215,7 +1215,7 @@ fn guest_recompile_status(
             false,
             Some(dir_display),
             Some(format!(
-                "guest {name} has a Cargo.toml but no resolvable kelson dependency — \
+                "guest {name} has a Cargo.toml but no resolvable eghil dependency — \
                  recompile status cannot be proven"
             )),
         )),
@@ -1778,7 +1778,7 @@ fn step_ok(name: &str) -> StepRecord {
 
 // --------------------------------------------------------------------- live
 
-/// Preconditions for `kelson upgrade --live`: the release pipeline owns schema
+/// Preconditions for `eghil upgrade --live`: the release pipeline owns schema
 /// movement, so the upgrade may only *expand* while it runs — a removed or
 /// rewritten shipped migration is a contract break that expand-contract
 /// forbids — and no wasm guest may be left needing a rebuild against the new
@@ -2083,14 +2083,14 @@ pub fn locate_project() -> Result<PathBuf, String> {
 /// upgrade engine refuses to rewrite its own lockstep manifests.
 pub fn is_framework_workspace(root: &Path) -> bool {
     !root.join("eghil.toml").exists()
-        && root.join("framework/keel/Cargo.toml").exists()
+        && root.join("framework/eghil/Cargo.toml").exists()
         && read_dependency(root).is_err()
 }
 
 // ------------------------------------------------------------------- render
 
 pub fn render_plan_text(plan: &UpgradePlan) -> String {
-    let mut out = String::from("kelson upgrade plan (read-only)\n");
+    let mut out = String::from("eghil upgrade plan (read-only)\n");
     out.push_str(&format!("  project   {}\n", plan.project));
     out.push_str(&format!(
         "  from      {} ({})\n",
@@ -2193,16 +2193,16 @@ pub fn render_plan_text(plan: &UpgradePlan) -> String {
     if plan.up_to_date {
         out.push_str("  status    up to date — apply is a no-op\n");
     } else {
-        out.push_str("  next      kelson upgrade --dry-run   # write kelson-upgrade-plan.json\n");
+        out.push_str("  next      eghil upgrade --dry-run   # write eghil-upgrade-plan.json\n");
         out.push_str(
-            "            kelson upgrade --apply     # backup -> rewrite -> gate -> report\n",
+            "            eghil upgrade --apply     # backup -> rewrite -> gate -> report\n",
         );
     }
     out
 }
 
 pub fn render_report_text(report: &UpgradeReport) -> String {
-    let mut out = format!("kelson upgrade ({})\n", report.outcome);
+    let mut out = format!("eghil upgrade ({})\n", report.outcome);
     out.push_str(&format!("  project   {}\n", report.project));
     out.push_str(&format!("  version   {} -> {}\n", report.from, report.to));
     out.push_str(&format!(
@@ -2293,7 +2293,7 @@ capability = "guest_read"
     impl Fixture {
         fn new(tag: &str, pin: &str, framework: &str) -> Self {
             let dir = std::env::temp_dir().join(format!(
-                "kelson-upgrade-{tag}-{}-{}",
+                "eghil-upgrade-{tag}-{}-{}",
                 std::process::id(),
                 time::OffsetDateTime::now_utc().unix_timestamp_nanos()
             ));
@@ -2444,7 +2444,7 @@ capability = "guest_read"
 
         let manifest = fs::read_to_string(fx.path().join("Cargo.toml")).unwrap();
         assert!(manifest
-            .contains("kelson = { version = \"=0.2.0\", features = [\"caching-tenant-ports\"] }"));
+            .contains("eghil = { version = \"=0.2.0\", features = [\"caching-tenant-ports\"] }"));
         let profile = fs::read_to_string(fx.path().join("eghil.toml")).unwrap();
         assert!(profile.contains("framework = \"0.2.0\""));
         assert_eq!(
@@ -2461,11 +2461,11 @@ capability = "guest_read"
     #[test]
     fn a_path_override_upgrade_points_the_dependency_at_the_package() {
         let fx = Fixture::new("path", "0.1.0", "0.1.0");
-        let pkg = fx.path().join("vendor/kelson");
+        let pkg = fx.path().join("vendor/eghil");
         fs::create_dir_all(pkg.join("src")).unwrap();
         fs::write(
             pkg.join("Cargo.toml"),
-            "[package]\nname = \"kelson\"\nversion = \"0.2.0\"\nedition = \"2021\"\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.2.0\"\nedition = \"2021\"\n",
         )
         .unwrap();
         fs::write(pkg.join("src/lib.rs"), "").unwrap();
@@ -2480,15 +2480,15 @@ capability = "guest_read"
         assert_eq!(first.to.resolved.as_deref(), Some("0.2.0"));
         assert_eq!(
             first.to.path.as_deref(),
-            Some("vendor/kelson"),
+            Some("vendor/eghil"),
             "the dependency is rewritten to the project-relative package"
         );
-        assert!(first.to.line.contains("path = \"vendor/kelson\""));
+        assert!(first.to.line.contains("path = \"vendor/eghil\""));
 
         let report = apply(fx.path(), &first, &ApplyOptions::default(), &ContractOnly).unwrap();
         assert_eq!(report.outcome, "applied");
         let manifest = fs::read_to_string(fx.path().join("Cargo.toml")).unwrap();
-        assert!(manifest.contains("path = \"vendor/kelson\""));
+        assert!(manifest.contains("path = \"vendor/eghil\""));
         assert!(
             !manifest.contains("version = \"=0.2.0\""),
             "path mode carries no version pin"
@@ -2626,7 +2626,7 @@ capability = "guest_read"
         assert_eq!(at.codemods.len(), 1);
     }
 
-    /// D-100: `kelson fix` is the codemod-only surface over the same engine.
+    /// D-100: `eghil fix` is the codemod-only surface over the same engine.
     /// Its plan never claims the pin or the profile moves, so `apply` cannot
     /// rewrite them.
     #[test]

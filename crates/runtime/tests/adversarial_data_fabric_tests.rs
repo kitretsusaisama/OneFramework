@@ -1,4 +1,4 @@
-//! Adversarial Fault Injection & Performance Qualification for KELSON Data Fabric (P17.18).
+//! Adversarial Fault Injection & Performance Qualification for EGHIL Data Fabric (P17.18).
 
 use kernel::data::{DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId};
 use kernel::identity::TenantId;

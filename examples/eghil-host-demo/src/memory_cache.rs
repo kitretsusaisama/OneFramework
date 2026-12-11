@@ -1,4 +1,4 @@
-//! In-memory cache implementation for keel-host-demo.
+//! In-memory cache implementation for eghil-host-demo.
 
 use eghil_caching::CachePort;
 use std::collections::HashMap;

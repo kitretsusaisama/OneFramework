@@ -103,13 +103,13 @@ pub struct SignedGate {
     urls: SignedUrls,
     tokens: Arc<TokenService>,
     /// Wave 7 P6: the hard bound on any minted TTL (seconds). Pairs with
-    /// kelson-config's `[security.signed_urls].max_ttl_secs` default — boot
+    /// eghil-config's `[security.signed_urls].max_ttl_secs` default — boot
     /// always rebinds it to the configured value via [`Self::with_max_ttl`].
     max_ttl_secs: u64,
 }
 
 /// Default bound when no configured value is threaded: 7 days, the same
-/// figure kelson-config's `max_ttl_secs` serde default carries.
+/// figure eghil-config's `max_ttl_secs` serde default carries.
 const DEFAULT_MAX_TTL_SECS: u64 = 604_800;
 
 impl SignedGate {
@@ -497,7 +497,7 @@ mod constant_time_tests {
 
     #[test]
     fn equal_inputs_match() {
-        assert!(constant_time_eq(b"kelson-tag-value", b"kelson-tag-value"));
+        assert!(constant_time_eq(b"eghil-tag-value", b"eghil-tag-value"));
         assert!(constant_time_eq(b"", b""));
     }
 

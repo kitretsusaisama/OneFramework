@@ -7,7 +7,7 @@ fn test_extension_telemetry_metrics_and_prometheus_export() {
     let mut collector = ExtensionTelemetryCollector::new();
 
     collector.record_invocation(ExtensionTelemetryRecord {
-        extension_id: "kelson.auth.saml".to_string(),
+        extension_id: "eghil.auth.saml".to_string(),
         tenant_id: "tenant-alpha".to_string(),
         duration_ms: 15,
         fuel_consumed: 120_000,
@@ -16,7 +16,7 @@ fn test_extension_telemetry_metrics_and_prometheus_export() {
     });
 
     collector.record_invocation(ExtensionTelemetryRecord {
-        extension_id: "kelson.connectors.salesforce".to_string(),
+        extension_id: "eghil.connectors.salesforce".to_string(),
         tenant_id: "tenant-alpha".to_string(),
         duration_ms: 40,
         fuel_consumed: 350_000,

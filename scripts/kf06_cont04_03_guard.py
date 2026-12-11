@@ -15,8 +15,8 @@ def read(root: Path, rel: str) -> str:
 def run_checks(root: Path) -> dict[str, Any]:
     handoff = read(root, "crates/adapters/src/workflow_job_bridge/wakeup_handoff.rs")
     bridge = read(root, "crates/adapters/src/workflow_job_bridge.rs")
-    host = read(root, "examples/keel-host-worker/src/main.rs")
-    host_cargo = read(root, "examples/keel-host-worker/Cargo.toml")
+    host = read(root, "examples/eghil-host-worker/src/main.rs")
+    host_cargo = read(root, "examples/eghil-host-worker/Cargo.toml")
     dispatcher = read(root, "crates/platform-services/src/workflows/dispatcher.rs")
     pg_storage = read(root, "crates/adapters/src/database/postgres/workflow_storage.rs")
     my_storage = read(root, "crates/adapters/src/database/mysql/workflow_storage.rs")
@@ -33,7 +33,7 @@ def run_checks(root: Path) -> dict[str, Any]:
         "event_identity_and_tenant_scope_are_validated": all(x in handoff for x in [
             "self.event_id.is_nil()", "self.instance_id.is_nil()", "id.is_nil()", '"P"', '"T"',
         ]),
-        "canonical_inbox_identity_is_versioned": "WORKFLOW_WAKEUP_CONSUMER_ID" in handoff and "kelson.workflow.wakeup-to-job.v1" in handoff,
+        "canonical_inbox_identity_is_versioned": "WORKFLOW_WAKEUP_CONSUMER_ID" in handoff and "eghil.workflow.wakeup-to-job.v1" in handoff,
         "postgres_handoff_is_transactional": all(x in handoff for x in [
             "let mut tx = self.pool.begin()", "INSERT INTO platform_inbox", "UPDATE platform_workflow_wakeups SET status='consumed'", "UPDATE platform_inbox SET status='processed'", "tx.commit().await",
         ]),

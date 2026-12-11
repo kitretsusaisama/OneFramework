@@ -13,7 +13,7 @@ use eghil_foundation::{AppError, BoxFuture, RateLimitStore};
 use redis::aio::MultiplexedConnection;
 use sha2::{Digest, Sha256};
 
-const DEFAULT_PREFIX: &str = "keel:ratelimit:";
+const DEFAULT_PREFIX: &str = "eghil:ratelimit:";
 const DEFAULT_BUCKET_TTL: Duration = Duration::from_secs(900);
 const MAX_KEY_BYTES: usize = 512;
 const MAX_CAPACITY: u32 = 1_000_000;
@@ -214,15 +214,15 @@ mod tests {
     #[test]
     fn redis_keys_are_hashed_and_bucket_tagged() {
         let raw = "auth:credential:192.0.2.10|alice@example.test";
-        let key = redis_bucket_key("keel:ratelimit:", raw);
-        assert!(key.starts_with("keel:ratelimit:{"));
+        let key = redis_bucket_key("eghil:ratelimit:", raw);
+        assert!(key.starts_with("eghil:ratelimit:{"));
         assert!(key.ends_with("}:bucket"));
         assert!(!key.contains("alice@example.test"));
-        assert_eq!(key, redis_bucket_key("keel:ratelimit:", raw));
+        assert_eq!(key, redis_bucket_key("eghil:ratelimit:", raw));
         assert_ne!(
             key,
             redis_bucket_key(
-                "keel:ratelimit:",
+                "eghil:ratelimit:",
                 "auth:credential:192.0.2.10|bob@example.test"
             )
         );

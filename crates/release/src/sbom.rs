@@ -82,7 +82,7 @@ impl VulnerabilityException {
             expires_at_utc: &self.expires_at_utc,
             approval_key_id: &self.approval_key_id,
         };
-        let mut bytes = b"KELSON-SBOM-EXCEPTION-APPROVAL-V1\0".to_vec();
+        let mut bytes = b"EGHIL-SBOM-EXCEPTION-APPROVAL-V1\0".to_vec();
         bytes.extend(
             serde_json::to_vec(&payload)
                 .map_err(|e| SbomPolicyError::ExceptionInvalid(e.to_string()))?,
@@ -277,7 +277,7 @@ pub fn verify_sbom_and_scan(
     let sbom: Value = serde_json::from_slice(sbom_bytes)
         .map_err(|e| SbomPolicyError::InvalidSbom(e.to_string()))?;
     let report = &signed_report.report;
-    if report.schema != "kelson.vulnerability-scan/v1" {
+    if report.schema != "eghil.vulnerability-scan/v1" {
         return Err(SbomPolicyError::InvalidReport(format!(
             "unsupported schema {:?}",
             report.schema
@@ -510,7 +510,7 @@ fn active_exceptions(
 pub fn vulnerability_scan_signing_bytes(
     report: &VulnerabilityScanReport,
 ) -> Result<Vec<u8>, SbomPolicyError> {
-    let mut bytes = b"KELSON-VULNERABILITY-SCAN-REPORT-V1\0".to_vec();
+    let mut bytes = b"EGHIL-VULNERABILITY-SCAN-REPORT-V1\0".to_vec();
     bytes.extend(
         serde_json::to_vec(report).map_err(|e| SbomPolicyError::InvalidReport(e.to_string()))?,
     );
@@ -557,7 +557,7 @@ mod tests {
         now: OffsetDateTime,
     ) -> SignedVulnerabilityScanReport {
         let report = VulnerabilityScanReport {
-            schema: "kelson.vulnerability-scan/v1".into(),
+            schema: "eghil.vulnerability-scan/v1".into(),
             scanner: "grype".into(),
             scanner_version: "0.80.0".into(),
             generated_at_utc: now.format(&Rfc3339).unwrap(),

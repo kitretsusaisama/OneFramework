@@ -15,5 +15,5 @@ pub use delta_transport::{
 pub use durable_recovery::{ActivationRecord, DurableActivationJournal, JournalStatus};
 pub use generation_barrier::GenerationBarrier;
 // The canonical Ed25519 signer and trust root the delta transport signs/verifies
-// with (B6), re-exported so consumers need not name keel-integrity directly.
+// with (B6), re-exported so consumers need not name eghil-integrity directly.
 pub use eghil_integrity::signature::{SignatureEnvelope, SigningKey, TrustRoot};

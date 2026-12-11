@@ -3,7 +3,7 @@
 use super::error::ArtifactCryptoError;
 use super::format::{MAX_CHUNK_SIZE, MAX_PLAINTEXT_SIZE, MIN_CHUNK_SIZE};
 
-pub const PROFILE_AES256_GCM_CHUNKED_V1: &str = "kelson.aes-256-gcm.chunked.v1";
+pub const PROFILE_AES256_GCM_CHUNKED_V1: &str = "eghil.aes-256-gcm.chunked.v1";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArtifactCryptoPolicy {

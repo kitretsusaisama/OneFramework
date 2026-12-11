@@ -20,7 +20,7 @@ external_cap = 31
 # two are separate reviewed numbers: the root cap bounds what the workspace may
 # NAME, the fused cap bounds what the single shipped artifact LINKS.
 #
-# 36 is the measured closure for the current roots (`keel` + `eghil-console`),
+# 36 is the measured closure for the current roots (`eghil` + `eghil-console`),
 # reviewed for this candidate. It is a ceiling, not a target: reducing it means
 # removing a dependency from the closure, and raising it needs the same review
 # as `external_cap`.
@@ -265,7 +265,7 @@ platform = ["eghil-contracts", "eghil-foundation", "eghil-registry"]
 [allow."eghil-console"]
 member = "tooling/eghil-console"
 class = "tools"
-# reqwest: `kelson new --fetch` pulls the reviewed archive named by an install
+# reqwest: `eghil new --fetch` pulls the reviewed archive named by an install
 # manifest (D18); the client is only constructed on that explicit path.
 externals = ["anyhow", "clap", "reqwest", "serde", "serde_json", "sqlx", "time", "tokio", "toml", "uuid"]
 platform = ["adapters", "eghil-ai-mcp", "eghil-ai-tools", "eghil-analyzer", "eghil-codegen", "eghil-config", "eghil-context", "eghil-contracts", "eghil-deployment", "eghil-event", "eghil-execution", "eghil-feature-flags", "eghil-foundation", "eghil-http", "eghil-identity", "eghil-integrity", "eghil-jobs", "eghil-observability", "eghil-policy", "eghil-registry", "eghil-runtime-control", "eghil-runtime-data-plane", "eghil-scheduling", "eghil-templates", "eghil-views"]
@@ -624,7 +624,7 @@ platform = ["eghil-context", "eghil-execution", "eghil-foundation", "eghil-modul
 member = "tooling/eghil-cli"
 class = "tools"
 # DX-001 (RFC §9.6): the CLI had a hand-rolled `args.first()` dispatcher with no
-# `--help`, no `--version` and no usage-error exit code — `kelson bogus` exited 0.
+# `--help`, no `--version` and no usage-error exit code — `eghil bogus` exited 0.
 # `clap` is the argument parser that fixes that, and it is already a root
 # `[workspace.dependencies]` entry (Cargo.toml:303, and the `eghil-console` and
 # `eghil-host-worker` allowlists above), so naming it here adds no crate to the

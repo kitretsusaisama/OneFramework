@@ -8,7 +8,7 @@ use runtime::wasm::host_call::HostCallMediator;
 fn test_adversarial_filesystem_escape_attempt() {
     let mut mediator = HostCallMediator::new();
     let tenant = TenantId::new();
-    let ext_id = ExtensionId::new("kelson.attacker.fs").unwrap();
+    let ext_id = ExtensionId::new("eghil.attacker.fs").unwrap();
 
     // Grant FilesystemRead capability generally
     mediator.grant_permission(ExtensionPermission::new(
@@ -43,7 +43,7 @@ fn test_adversarial_filesystem_escape_attempt() {
 fn test_adversarial_network_ssrf_attempt() {
     let mediator = HostCallMediator::new();
     let tenant = TenantId::new();
-    let ext_id = ExtensionId::new("kelson.attacker.net").unwrap();
+    let ext_id = ExtensionId::new("eghil.attacker.net").unwrap();
 
     // Attacker attempts link-local cloud metadata service or localhost SSRF
     let attack_hosts = vec![
@@ -75,7 +75,7 @@ fn test_adversarial_cross_tenant_escalation() {
     let mut mediator = HostCallMediator::new();
     let tenant_alpha = TenantId::new();
     let tenant_beta = TenantId::new();
-    let ext_id = ExtensionId::new("kelson.attacker.tenant").unwrap();
+    let ext_id = ExtensionId::new("eghil.attacker.tenant").unwrap();
 
     // Grant DatabaseWrite only to tenant_alpha
     mediator.grant_permission(ExtensionPermission::new(

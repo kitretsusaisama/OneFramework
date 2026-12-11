@@ -2,7 +2,7 @@
 """KF-02 source-level guard for kernel/foundation contracts.
 
 This deliberately does not pretend to replace Cargo compilation, the Rust
-keel-analyzer, property tests, or security review. It reads the current source
+eghil-analyzer, property tests, or security review. It reads the current source
 and acceptance contract, identifies known unresolved gates, and emits a
 machine-readable report that can be run while the workspace is not resolvable.
 
@@ -71,39 +71,39 @@ def audit(root: Path) -> dict[str, Any]:
     kernel_error = _read(root, "crates/kernel/src/error/context.rs")
     kernel_error_mod = _read(root, "crates/kernel/src/error/mod.rs")
     http = _read(root, "crates/runtime/src/serving/http.rs")
-    foundation_error = _read(root, "platform/keel-core/src/error.rs")
-    foundation_manifest = _read(root, "platform/keel-core/Cargo.toml")
-    foundation_ids = _read(root, "platform/keel-core/src/id.rs")
-    foundation_locale = _read(root, "platform/keel-core/src/locale.rs")
-    foundation_profile = _read(root, "platform/keel-core/src/profile.rs")
+    foundation_error = _read(root, "platform/eghil-core/src/error.rs")
+    foundation_manifest = _read(root, "platform/eghil-core/Cargo.toml")
+    foundation_ids = _read(root, "platform/eghil-core/src/id.rs")
+    foundation_locale = _read(root, "platform/eghil-core/src/locale.rs")
+    foundation_profile = _read(root, "platform/eghil-core/src/profile.rs")
     kernel_ids = _read(root, "crates/kernel/src/identity/operation_id.rs")
     runtime_context = _read(root, "crates/runtime/src/engine/execution_context.rs")
     runtime_engine = _read(root, "crates/runtime/src/engine/mod.rs")
-    context_dto = _read(root, "platform/keel-context/src/lib.rs")
-    wasm_host = _read(root, "platform/keel-wasm/src/lib.rs")
-    wasm_sdk = _read(root, "platform/keel-sdk/src/lib.rs")
-    host_engine = _read(root, "platform/keel-engine/src/engine.rs")
-    command_bus = _read(root, "platform/keel-command/src/lib.rs")
-    job_adapter = _read(root, "platform/keel-jobs/src/engine_adapter.rs")
-    job_claim_broker = _read(root, "platform/keel-jobs/src/claim_broker.rs")
-    agent_runtime = _read(root, "platform/keel-agents/src/lib.rs")
-    execution_unit = _read(root, "platform/keel-engine/src/unit.rs")
+    context_dto = _read(root, "platform/eghil-context/src/lib.rs")
+    wasm_host = _read(root, "platform/eghil-wasm/src/lib.rs")
+    wasm_sdk = _read(root, "platform/eghil-sdk/src/lib.rs")
+    host_engine = _read(root, "platform/eghil-engine/src/engine.rs")
+    command_bus = _read(root, "platform/eghil-command/src/lib.rs")
+    job_adapter = _read(root, "platform/eghil-jobs/src/engine_adapter.rs")
+    job_claim_broker = _read(root, "platform/eghil-jobs/src/claim_broker.rs")
+    agent_runtime = _read(root, "platform/eghil-agents/src/lib.rs")
+    execution_unit = _read(root, "platform/eghil-engine/src/unit.rs")
     postgres_backend = _read(root, "crates/adapters/src/database/postgres/tx.rs")
     mysql_backend = _read(root, "crates/adapters/src/database/mysql/tx.rs")
-    memory_backend = _read(root, "platform/keel-engine/src/memory.rs")
+    memory_backend = _read(root, "platform/eghil-engine/src/memory.rs")
     pg_replay = _read(root, "crates/adapters/src/database/postgres/context_replay.rs")
     pg_replay_migration = _read(root, "database/migrations/20261119000001_context_attestation_replay.sql")
     deadline = _read(root, "crates/kernel/src/deadline.rs")
     deterministic_clock = _read(root, "crates/testkit/src/clock/deterministic_clock.rs")
     region = _read(root, "crates/kernel/src/identity/region_id.rs")
-    jobs_model = _read(root, "platform/keel-jobs/src/lib.rs")
+    jobs_model = _read(root, "platform/eghil-jobs/src/lib.rs")
     pg_jobs = _read(root, "crates/adapters/src/database/postgres/jobstore.rs")
     mysql_jobs = _read(root, "crates/adapters/src/database/mysql/jobstore.rs")
     jobs_generation_migration = _read(root, "database/migrations/20261120000001_jobs_claim_generation.sql")
     jobs_generation_mysql_migration = _read(root, "database/migrations-mysql/20261120000001_jobs_claim_generation.sql")
-    jobs_generation_regression = _read(root, "platform/keel-jobs/tests/engine_parity.rs")
-    tenant_jobs_extension = _read(root, "platform/keel-tenancy/src/scoped.rs")
-    jobs_worker_host = _read(root, "examples/keel-host-worker/src/main.rs")
+    jobs_generation_regression = _read(root, "platform/eghil-jobs/tests/engine_parity.rs")
+    tenant_jobs_extension = _read(root, "platform/eghil-tenancy/src/scoped.rs")
+    jobs_worker_host = _read(root, "examples/eghil-host-worker/src/main.rs")
 
     require("KF02-SRC-001", "pub struct PublicError" in kernel_error and "pub fn to_public" in kernel_error,
             "kernel::PublicError", "Kernel exposes an explicit public error projection.")
@@ -120,7 +120,7 @@ def audit(root: Path) -> dict[str, Any]:
     require("KF02-SRC-006", "pub struct LegacyAppError" in foundation_error and "pub type AppError = LegacyAppError" in foundation_error,
             "legacy AppError compatibility", "Legacy payload is explicitly marked as a bridge, not a second struct named AppError.")
     require("KF02-SRC-007", "kernel = { workspace = true }" in foundation_manifest,
-            "foundation dependency direction", "keel-core depends downward on kernel; kernel does not depend on keel-core.")
+            "foundation dependency direction", "eghil-core depends downward on kernel; kernel does not depend on eghil-core.")
     require("KF02-SRC-008", "pub use kernel::identity::{ActorId, CorrelationId, ExecutionId, OperationId, PrincipalId, TenantId}" in foundation_ids,
             "shared identity ownership", "The common UUID identities and OperationId are exact kernel re-exports.")
     canonical_types = {
@@ -215,9 +215,9 @@ def audit(root: Path) -> dict[str, Any]:
             "append-only error-code registry", "The CSV registry must reconcile exactly to unique kernel error-code constants.")
 
     # KF-02C: immutable authority view and signed host-context attestation.
-    context_attestation = _read(root, "platform/keel-context/src/attestation.rs")
-    context_manifest = _read(root, "platform/keel-context/Cargo.toml")
-    engine = _read(root, "platform/keel-engine/src/engine.rs")
+    context_attestation = _read(root, "platform/eghil-context/src/attestation.rs")
+    context_manifest = _read(root, "platform/eghil-context/Cargo.toml")
+    engine = _read(root, "platform/eghil-engine/src/engine.rs")
     immutable_view = (
         "pub struct ExecutionContextView" in context_dto
         and "view: Arc<ExecutionContextView>" in context_dto
@@ -373,7 +373,7 @@ def audit(root: Path) -> dict[str, Any]:
         and "pub fn matches_application_binding" in context_attestation
         and "const MAX_APPLICATION_BINDING_BYTES: usize = 1_048_576" in context_attestation
         and "struct JobExecutionBindingV2" in job_adapter
-        and 'kind: "kelson.durable_job.execution_binding.v2"' in job_adapter
+        and 'kind: "eghil.durable_job.execution_binding.v2"' in job_adapter
         and "immutable_claim.lease_expires_at = None" in job_adapter
         and "job: &'a DurableJob" in job_adapter
         and "self.issuer.sign_context_with_binding(&context, &binding)" in job_claim_broker
@@ -465,7 +465,7 @@ def audit(root: Path) -> dict[str, Any]:
         and "job.claimed_by.as_deref() != Some(worker_id)" in job_claim_broker
         and "self.issuer.sign_context_with_binding(&context, &binding)" in job_claim_broker
         and "safe_lease_deadline <= now" in job_claim_broker
-        and "pub mod claim_broker" in _read(root, "platform/keel-jobs/src/lib.rs")
+        and "pub mod claim_broker" in _read(root, "platform/eghil-jobs/src/lib.rs")
     )
     require("KF02-SRC-035", broker_boundary,
             "authenticated durable-job claim broker", "A configured credential authenticator resolves worker identity and queue permission before the broker claims from the store; the broker validates store ownership, generation, status and lease margin before signing the exact claim snapshot.")
@@ -523,7 +523,7 @@ def audit(root: Path) -> dict[str, Any]:
            "legacy error redaction", "LegacyAppError generic Serde output contains only five public contract fields; diagnostics are omitted on output and discarded on input.")
     record("KF02-ERR-002", "WARNING", "error boundary matrix", "HTTP is migrated to PublicError; worker, CLI, telemetry and WASM boundary mapping still require a complete matrix and transport-specific canary tests.")
     record("KF02-ERR-003", "WARNING", "error metadata policy", "Legacy metadata remains available in-process and HTTP has its own ErrorBody projection; every metadata key and custom renderer still needs a reviewed public-data policy.")
-    record("KF02-CLK-001", "WARNING", "legacy wall-clock time API", "keel-core retains wall-clock Deadline/Clock semantics; they must not be aliased to monotonic kernel deadlines.")
+    record("KF02-CLK-001", "WARNING", "legacy wall-clock time API", "eghil-core retains wall-clock Deadline/Clock semantics; they must not be aliased to monotonic kernel deadlines.")
     record("KF02-TEST-001", "WARNING", "Rust validation", "The build crate source has been restored, but Cargo, rustc and rustfmt must run before compilation can be claimed; source-level checks are not compilation evidence.")
 
     gates = {
@@ -569,7 +569,7 @@ def audit(root: Path) -> dict[str, Any]:
             "engine_bound_verified_context_available": verified_entrypoint,
             "non_forgeable_backend_execution_permit": any(f.code == "KF02-SRC-027" and f.severity == "PASS" for f in findings),
             "command_jobs_and_agents_have_verified_adapter_paths": adapter_migration,
-            "job_execution_id_is_attested": "execution_id(job.execution_id)" in _read(root, "platform/keel-jobs/src/engine_adapter.rs"),
+            "job_execution_id_is_attested": "execution_id(job.execution_id)" in _read(root, "platform/eghil-jobs/src/engine_adapter.rs"),
             "job_full_snapshot_binding_present": application_binding,
             "job_payload_attempt_worker_claim_metadata_bound": application_binding,
             "job_lease_fencing_token_bound": claim_generation,

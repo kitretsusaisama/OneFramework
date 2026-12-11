@@ -1,7 +1,7 @@
 //! MNC-019 (HIPAA 164.312(a)(2)(iv)): the appointments PHI lane, proven at the
 //! layer that owns it.
 //!
-//! `kelson-appointments-contract` sets `[lib] test = false`, so these run as an
+//! `eghil-appointments-contract` sets `[lib] test = false`, so these run as an
 //! integration target. The claim has two halves and a test that checks one of
 //! them is how an "encryption" feature ships as a plaintext column: a name that
 //! READS back is no evidence that it STAYS sealed.

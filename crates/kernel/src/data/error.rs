@@ -1,4 +1,4 @@
-//! Typed domain error model for KELSON Enterprise Data Fabric (P17.1).
+//! Typed domain error model for EGHIL Enterprise Data Fabric (P17.1).
 
 use serde::{Deserialize, Serialize};
 use std::fmt;

@@ -750,7 +750,7 @@ impl EffectId {
             effect_slot: &'a str,
         }
         let identity = Identity {
-            contract: "kelson-workflow-effect-v1",
+            contract: "eghil-workflow-effect-v1",
             scope,
             instance_id,
             generation: generation.get(),

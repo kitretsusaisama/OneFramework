@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/capability-manifest.v2.schema.json",
-  "title": "Kelson Adapter Capability Manifest v2",
+  "$id": "https://eghil.dev/schemas/capability-manifest.v2.schema.json",
+  "title": "Eghil Adapter Capability Manifest v2",
   "type": "object",
   "additionalProperties": false,
   "required": [

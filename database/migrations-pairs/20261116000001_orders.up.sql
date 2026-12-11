@@ -1,7 +1,7 @@
 -- Orders & Invoicing bounded context (Domain layer): the Order aggregate root
 -- (orders), its normalized line items (order_lines), and one invoice per invoiced
 -- order (invoices). Persisted through the framework ModelStore port (PgModelStore
--- over kelson-models); the guest drains the aggregate's domain events to the outbox.
+-- over eghil-models); the guest drains the aggregate's domain events to the outbox.
 -- orders.version is the optimistic-lock column the store compare-and-swaps on every
 -- transition; invoices.order_id UNIQUE is the database's double-invoice guard.
 -- RLS is enabled at creation: every policy is unset-deny by construction (MNC-P6-1).

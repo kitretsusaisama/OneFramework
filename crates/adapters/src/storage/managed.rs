@@ -285,7 +285,7 @@ mod tests {
 
         store.put("shared", vec![9]).await.unwrap();
         assert_eq!(cloned.get("shared").await.unwrap(), Some(vec![9]));
-        assert_eq!(store.adapter_id(), "keel.storage.memory");
+        assert_eq!(store.adapter_id(), "eghil.storage.memory");
         assert_eq!(host.shutdown().await.failed, 0);
     }
 }

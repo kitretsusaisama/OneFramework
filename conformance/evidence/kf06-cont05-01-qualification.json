@@ -2,12 +2,12 @@
   "cross_phase_blockers": [
     "workspace references missing crates/build Cargo.toml",
     "KF-02 contract audit remains blocked by existing workspace contract blocker",
-    "dependency-policy review remains open, including keel-host-worker -> platform-services",
+    "dependency-policy review remains open, including eghil-host-worker -> platform-services",
     "KF03 remains in progress and prior phases lack live runtime qualification"
   ],
   "executed": {
     "archive_integrity": {
-      "method": "unzip -t keel-platform-kf06-cont05-01.zip",
+      "method": "unzip -t eghil-platform-kf06-cont05-01.zip",
       "status": "PASSED"
     },
     "cont04_03_regression_guard": {

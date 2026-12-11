@@ -1,6 +1,6 @@
-// Copyright (c) KELSON. All rights reserved.
+// Copyright (c) EGHIL. All rights reserved.
 
-//! # kelson-storage
+//! # eghil-storage
 //!
 //! Storage port (11-SPEC §45). The domain never touches S3/MinIO directly;
 //! adapters implement this port.
@@ -75,7 +75,7 @@ pub trait StoragePort: Send + Sync {
     /// Over the cap is [`AppError::cap_limit`] (`CAP_LIMIT_EXCEEDED`) — never a
     /// silent truncation. The default buffers the object and then checks the
     /// size; adapters that can stop reading early override it to bound memory
-    /// by `max_bytes` (see `kelson-storage-local`, which reads at most
+    /// by `max_bytes` (see `eghil-storage-local`, which reads at most
     /// `max_bytes + 1` bytes).
     fn get_capped(&self, obj: &ObjectRef, max_bytes: u64) -> Result<Vec<u8>, AppError> {
         let bytes = self.get(obj)?;
@@ -91,8 +91,8 @@ pub trait StoragePort: Send + Sync {
     /// Wave 6 P2 (directory ops): every object under a prefix, sorted by
     /// `bucket/key` where `bucket/key` starts with the prefix at a `/`
     /// boundary. The default is `NOT_IMPLEMENTED` — adapters that can walk
-    /// their backing store override it (`kelson-storage-local`,
-    /// `kelson-storage-s3`).
+    /// their backing store override it (`eghil-storage-local`,
+    /// `eghil-storage-s3`).
     fn list(&self, _prefix: &str) -> Result<Vec<ObjectRef>, AppError> {
         Err(AppError::not_implemented("list"))
     }
@@ -113,7 +113,7 @@ pub trait StoragePort: Send + Sync {
     /// Wave 6 P10 (HTTP client sink): open a chunked write session for a
     /// large object. The default buffers every chunk and performs one
     /// `put` on [`ObjectWriter::finish`] — adapters that own a real sink
-    /// (see `kelson-storage-local`) override it to write incrementally, so
+    /// (see `eghil-storage-local`) override it to write incrementally, so
     /// a multi-hundred-megabyte download never has to live in memory at
     /// once. A session that is dropped without `finish` commits nothing.
     fn writer<'a>(
@@ -370,7 +370,7 @@ pub struct DiskEntry {
 
 /// Wave 6 P2: named disk registry — resolves a configured disk name to its
 /// [`StoragePort`] and owns the visibility policy for URL issuance. The
-/// runtime builders (kelson-demo, kelson-worker) fill it from `[storage]`; the
+/// runtime builders (eghil-demo, eghil-worker) fill it from `[storage]`; the
 /// registry itself stays adapter-agnostic per the layer matrix.
 pub struct DiskRegistry {
     disks: BTreeMap<String, DiskEntry>,

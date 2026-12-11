@@ -1,8 +1,8 @@
 {
-  "schema": "kelson.kf13.acceptance-contract.v1",
+  "schema": "eghil.kf13.acceptance-contract.v1",
   "phase": "KF13",
   "status": "IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED",
-  "source_archive": "KELSON-KF13-FULL-IMPLEMENTATION-CANDIDATE.zip",
+  "source_archive": "EGHIL-KF13-FULL-IMPLEMENTATION-CANDIDATE.zip",
   "increment": "KF13-03-full-13.01-through-13.07-source-implementation",
   "as_of": "2026-11-24",
   "implemented_scope": {
@@ -102,8 +102,8 @@
       "os_process_trace": "NOT_RUN_UNTIL_QUALIFIED_ETW_OR_EBPF_OBSERVER"
     },
     "shared_job_intent": {
-      "topic": "kelson.jobs.enqueue",
-      "schema": "kelson.jobs.enqueue.v1",
+      "topic": "eghil.jobs.enqueue",
+      "schema": "eghil.jobs.enqueue.v1",
       "migrated_producer": "notification.dispatch",
       "handoff": "AT_LEAST_ONCE_WITH_STABLE_UUID_READBACK_RECONCILIATION"
     }

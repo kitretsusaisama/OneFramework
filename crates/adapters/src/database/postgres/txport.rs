@@ -1,5 +1,5 @@
 //! `TransactionPort` over `PgPool` (S1 split): plain transactions through the
-//! kelson-transaction contracts — no execution-unit semantics here. The execution
+//! eghil-transaction contracts — no execution-unit semantics here. The execution
 //! backend (tx.rs) keeps its unit contract; the outbox pump / job store /
 //! maintenance flows use this port directly.
 

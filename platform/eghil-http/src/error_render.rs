@@ -1,4 +1,4 @@
-//! # kelson-http error rendering (19-PARITY "Error rendering")
+//! # eghil-http error rendering (19-PARITY "Error rendering")
 //! Typed `AppError` → HTTP status mapping registry with an extensible
 //! per-code override table, the `reportable`/`renderable` split, per-code
 //! custom renderers (modules register them from `Provider::init`) and the
@@ -174,7 +174,7 @@ pub fn problem_json(
     let mut problem = serde_json::Map::new();
     problem.insert(
         "type".into(),
-        serde_json::Value::String(format!("urn:kelson:error:{}", body.code)),
+        serde_json::Value::String(format!("urn:eghil:error:{}", body.code)),
     );
     problem.insert(
         "title".into(),
@@ -299,7 +299,7 @@ mod tests {
             ErrorBody::from_app_error(&err).with_detail(json!({ "resource": "appointment" }));
 
         let problem = problem_json(status, &body, Some("/api/v1/appointments/x"));
-        assert_eq!(problem["type"], json!("urn:kelson:error:KSN_NOT_FOUND"));
+        assert_eq!(problem["type"], json!("urn:eghil:error:KSN_NOT_FOUND"));
         assert_eq!(problem["title"], json!("Not Found"));
         assert_eq!(problem["status"], json!(404));
         assert_eq!(problem["detail"], json!(body.message));

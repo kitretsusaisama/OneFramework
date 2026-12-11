@@ -1049,7 +1049,7 @@ impl PasswordPolicy {
 pub type PasswordVerifier = dyn Fn(&str) -> bool + Send + Sync;
 
 /// Upload part metadata visible to file rules (Wave 4 Phase 3). The edge's
-/// `StoredUpload` lives in kelson-http, which foundation crates cannot depend
+/// `StoredUpload` lives in eghil-http, which foundation crates cannot depend
 /// on, so the descriptor shape is declared here and mapped at the edge.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UploadMeta {
@@ -1884,8 +1884,8 @@ mod tests {
         assert!(is_email("alice@example.co.in"));
         assert!(!is_email("alice@@example.com"));
         assert!(!is_email("alice@examplecom"));
-        assert!(is_url("https://kelson.dev/docs"));
-        assert!(!is_url("ftp://kelson.dev"));
+        assert!(is_url("https://eghil.dev/docs"));
+        assert!(!is_url("ftp://eghil.dev"));
         assert!(is_e164("+919876543210"));
         assert!(!is_e164("00919876543210"));
         assert!(is_date("2026-08-20"));

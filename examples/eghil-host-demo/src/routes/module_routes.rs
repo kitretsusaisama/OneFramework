@@ -223,7 +223,7 @@ fn publish_activation_locked(
         .iter()
         .find(|entry| entry.name == request.name)
         .ok_or_else(|| AppError::not_found(format!("wasm module {}", request.name)))?;
-    // The same pin gate boot enforces: a `kelson promote` pin that refuses a
+    // The same pin gate boot enforces: a `eghil promote` pin that refuses a
     // boot must not be bypassable by activating the unpinned bytes instead.
     index
         .verify_pinned_boot(root)
@@ -308,7 +308,7 @@ fn publish_activation_locked(
     // The response quotes the same surface the proof reads, so an operator and
     // the verification harness are looking at one number rather than two.
     let reported = state.runtime.body(
-        "kelson-demo",
+        "eghil-demo",
         env!("CARGO_PKG_VERSION"),
         state.modules.read().unwrap().snapshot(),
     );

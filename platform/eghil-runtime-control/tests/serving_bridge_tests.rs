@@ -149,7 +149,7 @@ fn json_value(resp: &runtime::ServingResponse) -> &Value {
 /// A scratch root, removed before use so a previous run's journal cannot
 /// masquerade as this run's evidence.
 fn root(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelson-bridge-{name}"));
+    let dir = std::env::temp_dir().join(format!("eghil-bridge-{name}"));
     std::fs::remove_dir_all(&dir).ok();
     dir
 }

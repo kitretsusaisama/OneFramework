@@ -1,5 +1,5 @@
 //! Durable HTTP sessions on MySQL 8 (S7 C6/B-03, B-31 second driver):
-//! http_sessions table. Implements the kelson-session `SessionStore` port so
+//! http_sessions table. Implements the eghil-session `SessionStore` port so
 //! browser sessions survive restarts and scale across instances.
 //!
 //! Dialect notes vs the Postgres twin (`eghil_postgres::sessionstore`):

@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.push.fcm"
+id = "eghil.push.fcm"
 version = "0.1.0"
 modes = ["sandbox", "live"]
-implements = [{ port = "keel.port.push", since = "0.1" }]
+implements = [{ port = "eghil.port.push", since = "0.1" }]
 
 [capabilities]
 fcm_live = true

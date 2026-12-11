@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson enterprise control plane: tenancy service (resolution, plan/status enforcement, TENANT lifetime scope)."
+description = "Eghil enterprise control plane: tenancy service (resolution, plan/status enforcement, TENANT lifetime scope)."
 
 [lib]
 name = "eghil_tenancy"

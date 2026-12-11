@@ -1,7 +1,7 @@
 [package]
 name = "eghil-host-demo"
-description = "Kelson API host: boots the ApplicationHost, serves health/readiness and the first routes"
-# Demo/dev API host (renamed to kelson-demo): hard-wires the Sentinel#
+description = "Eghil API host: boots the ApplicationHost, serves health/readiness and the first routes"
+# Demo/dev API host (renamed to eghil-demo): hard-wires the Sentinel#
 # metrics layer, which does not ship to crates.io (Wave 2 publish-dry
 # triage). The application modules are NOT linked in - Stage C.2 moved
 # their handlers behind the ADR 0020 seam, so this kernel reaches them
@@ -25,7 +25,7 @@ path = "src/main.rs"
 # component-model`). Off by default: no mandated gate passes `--all-features`.
 component-model = ["eghil-wasm/component-model"]
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
 name = "eghil_demo"

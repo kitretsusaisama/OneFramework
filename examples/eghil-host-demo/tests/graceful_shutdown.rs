@@ -1,7 +1,7 @@
 //! Graceful shutdown: a stop **drains** the in-flight requests to zero and
 //! drops no connection mid-response.
 //!
-//! The backlog item was "a graceful-shutdown test in `kelson-demo` (stop
+//! The backlog item was "a graceful-shutdown test in `eghil-demo` (stop
 //! drains in-flight to zero, no dropped connections)" — a production-safety
 //! property that had no evidence: the drain was wired (`axum::serve(...).
 //! with_graceful_shutdown(...)`) but never exercised.
@@ -281,7 +281,7 @@ async fn mnc_036_a_drain_inside_the_ceiling_is_not_truncated() {
 /// happen here.
 #[test]
 fn mnc_036_the_drain_guard_flushes_while_the_runtime_is_still_shared() {
-    let base = std::env::temp_dir().join(format!("kelson-drain-guard-{}", uuid::Uuid::now_v7()));
+    let base = std::env::temp_dir().join(format!("eghil-drain-guard-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&base).expect("temp root");
     let log_file = base.join("app.jsonl");
 
@@ -308,7 +308,7 @@ fn mnc_036_the_drain_guard_flushes_while_the_runtime_is_still_shared() {
 
     let runtime = eghil_observability::ObservabilityRuntime::new(
         cfg,
-        eghil_observability::ServiceIdentity::new("kelson-demo", "test"),
+        eghil_observability::ServiceIdentity::new("eghil-demo", "test"),
         &[],
     )
     .expect("the runtime constructs");

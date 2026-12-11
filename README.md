@@ -1,4 +1,4 @@
-# KEEL / KELSON
+# KEEL / EGHIL
 
 KEEL is a Rust application-framework and platform workspace. The repository contains a public framework facade, application/runtime primitives, platform capabilities, infrastructure adapters, developer tooling, examples, and conformance material.
 
@@ -6,7 +6,7 @@ KEEL is a Rust application-framework and platform workspace. The repository cont
 
 ## Full project documentation
 
-Start with the [KELSON Project and Framework Handbook](docs/handbook/README.md). It covers the project architecture, package map, developer and operator journeys, runtime execution, security, data adapters, AI/MCP, deployment, qualification and KF00–KF23 workstreams.
+Start with the [EGHIL Project and Framework Handbook](docs/handbook/README.md). It covers the project architecture, package map, developer and operator journeys, runtime execution, security, data adapters, AI/MCP, deployment, qualification and KF00–KF23 workstreams.
 
 ## Architecture at a glance
 
@@ -14,7 +14,7 @@ Start with the [KELSON Project and Framework Handbook](docs/handbook/README.md).
 Application code
     |
     v
-framework/keel                 Public, re-export-oriented facade
+framework/eghil                 Public, re-export-oriented facade
     |
     +-- Application composition / lifecycle
     +-- Execution / command / query / transaction
@@ -32,13 +32,13 @@ Control and release systems
     Candidate validation / activation / provenance / deployment
 ```
 
-The repository currently contains both granular `platform/keel-*` packages and higher-level `crates/*` umbrellas. Their coexistence is part of the current migration state; package presence does not establish that all paths are consolidated or exposed through the public facade.
+The repository currently contains both granular `platform/eghil-*` packages and higher-level `crates/*` umbrellas. Their coexistence is part of the current migration state; package presence does not establish that all paths are consolidated or exposed through the public facade.
 
 ## Repository layout
 
 | Path | Responsibility |
 |---|---|
-| `framework/keel` | Public application-facing facade |
+| `framework/eghil` | Public application-facing facade |
 | `crates/kernel` | Kernel primitives and shared contracts |
 | `crates/runtime` | Runtime umbrella |
 | `crates/application` | Application umbrella |
@@ -87,7 +87,7 @@ python scripts/kf01_architecture_guard.py \
   --dot target/kf01/dependency-graph.dot
 ```
 
-This guard reconciles workspace members, package manifests, `deps-policy.toml`, the human package-ownership register, historical P00/P02 findings and transitional dependency exceptions. It detects missing local dependency targets and cycles in the scanned shipped internal dependency graph. It does **not** duplicate the topology-class matrix: `automation/keel-analyzer` remains its authority.
+This guard reconciles workspace members, package manifests, `deps-policy.toml`, the human package-ownership register, historical P00/P02 findings and transitional dependency exceptions. It detects missing local dependency targets and cycles in the scanned shipped internal dependency graph. It does **not** duplicate the topology-class matrix: `automation/eghil-analyzer` remains its authority.
 
 Read `docs/architecture/constitution/v2/README.md` before changing package ownership or dependency boundaries. The constitution and ADRs are draft until reviewed and ratified. Inferred package domains are not human ownership assignments; unassigned owners, unapproved package dispositions and pending exceptions are never counted as accepted architecture.
 
@@ -131,7 +131,7 @@ KF-01 architecture governance remains blocked. The current run detected 22 unrev
 
 ## KF10 tenant isolation candidate
 
-KF10 is currently **NOT_ACCEPTED**. The candidate contains tenant-bound ownership/scope checks, PostgreSQL session-principal RLS, MySQL tenant schema/principal pool routing, and PostgreSQL/MySQL durable lifecycle/elevation repositories. The serving host composes durable administration façades and SecretProvider-backed MySQL drain/migrate/enroll orchestration. MySQL tenant schema fan-out uses the dedicated SHA-256-manifested `kelson-tenant-data-plane-v2` shipment; it does not invoke workspace/control-plane migrations. The shipment includes 11 relations from a static inventory of 64 migration-derived workspace relations; 53 remain outside the tenant shipment pending ownership/dependency review.
+KF10 is currently **NOT_ACCEPTED**. The candidate contains tenant-bound ownership/scope checks, PostgreSQL session-principal RLS, MySQL tenant schema/principal pool routing, and PostgreSQL/MySQL durable lifecycle/elevation repositories. The serving host composes durable administration façades and SecretProvider-backed MySQL drain/migrate/enroll orchestration. MySQL tenant schema fan-out uses the dedicated SHA-256-manifested `eghil-tenant-data-plane-v2` shipment; it does not invoke workspace/control-plane migrations. The shipment includes 11 relations from a static inventory of 64 migration-derived workspace relations; 53 remain outside the tenant shipment pending ownership/dependency review.
 
 KF10.09 adds a context-minted MySQL tenant-pool handle and tenant-bound model/read-model/transaction adapters; a tenant queue facade over the shared row-partitioned job table; and verified-context cache and object-storage resolvers. Cache keys use the tenant shard namespace, and storage object keys use the tenant storage prefix. The host publishes these resolvers, but application and worker consumers have not completed migration. The platform-global MySQL model/read-model wrappers fail closed for tenant access rather than using a shared-pool fallback. The worker explicitly disables job execution until its authenticated `JobClaimBroker` bootstrap is configured.
 

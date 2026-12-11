@@ -139,11 +139,11 @@ class Kf01ArchitectureGuardTests(unittest.TestCase):
     def test_architecture_policy_cannot_redirect_authority(self) -> None:
         policy_path = self.root / "docs/architecture/constitution/v2/architecture-policy.toml"
         policy = policy_path.read_text(encoding="utf-8").replace(
-            'topology_class_matrix = "automation/keel-analyzer/src/lib.rs"',
-            'topology_class_matrix = "automation/keel-analyzer/alternate.rs"',
+            'topology_class_matrix = "automation/eghil-analyzer/src/lib.rs"',
+            'topology_class_matrix = "automation/eghil-analyzer/alternate.rs"',
         )
         policy_path.write_text(policy, encoding="utf-8")
-        alternate = self.root / "automation/keel-analyzer/alternate.rs"
+        alternate = self.root / "automation/eghil-analyzer/alternate.rs"
         alternate.parent.mkdir(parents=True, exist_ok=True)
         alternate.write_text("alternate fixture\n", encoding="utf-8")
         result = self._audit()
@@ -159,7 +159,7 @@ class Kf01ArchitectureGuardTests(unittest.TestCase):
     def test_architecture_policy_authority_must_match_exact_source_path(self) -> None:
         policy_path = self.root / "docs/architecture/constitution/v2/architecture-policy.toml"
         policy = policy_path.read_text(encoding="utf-8").replace(
-            'topology_class_matrix = "automation/keel-analyzer/src/lib.rs"',
+            'topology_class_matrix = "automation/eghil-analyzer/src/lib.rs"',
             'topology_class_matrix = "missing/analyzer.rs"',
         )
         policy_path.write_text(policy, encoding="utf-8")

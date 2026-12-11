@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn loads_only_complete_exception_rows() {
-        let dir = std::env::temp_dir().join(format!("keel-exc-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-exc-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         write_register(
             &dir,
@@ -88,7 +88,7 @@ mod tests {
 
     #[test]
     fn a_missing_register_is_not_an_error() {
-        let dir = std::env::temp_dir().join(format!("keel-exc-none-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-exc-none-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert!(load(&dir).is_empty());
     }

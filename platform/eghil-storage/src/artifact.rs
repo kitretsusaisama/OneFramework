@@ -141,13 +141,13 @@ mod tests {
             artifact_id: "module-auth".into(),
             release_id: "release-0007".into(),
             object: ObjectRef {
-                bucket: "kelson-artifacts".into(),
+                bucket: "eghil-artifacts".into(),
                 key: "tenants/tenant-01/artifacts/module-auth/release-0007/module.kelsa".into(),
             },
             ciphertext_sha256: "a".repeat(64),
             ciphertext_size: 4096,
             format_version: 1,
-            wrapping_key_id: "kms/kelson-artifacts".into(),
+            wrapping_key_id: "kms/eghil-artifacts".into(),
             wrapping_key_version: "7".into(),
         }
     }

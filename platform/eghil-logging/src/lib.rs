@@ -1,4 +1,4 @@
-//! # kelson-observability
+//! # eghil-observability
 //! Sentinel (S5) telemetry runtime: the application-owned observability
 //! pipeline. Every execution still gets a diagnostic chain (11-SPEC §30/§48:
 //! Request → Execution → Authorization → Command/Query → Transaction → SQL →
@@ -43,14 +43,14 @@ pub use groups::{ExceptionGroup, ExceptionGroups};
 pub use incident::{IncidentControlPlane, IncidentState};
 pub use provider::ObservabilityProvider;
 
-// Event-model re-exports (kelson-telemetry) so apps need only one dependency.
+// Event-model re-exports (eghil-telemetry) so apps need only one dependency.
 pub use eghil_foundation::TelemetryContext;
 pub use eghil_telemetry::{
     Durability, Event, EventEnvelope, Fields, Level, LogPayload, ServiceIdentity, SpanKind,
     SpanPayload, SpanStatus, TelemetryCategory, TelemetryPayload,
 };
 // W3C trace-context helpers (S5 context propagation) so edge hosts need
-// only kelson-observability.
+// only eghil-observability.
 pub use eghil_tracing::traceparent::{make_traceparent, parse_traceparent, Traceparent};
 
 use eghil_foundation::{ExecutionId, RequestId, TenantId, TraceId};
@@ -74,8 +74,8 @@ pub enum ChainStage {
 }
 
 /// One record in the diagnostic chain. Append-only; persisted by the postgres
-/// adapter (G16) and inspectable through `kelson inspect execution <id>` /
-/// `kelson observe request <id>`. With the S5 runtime active, published records
+/// adapter (G16) and inspectable through `eghil inspect execution <id>` /
+/// `eghil observe request <id>`. With the S5 runtime active, published records
 /// also flow through the telemetry bus (`ChainSink`), preserving the chain
 /// structure (not flattened).
 #[derive(Debug, Clone, Serialize, Deserialize)]

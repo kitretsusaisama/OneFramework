@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.sms.msg91"
+id = "eghil.sms.msg91"
 version = "0.1.0"
 modes = ["sandbox", "live"]
-implements = [{ port = "keel.port.sms", since = "0.1" }]
+implements = [{ port = "eghil.port.sms", since = "0.1" }]
 
 [capabilities]
 msg91_live = true

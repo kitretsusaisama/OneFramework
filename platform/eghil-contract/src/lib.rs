@@ -16,8 +16,8 @@
 //!   the trait's methods, which is where a method lives and where a refusal
 //!   is decided.
 //!
-//! The guest crate and the host crate both depend on this one. `kelson-wasm`
-//! does not contain a single argument struct, and `kelson-module-sdk` does not
+//! The guest crate and the host crate both depend on this one. `eghil-wasm`
+//! does not contain a single argument struct, and `eghil-module-sdk` does not
 //! contain a single match arm over a method name.
 //!
 //! # The two answers an import can give
@@ -48,7 +48,7 @@ use uuid::Uuid;
 //
 // Re-exported, not redefined. `ModelStore` and `TokenStore` are owned by the
 // data and security classes, and STAGE-0-SPEC §3 says the plugin runtime may
-// depend on neither. This re-export is what lets `kelson-wasm` name the type
+// depend on neither. This re-export is what lets `eghil-wasm` name the type
 // of the service it marshals across the import boundary without reaching past
 // the seam to find it.
 //
@@ -633,10 +633,10 @@ pub struct NotificationEnvelope {
 
 /// The notification half of the seam: what the host offers a module.
 ///
-/// Owned here rather than in `kelson-wasm` for the same reason
+/// Owned here rather than in `eghil-wasm` for the same reason
 /// [`ModelStore`] and [`TokenStore`] are: this is the name the extension
 /// class gives the service it marshals across the import boundary, and the
-/// implementations stay where they lived. `kelson-wasm` depends on this
+/// implementations stay where they lived. `eghil-wasm` depends on this
 /// crate and never on the notification service.
 pub trait NotificationSink: Send + Sync {
     /// Deliver one notification the module declared, in the envelope the
@@ -716,7 +716,7 @@ pub const ENVELOPE_ERR: &str = "__kelson_err";
 /// Wrap a payload and its executing context into the document a guest reads.
 ///
 /// The host calls this; the guest reads the result back through
-/// `kelson-module-sdk`'s `dispatch`, which looks for the same two keys. Both
+/// `eghil-module-sdk`'s `dispatch`, which looks for the same two keys. Both
 /// halves name this crate, so a rename is one edit that cannot desynchronise.
 pub fn encode_envelope(ctx: &serde_json::Value, payload: &serde_json::Value) -> serde_json::Value {
     serde_json::json!({

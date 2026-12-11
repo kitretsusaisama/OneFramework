@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: named cache ports (identity/authorization/config/reference/query/edge)."
+description = "Eghil framework: named cache ports (identity/authorization/config/reference/query/edge)."
 
 [lib]
 name = "eghil_caching"
@@ -20,7 +20,7 @@ serde_json = { workspace = true }
 [features]
 # §3.1 tenant-scoped port (`TenantCachePort` + the `TenantCacheShard`
 # namespacing adapter). ON by default: §3.2's `TenantScopedCache` extension in
-# kelson-tenancy cannot exist without it, so `kelson-tenancy` also requests this
+# eghil-tenancy cannot exist without it, so `eghil-tenancy` also requests this
 # feature explicitly rather than relying on the default. `--no-default-features`
 # compiles a physical-port-only build (`CachePort` alone) for deployments with
 # no tenants at all.

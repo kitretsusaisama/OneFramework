@@ -1,4 +1,4 @@
-"""Tests for the KELSON documentation validation toolchain.
+"""Tests for the EGHIL documentation validation toolchain.
 
 Run with::
 
@@ -24,7 +24,7 @@ class FrontmatterTests(unittest.TestCase):
     def test_scalars_block_lists_and_empty_lists(self):
         text = (
             "---\n"
-            "doc_id: KELSON-ARCH-001\n"
+            "doc_id: EGHIL-ARCH-001\n"
             "title: An Overview\n"
             "audience:\n"
             "  - engineering\n"
@@ -36,7 +36,7 @@ class FrontmatterTests(unittest.TestCase):
         frontmatter = doclib.parse_frontmatter(text)
         self.assertTrue(frontmatter.present)
         self.assertEqual(frontmatter.errors, [])
-        self.assertEqual(frontmatter.get_str("doc_id"), "KELSON-ARCH-001")
+        self.assertEqual(frontmatter.get_str("doc_id"), "EGHIL-ARCH-001")
         self.assertEqual(frontmatter.get_list("audience"), ["engineering", "security"])
         self.assertEqual(frontmatter.get_list("related_adrs"), [])
 
@@ -80,7 +80,7 @@ class HeadingAndLinkTests(unittest.TestCase):
 
     def test_slugify_matches_github_style(self):
         self.assertEqual(doclib.slugify("Subsystem failure modes"), "subsystem-failure-modes")
-        self.assertEqual(doclib.slugify("`keel` facade"), "keel-facade")
+        self.assertEqual(doclib.slugify("`eghil` facade"), "eghil-facade")
         self.assertEqual(doclib.slugify("What does it not prove?"), "what-does-it-not-prove")
 
     def test_links_inside_code_are_ignored(self):

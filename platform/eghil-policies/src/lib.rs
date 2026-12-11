@@ -1,4 +1,4 @@
-//! # kelson-policy
+//! # eghil-policy
 //! The authorization decision boundary (TCB boundary, 11-SPEC §3).
 //!
 //! ALLOW = IdentityValid ∧ MembershipActive ∧ CapabilityGranted ∧ ScopeContainsResource
@@ -13,7 +13,7 @@ use std::sync::{Arc, RwLock};
 
 use eghil_context::ExecutionContext;
 // The decision type `PolicyEngine::decide` returns and the port it implements
-// are named here, not by exporting `keel-contracts`: the contract crate is not
+// are named here, not by exporting `eghil-contracts`: the contract crate is not
 // app-facing surface, and an application that reaches the engine has to be able
 // to name what the engine answers with (ADR 0032 §3).
 pub use eghil_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};

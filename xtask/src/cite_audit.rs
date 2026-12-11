@@ -65,7 +65,7 @@
 //! the code it pointed at.
 //!
 //! Those 16 failures are not this gate's drift and are not fixed here: two are
-//! `CHANGELOG.md` citations into `runtime/kelson-demo/src/lib.rs` and fourteen
+//! `CHANGELOG.md` citations into `runtime/eghil-demo/src/lib.rs` and fourteen
 //! are in `docs/REMAINING-WORK-PLAN.md`, all of them written by work outside this
 //! program, and repairing a document another wave owns is an edit its owner has
 //! not reviewed. They are reported, counted, and left — the numbers above are
@@ -189,7 +189,7 @@ impl Unresolved {
 ///
 /// What is *not* a boundary matters as much: `—` connects a prose subject to
 /// the citation it belongs to (`` `ModuleManifest` — `platform/` `lib.rs:1``)
-/// and `(` opens a parenthetical (`` `WasmHost::prepare` (`keel-platform`
+/// and `(` opens a parenthetical (`` `WasmHost::prepare` (`eghil-platform`
 /// `lib.rs:761` ``), so both are crossed. Inside a backtick span nothing is a
 /// boundary, which is what keeps `lib.rs` and `e.g.` from splitting a clause.
 ///
@@ -454,7 +454,7 @@ fn declaration_name(s: &str) -> Option<&str> {
 /// Hyphens carry one extra rule: a hyphen is not legal in a Rust identifier,
 /// so a hyphenated token is only a claim when every letter is upper case —
 /// the shape of a violation code (`GRAPH-MANIFEST-ABI`). Lower-case kebab is
-/// a path fragment, and the tree name `keel-platform` is backticked on nearly
+/// a path fragment, and the tree name `eghil-platform` is backticked on nearly
 /// every line of the verification doc while appearing in no source file it
 /// cites; letting it through would make it the token that always fails to
 /// match, drowning the one that matters.
@@ -604,7 +604,7 @@ pub(crate) fn read_span(path: &Path, start: usize, end: usize) -> Result<String,
 
 /// How far back to look for a tree name written in prose. The gate this
 /// replaces allowed 90 characters, and the ledger documents rely on it: a row
-/// reads `` `keel-platform` `crates/x/src/lib.rs:1-9` `` with the tree named
+/// reads `` `eghil-platform` `crates/x/src/lib.rs:1-9` `` with the tree named
 /// once at the head of a long cell, nowhere near the path itself.
 const QUALIFIER_CHARS: usize = 90;
 
@@ -615,7 +615,7 @@ const QUALIFIER_CHARS: usize = 90;
 pub(crate) enum Tree {
     /// `platform/` — the root tree, `<repo>/platform`.
     Root,
-    /// `keel-platform/` — the canonical tree, `<repo>/platform/eghil-platform`.
+    /// `eghil-platform/` — the canonical tree, `<repo>/platform/eghil-platform`.
     Canonical,
 }
 
@@ -625,18 +625,18 @@ fn is_wordish(c: char) -> bool {
 
 /// Read the 90 characters before `pos` for a tree name.
 ///
-/// Precedence is `keel-platform` first, then a *standalone* `platform`. That
-/// order matters: `keel-platform` contains `platform`, and a bare `platform`
+/// Precedence is `eghil-platform` first, then a *standalone* `platform`. That
+/// order matters: `eghil-platform` contains `platform`, and a bare `platform`
 /// match inside it would resolve half the citations to the wrong tree. The
-/// boundary test excludes `[\w.-]` on both sides, so `keel-platform`,
+/// boundary test excludes `[\w.-]` on both sides, so `eghil-platform`,
 /// `my.platform`, and `platform_x` are all left alone while
-/// `platform/docs/20-...` and the path head `keel-platform` are honoured —
+/// `platform/docs/20-...` and the path head `eghil-platform` are honoured —
 /// the same rules the PowerShell gate used, kept because the documents are
 /// already written to them.
 pub(crate) fn tree_named_in(text: &str, pos: usize) -> Option<Tree> {
     let start = floor_boundary(text, pos.saturating_sub(QUALIFIER_CHARS));
     let before = text.get(start..pos)?;
-    if before.to_ascii_lowercase().contains("keel-platform") {
+    if before.to_ascii_lowercase().contains("eghil-platform") {
         return Some(Tree::Canonical);
     }
     let lower = before.to_ascii_lowercase();
@@ -677,7 +677,7 @@ fn probe(path: &Path, cite: &Cite) -> Result<Resolved, Unresolved> {
 /// left bare and required to be unambiguous.
 ///
 /// `platform_root` is `<repo>/platform`, so the root tree is `platform_root`
-/// and the canonical tree is `platform_root/keel-platform`.
+/// and the canonical tree is `platform_root/eghil-platform`.
 ///
 /// `crate`-visible so `cite_fix` resolves through the one implementation that
 /// the gate itself runs.
@@ -696,9 +696,9 @@ pub(crate) fn resolve(
             return probe(&p, cite).map_err(|Unresolved(e)| Unresolved(format!("EXPLICIT {e}")));
         }
     }
-    if let Some(rest) = norm.strip_prefix("keel-platform/") {
-        let p = if platform_root.join("keel-platform").exists() {
-            platform_root.join("keel-platform").join(rest)
+    if let Some(rest) = norm.strip_prefix("eghil-platform/") {
+        let p = if platform_root.join("eghil-platform").exists() {
+            platform_root.join("eghil-platform").join(rest)
         } else {
             repo_root.join(rest)
         };
@@ -716,8 +716,8 @@ pub(crate) fn resolve(
     // (2) A tree name in the prose just before it decides the tree.
     match tree_named_in(text, cite.pos) {
         Some(Tree::Canonical) => {
-            let p = if platform_root.join("keel-platform").exists() {
-                platform_root.join("keel-platform").join(&norm)
+            let p = if platform_root.join("eghil-platform").exists() {
+                platform_root.join("eghil-platform").join(&norm)
             } else {
                 repo_root.join(&norm)
             };
@@ -736,7 +736,7 @@ pub(crate) fn resolve(
     for p in [
         repo_root.join(&norm),
         platform_root.join(&norm),
-        platform_root.join("keel-platform").join(&norm),
+        platform_root.join("eghil-platform").join(&norm),
     ] {
         if p.exists() && !exists.contains(&p) {
             exists.push(p);
@@ -1012,7 +1012,7 @@ mod tests {
     fn temp_root(tag: &str) -> PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-xtask-citeaudit-{tag}-{}-{}",
+            "eghil-xtask-citeaudit-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -1071,7 +1071,7 @@ mod tests {
         );
         // But a lower-case kebab is a path fragment or the tree name, never a
         // claim; and a path is not one either.
-        assert_eq!(normalize_token("keel-platform"), None);
+        assert_eq!(normalize_token("eghil-platform"), None);
         assert_eq!(normalize_token("crates/x/src/lib.rs:7"), None);
     }
 
@@ -1107,7 +1107,7 @@ mod tests {
         // is what lets the correct citation pass instead of failing on the
         // one beside it.
         let clause = "`pub struct IdempotencyKey` at `crates/async/events/src/lib.rs:75` \
-                       (= `kelson-event`) with a `config_hash`-derived constructor";
+                       (= `eghil-event`) with a `config_hash`-derived constructor";
         let toks = code_tokens(clause);
         assert!(toks.contains(&"idempotencykey".to_string()), "{toks:?}");
         assert!(toks.contains(&"config_hash".to_string()), "{toks:?}");
@@ -1181,9 +1181,9 @@ mod tests {
             resolve(text, &platform_root, &cites[0])
         };
 
-        // `keel-platform` in the window -> canonical copy, despite both trees
+        // `eghil-platform` in the window -> canonical copy, despite both trees
         // holding the file at the same line with different content.
-        match pinned("`keel-platform` `crates/both.rs:1`") {
+        match pinned("`eghil-platform` `crates/both.rs:1`") {
             Ok(Resolved::Found { path, .. }) => assert!(
                 path.starts_with(root.join("platform/eghil-platform")),
                 "expected the canonical tree, got {}",
@@ -1216,12 +1216,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// A citation written the way a reader writes one — `keel-platform/tools/…`
+    /// A citation written the way a reader writes one — `eghil-platform/tools/…`
     /// — must name the tree it says. It used to be joined *below the repository
-    /// root*, where no `keel-platform/` has ever existed, so a correct pointer
+    /// root*, where no `eghil-platform/` has ever existed, so a correct pointer
     /// into the console's promotion wiring came back EXPLICIT MISSING. There is
     /// nothing else for that prefix to mean: `platform/` beside it is the other
-    /// tree, not another `keel-platform/`.
+    /// tree, not another `eghil-platform/`.
     #[test]
     fn a_leading_tree_directory_names_that_tree() {
         let root = temp_root("treedir");
@@ -1244,7 +1244,7 @@ mod tests {
 
         // The tree directory carries the answer by itself, with no prose
         // lookback and no DIVERGES despite both trees holding `both.rs`.
-        match pinned("`keel-platform/crates/both.rs:1`") {
+        match pinned("`eghil-platform/crates/both.rs:1`") {
             Ok(Resolved::Found { path, .. }) => assert!(
                 path.starts_with(root.join("platform/eghil-platform")),
                 "expected the canonical tree, got {}",
@@ -1300,7 +1300,7 @@ mod tests {
     fn an_em_dash_carries_exactly_one_symbol_back() {
         // The idiom: the span immediately left of the dash is this
         // citation's subject.
-        let doc = "`ModuleManifest` — `keel-platform` `crates/registry/lib.rs:7`";
+        let doc = "`ModuleManifest` — `eghil-platform` `crates/registry/lib.rs:7`";
         let cites = extract_cites(doc);
         assert_eq!(cites.len(), 1);
         let t = clause_tokens(doc, &cites[0]);
@@ -1319,7 +1319,7 @@ mod tests {
         // Walking right, the dash is an ordinary stop: what follows has
         // started a new claim, even when that claim is about another file.
         let doc =
-            "`keel-platform` `crates/lib.rs:7` — there is no swap path in `load_wasm_plugins`";
+            "`eghil-platform` `crates/lib.rs:7` — there is no swap path in `load_wasm_plugins`";
         let cites = extract_cites(doc);
         assert_eq!(cites.len(), 1);
         assert!(
@@ -1363,7 +1363,7 @@ mod tests {
     /// against the other one's symbol.
     #[test]
     fn a_newline_continues_a_clause_and_a_comma_ends_it() {
-        let doc = "`WasmHost::prepare` (`keel-platform`\n  `crates/lib.rs:12`)";
+        let doc = "`WasmHost::prepare` (`eghil-platform`\n  `crates/lib.rs:12`)";
         let cites = extract_cites(doc);
         assert_eq!(cites.len(), 1);
         assert_eq!(
@@ -1403,7 +1403,7 @@ mod tests {
         // range. The sentence names it, so the citation is wrong.
         std::fs::write(
             &doc,
-            "The gate is `keel-platform` `crates/lib.rs:1` (`MODULE_ABI`).\n",
+            "The gate is `eghil-platform` `crates/lib.rs:1` (`MODULE_ABI`).\n",
         )
         .unwrap();
 

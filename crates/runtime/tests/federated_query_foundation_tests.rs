@@ -1,4 +1,4 @@
-//! Tests for KELSON Federated Query Foundation & Explain Plans (P17.5).
+//! Tests for EGHIL Federated Query Foundation & Explain Plans (P17.5).
 
 use kernel::data::{DataFilter, DataSourceId, DataValue, DatasetId, FilterOp, QueryId};
 use kernel::identity::TenantId;

@@ -1,5 +1,5 @@
 //! RFC-DX-001 §61 — the testkit door: an external consumer can test its
-//! application with `keel-testkit` and no other test dependency.
+//! application with `eghil-testkit` and no other test dependency.
 //!
 //! The claim under test is narrow and worth stating precisely: a crate outside
 //! the workspace obtains a **working HTTP harness** and the port fakes from the

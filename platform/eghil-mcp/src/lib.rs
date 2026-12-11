@@ -1,4 +1,4 @@
-//! # kelson-ai-mcp — MCP tool surface (item 34, L49)
+//! # eghil-ai-mcp — MCP tool surface (item 34, L49)
 //!
 //! The MCP manifest is *generated* from the same `Command`/`Query` contracts
 //! that feed the in-process agent runtime. There is no parallel authorization
@@ -94,8 +94,8 @@ mod tests {
     #[test]
     fn manifest_has_the_mcp_shape() {
         let tools = tools_from_graph(&graph());
-        let manifest = generate_manifest("keel-platform", "0.1.0", &tools);
-        assert_eq!(manifest["name"], "keel-platform");
+        let manifest = generate_manifest("eghil-platform", "0.1.0", &tools);
+        assert_eq!(manifest["name"], "eghil-platform");
         assert_eq!(manifest["version"], "0.1.0");
         let list = manifest["tools"].as_array().expect("tools array");
         assert_eq!(list.len(), 2);
@@ -108,7 +108,7 @@ mod tests {
     #[test]
     fn manifest_round_trips_tool_names() {
         let tools = tools_from_graph(&graph());
-        let manifest = generate_manifest("keel-platform", "0.1.0", &tools);
+        let manifest = generate_manifest("eghil-platform", "0.1.0", &tools);
         let names: Vec<&str> = manifest["tools"]
             .as_array()
             .unwrap()

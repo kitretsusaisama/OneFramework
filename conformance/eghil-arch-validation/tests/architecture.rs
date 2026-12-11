@@ -56,7 +56,7 @@ fn every_member_belongs_to_a_topology_class() {
 fn platform_graph_compiles_from_manifests() {
     let root = workspace_root();
     // The real, shared discovery (layout walk + packages.toml index + root
-    // route files) — the same function boot and `kelson graph` use, so a
+    // route files) — the same function boot and `eghil graph` use, so a
     // divergence like F3 (the console missing 26a653a's dedupe) can no longer
     // hide behind a private copy that never runs the index pass.
     let manifests = eghil_registry::discover_manifests(&root).expect("discovers manifests");

@@ -1,6 +1,6 @@
-# The application's configuration (keel-config, layered load).
+# The application's configuration (eghil-config, layered load).
 #
-# `PlatformConfig::load` validates the file against keel-config's declared
+# `PlatformConfig::load` validates the file against eghil-config's declared
 # CONFIG_SCHEMA and REFUSES an unknown key rather than ignoring it
 # (GRAPH-CONFIG-SCHEMA), so every key below is a real, declared key:
 #

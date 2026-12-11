@@ -3,7 +3,7 @@
 //! The port is SEMANTIC (CRUD over validated records), not raw SQL: stores
 //! receive records that already passed the [`crate::runtime::ModelRuntime`]
 //! mass-assignment/type/tenant boundary. `InMemoryModelStore` backs TestKit
-//! and degraded boot; `PgModelStore` (kelson-postgres) backs production.
+//! and degraded boot; `PgModelStore` (eghil-postgres) backs production.
 //!
 //! Canonical record encoding: one JSON object per row. UUIDs are strings,
 //! timestamps are RFC 3339 strings (UTC), numbers are JSON numbers, jsonb
@@ -348,7 +348,7 @@ pub trait ModelStore: Send + Sync {
     ///
     /// This is the escape for the queries the typed builder cannot model (a
     /// MySQL `JSON_TABLE` expansion, a custom aggregate, a bespoke window
-    /// frame). The statement is built with `kelson-query` — so a raw
+    /// frame). The statement is built with `eghil-query` — so a raw
     /// expression inside it is validated and its values are bound — and the
     /// STORE applies the scope, not the caller.
     ///
@@ -363,7 +363,7 @@ pub trait ModelStore: Send + Sync {
     /// Sealed raw query wrapper so `eghil_query::Select` does not leak directly
     /// into [`ModelStore::query_raw`]'s public signature (P5.3.4).
     ///
-    /// The statement is built with `keel-query` and executed by the store
+    /// The statement is built with `eghil-query` and executed by the store
     /// under tenant scope and soft-delete veils.
     fn query_raw(
         &self,

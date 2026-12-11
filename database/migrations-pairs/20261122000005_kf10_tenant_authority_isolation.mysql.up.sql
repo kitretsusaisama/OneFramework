@@ -4,8 +4,8 @@
 -- Reserved platform authority anchor. This creates no operator, membership,
 -- credential or grant; first-operator enrollment is a separate audited bootstrap.
 INSERT INTO tenants (id, slug, name, status, plan)
-VALUES (UNHEX('00000000000000000000000000000000'), 'kelson-system',
-        'Kelson Platform Authority Anchor', 'active', 'system')
+VALUES (UNHEX('00000000000000000000000000000000'), 'eghil-system',
+        'Eghil Platform Authority Anchor', 'active', 'system')
 ON DUPLICATE KEY UPDATE id = id;
 
 -- Adding the constraint both reserves the nil UUID/slug pair and makes an
@@ -13,13 +13,13 @@ ON DUPLICATE KEY UPDATE id = id;
 ALTER TABLE tenants
     ADD CONSTRAINT ck_kelson_system_tenant_reserved CHECK (
         (id = UNHEX('00000000000000000000000000000000')
-            AND slug = 'kelson-system'
-            AND name = 'Kelson Platform Authority Anchor'
+            AND slug = 'eghil-system'
+            AND name = 'Eghil Platform Authority Anchor'
             AND status = 'active'
             AND plan = 'system')
         OR
         (id <> UNHEX('00000000000000000000000000000000')
-            AND slug <> 'kelson-system')
+            AND slug <> 'eghil-system')
     );
 
 CREATE TABLE tenant_db_bindings (

@@ -15,7 +15,7 @@ P17-LAKEHOUSE,Analytics,"Lakehouse & Analytical Integration","Columnar metadata,
 P17-STREAMING,Streaming,"Streaming & Incremental Intelligence","CDC ingestion, watermarking, deduplication and replay-safe materialization","crates/platform-services/tests/streaming_intelligence_tests.rs",PASSED
 P17-SOVEREIGNTY,Sovereignty,"Data Sovereignty & Security","Residency boundary enforcement, default-deny access and spill encryption","crates/platform-services/tests/data_sovereignty_tests.rs",PASSED
 P17-LIFECYCLE,Lifecycle,"Data Lifecycle & Deletion Propagation","Multi-target deletion propagation and legal hold protection","crates/platform-services/tests/data_deletion_lifecycle_tests.rs",PASSED
-P17-CLI,CLI,"Operator & Developer Experience","CLI commands for catalog, contracts, query explain and lineage","tooling/kelson-cli/tests/cli_tests.rs",PASSED
+P17-CLI,CLI,"Operator & Developer Experience","CLI commands for catalog, contracts, query explain and lineage","tooling/eghil-cli/tests/cli_tests.rs",PASSED
 P17-OBSERVABILITY,Observability,"Observability & Cost Governance","Structured metrics, scan volume tracking and Prometheus exposition","crates/platform-services/tests/data_observability_tests.rs",PASSED
 P17-ADVERSARIAL,Adversarial,"Adversarial & Performance Qualification","Fault injection for tenant leakage, spill exhaustion and benchmark qualification","crates/runtime/tests/adversarial_data_fabric_tests.rs",PASSED
 P17-CERT,Certification,"Phase 17 Platform Certification","All 69 baseline gates, 25 claims, clean dep-rules, clean fusion","conformance/phase-17/",PASSED

@@ -56,7 +56,7 @@ pub struct SignedUninstallOwnershipManifest {
 impl SignedUninstallOwnershipManifest {
     pub fn signing_bytes(&self) -> Result<Vec<u8>, AppError> {
         self.manifest.validate()?;
-        let mut bytes = b"KELSON-UNINSTALL-OWNERSHIP-V1\0".to_vec();
+        let mut bytes = b"EGHIL-UNINSTALL-OWNERSHIP-V1\0".to_vec();
         bytes.extend(serde_json::to_vec(&self.manifest).map_err(|e| {
             AppError::internal(format!("serialize uninstall ownership manifest: {e}"))
         })?);
@@ -613,8 +613,8 @@ mod tests {
     fn ownership_manifest_rejects_traversal_and_preserve_conflict() {
         let mut manifest = UninstallOwnershipManifest {
             schema: 1,
-            product_id: "kelson".into(),
-            installation_root: "/opt/kelson".into(),
+            product_id: "eghil".into(),
+            installation_root: "/opt/eghil".into(),
             owned_paths: vec![OwnedPath {
                 relative_path: "../etc/passwd".into(),
                 kind: OwnedPathKind::File,
@@ -639,8 +639,8 @@ mod tests {
     fn plan_removes_nested_directories_before_parent() {
         let manifest = UninstallOwnershipManifest {
             schema: 1,
-            product_id: "kelson".into(),
-            installation_root: "/opt/kelson".into(),
+            product_id: "eghil".into(),
+            installation_root: "/opt/eghil".into(),
             owned_paths: vec![
                 OwnedPath {
                     relative_path: "lib/nested".into(),

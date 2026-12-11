@@ -773,7 +773,7 @@ pub fn run_rustc_counter(args: &[String]) -> ExitCode {
     // truncate it before the lane starts.
     let log_path = std::env::var_os("EGHIL_RUSTC_COUNTER_LOG")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("keel-rustc-counter.ndjson"));
+        .unwrap_or_else(|| std::env::temp_dir().join("eghil-rustc-counter.ndjson"));
     let crate_name = rustc_args
         .windows(2)
         .find(|w| w[0] == "--crate-name")
@@ -805,7 +805,7 @@ mod tests {
     #[test]
     fn concurrent_rustc_wrapper_records_remain_complete_and_distinct() {
         let log = std::env::temp_dir().join(format!(
-            "kelson-rustc-counter-{}.ndjson",
+            "eghil-rustc-counter-{}.ndjson",
             std::process::id()
         ));
         let _ = fs::remove_file(&log);
@@ -838,7 +838,7 @@ mod tests {
 
     #[test]
     fn custom_build_script_paths_are_opaque_unless_cargo_disables_build_scripts() {
-        let root = std::env::temp_dir().join(format!("kelson-build-script-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("eghil-build-script-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let custom: toml::Value =
@@ -880,7 +880,7 @@ mod tests {
 
     #[test]
     fn workspace_compile_graph_fails_closed_on_missing_member_manifest() {
-        let temp = std::env::temp_dir().join(format!("kelson-delta-{}", std::process::id()));
+        let temp = std::env::temp_dir().join(format!("eghil-delta-{}", std::process::id()));
         let _ = fs::remove_dir_all(&temp);
         fs::create_dir_all(temp.join("member")).unwrap();
         fs::write(

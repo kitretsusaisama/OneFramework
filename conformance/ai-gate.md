@@ -8,7 +8,7 @@ the lane from its own verdicts; the copy in this tree is hand-written because
 the lane did not run here.
 
 **Verdict: NOT-RUN** — the lane was **not executed on this candidate**. No
-`kelson` binary was available to scaffold or compile the accepted spec, so no
+`eghil` binary was available to scaffold or compile the accepted spec, so no
 candidate was gated here. Nothing in this file is a measurement.
 
 ## Why this file carries no `Result:` line
@@ -32,7 +32,7 @@ invisible until someone points it at the trusted path.
    has partially accepted.
 3. Refuse a **traversal module name** (the D-101 rule): a name that escapes the
    module root is refused before any file is created.
-4. Wire the accepted spec into a scaffold that `kelson check` compiles and
+4. Wire the accepted spec into a scaffold that `eghil check` compiles and
    `cargo test` builds — the accepted candidate must be a real module, not a
    document that merely validated.
 
@@ -43,7 +43,7 @@ format check.
 
 | Requirement | Present on this candidate? |
 | --- | --- |
-| A `kelson` binary with `new`/`check` | No |
+| A `eghil` binary with `new`/`check` | No |
 | The fused package to scaffold against | No |
 | The malformed candidate fixtures | Present as data — but nothing gated them |
 | A build of the scaffolded result | No |
@@ -58,7 +58,7 @@ them is not running them: the refusals have not been observed on this candidate.
 - one refusal per malformed fixture, each by name, with the project directory
   unchanged afterwards;
 - the traversal-name refusal;
-- the `kelson check` and `cargo test` output for the scaffolded accepted spec.
+- the `eghil check` and `cargo test` output for the scaffolded accepted spec.
 
 Until those are recorded, SDK-008 has no evidence. Re-run the lane and let it
 write this file; do not edit it into a pass.

@@ -13,7 +13,7 @@ pub enum JoinType {
     FullOuter,
 }
 
-/// Logical plan operators for the KELSON federated query engine.
+/// Logical plan operators for the EGHIL federated query engine.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum LogicalPlan {
     Scan {

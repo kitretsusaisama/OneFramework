@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-014
+doc_id: EGHIL-DX-014
 title: Deprecation Policy
 document_type: governance
 domain: developer-experience
@@ -26,15 +26,15 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
   - docs/API-STABILITY.md
-  - platform/keel-contracts/api-registry.toml
-  - platform/keel-contracts/src/api_registry.rs
+  - platform/eghil-contracts/api-registry.toml
+  - platform/eghil-contracts/src/api_registry.rs
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -48,7 +48,7 @@ codemod that must accompany it, and the K11 rule that makes removal conditional
 on shipping the rewrite.
 
 **Authority.** `docs/API-STABILITY.md:82-99` states the rule;
-`platform/keel-contracts/src/api_registry.rs` implements the parser and its
+`platform/eghil-contracts/src/api_registry.rs` implements the parser and its
 refusals; `xtask/src/surface.rs` and `xtask/src/main.rs` enforce it in two
 separate gates. This page is the index — it does not replace those.
 
@@ -62,18 +62,18 @@ guards a different reader:
 
 | Location | Form |
 |---|---|
-| `platform/keel-contracts/api-registry.toml:19-31` | the registry header, shown to whoever edits the file |
+| `platform/eghil-contracts/api-registry.toml:19-31` | the registry header, shown to whoever edits the file |
 | `docs/API-STABILITY.md:82-99` | the policy prose, for reviewers |
-| `platform/keel-contracts/src/api_registry.rs:154-160` | the parser refusal, for the machine |
+| `platform/eghil-contracts/src/api_registry.rs:154-160` | the parser refusal, for the machine |
 
 An "executable adaptation rule" is a **codemod**: literal `find` → `replace`
 data applied to a named project file. It is never code and never prose
-(`platform/keel-contracts/src/api_registry.rs:7-10`).
+(`platform/eghil-contracts/src/api_registry.rs:7-10`).
 
 ## 2. The mechanism: `[[api.adaptations]]`
 
 A `deprecated` registry entry carries one or more adaptation rules. The full
-field set, from `platform/keel-contracts/src/api_registry.rs:33-64`:
+field set, from `platform/eghil-contracts/src/api_registry.rs:33-64`:
 
 ```toml
 [[api]]
@@ -103,7 +103,7 @@ note = "why this rewrite exists"
 ### 2.1 Field-by-field, with the refusal each one triggers
 
 Every row below is a refusal implemented in
-`platform/keel-contracts/src/api_registry.rs` (`validate_adaptation`, lines
+`platform/eghil-contracts/src/api_registry.rs` (`validate_adaptation`, lines
 172-226) or `xtask/src/surface.rs` (lines 363-380).
 
 | Field | Constraint | Refusal if violated |
@@ -152,7 +152,7 @@ running only the "obvious" command.
 | P6 | An unknown `dimension` is refused | parse-time refusal in `api_registry.rs:217-225` | as P3 |
 
 **The honest summary: K11 is implemented, tested against synthetic input, and
-has never fired on real data.** `platform/keel-contracts/src/api_registry.rs`
+has never fired on real data.** `platform/eghil-contracts/src/api_registry.rs`
 contains unit tests at lines 340-360 that build a synthetic registry with one
 adaptation rule and assert it parses with `dimension = Some("profile")`. That
 proves the parser works. It does not prove the policy is being followed, because
@@ -183,7 +183,7 @@ a codemod from being applied to a project that already uses the new spelling.
 1. **Zero deprecated entries exist.** The registry has 58 entries: 13 `stable`,
    6 `beta`, 39 `experimental`, **0 `deprecated`**. Every K11 check above is
    therefore passing without having examined anything.
-2. **No codemod has ever run against a real project.** `kelson upgrade` reads
+2. **No codemod has ever run against a real project.** `eghil upgrade` reads
    the registry, but no upgrade has been executed here.
 3. **`SPEC-001` / SDK-006 ("Codemod run report") is claimed `PASSED` in
    `conformance/acceptance-matrix.csv`** with evidence `sdk-fixture.json`. Given
@@ -202,7 +202,7 @@ a codemod from being applied to a project that already uses the new spelling.
 
 Not run, not shipped — a shape for the first person to do it.
 
-1. Add a `deprecated` entry to `platform/keel-contracts/api-registry.toml` with
+1. Add a `deprecated` entry to `platform/eghil-contracts/api-registry.toml` with
    `introduced`, `deprecated`, `replacement` and `breaking_version`.
 2. Add at least one `[[api.adaptations]]` rule with a real `adr` that resolves
    under `specs/ADR`.

@@ -8,9 +8,9 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: boundary validation primitives for Request ViewModels."
+description = "Eghil framework: boundary validation primitives for Request ViewModels."
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use eghil_validation::...` keeps resolving.
 [lib]
 name = "eghil_validation"

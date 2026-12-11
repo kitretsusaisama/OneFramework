@@ -1,6 +1,6 @@
 //! Common table expressions and window functions.
 //!
-//! Both are standard SQL that MySQL 8 and Postgres 8.4+ support; Kelson
+//! Both are standard SQL that MySQL 8 and Postgres 8.4+ support; Eghil
 //! gives them a typed API instead of the raw-SQL escape hatch Laravel has
 //! to use (`DB::raw`). The window-function surface in particular is the
 //! "more than Laravel" part: Laravel's query builder has **no** window

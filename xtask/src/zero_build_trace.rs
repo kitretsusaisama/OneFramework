@@ -54,7 +54,7 @@ fn safe_session_id(name: &str) -> String {
         .take(64)
         .collect();
     let safe = if safe.is_empty() {
-        "kelson-zerobuild"
+        "eghil-zerobuild"
     } else {
         safe.as_str()
     };
@@ -191,7 +191,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         .position(|a| a == "--name")
         .and_then(|i| args.get(i + 1))
         .cloned()
-        .unwrap_or_else(|| "kelson-zerobuild".to_string());
+        .unwrap_or_else(|| "eghil-zerobuild".to_string());
 
     if lane.is_empty() {
         return finish(

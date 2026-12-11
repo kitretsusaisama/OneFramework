@@ -1,4 +1,4 @@
-//! Tests for KELSON Enterprise Data Contracts and Schema Primitives (P17.1).
+//! Tests for EGHIL Enterprise Data Contracts and Schema Primitives (P17.1).
 
 use kernel::data::{
     DataClassification, DataContract, DataContractId, DataContractSla, DataError, DataField,

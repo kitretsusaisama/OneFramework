@@ -4,9 +4,9 @@
 //! can generate a project from the fused package and build it. This
 //! instrument stages exactly that:
 //!
-//! 1. requires the fused `kelson` package (staging it with `xtask fuse` when
-//!    it is absent) and the `kelson` binary built from it;
-//! 2. runs `kelson new clean-machine --with-starter --standalone
+//! 1. requires the fused `eghil` package (staging it with `xtask fuse` when
+//!    it is absent) and the `eghil` binary built from it;
+//! 2. runs `eghil new clean-machine --with-starter --standalone
 //!    --deps-root <fused package>` from a fresh temporary directory *outside*
 //!    this workspace, so the binary uses its embedded consumer templates;
 //! 3. checks the one-door invariant on the generated manifest: its own
@@ -18,10 +18,10 @@
 //! 5. reads `cargo metadata` and refuses any package that is not
 //!    the project itself, the fused package, or a registry crate — a path
 //!    dependency escaping the project is a leak, not a convenience;
-//! 6. runs `kelson up --dry-run --no-docker` in the project.
+//! 6. runs `eghil up --dry-run --no-docker` in the project.
 //!
 //! The run writes `conformance/clean-machine.md` from its own verdicts.
-//! The crates.io-only machine (no checkout at all, `kelson = "0.1.0"`) stays
+//! The crates.io-only machine (no checkout at all, `eghil = "0.1.0"`) stays
 //! blocked on SDK-007 publication and is reported as blocked, never faked.
 
 use std::path::{Path, PathBuf};
@@ -33,7 +33,7 @@ use crate::install_verify::{
 
 #[derive(Debug)]
 struct Options {
-    kelson: Option<PathBuf>,
+    eghil: Option<PathBuf>,
     package: PathBuf,
     version: Option<String>,
     out: PathBuf,
@@ -46,12 +46,12 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     let opts = match parse(args, root) {
         Ok(Some(opts)) => opts,
         Ok(None) => {
-            println!("usage: cargo xtask sdk-clean-machine [--kelson <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--name <project>] [--target-dir <dir>]");
+            println!("usage: cargo xtask sdk-clean-machine [--eghil <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--name <project>] [--target-dir <dir>]");
             return ExitCode::SUCCESS;
         }
         Err(message) => {
             println!("sdk-clean-machine [!!]: {message}");
-            println!("usage: cargo xtask sdk-clean-machine [--kelson <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--name <project>] [--target-dir <dir>]");
+            println!("usage: cargo xtask sdk-clean-machine [--eghil <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--name <project>] [--target-dir <dir>]");
             return ExitCode::FAILURE;
         }
     };
@@ -88,8 +88,8 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
 
 fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
     let mut opts = Options {
-        kelson: None,
-        package: root.join("target/fuse/kelson/Cargo.toml"),
+        eghil: None,
+        package: root.join("target/fuse/eghil/Cargo.toml"),
         version: None,
         out: root.join("target/w23/clean-machine"),
         report: root.join("conformance/clean-machine.md"),
@@ -106,7 +106,7 @@ fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
                 .ok_or_else(|| format!("{flag} needs a value"))
         };
         match flag {
-            "--kelson" => opts.kelson = Some(PathBuf::from(value(&mut i)?)),
+            "--eghil" => opts.eghil = Some(PathBuf::from(value(&mut i)?)),
             "--package" => opts.package = PathBuf::from(value(&mut i)?),
             "--version" => opts.version = Some(value(&mut i)?),
             "--out" => opts.out = PathBuf::from(value(&mut i)?),
@@ -167,12 +167,12 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
         Some(v) => v.clone(),
         None => package_version,
     };
-    let kelson = resolve_binary(opts.kelson.as_deref(), root)?;
-    let binary_version = run_capture(&kelson, &["--version"], root)?;
+    let eghil = resolve_binary(opts.eghil.as_deref(), root)?;
+    let binary_version = run_capture(&eghil, &["--version"], root)?;
     if !binary_version.contains(&version) {
         return Err(format!(
             "{} reports {binary_version:?}, expected version {version}",
-            kelson.display()
+            eghil.display()
         ));
     }
 
@@ -180,7 +180,7 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
         .map_err(|e| format!("cannot create {}: {e}", opts.out.display()))?;
     let target_dir = opts.target_dir.clone();
     let temp_root = std::env::temp_dir().join(format!(
-        "kelson-clean-machine-{}-{}",
+        "eghil-clean-machine-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -197,7 +197,7 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
         log,
         &version,
         &package_dir,
-        &kelson,
+        &eghil,
         &project,
         &target_dir,
     );
@@ -217,7 +217,7 @@ fn run_steps(
     log: &mut Log,
     version: &str,
     package_dir: &Path,
-    kelson: &Path,
+    eghil: &Path,
     project: &Path,
     target_dir: &Path,
 ) -> Result<(), String> {
@@ -228,7 +228,7 @@ fn run_steps(
         display_rel(root, &opts.package)
     ));
     log.lines
-        .push(format!("- binary: {}", display_rel(root, &kelson)));
+        .push(format!("- binary: {}", display_rel(root, &eghil)));
     log.lines.push(format!(
         "- project: a fresh temporary directory outside this workspace ({})",
         opts.project_name
@@ -240,7 +240,7 @@ fn run_steps(
 
     log.section("Generate");
     let new_output = run_capture(
-        kelson,
+        eghil,
         &[
             "new",
             &opts.project_name,
@@ -256,13 +256,13 @@ fn run_steps(
         project.parent().expect("the project has a parent"),
     )
     .map_err(|e| {
-        log.fail("kelson new", &e);
+        log.fail("eghil new", &e);
         e
     })?;
     log.pass(
-        "kelson new",
+        "eghil new",
         &format!(
-            "`kelson new {} --with-starter --standalone --deps-root <fused>` ({})",
+            "`eghil new {} --with-starter --standalone --deps-root <fused>` ({})",
             opts.project_name,
             new_output.lines().count()
         ),
@@ -271,7 +271,7 @@ fn run_steps(
     let manifest_path = project.join("Cargo.toml");
     let manifest_text = std::fs::read_to_string(&manifest_path).map_err(|e| {
         format!(
-            "`kelson new` did not write {}: {e}",
+            "`eghil new` did not write {}: {e}",
             manifest_path.display()
         )
     })?;
@@ -289,21 +289,21 @@ fn run_steps(
         .get("dependencies")
         .and_then(toml::Value::as_table)
         .ok_or("the generated manifest has no [dependencies]")?;
-    if deps.len() != 1 || !deps.contains_key("kelson") {
+    if deps.len() != 1 || !deps.contains_key("eghil") {
         log.fail(
             "one door",
             &format!(
-                "the generated manifest carries {} dependencies ({:?}), expected exactly kelson",
+                "the generated manifest carries {} dependencies ({:?}), expected exactly eghil",
                 deps.len(),
                 deps.keys().collect::<Vec<_>>()
             ),
         );
-        return Err("the generated project does not carry exactly one kelson dependency".into());
+        return Err("the generated project does not carry exactly one eghil dependency".into());
     }
-    let dep_path = deps["kelson"]
+    let dep_path = deps["eghil"]
         .get("path")
         .and_then(toml::Value::as_str)
-        .ok_or("the generated kelson dependency is not path-pinned")?;
+        .ok_or("the generated eghil dependency is not path-pinned")?;
     let expected = std::fs::canonicalize(package_dir)
         .map_err(|e| format!("cannot canonicalize {}: {e}", package_dir.display()))?;
     let actual = std::fs::canonicalize(dep_path)
@@ -447,7 +447,7 @@ fn run_steps(
         })
         .unwrap_or_default();
     if direct.len() != 1
-        || direct[0].get("name").and_then(serde_json::Value::as_str) != Some("kelson")
+        || direct[0].get("name").and_then(serde_json::Value::as_str) != Some("eghil")
     {
         log.fail(
             "direct dependencies",
@@ -458,7 +458,7 @@ fn run_steps(
     log.pass(
         "no path above the project",
         &format!(
-            "{} registry package(s); path packages: {}; exactly one direct dependency (kelson)",
+            "{} registry package(s); path packages: {}; exactly one direct dependency (eghil)",
             registry,
             path_packages.join(", ")
         ),
@@ -466,8 +466,8 @@ fn run_steps(
 
     log.section("Plan");
     let up_output =
-        run_capture(kelson, &["up", "--dry-run", "--no-docker"], project).map_err(|e| {
-            log.fail("kelson up --dry-run", &e);
+        run_capture(eghil, &["up", "--dry-run", "--no-docker"], project).map_err(|e| {
+            log.fail("eghil up --dry-run", &e);
             e
         })?;
     let plan_lines: Vec<&str> = up_output
@@ -476,7 +476,7 @@ fn run_steps(
         .take(8)
         .collect();
     log.pass(
-        "kelson up --dry-run --no-docker",
+        "eghil up --dry-run --no-docker",
         &format!("printed a plan ({} lines)", up_output.lines().count()),
     );
     log.section("Dry-run plan");
@@ -545,9 +545,9 @@ fn write_report(path: &Path, log: &Log, ok: bool) -> Result<(), String> {
     out.push_str(
         "\n## Notes\n\n\
          - The fused package stands in for the published crate: it is built from\n\
-         the distribution sources, carries the `kelson` package name and is the\n\
+         the distribution sources, carries the `eghil` package name and is the\n\
          only non-registry dependency the generated project has.\n\
-         - The true crates.io-only machine (`kelson = \"0.1.0\"`, empty Cargo\n\
+         - The true crates.io-only machine (`eghil = \"0.1.0\"`, empty Cargo\n\
          home, no checkout on disk) is blocked on SDK-007 publication. This run\n\
          does not claim it: the first build may use the local registry cache, and\n\
          the second run proves it is offline once primed.\n\

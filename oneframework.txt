@@ -1,13 +1,13 @@
-# **KELSON — Complete Enterprise Framework Refactoring Master Plan**
+# **EGHIL — Complete Enterprise Framework Refactoring Master Plan**
 
 Proposed master engineering programme
 
-**Programme:** KELSON Unified Framework Transformation\
+**Programme:** EGHIL Unified Framework Transformation\
 **Reference architecture:** Unified Modular Monolith\
 **Source baseline:** `EGHIL_COMPLETE_PROJECT_DOCUMENTATION_HANDBOOK`\
-**Architecture scope:** Entire KELSON repository, framework, runtime, infrastructure, security, governance, developer tooling, database, extensions and documentation.
+**Architecture scope:** Entire EGHIL repository, framework, runtime, infrastructure, security, governance, developer tooling, database, extensions and documentation.
 
-The objective is to refactor the entire KELSON project into a coherent, production-grade framework without losing existing implementations, KF milestones, security guarantees, or qualification evidence.
+The objective is to refactor the entire EGHIL project into a coherent, production-grade framework without losing existing implementations, KF milestones, security guarantees, or qualification evidence.
 
 This is not a cosmetic repository restructuring exercise. It is a controlled transformation of the framework's architecture, implementation ownership, runtime, packaging, interfaces and operational model.
 
@@ -19,7 +19,7 @@ I inspected the uploaded archive's root Cargo manifest, framework facade, archit
 
 There is an important correction to the earlier plan:
 
-**KELSON already has an intentional single-dependency architecture.** The existing `framework/keel` package is designed as the public application-facing facade.
+**EGHIL already has an intentional single-dependency architecture.** The existing `framework/eghil` package is designed as the public application-facing facade.
 
 The current problem is not simply that developers have to install 79 packages. The deeper problem is that the implementation architecture, package ownership and integration maturity have not yet been completely consolidated.
 
@@ -59,24 +59,24 @@ crates/
 
 These nine packages are not accidental. They are the existing architectural consolidation layer.
 
-The granular implementations remain under `platform/keel-*`.
+The granular implementations remain under `platform/eghil-*`.
 
 ### **Existing public framework**
 
 The current facade is:
 
 ```
-framework/keel/
+framework/eghil/
 ├── Cargo.toml
 └── src/
     └── lib.rs
 ```
 
-Its Cargo package is currently named `keel`, with the library name `keel_framework`.
+Its Cargo package is currently named `eghil`, with the library name `keel_framework`.
 
 Its documented role is to expose the application-facing framework API while excluding database engines and operator internals.
 
-**Final naming decision:** Retain the existing `keel` Cargo package identity during the first refactoring stage. Treat KELSON as the product/framework brand. Introduce a package rename only through a separate compatibility ADR after the source and consumer audit.
+**Final naming decision:** Retain the existing `eghil` Cargo package identity during the first refactoring stage. Treat EGHIL as the product/framework brand. Introduce a package rename only through a separate compatibility ADR after the source and consumer audit.
 
 This avoids unnecessarily breaking existing generated applications and dependency contracts.
 
@@ -113,7 +113,7 @@ These should become the foundation of the unified framework.
 
 ## **3. Final architecture**
 
-# **KELSON**
+# **EGHIL**
 
 ## **Unified Enterprise Framework**
 
@@ -121,7 +121,7 @@ One product · One public framework · One integrated runtime
 
 **Public application interface**
 
-# **keel / KELSON Framework Facade**
+# **eghil / EGHIL Framework Facade**
 
 Single application-facing dependency
 
@@ -320,14 +320,14 @@ Particularly:
 
 | Capability  | Existing areas to investigate                               |
 | ----------- | ----------------------------------------------------------- |
-| Composition | `crates/application`, `platform/keel-composition`           |
-| Lifecycle   | `platform/keel-lifecycle`, `platform/keel-application-host` |
-| Execution   | `crates/runtime`, `platform/keel-engine`                    |
-| Context     | `crates/kernel`, `platform/keel-context`                    |
-| Storage     | `crates/adapters`, `platform/keel-storage`                  |
+| Composition | `crates/application`, `platform/eghil-composition`           |
+| Lifecycle   | `platform/eghil-lifecycle`, `platform/eghil-application-host` |
+| Execution   | `crates/runtime`, `platform/eghil-engine`                    |
+| Context     | `crates/kernel`, `platform/eghil-context`                    |
+| Storage     | `crates/adapters`, `platform/eghil-storage`                  |
 | Validation  | Existing validation contracts and implementation packages   |
-| Events      | `platform/keel-events`, adapter outbox implementations      |
-| Identity    | `platform/keel-identity`, sessions, tokens and ownership    |
+| Events      | `platform/eghil-events`, adapter outbox implementations      |
+| Identity    | `platform/eghil-identity`, sessions, tokens and ownership    |
 | AI          | Client, agents, tools and MCP packages                      |
 | Integrity   | Integrity, release, trust and provenance implementations    |
 
@@ -482,10 +482,10 @@ This workstream transforms the implementation graph.
 ### **Target packaging model**
 
 ```
-KELSON REPOSITORY
+EGHIL REPOSITORY
 │
 ├── framework/
-│   └── keel                 Public framework
+│   └── eghil                 Public framework
 │
 ├── crates/
 │   ├── kernel               Canonical kernel
@@ -499,7 +499,7 @@ KELSON REPOSITORY
 │   └── testkit              Testing infrastructure
 │
 ├── platform/
-│   └── keel-*               Retained implementation packages
+│   └── eghil-*               Retained implementation packages
 │
 ├── tooling/
 ├── automation/
@@ -509,7 +509,7 @@ KELSON REPOSITORY
 └── docs/
 ```
 
-This is the initial target, not a mandate that every `platform/keel-*` package must survive.
+This is the initial target, not a mandate that every `platform/eghil-*` package must survive.
 
 ### **Consolidation rules**
 
@@ -1411,7 +1411,7 @@ No module becomes active simply because it exists in storage.
 
 High-priority security workstream
 
-AI capabilities must operate under KELSON's normal identity and authorization architecture.
+AI capabilities must operate under EGHIL's normal identity and authorization architecture.
 
 There must not be a separate privileged identity system for AI agents.
 
@@ -1526,14 +1526,14 @@ Introduce:
 
 ## **17. RF13 — Encrypted core, key management and trust architecture**
 
-This is one of KELSON's most important differentiators.
+This is one of EGHIL's most important differentiators.
 
 The refactor must preserve the KF18–KF23 encrypted artifact and fleet trust work.
 
 ### **Target architecture**
 
 ```
-KELSON TRUST AUTHORITY
+EGHIL TRUST AUTHORITY
 │
 ├── Trust Root Registry
 ├── Artifact Integrity
@@ -1764,19 +1764,19 @@ A complete framework must provide a coherent developer workflow.
 ### **CLI target**
 
 ```
-kelson new my-app
-kelson dev
-kelson build
-kelson check
-kelson test
-kelson migrate
-kelson module create users
-kelson module list
-kelson module validate
-kelson doctor
-kelson inspect
-kelson release
-kelson upgrade
+eghil new my-app
+eghil dev
+eghil build
+eghil check
+eghil test
+eghil migrate
+eghil module create users
+eghil module list
+eghil module validate
+eghil doctor
+eghil inspect
+eghil release
+eghil upgrade
 ```
 
 These are proposed command contracts, not assertions that all commands currently exist.
@@ -1784,7 +1784,7 @@ These are proposed command contracts, not assertions that all commands currently
 ### **Required CLI modules**
 
 ```
-kelson-cli/
+eghil-cli/
 ├── commands/
 │   ├── project/
 │   ├── application/
@@ -1821,7 +1821,7 @@ It must not directly depend on internal framework implementation packages.
 
 ### **Diagnostics**
 
-`kelson doctor` should inspect:
+`eghil doctor` should inspect:
 
 - Rust toolchain.
 - Framework version.
@@ -1904,7 +1904,7 @@ The documentation must explain the complete framework, not just its package stru
 docs/
 │
 ├── 00-overview/
-│   ├── what-is-kelson.md
+│   ├── what-is-eghil.md
 │   ├── architecture-overview.md
 │   ├── product-capabilities.md
 │   └── design-principles.md
@@ -2115,7 +2115,7 @@ Some workstreams can overlap after their interfaces are approved. For example, d
 
 # **PART V — MIGRATION STRATEGY**
 
-## **24. How to refactor without breaking existing KELSON**
+## **24. How to refactor without breaking existing EGHIL**
 
 This is arguably more important than the target directory structure.
 
@@ -2244,7 +2244,7 @@ Retain and strengthen:
 
 - `scripts/kf00_repo_audit.py`
 - `scripts/kf01_architecture_guard.py`
-- `automation/keel-analyzer`
+- `automation/eghil-analyzer`
 - `cargo xtask dep-rules`
 - `cargo xtask surface`
 - `cargo xtask unsafe-inventory`
@@ -2489,7 +2489,7 @@ These documents should be created incrementally as decisions are validated. Avoi
 
 # **PART X — FINAL ACCEPTANCE GATES**
 
-## **30. What constitutes a fully refactored KELSON?**
+## **30. What constitutes a fully refactored EGHIL?**
 
 Target release criteria
 
@@ -2623,11 +2623,11 @@ I would split RF01 into these executable milestones:
 
 ### **First five artifacts to produce**
 
-1. `KELSON-COMPLETE-PACKAGE-INVENTORY.csv`
-2. `KELSON-COMPLETE-DEPENDENCY-GRAPH.md`
-3. `KELSON-CAPABILITY-OWNERSHIP-MAP.csv`
-4. `KELSON-DUPLICATE-IMPLEMENTATION-AUDIT.md`
-5. `KELSON-UNIFIED-CONSOLIDATION-MAP.md`
+1. `EGHIL-COMPLETE-PACKAGE-INVENTORY.csv`
+2. `EGHIL-COMPLETE-DEPENDENCY-GRAPH.md`
+3. `EGHIL-CAPABILITY-OWNERSHIP-MAP.csv`
+4. `EGHIL-DUPLICATE-IMPLEMENTATION-AUDIT.md`
+5. `EGHIL-UNIFIED-CONSOLIDATION-MAP.md`
 
 The first four establish the evidence. The fifth is the approved implementation blueprint.
 
@@ -2643,13 +2643,13 @@ The first four establish the evidence. The fifth is the approved implementation 
 
 Final recommended direction
 
-# **KELSON Unified Enterprise Framework**
+# **EGHIL Unified Enterprise Framework**
 
 **Unified Modular Monolith with Governed Internal Implementation Boundaries**
 
 | Architectural property | Decision                                                   |
 | ---------------------- | ---------------------------------------------------------- |
-| Product                | One KELSON framework                                       |
+| Product                | One EGHIL framework                                       |
 | Public API             | One supported facade                                       |
 | Cargo workspace        | Private implementation workspace                           |
 | Core architecture      | Nine existing umbrella domains, subject to RF01 validation |
@@ -2667,7 +2667,7 @@ Final recommended direction
 
 **My final engineering recommendation:**
 
-Do not build another framework inside KELSON. Do not rewrite the existing implementation from scratch. Do not spend the next phase adding more capabilities while architecture ownership remains unresolved.
+Do not build another framework inside EGHIL. Do not rewrite the existing implementation from scratch. Do not spend the next phase adding more capabilities while architecture ownership remains unresolved.
 
 Consolidate what exists, establish one authority for every capability, preserve the KF engineering evidence, and make the public facade the actual supported entry point to the integrated framework.
 
@@ -2675,4 +2675,4 @@ The end product should feel like one framework to developers, operate like one m
 
 **The immediate next action is RF01.01–RF01.15, followed by formal ratification of RF02 and controlled implementation of RF03–RF06.**
 
-That is the complete refactoring programme I would use as the governing engineering plan for KELSON.
+That is the complete refactoring programme I would use as the governing engineering plan for EGHIL.

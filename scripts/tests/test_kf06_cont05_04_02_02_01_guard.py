@@ -24,7 +24,7 @@ def test_guard_detects_missing_mysql_source_store(tmp_path):
         "crates/adapters/src/database/postgres/workflow_storage/operator_recovery/commit.rs",
         "crates/adapters/src/database/mysql/workflow_storage/operator_recovery/commit.rs",
         "crates/adapters/src/database/recovery_commit.rs",
-        "examples/keel-host-worker/src/main.rs",
+        "examples/eghil-host-worker/src/main.rs",
         "BACKLOG.md",
         "docs/engineering/KF06_CONT05_04_02_02_01_OPERATION_HANDLERS.md",
         "docs/engineering/KF06_CONT05_04_02_02_01_QUALIFICATION.md",

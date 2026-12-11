@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a Kelson detached Ed25519 envelope against operator-pinned release keys.
+"""Verify a Eghil detached Ed25519 envelope against operator-pinned release keys.
 
 The trust directory is provisioned out-of-band and contains one PEM public key
 per key id (`<key_id>.pem`). Every key in this directory is implicitly assigned
@@ -29,13 +29,13 @@ MAX_ENVELOPE_BYTES = 16 * 1024
 MAX_PAYLOAD_BYTES = 32 * 1024 * 1024
 MAX_PUBLIC_KEY_BYTES = 64 * 1024
 SUPPORTED_ASSETS = {
-    "x86_64-unknown-linux-gnu": ("tar.gz", "kelson"),
-    "aarch64-unknown-linux-gnu": ("tar.gz", "kelson"),
-    "x86_64-unknown-linux-musl": ("tar.gz", "kelson"),
-    "aarch64-unknown-linux-musl": ("tar.gz", "kelson"),
-    "x86_64-apple-darwin": ("tar.gz", "kelson"),
-    "aarch64-apple-darwin": ("tar.gz", "kelson"),
-    "x86_64-pc-windows-msvc": ("zip", "kelson.exe"),
+    "x86_64-unknown-linux-gnu": ("tar.gz", "eghil"),
+    "aarch64-unknown-linux-gnu": ("tar.gz", "eghil"),
+    "x86_64-unknown-linux-musl": ("tar.gz", "eghil"),
+    "aarch64-unknown-linux-musl": ("tar.gz", "eghil"),
+    "x86_64-apple-darwin": ("tar.gz", "eghil"),
+    "aarch64-apple-darwin": ("tar.gz", "eghil"),
+    "x86_64-pc-windows-msvc": ("zip", "eghil.exe"),
 }
 
 
@@ -169,7 +169,7 @@ def validate_install_manifest_bytes(manifest_bytes: bytes) -> dict[str, Any]:
         kind, binary = SUPPORTED_ASSETS[target]
         if asset.get("kind") != kind or asset.get("binary") != binary:
             raise ValueError(f"installer manifest asset type/binary mismatch for {target}")
-        name = f"kelson-{manifest['version']}-{target}.{kind}"
+        name = f"eghil-{manifest['version']}-{target}.{kind}"
         url = asset.get("url")
         if not isinstance(url, str) or not (url.startswith("https://") or url.startswith("http://")) or any(ord(ch) < 32 or ch in " \"\\" for ch in url) or not url.endswith("/" + name):
             raise ValueError(f"installer manifest URL does not identify expected archive {name}")
@@ -212,7 +212,7 @@ def validate_slsa_subjects(statement_bytes: bytes, manifest_bytes: bytes) -> Non
     if not isinstance(predicate, dict):
         raise ValueError("SLSA predicate must be an object")
     build_definition = predicate.get("buildDefinition")
-    if not isinstance(build_definition, dict) or build_definition.get("buildType") != "https://kelson.dev/buildtypes/fused-release/v1":
+    if not isinstance(build_definition, dict) or build_definition.get("buildType") != "https://eghil.dev/buildtypes/fused-release/v1":
         raise ValueError("SLSA provenance buildType is missing or unsupported")
     external = build_definition.get("externalParameters")
     internal = build_definition.get("internalParameters")
@@ -266,7 +266,7 @@ def validate_slsa_subjects(statement_bytes: bytes, manifest_bytes: bytes) -> Non
         sbom["file"]: sbom["sha256"],
     }
     for asset in manifest["assets"]:
-        name = f"kelson-{manifest['version']}-{asset['target']}.{asset['kind']}"
+        name = f"eghil-{manifest['version']}-{asset['target']}.{asset['kind']}"
         expected[name] = asset["sha256"]
 
     subjects = statement.get("subject")
@@ -320,7 +320,7 @@ def main() -> int:
         public_key_path = trust_dir / f"{key_id}.pem"
         public_key_bytes = read_regular_file(public_key_path, "pinned release public key", MAX_PUBLIC_KEY_BYTES)
 
-        with tempfile.TemporaryDirectory(prefix="kelson-release-signature-") as temp_dir:
+        with tempfile.TemporaryDirectory(prefix="eghil-release-signature-") as temp_dir:
             temp = Path(temp_dir)
             raw_signature = temp / "signature.bin"
             payload_copy = temp / "payload.bin"

@@ -1,7 +1,7 @@
-//! # kelson-audit
+//! # eghil-audit
 //! Sentinel (S5) audit observability: audit event metadata, retention policy
 //! types and chain-verification report models. Hashing itself lives in the
-//! security layer (`kelson-integrity`, D-74) so the data layer can write
+//! security layer (`eghil-integrity`, D-74) so the data layer can write
 //! hash-chained rows inside the engine transaction.
 
 use eghil_foundation::{AuditId, TenantId};

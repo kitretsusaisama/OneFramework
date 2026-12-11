@@ -3,7 +3,7 @@
 //! A package listed in the root `packages.toml` index may ship a
 //! `[config]` table in its `module.toml` manifest, and the operator may
 //! materialize an editable copy at `config/packages/<name>.toml`
-//! (`kelson config:publish`). At boot the layers merge UNDER the app config
+//! (`eghil config:publish`). At boot the layers merge UNDER the app config
 //! file (documented layer: package `[config]` <- published copy <- config
 //! file <- .env <- environment): the config file wins per key, the
 //! published copy wins over the package's own manifest defaults, and
@@ -67,7 +67,7 @@ pub(crate) fn apply(config_path: &Path, file_raw: String) -> Result<String, AppE
             merge_first_wins(&mut pkg_defaults, config);
             any = true;
         }
-        // Wave 8 B-25: the published copy (`kelson config:publish`) overlays
+        // Wave 8 B-25: the published copy (`eghil config:publish`) overlays
         // the package's manifest defaults — the operator's edits win per
         // key, still under the app config file. It is schema-checked on its
         // own so a typo names the file the operator edited.

@@ -28,7 +28,7 @@ struct Fixture {
 /// the reserved `_head` key — the head-authoring lane (`/appointments/book`
 /// renders through the SAME `page_head` the MVA-007 pages use).
 fn fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-mvvc-readmodel-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-mvvc-readmodel-{}", uuid::Uuid::now_v7()));
     let pages = dir.join("views").join("pages");
     std::fs::create_dir_all(&pages).expect("views fixture dir");
     std::fs::write(
@@ -272,7 +272,7 @@ async fn the_read_model_page_projects_booked_appointments() {
     assert!(
         reply
             .body
-            .contains("<title>Appointments daily report · Kelson</title>"),
+            .contains("<title>Appointments daily report · Eghil</title>"),
         "the page titles itself: {}",
         reply.body
     );
@@ -410,7 +410,7 @@ async fn the_book_form_renders_from_the_shipped_validation_spec() {
     assert!(
         reply
             .body
-            .contains("<title>Book an appointment · Kelson</title>"),
+            .contains("<title>Book an appointment · Eghil</title>"),
         "the form page titles itself: {}",
         reply.body
     );
@@ -558,7 +558,7 @@ async fn the_route_edge_authors_a_per_page_head() {
     assert!(
         reply
             .body
-            .contains("<title>Book Appointment · Kelson</title>"),
+            .contains("<title>Book Appointment · Eghil</title>"),
         "the declared view titles the page: {}",
         reply.body
     );

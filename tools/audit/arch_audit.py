@@ -1,6 +1,6 @@
 """Architecture reconciliation: find the competing package generations.
 
-KELSON contains several architecture generations that coexist. This tool
+EGHIL contains several architecture generations that coexist. This tool
 measures them rather than describing them, so the "three umbrellas + 58
 granular packages" claim can be checked against the tree.
 
@@ -92,7 +92,7 @@ def packages() -> list[dict[str, object]]:
             if rel.startswith("crates/"):
                 generation = "umbrella (crates/*)"
             elif rel.startswith("platform/"):
-                generation = "granular (platform/keel-*)"
+                generation = "granular (platform/eghil-*)"
             elif rel.startswith("framework/"):
                 generation = "facade (framework/*)"
             elif rel.startswith("tooling/"):
@@ -130,7 +130,7 @@ def duplicate_responsibilities(rows: list[dict[str, object]]) -> list[dict[str, 
     """
     STOP = {
         "the", "and", "for", "with", "that", "this", "from", "into", "only",
-        "layer", "core", "contracts", "crate", "package", "kelson", "keel",
+        "layer", "core", "contracts", "crate", "package", "eghil", "eghil",
         "a", "an", "of", "to", "in", "on", "by", "is", "it", "as", "or",
     }
     words: dict[str, set[str]] = {}
@@ -178,7 +178,7 @@ def baseline_families() -> list[dict[str, object]]:
             name = str(info["name"])
             if not name:
                 continue
-            if name.startswith(("keel-", "keel_", "kelson-")):
+            if name.startswith(("eghil-", "keel_", "eghil-")):
                 continue
             rows.append(
                 {
@@ -197,7 +197,7 @@ def dependency_violations(rows: list[dict[str, object]]) -> list[dict[str, objec
     Resolution is by EXACT package name only. An earlier version of this
     function also matched `dep in candidate_name` as a fallback, which produced
     a phantom cycle: `crates/runtime` depends on the crates.io `tracing` crate,
-    and the substring match resolved that to `platform/keel-tracing`. Only
+    and the substring match resolved that to `platform/eghil-tracing`. Only
     declared workspace dependency names that equal a workspace package name are
     real internal edges.
     """

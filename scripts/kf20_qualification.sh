@@ -16,9 +16,9 @@ fi
 
 cargo fmt --all
 cargo fmt --all -- --check
-cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-trust-enforcement
-cargo test --locked -p keel-contracts
-cargo test --locked -p keel-runtime-control --features fleet-trust-enforcement
+cargo check --locked -p eghil-contracts -p eghil-integrity -p eghil-runtime-control --features eghil-runtime-control/fleet-trust-enforcement
+cargo test --locked -p eghil-contracts
+cargo test --locked -p eghil-runtime-control --features fleet-trust-enforcement
 cargo check --locked -p adapters --features postgres --all-targets
 cargo check --locked -p adapters --features mysql --all-targets
 cargo clippy --locked -p adapters --features postgres --all-targets -- -D warnings

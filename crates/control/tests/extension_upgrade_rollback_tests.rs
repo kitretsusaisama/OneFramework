@@ -5,7 +5,7 @@ use kernel::extension::{ExtensionId, ExtensionVersion};
 
 #[test]
 fn test_staged_canary_rollout_and_safe_rollback() {
-    let ext_id = ExtensionId::new("kelson.billing.core").unwrap();
+    let ext_id = ExtensionId::new("eghil.billing.core").unwrap();
     let v1 = ExtensionVersion::new(1, 0, 0);
     let v2 = ExtensionVersion::new(1, 1, 0);
 
@@ -22,7 +22,7 @@ fn test_staged_canary_rollout_and_safe_rollback() {
 
     // Rollback test: If health checks fail during a canary, safe rollback takes effect
     let mut canary_plan = ExtensionUpgradeCoordinator::plan_upgrade(
-        ExtensionId::new("kelson.failing.addon").unwrap(),
+        ExtensionId::new("eghil.failing.addon").unwrap(),
         v1,
         v2,
     )

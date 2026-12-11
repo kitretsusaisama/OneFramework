@@ -7,7 +7,7 @@ schema_version = 1
 issuer_id = "host-ingress-prod"
 key_id = "host-ingress-2026-01"
 public_key_hex = "0000000000000000000000000000000000000000000000000000000000000000"
-audiences = ["keel-engine"]
+audiences = ["eghil-engine"]
 # Must be strictly greater than interval + jitter + safety margin for the default job heartbeat.
 max_ttl_ms = 60000
 revoked = false

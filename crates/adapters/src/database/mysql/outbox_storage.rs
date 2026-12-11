@@ -453,7 +453,7 @@ impl OutboxStorage for MySqlOutboxStorage {
                 r#"SELECT o.id
                    FROM platform_outbox o
                    WHERE o.tenant_scope_id = COALESCE(?, o.tenant_scope_id)
-                     AND o.topic <> 'kelson.jobs.enqueue'
+                     AND o.topic <> 'eghil.jobs.enqueue'
                      AND (
                        (o.delivery_status IN ('pending', 'retrying')
                         AND o.available_at_epoch_ms <= CAST(TIMESTAMPDIFF(MICROSECOND, '1970-01-01 00:00:00', UTC_TIMESTAMP(6)) DIV 1000 AS SIGNED))
@@ -661,7 +661,7 @@ impl OutboxStorage for MySqlOutboxStorage {
             let candidate_ids: Vec<Uuid> = sqlx::query_scalar(
                 "SELECT id FROM platform_outbox
                  WHERE delivery_status = 'indeterminate'
-                   AND topic <> 'kelson.jobs.enqueue'
+                   AND topic <> 'eghil.jobs.enqueue'
                    AND lease_expires_at_epoch_ms <= CAST(TIMESTAMPDIFF(MICROSECOND, '1970-01-01 00:00:00', UTC_TIMESTAMP(6)) DIV 1000 AS SIGNED)
                    AND tenant_scope_id = COALESCE(?, tenant_scope_id)
                  ORDER BY created_at_epoch_ms, id
@@ -681,7 +681,7 @@ impl OutboxStorage for MySqlOutboxStorage {
                      SET lease_owner = ?, lease_token = ?,
                          lease_expires_at_epoch_ms = CAST(TIMESTAMPDIFF(MICROSECOND, '1970-01-01 00:00:00', UTC_TIMESTAMP(6)) DIV 1000 AS SIGNED) + ?
                      WHERE id = ? AND delivery_status = 'indeterminate'
-                       AND topic <> 'kelson.jobs.enqueue'
+                       AND topic <> 'eghil.jobs.enqueue'
                        AND lease_expires_at_epoch_ms <= CAST(TIMESTAMPDIFF(MICROSECOND, '1970-01-01 00:00:00', UTC_TIMESTAMP(6)) DIV 1000 AS SIGNED)
                        AND tenant_scope_id = COALESCE(?, tenant_scope_id)",
                 )

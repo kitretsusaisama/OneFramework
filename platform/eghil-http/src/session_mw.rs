@@ -1,4 +1,4 @@
-//! Session middleware (S7 C6): binds `kelson-session` to the HTTP edge.
+//! Session middleware (S7 C6): binds `eghil-session` to the HTTP edge.
 //!
 //! Request flow: parse the `eghil_session` cookie (session id + HMAC-style tag
 //! over the server secret) -> `SessionManager::touch` -> insert a
@@ -33,7 +33,7 @@ fn hex(bytes: &[u8]) -> String {
 /// HMAC-style tag over the session id: useless to forge without the secret.
 fn tag(session_id: &str, secret: &[u8]) -> String {
     let mut message = Vec::with_capacity(64 + session_id.len());
-    message.extend_from_slice(b"KELSON-SESSION-COOKIE-V1\0");
+    message.extend_from_slice(b"EGHIL-SESSION-COOKIE-V1\0");
     message.extend_from_slice(session_id.as_bytes());
     hex(&crate::signed::hmac_sha256(secret, &message))
 }
@@ -207,11 +207,11 @@ mod tests {
         let manager = Arc::new(SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         ));
         let mw = SessionMiddleware::new(
             manager.clone(),
-            b"cookie-secret-32-bytes-minimum-for-kelson",
+            b"cookie-secret-32-bytes-minimum-for-eghil",
         );
         let router = Router::new().route(
             "/whoami",
@@ -245,7 +245,7 @@ mod tests {
         let session = manager
             .start(PrincipalId::new(), None, OffsetDateTime::now_utc())
             .unwrap();
-        let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson");
+        let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-eghil");
         let res = router
             .oneshot(get_req(Some(format!("eghil_session={value}"))))
             .await
@@ -273,7 +273,7 @@ mod tests {
         let session = manager
             .start(PrincipalId::new(), None, OffsetDateTime::now_utc())
             .unwrap();
-        let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson");
+        let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-eghil");
         manager.destroy(&session.id).unwrap();
         let res = router
             .oneshot(get_req(Some(format!("eghil_session={value}"))))
@@ -292,11 +292,11 @@ mod tests {
         let manager = Arc::new(SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         ));
         let mw = SessionMiddleware::new(
             manager.clone(),
-            b"cookie-secret-32-bytes-minimum-for-kelson",
+            b"cookie-secret-32-bytes-minimum-for-eghil",
         )
         .with_clock(clock.clone());
         let router = Router::new().route(
@@ -311,7 +311,7 @@ mod tests {
             .expect("session stamped at the frozen instant");
         let cookie = Some(format!(
             "eghil_session={}",
-            session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson")
+            session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-eghil")
         ));
 
         let res = router
@@ -350,14 +350,14 @@ mod tests {
         let manager = SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         );
         let session = manager
             .start(PrincipalId::new(), None, OffsetDateTime::now_utc())
             .unwrap();
-        let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson");
+        let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-eghil");
         assert_eq!(
-            parse_session_cookie(&value, b"cookie-secret-32-bytes-minimum-for-kelson"),
+            parse_session_cookie(&value, b"cookie-secret-32-bytes-minimum-for-eghil"),
             Some(session.id.clone())
         );
         assert_eq!(parse_session_cookie(&value, b"other-secret"), None);
@@ -370,12 +370,12 @@ mod tests {
         let manager = Arc::new(SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         ));
         let session = manager
             .start(PrincipalId::new(), None, OffsetDateTime::now_utc())
             .unwrap();
-        let mw = SessionMiddleware::new(manager, b"cookie-secret-32-bytes-minimum-for-kelson")
+        let mw = SessionMiddleware::new(manager, b"cookie-secret-32-bytes-minimum-for-eghil")
             .with_secure(true)
             .with_cookie_ttl_secs(3600);
         let issued = mw
@@ -400,14 +400,14 @@ mod tests {
         let manager = Arc::new(SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         ));
         let session = manager
             .start(PrincipalId::new(), None, OffsetDateTime::now_utc())
             .unwrap();
         let mw = SessionMiddleware::new(
             manager.clone(),
-            b"cookie-secret-32-bytes-minimum-for-kelson",
+            b"cookie-secret-32-bytes-minimum-for-eghil",
         )
         .with_cookie_ttl_secs(28_800);
         assert_eq!(manager.policy().remember_ttl, 2_592_000);

@@ -1,4 +1,4 @@
-# Kelson Release & Module Signing Trust Root (P9a.2, ADR 0034)
+# Eghil Release & Module Signing Trust Root (P9a.2, ADR 0034)
 #
 # Explicit policy mode replaces silent missing-file tolerance (MNC-P9a-2).
 # Dev keys in `trust/dev/` are for local development/testing only.

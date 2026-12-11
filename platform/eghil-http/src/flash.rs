@@ -42,7 +42,7 @@ mod tests {
         SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"flash-test-secret-32-bytes-minimum-kelson",
+            b"flash-test-secret-32-bytes-minimum-eghil",
         )
     }
 

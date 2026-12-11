@@ -1,6 +1,6 @@
 //! Durable model store on MySQL 8 (S8 C3/B-04/B-05 twin, Wave 9 B-31 second
-//! driver): implements the kelson-models `ModelStore` port by compiling
-//! records/filters through the typed kelson-query builders and executing them
+//! driver): implements the eghil-models `ModelStore` port by compiling
+//! records/filters through the typed eghil-query builders and executing them
 //! here. Tenant isolation is applied on EVERY path (`tenant_scope`); soft
 //! deletes honor `ModelDef::soft_deletes`.
 //!
@@ -8,12 +8,12 @@
 //!
 //! - Placeholders (rule 1): the builder renders **for this engine** through
 //!   `eghil_query::MYSQL`, so the compiled SQL already carries ordered `?`
-//!   placeholders. kelson-query appends binds in SQL-text order, so
+//!   placeholders. eghil-query appends binds in SQL-text order, so
 //!   appearance order == bind order across WHERE / ORDER BY / LIMIT /
 //!   OFFSET (the same positional trust the pg twin places on its binds).
 //!   Nothing formats a literal number into SQL. **No SQL is rewritten after
 //!   the fact**: the earlier `qmarks` / `to_mysql_upsert` textual rewrites
-//!   are gone, replaced by the dialect layer in `kelson-query`.
+//!   are gone, replaced by the dialect layer in `eghil-query`.
 //! - No RETURNING (rule 10): every write re-selects by key on the same
 //!   transaction/connection under the SAME scope predicates, projecting
 //!   `all_columns(model)` -- byte-equivalent to the pg `RETURNING` row.
@@ -1188,7 +1188,7 @@ impl ModelStore for MySqlModelStore {
             // COUNT over the same shape (rebuild without limit/offset). The
             // port pins `total` to the pre-limit match count: `ListOpts::limit`
             // is a row cap, so a capped eager fetch must still report how many
-            // rows matched (kelson-models `store` list contract test).
+            // rows matched (eghil-models `store` list contract test).
             let count_select = apply_keyset(
                 base_select(model, tenant, filters, opts.include_deleted)?,
                 model,

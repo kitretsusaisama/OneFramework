@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.cache.memory"
+id = "eghil.cache.memory"
 version = "0.1.0"
 modes = ["memory"]
-implements = [{ port = "keel.port.cache", since = "0.1" }]
+implements = [{ port = "eghil.port.cache", since = "0.1" }]
 
 [capabilities]
 ttl_expiry = true

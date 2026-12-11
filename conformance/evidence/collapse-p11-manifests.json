@@ -5,8 +5,8 @@
     "Cargo.toml",
     "deps-policy.toml",
     "conformance/rename-manifest.toml",
-    "tooling/keel-xtask/src/rename.rs",
-    "automation/keel-analyzer/src/lib.rs"
+    "tooling/eghil-xtask/src/rename.rs",
+    "automation/eghil-analyzer/src/lib.rs"
   ],
   "principal_packages_registered": 9,
   "external_cap": 27,

@@ -30,14 +30,14 @@ pub fn starter_manifest(
         domain_packs: DomainPacksSpec::default(),
         adapters: AdaptersSpec {
             persistence: AdapterRef {
-                provider: "keel.persistence.postgres".to_string(),
+                provider: "eghil.persistence.postgres".to_string(),
             },
             cache: Some(AdapterRef {
-                provider: "keel.cache.memory".to_string(),
+                provider: "eghil.cache.memory".to_string(),
             }),
             mail: None,
             storage: Some(AdapterRef {
-                provider: "keel.storage.local".to_string(),
+                provider: "eghil.storage.local".to_string(),
             }),
             messaging: None,
         },
@@ -72,10 +72,10 @@ pub fn saas_manifest(
         CapabilityKind::Limits,
     ]);
     m.adapters.cache = Some(AdapterRef {
-        provider: "keel.cache.redis".to_string(),
+        provider: "eghil.cache.redis".to_string(),
     });
     m.adapters.messaging = Some(AdapterRef {
-        provider: "keel.messaging.redis-streams".to_string(),
+        provider: "eghil.messaging.redis-streams".to_string(),
     });
     m
 }

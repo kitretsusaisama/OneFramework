@@ -9,7 +9,7 @@ use std::time::Instant;
 fn test_host_call_authorization_latency_benchmark() {
     let mut mediator = HostCallMediator::new();
     let tenant = TenantId::new();
-    let ext_id = ExtensionId::new("kelson.perf.extension").unwrap();
+    let ext_id = ExtensionId::new("eghil.perf.extension").unwrap();
 
     mediator.grant_permission(ExtensionPermission::new(
         ext_id.clone(),

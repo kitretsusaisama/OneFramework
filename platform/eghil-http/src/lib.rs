@@ -1,4 +1,4 @@
-//! # kelson-http
+//! # eghil-http
 //! MVVM presentation adapter (11-SPEC §6/§20). Transport ONLY:
 //! `Controller → RequestViewModel → Command/Query → Execution → Result →
 //!  ResponseViewModel → Resource → wire`. The domain never knows HTTP; this crate

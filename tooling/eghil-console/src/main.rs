@@ -1,4 +1,4 @@
-//! kelson — the platform CLI (11-SPEC §34, item 29). Implemented: doctor,
+//! eghil — the platform CLI (11-SPEC §34, item 29). Implemented: doctor,
 //! about, check, graph/modules/route:list/event:list/capabilities,
 //! make:module,
 //! make:migration, migrate/migrate:status/migrate:fresh, seed, key:generate,
@@ -29,7 +29,7 @@ mod promotion;
 mod upgrade;
 
 #[derive(Parser)]
-#[command(name = "kelson", version, about = "Kelson platform CLI", long_about = None)]
+#[command(name = "eghil", version, about = "Eghil platform CLI", long_about = None)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -97,7 +97,7 @@ enum Cmd {
     },
     /// Generate a scaffold file inside a module (item 30).
     Make {
-        /// Kind: kelson-codegen GENERATOR_KINDS — migration, seeder, factory,
+        /// Kind: eghil-codegen GENERATOR_KINDS — migration, seeder, factory,
         /// job, event, listener, command, query, policy, workflow, model,
         /// test, resource, request, controller + Wave 5's cast, channel,
         /// component, exception, mail, notification, observer, rule, scope,
@@ -131,7 +131,7 @@ enum Cmd {
     /// files are reported as conflicts and skipped unless --force.
     #[command(name = "publish")]
     Publish {
-        /// Indexed package name (kelson pkg:list).
+        /// Indexed package name (eghil pkg:list).
         package: String,
         /// Overwrite existing files whose content differs.
         #[arg(long)]
@@ -246,7 +246,7 @@ enum Cmd {
         /// Use the SPA-first starter template: auth-wired module + web shell (S9).
         #[arg(long)]
         with_starter: bool,
-        /// Database driver recorded in eghil.toml and used by `kelson up`.
+        /// Database driver recorded in eghil.toml and used by `eghil up`.
         #[arg(long, default_value = "postgres", value_parser = ["postgres", "mysql"])]
         db: String,
         /// Enable the live view transport (the stable `realtime` feature).
@@ -257,12 +257,12 @@ enum Cmd {
         #[arg(long)]
         bare: bool,
         /// Create a SELF-CONTAINED project outside any cargo workspace: its
-        /// own `[workspace]` table and exactly one `kelson` dependency, so it
+        /// own `[workspace]` table and exactly one `eghil` dependency, so it
         /// builds on a machine that has never seen this checkout. Outside a
         /// workspace this is the default layout.
         #[arg(long)]
         standalone: bool,
-        /// Contributor mode: point the single `kelson` dependency at a local
+        /// Contributor mode: point the single `eghil` dependency at a local
         /// checkout (workspace umbrella or a fused package directory) instead
         /// of the published version.
         #[arg(long, requires = "standalone")]
@@ -291,9 +291,9 @@ enum Cmd {
         #[arg(long)]
         no_host: bool,
     },
-    /// Run the local app loop: kelson-demo (+ optional worker) in one command (S7 B-08).
+    /// Run the local app loop: eghil-demo (+ optional worker) in one command (S7 B-08).
     Serve {
-        /// Also start kelson-worker alongside kelson-demo.
+        /// Also start eghil-worker alongside eghil-demo.
         #[arg(long)]
         worker: bool,
     },
@@ -301,7 +301,7 @@ enum Cmd {
     /// booted engine that dispatches under the principal you log in as.
     Shell,
     /// Prune aged/trashed rows for every registered prunable model (Wave 3
-    /// Phase 6): boots kelson-demo in `--prune` maintenance mode and prints
+    /// Phase 6): boots eghil-demo in `--prune` maintenance mode and prints
     /// per-model purge counts (no server, no REPL).
     #[command(name = "model:prune")]
     ModelPrune {
@@ -338,8 +338,8 @@ enum Cmd {
     },
     /// Wave 5: execute a routes/console.toml command through the CommandBus
     /// under the operator principal (capability-checked; runs inside
-    /// kelson-demo — the dep-rules matrix keeps tools from linking runtime
-    /// crates, same posture as `kelson shell`/`kelson model:prune`).
+    /// eghil-demo — the dep-rules matrix keeps tools from linking runtime
+    /// crates, same posture as `eghil shell`/`eghil model:prune`).
     #[command(name = "call")]
     Call {
         /// Command name from routes/console.toml.
@@ -411,7 +411,7 @@ enum Cmd {
     /// live config without the drift pin).
     #[command(name = "config:clear")]
     ConfigClear,
-    /// D23 profile-aware codegen: audit the project's `kelson` feature set
+    /// D23 profile-aware codegen: audit the project's `eghil` feature set
     /// against the framework areas its sources actually import, and rewrite
     /// the one dependency line to the minimal set (unknown features are
     /// preserved verbatim).
@@ -448,7 +448,7 @@ enum Cmd {
     /// restricted to config — no migrations or assets).
     #[command(name = "config:publish")]
     ConfigPublish {
-        /// Indexed package name (kelson pkg:list).
+        /// Indexed package name (eghil pkg:list).
         package: String,
         /// Overwrite an existing published copy whose content differs.
         #[arg(long)]
@@ -479,7 +479,7 @@ enum Cmd {
         #[arg(long)]
         no_docker: bool,
     },
-    /// Maintenance mode: serve 503 until "kelson up".
+    /// Maintenance mode: serve 503 until "eghil up".
     Down {
         /// Retry-After seconds announced to clients.
         #[arg(long)]
@@ -497,7 +497,7 @@ enum Cmd {
         #[arg(long, default_value_t = 20)]
         limit: usize,
     },
-    /// Process jobs via the kelson-worker binary.
+    /// Process jobs via the eghil-worker binary.
     #[command(name = "queue:work")]
     QueueWork {
         #[arg(long)]
@@ -546,7 +546,7 @@ enum Cmd {
     /// (cooperative stop between jobs; supervisors then respawn them).
     #[command(name = "queue:restart")]
     QueueRestart,
-    /// Wave 5: supervise a kelson-worker child and auto-restart it on exit
+    /// Wave 5: supervise a eghil-worker child and auto-restart it on exit
     /// (with crash-loop backoff); Ctrl-C stops the supervisor.
     #[command(name = "queue:listen")]
     QueueListen,
@@ -610,7 +610,7 @@ enum Cmd {
     },
     /// Replay a recorded execution (Original vs Replay comparison).
     Replay {
-        /// Execution id (uuid) from `kelson inspect execution`.
+        /// Execution id (uuid) from `eghil inspect execution`.
         id: String,
         /// Show what would be replayed without executing anything.
         #[arg(long)]
@@ -628,13 +628,13 @@ enum Cmd {
         #[arg(long, default_value_t = 300)]
         iterations: usize,
     },
-    /// Upgrade the project's single `kelson` dependency: plan (default),
+    /// Upgrade the project's single `eghil` dependency: plan (default),
     /// `--dry-run` (write the plan), `--apply` (backup -> rewrite -> codemods
     /// -> contract gate -> report), `--watch` (CI gate), or `--live` (the same
     /// pipeline, then the existing promote machinery). In the framework
     /// checkout itself it prints the legacy release report.
     Upgrade {
-        /// Write kelson-upgrade-plan.json and change nothing.
+        /// Write eghil-upgrade-plan.json and change nothing.
         #[arg(long)]
         dry_run: bool,
         /// Apply the plan transactionally.
@@ -643,7 +643,7 @@ enum Cmd {
         /// Target framework version (default: the version this CLI ships).
         #[arg(long)]
         to: Option<String>,
-        /// Point the kelson dependency at a fused package or a checkout.
+        /// Point the eghil dependency at a fused package or a checkout.
         #[arg(long)]
         deps_root: Option<String>,
         /// Exit non-zero when the project is behind the target (CI drift gate).
@@ -666,10 +666,10 @@ enum Cmd {
         promotion_plan: Option<String>,
     },
     /// D100: apply the registry's codemods without moving the version pin.
-    /// The plan (default) and `--apply` share `kelson upgrade`'s engine —
+    /// The plan (default) and `--apply` share `eghil upgrade`'s engine —
     /// same registry, same backup, same contract gate, same report.
     Fix {
-        /// Write kelson-upgrade-plan.json and change nothing (the default).
+        /// Write eghil-upgrade-plan.json and change nothing (the default).
         #[arg(long)]
         plan: bool,
         /// Apply the pending codemods transactionally.
@@ -679,7 +679,7 @@ enum Cmd {
         /// (default: the version this CLI ships).
         #[arg(long)]
         to: Option<String>,
-        /// Point the kelson dependency at a fused package or a checkout.
+        /// Point the eghil dependency at a fused package or a checkout.
         #[arg(long)]
         deps_root: Option<String>,
         /// Print the plan/report as one JSON object.
@@ -691,7 +691,7 @@ enum Cmd {
     },
     /// Security checks: secrets hygiene, dependency policy, trace locality (L74).
     Security,
-    /// Show the current release manifest (written by `kelson build`).
+    /// Show the current release manifest (written by `eghil build`).
     Release {
         /// Re-hash every listed artifact and compare it with the recorded digest.
         #[arg(long)]
@@ -713,7 +713,7 @@ enum Cmd {
         #[arg(long, requires = "dist")]
         trust: Option<String>,
     },
-    /// D18: check whether a newer Kelson release exists (read-only; installing
+    /// D18: check whether a newer Eghil release exists (read-only; installing
     /// is the attested installer's job, never a silent self-replace).
     #[command(name = "self-update")]
     SelfUpdate {
@@ -777,7 +777,7 @@ enum Cmd {
         dry_run: bool,
     },
     /// §7.1 (Phase 4): restore all five dimensions to the checkpoint saved
-    /// by `kelson promote`.
+    /// by `eghil promote`.
     #[command(name = "rollback")]
     Rollback {
         /// Checkpoint to restore (default storage/framework/promotion.checkpoint.json).
@@ -789,12 +789,12 @@ enum Cmd {
     },
 }
 
-/// B-27 `kelson profile` targets: the two long-running runtimes.
+/// B-27 `eghil profile` targets: the two long-running runtimes.
 #[derive(Subcommand)]
 enum ProfileTarget {
-    /// Record kelson-demo (the HTTP edge) under samply.
+    /// Record eghil-demo (the HTTP edge) under samply.
     Api,
-    /// Record kelson-worker (queue consumer) under samply.
+    /// Record eghil-worker (queue consumer) under samply.
     Worker,
 }
 
@@ -802,8 +802,8 @@ impl ProfileTarget {
     /// Cargo package selector for `cargo build -p`.
     fn package(&self) -> &'static str {
         match self {
-            ProfileTarget::Api => "keel-host-demo",
-            ProfileTarget::Worker => "keel-host-worker",
+            ProfileTarget::Api => "eghil-host-demo",
+            ProfileTarget::Worker => "eghil-host-worker",
         }
     }
 
@@ -811,8 +811,8 @@ impl ProfileTarget {
     /// the W8 rename: the package moved, the shipped binary name did not.
     fn binary(&self) -> &'static str {
         match self {
-            ProfileTarget::Api => "kelson-demo",
-            ProfileTarget::Worker => "kelson-worker",
+            ProfileTarget::Api => "eghil-demo",
+            ProfileTarget::Worker => "eghil-worker",
         }
     }
 }
@@ -865,8 +865,8 @@ fn rt<F: std::future::Future<Output = anyhow::Result<ExitCode>>>(
 /// Wave 9 B-31: driver-selected pool — `[database].driver` picks the
 /// Postgres or MySQL probe. Every database command dispatches on the
 /// selected driver (Phase C lifted the pairs family, Phase E lifted
-/// `db:schema:dump`, Phase F lifted promotion — `kelson promote`/
-/// `kelson rollback` wire their events/migration/probe ports on this same
+/// `db:schema:dump`, Phase F lifted promotion — `eghil promote`/
+/// `eghil rollback` wire their events/migration/probe ports on this same
 /// enum); no command in this console is pg-only anymore.
 async fn db_pool(root: &Path) -> anyhow::Result<DbPool> {
     let cfg = load_config(root)?;
@@ -955,7 +955,7 @@ fn main() -> ExitCode {
     // first subcommand is even read. Every serious Rust CLI (rustc included)
     // runs its body on an explicitly sized thread for exactly this reason.
     match std::thread::Builder::new()
-        .name("kelson-cli".into())
+        .name("eghil-cli".into())
         .stack_size(16 * 1024 * 1024)
         .spawn(run)
     {
@@ -1241,7 +1241,7 @@ fn advisory(ok: bool, label: &str, detail: &str) -> bool {
 
 fn doctor() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
-    println!("kelson doctor — workspace {}", root.display());
+    println!("eghil doctor — workspace {}", root.display());
     let mut all_ok = true;
     let mut advisory_notes: Vec<&str> = Vec::new();
 
@@ -1315,7 +1315,7 @@ fn doctor() -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Wave 4 Phase 8 (docs/19 L222): `kelson about` — the Laravel-style report.
+/// Wave 4 Phase 8 (docs/19 L222): `eghil about` — the Laravel-style report.
 /// Config + flag registry/store + compiled graph + the workspace dependency
 /// table, all read-only. The database server version is a best-effort
 /// `SELECT version()`: an absent or unreachable database degrades to a note,
@@ -1327,12 +1327,12 @@ async fn about() -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Build the `kelson about` report for an explicit workspace root.
+/// Build the `eghil about` report for an explicit workspace root.
 /// `db_version` is the best-effort server-version ping (None = no database
 /// configured or unreachable); the golden-fields test drives this directly.
 fn about_report(root: &Path, db_version: Option<&str>) -> anyhow::Result<String> {
     let cfg = load_config(root)?;
-    let mut out = String::from("kelson about\n\n");
+    let mut out = String::from("eghil about\n\n");
     out.push_str(&format!(
         "  Framework           {}\n",
         env!("CARGO_PKG_VERSION")
@@ -1361,8 +1361,8 @@ fn about_report(root: &Path, db_version: Option<&str>) -> anyhow::Result<String>
     }
 
     // Driver selection mirrors the runtime: REDIS_URL present + reachable
-    // picks redis for the cache port (kelson-demo run) and the job store
-    // (kelson-worker, which falls back to the database queue, then memory).
+    // picks redis for the cache port (eghil-demo run) and the job store
+    // (eghil-worker, which falls back to the database queue, then memory).
     let has_db = cfg.database.as_ref().is_some_and(|db| !db.url.is_empty());
     let redis = std::env::var("REDIS_URL").is_ok();
     out.push_str(&format!(
@@ -1396,7 +1396,7 @@ fn about_report(root: &Path, db_version: Option<&str>) -> anyhow::Result<String>
         enabled.len()
     ));
 
-    // Compiled graph counts; a broken graph still reports — `kelson check`
+    // Compiled graph counts; a broken graph still reports — `eghil check`
     // carries the violations.
     let compiled = discover_manifests(root).and_then(|manifests| {
         eghil_registry::PlatformGraph::compile(manifests)
@@ -1504,10 +1504,10 @@ fn flag_snapshot(
 
 fn check() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
-    println!("kelson check — architecture gate G07");
+    println!("eghil check — architecture gate G07");
     let raw = std::fs::read_to_string(root.join("Cargo.toml"))?;
     // G07 ranks the edges BETWEEN workspace members. A standalone project
-    // declares no members: its whole dependency graph is the one `kelson`
+    // declares no members: its whole dependency graph is the one `eghil`
     // facade, so there is no intra-workspace edge to rank. Skipping the matrix
     // there is honest; refusing it would report the adopter's own layout as a
     // violation. A root manifest that does not parse stays a refusal, and every
@@ -1516,7 +1516,7 @@ fn check() -> anyhow::Result<ExitCode> {
         Ok(members) => Some((members, eghil_analyzer::analyze_workspace(&root))),
         Err(e) if e == "no [workspace].members array" => {
             println!(
-                "  [skip] no [workspace].members: this project's graph is the kelson facade \
+                "  [skip] no [workspace].members: this project's graph is the eghil facade \
                  alone, so the member matrix has nothing to rank"
             );
             None
@@ -1541,7 +1541,7 @@ fn check() -> anyhow::Result<ExitCode> {
     // catalog must resolve every route's chain (GRAPH-MW-UNKNOWN;
     // collect-all, fail-closed). The companion GRAPH-BINDING-RESOLVER gate
     // needs the live route.bindings registry (modules register resolvers
-    // during boot), so it runs at kelson-demo boot, not here.
+    // during boot), so it runs at eghil-demo boot, not here.
     match discover_manifests(&root) {
         Ok(manifests) => match eghil_registry::PlatformGraph::compile(manifests) {
             Ok(graph) => match eghil_registry::MiddlewareCatalog::load(&root) {
@@ -1574,7 +1574,7 @@ fn check() -> anyhow::Result<ExitCode> {
         }
     }
 
-    // Wave M1: the module pins are part of what `kelson check` reviews. A
+    // Wave M1: the module pins are part of what `eghil check` reviews. A
     // workspace whose pins disagree with the installed index would refuse to
     // boot, so CI should be able to see it here rather than at deploy time.
     match eghil_registry::PackageIndex::load(&root) {
@@ -1648,7 +1648,7 @@ fn make_module(name: &str, plane: &str, description: &str) -> anyhow::Result<Exi
 
 /// Pick the scaffold target from the workspace root: a generated standalone
 /// project carries `eghil.toml` and gets a module under `modules/` whose
-/// `kelson` dependency is copied from the project root (so a path-resolved
+/// `eghil` dependency is copied from the project root (so a path-resolved
 /// project stays path-resolved); the framework workspace gets
 /// `applications/<name>` with the one umbrella dependency by relative path.
 fn module_target(root: &Path, name: &str) -> anyhow::Result<eghil_codegen::ModuleTarget> {
@@ -1676,16 +1676,16 @@ fn module_target(root: &Path, name: &str) -> anyhow::Result<eghil_codegen::Modul
     }
     let umbrella = relative_path(
         &root.join("applications").join(name),
-        &root.join("framework/keel"),
+        &root.join("framework/eghil"),
     );
     Ok(eghil_codegen::ModuleTarget::Workspace {
         umbrella_path: toml_path(&umbrella),
     })
 }
 
-/// The project root's `kelson` dependency, rendered as a TOML inline table.
+/// The project root's `eghil` dependency, rendered as a TOML inline table.
 /// Only the generated shape is accepted: a path (optionally aliased to
-/// `keel`) or an exact version, plus the feature list.
+/// `eghil`) or an exact version, plus the feature list.
 fn project_kelson_dependency(root: &Path) -> anyhow::Result<Option<String>> {
     let manifest = root.join("Cargo.toml");
     let raw = match std::fs::read_to_string(&manifest) {
@@ -1697,7 +1697,7 @@ fn project_kelson_dependency(root: &Path) -> anyhow::Result<Option<String>> {
         .map_err(|e| anyhow::anyhow!("{}: {e}", manifest.display()))?;
     let Some(table) = parsed
         .get("dependencies")
-        .and_then(|d| d.get("kelson"))
+        .and_then(|d| d.get("eghil"))
         .and_then(|d| d.as_table())
     else {
         return Ok(None);
@@ -1755,13 +1755,13 @@ fn make_migration(name: &str) -> anyhow::Result<ExitCode> {
     std::fs::write(&path, format!("-- {name}\n"))?;
     let rel = path.strip_prefix(&root).unwrap_or(&path);
     println!("  + {}", rel.display());
-    println!("migration created. Migrations are embedded at compile time; run: kelson migrate.");
+    println!("migration created. Migrations are embedded at compile time; run: eghil migrate.");
     Ok(ExitCode::SUCCESS)
 }
 
 // -------------------------------------------------------------------- graph
 
-/// Discovery is one shared, fail-closed implementation in `kelson-registry`
+/// Discovery is one shared, fail-closed implementation in `eghil-registry`
 /// (`discover_manifests`): the `applications/`+`modules/` layout walk, the
 /// root `packages.toml` index and the Wave 2 root route files, with an
 /// index declaration that reads the very file the walk read collapsed to one
@@ -1859,14 +1859,14 @@ fn pkg_list() -> anyhow::Result<ExitCode> {
     pkg_list_at(&root)
 }
 
-/// `kelson pkg:list` — every indexed package with its manifest + ABI status.
+/// `eghil pkg:list` — every indexed package with its manifest + ABI status.
 /// Fail-closed: any unusable entry (missing/malformed manifest, ABI
 /// mismatch) exits non-zero so CI can gate on it, while still printing the
 /// full index for diagnosis.
 fn pkg_list_at(root: &Path) -> anyhow::Result<ExitCode> {
     let index = eghil_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
     if index.package.is_empty() {
-        println!("  (no packages - kelson pkg:add <path> to register one)");
+        println!("  (no packages - eghil pkg:add <path> to register one)");
         return Ok(ExitCode::SUCCESS);
     }
     let mut broken = false;
@@ -1886,7 +1886,7 @@ fn pkg_list_at(root: &Path) -> anyhow::Result<ExitCode> {
                     if compatible {
                         "compatible"
                     } else {
-                        "INCOMPATIBLE (kelson graph refuses it)"
+                        "INCOMPATIBLE (eghil graph refuses it)"
                     }
                 );
             }
@@ -1920,10 +1920,10 @@ fn pkg_add(path: &str) -> anyhow::Result<ExitCode> {
     pkg_add_at(&root, path)
 }
 
-/// `kelson pkg:add <path>` — validate the package's `module.toml` (the
+/// `eghil pkg:add <path>` — validate the package's `module.toml` (the
 /// package v1 contract) and append it to `packages.toml`. Duplicates are
 /// refused by name and by resolved directory; an ABI mismatch only warns
-/// (the index records what exists — `kelson pkg:list` and graph compile are
+/// (the index records what exists — `eghil pkg:list` and graph compile are
 /// the fail-closed gates). The argument is contained by the same rule the
 /// index is read with (SEC-003 / ADR 0029 §4): the root this command runs
 /// against is the only base, so an absolute path or a `..` is refused rather
@@ -1950,7 +1950,7 @@ fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
     eghil_registry::verify_package_attestation(root, &dir, &manifest)
         .map_err(|e| anyhow::anyhow!("package {name}: {e}"))?;
     if index.contains_name(&name) {
-        anyhow::bail!("package {name} is already indexed (kelson pkg:list)");
+        anyhow::bail!("package {name} is already indexed (eghil pkg:list)");
     }
     if index.contains_dir(root, &dir) {
         anyhow::bail!("{} is already indexed under another name", dir.display());
@@ -1975,12 +1975,12 @@ fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
     );
     if manifest.module.api != eghil_registry::MODULE_ABI {
         println!(
-            "warning: manifest api={} does not match host MODULE_ABI={} - kelson graph will refuse it",
+            "warning: manifest api={} does not match host MODULE_ABI={} - eghil graph will refuse it",
             manifest.module.api,
             eghil_registry::MODULE_ABI
         );
     }
-    println!("kelson graph merges it fail-closed; kelson pkg:list shows ABI status");
+    println!("eghil graph merges it fail-closed; eghil pkg:list shows ABI status");
     Ok(ExitCode::SUCCESS)
 }
 
@@ -2062,7 +2062,7 @@ fn print_publish_outcome(outcome: &PublishOutcome) {
         .iter()
         .any(|p| p.starts_with("database/migrations"))
     {
-        println!("note: migrations are embedded at compile time; rebuild before kelson migrate");
+        println!("note: migrations are embedded at compile time; rebuild before eghil migrate");
     }
 }
 
@@ -2090,14 +2090,14 @@ fn publish_at(
         .iter()
         .find(|e| e.name == package)
         .ok_or_else(|| {
-            anyhow::anyhow!("package {package} is not indexed (kelson pkg:list shows the index)")
+            anyhow::anyhow!("package {package} is not indexed (eghil pkg:list shows the index)")
         })?;
     let manifest = index
         .entry_manifest(root, entry)
         .map_err(|e| anyhow::anyhow!("{}", e))?;
     if manifest.name() != package {
         anyhow::bail!(
-            "index entry {package} drifted from its manifest (named {}); re-run kelson pkg:add <path>",
+            "index entry {package} drifted from its manifest (named {}); re-run eghil pkg:add <path>",
             manifest.name()
         );
     }
@@ -2137,7 +2137,7 @@ fn publish_at(
     // Migrations: validated sources publish name-prefixed after the sqlx
     // integer version; a version already present under a different file
     // name is refused (applied migrations are keyed by version, so a
-    // duplicate would break `kelson migrate`).
+    // duplicate would break `eghil migrate`).
     let mdir = pkg_dir.join("database").join("migrations");
     if mdir.is_dir() {
         let mut sources = Vec::new();
@@ -2228,7 +2228,7 @@ fn published_config_bytes(package: &str, config: &toml::Value) -> anyhow::Result
         .map_err(|e| anyhow::anyhow!("package {package}: [config] serialize: {e}"))?;
     Ok(format!(
         "# Package {package} config (materialized from its module.toml [config]\n\
-         # table by `kelson config:publish`). Edit values here to override the\n\
+         # table by `eghil config:publish`). Edit values here to override the\n\
          # package defaults; the app config file still wins over this file.\n\
          {body}"
     )
@@ -2270,7 +2270,7 @@ fn materialize(
 }
 
 /// Package migration file contract: `<integer version>_<description>.sql`
-/// (lowercase description - the same rule `kelson make:migration` enforces).
+/// (lowercase description - the same rule `eghil make:migration` enforces).
 /// sqlx parses the leading part as i64 and applies migrations by that
 /// number, so the version must lead the published filename too.
 fn migration_source_parts(name: &str) -> anyhow::Result<(i64, String)> {
@@ -2296,7 +2296,7 @@ fn migration_source_parts(name: &str) -> anyhow::Result<(i64, String)> {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
     {
         anyhow::bail!(
-            "migration {name}: description must match [a-z0-9_]+ (the rule kelson make:migration enforces)"
+            "migration {name}: description must match [a-z0-9_]+ (the rule eghil make:migration enforces)"
         );
     }
     Ok((version, desc.to_string()))
@@ -2602,7 +2602,7 @@ fn sdk_openapi(output: Option<String>) -> anyhow::Result<ExitCode> {
         Err(code) => return Ok(code),
     };
     let document =
-        eghil_codegen::openapi::emit_openapi(&graph, "keel-platform", env!("CARGO_PKG_VERSION"));
+        eghil_codegen::openapi::emit_openapi(&graph, "eghil-platform", env!("CARGO_PKG_VERSION"));
     let rendered = serde_json::to_string_pretty(&document)?;
     match output {
         Some(path) => {
@@ -2624,7 +2624,7 @@ fn mcp_tools(format: &str, write: Option<&str>) -> anyhow::Result<ExitCode> {
     if let Some(path) = write {
         // The served surface: the app publishes exactly these bytes.
         let manifest =
-            eghil_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
+            eghil_ai_mcp::generate_manifest("eghil-platform", env!("CARGO_PKG_VERSION"), &tools);
         let body = serde_json::to_string_pretty(&manifest)?;
         if let Some(parent) = std::path::Path::new(path).parent() {
             if !parent.as_os_str().is_empty() {
@@ -2641,7 +2641,7 @@ fn mcp_tools(format: &str, write: Option<&str>) -> anyhow::Result<ExitCode> {
     match format {
         "json" => {
             let manifest =
-                eghil_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
+                eghil_ai_mcp::generate_manifest("eghil-platform", env!("CARGO_PKG_VERSION"), &tools);
             println!("{}", serde_json::to_string_pretty(&manifest)?);
         }
         "table" => {
@@ -2730,7 +2730,7 @@ fn runtime_migrator(
 }
 
 fn migrator(root: &std::path::Path) -> anyhow::Result<sqlx::migrate::Migrator> {
-    // Same source kelson-postgres boots with (MNC-017: runtime dir first,
+    // Same source eghil-postgres boots with (MNC-017: runtime dir first,
     // embedded literal as the no-directory fallback).
     runtime_migrator(
         root,
@@ -2740,7 +2740,7 @@ fn migrator(root: &std::path::Path) -> anyhow::Result<sqlx::migrate::Migrator> {
 }
 
 fn mysql_migrator(root: &std::path::Path) -> anyhow::Result<sqlx::migrate::Migrator> {
-    // Wave 9 B-31: the forward MySQL twin set, same source kelson-mysql boots
+    // Wave 9 B-31: the forward MySQL twin set, same source eghil-mysql boots
     // with (each driver embeds its own directory -- sqlx bookkeeping shares
     // the `_sqlx_migrations` table per database). MNC-017: runtime dir first.
     runtime_migrator(
@@ -2764,7 +2764,7 @@ fn mysql_migrator(root: &std::path::Path) -> anyhow::Result<sqlx::migrate::Migra
 /// probe is reported as a line, not as a failed command.
 fn diagnose_text(root: &Path) -> anyhow::Result<String> {
     let mut out = String::new();
-    out.push_str("kelson diagnostics bundle\n");
+    out.push_str("eghil diagnostics bundle\n");
     out.push_str("==========================\n");
     out.push_str(&format!("the workspace: {}\n", root.display()));
 
@@ -2899,7 +2899,7 @@ mod diagnose_tests {
         // pulls the repository's .env into the process environment, which
         // would leak into the other tests in this binary.
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-diagnose-{}-{}",
+            "eghil-console-diagnose-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2910,20 +2910,20 @@ mod diagnose_tests {
         std::fs::write(
             dir.join("config").join("dev.toml"),
             r#"[app]
-name = "kelson"
+name = "eghil"
 env = "dev"
 
 [auth]
 jwt_secret = "unit-test-secret-value"
 
 [database]
-url = "postgres://user:db-password@localhost:5432/keel"
+url = "postgres://user:db-password@localhost:5432/eghil"
 "#,
         )
         .unwrap();
 
         let text = diagnose_text(&dir).expect("the bundle is built");
-        assert!(text.contains("kelson diagnostics bundle"));
+        assert!(text.contains("eghil diagnostics bundle"));
         assert!(text.contains("THE ENVIRONMENT"), "{text}");
         assert!(text.contains("THE ROUTES"), "{text}");
         // The environment section carries the effective config, with the
@@ -3073,13 +3073,13 @@ mod container_tests {
 
         // 6. The image runs as a non-root user.
         assert!(
-            dockerfile.contains("USER kelson"),
+            dockerfile.contains("USER eghil"),
             "the image must run as a non-root user: {dockerfile}"
         );
     }
 }
 
-/// The `kelson diagnose` command.
+/// The `eghil diagnose` command.
 async fn diagnose() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let mut text = diagnose_text(&root)?;
@@ -3229,7 +3229,7 @@ async fn migrate_status() -> anyhow::Result<ExitCode> {
 //
 // Until this command it was prose only — nothing inspected a migration before
 // running it (verification-doc finding 22: "Documented practice, no
-// tooling"). This is the tooling half: report what `kelson migrate` WOULD
+// tooling"). This is the tooling half: report what `eghil migrate` WOULD
 // apply, and check that pending set against the rule. It is read-only by
 // construction — it issues the same two SELECTs `migrate:status` does and runs
 // no DDL of any kind.
@@ -3343,7 +3343,7 @@ async fn migrate_plan() -> anyhow::Result<ExitCode> {
         DbPool::MySql(_) => mysql_migrator(&root)?,
     };
 
-    println!("kelson migrate:plan — read-only; applies nothing and drops nothing");
+    println!("eghil migrate:plan — read-only; applies nothing and drops nothing");
     println!(
         "  driver: {}   source: {}",
         if postgres { "postgres" } else { "mysql" },
@@ -3499,7 +3499,7 @@ async fn migrate_rollback(steps: u32) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let pool = db_pool(&root).await?;
     // Session-scoped lock on both drivers (`pg_advisory_lock(7259)` /
-    // `GET_LOCK('kelson:migrate')`): acquire, roll back, and release on one
+    // `GET_LOCK('eghil:migrate')`): acquire, roll back, and release on one
     // pooled connection (a concurrent migrate serializes instead of
     // interleaving). The MySQL pair runs without a transaction — DDL
     // auto-commits — so a failure reports which statements already ran.
@@ -3549,9 +3549,9 @@ async fn migrate_rollback(steps: u32) -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// §7 (Phase 4): everything `kelson promote`/`kelson rollback` drive, wired once.
+/// §7 (Phase 4): everything `eghil promote`/`eghil rollback` drive, wired once.
 ///
-/// The five dimension ports live in `kelson-deployment` (Enterprise class,
+/// The five dimension ports live in `eghil-deployment` (Enterprise class,
 /// which may reach neither `Data` nor `Extension`); this is the Tools-class
 /// composition root that supplies the concrete adapters.
 struct PromotionWiring {
@@ -3573,7 +3573,7 @@ fn wire_promotion(root: &Path, db: &DbPool) -> anyhow::Result<PromotionWiring> {
     let events = Arc::new(promotion::EventAdapter::new(db.clone()));
     let modules = promotion::ModulePinAdapter::new(root);
     // No application `JobRegistry`: the CLI does not link application
-    // handlers (same posture as `kelson call`). The queue itself is still
+    // handlers (same posture as `eghil call`). The queue itself is still
     // consulted — see `JobAdapter`'s doc for why both sources matter.
     let jobs = Arc::new(promotion::JobAdapter::new(
         job_store_admin(db),
@@ -3596,7 +3596,7 @@ fn wire_promotion(root: &Path, db: &DbPool) -> anyhow::Result<PromotionWiring> {
     })
 }
 
-/// `kelson promote` (§7.2): run the four-stage pipeline against the plan,
+/// `eghil promote` (§7.2): run the four-stage pipeline against the plan,
 /// checkpointing first and letting the pipeline auto-rollback on a failed
 /// health gate.
 async fn promote(plan: Option<String>, dry_run: bool) -> anyhow::Result<ExitCode> {
@@ -3639,7 +3639,7 @@ async fn promote(plan: Option<String>, dry_run: bool) -> anyhow::Result<ExitCode
     }
 
     // §7.2 `create_checkpoint`, taken BEFORE anything moves and persisted so
-    // a later `kelson rollback` restores exactly this state.
+    // a later `eghil rollback` restores exactly this state.
     let checkpoint = wiring
         .executor
         .checkpoint()
@@ -3663,7 +3663,7 @@ async fn promote(plan: Option<String>, dry_run: bool) -> anyhow::Result<ExitCode
     Ok(ExitCode::SUCCESS)
 }
 
-/// `kelson rollback` (§7.1): restore every dimension to the saved checkpoint.
+/// `eghil rollback` (§7.1): restore every dimension to the saved checkpoint.
 async fn rollback(checkpoint: Option<String>, dry_run: bool) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let checkpoint_path =
@@ -3870,7 +3870,7 @@ async fn migrate_install() -> anyhow::Result<ExitCode> {
 /// The seed environment gate (F-7): seeders write real rows, so they run
 /// only in dev/test. Staging and production are refused — the same posture
 /// `migrate:refresh` applies, and the same one the truncate path enforces in
-/// the store. Without it, `kelson seed` against a production `DATABASE_URL`
+/// the store. Without it, `eghil seed` against a production `DATABASE_URL`
 /// would populate a live database.
 fn refuse_seed_outside_dev_test(env: Environment) -> anyhow::Result<()> {
     if env.is_prod() || matches!(env, Environment::Staging) {
@@ -3880,7 +3880,7 @@ fn refuse_seed_outside_dev_test(env: Environment) -> anyhow::Result<()> {
 }
 
 /// The **destructive** commands refuse outside dev/test — the same posture
-/// as `kelson seed` ✓, extracted so every gate is unit-testable ✓ (the
+/// as `eghil seed` ✓, extracted so every gate is unit-testable ✓ (the
 /// destructive migrations drop the schema ✓, the queue purge drops the
 /// jobs ✓, and neither may run in staging or production ✓).
 fn refuse_destructive_outside_dev_test(command: &str, env: Environment) -> anyhow::Result<()> {
@@ -4080,7 +4080,7 @@ fn config_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Known top-level config sections for `kelson config:show` lookups.
+/// Known top-level config sections for `eghil config:show` lookups.
 const CONFIG_SECTIONS: &[&str] = &[
     "app",
     "database",
@@ -4126,7 +4126,7 @@ fn config_show_text(root: &Path, key: &str, json: bool) -> anyhow::Result<String
     })
 }
 
-/// Wave 4 Phase 5 (`kelson env`): environment summary — the config file the
+/// Wave 4 Phase 5 (`eghil env`): environment summary — the config file the
 /// layering resolved, redacted key facts and the config-cache pin state.
 fn env_summary() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
@@ -4134,7 +4134,7 @@ fn env_summary() -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Testable core of `kelson env` (returns the summary instead of printing).
+/// Testable core of `eghil env` (returns the summary instead of printing).
 fn env_summary_text(root: &Path) -> anyhow::Result<String> {
     let cfg_path = config_path(root);
     let cfg = load_config(root)?;
@@ -4225,12 +4225,12 @@ fn env_summary_text(root: &Path) -> anyhow::Result<String> {
             "config cache: present (hash {})\n",
             artifact.config_hash
         )),
-        None => out.push_str("config cache: not cached (run kelson config:cache)\n"),
+        None => out.push_str("config cache: not cached (run eghil config:cache)\n"),
     }
     Ok(out)
 }
 
-/// Redaction state of one secret for the `kelson env` summary.
+/// Redaction state of one secret for the `eghil env` summary.
 fn secret_state(value: &str) -> &'static str {
     if value.is_empty() {
         "empty"
@@ -4243,7 +4243,7 @@ fn secret_state(value: &str) -> &'static str {
 
 // -------------------------------------------------------- cache:forget (Wave 4)
 
-/// Wave 4 Phase 5 (`kelson cache:forget <key>`): remove exactly one cache key.
+/// Wave 4 Phase 5 (`eghil cache:forget <key>`): remove exactly one cache key.
 /// The caches that outlive a process are the framework disk artifacts
 /// (routes, config) and the compiled view entries; in-process MemoryCache
 /// keys belong to the running node (see cache:clear).
@@ -4343,7 +4343,7 @@ fn view_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Wave 5: `kelson optimize` warms every boot-pinning artifact in the
+/// Wave 5: `eghil optimize` warms every boot-pinning artifact in the
 /// documented order (route:cache -> plan:cache -> config:cache -> view:cache)
 /// and aborts on the first failure — a graph-gate refusal never proceeds to
 /// plan, config or view, so a broken deploy fails fast instead of half-warm.
@@ -4378,7 +4378,7 @@ fn optimize_at(root: &Path) -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Wave 5: `kelson optimize:clear` removes all four boot-pinning artifacts.
+/// Wave 5: `eghil optimize:clear` removes all four boot-pinning artifacts.
 /// Every step is attempted (a clear never leaves one cache behind because
 /// another delete failed); the first error is reported afterwards.
 fn optimize_clear() -> anyhow::Result<ExitCode> {
@@ -4402,7 +4402,7 @@ fn optimize_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
 }
 
 /// Build the views engine from the loaded `[views]` section — the CLI twin
-/// of the boot conversion in `kelson-demo`. The dependency matrix forbids
+/// of the boot conversion in `eghil-demo`. The dependency matrix forbids
 /// `application -> web`, so each consumer maps the plain-data section
 /// itself (same rules: relative paths resolve against the workspace root,
 /// empty paths fall back to resources/views).
@@ -4415,7 +4415,7 @@ fn views_engine(root: &Path) -> anyhow::Result<eghil_views::ViewsEngine> {
     let cfg = load_config(root)?;
     let env = cfg.app.env.as_str();
     let mut views_cfg = views_config(&cfg.views, root, env);
-    let shipped = root.join("runtime/kelson-demo/views");
+    let shipped = root.join("runtime/eghil-demo/views");
     if !views_cfg.paths.contains(&shipped) && shipped.is_dir() {
         views_cfg.paths.push(shipped);
     }
@@ -4467,7 +4467,7 @@ fn views_config(
 
 // -------------------------------------------------------------- maintenance
 
-/// The project profile a standalone `kelson new` writes.
+/// The project profile a standalone `eghil new` writes.
 struct ProjectProfile {
     name: String,
     db_driver: String,
@@ -4483,7 +4483,7 @@ impl ProjectProfile {
             )
         } else {
             format!(
-                "postgres://keel:eghil_dev_only@127.0.0.1:{}/eghil_dev_only",
+                "postgres://eghil:eghil_dev_only@127.0.0.1:{}/eghil_dev_only",
                 self.db_port
             )
         }
@@ -4595,7 +4595,7 @@ struct UpPlan {
     notes: Vec<String>,
 }
 
-/// Everything `kelson up` is about to do, resolved from the project profile
+/// Everything `eghil up` is about to do, resolved from the project profile
 /// (or the workspace config) without running anything. Shared by the real
 /// run and `--dry-run`, so the plan a user reads is the code path that runs.
 fn plan_up(root: &Path, no_docker: bool) -> anyhow::Result<UpPlan> {
@@ -4633,13 +4633,13 @@ fn plan_up(root: &Path, no_docker: bool) -> anyhow::Result<UpPlan> {
             steps.push("remove the maintenance file".to_string());
             notes.push(
                 "this standalone project has no migrations/ or seeders yet; \
-                 create one with: kelson make:migration init"
+                 create one with: eghil make:migration init"
                     .to_string(),
             );
         }
         None => {
-            steps.push("kelson migrate".to_string());
-            steps.push("kelson seed".to_string());
+            steps.push("eghil migrate".to_string());
+            steps.push("eghil seed".to_string());
             steps.push("remove the maintenance file".to_string());
         }
     }
@@ -4663,7 +4663,7 @@ fn plan_up(root: &Path, no_docker: bool) -> anyhow::Result<UpPlan> {
     })
 }
 
-/// `kelson up`: one command to a running, seeded dev fabric.
+/// `eghil up`: one command to a running, seeded dev fabric.
 ///
 /// Workspace mode: compose services -> wait for the database -> migrations ->
 /// seed -> maintenance file removed. Standalone project mode: compose services
@@ -4674,7 +4674,7 @@ fn plan_up(root: &Path, no_docker: bool) -> anyhow::Result<UpPlan> {
 async fn up(dry_run: bool, no_docker: bool) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let plan = plan_up(&root, no_docker)?;
-    println!("kelson up — {} at {}", plan.label, root.display());
+    println!("eghil up — {} at {}", plan.label, root.display());
 
     if dry_run {
         println!("  plan (dry run, nothing executed):");
@@ -4699,7 +4699,7 @@ async fn up(dry_run: bool, no_docker: bool) -> anyhow::Result<ExitCode> {
         if !docker_available() {
             anyhow::bail!(
                 "docker is not on PATH, so the dev fabric cannot be started. Install \
-                 Docker, or start a database yourself and re-run `kelson up --no-docker`."
+                 Docker, or start a database yourself and re-run `eghil up --no-docker`."
             );
         }
         println!("  fabric: docker compose -f {} up -d", path.display());
@@ -4737,7 +4737,7 @@ async fn up(dry_run: bool, no_docker: bool) -> anyhow::Result<ExitCode> {
             std::fs::write(&env, format!("DATABASE_URL={}\n", plan.database_url))?;
             println!("  + .env (dev DATABASE_URL)");
         }
-        println!("  migrations: none in this project yet (create one: kelson make:migration init)");
+        println!("  migrations: none in this project yet (create one: eghil make:migration init)");
         println!("  seed: skipped (no project seeder yet)");
     } else {
         if migrate().await? != ExitCode::SUCCESS {
@@ -4753,9 +4753,9 @@ async fn up(dry_run: bool, no_docker: bool) -> anyhow::Result<ExitCode> {
         println!("  maintenance file removed.");
     }
     if plan.has_project {
-        println!("kelson up: fabric ready. Serve the module through the framework host next.");
+        println!("eghil up: fabric ready. Serve the module through the framework host next.");
     } else {
-        println!("kelson up: fabric ready and seeded. Start serving with: kelson serve");
+        println!("eghil up: fabric ready and seeded. Start serving with: eghil serve");
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -4850,20 +4850,20 @@ async fn queue_retry(id: &str) -> anyhow::Result<ExitCode> {
 }
 
 /// Shared worker-binary resolution for queue:work and queue:listen: the
-/// kelson-worker next to this kelson executable.
+/// eghil-worker next to this eghil executable.
 fn worker_binary() -> anyhow::Result<std::path::PathBuf> {
     let exe = std::env::current_exe()?;
     let dir = exe
         .parent()
         .ok_or_else(|| anyhow::anyhow!("cannot resolve executable directory"))?;
     let binary = if cfg!(windows) {
-        "kelson-worker.exe"
+        "eghil-worker.exe"
     } else {
-        "kelson-worker"
+        "eghil-worker"
     };
     let worker = dir.join(binary);
     if !worker.exists() {
-        anyhow::bail!("kelson-worker not found next to kelson ({binary}); build it with: cargo build -p keel-host-worker");
+        anyhow::bail!("eghil-worker not found next to eghil ({binary}); build it with: cargo build -p eghil-host-worker");
     }
     Ok(worker)
 }
@@ -5016,7 +5016,7 @@ fn queue_restart() -> anyhow::Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// Wave 5: supervise kelson-worker — respawn on every exit with a crash-loop
+/// Wave 5: supervise eghil-worker — respawn on every exit with a crash-loop
 /// backoff so an instantly-dying worker never spins the supervisor hot.
 /// Returns only through Ctrl-C (the OS default handler ends the supervisor
 /// and its console-attached child together).
@@ -5076,14 +5076,14 @@ async fn queue_retry_batch(id: &str) -> anyhow::Result<ExitCode> {
 
 fn schedule_info(command: &str) -> anyhow::Result<ExitCode> {
     println!("{command}: no module schedules registered yet.");
-    println!("Schedules are declared by modules through ScheduleRegistry (kelson-scheduling); the framework surface is in place, module content lands with S3.");
+    println!("Schedules are declared by modules through ScheduleRegistry (eghil-scheduling); the framework surface is in place, module content lands with S3.");
     Ok(ExitCode::SUCCESS)
 }
 
 /// The registry `schedule:work`/`schedule:test` consume (docs/19). Schedule
 /// items are registered by module boot code through the scheduler service;
 /// the CLI source starts EMPTY — no module registers schedules yet — the same
-/// honest posture as `schedule:list` and `kelson model:prune` ("none"). This
+/// honest posture as `schedule:list` and `eghil model:prune` ("none"). This
 /// function is the single seam where a future declarative source lands.
 fn schedule_registry(
     _root: &Path,
@@ -5145,7 +5145,7 @@ struct SchedulePlan {
     due: Vec<(String, String)>,
 }
 
-/// Wave 5: `kelson schedule:test` — print what would fire now without
+/// Wave 5: `eghil schedule:test` — print what would fire now without
 /// executing (reads the persisted state, executes nothing, writes nothing).
 fn schedule_test() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
@@ -5184,7 +5184,7 @@ fn schedule_tick(
     Ok(fired)
 }
 
-/// Wave 5: `kelson schedule:work` — the scheduler daemon (docs/19: tick every
+/// Wave 5: `eghil schedule:work` — the scheduler daemon (docs/19: tick every
 /// 60s, run due items). With nothing registered it reports the empty posture
 /// and exits before touching the database — a daemon over an empty registry
 /// would only spin (the `schedule:list`/`model:prune` "none" shape).
@@ -5546,8 +5546,8 @@ async fn db_schema_dump() -> anyhow::Result<ExitCode> {
 /// indexes after their table, deterministic formatting.
 fn render_schema_snapshot(tables: &[SchemaTable]) -> String {
     let mut out = String::new();
-    out.push_str("-- kelson normalized schema snapshot (generated by `kelson db:schema:dump`)\n");
-    out.push_str("-- Review artifact: `kelson migrate` never executes this file.\n");
+    out.push_str("-- eghil normalized schema snapshot (generated by `eghil db:schema:dump`)\n");
+    out.push_str("-- Review artifact: `eghil migrate` never executes this file.\n");
     if tables.is_empty() {
         out.push_str("-- (no tables in schema public)\n");
         return out;
@@ -5699,8 +5699,8 @@ fn strip_table_redundant_collation(create_sql: &str) -> String {
 /// applies to it (ADR 0010 non-goal).
 fn render_mysql_schema_snapshot(database: &str, tables: &[MySqlSchemaTable]) -> String {
     let mut out = String::new();
-    out.push_str("-- kelson normalized schema snapshot (generated by `kelson db:schema:dump`)\n");
-    out.push_str("-- Review artifact: `kelson migrate` never executes this file.\n");
+    out.push_str("-- eghil normalized schema snapshot (generated by `eghil db:schema:dump`)\n");
+    out.push_str("-- Review artifact: `eghil migrate` never executes this file.\n");
     out.push_str(
         "-- mysql dialect: SHOW CREATE TABLE per table (AUTO_INCREMENT counter \
          / table-redundant column COLLATE stripped - byte-stable replay).\n",
@@ -5736,7 +5736,7 @@ fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Where `kelson new` gets its template files from.
+/// Where `eghil new` gets its template files from.
 ///
 /// A checkout is preferred whenever its templates are actually present, so a
 /// contributor editing one sees the edit on the next run instead of a stale
@@ -5747,7 +5747,7 @@ fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
 enum TemplateSource {
     /// `<workspace>/tooling/eghil-templates/...`, read at generation time.
     Disk(PathBuf),
-    /// Compiled in by the `kelson-templates` crate.
+    /// Compiled in by the `eghil-templates` crate.
     Embedded(&'static [eghil_templates::TemplateFile]),
 }
 
@@ -5813,17 +5813,17 @@ fn template_source(workspace: Option<&Path>, with_starter: bool) -> TemplateSour
 }
 
 /// Where a generated project lands, and how its single dependency is
-/// expressed. Every arm emits exactly one `kelson` line: version-pinned for an
+/// expressed. Every arm emits exactly one `eghil` line: version-pinned for an
 /// installed binary, path-pinned for a contributor checkout.
 enum ProjectLayout {
     /// Contributor workspace: `applications/<name>`, joined as a member. The
-    /// umbrella crate carries the whole framework surface under `kelson::`.
+    /// umbrella crate carries the whole framework surface under `eghil::`.
     Workspace { umbrella: PathBuf },
     /// Self-contained project beside the cwd: its own `[workspace]` table.
     Standalone { dep: KelsonDep },
 }
 
-/// How a generated project resolves `kelson`.
+/// How a generated project resolves `eghil`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum KelsonDep {
     /// The published crate, pinned to the exact version this console ships in.
@@ -5831,8 +5831,8 @@ enum KelsonDep {
     /// A local fused package directory (the `xtask fuse` staging tree or an
     /// extracted published crate).
     FusedPath(PathBuf),
-    /// A contributor checkout's umbrella crate (`keel`, aliased
-    /// `kelson` so every generated source imports through one root).
+    /// A contributor checkout's umbrella crate (`eghil`, aliased
+    /// `eghil` so every generated source imports through one root).
     UmbrellaPath(PathBuf),
 }
 
@@ -5841,16 +5841,16 @@ enum KelsonDep {
 /// to a version this CLI did not come from.
 const EGHIL_DIST_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// The template placeholder `kelson new` replaces with the dependency line.
+/// The template placeholder `eghil new` replaces with the dependency line.
 const EGHIL_DEP_MARKER: &str = "__KELSON_DEPENDENCY__";
 
-/// Compliance blocks, delimited so `kelson new --bare` can remove them without
+/// Compliance blocks, delimited so `eghil new --bare` can remove them without
 /// guessing at code shape. Both comment styles are accepted: Rust sources use
 /// `//`, manifests use `#`.
-const COMPLIANCE_START: &str = "// >>> kelson:compliance >>>";
-const COMPLIANCE_END: &str = "// <<< kelson:compliance <<<";
-const COMPLIANCE_START_HASH: &str = "# >>> kelson:compliance >>>";
-const COMPLIANCE_END_HASH: &str = "# <<< kelson:compliance <<<";
+const COMPLIANCE_START: &str = "// >>> eghil:compliance >>>";
+const COMPLIANCE_END: &str = "// <<< eghil:compliance <<<";
+const COMPLIANCE_START_HASH: &str = "# >>> eghil:compliance >>>";
+const COMPLIANCE_END_HASH: &str = "# <<< eghil:compliance <<<";
 
 /// Remove every compliance block (markers included) from a rendered file.
 fn strip_compliance_blocks(raw: &str) -> String {
@@ -5897,7 +5897,7 @@ fn eghil_dep_line(dep: &KelsonDep, features: &[String]) -> String {
             parts.push(format!("path = \"{}\"", toml_path(path)));
         }
         KelsonDep::UmbrellaPath(path) => {
-            parts.push("package = \"keel\"".to_string());
+            parts.push("package = \"eghil\"".to_string());
             parts.push(format!("path = \"{}\"", toml_path(path)));
         }
     }
@@ -5909,7 +5909,7 @@ fn eghil_dep_line(dep: &KelsonDep, features: &[String]) -> String {
             .join(", ");
         parts.push(format!("features = [{list}]"));
     }
-    format!("kelson = {{ {} }}", parts.join(", "))
+    format!("eghil = {{ {} }}", parts.join(", "))
 }
 
 /// Render the template manifest into its final shape for one layout, then
@@ -5944,18 +5944,18 @@ fn verify_manifest(text: &str, layout: &ProjectLayout) -> anyhow::Result<()> {
         .get("dependencies")
         .and_then(|d| d.as_table())
         .ok_or_else(|| anyhow::anyhow!("generated manifest has no [dependencies] table"))?;
-    if deps.len() != 1 || !deps.contains_key("kelson") {
+    if deps.len() != 1 || !deps.contains_key("eghil") {
         let names = deps.keys().cloned().collect::<Vec<_>>().join(", ");
         anyhow::bail!(
-            "generated manifest must declare exactly one dependency (`kelson`); found [{names}]"
+            "generated manifest must declare exactly one dependency (`eghil`); found [{names}]"
         );
     }
-    let spec = deps.get("kelson").and_then(|d| d.as_table());
+    let spec = deps.get("eghil").and_then(|d| d.as_table());
     let declared_path = spec.and_then(|t| t.get("path")).and_then(|p| p.as_str());
     match layout {
         ProjectLayout::Workspace { .. } => {
             if declared_path.is_none() {
-                anyhow::bail!("workspace project must point `kelson` at the umbrella crate");
+                anyhow::bail!("workspace project must point `eghil` at the umbrella crate");
             }
         }
         ProjectLayout::Standalone { dep } => match dep {
@@ -5967,7 +5967,7 @@ fn verify_manifest(text: &str, layout: &ProjectLayout) -> anyhow::Result<()> {
                 let expected = format!("={EGHIL_DIST_VERSION}");
                 if version != expected {
                     anyhow::bail!(
-                        "version-pinned project must declare kelson = \"{expected}\", found {version:?}"
+                        "version-pinned project must declare eghil = \"{expected}\", found {version:?}"
                     );
                 }
                 if declared_path.is_some() {
@@ -6008,8 +6008,8 @@ fn classify_deps_root(raw: &str) -> anyhow::Result<KelsonDep> {
     let manifest = path.join("Cargo.toml");
     if !manifest.exists() {
         anyhow::bail!(
-            "--deps-root {} has no Cargo.toml; point it at a kelson checkout \
-             or a fused kelson package directory",
+            "--deps-root {} has no Cargo.toml; point it at a eghil checkout \
+             or a fused eghil package directory",
             path.display()
         );
     }
@@ -6022,22 +6022,22 @@ fn classify_deps_root(raw: &str) -> anyhow::Result<KelsonDep> {
         .and_then(|p| p.get("name"))
         .and_then(|n| n.as_str());
     match name {
-        Some("kelson") => return Ok(KelsonDep::FusedPath(path)),
-        Some("keel") => return Ok(KelsonDep::UmbrellaPath(path)),
+        Some("eghil") => return Ok(KelsonDep::FusedPath(path)),
+        Some("eghil") => return Ok(KelsonDep::UmbrellaPath(path)),
         _ => {}
     }
-    let umbrella = path.join("framework/keel");
+    let umbrella = path.join("framework/eghil");
     if umbrella.join("Cargo.toml").exists() {
         return Ok(KelsonDep::UmbrellaPath(umbrella));
     }
     anyhow::bail!(
-        "--deps-root {} is neither a fused `kelson` package nor a kelson \
-         workspace checkout (expected framework/keel/Cargo.toml)",
+        "--deps-root {} is neither a fused `eghil` package nor a eghil \
+         workspace checkout (expected framework/eghil/Cargo.toml)",
         path.display()
     )
 }
 
-/// Everything `kelson new` decides besides the name. Grouped so the command
+/// Everything `eghil new` decides besides the name. Grouped so the command
 /// surface and the generator cannot drift apart through positional flags.
 struct NewProjectOptions<'a> {
     plane: &'a str,
@@ -6050,10 +6050,10 @@ struct NewProjectOptions<'a> {
     deps_root: Option<&'a str>,
 }
 
-/// kelson new: materialize the template into `applications/<name>` inside a
-/// kelson workspace, or into a self-contained `./<name>` project when run
+/// eghil new: materialize the template into `applications/<name>` inside a
+/// eghil workspace, or into a self-contained `./<name>` project when run
 /// outside one (or with `--standalone`). Both layouts carry exactly one
-/// `kelson` dependency; neither needs to read this checkout.
+/// `eghil` dependency; neither needs to read this checkout.
 fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<ExitCode> {
     let description = if options.description.is_empty() {
         format!("Project {name}")
@@ -6065,7 +6065,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
     let cwd = std::env::current_dir()?;
     let workspace = workspace_root().ok();
 
-    // Placement: `--standalone` always wins; otherwise a kelson workspace
+    // Placement: `--standalone` always wins; otherwise a eghil workspace
     // hosts `applications/<name>`; with no workspace above the cwd the
     // installed binary generates a self-contained project - the checkout-free
     // path is the default, not a special mode.
@@ -6081,7 +6081,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
         // The emitted path is relative to the project directory, so the
         // checkout can move without breaking the generated manifest.
         layout = ProjectLayout::Workspace {
-            umbrella: relative_path(&target_root, &root.join("framework/keel")),
+            umbrella: relative_path(&target_root, &root.join("framework/eghil")),
         };
     } else {
         let dep = match options.deps_root {
@@ -6106,7 +6106,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
     let list_base: &Path = host_workspace.map(|p| p.as_path()).unwrap_or(&target_root);
 
     let source = template_source(workspace.as_deref(), options.with_starter);
-    let crate_name = format!("kelson-{name}");
+    let crate_name = format!("eghil-{name}");
     let mut written = Vec::new();
     for (rel, raw) in source.files()? {
         let mut content = raw
@@ -6126,7 +6126,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
         written.push(target);
     }
 
-    // A resolved profile beside the project: `kelson up` and the optimizer read
+    // A resolved profile beside the project: `eghil up` and the optimizer read
     // this instead of re-deriving choices from flags.
     let template_label = match (options.with_starter, options.bare) {
         (true, true) => "starter-bare",
@@ -6149,7 +6149,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
     written.push(profile);
 
     // A standalone project has no enclosing fabric: carry its compose file,
-    // dev URL and dev config so `kelson up` has something real to start and
+    // dev URL and dev config so `eghil up` has something real to start and
     // every config-reading command has a file to read.
     if matches!(layout, ProjectLayout::Standalone { .. }) {
         let compose = target_root.join("docker-compose.yml");
@@ -6163,7 +6163,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
         let cfg = cfg_dir.join("dev.toml");
         std::fs::write(&cfg, dev_config(name))?;
         written.push(cfg);
-        // The root `.env` above serves `kelson up` and `kelson test --pg`; the
+        // The root `.env` above serves `eghil up` and `eghil test --pg`; the
         // running application reads dotenv files *next to its config file*, so
         // the same values must exist there or a fresh project boots with no
         // database and every generator step after it fails confusingly.
@@ -6187,12 +6187,12 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             println!("  + workspace member applications/{name}");
             println!(
-                "project {name} created at applications/{name} (one dependency: kelson via the umbrella crate)."
+                "project {name} created at applications/{name} (one dependency: eghil via the umbrella crate)."
             );
         }
         ProjectLayout::Standalone { dep } => {
             println!(
-                "project {name} created at ./{name} (one dependency: kelson {}).",
+                "project {name} created at ./{name} (one dependency: eghil {}).",
                 match dep {
                     KelsonDep::Version => format!("= \"={EGHIL_DIST_VERSION}\""),
                     KelsonDep::FusedPath(p) => format!("via path {}", toml_path(p)),
@@ -6214,14 +6214,14 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
         println!(
             "  - web/index.html + web/app.js — SPA shell talking to /auth/* and your module routes"
         );
-        println!("  - module.toml routes are named — generate URLs with the graph and OpenAPI client via: kelson sdk:openapi");
+        println!("  - module.toml routes are named — generate URLs with the graph and OpenAPI client via: eghil sdk:openapi");
     }
     print_ladder(name, matches!(layout, ProjectLayout::Standalone { .. }));
     println!("Verify: cargo check -p {crate_name}");
     Ok(ExitCode::SUCCESS)
 }
 
-/// The resolved profile `kelson new` writes next to every project.
+/// The resolved profile `eghil new` writes next to every project.
 fn project_profile(
     name: &str,
     plane: &str,
@@ -6232,8 +6232,8 @@ fn project_profile(
 ) -> String {
     let port = if db == "mysql" { 3306 } else { 5432 };
     format!(
-        r#"# eghil.toml — resolved by `kelson new`; edit freely.
-# `kelson up` reads this file to bring the matching dev fabric up.
+        r#"# eghil.toml — resolved by `eghil new`; edit freely.
+# `eghil up` reads this file to bring the matching dev fabric up.
 [project]
 name = "{name}"
 plane = "{plane}"
@@ -6262,17 +6262,17 @@ fn dev_compose(db: &str) -> String {
     if db == "mysql" {
         "services:\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: eghil_dev_only\n      MYSQL_DATABASE: eghil_dev_only\n    ports:\n      - \"3306:3306\"\n    healthcheck:\n      test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"127.0.0.1\", \"-pkeel_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
     } else {
-        "services:\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: keel\n      POSTGRES_PASSWORD: eghil_dev_only\n      POSTGRES_DB: eghil_dev_only\n    ports:\n      - \"5432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U keel -d eghil_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
+        "services:\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: eghil\n      POSTGRES_PASSWORD: eghil_dev_only\n      POSTGRES_DB: eghil_dev_only\n    ports:\n      - \"5432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U eghil -d eghil_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
     }
 }
 
-/// The dev `DATABASE_URL` for a standalone project; `kelson up` also writes
+/// The dev `DATABASE_URL` for a standalone project; `eghil up` also writes
 /// this into `.env` when it is missing.
 fn dev_env(db: &str) -> String {
     if db == "mysql" {
         "DATABASE_URL=mysql://root:eghil_dev_only@127.0.0.1:3306/eghil_dev_only\n".to_string()
     } else {
-        "DATABASE_URL=postgres://keel:eghil_dev_only@127.0.0.1:5432/eghil_dev_only\n".to_string()
+        "DATABASE_URL=postgres://eghil:eghil_dev_only@127.0.0.1:5432/eghil_dev_only\n".to_string()
     }
 }
 
@@ -6287,7 +6287,7 @@ fn dev_env(db: &str) -> String {
 /// committed, the credentials are not.
 fn dev_config(name: &str) -> String {
     format!(
-        r#"# config/dev.toml — written by `kelson new`; edit freely.
+        r#"# config/dev.toml — written by `eghil new`; edit freely.
 # Loaded as: framework defaults <- this file <- .env <- environment.
 [app]
 name = "{name}"
@@ -6298,13 +6298,13 @@ debug = true
 
 [views]
 # Project template roots, first hit wins. A root that does not exist warns at
-# boot and at every `kelson view:*` run rather than serving an empty set.
+# boot and at every `eghil view:*` run rather than serving an empty set.
 paths = ["resources/views"]
 "#
     )
 }
 
-/// The at-most-five-command ladder printed after `kelson new` (D3 gate).
+/// The at-most-five-command ladder printed after `eghil new` (D3 gate).
 fn print_ladder(name: &str, standalone: bool) {
     println!("next (5):");
     let mut step = 0;
@@ -6314,16 +6314,16 @@ fn print_ladder(name: &str, standalone: bool) {
     };
     if standalone {
         next(&format!("cd {name}"));
-        next("kelson up            # dev database in Docker (compose file included)");
+        next("eghil up            # dev database in Docker (compose file included)");
         next("cargo check          # the module builds with its one dependency");
         next("cargo test");
-        next("kelson doctor");
+        next("eghil doctor");
     } else {
-        next("kelson up            # dev database + migrate + seed");
-        next("kelson serve         # API + web shell");
-        next("kelson test");
-        next("kelson graph         # routes/capabilities from module.toml");
-        next("kelson doctor");
+        next("eghil up            # dev database + migrate + seed");
+        next("eghil serve         # API + web shell");
+        next("eghil test");
+        next("eghil graph         # routes/capabilities from module.toml");
+        next("eghil doctor");
     }
 }
 
@@ -6349,12 +6349,12 @@ fn toml_path(p: &Path) -> String {
     unverbatimited.replace('\\', "/")
 }
 
-/// kelson make <kind> <name> [--module <m>]: scaffold one file (item 30).
+/// eghil make <kind> <name> [--module <m>]: scaffold one file (item 30).
 fn make_kind(kind: &str, name: &str, module: Option<String>) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let module = match kind {
         "migration" => {
-            // Timestamped platform migration; same path kelson make:migration uses.
+            // Timestamped platform migration; same path eghil make:migration uses.
             return make_migration(name);
         }
         _ => module.ok_or_else(|| {
@@ -6362,7 +6362,7 @@ fn make_kind(kind: &str, name: &str, module: Option<String>) -> anyhow::Result<E
         })?,
     };
     if !root.join("applications").join(&module).exists() {
-        anyhow::bail!("module {module:?} not found under applications/ (create it with: kelson make:module {module})");
+        anyhow::bail!("module {module:?} not found under applications/ (create it with: eghil make:module {module})");
     }
     let (rel, content) = eghil_codegen::generators::generate(kind, &module, name)
         .map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -6381,9 +6381,9 @@ fn make_kind(kind: &str, name: &str, module: Option<String>) -> anyhow::Result<E
 }
 // -------------------------------------------------- storage + testing (W5)
 
-/// `kelson storage:link` paths: <root>/public/storage -> <root>/storage/local
+/// `eghil storage:link` paths: <root>/public/storage -> <root>/storage/local
 /// (the local disk root the platform StorageProvider serves — see the
-/// `StorageProvider` in kelson-demo's host).
+/// `StorageProvider` in eghil-demo's host).
 fn storage_link_paths(root: &Path) -> (PathBuf, PathBuf) {
     (
         root.join("public").join("storage"),
@@ -6485,7 +6485,7 @@ fn run_tests(pg: bool) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     if pg && !has_database_url(&root) {
         anyhow::bail!(
-            "kelson test --pg requires the compose database: set DATABASE_URL (environment or <root>/.env) — see docs/05-DATABASE.md"
+            "eghil test --pg requires the compose database: set DATABASE_URL (environment or <root>/.env) — see docs/05-DATABASE.md"
         );
     }
     let mut command = std::process::Command::new("cargo");
@@ -6496,7 +6496,7 @@ fn run_tests(pg: bool) -> anyhow::Result<ExitCode> {
     command
         .current_dir(&root)
         .stdout(std::process::Stdio::piped());
-    println!("kelson test{} ...", if pg { " --pg" } else { "" });
+    println!("eghil test{} ...", if pg { " --pg" } else { "" });
     let mut child = command
         .spawn()
         .map_err(|e| anyhow::anyhow!("cannot start cargo: {e}"))?;
@@ -6525,7 +6525,7 @@ fn run_tests(pg: bool) -> anyhow::Result<ExitCode> {
         "FAIL"
     };
     println!(
-        "kelson test: {verdict} — {passed} passed, {failed} failed ({ok_suites} ok / {failed_suites} failed suite result line(s))"
+        "eghil test: {verdict} — {passed} passed, {failed} failed ({ok_suites} ok / {failed_suites} failed suite result line(s))"
     );
     Ok(if verdict == "PASS" {
         ExitCode::SUCCESS
@@ -6587,11 +6587,11 @@ fn built_artifact_path(
     }
 }
 
-/// The two runtime binaries the D23 cache covers. `kelson-console` is
+/// The two runtime binaries the D23 cache covers. `eghil-console` is
 /// deliberately excluded: a running CLI cannot replace its own binary on
 /// Windows, so its refresh is tolerated as skipped and can never be claimed
 /// as a verified cache artifact.
-const CACHE_PACKAGE_SET: &str = "kelson-demo,kelson-worker";
+const CACHE_PACKAGE_SET: &str = "eghil-demo,eghil-worker";
 
 fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow::Result<ExitCode> {
     use eghil_deployment::cache;
@@ -6600,7 +6600,7 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
     let profile =
         eghil_deployment::BuildProfile::parse(profile_raw).map_err(|e| anyhow::anyhow!("{e}"))?;
     println!(
-        "kelson build — profile {} (matrix: RELEASE.md)",
+        "eghil build — profile {} (matrix: RELEASE.md)",
         profile.as_str()
     );
     let target_dir = cache_dir.map(|raw| {
@@ -6672,7 +6672,7 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
         runtime
             .arg("build")
             .args(profile.cargo_flag())
-            .args(["-p", "keel-host-demo", "-p", "keel-host-worker"])
+            .args(["-p", "eghil-host-demo", "-p", "eghil-host-worker"])
             .current_dir(&root);
         if let Some(dir) = &target_dir {
             runtime.env("CARGO_TARGET_DIR", dir);
@@ -6683,13 +6683,13 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
         }
     }
     // The running CLI cannot replace its own binary on Windows (file lock),
-    // so build kelson-console separately and tolerate that one failure when
+    // so build eghil-console separately and tolerate that one failure when
     // the running executable lives inside the target dir.
     let mut cli_build = std::process::Command::new("cargo");
     cli_build
         .arg("build")
         .args(profile.cargo_flag())
-        .args(["-p", "keel-console"])
+        .args(["-p", "eghil-console"])
         .current_dir(&root);
     if let Some(dir) = &target_dir {
         cli_build.env("CARGO_TARGET_DIR", dir);
@@ -6700,7 +6700,7 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
             .map(|exe| exe.starts_with(root.join("target")))
             .unwrap_or(false);
         if running_from_target {
-            println!("warning: kelson-console binary is locked while running; skipped its refresh");
+            println!("warning: eghil-console binary is locked while running; skipped its refresh");
         } else {
             anyhow::bail!("cargo build failed ({cli_status})");
         }
@@ -6741,7 +6741,7 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
         git_dirty,
         built_at: time::OffsetDateTime::now_utc(),
         rustc: rustc_version(),
-        // Phase S: record the schema this release ships, so `kelson upgrade`
+        // Phase S: record the schema this release ships, so `eghil upgrade`
         // can diff it against `eghil_migrations` and tell an operator which
         // framework migrations they still owe. Failing here is deliberate — a
         // release built without its migration set would later report a false
@@ -6800,10 +6800,10 @@ fn release_manifest(
             // "Nothing to check" is not "everything checked out", and a CI
             // job that reads exit codes only sees the difference in one of
             // these two branches.
-            println!("[!!] no release manifest found - run `kelson build` first");
+            println!("[!!] no release manifest found - run `eghil build` first");
             return Ok(ExitCode::FAILURE);
         }
-        println!("no release manifest found (run `kelson build` first).");
+        println!("no release manifest found (run `eghil build` first).");
         return Ok(ExitCode::SUCCESS);
     };
 
@@ -6822,7 +6822,7 @@ fn release_verify(
     root: &std::path::Path,
     manifest: &eghil_deployment::ReleaseManifest,
 ) -> anyhow::Result<ExitCode> {
-    println!("kelson release --verify - read-only; re-hashes artifacts, writes nothing");
+    println!("eghil release --verify - read-only; re-hashes artifacts, writes nothing");
     let verdicts = eghil_deployment::verify_artifacts(root, manifest);
     let mut failed = 0usize;
     for v in &verdicts {
@@ -6841,7 +6841,7 @@ fn release_verify(
             eghil_deployment::ArtifactVerdict::Missing { name, path } => {
                 failed += 1;
                 println!(
-                    "  [!!] {name} - not found at {} (rebuild with `kelson build`)",
+                    "  [!!] {name} - not found at {} (rebuild with `eghil build`)",
                     path.display()
                 );
             }
@@ -6851,7 +6851,7 @@ fn release_verify(
                 // ever checked.
                 failed += 1;
                 println!(
-                    "  [!!] {name} - manifest records no digest (cannot tell) - run `kelson build`"
+                    "  [!!] {name} - manifest records no digest (cannot tell) - run `eghil build`"
                 );
             }
         }
@@ -6913,7 +6913,7 @@ fn release_evidence_verify(
     let evidence = verify_install_release(dir, &manifest_path, &manifest, trust.as_ref())
         .map_err(|e| anyhow::anyhow!("release --verify: {e}"))?;
 
-    println!("kelson release --verify - read-only; verifies the release evidence chain");
+    println!("eghil release --verify - read-only; verifies the release evidence chain");
     for subject in &evidence.subjects {
         match &subject.status {
             EvidenceStatus::Verified => {
@@ -7025,7 +7025,7 @@ fn fetch_install_manifest(url: &str) -> anyhow::Result<eghil_deployment::install
     const LIMIT: u64 = 1024 * 1024;
     let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
-        .user_agent(format!("kelson/{}", env!("CARGO_PKG_VERSION")))
+        .user_agent(format!("eghil/{}", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|e| anyhow::anyhow!("self-update: cannot build the HTTP client: {e}"))?;
     let response = client
@@ -7118,7 +7118,7 @@ fn render_self_update(
 
     let installer = if target.contains("windows") {
         format!(
-            "platform\\keel-platform\\install\\install.ps1 -Version {}",
+            "platform\\eghil-platform\\install\\install.ps1 -Version {}",
             manifest.version
         )
     } else {
@@ -7128,7 +7128,7 @@ fn render_self_update(
         )
     };
 
-    let mut text = String::from("kelson self-update --check (read-only)\n");
+    let mut text = String::from("eghil self-update --check (read-only)\n");
     text.push_str(&format!("  current   {current}\n"));
     text.push_str(&format!("  latest    {}\n", manifest.version));
     text.push_str(&format!("  status    {status}\n"));
@@ -7168,7 +7168,7 @@ fn self_update(check: bool, source: Option<&str>, json: bool) -> anyhow::Result<
     if !check {
         println!(
             "self-update: applying an update is not implemented in this release \
-             (W9: the attested installer owns replacement); use `kelson self-update --check`."
+             (W9: the attested installer owns replacement); use `eghil self-update --check`."
         );
         return Ok(ExitCode::FAILURE);
     }
@@ -7356,7 +7356,7 @@ fn rfc3339(when: time::OffsetDateTime) -> String {
         .unwrap_or_else(|_| "?".to_string())
 }
 
-/// `kelson inspect execution|delta|authorization|n-plus-one [id]` (item 45, L60).
+/// `eghil inspect execution|delta|authorization|n-plus-one [id]` (item 45, L60).
 fn inspect(
     what: &str,
     id: Option<&str>,
@@ -7413,13 +7413,13 @@ fn inspect_recent(store: &dyn TraceStore, limit: usize) -> anyhow::Result<ExitCo
             trace.duration_ms
         );
     }
-    println!("inspect one with: kelson inspect execution <id>");
+    println!("inspect one with: eghil inspect execution <id>");
     Ok(ExitCode::SUCCESS)
 }
 
 fn inspect_view(store: &dyn TraceStore, id: Option<&str>, view: &str) -> anyhow::Result<ExitCode> {
     let Some(raw) = id else {
-        anyhow::bail!("kelson inspect {view} needs an execution id");
+        anyhow::bail!("eghil inspect {view} needs an execution id");
     };
     let Some(trace) = store
         .get(parse_execution_id(raw)?)
@@ -7505,7 +7505,7 @@ fn inspect_n_plus_one(
             finding.execution_id, finding.operation, finding.shape, finding.occurrences
         );
     }
-    println!("inspect one with: kelson inspect execution <id>");
+    println!("inspect one with: eghil inspect execution <id>");
     Ok(ExitCode::FAILURE)
 }
 
@@ -7526,7 +7526,7 @@ fn tenant_label(trace: &ExecutionTrace) -> String {
 
 // ------------------------------------------------------------------- replay
 
-/// `kelson replay <execution-id> --dry-run` (item 46, L80): Original vs Replay.
+/// `eghil replay <execution-id> --dry-run` (item 46, L80): Original vs Replay.
 fn replay(id: &str, dry_run: bool) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let store = trace_store(&root);
@@ -7768,19 +7768,19 @@ fn benchmark_context_attestor() -> anyhow::Result<(
     ];
     pkcs8.extend_from_slice(&[0x74; 32]);
     let issuer = Arc::new(eghil_context::ContextIssuer::from_pkcs8_der(
-        "kelson-benchmark-issuer",
-        "kelson-benchmark-key",
-        "keel-engine",
+        "eghil-benchmark-issuer",
+        "eghil-benchmark-key",
+        "eghil-engine",
         30_000,
         &pkcs8,
     )?);
     let trust = ContextTrustRoot {
         schema_version: ContextTrustRoot::VERSION,
         keys: vec![ContextTrustKey {
-            issuer_id: "kelson-benchmark-issuer".into(),
-            key_id: "kelson-benchmark-key".into(),
+            issuer_id: "eghil-benchmark-issuer".into(),
+            key_id: "eghil-benchmark-key".into(),
             public_key_hex: issuer.public_key_hex(),
-            audiences: vec!["keel-engine".into()],
+            audiences: vec!["eghil-engine".into()],
             max_ttl_ms: 30_000,
             revoked: false,
         }],
@@ -7788,7 +7788,7 @@ fn benchmark_context_attestor() -> anyhow::Result<(
     let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
     let verifier = Arc::new(eghil_context::ContextVerifier::new_local_for_development(
         trust,
-        "keel-engine",
+        "eghil-engine",
         1_000,
         replay,
     )?);
@@ -7849,7 +7849,7 @@ fn load_baseline(root: &Path) -> Option<BenchmarkBaseline> {
     serde_json::from_str(&raw).ok()
 }
 
-/// `kelson benchmark` (item 47, L75, G15): fixed in-memory workload, median
+/// `eghil benchmark` (item 47, L75, G15): fixed in-memory workload, median
 /// timing per phase, compared against `benchmarks/baseline.json`. Regressions
 /// beyond the budget fail the command so CI can reject them.
 fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Result<ExitCode> {
@@ -7870,7 +7870,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         }
     };
     println!(
-        "kelson benchmark — {iterations} timed iterations per phase (median, in-memory posture)"
+        "eghil benchmark — {iterations} timed iterations per phase (median, in-memory posture)"
     );
 
     let principal = eghil_foundation::PrincipalId::new();
@@ -8026,7 +8026,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
     // the worker/poller threads, and they drain inside the shutdown deadline.
     let bench_telemetry_dir = root
         .join("target")
-        .join("kelson-bench-telemetry")
+        .join("eghil-bench-telemetry")
         .join(uuid::Uuid::now_v7().to_string());
     std::fs::create_dir_all(&bench_telemetry_dir)?;
     let mut bench_tcfg = eghil_observability::TelemetryConfig::default();
@@ -8053,7 +8053,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
     );
     let bench_runtime = eghil_observability::ObservabilityRuntime::new(
         bench_tcfg,
-        eghil_observability::ServiceIdentity::new("kelson-bench", "benchmark"),
+        eghil_observability::ServiceIdentity::new("eghil-bench", "benchmark"),
         &[],
     )
     .expect("benchmark telemetry runtime constructs");
@@ -8095,14 +8095,14 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
             }
         }
 
-        let dir = std::env::temp_dir().join(format!("kelson-bench-cfg-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-bench-cfg-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("bench config dir");
         let path = dir.join("config.toml");
         let write = |ops: u64| {
             std::fs::write(
                 &path,
                 format!(
-                    "[app]\nname = \"kelson-bench\"\nenv = \"dev\"\n\n[limits]\n\
+                    "[app]\nname = \"eghil-bench\"\nenv = \"dev\"\n\n[limits]\n\
                      default_monthly_operations = {ops}\n"
                 ),
             )
@@ -8222,7 +8222,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         return Ok(ExitCode::SUCCESS);
     }
     match &baseline {
-        None => println!("no baseline yet — run `kelson benchmark --save-baseline` to persist these numbers (G15)."),
+        None => println!("no baseline yet — run `eghil benchmark --save-baseline` to persist these numbers (G15)."),
         Some(_) if violations.is_empty() => println!("budget ok: all phases within {budget}% of baseline"),
         Some(_) => {
             for (phase, delta_pct) in &violations {
@@ -8260,7 +8260,7 @@ fn lock_package_count(root: &Path) -> Option<usize> {
     value.get("package")?.as_array().map(|a| a.len())
 }
 
-/// D20 CLI surface for `kelson upgrade`.
+/// D20 CLI surface for `eghil upgrade`.
 struct UpgradeCli {
     dry_run: bool,
     apply: bool,
@@ -8290,7 +8290,7 @@ fn upgrade_cmd(opts: UpgradeCli) -> anyhow::Result<ExitCode> {
         if modes > 0 || opts.to.is_some() || opts.deps_root.is_some() {
             anyhow::bail!(
                 "{} is the framework checkout: its versions move with the workspace, not \
-                 `kelson upgrade`. Run the upgrade inside a generated project.",
+                 `eghil upgrade`. Run the upgrade inside a generated project.",
                 root.display()
             );
         }
@@ -8325,7 +8325,7 @@ fn upgrade_cmd(opts: UpgradeCli) -> anyhow::Result<ExitCode> {
         } else if pending {
             print!("{}", upgrade::render_plan_text(&plan));
             println!(
-                "upgrade-watch: {} is behind {} — `kelson upgrade --apply`",
+                "upgrade-watch: {} is behind {} — `eghil upgrade --apply`",
                 plan.from.resolved.as_deref().unwrap_or("?"),
                 plan.to.resolved.as_deref().unwrap_or("?")
             );
@@ -8406,7 +8406,7 @@ struct FixCli {
     no_verify: bool,
 }
 
-/// `kelson fix` (D-100): the codemod-only surface. It shares `kelson
+/// `eghil fix` (D-100): the codemod-only surface. It shares `eghil
 /// upgrade`'s engine end to end — the plan comes from the same registry and
 /// version resolution, `--apply` runs the same backup → codemods → contract
 /// gate → report transaction — but the plan holds the dependency pin and the
@@ -8420,7 +8420,7 @@ fn fix_cmd(opts: FixCli) -> anyhow::Result<ExitCode> {
     if upgrade::is_framework_workspace(&root) {
         anyhow::bail!(
             "{} is the framework checkout: its adaptations move with the workspace, not \
-             `kelson fix`. Run the fix inside a generated project.",
+             `eghil fix`. Run the fix inside a generated project.",
             root.display()
         );
     }
@@ -8484,7 +8484,7 @@ fn fix_cmd(opts: FixCli) -> anyhow::Result<ExitCode> {
 /// none move.
 fn render_fix_plan_text(plan: &upgrade::UpgradePlan) -> String {
     let mut out = String::new();
-    out.push_str(&format!("kelson fix — {} (codemods only)\n", plan.project));
+    out.push_str(&format!("eghil fix — {} (codemods only)\n", plan.project));
     out.push_str(&format!(
         "  from      {}\n",
         plan.from.resolved.as_deref().unwrap_or("?")
@@ -8515,7 +8515,7 @@ fn render_fix_plan_text(plan: &upgrade::UpgradePlan) -> String {
     out
 }
 
-/// `kelson upgrade --live`: apply behind the contract gate, then hand the
+/// `eghil upgrade --live`: apply behind the contract gate, then hand the
 /// release to the existing promotion pipeline (which owns checkpointing,
 /// migration, activation, canary and its own five-dimension rollback). A
 /// failed promotion reverts the upgrade's files from the byte backup.
@@ -8593,7 +8593,7 @@ fn restore_live_files(root: &Path, report: &mut upgrade::UpgradeReport) -> anyho
     Ok(())
 }
 
-/// `kelson update`: channel advisory for the project pin. Read-only.
+/// `eghil update`: channel advisory for the project pin. Read-only.
 fn update_cmd(
     check: bool,
     channel: &str,
@@ -8601,12 +8601,12 @@ fn update_cmd(
     json: bool,
 ) -> anyhow::Result<ExitCode> {
     if !check {
-        println!("kelson update — channels");
+        println!("eghil update — channels");
         println!("  stable  lockstep with the published release (default)");
         println!("  edge    opt-in preview: may lag, break, or be withdrawn without notice");
-        println!("  check   kelson update --check [--channel edge] [--manifest PATH|URL]");
+        println!("  check   eghil update --check [--channel edge] [--manifest PATH|URL]");
         println!(
-            "This command never changes a pin; `kelson upgrade` applies one behind the \
+            "This command never changes a pin; `eghil upgrade` applies one behind the \
              contract gate."
         );
         return Ok(ExitCode::SUCCESS);
@@ -8633,7 +8633,7 @@ fn update_cmd(
         );
         return Ok(ExitCode::SUCCESS);
     }
-    println!("kelson update --check ({})", advisory.channel);
+    println!("eghil update --check ({})", advisory.channel);
     println!("  manifest  {label}");
     println!(
         "  channel   {}{}",
@@ -8655,7 +8655,7 @@ fn update_cmd(
     }
     if advisory.update_available {
         println!(
-            "  status    update available — `kelson upgrade --to {}`",
+            "  status    update available — `eghil upgrade --to {}`",
             advisory.latest
         );
     } else if advisory.relation == "current" {
@@ -8672,7 +8672,7 @@ fn update_cmd(
 fn doctor_cmd(capabilities: bool, json: bool, manifest: Option<&str>) -> anyhow::Result<ExitCode> {
     if !capabilities {
         if json {
-            anyhow::bail!("--json applies to `kelson doctor --capabilities`");
+            anyhow::bail!("--json applies to `eghil doctor --capabilities`");
         }
         return doctor();
     }
@@ -8781,7 +8781,7 @@ fn compliance_audit_cmd(json: bool) -> anyhow::Result<ExitCode> {
     })
 }
 
-/// `kelson upgrade` (item 48, L73): version / public APIs / deprecations /
+/// `eghil upgrade` (item 48, L73): version / public APIs / deprecations /
 /// config / migrations / dependencies / module contracts. Read-only analysis;
 /// automated fixes are limited to the suggested commands.
 fn upgrade_report() -> anyhow::Result<ExitCode> {
@@ -8794,7 +8794,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
     let manifest = match eghil_deployment::read_manifest(&root) {
         Ok(manifest) => manifest,
         Err(e) => {
-            println!("[!!] release manifest unreadable ({e}) — rebuild with `kelson build`");
+            println!("[!!] release manifest unreadable ({e}) — rebuild with `eghil build`");
             None
         }
     };
@@ -8804,13 +8804,13 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
                 rfc3339(m.built_at),
                 if m.git_dirty.unwrap_or(false) { ", dirty build" } else { "" })
         }
-        Some(m) => println!("[!!] framework version {current} but release manifest is {} — rebuild with `kelson build`", m.version),
-        None => println!("[!!] no release manifest — run `kelson build` (current version {current})"),
+        Some(m) => println!("[!!] framework version {current} but release manifest is {} — rebuild with `eghil build`", m.version),
+        None => println!("[!!] no release manifest — run `eghil build` (current version {current})"),
     }
 
     // Phase S: the migration set the release recorded at build time, versus
     // what the tree ships now. The live applied-vs-pending diff needs a
-    // database and stays with `kelson migrate:status`; what can be answered
+    // database and stays with `eghil migrate:status`; what can be answered
     // offline is whether the release you are running still matches the schema
     // it claimed to ship.
     if let Some(m) = &manifest {
@@ -8830,7 +8830,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
             }
             for name in drift.added {
                 println!(
-                    "[??] migration {name} is in the tree but was not in the release manifest — added after `kelson build`?"
+                    "[??] migration {name} is in the tree but was not in the release manifest — added after `eghil build`?"
                 );
             }
             for name in drift.removed {
@@ -8840,13 +8840,13 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
             }
             for name in drift.changed {
                 println!(
-                    "[!!] migration {name} changed since the release was built. `eghil_migrations` \n     records only its name, so `kelson migrate` will NOT reapply it — the \n     database still holds the bytes that were originally applied."
+                    "[!!] migration {name} changed since the release was built. `eghil_migrations` \n     records only its name, so `eghil migrate` will NOT reapply it — the \n     database still holds the bytes that were originally applied."
                 );
             }
-            println!("     applied-vs-pending against the database: run `kelson migrate:status`");
+            println!("     applied-vs-pending against the database: run `eghil migrate:status`");
         } else {
             println!(
-                "[??] release manifest records no migrations (built before the migration \n     manifest was tracked) — rebuild with `kelson build`"
+                "[??] release manifest records no migrations (built before the migration \n     manifest was tracked) — rebuild with `eghil build`"
             );
         }
     }
@@ -8895,7 +8895,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
     let migrations: Vec<_> = migrator.iter().collect();
     let latest = migrations.iter().map(|m| m.version).max().unwrap_or(0);
     println!(
-        "[ok] migrations: {} files, latest v{latest} — run `kelson migrate:status` for applied state",
+        "[ok] migrations: {} files, latest v{latest} — run `eghil migrate:status` for applied state",
         migrations.len()
     );
 
@@ -8925,7 +8925,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
     }
     match compile_graph(&root) {
         Ok(_) => println!("[ok] platform graph compiles (no duplicate routes/caps/events)"),
-        Err(_) => println!("[!!] platform graph gate fails — run `kelson check` for details"),
+        Err(_) => println!("[!!] platform graph gate fails — run `eghil check` for details"),
     }
 
     println!("no automated fixes applied (read-only analysis); act on [!!] lines with the suggested commands");
@@ -9044,7 +9044,7 @@ fn gitignore_covers(root: &Path, pattern: &str) -> bool {
     })
 }
 
-/// `kelson security` (item 51, L74): secrets hygiene (G12), dependency policy
+/// `eghil security` (item 51, L74): secrets hygiene (G12), dependency policy
 /// (D-62), trace locality (captured inputs never leave the environment).
 fn security_check() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
@@ -9052,7 +9052,7 @@ fn security_check() -> anyhow::Result<ExitCode> {
     let mut notes: Vec<String> = Vec::new();
 
     println!(
-        "kelson security — secrets hygiene (G12) · dependency policy (D-62) · trace locality (L74)"
+        "eghil security — secrets hygiene (G12) · dependency policy (D-62) · trace locality (L74)"
     );
 
     // 1. Secrets hygiene: scan config files + .env for literal key material.
@@ -9168,11 +9168,11 @@ fn security_check() -> anyhow::Result<ExitCode> {
 }
 // ------------------------------------------------------------------ pending
 // Every command on the surface now dispatches for real; the gate-pending
-// fallback retired with `kelson dev` (D21), the last variant it covered.
+// fallback retired with `eghil dev` (D21), the last variant it covered.
 
 // ---------------------------------------------------------------- profile
 
-/// B-27: `kelson profile <api|worker>` — an out-of-process samply wrapper.
+/// B-27: `eghil profile <api|worker>` — an out-of-process samply wrapper.
 /// The presence probe asks `samply --version`; everything else lives in
 /// `run_profile` so the missing-samply path is deterministically testable.
 fn profile(target: ProfileTarget) -> anyhow::Result<ExitCode> {
@@ -9185,7 +9185,7 @@ fn profile(target: ProfileTarget) -> anyhow::Result<ExitCode> {
     run_profile(&root, &target, available)
 }
 
-/// Testable core of `kelson profile`. When samply is missing we print the
+/// Testable core of `eghil profile`. When samply is missing we print the
 /// install line + the documented manual workflow and fail closed — never a
 /// silent no-op. When present: build the target package, then hand the
 /// fresh binary to `samply record` (out-of-process, zero new dependencies).
@@ -9199,7 +9199,7 @@ fn run_profile(
         return Ok(ExitCode::FAILURE);
     }
     let package = target.package();
-    println!("kelson profile: building {package}");
+    println!("eghil profile: building {package}");
     let build = std::process::Command::new("cargo")
         .arg("build")
         .arg("-p")
@@ -9213,7 +9213,7 @@ fn run_profile(
     let binary = root.join("target").join("debug").join(target.binary());
     let (program, args) = profile_invocation(&binary);
     println!(
-        "kelson profile: {} {} (stop the recording to open the flamegraph)",
+        "eghil profile: {} {} (stop the recording to open the flamegraph)",
         program,
         args.join(" ")
     );
@@ -9239,14 +9239,14 @@ fn profile_invocation(binary: &Path) -> (String, Vec<String>) {
 /// flamegraph workflow in docs/13-OPERATIONS.md.
 fn profile_guidance(target: &ProfileTarget) -> String {
     format!(
-        "kelson profile: samply not found on PATH (target: {})\n  install: cargo install samply\n  manual workflow: docs/13-OPERATIONS.md (flamegraph profiling)\n",
+        "eghil profile: samply not found on PATH (target: {})\n  install: cargo install samply\n  manual workflow: docs/13-OPERATIONS.md (flamegraph profiling)\n",
         target.binary()
     )
 }
 
 // ------------------------------------------------------------------ serve
 
-/// Cargo arguments for spawning the local `kelson-demo` harness.
+/// Cargo arguments for spawning the local `eghil-demo` harness.
 ///
 /// The harness carries no demo cargo feature: Stage C.2 moved the application
 /// modules behind the ADR 0020 seam, so they reach the kernel only through
@@ -9255,21 +9255,21 @@ fn profile_guidance(target: &ProfileTarget) -> String {
 /// outright ("none of the selected packages contains this feature"),
 /// taking `serve`, `call`, `shell`, `model:prune` and `dev` down with it.
 /// Callers append `--` before any binary arguments. The `-p` selector is the
-/// post-W8 package name, not the `kelson-demo` binary it builds.
+/// post-W8 package name, not the `eghil-demo` binary it builds.
 fn demo_run_args() -> Vec<&'static str> {
-    vec!["run", "--quiet", "-p", "keel-host-demo"]
+    vec!["run", "--quiet", "-p", "eghil-host-demo"]
 }
 
-/// kelson serve (S7 B-08): one-command local loop. Spawns `cargo run -p
-/// keel-host-demo` (and optionally `keel-host-worker`) with the workspace
+/// eghil serve (S7 B-08): one-command local loop. Spawns `cargo run -p
+/// eghil-host-demo` (and optionally `eghil-host-worker`) with the workspace
 /// config and streams their output. Ctrl+C reaches the children through the
 /// console; if the API exits first we tear the worker down with it.
 fn serve(worker: bool) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let config = config_path(&root);
     println!(
-        "kelson serve: kelson-demo{} (config: {})",
-        if worker { " + kelson-worker" } else { "" },
+        "eghil serve: eghil-demo{} (config: {})",
+        if worker { " + eghil-worker" } else { "" },
         config.display()
     );
     let mut api = std::process::Command::new("cargo")
@@ -9277,18 +9277,18 @@ fn serve(worker: bool) -> anyhow::Result<ExitCode> {
         .current_dir(&root)
         .env("EGHIL_CONFIG", &config)
         .spawn()
-        .map_err(|e| anyhow::anyhow!("cannot spawn kelson-demo: {e}"))?;
+        .map_err(|e| anyhow::anyhow!("cannot spawn eghil-demo: {e}"))?;
     let mut worker_child = if worker {
         Some(
             std::process::Command::new("cargo")
                 .arg("run")
                 .arg("--quiet")
                 .arg("-p")
-                .arg("keel-host-worker")
+                .arg("eghil-host-worker")
                 .current_dir(&root)
                 .env("EGHIL_CONFIG", &config)
                 .spawn()
-                .map_err(|e| anyhow::anyhow!("cannot spawn kelson-worker: {e}"))?,
+                .map_err(|e| anyhow::anyhow!("cannot spawn eghil-worker: {e}"))?,
         )
     } else {
         None
@@ -9302,18 +9302,18 @@ fn serve(worker: bool) -> anyhow::Result<ExitCode> {
     if code == 0 {
         Ok(ExitCode::SUCCESS)
     } else {
-        eprintln!("kelson-demo exited with status {code}");
+        eprintln!("eghil-demo exited with status {code}");
         Ok(ExitCode::from(code.clamp(0, 255) as u8))
     }
 }
 
 // ------------------------------------------------------------------ shell
 
-// --------------------------------------------- console routes (`kelson call`)
+// --------------------------------------------- console routes (`eghil call`)
 
 /// `routes/console.toml` commands (the CLI-invokable surface, docs/19). An
-/// absent file means no commands — `kelson call` then fails with the
-/// declaration hint. kelson-demo re-resolves against the compiled graph whose
+/// absent file means no commands — `eghil call` then fails with the
+/// declaration hint. eghil-demo re-resolves against the compiled graph whose
 /// GRAPH-ROUTEFILE-OP gate refuses unknown operations at boot.
 fn console_route_commands(root: &Path) -> anyhow::Result<Vec<eghil_registry::ConsoleCommandSpec>> {
     let path = root.join("routes").join("console.toml");
@@ -9326,7 +9326,7 @@ fn console_route_commands(root: &Path) -> anyhow::Result<Vec<eghil_registry::Con
     Ok(manifest.commands)
 }
 
-/// Fast pre-flight name lookup — fails before the kelson-demo boot, listing
+/// Fast pre-flight name lookup — fails before the eghil-demo boot, listing
 /// what routes/console.toml actually declares.
 fn resolve_console_route<'a>(
     commands: &'a [eghil_registry::ConsoleCommandSpec],
@@ -9346,7 +9346,7 @@ fn resolve_console_route<'a>(
     })
 }
 
-/// Early payload validation (bad JSON fails before the kelson-demo boot).
+/// Early payload validation (bad JSON fails before the eghil-demo boot).
 fn parse_call_input(input: Option<&str>) -> anyhow::Result<serde_json::Value> {
     match input {
         None | Some("") => Ok(serde_json::json!({})),
@@ -9357,13 +9357,13 @@ fn parse_call_input(input: Option<&str>) -> anyhow::Result<serde_json::Value> {
 }
 
 /// The default operator exists in dev/test only (docs/19); staging and
-/// production must pass --principal (kelson-demo re-checks authoritatively).
+/// production must pass --principal (eghil-demo re-checks authoritatively).
 fn default_operator_allowed(env: &Environment) -> bool {
     matches!(env, Environment::Dev | Environment::Test)
 }
 
-/// Wave 5: `kelson call <name> [json]` — pre-flight the route, payload and
-/// env gate, then spawn `kelson-demo --call` (same posture as `kelson shell`:
+/// Wave 5: `eghil call <name> [json]` — pre-flight the route, payload and
+/// env gate, then spawn `eghil-demo --call` (same posture as `eghil shell`:
 /// Tools-class console, stdio inherited so the JSON result streams straight
 /// through) and propagate the exit code so capability denial is scriptable.
 fn call_command(
@@ -9380,7 +9380,7 @@ fn call_command(
         let cfg = load_config(&root)?;
         if !default_operator_allowed(&cfg.app.env) {
             anyhow::bail!(
-                "kelson call refuses the default operator outside dev/test (env: {}) — pass --principal <uuid>",
+                "eghil call refuses the default operator outside dev/test (env: {}) — pass --principal <uuid>",
                 cfg.app.env.as_str()
             );
         }
@@ -9407,25 +9407,25 @@ fn call_command(
         .current_dir(&root)
         .env("EGHIL_CONFIG", &config)
         .status()
-        .map_err(|e| anyhow::anyhow!("cannot spawn kelson-demo --call: {e}"))?;
+        .map_err(|e| anyhow::anyhow!("cannot spawn eghil-demo --call: {e}"))?;
     let code = status.code().unwrap_or(1);
     Ok(if code == 0 {
         ExitCode::SUCCESS
     } else {
-        // kelson-demo already printed the failure to stderr — just propagate.
+        // eghil-demo already printed the failure to stderr — just propagate.
         ExitCode::from(code.clamp(0, 255) as u8)
     })
 }
 
-/// B-29: interactive platform console. kelson-console is a Tools-class crate and
+/// B-29: interactive platform console. eghil-console is a Tools-class crate and
 /// the dep-rules matrix keeps tools from linking runtime crates, so the REPL
-/// itself runs inside kelson-demo behind `--shell`; this spawns it exactly like
+/// itself runs inside eghil-demo behind `--shell`; this spawns it exactly like
 /// `serve` (same config, stdio inherited so the prompt is interactive).
 fn shell_console() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let config = config_path(&root);
     println!(
-        "kelson shell: booting the engine (config: {})",
+        "eghil shell: booting the engine (config: {})",
         config.display()
     );
     let status = std::process::Command::new("cargo")
@@ -9435,28 +9435,28 @@ fn shell_console() -> anyhow::Result<ExitCode> {
         .current_dir(&root)
         .env("EGHIL_CONFIG", &config)
         .status()
-        .map_err(|e| anyhow::anyhow!("cannot spawn kelson-demo --shell: {e}"))?;
+        .map_err(|e| anyhow::anyhow!("cannot spawn eghil-demo --shell: {e}"))?;
     let code = status.code().unwrap_or(1);
     if code == 0 {
         Ok(ExitCode::SUCCESS)
     } else {
-        eprintln!("kelson shell exited with status {code}");
+        eprintln!("eghil shell exited with status {code}");
         Ok(ExitCode::from(code.clamp(0, 255) as u8))
     }
 }
 
 // ------------------------------------------------------------------ prune
 
-/// Wave 3 Phase 6: `kelson model:prune`. kelson-console is Tools-class and
+/// Wave 3 Phase 6: `eghil model:prune`. eghil-console is Tools-class and
 /// dep-rules keeps it from linking runtime crates, so the sweep runs inside
-/// kelson-demo behind `--prune` (same spawn pattern as `kelson shell`): boots the
+/// eghil-demo behind `--prune` (same spawn pattern as `eghil shell`): boots the
 /// graph, purges `chunk` rows per store pass across every registered
 /// prunable model, prints per-model counts and exits — no server, no REPL.
 fn model_prune(chunk: u32, tenant: Option<String>) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let config = config_path(&root);
     println!(
-        "kelson model:prune: booting (chunk: {chunk}, config: {})",
+        "eghil model:prune: booting (chunk: {chunk}, config: {})",
         config.display()
     );
     let mut command = std::process::Command::new("cargo");
@@ -9473,12 +9473,12 @@ fn model_prune(chunk: u32, tenant: Option<String>) -> anyhow::Result<ExitCode> {
         .current_dir(&root)
         .env("EGHIL_CONFIG", &config)
         .status()
-        .map_err(|e| anyhow::anyhow!("cannot spawn kelson-demo --prune: {e}"))?;
+        .map_err(|e| anyhow::anyhow!("cannot spawn eghil-demo --prune: {e}"))?;
     let code = status.code().unwrap_or(1);
     if code == 0 {
         Ok(ExitCode::SUCCESS)
     } else {
-        eprintln!("kelson model:prune exited with status {code}");
+        eprintln!("eghil model:prune exited with status {code}");
         Ok(ExitCode::from(code.clamp(0, 255) as u8))
     }
 }
@@ -9549,7 +9549,7 @@ mod tests {
     #[test]
     fn the_args_quoting_keeps_a_value_intact() {
         let payload = r#"{"note":"a b \"c\" {d}"}"#;
-        let cli = Cli::try_parse_from(["kelson", "call", "demo.command", payload])
+        let cli = Cli::try_parse_from(["eghil", "call", "demo.command", payload])
             .expect("a quoted payload parses");
         match cli.cmd {
             Cmd::Call { name, input, .. } => {
@@ -9563,7 +9563,7 @@ mod tests {
             _ => panic!("expected call"),
         }
         // A value with spaces survives as one argument ✓.
-        let cli = Cli::try_parse_from(["kelson", "config:show", "app settings"])
+        let cli = Cli::try_parse_from(["eghil", "config:show", "app settings"])
             .expect("a spaced value parses");
         match cli.cmd {
             Cmd::ConfigShow { key, .. } => assert_eq!(key, "app settings"),
@@ -9571,11 +9571,11 @@ mod tests {
         }
     }
 
-    /// Wave 3 Phase 6: `kelson model:prune` parses with the default chunk
+    /// Wave 3 Phase 6: `eghil model:prune` parses with the default chunk
     /// cap and honors `--chunk`/`--tenant`.
     #[test]
     fn model_prune_cli_parses() {
-        let cli = Cli::try_parse_from(["kelson", "model:prune"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "model:prune"]).expect("parses");
         match cli.cmd {
             Cmd::ModelPrune { chunk, tenant } => {
                 assert_eq!(chunk, 200);
@@ -9584,7 +9584,7 @@ mod tests {
             _ => panic!("expected model:prune"),
         }
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "model:prune",
             "--chunk",
             "50",
@@ -9615,7 +9615,7 @@ mod tests {
         let root = workspace_root().expect("workspace root resolves");
         let template = root
             .join("tooling")
-            .join("keel-templates")
+            .join("eghil-templates")
             .join("starter-template");
         let files = [
             "Cargo.toml",
@@ -9626,7 +9626,7 @@ mod tests {
             "web/app.js",
         ];
         let name = "starterprobe";
-        let crate_name = "kelson-starterprobe";
+        let crate_name = "eghil-starterprobe";
         let description = "Probe starter";
         let mut lib = String::new();
         let mut manifest_raw = String::new();
@@ -9725,7 +9725,7 @@ mod tests {
         );
     }
 
-    /// `kelson new --bare` strips every compliance block (markers included)
+    /// `eghil new --bare` strips every compliance block (markers included)
     /// before the files reach disk, so a non-healthcare project starts from
     /// the five CRUD operations and no audit/consent machinery.
     #[test]
@@ -9733,13 +9733,13 @@ mod tests {
         let root = workspace_root().expect("workspace root resolves");
         let template = root
             .join("tooling")
-            .join("keel-templates")
+            .join("eghil-templates")
             .join("starter-template");
         let name = "bareprobe";
         let strip = |raw: &str| {
             strip_compliance_blocks(
                 &raw.replace("__PROJECT_NAME__", name)
-                    .replace("__PROJECT_CRATE__", "kelson-bareprobe")
+                    .replace("__PROJECT_CRATE__", "eghil-bareprobe")
                     .replace("__PROJECT_DESCRIPTION__", "Probe bare"),
             )
         };
@@ -9748,7 +9748,7 @@ mod tests {
             &std::fs::read_to_string(template.join("module.toml")).expect("module.toml readable"),
         );
         assert!(
-            !manifest_raw.contains("kelson:compliance"),
+            !manifest_raw.contains("eghil:compliance"),
             "markers do not survive --bare"
         );
         let manifest =
@@ -9766,7 +9766,7 @@ mod tests {
             &std::fs::read_to_string(template.join("src/lib.rs")).expect("src/lib.rs readable"),
         );
         assert!(
-            !lib.contains("kelson:compliance"),
+            !lib.contains("eghil:compliance"),
             "markers do not survive --bare"
         );
         for absent in [
@@ -9789,13 +9789,13 @@ mod tests {
         let root = workspace_root().expect("workspace root resolves");
         let template = root
             .join("tooling")
-            .join("keel-templates")
+            .join("eghil-templates")
             .join("project-template");
         for rel in ["Cargo.toml", "module.toml", "README.md", "src/lib.rs"] {
             let raw = std::fs::read_to_string(template.join(rel)).expect("template file");
             let rendered = raw
                 .replace("__PROJECT_NAME__", "probe")
-                .replace("__PROJECT_CRATE__", "kelson-probe")
+                .replace("__PROJECT_CRATE__", "eghil-probe")
                 .replace("__PROJECT_DESCRIPTION__", "Probe");
             assert!(
                 !rendered.contains("__PROJECT_"),
@@ -9821,7 +9821,7 @@ mod tests {
         let rendered = render_manifest(raw, &layout, &[]).expect("renders");
         assert!(
             rendered.contains(&format!(
-                "kelson = {{ version = \"={EGHIL_DIST_VERSION}\" }}"
+                "eghil = {{ version = \"={EGHIL_DIST_VERSION}\" }}"
             )),
             "pinned to the console's version:\n{rendered}"
         );
@@ -9834,9 +9834,9 @@ mod tests {
             "a standalone project needs its own workspace table:\n{rendered}"
         );
         assert_eq!(
-            rendered.matches("kelson = {").count(),
+            rendered.matches("eghil = {").count(),
             1,
-            "exactly one kelson dependency:\n{rendered}"
+            "exactly one eghil dependency:\n{rendered}"
         );
         assert!(
             rendered.matches("[dependencies]").count() == 1,
@@ -9861,13 +9861,13 @@ mod tests {
     #[test]
     fn contributor_manifests_point_at_the_umbrella_once() {
         let raw = "[package]\nname = \"probe\"\nversion = \"0.1.0\"\n\n[dependencies]\n__KELSON_DEPENDENCY__\n";
-        let umbrella = PathBuf::from("../framework/keel");
+        let umbrella = PathBuf::from("../framework/eghil");
         let workspace_layout = ProjectLayout::Workspace {
             umbrella: umbrella.clone(),
         };
         let rendered = render_manifest(raw, &workspace_layout, &[]).expect("renders");
-        assert!(rendered.contains("package = \"keel\""));
-        assert!(rendered.contains("path = \"../framework/keel\""));
+        assert!(rendered.contains("package = \"eghil\""));
+        assert!(rendered.contains("path = \"../framework/eghil\""));
         assert!(
             !rendered.contains("[workspace]"),
             "an applications/ member must inherit the root workspace:\n{rendered}"
@@ -9877,15 +9877,15 @@ mod tests {
             dep: KelsonDep::UmbrellaPath(umbrella),
         };
         let rendered = render_manifest(raw, &standalone, &[]).expect("renders");
-        assert!(rendered.contains("path = \"../framework/keel\""));
+        assert!(rendered.contains("path = \"../framework/eghil\""));
         assert!(rendered.contains("[workspace]"));
 
         let fused = ProjectLayout::Standalone {
-            dep: KelsonDep::FusedPath(PathBuf::from("C:/dist/kelson")),
+            dep: KelsonDep::FusedPath(PathBuf::from("C:/dist/eghil")),
         };
         let rendered = render_manifest(raw, &fused, &[]).expect("renders");
-        assert!(rendered.contains("kelson = { path = \"C:/dist/kelson\" }"));
-        assert!(!rendered.contains("package ="), "a fused package IS kelson");
+        assert!(rendered.contains("eghil = { path = \"C:/dist/eghil\" }"));
+        assert!(!rendered.contains("package ="), "a fused package IS eghil");
     }
 
     /// The one-dep invariant is enforced, not assumed: a template that grows
@@ -9909,8 +9909,8 @@ mod tests {
     /// else; a marker never survives to disk.
     #[test]
     fn strip_compliance_blocks_removes_only_marked_regions() {
-        let raw = "a\n// >>> kelson:compliance >>>\nsecret\n// <<< kelson:compliance <<<\nb\n\
-                   # >>> kelson:compliance >>>\nhidden\n# <<< kelson:compliance <<<\nc\n";
+        let raw = "a\n// >>> eghil:compliance >>>\nsecret\n// <<< eghil:compliance <<<\nb\n\
+                   # >>> eghil:compliance >>>\nhidden\n# <<< eghil:compliance <<<\nc\n";
         assert_eq!(strip_compliance_blocks(raw), "a\nb\nc\n");
         assert_eq!(
             strip_compliance_blocks("no markers\n"),
@@ -9925,7 +9925,7 @@ mod tests {
     fn deps_root_classifies_fused_umbrella_and_checkout() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let base = std::env::temp_dir().join(format!(
-            "kelson-console-deps-{}-{}",
+            "eghil-console-deps-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -9934,7 +9934,7 @@ mod tests {
         std::fs::create_dir_all(&fused).unwrap();
         std::fs::write(
             fused.join("Cargo.toml"),
-            "[package]\nname = \"kelson\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         match classify_deps_root(fused.to_str().unwrap()).expect("fused package classifies") {
@@ -9948,7 +9948,7 @@ mod tests {
         std::fs::create_dir_all(&umbrella).unwrap();
         std::fs::write(
             umbrella.join("Cargo.toml"),
-            "[package]\nname = \"keel\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         assert!(matches!(
@@ -9957,7 +9957,7 @@ mod tests {
         ));
 
         let checkout = base.join("checkout");
-        let framework = checkout.join("framework").join("keel");
+        let framework = checkout.join("framework").join("eghil");
         std::fs::create_dir_all(&framework).unwrap();
         std::fs::write(
             checkout.join("Cargo.toml"),
@@ -9966,7 +9966,7 @@ mod tests {
         .unwrap();
         std::fs::write(
             framework.join("Cargo.toml"),
-            "[package]\nname = \"keel\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         match classify_deps_root(checkout.to_str().unwrap()).expect("checkout classifies") {
@@ -10002,14 +10002,14 @@ mod tests {
         std::fs::remove_dir_all(&base).ok();
     }
 
-    /// `kelson up --dry-run` prints the plan that would run. The plan reads
-    /// `eghil.toml` (written by `kelson new`), so a generated standalone
+    /// `eghil up --dry-run` prints the plan that would run. The plan reads
+    /// `eghil.toml` (written by `eghil new`), so a generated standalone
     /// project names its own database port and skips migrations honestly.
     #[test]
     fn up_plan_reads_the_project_profile_and_names_every_step() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-up-{}-{}",
+            "eghil-console-up-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -10058,21 +10058,21 @@ mod tests {
             5,
             "compose skip, wait, migrate, seed, maintenance"
         );
-        assert!(plan.steps.iter().any(|s| s.contains("kelson migrate")));
-        assert!(plan.steps.iter().any(|s| s.contains("kelson seed")));
+        assert!(plan.steps.iter().any(|s| s.contains("eghil migrate")));
+        assert!(plan.steps.iter().any(|s| s.contains("eghil seed")));
 
         std::fs::remove_dir_all(&dir).ok();
     }
 
     /// A module scaffolded inside a generated project inherits the root's
-    /// exact `kelson` dependency. Pinning the console's version there would
+    /// exact `eghil` dependency. Pinning the console's version there would
     /// silently break path-resolved (fused/checkout) projects - the module
     /// would look for a registry crate the project never used.
     #[test]
     fn a_module_in_a_generated_project_inherits_the_root_dependency() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-modtarget-{}-{}",
+            "eghil-console-modtarget-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -10093,20 +10093,20 @@ mod tests {
             other => panic!("expected standalone target, got {other:?}"),
         };
 
-        write_manifest("kelson = { path = \"C:/dist/kelson\", features = [\"realtime\"] }");
+        write_manifest("eghil = { path = \"C:/dist/eghil\", features = [\"realtime\"] }");
         assert_eq!(
             standalone(&dir),
-            "{ path = \"C:/dist/kelson\", features = [\"realtime\"] }",
+            "{ path = \"C:/dist/eghil\", features = [\"realtime\"] }",
             "a fused-path project stays fused-path, features included"
         );
 
-        write_manifest("kelson = { package = \"keel\", path = \"../framework/keel\" }");
+        write_manifest("eghil = { package = \"eghil\", path = \"../framework/eghil\" }");
         assert_eq!(
             standalone(&dir),
-            "{ package = \"keel\", path = \"../framework/keel\" }"
+            "{ package = \"eghil\", path = \"../framework/eghil\" }"
         );
 
-        write_manifest("kelson = { version = \"=9.9.9\" }");
+        write_manifest("eghil = { version = \"=9.9.9\" }");
         assert_eq!(
             standalone(&dir),
             "{ version = \"=9.9.9\" }",
@@ -10127,7 +10127,7 @@ mod tests {
         std::fs::remove_file(dir.join("eghil.toml")).unwrap();
         match module_target(&dir, "billing").expect("workspace target") {
             eghil_codegen::ModuleTarget::Workspace { umbrella_path } => assert_eq!(
-                umbrella_path, "../../framework/keel",
+                umbrella_path, "../../framework/eghil",
                 "applications/billing reaches the umbrella through the workspace root"
             ),
             other => panic!("expected workspace target, got {other:?}"),
@@ -10137,7 +10137,7 @@ mod tests {
     }
 
     /// The compiled-in templates must be exactly the ones on disk, or a
-    /// stranger holding an installed `kelson` would generate a different
+    /// stranger holding an installed `eghil` would generate a different
     /// project from a contributor holding a checkout of the same version and
     /// commit. This is the invariant the whole embedding change rests on, so
     /// it is checked rather than assumed.
@@ -10166,7 +10166,7 @@ mod tests {
     }
 
     /// A checkout must win over the compiled-in copy, so editing a template
-    /// takes effect on the next `kelson new` without a rebuild.
+    /// takes effect on the next `eghil new` without a rebuild.
     #[test]
     fn a_checkout_is_preferred_over_the_embedded_copy() {
         let root = workspace_root().expect("workspace root resolves");
@@ -10250,19 +10250,19 @@ mod tests {
     /// carrying it does not parse at all: with the slashes swapped cargo reads
     /// `//?/C:/...` as a URL and refuses the file. This is the `--deps-root`
     /// route, which is the only way to generate a standalone project until the
-    /// kelson crates are on crates.io, so the prefix must never reach the
+    /// eghil crates are on crates.io, so the prefix must never reach the
     /// manifest.
     #[test]
     fn toml_paths_never_carry_the_windows_verbatim_prefix() {
-        assert_eq!(toml_path(Path::new(r"C:\src\kelson")), "C:/src/kelson");
+        assert_eq!(toml_path(Path::new(r"C:\src\eghil")), "C:/src/eghil");
         assert_eq!(
-            toml_path(Path::new(r"\\?\C:\src\kelson")),
-            "C:/src/kelson",
+            toml_path(Path::new(r"\\?\C:\src\eghil")),
+            "C:/src/eghil",
             "the verbatim prefix must be stripped, not slash-swapped"
         );
         assert_eq!(
-            toml_path(Path::new(r"\\?\UNC\fileserver\kelson")),
-            "//fileserver/kelson",
+            toml_path(Path::new(r"\\?\UNC\fileserver\eghil")),
+            "//fileserver/eghil",
             "a verbatim UNC path keeps the leading double slash once stripped"
         );
         assert_eq!(
@@ -10270,20 +10270,20 @@ mod tests {
             "//server/share/x"
         );
         assert_eq!(
-            toml_path(Path::new("/posix/src/kelson")),
-            "/posix/src/kelson"
+            toml_path(Path::new("/posix/src/eghil")),
+            "/posix/src/eghil"
         );
     }
 
     /// Wave 1 route-cache cycle: route:cache writes the pinned artifact
     /// (resolved chains + manifest hash), route:clear removes it. The boot
-    /// side (hash-mismatch-refuse) is proven by the kelson-demo
+    /// side (hash-mismatch-refuse) is proven by the eghil-demo
     /// route_cache_pin test; this covers the CLI half of the cycle.
     #[test]
     fn route_cache_cycle_writes_and_clears_the_artifact() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-routecache-{}-{}",
+            "eghil-console-routecache-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -10357,13 +10357,13 @@ middleware = ["ghost"]
 
     /// W13 (ADR 0027) plan-cache cycle: plan:cache writes the canonical
     /// document, a manifest change moves it, and plan:clear removes it. The
-    /// boot side (drift-refuse) is proven by the kelson-demo
+    /// boot side (drift-refuse) is proven by the eghil-demo
     /// plan_pin_check test; this covers the CLI half of the cycle.
     #[test]
     fn plan_cache_cycle_writes_and_clears_the_artifact() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-plancache-{}-{}",
+            "eghil-console-plancache-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -10582,18 +10582,18 @@ middleware = ["ghost"]
     /// documented flags — `--step` defaults to 1 (the last batch only).
     #[test]
     fn migrate_pair_commands_parse_with_documented_defaults() {
-        let cli = Cli::try_parse_from(["kelson", "migrate:rollback"]).expect("rollback parses");
+        let cli = Cli::try_parse_from(["eghil", "migrate:rollback"]).expect("rollback parses");
         match cli.cmd {
             Cmd::MigrateRollback { step } => assert_eq!(step, 1, "default step is 1"),
             _ => panic!("migrate:rollback maps to MigrateRollback"),
         }
-        let cli = Cli::try_parse_from(["kelson", "migrate:rollback", "--step", "3"])
+        let cli = Cli::try_parse_from(["eghil", "migrate:rollback", "--step", "3"])
             .expect("explicit step parses");
         match cli.cmd {
             Cmd::MigrateRollback { step } => assert_eq!(step, 3),
             _ => panic!("--step maps to MigrateRollback"),
         }
-        let cli = Cli::try_parse_from(["kelson", "migrate:refresh", "--step", "2"])
+        let cli = Cli::try_parse_from(["eghil", "migrate:refresh", "--step", "2"])
             .expect("refresh parses");
         match cli.cmd {
             Cmd::MigrateRefresh { step } => assert_eq!(step, 2),
@@ -10601,7 +10601,7 @@ middleware = ["ghost"]
         }
         assert!(
             matches!(
-                Cli::try_parse_from(["kelson", "migrate:reset"])
+                Cli::try_parse_from(["eghil", "migrate:reset"])
                     .expect("reset parses")
                     .cmd,
                 Cmd::MigrateReset
@@ -10610,7 +10610,7 @@ middleware = ["ghost"]
         );
         assert!(
             matches!(
-                Cli::try_parse_from(["kelson", "migrate:install"])
+                Cli::try_parse_from(["eghil", "migrate:install"])
                     .expect("install parses")
                     .cmd,
                 Cmd::MigrateInstall
@@ -10619,7 +10619,7 @@ middleware = ["ghost"]
         );
         assert!(
             matches!(
-                Cli::try_parse_from(["kelson", "migrate:plan"])
+                Cli::try_parse_from(["eghil", "migrate:plan"])
                     .expect("plan parses")
                     .cmd,
                 Cmd::MigratePlan
@@ -10739,11 +10739,11 @@ middleware = ["ghost"]
     }
 
     /// Wave M4: `--verify` is an opt-in flag on the existing command, not a new
-    /// subcommand, so plain `kelson release` keeps printing exactly what it
+    /// subcommand, so plain `eghil release` keeps printing exactly what it
     /// printed before and no script's argument list changes meaning.
     #[test]
     fn release_verify_is_an_opt_in_flag() {
-        match Cli::try_parse_from(["kelson", "release"])
+        match Cli::try_parse_from(["eghil", "release"])
             .expect("release parses")
             .cmd
         {
@@ -10753,14 +10753,14 @@ middleware = ["ghost"]
             }
             _ => panic!("release maps to Release"),
         }
-        match Cli::try_parse_from(["kelson", "release", "--verify"])
+        match Cli::try_parse_from(["eghil", "release", "--verify"])
             .expect("--verify parses")
             .cmd
         {
             Cmd::Release { verify, .. } => assert!(verify, "--verify sets the flag"),
             _ => panic!("--verify still maps to Release"),
         }
-        match Cli::try_parse_from(["kelson", "release", "--verify", "--dist", "/tmp/release"])
+        match Cli::try_parse_from(["eghil", "release", "--verify", "--dist", "/tmp/release"])
             .expect("--dist parses")
             .cmd
         {
@@ -10778,7 +10778,7 @@ middleware = ["ghost"]
             _ => panic!("--dist still maps to Release"),
         }
         match Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "release",
             "--verify",
             "--dist",
@@ -10795,11 +10795,11 @@ middleware = ["ghost"]
             _ => panic!("--trust still maps to Release"),
         }
         assert!(
-            Cli::try_parse_from(["kelson", "release", "--require-provenance"]).is_err(),
+            Cli::try_parse_from(["eghil", "release", "--require-provenance"]).is_err(),
             "--require-provenance needs a release to verify"
         );
         assert!(
-            Cli::try_parse_from(["kelson", "release", "--trust", "root.toml"]).is_err(),
+            Cli::try_parse_from(["eghil", "release", "--trust", "root.toml"]).is_err(),
             "--trust needs a release to verify"
         );
     }
@@ -10810,7 +10810,7 @@ middleware = ["ghost"]
             target: target.to_string(),
             kind,
             url: format!(
-                "https://example.test/kelson-{version}-{target}.{}",
+                "https://example.test/eghil-{version}-{target}.{}",
                 kind.extension()
             ),
             sha256: "ab".repeat(32),
@@ -10822,7 +10822,7 @@ middleware = ["ghost"]
         InstallManifest {
             schema: 1,
             version: version.into(),
-            tag: format!("kelson/platform-v{version}"),
+            tag: format!("eghil/platform-v{version}"),
             channel: "stable".into(),
             features: vec![],
             capabilities: Default::default(),
@@ -10846,7 +10846,7 @@ middleware = ["ghost"]
     #[test]
     fn release_evidence_verify_refuses_an_unverifiable_release() {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-release-evidence-{}-{}",
+            "eghil-release-evidence-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -10866,14 +10866,14 @@ middleware = ["ghost"]
             ExitCode::FAILURE,
             "a release with no archives is not verified"
         );
-        let err = release_evidence_verify("/nonexistent/kelson-release", false, None).unwrap_err();
+        let err = release_evidence_verify("/nonexistent/eghil-release", false, None).unwrap_err();
         assert!(err.to_string().contains("not a directory"), "{err}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn self_update_is_check_only_and_has_no_apply_flag() {
-        match Cli::try_parse_from(["kelson", "self-update", "--check"])
+        match Cli::try_parse_from(["eghil", "self-update", "--check"])
             .expect("self-update parses")
             .cmd
         {
@@ -10890,9 +10890,9 @@ middleware = ["ghost"]
         }
         // Parses without --check so the command can explain the refusal
         // rather than clap printing a bare usage error.
-        assert!(Cli::try_parse_from(["kelson", "self-update"]).is_ok());
+        assert!(Cli::try_parse_from(["eghil", "self-update"]).is_ok());
         // There is deliberately no self-replace flag in this release.
-        assert!(Cli::try_parse_from(["kelson", "self-update", "--check", "--apply"]).is_err());
+        assert!(Cli::try_parse_from(["eghil", "self-update", "--check", "--apply"]).is_err());
     }
 
     #[test]
@@ -10909,7 +10909,7 @@ middleware = ["ghost"]
         );
         assert!(text.contains("update available"), "{text}");
         assert!(
-            text.contains("kelson-0.2.0-x86_64-pc-windows-msvc"),
+            text.contains("eghil-0.2.0-x86_64-pc-windows-msvc"),
             "{text}"
         );
         assert!(text.contains("install.ps1 -Version 0.2.0"), "{text}");
@@ -10941,7 +10941,7 @@ middleware = ["ghost"]
     fn a_local_manifest_is_read_and_a_missing_one_never_falls_back_to_the_network() {
         let manifest = fixture_install_manifest("9.9.9");
         let path =
-            std::env::temp_dir().join(format!("kelson-self-update-{}.json", std::process::id()));
+            std::env::temp_dir().join(format!("eghil-self-update-{}.json", std::process::id()));
         std::fs::write(&path, serde_json::to_string(&manifest).unwrap()).unwrap();
         let (loaded, label) = load_install_manifest(Some(path.to_str().unwrap())).unwrap();
         assert_eq!(loaded.version, "9.9.9");
@@ -10985,7 +10985,7 @@ middleware = ["ghost"]
     /// to the saved checkpoint, both with `--dry-run` available.
     #[test]
     fn upgrade_update_and_doctor_parse_with_documented_flags() {
-        let cli = Cli::try_parse_from(["kelson", "upgrade"]).expect("bare upgrade parses");
+        let cli = Cli::try_parse_from(["eghil", "upgrade"]).expect("bare upgrade parses");
         match cli.cmd {
             Cmd::Upgrade {
                 dry_run,
@@ -11006,7 +11006,7 @@ middleware = ["ghost"]
         }
 
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "upgrade",
             "--apply",
             "--to",
@@ -11032,11 +11032,11 @@ middleware = ["ghost"]
         }
 
         assert!(
-            Cli::try_parse_from(["kelson", "upgrade", "--apply", "--dry-run"]).is_ok(),
+            Cli::try_parse_from(["eghil", "upgrade", "--apply", "--dry-run"]).is_ok(),
             "mutual exclusion is enforced at dispatch, with a clear message"
         );
 
-        let cli = Cli::try_parse_from(["kelson", "fix"]).expect("bare fix parses");
+        let cli = Cli::try_parse_from(["eghil", "fix"]).expect("bare fix parses");
         match cli.cmd {
             Cmd::Fix {
                 plan,
@@ -11057,13 +11057,13 @@ middleware = ["ghost"]
         }
 
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "fix",
             "--apply",
             "--to",
             "0.2.0",
             "--deps-root",
-            "vendor/kelson",
+            "vendor/eghil",
             "--no-verify",
         ])
         .expect("fix apply flags parse");
@@ -11077,14 +11077,14 @@ middleware = ["ghost"]
             } => {
                 assert!(apply);
                 assert_eq!(to.as_deref(), Some("0.2.0"));
-                assert_eq!(deps_root.as_deref(), Some("vendor/kelson"));
+                assert_eq!(deps_root.as_deref(), Some("vendor/eghil"));
                 assert!(no_verify);
             }
             _ => panic!("fix --apply maps to Fix"),
         }
 
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "update",
             "--check",
             "--channel",
@@ -11108,7 +11108,7 @@ middleware = ["ghost"]
             _ => panic!("update maps to Update"),
         }
 
-        let cli = Cli::try_parse_from(["kelson", "update"]).expect("bare update parses");
+        let cli = Cli::try_parse_from(["eghil", "update"]).expect("bare update parses");
         match cli.cmd {
             Cmd::Update { check, channel, .. } => {
                 assert!(!check, "the channel policy is printed without --check");
@@ -11117,7 +11117,7 @@ middleware = ["ghost"]
             _ => panic!("update maps to Update"),
         }
 
-        let cli = Cli::try_parse_from(["kelson", "doctor", "--capabilities", "--json"])
+        let cli = Cli::try_parse_from(["eghil", "doctor", "--capabilities", "--json"])
             .expect("capability inventory parses");
         match cli.cmd {
             Cmd::Doctor {
@@ -11133,7 +11133,7 @@ middleware = ["ghost"]
         }
 
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "doctor",
             "--capabilities",
             "--manifest",
@@ -11147,12 +11147,12 @@ middleware = ["ghost"]
             _ => panic!("--manifest still maps to Doctor"),
         }
         assert!(
-            Cli::try_parse_from(["kelson", "doctor", "--manifest", "/tmp/m.json"]).is_err(),
+            Cli::try_parse_from(["eghil", "doctor", "--manifest", "/tmp/m.json"]).is_err(),
             "--manifest needs --capabilities"
         );
 
         let cli =
-            Cli::try_parse_from(["kelson", "compliance:audit"]).expect("compliance:audit parses");
+            Cli::try_parse_from(["eghil", "compliance:audit"]).expect("compliance:audit parses");
         match cli.cmd {
             Cmd::ComplianceAudit { json } => assert!(!json, "json is opt-in"),
             _ => panic!("compliance:audit maps to ComplianceAudit"),
@@ -11161,7 +11161,7 @@ middleware = ["ghost"]
 
     #[test]
     fn dev_parses_the_supervisor_and_once_surfaces() {
-        let cli = Cli::try_parse_from(["kelson", "dev"]).expect("bare dev parses");
+        let cli = Cli::try_parse_from(["eghil", "dev"]).expect("bare dev parses");
         match cli.cmd {
             Cmd::Dev {
                 once,
@@ -11181,13 +11181,13 @@ middleware = ["ghost"]
         }
 
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "dev",
             "--once",
             "--paths",
             "config/dev.toml",
             "--paths",
-            "runtime/kelson-demo/src/lib.rs",
+            "runtime/eghil-demo/src/lib.rs",
             "--json",
         ])
         .expect("once flags parse");
@@ -11206,7 +11206,7 @@ middleware = ["ghost"]
 
     #[test]
     fn promote_and_rollback_parse_with_documented_flags() {
-        let cli = Cli::try_parse_from(["kelson", "promote"]).expect("promote parses");
+        let cli = Cli::try_parse_from(["eghil", "promote"]).expect("promote parses");
         match cli.cmd {
             Cmd::Promote { plan, dry_run } => {
                 assert_eq!(
@@ -11218,7 +11218,7 @@ middleware = ["ghost"]
             _ => panic!("promote maps to Promote"),
         }
 
-        let cli = Cli::try_parse_from(["kelson", "promote", "--plan", "release.json", "--dry-run"])
+        let cli = Cli::try_parse_from(["eghil", "promote", "--plan", "release.json", "--dry-run"])
             .expect("explicit plan parses");
         match cli.cmd {
             Cmd::Promote { plan, dry_run } => {
@@ -11228,7 +11228,7 @@ middleware = ["ghost"]
             _ => panic!("--plan maps to Promote"),
         }
 
-        let cli = Cli::try_parse_from(["kelson", "rollback"]).expect("rollback parses");
+        let cli = Cli::try_parse_from(["eghil", "rollback"]).expect("rollback parses");
         match cli.cmd {
             Cmd::Rollback {
                 checkpoint,
@@ -11244,7 +11244,7 @@ middleware = ["ghost"]
         }
 
         let cli =
-            Cli::try_parse_from(["kelson", "rollback", "--checkpoint", "cp.json", "--dry-run"])
+            Cli::try_parse_from(["eghil", "rollback", "--checkpoint", "cp.json", "--dry-run"])
                 .expect("explicit checkpoint parses");
         match cli.cmd {
             Cmd::Rollback {
@@ -11264,7 +11264,7 @@ middleware = ["ghost"]
     /// written by one invocation is restorable by the next.
     #[test]
     fn promotion_plan_and_checkpoint_round_trip_on_disk() {
-        let dir = std::env::temp_dir().join(format!("kelson-promotion-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-promotion-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
 
         let target = eghil_deployment::rollback::PromotionTarget {
@@ -11316,7 +11316,7 @@ middleware = ["ghost"]
 
         let mysql = DbPool::MySql(
             adapters::database::mysql::MySqlPoolOptions::new()
-                .connect_lazy("mysql://user:pass@127.0.0.1:3306/keel")
+                .connect_lazy("mysql://user:pass@127.0.0.1:3306/eghil")
                 .expect("mysql url parses"),
         );
         let wiring = wire_promotion(&root, &mysql).expect("wiring builds on mysql");
@@ -11324,7 +11324,7 @@ middleware = ["ghost"]
 
         let pg = DbPool::Postgres(
             sqlx::postgres::PgPoolOptions::new()
-                .connect_lazy("postgres://user:pass@127.0.0.1:5432/keel")
+                .connect_lazy("postgres://user:pass@127.0.0.1:5432/eghil")
                 .expect("postgres url parses"),
         );
         let wiring = wire_promotion(&root, &pg).expect("wiring builds on postgres");
@@ -11348,7 +11348,7 @@ middleware = ["ghost"]
     fn db_commands_parse_with_documented_names() {
         assert!(
             matches!(
-                Cli::try_parse_from(["kelson", "db:show"])
+                Cli::try_parse_from(["eghil", "db:show"])
                     .expect("db:show parses")
                     .cmd,
                 Cmd::DbShow
@@ -11357,7 +11357,7 @@ middleware = ["ghost"]
         );
         assert!(
             matches!(
-                Cli::try_parse_from(["kelson", "db:schema:dump"])
+                Cli::try_parse_from(["eghil", "db:schema:dump"])
                     .expect("db:schema:dump parses")
                     .cmd,
                 Cmd::DbSchemaDump
@@ -11373,13 +11373,13 @@ middleware = ["ghost"]
         let summary = DbSummary {
             driver: "postgres".into(),
             server: "PostgreSQL 16.4 on x86_64-pc-windows-msvc".into(),
-            database: "keel".into(),
+            database: "eghil".into(),
             tables: vec![("appointments".into(), 42), ("patients".into(), 7)],
         };
         let out = render_db_show(&summary);
         assert!(out.contains("driver:   postgres"), "{out}");
         assert!(out.contains("PostgreSQL 16.4"), "{out}");
-        assert!(out.contains("database: keel"), "{out}");
+        assert!(out.contains("database: eghil"), "{out}");
         assert!(out.contains("tables:   2"), "{out}");
         assert!(out.contains("appointments"), "{out}");
         assert!(out.contains("42"), "row count rendered: {out}");
@@ -11438,7 +11438,7 @@ middleware = ["ghost"]
         let out = render_schema_snapshot(&tables);
         // Banner: generated artifact, never executed by migrate.
         assert!(
-            out.contains("kelson normalized schema snapshot")
+            out.contains("eghil normalized schema snapshot")
                 && out.contains("never executes this file"),
             "{out}"
         );
@@ -11486,10 +11486,10 @@ middleware = ["ghost"]
                 create_sql: "CREATE TABLE `apples` (\n  `id` binary(16) NOT NULL,\n  `sku` varchar(64) NOT NULL,\n  PRIMARY KEY (`id`,`sku`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci".into(),
             },
         ];
-        let out = render_mysql_schema_snapshot("keel", &tables);
+        let out = render_mysql_schema_snapshot("eghil", &tables);
         // Banner + dialect provenance (this snapshot is MySQL DDL).
         assert!(
-            out.contains("kelson normalized schema snapshot")
+            out.contains("eghil normalized schema snapshot")
                 && out.contains("never executes this file"),
             "{out}"
         );
@@ -11520,8 +11520,8 @@ middleware = ["ghost"]
     /// the empty-schema marker.
     #[test]
     fn mysql_schema_dump_renders_an_empty_marker_for_an_empty_database() {
-        let out = render_mysql_schema_snapshot("keel", &[]);
-        assert!(out.contains("(no tables in database `keel`)"), "{out}");
+        let out = render_mysql_schema_snapshot("eghil", &[]);
+        assert!(out.contains("(no tables in database `eghil`)"), "{out}");
         assert!(out.contains("never executes this file"), "{out}");
     }
 
@@ -11549,7 +11549,7 @@ middleware = ["ghost"]
             create_sql: "CREATE TABLE `_sqlx_migrations` (\n  `version` bigint NOT NULL,\n  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,\n  `applied` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,\n  `other` varchar(64) COLLATE utf8mb4_0900_ai_ci NOT NULL,\n  `kind2` varchar(32) COLLATE utf8mb4_unicode_ci2 NOT NULL,\n  PRIMARY KEY (`version`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
                 .into(),
         }];
-        let out = render_mysql_schema_snapshot("keel", &tables);
+        let out = render_mysql_schema_snapshot("eghil", &tables);
         // Redundant (== table's) COLLATE removed, with its CHARACTER SET when present.
         assert!(out.contains("`description` text NOT NULL,"), "{out}");
         assert!(out.contains("`applied` varchar(255) NOT NULL,"), "{out}");
@@ -11613,42 +11613,42 @@ middleware = ["ghost"]
     /// names with the documented cutoff defaults (72h batches / 168h failed).
     #[test]
     fn queue_admin_commands_parse_with_documented_defaults() {
-        let cli = Cli::try_parse_from(["kelson", "queue:prune-failed"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:prune-failed"]).expect("parses");
         match cli.cmd {
             Cmd::QueuePruneFailed { hours } => assert_eq!(hours, 168, "default 168h"),
             _ => panic!("queue:prune-failed maps to QueuePruneFailed"),
         }
         let cli =
-            Cli::try_parse_from(["kelson", "queue:prune-failed", "--hours", "24"]).expect("parses");
+            Cli::try_parse_from(["eghil", "queue:prune-failed", "--hours", "24"]).expect("parses");
         match cli.cmd {
             Cmd::QueuePruneFailed { hours } => assert_eq!(hours, 24),
             _ => panic!("--hours maps to QueuePruneFailed"),
         }
-        let cli = Cli::try_parse_from(["kelson", "queue:prune-batches"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:prune-batches"]).expect("parses");
         match cli.cmd {
             Cmd::QueuePruneBatches { hours } => assert_eq!(hours, 72, "default 72h"),
             _ => panic!("queue:prune-batches maps to QueuePruneBatches"),
         }
-        let cli = Cli::try_parse_from(["kelson", "queue:forget", "abc"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:forget", "abc"]).expect("parses");
         match cli.cmd {
             Cmd::QueueForget { id } => assert_eq!(id, "abc"),
             _ => panic!("queue:forget maps to QueueForget"),
         }
-        let cli = Cli::try_parse_from(["kelson", "queue:retry-batch", "b-1"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:retry-batch", "b-1"]).expect("parses");
         match cli.cmd {
             Cmd::QueueRetryBatch { id } => assert_eq!(id, "b-1"),
             _ => panic!("queue:retry-batch maps to QueueRetryBatch"),
         }
         // The flag-less commands parse under their documented names.
-        let cli = Cli::try_parse_from(["kelson", "queue:clear"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:clear"]).expect("parses");
         assert!(matches!(cli.cmd, Cmd::QueueClear), "queue:clear");
-        let cli = Cli::try_parse_from(["kelson", "queue:flush"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:flush"]).expect("parses");
         assert!(matches!(cli.cmd, Cmd::QueueFlush), "queue:flush");
-        let cli = Cli::try_parse_from(["kelson", "queue:monitor"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:monitor"]).expect("parses");
         assert!(matches!(cli.cmd, Cmd::QueueMonitor), "queue:monitor");
-        let cli = Cli::try_parse_from(["kelson", "queue:restart"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:restart"]).expect("parses");
         assert!(matches!(cli.cmd, Cmd::QueueRestart), "queue:restart");
-        let cli = Cli::try_parse_from(["kelson", "queue:listen"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "queue:listen"]).expect("parses");
         assert!(matches!(cli.cmd, Cmd::QueueListen), "queue:listen");
     }
 
@@ -11672,7 +11672,7 @@ middleware = ["ghost"]
     fn fresh_temp(tag: &str) -> PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-{tag}-{}-{}",
+            "eghil-console-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -11681,8 +11681,8 @@ middleware = ["ghost"]
     }
 
     /// P0 finding F3 acceptance gate (fixed by the shared discovery in
-    /// `kelson-registry`): an indexed module the layout walk already read is
-    /// ONE declaration, and the graph gate that `kelson graph` / `route:cache`
+    /// `eghil-registry`): an indexed module the layout walk already read is
+    /// ONE declaration, and the graph gate that `eghil graph` / `route:cache`
     /// runs accepts it. This console used to keep its own copy of the
     /// discovery loop, which is how it missed 26a653a's byte-identical
     /// collapse and refused `graph` / `check` / `route:cache` / `optimize` on
@@ -11699,7 +11699,7 @@ middleware = ["ghost"]
             "[module]\nname = \"alpha\"\nversion = \"0.1.0\"\napi = 1\n",
         )
         .unwrap();
-        // The normal `kelson pkg:add applications/alpha` shape: the index
+        // The normal `eghil pkg:add applications/alpha` shape: the index
         // points at the file the layout walk just read.
         std::fs::write(
             root.join("packages.toml"),
@@ -11715,7 +11715,7 @@ middleware = ["ghost"]
             "one file read twice is one declaration: {names:?}"
         );
 
-        // The acceptance gate `kelson graph` / `route:cache` runs: a clean graph.
+        // The acceptance gate `eghil graph` / `route:cache` runs: a clean graph.
         eghil_registry::PlatformGraph::compile(manifests).expect("one declaration compiles");
 
         // Dedupe must not become a way to hide drift: an index that resolves
@@ -12006,7 +12006,7 @@ middleware = ["ghost"]
         assert_eq!(again.exit_code(), ExitCode::SUCCESS);
 
         // CLI surface: both names parse; --force defaults off.
-        let cli = Cli::try_parse_from(["kelson", "publish", "billing", "--force"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "publish", "billing", "--force"]).expect("parses");
         match cli.cmd {
             Cmd::Publish { ref package, force } => {
                 assert_eq!(package, "billing");
@@ -12014,12 +12014,12 @@ middleware = ["ghost"]
             }
             _ => panic!("publish maps to Publish"),
         }
-        let cli = Cli::try_parse_from(["kelson", "publish", "billing"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "publish", "billing"]).expect("parses");
         match cli.cmd {
             Cmd::Publish { force, .. } => assert!(!force, "force defaults off"),
             _ => panic!("publish maps to Publish"),
         }
-        let cli = Cli::try_parse_from(["kelson", "config:publish", "billing"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "config:publish", "billing"]).expect("parses");
         match cli.cmd {
             Cmd::ConfigPublish { ref package, force } => {
                 assert_eq!(package, "billing");
@@ -12074,7 +12074,7 @@ middleware = ["ghost"]
         std::fs::remove_file(pkg.join("database/migrations/create_extra.sql")).unwrap();
 
         // A file already owns that version -> refused (sqlx keys applied
-        // migrations by version, so a duplicate would break kelson migrate).
+        // migrations by version, so a duplicate would break eghil migrate).
         let platform = root.join("database/migrations/20260901000001_platform.sql");
         std::fs::write(&platform, "-- platform\n").unwrap();
         let err = publish_at(&root, "billing", false, PublishScope::All).expect_err("refuses");
@@ -12282,7 +12282,7 @@ middleware = ["ghost"]
         assert!(!has_database_url(&root), "no DATABASE_URL line -> missing");
         std::fs::write(
             root.join(".env"),
-            "OTHER=x\nDATABASE_URL=postgres://user:pw@localhost/keel\n",
+            "OTHER=x\nDATABASE_URL=postgres://user:pw@localhost/eghil\n",
         )
         .unwrap();
         assert!(has_database_url(&root), "plain value");
@@ -12297,33 +12297,33 @@ middleware = ["ghost"]
     /// names with the --force / --pg flags (both default off).
     #[test]
     fn storage_link_and_test_commands_parse() {
-        let cli = Cli::try_parse_from(["kelson", "storage:link"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "storage:link"]).expect("parses");
         match cli.cmd {
             Cmd::StorageLink { force } => assert!(!force, "force defaults off"),
             _ => panic!("storage:link maps to StorageLink"),
         }
-        let cli = Cli::try_parse_from(["kelson", "storage:link", "--force"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "storage:link", "--force"]).expect("parses");
         match cli.cmd {
             Cmd::StorageLink { force } => assert!(force, "--force sets it"),
             _ => panic!("--force maps to StorageLink"),
         }
-        let cli = Cli::try_parse_from(["kelson", "test"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "test"]).expect("parses");
         match cli.cmd {
             Cmd::Test { pg } => assert!(!pg, "pg defaults off"),
             _ => panic!("test maps to Test"),
         }
-        let cli = Cli::try_parse_from(["kelson", "test", "--pg"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "test", "--pg"]).expect("parses");
         match cli.cmd {
             Cmd::Test { pg } => assert!(pg, "--pg sets it"),
             _ => panic!("--pg maps to Test"),
         }
     }
 
-    /// Wave 5 Phase 7: `kelson call` parses under its documented syntax — name,
+    /// Wave 5 Phase 7: `eghil call` parses under its documented syntax — name,
     /// optional JSON payload and the --principal/--tenant flags.
     #[test]
     fn call_command_parses_with_documented_flags() {
-        let cli = Cli::try_parse_from(["kelson", "call", "book"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "call", "book"]).expect("parses");
         match cli.cmd {
             Cmd::Call {
                 name,
@@ -12337,7 +12337,7 @@ middleware = ["ghost"]
             _ => panic!("call maps to Call"),
         }
         let cli = Cli::try_parse_from([
-            "kelson",
+            "eghil",
             "call",
             "list",
             "{\"page\":2}",
@@ -12364,7 +12364,7 @@ middleware = ["ghost"]
     }
 
     /// Wave 5 Phase 7: route/payload pre-flight and the dev/test-only
-    /// default-operator gate (docs/19) — all pure, no kelson-demo spawn.
+    /// default-operator gate (docs/19) — all pure, no eghil-demo spawn.
     #[test]
     fn call_pre_flight_resolves_routes_payloads_and_env_gate() {
         let raw = "[[command]]\nname = \"book\"\noperation = \"appointments.book\"\n\n[[command]]\nname = \"list\"\noperation = \"appointments.list\"\n";
@@ -12398,18 +12398,18 @@ middleware = ["ghost"]
     /// work defaults to the spec's 60s tick, test takes no flags.
     #[test]
     fn schedule_work_and_test_commands_parse() {
-        let cli = Cli::try_parse_from(["kelson", "schedule:work"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "schedule:work"]).expect("parses");
         match cli.cmd {
             Cmd::ScheduleWork { every } => assert_eq!(every, 60, "spec default tick"),
             _ => panic!("schedule:work maps to ScheduleWork"),
         }
         let cli =
-            Cli::try_parse_from(["kelson", "schedule:work", "--every", "15"]).expect("parses");
+            Cli::try_parse_from(["eghil", "schedule:work", "--every", "15"]).expect("parses");
         match cli.cmd {
             Cmd::ScheduleWork { every } => assert_eq!(every, 15, "--every overrides"),
             _ => panic!("--every maps to ScheduleWork"),
         }
-        let cli = Cli::try_parse_from(["kelson", "schedule:test"]).expect("parses");
+        let cli = Cli::try_parse_from(["eghil", "schedule:test"]).expect("parses");
         assert!(
             matches!(cli.cmd, Cmd::ScheduleTest),
             "schedule:test maps to ScheduleTest"
@@ -12557,7 +12557,7 @@ middleware = ["ghost"]
     fn phase5_root(tag: &str) -> std::path::PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-{tag}-{}-{}",
+            "eghil-console-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -12565,14 +12565,14 @@ middleware = ["ghost"]
         std::fs::write(
             dir.join("config").join("dev.toml"),
             r#"[app]
-name = "kelson"
+name = "eghil"
 env = "dev"
 
 [auth]
 jwt_secret = "unit-test-secret-value"
 
 [database]
-url = "postgres://user:db-password@localhost:5432/keel"
+url = "postgres://user:db-password@localhost:5432/eghil"
 
 [views]
 paths = ["resources/views"]
@@ -12622,7 +12622,7 @@ cache_dir = "storage/framework/views"
         let raw = std::fs::read_to_string(&cfg_path).unwrap();
         std::fs::write(
             &cfg_path,
-            raw.replace(r#"name = "kelson""#, r#"name = "renamed""#),
+            raw.replace(r#"name = "eghil""#, r#"name = "renamed""#),
         )
         .unwrap();
         let fresh = load_config(&dir)
@@ -12671,7 +12671,7 @@ cache_dir = "storage/framework/views"
         let raw = std::fs::read_to_string(&cfg_path).unwrap();
         std::fs::write(
             &cfg_path,
-            raw.replace(r#"name = "kelson""#, r#"name = "renamed""#),
+            raw.replace(r#"name = "eghil""#, r#"name = "renamed""#),
         )
         .unwrap();
         assert_eq!(
@@ -12725,7 +12725,7 @@ cache_dir = "storage/framework/views"
         std::fs::remove_dir_all(&dir2).ok();
     }
 
-    /// Wave 4 Phase 5: `kelson env` summarizes the environment with secrets
+    /// Wave 4 Phase 5: `eghil env` summarizes the environment with secrets
     /// and the database URL masked, and reflects the config-cache state.
     #[test]
     fn env_summary_reports_environment_secrets_and_cache_state() {
@@ -12828,7 +12828,7 @@ cache_dir = "storage/framework/views"
     fn route_list_filters_carry_the_parity_columns() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-routelist-{}-{}",
+            "eghil-console-routelist-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -12924,7 +12924,7 @@ capability = "index"
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// Wave 4 Phase 8 (docs/19 L222): `kelson about` golden fields — every
+    /// Wave 4 Phase 8 (docs/19 L222): `eghil about` golden fields — every
     /// section the Laravel-style report promises, built from config + the
     /// compiled graph + the workspace dependency table. The database line
     /// reports the driver from the DSN scheme and degrades (the server
@@ -12934,7 +12934,7 @@ capability = "index"
     fn about_report_carries_the_golden_fields() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-about-{}-{}",
+            "eghil-console-about-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -12943,7 +12943,7 @@ capability = "index"
         std::fs::write(
             dir.join("Cargo.toml"),
             r#"[workspace]
-members = ["tools/kelson-console"]
+members = ["tools/eghil-console"]
 
 [workspace.package]
 version = "9.9.9"
@@ -12960,7 +12960,7 @@ env = "dev"
 debug = true
 
 [database]
-url = "postgres://user:db-password@localhost:5432/keel"
+url = "postgres://user:db-password@localhost:5432/eghil"
 "#,
         )
         .unwrap();
@@ -12992,7 +12992,7 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         .unwrap();
 
         let text = about_report(&dir, None).expect("report builds");
-        assert!(text.contains("kelson about"), "{text}");
+        assert!(text.contains("eghil about"), "{text}");
         assert!(text.contains("Framework"), "{text}");
         assert!(text.contains(env!("CARGO_PKG_VERSION")), "{text}");
         assert!(text.contains("golden-clinic"), "{text}");
@@ -13028,7 +13028,7 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// The spawn line must name only features `kelson-demo` actually
+    /// The spawn line must name only features `eghil-demo` actually
     /// declares. Stage C.2 removed the `demo` feature with the linked-in
     /// module handlers, but the args kept passing it, so cargo refused every
     /// `serve`/`call`/`shell`/`model:prune`/`dev` spawn before the harness
@@ -13039,40 +13039,40 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         assert_eq!(
             demo_run_args(),
             ["run", "--quiet", "-p", ProfileTarget::Api.package()],
-            "the spawn selects the harness package, and kelson-demo declares no demo feature: passing one makes cargo refuse the spawn"
+            "the spawn selects the harness package, and eghil-demo declares no demo feature: passing one makes cargo refuse the spawn"
         );
-        assert_eq!(ProfileTarget::Api.package(), "keel-host-demo");
+        assert_eq!(ProfileTarget::Api.package(), "eghil-host-demo");
     }
 
-    /// Wave 4 Phase 9 (B-27): `kelson profile` parses per target, the samply
+    /// Wave 4 Phase 9 (B-27): `eghil profile` parses per target, the samply
     /// command line records the built binary, and a missing samply fails
     /// closed with the install line + the docs/13 workflow pointer (never
     /// a silent no-op).
     #[test]
     fn profile_cli_parses_and_missing_samply_fails_closed() {
-        let cli = Cli::try_parse_from(["kelson", "profile", "api"]).expect("api parses");
+        let cli = Cli::try_parse_from(["eghil", "profile", "api"]).expect("api parses");
         let Cmd::Profile { target: api } = cli.cmd else {
             panic!("profile api parses");
         };
         // The package cargo selects and the binary samply records differ since
         // the W8 rename; recording the package name found nothing to profile.
-        assert_eq!(api.package(), "keel-host-demo");
-        assert_eq!(api.binary(), "kelson-demo");
-        let cli = Cli::try_parse_from(["kelson", "profile", "worker"]).expect("worker parses");
+        assert_eq!(api.package(), "eghil-host-demo");
+        assert_eq!(api.binary(), "eghil-demo");
+        let cli = Cli::try_parse_from(["eghil", "profile", "worker"]).expect("worker parses");
         let Cmd::Profile { target: worker } = cli.cmd else {
             panic!("profile worker parses");
         };
-        assert_eq!(worker.package(), "keel-host-worker");
-        assert_eq!(worker.binary(), "kelson-worker");
+        assert_eq!(worker.package(), "eghil-host-worker");
+        assert_eq!(worker.binary(), "eghil-worker");
 
         // samply command line: `samply record <root>/target/debug/<bin>`.
         let root = std::path::Path::new(".");
-        let binary = root.join("target").join("debug").join("kelson-demo");
+        let binary = root.join("target").join("debug").join("eghil-demo");
         let (program, args) = profile_invocation(&binary);
         assert_eq!(program, "samply");
         assert_eq!(args.len(), 2, "{args:?}");
         assert_eq!(args[0], "record");
-        assert!(args[1].ends_with("kelson-demo"), "{args:?}");
+        assert!(args[1].ends_with("eghil-demo"), "{args:?}");
         assert!(args[1].contains("target"), "{args:?}");
 
         // Missing samply: guidance carries install + docs pointer, and the
@@ -13081,9 +13081,9 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         assert!(guidance.contains("samply not found"), "{guidance}");
         assert!(guidance.contains("cargo install samply"), "{guidance}");
         assert!(guidance.contains("docs/13-OPERATIONS.md"), "{guidance}");
-        assert!(guidance.contains("kelson-demo"), "{guidance}");
+        assert!(guidance.contains("eghil-demo"), "{guidance}");
         let dir =
-            std::env::temp_dir().join(format!("kelson-console-profile-{}", std::process::id()));
+            std::env::temp_dir().join(format!("eghil-console-profile-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(
             run_profile(&dir, &ProfileTarget::Worker, false).expect("missing samply runs"),
@@ -13101,7 +13101,7 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
     fn view_cache_cycle_compiles_and_clears() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-console-viewcache-{}-{}",
+            "eghil-console-viewcache-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));

@@ -50,7 +50,7 @@ async fn test_reference_saas_end_to_end_flow() {
     routes.add("POST", "/api/v1/invoices", "InvoiceController@create");
     routes.add("GET", "/api/v1/invoices/:id", "InvoiceController@show");
 
-    let app = ApplicationBuilder::new("kelson-saas-core")
+    let app = ApplicationBuilder::new("eghil-saas-core")
         .provide_singleton(BillingService {
             tax_rate_basis_points: 825, // 8.25%
         })
@@ -58,7 +58,7 @@ async fn test_reference_saas_end_to_end_flow() {
         .build()
         .expect("App bootstrap failed");
 
-    assert_eq!(app.name(), "kelson-saas-core");
+    assert_eq!(app.name(), "eghil-saas-core");
 
     // 2. Validate incoming request
     let valid_req = CreateInvoiceRequest {

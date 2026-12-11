@@ -10,7 +10,7 @@ use kernel::digest::ContentDigest;
 use kernel::error::AppError;
 use kernel::identity::{PrincipalId, TenantId};
 
-/// Payload carried by a Kelson Auth Token.
+/// Payload carried by a Eghil Auth Token.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuthClaims {
     pub jti: Uuid,

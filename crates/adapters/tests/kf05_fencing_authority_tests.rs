@@ -10,7 +10,7 @@ mod postgres_tests {
     use std::time::Duration;
 
     async fn set_tenant(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, tenant: &str) {
-        sqlx::query_scalar::<_, String>("SELECT set_config('kelson.tenant_id', $1, true)")
+        sqlx::query_scalar::<_, String>("SELECT set_config('eghil.tenant_id', $1, true)")
             .bind(tenant)
             .fetch_one(&mut **tx)
             .await

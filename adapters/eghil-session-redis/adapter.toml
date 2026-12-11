@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.session.redis"
+id = "eghil.session.redis"
 version = "0.1.0"
 modes = ["live"]
-implements = [{ port = "keel.port.session", since = "0.1" }]
+implements = [{ port = "eghil.port.session", since = "0.1" }]
 
 [capabilities]
 ttl_expiry = true

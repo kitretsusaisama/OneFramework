@@ -18,7 +18,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/kitretsusaisama/kelson"
+repository = "https://github.com/kitretsusaisama/eghil"
 # Internal-only crate: not published to crates.io.
 publish = false
 description = "Clinic appointments: book, cancel, list"
@@ -30,9 +30,9 @@ description = "Clinic appointments: book, cancel, list"
 [dependencies]
 # The host half of this module. The guest is the only consumer.
 #
-# Renamed keys: the workspace aliases `keel-appointments-contract` to
-# `keel-repo-appointments`, `keel-execution` to `keel-engine`, `keel-module-sdk`
-# to `keel-sdk` and `keel-models` to `keel-entities`. An excluded crate inherits
+# Renamed keys: the workspace aliases `eghil-appointments-contract` to
+# `eghil-repo-appointments`, `eghil-execution` to `eghil-engine`, `eghil-module-sdk`
+# to `eghil-sdk` and `eghil-models` to `eghil-entities`. An excluded crate inherits
 # nothing, so each entry names its real package.
 eghil-appointments-contract = { package = "eghil-repo-appointments", path = "../../platform/eghil-repo-appointments" }
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the

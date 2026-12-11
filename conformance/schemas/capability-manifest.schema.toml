@@ -1,6 +1,6 @@
 "$schema" = "https://json-schema.org/draft/2020-12/schema"
-"$id" = "https://kelson.dev/schemas/capability-manifest.schema.json"
-title = "Kelson Adapter Capability Manifest"
+"$id" = "https://eghil.dev/schemas/capability-manifest.schema.json"
+title = "Eghil Adapter Capability Manifest"
 type = "object"
 additionalProperties = false
 required = ["adapter", "capabilities", "limits", "lifecycle", "conformance", "security"]

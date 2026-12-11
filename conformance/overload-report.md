@@ -1,7 +1,7 @@
 # Overload / quota lane — EXT-003
 
 **Lane:** the wasm fault lane plus the `ext_003_*` assertions in
-`examples/keel-host-demo/src/wasm_tests.rs`.
+`examples/eghil-host-demo/src/wasm_tests.rs`.
 **Row:** EXT-003 — *A tenant-supplied module cannot exhaust the host through
 concurrency queue bounds or per-tenant quota.*
 **Report kind:** W21/W22 note. This is prose written by hand. It carries no

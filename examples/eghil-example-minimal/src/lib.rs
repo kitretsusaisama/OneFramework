@@ -1,4 +1,4 @@
-//! Kelson golden path (11-SPEC §4): host boot -> kernel wiring -> module handler ->
+//! Eghil golden path (11-SPEC §4): host boot -> kernel wiring -> module handler ->
 //! engine execution -> delta stone, proven through the REAL pipeline
 //! (PolicyAuthz + CommandBus + InMemoryBackend + idempotency).
 
@@ -151,7 +151,7 @@ impl Provider for ModuleProvider {
 /// workspace `storage/`.
 fn telemetry_provider() -> eghil_observability::ObservabilityProvider {
     let base = std::env::temp_dir().join(format!(
-        "kelson-example-minimal-telemetry-{}",
+        "eghil-example-minimal-telemetry-{}",
         uuid::Uuid::now_v7()
     ));
     let mut tcfg = eghil_observability::TelemetryConfig::default();
@@ -173,7 +173,7 @@ fn telemetry_provider() -> eghil_observability::ObservabilityProvider {
     );
     eghil_observability::ObservabilityProvider::new(
         tcfg,
-        eghil_observability::ServiceIdentity::new("kelson-example-minimal", "test"),
+        eghil_observability::ServiceIdentity::new("eghil-example-minimal", "test"),
     )
 }
 
@@ -212,7 +212,7 @@ pub async fn run() -> Result<Report, Box<dyn std::error::Error>> {
         .dispatch(
             ctx.clone(),
             &op,
-            json!({ "body": "hello kelson" }),
+            json!({ "body": "hello eghil" }),
             Some(IdempotencyKey("g1".into())),
         )
         .await?;
@@ -226,7 +226,7 @@ pub async fn run() -> Result<Report, Box<dyn std::error::Error>> {
         .dispatch(
             ctx.clone(),
             &op,
-            json!({ "body": "hello kelson" }),
+            json!({ "body": "hello eghil" }),
             Some(IdempotencyKey("g1".into())),
         )
         .await?;

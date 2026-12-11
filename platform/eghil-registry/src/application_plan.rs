@@ -28,12 +28,12 @@ use crate::route_plan::{resolve_route_plans, RoutePlan};
 use crate::{GraphViolation, MaturityLevel, ModulePlane, PlatformGraph, MODULE_ABI};
 
 /// The one schema token this probe understands.
-pub const APPLICATION_PLAN_SCHEMA: &str = "keel.application-plan/1";
+pub const APPLICATION_PLAN_SCHEMA: &str = "eghil.application-plan/1";
 
 /// Domain separator for the canonical-plan hash. Including the schema token
 /// means a future plan version cannot collide with this one even if its
 /// canonical bytes happen to be identical.
-pub const APPLICATION_PLAN_HASH_DOMAIN: &str = "keel.application-plan/1\0sha256\0";
+pub const APPLICATION_PLAN_HASH_DOMAIN: &str = "eghil.application-plan/1\0sha256\0";
 
 /// A module entry in the canonical plan. No filesystem path is present.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -349,7 +349,7 @@ operation = "index"
 
     #[test]
     fn canonical_bytes_match_the_golden_snapshot() {
-        let expected = r#"{"schema":"keel.application-plan/1","module_abi":1,"modules":[{"name":"alpha","api":1,"version":"0.1.0","maturity":"L0","plane":"tenant"}],"routes":[{"module":"alpha","method":"GET","path":"/api/v1/things","operation":"index","qualified":"alpha.index","profile":"READ","plane":"tenant","route_plane":"api","group":null,"public":false,"deprecated":false,"response":"json","chain":[{"kind":"throttle","group":"api"},{"kind":"auth"},{"kind":"verified"}],"bindings":[],"validation":[],"name":null,"inject_page":true,"constraints":[],"fallback":false,"view":null,"view_model":null,"domain":null,"subdomain":null}],"services":[{"qualified":"alpha.index","module":"alpha","profile":"READ"}]}"#;
+        let expected = r#"{"schema":"eghil.application-plan/1","module_abi":1,"modules":[{"name":"alpha","api":1,"version":"0.1.0","maturity":"L0","plane":"tenant"}],"routes":[{"module":"alpha","method":"GET","path":"/api/v1/things","operation":"index","qualified":"alpha.index","profile":"READ","plane":"tenant","route_plane":"api","group":null,"public":false,"deprecated":false,"response":"json","chain":[{"kind":"throttle","group":"api"},{"kind":"auth"},{"kind":"verified"}],"bindings":[],"validation":[],"name":null,"inject_page":true,"constraints":[],"fallback":false,"view":null,"view_model":null,"domain":null,"subdomain":null}],"services":[{"qualified":"alpha.index","module":"alpha","profile":"READ"}]}"#;
         let plan = sample();
         assert_eq!(
             String::from_utf8(plan.canonical_bytes()).expect("canonical JSON is UTF-8"),
@@ -358,7 +358,7 @@ operation = "index"
         );
         assert_eq!(
             plan.hash(),
-            "d97de7d1f1c41100da68795c315fda96ee55751f6994b8ad0a7b8c91811bb9d2",
+            "713381612d2fb5fa50dddaa8697499d8fd3ef952eed53d111fd86ca6d3184d01",
             "the domain-separated hash changed; review it with the snapshot"
         );
     }
@@ -369,7 +369,7 @@ operation = "index"
         let mut value: serde_json::Value =
             serde_json::from_slice(&plan.canonical_bytes()).expect("plan is JSON");
 
-        value["schema"] = serde_json::json!("keel.application-plan/999");
+        value["schema"] = serde_json::json!("eghil.application-plan/999");
         let bytes = serde_json::to_vec(&value).expect("fixture serializes");
         assert!(matches!(
             ApplicationPlan::parse(&bytes),
@@ -499,7 +499,7 @@ operation = "index"
     fn the_plan_pin_round_trips_and_refuses_drift_and_corruption() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "kelson-plan-pin-{}-{}",
+            "eghil-plan-pin-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -542,7 +542,7 @@ operation = "index"
         assert!(ApplicationPlan::read_pin(&path).is_err());
         let mut foreign: serde_json::Value =
             serde_json::from_slice(&plan.canonical_bytes()).expect("plan is JSON");
-        foreign["schema"] = serde_json::json!("keel.application-plan/999");
+        foreign["schema"] = serde_json::json!("eghil.application-plan/999");
         std::fs::write(
             &path,
             serde_json::to_vec(&foreign).expect("foreign serializes"),

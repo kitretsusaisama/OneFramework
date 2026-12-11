@@ -73,7 +73,7 @@ STATUSES = (
 #
 #   STATIC_DEMO           -> NOT_IMPLEMENTED
 #       The handler returns a fixed document regardless of input, so the
-#       capability the command *claims* does not exist. `kelson serve` binds no
+#       capability the command *claims* does not exist. `eghil serve` binds no
 #       socket; calling that "implemented but unverified" would repeat the exact
 #       error DX-0 exists to find. It is not implemented.
 #
@@ -224,13 +224,13 @@ def workspace_packages(root: str) -> list[str]:
 
 def facade_exports(root: str) -> list[str]:
     """The `pub use` items the facade re-exports at its root."""
-    source = read(os.path.join(root, "framework", "keel", "src", "lib.rs"))
+    source = read(os.path.join(root, "framework", "eghil", "src", "lib.rs"))
     return sorted(set(re.findall(r"^pub use ([A-Za-z0-9_:{}, ]+);", source, re.M)))
 
 
 def registry_entries(root: str) -> list[dict]:
     """API registry entries: id, api, stability, surface, introduced."""
-    path = os.path.join(root, "platform", "keel-contracts", "api-registry.toml")
+    path = os.path.join(root, "platform", "eghil-contracts", "api-registry.toml")
     text = read(path)
     entries: list[dict] = []
     current: dict = {}
@@ -273,7 +273,7 @@ def cli_commands(root: str) -> list[str]:
     """
     commands: set[str] = set()
 
-    source = read(os.path.join(root, "tooling", "kelson-cli", "src", "main.rs"))
+    source = read(os.path.join(root, "tooling", "eghil-cli", "src", "main.rs"))
     commands.update(re.findall(r'Some\("([a-z][a-z0-9:_-]*)"\)', source))
     # `#[command(name = "x")]`, including inside a multi-line `#[command(...)]`.
     commands.update(
@@ -282,7 +282,7 @@ def cli_commands(root: str) -> list[str]:
 
     # The catalogue is authoritative when present: it lists what the CLI
     # advertises, which is what a developer actually sees.
-    catalog = read(os.path.join(root, "tooling", "kelson-cli", "src", "catalog.rs"))
+    catalog = read(os.path.join(root, "tooling", "eghil-cli", "src", "catalog.rs"))
     if catalog:
         commands.update(
             re.findall(r'name:\s*"([a-z][a-z0-9:_-]*)"', catalog)
@@ -293,7 +293,7 @@ def cli_commands(root: str) -> list[str]:
         commands.add("release verify")
 
     # Drop the binary's own name and any clap boilerplate that slipped through.
-    commands.discard("kelson")
+    commands.discard("eghil")
     return sorted(commands)
 
 
@@ -320,7 +320,7 @@ def cli_audit(root: str) -> dict[str, dict]:
 def catalog_entries(root: str) -> list[dict]:
     """Command entries from the CLI's own catalogue, with their real status.
 
-    `tooling/kelson-cli/src/catalog.rs` is the CLI's single authority for what it
+    `tooling/eghil-cli/src/catalog.rs` is the CLI's single authority for what it
     advertises: one `CommandSpec { name, summary, synopsis, flags, status }` per
     command, plus a drift test that fails when the reference document and the
     catalogue disagree. Reading it here is strictly better than reading a
@@ -329,7 +329,7 @@ def catalog_entries(root: str) -> list[dict]:
 
     Returns `[]` when the catalogue is absent (pre-DX-001 trees).
     """
-    source = read(os.path.join(root, "tooling", "kelson-cli", "src", "catalog.rs"))
+    source = read(os.path.join(root, "tooling", "eghil-cli", "src", "catalog.rs"))
     if not source:
         return []
 
@@ -349,7 +349,7 @@ def catalog_entries(root: str) -> list[dict]:
             {
                 "command": name.group(1),
                 "status": status.group(1) if status else "ImplementedUnverified",
-                "file": "tooling/kelson-cli/src/catalog.rs",
+                "file": "tooling/eghil-cli/src/catalog.rs",
             }
         )
     return entries
@@ -448,7 +448,7 @@ def build(root: str) -> list[Capability]:
             entry = legacy_audit.get(command, {})
             audited = entry.get("status", "IMPLEMENTED_UNVERIFIED")
             status = CLI_STATUS_MAP.get(audited, "IMPLEMENTED_UNVERIFIED")
-            source_file = entry.get("file", "tooling/kelson-cli/src/lib.rs")
+            source_file = entry.get("file", "tooling/eghil-cli/src/lib.rs")
             note = entry.get("note", "") or "No test exercises this command."
             if audited != status:
                 note = f"[CLI audit: {audited}] {note}".strip()
@@ -456,7 +456,7 @@ def build(root: str) -> list[Capability]:
         caps.append(
             Capability(
                 id=cap_id,
-                title=f"kelson {command}",
+                title=f"eghil {command}",
                 family="cli",
                 status=status,
                 implementation=[source_file],
@@ -481,7 +481,7 @@ def build(root: str) -> list[Capability]:
                 status="NOT_IMPLEMENTED",
                 owner_domain="CLI/tooling",
                 rfc_ref=missing.get("rfc", ""),
-                reason=f"{missing['command']} is not dispatched by tooling/kelson-cli/src/main.rs.",
+                reason=f"{missing['command']} is not dispatched by tooling/eghil-cli/src/main.rs.",
             )
         )
 
@@ -490,10 +490,10 @@ def build(root: str) -> list[Capability]:
     caps.append(
         Capability(
             id="SDK-FACADE",
-            title="Public facade (`keel`) re-export surface",
+            title="Public facade (`eghil`) re-export surface",
             family="sdk",
             status="IMPLEMENTED_UNVERIFIED",
-            implementation=["framework/keel/src/lib.rs", "framework/keel/Cargo.toml"],
+            implementation=["framework/eghil/src/lib.rs", "framework/eghil/Cargo.toml"],
             evidence=["conformance/evidence/sdk-fixture.json"],
             receipts=lane_receipt("L-CORE"),
             owner_domain="SDK/facade",
@@ -510,7 +510,7 @@ def build(root: str) -> list[Capability]:
             title="API registry with stability tiers",
             family="sdk",
             status="PARTIAL",
-            implementation=["platform/keel-contracts/api-registry.toml"],
+            implementation=["platform/eghil-contracts/api-registry.toml"],
             owner_domain="Framework architecture",
             rfc_ref="RFC §6",
             reason=(
@@ -528,9 +528,9 @@ def build(root: str) -> list[Capability]:
             family="application",
             status="IMPLEMENTED_UNVERIFIED",
             implementation=[
-                "framework/keel/src/builder.rs",
-                "framework/keel/src/lib.rs",
-                "platform/keel-application-host/src/lib.rs",
+                "framework/eghil/src/builder.rs",
+                "framework/eghil/src/lib.rs",
+                "platform/eghil-application-host/src/lib.rs",
             ],
             evidence=["conformance/evidence/host-fixture.json"],
             receipts=lane_receipt("L-CORE"),
@@ -547,8 +547,8 @@ def build(root: str) -> list[Capability]:
             family="application",
             status="IMPLEMENTED_UNVERIFIED",
             implementation=[
-                "platform/keel-registry/src/lib.rs",
-                "platform/keel-composition/src/resolver.rs",
+                "platform/eghil-registry/src/lib.rs",
+                "platform/eghil-composition/src/resolver.rs",
             ],
             receipts=lane_receipt("L-CORE"),
             owner_domain="Application services",
@@ -566,7 +566,7 @@ def build(root: str) -> list[Capability]:
             implementation=[
                 "specs/release/install-manifest.schema.json",
                 "specs/release/release-manifest.schema.json",
-                "platform/keel-deployment/src/install.rs",
+                "platform/eghil-deployment/src/install.rs",
             ],
             owner_domain="Release engineering",
             rfc_ref="RFC §15.3, §26",
@@ -580,7 +580,7 @@ def build(root: str) -> list[Capability]:
             family="release",
             status="BLOCKED",
             implementation=[
-                "platform/keel-integrity/src/signature.rs",
+                "platform/eghil-integrity/src/signature.rs",
                 "install/verify-release-signature.py",
             ],
             evidence=["conformance/evidence/release-evidence.json"],
@@ -643,8 +643,8 @@ def build(root: str) -> list[Capability]:
             family="qualification",
             status="IMPLEMENTED_UNVERIFIED",
             implementation=[
-                "tooling/kelson-cli/src/scaffold.rs",
-                "tooling/kelson-cli/tests/generated_app.rs",
+                "tooling/eghil-cli/src/scaffold.rs",
+                "tooling/eghil-cli/tests/generated_app.rs",
             ],
             receipts=lane_receipt("L-GEN"),
             owner_domain="CLI/tooling",
@@ -659,7 +659,7 @@ def build(root: str) -> list[Capability]:
             title="Windows qualification",
             family="platform",
             status="PARTIAL",
-            implementation=["tooling/kelson-cli/src/main.rs"],
+            implementation=["tooling/eghil-cli/src/main.rs"],
             receipts=lane_receipt("L-CLI"),
             owner_domain="Platform engineering",
             rfc_ref="RFC §14.2, DX-001, DX-024",
@@ -700,7 +700,7 @@ def build(root: str) -> list[Capability]:
             title="Adversarial tenant-isolation qualification",
             family="platform",
             status="BLOCKED",
-            implementation=["platform/keel-tenancy/src/lib.rs"],
+            implementation=["platform/eghil-tenancy/src/lib.rs"],
             owner_domain="Security",
             rfc_ref="RFC §11.6, DX-015",
             blocker="Requires a live database with row-level security; no database is "
@@ -795,7 +795,7 @@ def render_markdown(caps: list[Capability], lanes: dict[str, dict], root: str) -
     # and exempting the path would put a hole in the metadata gate.
     lines = [
         "---",
-        "doc_id: KELSON-QA-006",
+        "doc_id: EGHIL-QA-006",
         'title: "DX-001 capability inventory"',
         "document_type: audit-report",
         "domain: quality",
@@ -914,7 +914,7 @@ def main(argv: list[str]) -> int:
 
     out_dir = os.path.join(root, OUT_DIR)
     payload = {
-        "schema": "kelson.dx001.capability-inventory/v1",
+        "schema": "eghil.dx001.capability-inventory/v1",
         "generated_by": "tools/dx001/capability_inventory.py",
         "root": ".",
         "rule": "VERIFIED requires implementation + evidence + a green test receipt",

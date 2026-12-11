@@ -1,4 +1,4 @@
-//! Kelson infrastructure adapters: database, message broker,
+//! Eghil infrastructure adapters: database, message broker,
 //! object storage, telemetry, and external integrations.
 
 pub mod cache;

@@ -1,8 +1,8 @@
-//! Stable, documented process exit codes for the `kelson` CLI.
+//! Stable, documented process exit codes for the `eghil` CLI.
 //!
 //! Before this module, every command returned either `ExitCode::SUCCESS` or
 //! `ExitCode::FAILURE` and usage errors returned **success**. A script could not
-//! distinguish "created the app" from "printed a usage banner", and `kelson
+//! distinguish "created the app" from "printed a usage banner", and `eghil
 //! bogus` exited 0, so a CI step calling a mistyped command silently passed.
 //!
 //! The codes below are a public contract: they are documented in

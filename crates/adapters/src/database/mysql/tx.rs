@@ -3,7 +3,7 @@
 //! Outbox writes -> COMMIT -> RELEASE_LOCK (one transaction, D-53).
 //!
 //! MySQL port notes (divergences from `eghil_postgres::tx`):
-//! - No RLS / no `SET LOCAL kelson.tenant_id` / no `set_config` (rule 11): the
+//! - No RLS / no `SET LOCAL eghil.tenant_id` / no `set_config` (rule 11): the
 //!   pg tenant GUC statement is dropped. Tenant isolation rests on the
 //!   explicit `tenant_id` binds of the delta_stones / outbox / audit_records
 //!   INSERTs and the explicit `tenant_id = ?` (or `tenant_id IS NULL`)
@@ -411,7 +411,7 @@ async fn run_body(
             ctx.tenant_id(),
             &plan.operation,
         );
-        let name = format!("kelson.serialized:{}", advisory_lock_key(&partition, &key));
+        let name = format!("eghil.serialized:{}", advisory_lock_key(&partition, &key));
         let acquired: Option<i64> = sqlx::query_scalar("SELECT GET_LOCK(?, -1)")
             .bind(&name)
             .fetch_one(&mut *tx)
@@ -547,7 +547,7 @@ async fn run_body(
         if chain_locked.insert(chain_id) {
             let lock_key = format!("{}:{chain_id}", tenant_str.as_deref().unwrap_or("platform"));
             let name = format!(
-                "kelson.audit-chain:{}",
+                "eghil.audit-chain:{}",
                 advisory_lock_key("audit-chain", &lock_key)
             );
             let acquired: Option<i64> = sqlx::query_scalar("SELECT GET_LOCK(?, -1)")

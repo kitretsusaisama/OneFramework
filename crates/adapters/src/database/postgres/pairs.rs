@@ -5,8 +5,8 @@
 //! ships as a pair under [`PAIRS_DIR`]:
 //!
 //! ```text
-//! <ts>_<name>.up.sql     applied by `kelson migrate` (filename order)
-//! <ts>_<name>.down.sql   required; applied by `kelson migrate:rollback`
+//! <ts>_<name>.up.sql     applied by `eghil migrate` (filename order)
+//! <ts>_<name>.down.sql   required; applied by `eghil migrate:rollback`
 //! ```
 //!
 //! Applied pairs are recorded in the [`PAIRS_TABLE`] bookkeeping table with
@@ -79,7 +79,7 @@ pub fn scan_pairs(root: &Path) -> Result<Vec<PairMigration>, AppError> {
 }
 
 /// Create the bookkeeping table if it does not exist (idempotent; runs no
-/// migration files — this is `kelson migrate:install`). Any executor works:
+/// migration files — this is `eghil migrate:install`). Any executor works:
 /// a pool, the connection currently holding the migration lock, or a
 /// transaction.
 pub async fn install<'e, E>(exec: E) -> Result<(), AppError>
@@ -640,7 +640,7 @@ mod tests {
     fn temp_root(tag: &str) -> PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-pairs-{tag}-{}-{}",
+            "eghil-pairs-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -790,7 +790,7 @@ mod tests {
     fn scan_pairs_treats_a_missing_directory_as_empty() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "kelson-pairs-absent-{}-{}",
+            "eghil-pairs-absent-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));

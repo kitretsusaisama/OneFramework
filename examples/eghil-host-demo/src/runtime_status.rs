@@ -6,15 +6,15 @@
 //! log:
 //!
 //! - `generation` — an integer that advances exactly once per accepted
-//!   activation. Kelson already has this: [`eghil_config::ConfigSnapshot`]
+//!   activation. Eghil already has this: [`eghil_config::ConfigSnapshot`]
 //!   numbers every accepted config revision from 1 and never reuses a number,
 //!   even across rollback.
 //! - `process_instance_id` — stable for the life of one process, different
 //!   after a restart, so the proof can tell "activated" from "restarted".
 //! - `active_content_digest` — the canonical hash of the runtime inputs that
-//!   are actually live. Kelson already computes this as
+//!   are actually live. Eghil already computes this as
 //!   [`eghil_config::ConfigSnapshot::hash`]; we mix in the manifest digest
-//!   because a `kelson route:cache` rewrite lands without a config edit and
+//!   because a `eghil route:cache` rewrite lands without a config edit and
 //!   must move the digest too.
 //!
 //! None of this invents a parallel registry. `RuntimeStatus` is a small
@@ -74,7 +74,7 @@ impl RuntimeStatus {
     pub fn at_boot(manifest_digest: &str, boot_config_hash: &str, artifact_digest: &str) -> Self {
         let process_instance_id = eghil_foundation::id::uuid().to_string();
         let journal_root =
-            std::env::temp_dir().join(format!("kelson-demo-runtime-{process_instance_id}"));
+            std::env::temp_dir().join(format!("eghil-demo-runtime-{process_instance_id}"));
         let _ = std::fs::remove_dir_all(&journal_root);
         Self::at_boot_in(
             &journal_root,
@@ -217,7 +217,7 @@ impl RuntimeStatus {
                     // No per-module artifact digest is tracked at runtime yet;
                     // reporting lifecycle state is honest, inventing a digest
                     // would not be.
-                    "api_version": "kelson:module@1",
+                    "api_version": "eghil:module@1",
                 })
             })
             .collect();
@@ -260,7 +260,7 @@ pub fn boot_status(
 
 /// Canonical digest of the runtime inputs: config hash, then manifest digest.
 ///
-/// Both are already canonical hex digests from `kelson-registry`; this only
+/// Both are already canonical hex digests from `eghil-registry`; this only
 /// combines them, so the value changes if either side changes and stays put
 /// otherwise.
 fn digest_of(config_hash: &str, manifest_digest: &str) -> String {
@@ -316,7 +316,7 @@ pub async fn status_meta(
     axum::Json(
         serde_json::to_value(
             s.runtime
-                .body("kelson-demo", env!("CARGO_PKG_VERSION"), modules),
+                .body("eghil-demo", env!("CARGO_PKG_VERSION"), modules),
         )
         .unwrap_or_else(|_| serde_json::json!({"ok": false})),
     )
@@ -433,7 +433,7 @@ mod tests {
     }
 
     /// Row 20: a route-only change (new manifest digest, same config) must
-    /// still move the content digest, or a `kelson route:cache` rewrite would
+    /// still move the content digest, or a `eghil route:cache` rewrite would
     /// be invisible to the proof.
     #[test]
     fn a_manifest_only_change_moves_the_digest() {
@@ -566,7 +566,7 @@ mod tests {
 //
 // Everything below this line is appended on purpose: every citation into this
 // file points above it, and moving the existing items would invalidate them
-// for no gain. It is the same reason `kelson-wasm`'s `component` module gives
+// for no gain. It is the same reason `eghil-wasm`'s `component` module gives
 // for sitting at the end of its file.
 
 /// Hex encoding of `bytes`.

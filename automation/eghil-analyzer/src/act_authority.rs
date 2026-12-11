@@ -1,9 +1,9 @@
 //! `ACT-AUTHORITY` static gate (ADR 0047 / P3 §3.1.3).
 //!
 //! Enforces a single runtime activation authority in the workspace:
-//! - Only `keel-runtime-control` may call `SnapshotCell::publish(`.
+//! - Only `eghil-runtime-control` may call `SnapshotCell::publish(`.
 //! - No duplicate `Snapshot`, `Candidate`, or `Retired` authority types
-//!   outside `keel-runtime-data-plane` and `keel-runtime-control`.
+//!   outside `eghil-runtime-data-plane` and `eghil-runtime-control`.
 //! - No independent `generation: AtomicU64` counters outside the runtime crates.
 
 use std::fs;
@@ -81,7 +81,7 @@ pub fn check(root: &Path) -> Result<ActAuthorityReport, String> {
                     path: rel.clone(),
                     line: idx + 1,
                     rule: "ACT-AUTHORITY-PUBLISH",
-                    detail: "only keel-runtime-control::Activator may publish to SnapshotCell"
+                    detail: "only eghil-runtime-control::Activator may publish to SnapshotCell"
                         .to_string(),
                 });
             }
@@ -120,7 +120,7 @@ mod tests {
 
     #[test]
     fn act_authority_detects_duplicate_counter_and_type() {
-        let dir = std::env::temp_dir().join("kelson-act-authority-test");
+        let dir = std::env::temp_dir().join("eghil-act-authority-test");
         let _ = fs::remove_dir_all(&dir);
         let sample = dir.join("examples/fake");
         fs::create_dir_all(&sample).unwrap();

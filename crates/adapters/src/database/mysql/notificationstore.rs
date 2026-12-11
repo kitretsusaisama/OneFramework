@@ -1,5 +1,5 @@
 //! Wave 6 P5 database channel on MySQL 8: durable `notifications` rows
-//! (19-PARITY "Notifications v2"). Implements the kelson-notifications
+//! (19-PARITY "Notifications v2"). Implements the eghil-notifications
 //! `NotificationStore` port so the inbox survives restarts and scales
 //! across instances; the in-memory store backs degraded boot (D-52).
 //!
@@ -16,7 +16,7 @@
 //! - `id = ANY($3)` over the id list becomes a rebuilt `IN (?, ...)`
 //!   list (rule 8); an empty list short-circuits to `Ok(0)` without a
 //!   query (pg matches no rows there anyway).
-//! - no RLS and no `SET LOCAL kelson.tenant_id` (rule 11): every pg
+//! - no RLS and no `SET LOCAL eghil.tenant_id` (rule 11): every pg
 //!   statement already carried its explicit `principal_id` predicate, and
 //!   all three are principal-scoped - those predicates are kept verbatim
 //!   and are the isolation story here; nothing was added or dropped.

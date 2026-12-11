@@ -1,4 +1,4 @@
-//! # kelson-jobs
+//! # eghil-jobs
 //! Claiming, leasing, backoff (`eghil_foundation::RetryPolicy`), and batch/chain
 //! DAG orchestration for durable jobs. Leaf execution converges onto the
 //! verified `eghil_execution::Engine` path via [`engine_adapter::JobEngineRunner`]
@@ -459,7 +459,7 @@ impl JobRegistry {
 
     /// §5.1: migrate a claimed job to its handler's current schema BEFORE
     /// dispatch. The worker calls this between claim and admission
-    /// (kelson-worker `DispatchCtx::once`); tests call it directly.
+    /// (eghil-worker `DispatchCtx::once`); tests call it directly.
     ///
     /// - No migrator for the name → identity (unversioned job type).
     /// - `schema_version == current` → identity (no-op, not an error).
@@ -621,7 +621,7 @@ impl ChainSpec {
 
 // ------------------------------------------------------------------- stores
 
-/// Storage port (frozen, STAGE-0-SPEC §5). Implemented by kelson-postgres on a
+/// Storage port (frozen, STAGE-0-SPEC §5). Implemented by eghil-postgres on a
 /// SKIP LOCKED table and by InMemoryJobStore for degraded boot.
 pub trait JobStore: Send + Sync {
     /// Insert one new job. Reusing an existing job ID MUST return a conflict;
@@ -863,7 +863,7 @@ pub trait JobStoreAdmin: Send + Sync {
 pub trait JobClaimStore: JobStore + JobStoreAdmin {}
 impl<T: JobStore + JobStoreAdmin> JobClaimStore for T {}
 
-/// Queue depth + age facts behind `kelson queue:monitor`, kept as data so the
+/// Queue depth + age facts behind `eghil queue:monitor`, kept as data so the
 /// rendering is unit-testable without a store.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct QueueSnapshot {
@@ -1424,7 +1424,7 @@ pub fn flush_cutoff() -> OffsetDateTime {
     time::Date::MAX.midnight().assume_utc()
 }
 
-/// `kelson queue:restart` signal file (storage/framework/queue.restart):
+/// `eghil queue:restart` signal file (storage/framework/queue.restart):
 /// running workers watch it and stop cooperatively between jobs; supervisors
 /// (queue:listen) then respawn them.
 pub fn queue_restart_path(root: &Path) -> PathBuf {
@@ -1591,7 +1591,7 @@ impl BatchRuntime {
 
     /// Wave 6 P9 (B-32): run against an explicit [`BatchLedger`] — the
     /// worker wires the pool-gated postgres ledger so another process
-    /// (kelson-demo, kelson-console) sees the batches this one dispatches.
+    /// (eghil-demo, eghil-console) sees the batches this one dispatches.
     pub fn with_ledger(store: Arc<dyn JobStore>, ledger: Arc<dyn BatchLedger>) -> Self {
         Self {
             store,
@@ -1983,7 +1983,7 @@ impl ChainRuntime {
 pub use eghil_foundation::futures::BoxFuture;
 
 /// Executes a durable job: one implementation per job name. Handlers are
-/// registered in a WorkerRegistry and dispatched by the kelson-worker claim
+/// registered in a WorkerRegistry and dispatched by the eghil-worker claim
 /// loop; Err maps to JobStore::fail (backoff, retry budget, then dead).
 pub trait JobHandler: Send + Sync {
     /// Job name served by this handler (must match a JobRegistry entry).
@@ -3028,7 +3028,7 @@ mod tests {
     fn restart_signal_is_ignored_when_older_than_the_worker_start() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "kelson-jobs-restart-{}-{}",
+            "eghil-jobs-restart-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));

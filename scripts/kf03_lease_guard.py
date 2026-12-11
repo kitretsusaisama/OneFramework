@@ -71,9 +71,9 @@ def audit(root: Path) -> dict[str, Any]:
     def warning(code: str, subject: str, message: str) -> None:
         findings.append(Finding(code, "WARNING", subject, message))
 
-    jobs = read(root, "platform/keel-jobs/src/lib.rs")
-    engine = read(root, "platform/keel-jobs/src/engine_adapter.rs")
-    broker = read(root, "platform/keel-jobs/src/claim_broker.rs")
+    jobs = read(root, "platform/eghil-jobs/src/lib.rs")
+    engine = read(root, "platform/eghil-jobs/src/engine_adapter.rs")
+    broker = read(root, "platform/eghil-jobs/src/claim_broker.rs")
     pg = read(root, "crates/adapters/src/database/postgres/jobstore.rs")
     mysql = read(root, "crates/adapters/src/database/mysql/jobstore.rs")
     pg_migration = read(root, "database/migrations/20261120000002_durable_job_lease_expiry.sql")
@@ -218,7 +218,7 @@ def audit(root: Path) -> dict[str, Any]:
     )
 
     heartbeat_policy = broker
-    heartbeat_cargo = read(root, "platform/keel-jobs/Cargo.toml")
+    heartbeat_cargo = read(root, "platform/eghil-jobs/Cargo.toml")
     require(
         "KF03-SRC-014",
         "pub struct HeartbeatPolicy" in heartbeat_policy
@@ -261,13 +261,13 @@ def audit(root: Path) -> dict[str, Any]:
         "Handler completion signals and joins heartbeat; heartbeat failure cancels the execution path and cannot return success.",
     )
 
-    context_attestation = read(root, "platform/keel-context/src/attestation.rs")
-    engine_core = read(root, "platform/keel-engine/src/engine.rs")
-    unit_core = read(root, "platform/keel-engine/src/unit.rs")
+    context_attestation = read(root, "platform/eghil-context/src/attestation.rs")
+    engine_core = read(root, "platform/eghil-engine/src/engine.rs")
+    unit_core = read(root, "platform/eghil-engine/src/unit.rs")
     pg_tx = read(root, "crates/adapters/src/database/postgres/tx.rs")
     mysql_tx = read(root, "crates/adapters/src/database/mysql/tx.rs")
-    memory_tx = read(root, "platform/keel-engine/src/memory.rs")
-    parity_tests = read(root, "platform/keel-jobs/tests/engine_parity.rs")
+    memory_tx = read(root, "platform/eghil-engine/src/memory.rs")
+    parity_tests = read(root, "platform/eghil-jobs/tests/engine_parity.rs")
     require(
         "KF03-SRC-018",
         "pub fn refresh_from(&self, refreshed: &VerifiedExecutionContext)" in context_attestation

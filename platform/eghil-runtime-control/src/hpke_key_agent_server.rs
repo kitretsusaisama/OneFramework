@@ -30,7 +30,7 @@ pub use eghil_contracts::key_agent::{
 };
 
 pub const KF23_KEY_AGENT_SIGNATURE_ROLE: &str = "artifact-key-release";
-pub const KF23_KEY_AGENT_REQUEST_SCHEMA: &str = "kelson.kf23.hpke-open.request.v1";
+pub const KF23_KEY_AGENT_REQUEST_SCHEMA: &str = "eghil.kf23.hpke-open.request.v1";
 const MAX_REQUEST_BYTES: usize = 32 * 1024;
 const MAX_CAPABILITY_BYTES: usize = 16 * 1024;
 const MAX_AAD_BYTES: usize = 2_100;
@@ -626,7 +626,7 @@ fn calculate_envelope_digest(
     aad_sha256: &str,
 ) -> String {
     let mut hash = Sha256::new();
-    hash.update(b"KELSON-KF23-HPKE-ENVELOPE-v1\0");
+    hash.update(b"EGHIL-KF23-HPKE-ENVELOPE-v1\0");
     for field in [
         recipient_key_id.as_bytes(),
         recipient_public_key_sha256.as_bytes(),
@@ -664,7 +664,7 @@ mod tests {
     fn claims() -> ArtifactReleaseCapabilityClaimsV1 {
         ArtifactReleaseCapabilityClaimsV1 {
             schema: KF23_KEY_AGENT_CAPABILITY_SCHEMA.into(),
-            issuer: "kelson-release-authority".into(),
+            issuer: "eghil-release-authority".into(),
             audience: KF23_KEY_AGENT_AUDIENCE.into(),
             jti: "jti-0001".into(),
             grant_id: "grant-0001".into(),
@@ -848,7 +848,7 @@ mod tests {
             events: audit_events.clone(),
         });
         let service = ArtifactKeyAgentService::new(
-            "kelson-release-authority".into(),
+            "eghil-release-authority".into(),
             &root,
             provider.clone(),
             ledger.clone(),
@@ -865,7 +865,7 @@ mod tests {
         )
         .expect("verified peer");
 
-        let aad = b"KELSON-KELSA-TEST-AAD";
+        let aad = b"EGHIL-KELSA-TEST-AAD";
         let aad_sha256 = sha256_hex(aad);
         let encapsulated_key = vec![1; ENC_BYTES];
         let ciphertext = vec![2; CIPHERTEXT_BYTES];
@@ -1004,7 +1004,7 @@ mod tests {
             records: AtomicUsize::new(0),
         });
         let service = ArtifactKeyAgentService::new(
-            "kelson-release-authority".into(),
+            "eghil-release-authority".into(),
             &root,
             provider.clone(),
             ledger,
@@ -1037,7 +1037,7 @@ mod tests {
         });
         let events = Arc::new(Mutex::new(Vec::new()));
         let service = ArtifactKeyAgentService::new(
-            "kelson-release-authority".into(),
+            "eghil-release-authority".into(),
             &old_root,
             provider,
             Arc::new(MockLedger {

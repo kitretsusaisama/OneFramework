@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.storage.s3"
+id = "eghil.storage.s3"
 version = "0.1.0"
 modes = ["aws-live", "minio-live", "memory-double"]
-implements = [{ port = "keel.port.storage", since = "0.1" }]
+implements = [{ port = "eghil.port.storage", since = "0.1" }]
 
 [capabilities]
 put_get_delete = true

@@ -1,5 +1,5 @@
 {
-  "schema": "keel.runtime-change-proofs/1",
+  "schema": "eghil.runtime-change-proofs/1",
   "phase": "P8.3.2",
   "invariant": "MNC-P8-3: Runtime/deployment/UI-only changes in RuntimeGraph or DeploymentGraph execute with rustc_invocations == 0.",
   "proofs": [

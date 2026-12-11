@@ -7,8 +7,8 @@ import hashlib
 from pathlib import Path
 import sys
 
-ISSUER = "urn:kelson:attestation:tpm2-ak-sha256:v1"
-DOMAIN = b"kelson-kf20-host-identity/v1\0"
+ISSUER = "urn:eghil:attestation:tpm2-ak-sha256:v1"
+DOMAIN = b"eghil-kf20-host-identity/v1\0"
 
 
 def main() -> int:

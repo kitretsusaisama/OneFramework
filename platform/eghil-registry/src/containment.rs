@@ -22,7 +22,7 @@
 //!    is measured from the same baseline the candidate is.
 //!
 //! The base is always the root the caller passed: **the root is the allowlist.**
-//! An adopter who genuinely keeps packages in another directory points `kelson`
+//! An adopter who genuinely keeps packages in another directory points `eghil`
 //! at that directory as the root; the index no longer gets to choose, and the
 //! refusal says so. A link that stays inside the root is legal — the rule is
 //! containment, not "no links".
@@ -59,7 +59,7 @@ pub fn resolve_contained(root: &Path, raw: &str) -> Result<PathBuf, String> {
     if path.is_absolute() {
         return Err(refused(
             "an absolute index path is refused: the workspace root is the only base, so point \
-             kelson at that directory as the root instead",
+             eghil at that directory as the root instead",
         ));
     }
     let mut rel = PathBuf::new();
@@ -106,7 +106,7 @@ pub fn resolve_contained(root: &Path, raw: &str) -> Result<PathBuf, String> {
 
 /// Canonicalise the deepest ancestor of `path` that exists.
 ///
-/// A path may legitimately not exist yet — `kelson pkg:add` resolves the
+/// A path may legitimately not exist yet — `eghil pkg:add` resolves the
 /// directory it is about to create — and a missing tail cannot be a link. The
 /// chain above it can, which is why resolution starts at the target and walks up
 /// rather than giving up on the first `NotFound`.

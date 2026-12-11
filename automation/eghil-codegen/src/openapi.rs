@@ -244,7 +244,7 @@ fn responses() -> serde_json::Value {
         "502": error("Upstream dependency failed"),
         "503": error("Service or persistence dependency unavailable"),
         "504": error("Request deadline elapsed"),
-        "default": error("Unclassified error using the stable Kelson error envelope"),
+        "default": error("Unclassified error using the stable Eghil error envelope"),
     })
 }
 
@@ -269,14 +269,14 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
             );
             operation.insert("summary".into(), json!(qualified_operation));
             operation.insert("tags".into(), json!([module.name().to_string()]));
-            operation.insert("x-kelson-capability".into(), json!(route.capability));
+            operation.insert("x-eghil-capability".into(), json!(route.capability));
             operation.insert(
-                "x-kelson-plane".into(),
+                "x-eghil-plane".into(),
                 json!(route.plane.as_deref().unwrap_or("api")),
             );
-            operation.insert("x-kelson-public".into(), json!(route.public));
+            operation.insert("x-eghil-public".into(), json!(route.public));
             if let Some(sunset) = route.sunset.as_deref() {
-                operation.insert("x-kelson-sunset".into(), json!(sunset));
+                operation.insert("x-eghil-sunset".into(), json!(sunset));
             }
             let mut parameters = path_parameters(&route.path);
             let requires_if_match = route
@@ -333,7 +333,7 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
             // Wave 4 Phase 8 (docs/19 L223): the route's declared API
             // version rides alongside the deprecation marker as an OpenAPI
             // vendor extension (`version` is not an operation field).
-            operation.insert("x-kelson-version".into(), json!(route.version));
+            operation.insert("x-eghil-version".into(), json!(route.version));
             let mut response_contract = responses();
             if has_versioned_binding && matches!(method.as_str(), "get" | "head") {
                 let etag_header = json!({
@@ -374,7 +374,7 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
         "info": {
             "title": title,
             "version": version,
-            "description": "Generated from module.toml manifests (kelson sdk:openapi). Authorization is capability-based and enforced by the execution engine; OpenAPI describes shape only.",
+            "description": "Generated from module.toml manifests (eghil sdk:openapi). Authorization is capability-based and enforced by the execution engine; OpenAPI describes shape only.",
         },
         "paths": serde_json::Value::Object(paths.into_iter().map(|(path, methods)| (path, serde_json::Value::Object(methods))).collect()),
         "components": {
@@ -457,18 +457,18 @@ capability = "list"
     #[test]
     fn openapi_follows_the_platform_graph() {
         let graph = PlatformGraph::compile(vec![manifest()]).expect("graph compiles");
-        let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
+        let doc = emit_openapi(&graph, "eghil-platform", "0.1.0");
         assert_eq!(doc["openapi"], "3.1.0");
-        assert_eq!(doc["info"]["title"], "keel-platform");
+        assert_eq!(doc["info"]["title"], "eghil-platform");
 
         let paths = doc["paths"].as_object().expect("paths object");
         assert_eq!(paths.len(), 2);
         let book = &doc["paths"]["/api/v1/appointments"]["post"];
         assert_eq!(book["operationId"], "appointments__book");
         assert_eq!(book["tags"][0], "appointments");
-        assert_eq!(book["x-kelson-capability"], "book");
-        assert_eq!(book["x-kelson-plane"], "api");
-        assert_eq!(book["x-kelson-public"], false);
+        assert_eq!(book["x-eghil-capability"], "book");
+        assert_eq!(book["x-eghil-plane"], "api");
+        assert_eq!(book["x-eghil-public"], false);
         assert!(book["responses"]["200"].is_object());
 
         let list = &doc["paths"]["/api/v1/appointments/{id}"]["get"];
@@ -509,7 +509,7 @@ bindings = [{ param = "id", model = "Appointment", version_column = "version", r
 "#,
         ).expect("conditional routes parse");
         let graph = PlatformGraph::compile(vec![manifest]).expect("conditional graph compiles");
-        let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
+        let doc = emit_openapi(&graph, "eghil-platform", "0.1.0");
         let show = &doc["paths"]["/api/v1/appointments/{id}"]["get"];
         assert_eq!(
             show["responses"]["200"]["headers"]["ETag"]["schema"]["type"],
@@ -591,7 +591,7 @@ rules = ["one_of:personal,work"]
     #[test]
     fn openapi_emits_validation_constraints_and_deprecation() {
         let graph = PlatformGraph::compile(vec![constrained_manifest()]).expect("graph compiles");
-        let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
+        let doc = emit_openapi(&graph, "eghil-platform", "0.1.0");
 
         let create = &doc["paths"]["/api/v1/notes"]["post"];
         let schema = &create["requestBody"]["content"]["application/json"]["schema"];
@@ -613,8 +613,8 @@ rules = ["one_of:personal,work"]
         let legacy = &doc["paths"]["/api/v1/notes/legacy"]["get"];
         assert_eq!(legacy["deprecated"], true);
         assert!(legacy.get("requestBody").is_none());
-        assert_eq!(create["x-kelson-version"], "v1");
-        assert_eq!(legacy["x-kelson-version"], "v1");
+        assert_eq!(create["x-eghil-version"], "v1");
+        assert_eq!(legacy["x-eghil-version"], "v1");
     }
 
     /// Wave 4 Phase 1: type rules override the default `"type": "string"`
@@ -660,7 +660,7 @@ rules = ["string", "max:16"]
         .expect("manifest parses");
 
         let graph = PlatformGraph::compile(vec![manifest]).expect("graph compiles");
-        let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
+        let doc = emit_openapi(&graph, "eghil-platform", "0.1.0");
         let schema = &doc["paths"]["/api/v1/ledger"]["post"]["requestBody"]["content"]
             ["application/json"]["schema"];
 
@@ -685,7 +685,7 @@ rules = ["string", "max:16"]
     #[test]
     fn openapi_publishes_bounded_ingress_and_precondition_error_contracts() {
         let graph = PlatformGraph::compile(vec![manifest()]).expect("graph compiles");
-        let doc = emit_openapi(&graph, "keel-platform", "0.1.0");
+        let doc = emit_openapi(&graph, "eghil-platform", "0.1.0");
         let responses = &doc["paths"]["/api/v1/appointments"]["post"]["responses"];
         for status in [
             "400", "401", "403", "409", "412", "413", "414", "422", "428", "429", "431", "503",

@@ -3,7 +3,7 @@
 //! Generated files are starting points: valid Rust skeletons that modules
 //! wire into their own mod tree.
 
-/// All generator kinds (kelson make <kind> <name>).
+/// All generator kinds (eghil make <kind> <name>).
 pub const GENERATOR_KINDS: &[&str] = &[
     "migration",
     "seeder",
@@ -220,7 +220,7 @@ impl eghil_postgres::Seeder for __TYPE__Seeder {
 }
 "##;
 
-const FACTORY_TEMPLATE: &str = r##"//! Factory: __TYPE__ fixtures (kelson-testkit Factory trait). Defaults must
+const FACTORY_TEMPLATE: &str = r##"//! Factory: __TYPE__ fixtures (eghil-testkit Factory trait). Defaults must
 //! build; overrides stay explicit at the call site.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -283,7 +283,7 @@ impl ModelFactory for __TYPE__Factory {
 "##;
 
 const JOB_TEMPLATE: &str = r##"//! Durable job: __NAME__. Register a JobDef in the job registry and this
-//! handler in the worker registry (module needs the kelson-jobs dependency).
+//! handler in the worker registry (module needs the eghil-jobs dependency).
 
 use eghil_foundation::AppError;
 use eghil_jobs::{BoxFuture, DurableJob, JobHandler};
@@ -395,7 +395,7 @@ pub struct __TYPE__ {
 }
 "##;
 
-const TEST_TEMPLATE: &str = r##"//! Test: __NAME__ — uses kelson-testkit (TestApp, fakes, factories).
+const TEST_TEMPLATE: &str = r##"//! Test: __NAME__ — uses eghil-testkit (TestApp, fakes, factories).
 
 #[tokio::test]
 async fn __NAME___smoke() {
@@ -404,7 +404,7 @@ async fn __NAME___smoke() {
 }
 "##;
 
-const RESOURCE_TEMPLATE: &str = r##"//! Resource: API representation of __TYPE__ (kelson-http Resource trait).
+const RESOURCE_TEMPLATE: &str = r##"//! Resource: API representation of __TYPE__ (eghil-http Resource trait).
 
 /// The source type the resource renders.
 pub struct __TYPE__;
@@ -427,7 +427,7 @@ impl eghil_http::Resource for __TYPE__Resource {
 "##;
 
 const REQUEST_TEMPLATE: &str = r##"//! Request: validated input contract for __NAME__. Rules run through
-//! kelson-validation before the operation sees the payload.
+//! eghil-validation before the operation sees the payload.
 
 use eghil_validation::{Rule, Validator};
 
@@ -564,7 +564,7 @@ impl __TYPE__Mail {
 const NOTIFICATION_TEMPLATE: &str = r##"//! Notification: __TYPE__Notification — Wave 6 P5 implements the REAL
 //! `eghil_notifications::NotificationDef` (the notify hub dispatches these
 //! per-channel renderers across mail, sms, push and the database inbox).
-//! Needs `kelson-notifications = { workspace = true }` in this module's
+//! Needs `eghil-notifications = { workspace = true }` in this module's
 //! Cargo.toml.
 //!
 //! `type_key()` doubles as the database `type` column. Mail HTML: drop

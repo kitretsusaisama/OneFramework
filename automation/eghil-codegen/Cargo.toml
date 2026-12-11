@@ -1,7 +1,7 @@
 [package]
 name = "eghil-codegen"
 publish = false
-description = "Kelson codegen: module scaffolding templates (kelson make:module, 11-SPEC §8 module tree)"
+description = "Eghil codegen: module scaffolding templates (eghil make:module, 11-SPEC §8 module tree)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,7 +10,7 @@ repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
 name = "eghil_codegen"

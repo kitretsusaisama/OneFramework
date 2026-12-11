@@ -1,6 +1,6 @@
 //! W18 (ADR 0031 §4): the out-of-tree proof of the boot path.
 //!
-//! Every path below is reached through the facade — the manifest names `keel`
+//! Every path below is reached through the facade — the manifest names `eghil`
 //! and nothing else — so a change that breaks a consumer's view of the host
 //! breaks this test first. `cargo xtask host-fixture` also scans this file:
 //! an internal workspace crate or a pre-W16 alias spelling fails the gate.

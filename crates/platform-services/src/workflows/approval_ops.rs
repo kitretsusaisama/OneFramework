@@ -231,7 +231,7 @@ impl WorkflowApprovalService {
                     },
                 )?,
                 event_payload: serde_json::json!({
-                    "schema": "kelson.workflow.approval-decision.v1",
+                    "schema": "eghil.workflow.approval-decision.v1",
                     "gate_id": request.gate_id.as_str(),
                     "idempotency_id": request.idempotency_id,
                     "policy_version": gate.policy_version.as_str(),

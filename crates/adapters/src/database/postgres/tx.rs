@@ -1,4 +1,4 @@
-//! PostgreSQL execution backend: BEGIN → SET LOCAL kelson.tenant_id → handler →
+//! PostgreSQL execution backend: BEGIN → SET LOCAL eghil.tenant_id → handler →
 //! guards → DeltaStone + Audit + Outbox writes → COMMIT (one transaction, D-53).
 
 use super::outbox_storage::PgOutboxStorage;
@@ -165,7 +165,7 @@ impl ExecutionBackend for PostgresBackend {
                         "authenticated database principal is not bound to the execution tenant",
                     ));
                 }
-                sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+                sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
                     .bind(tenant.to_string())
                     .execute(&mut *tx)
                     .await

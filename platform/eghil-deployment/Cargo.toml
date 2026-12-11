@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson enterprise control plane: deployment model — release manifest, build matrix, promotion states."
+description = "Eghil enterprise control plane: deployment model — release manifest, build matrix, promotion states."
 
 [lib]
 name = "eghil_deployment"

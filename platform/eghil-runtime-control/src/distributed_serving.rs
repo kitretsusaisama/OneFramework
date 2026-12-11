@@ -66,7 +66,7 @@ impl VerifiedRuntimeArtifact {
             ));
         }
         let mut preimage = Vec::with_capacity(128 + self.canonical_verification_report.len());
-        preimage.extend_from_slice(b"kelson-artifact-verification/v1\0");
+        preimage.extend_from_slice(b"eghil-artifact-verification/v1\0");
         preimage.extend_from_slice(&expected.generation.to_be_bytes());
         preimage.extend_from_slice(expected.sha256.as_bytes());
         preimage.extend_from_slice(self.executable_bundle_sha256.as_bytes());
@@ -141,7 +141,7 @@ impl RuntimeServingReadinessReport {
             ));
         }
         let mut preimage = Vec::with_capacity(128 + self.canonical_report.len());
-        preimage.extend_from_slice(b"kelson-serving-readiness/v1\0");
+        preimage.extend_from_slice(b"eghil-serving-readiness/v1\0");
         preimage.extend_from_slice(&target.generation.to_be_bytes());
         preimage.extend_from_slice(target.sha256.as_bytes());
         preimage.extend_from_slice(activation_id.as_bytes());
@@ -764,7 +764,7 @@ impl DistributedServingReconciler {
             ));
         }
         let binding = format!(
-            "kelson-serving-materialization/v1\0{}\0{}\0{}",
+            "eghil-serving-materialization/v1\0{}\0{}\0{}",
             identity.generation.sha256, runtime_snapshot_sha256, verified.executable_bundle_sha256,
         );
         let generation = Generation::from_content_digest(
@@ -1191,7 +1191,7 @@ impl DistributedServingReconciler {
 
 fn admission_lease_id(identity: &RuntimeServingNodeIdentity) -> Uuid {
     let mut name = Vec::with_capacity(256);
-    name.extend_from_slice(b"kelson-serving-admission-lease/v1\0");
+    name.extend_from_slice(b"eghil-serving-admission-lease/v1\0");
     for value in [&identity.authority_key, &identity.node_id] {
         name.extend_from_slice(&(value.len() as u64).to_be_bytes());
         name.extend_from_slice(value.as_bytes());

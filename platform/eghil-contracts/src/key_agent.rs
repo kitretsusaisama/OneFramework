@@ -11,8 +11,8 @@ use eghil_foundation::BoxFuture;
 use serde::{Deserialize, Serialize};
 
 /// Stable signed-capability and HPKE wire-contract identifiers.
-pub const KF23_KEY_AGENT_CAPABILITY_SCHEMA: &str = "kelson.kf23.hpke-release-capability.v1";
-pub const KF23_KEY_AGENT_AUDIENCE: &str = "kelson://key-agent/hpke-open";
+pub const KF23_KEY_AGENT_CAPABILITY_SCHEMA: &str = "eghil.kf23.hpke-release-capability.v1";
+pub const KF23_KEY_AGENT_AUDIENCE: &str = "eghil://key-agent/hpke-open";
 pub const KF23_KEY_AGENT_HPKE_SUITE: &str = "DHKEM(X25519,HKDF-SHA256)/HKDF-SHA256/AES-128-GCM";
 
 /// Resolves a rustls-verified client certificate fingerprint to the current

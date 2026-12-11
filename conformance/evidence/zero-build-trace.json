@@ -1,5 +1,5 @@
 {
-  "schema": "kelson.zero-build-trace/v1",
+  "schema": "eghil.zero-build-trace/v1",
   "status": "not_run",
   "provider": "{22FB2CD6-0E7B-422B-A0C7-2FAD1FD0E716}",
   "keyword": "0x10",

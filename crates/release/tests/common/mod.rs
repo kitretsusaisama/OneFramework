@@ -67,7 +67,7 @@ pub fn full_v2_manifest(
         "x86_64-unknown-linux-gnu",
         "x86_64",
         MigrationCompatibility {
-            schema_family: "kelson-main".into(),
+            schema_family: "eghil-main".into(),
             minimum_reader_version: "1.0.0".into(),
             maximum_writer_version: "1.0.0".into(),
             required_migration: Some("2026-11-18.001".into()),
@@ -102,7 +102,7 @@ pub fn provenance_predicate(
     use release::provenance::{SlsaBuilder, SlsaPredicate, SlsaRecipe};
     SlsaPredicate {
         builder: SlsaBuilder {
-            id: "https://ci.example/kelson".into(),
+            id: "https://ci.example/eghil".into(),
         },
         recipe: SlsaRecipe {
             r#type: "https://slsa.dev/provenance/v1".into(),

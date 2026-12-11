@@ -1,4 +1,4 @@
-//! Smoke & ABI roundtrip tests for keel-sdk (P1.2.5 / P9a.1).
+//! Smoke & ABI roundtrip tests for eghil-sdk (P1.2.5 / P9a.1).
 
 use eghil_module_contract::{encode_envelope, PasswordHashArgs, SeamResult};
 

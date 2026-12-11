@@ -10,7 +10,7 @@ def read(path: str) -> str:
 
 
 def test_trust_root_rotation_is_epoch_monotonic_and_non_rebinding() -> None:
-    source = read("platform/keel-integrity/src/signature.rs")
+    source = read("platform/eghil-integrity/src/signature.rs")
     assert "impl Default for TrustRoot" in source
     assert "epoch: 1" in source
     successor = source.split("pub fn permits_successor", 1)[1].split("pub fn is_revoked", 1)[0]
@@ -21,7 +21,7 @@ def test_trust_root_rotation_is_epoch_monotonic_and_non_rebinding() -> None:
 
 
 def test_key_agent_installs_only_forward_trust_root_successors() -> None:
-    service = read("platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    service = read("platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     reload = service.split("pub fn reload_trust_root", 1)[1].split("pub fn trust_root_epoch", 1)[0]
     assert "self.trust_root.write()" in reload
     assert "current.permits_successor(&candidate" in reload
@@ -30,7 +30,7 @@ def test_key_agent_installs_only_forward_trust_root_successors() -> None:
 
 
 def test_lifecycle_command_validates_scope_reason_digest_epoch_and_validity_window() -> None:
-    service = read("platform/keel-contracts/src/key_agent.rs")
+    service = read("platform/eghil-contracts/src/key_agent.rs")
     validation = service.split("pub fn validate_hpke_key_lifecycle_command", 1)[1].split("/// Durable administrator port", 1)[0]
     for check in (
         "valid_identifier(&command.authority_key, 160)",
@@ -111,7 +111,7 @@ def test_lifecycle_rows_are_append_only_and_credential_material_is_immutable() -
 
 
 def test_success_audit_rechecks_live_binding_under_the_same_host_lock() -> None:
-    service = read("platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    service = read("platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     assert "record_success_if_current(" in service
     assert service.index("record_success_if_current(") < service.index("Ok(KeyAgentOpenResult(dek))")
     for driver in ("postgres", "mysql"):
@@ -146,7 +146,7 @@ def test_kf20_mysql_bootstrap_cannot_restore_wide_credential_update() -> None:
 
 
 def test_success_finalization_port_fails_closed_for_unqualified_adapters() -> None:
-    service = read("platform/keel-contracts/src/key_agent.rs")
+    service = read("platform/eghil-contracts/src/key_agent.rs")
     trait = service.split("pub trait ArtifactKeyAgentAudit", 1)[1].split("/// The returned key", 1)[0]
     assert "Fail closed by default" in trait
     assert "Err(KeyAgentServiceError::AuditUnavailable)" in trait

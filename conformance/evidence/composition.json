@@ -1,5 +1,5 @@
 {
-  "schema": "keel.composition/1",
+  "schema": "eghil.composition/1",
   "phase": "P8.1/P8.2",
   "timestamp": "2026-11-17T16:35:00Z",
   "tool": "managed-source-runner 0.0.0",

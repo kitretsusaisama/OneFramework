@@ -1,6 +1,6 @@
 //! The view registry: which view model a view binds to.
 //!
-//! A **view** in Kelson is not a loose template file: it is a template
+//! A **view** in Eghil is not a loose template file: it is a template
 //! **plus** the view model it declares. The registry is where that
 //! declaration lives, so the framework can answer "what may this view
 //! read?" without asking the application.

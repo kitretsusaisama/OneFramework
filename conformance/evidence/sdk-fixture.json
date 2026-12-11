@@ -1,11 +1,11 @@
 {
-  "schema": "keel-evidence/1",
+  "schema": "eghil-evidence/1",
   "gates": {
     "SDK-001": {
       "acceptance": "Every public item carries a stability tier and registry completeness is generated not hand-listed",
       "method": "Rustdoc JSON against api-registry.toml diff",
       "outcome": "PASS",
-      "detail": "smoke_tests::sdk_boots_and_calls_handlers passed cleanly with single dependency on keel-framework"
+      "detail": "smoke_tests::sdk_boots_and_calls_handlers passed cleanly with single dependency on eghil-framework"
     },
     "SDK-002": {
       "acceptance": "cargo doc builds warning free with a documented feature gate matrix",

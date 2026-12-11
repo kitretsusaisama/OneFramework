@@ -30,28 +30,28 @@
       "status": "measured"
     },
     {
-      "detail": "check after the one-file edit: exit code: 101:\nerror: package ID specification `keel-host-demo` did not match any packages",
+      "detail": "check after the one-file edit: exit code: 101:\nerror: package ID specification `eghil-host-demo` did not match any packages",
       "id": "one-file-edit",
       "label": "one-file edit",
       "seconds": null,
       "status": "blocked"
     },
     {
-      "detail": "test rebuild failed: exit code: 101:\nerror: package ID specification `keel-http` did not match any packages",
+      "detail": "test rebuild failed: exit code: 101:\nerror: package ID specification `eghil-http` did not match any packages",
       "id": "test-rebuild",
       "label": "test rebuild",
       "seconds": null,
       "status": "blocked"
     },
     {
-      "detail": "host build failed (exit code: 101): error: package ID specification `keel-host-demo` did not match any packages",
+      "detail": "host build failed (exit code: 101): error: package ID specification `eghil-host-demo` did not match any packages",
       "id": "minimal-endpoint",
       "label": "minimal endpoint",
       "seconds": null,
       "status": "blocked"
     },
     {
-      "detail": "host build failed (exit code: 101): error: package ID specification `keel-host-demo` did not match any packages",
+      "detail": "host build failed (exit code: 101): error: package ID specification `eghil-host-demo` did not match any packages",
       "id": "supervised-restart",
       "label": "supervised restart",
       "seconds": null,
@@ -59,7 +59,7 @@
     }
   ],
   "profile": "dev",
-  "schema": "keel-dev-baseline/1",
+  "schema": "eghil-dev-baseline/1",
   "source_sha256": "02f55cb257e2602c05148e5fd33623cbca39c809babe82ab2a55c70d0667717f",
   "target_os": "windows",
   "tool": "xtask 0.1.0"

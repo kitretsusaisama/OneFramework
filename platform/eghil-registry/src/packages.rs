@@ -4,7 +4,7 @@
 //! `packages.toml` lists `[[package]] { name, version, path }` entries and
 //! every indexed package ships a `module.toml` manifest (the package v1
 //! contract: manifest + optional workspace crate member). Discovery in
-//! `graph_routes::discover_manifests` and `kelson graph`/`kelson check` merges
+//! `graph_routes::discover_manifests` and `eghil graph`/`eghil check` merges
 //! those manifests into the same fail-closed GRAPH compile as
 //! `applications/` and `modules/` — an entry whose manifest is missing or
 //! malformed refuses the compile instead of being skipped, and the index
@@ -12,8 +12,8 @@
 //!
 //! Relative paths resolve against the workspace root and must stay inside it:
 //! an absolute path, a `..` or a link that leaves the tree is refused
-//! ([`crate::resolve_contained`], SEC-003 / ADR 0029 §4). `kelson pkg:add`
-//! maintains the file, `kelson pkg:list` reports each entry's manifest +
+//! ([`crate::resolve_contained`], SEC-003 / ADR 0029 §4). `eghil pkg:add`
+//! maintains the file, `eghil pkg:list` reports each entry's manifest +
 //! [`MODULE_ABI`](crate::MODULE_ABI) compatibility.
 
 use std::collections::BTreeMap;
@@ -163,8 +163,8 @@ impl PackageIndex {
 
     /// Every indexed manifest, in index order — packages first, then WASM
     /// plugin sidecars — fail-closed (discovery feeds this straight into
-    /// graph compile; both discovery copies — kelson-demo and kelson-console —
-    /// call it, so WASM plugins reach `kelson graph`/`kelson check`/boot with
+    /// graph compile; both discovery copies — eghil-demo and eghil-console —
+    /// call it, so WASM plugins reach `eghil graph`/`eghil check`/boot with
     /// zero per-caller wiring).
     pub fn manifests(&self, root: &Path) -> Result<Vec<ModuleManifest>, String> {
         let mut out: Vec<ModuleManifest> = self
@@ -306,7 +306,7 @@ impl PackageIndex {
     /// The WASM module version pins (§7.1 step 3), as name -> pinned version.
     ///
     /// An absent pin file is NOT an error and yields an empty map: pinning is
-    /// opt-in, and a workspace that has never run `kelson promote` boots
+    /// opt-in, and a workspace that has never run `eghil promote` boots
     /// exactly as it did before pins existed. A pin file that exists but is
     /// unreadable or is not a JSON object of string -> string IS an error —
     /// an operator who wrote pins and mistyped one must not have them
@@ -377,7 +377,7 @@ impl PackageIndex {
         self.verify_pins_against_index(&pins)
     }
 
-    /// True when the name is already indexed (`kelson pkg:add` duplicate
+    /// True when the name is already indexed (`eghil pkg:add` duplicate
     /// gate; WASM plugins occupy the same module-name namespace).
     pub fn contains_name(&self, name: &str) -> bool {
         self.package.iter().any(|e| e.name == name) || self.wasm.iter().any(|e| e.name == name)
@@ -408,9 +408,9 @@ impl PackageIndex {
             .map_err(|e| format!("{}: package index serialize failed: {e}", path.display()))?;
         let raw = format!(
             "# Package index (Wave 8 B-24, docs/19): local-path packages merged\n\
-             # into graph compile (kelson graph/check/boot) and boot config\n\
+             # into graph compile (eghil graph/check/boot) and boot config\n\
              # defaults ([config] in the package manifest). Maintained by\n\
-             # kelson pkg:add / pkg:list.\n\
+             # eghil pkg:add / pkg:list.\n\
              {body}"
         );
         std::fs::write(&path, raw).map_err(|e| format!("{}: {e}", path.display()))
@@ -420,7 +420,7 @@ impl PackageIndex {
 /// The trust-root rule for a package directory (ADR 0034 / D-99).
 ///
 /// Called at discovery (`entry_manifest`, so graph compile and boot inherit
-/// it) and by `kelson pkg:add` before indexing. With a trust root present
+/// it) and by `eghil pkg:add` before indexing. With a trust root present
 /// every package must ship `attestation.json` + `<file>.sig` beside its
 /// `module.toml`; with none, a package without one loads as before and a
 /// package that ships an unverifiable attestation is refused.
@@ -498,7 +498,7 @@ mod tests {
     fn temp_root(tag: &str) -> PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-pkg-{tag}-{}-{}",
+            "eghil-pkg-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -616,7 +616,7 @@ mod tests {
     #[test]
     fn entry_dir_refuses_every_way_out_of_the_root() {
         let root = temp_root("escape");
-        let absolute = std::env::temp_dir().join("kelson-pkg-escape-outside");
+        let absolute = std::env::temp_dir().join("eghil-pkg-escape-outside");
         let absolute = absolute.display().to_string();
         for raw in [
             "../outside",
@@ -754,7 +754,7 @@ mod tests {
     fn a_link_that_leaves_the_root_is_refused() {
         let root = temp_root("link-outside");
         let outside =
-            std::env::temp_dir().join(format!("kelson-pkg-link-target-{}", std::process::id()));
+            std::env::temp_dir().join(format!("eghil-pkg-link-target-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&outside);
         std::fs::create_dir_all(&outside).unwrap();
         std::fs::write(
@@ -965,7 +965,7 @@ mod tests {
             .wasm
             .push(write_plugin(&root, "echo", "1.0.0", "echo", "READ"));
         // No pin file at all: pinning is opt-in, so this is Ok(0) and NOT an
-        // error. Every workspace that has never run `kelson promote` keeps
+        // error. Every workspace that has never run `eghil promote` keeps
         // booting exactly as before.
         assert_eq!(PackageIndex::module_pins(&root).unwrap().len(), 0);
         assert_eq!(index.verify_pinned_boot(&root).unwrap(), 0);

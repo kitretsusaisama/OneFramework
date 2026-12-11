@@ -238,7 +238,7 @@ pub fn run(root: &Path) -> ExitCode {
 
     // Check if an orphan is cited as evidence in any ledger or matrix row
     // A citation is an explicit mention of the orphan's directory or manifest path
-    // in an evidence/claim context (e.g. `platform/eghil-http` or `keel-http/Cargo.toml`).
+    // in an evidence/claim context (e.g. `platform/eghil-http` or `eghil-http/Cargo.toml`).
     for file in &audit_files {
         let rel_file = file
             .strip_prefix(root)

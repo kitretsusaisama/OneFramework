@@ -17,8 +17,8 @@ use uuid::Uuid;
 use super::durable_job_for_workflow_wakeup_at;
 use eghil_jobs::DurableJob;
 
-pub const WORKFLOW_WAKEUP_CONSUMER_ID: &str = "kelson.workflow.wakeup-to-job.v1";
-pub const WORKFLOW_WAKEUP_OUTBOX_SCHEMA: &str = "kelson.workflow.wakeup.v1";
+pub const WORKFLOW_WAKEUP_CONSUMER_ID: &str = "eghil.workflow.wakeup-to-job.v1";
+pub const WORKFLOW_WAKEUP_OUTBOX_SCHEMA: &str = "eghil.workflow.wakeup.v1";
 pub const MAX_WORKFLOW_WAKEUP_EVENT_BYTES: usize = 16 * 1024;
 pub const MAX_REPUMP_BATCH: u16 = 500;
 
@@ -256,7 +256,7 @@ mod postgres {
             tenant: Option<Uuid>,
         ) -> Result<(), String> {
             if let Some(tenant) = tenant {
-                let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id',$1,true)")
+                let _: String = sqlx::query_scalar("SELECT set_config('eghil.tenant_id',$1,true)")
                     .bind(tenant.to_string())
                     .fetch_one(&mut **tx)
                     .await

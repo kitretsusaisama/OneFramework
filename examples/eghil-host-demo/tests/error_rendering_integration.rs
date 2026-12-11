@@ -81,7 +81,7 @@ struct Fixture {
 /// `state.problem_json`), register registry overrides, or drop `state.views`
 /// to exercise the degrade path.
 fn fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-error-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-error-it-{}", uuid::Uuid::now_v7()));
     let errors = dir.join("views").join("errors");
     std::fs::create_dir_all(&errors).expect("error fixture dir");
     std::fs::write(errors.join("404.html"), ERROR_404_VIEW).expect("404 view writes");
@@ -172,7 +172,7 @@ async fn api_plane_serves_rfc7807_when_the_deployment_opts_in() {
     );
 
     let problem = reply.json();
-    assert_eq!(problem["type"], json!("urn:kelson:error:KSN_NOT_FOUND"));
+    assert_eq!(problem["type"], json!("urn:eghil:error:KSN_NOT_FOUND"));
     assert_eq!(problem["title"], json!("Not Found"));
     assert_eq!(problem["status"], json!(404));
     assert_eq!(problem["code"], json!("KSN_NOT_FOUND"));

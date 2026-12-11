@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Keel Application Composition Manifest (keel.application/v1)",
+  "title": "Keel Application Composition Manifest (eghil.application/v1)",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "application", "capabilities", "adapters", "security"],
   "properties": {
-    "schema": { "type": "string", "const": "keel.application/v1" },
+    "schema": { "type": "string", "const": "eghil.application/v1" },
     "application": {
       "type": "object",
       "additionalProperties": false,

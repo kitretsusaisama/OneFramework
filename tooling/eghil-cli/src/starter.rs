@@ -1,4 +1,4 @@
-//! P9b.5: Starter lockfile (`.kelson/starter.lock`) and three-way update engine (`MNC-P9b-4`).
+//! P9b.5: Starter lockfile (`.eghil/starter.lock`) and three-way update engine (`MNC-P9b-4`).
 //!
 //! # Profiles and starters
 //!
@@ -6,7 +6,7 @@
 //! api-only` — and one starter spelling, `--starter name@channel`. Before this
 //! module carried them, the CLI accepted `starter / saas / business /
 //! enterprise` (`main.rs`'s clap `value_parser`) and parsed `--starter` only to
-//! throw it away: the identity that landed in `.kelson/starter.lock` was a
+//! throw it away: the identity that landed in `.eghil/starter.lock` was a
 //! constant, not the template the developer selected.
 //!
 //! Two rules keep the selection honest:
@@ -45,7 +45,7 @@ impl StarterLock {
         digest: impl Into<String>,
     ) -> Self {
         Self {
-            schema: "keel.starter-lock/1".to_string(),
+            schema: "eghil.starter-lock/1".to_string(),
             starter: starter.into(),
             version: version.into(),
             channel: channel.into(),
@@ -233,7 +233,7 @@ impl StarterRefusal {
 }
 
 /// A resolved `--starter name@channel` selection: what the project records in
-/// `.kelson/starter.lock` and what the generator materializes.
+/// `.eghil/starter.lock` and what the generator materializes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StarterSelection {
     /// The starter's identity (`minimal`, `modular`, ...).
@@ -362,7 +362,7 @@ pub fn resolve_default_starter(profile: Profile, template_digest_source: &str) -
 
 /// Resolve `--starter` for a profile, treating the CLI's default as "unset".
 ///
-/// `kelson new`'s `--starter` has `default_value = "minimal@stable"`, so the
+/// `eghil new`'s `--starter` has `default_value = "minimal@stable"`, so the
 /// console cannot tell "left at the default" from "explicitly asked for
 /// minimal". Passing the *resolved profile's* default spelling as
 /// `cli_default` is what closes that gap without changing the flag's type:
@@ -392,14 +392,14 @@ pub fn resolve_starter_for_profile(
     resolve_starter(wanted, template_digest_source)
 }
 
-/// The template version `kelson new` materializes.
+/// The template version `eghil new` materializes.
 ///
 /// Bumped when a generated file changes shape in a way an update must notice.
 pub fn template_version() -> String {
     "0.1.0".to_string()
 }
 
-/// Lowercase hex SHA-256, the digest spelling `.kelson/starter.lock` records.
+/// Lowercase hex SHA-256, the digest spelling `.eghil/starter.lock` records.
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(bytes);
@@ -579,13 +579,13 @@ mod tests {
     fn the_lock_records_the_selected_identity_version_and_digest() {
         let selection = resolve_starter("modular@beta", "template body").unwrap();
         let lock = StarterLock::from_selection(&selection);
-        assert_eq!(lock.schema, "keel.starter-lock/1");
+        assert_eq!(lock.schema, "eghil.starter-lock/1");
         assert_eq!(lock.starter, "modular");
         assert_eq!(lock.channel, "beta");
         assert_eq!(lock.version, selection.version);
         assert_eq!(lock.digest, selection.digest);
         assert_eq!(lock.generator_version, env!("CARGO_PKG_VERSION"));
-        // The round trip a later `kelson upgrade` performs.
+        // The round trip a later `eghil upgrade` performs.
         let encoded = serde_json::to_string(&lock).unwrap();
         let decoded: StarterLock = serde_json::from_str(&encoded).unwrap();
         assert_eq!(decoded, lock);

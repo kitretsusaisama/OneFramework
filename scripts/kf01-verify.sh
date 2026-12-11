@@ -28,7 +28,7 @@ if (( unit_status != 0 )); then
 fi
 
 cargo metadata --locked --format-version 1 > target/kf01/cargo-metadata.json
-cargo test -p keel-analyzer -p keel-arch-validation --locked
+cargo test -p eghil-analyzer -p eghil-arch-validation --locked
 cargo fmt --all -- --check
 cargo check --workspace --all-targets --locked
 cargo test --workspace --all-features --locked

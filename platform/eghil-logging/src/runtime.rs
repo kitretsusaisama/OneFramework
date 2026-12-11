@@ -93,7 +93,7 @@ pub struct TelemetryAlert {
 
 /// Where an alert goes (MNC-044).
 ///
-/// `kelson-logging` owns the decision, not the delivery: a host plugs its
+/// `eghil-logging` owns the decision, not the delivery: a host plugs its
 /// notification hub, pager or audit sink in here. `None` (the default) writes
 /// the alert to stderr — loud, never silently dropped, and never recursing
 /// back into the telemetry queue that produced it.
@@ -167,7 +167,7 @@ pub struct ObservabilityRuntime {
     slo_latched: Mutex<BTreeSet<&'static str>>,
 }
 
-/// Operator-facing status snapshot (`kelson observe status`).
+/// Operator-facing status snapshot (`eghil observe status`).
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct RuntimeStatus {
     pub service: String,
@@ -184,7 +184,7 @@ pub struct RuntimeStatus {
     pub wal: Option<WalStatus>,
 }
 
-/// Serializable WAL summary (kelson-buffer's WalStats is storage-side).
+/// Serializable WAL summary (eghil-buffer's WalStats is storage-side).
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct WalStatus {
     pub segments: usize,
@@ -298,7 +298,7 @@ impl ObservabilityRuntime {
                 Err(err) => {
                     // A broken rule is skipped, never fatal, and announced.
                     eprintln!(
-                        "kelson-observability: policy rule {:?} skipped: {err}",
+                        "eghil-observability: policy rule {:?} skipped: {err}",
                         rule_cfg.name
                     );
                 }
@@ -359,7 +359,7 @@ impl ObservabilityRuntime {
             })?;
         let worker_runtime = Arc::clone(self);
         let handle = std::thread::Builder::new()
-            .name("kelson-telemetry-worker".into())
+            .name("eghil-telemetry-worker".into())
             .spawn(move || worker_thread(worker_runtime, rx))
             .map_err(|e| {
                 eghil_foundation::AppError::internal(format!("telemetry worker spawn: {e}"))
@@ -368,7 +368,7 @@ impl ObservabilityRuntime {
 
         let poller_runtime = Arc::clone(self);
         let poller = std::thread::Builder::new()
-            .name("kelson-telemetry-incident".into())
+            .name("eghil-telemetry-incident".into())
             .spawn(move || incident_poll_thread(poller_runtime))
             .map_err(|e| {
                 eghil_foundation::AppError::internal(format!("incident poller spawn: {e}"))
@@ -456,7 +456,7 @@ impl ObservabilityRuntime {
                     // Emergency path: durable events get a stderr fallback so
                     // a saturated runtime never silently loses audit data.
                     if let Ok(line) = serde_json::to_string(&item.event) {
-                        eprintln!("kelson-telemetry EMERGENCY (queue full): {line}");
+                        eprintln!("eghil-telemetry EMERGENCY (queue full): {line}");
                     }
                 }
             }
@@ -552,7 +552,7 @@ impl ObservabilityRuntime {
             // subscriber, and an event emitted from inside its worker could
             // re-enter the queue it is draining.
             None => eprintln!(
-                "kelson-observability: ALERT {} subject={} tenant={} window={} target={} observed={} detail={}",
+                "eghil-observability: ALERT {} subject={} tenant={} window={} target={} observed={} detail={}",
                 alert.kind.as_str(),
                 alert.subject,
                 alert.tenant_id.as_deref().unwrap_or("-"),
@@ -647,7 +647,7 @@ impl ObservabilityRuntime {
         Wal::open(cfg).ok()?.stats().ok()
     }
 
-    /// Operator snapshot for `kelson observe status`.
+    /// Operator snapshot for `eghil observe status`.
     pub fn status(&self) -> RuntimeStatus {
         let state = self.control_state();
         RuntimeStatus {
@@ -771,7 +771,7 @@ fn build_exporter(
         )))),
         "file" => {
             if target.is_empty() {
-                eprintln!("kelson-observability: exporter {name:?} (file) has no target; skipped");
+                eprintln!("eghil-observability: exporter {name:?} (file) has no target; skipped");
                 return None;
             }
             if cfg.partition_by_tenant {
@@ -936,7 +936,7 @@ fn worker_thread(runtime: Arc<ObservabilityRuntime>, rx: mpsc::Receiver<WorkItem
         worker_loop(&runtime, rx);
     }));
     if result.is_err() {
-        eprintln!("kelson-observability: telemetry worker panicked; fallback logging only");
+        eprintln!("eghil-observability: telemetry worker panicked; fallback logging only");
         runtime.inner.stopping.store(true, Ordering::SeqCst);
         runtime.write_health_snapshots();
         runtime.write_cost_snapshot();
@@ -987,7 +987,7 @@ fn worker_loop(runtime: &Arc<ObservabilityRuntime>, rx: mpsc::Receiver<WorkItem>
         match Wal::open(wal_cfg) {
             Ok(w) => wal = Some(w),
             Err(e) => eprintln!(
-                "kelson-observability: WAL unavailable ({}); durable events degrade to buffered",
+                "eghil-observability: WAL unavailable ({}); durable events degrade to buffered",
                 e
             ),
         }
@@ -1001,7 +1001,7 @@ fn worker_loop(runtime: &Arc<ObservabilityRuntime>, rx: mpsc::Receiver<WorkItem>
             Ok((records, skipped)) => {
                 if skipped > 0 {
                     eprintln!(
-                        "kelson-observability: WAL replay skipped {skipped} corrupted records"
+                        "eghil-observability: WAL replay skipped {skipped} corrupted records"
                     );
                 }
                 for record in records {
@@ -1021,7 +1021,7 @@ fn worker_loop(runtime: &Arc<ObservabilityRuntime>, rx: mpsc::Receiver<WorkItem>
                     }
                 }
             }
-            Err(e) => eprintln!("kelson-observability: WAL replay failed: {e}"),
+            Err(e) => eprintln!("eghil-observability: WAL replay failed: {e}"),
         }
     }
     if !replay_pending.is_empty() {
@@ -1190,7 +1190,7 @@ fn process_one(
                             BTreeMap::new(),
                             1.0,
                         );
-                        eprintln!("kelson-observability: WAL append failed: {e}");
+                        eprintln!("eghil-observability: WAL append failed: {e}");
                     }
                 }
             }
@@ -1347,7 +1347,7 @@ fn export_to(
                 if is_durable {
                     let msg = err.to_string().to_ascii_lowercase();
                     if msg.contains("space") || msg.contains("enospc") || msg.contains("disk") {
-                        eprintln!("kelson-observability: disk pressure on exporter {name}: {err}");
+                        eprintln!("eghil-observability: disk pressure on exporter {name}: {err}");
                     }
                 }
             }
@@ -1371,7 +1371,7 @@ fn ack_watermark(wal: Option<&mut Wal>, pending: &[WorkItem], last_processed_lsn
     };
     if ack_to > w.watermark() {
         if let Err(e) = w.ack(ack_to) {
-            eprintln!("kelson-observability: WAL ack failed: {e}");
+            eprintln!("eghil-observability: WAL ack failed: {e}");
         }
     }
 }
@@ -1658,7 +1658,7 @@ fn install_tracing_bridge(runtime: Arc<ObservabilityRuntime>, level: &str) {
     let subscriber = tracing_subscriber::registry().with(filter).with(bridge);
     if subscriber.try_init().is_err() {
         eprintln!(
-            "kelson-observability: global tracing subscriber already installed; \
+            "eghil-observability: global tracing subscriber already installed; \
              tracing events use the existing path, direct emits still flow"
         );
     }
@@ -1691,7 +1691,7 @@ pub fn emit_log_global(level: Level, message: impl Into<String>, fields: Fields)
         None => {
             let msg = message.into();
             eprintln!(
-                "[kelson-telemetry {}] {msg}",
+                "[eghil-telemetry {}] {msg}",
                 level.as_str().to_ascii_uppercase()
             );
         }
@@ -1736,7 +1736,7 @@ impl ObservabilityRuntime {
     }
 
     /// Per-exporter health files under `storage/framework/telemetry/exporters/`
-    /// (consumed by `kelson observe exporters` / `health`).
+    /// (consumed by `eghil observe exporters` / `health`).
     pub(crate) fn write_health_snapshots(&self) {
         let dir = &self.inner.config.paths.health_dir;
         if std::fs::create_dir_all(dir).is_err() {

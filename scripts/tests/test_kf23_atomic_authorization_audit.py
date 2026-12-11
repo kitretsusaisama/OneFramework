@@ -34,10 +34,10 @@ def test_mysql_consumption_and_authorization_audit_are_one_transaction() -> None
 
 
 def test_service_does_not_split_authorization_audit_from_replay_ledger_commit() -> None:
-    text = source("platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    text = source("platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     assert "consume_once(&peer_scope, &claims)" in text
     assert "KeyAgentAuditOutcome::AuthorizationConsumed,\n                &claims" not in text
-    assert "AuthorizationConsumed` audit" in source("platform/keel-contracts/src/key_agent.rs")
+    assert "AuthorizationConsumed` audit" in source("platform/eghil-contracts/src/key_agent.rs")
 
 
 def test_terminal_audit_port_rejects_authorization_consumed_events() -> None:
@@ -47,7 +47,7 @@ def test_terminal_audit_port_rejects_authorization_consumed_events() -> None:
 
 
 def test_mock_ledger_models_atomic_consumption_and_audit() -> None:
-    text = source("platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    text = source("platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     mock_ledger = text.split("impl ArtifactKeyAgentReplayLedger for MockLedger", 1)[1].split(
         "struct MockAudit", 1
     )[0]
@@ -57,7 +57,7 @@ def test_mock_ledger_models_atomic_consumption_and_audit() -> None:
 
 
 def test_terminal_audit_failure_still_withholds_dek_after_atomic_authorization_audit() -> None:
-    text = source("platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    text = source("platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     test_body = text.split("async fn success_audit_failure_withholds_the_dek", 1)[1].split(
         "#[test]", 1
     )[0]

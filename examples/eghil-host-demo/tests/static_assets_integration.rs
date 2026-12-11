@@ -74,7 +74,7 @@ struct Fixture {
 /// Boot the harness with a real `public/` tree, fixture templates and (when
 /// `with_manifest` is set) a Vite build manifest under `public/build/`.
 fn fixture(with_manifest: bool) -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-static-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-static-it-{}", uuid::Uuid::now_v7()));
     let public = dir.join("public");
     std::fs::create_dir_all(public.join("assets")).expect("public dirs");
     std::fs::create_dir_all(public.join("css")).expect("public dirs");
@@ -102,7 +102,7 @@ fn fixture(with_manifest: bool) -> Fixture {
     std::fs::write(
         dir.parent()
             .expect("temp parent")
-            .join("kelson-static-it-secret.txt"),
+            .join("eghil-static-it-secret.txt"),
         "hunter2",
     )
     .expect("secret writes");
@@ -299,9 +299,9 @@ async fn traversal_attempts_and_unknown_paths_render_the_not_found_view() {
     let router = router(&fx);
 
     for attempt in [
-        "/../kelson-static-it-secret.txt",
+        "/../eghil-static-it-secret.txt",
         "/..%2Fkelson-static-it-secret.txt",
-        "/%2e%2e/kelson-static-it-secret.txt",
+        "/%2e%2e/eghil-static-it-secret.txt",
         "/missing.txt",
         "/no/such/place",
     ] {

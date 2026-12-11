@@ -36,7 +36,7 @@ const PREFIXES: &[&str] = &[
 /// replaced the old `ARCH` diagnostic for exactly this reason.
 const DIAGNOSTICS: &[&str] = &["AUTH", "CONC", "DEP", "DELTA", "MOD", "MIG", "SCOPE"];
 
-/// The spec whose `kelson check` sample output defines the diagnostic namespace.
+/// The spec whose `eghil check` sample output defines the diagnostic namespace.
 const DIAGNOSTIC_SPEC: &str = "docs/rust/11-FOUNDATION-MASTER-SPEC.md";
 
 /// `PREFIX-NNN`: 2-6 ASCII uppercase letters, a single hyphen, exactly three
@@ -67,7 +67,7 @@ fn gate_shaped_tokens(line: &str) -> Vec<String> {
 }
 
 /// ADR 0023 decision 5: the diagnostic namespace is published in this spec's
-/// **code blocks** (the `kelson check` sample output), so that is where the
+/// **code blocks** (the `eghil check` sample output), so that is where the
 /// boundary is policed. Prose is left alone — a paragraph that legitimately cites
 /// a gate ID is the point of having the register, not a collision.
 fn diagnostic_tokens(text: &str) -> Vec<String> {
@@ -225,7 +225,7 @@ mod tests {
         "Gate ID,Priority,Area,Acceptance criterion,Test method,Trigger,Owner role,Status,Evidence required";
 
     fn fixture(tag: &str, matrix_rows: &[&str], exceptions: Option<&str>) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-matrix-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-matrix-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let conformance = dir.join("conformance");
         std::fs::create_dir_all(&conformance).unwrap();

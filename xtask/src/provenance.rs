@@ -11,9 +11,9 @@
 //!
 //! ```text
 //! cargo xtask provenance --manifest dist/install-manifest.json \
-//!     --sbom dist/kelson-0.1.0.cdx.json --dist dist \
+//!     --sbom dist/eghil-0.1.0.cdx.json --dist dist \
 //!     --timestamp 2026-01-01T00:00:00Z \
-//!     --out dist/kelson-0.1.0.intoto.json
+//!     --out dist/eghil-0.1.0.intoto.json
 //! ```
 //!
 //! Every digest is re-derived from the bytes on disk, not trusted from the
@@ -43,10 +43,10 @@ use crate::sbom::resolve_timestamp;
 
 const STATEMENT_TYPE: &str = "https://in-toto.io/Statement/v1";
 const PREDICATE_TYPE: &str = "https://slsa.dev/provenance/v1";
-const BUILD_TYPE: &str = "https://kelson.dev/buildtypes/fused-release/v1";
+const BUILD_TYPE: &str = "https://eghil.dev/buildtypes/fused-release/v1";
 const DEFAULT_BUILDER: &str =
-    "https://github.com/kitretsusaisama/kelson/.github/workflows/keel-publish.yml";
-const DEFAULT_SOURCE: &str = "https://github.com/kitretsusaisama/kelson";
+    "https://github.com/kitretsusaisama/eghil/.github/workflows/eghil-publish.yml";
+const DEFAULT_SOURCE: &str = "https://github.com/kitretsusaisama/eghil";
 
 #[derive(Debug)]
 struct Evidence {
@@ -256,7 +256,7 @@ pub fn run(args: &[String], _root: &Path) -> ExitCode {
         }
     }
     println!(
-        "provenance: {} subjects for kelson {} (manifest, SBOM, {} archives)",
+        "provenance: {} subjects for eghil {} (manifest, SBOM, {} archives)",
         evidence.subjects,
         evidence.version,
         evidence.subjects - 2
@@ -484,7 +484,7 @@ fn build_statement(
         }
     }
     if let Ok(entries) = std::fs::read_dir(dist) {
-        let prefix = format!("kelson-{}-", manifest.version);
+        let prefix = format!("eghil-{}-", manifest.version);
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
             if name.starts_with(&prefix) && !archive_names.contains(&name) {
@@ -565,7 +565,7 @@ fn build_statement(
                 "version": {"xtask": env!("CARGO_PKG_VERSION")}
             },
             "metadata": {
-                "invocationId": format!("kelson-{version}-{}", &manifest_sha[..16]),
+                "invocationId": format!("eghil-{version}-{}", &manifest_sha[..16]),
                 "startedOn": timestamp,
                 "finishedOn": timestamp
             },
@@ -771,7 +771,7 @@ mod tests {
 
     fn scratch(label: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-provenance-{label}-{}-{}",
+            "eghil-provenance-{label}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -793,7 +793,7 @@ mod tests {
             )
             .unwrap();
         }
-        let sbom_name = "kelson-0.1.0.cdx.json".to_string();
+        let sbom_name = "eghil-0.1.0.cdx.json".to_string();
         let sbom_bytes = br#"{"bomFormat":"CycloneDX","specVersion":"1.5"}"#.to_vec();
         if with_sbom {
             std::fs::write(dist.join(&sbom_name), &sbom_bytes).unwrap();
@@ -802,7 +802,7 @@ mod tests {
             &dist,
             &ManifestInputs {
                 version: "0.1.0".into(),
-                tag: "kelson/platform-v0.1.0".into(),
+                tag: "eghil/platform-v0.1.0".into(),
                 channel: "stable".into(),
                 base_url: "https://example.test/download".into(),
                 features: vec!["web-core".into()],
@@ -895,7 +895,7 @@ mod tests {
     fn verification_is_byte_identical_and_refuses_a_rewritten_subject() {
         let fixture = fixture("verify", true);
         let evidence = build(&fixture);
-        let out = fixture.dir.join("kelson-0.1.0.intoto.json");
+        let out = fixture.dir.join("eghil-0.1.0.intoto.json");
         std::fs::write(&out, &evidence.statement).unwrap();
         verify_statement(
             &out,
@@ -982,7 +982,7 @@ mod tests {
         std::fs::write(
             fixture
                 .dist
-                .join("kelson-0.1.0-x86_64-unknown-illumos.tar.gz"),
+                .join("eghil-0.1.0-x86_64-unknown-illumos.tar.gz"),
             b"unlisted",
         )
         .unwrap();
@@ -1013,7 +1013,7 @@ mod tests {
     fn a_signed_statement_verifies_against_its_trust_root_and_a_forgery_does_not() {
         let fixture = fixture("signed", true);
         let evidence = build(&fixture);
-        let out = fixture.dir.join("kelson-0.1.0.intoto.json");
+        let out = fixture.dir.join("eghil-0.1.0.intoto.json");
         std::fs::write(&out, &evidence.statement).unwrap();
 
         let seed = [7u8; 32];

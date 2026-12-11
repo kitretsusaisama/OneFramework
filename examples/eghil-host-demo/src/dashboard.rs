@@ -1,4 +1,4 @@
-//! Horizon-lite dashboard (S10 B-20): a single static page served by kelson-demo
+//! Horizon-lite dashboard (S10 B-20): a single static page served by eghil-demo
 //! over the JSON meta surface (/healthz, /readyz, /meta/*, /metrics). No JS
 //! framework, no build step, no extra dependency — mirrors the SPA starter
 //! posture from S9. Read-only by design.
@@ -30,7 +30,7 @@ pub const DASHBOARD_HTML: &str = r##"<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kelson Dashboard</title>
+<title>Eghil Dashboard</title>
 <style>
   :root { color-scheme: dark; --bg:#0b0e14; --card:#141a24; --edge:#232c3b;
           --fg:#dbe4f0; --dim:#7d8aa0; --ok:#3fb96f; --warn:#d9a441; --err:#d95757;
@@ -66,7 +66,7 @@ pub const DASHBOARD_HTML: &str = r##"<!doctype html>
 </head>
 <body>
 <header>
-  <h1>Kelson</h1>
+  <h1>Eghil</h1>
   <span class="sub">Horizon-lite runtime dashboard</span>
   <span id="health" class="badge">…</span>
   <span id="ready" class="badge">…</span>
@@ -524,12 +524,12 @@ mod tests {
         assert!(DASHBOARD_HTML.starts_with("<!doctype html>"));
         assert!(DASHBOARD_HTML.contains("/meta/boot"));
         assert!(DASHBOARD_HTML.contains("/metrics"));
-        assert!(DASHBOARD_HTML.contains("/_dashboard") || DASHBOARD_HTML.contains("Kelson"));
+        assert!(DASHBOARD_HTML.contains("/_dashboard") || DASHBOARD_HTML.contains("Eghil"));
     }
 
     #[test]
     fn ops_view_renders_all_four_sections_with_seeded_data() {
-        let dir = std::env::temp_dir().join(format!("kelson-demo-ops-a-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-demo-ops-a-{}", uuid::Uuid::now_v7()));
         let (mut state, _graph, _store) = crate::build_app_state(&dir, true, true);
 
         // Harness boots without queue/traces handles (D-52) — seed them.
@@ -593,7 +593,7 @@ mod tests {
 
     #[test]
     fn ops_sections_degrade_inline_without_handles() {
-        let dir = std::env::temp_dir().join(format!("kelson-demo-ops-b-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-demo-ops-b-{}", uuid::Uuid::now_v7()));
         let (state, _graph, _store) = crate::build_app_state(&dir, true, true);
         // Harness defaults: queue, traces and schedule are all None (D-52).
 
@@ -624,7 +624,7 @@ mod tests {
 
     #[test]
     fn ops_sections_whitelist_payload_and_input_out() {
-        let dir = std::env::temp_dir().join(format!("kelson-demo-ops-c-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-demo-ops-c-{}", uuid::Uuid::now_v7()));
         let (mut state, _graph, _store) = crate::build_app_state(&dir, true, true);
 
         let queue = eghil_jobs::InMemoryJobStore::new();
@@ -662,7 +662,7 @@ mod tests {
     #[tokio::test]
     async fn the_dashboard_carries_the_locale_and_the_messages() {
         let dir =
-            std::env::temp_dir().join(format!("kelson-demo-ops-locale-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-demo-ops-locale-{}", uuid::Uuid::now_v7()));
         let views = dir.join("views").join("dashboard");
         std::fs::create_dir_all(&views).expect("dashboard fixture dir");
         std::fs::write(

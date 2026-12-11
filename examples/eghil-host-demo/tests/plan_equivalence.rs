@@ -58,7 +58,7 @@ async fn probe(router: axum::Router, method: &str, path: &str) -> (StatusCode, b
 
 #[tokio::test]
 async fn the_booted_runtime_answers_to_the_application_plan() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-plan-eq-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-plan-eq-{}", uuid::Uuid::now_v7()));
     let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let plan = eghil_registry::ApplicationPlan::from_graph(&graph, &state.middleware_catalog)
         .expect("the booted graph yields an application plan");

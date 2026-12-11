@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "keel.application-plan/1",
-  "title": "Kelson Application Plan",
-  "description": "The canonical Application Plan document (W13). One schema token, one shape: any object outside `properties` is refused, so an unsupported critical field fails closed instead of being ignored (PLAN-002). The document carries no timestamp, host path, environment value or secret. `application-plan.schema.toml` is the same schema in TOML; `keel-registry`'s `the_schema_files_describe_the_canonical_shape` fails if the pair, or either file, drifts from the Rust types.",
+  "$id": "eghil.application-plan/1",
+  "title": "Eghil Application Plan",
+  "description": "The canonical Application Plan document (W13). One schema token, one shape: any object outside `properties` is refused, so an unsupported critical field fails closed instead of being ignored (PLAN-002). The document carries no timestamp, host path, environment value or secret. `application-plan.schema.toml` is the same schema in TOML; `eghil-registry`'s `the_schema_files_describe_the_canonical_shape` fails if the pair, or either file, drifts from the Rust types.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "module_abi", "modules", "routes", "services"],
   "properties": {
     "schema": {
       "description": "The one schema token this document version understands.",
-      "const": "keel.application-plan/1"
+      "const": "eghil.application-plan/1"
     },
     "module_abi": {
       "description": "Guest ABI generation the plan was compiled against (MODULE_ABI).",

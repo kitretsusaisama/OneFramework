@@ -79,7 +79,7 @@ pub(crate) fn command_digest(
         }),
     };
     let stable = serde_json::json!({
-        "schema": "kelson.workflow.recovery.commit-command.v1",
+        "schema": "eghil.workflow.recovery.commit-command.v1",
         "action": &command.action,
         "execution": &command.execution,
         "actor": &command.actor,

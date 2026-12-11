@@ -2,7 +2,7 @@
 //!
 //! The release job has already built one archive per supported target; this
 //! command hashes them, derives the capability notes from the fused package's
-//! own `[package.metadata.kelson]` block, and fails closed on any mismatch
+//! own `[package.metadata.eghil]` block, and fails closed on any mismatch
 //! between the tag, the fused version and the build matrix.
 
 use std::collections::BTreeMap;
@@ -45,7 +45,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
             "--fused" => take(args, &mut i, flag).map(|v| fused = Some(PathBuf::from(v))),
             "--sbom" => take(args, &mut i, flag).map(|v| sbom = Some(v.clone())),
             "--help" | "-h" => {
-                println!("usage: cargo xtask dist-manifest --dist <dir> --base-url <url> [--version X.Y.Z] [--tag kelson/platform-vX.Y.Z] [--channel stable] [--out <file>] [--fused <Cargo.toml>] [--sbom <file>]");
+                println!("usage: cargo xtask dist-manifest --dist <dir> --base-url <url> [--version X.Y.Z] [--tag eghil/platform-vX.Y.Z] [--channel stable] [--out <file>] [--fused <Cargo.toml>] [--sbom <file>]");
                 println!("  --sbom  file name (inside --dist) of the CycloneDX SBOM; its digest is derived from the bytes and recorded in the manifest");
                 return ExitCode::SUCCESS;
             }
@@ -66,7 +66,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         println!("dist-manifest [!!]: --base-url <url> is required (the release download root)");
         return ExitCode::FAILURE;
     };
-    let fused_path = fused.unwrap_or_else(|| root.join("target/fuse/kelson/Cargo.toml"));
+    let fused_path = fused.unwrap_or_else(|| root.join("target/fuse/eghil/Cargo.toml"));
 
     let meta = match read_fused(&fused_path) {
         Ok(meta) => meta,
@@ -87,7 +87,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         Some(v) => v,
         None => meta.version.clone(),
     };
-    let tag = tag.unwrap_or_else(|| format!("kelson/platform-v{version}"));
+    let tag = tag.unwrap_or_else(|| format!("eghil/platform-v{version}"));
     if !tag.ends_with(&version) {
         println!("dist-manifest [!!]: --tag {tag} does not end with version {version}");
         return ExitCode::FAILURE;
@@ -167,9 +167,9 @@ fn read_fused(path: &Path) -> Result<FusedMeta, String> {
         .get("name")
         .and_then(toml::Value::as_str)
         .ok_or_else(|| "fused manifest has no package name".to_string())?;
-    if name != "kelson" {
+    if name != "eghil" {
         return Err(format!(
-            "fused manifest names package {name:?}, expected \"kelson\""
+            "fused manifest names package {name:?}, expected \"eghil\""
         ));
     }
     let version = package
@@ -190,10 +190,10 @@ fn read_fused(path: &Path) -> Result<FusedMeta, String> {
     let metadata = package
         .get("metadata")
         .and_then(toml::Value::as_table)
-        .and_then(|m| m.get("kelson"))
+        .and_then(|m| m.get("eghil"))
         .and_then(toml::Value::as_table)
         .ok_or_else(|| {
-            "fused manifest has no [package.metadata.kelson] capability block".to_string()
+            "fused manifest has no [package.metadata.eghil] capability block".to_string()
         })?;
     let mut capabilities = BTreeMap::new();
     if let Some(table) = metadata.get("capabilities").and_then(toml::Value::as_table) {
@@ -253,7 +253,7 @@ mod tests {
 
     const FUSED: &str = r#"
 [package]
-name = "kelson"
+name = "eghil"
 version = "0.1.0"
 
 [features]
@@ -262,11 +262,11 @@ web-core = []
 mysql = ["dep:sqlx"]
 ai = []
 
-[package.metadata.kelson]
+[package.metadata.eghil]
 external-budget = 26
 external-used = 25
 
-[package.metadata.kelson.capabilities]
+[package.metadata.eghil.capabilities]
 "wasm-component-model" = ["wasmtime"]
 "caching-tenant-ports" = []
 "#;
@@ -299,18 +299,18 @@ external-used = 25
         let path = dir.join("Cargo.toml");
         std::fs::write(
             &path,
-            "[package]\nname = \"kelson-mysql\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil-mysql\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         let err = read_fused(&path).unwrap_err();
-        assert!(err.contains("expected \"kelson\""), "{err}");
+        assert!(err.contains("expected \"eghil\""), "{err}");
         std::fs::write(
             &path,
-            "[package]\nname = \"kelson\"\nversion = \"0.1.0\"\n\n[features]\ndefault = []\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n\n[features]\ndefault = []\n",
         )
         .unwrap();
         let err = read_fused(&path).unwrap_err();
-        assert!(err.contains("metadata.kelson"), "{err}");
+        assert!(err.contains("metadata.eghil"), "{err}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -335,7 +335,7 @@ external-used = 25
             &dist,
             &ManifestInputs {
                 version: "9.9.9".into(),
-                tag: "kelson/platform-v9.9.9".into(),
+                tag: "eghil/platform-v9.9.9".into(),
                 channel: "stable".into(),
                 base_url: "https://example.test/download".into(),
                 features: meta.features,

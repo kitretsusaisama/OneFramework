@@ -17,7 +17,7 @@ use eghil_runtime_data_plane::{
 };
 
 fn scratch_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelson-p3-fault-{name}"));
+    let dir = std::env::temp_dir().join(format!("eghil-p3-fault-{name}"));
     let _ = fs::remove_dir_all(&dir);
     dir
 }
@@ -238,7 +238,7 @@ fn fault_09_empty_revision_digest_refused() {
 #[test]
 fn fault_10_unsupported_snapshot_schema_refused() {
     let mut s = snap(2);
-    s.schema = "keel.runtime-snapshot/99".to_string();
+    s.schema = "eghil.runtime-snapshot/99".to_string();
     assert!(matches!(
         s.validate(),
         Err(SnapshotError::UnsupportedSchema { .. })
@@ -251,7 +251,7 @@ fn fault_11_torn_final_journal_line_discarded_cleanly() {
     let _act = boot_at(&dir, 1, ControlEpoch::FIRST);
     let journal_path = dir.join(ACTIVATION_JOURNAL_PATH);
     let mut content = fs::read_to_string(&journal_path).unwrap();
-    content.push_str("{\"schema\":\"keel.activation-journal/1\",\"event\":\"prepared\"");
+    content.push_str("{\"schema\":\"eghil.activation-journal/1\",\"event\":\"prepared\"");
     fs::write(&journal_path, content).unwrap();
 
     let log = Journal::at(journal_path).read().unwrap();
@@ -266,7 +266,7 @@ fn fault_12_corrupt_mid_file_journal_line_fails_closed() {
     fs::create_dir_all(journal_path.parent().unwrap()).unwrap();
     fs::write(
         &journal_path,
-        "not-json\n{\"schema\":\"keel.activation-journal/1\"}\n",
+        "not-json\n{\"schema\":\"eghil.activation-journal/1\"}\n",
     )
     .unwrap();
 
@@ -335,7 +335,7 @@ fn fault_15_prepared_only_record_is_never_replayed_as_active() {
     let mut content = fs::read_to_string(&journal_path).unwrap();
     let prepared_hash = snap(2).hash();
     content.push_str(&format!(
-        "{{\"schema\":\"keel.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":2,\"hash\":\"{}\"}}\n",
+        "{{\"schema\":\"eghil.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":2,\"hash\":\"{}\"}}\n",
         prepared_hash.as_hex()
     ));
     fs::write(&journal_path, content).unwrap();
@@ -357,7 +357,7 @@ fn fault_15b_prepared_before_convergence_is_a_corrupt_journal() {
     let mut content = fs::read_to_string(&journal_path).unwrap();
     let prepared_hash = snap(2).hash();
     content.push_str(&format!(
-        "{{\"schema\":\"keel.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":2,\"hash\":\"{}\"}}\n",
+        "{{\"schema\":\"eghil.activation-journal/1\",\"event\":\"prepared\",\"epoch\":1,\"generation\":2,\"hash\":\"{}\"}}\n",
         prepared_hash.as_hex()
     ));
     fs::write(&journal_path, content).unwrap();

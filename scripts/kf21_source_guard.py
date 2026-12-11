@@ -9,11 +9,11 @@ checks = []
 def check(name: str, condition: bool, evidence: str) -> None:
     checks.append((name, bool(condition), evidence))
 
-contract = (ROOT / "platform/keel-contracts/src/runtime_fleet_trust.rs").read_text()
-broker = (ROOT / "platform/keel-runtime-control/src/fleet_attestation_broker.rs").read_text()
-manager = (ROOT / "platform/keel-runtime-control/src/fleet_trust.rs").read_text()
-lib = (ROOT / "platform/keel-runtime-control/src/lib.rs").read_text()
-cargo = (ROOT / "platform/keel-runtime-control/Cargo.toml").read_text()
+contract = (ROOT / "platform/eghil-contracts/src/runtime_fleet_trust.rs").read_text()
+broker = (ROOT / "platform/eghil-runtime-control/src/fleet_attestation_broker.rs").read_text()
+manager = (ROOT / "platform/eghil-runtime-control/src/fleet_trust.rs").read_text()
+lib = (ROOT / "platform/eghil-runtime-control/src/lib.rs").read_text()
+cargo = (ROOT / "platform/eghil-runtime-control/Cargo.toml").read_text()
 pg = (ROOT / "crates/adapters/src/database/postgres/runtime_fleet_trust.rs").read_text()
 my = (ROOT / "crates/adapters/src/database/mysql/runtime_fleet_trust.rs").read_text()
 pg_up = (ROOT / "database/migrations-pairs/20261126000005_kf21_provider_evidence_provenance.up.sql").read_text()
@@ -27,7 +27,7 @@ db_tests = (ROOT / "crates/adapters/tests/kf20_fleet_trust_tests.rs").read_text(
 mysql_guard = (ROOT / "crates/adapters/src/database/mysql/guarded.rs").read_text()
 workflow = (ROOT / ".github/workflows/kf21-native-evidence-qualification.yml").read_text()
 
-check("KF21 v2 provider identity schema is explicit", "https://kelson.dev/attestation/host-identity/v2" in contract and "KF21_PROVIDER_IDENTITY_SCHEMA" in broker, "v2 is distinct from the legacy KF20 provider statement")
+check("KF21 v2 provider identity schema is explicit", "https://eghil.dev/attestation/host-identity/v2" in contract and "KF21_PROVIDER_IDENTITY_SCHEMA" in broker, "v2 is distinct from the legacy KF20 provider statement")
 check("native evidence has a strict maximum size", "KF21_MAX_NATIVE_EVIDENCE_BYTES: usize = 256 * 1024" in contract and "self.bytes.len() > KF21_MAX_NATIVE_EVIDENCE_BYTES" in contract, "native evidence input is memory bounded")
 check("broker has fail-fast bounded verification/signing concurrency", "KF21_MAX_CONCURRENT_NATIVE_EVIDENCE: usize = 16" in contract and "try_acquire_owned()" in broker and "evidence_slots" in broker, "in-flight parser and signer work cannot create an unbounded evidence queue")
 check("native evidence debug output redacts proof bytes", '"[REDACTED]"' in contract and '"byte_len"' in contract, "raw evidence is not written through Debug")
@@ -71,11 +71,11 @@ check("MySQL guarded runner tests KF21 migration splitting", "the_kf21_mysql_pro
 check("negative broker tests cover bad native evidence and operation deadlines", all(x in broker for x in ["broker_fails_closed_on_wrong_native_evidence_and_policy_root", "broker_rejects_native_verifier_that_returns_after_deadline", "broker_rejects_remote_signer_that_returns_after_deadline", "broker_rejects_trusted_clock_rollback", "broker_rejects_work_when_bounded_evidence_capacity_is_exhausted"]), "wrong evidence, late provider/signer responses, clock rollback and capacity exhaustion are rejected")
 check("contract tests cover exact-byte digest, bounds and debug redaction", all(x in contract for x in ["provider_receipt_validates_exact_canonical_statement_and_provenance", "native_evidence_is_bounded_and_debug_redacted"]), "core evidence input and receipt invariants have unit tests")
 check("KF21 broker feature is explicit and gated", 'fleet-attestation-broker = ["fleet-trust-enforcement", "dep:tokio"]' in cargo and 'pub mod fleet_attestation_broker;' in lib, "broker is opt-in and does not silently add production adapters")
-check("KF21 contracts are exported from crate root", all(x in (ROOT / "platform/keel-contracts/src/lib.rs").read_text() for x in ["RuntimeProviderIdentityStatement", "RuntimeProviderEvidenceReceipt", "RuntimeNativeHostEvidenceVerifier", "RuntimeFleetAttestationClock", "RuntimeFleetRemoteSigner", "KF21_MAX_CONCURRENT_NATIVE_EVIDENCE"]), "broker and trust manager import the stable contracts API rather than private module paths")
+check("KF21 contracts are exported from crate root", all(x in (ROOT / "platform/eghil-contracts/src/lib.rs").read_text() for x in ["RuntimeProviderIdentityStatement", "RuntimeProviderEvidenceReceipt", "RuntimeNativeHostEvidenceVerifier", "RuntimeFleetAttestationClock", "RuntimeFleetRemoteSigner", "KF21_MAX_CONCURRENT_NATIVE_EVIDENCE"]), "broker and trust manager import the stable contracts API rather than private module paths")
 check("CI covers Rust, both SQL dialects and predecessor guards", all(x in workflow for x in [
     "cargo fmt --all -- --check",
-    "cargo test --locked -p keel-runtime-control --features fleet-attestation-broker",
-    "cargo clippy --locked -p keel-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings",
+    "cargo test --locked -p eghil-runtime-control --features fleet-attestation-broker",
+    "cargo clippy --locked -p eghil-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings",
     "cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets",
     "cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets",
     "cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings",

@@ -1,4 +1,4 @@
-"""Feature-parity assessment: KELSON vs Laravel vs competitors.
+"""Feature-parity assessment: EGHIL vs Laravel vs competitors.
 
 Reads the actual source tree and reports, per capability, what is present and
 what is absent. Presence of a module is recorded as SOURCE_PRESENT, never as
@@ -57,87 +57,87 @@ def crate_stats(base: Path) -> tuple[int, int, int]:
     return len(files), lines, tests
 
 
-#: Capability -> (KELSON crate, symbol that proves the capability exists,
+#: Capability -> (EGHIL crate, symbol that proves the capability exists,
 #:                  Laravel equivalent, competitor note)
 CAPABILITIES: list[tuple[str, str, str, str, str]] = [
     # --- Data / ORM ---
-    ("ORM: models and field definitions", "keel-entities", r"pub struct ModelDef", "Eloquent models", "present"),
-    ("ORM: relationships", "keel-entities", r"RelationKind::(BelongsTo|HasMany|HasOne)", "belongsTo/hasMany", "partial: check morphMany/pivot"),
-    ("ORM: query builder", "keel-query", r"pub fn where_eq", "Eloquent query builder", "present"),
-    ("ORM: eager loading / N+1 control", "keel-entities", r"with\(|eager", "with() eager loading", "unknown"),
-    ("ORM: migrations", "keel-entities", r"migrat", "Laravel migrations", "see database/"),
-    ("ORM: seeders", "keel-entities", r"[Ss]eeder", "Laravel seeders", "see tooling"),
-    ("ORM: factories", "keel-entities", r"[Ff]actory", "Laravel factories", "unknown"),
-    ("ORM: soft deletes", "keel-entities", r"soft_delete|deleted_at|restore", "SoftDeletes", "present (restore fn)"),
-    ("ORM: casts", "keel-entities", r"pub enum Cast|EncryptedCast", "attribute casting", "present"),
-    ("ORM: pagination", "keel-http", r"pub mod pagination", "LengthAwarePaginator", "present"),
-    ("ORM: transactions", "keel-transaction", r"pub (trait|struct)", "DB::transaction", "present"),
+    ("ORM: models and field definitions", "eghil-entities", r"pub struct ModelDef", "Eloquent models", "present"),
+    ("ORM: relationships", "eghil-entities", r"RelationKind::(BelongsTo|HasMany|HasOne)", "belongsTo/hasMany", "partial: check morphMany/pivot"),
+    ("ORM: query builder", "eghil-query", r"pub fn where_eq", "Eloquent query builder", "present"),
+    ("ORM: eager loading / N+1 control", "eghil-entities", r"with\(|eager", "with() eager loading", "unknown"),
+    ("ORM: migrations", "eghil-entities", r"migrat", "Laravel migrations", "see database/"),
+    ("ORM: seeders", "eghil-entities", r"[Ss]eeder", "Laravel seeders", "see tooling"),
+    ("ORM: factories", "eghil-entities", r"[Ff]actory", "Laravel factories", "unknown"),
+    ("ORM: soft deletes", "eghil-entities", r"soft_delete|deleted_at|restore", "SoftDeletes", "present (restore fn)"),
+    ("ORM: casts", "eghil-entities", r"pub enum Cast|EncryptedCast", "attribute casting", "present"),
+    ("ORM: pagination", "eghil-http", r"pub mod pagination", "LengthAwarePaginator", "present"),
+    ("ORM: transactions", "eghil-transaction", r"pub (trait|struct)", "DB::transaction", "present"),
 
     # --- HTTP ---
-    ("HTTP: routing", "keel-http", r"pub fn route|Router", "Route::get", "present"),
-    ("HTTP: middleware", "keel-http", r"pub mod middleware", "middleware", "present"),
-    ("HTTP: CSRF", "keel-http", r"pub mod csrf", "VerifyCsrfToken", "present"),
-    ("HTTP: sessions", "keel-http", r"pub mod session_mw", "StartSession", "present"),
-    ("HTTP: encrypted cookies", "keel-http", r"CookieCipher", "EncryptCookies", "present"),
-    ("HTTP: flash messages", "keel-http", r"pub mod flash", "session()->flash", "present"),
-    ("HTTP: signed URLs", "keel-http", r"pub mod signed", "signedRoute", "present"),
-    ("HTTP: uploads", "keel-http", r"pub mod upload", "file uploads", "present"),
-    ("HTTP: API resources", "keel-http", r"pub mod resource", "API Resources", "present"),
-    ("HTTP: JWT", "keel-http", r"pub mod jwt", "Sanctum/JWT", "present"),
-    ("HTTP: security headers", "keel-http", r"pub mod security_headers", "CSP headers", "present"),
-    ("HTTP: asset manifest", "keel-http", r"AssetManifest", "Vite manifest", "present"),
-    ("HTTP: static files", "keel-http", r"pub mod static_files", "public/ serving", "present"),
-    ("HTTP: error rendering", "keel-http", r"pub mod error_render", "exception handler", "present"),
+    ("HTTP: routing", "eghil-http", r"pub fn route|Router", "Route::get", "present"),
+    ("HTTP: middleware", "eghil-http", r"pub mod middleware", "middleware", "present"),
+    ("HTTP: CSRF", "eghil-http", r"pub mod csrf", "VerifyCsrfToken", "present"),
+    ("HTTP: sessions", "eghil-http", r"pub mod session_mw", "StartSession", "present"),
+    ("HTTP: encrypted cookies", "eghil-http", r"CookieCipher", "EncryptCookies", "present"),
+    ("HTTP: flash messages", "eghil-http", r"pub mod flash", "session()->flash", "present"),
+    ("HTTP: signed URLs", "eghil-http", r"pub mod signed", "signedRoute", "present"),
+    ("HTTP: uploads", "eghil-http", r"pub mod upload", "file uploads", "present"),
+    ("HTTP: API resources", "eghil-http", r"pub mod resource", "API Resources", "present"),
+    ("HTTP: JWT", "eghil-http", r"pub mod jwt", "Sanctum/JWT", "present"),
+    ("HTTP: security headers", "eghil-http", r"pub mod security_headers", "CSP headers", "present"),
+    ("HTTP: asset manifest", "eghil-http", r"AssetManifest", "Vite manifest", "present"),
+    ("HTTP: static files", "eghil-http", r"pub mod static_files", "public/ serving", "present"),
+    ("HTTP: error rendering", "eghil-http", r"pub mod error_render", "exception handler", "present"),
 
     # --- Views ---
-    ("Views: template engine", "keel-views", r"pub (struct|mod) (Engine|engine)", "Blade", "present"),
-    ("Views: parser", "keel-views", r"pub mod parser|struct Parser", "Blade compiler", "present"),
-    ("Views: components", "keel-views", r"component", "Blade components", "present"),
-    ("Views: live/reactive", "keel-views", r"live_wire|LiveWire|live::", "Livewire", "present"),
-    ("Views: view models", "keel-views", r"viewmodel", "view composers", "present"),
-    ("Views: template lint", "keel-views", r"pub mod lint", "blade linting", "present (better than Laravel)"),
+    ("Views: template engine", "eghil-views", r"pub (struct|mod) (Engine|engine)", "Blade", "present"),
+    ("Views: parser", "eghil-views", r"pub mod parser|struct Parser", "Blade compiler", "present"),
+    ("Views: components", "eghil-views", r"component", "Blade components", "present"),
+    ("Views: live/reactive", "eghil-views", r"live_wire|LiveWire|live::", "Livewire", "present"),
+    ("Views: view models", "eghil-views", r"viewmodel", "view composers", "present"),
+    ("Views: template lint", "eghil-views", r"pub mod lint", "blade linting", "present (better than Laravel)"),
 
     # --- Validation ---
-    ("Validation: rule engine", "keel-validation", r"pub (struct|trait) (Rule|Validator)", "Validator facade", "present"),
-    ("Validation: form requests", "keel-validation", r"FormRequest|form_request", "FormRequest", "unknown"),
+    ("Validation: rule engine", "eghil-validation", r"pub (struct|trait) (Rule|Validator)", "Validator facade", "present"),
+    ("Validation: form requests", "eghil-validation", r"FormRequest|form_request", "FormRequest", "unknown"),
 
     # --- Auth / Security ---
-    ("Auth: identity", "keel-identity", r"pub ", "Auth facade", "present"),
-    ("Auth: policies", "keel-policies", r"pub ", "Policies/Gates", "present"),
-    ("Auth: scopes/abilities", "keel-scopes", r"pub ", "Sanctum abilities", "present"),
-    ("Auth: elevation", "keel-elevation", r"pub ", "sudo mode", "present"),
-    ("Auth: tokens", "keel-tokens", r"pub ", "Personal access tokens", "present"),
-    ("Auth: tenancy", "keel-tenancy", r"pub ", "multi-tenancy (pkg)", "present"),
-    ("Auth: ownership", "keel-ownership", r"pub ", "ownership checks", "present"),
+    ("Auth: identity", "eghil-identity", r"pub ", "Auth facade", "present"),
+    ("Auth: policies", "eghil-policies", r"pub ", "Policies/Gates", "present"),
+    ("Auth: scopes/abilities", "eghil-scopes", r"pub ", "Sanctum abilities", "present"),
+    ("Auth: elevation", "eghil-elevation", r"pub ", "sudo mode", "present"),
+    ("Auth: tokens", "eghil-tokens", r"pub ", "Personal access tokens", "present"),
+    ("Auth: tenancy", "eghil-tenancy", r"pub ", "multi-tenancy (pkg)", "present"),
+    ("Auth: ownership", "eghil-ownership", r"pub ", "ownership checks", "present"),
 
     # --- Async / Jobs ---
-    ("Jobs: queue", "keel-jobs", r"pub ", "Queues", "present"),
-    ("Jobs: scheduling", "keel-scheduler", r"pub ", "Task scheduling", "present"),
-    ("Events: dispatch/listen", "keel-events", r"pub ", "Events/Listeners", "present"),
-    ("Events: outbox", "keel-events", r"outbox", "no Laravel equivalent", "ahead of Laravel"),
-    ("Events: inbox/idempotency", "keel-events", r"inbox", "no Laravel equivalent", "ahead of Laravel"),
+    ("Jobs: queue", "eghil-jobs", r"pub ", "Queues", "present"),
+    ("Jobs: scheduling", "eghil-scheduler", r"pub ", "Task scheduling", "present"),
+    ("Events: dispatch/listen", "eghil-events", r"pub ", "Events/Listeners", "present"),
+    ("Events: outbox", "eghil-events", r"outbox", "no Laravel equivalent", "ahead of Laravel"),
+    ("Events: inbox/idempotency", "eghil-events", r"inbox", "no Laravel equivalent", "ahead of Laravel"),
 
     # --- Cache / Storage / Search ---
-    ("Cache", "keel-cache", r"pub ", "Cache facade", "present"),
-    ("Storage", "keel-storage", r"pub ", "Filesystem", "present"),
-    ("Search", "keel-search", r"pub ", "Scout", "present"),
-    ("Realtime", "keel-realtime", r"pub ", "Reverb/Broadcasting", "present"),
-    ("Notifications", "keel-notifications", r"pub ", "Notifications", "present"),
+    ("Cache", "eghil-cache", r"pub ", "Cache facade", "present"),
+    ("Storage", "eghil-storage", r"pub ", "Filesystem", "present"),
+    ("Search", "eghil-search", r"pub ", "Scout", "present"),
+    ("Realtime", "eghil-realtime", r"pub ", "Reverb/Broadcasting", "present"),
+    ("Notifications", "eghil-notifications", r"pub ", "Notifications", "present"),
 
     # --- Ops ---
-    ("Observability: logging", "keel-logging", r"pub ", "Log facade", "present"),
-    ("Observability: metrics", "keel-metrics", r"pub ", "no first-party", "ahead"),
-    ("Observability: tracing", "keel-tracing", r"pub ", "Telescope (partial)", "ahead"),
-    ("Audit", "keel-audit", r"pub ", "no first-party", "ahead"),
+    ("Observability: logging", "eghil-logging", r"pub ", "Log facade", "present"),
+    ("Observability: metrics", "eghil-metrics", r"pub ", "no first-party", "ahead"),
+    ("Observability: tracing", "eghil-tracing", r"pub ", "Telescope (partial)", "ahead"),
+    ("Audit", "eghil-audit", r"pub ", "no first-party", "ahead"),
 
     # --- Differentiators ---
-    ("WASM extension modules", "keel-wasm", r"pub ", "no equivalent", "unique"),
-    ("AI / MCP tooling", "keel-mcp", r"pub ", "no equivalent", "unique"),
-    ("Runtime generations", "keel-runtime-control", r"pub ", "no equivalent (Octane partial)", "unique"),
-    ("Config", "keel-configuration", r"pub ", "config/*.php", "present"),
-    ("Feature flags", "keel-feature-flags", r"pub ", "Pennant (pkg)", "present"),
-    ("Deployment", "keel-deployment", r"pub ", "Envoyer (paid)", "present"),
-    ("Integrity / signing", "keel-integrity", r"pub ", "no equivalent", "ahead"),
+    ("WASM extension modules", "eghil-wasm", r"pub ", "no equivalent", "unique"),
+    ("AI / MCP tooling", "eghil-mcp", r"pub ", "no equivalent", "unique"),
+    ("Runtime generations", "eghil-runtime-control", r"pub ", "no equivalent (Octane partial)", "unique"),
+    ("Config", "eghil-configuration", r"pub ", "config/*.php", "present"),
+    ("Feature flags", "eghil-feature-flags", r"pub ", "Pennant (pkg)", "present"),
+    ("Deployment", "eghil-deployment", r"pub ", "Envoyer (paid)", "present"),
+    ("Integrity / signing", "eghil-integrity", r"pub ", "no equivalent", "ahead"),
 ]
 
 
@@ -146,7 +146,7 @@ def main() -> int:
     # different crate than its "home" is not a false negative. The first scan
     # of this assessment searched a single crate and wrongly reported inbox,
     # seeders and factories as absent; they live in crates/adapters, the CLI
-    # generator and keel-testkit respectively.
+    # generator and eghil-testkit respectively.
     corpus_cache: dict[str, str] = {}
 
     def corpus(scope: str) -> str:

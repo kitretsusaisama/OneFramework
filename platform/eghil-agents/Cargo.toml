@@ -1,7 +1,7 @@
 [package]
 name = "eghil-agents"
 publish = false
-description = "Kelson agent runtime (item 33, L48): agent -> tool -> execution. Agents run under the caller's principal; capability/scope/policy apply unchanged."
+description = "Eghil agent runtime (item 33, L48): agent -> tool -> execution. Agents run under the caller's principal; capability/scope/policy apply unchanged."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

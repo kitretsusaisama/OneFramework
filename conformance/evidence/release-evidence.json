@@ -1,5 +1,5 @@
 {
-  "schema": "keel-evidence/1",
+  "schema": "eghil-evidence/1",
   "gates": {
     "REL-003": {
       "acceptance": "Standard release artifacts exclude experimental hot-patching capability",

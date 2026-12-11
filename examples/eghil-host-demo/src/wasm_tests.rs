@@ -27,7 +27,7 @@ use eghil_registry::{PackageIndex, WasmModuleEntry};
 use serde_json::{json, Value};
 
 /// The checked-in plugin fixtures live with the runtime crate that hosts
-/// them (Design C: kelson-demo tests read them by path, nothing embeds wasm).
+/// them (Design C: eghil-demo tests read them by path, nothing embeds wasm).
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -38,7 +38,7 @@ fn fixtures_dir() -> PathBuf {
 fn temp_root(tag: &str) -> PathBuf {
     static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!(
-        "kelson-wasm-{tag}-{}-{}",
+        "eghil-wasm-{tag}-{}-{}",
         std::process::id(),
         SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
     ));
@@ -193,7 +193,7 @@ impl AuthorizationPort for DenyAll {
 /// path is qualified for.
 const TEST_ISSUER_ID: &str = "wasm-test-issuer";
 const TEST_KEY_ID: &str = "wasm-test-key";
-const TEST_AUDIENCE: &str = "keel-engine";
+const TEST_AUDIENCE: &str = "eghil-engine";
 const TEST_TTL_MS: i64 = 30_000;
 
 fn test_issuer() -> Arc<ContextIssuer> {
@@ -325,7 +325,7 @@ fn wasm_loader_gates_discovery_and_the_guest_abi() {
     assert!(err.contains("does not exist"), "{err}");
 
     // A COMMAND-profiled capability: ACCEPTED under Phase 3 Ã‚Â§5.3 Ã¢â‚¬â€ the
-    // op profile maps to the ReadWrite guest profile (the same rule `kelson
+    // op profile maps to the ReadWrite guest profile (the same rule `eghil
     // check`/the console apply at graph discovery). The guest can only
     // use what its sidecar declares; the write imports enforce the
     // profile per call.
@@ -367,7 +367,7 @@ fn wasm_loader_gates_discovery_and_the_guest_abi() {
     assert!(err.contains("drifts from its sidecar"), "{err}");
 }
 
-/// The plugin boundary is WASM-only, enforced by construction: kelson ships no
+/// The plugin boundary is WASM-only, enforced by construction: eghil ships no
 /// native-loading primitive anywhere in the dependency graph (no libloading,
 /// no dlopen, no `.so`/`.dll`/`.dylib` handling), and discovery hands raw bytes
 /// to wasmtime, which validates the binary format before anything else runs.
@@ -382,7 +382,7 @@ fn wasm_only_boundary_refuses_native_images() {
     // bytes reach wasmtime's validator instead of failing as an empty file.
     let elf = {
         let mut v = b"\x7fELF\x02\x01\x01\x00".to_vec(); // Linux `.so`
-        v.extend_from_slice(b"kelson-native-plugin-payload");
+        v.extend_from_slice(b"eghil-native-plugin-payload");
         v
     };
     let pe = {
@@ -393,7 +393,7 @@ fn wasm_only_boundary_refuses_native_images() {
     };
     let macho = {
         let mut v = b"\xcf\xfa\xed\xfe".to_vec(); // macOS `.dylib`
-        v.extend_from_slice(b"kelson-native-plugin-payload");
+        v.extend_from_slice(b"eghil-native-plugin-payload");
         v
     };
 
@@ -812,8 +812,8 @@ fn write_pins(root: &Path, json: &str) {
 
 #[test]
 fn pin_mismatch_refuses_boot_before_any_plugin_loads() {
-    // The exact defect Wave M1 closes: pins were written by `kelson promote`
-    // and restored by `kelson rollback`, but nothing that executed read them.
+    // The exact defect Wave M1 closes: pins were written by `eghil promote`
+    // and restored by `eghil rollback`, but nothing that executed read them.
     // A pin naming 0.3.1 while 0.4.0 sat installed was silently ignored and
     // the unpinned bytes ran.
     //
@@ -859,7 +859,7 @@ fn a_pin_matching_the_index_still_boots_and_loads_the_plugin() {
 #[test]
 fn an_absent_pin_file_is_not_an_error_so_unpinned_workspaces_keep_booting() {
     // Pinning is opt-in. If a missing pin file refused boot, every workspace
-    // that had never run `kelson promote` Ã¢â‚¬â€ including this fixture tree Ã¢â‚¬â€
+    // that had never run `eghil promote` Ã¢â‚¬â€ including this fixture tree Ã¢â‚¬â€
     // would break on upgrade.
     let root = temp_root("pins-absent");
     write_index(&root, vec![fixture_entry("echo")]);
@@ -1256,7 +1256,7 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
     // load-independent STATE, so no clock is involved: `WasmError::Saturated`
     // is returned by `WasmPlugin::call` before the store is opened, the module
     // compiled or an instance created (a `fetch_add` plus the
-    // `max_concurrency` compare, keel-wasm/src/lib.rs:1618-1646), and a call
+    // `max_concurrency` compare, eghil-wasm/src/lib.rs:1618-1646), and a call
     // that had reached guest code would have bumped the in-flight count (or
     // reported KSN_WASM_DEADLINE after spinning out the holder's budget).
     //
@@ -1599,7 +1599,7 @@ fn a_hand_authored_component_fixture_round_trips_without_guest_side_wit_bindgen(
 
 /// ADR 0019 section 5's world is now a *compiled* artifact rather than a code
 /// block inside a decision record: `eghil_wasm::component` runs
-/// `wasmtime::component::bindgen!` over `wit/kelson-plugin.wit`, so if the
+/// `wasmtime::component::bindgen!` over `wit/eghil-plugin.wit`, so if the
 /// package stops parsing or the `plugin` world stops resolving, the
 /// feature-on build fails instead of the defect surfacing later. What this
 /// case pins is the design point that would be easiest to lose in a refactor:
@@ -1608,11 +1608,11 @@ fn a_hand_authored_component_fixture_round_trips_without_guest_side_wit_bindgen(
 #[test]
 fn the_v2_wit_world_compiles_and_a_denying_host_returns_false_instead_of_trapping() {
     // `bindgen!` mirrors the WIT package path rather than flattening it, so
-    // the host interface lands at `kelson::plugin::host` and the export at
-    // `exports::kelson::plugin::dispatch` Ã¢â‚¬â€ the same nesting a WIT
-    // `use kelson:plugin/{host}` would address.
-    use eghil_wasm::component::exports::kelson::plugin::dispatch::CallError;
-    use eghil_wasm::component::kelson::plugin::host::Host;
+    // the host interface lands at `eghil::plugin::host` and the export at
+    // `exports::eghil::plugin::dispatch` Ã¢â‚¬â€ the same nesting a WIT
+    // `use eghil:plugin/{host}` would address.
+    use eghil_wasm::component::exports::eghil::plugin::dispatch::CallError;
+    use eghil_wasm::component::eghil::plugin::host::Host;
 
     // Naming the world type is what makes "`plugin` resolved" a compiled and
     // executed fact rather than a comment: `bindgen!` emits a `Plugin` struct
@@ -1690,8 +1690,8 @@ profile = "READ"
 "#;
 
 /// Build the ABI v2 guest fixture: a hand-authored canonical-ABI component
-/// importing `kelson:plugin/host@0.2.0` and exporting
-/// `kelson:plugin/dispatch@0.2.0`.
+/// importing `eghil:plugin/host@0.2.0` and exporting
+/// `eghil:plugin/dispatch@0.2.0`.
 ///
 /// Two parts vary — `manifest_json`, which `dispatch.manifest()` returns and
 /// which [`eghil_wasm::WasmHost::prepare`] normalized-compares against the
@@ -1751,7 +1751,7 @@ fn v2_component_wat(manifest_json: &str, body_json: &str) -> String {
             (export "capability-check" (func (type $check-ty)))
             (export "capability-write" (func (type $write-ty)))
             (export "capability-audit" (func (type $audit-ty)))))
-          (import "kelson:plugin/host@0.2.0" (instance $h (type $host-ty)))
+          (import "eghil:plugin/host@0.2.0" (instance $h (type $host-ty)))
 
           (alias export $h "log" (func $log))
           (alias export $h "capability-check" (func $check))
@@ -1851,7 +1851,7 @@ fn v2_component_wat(manifest_json: &str, body_json: &str) -> String {
             (export "call-error" (type $e))
             (export "manifest" (func $manifest))
             (export "call" (func $call)))
-          (export "kelson:plugin/dispatch@0.2.0" (instance $dispatch)))
+          (export "eghil:plugin/dispatch@0.2.0" (instance $dispatch)))
     "#;
 
     TEMPLATE
@@ -1862,7 +1862,7 @@ fn v2_component_wat(manifest_json: &str, body_json: &str) -> String {
 }
 
 /// The ABI v2 guest, built here as a hand-authored canonical-ABI component and
-/// then **called** through the generated `kelson:plugin/dispatch` bindings.
+/// then **called** through the generated `eghil:plugin/dispatch` bindings.
 ///
 /// This is the executable half of ADR 0019 §6's upgrade proof: before a v1 → v2
 /// swap can be claimed, the v2 side must demonstrably serve under the same
@@ -1870,7 +1870,7 @@ fn v2_component_wat(manifest_json: &str, body_json: &str) -> String {
 /// spec:
 ///
 /// 1. **Detection & instantiation.** The artifact is a Component Model component
-///    exporting `kelson:plugin/dispatch@0.2.0` — the structural rule of ADR 0019
+///    exporting `eghil:plugin/dispatch@0.2.0` — the structural rule of ADR 0019
 ///    §2 — and it loads through the same `Plugin` handle as a v1 core module.
 /// 2. **Both directions of the canonical ABI.**
 ///    * guest → host: the lowered `log` / `capability-check` imports deliver
@@ -1889,8 +1889,8 @@ fn v2_component_wat(manifest_json: &str, body_json: &str) -> String {
 #[cfg(feature = "component-model")]
 #[test]
 fn v2_world_guest_round_trip() {
-    use eghil_wasm::component::exports::kelson::plugin::dispatch::CallError;
-    use eghil_wasm::component::kelson::plugin::host::Host;
+    use eghil_wasm::component::exports::eghil::plugin::dispatch::CallError;
+    use eghil_wasm::component::eghil::plugin::host::Host;
     use eghil_wasm::component::Plugin;
     use wasmtime::component::{HasSelf, Linker};
     use wasmtime::{Engine, Store};
@@ -1906,7 +1906,7 @@ fn v2_world_guest_round_trip() {
     };
 
     /// Stands in for the real `Rec` capability host: records everything the
-    /// guest managed to pass across the four `kelson:plugin/host` imports so
+    /// guest managed to pass across the four `eghil:plugin/host` imports so
     /// the test can assert on the *lowered* direction as well as the return.
     #[derive(Default)]
     struct Rec {
@@ -3103,7 +3103,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
         // No elapsed bound here. "Shed before instantiation" is proven by the
         // CODE plus the in-flight count below: `WasmError::Saturated` comes from
         // `WasmPlugin::call` before store/compile/instance work
-        // (keel-wasm/src/lib.rs:1618-1646), and a tenant that had reached guest
+        // (eghil-wasm/src/lib.rs:1618-1646), and a tenant that had reached guest
         // code would have bumped `in_flight` (asserted == 1 after the burst) or
         // surfaced KSN_WASM_DEADLINE. A wall-clock window would instead measure
         // how starved eight tenant threads plus the holder are on a loaded
@@ -3315,7 +3315,7 @@ async fn compiled_marker_module_loads_and_answers_with_its_build_marker() {
 // The seam contract (ADR 0020)
 // ---------------------------------------------------------------------------
 //
-// `kelson-module-contract` sets `test = false`. An argument shape is only
+// `eghil-module-contract` sets `test = false`. An argument shape is only
 // meaningful against a live dispatch, and this suite is where the seam is
 // exercised end to end anyway, so its assertions ride here - the suite count
 // stays 150 (the oauth2 precedent).

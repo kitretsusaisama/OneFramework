@@ -1081,7 +1081,7 @@ fn date_cmp(
 }
 
 /// Boot validation for `date_format:<fmt>`: the closed `Y m d H i s` token
-/// set lives in `kelson-foundation` (Wave 8 P2 moved the grammar into the TCB
+/// set lives in `eghil-foundation` (Wave 8 P2 moved the grammar into the TCB
 /// so the date helpers and this rule read ONE implementation).
 pub(crate) fn check_date_format_spec(fmt: &str) -> Result<(), String> {
     eghil_foundation::check_date_format_spec(fmt)
@@ -1631,11 +1631,11 @@ mod tests {
         assert!(fails(Rule::Uppercase, json!("Abc")));
 
         assert!(passes(
-            Rule::StartsWith("kelson".into()),
-            json!("kelson-http")
+            Rule::StartsWith("eghil".into()),
+            json!("eghil-http")
         ));
-        assert!(fails(Rule::StartsWith("kelson".into()), json!("axum")));
-        assert!(fails(Rule::StartsWith("kelson".into()), json!(1)));
+        assert!(fails(Rule::StartsWith("eghil".into()), json!("axum")));
+        assert!(fails(Rule::StartsWith("eghil".into()), json!(1)));
 
         assert!(passes(Rule::EndsWith(".png".into()), json!("logo.png")));
         assert!(fails(Rule::EndsWith(".png".into()), json!("logo.jpg")));
@@ -1825,8 +1825,8 @@ mod tests {
         assert!(passes(Rule::Date, json!("2026-08-20")));
         assert!(is_email("alice@example.co.in"));
         assert!(!is_email("alice@@example.com"));
-        assert!(is_url("https://kelson.dev/docs"));
-        assert!(!is_url("ftp://kelson.dev"));
+        assert!(is_url("https://eghil.dev/docs"));
+        assert!(!is_url("ftp://eghil.dev"));
         assert!(is_e164("+919876543210"));
         assert!(is_date("2026-08-20T10:00Z"));
         assert!(!is_date("20/08/2026"));

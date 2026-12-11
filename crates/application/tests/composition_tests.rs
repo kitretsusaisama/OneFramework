@@ -1,4 +1,4 @@
-//! Verification tests for KELSON application composition, manifests, and deterministic plans.
+//! Verification tests for EGHIL application composition, manifests, and deterministic plans.
 //! Governed by AGENTS.md, Gate RES-001, and Gate GEN-001.
 
 use application::composition::composer::Composer;
@@ -77,7 +77,7 @@ fn test_deterministic_topological_sort() {
 #[test]
 fn test_composer_deterministic_plan_and_digest() {
     let app_manifest = ApplicationManifest {
-        name: "kelson-enterprise-app".into(),
+        name: "eghil-enterprise-app".into(),
         version: "2.0.0".into(),
         description: Some("Production SaaS Application".into()),
         modules: vec!["core".into(), "auth".into()],

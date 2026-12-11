@@ -1,7 +1,7 @@
 //! Bridges claimed `DurableJob`s onto the verified `eghil_execution::Engine` (P4.1.1 / P4.1.2).
 //!
 //! Claiming, leasing, backoff, and batch/chain DAG orchestration stay in
-//! `keel-jobs`; leaf job execution converges onto `Engine::execute_verified_context` so every
+//! `eghil-jobs`; leaf job execution converges onto `Engine::execute_verified_context` so every
 //! job inherits `ExecutionProfile`, `IdempotencyGate`, `AuthorizationPort`,
 //! and pinned `Arc<RuntimeSnapshot>` (`RUN-002` extension).
 
@@ -48,7 +48,7 @@ pub(crate) fn job_execution_binding(job: &DurableJob) -> Result<Vec<u8>, AppErro
     immutable_claim.lease_expires_at = None;
     serde_json::to_vec(&JobExecutionBindingV2 {
         schema_version: 2,
-        kind: "kelson.durable_job.execution_binding.v2",
+        kind: "eghil.durable_job.execution_binding.v2",
         job: &immutable_claim,
     })
     .map_err(|_| AppError::validation("durable job execution binding cannot be encoded"))

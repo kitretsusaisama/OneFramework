@@ -20,7 +20,7 @@
 //!   between them returns the same revision again — nothing moved.
 //!
 //! Deliberately ABSENT until the transport slice (S-12): the wire
-//! transport (over `kelson-realtime`), the diff of what changed, and the
+//! transport (over `eghil-realtime`), the diff of what changed, and the
 //! stale-session refusal. None of those cases is claimed here; the spine
 //! carries none of them.
 

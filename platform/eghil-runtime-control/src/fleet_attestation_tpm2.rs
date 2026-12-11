@@ -30,17 +30,17 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-pub const KF22_TPM2_EVIDENCE_SCHEMA: &str = "https://kelson.dev/attestation/tpm2-quote/v2";
+pub const KF22_TPM2_EVIDENCE_SCHEMA: &str = "https://eghil.dev/attestation/tpm2-quote/v2";
 pub const KF22_TPM2_ENROLLMENT_SCHEMA: &str =
-    "https://kelson.dev/attestation/tpm2-ak-enrollment/v1";
+    "https://eghil.dev/attestation/tpm2-ak-enrollment/v1";
 pub const KF22_TPM2_PROVIDER_ID: &str = "tpm2";
 pub const KF22_TPM2_EVIDENCE_FORMAT: &str = "tpm2-quote-envelope/v2";
-pub const KF22_TPM2_VERIFIER_ID: &str = "kelson-tpm2-tools-checkquote";
+pub const KF22_TPM2_VERIFIER_ID: &str = "eghil-tpm2-tools-checkquote";
 pub const KF22_TPM2_ENROLLMENT_ROLE: &str = "tpm-ak-enrollment";
 pub const KF22_TPM2_PCR_REFERENCE_ROLE: &str = "tpm-pcr-reference-values";
 pub const KF22_TPM2_PCR_REFERENCE_SCHEMA: &str =
-    "https://kelson.dev/attestation/tpm2-pcr-reference/v1";
-pub const KF22_TPM2_ISSUER: &str = "urn:kelson:attestation:tpm2-ak-sha256:v1";
+    "https://eghil.dev/attestation/tpm2-pcr-reference/v1";
+pub const KF22_TPM2_ISSUER: &str = "urn:eghil:attestation:tpm2-ak-sha256:v1";
 pub const KF22_TPM2_MAX_AK_PEM_BYTES: usize = 8 * 1024;
 pub const KF22_TPM2_MAX_QUOTE_COMPONENT_BYTES: usize = 8 * 1024;
 pub const KF22_TPM2_MAX_PCR_SNAPSHOT_BYTES: usize = 8 * 1024;
@@ -52,9 +52,9 @@ pub const KF22_TPM2_MAX_MANIFEST_TTL_MS: i64 = 90 * 24 * 60 * 60 * 1_000;
 pub const KF22_TPM2_MAX_EVIDENCE_AGE_MS: i64 = 5 * 60 * 1_000;
 pub const KF22_TPM2_CLOCK_SKEW_MS: i64 = 30_000;
 pub const KF22_TPM2_MAX_CONCURRENT_QUOTES: usize = 8;
-const DOMAIN_QUALIFICATION: &[u8] = b"kelson-kf22-tpm2-quote-qualification/v1\0";
-const DOMAIN_BOOT_ID: &[u8] = b"kelson-kf22-tpm2-boot-session/v1\0";
-const DOMAIN_REPLAYED_MEASUREMENT: &[u8] = b"kelson-kf22-tpm2-replayed-measurement/v1\0";
+const DOMAIN_QUALIFICATION: &[u8] = b"eghil-kf22-tpm2-quote-qualification/v1\0";
+const DOMAIN_BOOT_ID: &[u8] = b"eghil-kf22-tpm2-boot-session/v1\0";
+const DOMAIN_REPLAYED_MEASUREMENT: &[u8] = b"eghil-kf22-tpm2-replayed-measurement/v1\0";
 const MAX_EXECUTABLE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// Signed enrollment record for one attestation key (AK). `hardware_backed`
@@ -862,7 +862,7 @@ impl PrivateTempDir {
     fn new() -> Result<Self, AppError> {
         for _ in 0..4 {
             let path =
-                std::env::temp_dir().join(format!("kelson-kf22-tpm2-{}", Uuid::new_v4().simple()));
+                std::env::temp_dir().join(format!("eghil-kf22-tpm2-{}", Uuid::new_v4().simple()));
             match fs::create_dir(&path) {
                 Ok(()) => {
                     #[cfg(unix)]
@@ -1032,7 +1032,7 @@ fn validate_sha256(value: &str, name: &str) -> Result<(), AppError> {
 
 fn host_identity_digest(issuer: &str, opaque_host_id: &str) -> String {
     let mut digest = Sha256::new();
-    digest.update(b"kelson-kf20-host-identity/v1\0");
+    digest.update(b"eghil-kf20-host-identity/v1\0");
     digest.update((issuer.len() as u64).to_be_bytes());
     digest.update(issuer.as_bytes());
     digest.update((opaque_host_id.len() as u64).to_be_bytes());

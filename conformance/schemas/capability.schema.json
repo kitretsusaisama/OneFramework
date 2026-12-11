@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/kelson-laravel-audit/capability.schema.json",
-  "title": "Kelson Laravel capability evidence record",
+  "$id": "https://example.invalid/eghil-laravel-audit/capability.schema.json",
+  "title": "Eghil Laravel capability evidence record",
   "type": "object",
   "required": ["capability_id", "feature", "laravel_tier", "implementation_status", "evidence_status", "selection_decision", "acceptance_criteria"],
   "properties": {

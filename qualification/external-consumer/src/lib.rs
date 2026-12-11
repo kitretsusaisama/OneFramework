@@ -1,4 +1,4 @@
-//! RFC-DX-001 §61: the external consumer of the Kelson public facade.
+//! RFC-DX-001 §61: the external consumer of the Eghil public facade.
 //!
 //! This crate is outside the repository workspace (`Cargo.toml` carries an empty
 //! `[workspace]` table) and declares exactly two dependencies: the facade and
@@ -9,26 +9,26 @@
 //!
 //! # The crate-name trap (read this before copying the manifest)
 //!
-//! `framework/keel/Cargo.toml` declares
+//! `framework/eghil/Cargo.toml` declares
 //!
 //! ```toml
-//! [package] name = "keel"
+//! [package] name = "eghil"
 //! [lib]     name = "eghil_framework"
 //! ```
 //!
 //! Cargo links the **lib** name. A consumer that writes
-//! `keel = { path = "../../framework/keel" }` and then `use keel::prelude::*;`
+//! `eghil = { path = "../../framework/eghil" }` and then `use eghil::prelude::*;`
 //! gets
 //!
 //! ```text
-//! error[E0433]: failed to resolve: unresolved module or unlinked crate `keel`
+//! error[E0433]: failed to resolve: unresolved module or unlinked crate `eghil`
 //! ```
 //!
 //! because the extern crate in scope is `eghil_framework`. The working spelling
 //! is the dependency-key alias in this fixture's `Cargo.toml`:
 //!
 //! ```toml
-//! eghil_framework = { package = "keel", path = "../../framework/keel" }
+//! eghil_framework = { package = "eghil", path = "../../framework/eghil" }
 //! ```
 //!
 //! # The configuration-path trap
@@ -36,7 +36,7 @@
 //! `Keel::configuration`'s doc comment says the path may be a "file or
 //! directory", and `docs/APP-AUTHORING.md` §1 repeats that "a missing path falls
 //! back to the default configuration". The implementation in
-//! `framework/keel/src/builder.rs` calls `PlatformConfig::load(Some(path))` — and
+//! `framework/eghil/src/builder.rs` calls `PlatformConfig::load(Some(path))` — and
 //! `PlatformConfig::load` opens the path with `std::fs::read_to_string`, which
 //! requires a **file**. Handing it the `config/` directory therefore does not
 //! fall back to defaults; it fails with "failed to load config at …". The
@@ -46,7 +46,7 @@
 //! # What this crate does when booted
 //!
 //! [`prepared`] is the whole documented path, in the documented order:
-//! `Kelson::app(name)` → `.configuration(file)` → `.with_routes(..)` →
+//! `Eghil::app(name)` → `.configuration(file)` → `.with_routes(..)` →
 //! `.prepare().await`. Callers get a [`PreparedKeelApplication`] they can turn
 //! into a router, or [`boot`] which prepares and hands back the router for
 //! in-process requests.
@@ -100,8 +100,8 @@ pub fn routes() -> Router {
 /// The builder, exactly as the documentation describes it — one chain, no
 /// privileged access. Returned un-prepared so a caller can inspect identity
 /// before booting.
-pub fn app() -> Kelson {
-    Kelson::app(APPLICATION_NAME)
+pub fn app() -> Eghil {
+    Eghil::app(APPLICATION_NAME)
         .configuration(CONFIG_FILE)
         .with_routes(|base| base.merge(routes()))
 }

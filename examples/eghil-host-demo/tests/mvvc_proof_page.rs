@@ -28,7 +28,7 @@ struct Fixture {
 /// harness does not) so `@command` can bind. The graph the harness returns is
 /// the compiled real manifest, so the `/appointments/book` lane is live.
 fn fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-mvvc-proof-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-mvvc-proof-{}", uuid::Uuid::now_v7()));
     let pages = dir.join("views").join("pages");
     std::fs::create_dir_all(&pages).expect("views fixture dir");
     std::fs::write(
@@ -211,7 +211,7 @@ async fn the_book_page_serves_bound_view_model_html() {
     // guest sees the sign-in hint and NO form.
     assert!(
         !reply.body.contains(
-            r#"<form method="POST" action="/api/v1/appointments" class="kelson-command">"#
+            r#"<form method="POST" action="/api/v1/appointments" class="eghil-command">"#
         ),
         "a guest sees no command form (no token to carry): {}",
         reply.body
@@ -286,7 +286,7 @@ async fn an_authenticated_page_mints_a_csrf_token_the_command_post_carries() {
     // the discriminator is markup, not the word: the auth side must carry
     // the command form and must not render the guest marker.
     assert!(
-        page.body.contains(r#"class="kelson-command""#),
+        page.body.contains(r#"class="eghil-command""#),
         "the @auth branch renders the command form for a signed-in caller: {}",
         page.body
     );
@@ -391,7 +391,7 @@ fn the_shipped_error_views_render_from_the_app_root() {
         )
         .expect("404 renders");
     assert!(
-        not_found.contains("Kelson"),
+        not_found.contains("Eghil"),
         "the brand landed: {not_found}"
     );
     assert!(
@@ -403,7 +403,7 @@ fn the_shipped_error_views_render_from_the_app_root() {
 // ------------------------------------------------------- E1 build-time lint
 
 /// E1/C07: the reference app's own bound page must lint clean against the
-/// REAL registry. `view:cache` and `kelson check` run the binding-free half
+/// REAL registry. `view:cache` and `eghil check` run the binding-free half
 /// (root reads) because the host-side registry does not exist in a tool
 /// process (C17); this suite is where the declared-path half runs, with the
 /// same `BookAppointmentVm` the boot installs.

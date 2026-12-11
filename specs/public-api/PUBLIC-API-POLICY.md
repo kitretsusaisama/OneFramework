@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-010
+doc_id: EGHIL-DX-010
 title: Public API Policy
 document_type: governance
 domain: developer-experience
@@ -26,17 +26,17 @@ related_adrs:
   - ADR-0052
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
   - docs/API-STABILITY.md
-  - platform/keel-contracts/api-registry.toml
+  - platform/eghil-contracts/api-registry.toml
   - deps-policy.toml
   - conformance/acceptance-matrix.csv
-  - framework/keel/src/lib.rs
+  - framework/eghil/src/lib.rs
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -53,7 +53,7 @@ quotes the measured status of each enforcing command as observed on
 2026-12-10 at commit `4f97196`. Where a gate was not run, the row says so.
 
 This document is a *pointer*. The policy it describes already exists in
-`docs/API-STABILITY.md` and `platform/keel-contracts/api-registry.toml`; this
+`docs/API-STABILITY.md` and `platform/eghil-contracts/api-registry.toml`; this
 page does not restate them as new policy, because two copies of one rule is how
 they drift apart.
 
@@ -63,12 +63,12 @@ The public surface is **two things, and only two**:
 
 | Door | File | What it is |
 |---|---|---|
-| The facade | `framework/keel/src/lib.rs` | the `pub use` set. Re-exports only; no logic, no dependencies of its own. |
-| The registry | `platform/keel-contracts/api-registry.toml` | every public item's stable API-ID, tier, `introduced` version and `surface`. |
+| The facade | `framework/eghil/src/lib.rs` | the `pub use` set. Re-exports only; no logic, no dependencies of its own. |
+| The registry | `platform/eghil-contracts/api-registry.toml` | every public item's stable API-ID, tier, `introduced` version and `surface`. |
 
 An item that is `pub` inside a re-exported crate but is **not reachable at the
 facade root** is not public API. That is the purpose of the facade: an
-application names `keel::ExecutionContext`, and the crate that defines it stays
+application names `eghil::ExecutionContext`, and the crate that defines it stays
 free to move. `docs/API-STABILITY.md:19-22` states this rule; this page cites it
 rather than paraphrasing it further.
 
@@ -77,7 +77,7 @@ The registry's `surface` field decides which door an entry belongs to
 
 | `surface` | Meaning |
 |---|---|
-| `facade` | a module the `keel` umbrella documents |
+| `facade` | a module the `eghil` umbrella documents |
 | `workspace` | an API a workspace member may name directly |
 
 ### 1.1 The two doors, concretely
@@ -89,8 +89,8 @@ name any of the 79 members directly but is held to the `platform/` port set in
 
 ## 2. The crate-name mismatch — measured, and it matters
 
-`framework/keel/Cargo.toml:2` declares `name = "keel"` and
-`framework/keel/Cargo.toml:24` declares `[lib] name = "keel_framework"`.
+`framework/eghil/Cargo.toml:2` declares `name = "eghil"` and
+`framework/eghil/Cargo.toml:24` declares `[lib] name = "keel_framework"`.
 
 The consequence is measured and awkward: the crate's *package* name and its
 *lib* name differ, so the spelling an out-of-tree consumer writes depends on how
@@ -98,19 +98,19 @@ they declared the dependency.
 
 | Where the consumer is | Dependency declaration | Root they must write |
 |---|---|---|
-| A workspace member, or any consumer using the plain path | `keel = { path = "framework/keel" }` | `keel_framework::` |
-| A consumer that aliases the package | `keel_framework = { package = "keel", path = "..." }` | `keel_framework::` |
-| A consumer naming the package `keel` out of tree | `keel = "0.1.0"` | `keel::` |
+| A workspace member, or any consumer using the plain path | `eghil = { path = "framework/eghil" }` | `keel_framework::` |
+| A consumer that aliases the package | `keel_framework = { package = "eghil", path = "..." }` | `keel_framework::` |
+| A consumer naming the package `eghil` out of tree | `eghil = "0.1.0"` | `eghil::` |
 
-**Measured:** a crate that writes `use keel::prelude::*;` against an unaliased
+**Measured:** a crate that writes `use eghil::prelude::*;` against an unaliased
 path dependency fails to compile. This is why
 `docs/APP-AUTHORING.md:13-34` ("How the crate name resolves") exists, and why
 the external-consumer fixture under `qualification/` aliases the package as
-`keel_framework = { package = "keel", path = "..." }`.
+`keel_framework = { package = "eghil", path = "..." }`.
 
 **Status of the fix:** the mismatch is *real and currently unfixed*. Changing
 `[lib] name` would break every in-repo consumer and the registry's
-`keel::<module>` api paths, so it is not a safe rename. This page records the
+`eghil::<module>` api paths, so it is not a safe rename. This page records the
 truth rather than the intended design.
 
 ## 3. Classification table
@@ -120,16 +120,16 @@ who may name it and what a change costs.
 
 | Class | Example | Who may name it | Gate that decides |
 |---|---|---|---|
-| **Facade public** | `keel::prelude::*`, `keel::Keel`, `keel::ApplicationHost` | any consumer, one dependency | `cargo xtask surface` (registry bijection + `SURFACE-ENGINE-LEAK`) |
+| **Facade public** | `eghil::prelude::*`, `eghil::Keel`, `eghil::ApplicationHost` | any consumer, one dependency | `cargo xtask surface` (registry bijection + `SURFACE-ENGINE-LEAK`) |
 | **Workspace public** | `keel_execution::Engine::execute` with `surface = "workspace"` | workspace members only | `cargo xtask dep-rules` (`deps-policy.toml` allow-lists) |
-| **Third-party pass-through** | `keel::serde`, `keel::axum`, `keel::tokio` | any consumer through the facade | none — carries no tier; upstream's compatibility applies (`docs/API-STABILITY.md:31-34`) |
-| **Adapter / engine** | `keel-postgres`, `keel-mysql` | composition root only; **never** the facade | `cargo xtask surface` (`SURFACE-ENGINE-LEAK` closure fence) |
-| **Operator internal** | `keel-telemetry`, `keel-integrity` | nothing outside the workspace | `cargo xtask surface` (`SURFACE-ENGINE-LEAK`) |
-| **Build/tooling** | `xtask`, `keel-analyzer`, `kelson-cli` | no consumer; `publish = false` | `cargo xtask publish` prints `publish = false` skips |
+| **Third-party pass-through** | `eghil::serde`, `eghil::axum`, `eghil::tokio` | any consumer through the facade | none — carries no tier; upstream's compatibility applies (`docs/API-STABILITY.md:31-34`) |
+| **Adapter / engine** | `eghil-postgres`, `eghil-mysql` | composition root only; **never** the facade | `cargo xtask surface` (`SURFACE-ENGINE-LEAK` closure fence) |
+| **Operator internal** | `eghil-telemetry`, `eghil-integrity` | nothing outside the workspace | `cargo xtask surface` (`SURFACE-ENGINE-LEAK`) |
+| **Build/tooling** | `xtask`, `eghil-analyzer`, `eghil-cli` | no consumer; `publish = false` | `cargo xtask publish` prints `publish = false` skips |
 
 The engine/internal exclusion is enforced by a transitive walk, not by a
 convention. `xtask/src/surface.rs:27-31` lists the forbidden packages
-(`keel-persistence-postgres`, `keel-persistence-mysql`, `keel-telemetry`) and
+(`eghil-persistence-postgres`, `eghil-persistence-mysql`, `eghil-telemetry`) and
 `xtask/src/surface.rs:113-128` walks the facade's shipped closure.
 
 ## 4. Rule → gate → measured status
@@ -141,12 +141,12 @@ actually observed**. Nothing here is inferred from the presence of code.
 |---|---|---|---|
 | R1 | Every documented facade module has a registry entry, and every registry `facade` entry names a documented module | `cargo xtask surface` | **measured: clean.** Output `surface: clean (closure and registry)`, exit `0`. |
 | R2 | No engine or operator internal appears in the facade's dependency closure | `cargo xtask surface` | **measured: clean** (same run as R1). |
-| R3 | A facade dependency is on the reviewed allow-list | `cargo xtask surface`, reading `deps-policy.toml [allow."keel"]` | **measured: clean** (same run as R1). |
+| R3 | A facade dependency is on the reviewed allow-list | `cargo xtask surface`, reading `deps-policy.toml [allow."eghil"]` | **measured: clean** (same run as R1). |
 | R4 | No duplicate API-ID, duplicate api path, unknown tier, unknown `surface` | `cargo xtask surface` | **measured: clean** (same run as R1). |
 | R5 | A `deprecated` entry carries ≥1 executable adaptation rule (K11) | `cargo xtask surface` and `cargo xtask dep-rules` | **measured: vacuously clean** — the registry has **0** `deprecated` entries, so the rule has no subject (see §6). |
 | R6 | Every adaptation rule's ADR resolves under `specs/ADR` | `cargo xtask dep-rules` (`api-adaptations` line) | **measured: no subject** — no adaptation rules exist to resolve. |
 | R7 | Member dependency sets match `deps-policy.toml` allow-lists | `cargo xtask dep-rules` | run recorded separately; see `DEPENDENCY-POLICY.md` §5. |
-| R8 | Breaking Rust changes are detected | `cargo xtask semver` | **measured: SKIPPED, not passed.** Output begins `semver [SKIP]: no kelson/platform-v* release tag yet` and says `This is NOT a pass`. Exit `0` because `KSN_SEMVER_STRICT` was unset. |
+| R8 | Breaking Rust changes are detected | `cargo xtask semver` | **measured: SKIPPED, not passed.** Output begins `semver [SKIP]: no eghil/platform-v* release tag yet` and says `This is NOT a pass`. Exit `0` because `KSN_SEMVER_STRICT` was unset. |
 | R9 | Only publishable members reach a registry | `cargo xtask publish --dry-run` | **measured: 67 publishable, 12 gated**; dry-run only, nothing was published. |
 
 A note on R1's exit code: `cargo xtask` is **not** a cargo alias in this
@@ -178,13 +178,13 @@ otherwise assume a promise exists.
    the tier machinery is proven; the *promise* is mostly absent.
 2. **The K11 rule has never fired.** Zero `deprecated` entries means the
    adaptation path is untested against real data. The parser's unit tests
-   (`platform/keel-contracts/src/api_registry.rs:340-360`) exercise a synthetic
+   (`platform/eghil-contracts/src/api_registry.rs:340-360`) exercise a synthetic
    rule, not a shipped one.
 3. **`semver` has never diffed anything.** No release tag exists, so
    `cargo xtask semver` skips. Skip is not pass; the command says so in its own
    output.
-4. **No published distribution.** `keel` on crates.io is an unrelated 2018
-   Kubernetes client (max `0.0.1`); `kelson` and `kelson-cli` return HTTP 404
+4. **No published distribution.** `eghil` on crates.io is an unrelated 2018
+   Kubernetes client (max `0.0.1`); `eghil` and `eghil-cli` return HTTP 404
    from the crates.io API. A policy about consumers therefore governs a surface
    that no consumer can currently obtain.
 5. **`cargo xtask` is not registered as an alias here.** `cargo xtask surface`
@@ -195,7 +195,7 @@ otherwise assume a promise exists.
 ### 6.1 A claim I withdrew
 
 An earlier draft of this document asserted that
-`platform/keel-contracts/api-registry.toml` contained a truncated `[[api]]`
+`platform/eghil-contracts/api-registry.toml` contained a truncated `[[api]]`
 record missing its required keys. That was a misreading of the file on my part.
 Parsing the whole registry with `tomllib` in this session returns:
 
@@ -216,7 +216,7 @@ structurally complete.
       permanent in the registry itself
 - [ ] At least one `deprecated` entry with a real adaptation rule exists, so K11
       is exercised against shipped data
-- [ ] A `kelson/platform-v*` tag exists and `cargo xtask semver` reports a real
+- [ ] A `eghil/platform-v*` tag exists and `cargo xtask semver` reports a real
       diff instead of `[SKIP]`
 - [ ] `cargo xtask` is registered as a cargo alias so the documented command
       spelling works

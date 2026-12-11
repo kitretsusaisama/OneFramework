@@ -17,13 +17,13 @@ def run_checks(root: Path) -> dict[str, Any]:
     worker = read(root, "crates/adapters/src/workflow_job_bridge.rs")
     workflows_mod = read(root, "crates/platform-services/src/workflows/mod.rs")
     adapters_mod = read(root, "crates/adapters/src/lib.rs")
-    jobs = read(root, "platform/keel-jobs/src/lib.rs")
+    jobs = read(root, "platform/eghil-jobs/src/lib.rs")
     pg = read(root, "crates/adapters/src/database/postgres/jobstore.rs")
     my = read(root, "crates/adapters/src/database/mysql/jobstore.rs")
     backlog = read(root, "BACKLOG.md")
     worker_runbook = read(root, "docs/runbooks/KF06_WORKFLOW_JOB_WORKER.md")
     handoff = read(root, "crates/adapters/src/workflow_job_bridge/wakeup_handoff.rs")
-    host = read(root, "examples/keel-host-worker/src/main.rs")
+    host = read(root, "examples/eghil-host-worker/src/main.rs")
     migration_manifest = read(root, "database/migrations-pairs/manifest.toml")
     pg_migration = read(root, "database/migrations/20261121000007_kf06_workflow_job_queue_indexes.sql")
     pg_pair_up = read(root, "database/migrations-pairs/20261121000007_kf06_workflow_job_queue_indexes.up.sql")
@@ -37,7 +37,7 @@ def run_checks(root: Path) -> dict[str, Any]:
     ]
     checks = {
         "canonical_wakeup_payload_is_exported": "pub mod job_bridge;" in workflows_mod and "WorkflowDispatchJobPayload" in workflows_mod,
-        "payload_has_explicit_versioned_schema": '"kelson.workflow.dispatch-job.v1"' in payload,
+        "payload_has_explicit_versioned_schema": '"eghil.workflow.dispatch-job.v1"' in payload,
         "payload_rejects_unknown_schema_fields": "#[serde(deny_unknown_fields)]" in payload,
         "payload_validates_scope_event_instance_and_delay": all(x in payload for x in ["self.wakeup.scope.validate()", "event_id.is_nil()", "instance_id.0.is_nil()", "MAX_RETRY_DELAY_MS"]),
         "job_identity_is_stable_and_scope_qualified": "Uuid::new_v5" in payload and "tenant:{}" in payload and "event_id" in payload,

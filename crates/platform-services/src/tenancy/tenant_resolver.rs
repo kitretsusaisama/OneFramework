@@ -15,7 +15,7 @@
 //!
 //! Membership itself is not decided here. `platform-services` may depend on nothing
 //! but `kernel` (`deps-policy.toml [allow."platform-services"]`), so the store that
-//! knows who belongs where lives in `keel-identity`, and the caller that consulted it
+//! knows who belongs where lives in `eghil-identity`, and the caller that consulted it
 //! passes the result in as `verified`.
 
 use kernel::error::AppError;

@@ -1,4 +1,4 @@
-//! # kelson-realtime
+//! # eghil-realtime
 //! Broadcasting + realtime transports (blueprint L42/L43, S3). The hub is
 //! the contract: application code publishes `RealtimeEvent`s to named
 //! channels; transports (WebSocket / SSE) are interchangeable subscribers.
@@ -25,7 +25,7 @@ use time::OffsetDateTime;
 use tokio::sync::broadcast;
 use tokio_stream::StreamExt;
 
-/// Render the public error envelope without depending on kelson-http (Web
+/// Render the public error envelope without depending on eghil-http (Web
 /// class is above Services in the layer matrix). Shape must stay in sync
 /// with eghil_http::Envelope/ErrorBody.
 fn error_response(err: &AppError, status: StatusCode) -> Response {

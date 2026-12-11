@@ -21,9 +21,9 @@ use tower::ServiceExt;
 
 /// Actor header applied by TestApp::acting_as. Module test wiring maps it
 /// into whichever identity mechanism it uses (real sessions land in S3).
-pub const ACTOR_HEADER: &str = "x-kelson-actor";
+pub const ACTOR_HEADER: &str = "x-eghil-actor";
 /// Tenant header applied by TestApp::tenant.
-pub const TENANT_HEADER: &str = "x-kelson-tenant";
+pub const TENANT_HEADER: &str = "x-eghil-tenant";
 
 /// In-process HTTP harness around one axum router.
 pub struct TestApp {
@@ -982,7 +982,7 @@ mod tests {
     /// Temp workspace holding one template (mirrors the views-engine tests).
     fn view_engine() -> Arc<eghil_views::ViewsEngine> {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-testkit-views-{}-{}",
+            "eghil-testkit-views-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::SeqCst)
         ));
@@ -1485,7 +1485,7 @@ mod tests {
     /// that watches its renders.
     fn bound_view_engine(template: &str) -> (Arc<eghil_views::ViewsEngine>, Arc<ViewRecorder>) {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-testkit-vm-{}-{}",
+            "eghil-testkit-vm-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::SeqCst)
         ));

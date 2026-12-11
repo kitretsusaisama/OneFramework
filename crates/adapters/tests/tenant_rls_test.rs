@@ -85,7 +85,7 @@ fn test_unanchored_transaction_fails_closed() {
             .map(|t| t.to_string())
             .unwrap_or_else(|| "platform".to_string());
         Ok(format!(
-            "SELECT set_config('kelson.tenant_id', '{tenant_str}', true)"
+            "SELECT set_config('eghil.tenant_id', '{tenant_str}', true)"
         ))
     }
 

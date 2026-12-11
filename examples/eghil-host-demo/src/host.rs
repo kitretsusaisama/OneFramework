@@ -1,4 +1,4 @@
-//! Boot topology for kelson-demo (11-SPEC §10/G03/G04).
+//! Boot topology for eghil-demo (11-SPEC §10/G03/G04).
 //! Providers boot in phase order: Foundation -> Kernel -> Platform -> Modules.
 //! DB probing happens BEFORE host boot (init must stay I/O-free); the probe
 //! result selects the postgres or in-memory backend (degraded boot, D-52).
@@ -698,7 +698,7 @@ impl Provider for DemoModuleProvider {
         // one handler per sidecar-verified READ capability. Registered
         // through the same provider graph, so the bus sees them exactly
         // like first-party handlers (Design C: sidecar manifests; the
-        // console never links kelson-wasm).
+        // console never links eghil-wasm).
         if let Ok(bundle) = r.get::<eghil_wasm::WasmHandlerBundle>() {
             for handler in bundle.0.iter() {
                 bus.register(handler.clone())
@@ -1339,7 +1339,7 @@ impl Provider for PersistenceProvider {
             Arc::new(eghil_models::ProbeRegistryRef::default()),
         )?;
         // Wave 3 Phase 6: well-known model.prune registry — modules register
-        // `with_prunable` runtimes; `kelson model:prune` sweeps them through
+        // `with_prunable` runtimes; `eghil model:prune` sweeps them through
         // this store (empty registry → the CLI reports "none").
         r.insert(
             "model.prune",
@@ -1400,7 +1400,7 @@ mod demo_module_dependency_tests {
     /// neither has a provider of its own to depend on. The declared edges
     /// must mirror what is actually registered in EITHER direction: naming a
     /// provider that no longer registers is refused by the lifecycle host as
-    /// `UnknownDependency`, which took `kelson serve`, `call`, `shell` and
+    /// `UnknownDependency`, which took `eghil serve`, `call`, `shell` and
     /// `model:prune` down with it back when the mismatch first appeared.
     #[test]
     fn demo_module_dependencies_mirror_the_registered_providers() {

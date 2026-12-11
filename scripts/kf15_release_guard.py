@@ -34,7 +34,7 @@ def audit_repository(root: Path) -> dict[str, Any]:
         })
 
     release = "crates/release/src"
-    deployment = "platform/keel-deployment/src"
+    deployment = "platform/eghil-deployment/src"
     require("KF15.01 manifest schema and signing context", f"{release}/manifest/release_manifest.rs", (
         "RELEASE_MANIFEST_SCHEMA_V2", "RELEASE_SIGNATURE_CONTEXT", "migration_compatibility",
         "required_runtime_generation", "validate_relative_path", "validate_sha256",
@@ -99,7 +99,7 @@ def audit_repository(root: Path) -> dict[str, Any]:
         require(f"{schema_name} SHA-256 schema is lowercase canonical", f"specs/release/{schema_name}.schema.json", (
             "^[a-f0-9]{64}$",
         ))
-    require("Trust-root role authorization", "platform/keel-integrity/src/signature.rs", (
+    require("Trust-root role authorization", "platform/eghil-integrity/src/signature.rs", (
         "roles: BTreeMap", "is_authorized_for_role", "unknown key",
     ))
     require("Strict installer refuses diagnostic trust mode", f"{deployment}/install.rs", (

@@ -1,5 +1,5 @@
 schema_version = 1
-profile = "kelson-tenant-data-plane-v2"
+profile = "eghil-tenant-data-plane-v2"
 
 [[migration]]
 version = 1

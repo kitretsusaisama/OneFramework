@@ -1,7 +1,7 @@
 [package]
 name = "eghil-analyzer"
 publish = false
-description = "Kelson architecture analyzer: dependency-matrix enforcement (11-SPEC §9, gate G07)"
+description = "Eghil architecture analyzer: dependency-matrix enforcement (11-SPEC §9, gate G07)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,7 +10,7 @@ repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
 name = "eghil_analyzer"
@@ -19,7 +19,7 @@ name = "eghil_analyzer"
 toml = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-# devloop unit/content digests: the analyzer cannot depend on kelson-deployment
+# devloop unit/content digests: the analyzer cannot depend on eghil-deployment
 # (Tools may not reach Enterprise), so it hashes with the same reviewed SHA-256
 # crate the deployment digests use.
 sha2 = { workspace = true }

@@ -43,7 +43,7 @@ impl PgFencingAuthority {
                     "PostgreSQL tenant fencing scope must use canonical lowercase UUID form".into(),
                 );
             }
-            sqlx::query_scalar::<_, String>("SELECT set_config('kelson.tenant_id', $1, true)")
+            sqlx::query_scalar::<_, String>("SELECT set_config('eghil.tenant_id', $1, true)")
                 .bind(parsed.to_string())
                 .fetch_one(&mut **tx)
                 .await
@@ -219,7 +219,7 @@ impl PgFencingAuthority {
                     );
                 }
                 let current: Option<String> = sqlx::query_scalar(
-                    "SELECT NULLIF(current_setting('kelson.tenant_id', true), '')",
+                    "SELECT NULLIF(current_setting('eghil.tenant_id', true), '')",
                 )
                 .fetch_one(&mut **tx)
                 .await

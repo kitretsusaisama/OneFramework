@@ -1,4 +1,4 @@
-//! Kelson release & trust: release manifests, artifact verification,
+//! Eghil release & trust: release manifests, artifact verification,
 //! compatibility, signatures, and provenance.
 
 pub mod compatibility;

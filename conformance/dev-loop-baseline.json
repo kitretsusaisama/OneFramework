@@ -30,28 +30,28 @@
       "status": "measured"
     },
     {
-      "detail": "rewrote platform/keel-core/src/lib.rs with identical bytes (mtime only), then cargo check -p keel-host-demo --quiet",
+      "detail": "rewrote platform/eghil-core/src/lib.rs with identical bytes (mtime only), then cargo check -p eghil-host-demo --quiet",
       "id": "one-file-edit",
       "label": "one-file edit",
       "seconds": 14.772,
       "status": "measured"
     },
     {
-      "detail": "cargo test -p keel-http --no-run --quiet (test binaries rebuilt, not run)",
+      "detail": "cargo test -p eghil-http --no-run --quiet (test binaries rebuilt, not run)",
       "id": "test-rebuild",
       "label": "test rebuild",
       "seconds": 31.286,
       "status": "measured"
     },
     {
-      "detail": "demo exited during boot (exit code: 1); log C:\\Users\\Victo\\Downloads\\webproj\\KELSON\\keel-platform\\target\\dev-baseline\\demo-endpoint.log: Error: \"CONFIG-CACHE-STALE: config cache C:\\\\Users\\\\Victo\\\\Downloads\\\\webproj\\\\KELSON\\\\keel-platform\\\\storage\\\\framework\\\\config.json is stale (config file or environment drift); run kelson config:cache to rebuild or kelson config:clear to drop it\"",
+      "detail": "demo exited during boot (exit code: 1); log C:\\Users\\Victo\\Downloads\\webproj\\EGHIL\\eghil-platform\\target\\dev-baseline\\demo-endpoint.log: Error: \"CONFIG-CACHE-STALE: config cache C:\\\\Users\\\\Victo\\\\Downloads\\\\webproj\\\\EGHIL\\\\eghil-platform\\\\storage\\\\framework\\\\config.json is stale (config file or environment drift); run eghil config:cache to rebuild or eghil config:clear to drop it\"",
       "id": "minimal-endpoint",
       "label": "minimal endpoint",
       "seconds": null,
       "status": "blocked"
     },
     {
-      "detail": "demo exited during boot (exit code: 1); log C:\\Users\\Victo\\Downloads\\webproj\\KELSON\\keel-platform\\target\\dev-baseline\\demo-endpoint.log: Error: \"CONFIG-CACHE-STALE: config cache C:\\\\Users\\\\Victo\\\\Downloads\\\\webproj\\\\KELSON\\\\keel-platform\\\\storage\\\\framework\\\\config.json is stale (config file or environment drift); run kelson config:cache to rebuild or kelson config:clear to drop it\"",
+      "detail": "demo exited during boot (exit code: 1); log C:\\Users\\Victo\\Downloads\\webproj\\EGHIL\\eghil-platform\\target\\dev-baseline\\demo-endpoint.log: Error: \"CONFIG-CACHE-STALE: config cache C:\\\\Users\\\\Victo\\\\Downloads\\\\webproj\\\\EGHIL\\\\eghil-platform\\\\storage\\\\framework\\\\config.json is stale (config file or environment drift); run eghil config:cache to rebuild or eghil config:clear to drop it\"",
       "id": "supervised-restart",
       "label": "supervised restart",
       "seconds": null,
@@ -59,7 +59,7 @@
     }
   ],
   "profile": "dev",
-  "schema": "keel-dev-baseline/1",
+  "schema": "eghil-dev-baseline/1",
   "source_sha256": "caa799d8b7c000d92ca18407949cb1eb6c6a65c39b70a8fbc1766bfb4eff183b",
   "target_os": "windows",
   "tool": "xtask 0.1.0"

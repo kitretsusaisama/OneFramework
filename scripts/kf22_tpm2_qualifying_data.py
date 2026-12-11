@@ -9,7 +9,7 @@ import struct
 import sys
 
 HEX = re.compile(r"^[0-9a-f]+$")
-DOMAIN = b"kelson-kf22-tpm2-quote-qualification/v1\0"
+DOMAIN = b"eghil-kf22-tpm2-quote-qualification/v1\0"
 
 
 def decode_hex(value: str, expected_bytes: int, field: str) -> bytes:

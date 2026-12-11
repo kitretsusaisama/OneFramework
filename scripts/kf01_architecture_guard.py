@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """KF-01 architecture and package-governance preflight.
 
-This is a pre-Cargo companion to automation/keel-analyzer. It does not replace
+This is a pre-Cargo companion to automation/eghil-analyzer. It does not replace
 that Rust analyzer's topology-class matrix. It validates the architecture
 registry against the source manifests, reconciles shipped dependency edges with
 deps-policy.toml, produces a dependency graph, and verifies that historical
@@ -33,8 +33,8 @@ from typing import Any, Iterable
 
 SCHEMA_VERSION = 1
 SKIP_DIRS = {".git", "target", "graphify-out", "node_modules", ".venv", "venv", "__pycache__"}
-BASELINE_FINDINGS = "docs/audits/kelson-p00-baseline-2026-11-13/16-DUPLICATE-DISCONNECTED-UNOWNED-FINDINGS.csv"
-BASELINE_EXCEPTIONS = "docs/audits/kelson-p02-governance-2026-11-13/02-DEPENDENCY-VIOLATIONS.csv"
+BASELINE_FINDINGS = "docs/audits/eghil-p00-baseline-2026-11-13/16-DUPLICATE-DISCONNECTED-UNOWNED-FINDINGS.csv"
+BASELINE_EXCEPTIONS = "docs/audits/eghil-p02-governance-2026-11-13/02-DEPENDENCY-VIOLATIONS.csv"
 DEFAULT_REGISTRY = "docs/architecture/constitution/v2/package-ownership.csv"
 DEFAULT_FINDINGS = "docs/architecture/constitution/v2/finding-disposition.csv"
 DEFAULT_EXCEPTIONS = "docs/architecture/constitution/v2/transitional-edge-register.csv"
@@ -42,14 +42,14 @@ DEFAULT_EXCEPTIONS = "docs/architecture/constitution/v2/transitional-edge-regist
 EXPECTED_AUTHORITIES = {
     "workspace_manifest": "Cargo.toml",
     "exact_dependency_allowlist": "deps-policy.toml",
-    "topology_class_matrix": "automation/keel-analyzer/src/lib.rs",
-    "public_api_registry": "platform/keel-contracts/api-registry.toml",
+    "topology_class_matrix": "automation/eghil-analyzer/src/lib.rs",
+    "public_api_registry": "platform/eghil-contracts/api-registry.toml",
     "package_ownership_registry": DEFAULT_REGISTRY,
     "architecture_constitution": "docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md",
     "finding_disposition_registry": DEFAULT_FINDINGS,
     "transitional_exception_registry": DEFAULT_EXCEPTIONS,
     "pre_cargo_guard": "scripts/kf01_architecture_guard.py",
-    "rust_topology_analyzer": "automation/keel-analyzer/src/lib.rs",
+    "rust_topology_analyzer": "automation/eghil-analyzer/src/lib.rs",
 }
 
 ALLOWED_DISPOSITIONS = {
@@ -148,7 +148,7 @@ class Audit:
                 "source_of_truth": ["Cargo.toml member manifests", "deps-policy.toml", "current source files"],
                 "historical_csv_is_not_current_runtime_proof": True,
                 "unassigned_owners_are_not_treated_as_approved": True,
-                "class_matrix_authority": "automation/keel-analyzer/src/lib.rs; not duplicated by this preflight",
+                "class_matrix_authority": "automation/eghil-analyzer/src/lib.rs; not duplicated by this preflight",
                 "cargo_compile_or_runtime_claims_made": False,
             },
         }
@@ -452,7 +452,7 @@ def _resolve_dependency(root: Path, member: str, dep_alias: str, spec: Any,
         return package_override, True, None
     if dep_alias in packages_by_name:
         return dep_alias, True, None
-    if isinstance(package_override, str) and package_override.startswith(("keel-", "kelson-")):
+    if isinstance(package_override, str) and package_override.startswith(("eghil-", "eghil-")):
         return package_override, True, None
     return None, False, None
 
@@ -836,7 +836,7 @@ def audit(root: Path, registry_path: Path | None = None,
         "rustc_available": shutil.which("rustc") is not None,
         "python_version": sys.version.split()[0],
         "platform": platform.platform(),
-        "class_matrix_authority": "automation/keel-analyzer/src/lib.rs",
+        "class_matrix_authority": "automation/eghil-analyzer/src/lib.rs",
         "architecture_policy_status": architecture_policy.get("status", "MISSING") if architecture_policy else "MISSING",
     }
     findings.sort(key=lambda f: (f.severity != "BLOCKER", f.code, f.subject))

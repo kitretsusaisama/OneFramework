@@ -20,25 +20,25 @@ def read(rel: str) -> str:
 def check(name: str, condition: bool) -> None:
     CHECKS.append((name, bool(condition)))
 
-jwt = read("platform/keel-http/src/jwt.rs")
-tokens = read("platform/keel-tokens/src/jwt_revocation.rs")
+jwt = read("platform/eghil-http/src/jwt.rs")
+tokens = read("platform/eghil-tokens/src/jwt_revocation.rs")
 pg = read("crates/adapters/src/database/postgres/jwt_revocation_store.rs")
 my = read("crates/adapters/src/database/mysql/jwt_revocation_store.rs")
-boot = read("examples/keel-host-demo/src/lib.rs")
-graph = read("examples/keel-host-demo/src/graph_routes.rs")
-auth = read("examples/keel-host-demo/src/auth_routes.rs")
-routes = read("examples/keel-host-demo/src/routes.rs")
+boot = read("examples/eghil-host-demo/src/lib.rs")
+graph = read("examples/eghil-host-demo/src/graph_routes.rs")
+auth = read("examples/eghil-host-demo/src/auth_routes.rs")
+routes = read("examples/eghil-host-demo/src/routes.rs")
 federation = read("crates/platform-services/src/identity/federation.rs")
 manifest = read("database/migrations-pairs/manifest.toml")
-authorization_domain = read("platform/keel-identity/src/authorization.rs")
-authorization_policy = read("platform/keel-policies/src/lib.rs")
+authorization_domain = read("platform/eghil-identity/src/authorization.rs")
+authorization_policy = read("platform/eghil-policies/src/lib.rs")
 pg_authorization = read("crates/adapters/src/database/postgres/authorizationstore.rs")
 my_authorization = read("crates/adapters/src/database/mysql/authorizationstore.rs")
-identity_host = read("examples/keel-host-demo/src/host.rs")
+identity_host = read("examples/eghil-host-demo/src/host.rs")
 authorization_admin_service = read("crates/platform-services/src/identity/authorization.rs")
 pg_auth_migration = read("database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql")
 my_auth_migration = read("database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.up.sql")
-identity_graph = read("examples/keel-host-demo/src/graph_routes.rs")
+identity_graph = read("examples/eghil-host-demo/src/graph_routes.rs")
 mysql_pool = read("crates/adapters/src/database/mysql/mod.rs")
 authorization_migration = read("database/migrations-pairs/20261122000004_kf09_authorization_grants.up.sql")
 
@@ -102,7 +102,7 @@ check("Session-secret boot policy has environment-specific Rust tests",
       "durable_session_secret_is_mandatory_outside_dev_test" in boot
       and "ephemeral_session_secret_is_limited_to_dev_test_or_disabled_sessions" in boot)
 check("Scope graph tenant boundary guards remain in source",
-      "p.tenant_id != tenant_id" in read("platform/keel-scopes/src/lib.rs"))
+      "p.tenant_id != tenant_id" in read("platform/eghil-scopes/src/lib.rs"))
 check("Federation verifier performs real Ed25519 JWS signature verification",
       "UnparsedPublicKey::new(&ED25519" in federation and "verify(signing_input.as_bytes(), &signature)" in federation)
 check("Federation claims cannot be caller-forged through a signature_valid boolean",
@@ -138,9 +138,9 @@ check("Agent tool steps require the Running state; Created/Authorized cannot exe
       "if self.state != AgentExecutionState::Running" in read("crates/runtime/src/agent/execution.rs")
       and "AgentExecutionState::AwaitingTool { tool_name: tool_name.to_string() }" in read("crates/runtime/src/agent/execution.rs"))
 check("Session idle and absolute expiry are inclusive at exact deadline",
-      ">= duration_from_secs_saturating(policy.idle_secs)" in read("platform/keel-sessions/src/lib.rs")
-      and ">= duration_from_secs_saturating(policy.absolute_secs)" in read("platform/keel-sessions/src/lib.rs")
-      and "idle_and_absolute_expiry_are_inclusive_at_the_deadline" in read("platform/keel-sessions/src/lib.rs"))
+      ">= duration_from_secs_saturating(policy.idle_secs)" in read("platform/eghil-sessions/src/lib.rs")
+      and ">= duration_from_secs_saturating(policy.absolute_secs)" in read("platform/eghil-sessions/src/lib.rs")
+      and "idle_and_absolute_expiry_are_inclusive_at_the_deadline" in read("platform/eghil-sessions/src/lib.rs"))
 check("Agent execution cannot complete before Running or accept unbounded control summaries",
       "if self.state != AgentExecutionState::Running" in read("crates/runtime/src/agent/execution.rs")
       and "summary.len() > 4_096" in read("crates/runtime/src/agent/execution.rs")
@@ -157,7 +157,7 @@ check("Delegation grants are tenant-bound with composite parent foreign key on b
       and "FOREIGN KEY (tenant_id, parent_grant_id)" in read("database/migrations-pairs/20261122000003_delegation_grants.mysql.up.sql"))
 check("PostgreSQL delegation grants enforce RLS tenant context",
       "ENABLE ROW LEVEL SECURITY" in read("database/migrations-pairs/20261122000003_delegation_grants.up.sql")
-      and "set_config('kelson.tenant_id', $1, true)" in read("crates/adapters/src/database/postgres/delegationstore.rs"))
+      and "set_config('eghil.tenant_id', $1, true)" in read("crates/adapters/src/database/postgres/delegationstore.rs"))
 check("Delegation child issuance locks full ancestor chain against concurrent revocation",
       all("FOR UPDATE" in read(f"crates/adapters/src/database/{driver}/delegationstore.rs") for driver in ("postgres", "mysql"))
       and "validate_child_grant(&parent.grant, &child, created_at)" in read("crates/adapters/src/database/postgres/delegationstore.rs")
@@ -167,9 +167,9 @@ check("Delegation DB rows are immutable except for one-way revocation tombstone"
       and "OLD.revoked_at IS NOT NULL" in read("database/migrations-pairs/20261122000003_delegation_grants.up.sql")
       and "trg_delegation_grants_no_delete" in read("database/migrations-pairs/20261122000003_delegation_grants.mysql.up.sql"))
 check("Host registers durable DelegationAuthorityService and refuses production memory fallback",
-      "DelegationAuthorityProvider" in read("examples/keel-host-demo/src/lib.rs")
-      and "identity.delegation_authority" in read("examples/keel-host-demo/src/host.rs")
-      and "production delegated authority requires a durable" in read("examples/keel-host-demo/src/host.rs"))
+      "DelegationAuthorityProvider" in read("examples/eghil-host-demo/src/lib.rs")
+      and "identity.delegation_authority" in read("examples/eghil-host-demo/src/host.rs")
+      and "production delegated authority requires a durable" in read("examples/eghil-host-demo/src/host.rs"))
 check("Delegation persistence uses immutable payload digest and retained revocation tombstone",
       "grant_digest" in read("crates/adapters/src/database/postgres/delegationstore.rs")
       and "grant_digest" in read("crates/adapters/src/database/mysql/delegationstore.rs")
@@ -187,7 +187,7 @@ check("Authorization grants are validated with bounded canonical capability and 
 check("Authorization store port exposes role, direct-grant, revoke and hydrate operations",
       all(f"fn {name}" in authorization_domain for name in ["create_role", "grant_role_capability", "assign_role", "revoke_role_capability", "revoke_role_assignment", "grant_capability", "revoke_capability", "hydrate"]))
 check("PostgreSQL authorization store uses RLS tenant context and DB-clock grant filtering",
-      "set_config('kelson.tenant_id', $1, true)" in pg_authorization
+      "set_config('eghil.tenant_id', $1, true)" in pg_authorization
       and "clock_timestamp()" in pg_authorization
       and "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ" in pg_authorization)
 check("MySQL authorization store predicates every grant read/write by tenant and uses DB clock",
@@ -227,8 +227,8 @@ check("Identity provider selects durable grants and registers hydrator on both S
       and "MySqlAuthorizationGrantStore::new(pool.clone())" in identity_host
       and '"identity.authorization_hydrator"' in identity_host)
 check("Production login and JWT bearer paths hydrate only durable principal grants",
-      "durable authorization hydrator is not configured" in read("examples/keel-host-demo/src/auth_routes.rs")
-      and "hydrator.hydrate(principal, tenant)" in read("examples/keel-host-demo/src/auth_routes.rs")
+      "durable authorization hydrator is not configured" in read("examples/eghil-host-demo/src/auth_routes.rs")
+      and "hydrator.hydrate(principal, tenant)" in read("examples/eghil-host-demo/src/auth_routes.rs")
       and "hydrator.hydrate(principal, tenant)" in identity_graph
       and "self.env, keel_config::Environment::Dev | keel_config::Environment::Test" in identity_graph)
 check("In-memory authorization fixture allows capability regrant only after old grant tombstoned",
@@ -272,11 +272,11 @@ check("MySQL authorization rollback drops distinct foreign keys exactly once",
       read("database/migrations-pairs/20261122000004_kf09_authorization_grants.mysql.down.sql").count("DROP FOREIGN KEY fk_capability_grants_granted_by") == 1)
 
 
-limiter_port = read("platform/keel-core/src/secret.rs")
+limiter_port = read("platform/eghil-core/src/secret.rs")
 redis_limiter = read("crates/adapters/src/coordination/rate_limit.rs")
-http_middleware = read("platform/keel-http/src/middleware.rs")
-http_catalog = read("platform/keel-http/src/middleware_catalog.rs")
-credential_routes = read("examples/keel-host-demo/src/auth_routes.rs")
+http_middleware = read("platform/eghil-http/src/middleware.rs")
+http_catalog = read("platform/eghil-http/src/middleware_catalog.rs")
+credential_routes = read("examples/eghil-host-demo/src/auth_routes.rs")
 check("Rate-limit port is async and distinguishes quota denial from backend failure",
       "BoxFuture<'a, Result<bool, AppError>>" in limiter_port)
 check("Redis rate limiter uses one atomic Lua operation and Redis server time",
@@ -327,8 +327,8 @@ check("Admission, named middleware and credential routes share the exact same st
       and "rate_limit_store: Some(rate_limit_store.clone())" in boot
       and "throttle_store: throttle_store.clone()" in boot)
 check("Host binds actual TCP peer identity into every request before trusting proxy headers",
-      "stream.peer_addr().ok()" in read("examples/keel-host-demo/src/lib.rs")
-      and "extensions_mut().insert(axum::extract::ConnectInfo(peer))" in read("examples/keel-host-demo/src/lib.rs"))
+      "stream.peer_addr().ok()" in read("examples/eghil-host-demo/src/lib.rs")
+      and "extensions_mut().insert(axum::extract::ConnectInfo(peer))" in read("examples/eghil-host-demo/src/lib.rs"))
 
 failed = [name for name, ok in CHECKS if not ok]
 for name, ok in CHECKS:

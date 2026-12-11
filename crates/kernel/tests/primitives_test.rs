@@ -1,4 +1,4 @@
-//! Verification test suite for KELSON Kernel primitives and invariants.
+//! Verification test suite for EGHIL Kernel primitives and invariants.
 //! Governed by AGENTS.md and Phase 1 Master Plan.
 
 use kernel::cancellation::CancellationToken;
@@ -66,8 +66,8 @@ fn test_generation_id_derivation() {
 
 #[test]
 fn test_canonical_serialize_and_digest_determinism() {
-    let data1 = "kelson-deterministic-payload".to_string();
-    let data2 = "kelson-deterministic-payload".to_string();
+    let data1 = "eghil-deterministic-payload".to_string();
+    let data2 = "eghil-deterministic-payload".to_string();
 
     let digest1 = data1.canonical_digest().expect("digest computed");
     let digest2 = data2.canonical_digest().expect("digest computed");

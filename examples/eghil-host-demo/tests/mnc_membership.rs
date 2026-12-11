@@ -14,7 +14,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 fn app() -> (eghil_demo::routes::AppState, axum::Router) {
-    let dir = std::env::temp_dir().join(format!("kelson-mnc001-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-mnc001-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let (state, _graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::routes::router(state.clone())

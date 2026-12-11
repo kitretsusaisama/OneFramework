@@ -1,8 +1,8 @@
 {
-  "schema": "kelson.kf13.test-evidence.v1",
+  "schema": "eghil.kf13.test-evidence.v1",
   "phase": "KF13",
   "as_of": "2026-11-24",
-  "source_archive": "KELSON-KF13-FULL-IMPLEMENTATION-CANDIDATE.zip",
+  "source_archive": "EGHIL-KF13-FULL-IMPLEMENTATION-CANDIDATE.zip",
   "commands": [
     {
       "command": "python3 scripts/kf13_async_execution_guard.py --report conformance/evidence/kf13-full-13-01-to-13-07-source.json",
@@ -70,8 +70,8 @@
     "PostgreSQL and MySQL ordered inbox aggregate-sequencing integration tests in crates/adapters/tests/kf04_durable_inbox_tests.rs",
     "PostgreSQL and MySQL job-state-machine database tests in crates/adapters/tests/kf13_job_state_machine_tests.rs",
     "PostgreSQL and MySQL immutable-version/checkpoint restart tests in crates/adapters/tests/kf13_workflow_version_checkpoint_tests.rs",
-    "Thread-safe schedule catalog registration/revision and tenant hook-scope tests in platform/keel-scheduler/src/lib.rs",
-    "Worker supervisor panic/restart/cooperative-stop test in examples/keel-host-worker/src/main.rs"
+    "Thread-safe schedule catalog registration/revision and tenant hook-scope tests in platform/eghil-scheduler/src/lib.rs",
+    "Worker supervisor panic/restart/cooperative-stop test in examples/eghil-host-worker/src/main.rs"
   ],
   "not_run": [
     "cargo fmt --all -- --check",

@@ -10,9 +10,9 @@ fn test_tenant_extension_allowlist_and_capability_ceilings() {
     let mut governor = TenantExtensionGovernor::new();
     let tenant = TenantId::new();
 
-    let allowed_ext = ExtensionId::new("kelson.reporting.pdf").unwrap();
-    let denylisted_ext = ExtensionId::new("kelson.untrusted.analytics").unwrap();
-    let unlisted_ext = ExtensionId::new("kelson.custom.addon").unwrap();
+    let allowed_ext = ExtensionId::new("eghil.reporting.pdf").unwrap();
+    let denylisted_ext = ExtensionId::new("eghil.untrusted.analytics").unwrap();
+    let unlisted_ext = ExtensionId::new("eghil.custom.addon").unwrap();
 
     let mut allowlist = HashSet::new();
     allowlist.insert(allowed_ext.clone());

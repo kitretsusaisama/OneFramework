@@ -26,4 +26,4 @@ DROP TABLE IF EXISTS tenant_db_bindings;
 ALTER TABLE tenants DROP CHECK ck_kelson_system_tenant_reserved;
 DELETE FROM tenants
 WHERE id = UNHEX('00000000000000000000000000000000')
-  AND slug = 'kelson-system';
+  AND slug = 'eghil-system';

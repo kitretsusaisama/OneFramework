@@ -14,7 +14,7 @@ This gate reads `qualification/external-consumer/` and fails when:
   * the manifest reaches the facade by a name that does not compile.
 
 The third check exists because the repo shipped a real mismatch: the package is
-`keel` but its `[lib] name` is `keel_framework`, so `use keel::` does not build.
+`eghil` but its `[lib] name` is `keel_framework`, so `use eghil::` does not build.
 A fixture written against the wrong spelling would be a broken fixture that
 reports success — exactly what this programme is built to prevent.
 
@@ -40,8 +40,8 @@ FIXTURE = os.path.join("qualification", "external-consumer")
 # The only two dependency keys the fixture may name. Both are project crates, so
 # the key is an alias and the `package` field names the real package.
 PERMITTED_DEPS = {
-    "keel_framework": "keel",  # package `keel`, lib name `keel_framework`
-    "keel-testkit": "keel-testkit",
+    "keel_framework": "eghil",  # package `eghil`, lib name `keel_framework`
+    "eghil-testkit": "eghil-testkit",
 }
 
 # Internal crate roots a consumer must never name. `keel_framework` is excluded
@@ -130,14 +130,14 @@ def main(argv: list[str]) -> int:
                     f"expected {PERMITTED_DEPS[key]!r}"
                 )
         # The facade's lib name is `keel_framework`; a manifest that names the
-        # dependency `keel` and is used as `use keel::` will not compile.
-        if "keel" in deps:
+        # dependency `eghil` and is used as `use eghil::` will not compile.
+        if "eghil" in deps:
             violations.append(
-                f"{FIXTURE}/Cargo.toml: key 'keel' will not compile — the facade's "
+                f"{FIXTURE}/Cargo.toml: key 'eghil' will not compile — the facade's "
                 "[lib] name is `keel_framework`; alias it with "
-                "`keel_framework = { package = \"keel\", path = ... }`"
+                "`keel_framework = { package = \"eghil\", path = ... }`"
             )
-        for required in ("keel_framework", "keel-testkit"):
+        for required in ("keel_framework", "eghil-testkit"):
             if required not in deps:
                 violations.append(f"{FIXTURE}/Cargo.toml: missing permitted dependency {required!r}")
 

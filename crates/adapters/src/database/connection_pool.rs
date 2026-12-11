@@ -96,7 +96,7 @@ impl ConnectionPool for InMemoryConnectionPool {
 // `TenantGuardedPool` used to live here as well, under the same name as the
 // reviewed one in `postgres::TenantGuardedPool`, and `database::mod` published
 // THIS copy - so applications inherited the version that interpolated the tenant
-// into `SET LOCAL kelson.tenant_id = '<uuid>'`, never verified the GUC landed, and
+// into `SET LOCAL eghil.tenant_id = '<uuid>'`, never verified the GUC landed, and
 // returned the connection to the pool without `DISCARD ALL`. That is ADR 0050 §2
 // described but not enforced. The conformant implementation is now the exported
 // type; this file keeps only the driver-agnostic pools.

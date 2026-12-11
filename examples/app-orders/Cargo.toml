@@ -63,7 +63,7 @@ name = "eghil_mod_orders"
 crate-type = ["cdylib"]
 
 # The guest emits only safe `extern "C"` exports through `guest_entry!`; every
-# `unsafe` site lives inside keel-sdk, which carries its own frozen exemption
+# `unsafe` site lives inside eghil-sdk, which carries its own frozen exemption
 # (conformance/unsafe-inventory.toml). This crate stays under the workspace
 # `forbid` posture (SEC-002 / threat T4, ADR 0029 §3).
 [lints.rust]

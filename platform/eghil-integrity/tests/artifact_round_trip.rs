@@ -8,7 +8,7 @@ fn context() -> Vec<u8> {
         "tenant-a",
         "artifact-a",
         "release-7",
-        "kelson.aes-256-gcm.chunked.v1",
+        "eghil.aes-256-gcm.chunked.v1",
     )
     .unwrap()
 }
@@ -37,7 +37,7 @@ fn kelsa_round_trip_authenticates_context_and_content() {
 
     let manifest = eghil_integrity::artifact::ArtifactEncryptionManifestV1 {
         format: "KELSA-v1".into(),
-        profile_id: "kelson.aes-256-gcm.chunked.v1".into(),
+        profile_id: "eghil.aes-256-gcm.chunked.v1".into(),
         artifact_id: "artifact-a".into(),
         tenant_id: "tenant-a".into(),
         release_id: "release-7".into(),
@@ -75,7 +75,7 @@ fn kelsa_rejects_wrong_context_tag_tamper_truncation_and_trailing_data() {
         "tenant-b",
         "artifact-a",
         "release-7",
-        "kelson.aes-256-gcm.chunked.v1",
+        "eghil.aes-256-gcm.chunked.v1",
     )
     .unwrap();
     assert_eq!(

@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson services: outbound HTTP client port (timeout, retry, redaction) with a reqwest adapter."
+description = "Eghil services: outbound HTTP client port (timeout, retry, redaction) with a reqwest adapter."
 
 [lib]
 name = "eghil_http_client"

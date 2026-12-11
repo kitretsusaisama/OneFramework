@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: notification ports — SMS / mail / push."
+description = "Eghil framework: notification ports — SMS / mail / push."
 
 [lib]
 name = "eghil_notifications"

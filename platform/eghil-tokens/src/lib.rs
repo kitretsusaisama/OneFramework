@@ -1,4 +1,4 @@
-//! # kelson-tokens
+//! # eghil-tokens
 //! Hashed single-use TTL tokens (S2 item 21, L24): API tokens, password reset,
 //! email/phone verification. Plaintext is revealed exactly once at issue time;
 //! only its sha256 hash is ever persisted. sha2 is a D-62-justified addition
@@ -180,7 +180,7 @@ pub struct IssuedToken {
 }
 
 /// Storage port. Implementations: InMemoryTokenStore (here), PgTokenStore
-/// (kelson-postgres) on the auth_tokens table.
+/// (eghil-postgres) on the auth_tokens table.
 pub trait TokenStore: Send + Sync {
     fn insert(&self, token: AuthToken) -> Result<(), AppError>;
     fn find_by_hash(

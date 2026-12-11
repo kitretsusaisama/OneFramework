@@ -255,7 +255,7 @@ pub async fn page(
     )
     .with_head(
         eghil_foundation::HeadBuilder::new()
-            .title("Waiting room · Kelson")
+            .title("Waiting room · Eghil")
             .meta("description", "A live waiting-room counter")
             .build(),
     )

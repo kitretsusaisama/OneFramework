@@ -27,7 +27,7 @@ struct Fixture {
 }
 
 fn fixture() -> Fixture {
-    let dir = std::env::temp_dir().join(format!("kelson-mvvc-live-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-mvvc-live-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("fixture dir");
     let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let engine = state.views.as_ref().expect("views configured");
@@ -230,7 +230,7 @@ async fn the_live_shell_serves_its_bound_state() {
         reply.body
     );
     assert!(
-        reply.body.contains("<title>Waiting room · Kelson</title>"),
+        reply.body.contains("<title>Waiting room · Eghil</title>"),
         "the live page titles itself: {}",
         reply.body
     );

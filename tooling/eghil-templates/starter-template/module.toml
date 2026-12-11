@@ -1,7 +1,7 @@
-# module.toml — immutable contract shape (11-SPEC SS7). `kelson graph` compiles it.
+# module.toml — immutable contract shape (11-SPEC SS7). `eghil graph` compiles it.
 # Starter (S9): full CRUD — one COMMAND for each write and one READ per read —
 # over the framework ModelStore port. Healthcare defaults: consent capture and
-# a PHI read-audit trail (remove both with `kelson new --bare`).
+# a PHI read-audit trail (remove both with `eghil new --bare`).
 [module]
 name = "__PROJECT_NAME__"
 version = "0.1.0"
@@ -16,10 +16,10 @@ list = { profile = "READ" }
 read = { profile = "READ" }
 update = { profile = "COMMAND" }
 delete = { profile = "COMMAND" }
-# >>> kelson:compliance >>>
+# >>> eghil:compliance >>>
 "consent.record" = { profile = "COMMAND" }
 "consent.status" = { profile = "READ" }
-# <<< kelson:compliance <<<
+# <<< eghil:compliance <<<
 
 [dependencies]
 contracts = []
@@ -59,7 +59,7 @@ operation = "delete"
 capability = "delete"
 name = "notes.delete"
 
-# >>> kelson:compliance >>>
+# >>> eghil:compliance >>>
 [[routes]]
 method = "POST"
 path = "/api/v1/__PROJECT_NAME__/consent"
@@ -73,7 +73,7 @@ path = "/api/v1/__PROJECT_NAME__/consent"
 operation = "consent.status"
 capability = "consent.status"
 name = "consent.status"
-# <<< kelson:compliance <<<
+# <<< eghil:compliance <<<
 
 [[events]]
 name = "note.created"

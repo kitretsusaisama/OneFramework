@@ -1,5 +1,5 @@
-//! # keel-composition
-//! Application Composition Manifest (`keel.application/v1`), deterministic
+//! # eghil-composition
+//! Application Composition Manifest (`eghil.application/v1`), deterministic
 //! pure resolver (`MNC-P8-1`), C0-C5 extension/override precedence (`MNC-P8-2`),
 //! and 5 typed delta graphs + explainable planner (`MNC-P8-3`, `P8`).
 

@@ -69,7 +69,7 @@ pub fn record(
     timestamp: &str,
 ) -> serde_json::Value {
     let mut record = serde_json::Map::new();
-    record.insert("schema".to_string(), serde_json::json!("keel-evidence/1"));
+    record.insert("schema".to_string(), serde_json::json!("eghil-evidence/1"));
     record.insert("tool".to_string(), serde_json::json!(ident.tool));
     record.insert(
         "host_triple".to_string(),
@@ -106,7 +106,7 @@ mod tests {
     use super::*;
 
     fn temp(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-ev-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-ev-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -133,7 +133,7 @@ mod tests {
         let b = serde_json::to_string(&record(&ident, &row(), Some("ff"), "2020-01-01T00:00:00Z"))
             .unwrap();
         assert_eq!(a, b, "identical inputs must hash to identical bytes");
-        assert!(a.contains("keel-evidence/1"));
+        assert!(a.contains("eghil-evidence/1"));
         assert!(a.contains("\"gate\":\"persistence\""));
     }
 

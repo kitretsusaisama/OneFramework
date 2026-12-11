@@ -11,7 +11,7 @@ use uuid::Uuid;
 pub type OutboxFuture<T> = Pin<Box<dyn Future<Output = T> + Send>>;
 
 /// Local-only handoff topic. Generic broker relays must never claim it.
-pub const LOCAL_JOB_ENQUEUE_TOPIC: &str = "kelson.jobs.enqueue";
+pub const LOCAL_JOB_ENQUEUE_TOPIC: &str = "eghil.jobs.enqueue";
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum OutboxStorageError {

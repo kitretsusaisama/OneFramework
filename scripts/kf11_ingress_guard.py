@@ -18,28 +18,28 @@ def read(rel: str) -> str:
 
 
 def run_checks() -> dict:
-    ingress = read("platform/keel-http/src/ingress.rs")
-    middleware = read("platform/keel-http/src/middleware.rs")
-    validation = read("platform/keel-validation/src/validator.rs")
-    cache = read("platform/keel-http/src/cache.rs")
-    pagination = read("platform/keel-http/src/pagination.rs")
-    upload = read("platform/keel-http/src/upload.rs")
-    file_config = read("platform/keel-configuration/src/lib.rs")
-    upload_routes = read("examples/keel-host-demo/src/upload_routes.rs")
-    graph = read("examples/keel-host-demo/src/graph_routes.rs")
-    resource = read("platform/keel-http/src/resource.rs")
-    openapi = read("automation/keel-codegen/src/openapi.rs")
-    idempotency = read("platform/keel-engine/src/idempotency.rs")
-    engine = read("platform/keel-engine/src/engine.rs")
+    ingress = read("platform/eghil-http/src/ingress.rs")
+    middleware = read("platform/eghil-http/src/middleware.rs")
+    validation = read("platform/eghil-validation/src/validator.rs")
+    cache = read("platform/eghil-http/src/cache.rs")
+    pagination = read("platform/eghil-http/src/pagination.rs")
+    upload = read("platform/eghil-http/src/upload.rs")
+    file_config = read("platform/eghil-configuration/src/lib.rs")
+    upload_routes = read("examples/eghil-host-demo/src/upload_routes.rs")
+    graph = read("examples/eghil-host-demo/src/graph_routes.rs")
+    resource = read("platform/eghil-http/src/resource.rs")
+    openapi = read("automation/eghil-codegen/src/openapi.rs")
+    idempotency = read("platform/eghil-engine/src/idempotency.rs")
+    engine = read("platform/eghil-engine/src/engine.rs")
     pg_idempotency = read("crates/adapters/src/database/postgres/store.rs")
     mysql_idempotency = read("crates/adapters/src/database/mysql/store.rs")
     pg_tx = read("crates/adapters/src/database/postgres/tx.rs")
     mysql_tx = read("crates/adapters/src/database/mysql/tx.rs")
-    model_runtime = read("platform/keel-entities/src/runtime.rs")
+    model_runtime = read("platform/eghil-entities/src/runtime.rs")
     appointments = read("examples/app-appointments/src/lib.rs")
-    appointment_repo = read("platform/keel-repo-appointments/src/lib.rs")
-    registry = read("platform/keel-registry/src/lib.rs")
-    cors_config = read("platform/keel-configuration/src/lib.rs")
+    appointment_repo = read("platform/eghil-repo-appointments/src/lib.rs")
+    registry = read("platform/eghil-registry/src/lib.rs")
+    cors_config = read("platform/eghil-configuration/src/lib.rs")
 
     checks: list[tuple[str, bool, str]] = []
 
@@ -110,8 +110,8 @@ def run_checks() -> dict:
     )
     add(
         "accepted_socket_peer_is_injected_before_proxy_and_rate_limit_policy",
-        "let peer = stream.peer_addr().ok()" in read("examples/keel-host-demo/src/lib.rs")
-        and "ConnectInfo(peer)" in read("examples/keel-host-demo/src/lib.rs")
+        "let peer = stream.peer_addr().ok()" in read("examples/eghil-host-demo/src/lib.rs")
+        and "ConnectInfo(peer)" in read("examples/eghil-host-demo/src/lib.rs")
         and "client_key_with_peer" in middleware,
         "the custom TCP accept loop captures the real peer socket address and injects ConnectInfo before the router resolves trusted proxy hops",
     )
@@ -187,7 +187,7 @@ def run_checks() -> dict:
         "pub trait HttpResource" in resource
         and "type Source;" in resource
         and "fn from_source(source: &Self::Source) -> Value" in resource
-        and "pub struct TypedResource" in read("platform/keel-http/src/viewmodel.rs"),
+        and "pub struct TypedResource" in read("platform/eghil-http/src/viewmodel.rs"),
         "typed source-to-wire presenters exist; this does not yet prove every legacy handler has migrated away from ad-hoc JSON values",
     )
     add(
@@ -198,9 +198,9 @@ def run_checks() -> dict:
         ])
         and '"ErrorEnvelope"' in openapi
         and '"additionalProperties": false' in openapi
-        and '"x-kelson-capability"' in openapi
-        and '"x-kelson-plane"' in openapi,
-        "OpenAPI 3.1 emitter describes shared success/error envelope, expected HTTP failures, closed schema objects and Kelson plane/capability metadata",
+        and '"x-eghil-capability"' in openapi
+        and '"x-eghil-plane"' in openapi,
+        "OpenAPI 3.1 emitter describes shared success/error envelope, expected HTTP failures, closed schema objects and Eghil plane/capability metadata",
     )
     add(
         "idempotency_claim_is_sha256_fingerprinted_and_fenced",
@@ -326,7 +326,7 @@ def run_checks() -> dict:
         "KF10 remains NOT_ACCEPTED; KF11 cannot be release-accepted until tenant isolation, execution identity fencing and its required database proofs are accepted.",
     ]
     return {
-        "schema": "kelson.kf11.ingress-source-guard.v1",
+        "schema": "eghil.kf11.ingress-source-guard.v1",
         "passed": sum(1 for _, passed, _ in checks if passed),
         "failed": sum(1 for _, passed, _ in checks if not passed),
         "total": len(checks),

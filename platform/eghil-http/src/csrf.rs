@@ -9,7 +9,7 @@
 //! attaches nothing and stays token-authenticated. Safe requests pass
 //! through but carry the bootstrap cookie, so a form roundtrip starts on the
 //! GET that renders the form. Session-bound tokens (stronger, revocable with
-//! the session) are available through kelson-session `Session::csrf_token`.
+//! the session) are available through eghil-session `Session::csrf_token`.
 
 use axum::body::Body;
 use axum::extract::State;
@@ -60,7 +60,7 @@ impl CsrfGuard {
 
 /// Session-bound CSRF token (stronger than double-submit: revocable with
 /// the session, forged only with the server secret). Delegate to
-/// kelson-session, kept here so web edges have one import.
+/// eghil-session, kept here so web edges have one import.
 pub fn session_csrf_token(session: &eghil_session::Session, secret: &[u8]) -> String {
     session.csrf_token(secret)
 }

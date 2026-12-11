@@ -13,13 +13,13 @@ license = "MIT OR Apache-2.0"
 # when it's not".
 [workspace]
 
-# One dependency. `kelson new` renders the marker line below for the chosen
+# One dependency. `eghil new` renders the marker line below for the chosen
 # layout: version-pinned for an installed binary, a single path for a
 # contributor checkout. Every source file imports through
 # `eghil_framework::`, so the manifest can never drift into a multi-crate graph.
 #
-# The dependency KEY is `eghil_framework`, not `keel`: `framework/keel` declares
-# `[package] name = "keel"` but `[lib] name = "eghil_framework"`, and cargo links
-# the LIB name. `use keel::` fails with E0433.
+# The dependency KEY is `eghil_framework`, not `eghil`: `framework/eghil` declares
+# `[package] name = "eghil"` but `[lib] name = "eghil_framework"`, and cargo links
+# the LIB name. `use eghil::` fails with E0433.
 [dependencies]
 __KELSON_DEPENDENCY__

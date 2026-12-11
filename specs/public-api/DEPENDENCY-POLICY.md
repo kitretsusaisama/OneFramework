@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-012
+doc_id: EGHIL-DX-012
 title: Dependency Policy
 document_type: governance
 domain: developer-experience
@@ -27,8 +27,8 @@ related_adrs:
   - ADR-0051
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
@@ -123,8 +123,8 @@ The facade's entry is the one that matters most for consumers
 (`deps-policy.toml:166-180`):
 
 ```toml
-[allow."keel"]
-member = "framework/keel"
+[allow."eghil"]
+member = "framework/eghil"
 class = "framework"
 externals = ["axum", "serde", "serde_json", "time", "tokio", "tower", "uuid"]
 ```
@@ -144,19 +144,19 @@ permitted before it. The record:
 | `clap` in root `[workspace.dependencies]` | yes — `Cargo.toml:303`, `clap = { version = "4", features = ["derive"] }` |
 | `clap` in `Cargo.lock` | yes — `Cargo.lock:448`, with `clap_builder`, `clap_derive`, `clap_lex` |
 | `clap` in `deps-duplicates.toml` | not listed (it is not a duplicated crate) |
-| `clap` permitted for `keel-console` | yes — `deps-policy.toml:265-270` |
-| `clap` permitted for `keel-host-worker` | yes — `deps-policy.toml:688-701` |
-| `clap` permitted for `kelson-cli` | **yes, added this session** under DX-001 |
-| `clap` declared in `tooling/kelson-cli/Cargo.toml` | **no — not yet** |
+| `clap` permitted for `eghil-console` | yes — `deps-policy.toml:265-270` |
+| `clap` permitted for `eghil-host-worker` | yes — `deps-policy.toml:688-701` |
+| `clap` permitted for `eghil-cli` | **yes, added this session** under DX-001 |
+| `clap` declared in `tooling/eghil-cli/Cargo.toml` | **no — not yet** |
 
 The distinction matters for the budget: because `clap` was already named in the
-root table and already present in `Cargo.lock` through `keel-console`, admitting
-it to `[allow."kelson-cli"]` **adds no crate to the workspace external closure
+root table and already present in `Cargo.lock` through `eghil-console`, admitting
+it to `[allow."eghil-cli"]` **adds no crate to the workspace external closure
 and moves neither `external_cap` nor `fused_external_cap`**. It is a policy-data
 change, not a dependency addition.
 
-**Measured gap.** `tooling/kelson-cli/Cargo.toml` declares exactly
-`keel-composition`, `keel-deployment`, `keel-integrity`, `serde`, `serde_json`,
+**Measured gap.** `tooling/eghil-cli/Cargo.toml` declares exactly
+`eghil-composition`, `eghil-deployment`, `eghil-integrity`, `serde`, `serde_json`,
 `sha2`, `toml` — no `clap`. So the policy now permits a parser the CLI does not
 yet use. Both halves are true and neither should be described as the other:
 the *allow-list* is ready, the *dispatcher* is still the hand-rolled
@@ -168,7 +168,7 @@ because a permitted-but-unused dependency is not an error.
 | # | Rule | Enforcing command | Status on 2026-12-10 |
 |---|---|---|---|
 | D1 | Every declared dependency is on its member's allow-list | `cargo xtask dep-rules` | **measured: clean.** `dep-rules: clean`, exit `0` |
-| D2 | The facade's direct dependencies are on `[allow."keel"]` | `cargo xtask surface` | **measured: clean** — `surface: clean (closure and registry)`, exit `0` |
+| D2 | The facade's direct dependencies are on `[allow."eghil"]` | `cargo xtask surface` | **measured: clean** — `surface: clean (closure and registry)`, exit `0` |
 | D3 | No engine or operator internal in the facade closure | `cargo xtask surface` | **measured: clean** (same run) |
 | D4 | No member names one package twice via workspace aliases | `cargo xtask dep-rules` (`dep-aliases` line) | **measured: clean** — `dep-aliases: clean (no member names one package twice)` |
 | D5 | Every member declares its topology class | `cargo xtask dep-rules` (`classes` line) | **measured: clean** — `classes: clean` |
@@ -228,10 +228,10 @@ left as noise.
    reviewed duplicates (measured by parsing the file with `tomllib`); whether
    the lockfile still matches that list is unverified.
 3. **`cargo xtask publish --dry-run` reports 67 publishable members, 12 gated**
-   (`publish = false`: `keel-arch-validation`, `keel-audit`, `keel-contract`,
-   `keel-host-demo`, `keel-module-marker`, `keel-repo-appointments`,
-   `keel-repo-consents`, `keel-repo-oauth2`, `keel-repo-orders`, `keel-sdk`,
-   `keel-wasm`, `xtask`). Nothing was published; there is no registry presence.
+   (`publish = false`: `eghil-arch-validation`, `eghil-audit`, `eghil-contract`,
+   `eghil-host-demo`, `eghil-module-marker`, `eghil-repo-appointments`,
+   `eghil-repo-consents`, `eghil-repo-oauth2`, `eghil-repo-orders`, `eghil-sdk`,
+   `eghil-wasm`, `xtask`). Nothing was published; there is no registry presence.
 
 ## 8. Acceptance criteria
 
@@ -240,7 +240,7 @@ left as noise.
 - [ ] `cargo deny check advisories`, `check bans` and `check sources` are run at
       a named commit and their results recorded
 - [ ] The duplicates script is run and the allowlist is confirmed current
-- [ ] `clap` is declared in `tooling/kelson-cli/Cargo.toml`, closing the gap in §4
+- [ ] `clap` is declared in `tooling/eghil-cli/Cargo.toml`, closing the gap in §4
 - [ ] The external count is reduced below 31 (candidates: `aes-gcm`, `sha1`)
 - [ ] An owner is assigned
 

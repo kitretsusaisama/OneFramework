@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: metrics registry, cardinality protection, Prometheus text exposition, cost counters."
+description = "Eghil Sentinel: metrics registry, cardinality protection, Prometheus text exposition, cost counters."
 
 [lib]
 name = "eghil_metrics"

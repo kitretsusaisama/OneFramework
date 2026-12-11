@@ -7,7 +7,7 @@ use kernel::extension::{
 
 #[test]
 fn test_valid_manifest_validation() {
-    let ext_id = ExtensionId::new("kelson.analytics.realtime").unwrap();
+    let ext_id = ExtensionId::new("eghil.analytics.realtime").unwrap();
     let pub_id = PublisherId::new("pub_core_telemetry").unwrap();
     let digest = PackageDigest::new("sha256:0123456789abcdef0123456789abcdef").unwrap();
 
@@ -20,10 +20,10 @@ fn test_valid_manifest_validation() {
     )
     .with_capability(ExtensionCapability::DatabaseRead)
     .with_capability(ExtensionCapability::NetworkEgress {
-        hosts: vec!["analytics.kelson.internal".to_string()],
+        hosts: vec!["analytics.eghil.internal".to_string()],
     })
     .with_dependency(ExtensionDependency::required(
-        ExtensionId::new("kelson.auth.jwt").unwrap(),
+        ExtensionId::new("eghil.auth.jwt").unwrap(),
         "^1.0.0",
     ));
 
@@ -32,7 +32,7 @@ fn test_valid_manifest_validation() {
 
 #[test]
 fn test_invalid_manifest_rejections() {
-    let ext_id = ExtensionId::new("kelson.test.bad").unwrap();
+    let ext_id = ExtensionId::new("eghil.test.bad").unwrap();
     let pub_id = PublisherId::new("pub_test").unwrap();
     let digest = PackageDigest::new("sha256:0123456789abcdef0123456789abcdef").unwrap();
 

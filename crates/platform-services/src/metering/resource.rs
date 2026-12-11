@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::time::SystemTime;
 use uuid::Uuid;
 
-/// Quantifiable units of resource consumption across Kelson platform clusters.
+/// Quantifiable units of resource consumption across Eghil platform clusters.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum MeteredResource {
     ComputeMs(u64),

@@ -78,7 +78,7 @@
     "production_observability": "NOT_QUALIFIED",
     "redis_live": "NOT_RUN"
   },
-  "schema": "kelson.kf06.closure-audit.v1",
+  "schema": "eghil.kf06.closure-audit.v1",
   "toolchain_available": {
     "cargo": false,
     "rustc": false,

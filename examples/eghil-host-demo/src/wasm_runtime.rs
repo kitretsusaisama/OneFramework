@@ -2,7 +2,7 @@
 //! subscriber.
 //!
 //! The plugin lifecycle itself (`prepare → commit → drain`, ADR 0019 §6) is
-//! owned by `kelson-wasm`; this module owns the *host-side* half the demo was
+//! owned by `eghil-wasm`; this module owns the *host-side* half the demo was
 //! missing:
 //!
 //! * [`WasmRuntime`] remembers which generation each module name is serving.
@@ -11,7 +11,7 @@
 //!   generation it replaced is handed to [`drain_generation`], which refuses
 //!   new calls immediately and waits for the ones already inside under a
 //!   ceiling.
-//! * [`PromoteReloader`] turns `kelson promote` into a reload trigger. The
+//! * [`PromoteReloader`] turns `eghil promote` into a reload trigger. The
 //!   console writes `storage/framework/module-pins.json`; the poller notices
 //!   the mtime move, enforces the same pin gate boot enforces, and activates
 //!   every installed module whose indexed version is no longer the one
@@ -174,7 +174,7 @@ pub fn drain_generation(
     }
 }
 
-/// `kelson promote` / `kelson pkg:add` subscriber.
+/// `eghil promote` / `eghil pkg:add` subscriber.
 ///
 /// The trigger is the pair of files the console writes: the pin map and the
 /// package index. Either moving re-runs the decision; an unchanged pair is a
@@ -325,7 +325,7 @@ mod tests {
 
     fn root_with(pins: Option<&str>) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "kelson-promote-{}-{}",
+            "eghil-promote-{}-{}",
             std::process::id(),
             uuid::Uuid::now_v7()
         ));

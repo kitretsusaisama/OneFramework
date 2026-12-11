@@ -18,7 +18,7 @@ use crate::surface;
 pub const CODE: &str = "HOST-FIXTURE-LEAK";
 pub const FIXTURE_DIR: &str = "conformance/host-fixture";
 /// The fixture's own package name: not a workspace member.
-const FIXTURE_PACKAGE: &str = "keel-host-fixture";
+const FIXTURE_PACKAGE: &str = "eghil-host-fixture";
 /// The one dependency the fixture may name: the facade crate.
 const FACADE_KEY: &str = "eghil";
 
@@ -48,11 +48,11 @@ pub(crate) fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 /// an internal workspace crate, in its package spelling or its Rust spelling.
 fn name_leaks(text: &str, members: &BTreeMap<String, String>) -> Vec<String> {
     let mut leaks = Vec::new();
-    if text.to_ascii_lowercase().contains("kelson") {
+    if text.to_ascii_lowercase().contains("eghil") {
         leaks.push("a pre-W16 alias name".to_string());
     }
     for package in members.keys() {
-        if !package.starts_with("keel-") {
+        if !package.starts_with("eghil-") {
             continue;
         }
         let rust_name = package.replace('-', "_");
@@ -66,7 +66,7 @@ fn name_leaks(text: &str, members: &BTreeMap<String, String>) -> Vec<String> {
 }
 
 /// The fixture's manifest must name the facade and no other dependency: every
-/// dependency section other than the one `keel = { path = .. }` line is a
+/// dependency section other than the one `eghil = { path = .. }` line is a
 /// second door out of the proof.
 fn manifest_leaks(text: &str) -> Vec<String> {
     let mut leaks = Vec::new();
@@ -219,11 +219,11 @@ pub fn run(_args: &[String], root: &Path) -> ExitCode {
 mod tests {
     use super::*;
 
-    /// A synthetic workspace root: one internal member (`keel-port`), the
-    /// facade member (`keel`) and the excluded fixture directory.
+    /// A synthetic workspace root: one internal member (`eghil-port`), the
+    /// facade member (`eghil`) and the excluded fixture directory.
     fn fixture(tag: &str, manifest: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "keel-xtask-host-fixture-{tag}-{}",
+            "eghil-xtask-host-fixture-{tag}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&root);
@@ -237,12 +237,12 @@ mod tests {
         .unwrap();
         std::fs::write(
             root.join("platform/eghil-port/Cargo.toml"),
-            "[package]\nname = \"keel-port\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil-port\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         std::fs::write(
             root.join("framework/eghil/Cargo.toml"),
-            "[package]\nname = \"keel\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
         let dir = root.join(FIXTURE_DIR);
@@ -252,7 +252,7 @@ mod tests {
         root
     }
 
-    const MANIFEST: &str = "[package]\nname = \"keel-host-fixture\"\nversion = \"0.1.0\"\n\
+    const MANIFEST: &str = "[package]\nname = \"eghil-host-fixture\"\nversion = \"0.1.0\"\n\
                             edition = \"2021\"\n\n[dependencies]\n\
                             eghil = { path = \"../../framework/eghil\" }\n";
 
@@ -269,7 +269,7 @@ mod tests {
         let root = fixture("alias", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/boots.rs"),
-            "use keel::eghil_http;\n",
+            "use eghil::eghil_http;\n",
         )
         .unwrap();
         let violations = violations(&root);
@@ -291,7 +291,7 @@ mod tests {
         assert!(
             violations
                 .iter()
-                .any(|v| v.contains("internal crate `keel-port`")),
+                .any(|v| v.contains("internal crate `eghil-port`")),
             "{violations:?}"
         );
     }

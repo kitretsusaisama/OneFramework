@@ -19,7 +19,7 @@ name = "eghil_module_marker"
 # link. The host-target build is what `cargo clippy --workspace` lints; the
 # artifact itself comes from:
 #
-#   cargo build --release --target wasm32-wasip1 -p keel-module-marker
+#   cargo build --release --target wasm32-wasip1 -p eghil-module-marker
 #
 # Deliberately its own dependency closure (Stage C.3 hashes it and shows the
 # kernel executable is not in it), which is why it has no dependencies at all.

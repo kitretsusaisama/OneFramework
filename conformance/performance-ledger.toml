@@ -16,7 +16,7 @@
 #                    established the absence
 #
 # The W6 evidence file is produced by `cargo xtask bench --baseline --write`.
-# `cargo test -p keel-xtask` fails if this register does not parse, if an
+# `cargo test -p eghil-xtask` fails if this register does not parse, if an
 # evidence path is missing, or if one of the three W17 entries disappears.
 
 schema = 1
@@ -25,7 +25,7 @@ schema = 1
 id = "W6-WINDOWS-DEV-LOOP"
 gate = "PERF-001"
 workload = "W6"
-component = "developer loop: kelson dev supervisor, cargo check/build/test, demo boot"
+component = "developer loop: eghil dev supervisor, cargo check/build/test, demo boot"
 baseline = "none — P0-H fixes absolute points; no multiplier or comparison is claimed"
 hardware = "x86_64-pc-windows-msvc host (CPU and RAM not captured)"
 measurement_boundary = "wall clock around cargo invocations and raw TCP GET /healthz; process spawn to first 200"
@@ -38,13 +38,13 @@ reason = "Windows only, tree not committed: Linux and macOS rows are NOT RUN and
 id = "PERF-003-ROUTER-EQUIVALENCE"
 gate = "PERF-003"
 workload = "W1"
-component = "routing (axum Router built from the resolved keel-registry RoutePlan table)"
+component = "routing (axum Router built from the resolved eghil-registry RoutePlan table)"
 baseline = "a simple reference matcher — not built"
 hardware = "n/a"
 measurement_boundary = "differential decision (status plus path parameters) over generated route tables"
 profile = "n/a"
 status = "not-applicable"
-reason = "measured 2026-10-29: no optimized router exists in the tree — routing is axum's own matcher over the resolved plan (platform/keel-registry/src/route_plan.rs), so there is no optimization whose equivalence could be tested. PERF-003 stays NOT RUN until an optimized matcher ships together with its reference implementation."
+reason = "measured 2026-10-29: no optimized router exists in the tree — routing is axum's own matcher over the resolved plan (platform/eghil-registry/src/route_plan.rs), so there is no optimization whose equivalence could be tested. PERF-003 stays NOT RUN until an optimized matcher ships together with its reference implementation."
 
 [[entry]]
 id = "PERF-004-ZERO-ALLOCATION"

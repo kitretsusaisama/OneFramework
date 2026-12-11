@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/release-manifest/v2.json",
-  "title": "Kelson Release Manifest",
+  "$id": "https://eghil.dev/schemas/release-manifest/v2.json",
+  "title": "Eghil Release Manifest",
   "description": "Signed, immutable release identity and evidence references. Schema v1 remains readable; schema v2 is required for KF15 release acceptance.",
   "oneOf": [
     { "$ref": "#/$defs/v1" },

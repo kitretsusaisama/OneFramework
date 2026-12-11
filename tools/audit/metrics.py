@@ -1,4 +1,4 @@
-"""Gather KELSON's own metrics for competitive positioning."""
+"""Gather EGHIL's own metrics for competitive positioning."""
 import json
 from pathlib import Path
 

@@ -22,7 +22,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/kitretsusaisama/kelson"
+repository = "https://github.com/kitretsusaisama/eghil"
 publish = false
 description = "Echo module: returns input unchanged (Phase 5 third-party module proof)"
 
@@ -34,8 +34,8 @@ description = "Echo module: returns input unchanged (Phase 5 third-party module 
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
 # host-backed implementations.
 #
-# These are renamed keys: the workspace aliases `keel-execution` to the
-# `keel-engine` package and `keel-module-sdk` to `keel-sdk`. An excluded crate
+# These are renamed keys: the workspace aliases `eghil-execution` to the
+# `eghil-engine` package and `eghil-module-sdk` to `eghil-sdk`. An excluded crate
 # cannot inherit those aliases (it inherits nothing), so each entry names the
 # real package with `package = ` explicitly, exactly as the root table does.
 eghil-module-sdk = { package = "eghil-sdk", path = "../../platform/eghil-sdk" }

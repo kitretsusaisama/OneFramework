@@ -1,4 +1,4 @@
-//! `kelson dev` — the smallest-unit rebuild supervisor (D21, implementing
+//! `eghil dev` — the smallest-unit rebuild supervisor (D21, implementing
 //! `harness-tester/DEVELOPMENT-LOOP-CONTRACT.md`; D23 adds content-digested
 //! unit scheduling).
 //!
@@ -281,7 +281,7 @@ mod contract {
             // host performs it after health checks; the dev runtime has no such
             // checks to run, so booting without acknowledging left every later
             // `activate` refused with "generation 1 is awaiting readiness" and
-            // `kelson dev` could never stage a candidate. Acknowledge the
+            // `eghil dev` could never stage a candidate. Acknowledge the
             // cold-boot generation here, exactly as the host would.
             if let Ok(token) = activator.readiness_token() {
                 activator
@@ -594,8 +594,8 @@ pub fn dev_cmd(opts: DevOptions) -> anyhow::Result<std::process::ExitCode> {
     if opts.once {
         if opts.paths.is_empty() {
             anyhow::bail!(
-                "`kelson dev --once` needs at least one `--paths` entry (for example \
-                 --paths config/dev.toml) or run `kelson dev` to watch the workspace"
+                "`eghil dev --once` needs at least one `--paths` entry (for example \
+                 --paths config/dev.toml) or run `eghil dev` to watch the workspace"
             );
         }
         let report = classify_batch(&root, &opts.paths);
@@ -676,7 +676,7 @@ fn wait_for_quiet(
 
 fn run_supervisor(root: &Path, opts: &DevOptions) -> anyhow::Result<std::process::ExitCode> {
     let config = crate::config_path(root);
-    println!("kelson dev — smallest-unit rebuild supervisor");
+    println!("eghil dev — smallest-unit rebuild supervisor");
     println!("  workspace   {}", root.display());
     println!("  config      {}", config.display());
     println!("  state       {DEV_STATE_FILE}");
@@ -733,7 +733,7 @@ fn run_supervisor(root: &Path, opts: &DevOptions) -> anyhow::Result<std::process
         if let Some(child) = host.as_mut() {
             if let Some(status) = child.try_wait()? {
                 println!(
-                    "kelson dev: host exited with {} — supervised loop stops",
+                    "eghil dev: host exited with {} — supervised loop stops",
                     status
                 );
                 return Ok(match status.code() {
@@ -837,7 +837,7 @@ fn record_units(
 }
 
 fn build_module(root: &Path, target: &str) -> bool {
-    println!("kelson dev: cargo build -p {target} --target wasm32-wasip1");
+    println!("eghil dev: cargo build -p {target} --target wasm32-wasip1");
     match std::process::Command::new("cargo")
         .arg("build")
         .arg("--quiet")
@@ -874,7 +874,7 @@ fn build_module(root: &Path, target: &str) -> bool {
 }
 
 fn build_host(root: &Path, target: &str) -> bool {
-    println!("kelson dev: cargo build -p {target}");
+    println!("eghil dev: cargo build -p {target}");
     matches!(
         std::process::Command::new("cargo")
             .arg("build")
@@ -893,7 +893,7 @@ fn spawn_host(root: &Path, config: &Path) -> anyhow::Result<std::process::Child>
         .current_dir(root)
         .env("EGHIL_CONFIG", config)
         .spawn()
-        .map_err(|e| anyhow::anyhow!("cannot spawn kelson-demo: {e}"))
+        .map_err(|e| anyhow::anyhow!("cannot spawn eghil-demo: {e}"))
 }
 
 #[cfg(test)]
@@ -1212,14 +1212,14 @@ mod tests {
         write(
             &root,
             "examples/app-billing/Cargo.toml",
-            "[package]\nname = \"kelson-mod-billing\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil-mod-billing\"\nversion = \"0.1.0\"\n",
         );
         write(
             &root,
             "examples/app-billing/src/refund.rs",
             "pub fn refund() {}\n",
         );
-        write(&root, "runtime/kelson-demo/src/lib.rs", "fn boot() {}\n");
+        write(&root, "runtime/eghil-demo/src/lib.rs", "fn boot() {}\n");
         write(&root, "crates/foundation/core/src/lib.rs", "fn core() {}\n");
         write(&root, "config/dev.toml", "[app]\n");
         write(&root, "routes/api.toml", "[[route]]\n");
@@ -1227,7 +1227,7 @@ mod tests {
         write(&root, "target/debug/build/output.txt", "ignored\n");
         write(&root, "storage/framework/routes.json", "{}\n");
 
-        let kernel = classify(&root, "runtime/kelson-demo/src/lib.rs");
+        let kernel = classify(&root, "runtime/eghil-demo/src/lib.rs");
         assert_eq!(kernel.class, ChangeClass::Kernel);
         let core = classify(&root, "crates/foundation/core/src/lib.rs");
         assert_eq!(core.class, ChangeClass::Kernel);
@@ -1245,13 +1245,13 @@ mod tests {
 
         let module = classify(&root, "examples/app-billing/src/refund.rs");
         assert_eq!(module.class, ChangeClass::ModuleSource);
-        assert_eq!(module.package.as_deref(), Some("kelson-mod-billing"));
+        assert_eq!(module.package.as_deref(), Some("eghil-mod-billing"));
         let batch = classify_batch(&root, &["examples/app-billing/src/refund.rs".to_string()]);
         assert_eq!(batch.scope, BuildScope::Modules);
-        assert_eq!(batch.build_targets, vec!["kelson-mod-billing"]);
+        assert_eq!(batch.build_targets, vec!["eghil-mod-billing"]);
         assert!(!batch.kernel_rebuild);
 
-        let kernel_batch = classify_batch(&root, &["runtime/kelson-demo/src/lib.rs".to_string()]);
+        let kernel_batch = classify_batch(&root, &["runtime/eghil-demo/src/lib.rs".to_string()]);
         assert_eq!(kernel_batch.scope, BuildScope::Host);
         assert!(kernel_batch.kernel_rebuild, "the control case must rebuild");
 
@@ -1314,7 +1314,7 @@ mod tests {
         write(
             &root,
             "examples/app-billing/Cargo.toml",
-            "[package]\nname = \"kelson-mod-billing\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil-mod-billing\"\nversion = \"0.1.0\"\n",
         );
         write(
             &root,
@@ -1379,7 +1379,7 @@ mod tests {
                 .is_some_and(|digest| digest != &scheduled),
             "the newer edit must stay dirty"
         );
-        assert_eq!(next.build_targets(), vec!["kelson-mod-billing".to_string()]);
+        assert_eq!(next.build_targets(), vec!["eghil-mod-billing".to_string()]);
         std::fs::remove_dir_all(&root).ok();
     }
 
@@ -1486,7 +1486,7 @@ mod tests {
         write(
             &root,
             "examples/app-billing/Cargo.toml",
-            "[package]\nname = \"kelson-mod-billing\"\nversion = \"0.1.0\"\n",
+            "[package]\nname = \"eghil-mod-billing\"\nversion = \"0.1.0\"\n",
         );
         write(
             &root,
@@ -1507,7 +1507,7 @@ mod tests {
         assert_eq!(schedule.scope, BuildScope::Modules);
         assert_eq!(
             schedule.module_targets,
-            vec!["kelson-mod-billing".to_string()]
+            vec!["eghil-mod-billing".to_string()]
         );
         assert!(!schedule.kernel_rebuild);
 

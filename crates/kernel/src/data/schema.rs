@@ -1,10 +1,10 @@
-//! Data schema definitions and typed fields for KELSON Data Fabric (P17.1).
+//! Data schema definitions and typed fields for EGHIL Data Fabric (P17.1).
 
 use crate::data::classification::DataClassification;
 use crate::data::identity::DataSchemaVersion;
 use serde::{Deserialize, Serialize};
 
-/// Supported field types in the KELSON canonical data model.
+/// Supported field types in the EGHIL canonical data model.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DataFieldType {
     Boolean,

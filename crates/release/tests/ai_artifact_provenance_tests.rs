@@ -9,9 +9,9 @@ fn signed_ai_tool_package_is_verified_and_tampering_is_rejected() {
     let signing = key(21);
     let mut trust = TrustRoot::new();
     pin(&mut trust, "ai-publisher", &signing);
-    let bytes = b"kelson-wasm-ai-tool-package-bytecode-v1";
+    let bytes = b"eghil-wasm-ai-tool-package-bytecode-v1";
     let mut release = manifest(
-        "kelson-verified-tools",
+        "eghil-verified-tools",
         "query_tools.wasm",
         "tools/query_tools.wasm",
         bytes,

@@ -23,17 +23,17 @@ printf '\n== Formatting ==\n'
 cargo fmt --all -- --check
 
 printf '\n== KF23 targeted package tests ==\n'
-cargo test --locked -p keel-integrity
+cargo test --locked -p eghil-integrity
 cargo test --locked -p release
 cargo test --locked -p runtime --features http
-cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets
-cargo test --locked -p keel-runtime-control --features encrypted-artifacts
-cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings
-cargo check --locked -p keel-runtime-control --features key-agent-server --all-targets
-cargo test --locked -p keel-runtime-control --features key-agent-server
-cargo clippy --locked -p keel-runtime-control --features key-agent-server --all-targets -- -D warnings
-cargo test --locked -p keel-configuration
-cargo test --locked -p keel-storage
+cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets
+cargo test --locked -p eghil-runtime-control --features encrypted-artifacts
+cargo clippy --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets -- -D warnings
+cargo check --locked -p eghil-runtime-control --features key-agent-server --all-targets
+cargo test --locked -p eghil-runtime-control --features key-agent-server
+cargo clippy --locked -p eghil-runtime-control --features key-agent-server --all-targets -- -D warnings
+cargo test --locked -p eghil-configuration
+cargo test --locked -p eghil-storage
 cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets
 cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets
 

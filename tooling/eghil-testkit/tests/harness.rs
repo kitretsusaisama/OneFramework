@@ -22,13 +22,13 @@ async fn ping() -> Json<serde_json::Value> {
 async fn echo_identity(req: Request) -> Json<serde_json::Value> {
     let actor = req
         .headers()
-        .get("x-kelson-actor")
+        .get("x-eghil-actor")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("anonymous")
         .to_string();
     let tenant = req
         .headers()
-        .get("x-kelson-tenant")
+        .get("x-eghil-tenant")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("none")
         .to_string();
@@ -405,7 +405,7 @@ fn wave7_test_infrastructure_surface() {
 }
 
 /// Wave 8 (docs/19 "Helpers"): the Str/inflection helper surface is
-/// re-exported from `kelson-foundation` — names and behavior callable from
+/// re-exported from `eghil-foundation` — names and behavior callable from
 /// outside the crate, the same external-surface proof the Wave 7 infra
 /// smoke gives its exports.
 #[test]
@@ -426,7 +426,7 @@ fn wave8_str_helpers_surface() {
 }
 
 /// Wave 8 P2 (docs/19 "Helpers"): the Number/date helper surface is
-/// re-exported from `kelson-foundation` and callable from outside the crate.
+/// re-exported from `eghil-foundation` and callable from outside the crate.
 #[test]
 fn wave8_number_and_date_helpers_surface() {
     use eghil_foundation::{
@@ -451,7 +451,7 @@ fn wave8_number_and_date_helpers_surface() {
 }
 
 /// Wave 8 P3 (docs/19 "B-24 package registry"): the package-index surface
-/// is re-exported from `kelson-registry` and callable from outside the crate
+/// is re-exported from `eghil-registry` and callable from outside the crate
 /// (load/append/save/entry resolution over the root `packages.toml`).
 #[test]
 fn wave8_package_index_surface() {
@@ -459,7 +459,7 @@ fn wave8_package_index_surface() {
 
     static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let root = std::env::temp_dir().join(format!(
-        "kelson-testkit-pkg-{}-{}",
+        "eghil-testkit-pkg-{}-{}",
         std::process::id(),
         SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
     ));

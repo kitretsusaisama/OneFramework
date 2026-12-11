@@ -9,8 +9,8 @@ checks = []
 def check(name: str, ok: bool, evidence: str) -> None:
     checks.append((name, bool(ok), evidence))
 
-contracts = (ROOT / "platform/keel-contracts/src/runtime_serving_node.rs").read_text()
-reconciler = (ROOT / "platform/keel-runtime-control/src/distributed_serving.rs").read_text()
+contracts = (ROOT / "platform/eghil-contracts/src/runtime_serving_node.rs").read_text()
+reconciler = (ROOT / "platform/eghil-runtime-control/src/distributed_serving.rs").read_text()
 serving = (ROOT / "crates/runtime/src/serving/mod.rs").read_text()
 port = (ROOT / "crates/runtime/src/serving/port.rs").read_text()
 pg_node = (ROOT / "crates/adapters/src/database/postgres/runtime_serving_node.rs").read_text()

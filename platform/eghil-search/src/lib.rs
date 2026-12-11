@@ -1,4 +1,4 @@
-//! # kelson-search — search contract (item 32, L45/L46)
+//! # eghil-search — search contract (item 32, L45/L46)
 //!
 //! Backend-agnostic search surface: `Searchable`, `Index`, `SearchQuery`,
 //! `SearchResult`, `Facet`, `VectorQuery`, `HybridQuery` (11-SPEC item 32).

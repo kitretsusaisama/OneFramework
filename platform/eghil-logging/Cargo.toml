@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: Sentinel (S5) telemetry runtime — event bus, DAG, policy, WAL, exporters, incidents — plus the S1 logging API (LogConfig, redaction, ChainSink)."
+description = "Eghil framework: Sentinel (S5) telemetry runtime — event bus, DAG, policy, WAL, exporters, incidents — plus the S1 logging API (LogConfig, redaction, ChainSink)."
 
 [lib]
 name = "eghil_observability"

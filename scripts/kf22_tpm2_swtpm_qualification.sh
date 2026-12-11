@@ -107,4 +107,4 @@ export KF22_TPM2_BOOT_SESSION_ID="$BOOT_SESSION_ID"
 export KF22_TPM2_ISSUED_AT_UNIX_MS="$ISSUED_AT"
 
 cd "$ROOT"
-cargo test --locked -p keel-runtime-control --features fleet-attestation-tpm2 --test kf22_tpm2_live_tests -- --ignored --nocapture
+cargo test --locked -p eghil-runtime-control --features fleet-attestation-tpm2 --test kf22_tpm2_live_tests -- --ignored --nocapture

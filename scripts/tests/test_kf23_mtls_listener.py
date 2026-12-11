@@ -1,15 +1,15 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LISTENER = (ROOT / "platform/keel-runtime-control/src/hpke_key_agent_listener.rs").read_text()
-MANIFEST = (ROOT / "platform/keel-runtime-control/Cargo.toml").read_text()
-LIB = (ROOT / "platform/keel-runtime-control/src/lib.rs").read_text()
+LISTENER = (ROOT / "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs").read_text()
+MANIFEST = (ROOT / "platform/eghil-runtime-control/Cargo.toml").read_text()
+LIB = (ROOT / "platform/eghil-runtime-control/src/lib.rs").read_text()
 WORKFLOW = (ROOT / ".github/workflows/kf20-production-qualification.yml").read_text()
 QUALIFICATION = (ROOT / "scripts/kf23_qualification.sh").read_text()
 PG_ADAPTER = (ROOT / "crates/adapters/src/database/postgres/hpke_key_agent.rs").read_text()
 MYSQL_ADAPTER = (ROOT / "crates/adapters/src/database/mysql/hpke_key_agent.rs").read_text()
-SERVER = (ROOT / "platform/keel-runtime-control/src/hpke_key_agent_server.rs").read_text()
-CONTRACTS = (ROOT / "platform/keel-contracts/src/key_agent.rs").read_text()
+SERVER = (ROOT / "platform/eghil-runtime-control/src/hpke_key_agent_server.rs").read_text()
+CONTRACTS = (ROOT / "platform/eghil-contracts/src/key_agent.rs").read_text()
 
 
 def test_listener_builds_mandatory_client_certificate_verifier():
@@ -72,9 +72,9 @@ def test_listener_is_feature_gated_inside_existing_package():
 
 def test_ci_compiles_tests_and_lints_real_listener_feature():
     assert "--features key-agent-server --all-targets" in WORKFLOW
-    assert "cargo test --locked -p keel-runtime-control --features key-agent-server" in WORKFLOW
-    assert "cargo clippy --locked -p keel-runtime-control --features key-agent-server" in WORKFLOW
-    assert "cargo check --locked -p keel-runtime-control --features key-agent-server --all-targets" in QUALIFICATION
+    assert "cargo test --locked -p eghil-runtime-control --features key-agent-server" in WORKFLOW
+    assert "cargo clippy --locked -p eghil-runtime-control --features key-agent-server" in WORKFLOW
+    assert "cargo check --locked -p eghil-runtime-control --features key-agent-server --all-targets" in QUALIFICATION
 
 
 def test_peer_identity_resolver_is_available_without_enabling_http_listener():

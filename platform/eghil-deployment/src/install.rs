@@ -1,5 +1,5 @@
 //! Install manifest (W8/D18): the contract between a GitHub Release, the
-//! shell installers and `kelson self-update --check`.
+//! shell installers and `eghil self-update --check`.
 //!
 //! Schema 1 retains a line-oriented representation for shell compatibility:
 //! top-level scalar fields own one line and each asset is one line. Before an
@@ -29,7 +29,7 @@ pub const INSTALL_MANIFEST_FILE: &str = "install-manifest.json";
 /// `latest` resolves to the newest published GitHub Release, so unpinned
 /// installs and `self-update --check` never guess a tag.
 pub const DEFAULT_RELEASE_BASE: &str =
-    "https://github.com/kitretsusaisama/kelson/releases/latest/download";
+    "https://github.com/kitretsusaisama/eghil/releases/latest/download";
 
 /// One archive format the installers can unpack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,11 +48,11 @@ impl ArchiveKind {
         }
     }
 
-    /// The binary name inside the archive (`kelson`, or `kelson.exe`).
+    /// The binary name inside the archive (`eghil`, or `eghil.exe`).
     pub fn binary(self) -> &'static str {
         match self {
-            ArchiveKind::TarGz => "kelson",
-            ArchiveKind::Zip => "kelson.exe",
+            ArchiveKind::TarGz => "eghil",
+            ArchiveKind::Zip => "eghil.exe",
         }
     }
 }
@@ -115,7 +115,7 @@ pub fn install_target(triple: &str) -> Option<InstallTarget> {
 /// The expected asset file name — shared so a generator and an installer
 /// cannot disagree about what a release names its archive.
 pub fn asset_file_name(version: &str, triple: &str, kind: ArchiveKind) -> String {
-    format!("kelson-{version}-{triple}.{}", kind.extension())
+    format!("eghil-{version}-{triple}.{}", kind.extension())
 }
 
 /// One downloadable archive.
@@ -377,7 +377,7 @@ fn release_id_ok(value: &str) -> bool {
 }
 
 /// A release tag is a *git* tag, and the release convention in this repository
-/// is `kelson/platform-v0.1.0` (see the `just changelog` example in the
+/// is `eghil/platform-v0.1.0` (see the `just changelog` example in the
 /// justfile). Rejecting `/` therefore rejected every tag the project actually
 /// produces. The tag is only ever compared for equality and embedded as JSON,
 /// never used as a path component, so the path-segment rule does not apply.
@@ -451,7 +451,7 @@ pub fn generate_install_manifest(
     if let Ok(entries) = std::fs::read_dir(dist) {
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().to_string();
-            if name.starts_with(&format!("kelson-{}-", inputs.version))
+            if name.starts_with(&format!("eghil-{}-", inputs.version))
                 && !expected_names.contains(&name)
             {
                 return Err(AppError::validation(format!(
@@ -568,7 +568,7 @@ pub fn parse_install_manifest(raw: &str) -> Result<InstallManifest, AppError> {
         .map_err(|e| AppError::validation(format!("install manifest is invalid JSON: {e}")))?;
     if manifest.schema != INSTALL_MANIFEST_SCHEMA {
         return Err(AppError::validation(format!(
-            "install manifest schema {} is not supported by this kelson (expects {INSTALL_MANIFEST_SCHEMA})",
+            "install manifest schema {} is not supported by this eghil (expects {INSTALL_MANIFEST_SCHEMA})",
             manifest.schema
         )));
     }
@@ -833,7 +833,7 @@ fn validate_slsa_statement(
     let build_type = build_definition
         .get("buildType")
         .and_then(serde_json::Value::as_str);
-    if build_type != Some("https://kelson.dev/buildtypes/fused-release/v1") {
+    if build_type != Some("https://eghil.dev/buildtypes/fused-release/v1") {
         return Err("SLSA provenance buildType is missing or unsupported".into());
     }
     let external = build_definition
@@ -1172,7 +1172,7 @@ pub fn verify_install_release(
         });
     }
 
-    let provenance_name = format!("kelson-{}.intoto.json", manifest.version);
+    let provenance_name = format!("eghil-{}.intoto.json", manifest.version);
     let provenance_path = dist.join(&provenance_name);
     let mut provenance_verified = false;
     let provenance_status = match std::fs::read_to_string(&provenance_path) {
@@ -1272,7 +1272,7 @@ pub fn verify_install_release_strict(
 }
 
 /// Numeric version comparison (semver precedence, no ranges). Kept here so
-/// `xtask` and `kelson self-update` share one answer to "is there an update".
+/// `xtask` and `eghil self-update` share one answer to "is there an update".
 pub fn compare_versions(a: &str, b: &str) -> Result<std::cmp::Ordering, AppError> {
     use std::cmp::Ordering;
     fn parts(v: &str) -> Result<(Vec<u64>, Option<Vec<String>>), AppError> {
@@ -1341,7 +1341,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-install-{name}-{}-{}",
+            "eghil-install-{name}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1367,9 +1367,9 @@ mod tests {
     fn inputs(version: &str) -> ManifestInputs {
         ManifestInputs {
             version: version.into(),
-            tag: format!("kelson/platform-v{version}"),
+            tag: format!("eghil/platform-v{version}"),
             channel: "stable".into(),
-            base_url: "https://example.test/releases/download/kelson%2Fplatform-v0.1.0".into(),
+            base_url: "https://example.test/releases/download/eghil%2Fplatform-v0.1.0".into(),
             features: vec!["ai".into(), "mysql".into(), "postgres".into()],
             capabilities: BTreeMap::from([(
                 "wasm-component-model".to_string(),
@@ -1399,10 +1399,10 @@ mod tests {
         );
         assert!(manifest.assets[0]
             .url
-            .ends_with("/kelson-0.1.0-x86_64-unknown-linux-gnu.tar.gz"));
+            .ends_with("/eghil-0.1.0-x86_64-unknown-linux-gnu.tar.gz"));
         assert_eq!(
             manifest.asset_for("x86_64-pc-windows-msvc").unwrap().binary,
-            "kelson.exe"
+            "eghil.exe"
         );
         std::fs::remove_dir_all(&dist).unwrap();
     }
@@ -1428,7 +1428,7 @@ mod tests {
     fn an_archive_outside_the_supported_matrix_is_fatal() {
         let dist = populated_dist("0.1.0");
         std::fs::write(
-            dist.join("kelson-0.1.0-riscv64gc-unknown-linux-gnu.tar.gz"),
+            dist.join("eghil-0.1.0-riscv64gc-unknown-linux-gnu.tar.gz"),
             b"uninstallable",
         )
         .unwrap();
@@ -1593,12 +1593,12 @@ mod tests {
     #[test]
     fn the_sbom_digest_is_derived_from_the_shipped_bytes() {
         let dist = populated_dist("0.1.0");
-        std::fs::write(dist.join("kelson-0.1.0.cdx.json"), b"{\"bom\":true}").unwrap();
+        std::fs::write(dist.join("eghil-0.1.0.cdx.json"), b"{\"bom\":true}").unwrap();
         let mut with_evidence = inputs("0.1.0");
-        with_evidence.sbom = Some("kelson-0.1.0.cdx.json".into());
+        with_evidence.sbom = Some("eghil-0.1.0.cdx.json".into());
         let manifest = generate_install_manifest(&dist, &with_evidence).unwrap();
         let sbom = manifest.sbom.clone().expect("the manifest names the sbom");
-        assert_eq!(sbom.file, "kelson-0.1.0.cdx.json");
+        assert_eq!(sbom.file, "eghil-0.1.0.cdx.json");
         assert_eq!(sbom.sha256, sha256_hex(b"{\"bom\":true}"));
 
         let path = dist.join(INSTALL_MANIFEST_FILE);
@@ -1609,7 +1609,7 @@ mod tests {
             .find(|l| l.starts_with("  \"sbom\":"))
             .expect("the manifest carries one sbom line");
         assert!(
-            line.contains("\"file\": \"kelson-0.1.0.cdx.json\""),
+            line.contains("\"file\": \"eghil-0.1.0.cdx.json\""),
             "{line}"
         );
         assert!(
@@ -1624,11 +1624,11 @@ mod tests {
     fn evidence_that_is_missing_or_outside_the_release_root_is_fatal() {
         let dist = populated_dist("0.1.0");
         let mut missing = inputs("0.1.0");
-        missing.sbom = Some("kelson-0.1.0.cdx.json".into());
+        missing.sbom = Some("eghil-0.1.0.cdx.json".into());
         let err = generate_install_manifest(&dist, &missing).unwrap_err();
         assert!(err.to_string().contains("missing or unreadable"), "{err}");
 
-        std::fs::write(dist.join("kelson-0.1.0.cdx.json"), b"{}").unwrap();
+        std::fs::write(dist.join("eghil-0.1.0.cdx.json"), b"{}").unwrap();
         for escape in ["../sbom.json", "sub/sbom.json", ".hidden.json"] {
             let mut bad = inputs("0.1.0");
             bad.sbom = Some(escape.into());
@@ -1684,7 +1684,7 @@ mod tests {
                 )
                 .unwrap();
             }
-            let sbom_name = format!("kelson-{version}.cdx.json");
+            let sbom_name = format!("eghil-{version}.cdx.json");
             std::fs::write(dist.join(&sbom_name), b"{\"bomFormat\":\"CycloneDX\"}").unwrap();
             let mut release_inputs = inputs(version);
             release_inputs.sbom = Some(sbom_name.clone());
@@ -1733,7 +1733,7 @@ mod tests {
                 "predicateType": "https://slsa.dev/provenance/v1",
                 "predicate": {
                     "buildDefinition": {
-                        "buildType": "https://kelson.dev/buildtypes/fused-release/v1",
+                        "buildType": "https://eghil.dev/buildtypes/fused-release/v1",
                         "externalParameters": {
                             "version": self.manifest.version,
                             "tag": self.manifest.tag,
@@ -1777,7 +1777,7 @@ mod tests {
             });
             std::fs::write(
                 self.dist
-                    .join(format!("kelson-{}.intoto.json", self.manifest.version)),
+                    .join(format!("eghil-{}.intoto.json", self.manifest.version)),
                 serde_json::to_vec_pretty(&statement).unwrap(),
             )
             .unwrap();
@@ -1799,9 +1799,9 @@ mod tests {
         let release = Release::build("0.1.0");
         let path = release
             .dist
-            .join(format!("kelson-{}.intoto.json", release.manifest.version));
+            .join(format!("eghil-{}.intoto.json", release.manifest.version));
         let raw = std::fs::read_to_string(&path).unwrap();
-        let marker = "\"buildType\": \"https://kelson.dev/buildtypes/fused-release/v1\"";
+        let marker = "\"buildType\": \"https://eghil.dev/buildtypes/fused-release/v1\"";
         assert!(raw.contains(marker), "fixture marker must exist");
         let duplicated = raw.replacen(marker, &format!("{marker}, {marker}"), 1);
         std::fs::write(&path, duplicated).unwrap();
@@ -1874,7 +1874,7 @@ mod tests {
         std::fs::remove_file(
             release
                 .dist
-                .join(format!("kelson-{}.intoto.json", release.manifest.version)),
+                .join(format!("eghil-{}.intoto.json", release.manifest.version)),
         )
         .unwrap();
         let evidence = release.verify(false, None);
@@ -1893,7 +1893,7 @@ mod tests {
     #[test]
     fn a_missing_sbom_is_missing_even_when_provenance_is_not_required() {
         let release = Release::build("0.1.0");
-        std::fs::remove_file(release.dist.join("kelson-0.1.0.cdx.json")).unwrap();
+        std::fs::remove_file(release.dist.join("eghil-0.1.0.cdx.json")).unwrap();
         let evidence = release.verify(false, None);
         assert_eq!(evidence.missing(), 1);
         assert!(
@@ -1915,7 +1915,7 @@ mod tests {
         .unwrap();
         let statement = release
             .dist
-            .join(format!("kelson-{}.intoto.json", release.manifest.version));
+            .join(format!("eghil-{}.intoto.json", release.manifest.version));
 
         // No trust root: the digest chain is unchanged and says so.
         let digest_only = release.verify(true, None);

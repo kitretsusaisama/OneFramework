@@ -1,4 +1,4 @@
-//! Errors for the Kelson extension marketplace and distribution engine (P10.6, P10.7).
+//! Errors for the Eghil extension marketplace and distribution engine (P10.6, P10.7).
 
 use thiserror::Error;
 

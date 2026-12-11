@@ -42,9 +42,9 @@ warning: methods `issue_root`, `delegate`, and `revoke` are never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: `platform-services` (lib) generated 5 warnings (run `cargo fix --lib -p platform-services` to apply 2 suggestions)
-    Checking keel-validation v0.1.0 (/workspaces/OneFramework/platform/keel-validation)
+    Checking eghil-validation v0.1.0 (/workspaces/OneFramework/platform/eghil-validation)
 warning: method `is_accepting` is never used
-   --> platform/keel-adapter-kit/src/runtime.rs:293:8
+   --> platform/eghil-adapter-kit/src/runtime.rs:293:8
     |
 276 | impl OperationAdmissionGate {
     | --------------------------- method in this implementation
@@ -54,9 +54,9 @@ warning: method `is_accepting` is never used
     |
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
-warning: `keel-adapter-kit` (lib) generated 1 warning
+warning: `eghil-adapter-kit` (lib) generated 1 warning
 warning: unused import: `KF19_SERVING_PROTOCOL_VERSION`
-  --> platform/keel-runtime-control/src/fleet_management.rs:12:62
+  --> platform/eghil-runtime-control/src/fleet_management.rs:12:62
    |
 12 |     RuntimeServingFleetAuthority, RuntimeServingFleetStatus, KF19_SERVING_PROTOCOL_VERSION,
    |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -64,19 +64,19 @@ warning: unused import: `KF19_SERVING_PROTOCOL_VERSION`
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused import: `KF21_MAX_NATIVE_EVIDENCE_BYTES`
-  --> platform/keel-runtime-control/src/fleet_attestation_tpm2.rs:23:5
+  --> platform/eghil-runtime-control/src/fleet_attestation_tpm2.rs:23:5
    |
 23 |     KF21_MAX_NATIVE_EVIDENCE_BYTES, KF21_PROVIDER_VERIFY_TIMEOUT_MS,
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused import: `GeneratedArtifactKey`
-  --> platform/keel-runtime-control/src/secure_artifact.rs:18:57
+  --> platform/eghil-runtime-control/src/secure_artifact.rs:18:57
    |
 18 |     ArtifactKey, ArtifactKeyContext, ArtifactPlaintext, GeneratedArtifactKey, WrappedDataKey,
    |                                                         ^^^^^^^^^^^^^^^^^^^^
 
 warning: function `decrypt_verified_artifact` is never used
-   --> platform/keel-runtime-control/src/secure_artifact.rs:528:15
+   --> platform/eghil-runtime-control/src/secure_artifact.rs:528:15
     |
 528 | pub(crate) fn decrypt_verified_artifact<'a, A, K, L>(
     |               ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -84,16 +84,16 @@ warning: function `decrypt_verified_artifact` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: associated function `from_verified_mtls` is never used
-   --> platform/keel-runtime-control/src/hpke_key_agent_server.rs:148:19
+   --> platform/eghil-runtime-control/src/hpke_key_agent_server.rs:148:19
     |
 147 | impl AuthenticatedKeyAgentPeer {
     | ------------------------------ associated function in this implementation
 148 |     pub(crate) fn from_verified_mtls(
     |                   ^^^^^^^^^^^^^^^^^^
 
-warning: `keel-runtime-control` (lib) generated 5 warnings (run `cargo fix --lib -p keel-runtime-control` to apply 3 suggestions)
+warning: `eghil-runtime-control` (lib) generated 5 warnings (run `cargo fix --lib -p eghil-runtime-control` to apply 3 suggestions)
 warning: variable does not need to be mutable
-   --> platform/keel-deployment/src/uninstall.rs:285:29
+   --> platform/eghil-deployment/src/uninstall.rs:285:29
     |
 285 |     async fn persist(&self, mut journal: UninstallJournal) -> Result<UninstallJournal, AppError> {
     |                             ----^^^^^^^
@@ -102,7 +102,7 @@ warning: variable does not need to be mutable
     |
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
-warning: `keel-deployment` (lib) generated 1 warning (run `cargo fix --lib -p keel-deployment` to apply 1 suggestion)
+warning: `eghil-deployment` (lib) generated 1 warning (run `cargo fix --lib -p eghil-deployment` to apply 1 suggestion)
 warning: function `key` is never used
  --> crates/release/tests/common/mod.rs:7:8
   |
@@ -179,7 +179,7 @@ warning: unused imports: `SovereigntyGovernor` and `SovereigntyPolicy`
 
 warning: `control` (test "infrastructure_formal_invariant_tests") generated 1 warning (run `cargo fix --test "infrastructure_formal_invariant_tests" -p control` to apply 1 suggestion)
 warning: function `test_context_attestor` is never used
-   --> platform/keel-jobs/tests/engine_parity.rs:145:4
+   --> platform/eghil-jobs/tests/engine_parity.rs:145:4
     |
 145 | fn test_context_attestor() -> (Arc<ContextIssuer>, Arc<ContextVerifier>) {
     |    ^^^^^^^^^^^^^^^^^^^^^
@@ -187,35 +187,35 @@ warning: function `test_context_attestor` is never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused import: `Sha256`
-   --> platform/keel-runtime-control/src/secure_artifact.rs:757:20
+   --> platform/eghil-runtime-control/src/secure_artifact.rs:757:20
     |
 757 | use sha2::{Digest, Sha256};
     |                    ^^^^^^
 
 warning: unused import: `zeroize::Zeroize`
-   --> platform/keel-runtime-control/src/secure_artifact.rs:758:5
+   --> platform/eghil-runtime-control/src/secure_artifact.rs:758:5
     |
 758 | use zeroize::Zeroize;
     |     ^^^^^^^^^^^^^^^^
 
 warning: unused import: `Digest`
-   --> platform/keel-runtime-control/src/secure_artifact.rs:757:12
+   --> platform/eghil-runtime-control/src/secure_artifact.rs:757:12
     |
 757 | use sha2::{Digest, Sha256};
     |            ^^^^^^
 
 warning: function `mTLS_identity_mismatch_is_rejected_before_durable_consumption` should have a snake case name
-   --> platform/keel-runtime-control/src/hpke_key_agent_server.rs:927:14
+   --> platform/eghil-runtime-control/src/hpke_key_agent_server.rs:927:14
     |
 927 |     async fn mTLS_identity_mismatch_is_rejected_before_durable_consumption() {
     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_tls_identity_mismatch_is_rejected_before_durable_consumption`
     |
     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
 
-warning: `keel-jobs` (test "engine_parity") generated 1 warning
-warning: `keel-runtime-control` (lib test) generated 6 warnings (2 duplicates) (run `cargo fix --lib -p keel-runtime-control --tests` to apply 2 suggestions)
+warning: `eghil-jobs` (test "engine_parity") generated 1 warning
+warning: `eghil-runtime-control` (lib test) generated 6 warnings (2 duplicates) (run `cargo fix --lib -p eghil-runtime-control --tests` to apply 2 suggestions)
 warning: use of deprecated method `JobStoreAdmin::defer`: use defer_claim with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:3583:19
+    --> platform/eghil-jobs/src/lib.rs:3583:19
      |
 3583 |             store.defer(id, now).is_err(),
      |                   ^^^^^
@@ -223,54 +223,54 @@ warning: use of deprecated method `JobStoreAdmin::defer`: use defer_claim with t
      = note: `#[warn(deprecated)]` on by default
 
 warning: use of deprecated method `JobStoreAdmin::defer`: use defer_claim with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:3605:23
+    --> platform/eghil-jobs/src/lib.rs:3605:23
      |
 3605 |         assert!(store.defer(id, now).is_err(), "dead cannot be deferred");
      |                       ^^^^^
 
 warning: use of deprecated method `TenantJobStore::complete_for`: use complete_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:3949:25
+    --> platform/eghil-jobs/src/lib.rs:3949:25
      |
 3949 |         let err = store.complete_for(b, m1.id).unwrap_err();
      |                         ^^^^^^^^^^^^
 
 warning: use of deprecated method `TenantJobStore::fail_for`: use fail_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:3955:25
+    --> platform/eghil-jobs/src/lib.rs:3955:25
      |
 3955 |         let err = store.fail_for(b, m1.id, "sabotage").unwrap_err();
      |                         ^^^^^^^^
 
 warning: use of deprecated method `TenantJobStore::complete_for`: use complete_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:4079:25
+    --> platform/eghil-jobs/src/lib.rs:4079:25
      |
 4079 |         let err = store.complete_for(b, job.id).unwrap_err();
      |                         ^^^^^^^^^^^^
 
 warning: use of deprecated method `TenantJobStore::fail_for`: use fail_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:4085:25
+    --> platform/eghil-jobs/src/lib.rs:4085:25
      |
 4085 |         let err = store.fail_for(b, job.id, "sabotage").unwrap_err();
      |                         ^^^^^^^^
 
 warning: use of deprecated method `TenantJobStore::fail_for`: use fail_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:4152:29
+    --> platform/eghil-jobs/src/lib.rs:4152:29
      |
 4152 |         let foreign = store.fail_for(b, real.id, "probe").unwrap_err();
      |                             ^^^^^^^^
 
 warning: use of deprecated method `TenantJobStore::fail_for`: use fail_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:4153:28
+    --> platform/eghil-jobs/src/lib.rs:4153:28
      |
 4153 |         let absent = store.fail_for(b, never_existed, "probe").unwrap_err();
      |                            ^^^^^^^^
 
 warning: use of deprecated method `TenantJobStore::complete_for`: use complete_claim_for with the current claim_generation and owner
-    --> platform/keel-jobs/src/lib.rs:4177:38
+    --> platform/eghil-jobs/src/lib.rs:4177:38
      |
 4177 |         let foreign_complete = store.complete_for(b, real.id).unwrap_err();
      |                                      ^^^^^^^^^^^^
 
-warning: `keel-jobs` (lib test) generated 9 warnings
+warning: `eghil-jobs` (lib test) generated 9 warnings
 warning: unused import: `FenceGeneration`
   --> crates/platform-services/src/workflows/dispatcher.rs:22:40
    |
@@ -286,36 +286,36 @@ warning: unused import: `keel_identity::authorization::AuthorizationRevisionRead
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: `platform-services` (lib test) generated 5 warnings (3 duplicates) (run `cargo fix --lib -p platform-services --tests` to apply 1 suggestion)
-warning: `keel-deployment` (lib test) generated 1 warning (1 duplicate)
+warning: `eghil-deployment` (lib test) generated 1 warning (1 duplicate)
 warning: use of deprecated method `engine::Engine::execute`: raw context execution is disabled; use execute_attested
-   --> platform/keel-engine/src/lib.rs:336:14
+   --> platform/eghil-engine/src/lib.rs:336:14
     |
 336 |             .execute(
     |              ^^^^^^^
     |
     = note: `#[warn(deprecated)]` on by default
 
-warning: `keel-engine` (lib test) generated 1 warning
-    Checking keel-runtime-data-plane v0.1.0 (/workspaces/OneFramework/platform/keel-runtime-data-plane)
-    Checking keel-sessions v0.1.0 (/workspaces/OneFramework/platform/keel-sessions)
-    Checking keel-core v0.1.0 (/workspaces/OneFramework/platform/keel-core)
+warning: `eghil-engine` (lib test) generated 1 warning
+    Checking eghil-runtime-data-plane v0.1.0 (/workspaces/OneFramework/platform/eghil-runtime-data-plane)
+    Checking eghil-sessions v0.1.0 (/workspaces/OneFramework/platform/eghil-sessions)
+    Checking eghil-core v0.1.0 (/workspaces/OneFramework/platform/eghil-core)
     Checking kernel v0.1.0 (/workspaces/OneFramework/crates/kernel)
-    Checking keel-registry v0.1.0 (/workspaces/OneFramework/platform/keel-registry)
-    Checking keel-templates v0.1.0 (/workspaces/OneFramework/tooling/keel-templates)
-    Checking keel-module-marker v0.1.0 (/workspaces/OneFramework/tooling/keel-module-marker)
-    Checking keel-events v0.1.0 (/workspaces/OneFramework/platform/keel-events)
-    Checking keel-http v0.1.0 (/workspaces/OneFramework/platform/keel-http)
+    Checking eghil-registry v0.1.0 (/workspaces/OneFramework/platform/eghil-registry)
+    Checking eghil-templates v0.1.0 (/workspaces/OneFramework/tooling/eghil-templates)
+    Checking eghil-module-marker v0.1.0 (/workspaces/OneFramework/tooling/eghil-module-marker)
+    Checking eghil-events v0.1.0 (/workspaces/OneFramework/platform/eghil-events)
+    Checking eghil-http v0.1.0 (/workspaces/OneFramework/platform/eghil-http)
 warning: use of deprecated function `time::format_description::parse`: use `parse_borrowed` with the appropriate version for clarity
-   --> platform/keel-http/src/ingress.rs:440:48
+   --> platform/eghil-http/src/ingress.rs:440:48
     |
 440 |     let Ok(format) = time::format_description::parse(
     |                                                ^^^^^
     |
     = note: `#[warn(deprecated)]` on by default
 
-    Checking keel-application-host v0.1.0 (/workspaces/OneFramework/platform/keel-application-host)
+    Checking eghil-application-host v0.1.0 (/workspaces/OneFramework/platform/eghil-application-host)
     Checking adapters v0.1.0 (/workspaces/OneFramework/crates/adapters)
-    Checking keel-configuration v0.1.0 (/workspaces/OneFramework/platform/keel-configuration)
+    Checking eghil-configuration v0.1.0 (/workspaces/OneFramework/platform/eghil-configuration)
 warning: unused import: `PathBuf`
  --> crates/adapters/src/database/pair_manifest.rs:9:23
   |
@@ -360,10 +360,10 @@ warning: unused import: `crate::coordination::FencingToken`
 10 | use crate::coordination::FencingToken;
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-warning: `keel-http` (lib) generated 1 warning
-    Checking keel-views v0.1.0 (/workspaces/OneFramework/platform/keel-views)
-    Checking keel-wasm v0.1.0 (/workspaces/OneFramework/platform/keel-wasm)
-    Checking keel-tenancy v0.1.0 (/workspaces/OneFramework/platform/keel-tenancy)
+warning: `eghil-http` (lib) generated 1 warning
+    Checking eghil-views v0.1.0 (/workspaces/OneFramework/platform/eghil-views)
+    Checking eghil-wasm v0.1.0 (/workspaces/OneFramework/platform/eghil-wasm)
+    Checking eghil-tenancy v0.1.0 (/workspaces/OneFramework/platform/eghil-tenancy)
 warning: use of deprecated unit variant `database::mysql::online::Strategy::Copy`: live shadow-copy migration is disabled; only INSTANT DDL is supported
   --> crates/adapters/src/database/mysql/online.rs:53:23
    |
@@ -372,12 +372,12 @@ warning: use of deprecated unit variant `database::mysql::online::Strategy::Copy
    |
    = note: `#[warn(deprecated)]` on by default
 
-    Checking keel-composition v0.1.0 (/workspaces/OneFramework/platform/keel-composition)
-    Checking keel-mcp v0.1.0 (/workspaces/OneFramework/platform/keel-mcp)
-    Checking keel-codegen v0.1.0 (/workspaces/OneFramework/automation/keel-codegen)
-    Checking kelson-cli v0.1.0 (/workspaces/OneFramework/tooling/kelson-cli)
-    Checking keel-testkit v0.1.0 (/workspaces/OneFramework/tooling/keel-testkit)
-    Checking keel v0.1.0 (/workspaces/OneFramework/framework/keel)
+    Checking eghil-composition v0.1.0 (/workspaces/OneFramework/platform/eghil-composition)
+    Checking eghil-mcp v0.1.0 (/workspaces/OneFramework/platform/eghil-mcp)
+    Checking eghil-codegen v0.1.0 (/workspaces/OneFramework/automation/eghil-codegen)
+    Checking eghil-cli v0.1.0 (/workspaces/OneFramework/tooling/eghil-cli)
+    Checking eghil-testkit v0.1.0 (/workspaces/OneFramework/tooling/eghil-testkit)
+    Checking eghil v0.1.0 (/workspaces/OneFramework/framework/eghil)
     Checking xtask v0.1.0 (/workspaces/OneFramework/xtask)
 warning: unused import: `ConflictPolicy`
   --> crates/adapters/src/database/mysql/modelstore.rs:88:36
@@ -388,16 +388,16 @@ warning: unused import: `ConflictPolicy`
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused variable: `id`
-   --> platform/keel-tenancy/src/scoped.rs:455:13
+   --> platform/eghil-tenancy/src/scoped.rs:455:13
     |
 455 |         let id = store.enqueue_scoped(&a, clean).unwrap();
     |             ^^ help: if this is intentional, prefix it with an underscore: `_id`
     |
     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
 
-warning: `keel-tenancy` (lib test) generated 1 warning (run `cargo fix --lib -p keel-tenancy --tests` to apply 1 suggestion)
-    Checking keel-arch-validation v0.1.0 (/workspaces/OneFramework/conformance/keel-arch-validation)
-warning: `keel-http` (lib test) generated 1 warning (1 duplicate)
+warning: `eghil-tenancy` (lib test) generated 1 warning (run `cargo fix --lib -p eghil-tenancy --tests` to apply 1 suggestion)
+    Checking eghil-arch-validation v0.1.0 (/workspaces/OneFramework/conformance/eghil-arch-validation)
+warning: `eghil-http` (lib test) generated 1 warning (1 duplicate)
 warning: variable does not need to be mutable
    --> crates/adapters/src/database/mysql/workflow_storage.rs:522:17
     |
@@ -483,7 +483,7 @@ warning: unused variable: `store`
     |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_store`
 
 warning: `adapters` (lib) generated 17 warnings (run `cargo fix --lib -p adapters` to apply 15 suggestions)
-    Checking keel-host-demo v0.1.0 (/workspaces/OneFramework/examples/keel-host-demo)
+    Checking eghil-host-demo v0.1.0 (/workspaces/OneFramework/examples/eghil-host-demo)
     Checking application v0.1.0 (/workspaces/OneFramework/crates/application)
 warning: unused variable: `audit_approved_count`
    --> crates/adapters/src/database/mysql/workflow_storage/operator_recovery.rs:187:21
@@ -492,7 +492,7 @@ warning: unused variable: `audit_approved_count`
     |                     ^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_audit_approved_count`
 
 warning: unused imports: `FeatureRevision` and `ModuleRevision`
-  --> examples/keel-host-demo/src/auth_routes.rs:16:33
+  --> examples/eghil-host-demo/src/auth_routes.rs:16:33
    |
 16 | use keel_foundation::{AppError, FeatureRevision, ModuleRevision, PrincipalId, TenantId};
    |                                 ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
@@ -500,13 +500,13 @@ warning: unused imports: `FeatureRevision` and `ModuleRevision`
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused import: `Arc`
- --> examples/keel-host-demo/src/mail.rs:5:17
+ --> examples/eghil-host-demo/src/mail.rs:5:17
   |
 5 | use std::sync::{Arc, Mutex};
   |                 ^^^
 
 warning: use of deprecated function `keel_http::guarded_with_abilities`: use guarded_unchecked_with_abilities or a verified guard; hand-crafting principals bypasses tenant isolation
-    --> examples/keel-host-demo/src/graph_routes.rs:1176:36
+    --> examples/eghil-host-demo/src/graph_routes.rs:1176:36
      |
 1176 |                 Ok(Some(keel_http::guarded_with_abilities(
      |                                    ^^^^^^^^^^^^^^^^^^^^^^
@@ -514,7 +514,7 @@ warning: use of deprecated function `keel_http::guarded_with_abilities`: use gua
      = note: `#[warn(deprecated)]` on by default
 
 warning: use of deprecated function `keel_http::guarded`: use guarded_unchecked or a verified guard; hand-crafting principals bypasses tenant isolation
-    --> examples/keel-host-demo/src/graph_routes.rs:1199:36
+    --> examples/eghil-host-demo/src/graph_routes.rs:1199:36
      |
 1199 |                 Ok(Some(keel_http::guarded(
      |                                    ^^^^^^^
@@ -540,9 +540,9 @@ warning: unused import: `sqlx::Row`
     |         ^^^^^^^^^
 
 warning: `adapters` (test "kf20_fleet_trust_tests") generated 3 warnings (run `cargo fix --test "kf20_fleet_trust_tests" -p adapters` to apply 2 suggestions)
-    Checking keel-host-worker v0.1.0 (/workspaces/OneFramework/examples/keel-host-worker)
+    Checking eghil-host-worker v0.1.0 (/workspaces/OneFramework/examples/eghil-host-worker)
 warning: unused import: `WorkflowScope`
-  --> examples/keel-host-worker/src/main.rs:32:25
+  --> examples/eghil-host-worker/src/main.rs:32:25
    |
 32 |     WorkflowRepository, WorkflowScope, WorkerId,
    |                         ^^^^^^^^^^^^^
@@ -550,13 +550,13 @@ warning: unused import: `WorkflowScope`
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: unused import: `job_enqueue_outbox_record`
-  --> examples/keel-host-worker/src/job_handoff.rs:31:32
+  --> examples/eghil-host-worker/src/job_handoff.rs:31:32
    |
 31 | pub use adapters::job_intent::{job_enqueue_outbox_record, system_epoch_ms};
    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: methods `is_ready`, `failures`, and `completed_pumps` are never used
-   --> examples/keel-host-worker/src/main.rs:353:12
+   --> examples/eghil-host-worker/src/main.rs:353:12
     |
 349 | impl WorkflowWorkerHealth {
     | ------------------------- methods in this implementation
@@ -571,25 +571,25 @@ warning: methods `is_ready`, `failures`, and `completed_pumps` are never used
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: function `panic_boundary` is never used
-   --> examples/keel-host-worker/src/main.rs:635:4
+   --> examples/eghil-host-worker/src/main.rs:635:4
     |
 635 | fn panic_boundary(fut: BoxFuture<'_, Result<(), AppError>>) -> BoxFuture<'_, Result<(), AppError>> {
     |    ^^^^^^^^^^^^^^
 
 warning: struct `PanicBoundary` is never constructed
-   --> examples/keel-host-worker/src/main.rs:642:8
+   --> examples/eghil-host-worker/src/main.rs:642:8
     |
 642 | struct PanicBoundary<'a> {
     |        ^^^^^^^^^^^^^
 
 warning: function `deadline_guard` is never used
-   --> examples/keel-host-worker/src/main.rs:682:10
+   --> examples/eghil-host-worker/src/main.rs:682:10
     |
 682 | async fn deadline_guard(
     |          ^^^^^^^^^^^^^^
 
 warning: method `root` is never used
-  --> examples/keel-host-worker/src/local_disk.rs:39:12
+  --> examples/eghil-host-worker/src/local_disk.rs:39:12
    |
 19 | impl LocalDisk {
    | -------------- method in this implementation
@@ -598,7 +598,7 @@ warning: method `root` is never used
    |            ^^^^
 
 warning: fields `port`, `username`, `password`, `from`, and `timeout_ms` are never read
-  --> examples/keel-host-worker/src/mail.rs:23:9
+  --> examples/eghil-host-worker/src/mail.rs:23:9
    |
 19 | pub struct MailerSpec {
    |            ---------- fields in this struct
@@ -617,7 +617,7 @@ warning: fields `port`, `username`, `password`, `from`, and `timeout_ms` are nev
    = note: `MailerSpec` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
 
 warning: method `names` is never used
-   --> examples/keel-host-worker/src/mail.rs:162:12
+   --> examples/eghil-host-worker/src/mail.rs:162:12
     |
  94 | impl MailChain {
     | -------------- method in this implementation
@@ -626,7 +626,7 @@ warning: method `names` is never used
     |            ^^^^^
 
 warning: fields `chain` and `storage` are never read
-   --> examples/keel-host-worker/src/mail.rs:197:5
+   --> examples/eghil-host-worker/src/mail.rs:197:5
     |
 196 | pub struct MailSendHandler {
     |            --------------- fields in this struct
@@ -635,9 +635,9 @@ warning: fields `chain` and `storage` are never read
 198 |     storage: Option<Arc<dyn StoragePort>>,
     |     ^^^^^^^
 
-warning: `keel-host-worker` (bin "kelson-worker") generated 10 warnings (run `cargo fix --bin "kelson-worker" -p keel-host-worker` to apply 2 suggestions)
+warning: `eghil-host-worker` (bin "eghil-worker") generated 10 warnings (run `cargo fix --bin "eghil-worker" -p eghil-host-worker` to apply 2 suggestions)
 warning: fields `port`, `username`, `password`, `from`, and `timeout_ms` are never read
-  --> examples/keel-host-demo/src/mail.rs:20:9
+  --> examples/eghil-host-demo/src/mail.rs:20:9
    |
 16 | pub struct MailerSpec {
    |            ---------- fields in this struct
@@ -656,8 +656,8 @@ warning: fields `port`, `username`, `password`, `from`, and `timeout_ms` are nev
    = note: `MailerSpec` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
-warning: `keel-host-demo` (lib) generated 5 warnings (run `cargo fix --lib -p keel-host-demo` to apply 2 suggestions)
-warning: `keel-host-worker` (bin "kelson-worker" test) generated 7 warnings (7 duplicates)
+warning: `eghil-host-demo` (lib) generated 5 warnings (run `cargo fix --lib -p eghil-host-demo` to apply 2 suggestions)
+warning: `eghil-host-worker` (bin "eghil-worker" test) generated 7 warnings (7 duplicates)
 warning: `adapters` (lib test) generated 17 warnings (13 duplicates) (run `cargo fix --lib -p adapters --tests` to apply 4 suggestions)
 warning: unused variable: `serving_node`
    --> crates/adapters/tests/kf18_distributed_serving_tests.rs:138:13
@@ -674,9 +674,9 @@ warning: unused variable: `serving_node`
     |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_serving_node`
 
 warning: `adapters` (test "kf18_distributed_serving_tests") generated 2 warnings (run `cargo fix --test "kf18_distributed_serving_tests" -p adapters` to apply 2 suggestions)
-    Checking keel-console v0.1.0 (/workspaces/OneFramework/tooling/keel-console)
+    Checking eghil-console v0.1.0 (/workspaces/OneFramework/tooling/eghil-console)
 warning: unused `Result` that must be used
-    --> examples/keel-host-demo/tests/http_integration.rs:2675:5
+    --> examples/eghil-host-demo/tests/http_integration.rs:2675:5
      |
 2675 |     modules.discover(name);
      |     ^^^^^^^^^^^^^^^^^^^^^^
@@ -689,7 +689,7 @@ help: use `let _ = ...` to ignore the resulting value
      |     +++++++
 
 warning: unused `Result` that must be used
-    --> examples/keel-host-demo/tests/http_integration.rs:2962:13
+    --> examples/eghil-host-demo/tests/http_integration.rs:2962:13
      |
 2962 |             modules.discover(name);
      |             ^^^^^^^^^^^^^^^^^^^^^^
@@ -700,123 +700,123 @@ help: use `let _ = ...` to ignore the resulting value
 2962 |             let _ = modules.discover(name);
      |             +++++++
 
-warning: `keel-host-demo` (test "http_integration") generated 2 warnings
+warning: `eghil-host-demo` (test "http_integration") generated 2 warnings
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:399:13
+   --> examples/eghil-host-demo/src/wasm_tests.rs:399:13
     |
 399 |         bus.dispatch(ctx, &op("capcheck.probe"), input, None)
     |             ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:345:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:345:10
     |
 345 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:353:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:353:10
     |
 353 |         .dispatch(ctx(), &op("fib.fib"), json!({"n": 10}), None)
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:374:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:374:10
     |
 374 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:524:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:524:10
     |
 524 |         .dispatch(
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:557:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:557:10
     |
 557 |         .dispatch(
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:633:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:633:10
     |
 633 |         .dispatch(ctx(), &op("spin.spin"), json!({}), None)
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:695:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:695:10
     |
 695 |         .dispatch(ctx(), &op("hog.hog"), json!({}), None)
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:880:10
+   --> examples/eghil-host-demo/src/wasm_tests.rs:880:10
     |
 880 |         .dispatch(ctx(), &op("spin.spin"), json!({}), None)
     |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-   --> examples/keel-host-demo/src/wasm_tests.rs:950:39
+   --> examples/eghil-host-demo/src/wasm_tests.rs:950:39
     |
 950 |         tokio::spawn(async move { bus.dispatch(ctx(), &op("spin.spin"), json!({}), None).await });
     |                                       ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:1009:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:1009:10
      |
 1009 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "hi"}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:1133:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:1133:10
      |
 1133 |         .dispatch(ctx(), &op("spin.spin"), json!({}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:2394:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:2394:10
      |
 2394 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "after"}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:2402:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:2402:10
      |
 2402 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "stale"}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:2561:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:2561:10
      |
 2561 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "still"}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:2854:47
+    --> examples/eghil-host-demo/src/wasm_tests.rs:2854:47
      |
 2854 |             let result = runtime.block_on(bus.dispatch(
      |                                               ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:2876:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:2876:10
      |
 2876 |         .dispatch(ctx(), &op("echo.echo"), json!({}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:3013:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:3013:10
      |
 3013 |         .dispatch(ctx(), &op("echo.echo"), json!({"msg": "race"}), None)
      |          ^^^^^^^^
 
 warning: use of deprecated method `keel_command::CommandBus::dispatch`: raw context dispatch is disabled; use dispatch_attested or dispatch_verified
-    --> examples/keel-host-demo/src/wasm_tests.rs:3072:10
+    --> examples/eghil-host-demo/src/wasm_tests.rs:3072:10
      |
 3072 |         .dispatch(ctx(), &op("marker.read"), json!({}), None)
      |          ^^^^^^^^
 
 warning: unused `std::result::Result` that must be used
-    --> examples/keel-host-demo/src/lib.rs:3641:9
+    --> examples/eghil-host-demo/src/lib.rs:3641:9
      |
 3641 |         registry.discover(name);
      |         ^^^^^^^^^^^^^^^^^^^^^^^
@@ -828,5 +828,5 @@ help: use `let _ = ...` to ignore the resulting value
 3641 |         let _ = registry.discover(name);
      |         +++++++
 
-warning: `keel-host-demo` (lib test) generated 25 warnings (5 duplicates)
+warning: `eghil-host-demo` (lib test) generated 25 warnings (5 duplicates)
     Finished `dev` profile [unoptimized] target(s) in 39.46s

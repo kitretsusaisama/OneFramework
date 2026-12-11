@@ -7,7 +7,7 @@
   ],
   "executed": {
     "archive_integrity": {
-      "method": "unzip -t keel-platform-kf06-cont05-02.zip",
+      "method": "unzip -t eghil-platform-kf06-cont05-02.zip",
       "status": "PASSED"
     },
     "cross_increment_source_guards": {
@@ -42,7 +42,7 @@
   "increment": "CONT-05-02",
   "limitations": [
     "Source conformance and Python tests do not prove Rust compilation or Rust Tokio test execution.",
-    "The runner is exported from platform-services but is not mounted into keel-host-worker readiness/drain.",
+    "The runner is exported from platform-services but is not mounted into eghil-host-worker readiness/drain.",
     "The workflow lease fence protects one workflow instance only; every shared business resource still requires a KF05 resource-specific token checked in the same transaction as its mutation.",
     "Provider idempotency is a handler contract; concrete provider adapters and lost-response behavior are not qualified here.",
     "Application-specific resource adapters are not all instrumented, and end-to-end saga finalization remains outside CONT-05-02."

@@ -1,6 +1,6 @@
-//! # KELSON Kernel
+//! # EGHIL Kernel
 //!
-//! The smallest trusted foundation of Kelson (ADR 0051).
+//! The smallest trusted foundation of Eghil (ADR 0051).
 //!
 //! Strict architectural boundaries:
 //! - Pure contracts, identity primitives, lifecycle state, error definitions, and limits.

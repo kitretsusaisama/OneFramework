@@ -395,7 +395,7 @@ mod tests {
 
     #[test]
     fn conformance_harness_across_env_file_and_fake_providers() {
-        let dir = std::env::temp_dir().join(format!("keel-secrets-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-secrets-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("APP_KEY"), "file-secret-value\n").unwrap();

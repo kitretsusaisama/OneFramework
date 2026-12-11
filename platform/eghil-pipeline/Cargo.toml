@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: telemetry processing DAG (normalize, classify, enrich, redact, fingerprint, sample, dedupe, correlate, route)."
+description = "Eghil Sentinel: telemetry processing DAG (normalize, classify, enrich, redact, fingerprint, sample, dedupe, correlate, route)."
 
 [lib]
 name = "eghil_pipeline"

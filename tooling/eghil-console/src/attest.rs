@@ -126,7 +126,7 @@ pub fn diff_features(
     (missing, extra)
 }
 
-/// The features the project enables on its `kelson` dependency.
+/// The features the project enables on its `eghil` dependency.
 ///
 /// Read from the manifest, not from memory: the pin is the fact.
 fn project_features(root: &Path) -> Vec<String> {
@@ -142,7 +142,7 @@ fn project_features(root: &Path) -> Vec<String> {
             continue;
         };
         for (name, spec) in deps {
-            if name != "kelson" && name != "kelson-framework" {
+            if name != "eghil" && name != "eghil-framework" {
                 continue;
             }
             if let Some(list) = spec.get("features").and_then(toml::Value::as_array) {
@@ -161,7 +161,7 @@ fn project_features(root: &Path) -> Vec<String> {
             .and_then(toml::Value::as_table)
         {
             for (name, spec) in deps {
-                if name != "kelson" && name != "kelson-framework" {
+                if name != "eghil" && name != "eghil-framework" {
                     continue;
                 }
                 if let Some(list) = spec.get("features").and_then(toml::Value::as_array) {
@@ -190,11 +190,11 @@ pub struct ComplianceClaims {
 
 /// The project profile file, preferring `eghil.toml` (ADR-0054 §3.1).
 ///
-/// `kelson.toml` is what a project created before the rename carries. It is a
+/// `eghil.toml` is what a project created before the rename carries. It is a
 /// file the *user* authored, so it resolves until the one-release window closes
 /// instead of failing the project outright.
 fn profile_path(root: &Path) -> Option<std::path::PathBuf> {
-    ["eghil.toml", "kelson.toml"]
+    ["eghil.toml", "eghil.toml"]
         .iter()
         .map(|name| root.join(name))
         .find(|candidate| candidate.is_file())
@@ -202,7 +202,7 @@ fn profile_path(root: &Path) -> Option<std::path::PathBuf> {
 
 /// Read the project's compliance claims.
 pub fn read_claims(root: &Path) -> ComplianceClaims {
-    // ADR-0054 section 3.1: prefer eghil.toml, fall back to the kelson.toml a
+    // ADR-0054 section 3.1: prefer eghil.toml, fall back to the eghil.toml a
     // not-yet-upgraded project still carries. The console does not link the
     // configuration crate (D-62 dependency budget), so the two-name probe lives
     // here rather than in `eghil_configuration::project_profile_path`.

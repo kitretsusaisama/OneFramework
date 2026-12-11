@@ -1,8 +1,8 @@
-//! # kelson-http-client
+//! # eghil-http-client
 //! Outbound HTTP client port (blueprint L44, S3). The platform TALKS to the
 //! outside world through this port so that timeout, retry and redaction
 //! policy is central + testable instead of scattered per adapter. Inbound
-//! traffic uses axum (kelson-http); this crate never touches it.
+//! traffic uses axum (eghil-http); this crate never touches it.
 //!
 //! Behavior matrix (spec §31 external dependencies):
 //! - hard timeout on every attempt (`KSN_DEADLINE`-shaped external error),

@@ -1,9 +1,9 @@
-//! # kelson-telemetry
+//! # eghil-telemetry
 //! Sentinel (S5) telemetry event model: versioned envelopes, the seven event
 //! families (log/span/metric/audit/exception/lifecycle/security), typed UUIDv7
-//! ids (via kelson-foundation), classification vocabulary, exception fingerprinting and
+//! ids (via eghil-foundation), classification vocabulary, exception fingerprinting and
 //! the plugin registration surface. This crate is the contract; the runtime in
-//! `kelson-observability` wires it to pipelines, buffers and exporters.
+//! `eghil-observability` wires it to pipelines, buffers and exporters.
 
 pub mod classify;
 pub mod envelope;

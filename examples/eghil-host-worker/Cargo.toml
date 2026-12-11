@@ -1,7 +1,7 @@
 [package]
 name = "eghil-host-worker"
 publish = false
-description = "Kelson worker host: durable job runner (claim loop, handlers, outbox pump)"
+description = "Eghil worker host: durable job runner (claim loop, handlers, outbox pump)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,8 +17,8 @@ path = "src/main.rs"
 [dependencies]
 # ADR 0051 collapsed the adapter packages into `crates/adapters`. Cargo forbids
 # one crate depending on the same package under several aliases, so the
-# pre-collapse `keel-cache-redis`, `keel-cache-memory`, `keel-mail-smtp`,
-# `keel-storage-local`, `keel-postgres` and `keel-mysql` aliases are replaced by
+# pre-collapse `eghil-cache-redis`, `eghil-cache-memory`, `eghil-mail-smtp`,
+# `eghil-storage-local`, `eghil-postgres` and `eghil-mysql` aliases are replaced by
 # one `adapters` dependency.
 #
 # The feature set is what THIS crate's source resolves to today: the Postgres and

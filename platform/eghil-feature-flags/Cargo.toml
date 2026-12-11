@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson enterprise control plane: feature flags with rollouts, overrides and per-execution snapshots."
+description = "Eghil enterprise control plane: feature flags with rollouts, overrides and per-execution snapshots."
 
 [lib]
 name = "eghil_feature_flags"

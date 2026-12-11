@@ -47,8 +47,8 @@ fn test_p32_context_sensitive_url_escaping_and_protocol_filtering() {
         "/dashboard?user=1&amp;ref=home"
     );
     assert_eq!(
-        url_escape("https://kelson.dev/docs?search=mvc"),
-        "https://kelson.dev/docs?search=mvc"
+        url_escape("https://eghil.dev/docs?search=mvc"),
+        "https://eghil.dev/docs?search=mvc"
     );
 }
 

@@ -7,9 +7,9 @@
 ## Changes
 
 1. Replaced the mutating `cargo fmt --all` workflow step with `cargo fmt --all -- --check`. CI now rejects formatting drift instead of rewriting the checkout before tests.
-2. Added `cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets` so the actual KF23 encrypted-artifact service core and its test targets are compiled.
-3. Added `cargo test --locked -p keel-runtime-control --features encrypted-artifacts` so the key-agent capability/service unit tests are executed. The previous `fleet-trust-enforcement` test invocation did not enable the `encrypted-artifacts` module.
-4. Added Clippy for `keel-runtime-control` with `encrypted-artifacts` and `-D warnings`.
+2. Added `cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets` so the actual KF23 encrypted-artifact service core and its test targets are compiled.
+3. Added `cargo test --locked -p eghil-runtime-control --features encrypted-artifacts` so the key-agent capability/service unit tests are executed. The previous `fleet-trust-enforcement` test invocation did not enable the `encrypted-artifacts` module.
+4. Added Clippy for `eghil-runtime-control` with `encrypted-artifacts` and `-D warnings`.
 5. Added an explicit pinned `pytest==9.2.0` install and `python -m pytest -q scripts/tests/test_kf23*.py`. The existing KF23 source regressions use top-level pytest test functions; the generic `unittest discover` command did not collect those functions.
 6. Updated workflow path filters so changes to KF23 source guards and tests invoke the qualification workflow.
 7. Updated `scripts/kf23_qualification.sh` to include the same encrypted-artifact compile/test/Clippy gates.

@@ -1,7 +1,7 @@
-//! Standalone `kelson` product CLI library (P9b.1, L-11).
+//! Standalone `eghil` product CLI library (P9b.1, L-11).
 //!
 //! Enforces RFC §9.2 dry-run / read-only non-mutation (`MNC-P9b-1`),
-//! RFC §12.2 structured diagnostics, and `kelson.cli.output/v1` JSON output.
+//! RFC §12.2 structured diagnostics, and `eghil.cli.output/v1` JSON output.
 
 pub mod appname;
 pub mod catalog;
@@ -32,7 +32,7 @@ use eghil_integrity::signature::TrustRoot;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const CLI_OUTPUT_SCHEMA: &str = "kelson.cli.output/v1";
+pub const CLI_OUTPUT_SCHEMA: &str = "eghil.cli.output/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CliOutput<T> {
@@ -110,7 +110,7 @@ pub struct NewAppSummary {
     pub files_written: Vec<String>,
 }
 
-/// Options for `kelson new`.
+/// Options for `eghil new`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NewOptions<'a> {
     pub profile: &'a str,
@@ -132,7 +132,7 @@ impl Default for NewOptions<'_> {
     }
 }
 
-/// `kelson new <app>` (RFC §9.2, DX-005, DX-006): in `dry_run`, writes zero
+/// `eghil new <app>` (RFC §9.2, DX-005, DX-006): in `dry_run`, writes zero
 /// bytes to disk (`MNC-P9b-1`).
 ///
 /// `target_dir` is the application directory itself. This entry point keeps the
@@ -160,9 +160,9 @@ pub fn cmd_new(
         file: Some(target_dir.display().to_string()),
         evidence: "ERR_UNSAFE_DESTINATION".into(),
         remedy: "create the project from the directory that should contain it".into(),
-        safe_remediation_list: vec![format!("kelson new {app_id}")],
+        safe_remediation_list: vec![format!("eghil new {app_id}")],
     })?;
-    // Accept either an empty parent (`kelson new` from the current directory)
+    // Accept either an empty parent (`eghil new` from the current directory)
     // or, when the caller passed a bare relative name, the current directory.
     let parent = if parent.as_os_str().is_empty() {
         Path::new(".")
@@ -181,7 +181,7 @@ pub fn cmd_new(
     )
 }
 
-/// `kelson new` with the full option set, taking the parent directory.
+/// `eghil new` with the full option set, taking the parent directory.
 ///
 /// `parent_dir` is the directory the application is created *in*, not the
 /// application directory itself. The original signature took only the final
@@ -236,7 +236,7 @@ fn cmd_new_at(
             file: Some(target_dir.display().to_string()),
             evidence: "ERR_UNSAFE_DESTINATION".into(),
             remedy: "pass the name and let the command derive the destination".into(),
-            safe_remediation_list: vec![format!("kelson new {app_id}")],
+            safe_remediation_list: vec![format!("eghil new {app_id}")],
         });
     }
     // And the parent must be the directory containment was measured against.
@@ -255,7 +255,7 @@ fn cmd_new_at(
             file: Some(target_dir.display().to_string()),
             evidence: "ERR_UNSAFE_DESTINATION".into(),
             remedy: "run the command from the directory that should contain the new project".into(),
-            safe_remediation_list: vec![format!("kelson new {app_id}")],
+            safe_remediation_list: vec![format!("eghil new {app_id}")],
         });
     }
 
@@ -297,7 +297,7 @@ fn cmd_new_at(
         remedy: "use --profile minimal|modular|enterprise|worker|api-only \
                  (starter/saas/business are kept as aliases)"
             .into(),
-        safe_remediation_list: vec!["kelson new my-app --profile minimal".into()],
+        safe_remediation_list: vec!["eghil new my-app --profile minimal".into()],
     })?;
 
     let acm: ApplicationCompositionManifest = match profile {
@@ -345,11 +345,11 @@ fn cmd_new_at(
     .map_err(|refusal| CliDiagnostic {
         what: format!("unknown starter {:?}", refusal.raw),
         why: refusal.reason,
-        file: Some(".kelson/starter.lock".into()),
+        file: Some(".eghil/starter.lock".into()),
         evidence: "ERR_UNKNOWN_STARTER".into(),
         remedy: format!("accepted starters are {}", refusal.accepted),
         safe_remediation_list: vec![format!(
-            "kelson new my-app --starter {}",
+            "eghil new my-app --starter {}",
             starter::default_starter_for(profile)
         )],
     })?;
@@ -357,7 +357,7 @@ fn cmd_new_at(
     let lock_json = serde_json::to_string_pretty(&lock).expect("StarterLock serializes");
 
     let acm_rel = "application.toml".to_string();
-    let lock_rel = ".kelson/starter.lock".to_string();
+    let lock_rel = ".eghil/starter.lock".to_string();
 
     // `scaffold_files` was computed above, from the same `ScaffoldOptions` whose
     // digest the starter lock records. Emitting it twice would re-derive the
@@ -369,7 +369,7 @@ fn cmd_new_at(
     let mut files_written = Vec::new();
 
     if !dry_run {
-        fs::create_dir_all(target_dir.join(".kelson")).map_err(|e| io_diag(&lock_rel, e))?;
+        fs::create_dir_all(target_dir.join(".eghil")).map_err(|e| io_diag(&lock_rel, e))?;
         fs::write(target_dir.join(&acm_rel), &acm_toml).map_err(|e| io_diag(&acm_rel, e))?;
         fs::write(target_dir.join(&lock_rel), &lock_json).map_err(|e| io_diag(&lock_rel, e))?;
 
@@ -402,7 +402,7 @@ fn cmd_new_at(
     ))
 }
 
-/// `kelson dev` honest hot-reload classes (RFC §12.4).
+/// `eghil dev` honest hot-reload classes (RFC §12.4).
 pub fn cmd_dev_classes() -> CliOutput<serde_json::Value> {
     CliOutput::ok(
         "dev",
@@ -417,7 +417,7 @@ pub fn cmd_dev_classes() -> CliOutput<serde_json::Value> {
     .with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson check` validates `application.toml` against `eghil_composition::resolve` (read-only).
+/// `eghil check` validates `application.toml` against `eghil_composition::resolve` (read-only).
 pub fn cmd_check(
     app_dir: &Path,
     workspace_root: &Path,
@@ -429,8 +429,8 @@ pub fn cmd_check(
         why: e.to_string(),
         file: Some(acm_path.display().to_string()),
         evidence: "toml parse error".into(),
-        remedy: "fix application.toml to match keel.application/v1 schema".into(),
-        safe_remediation_list: vec!["kelson new --dry-run".into()],
+        remedy: "fix application.toml to match eghil.application/v1 schema".into(),
+        safe_remediation_list: vec!["eghil new --dry-run".into()],
     })?;
 
     let catalog = CapabilityCatalog::standard();
@@ -556,7 +556,7 @@ fn version_at_least(have: &str, want: &str) -> bool {
 /// makes a value plausibly a real secret rather than a placeholder.
 const APP_KEY_MIN_LEN: usize = 32;
 
-/// `kelson doctor` (DX-004): checks the things that actually break a first run.
+/// `eghil doctor` (DX-004): checks the things that actually break a first run.
 ///
 /// The previous implementation did two `Path::exists()` calls and reported
 /// nothing that could be wrong. This one parses the workspace manifest, asks the
@@ -600,7 +600,7 @@ pub fn doctor_report(root: &Path) -> DoctorReport {
                         checks.push(DoctorCheck::fail(
                         "cargo_manifest",
                         format!("{} has neither [package] nor [workspace]", app_manifest.display()),
-                        "regenerate the project with `kelson new <name>`, or repair the manifest",
+                        "regenerate the project with `eghil new <name>`, or repair the manifest",
                     ));
                     }
                 }
@@ -629,8 +629,8 @@ pub fn doctor_report(root: &Path) -> DoctorReport {
                         "no Cargo.toml in {} or any parent directory",
                         root.display()
                     ),
-                    "run `kelson new <name>` to create a project, or run `kelson doctor` from \
-                     inside the KELSON workspace",
+                    "run `eghil new <name>` to create a project, or run `eghil doctor` from \
+                     inside the EGHIL workspace",
                 )),
             }
         }
@@ -715,14 +715,14 @@ pub fn doctor_report(root: &Path) -> DoctorReport {
             )),
             Err(error) => checks.push(DoctorCheck::fail(
                 "application_manifest",
-                format!("{} does not parse as keel.application/v1: {error}", acm_path.display()),
-                "run `kelson check` for the field-level diagnostic, or regenerate with `kelson new`",
+                format!("{} does not parse as eghil.application/v1: {error}", acm_path.display()),
+                "run `eghil check` for the field-level diagnostic, or regenerate with `eghil new`",
             )),
         },
         Err(_) => checks.push(DoctorCheck::fail(
             "application_manifest",
             format!("{} is missing", acm_path.display()),
-            "run `kelson new <name>` here, or `cd` into an application directory",
+            "run `eghil new <name>` here, or `cd` into an application directory",
         )),
     }
 
@@ -774,7 +774,7 @@ pub fn doctor_report(root: &Path) -> DoctorReport {
         DoctorCheck::warn(
             "trust_root",
             format!("{} is absent", trust.display()),
-            "only needed to run `kelson release verify`; provision it before releasing",
+            "only needed to run `eghil release verify`; provision it before releasing",
         )
     });
     let packages = root.join("packages.toml");
@@ -821,7 +821,7 @@ fn check_env(
     }
 }
 
-/// `kelson doctor` as a CLI output document.
+/// `eghil doctor` as a CLI output document.
 ///
 /// The legacy keys `trust_root_present`, `packages_index_present` and
 /// `secret_echo` are retained so existing consumers keep working; the new
@@ -853,7 +853,7 @@ pub fn cmd_doctor(root: &Path) -> CliOutput<serde_json::Value> {
     out
 }
 
-/// `kelson explain <id>` (DX-001).
+/// `eghil explain <id>` (DX-001).
 ///
 /// Searches every ADR location the repository actually uses. `specs/ADR/` was
 /// the only one consulted, and it does not exist — so `explain` answered "not
@@ -909,11 +909,11 @@ pub fn cmd_explain(
         file: None,
         evidence: query.to_string(),
         remedy: "pass an ADR number such as 0001 or KF01-0002".into(),
-        safe_remediation_list: vec!["kelson explain 0001".into()],
+        safe_remediation_list: vec!["eghil explain 0001".into()],
     })
 }
 
-/// `kelson release verify <install-manifest-json>` using `keel-deployment` + `keel-integrity`.
+/// `eghil release verify <install-manifest-json>` using `eghil-deployment` + `eghil-integrity`.
 pub fn cmd_release_verify(
     root: &Path,
     install_manifest_path: &Path,
@@ -976,7 +976,7 @@ fn io_diag(file: &str, err: std::io::Error) -> CliDiagnostic {
     }
 }
 
-/// `kelson route:list` (L-02 / P11.2): outputs registered application routes, verbs, and middlewares.
+/// `eghil route:list` (L-02 / P11.2): outputs registered application routes, verbs, and middlewares.
 pub fn cmd_route_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let routes = serde_json::json!([
         {
@@ -1064,7 +1064,7 @@ pub struct WorkspaceMetadata {
     pub rust_version: Option<String>,
 }
 
-/// `kelson about` (L-12 / P11.2): platform overview and the versions actually in
+/// `eghil about` (L-12 / P11.2): platform overview and the versions actually in
 /// the manifest.
 ///
 /// The `database_adapters`, `cache_driver` and friends are the framework's
@@ -1082,17 +1082,17 @@ pub fn cmd_about(app_dir: &Path) -> Result<CliOutput<serde_json::Value>, CliDiag
             ),
             file: Some(meta.manifest.clone()),
             evidence: "ERR_NO_WORKSPACE_MANIFEST".into(),
-            remedy: "run `kelson about` inside the KELSON workspace, or generate an app with \
-                     `kelson new` and run it there"
+            remedy: "run `eghil about` inside the EGHIL workspace, or generate an app with \
+                     `eghil new` and run it there"
                 .into(),
-            safe_remediation_list: vec!["kelson doctor".into()],
+            safe_remediation_list: vec!["eghil doctor".into()],
         });
     };
     Ok(CliOutput::ok(
         "about",
         false,
         serde_json::json!({
-            "framework": "KELSON",
+            "framework": "EGHIL",
             "version": version,
             "rust_edition": meta.edition.clone(),
             "rust_version": meta.rust_version.clone(),
@@ -1109,7 +1109,7 @@ pub fn cmd_about(app_dir: &Path) -> Result<CliOutput<serde_json::Value>, CliDiag
     .with_status(ImplementationStatus::StaticDemo))
 }
 
-/// `kelson config:show` (P11.2): reveals configuration values with strict secret redaction.
+/// `eghil config:show` (P11.2): reveals configuration values with strict secret redaction.
 pub fn cmd_config_show(app_dir: &Path) -> Result<CliOutput<serde_json::Value>, CliDiagnostic> {
     let acm_path = app_dir.join("application.toml");
     let mut config = if acm_path.exists() {
@@ -1117,7 +1117,7 @@ pub fn cmd_config_show(app_dir: &Path) -> Result<CliOutput<serde_json::Value>, C
         toml::from_str::<serde_json::Value>(&raw).unwrap_or(serde_json::json!({}))
     } else {
         serde_json::json!({
-            "app": { "name": "kelson-app", "env": "local" },
+            "app": { "name": "eghil-app", "env": "local" },
             "database": { "default": "postgres", "password": "[REDACTED]" },
             "auth": { "jwt_secret": "[REDACTED]" }
         })
@@ -1153,7 +1153,7 @@ fn redact_json_secrets(val: &mut serde_json::Value) {
     }
 }
 
-/// `kelson migrate:status` (L-05 / P11.2): displays applied and pending database migrations.
+/// `eghil migrate:status` (L-05 / P11.2): displays applied and pending database migrations.
 pub fn cmd_migrate_status(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let status = serde_json::json!([
         {
@@ -1175,7 +1175,7 @@ pub fn cmd_migrate_status(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("migrate:status", true, status).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson migrate:rollback` (L-05 / P11.2).
+/// `eghil migrate:rollback` (L-05 / P11.2).
 ///
 /// No database is contacted and no migration is reverted. The previous body
 /// returned a list of "rolled_back": true entries for migrations it never read,
@@ -1200,7 +1200,7 @@ pub fn cmd_migrate_rollback(
     .with_status(ImplementationStatus::NotImplemented)
 }
 
-/// `kelson serve` (L-11 / P11.2).
+/// `eghil serve` (L-11 / P11.2).
 ///
 /// The previous body reported `"status": "running"` while binding nothing — the
 /// command exited immediately and the JSON said the server was up. It now binds
@@ -1222,7 +1222,7 @@ pub fn cmd_serve(host: &str, port: u16, dry_run: bool) -> CliOutput<serde_json::
     .with_status(ImplementationStatus::NotImplemented)
 }
 
-/// `kelson queue:work` (L-07 / P11.2).
+/// `eghil queue:work` (L-07 / P11.2).
 ///
 /// Reported `"status": "running"` and `"workers": 4` without starting a worker.
 pub fn cmd_queue_work(queue_name: &str, dry_run: bool) -> CliOutput<serde_json::Value> {
@@ -1240,7 +1240,7 @@ pub fn cmd_queue_work(queue_name: &str, dry_run: bool) -> CliOutput<serde_json::
     .with_status(ImplementationStatus::NotImplemented)
 }
 
-/// `kelson agent:list` (P13.11): lists registered autonomous agents.
+/// `eghil agent:list` (P13.11): lists registered autonomous agents.
 pub fn cmd_agent_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let agents = serde_json::json!([
         {
@@ -1253,7 +1253,7 @@ pub fn cmd_agent_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("agent:list", true, agents).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson tool:list` (P13.11): lists registered tools and side-effect tiers.
+/// `eghil tool:list` (P13.11): lists registered tools and side-effect tiers.
 pub fn cmd_tool_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let tools = serde_json::json!([
         {
@@ -1272,7 +1272,7 @@ pub fn cmd_tool_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("tool:list", true, tools).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson workflow:list` (P14.13): lists active and completed durable workflows.
+/// `eghil workflow:list` (P14.13): lists active and completed durable workflows.
 pub fn cmd_workflow_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let workflows = serde_json::json!([
         {
@@ -1293,7 +1293,7 @@ pub fn cmd_workflow_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("workflow:list", true, workflows).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson event:replay` (P14.13): triggers controlled historical event replay.
+/// `eghil event:replay` (P14.13): triggers controlled historical event replay.
 pub fn cmd_event_replay(
     mode: &str,
     tenant_id: Option<&str>,
@@ -1316,7 +1316,7 @@ pub fn cmd_event_replay(
     .with_status(ImplementationStatus::NotImplemented)
 }
 
-/// `kelson worker:drain` (P14.13): initiates graceful worker draining under lease fencing.
+/// `eghil worker:drain` (P14.13): initiates graceful worker draining under lease fencing.
 pub fn cmd_worker_drain(worker_id: &str, dry_run: bool) -> CliOutput<serde_json::Value> {
     CliOutput::ok(
         "worker:drain",
@@ -1334,7 +1334,7 @@ pub fn cmd_worker_drain(worker_id: &str, dry_run: bool) -> CliOutput<serde_json:
     .with_status(ImplementationStatus::NotImplemented)
 }
 
-/// `kelson release:inspect <manifest>` (P15.7).
+/// `eghil release:inspect <manifest>` (P15.7).
 ///
 /// This used to return a fixed document — `"status": "APPROVED"`,
 /// `"trust_root_valid": true`, `"verified_signatures": 2` — for a path it never
@@ -1356,7 +1356,7 @@ pub fn cmd_release_inspect(
         file: Some(manifest_path.display().to_string()),
         evidence: "ERR_NOT_FOUND".into(),
         remedy: "pass the path to an existing install manifest JSON".into(),
-        safe_remediation_list: vec!["kelson release:inspect release-manifest.json".into()],
+        safe_remediation_list: vec!["eghil release:inspect release-manifest.json".into()],
     })?;
 
     let manifest: InstallManifest = serde_json::from_str(&raw).map_err(|e| CliDiagnostic {
@@ -1408,7 +1408,7 @@ pub fn cmd_release_inspect(
             "trust_root_path": trust_path.display().to_string(),
             "signatures_verified": 0,
             "signature_verification": if trust_root_valid.is_some() {
-                "NOT_PERFORMED — use `kelson release verify <install-manifest.json>` for signature acceptance"
+                "NOT_PERFORMED — use `eghil release verify <install-manifest.json>` for signature acceptance"
             } else {
                 "NOT_PERFORMED — no trust root at trust/release-signing.toml"
             },
@@ -1416,7 +1416,7 @@ pub fn cmd_release_inspect(
     ))
 }
 
-/// `kelson generation:list` (P15.7): lists runtime generations across data plane.
+/// `eghil generation:list` (P15.7): lists runtime generations across data plane.
 pub fn cmd_generation_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let generations = serde_json::json!([
         {
@@ -1438,7 +1438,7 @@ pub fn cmd_generation_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
         .with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson rollout:status` (P15.7): provides observable status of active fleet rollout.
+/// `eghil rollout:status` (P15.7): provides observable status of active fleet rollout.
 pub fn cmd_rollout_status(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let status = serde_json::json!({
         "environment": "production-us-east",
@@ -1456,7 +1456,7 @@ pub fn cmd_rollout_status(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("rollout:status", true, status).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson rollout:rollback` (P15.7): triggers fail-closed emergency rollback of fleet environment.
+/// `eghil rollout:rollback` (P15.7): triggers fail-closed emergency rollback of fleet environment.
 pub fn cmd_rollout_rollback(environment_id: &str, dry_run: bool) -> CliOutput<serde_json::Value> {
     CliOutput::ok(
         "rollout:rollback",
@@ -1474,7 +1474,7 @@ pub fn cmd_rollout_rollback(environment_id: &str, dry_run: bool) -> CliOutput<se
     .with_status(ImplementationStatus::NotImplemented)
 }
 
-/// `kelson infra:providers` (P16.15): lists qualified infrastructure providers and capability profiles.
+/// `eghil infra:providers` (P16.15): lists qualified infrastructure providers and capability profiles.
 pub fn cmd_infra_providers(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let providers = serde_json::json!([
         {
@@ -1505,7 +1505,7 @@ pub fn cmd_infra_providers(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("infra:providers", true, providers).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson infra:inventory` (P16.15): summarizes desired vs observed infrastructure resources and drift.
+/// `eghil infra:inventory` (P16.15): summarizes desired vs observed infrastructure resources and drift.
 pub fn cmd_infra_inventory(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let inventory = serde_json::json!({
         "total_desired_resources": 48,
@@ -1516,7 +1516,7 @@ pub fn cmd_infra_inventory(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("infra:inventory", true, inventory).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson placement:explain` (P16.15): explains policy placement evaluation and scoring rationale.
+/// `eghil placement:explain` (P16.15): explains policy placement evaluation and scoring rationale.
 pub fn cmd_placement_explain(_app_dir: &Path, workload_name: &str) -> CliOutput<serde_json::Value> {
     let explanation = serde_json::json!({
         "workload": workload_name,
@@ -1536,7 +1536,7 @@ pub fn cmd_placement_explain(_app_dir: &Path, workload_name: &str) -> CliOutput<
         .with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson edge:list` (P16.15): lists registered edge nodes and offline authorization lease validity.
+/// `eghil edge:list` (P16.15): lists registered edge nodes and offline authorization lease validity.
 pub fn cmd_edge_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let edge_nodes = serde_json::json!([
         {
@@ -1555,7 +1555,7 @@ pub fn cmd_edge_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("edge:list", true, edge_nodes).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson data:catalog` (P17.16): lists registered datasets, schemas, and governance state.
+/// `eghil data:catalog` (P17.16): lists registered datasets, schemas, and governance state.
 pub fn cmd_data_catalog(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let catalog = serde_json::json!([
         {
@@ -1576,7 +1576,7 @@ pub fn cmd_data_catalog(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("data:catalog", true, catalog).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson data:products` (P17.16): lists published enterprise data products.
+/// `eghil data:products` (P17.16): lists published enterprise data products.
 pub fn cmd_data_products(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let products = serde_json::json!([
         {
@@ -1593,7 +1593,7 @@ pub fn cmd_data_products(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("data:products", true, products).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson query:explain` (P17.16): explains federated query planning and optimization details.
+/// `eghil query:explain` (P17.16): explains federated query planning and optimization details.
 pub fn cmd_query_explain(_app_dir: &Path, query_name: &str) -> CliOutput<serde_json::Value> {
     let explanation = serde_json::json!({
         "query": query_name,
@@ -1611,7 +1611,7 @@ pub fn cmd_query_explain(_app_dir: &Path, query_name: &str) -> CliOutput<serde_j
     CliOutput::ok("query:explain", true, explanation).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson lineage:trace` (P17.16): traces end-to-end lineage and downstream change impact.
+/// `eghil lineage:trace` (P17.16): traces end-to-end lineage and downstream change impact.
 pub fn cmd_lineage_trace(_app_dir: &Path, artifact_id: &str) -> CliOutput<serde_json::Value> {
     let trace = serde_json::json!({
         "artifact": artifact_id,
@@ -1623,18 +1623,18 @@ pub fn cmd_lineage_trace(_app_dir: &Path, artifact_id: &str) -> CliOutput<serde_
     CliOutput::ok("lineage:trace", true, trace).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson extension:list` (P18.15): lists installed extensions, versions, and lifecycle status.
+/// `eghil extension:list` (P18.15): lists installed extensions, versions, and lifecycle status.
 pub fn cmd_extension_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     let extensions = serde_json::json!([
         {
-            "extension_id": "kelson.auth.saml",
+            "extension_id": "eghil.auth.saml",
             "version": "1.0.0",
             "publisher": "pub_enterprise_security",
             "status": "Activated",
             "certified": true
         },
         {
-            "extension_id": "kelson.connectors.salesforce",
+            "extension_id": "eghil.connectors.salesforce",
             "version": "2.1.0",
             "publisher": "pub_enterprise_connectors",
             "status": "Activated",
@@ -1644,7 +1644,7 @@ pub fn cmd_extension_list(_app_dir: &Path) -> CliOutput<serde_json::Value> {
     CliOutput::ok("extension:list", true, extensions).with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson extension:inspect` (P18.15): inspects extension manifest, ABI compatibility, and digest.
+/// `eghil extension:inspect` (P18.15): inspects extension manifest, ABI compatibility, and digest.
 pub fn cmd_extension_inspect(_app_dir: &Path, extension_id: &str) -> CliOutput<serde_json::Value> {
     let inspection = serde_json::json!({
         "extension_id": extension_id,
@@ -1659,7 +1659,7 @@ pub fn cmd_extension_inspect(_app_dir: &Path, extension_id: &str) -> CliOutput<s
         .with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson extension:permissions` (P18.15): reviews active permissions and capability grants by tenant.
+/// `eghil extension:permissions` (P18.15): reviews active permissions and capability grants by tenant.
 pub fn cmd_extension_permissions(
     _app_dir: &Path,
     extension_id: &str,

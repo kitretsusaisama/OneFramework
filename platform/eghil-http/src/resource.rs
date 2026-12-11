@@ -58,7 +58,7 @@ pub const DEFAULT_WRAP: &str = "data";
 /// [`Fields::when`]; lists render through [`ResourceCollection`] with
 /// pagination-meta passthrough.
 ///
-/// The `kelson make resource` scaffold implements exactly this shape — the
+/// The `eghil make resource` scaffold implements exactly this shape — the
 /// doctest below compiles verbatim as the build proof (codegen templates
 /// are string-checked only, so this is where the shape is proven real):
 ///

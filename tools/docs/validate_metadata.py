@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate document frontmatter against the KELSON documentation standard.
+"""Validate document frontmatter against the EGHIL documentation standard.
 
 Usage::
 
@@ -268,8 +268,8 @@ def check_document(
             )
         else:
             token = match.group(1)
-            if token != "KELSON":
-                report.warn(relative, f"doc_id does not use the KELSON prefix: {doc_id}")
+            if token != "EGHIL":
+                report.warn(relative, f"doc_id does not use the EGHIL prefix: {doc_id}")
             elif not any(part in DOMAIN_TOKENS for part in doc_id.split("-")):
                 report.error(
                     relative,

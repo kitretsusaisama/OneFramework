@@ -110,7 +110,7 @@ impl DelegationGrantStore for PgDelegationGrantStore {
         let pool = self.pool.clone();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+            sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
                 .bind(grant.tenant_id.to_string())
                 .execute(&mut *tx)
                 .await
@@ -196,7 +196,7 @@ impl DelegationGrantStore for PgDelegationGrantStore {
         let grant_id = grant_id.to_string();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+            sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
                 .bind(tenant_id.to_string())
                 .execute(&mut *tx)
                 .await
@@ -240,7 +240,7 @@ impl DelegationGrantStore for PgDelegationGrantStore {
         let grant_id = grant_id.to_string();
         block_on(async move {
             let mut tx = pool.begin().await.map_err(pg)?;
-            sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+            sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
                 .bind(tenant_id.to_string())
                 .execute(&mut *tx)
                 .await

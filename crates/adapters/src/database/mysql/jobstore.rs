@@ -4,7 +4,7 @@
 //! 30s base, 10min cap).
 //!
 //! The JobStore contract is sync (frozen, STAGE-0-SPEC section 5); MySQL
-//! calls bridge through crate::bridge (dedicated multi-thread bridge runtime via keel-adapter-kit).
+//! calls bridge through crate::bridge (dedicated multi-thread bridge runtime via eghil-adapter-kit).
 //! runtimes, a persistent bridge runtime otherwise).
 //!
 //! MySQL port notes (every divergence from `eghil_postgres::jobstore`):

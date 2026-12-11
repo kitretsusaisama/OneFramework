@@ -146,7 +146,7 @@ impl McpRuntimeHost {
             .collect();
 
         serde_json::json!({
-            "name": "kelson-mcp-host",
+            "name": "eghil-mcp-host",
             "version": "1.0.0",
             "tools": tools,
         })

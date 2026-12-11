@@ -166,7 +166,7 @@ where
         axum::serve(listener, app)
             .with_graceful_shutdown(shutdown)
             .await
-            .map_err(|error| AppError::internal(format!("KELSON HTTP server failed: {error}")))
+            .map_err(|error| AppError::internal(format!("EGHIL HTTP server failed: {error}")))
     });
     Ok((local, handle))
 }
@@ -446,7 +446,7 @@ fn success_response(resp: ServingResponse) -> Response {
         ResponseBody::Empty => status.into_response(),
     };
     let headers = response.headers_mut();
-    headers.insert("x-kelson-generation", generation.parse().unwrap());
+    headers.insert("x-eghil-generation", generation.parse().unwrap());
     apply_response_security_headers(headers);
     stamp_request_id(headers, request_id);
     response
@@ -482,7 +482,7 @@ fn error_status(err: &AppError) -> StatusCode {
 fn stamp_request_id(headers: &mut header::HeaderMap, request_id: Option<String>) {
     if let Some(id) = request_id {
         if let Ok(value) = id.parse() {
-            headers.insert("x-kelson-request-id", value);
+            headers.insert("x-eghil-request-id", value);
         }
     }
 }
@@ -513,7 +513,7 @@ fn error_response(err: AppError, generation: u64) -> Response {
     let mut response = (status, axum::Json(body)).into_response();
     let headers = response.headers_mut();
     headers.insert(
-        "x-kelson-generation",
+        "x-eghil-generation",
         generation.to_string().parse().unwrap(),
     );
     apply_response_security_headers(headers);

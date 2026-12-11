@@ -117,7 +117,7 @@ async fn incident_control(
         return error_response(&state, &headers, &err);
     }
 
-    // Empty body -> start (parity with `kelson observe incident start`).
+    // Empty body -> start (parity with `eghil observe incident start`).
     let request: IncidentRequest = if body.is_empty() {
         IncidentRequest {
             action: default_action(),

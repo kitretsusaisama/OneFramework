@@ -1,4 +1,4 @@
-//! `kelson observe` family (Sentinel S5, doc §28/§34): operate the telemetry
+//! `eghil observe` family (Sentinel S5, doc §28/§34): operate the telemetry
 //! runtime from local stores — exported JSONL events, WAL segments, exporter
 //! health snapshots, cost rollups, the incident file control plane, the trace
 //! store, and the audit chain (both drivers). No new ports: commands read
@@ -545,7 +545,7 @@ fn metrics_note(tcfg: &TelemetryConfig) -> anyhow::Result<ExitCode> {
     println!("  telemetry_bytes_exported  (sum across exporters): {bytes}");
     if let Some(snapshot) = cost_snapshot(tcfg) {
         println!(
-            "  cost totals: {} events / {} bytes (see `kelson observe cost`)",
+            "  cost totals: {} events / {} bytes (see `eghil observe cost`)",
             snapshot
                 .get("total_events")
                 .and_then(Value::as_u64)
@@ -599,7 +599,7 @@ fn logs(tcfg: &TelemetryConfig, last: usize, level: Option<&str>) -> anyhow::Res
     let level_filter = level.map(|l| l.to_ascii_lowercase());
     let filtered: Vec<&Value> = events
         .iter()
-        .filter(|v| ev_str(v, &["schema"]) == Some("kelson.log"))
+        .filter(|v| ev_str(v, &["schema"]) == Some("eghil.log"))
         .filter(|v| match (&level_filter, ev_level(v)) {
             (Some(want), Some(have)) => have.eq_ignore_ascii_case(want),
             _ => level_filter.is_none(),
@@ -635,7 +635,7 @@ fn errors_cmd(tcfg: &TelemetryConfig, last: usize) -> anyhow::Result<ExitCode> {
     let mut groups: BTreeMap<String, (u64, String, String, Vec<String>)> = BTreeMap::new();
     for v in events
         .iter()
-        .filter(|v| ev_str(v, &["schema"]) == Some("kelson.exception"))
+        .filter(|v| ev_str(v, &["schema"]) == Some("eghil.exception"))
     {
         let fingerprint = ev_str(v, &["payload", "fingerprint"])
             .unwrap_or("?")
@@ -683,7 +683,7 @@ fn errors_cmd(tcfg: &TelemetryConfig, last: usize) -> anyhow::Result<ExitCode> {
     let errors: Vec<&Value> = events
         .iter()
         .filter(|v| {
-            ev_str(v, &["schema"]) == Some("kelson.exception")
+            ev_str(v, &["schema"]) == Some("eghil.exception")
                 || matches!(ev_level(v), Some("error"))
         })
         .collect();
@@ -992,7 +992,7 @@ async fn audit(
         chain_hash,
     ) in rows
     {
-        // Mirror the write path (kelson-postgres tx): merged detail + Rfc3339.
+        // Mirror the write path (eghil-postgres tx): merged detail + Rfc3339.
         let merged_detail = serde_json::json!({ "detail": detail, "outcome": outcome });
         let at_iso = at.format(&time::format_description::well_known::Rfc3339)?;
         let canonical = eghil_integrity::canonical_audit_row(

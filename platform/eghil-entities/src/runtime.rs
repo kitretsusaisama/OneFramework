@@ -55,7 +55,7 @@ pub struct ModelEvent {
     pub record: Record,
 }
 
-/// Observer hook (bridge to kelson-event/outbox lives in the engine layer).
+/// Observer hook (bridge to eghil-event/outbox lives in the engine layer).
 pub trait ModelObserver: Send + Sync {
     fn on_model_event(&self, event: &ModelEvent);
 }

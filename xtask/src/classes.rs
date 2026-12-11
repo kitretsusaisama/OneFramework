@@ -287,7 +287,7 @@ mod tests {
     use super::*;
 
     fn fixture(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-classes-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-classes-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -321,10 +321,10 @@ mod tests {
             "[workspace]\nmembers = [\"crates/foundation/core\"]\n",
         )
         .unwrap();
-        member(&dir, "crates/foundation/core", "kelson-core");
+        member(&dir, "crates/foundation/core", "eghil-core");
         policy(
             &dir,
-            "[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\nexternals = []\nplatform = []\n",
+            "[allow.\"eghil-core\"]\nmember = \"crates/foundation/core\"\nexternals = []\nplatform = []\n",
         );
         let violations = check(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
@@ -340,10 +340,10 @@ mod tests {
             "[workspace]\nmembers = [\"crates/foundation/core\"]\n",
         )
         .unwrap();
-        member(&dir, "crates/foundation/core", "kelson-core");
+        member(&dir, "crates/foundation/core", "eghil-core");
         policy(
             &dir,
-            "[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\nclass = \"security\"\nexternals = []\nplatform = []\n",
+            "[allow.\"eghil-core\"]\nmember = \"crates/foundation/core\"\nclass = \"security\"\nexternals = []\nplatform = []\n",
         );
         let violations = check(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
@@ -368,12 +368,12 @@ mod tests {
             "[workspace]\nmembers = [\"platform/eghil-core\", \"tooling/eghil-xtask\"]\n",
         )
         .unwrap();
-        member(&dir, "platform/eghil-core", "keel-core");
-        member(&dir, "tooling/eghil-xtask", "keel-xtask");
+        member(&dir, "platform/eghil-core", "eghil-core");
+        member(&dir, "tooling/eghil-xtask", "eghil-xtask");
         policy(
             &dir,
-            "[allow.\"keel-core\"]\nmember = \"platform/eghil-core\"\nclass = \"foundation\"\n\
-             [allow.\"keel-xtask\"]\nmember = \"tooling/eghil-xtask\"\n",
+            "[allow.\"eghil-core\"]\nmember = \"platform/eghil-core\"\nclass = \"foundation\"\n\
+             [allow.\"eghil-xtask\"]\nmember = \"tooling/eghil-xtask\"\n",
         );
         let violations = check(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
@@ -381,7 +381,7 @@ mod tests {
             violations[0].contains("no topology class"),
             "{violations:?}"
         );
-        assert!(violations[0].contains("keel-xtask"), "{violations:?}");
+        assert!(violations[0].contains("eghil-xtask"), "{violations:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -391,7 +391,7 @@ mod tests {
         std::fs::write(dir.join("Cargo.toml"), "[workspace]\nmembers = []\n").unwrap();
         policy(
             &dir,
-            "[allow.\"kelson-gone\"]\nmember = \"crates/foundation/gone\"\nclass = \"foundation\"\n",
+            "[allow.\"eghil-gone\"]\nmember = \"crates/foundation/gone\"\nclass = \"foundation\"\n",
         );
         let violations = check(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
@@ -410,10 +410,10 @@ mod tests {
             "[workspace]\nmembers = [\"crates/foundation/core\"]\n",
         )
         .unwrap();
-        member(&dir, "crates/foundation/core", "kelson-core");
+        member(&dir, "crates/foundation/core", "eghil-core");
         policy(
             &dir,
-            "# reviewed freeze\n[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\n\
+            "# reviewed freeze\n[allow.\"eghil-core\"]\nmember = \"crates/foundation/core\"\n\
              externals = [\"serde\"]\nplatform = []\n",
         );
         let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
@@ -438,10 +438,10 @@ mod tests {
             "[workspace]\nmembers = [\"crates/foundation/core\"]\n",
         )
         .unwrap();
-        member(&dir, "crates/foundation/core", "kelson-core");
+        member(&dir, "crates/foundation/core", "eghil-core");
         policy(
             &dir,
-            "[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\nexternals = []\nplatform = []\n",
+            "[allow.\"eghil-core\"]\nmember = \"crates/foundation/core\"\nexternals = []\nplatform = []\n",
         );
         let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
         let (once, _) = stamp(&dir, &inventory).unwrap();
@@ -465,11 +465,11 @@ mod tests {
             "[workspace]\nmembers = [\"crates/foundation/core\", \"somewhere/new\"]\n",
         )
         .unwrap();
-        member(&dir, "crates/foundation/core", "kelson-core");
-        member(&dir, "somewhere/new", "kelson-new");
+        member(&dir, "crates/foundation/core", "eghil-core");
+        member(&dir, "somewhere/new", "eghil-new");
         policy(
             &dir,
-            "[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\n",
+            "[allow.\"eghil-core\"]\nmember = \"crates/foundation/core\"\n",
         );
         let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
         let error = stamp(&dir, &inventory).unwrap_err();
@@ -519,7 +519,7 @@ mod tests {
         // declaration must keep the class; the folder must not override it.
         let mut entry = MemberClass {
             member: "platform/eghil-core".into(),
-            package: "keel-core".into(),
+            package: "eghil-core".into(),
             declared: Some(Class::Foundation),
             derived: None,
         };

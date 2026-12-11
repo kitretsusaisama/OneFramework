@@ -18,7 +18,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/kitretsusaisama/kelson"
+repository = "https://github.com/kitretsusaisama/eghil"
 # Internal-only crate: not published to crates.io.
 publish = false
 description = "OAuth2 authorization server: authorize, token, revoke, client registry"
@@ -30,9 +30,9 @@ description = "OAuth2 authorization server: authorize, token, revoke, client reg
 [dependencies]
 # The host half of this module. The guest is the only consumer.
 #
-# Renamed keys: the workspace aliases `keel-oauth2-contract` to
-# `keel-repo-oauth2`, `keel-execution` to `keel-engine`, `keel-module-sdk` to
-# `keel-sdk` and `keel-models` to `keel-entities`. An excluded crate inherits
+# Renamed keys: the workspace aliases `eghil-oauth2-contract` to
+# `eghil-repo-oauth2`, `eghil-execution` to `eghil-engine`, `eghil-module-sdk` to
+# `eghil-sdk` and `eghil-models` to `eghil-entities`. An excluded crate inherits
 # nothing, so each entry names its real package.
 eghil-oauth2-contract = { package = "eghil-repo-oauth2", path = "../../platform/eghil-repo-oauth2" }
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
@@ -53,7 +53,7 @@ uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 [lib]
 name = "eghil_mod_oauth2"
 # Wave 8 P5 (B-21): every oauth2 test lives in an EXISTING suite (the
-# kelson-demo http_integration suite drives the whole code flow over the real
+# eghil-demo http_integration suite drives the whole code flow over the real
 # edge), so this crate opts out of its own test target.
 test = false
 doctest = false

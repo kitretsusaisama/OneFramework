@@ -90,7 +90,7 @@ fn router_for() -> axum::Router {
 /// `router_for` with a hook on the freshly built state, so a test can inject
 /// a posture (Wave 7 P4 security headers) before the routes register.
 fn router_with(prepare: impl FnOnce(&mut eghil_demo::routes::AppState)) -> axum::Router {
-    let dir = std::env::temp_dir().join(format!("kelson-response-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-response-it-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("views")).expect("views fixture dir");
     let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let mut state = state;
@@ -627,7 +627,7 @@ fn stub(operation: &'static str, result: Value) -> Arc<StubOperation> {
 /// registered on the bus before any clone, then the same layers the other
 /// suites in this file mount (sessions + edge).
 fn jsonapi_router() -> axum::Router {
-    let dir = std::env::temp_dir().join(format!("kelson-jsonapi-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-jsonapi-it-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("views")).expect("views fixture dir");
     let (mut state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let bus = Arc::get_mut(&mut state.bus).expect("sole bus handle");

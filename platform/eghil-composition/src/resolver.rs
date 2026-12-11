@@ -289,7 +289,7 @@ mod tests {
 
         let mut bad_mysql = starter_manifest("app.mysql", "MySQL RLS Mismatch");
         bad_mysql.adapters.persistence = AdapterRef {
-            provider: "keel.persistence.mysql".into(),
+            provider: "eghil.persistence.mysql".into(),
         };
         let errs = resolve(&bad_mysql, &catalog, &manifests, &lock).unwrap_err();
         assert!(errs.iter().any(|c| c.code == "CMP-004"));

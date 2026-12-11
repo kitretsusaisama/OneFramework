@@ -1,9 +1,9 @@
-//! D25: `kelson ai:spec` — the authoring seam and the gate around it.
+//! D25: `eghil ai:spec` — the authoring seam and the gate around it.
 //!
 //! The command composes (or reads) a candidate spec, then hands it to the
 //! gates before anything reaches the disk:
 //!
-//! * the spec gate (in `kelson-codegen`): the real rule grammar, the real
+//! * the spec gate (in `eghil-codegen`): the real rule grammar, the real
 //!   manifest parser, the declared input shape and the real graph compile;
 //! * the view gate: the generated page must lint clean against the real
 //!   views engine.
@@ -95,7 +95,7 @@ fn write_file(path: &Path, content: &str) -> anyhow::Result<()> {
 /// real views engine. A page the engine cannot read is a page the app would
 /// fail to serve — the refusal happens here, not in production.
 fn lint_template(template: &str) -> Result<(), Finding> {
-    let dir = std::env::temp_dir().join(format!("kelson-ai-spec-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-ai-spec-{}", uuid::Uuid::now_v7()));
     let pages = dir.join("pages");
     std::fs::create_dir_all(&pages).map_err(|e| Finding {
         code: "AI-VIEW-LINT",
@@ -125,7 +125,7 @@ mod tests {
     #[test]
     fn a_refused_candidate_writes_nothing_and_fails() {
         let dir =
-            std::env::temp_dir().join(format!("kelson-ai-spec-test-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-ai-spec-test-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&dir).unwrap();
         let candidate = std::fs::write(
             dir.join("candidate.json"),
@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn an_accepted_spec_is_written_both_ways() {
         let dir =
-            std::env::temp_dir().join(format!("kelson-ai-spec-test-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-ai-spec-test-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&dir).unwrap();
         let out = dir.join("out");
         let code = run(

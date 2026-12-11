@@ -1,9 +1,9 @@
-//! Strongly-typed identifiers for KELSON Extension Ecosystem (P18.1).
+//! Strongly-typed identifiers for EGHIL Extension Ecosystem (P18.1).
 
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
-/// Strongly typed identifier for an extension (e.g. "kelson.integrations.salesforce").
+/// Strongly typed identifier for an extension (e.g. "eghil.integrations.salesforce").
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct ExtensionId(String);
 

@@ -13,7 +13,7 @@
 //!   fail-closed gate boot uses, writes fresh plans into
 //!   `state.route_plans`, and swaps the bundle. A stale/corrupt artifact
 //!   keeps the current bundle and warns (a running edge must keep serving;
-//!   the fix is `kelson route:cache`, whose rewrite re-arms the artifact
+//!   the fix is `eghil route:cache`, whose rewrite re-arms the artifact
 //!   mtime probe — the artifact is its own trigger, no config edit needed).
 //! * [`FlagsReloader`] re-resolves the ambient flag set (§4.3) behind
 //!   `state.flags`. Boot-STRUCTURAL flags (sessions / realtime / jwt /
@@ -115,7 +115,7 @@ impl tower::Service<axum::extract::Request> for SwappableGraphRoutes {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GraphSource {
     /// Recompile from the workspace root on every refresh. This is what
-    /// production uses: a manifest edit that `kelson route:cache` pinned must
+    /// production uses: a manifest edit that `eghil route:cache` pinned must
     /// reach the command registry and the bundle without a restart (V-10).
     Root,
     /// Keep the boot graph for the life of the process.
@@ -191,7 +191,7 @@ impl RouteReloader {
     }
 
     /// True when `storage/framework/routes.json` changed since the last
-    /// probe (the `kelson route:cache` trigger — independent of config).
+    /// probe (the `eghil route:cache` trigger — independent of config).
     pub fn artifact_changed(&self) -> bool {
         let mtime = artifact_mtime(&self.root);
         let mut stamp = self
@@ -295,7 +295,7 @@ impl ConfigReloader for RouteReloader {
             }
             Err(error) => tracing::warn!(
                 %error,
-                "route reload refused: keeping the current bundle, commands and generation (run kelson route:cache)"
+                "route reload refused: keeping the current bundle, commands and generation (run eghil route:cache)"
             ),
         }
     }
@@ -386,7 +386,7 @@ mod tests {
     use tower::ServiceExt;
 
     fn fixture() -> (AppState, Arc<eghil_registry::PlatformGraph>, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("kelson-demo-hot-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-demo-hot-{}", uuid::Uuid::now_v7()));
         let (state, graph, _store) = crate::build_app_state(&dir, true, true);
         (state, Arc::new(graph), dir)
     }
@@ -444,7 +444,7 @@ mod tests {
     }
 
     /// Artifact helper: plans resolved from the harness graph, optionally
-    /// mutated, pinned the way `kelson route:cache` pins them.
+    /// mutated, pinned the way `eghil route:cache` pins them.
     fn write_artifact(
         root: &std::path::Path,
         graph: &eghil_registry::PlatformGraph,
@@ -464,14 +464,14 @@ mod tests {
     }
 
     /// §9/§10: route cache hot swap — a fresh artifact lands via
-    /// `kelson route:cache`, the subscriber swaps the bundle with NO
+    /// `eghil route:cache`, the subscriber swaps the bundle with NO
     /// restart, the new request reads the new chain, and the previous
     /// bundle (what an in-flight request holds) is untouched. The swap is
     /// proven by the state it leaves behind, not by a wall-clock budget
     /// (G-15: timing assertions flake on a loaded runner).
     // The fixture route (`/api/v1/appointments/availability`) and its
     // anon-tolerant handler come from the demo appointments module. This is
-    // NOT feature-gated: `keel-host-demo` declares no `demo` feature (only
+    // NOT feature-gated: `eghil-host-demo` declares no `demo` feature (only
     // `component-model`), and this test carries no `#[cfg]`. The route is
     // available to every harness boot because `build_app_state` compiles the
     // real appointments manifest into the graph, and the availability route
@@ -755,7 +755,7 @@ mod tests {
 
         let boot = state
             .runtime
-            .body("kelson-demo", "test", std::collections::HashMap::new());
+            .body("eghil-demo", "test", std::collections::HashMap::new());
         assert_eq!(
             boot["generation"].as_u64(),
             Some(1),
@@ -783,7 +783,7 @@ mod tests {
 
         let after = state
             .runtime
-            .body("kelson-demo", "test", std::collections::HashMap::new());
+            .body("eghil-demo", "test", std::collections::HashMap::new());
         assert_eq!(
             after["generation"].as_u64(),
             Some(2),
@@ -805,7 +805,7 @@ mod tests {
         assert!(runtime.poll().expect("quiet poll").is_none());
         let quiet = state
             .runtime
-            .body("kelson-demo", "test", std::collections::HashMap::new());
+            .body("eghil-demo", "test", std::collections::HashMap::new());
         assert_eq!(
             quiet["generation"].as_u64(),
             Some(2),
@@ -820,7 +820,7 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    /// `kelson route:cache` lands WITHOUT a config edit: the artifact mtime
+    /// `eghil route:cache` lands WITHOUT a config edit: the artifact mtime
     /// probe is an independent trigger.
     #[tokio::test]
     async fn artifact_rewrite_swaps_without_a_config_edit() {

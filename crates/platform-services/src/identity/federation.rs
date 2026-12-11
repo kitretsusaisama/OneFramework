@@ -575,7 +575,7 @@ mod tests {
         serde_json::json!({
             "iss": "https://idp.example.test",
             "sub": "user-123",
-            "aud": ["kelson-api"],
+            "aud": ["eghil-api"],
             "iat": now - 30,
             "nbf": now - 30,
             "exp": now + 3_600,
@@ -595,7 +595,7 @@ mod tests {
             .verify_and_map_claims(
                 verified,
                 "https://idp.example.test",
-                "kelson-api",
+                "eghil-api",
                 30,
                 &[GroupMappingRule {
                     external_group: "engineering".into(),
@@ -613,7 +613,7 @@ mod tests {
         let now = OffsetDateTime::now_utc().unix_timestamp();
         let token = signed_token(&pair, &claims(now));
         let mut parts = token.split('.').map(str::to_string).collect::<Vec<_>>();
-        parts[1] = b64url(br#"{"iss":"https://idp.example.test","sub":"attacker","aud":"kelson-api","iat":1,"exp":4102444800}"#);
+        parts[1] = b64url(br#"{"iss":"https://idp.example.test","sub":"attacker","aud":"eghil-api","iat":1,"exp":4102444800}"#);
         let tampered = parts.join(".");
         assert!(matches!(
             keys.verify_compact_jws(&tampered),
@@ -645,7 +645,7 @@ mod tests {
             StandardIdentityFederationValidator.verify_and_map_claims(
                 verified,
                 "https://idp.example.test",
-                "kelson-api",
+                "eghil-api",
                 30,
                 &[]
             ),
@@ -663,7 +663,7 @@ mod tests {
             StandardIdentityFederationValidator.verify_and_map_claims(
                 verified,
                 "https://idp.example.test",
-                "kelson-api",
+                "eghil-api",
                 30,
                 &[]
             ),
@@ -684,7 +684,7 @@ mod tests {
             StandardIdentityFederationValidator.verify_and_map_claims(
                 verified,
                 "https://idp.example.test",
-                "kelson-api",
+                "eghil-api",
                 30,
                 &excessive
             ),

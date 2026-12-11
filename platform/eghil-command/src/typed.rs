@@ -164,7 +164,7 @@ mod tests {
         let issuer = eghil_context::ContextIssuer::from_pkcs8_der(
             "typed-test-issuer",
             "typed-test-key",
-            "keel-engine",
+            "eghil-engine",
             30_000,
             &pkcs8,
         )
@@ -175,7 +175,7 @@ mod tests {
                 issuer_id: "typed-test-issuer".into(),
                 key_id: "typed-test-key".into(),
                 public_key_hex: issuer.public_key_hex(),
-                audiences: vec!["keel-engine".into()],
+                audiences: vec!["eghil-engine".into()],
                 max_ttl_ms: 30_000,
                 revoked: false,
             }],
@@ -184,7 +184,7 @@ mod tests {
         let verifier = Arc::new(
             eghil_context::ContextVerifier::new_local_for_development(
                 trust,
-                "keel-engine",
+                "eghil-engine",
                 1_000,
                 replay,
             )

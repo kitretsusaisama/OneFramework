@@ -1,4 +1,4 @@
-//! Kelson reference application (S6 public ecosystem): a small clinic-appointments
+//! Eghil reference application (S6 public ecosystem): a small clinic-appointments
 //! domain that exercises the platform end-to-end, the way a real module would —
 //! module manifest -> platform graph -> policy-gated execution -> delta + outbox
 //! -> search -> MCP tool manifest. Everything runs on the in-memory reference
@@ -24,7 +24,7 @@ use eghil_search::{InMemorySearchEngine, Index, SearchDocument, SearchEngine, Se
 use serde_json::json;
 use time::OffsetDateTime;
 
-/// The appointments module manifest — the exact shape `kelson new` + `kelson make:module`
+/// The appointments module manifest — the exact shape `eghil new` + `eghil make:module`
 /// emit for real modules, validated by the same graph compiler (G05/G06).
 pub const MANIFEST: &str = include_str!("../module.toml");
 
@@ -315,7 +315,7 @@ pub struct Report {
 /// tests never touch the workspace `storage/`.
 fn telemetry_provider() -> eghil_observability::ObservabilityProvider {
     let base = std::env::temp_dir().join(format!(
-        "kelson-example-reference-telemetry-{}",
+        "eghil-example-reference-telemetry-{}",
         uuid::Uuid::now_v7()
     ));
     let mut tcfg = eghil_observability::TelemetryConfig::default();
@@ -337,7 +337,7 @@ fn telemetry_provider() -> eghil_observability::ObservabilityProvider {
     );
     eghil_observability::ObservabilityProvider::new(
         tcfg,
-        eghil_observability::ServiceIdentity::new("kelson-example-reference", "test"),
+        eghil_observability::ServiceIdentity::new("eghil-example-reference", "test"),
     )
 }
 

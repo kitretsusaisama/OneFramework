@@ -74,9 +74,9 @@
         "/opt/pyvenv/bin/python",
         "scripts/kf04_outbox_guard.py",
         "--root",
-        "/mnt/data/kf04-cont03-work/keel-platform",
+        "/mnt/data/kf04-cont03-work/eghil-platform",
         "--report",
-        "/mnt/data/kf04-cont03-work/keel-platform/conformance/evidence/kf04-cont-all-source.json"
+        "/mnt/data/kf04-cont03-work/eghil-platform/conformance/evidence/kf04-cont-all-source.json"
       ]
     },
     {

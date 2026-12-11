@@ -25,7 +25,7 @@ uuid = { workspace = true }
 [lib]
 name = "eghil_appointments_contract"
 # The contract carries the module's shapes and its store, not its behaviour:
-# the handlers that exercise both live in `kelson-mod-appointments` and its
+# the handlers that exercise both live in `eghil-mod-appointments` and its
 # suite stays the one that runs them. Keeping this target off also keeps
 # `cargo test --workspace` at its existing suite count.
 test = false

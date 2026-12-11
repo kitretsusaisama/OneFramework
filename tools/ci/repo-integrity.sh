@@ -37,9 +37,9 @@ if [[ "$tracked_logs" != "0" ]]; then
   fail "log or storage file is tracked in git index"
 fi
 
-# (iv) legacy tooling/keel-xtask must not exist (now canonical root xtask/)
-if [[ -d "tooling/keel-xtask" ]]; then
-  fail "legacy tooling/keel-xtask directory still exists (use canonical xtask/)"
+# (iv) legacy tooling/eghil-xtask must not exist (now canonical root xtask/)
+if [[ -d "tooling/eghil-xtask" ]]; then
+  fail "legacy tooling/eghil-xtask directory still exists (use canonical xtask/)"
 fi
 
 # (v) commit count check

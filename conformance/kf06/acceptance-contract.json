@@ -206,7 +206,7 @@
         "native Rust formatting, compilation, Tokio/unit/integration/doc tests and Clippy",
         "live PostgreSQL clean-install/upgrade/rollback, RLS, row-lock ordering, skip-locked, timeout and race tests",
         "live MySQL clean-install/upgrade/rollback, InnoDB locking, session-time-zone invariance and race tests",
-        "wire timer worker and deadline sweeper into keel-host-worker supervised loops, readiness, health, metrics, alerts and graceful drain",
+        "wire timer worker and deadline sweeper into eghil-host-worker supervised loops, readiness, health, metrics, alerts and graceful drain",
         "durable event-wait registration, signal idempotency and signal-before-wait/signal-after-wait matching in CONT-05-03-02-02",
         "define timer poison/dead-letter and bounded deterministic builder-failure policy",
         "run multi-process completion-vs-deadline, timer-claim turnover, suspension-vs-renewal, process-kill and DB failover chaos tests",

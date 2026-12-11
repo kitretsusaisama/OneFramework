@@ -13,9 +13,9 @@ fn artifact_provenance_verification_succeeds_only_with_real_signature() {
     let signing = key(11);
     let mut trust = TrustRoot::new();
     pin(&mut trust, "root-2027", &signing);
-    let bytes = b"kelson-production-kernel-binary-v1.0.0";
+    let bytes = b"eghil-production-kernel-binary-v1.0.0";
     let mut release = manifest(
-        "kelson-enterprise-core",
+        "eghil-enterprise-core",
         "libkernel.so",
         "bin/libkernel.so",
         bytes,
@@ -39,7 +39,7 @@ fn artifact_and_manifest_tampering_are_distinguished_and_rejected() {
     let mut trust = TrustRoot::new();
     pin(&mut trust, "publisher", &signing);
     let bytes = b"authentic-binary";
-    let mut release = manifest("kelson-app", "app.wasm", "modules/app.wasm", bytes);
+    let mut release = manifest("eghil-app", "app.wasm", "modules/app.wasm", bytes);
     sign(&mut release, "publisher", &signing);
     assert!(matches!(
         ArtifactProvenanceVerifier::verify_release_artifact(
@@ -75,7 +75,7 @@ fn unknown_key_and_forged_signature_fail_closed() {
     let mut trust = TrustRoot::new();
     pin(&mut trust, "trusted", &trusted);
     let bytes = b"payload";
-    let mut release = manifest("kelson", "bin", "bin/kelson", bytes);
+    let mut release = manifest("eghil", "bin", "bin/eghil", bytes);
     sign(&mut release, "unknown", &attacker);
     assert_eq!(
         ArtifactProvenanceVerifier::verify_release_artifact(
@@ -99,7 +99,7 @@ fn revocation_is_immediate_and_crl_versions_cannot_roll_back() {
     let mut trust = TrustRoot::new();
     pin(&mut trust, "compromised", &signing);
     let bytes = b"safe-bytes";
-    let mut release = manifest("kelson", "app.so", "app.so", bytes);
+    let mut release = manifest("eghil", "app.so", "app.so", bytes);
     sign(&mut release, "compromised", &signing);
     let mut crl = KeyRevocationList::new(9, "2026-11-18T09:01:00Z");
     crl.add_revocation(
@@ -152,7 +152,7 @@ fn key_rotation_preserves_historical_verification_but_not_post_retirement_signin
     let mut trust = TrustRoot::new();
     pin(&mut trust, "generation-1", &old);
     let bytes = b"historical-artifact";
-    let mut historical = manifest("kelson", "artifact", "artifact", bytes);
+    let mut historical = manifest("eghil", "artifact", "artifact", bytes);
     sign(&mut historical, "generation-1", &old);
     trust
         .rotate_key_at(
@@ -177,7 +177,7 @@ fn key_rotation_preserves_historical_verification_but_not_post_retirement_signin
     )
     .is_ok());
 
-    let mut post_retirement = manifest("kelson", "artifact", "artifact", bytes);
+    let mut post_retirement = manifest("eghil", "artifact", "artifact", bytes);
     post_retirement.created_at_utc = "2026-11-20T00:00:00Z".into();
     sign(&mut post_retirement, "generation-1", &old);
     assert!(matches!(
@@ -200,7 +200,7 @@ fn sbom_digest_pair_must_be_complete_and_match() {
     let mut trust = TrustRoot::new();
     pin(&mut trust, "publisher", &signing);
     let bytes = b"binary";
-    let mut release = manifest("kelson", "app.wasm", "app.wasm", bytes);
+    let mut release = manifest("eghil", "app.wasm", "app.wasm", bytes);
     sign(&mut release, "publisher", &signing);
     let correct = "a".repeat(64);
     assert!(ArtifactProvenanceVerifier::verify_release_artifact(
@@ -246,7 +246,7 @@ fn schema_v2_requires_distribution_metadata_and_safe_paths() {
     let mut trust = TrustRoot::new();
     pin(&mut trust, "publisher", &signing);
     let bytes = b"binary";
-    let mut release = full_v2_manifest("kelson", "app", "bin/app", bytes);
+    let mut release = full_v2_manifest("eghil", "app", "bin/app", bytes);
     sign(&mut release, "publisher", &signing);
     assert!(ArtifactProvenanceVerifier::verify_release_artifact(
         &release,
@@ -280,7 +280,7 @@ fn undeclared_artifact_is_refused_before_signature_acceptance() {
     let mut trust = TrustRoot::new();
     pin(&mut trust, "publisher", &signing);
     let bytes = b"safe";
-    let mut release = manifest("kelson", "app", "app", bytes);
+    let mut release = manifest("eghil", "app", "app", bytes);
     sign(&mut release, "publisher", &signing);
     assert_eq!(
         ArtifactProvenanceVerifier::verify_release_artifact(

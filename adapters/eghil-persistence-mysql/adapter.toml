@@ -1,12 +1,12 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.persistence.mysql"
+id = "eghil.persistence.mysql"
 version = "0.1.0"
 modes = ["live"]
 implements = [
-  { port = "keel.port.persistence.modelstore", since = "0.1" },
-  { port = "keel.port.transaction", since = "0.1", guarantees = ["savepoint"] },
+  { port = "eghil.port.persistence.modelstore", since = "0.1" },
+  { port = "eghil.port.transaction", since = "0.1", guarantees = ["savepoint"] },
 ]
 
 [capabilities]

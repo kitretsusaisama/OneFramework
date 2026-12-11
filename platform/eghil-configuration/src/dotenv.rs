@@ -159,7 +159,7 @@ mod tests {
 
     #[test]
     fn parses_common_shapes() {
-        let raw = "\u{feff}NAME=kelson
+        let raw = "\u{feff}NAME=eghil
 # comment
 export EGHIL_FLAG=on
 QUOTED=\"hello world\"
@@ -176,7 +176,7 @@ BAD LINE
                 .find(|(key, _)| key == k)
                 .map(|(_, v)| v.clone())
         };
-        assert_eq!(get("NAME").unwrap(), "kelson");
+        assert_eq!(get("NAME").unwrap(), "eghil");
         assert_eq!(get("EGHIL_FLAG").unwrap(), "on");
         assert_eq!(get("QUOTED").unwrap(), "hello world");
         assert_eq!(get("SINGLE").unwrap(), "keep #hash");
@@ -246,7 +246,7 @@ BAD LINE
                     "DATABASE_URL".into(),
                     "postgres://user:CANARY_DB_PW@localhost/db".into(),
                 ),
-                ("APP_NAME".into(), "kelson".into()),
+                ("APP_NAME".into(), "eghil".into()),
             ],
         );
         let trace = resolved.redacted_trace().join("\n");
@@ -254,6 +254,6 @@ BAD LINE
         assert!(!trace.contains("CANARY_DB_PW"));
         assert!(trace.contains("<redacted:EGHIL_APP_KEY>"));
         assert!(trace.contains("postgres://user:[REDACTED]@localhost/db"));
-        assert!(trace.contains("APP_NAME=kelson [layer=dotenv]"));
+        assert!(trace.contains("APP_NAME=eghil [layer=dotenv]"));
     }
 }

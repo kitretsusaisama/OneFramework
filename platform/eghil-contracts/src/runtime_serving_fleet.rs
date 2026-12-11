@@ -252,7 +252,7 @@ pub fn fleet_inventory_sha256(records: &[RuntimeFleetMemberRecord]) -> Result<St
     rows.sort_by(|a, b| a.node_id.cmp(&b.node_id));
     let mut previous: Option<&str> = None;
     let mut preimage = Vec::with_capacity(rows.len() * 140 + 64);
-    preimage.extend_from_slice(b"kelson-kf19-fleet-roster/v1\0");
+    preimage.extend_from_slice(b"eghil-kf19-fleet-roster/v1\0");
     if let Some(first) = rows.first() {
         preimage.extend_from_slice(first.authority_key.as_bytes());
     }

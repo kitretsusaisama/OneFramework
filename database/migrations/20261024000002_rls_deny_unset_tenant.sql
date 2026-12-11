@@ -3,7 +3,7 @@
 -- Every tenant policy in 20260819000001_foundation.sql ended
 --     ... OR kelson_current_tenant() IS NULL
 -- which made the final containment barrier vanish exactly when the
--- application misbehaved: a forgotten `SET LOCAL kelson.tenant_id` (or a
+-- application misbehaved: a forgotten `SET LOCAL eghil.tenant_id` (or a
 -- leaked/reset GUC) read ALL tenants instead of failing closed. The NULL
 -- branch is dropped: an unset GUC now matches NOTHING.
 --

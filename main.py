@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KELSON Unified Framework Architecture, SDLC & Repository Forensics
+EGHIL Unified Framework Architecture, SDLC & Repository Forensics
 ==================================================
 
 Read-only audit. It NEVER deletes, moves, renames, or edits repository files.
@@ -1177,7 +1177,7 @@ def write_architecture_dot(path: Path, model: dict[str, Any]):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="KELSON unified framework architecture and lifecycle auditor v4")
+    ap = argparse.ArgumentParser(description="EGHIL unified framework architecture and lifecycle auditor v4")
     ap.add_argument("--root", default=".", help="Repository root")
     ap.add_argument("--out", default=None, help="Report directory; defaults to <repository>/_KELSON-UNIFIED-FRAMEWORK-AUDIT-V4")
     ap.add_argument("--no-hash", action="store_true", help="Skip SHA-256 duplicate detection")
@@ -1233,7 +1233,7 @@ def main():
     status_counts = Counter(x["git_status"] for x in files if x.get("git_status"))
     class_counts = Counter(x["classification"] for x in classified)
     report = {
-        "tool": "KELSON Enterprise Repository Forensics", "version": VERSION,
+        "tool": "EGHIL Enterprise Repository Forensics", "version": VERSION,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "duration_seconds": round(time.time() - started, 3), "root": str(root), "output": str(out),
         "git": {"available": git["available"], "branch": git["branch"], "head": git["head"],
@@ -1298,7 +1298,7 @@ def main():
     write_csv(out / "deletion-gate.csv", gate,
               ["path", "classification", "tracked_descendant_count", "cargo_package_root", "static_reference_signal", "test_path_signal", "git_history_signal", "blockers", "required_external_gates", "decision", "deletion_authorized"])
 
-    md = ["# KELSON Unified Framework Architecture & SDLC Forensics", "", f"- Version: `{VERSION}`", f"- Root: `{root}`",
+    md = ["# EGHIL Unified Framework Architecture & SDLC Forensics", "", f"- Version: `{VERSION}`", f"- Root: `{root}`",
           f"- Generated: `{report['generated_at_utc']}`", f"- Git branch/HEAD: `{git['branch']}` / `{git['head']}`",
           f"- Cargo metadata: `{'available' if cargo.get('available') else 'unavailable'}`", "",
           "## Executive summary", "", f"- Directories: **{len(classified)}**", f"- Files: **{len(files)}**",

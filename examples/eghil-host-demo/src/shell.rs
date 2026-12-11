@@ -3,8 +3,8 @@
 //! caller's principal. Zero new dependencies — plain stdin/stdout.
 //!
 //! Posture:
-//! - The shell boots through the exact production path (`kelson-demo --shell`,
-//!   spawned by `kelson shell`; the dep-rules matrix keeps tools from linking
+//! - The shell boots through the exact production path (`eghil-demo --shell`,
+//!   spawned by `eghil shell`; the dep-rules matrix keeps tools from linking
 //!   runtime crates, so the REPL lives here). Same pool, host, graph gate and
 //!   flag snapshot as the HTTP edge.
 //! - `login` verifies argon2 credentials exactly like `POST /auth/login`
@@ -236,7 +236,7 @@ fn login(state: &AppState, session: &mut ShellSession, args: Vec<&str>) -> Outco
     })();
     match result {
         Ok((principal, tenant)) => {
-            // MNC-001: the REPL is a local-trust edge like `kelson call` —
+            // MNC-001: the REPL is a local-trust edge like `eghil call` —
             // it bootstraps the membership edge, then installs the snapshot
             // through the same store-gated installer the HTTP login uses.
             if let Err(err) = crate::auth_routes::ensure_local_membership(state, principal, tenant)
@@ -311,7 +311,7 @@ async fn run_operation(state: &AppState, session: &ShellSession, line: &str) -> 
 
 /// Context construction mirrors `graph_dispatch` (same plane/profile/tenant
 /// semantics); the plan comes from the registered handler, which is what the
-/// engine authorizes against. `kelson call` (Wave 5) reuses it so one-shot
+/// engine authorizes against. `eghil call` (Wave 5) reuses it so one-shot
 /// dispatch builds the exact context the REPL does.
 pub(crate) fn build_context(
     plane: SecurityPlane,
@@ -380,10 +380,10 @@ pub async fn run(state: AppState, graph: &PlatformGraph) -> Result<(), Box<dyn s
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(false)
     {
-        return Err("kelson shell is disabled in prod (set EGHIL_SHELL_ALLOW=1 to override)".into());
+        return Err("eghil shell is disabled in prod (set EGHIL_SHELL_ALLOW=1 to override)".into());
     }
     println!(
-        "kelson shell (B-29) — env {} | {} module(s), {} operation(s) | type `help`",
+        "eghil shell (B-29) — env {} | {} module(s), {} operation(s) | type `help`",
         state.env.as_str(),
         graph.modules.len(),
         graph.operations.len()
@@ -393,7 +393,7 @@ pub async fn run(state: AppState, graph: &PlatformGraph) -> Result<(), Box<dyn s
     let mut session = ShellSession::default();
     loop {
         if interactive {
-            print!("kelson> ");
+            print!("eghil> ");
             let _ = std::io::stdout().flush();
         }
         let mut line = String::new();
@@ -438,7 +438,7 @@ mod tests {
     use eghil_identity::{hash_password, Credential, CredentialKind, Principal, PrincipalStatus};
 
     fn harness() -> (AppState, Arc<eghil_appointments_contract::AppointmentStore>) {
-        let dir = std::env::temp_dir().join(format!("kelson-shell-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-shell-{}", uuid::Uuid::now_v7()));
         let (state, _graph, store) = crate::build_app_state(&dir, false, true);
         (state, store)
     }

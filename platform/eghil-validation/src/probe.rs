@@ -2,7 +2,7 @@
 //!
 //! The trait pair lives in the foundation so the validator evaluates DB
 //! rules without depending on the data layer: the HTTP edge adapts the
-//! module-registered `model.probes` service (kelson-models) behind
+//! module-registered `model.probes` service (eghil-models) behind
 //! [`DbProbeLookup`] and attaches it to the [`crate::ValidationContext`].
 //!
 //! Failure model (docs/19 P4): a store error — or a probe that was never

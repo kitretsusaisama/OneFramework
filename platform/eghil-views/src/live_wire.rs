@@ -1,5 +1,5 @@
 //! The live wire (D-6, F-10b / S-12): the diff, the session registry and
-//! the transport over `kelson-realtime` — the wire half of the live
+//! the transport over `eghil-realtime` — the wire half of the live
 //! loop.
 //!
 //! The spine ([`crate::live`]) holds state and re-renders through the
@@ -461,7 +461,7 @@ mod wire_tests {
     /// An engine whose "wire" view is a LIVE binding of the wire model.
     fn live_engine(template: &str) -> (PathBuf, Arc<ViewsEngine>) {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-views-wire-{}-{}",
+            "eghil-views-wire-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

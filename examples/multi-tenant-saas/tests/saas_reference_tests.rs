@@ -4,7 +4,7 @@
 //! - Multi-tenant isolation and RLS boundaries (SDK-003).
 //! - Role-based authorization and state machine transitions (Scheduled -> Confirmed -> Completed).
 //! - Pennant feature flag overrides per clinic.
-//! - Realtime WebSocket broadcasting of updates (keel-realtime).
+//! - Realtime WebSocket broadcasting of updates (eghil-realtime).
 //! - Embedded AI scheduling assistant within tenant boundaries (SDK-008).
 
 use eghil_framework::TenantId;

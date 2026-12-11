@@ -162,7 +162,7 @@ pub struct MetricPayload {
     pub name: String,
     pub kind: MetricKind,
     pub value: f64,
-    /// Bounded labels (cardinality enforced by kelson-metrics before emit).
+    /// Bounded labels (cardinality enforced by eghil-metrics before emit).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub labels: BTreeMap<String, String>,
     /// Bucket upper bound for `HistogramBucket` metrics.

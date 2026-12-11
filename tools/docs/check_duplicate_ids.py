@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
             by_id[doc_id].append(relative)
             if not DOC_ID_PATTERN.match(doc_id):
                 errors.append(
-                    f"{relative}: doc_id {doc_id!r} does not match KELSON-<DOMAIN>-<NNN>"
+                    f"{relative}: doc_id {doc_id!r} does not match EGHIL-<DOMAIN>-<NNN>"
                 )
             elif not (set(doc_id.split("-")) & DOMAIN_TOKENS):
                 errors.append(

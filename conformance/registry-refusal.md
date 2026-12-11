@@ -1,6 +1,6 @@
 # Registry refusal lane — EXT-005
 
-**Lane:** the registry conformance lane over `keel-registry`'s package and
+**Lane:** the registry conformance lane over `eghil-registry`'s package and
 plugin loaders, plus the attestation fixtures.
 **Row:** EXT-005 — *The package registry refuses an artifact whose signature,
 SBOM or attested capability set diverges from its manifest.*

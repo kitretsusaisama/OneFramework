@@ -2,20 +2,20 @@
 
 __PROJECT_DESCRIPTION__
 
-A minimal Kelson project generated from the default project template.
+A minimal Eghil project generated from the default project template.
 
 ## What is included
 
 - A Rust application crate (`Cargo.toml` and `src/lib.rs`).
-- A Kelson module manifest (`module.toml`).
+- A Eghil module manifest (`module.toml`).
 - A minimal module implementation with a read route.
 
 ## Getting started
 
-1. Install the Kelson CLI and the Rust toolchain required by your workspace.
+1. Install the Eghil CLI and the Rust toolchain required by your workspace.
 2. Review `module.toml` and `Cargo.toml`.
 3. Configure the runtime services and environment required by the module.
-4. Start or validate the project using the commands supported by the Kelson CLI version
+4. Start or validate the project using the commands supported by the Eghil CLI version
    installed in your environment.
 
 ## Configuration and security
@@ -28,7 +28,7 @@ operational health checks for the routes you add.
 ## Project structure
 
 - `src/` — application Rust source and route implementation.
-- `module.toml` — Kelson module metadata.
+- `module.toml` — Eghil module metadata.
 - `Cargo.toml` — Rust package metadata and dependencies.
 
 This README is a starting point. Add the exact local development, test, deployment, migration,

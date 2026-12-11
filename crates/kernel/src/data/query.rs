@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Canonical scalar data values supported across KELSON.
+/// Canonical scalar data values supported across EGHIL.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum DataValue {
     Null,

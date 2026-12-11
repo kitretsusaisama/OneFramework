@@ -1,5 +1,5 @@
 //! Durable model store on PostgreSQL (S8 C3/B-04/B-05): implements the
-//! kelson-models `ModelStore` port by compiling records/filters through the
+//! eghil-models `ModelStore` port by compiling records/filters through the
 //! typed query builders and executing them here. Tenant isolation is applied
 //! on EVERY path (`tenant_scope`); soft deletes honor `ModelDef::soft_deletes`.
 
@@ -502,7 +502,7 @@ async fn set_tenant_context(
     let value = tenant
         .map(|tenant| tenant.as_uuid().to_string())
         .unwrap_or_default();
-    sqlx::query("SELECT set_config('kelson.tenant_id', $1, true)")
+    sqlx::query("SELECT set_config('eghil.tenant_id', $1, true)")
         .bind(value)
         .execute(&mut **tx)
         .await
@@ -894,7 +894,7 @@ impl ModelStore for PgModelStore {
             // COUNT over the same shape (rebuild without limit/offset). The
             // port pins `total` to the pre-limit match count: `ListOpts::limit`
             // is a row cap, so a capped eager fetch must still report how many
-            // rows matched (kelson-models `store` list contract test). In
+            // rows matched (eghil-models `store` list contract test). In
             // cursor mode the count carries the keyset too, so `total` is the
             // size of the window that is left — the number a cursor client
             // needs to know whether another page exists.

@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// Local to this crate on purpose. `eghil_query::DialectId` names the same two
 /// engines for the *compiler*, but `adapters` is the `Adapters` topology class
-/// and `keel-query` is `Execution`; the two vocabularies are joined at the
+/// and `eghil-query` is `Execution`; the two vocabularies are joined at the
 /// store/CLI boundary, never here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

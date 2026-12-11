@@ -7,7 +7,7 @@
 //! digests. No Cargo invocation, no wall clock, no machine-dependent numbers.
 //!
 //! `--timing` adds an advisory wall-clock comparison on this host: the
-//! unit-scoped host check that `kelson dev` runs after a kernel edit versus a
+//! unit-scoped host check that `eghil dev` runs after a kernel edit versus a
 //! workspace-wide check. Wall clock is reported as measured, never as a
 //! multiplier claim.
 //!
@@ -35,9 +35,9 @@ use eghil_analyzer::devloop::{
 
 /// The scheduler's host build target (the demo binary name), and the cargo
 /// package selector that builds it. They differ since the W8 rename: the
-/// package is `keel-host-demo`, the binary stays `kelson-demo`.
-const UNIT_LANE_TARGET: &str = "kelson-demo";
-const UNIT_LANE_PACKAGE: &str = "keel-host-demo";
+/// package is `eghil-host-demo`, the binary stays `eghil-demo`.
+const UNIT_LANE_TARGET: &str = "eghil-demo";
+const UNIT_LANE_PACKAGE: &str = "eghil-host-demo";
 
 pub fn run(args: &[String], root: &Path) -> ExitCode {
     let mut timing = false;
@@ -86,7 +86,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     let data_units = units_total
         .saturating_sub(module_units.len() + usize::from(digests.contains_key(UNIT_KERNEL)));
 
-    println!("kelson bench — change-fingerprint lane (K5)");
+    println!("eghil bench — change-fingerprint lane (K5)");
     println!("  workspace            {}", root.display());
     println!("  workspace members    {members} packages (baseline: one `cargo check --workspace`)");
     println!(
@@ -313,7 +313,7 @@ fn tail_of(bytes: &[u8], max: usize) -> String {
 
 /// The report token. It stays `/1` while nothing outside the repository
 /// consumes the file; a shape change that a consumer would see bumps it.
-const BASELINE_SCHEMA: &str = "keel-dev-baseline/1";
+const BASELINE_SCHEMA: &str = "eghil-dev-baseline/1";
 const BASELINE_FILE: &str = "conformance/dev-loop-baseline.json";
 const BASELINE_SAMPLES: usize = 50;
 const BASELINE_BOOT_TIMEOUT: Duration = Duration::from_secs(180);
@@ -404,7 +404,7 @@ fn run_baseline(root: &Path, write: bool, clean: bool) -> ExitCode {
     };
     let source_digest = workspace_source_digest(root);
 
-    println!("kelson bench — developer-loop baseline (P0-H / W6, ADR 0030)");
+    println!("eghil bench — developer-loop baseline (P0-H / W6, ADR 0030)");
     println!("  host                 {}", identity.host_triple);
     println!("  target os            {}", std::env::consts::OS);
     let commit = match (&identity.commit, identity.dirty) {
@@ -491,7 +491,7 @@ fn print_point(point: &BaselinePoint) {
 fn measure_clean_build(root: &Path) -> BaselinePoint {
     const ID: &str = "clean-build";
     const LABEL: &str = "clean build";
-    println!("kelson bench: cargo clean (untimed)");
+    println!("eghil bench: cargo clean (untimed)");
     match Command::new("cargo")
         .arg("clean")
         .current_dir(root)
@@ -589,12 +589,12 @@ fn measure_one_file_edit(root: &Path) -> BaselinePoint {
 fn measure_test_rebuild(root: &Path) -> BaselinePoint {
     const ID: &str = "test-rebuild";
     const LABEL: &str = "test rebuild";
-    match time_cargo(root, &["test", "-p", "keel-http", "--no-run", "--quiet"]) {
+    match time_cargo(root, &["test", "-p", "eghil-http", "--no-run", "--quiet"]) {
         Ok(elapsed) => BaselinePoint::measured(
             ID,
             LABEL,
             elapsed,
-            "cargo test -p keel-http --no-run --quiet (test binaries rebuilt, not run)".to_string(),
+            "cargo test -p eghil-http --no-run --quiet (test binaries rebuilt, not run)".to_string(),
         ),
         Err(error) => BaselinePoint::blocked(ID, LABEL, format!("test rebuild failed: {error}")),
     }
@@ -612,7 +612,7 @@ fn measure_endpoint_and_restart(root: &Path) -> (BaselinePoint, BaselinePoint) {
         )
     };
 
-    println!("kelson bench: cargo build -p {UNIT_LANE_PACKAGE} (boot prerequisite, untimed)");
+    println!("eghil bench: cargo build -p {UNIT_LANE_PACKAGE} (boot prerequisite, untimed)");
     match Command::new("cargo")
         .args(["build", "-p", UNIT_LANE_PACKAGE, "--quiet"])
         .current_dir(root)
@@ -632,7 +632,7 @@ fn measure_endpoint_and_restart(root: &Path) -> (BaselinePoint, BaselinePoint) {
     let exe = root
         .join("target")
         .join("debug")
-        .join(format!("kelson-demo{}", std::env::consts::EXE_SUFFIX));
+        .join(format!("eghil-demo{}", std::env::consts::EXE_SUFFIX));
     if !exe.is_file() {
         return blocked_pair(format!("build succeeded but {} is missing", exe.display()));
     }
@@ -1021,7 +1021,7 @@ mod tests {
 
     fn fixture_root(tag: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-bench-{tag}-{}-{}",
+            "eghil-bench-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

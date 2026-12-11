@@ -8,7 +8,7 @@
 //!
 //! Configuration and registry state enter as value types (`ConfigRevision`,
 //! `RouteRevision`, [`ModulePins`]) because this crate is topology class
-//! `foundation` and may not import `keel-configuration` or `keel-registry`
+//! `foundation` and may not import `eghil-configuration` or `eghil-registry`
 //! (ADR 0028 §3). The control plane projects the real types into these fields.
 //!
 //! Canonical bytes are deterministic and path-free, and the hash is
@@ -23,11 +23,11 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 /// The one snapshot encoding this crate understands.
-pub const RUNTIME_SNAPSHOT_SCHEMA: &str = "keel.runtime-snapshot/1";
+pub const RUNTIME_SNAPSHOT_SCHEMA: &str = "eghil.runtime-snapshot/1";
 
 /// Domain separator for the snapshot hash. It embeds the schema token, so a
 /// future encoding cannot collide with this one even on identical bytes.
-pub const RUNTIME_SNAPSHOT_HASH_DOMAIN: &str = "keel.runtime-snapshot/1\0sha256\0";
+pub const RUNTIME_SNAPSHOT_HASH_DOMAIN: &str = "eghil.runtime-snapshot/1\0sha256\0";
 
 /// How many retired generations stay *listed* for triage (ADR 0028 §7).
 ///
@@ -123,7 +123,7 @@ pub struct RouteRevision {
     pub artifact_digest: String,
 }
 
-/// Pinned configuration: `keel-configuration`'s `ConfigSnapshot` identity, as
+/// Pinned configuration: `eghil-configuration`'s `ConfigSnapshot` identity, as
 /// value types a foundation crate may hold (ADR 0028 §3).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -428,7 +428,7 @@ mod tests {
         let parsed = RuntimeSnapshot::parse(&bytes).expect("canonical bytes parse");
         assert_eq!(parsed.hash(), snapshot(2).hash());
 
-        let foreign = r#"{"schema":"keel.runtime-snapshot/2","generation":2}"#;
+        let foreign = r#"{"schema":"eghil.runtime-snapshot/2","generation":2}"#;
         assert!(matches!(
             RuntimeSnapshot::parse(foreign.as_bytes()),
             Err(SnapshotError::UnsupportedSchema { .. })
@@ -475,7 +475,7 @@ mod tests {
     fn boot_snapshot_and_hash_domain_are_frozen_and_deterministic() {
         assert_eq!(
             RUNTIME_SNAPSHOT_HASH_DOMAIN,
-            "keel.runtime-snapshot/1\0sha256\0"
+            "eghil.runtime-snapshot/1\0sha256\0"
         );
         let a = RuntimeSnapshot::boot();
         let b = RuntimeSnapshot::boot();

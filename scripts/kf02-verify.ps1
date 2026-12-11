@@ -24,5 +24,5 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue) -or -not (Get-Command
 }
 cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-cargo test -p kernel -p keel-core -p runtime -p testkit --all-targets --locked
+cargo test -p kernel -p eghil-core -p runtime -p testkit --all-targets --locked
 exit $LASTEXITCODE

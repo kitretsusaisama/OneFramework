@@ -45,7 +45,7 @@ fn behaviour_v1() -> ResolvedBehaviour {
     router.get("/api/slow", "api.slow");
     router.get("/api/admin", "api.admin");
     ResolvedBehaviour::new(router)
-        .with_config("app.name", "Kelson Gen1")
+        .with_config("app.name", "Eghil Gen1")
         .with_config("data.value", "alpha")
         .with_policy("api.admin", "admin")
 }
@@ -58,7 +58,7 @@ fn behaviour_v2() -> ResolvedBehaviour {
     router.get("/api/admin", "api.admin");
     router.get("/api/v2/new", "api.data");
     ResolvedBehaviour::new(router)
-        .with_config("app.name", "Kelson Gen2")
+        .with_config("app.name", "Eghil Gen2")
         .with_config("data.value", "beta")
         .with_flag("new_ui", true)
         .with_policy("api.admin", "admin")
@@ -128,7 +128,7 @@ async fn get_json(
     let status = resp.status().as_u16();
     let gen = resp
         .headers()
-        .get("x-kelson-generation")
+        .get("x-eghil-generation")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("")
         .to_string();
@@ -163,10 +163,10 @@ async fn live_http_hot_cutover_pins_one_generation_per_request() {
         .await
         .unwrap();
     assert_eq!(home.status().as_u16(), 200);
-    assert_eq!(home.headers().get("x-kelson-generation").unwrap(), "1");
+    assert_eq!(home.headers().get("x-eghil-generation").unwrap(), "1");
     let html = home.text().await.unwrap();
     assert!(
-        html.contains("Kelson Gen1"),
+        html.contains("Eghil Gen1"),
         "home must render gen1 config: {html}"
     );
 

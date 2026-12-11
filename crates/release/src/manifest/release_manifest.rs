@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 pub const RELEASE_MANIFEST_SCHEMA_V1: u32 = 1;
 pub const RELEASE_MANIFEST_SCHEMA_V2: u32 = 2;
 pub const RELEASE_MANIFEST_SCHEMA_V3: u32 = 3;
-pub const RELEASE_SIGNATURE_CONTEXT: &[u8] = b"KELSON-RELEASE-MANIFEST\0";
+pub const RELEASE_SIGNATURE_CONTEXT: &[u8] = b"EGHIL-RELEASE-MANIFEST\0";
 
 /// A digest-addressed piece of release evidence. Paths are relative to the
 /// immutable release root and are validated before serialization/signing.

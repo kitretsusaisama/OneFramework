@@ -28,13 +28,13 @@ def run_checks() -> dict:
     pg_outbox = read("crates/adapters/src/database/postgres/outbox_storage.rs")
     mysql_outbox = read("crates/adapters/src/database/mysql/outbox_storage.rs")
     messaging_outbox = read("crates/adapters/src/messaging/outbox.rs")
-    handoff = read("examples/keel-host-worker/src/job_handoff.rs")
+    handoff = read("examples/eghil-host-worker/src/job_handoff.rs")
     job_intent = read("crates/adapters/src/job_intent.rs")
-    host = read("examples/keel-host-worker/src/main.rs")
-    scheduler = read("platform/keel-scheduler/src/lib.rs")
-    notification_service = read("platform/keel-notifications/src/lib.rs")
-    notification_host = read("examples/keel-host-demo/src/host.rs")
-    notification_boot = read("examples/keel-host-demo/src/lib.rs")
+    host = read("examples/eghil-host-worker/src/main.rs")
+    scheduler = read("platform/eghil-scheduler/src/lib.rs")
+    notification_service = read("platform/eghil-notifications/src/lib.rs")
+    notification_host = read("examples/eghil-host-demo/src/host.rs")
+    notification_boot = read("examples/eghil-host-demo/src/lib.rs")
     pg_inbox = read("crates/adapters/src/database/postgres/inbox_storage.rs")
     mysql_inbox = read("crates/adapters/src/database/mysql/inbox_storage.rs")
     inbox_error = read("crates/platform-services/src/events/inbox.rs")
@@ -45,7 +45,7 @@ def run_checks() -> dict:
     shared_recovery = read("crates/adapters/src/database/recovery_commit.rs")
     scheduler_pg = read("crates/adapters/src/database/postgres/scheduler_store.rs")
     scheduler_mysql = read("crates/adapters/src/database/mysql/scheduler_store.rs")
-    scheduler_contract = read("platform/keel-scheduler/src/durable.rs")
+    scheduler_contract = read("platform/eghil-scheduler/src/durable.rs")
     version_checkpoint_tests = read("crates/adapters/tests/kf13_workflow_version_checkpoint_tests.rs")
     compensation_pg = read("crates/adapters/src/database/postgres/workflow_storage.rs")
     compensation_mysql = read("crates/adapters/src/database/mysql/workflow_storage.rs")
@@ -76,7 +76,7 @@ def run_checks() -> dict:
     )
     add(
         "postgres_claims_filter_topics_inside_database_transactions",
-        "o.topic <> 'kelson.jobs.enqueue'" in pg_outbox
+        "o.topic <> 'eghil.jobs.enqueue'" in pg_outbox
         and "o.topic = $2" in pg_outbox
         and "o.delivery_status = 'indeterminate'" in pg_outbox
         and "FOR UPDATE OF o SKIP LOCKED" in pg_outbox
@@ -85,7 +85,7 @@ def run_checks() -> dict:
     )
     add(
         "mysql_claims_filter_topics_inside_database_transactions",
-        "topic <> 'kelson.jobs.enqueue'" in mysql_outbox
+        "topic <> 'eghil.jobs.enqueue'" in mysql_outbox
         and "o.topic = ?" in mysql_outbox
         and "delivery_status = 'indeterminate'" in mysql_outbox
         and "FOR UPDATE SKIP LOCKED" in mysql_outbox
@@ -94,8 +94,8 @@ def run_checks() -> dict:
     )
     add(
         "job_intent_envelope_is_versioned_and_idempotently_identified",
-        'JOB_ENQUEUE_EVENT_TYPE: &str = "kelson.jobs.enqueue.v1"' in job_intent
-        and 'JOB_ENQUEUE_SCHEMA: &str = "kelson.jobs.enqueue.v1"' in job_intent
+        'JOB_ENQUEUE_EVENT_TYPE: &str = "eghil.jobs.enqueue.v1"' in job_intent
+        and 'JOB_ENQUEUE_SCHEMA: &str = "eghil.jobs.enqueue.v1"' in job_intent
         and 'format!("job-enqueue:{}", job.id)' in job_intent
         and '"job_id": job.id.to_string()' in job_intent
         and '"job": job_value' in job_intent,

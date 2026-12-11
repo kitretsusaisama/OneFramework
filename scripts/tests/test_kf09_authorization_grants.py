@@ -6,7 +6,7 @@ def source(path: str) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 def test_identity_domain_has_separate_role_direct_and_assignment_records():
-    text = source("platform/keel-identity/src/authorization.rs")
+    text = source("platform/eghil-identity/src/authorization.rs")
     for name in ("AuthorizationRole", "RoleCapabilityGrant", "MembershipRoleAssignment", "DirectCapabilityGrant"):
         assert f"pub struct {name}" in text
 
@@ -18,14 +18,14 @@ def test_both_database_adapters_implement_the_grant_store():
             assert f"fn {method}" in text
 
 def test_production_login_and_jwt_use_the_durable_hydrator():
-    auth = source("examples/keel-host-demo/src/auth_routes.rs")
-    graph = source("examples/keel-host-demo/src/graph_routes.rs")
+    auth = source("examples/eghil-host-demo/src/auth_routes.rs")
+    graph = source("examples/eghil-host-demo/src/graph_routes.rs")
     assert "hydrator.hydrate(principal, tenant)" in auth
     assert "hydrator.hydrate(principal, tenant)" in graph
     assert "durable authorization hydrator is not configured" in auth
 
 def test_policy_revision_and_expiry_are_checked_before_allow():
-    policy = source("platform/keel-policies/src/lib.rs")
+    policy = source("platform/eghil-policies/src/lib.rs")
     assert "self.engine.refresh_authorization_revision()" in policy
     assert "snapshot.valid_until.is_some_and(|deadline| now >= deadline)" in policy
     assert "grant_paths.iter().any" in policy
@@ -37,7 +37,7 @@ def test_mysql_hydration_uses_a_repeatable_read_pool_session():
 
 def test_authorization_admin_service_requires_verified_host_and_policy_permission():
     service = source("crates/platform-services/src/identity/authorization.rs")
-    host = source("examples/keel-host-demo/src/host.rs")
+    host = source("examples/eghil-host-demo/src/host.rs")
     assert "context.ensure_verified_host()?" in service
     assert "self.authorization.authorize(context" in service
     assert '"identity.authorization_admin"' in host

@@ -1,6 +1,6 @@
-//! `kelson config:optimize` (D23, profile-aware codegen).
+//! `eghil config:optimize` (D23, profile-aware codegen).
 //!
-//! A generated project carries exactly one dependency, `kelson`, optionally
+//! A generated project carries exactly one dependency, `eghil`, optionally
 //! with features. Those features select compile-time surface (the live view
 //! transport, the WASM component model). They drift: a starter ships with
 //! `realtime`, the project never imports it; or a project starts using the
@@ -87,7 +87,7 @@ pub fn run(dry_run: bool, json: bool) -> anyhow::Result<ExitCode> {
 }
 
 /// The project manifest is the nearest ancestor of the cwd (up to the
-/// workspace root) that declares `dependencies.kelson` — in workspace mode
+/// workspace root) that declares `dependencies.eghil` — in workspace mode
 /// that is `applications/<name>/Cargo.toml`, standalone it is the root.
 fn find_project_manifest(workspace: &Path, cwd: &Path) -> anyhow::Result<PathBuf> {
     let mut dir = cwd.to_path_buf();
@@ -101,7 +101,7 @@ fn find_project_manifest(workspace: &Path, cwd: &Path) -> anyhow::Result<PathBuf
         }
     }
     anyhow::bail!(
-        "no `kelson` dependency found between {} and {}: config:optimize rewrites a \
+        "no `eghil` dependency found between {} and {}: config:optimize rewrites a \
          project manifest's one dependency line",
         cwd.display(),
         workspace.display()
@@ -115,7 +115,7 @@ fn declares_kelson(manifest: &Path) -> bool {
         .and_then(|parsed| {
             parsed
                 .get("dependencies")
-                .and_then(|deps| deps.get("kelson"))
+                .and_then(|deps| deps.get("eghil"))
                 .cloned()
         })
         .is_some()
@@ -129,10 +129,10 @@ pub fn run_at(manifest: &Path, dry_run: bool, json: bool) -> anyhow::Result<Exit
         .map_err(|error| anyhow::anyhow!("{}: {error}", manifest.display()))?;
     let spec = parsed
         .get("dependencies")
-        .and_then(|deps| deps.get("kelson"))
+        .and_then(|deps| deps.get("eghil"))
         .ok_or_else(|| {
             anyhow::anyhow!(
-                "{}: no `kelson` entry under [dependencies]",
+                "{}: no `eghil` entry under [dependencies]",
                 manifest.display()
             )
         })?;
@@ -342,7 +342,7 @@ fn render_features(features: &[String]) -> Option<String> {
     Some(format!("features = [{list}]"))
 }
 
-/// Rewrite only the `features` member of the `kelson` dependency, preserving
+/// Rewrite only the `features` member of the `eghil` dependency, preserving
 /// every other byte of the line/seccion it touches. Multi-line inline tables
 /// are refused rather than reformatted — a minimal rewrite that reformats is
 /// not minimal.
@@ -360,10 +360,10 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
         }
     };
 
-    // Table form: [dependencies.kelson]
+    // Table form: [dependencies.eghil]
     if let Some(header) = lines.iter().position(|line| {
         let content = content_of(line);
-        content.trim() == "[dependencies.kelson]" || content.trim() == "[dependencies.\"kelson\"]"
+        content.trim() == "[dependencies.eghil]" || content.trim() == "[dependencies.\"eghil\"]"
     }) {
         let mut section_end = lines.len();
         for (index, line) in lines.iter().enumerate().skip(header + 1) {
@@ -403,7 +403,7 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
         return Ok(out);
     }
 
-    // Inline form inside [dependencies]: kelson = { ... } or kelson = "x"
+    // Inline form inside [dependencies]: eghil = { ... } or eghil = "x"
     let mut in_dependencies = false;
     for (index, line) in lines.iter().enumerate() {
         let content = content_of(line);
@@ -418,7 +418,7 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
         let Some((key, value)) = trimmed.split_once('=') else {
             continue;
         };
-        if key.trim() != "kelson" {
+        if key.trim() != "eghil" {
             continue;
         }
         let indent = content
@@ -429,7 +429,7 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
         let replacement = if value.starts_with('{') {
             if value.rfind('}').is_none_or(|end| end == 0) {
                 anyhow::bail!(
-                    "the kelson dependency spans multiple lines; config:optimize rewrites only \
+                    "the eghil dependency spans multiple lines; config:optimize rewrites only \
                      single-line entries — edit its features by hand"
                 );
             }
@@ -452,7 +452,7 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
             }
             if entries.is_empty() {
                 anyhow::bail!(
-                    "the kelson dependency is an empty inline table; refusing to rewrite it"
+                    "the eghil dependency is an empty inline table; refusing to rewrite it"
                 );
             }
             let tail = tail.trim_start();
@@ -462,21 +462,21 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
                 format!(" {tail}")
             };
             format!(
-                "{indent}kelson = {{ {} }}{tail}{}",
+                "{indent}eghil = {{ {} }}{tail}{}",
                 entries.join(", "),
                 ending_of(line)
             )
         } else if value.starts_with('"') {
             match &literal {
                 Some(literal) => format!(
-                    "{indent}kelson = {{ version = {value}, {literal} }}{}",
+                    "{indent}eghil = {{ version = {value}, {literal} }}{}",
                     ending_of(line)
                 ),
                 None => continue,
             }
         } else {
             anyhow::bail!(
-                "the kelson dependency is not a table or inline table; config:optimize will not \
+                "the eghil dependency is not a table or inline table; config:optimize will not \
                  guess at its shape"
             );
         };
@@ -490,7 +490,7 @@ pub fn rewrite_dependency(raw: &str, features: &[String]) -> anyhow::Result<Stri
         }
         return Ok(out);
     }
-    anyhow::bail!("no `kelson` entry under [dependencies] to rewrite")
+    anyhow::bail!("no `eghil` entry under [dependencies] to rewrite")
 }
 
 /// Split an inline table body on top-level commas, respecting strings,
@@ -543,8 +543,8 @@ fn verify_rewrite(
     })?;
     let rewritten = parsed
         .get("dependencies")
-        .and_then(|deps| deps.get("kelson"))
-        .ok_or_else(|| anyhow::anyhow!("rewritten manifest lost its kelson dependency"))?;
+        .and_then(|deps| deps.get("eghil"))
+        .ok_or_else(|| anyhow::anyhow!("rewritten manifest lost its eghil dependency"))?;
     if features_of(rewritten) != features {
         anyhow::bail!(
             "rewritten features {:?} != planned {:?}; nothing was written",
@@ -598,7 +598,7 @@ fn render_json(plan: &FeaturePlan, dry_run: bool, rewritten: bool) -> serde_json
 }
 
 fn print_human(plan: &FeaturePlan, dry_run: bool, rewritten: bool) {
-    println!("kelson config:optimize — {}", plan.manifest.display());
+    println!("eghil config:optimize — {}", plan.manifest.display());
     println!(
         "  realtime            needed={} imports={} profile_intent={}",
         plan.realtime_needed(),
@@ -640,7 +640,7 @@ mod tests {
 
     fn fixture_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-config-optimize-{tag}-{}",
+            "eghil-config-optimize-{tag}-{}",
             uuid::Uuid::now_v7()
         ));
         std::fs::create_dir_all(&dir).unwrap();
@@ -688,7 +688,7 @@ mod tests {
         write(
             &root,
             "src/view.rs",
-            "use kelson::eghil_views::{LiveSession, LiveWire};\nfn x() {}\n",
+            "use eghil::eghil_views::{LiveSession, LiveWire};\nfn x() {}\n",
         );
         let imports = scan_imports(&root);
         assert_eq!(imports.realtime.len(), 1);
@@ -738,31 +738,31 @@ mod tests {
         let rewritten = rewrite_dependency(raw, &features(&["realtime", "std-http"])).unwrap();
         assert!(
             rewritten.contains(
-                "kelson = { version = \"=0.1.0\", features = [\"realtime\", \"std-http\"] } # pinned"
+                "eghil = { version = \"=0.1.0\", features = [\"realtime\", \"std-http\"] } # pinned"
             ),
             "{rewritten}"
         );
         let parsed: toml::Value = rewritten.parse().unwrap();
-        let spec = parsed["dependencies"]["kelson"].clone();
+        let spec = parsed["dependencies"]["eghil"].clone();
         assert_eq!(features_of(&spec), features(&["realtime", "std-http"]));
         assert_eq!(identity_of(&spec)["version"].as_str(), Some("=0.1.0"));
     }
 
     #[test]
     fn removing_every_feature_drops_the_member_entirely() {
-        let raw = "[dependencies]\nkelson = { path = \"../kelson\", features = [\"realtime\"] }\n";
+        let raw = "[dependencies]\nkelson = { path = \"../eghil\", features = [\"realtime\"] }\n";
         let rewritten = rewrite_dependency(raw, &[]).unwrap();
         assert!(
-            rewritten.contains("kelson = { path = \"../kelson\" }"),
+            rewritten.contains("eghil = { path = \"../eghil\" }"),
             "{rewritten}"
         );
         let parsed: toml::Value = rewritten.parse().unwrap();
-        assert!(features_of(&parsed["dependencies"]["kelson"]).is_empty());
+        assert!(features_of(&parsed["dependencies"]["eghil"]).is_empty());
     }
 
     #[test]
     fn a_table_form_entry_is_updated_in_place() {
-        let raw = "[package]\nname = \"app\"\n\n[dependencies.kelson]\nversion = \"=0.1.0\"\nfeatures = [\"realtime\"]\n\n[dev-dependencies]\n";
+        let raw = "[package]\nname = \"app\"\n\n[dependencies.eghil]\nversion = \"=0.1.0\"\nfeatures = [\"realtime\"]\n\n[dev-dependencies]\n";
         let rewritten = rewrite_dependency(raw, &features(&["std-http"])).unwrap();
         assert!(
             rewritten.contains("features = [\"std-http\"]"),
@@ -773,15 +773,15 @@ mod tests {
 
     #[test]
     fn a_table_form_entry_gains_a_features_line_when_needed() {
-        let raw = "[dependencies.kelson]\nversion = \"=0.1.0\"\n\n[dev-dependencies]\n";
+        let raw = "[dependencies.eghil]\nversion = \"=0.1.0\"\n\n[dev-dependencies]\n";
         let rewritten = rewrite_dependency(raw, &features(&["realtime"])).unwrap();
         assert_eq!(
             rewritten,
-            "[dependencies.kelson]\nfeatures = [\"realtime\"]\nversion = \"=0.1.0\"\n\n[dev-dependencies]\n"
+            "[dependencies.eghil]\nfeatures = [\"realtime\"]\nversion = \"=0.1.0\"\n\n[dev-dependencies]\n"
         );
         let parsed: toml::Value = rewritten.parse().unwrap();
         assert_eq!(
-            features_of(&parsed["dependencies"]["kelson"]),
+            features_of(&parsed["dependencies"]["eghil"]),
             features(&["realtime"])
         );
     }
@@ -795,7 +795,7 @@ mod tests {
             "[dependencies]\nkelson = { version = \"=0.1.0\", features = [\"realtime\"] }\n"
         );
         assert_eq!(
-            features_of(&rewritten.parse::<toml::Value>().unwrap()["dependencies"]["kelson"]),
+            features_of(&rewritten.parse::<toml::Value>().unwrap()["dependencies"]["eghil"]),
             features(&["realtime"])
         );
     }
@@ -839,7 +839,7 @@ mod tests {
         write(
             &root,
             "src/lib.rs",
-            "use kelson::eghil_views::LiveWire;\npub fn boot() {}\n",
+            "use eghil::eghil_views::LiveWire;\npub fn boot() {}\n",
         );
         run_at(&manifest, false, false).unwrap();
         let rewritten = std::fs::read_to_string(&manifest).unwrap();
@@ -873,10 +873,10 @@ mod tests {
     #[test]
     fn splitting_an_inline_table_respects_strings_and_nesting() {
         let parts = split_top_level(
-            "version = \"=0.1.0\", package = \"kelson\", features = [\"a\", \"b\"]",
+            "version = \"=0.1.0\", package = \"eghil\", features = [\"a\", \"b\"]",
         );
         assert_eq!(parts.len(), 3);
-        assert_eq!(parts[1].trim(), "package = \"kelson\"");
+        assert_eq!(parts[1].trim(), "package = \"eghil\"");
         assert_eq!(parts[2].trim(), "features = [\"a\", \"b\"]");
     }
 }

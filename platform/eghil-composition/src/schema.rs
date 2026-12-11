@@ -1,4 +1,4 @@
-//! Application Composition Manifest (`keel.application/v1`) schema types (`P8.1.1b`).
+//! Application Composition Manifest (`eghil.application/v1`) schema types (`P8.1.1b`).
 
 use std::collections::BTreeMap;
 
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::extensions::{CustomFieldSpec, ExtensionHook};
 
-pub const ACM_SCHEMA_ID: &str = "keel.application/v1";
+pub const ACM_SCHEMA_ID: &str = "eghil.application/v1";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

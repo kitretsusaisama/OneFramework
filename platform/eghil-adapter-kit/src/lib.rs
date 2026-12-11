@@ -1,4 +1,4 @@
-//! # keel-adapter-kit
+//! # eghil-adapter-kit
 //! Shared provider-agnostic adapter support:
 //! - strict, versioned infrastructure operation and capability contracts;
 //! - explicit configure/start/readiness/health/drain/close lifecycle;

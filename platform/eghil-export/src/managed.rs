@@ -1,7 +1,7 @@
 //! Managed exporter: wraps an `Exporter` with its circuit breaker, bounded
 //! retries, and the global retry budget; records health/throughput stats and
 //! renders health snapshots (written by the runtime under
-//! `storage/framework/telemetry/exporters/` for `kelson observe exporters`).
+//! `storage/framework/telemetry/exporters/` for `eghil observe exporters`).
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;

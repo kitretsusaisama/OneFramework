@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson services: realtime broadcasting hub with WebSocket + SSE transports (axum)."
+description = "Eghil services: realtime broadcasting hub with WebSocket + SSE transports (axum)."
 
 [lib]
 name = "eghil_realtime"

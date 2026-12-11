@@ -18,7 +18,7 @@ struct App {
 }
 
 fn app() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-it-{}", uuid::Uuid::now_v7()));
     let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::routes::router(state.clone())
         .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
@@ -321,7 +321,7 @@ async fn full_cycle_register_login_book_list_cancel() {
 }
 
 /// MNC-019 on the plane that actually SERVES. The contract-level proof in
-/// `kelson-appointments-contract/tests/phi_at_rest.rs` runs the native store;
+/// `eghil-appointments-contract/tests/phi_at_rest.rs` runs the native store;
 /// the demo's appointment handlers are wasm guests (Stage C.2), so that proof
 /// says nothing about what a booking over HTTP leaves in the column. Both
 /// halves have to hold, and the second half is the one a guest cannot fake:
@@ -333,7 +333,7 @@ async fn full_cycle_register_login_book_list_cancel() {
 ///    route bindings and exports that live host-side.
 #[tokio::test]
 async fn a_served_booking_rests_sealed_and_the_host_holds_the_key() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-phi-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-phi-{}", uuid::Uuid::now_v7()));
     // The test owns the backend, so it can read the ROW as it rests rather
     // than only what the store chooses to show it.
     let backend: Arc<dyn eghil_models::ModelStore> =
@@ -508,7 +508,7 @@ async fn login_bad_password_is_uniform_401() {
 /// gets, not a 403. That is deliberate and is the stronger contract:
 /// `auth_routes.rs` checks `principal.is_valid()` (→ `unauthenticated()`) on
 /// the same path as a wrong password, and `Principal::is_valid` is
-/// `status == Active` (`keel-identity/src/lib.rs:69-71`). A distinct 403 here
+/// `status == Active` (`eghil-identity/src/lib.rs:69-71`). A distinct 403 here
 /// would be a free account-existence oracle — "this address exists, and it is
 /// suspended" — which is exactly what `an_unknown_principal_and_a_wrong_password_are_indistinguishable`
 /// (right below) forbids the edge from leaking. The two cases must agree.
@@ -1078,14 +1078,14 @@ async fn unknown_route_is_404_and_demo_echo_still_golden() {
         json_req(
             Method::POST,
             "/api/v1/demo/echo",
-            serde_json::json!({ "hello": "kelson" }),
+            serde_json::json!({ "hello": "eghil" }),
             None,
             None,
         ),
     )
     .await;
     assert_eq!(echo.status, StatusCode::OK, "{}", echo.body);
-    assert_eq!(echo.data()["echo"]["hello"], "kelson");
+    assert_eq!(echo.data()["echo"]["hello"], "eghil");
 }
 
 #[tokio::test]
@@ -1111,7 +1111,7 @@ async fn malformed_json_body_is_422_envelope() {
 /// same compile fail-closed — the boot path never registers it.
 #[tokio::test]
 async fn package_routes_serve_over_http_and_abi_mismatch_refuses_boot() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-pkg-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-pkg-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("packages").join("billing")).unwrap();
 
     // Manifest-only package: it declares its own capability + route (the
@@ -1191,7 +1191,7 @@ fn multipart_request(
     content_type: &str,
     data: &[u8],
 ) -> Request<Body> {
-    let boundary = "kelson-it-boundary";
+    let boundary = "eghil-it-boundary";
     let mut body = Vec::new();
     body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
     body.extend_from_slice(
@@ -2065,7 +2065,7 @@ async fn login_rotates_session_and_invalidates_prelogin_cookie() {
 // ------------------------------------------- attack-oriented: multipart part bomb
 
 fn multipart_part_bomb(uri: &str, cookie: &str, parts: usize) -> Request<Body> {
-    let boundary = "kelson-it-boundary";
+    let boundary = "eghil-it-boundary";
     let mut body = Vec::new();
     for i in 0..parts {
         body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
@@ -2416,7 +2416,7 @@ async fn verified_email_gate_blocks_module_operations_until_confirmed() {
     let router = eghil_demo::routes::router(state.clone())
         .merge(eghil_demo::graph_routes::graph_router(state.clone(), &{
             let (_, graph, _) = eghil_demo::build_app_state(
-                &std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7())),
+                &std::env::temp_dir().join(format!("eghil-demo-it-{}", uuid::Uuid::now_v7())),
                 true,
                 true,
             );
@@ -2534,7 +2534,7 @@ fn jwt_for(principal: &str, tenant: Option<&str>, ttl_secs: i64, secret: &[u8]) 
 
 /// Same wiring as `app()` but with the opt-in HS256 JWT verifier attached.
 fn app_with_jwt(secret: &[u8]) -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-it-{}", uuid::Uuid::now_v7()));
     let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     state.jwt = Some(std::sync::Arc::new(
         eghil_http::JwtHs256::new(secret.to_vec()).expect("the fixture key meets the minimum"),
@@ -2763,7 +2763,7 @@ async fn pat_bearer_still_authenticates_with_jwt_enabled() {
 /// file-backed and the status snapshot is in-memory, so no worker threads
 /// are spawned per test case.
 fn app_with_telemetry() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-it-{}", uuid::Uuid::now_v7()));
     let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::routes::router(state.clone())
         .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
@@ -2988,7 +2988,7 @@ async fn telemetry_incident_operator_roundtrip_and_status() {
     assert_eq!(stop.status, StatusCode::OK, "{}", stop.body);
     assert_eq!(stop.data()["outcome"], "stopped");
 
-    // empty body = start (CLI parity with `kelson observe incident start`)
+    // empty body = start (CLI parity with `eghil observe incident start`)
     let again = send(
         &app,
         json_req(
@@ -3009,7 +3009,7 @@ async fn telemetry_incident_operator_roundtrip_and_status() {
 /// Router with the module-lifecycle admin surface merged (same session
 /// wiring as `app()`).
 fn app_with_modules() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-it-{}", uuid::Uuid::now_v7()));
     let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::routes::router(state.clone())
         .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
@@ -3264,7 +3264,7 @@ async fn module_manage_unknown_module_404_and_bad_action_422() {
 
 #[tokio::test]
 async fn disabled_module_refuses_its_routes_while_the_sibling_keeps_serving() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-mgate-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-mgate-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("packages").join("billing")).unwrap();
     std::fs::create_dir_all(dir.join("packages").join("payments")).unwrap();
     // Two manifest-only packages, each declaring one PUBLIC route and no
@@ -3436,7 +3436,7 @@ fn graph_multipart(
     cookie: &str,
     parts: &[(&str, GraphPart<'_>)],
 ) -> Request<Body> {
-    let boundary = "kelson-graph-boundary";
+    let boundary = "eghil-graph-boundary";
     let mut body = Vec::new();
     for (name, part) in parts {
         body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
@@ -4151,7 +4151,7 @@ async fn deprecated_route_emits_header_and_meta() {
 /// (exhaustion beats authentication).
 #[tokio::test]
 async fn throttle_group_exhaustion_is_429() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-it-{}", uuid::Uuid::now_v7()));
     let (mut state, graph, _store) = eghil_demo::build_app_state(&dir, false, true);
     state.middleware_catalog.set_throttle(
         "api",
@@ -4260,7 +4260,7 @@ async fn remember_login_issues_the_30d_cookie_and_me_reports_the_flag() {
 /// docs/19 L221: `POST /auth/confirm` re-verifies the password (401 on a
 /// miss or no session) and stamps an rfc3339 `confirmed_at` into the bag —
 /// the stamp `confirmed`-chained routes admit on (window gate covered in
-/// kelson-http `confirmed_stage_enforces_the_password_confirmation_window`).
+/// eghil-http `confirmed_stage_enforces_the_password_confirmation_window`).
 #[tokio::test]
 async fn password_confirm_stamps_the_session_and_fails_closed() {
     let app = app();
@@ -4681,7 +4681,7 @@ async fn notifications_read_marks_rows_and_gates_the_capability() {
 /// `build_app_state` so the edge's `Accept-Language` negotiation runs
 /// against a real catalog (mirrors the views suite's fixture pattern).
 fn app_with_lang() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-p6-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-p6-{}", uuid::Uuid::now_v7()));
     let lang = dir.join("lang");
     std::fs::create_dir_all(&lang).expect("lang fixture dir");
     std::fs::write(
@@ -4795,7 +4795,7 @@ async fn sse_connect(app: &App, uri: &str) -> axum::http::Response<Body> {
 /// ghost-gated presence. The authorized transports mount with the very
 /// `ChannelTokenAuthorizer` serve() wires.
 fn app_with_channels() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-p7-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-p7-{}", uuid::Uuid::now_v7()));
     let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let granted = state
         .granted_capabilities
@@ -5137,7 +5137,7 @@ fn batch_app() -> (
     Arc<eghil_jobs::InMemoryJobStore>,
     Arc<eghil_jobs::MemoryBatchLedger>,
 ) {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-p9-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-p9-{}", uuid::Uuid::now_v7()));
     let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let jobs = Arc::new(eghil_jobs::InMemoryJobStore::new());
     let ledger = Arc::new(eghil_jobs::MemoryBatchLedger::new());
@@ -5485,7 +5485,7 @@ fn form_req(uri: &str, form: &str, cookie: Option<&str>) -> Request<Body> {
 }
 
 /// Drive `oauth2.clients.manage` through the real CommandBus — the same
-/// dispatch `kelson call oauth-clients` takes (the register snapshot already
+/// dispatch `eghil call oauth-clients` takes (the register snapshot already
 /// carries the capability; only the console's execution context is built
 /// test-side).
 async fn oauth_manage(
@@ -6578,7 +6578,7 @@ fn multipart_with_fields(
     content_type: &str,
     data: &[u8],
 ) -> Request<Body> {
-    let boundary = "kelson-precognition-boundary";
+    let boundary = "eghil-precognition-boundary";
     let mut body = Vec::new();
     for (name, value) in fields {
         body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
@@ -6936,7 +6936,7 @@ async fn precognition_is_not_a_csrf_403_bypass() {
 /// lands on a handler rather than a runtime not-found.
 #[tokio::test]
 async fn every_manifest_route_reaches_the_http_router() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-coverage-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-coverage-{}", uuid::Uuid::now_v7()));
     let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::graph_routes::graph_router(state.clone(), &graph);
 
@@ -6999,7 +6999,7 @@ async fn every_manifest_route_reaches_the_http_router() {
 /// status 200 with an id — instead of missing the bus at runtime.
 #[tokio::test]
 async fn route_file_route_dispatches_to_the_declared_module_handler() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-rf-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-rf-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("routes")).unwrap();
     std::fs::write(
         dir.join("routes").join("api.toml"),
@@ -7086,7 +7086,7 @@ async fn route_file_route_dispatches_to_the_declared_module_handler() {
 /// `unknown_route_is_404_and_demo_echo_still_golden`).
 #[tokio::test]
 async fn fallback_route_attaches_and_dispatches_on_unmatched_paths() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-fb-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-fb-{}", uuid::Uuid::now_v7()));
     let raw = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../examples/app-appointments/module.toml"
@@ -7183,7 +7183,7 @@ async fn fallback_route_attaches_and_dispatches_on_unmatched_paths() {
 /// answering some other plane's misses.
 #[test]
 fn two_plane_fallbacks_refuse_at_the_edge() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-fb2-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-fb2-{}", uuid::Uuid::now_v7()));
     let raw = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../examples/app-appointments/module.toml"
@@ -7820,7 +7820,7 @@ async fn a_password_reset_revokes_the_old_session_and_api_token() {
 /// sent, delivers nothing).
 #[tokio::test]
 async fn password_reset_and_verification_requests_deliver_token_mail() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-mail-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-mail-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let mail = RecordingMail::default();
@@ -7962,7 +7962,7 @@ async fn password_reset_and_verification_requests_deliver_token_mail() {
 /// Multi-file multipart body for the Row 19 suites: every part is a file
 /// part (filename present) with the given size.
 fn multipart_files(uri: &str, cookie: &str, parts: &[(&str, usize)]) -> Request<Body> {
-    let boundary = "kelson-it-boundary";
+    let boundary = "eghil-it-boundary";
     let mut body = Vec::new();
     for (name, size) in parts {
         body.extend_from_slice(format!("--{boundary}\r\n").as_bytes());
@@ -8006,7 +8006,7 @@ fn multipart_files(uri: &str, cookie: &str, parts: &[(&str, usize)]) -> Request<
 /// it.
 #[tokio::test]
 async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-quota-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-quota-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     state.uploads.quota_bytes = 4608;
@@ -8113,7 +8113,7 @@ async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
 /// accidentally firing.
 #[tokio::test]
 async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-rollback-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-rollback-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     // Small cap so the old fixture's second part blew it without a big body.
@@ -8224,7 +8224,7 @@ async fn activation_is_operator_gated_and_every_refusal_leaves_the_surface_alone
     // happened to be stable.
     let surface = |app: &App| {
         let body = app.state.runtime.body(
-            "kelson-demo",
+            "eghil-demo",
             env!("CARGO_PKG_VERSION"),
             app.state.modules.read().unwrap().snapshot(),
         );

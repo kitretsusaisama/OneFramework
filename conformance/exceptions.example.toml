@@ -1,4 +1,4 @@
-class = "<fault lane class>"   # keys tooling/keel-xtask/src/fault.rs LANES
+class = "<fault lane class>"   # keys tooling/eghil-xtask/src/fault.rs LANES
 gate = "<ID>"                 # cross-refs acceptance-matrix.csv
 class-note = "optional"
 owner = "<§11.5 role>"        # who must close it

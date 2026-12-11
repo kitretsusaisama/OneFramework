@@ -159,14 +159,14 @@ impl MySqlWorkflowStorage {
         // KF04 remains the single event relay. Persist its outbox record inside
         // this transaction so a committed workflow transition cannot lose its wake-up.
         let payload = serde_json::json!({
-            "schema": "kelson.workflow.wakeup.v1",
+            "schema": "eghil.workflow.wakeup.v1",
             "event_id": wakeup.event_id,
             "scope_kind": cols.kind,
             "tenant_id": cols.tenant_id,
             "instance_id": wakeup.instance_id.0,
             "reason": wakeup.reason.as_str(),
         });
-        sqlx::query("INSERT INTO platform_outbox(id,tenant_id,tenant_scope_id,idempotency_key,event_type,topic,payload,available_at_epoch_ms,created_at_epoch_ms) VALUES(?,?,?,?, 'kelson.workflow.wakeup.v1','kelson.workflow.wakeup',?,CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6))*1000 AS UNSIGNED)+?,CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6))*1000 AS UNSIGNED))")
+        sqlx::query("INSERT INTO platform_outbox(id,tenant_id,tenant_scope_id,idempotency_key,event_type,topic,payload,available_at_epoch_ms,created_at_epoch_ms) VALUES(?,?,?,?, 'eghil.workflow.wakeup.v1','eghil.workflow.wakeup',?,CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6))*1000 AS UNSIGNED)+?,CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6))*1000 AS UNSIGNED))")
             .bind(wakeup.event_id).bind(cols.tenant_id).bind(cols.tenant_scope_id)
             .bind(format!("workflow-wakeup:{}", wakeup.event_id)).bind(payload).bind(delay)
             .execute(&mut **tx).await.map_err(mysql_error)?;
@@ -1949,7 +1949,7 @@ impl ApprovalOperationsStore for MySqlWorkflowStorage {
                         correlation_id: None,
                         causation_id: None,
                         payload: serde_json::json!({
-                            "schema": "kelson.workflow.approval-expired.v1",
+                            "schema": "eghil.workflow.approval-expired.v1",
                             "gate_id": gate_key,
                             "policy_version": policy_version,
                             "expired_at_epoch_ms": expiry_ms,
@@ -2556,7 +2556,7 @@ impl WorkflowDeadlineStore for MySqlWorkflowStorage {
                     correlation_id: None,
                     causation_id: None,
                     payload: serde_json::json!({
-                        "schema": "kelson.workflow.deadline.v1",
+                        "schema": "eghil.workflow.deadline.v1",
                         "deadline_at_epoch_ms": from_db_i64(deadline_ms, "workflow deadline")?,
                         "run_generation": record.run_generation.get(),
                         "terminal_state": state_key(terminal_state),
@@ -2774,7 +2774,7 @@ impl WorkflowEventWaitStore for MySqlWorkflowStorage {
             event_payloads.push((
                 registered_event_id,
                 WorkflowEventType::parse("workflow.event_wait.registered").map_err(|e| WorkflowPortError::Adapter(e.to_string()))?,
-                serde_json::json!({"schema":"kelson.workflow.event-wait-registered.v1","wait_id":registration.wait_id,
+                serde_json::json!({"schema":"eghil.workflow.event-wait-registered.v1","wait_id":registration.wait_id,
                     "event_type":registration.event_type.as_str(),"correlation_key":registration.correlation_key,
                     "run_generation":instance.run_generation.get(),"expires_at_epoch_ms":expires_at}),
                 None,
@@ -2802,7 +2802,7 @@ impl WorkflowEventWaitStore for MySqlWorkflowStorage {
                 wait.matched_signal_digest = Some(signal.payload_digest.clone());
                 wait.matched_at_epoch_ms = Some(now);
                 let matched_payload = serde_json::json!({
-                    "schema":"kelson.workflow.event-wait-matched.v1", "wait_id":registration.wait_id,
+                    "schema":"eghil.workflow.event-wait-matched.v1", "wait_id":registration.wait_id,
                     "signal_id":signal.signal_id, "event_type":signal.event_type.as_str(),
                     "correlation_key":signal.correlation_key, "producer_id":signal.producer_id.0,
                     "payload_digest":signal.payload_digest, "payload":signal.payload.clone(),
@@ -3144,7 +3144,7 @@ impl WorkflowEventWaitStore for MySqlWorkflowStorage {
                         .execute(&mut *tx).await.map_err(mysql_error)?;
                 }
                 let event_payload = serde_json::json!({
-                    "schema":"kelson.workflow.event-wait-matched.v1", "wait_id":wait.wait_id,
+                    "schema":"eghil.workflow.event-wait-matched.v1", "wait_id":wait.wait_id,
                     "signal_id":signal.signal_id, "event_type":signal.event_type.as_str(),
                     "correlation_key":signal.correlation_key, "producer_id":signal.producer_id.0,
                     "payload_digest":signal.payload_digest, "payload":signal.payload.clone(),
@@ -3178,7 +3178,7 @@ impl WorkflowEventWaitStore for MySqlWorkflowStorage {
                     },
                 )
             } else {
-                let buffered_payload = serde_json::json!({"schema":"kelson.workflow.signal-buffered.v1",
+                let buffered_payload = serde_json::json!({"schema":"eghil.workflow.signal-buffered.v1",
                     "signal_id":signal.signal_id,"event_type":signal.event_type.as_str(),
                     "correlation_key":signal.correlation_key,"producer_id":signal.producer_id.0,
                     "payload_digest":signal.payload_digest,"run_generation":signal.run_generation.get()});

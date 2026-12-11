@@ -62,7 +62,7 @@ pub struct CompatibilityMatrix {
 impl CompatibilityMatrix {
     pub fn standard(framework_version: impl Into<String>, msrv: impl Into<String>) -> Self {
         Self {
-            schema: "keel.compatibility-matrix/1".to_string(),
+            schema: "eghil.compatibility-matrix/1".to_string(),
             framework_version: framework_version.into(),
             msrv: msrv.into(),
             platforms: vec![
@@ -71,13 +71,13 @@ impl CompatibilityMatrix {
                 "x86_64-pc-windows-msvc".to_string(),
             ],
             adapters: BTreeMap::from([
-                ("keel.persistence.postgres".into(), ">=0.1.0".into()),
-                ("keel.persistence.mysql".into(), ">=0.1.0".into()),
-                ("keel.cache.memory".into(), ">=0.1.0".into()),
-                ("keel.cache.redis".into(), ">=0.1.0".into()),
-                ("keel.storage.local".into(), ">=0.1.0".into()),
-                ("keel.storage.s3".into(), ">=0.1.0".into()),
-                ("keel.messaging.redis-streams".into(), ">=0.1.0".into()),
+                ("eghil.persistence.postgres".into(), ">=0.1.0".into()),
+                ("eghil.persistence.mysql".into(), ">=0.1.0".into()),
+                ("eghil.cache.memory".into(), ">=0.1.0".into()),
+                ("eghil.cache.redis".into(), ">=0.1.0".into()),
+                ("eghil.storage.local".into(), ">=0.1.0".into()),
+                ("eghil.storage.s3".into(), ">=0.1.0".into()),
+                ("eghil.messaging.redis-streams".into(), ">=0.1.0".into()),
             ]),
             profiles: vec![
                 "starter".into(),

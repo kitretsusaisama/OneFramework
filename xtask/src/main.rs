@@ -1,6 +1,6 @@
-//! xtask: repo-level automation for the Kelson platform.
+//! xtask: repo-level automation for the Eghil platform.
 //!
-//! - `cargo xtask dep-rules`  architecture analyzer gate (same engine as `kelson check` and CI)
+//! - `cargo xtask dep-rules`  architecture analyzer gate (same engine as `eghil check` and CI)
 //!   plus the Wave 4 boot env-var lint Ã¢â‚¬â€ the one gate command enforces both
 //! - `cargo xtask surface`    W18/SDK-001 (ADR 0031): the consumable-surface fence Ã¢â‚¬â€
 //!   no engine or operator pipeline in the facade closure, and a bijection
@@ -21,7 +21,7 @@
 //! - `cargo xtask publish`    publish all publishable crates to crates.io in dependency order
 //! - `cargo xtask bump X.Y.Z` bump the lockstep workspace version
 //! - `cargo xtask fuse`       D17 one-crate packaging machine: flatten the publishable
-//!   closure into a single `kelson` package (lib + bin) under `target/fuse/kelson`,
+//!   closure into a single `eghil` package (lib + bin) under `target/fuse/eghil`,
 //!   ready for `cargo publish --dry-run`; `fuse --check` is the determinism gate
 //! - `cargo xtask optimize`   D23 verified build cache for the fused package: stage,
 //!   key every input, reuse Cargo only when identity and artifact bytes re-verify
@@ -49,7 +49,7 @@
 //!   and no analyzer diagnostic wears a gate prefix (ADR 0023)
 //! - `cargo xtask rename-plan` W10 refactor freeze: derive `conformance/rename-manifest.toml`
 //!   from the live workspace Ã¢â‚¬â€ every member mapped to its KSAE-ARCH-002 Ã‚Â§3.4 group and
-//!   `keel-*` name, nothing colliding, the committed file never stale. Plans only:
+//!   `eghil-*` name, nothing colliding, the committed file never stale. Plans only:
 //!   W11 performs the moves (`--write` emits, `--json` feeds the scoreboard)
 //! - `cargo xtask classes`     ADR 0024 topology declarations: every member carries
 //!   `class = "foundation"` (and friends) in `deps-policy.toml`, agreed against its
@@ -59,7 +59,7 @@
 //!   declare the same package under two dependency keys â€” Cargo refuses that at
 //!   manifest resolution, so one such pair stops the whole workspace from building.
 //!   Also enforced inside `dep-rules`, which is why the aliases can never come back
-//!   by accident (`keel-postgres` + `keel-mysql` in one manifest was the original break)
+//!   by accident (`eghil-postgres` + `eghil-mysql` in one manifest was the original break)
 //! - `cargo xtask cite-repoint` ADR 0022 Ã‚Â§6 citation repointing for the W11 moves:
 //!   which ledger citations name a path `conformance/rename-manifest.toml` moves, and
 //!   what each would become. Dry-run reports the blast radius; `--apply` rewrites only
@@ -82,16 +82,16 @@
 //! - `cargo xtask sdk-clean-machine` W23/SDK-004: the checkout-free build proof Ã¢â‚¬â€
 //!   generate a project from the fused package in a fresh temporary directory,
 //!   assert the one-door dependency graph, build and test it, then re-run
-//!   offline and plan with `kelson up --dry-run`
+//!   offline and plan with `eghil up --dry-run`
 //! - `cargo xtask upgrade-fixture` W23/SDK-006: the codemod/upgrade proof Ã¢â‚¬â€
 //!   upgrade the previous-minor fixture to the fused package, build the result,
-//!   prove `kelson fix` is a byte-exact no-op, and prove a stale wasm guest
+//!   prove `eghil fix` is a byte-exact no-op, and prove a stale wasm guest
 //!   rolls the transaction back byte-exact
 //! - `cargo xtask ai-fixture` W23/SDK-008: the authoring-gate proof Ã¢â‚¬â€ the local
 //!   composer and an external candidate are gated identically, every malformed
 //!   candidate is refused with nothing written, a traversal module name is
 //!   refused (D-101), and the accepted spec is wired into a scaffold that
-//!   `kelson check` compiles and `cargo test` builds
+//!   `eghil check` compiles and `cargo test` builds
 //! - `cargo xtask unsafe-inventory` W15/SEC-002 (threat T4): the `unsafe` sites in
 //!   the tree against the reviewed allowlist `conformance/unsafe-inventory.toml` Ã¢â‚¬â€
 //!   an unreviewed crate, a count that drifted either way, or a stale entry fails
@@ -255,7 +255,7 @@ fn main() -> ExitCode {
 }
 
 /// xtask lives at xtask/ (canonical top-level): one parent
-/// up is the workspace root (`keel-platform`).
+/// up is the workspace root (`eghil-platform`).
 fn root_dir() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
 }
@@ -274,7 +274,7 @@ fn root_dir() -> &'static Path {
 fn semver() -> ExitCode {
     let root = root_dir();
     match std::process::Command::new("git")
-        .args(["tag", "-l", "kelson/platform-v*"])
+        .args(["tag", "-l", "eghil/platform-v*"])
         .current_dir(root)
         .output()
     {
@@ -283,7 +283,7 @@ fn semver() -> ExitCode {
                 println!(
                     "{}",
                     semver_skip(
-                        "no kelson/platform-v* release tag yet Ã¢â‚¬â€ no baseline to compare"
+                        "no eghil/platform-v* release tag yet Ã¢â‚¬â€ no baseline to compare"
                     )
                 );
                 return semver_skip_exit();
@@ -340,7 +340,7 @@ const SEMVER_LANE: &str = "cargo xtask semver";
 fn semver_skip(reason: &str) -> String {
     format!(
         "semver [SKIP]: {reason}. This is NOT a pass Ã¢â‚¬â€ the API-versioning gate has no baseline \
-         and breaking changes are unverified. Until the first `kelson/platform-v*` tag exists \
+         and breaking changes are unverified. Until the first `eghil/platform-v*` tag exists \
          this must be its own named CI lane (`{SEMVER_LANE}`), and this line must stay in the \
          job log. Set KSN_SEMVER_STRICT=1 to make the skip fail."
     )
@@ -507,21 +507,21 @@ fn adr_resolves(dir: &Path, adr: &str) -> bool {
 
 /// Wave 4 Phase 5 (docs/19 L209, closes L02): sanctioned boot paths Ã¢â‚¬â€ the
 /// only files outside `tests/` allowed to read the process environment
-/// directly. Configuration layering belongs in kelson-config (`apply_env` +
+/// directly. Configuration layering belongs in eghil-config (`apply_env` +
 /// dotenv); everything else here is a binary entrypoint's boot concern
 /// (config path, logging overrides, operational gates).
 const SANCTIONED_ENV_PATHS: &[&str] = &[
     "platform/eghil-configuration/src/lib.rs",
     "platform/eghil-configuration/src/secrets.rs",
     "platform/eghil-logging/src/config.rs",
-    // `kelson doctor` exists to inspect the developer's environment
+    // `eghil doctor` exists to inspect the developer's environment
     // (RFC-DX-001 §9.1: "Detect the active Rust toolchain when needed … Inspect
     // configuration … Identify missing dependencies"). Reading `DATABASE_URL`,
     // `APP_KEY` and friends IS its job, and it never echoes a value. Before
     // DX-001 this file read no environment at all because the command was a
     // static stub; adding the real check is what produced this finding.
     "tooling/eghil-cli/src/lib.rs",
-    // The HTTP edge host was renamed `kelson-api` -> `kelson-demo` (Phase P)
+    // The HTTP edge host was renamed `eghil-api` -> `eghil-demo` (Phase P)
     // together with its directory, and the directory moved again in W11 R6; these
     // two sanctioned paths must track the real file names or the tree scan reports
     // every boot-time env read in them as a violation.
@@ -814,8 +814,8 @@ fn load_workspace(root: &Path) -> Result<Vec<Pkg>, String> {
         .to_string();
     let members = eghil_analyzer::parse_members(&root_toml)?;
 
-    // A workspace-inherited dependency is keyed `kelson-*` while the member it
-    // resolves to may already be named `keel-*`: W11 renames packages, not the
+    // A workspace-inherited dependency is keyed `eghil-*` while the member it
+    // resolves to may already be named `eghil-*`: W11 renames packages, not the
     // dependency keys, and `[workspace.dependencies]`'s `package` field is the
     // alias between them (ADR 0022 Ã‚Â§3, D-84's two-wave window). `publish_order`
     // visits by package name, so a key is translated as it is collected.
@@ -870,7 +870,7 @@ fn load_workspace(root: &Path) -> Result<Vec<Pkg>, String> {
         for table in ["dependencies", "dev-dependencies"] {
             if let Some(deps) = v.get(table).and_then(|d| d.as_table()) {
                 for key in deps.keys() {
-                    if key.starts_with("kelson-") {
+                    if key.starts_with("eghil-") {
                         internal_deps.push(
                             alias
                                 .get(key.as_str())
@@ -953,7 +953,7 @@ enum PublishOutcome {
     /// Uploaded (or dry-run packaged + verified).
     Ok,
     /// Dry-run only: cargo refused to package because workspace-internal
-    /// `kelson-*` dependencies are not on crates.io yet (first-publish
+    /// `eghil-*` dependencies are not on crates.io yet (first-publish
     /// bootstrap gap). The real wave publishes in dependency order, which
     /// resolves each dep before its dependents are attempted.
     Deferred(String),
@@ -962,7 +962,7 @@ enum PublishOutcome {
 }
 
 /// The unresolved package name when the only failure is the first-publish
-/// bootstrap gap: workspace-internal `kelson-*` crates are absent from the
+/// bootstrap gap: workspace-internal `eghil-*` crates are absent from the
 /// crates.io index until the wave runs, so cargo cannot package dependents.
 fn bootstrap_missing(stderr: &str) -> Option<&str> {
     if !stderr.contains("location searched: crates.io index") {
@@ -971,7 +971,7 @@ fn bootstrap_missing(stderr: &str) -> Option<&str> {
     const PAT: &str = "no matching package named `";
     let rest = stderr.get(stderr.find(PAT)? + PAT.len()..)?;
     let name = &rest[..rest.find('`')?];
-    name.starts_with("kelson-").then_some(name)
+    name.starts_with("eghil-").then_some(name)
 }
 
 fn publish_one(root: &Path, name: &str, dry_run: bool) -> PublishOutcome {
@@ -1278,7 +1278,7 @@ mod env_lint_tests {
     fn temp_root(tag: &str) -> std::path::PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-xtask-envlint-{tag}-{}-{}",
+            "eghil-xtask-envlint-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -1336,7 +1336,7 @@ mod env_lint_tests {
     /// lane that owns the blind spot until the tag exists.
     #[test]
     fn pre_tag_semver_skip_is_loud_and_names_its_lane() {
-        let message = semver_skip("no kelson/platform-v* release tag yet");
+        let message = semver_skip("no eghil/platform-v* release tag yet");
         assert!(message.contains("semver [SKIP]"), "{message}");
         assert!(message.contains("NOT a pass"), "{message}");
         assert!(message.contains(SEMVER_LANE), "{message}");

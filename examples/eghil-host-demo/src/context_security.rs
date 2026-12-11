@@ -15,9 +15,9 @@ use eghil_context::{
 };
 use eghil_contracts::{SecretProvider, SecretRef};
 
-const ISSUER_ID: &str = "kelson-host";
-const KEY_ID: &str = "kelson-host-ed25519-v1";
-const AUDIENCE: &str = "kelson-demo";
+const ISSUER_ID: &str = "eghil-host";
+const KEY_ID: &str = "eghil-host-ed25519-v1";
+const AUDIENCE: &str = "eghil-demo";
 const CONTEXT_TTL_MS: i64 = 60_000;
 const MAX_CLOCK_SKEW_MS: i64 = 2_500;
 const SIGNING_KEY_FILE: &str = "context-attestation-ed25519.pkcs8.hex";
@@ -347,19 +347,19 @@ mod tests {
     #[test]
     fn replay_database_url_requires_unambiguous_full_tls_verification() {
         assert!(postgres_url_requires_verified_tls(
-            "postgresql://eghil_platform:secret@db.example.test/kelson?sslmode=verify-full"
+            "postgresql://eghil_platform:secret@db.example.test/eghil?sslmode=verify-full"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://eghil_platform:secret@db.example.test/kelson"
+            "postgresql://eghil_platform:secret@db.example.test/eghil"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://eghil_platform:secret@db.example.test/kelson?sslmode=require"
+            "postgresql://eghil_platform:secret@db.example.test/eghil?sslmode=require"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://eghil_platform:secret@db.example.test/kelson?sslmode=require&sslmode=verify-full"
+            "postgresql://eghil_platform:secret@db.example.test/eghil?sslmode=require&sslmode=verify-full"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://eghil_platform:secret@db.example.test/kelson?SSLMode=verify-full"
+            "postgresql://eghil_platform:secret@db.example.test/eghil?SSLMode=verify-full"
         ));
     }
 

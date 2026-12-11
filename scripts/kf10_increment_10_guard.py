@@ -18,17 +18,17 @@ def read(rel: str) -> str:
 
 
 def run_checks() -> dict:
-    security = read("examples/keel-host-demo/src/context_security.rs")
-    routes = read("examples/keel-host-demo/src/routes.rs")
-    host = read("examples/keel-host-demo/src/host.rs")
-    host_lib = read("examples/keel-host-demo/src/lib.rs")
-    graph = read("examples/keel-host-demo/src/graph_routes.rs")
-    call = read("examples/keel-host-demo/src/call.rs")
-    shell = read("examples/keel-host-demo/src/shell.rs")
+    security = read("examples/eghil-host-demo/src/context_security.rs")
+    routes = read("examples/eghil-host-demo/src/routes.rs")
+    host = read("examples/eghil-host-demo/src/host.rs")
+    host_lib = read("examples/eghil-host-demo/src/lib.rs")
+    graph = read("examples/eghil-host-demo/src/graph_routes.rs")
+    call = read("examples/eghil-host-demo/src/call.rs")
+    shell = read("examples/eghil-host-demo/src/shell.rs")
     replay = read("crates/adapters/src/database/postgres/context_replay.rs")
-    attestation = read("platform/keel-context/src/attestation.rs")
-    context = read("platform/keel-context/src/lib.rs")
-    worker = read("examples/keel-host-worker/src/main.rs")
+    attestation = read("platform/eghil-context/src/attestation.rs")
+    context = read("platform/eghil-context/src/lib.rs")
+    worker = read("examples/eghil-host-worker/src/main.rs")
     migration = read("database/migrations-pairs/20261119000001_context_attestation_replay.up.sql")
     roles = read("database/roles.sql")
 
@@ -215,7 +215,7 @@ def run_checks() -> dict:
         "Repository-wide KF00/KF01 blockers and 181 architecture review warnings remain from the missing crates/build target and pre-existing policy/ownership issues.",
     ]
     return {
-        "schema": "kelson.kf10.increment-10-guard.v1",
+        "schema": "eghil.kf10.increment-10-guard.v1",
         "passed": sum(1 for _, passed, _ in checks if passed),
         "failed": sum(1 for _, passed, _ in checks if not passed),
         "total": len(checks),

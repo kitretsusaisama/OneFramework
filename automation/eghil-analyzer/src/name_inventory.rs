@@ -2,7 +2,7 @@
 //! `NAME-BAN`, `NAME-SHADOW-DEP`).
 //!
 //! Syn/proc-macro-free scan of `src/**/*.rs` for `pub (struct|enum|trait|fn|type|const) <ident>`
-//! paired with `Cargo.toml` dependency reachability from the `keel` facade.
+//! paired with `Cargo.toml` dependency reachability from the `eghil` facade.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -118,9 +118,9 @@ fn facade_reachable(crates: &[CrateMeta]) -> BTreeSet<String> {
     let by_name: BTreeMap<&str, &CrateMeta> = crates.iter().map(|c| (c.name.as_str(), c)).collect();
     let mut visited = BTreeSet::new();
     let mut queue = VecDeque::new();
-    if by_name.contains_key("keel") {
-        visited.insert("keel".to_string());
-        queue.push_back("keel".to_string());
+    if by_name.contains_key("eghil") {
+        visited.insert("eghil".to_string());
+        queue.push_back("eghil".to_string());
     }
     while let Some(cur) = queue.pop_front() {
         if let Some(meta) = by_name.get(cur.as_str()) {
@@ -391,12 +391,12 @@ mod tests {
         let root = temp_workspace("t2_6");
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nmembers = [\"a\", \"b\", \"keel\"]\n",
+            "[workspace]\nmembers = [\"a\", \"b\", \"eghil\"]\n",
         )
         .unwrap();
         write_crate(&root, "a", "a", &[], "pub struct PolicyEngine;\n");
         write_crate(&root, "b", "b", &[], "pub struct PolicyEngine;\n");
-        write_crate(&root, "keel", "keel", &["a", "b"], "");
+        write_crate(&root, "eghil", "eghil", &["a", "b"], "");
 
         let report = run_name_inventory(&root, vec![]).unwrap();
         assert!(report
@@ -411,12 +411,12 @@ mod tests {
         let root = temp_workspace("t2_7");
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nmembers = [\"a\", \"b\", \"keel\"]\n",
+            "[workspace]\nmembers = [\"a\", \"b\", \"eghil\"]\n",
         )
         .unwrap();
         write_crate(&root, "a", "a", &[], "pub struct SharedName;\n");
         write_crate(&root, "b", "b", &[], "pub struct SharedName;\n");
-        write_crate(&root, "keel", "keel", &["a", "b"], "");
+        write_crate(&root, "eghil", "eghil", &["a", "b"], "");
 
         let allow = vec![AllowlistEntry {
             name: "SharedName".to_string(),
@@ -435,12 +435,12 @@ mod tests {
         let root = temp_workspace("t2_8");
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nmembers = [\"a\", \"b\", \"keel\"]\n",
+            "[workspace]\nmembers = [\"a\", \"b\", \"eghil\"]\n",
         )
         .unwrap();
         write_crate(&root, "a", "a", &[], "pub struct Secret(Vec<u8>);\n");
         write_crate(&root, "b", "b", &["a"], "pub struct Secret(String);\n");
-        write_crate(&root, "keel", "keel", &["b"], "");
+        write_crate(&root, "eghil", "eghil", &["b"], "");
 
         let report = run_name_inventory(&root, vec![]).unwrap();
         assert!(report

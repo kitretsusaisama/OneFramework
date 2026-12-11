@@ -1,4 +1,4 @@
-//! # kelson-models
+//! # eghil-models
 //! Data model + relationship contracts (blueprint L15/L16, S3 item 42).
 //!
 //! Framework-level schema descriptions: models declare typed fields plus
@@ -43,7 +43,7 @@ pub use store::{
     FieldFilter, FilterOp, InMemoryModelStore, ListOpts, ModelStore, RawQuery, Record,
 };
 // The page type `ModelStore::list` returns and the request `ListOpts` carries
-// are named here, not by exporting `keel-query`: its SQL builders are not
+// are named here, not by exporting `eghil-query`: its SQL builders are not
 // published surface (ADR 0032 §3).
 pub use eghil_query::{Page, PageReq};
 
@@ -1075,7 +1075,7 @@ mod tests {
 
     /// ADR 0032 §3: `ModelStore::list` cannot be implemented without naming
     /// `Page`, so a consumer that names only this crate must be able to hold
-    /// the result. `keel-query` stays out of the published surface.
+    /// the result. `eghil-query` stays out of the published surface.
     #[test]
     fn the_page_the_list_port_returns_is_nameable_through_this_crate() {
         use eghil_foundation::TenantId;

@@ -5,77 +5,77 @@
   "failed": 0,
   "results": [
     {
-      "manifest": "adapters/keel-cache-memory/adapter.toml",
+      "manifest": "adapters/eghil-cache-memory/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-cache-redis/adapter.toml",
+      "manifest": "adapters/eghil-cache-redis/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-mail-smtp/adapter.toml",
+      "manifest": "adapters/eghil-mail-smtp/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-messaging-redis-streams/adapter.toml",
+      "manifest": "adapters/eghil-messaging-redis-streams/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-persistence-mysql/adapter.toml",
+      "manifest": "adapters/eghil-persistence-mysql/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-persistence-postgres/adapter.toml",
+      "manifest": "adapters/eghil-persistence-postgres/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-push-fcm/adapter.toml",
+      "manifest": "adapters/eghil-push-fcm/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-ratelimit-redis/adapter.toml",
+      "manifest": "adapters/eghil-ratelimit-redis/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-search-pgvector/adapter.toml",
+      "manifest": "adapters/eghil-search-pgvector/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-session-redis/adapter.toml",
+      "manifest": "adapters/eghil-session-redis/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-sms-msg91/adapter.toml",
+      "manifest": "adapters/eghil-sms-msg91/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-storage-local/adapter.toml",
+      "manifest": "adapters/eghil-storage-local/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-storage-memory/adapter.toml",
+      "manifest": "adapters/eghil-storage-memory/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-storage-s3/adapter.toml",
+      "manifest": "adapters/eghil-storage-s3/adapter.toml",
       "result": "PASS",
       "errors": []
     },
     {
-      "manifest": "adapters/keel-webhooks/adapter.toml",
+      "manifest": "adapters/eghil-webhooks/adapter.toml",
       "result": "PASS",
       "errors": []
     }

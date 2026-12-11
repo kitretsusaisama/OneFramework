@@ -74,7 +74,7 @@ pub struct ResolvedPrincipal {
 }
 
 /// Transport-port for bearer resolution + B-23 verification checks. The API
-/// runtime implements this over TokenService/PrincipalStore/JWT; kelson-http
+/// runtime implements this over TokenService/PrincipalStore/JWT; eghil-http
 /// stays decoupled from the concrete stores.
 pub trait EdgeAuthPort: Send + Sync {
     /// Resolve a bearer credential (hashed PAT first, opt-in JWT interop
@@ -361,7 +361,7 @@ mod tests {
         let manager = SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         );
         let session = manager
             .start(
@@ -501,7 +501,7 @@ mod tests {
         let manager = SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         );
         let mut session = manager
             .start(PrincipalId::new(), Some(TenantId::new()), at)

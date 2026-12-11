@@ -2,7 +2,7 @@
 """Operator-side TPM 2.0 EK certificate validation and ActivateCredential enrollment.
 
 This tool produces an auditable enrollment report; it does not sign or install
-KELSON trust manifests. A separately controlled `tpm-ak-enrollment` authority
+EGHIL trust manifests. A separately controlled `tpm-ak-enrollment` authority
 must review and sign the returned enrollment_entry before the AK is trusted.
 """
 from __future__ import annotations
@@ -24,14 +24,14 @@ import time
 from pathlib import Path
 from typing import Iterable
 
-SCHEMA = "https://kelson.dev/attestation/tpm2-ek-activation-report/v1"
+SCHEMA = "https://eghil.dev/attestation/tpm2-ek-activation-report/v1"
 ENTRY_METHOD = "ek-certificate-and-activate-credential"
 MAX_CHAIN_BYTES = 64 * 1024
 MAX_CERTS = 8
 MAX_TOOL_BYTES = 64 * 1024 * 1024
 MAX_TOOL_OUTPUT = 1024 * 1024
 MAX_TIMEOUT_SECONDS = 30
-DOMAIN_ACTIVATION = b"kelson-kf22-ek-activatecredential-record/v1\0"
+DOMAIN_ACTIVATION = b"eghil-kf22-ek-activatecredential-record/v1\0"
 PEM_CERT_RE = re.compile(rb"-----BEGIN CERTIFICATE-----\s+[A-Za-z0-9+/=\r\n]+?-----END CERTIFICATE-----\s*")
 HANDLE_RE = re.compile(r"0x[0-9a-fA-F]{8}\Z")
 HEX_RE = re.compile(r"[0-9a-f]{64}\Z")
@@ -378,7 +378,7 @@ def execute(args: argparse.Namespace) -> dict:
     if any(sha256(pem_der(item)) in anchor_der_hashes for item in chain):
         raise EnrollmentError("EK chain must not embed a trust-anchor certificate")
 
-    with tempfile.TemporaryDirectory(prefix="kelson-kf22-ek-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="eghil-kf22-ek-") as temporary:
         workspace = Path(temporary)
         os.chmod(workspace, 0o700)
         leaf_path = workspace / "ek-leaf.pem"

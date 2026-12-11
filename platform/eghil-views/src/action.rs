@@ -1,4 +1,4 @@
-//! Typed Action Registry and monotonic revision CAS execution for Kelson MVVC (Area 2).
+//! Typed Action Registry and monotonic revision CAS execution for Eghil MVVC (Area 2).
 //!
 //! Enforces:
 //! 1. Typed action registration: Only explicitly declared actions for a view model can be invoked.

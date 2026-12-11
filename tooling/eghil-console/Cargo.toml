@@ -1,7 +1,7 @@
 [package]
 name = "eghil-console"
 publish = false
-description = "Kelson CLI: doctor, check, graph, migrations, seed, keys, maintenance, queues and the operational parity surface"
+description = "Eghil CLI: doctor, check, graph, migrations, seed, keys, maintenance, queues and the operational parity surface"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -29,7 +29,7 @@ eghil-execution = { workspace = true }
 eghil-policy = { workspace = true }
 # ADR 0051: `crates/adapters` is the single collapsed adapter package. Cargo
 # forbids one crate depending on the same package under two aliases, so the
-# pre-collapse `keel-postgres` / `keel-mysql` pair is replaced by one `adapters`
+# pre-collapse `eghil-postgres` / `eghil-mysql` pair is replaced by one `adapters`
 # dependency carrying the union of the features this crate's code actually uses.
 adapters = { workspace = true, features = ["postgres", "mysql"] }
 eghil-integrity = { workspace = true }

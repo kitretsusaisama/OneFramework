@@ -219,7 +219,7 @@ mod tests {
         static SEQ: AtomicU64 = AtomicU64::new(0);
         let seq = SEQ.fetch_add(1, Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-promotion-lock-{}-{seq}",
+            "eghil-promotion-lock-{}-{seq}",
             std::process::id()
         ));
         fs::create_dir_all(&dir).expect("scratch dir");

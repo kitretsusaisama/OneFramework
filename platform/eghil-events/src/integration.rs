@@ -15,7 +15,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 /// Frozen major contract version for external integration events (`ARC-040`).
-pub const INTEGRATION_SPEC_VERSION: &str = "kelson.integration/1";
+pub const INTEGRATION_SPEC_VERSION: &str = "eghil.integration/1";
 
 /// CloudEvents-aligned cross-boundary integration envelope.
 ///
@@ -49,7 +49,7 @@ fn default_attempt() -> u32 {
 }
 
 impl IntegrationEnvelope {
-    /// Construct a v1 integration envelope (`spec_version = "kelson.integration/1"`).
+    /// Construct a v1 integration envelope (`spec_version = "eghil.integration/1"`).
     pub fn v1(
         event_type: impl Into<String>,
         source_context: impl Into<String>,
@@ -93,10 +93,10 @@ impl IntegrationEnvelope {
     }
 
     /// Validate `spec_version` according to `ARC-040`:
-    /// - `"kelson.integration/1"` or `"kelson.integration/1.<minor>"` -> `Accepted`
+    /// - `"eghil.integration/1"` or `"eghil.integration/1.<minor>"` -> `Accepted`
     /// - Any other major version or malformed version -> `DeadLetter`
     pub fn check_version(&self) -> IntegrationVersionDecision {
-        let Some(rest) = self.spec_version.strip_prefix("kelson.integration/") else {
+        let Some(rest) = self.spec_version.strip_prefix("eghil.integration/") else {
             return IntegrationVersionDecision::DeadLetter {
                 reason: format!("malformed spec_version: {}", self.spec_version),
             };
@@ -224,8 +224,8 @@ mod tests {
     async fn t4_4_integration_envelope_round_trip_and_minor_additivity() {
         let raw = json!({
             "id": Uuid::new_v4(),
-            "spec_version": "kelson.integration/1.2",
-            "event_type": "kelson.patient.registered",
+            "spec_version": "eghil.integration/1.2",
+            "event_type": "eghil.patient.registered",
             "source_context": "patients",
             "tenant_scope": null,
             "occurred_at": "2026-11-12T10:00:00Z",
@@ -252,12 +252,12 @@ mod tests {
         };
 
         let mut env = IntegrationEnvelope::v1(
-            "kelson.patient.registered",
+            "eghil.patient.registered",
             "patients",
             None,
             json!({"ok": true}),
         );
-        env.spec_version = "kelson.integration/2".to_string();
+        env.spec_version = "eghil.integration/2".to_string();
 
         let outcome = consumer.consume(&env, &handler).await.unwrap();
         assert!(matches!(outcome, ConsumeOutcome::DeadLettered { .. }));
@@ -276,7 +276,7 @@ mod tests {
         };
 
         let env = IntegrationEnvelope::v1(
-            "kelson.appointment.booked",
+            "eghil.appointment.booked",
             "scheduling",
             Some(TenantId::new()),
             json!({"slot": 1}),

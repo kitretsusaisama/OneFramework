@@ -1,11 +1,11 @@
 //! Module: appointments -- the guest half (Stage C.2).
 //!
-//! Everything this module *is* lives in `kelson-appointments-contract`, the
+//! Everything this module *is* lives in `eghil-appointments-contract`, the
 //! host-side contract the kernel links: the `Appointment` record and its
 //! `ModelDef`, the store, the route-binding resolver, the notification
 //! definitions and the `ModuleProvider`. What lives here is what the module
 //! *does* -- the five operation handlers -- and it ships as a `cdylib` the
-//! runtime loads from `packages.toml` instead of a library `kelson-demo`
+//! runtime loads from `packages.toml` instead of a library `eghil-demo`
 //! links.
 //!
 //! That separation is the whole point of Stage C.2: the kernel must not

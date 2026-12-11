@@ -1,4 +1,4 @@
-//! Application registry and multi-environment management for Kelson fleets.
+//! Application registry and multi-environment management for Eghil fleets.
 
 pub mod aggregate;
 pub mod error;

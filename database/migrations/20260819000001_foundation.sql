@@ -1,4 +1,4 @@
--- Kelson foundation DDL (G09 companion). All ids are application-generated UUID v7.
+-- Eghil foundation DDL (G09 companion). All ids are application-generated UUID v7.
 -- RLS here is the FINAL containment barrier; application authorization decides
 -- business permission. Runtime must connect with a NON-OWNER role (roles.sql).
 
@@ -177,9 +177,9 @@ ALTER TABLE audit_records      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE outbox             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE idempotency_keys   ENABLE ROW LEVEL SECURITY;
 
--- Tenant GUC anchor: SET LOCAL kelson.tenant_id (transaction-scoped).
+-- Tenant GUC anchor: SET LOCAL eghil.tenant_id (transaction-scoped).
 CREATE OR REPLACE FUNCTION kelson_current_tenant() RETURNS uuid AS $$
-    SELECT NULLIF(current_setting('kelson.tenant_id', true), '')::uuid
+    SELECT NULLIF(current_setting('eghil.tenant_id', true), '')::uuid
 $$ LANGUAGE sql STABLE;
 
 CREATE POLICY tenant_isolation_memberships ON memberships

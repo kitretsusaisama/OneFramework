@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: storage port (documents, images, exports)."
+description = "Eghil framework: storage port (documents, images, exports)."
 
 [lib]
 name = "eghil_storage"
@@ -20,7 +20,7 @@ serde = { workspace = true }
 [features]
 # §3.1 tenant-scoped port (`TenantStoragePort` + the `TenantStorageShard`
 # namespace-rewriting adapter). ON by default: §3.2's `TenantScopedStorage`
-# extension in kelson-tenancy cannot exist without it, so `kelson-tenancy` also
+# extension in eghil-tenancy cannot exist without it, so `eghil-tenancy` also
 # requests this feature explicitly rather than relying on the default.
 # `--no-default-features` compiles a physical-port-only build (`StoragePort`
 # alone) for deployments with no tenants at all.

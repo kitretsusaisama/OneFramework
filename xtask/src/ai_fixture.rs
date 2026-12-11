@@ -1,6 +1,6 @@
 //! SDK-008: the authoring gate proof.
 //!
-//! `kelson ai:spec` is the authoring seam; D25 says the author proposes and
+//! `eghil ai:spec` is the authoring seam; D25 says the author proposes and
 //! the gate decides. This instrument drives the real command over the corpus
 //! in `conformance/ai-fixture`:
 //!
@@ -18,7 +18,7 @@
 //! 5. `--print` writes nothing even for an accepted spec;
 //! 6. the accepted spec is wired into a real scaffold — the default template's
 //!    `module.toml` replaced, the page installed under `resources/views/pages/`
-//!    — then `kelson check` compiles the project graph and `cargo test` builds
+//!    — then `eghil check` compiles the project graph and `cargo test` builds
 //!    and runs it.
 //!
 //! The report `conformance/ai-gate.md` is written from these verdicts.
@@ -38,7 +38,7 @@ const EXTERNAL_PAGE: &str = "patient-form.html";
 
 #[derive(Debug)]
 struct Options {
-    kelson: Option<PathBuf>,
+    eghil: Option<PathBuf>,
     package: PathBuf,
     fixture: PathBuf,
     out: PathBuf,
@@ -50,12 +50,12 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     let opts = match parse(args, root) {
         Ok(Some(opts)) => opts,
         Ok(None) => {
-            println!("usage: cargo xtask ai-fixture [--kelson <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--out <dir>] [--report <file>] [--target-dir <dir>]");
+            println!("usage: cargo xtask ai-fixture [--eghil <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--out <dir>] [--report <file>] [--target-dir <dir>]");
             return ExitCode::SUCCESS;
         }
         Err(message) => {
             println!("ai-fixture [!!]: {message}");
-            println!("usage: cargo xtask ai-fixture [--kelson <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--out <dir>] [--report <file>] [--target-dir <dir>]");
+            println!("usage: cargo xtask ai-fixture [--eghil <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--out <dir>] [--report <file>] [--target-dir <dir>]");
             return ExitCode::FAILURE;
         }
     };
@@ -92,8 +92,8 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
 
 fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
     let mut opts = Options {
-        kelson: None,
-        package: root.join("target/fuse/kelson/Cargo.toml"),
+        eghil: None,
+        package: root.join("target/fuse/eghil/Cargo.toml"),
         fixture: root.join("conformance/ai-fixture"),
         out: root.join("target/w23/ai-run"),
         report: root.join("conformance/ai-gate.md"),
@@ -109,7 +109,7 @@ fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
                 .ok_or_else(|| format!("{flag} needs a value"))
         };
         match flag {
-            "--kelson" => opts.kelson = Some(PathBuf::from(value(&mut i)?)),
+            "--eghil" => opts.eghil = Some(PathBuf::from(value(&mut i)?)),
             "--package" => opts.package = PathBuf::from(value(&mut i)?),
             "--fixture" => opts.fixture = PathBuf::from(value(&mut i)?),
             "--out" => opts.out = PathBuf::from(value(&mut i)?),
@@ -160,12 +160,12 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
         .ok_or_else(|| format!("{} has no parent", opts.package.display()))?
         .to_path_buf();
     let package_version = read_package_version(&opts.package)?;
-    let kelson = resolve_binary(opts.kelson.as_deref(), root)?;
-    let binary_version = run_capture(&kelson, &["--version"], root)?;
+    let eghil = resolve_binary(opts.eghil.as_deref(), root)?;
+    let binary_version = run_capture(&eghil, &["--version"], root)?;
     if !binary_version.contains(&package_version) {
         return Err(format!(
             "{} reports {binary_version:?}, expected version {package_version}",
-            kelson.display()
+            eghil.display()
         ));
     }
 
@@ -176,7 +176,7 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
     std::fs::create_dir_all(&opts.out)
         .map_err(|e| format!("cannot create {}: {e}", opts.out.display()))?;
 
-    run_steps(opts, root, log, &package_dir, &kelson)
+    run_steps(opts, root, log, &package_dir, &eghil)
 }
 
 fn run_steps(
@@ -184,7 +184,7 @@ fn run_steps(
     root: &Path,
     log: &mut Log,
     package_dir: &Path,
-    kelson: &Path,
+    eghil: &Path,
 ) -> Result<(), String> {
     let package_arg = package_dir
         .to_str()
@@ -195,7 +195,7 @@ fn run_steps(
 
     log.section("Run");
     log.lines
-        .push(format!("- binary: {}", display_rel(root, kelson)));
+        .push(format!("- binary: {}", display_rel(root, eghil)));
     log.lines.push(format!(
         "- fused package: {}",
         display_rel(root, &opts.package)
@@ -212,7 +212,7 @@ fn run_steps(
     log.section("Compose (local author)");
     let composed = out.join("composed");
     let composed_out = run_capture(
-        kelson,
+        eghil,
         &[
             "ai:spec",
             REQUIREMENT,
@@ -222,7 +222,7 @@ fn run_steps(
         out,
     )
     .map_err(|e| {
-        log.fail("kelson ai:spec (composer)", &e);
+        log.fail("eghil ai:spec (composer)", &e);
         e
     })?;
     let composed_manifest = composed.join("module.toml");
@@ -256,7 +256,7 @@ fn run_steps(
         return Err("the composer output does not say the spec passed every gate".into());
     }
     log.pass(
-        "kelson ai:spec (composer)",
+        "eghil ai:spec (composer)",
         &format!(
             "requirement accepted; module.toml + pages/{COMPOSED_MODULE}-form.html written; \
              COMMAND shape and validation rules present"
@@ -267,7 +267,7 @@ fn run_steps(
     let external = out.join("external");
     let valid_json = fixture.join("valid.json");
     run_capture(
-        kelson,
+        eghil,
         &[
             "ai:spec",
             REQUIREMENT,
@@ -279,7 +279,7 @@ fn run_steps(
         out,
     )
     .map_err(|e| {
-        log.fail("kelson ai:spec (external)", &e);
+        log.fail("eghil ai:spec (external)", &e);
         e
     })?;
     if !external.join("module.toml").exists()
@@ -292,7 +292,7 @@ fn run_steps(
         return Err("the external candidate's files were not written".into());
     }
     log.pass(
-        "kelson ai:spec --from-json",
+        "eghil ai:spec --from-json",
         &format!(
             "an external candidate goes through the identical gate path; module.toml + \
              pages/{EXTERNAL_PAGE} written"
@@ -308,7 +308,7 @@ fn run_steps(
     for (file, needle) in refusals {
         let dir = out.join(format!("refused-{}", file.trim_end_matches(".json")));
         let error = run_capture(
-            kelson,
+            eghil,
             &[
                 "ai:spec",
                 REQUIREMENT,
@@ -343,7 +343,7 @@ fn run_steps(
     log.section("Traversal candidate (D-101)");
     let traversal = out.join("traversal");
     let traversal_error = run_capture(
-        kelson,
+        eghil,
         &[
             "ai:spec",
             REQUIREMENT,
@@ -385,7 +385,7 @@ fn run_steps(
     log.section("Print mode (writes nothing)");
     let printed = out.join("printed");
     let printed_out = run_capture(
-        kelson,
+        eghil,
         &[
             "ai:spec",
             REQUIREMENT,
@@ -396,25 +396,25 @@ fn run_steps(
         out,
     )
     .map_err(|e| {
-        log.fail("kelson ai:spec --print", &e);
+        log.fail("eghil ai:spec --print", &e);
         e
     })?;
     if printed.exists() {
         log.fail(
-            "kelson ai:spec --print",
+            "eghil ai:spec --print",
             "print mode wrote its --out directory",
         );
         return Err("print mode wrote files".into());
     }
     if !printed_out.contains("# module.toml") {
         log.fail(
-            "kelson ai:spec --print",
+            "eghil ai:spec --print",
             "print mode did not print the manifest",
         );
         return Err("print mode did not print the manifest".into());
     }
     log.pass(
-        "kelson ai:spec --print",
+        "eghil ai:spec --print",
         "the accepted spec was printed, not written: no directory exists at the --out path",
     );
 
@@ -427,7 +427,7 @@ fn run_steps(
     // default template carries a handler test that does not read the manifest,
     // so `cargo test` here says something about the wired project.
     let scaffold_out = run_capture(
-        kelson,
+        eghil,
         &[
             "new",
             "ai-fixture",
@@ -440,7 +440,7 @@ fn run_steps(
         out,
     )
     .map_err(|e| {
-        log.fail("kelson new", &e);
+        log.fail("eghil new", &e);
         e
     })?;
     let project = out.join("ai-fixture");
@@ -454,12 +454,12 @@ fn run_steps(
         views.join(EXTERNAL_PAGE),
     )
     .map_err(|e| format!("cannot install the accepted page: {e}"))?;
-    let check_out = run_capture(kelson, &["check"], &project).map_err(|e| {
-        log.fail("kelson check", &e);
+    let check_out = run_capture(eghil, &["check"], &project).map_err(|e| {
+        log.fail("eghil check", &e);
         e
     })?;
     log.pass(
-        "kelson check",
+        "eghil check",
         &format!(
             "the accepted spec compiles into the scaffolded project's graph and its page lints \
              under resources/views ({})",
@@ -519,7 +519,7 @@ fn write_report(path: &Path, log: &Log, ok: bool) -> Result<(), String> {
     out.push_str(
         "Generated by `cargo xtask ai-fixture`: every verdict below comes from\n\
          the run that produced this file. The corpus in `conformance/ai-fixture`\n\
-         is driven through the real `kelson ai:spec` command.\n",
+         is driven through the real `eghil ai:spec` command.\n",
     );
     out.push_str(&format!(
         "\nResult: **{}**\n",
@@ -544,7 +544,7 @@ fn write_report(path: &Path, log: &Log, ok: bool) -> Result<(), String> {
            `pages/../escape-form.html` never exists.\n\
          - The wiring step replaces the scaffold's `module.toml` with the\n\
            accepted spec and installs its page under `resources/views/pages/`,\n\
-           then `kelson check` compiles the project graph and `cargo test`\n\
+           then `eghil check` compiles the project graph and `cargo test`\n\
            builds it. The spec is contracts, not handlers: wiring the operation\n\
            to a handler stays the operator's reviewed step.\n\
          - The wiring targets the default template, not the starter: the\n\
@@ -552,16 +552,16 @@ fn write_report(path: &Path, log: &Log, ok: bool) -> Result<(), String> {
            (`operations.len() == ALL_OPS.len()` over its `module.toml`), so\n\
            replacing that contract would fail a test written about the file the\n\
            step is replacing — the project's handler test still runs, and the\n\
-           manifest-level proof belongs to `kelson check`.\n\
-         - The wiring lane is what found the G07 defect (D-102): `kelson check`\n\
+           manifest-level proof belongs to `eghil check`.\n\
+         - The wiring lane is what found the G07 defect (D-102): `eghil check`\n\
            refused every standalone project because the member matrix needs a\n\
            `[workspace].members` array and a one-dependency project has none. The\n\
            command now prints `[skip]` for that layout — a fact about the project,\n\
            not a violation — and still runs the graph, middleware, module-pin and\n\
            view gates; a manifest that does not parse stays a refusal.\n\
-         - The same lane then found the config gap (D-103): `kelson new` shipped\n\
+         - The same lane then found the config gap (D-103): `eghil new` shipped\n\
            no `config/dev.toml`, and the view gate resolves its roots through\n\
-           that file, so `kelson check` refused the scaffold at\n\
+           that file, so `eghil check` refused the scaffold at\n\
            `MVVC-LINT-ROOT-READ`. A standalone project now writes the config\n\
            beside its compose file and `.env` — the fix is in the scaffold, so\n\
            the fail-closed config read and the gate itself stay exactly as they\n\

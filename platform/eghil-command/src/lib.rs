@@ -1,4 +1,4 @@
-//! # kelson-command
+//! # eghil-command
 //! The command bus: handler registry + dispatch into the execution engine.
 //! Authorization, idempotency, transaction, delta, audit all happen in the engine —
 //! handlers stay small and business-pure.
@@ -47,7 +47,7 @@ impl CommandBus {
     ///
     /// The application/composition layer passes `ApplicationPlan.services`
     /// as qualified operation strings. This lower execution crate accepts the
-    /// canonical identifiers without depending upward on `keel-registry`.
+    /// canonical identifiers without depending upward on `eghil-registry`.
     /// Missing, extra, malformed or duplicate declarations and duplicate
     /// handlers all fail before the bus becomes visible to request dispatch.
     pub fn from_declared_operations(
@@ -316,7 +316,7 @@ mod tests {
         let issuer = eghil_context::ContextIssuer::from_pkcs8_der(
             "command-test-issuer",
             "command-test-key",
-            "keel-engine",
+            "eghil-engine",
             30_000,
             &pkcs8,
         )
@@ -327,7 +327,7 @@ mod tests {
                 issuer_id: "command-test-issuer".into(),
                 key_id: "command-test-key".into(),
                 public_key_hex: issuer.public_key_hex(),
-                audiences: vec!["keel-engine".into()],
+                audiences: vec!["eghil-engine".into()],
                 max_ttl_ms: 30_000,
                 revoked: false,
             }],
@@ -336,7 +336,7 @@ mod tests {
         let verifier = Arc::new(
             eghil_context::ContextVerifier::new_local_for_development(
                 trust,
-                "keel-engine",
+                "eghil-engine",
                 1_000,
                 replay,
             )

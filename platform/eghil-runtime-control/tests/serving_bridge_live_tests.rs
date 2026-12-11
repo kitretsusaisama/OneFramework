@@ -153,7 +153,7 @@ fn register_controllers(plane: &ServingPlane) {
 /// A scratch root, removed before use so a previous run's journal cannot
 /// masquerade as this run's evidence.
 fn root(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelson-bridge-live-{name}"));
+    let dir = std::env::temp_dir().join(format!("eghil-bridge-live-{name}"));
     std::fs::remove_dir_all(&dir).ok();
     dir
 }
@@ -214,7 +214,7 @@ async fn get_json(
     let status = resp.status().as_u16();
     let gen = resp
         .headers()
-        .get("x-kelson-generation")
+        .get("x-eghil-generation")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("")
         .to_string();

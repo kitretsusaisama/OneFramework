@@ -15,12 +15,12 @@ if ! command -v cargo >/dev/null 2>&1; then
 fi
 
 cargo fmt --all -- --check
-cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-attestation-broker
-cargo test --locked -p keel-contracts
-cargo test --locked -p keel-runtime-control --features fleet-attestation-broker
+cargo check --locked -p eghil-contracts -p eghil-integrity -p eghil-runtime-control --features eghil-runtime-control/fleet-attestation-broker
+cargo test --locked -p eghil-contracts
+cargo test --locked -p eghil-runtime-control --features fleet-attestation-broker
 cargo check --locked -p adapters --features postgres --all-targets
 cargo check --locked -p adapters --features mysql --all-targets
-cargo clippy --locked -p keel-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings
+cargo clippy --locked -p eghil-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings
 cargo clippy --locked -p adapters --features postgres --all-targets -- -D warnings
 cargo clippy --locked -p adapters --features mysql --all-targets -- -D warnings
 

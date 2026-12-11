@@ -21,18 +21,18 @@ use crate::surface;
 
 pub const FIXTURE_DIR: &str = "conformance/sdk-fixture";
 /// The fixture's own package name: never a workspace member.
-const FIXTURE_PACKAGE: &str = "keel-sdk-fixture";
+const FIXTURE_PACKAGE: &str = "eghil-sdk-fixture";
 /// The two doors, as manifest dependency keys (ADR 0032 §1).
-const DOOR_KEYS: [&str; 2] = ["eghil", "keel-testkit"];
+const DOOR_KEYS: [&str; 2] = ["eghil", "eghil-testkit"];
 /// Names the two-door rule never refuses: the doors in either spelling and the
-/// fixture's own package. Everything else starting `keel_`/`keel-` names an
+/// fixture's own package. Everything else starting `keel_`/`eghil-` names an
 /// internal crate, and is legal only behind `::`.
 const DOOR_NAMES: [&str; 6] = [
     "eghil",
-    "keel-testkit",
+    "eghil-testkit",
     "eghil_framework",
     "eghil_testkit",
-    "keel-sdk-fixture",
+    "eghil-sdk-fixture",
     "eghil_sdk_fixture",
 ];
 
@@ -49,12 +49,12 @@ fn is_name_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_' || c == '-'
 }
 
-/// The two-door rule (ADR 0032 §2), mechanically: every `keel_`/`keel-` name is
+/// The two-door rule (ADR 0032 §2), mechanically: every `keel_`/`eghil-` name is
 /// a leak unless it is a door's own name or sits immediately behind `::`, and no
-/// `kelson` spelling may appear at all.
+/// `eghil` spelling may appear at all.
 fn name_leaks(text: &str) -> Vec<String> {
     let mut leaks = Vec::new();
-    if text.to_ascii_lowercase().contains("kelson") {
+    if text.to_ascii_lowercase().contains("eghil") {
         leaks.push("a pre-W16 alias name".to_string());
     }
     let chars: Vec<char> = text.chars().collect();
@@ -70,7 +70,7 @@ fn name_leaks(text: &str) -> Vec<String> {
         }
         let token: String = chars[start..index].iter().collect();
         let lower = token.to_ascii_lowercase();
-        if !(lower.starts_with("keel_") || lower.starts_with("keel-")) {
+        if !(lower.starts_with("keel_") || lower.starts_with("eghil-")) {
             continue;
         }
         if DOOR_NAMES.contains(&lower.as_str()) {
@@ -91,7 +91,7 @@ fn name_leaks(text: &str) -> Vec<String> {
 
 /// The manifest rule (ADR 0032 §1): the two doors are the only dependencies, no
 /// other dependency section exists, and the fixture closes its own workspace —
-/// the tree above `keel-platform` is itself a workspace, so an empty
+/// the tree above `eghil-platform` is itself a workspace, so an empty
 /// `[workspace]` table is what keeps the proof out-of-tree.
 fn manifest_leaks(text: &str) -> Vec<String> {
     let mut leaks = Vec::new();
@@ -271,7 +271,7 @@ mod tests {
     /// the fixture must not name, and the excluded fixture directory.
     fn fixture(tag: &str, manifest: &str) -> PathBuf {
         let root = std::env::temp_dir().join(format!(
-            "keel-xtask-sdk-fixture-{tag}-{}",
+            "eghil-xtask-sdk-fixture-{tag}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&root);
@@ -286,9 +286,9 @@ mod tests {
         )
         .unwrap();
         for (member, package) in [
-            ("platform/eghil-session", "keel-session"),
+            ("platform/eghil-session", "eghil-session"),
             ("framework/eghil", "eghil"),
-            ("tooling/eghil-testkit", "keel-testkit"),
+            ("tooling/eghil-testkit", "eghil-testkit"),
         ] {
             std::fs::write(
                 root.join(member).join("Cargo.toml"),
@@ -303,10 +303,10 @@ mod tests {
         root
     }
 
-    const MANIFEST: &str = "[package]\nname = \"keel-sdk-fixture\"\nversion = \"0.1.0\"\n\
+    const MANIFEST: &str = "[package]\nname = \"eghil-sdk-fixture\"\nversion = \"0.1.0\"\n\
                             edition = \"2021\"\npublish = false\n\n[workspace]\n\n\
                             [dependencies]\nkeel = { path = \"../../framework/eghil\" }\n\
-                            keel-testkit = { path = \"../../tooling/eghil-testkit\" }\n";
+                            eghil-testkit = { path = \"../../tooling/eghil-testkit\" }\n";
 
     /// The freeze itself, against the live tree (ADR 0032 §4): the gate that
     /// governs the crate must not have drifted from it.
@@ -375,7 +375,7 @@ mod tests {
     #[test]
     fn a_missing_door_is_refused() {
         let manifest = MANIFEST.replace(
-            "keel-testkit = { path = \"../../tooling/eghil-testkit\" }\n",
+            "eghil-testkit = { path = \"../../tooling/eghil-testkit\" }\n",
             "",
         );
         let root = fixture("one-door", &manifest);
@@ -383,7 +383,7 @@ mod tests {
         assert!(
             violations
                 .iter()
-                .any(|v| v.contains("does not declare the `keel-testkit` door")),
+                .any(|v| v.contains("does not declare the `eghil-testkit` door")),
             "{violations:?}"
         );
     }
@@ -428,7 +428,7 @@ mod tests {
         let root = fixture("retired-name", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/authn.rs"),
-            "const HEADER: &str = \"x-kelson-actor\";\n",
+            "const HEADER: &str = \"x-eghil-actor\";\n",
         )
         .unwrap();
         let violations = violations(&root);
@@ -454,7 +454,7 @@ mod tests {
     #[test]
     fn a_missing_fixture_is_named_as_such() {
         let root = std::env::temp_dir().join(format!(
-            "keel-xtask-sdk-fixture-missing-{}",
+            "eghil-xtask-sdk-fixture-missing-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&root);

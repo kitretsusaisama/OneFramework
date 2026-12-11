@@ -1,6 +1,6 @@
 //! Durable local handoff from the platform outbox to the durable job store.
 //!
-//! `kelson.jobs.enqueue` is a local-only topic. Broker relays exclude it at the
+//! `eghil.jobs.enqueue` is a local-only topic. Broker relays exclude it at the
 //! storage claim boundary; this consumer claims it with an exact topic predicate
 //! and acknowledges only after the job is durably present. The stable job UUID
 //! makes the two-store handoff at-least-once and safely reconcilable after an

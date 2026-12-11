@@ -1,5 +1,5 @@
 {
-  "acceptance": "kelson upgrade plan and kelson fix apply codemods that keep an app building across a minor bump",
+  "acceptance": "eghil upgrade plan and eghil fix apply codemods that keep an app building across a minor bump",
   "cargo_lock_sha256": "42df5262bf4161a8a470f4a40b3fce0da02018cf823322001476b5dd7b54f7d0",
   "evidence_required": "Codemod run report",
   "gate": "SDK-006",
@@ -12,7 +12,7 @@
   "report": "conformance/codemod-run.md",
   "report_sha256": "d20e70ea16694e44e000b06820988b02bbbe5487ad571f16e512f29913a4de76",
   "row_status": "NOT RUN",
-  "schema": "keel-evidence/1",
+  "schema": "eghil-evidence/1",
   "timestamp": "2026-11-16T14:21:46.1508246Z",
   "tool": "xtask 0.1.0"
 }

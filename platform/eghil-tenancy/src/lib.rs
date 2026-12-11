@@ -1,14 +1,14 @@
-//! # kelson-tenancy
+//! # eghil-tenancy
 //! Enterprise tenancy service (blueprint L76, S3). Tenants are the isolation
 //! boundary of the tenant plane: every tenant-plane execution carries a
-//! resolved `TenantContext` (kelson-context) and the postgres adapter anchors
-//! rows with `SET LOCAL kelson.tenant_id` + RLS. This crate adds the control
+//! resolved `TenantContext` (eghil-context) and the postgres adapter anchors
+//! rows with `SET LOCAL eghil.tenant_id` + RLS. This crate adds the control
 //! plane ABOVE that: tenant records, resolution, plan/status enforcement and
 //! the S3 TENANT service lifetime.
 //!
 //! **Service lifetimes added in S3** (STAGE-0-SPEC §6, ServiceLifetime):
 //! - REQUEST: one per HTTP request (sessions + request-scoped services; see
-//!   kelson-session / kelson-http).
+//!   eghil-session / eghil-http).
 //! - TENANT: one per tenant per process — `TenantScope` below. Long-lived
 //!   tenant-keyed services (per-tenant config cache, rate buckets) register
 //!   here instead of in the process-wide Application registry.
@@ -310,7 +310,7 @@ impl TenantService {
         Ok(record)
     }
 
-    /// Project a record into the execution-context carrier (kelson-context).
+    /// Project a record into the execution-context carrier (eghil-context).
     pub fn context(&self, record: &TenantRecord) -> TenantContext {
         TenantContext {
             id: record.id,

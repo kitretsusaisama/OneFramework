@@ -979,7 +979,7 @@ mod tests {
         let issuer = ContextIssuer {
             issuer_id: "host-ingress".into(),
             key_id: "host-key-01".into(),
-            audience: "keel-engine".into(),
+            audience: "eghil-engine".into(),
             ttl_ms: 30_000,
             key_pair,
         };
@@ -990,13 +990,13 @@ mod tests {
                 issuer_id: "host-ingress".into(),
                 key_id: "host-key-01".into(),
                 public_key_hex: issuer.public_key_hex(),
-                audiences: vec!["keel-engine".into()],
+                audiences: vec!["eghil-engine".into()],
                 max_ttl_ms: 30_000,
                 revoked: false,
             }],
         };
         let verifier =
-            ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay.clone())
+            ContextVerifier::new_local_for_development(trust, "eghil-engine", 1_000, replay.clone())
                 .unwrap();
         (issuer, verifier, replay)
     }
@@ -1027,24 +1027,24 @@ mod tests {
                 issuer_id: "host-ingress".into(),
                 key_id: "host-key-01".into(),
                 public_key_hex: issuer.public_key_hex(),
-                audiences: vec!["keel-engine".into()],
+                audiences: vec!["eghil-engine".into()],
                 max_ttl_ms: 30_000,
                 revoked: false,
             }],
         };
         let local: Arc<dyn ContextReplayGuard> = replay;
-        assert!(ContextVerifier::new(trust, "keel-engine", 1_000, local).is_err());
+        assert!(ContextVerifier::new(trust, "eghil-engine", 1_000, local).is_err());
     }
 
     #[test]
     fn trust_root_parser_rejects_unknown_fields_and_duplicate_key_ids() {
         let good = format!(
-            "schema_version = 1\n[[keys]]\nissuer_id = \"issuer\"\nkey_id = \"key-1\"\npublic_key_hex = \"{}\"\naudiences = [\"keel-engine\"]\nmax_ttl_ms = 30000\n",
+            "schema_version = 1\n[[keys]]\nissuer_id = \"issuer\"\nkey_id = \"key-1\"\npublic_key_hex = \"{}\"\naudiences = [\"eghil-engine\"]\nmax_ttl_ms = 30000\n",
             "00".repeat(32)
         );
         assert!(ContextTrustRoot::parse_toml(&good).is_ok());
         assert!(ContextTrustRoot::parse_toml(&(good.clone() + "unexpected = true\n")).is_err());
-        let duplicate = good.replace("max_ttl_ms = 30000\n", "max_ttl_ms = 30000\n\n[[keys]]\nissuer_id = \"issuer\"\nkey_id = \"key-1\"\npublic_key_hex = \"{}\"\naudiences = [\"keel-engine\"]\nmax_ttl_ms = 30000\n");
+        let duplicate = good.replace("max_ttl_ms = 30000\n", "max_ttl_ms = 30000\n\n[[keys]]\nissuer_id = \"issuer\"\nkey_id = \"key-1\"\npublic_key_hex = \"{}\"\naudiences = [\"eghil-engine\"]\nmax_ttl_ms = 30000\n");
         let duplicate = duplicate.replace(
             "public_key_hex = \"{}\"",
             &format!("public_key_hex = \"{}\"", "11".repeat(32)),
@@ -1069,7 +1069,7 @@ mod tests {
         let signed = issuer.sign_context_at(&sample_context(now), now).unwrap();
         let verified = verifier.verify_at(signed, now).await.unwrap();
         assert!(verified.is_verified_host());
-        assert_eq!(verified.audience(), "keel-engine");
+        assert_eq!(verified.audience(), "eghil-engine");
         assert_eq!(verified.issuer_id(), "host-ingress");
     }
 
@@ -1403,7 +1403,7 @@ mod tests {
         };
         let verifier = ContextVerifier::new_local_for_development(
             trust.clone(),
-            "keel-engine",
+            "eghil-engine",
             1_000,
             replay.clone(),
         )
@@ -1411,7 +1411,7 @@ mod tests {
         assert!(verifier.verify_at(signed.clone(), now).await.is_err());
         trust.keys[0].revoked = false;
         let verifier =
-            ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay)
+            ContextVerifier::new_local_for_development(trust, "eghil-engine", 1_000, replay)
                 .unwrap();
         assert!(verifier.verify_at(signed, now).await.is_err());
     }

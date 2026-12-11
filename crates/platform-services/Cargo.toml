@@ -1,7 +1,7 @@
 [package]
 name = "platform-services"
 publish = false
-description = "Kelson platform services: tenancy, identity, authorization, configuration, routing, persistence, events, jobs, and workflows."
+description = "Eghil platform services: tenancy, identity, authorization, configuration, routing, persistence, events, jobs, and workflows."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

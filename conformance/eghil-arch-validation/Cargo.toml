@@ -2,7 +2,7 @@
 name = "eghil-arch-validation"
 # Internal-only crate: not published to crates.io.
 publish = false
-description = "Kelson architecture validation: CI-enforced gate asserting zero dependency-matrix violations"
+description = "Eghil architecture validation: CI-enforced gate asserting zero dependency-matrix violations"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -75,7 +75,7 @@ namespace:
    `SDK`, `SEC`, `TEN`).
 2. **Audit findings** — `MNC-###`, `DG-###`, `KFA-###`, `KEEL-###`. These name a
    finding in an audit report, not a row the build blocks on.
-3. **Analyzer diagnostics** — the codes `kelson check` and `cargo xtask
+3. **Analyzer diagnostics** — the codes `eghil check` and `cargo xtask
    dep-rules` emit: `DEP-001`, `AUTH-011`, `CONC-004`, `MOD-002`, `MIG-003`,
    `SCOPE-005`, `DELTA-001`. Their families are published in
    `docs/rust/11-FOUNDATION-MASTER-SPEC.md` §14.
@@ -93,7 +93,7 @@ the other two onto shapes it cannot match:
 
 | Old identifier | Collided with | Re-pointed to | Where it lives now |
 | --- | --- | --- | --- |
-| `SEC-001` (finding) | the `SEC-001` gate row | `MNC-010` | the RLS finding: an unset `kelson.tenant_id` GUC must match nothing |
+| `SEC-001` (finding) | the `SEC-001` gate row | `MNC-010` | the RLS finding: an unset `eghil.tenant_id` GUC must match nothing |
 | `SEC-002` (finding) | the `SEC-002` gate row | `MNC-010`'s sibling finding | the `unsafe`-site inventory finding |
 | `ARCH-001` (diagnostic) | the `ARCH-001` gate row | `DEP-001` | the analyzer's "controller directly accesses persistence" diagnostic |
 
@@ -119,7 +119,7 @@ old report needs to be able to find out where it went.
 
 The `KEEL-###` family is the one that was **not** re-pointed. It appears in
 source comments and SQL migration headers across the tree —
-`KEEL-004` (the five rollback dimensions in `keel-deployment`), `KEEL-005`
+`KEEL-004` (the five rollback dimensions in `eghil-deployment`), `KEEL-005`
 (job payload schema versioning), `KEEL-006` (event idempotency),
 `KEEL-007` (the guest capability profile), and `KEEL-001` in the
 target-architecture documents — but no `KEEL-###` row is registered in

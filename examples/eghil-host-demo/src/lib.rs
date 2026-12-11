@@ -1,4 +1,4 @@
-//! kelson-demo: HTTP edge host (11-SPEC SS20, S7 edge wiring). Binary entry is
+//! eghil-demo: HTTP edge host (11-SPEC SS20, S7 edge wiring). Binary entry is
 //! `main.rs`; this lib exposes the routing modules and boot function so the
 //! integration suite can drive the exact production wiring.
 
@@ -53,8 +53,8 @@ pub fn load_wasm_plugins(
         return Ok(None);
     }
     // Wave M1: the module pins are enforced BEFORE a single guest is
-    // instantiated. Without this the pin file was write-only — `kelson
-    // promote` wrote it and `kelson rollback` restored it, but nothing that
+    // instantiated. Without this the pin file was write-only — `eghil
+    // promote` wrote it and `eghil rollback` restored it, but nothing that
     // actually executed read it, so a pin naming 0.3.1 while 0.4.0 sat
     // installed was silently ignored and the unpinned bytes ran. Refusing
     // here (fail-closed, same shape as the other discovery gates) is what
@@ -74,8 +74,8 @@ pub fn load_wasm_plugins(
     for entry in &index.wasm {
         // Shared discovery rules (sidecar parses, name/version agree,
         // binary exists, capabilities present with mappable op profiles) —
-        // the exact call `kelson graph`/`kelson check` and the console make, so
-        // what boots here was what `kelson check` reviewed.
+        // the exact call `eghil graph`/`eghil check` and the console make, so
+        // what boots here was what `eghil check` reviewed.
         let sidecar = index.wasm_manifest(root, entry)?;
         let binary = eghil_registry::PackageIndex::resolve_path(root, &entry.path)
             .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?;
@@ -140,10 +140,10 @@ fn ops_public_flag(env_name: &str, default_open: bool) -> bool {
 
 pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cfg_path = std::env::var("EGHIL_CONFIG").unwrap_or_else(|_| "config/dev.toml".into());
-    // B-29: interactive console mode (`kelson shell` spawns `kelson-demo --shell`).
+    // B-29: interactive console mode (`eghil shell` spawns `eghil-demo --shell`).
     let shell_mode = std::env::args().any(|arg| arg == "--shell");
-    // Wave 3 Phase 6: maintenance sweep (`kelson model:prune` spawns
-    // `kelson-demo --prune [--chunk N] [--tenant T]`) — boots the graph, runs
+    // Wave 3 Phase 6: maintenance sweep (`eghil model:prune` spawns
+    // `eghil-demo --prune [--chunk N] [--tenant T]`) — boots the graph, runs
     // the registry sweep, prints per-model counts and exits.
     let args: Vec<String> = std::env::args().collect();
     let prune_mode = args.iter().any(|arg| arg == "--prune");
@@ -159,8 +159,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let prune_tenant: Option<TenantId> = flag_value("--tenant")
         .and_then(|v| uuid::Uuid::parse_str(&v).ok())
         .map(TenantId::from_uuid);
-    // Wave 5 Phase 7: one-shot console-route dispatch (`kelson call <name> [json]`
-    // spawns `kelson-demo --call <name> [--input <json>] [--principal <uuid>]
+    // Wave 5 Phase 7: one-shot console-route dispatch (`eghil call <name> [json]`
+    // spawns `eghil-demo --call <name> [--input <json>] [--principal <uuid>]
     // [--tenant <uuid>]`) — boots the graph, dispatches through the CommandBus
     // under the operator principal, prints the JSON result and exits.
     let call_mode = args.iter().any(|arg| arg == "--call");
@@ -246,7 +246,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     telemetry_config.rebase(&root);
     let telemetry_runtime = eghil_observability::ObservabilityRuntime::new(
         telemetry_config,
-        eghil_observability::ServiceIdentity::new("kelson-demo", env.as_str()),
+        eghil_observability::ServiceIdentity::new("eghil-demo", env.as_str()),
         &[],
     )
     .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
@@ -333,7 +333,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     // Wave 9 B-31: `[database].driver` selects the probe + fabric at boot.
     // `postgres` (the default) keeps today's path byte-identical; `mysql`
-    // swaps in the kelson-mysql pool, runner and seed. Degraded boot (D-52)
+    // swaps in the eghil-mysql pool, runner and seed. Degraded boot (D-52)
     // is unchanged: unreachable + not required = in-memory stores.
     let pool: Option<adapters::database::mysql::DbPool> = match cfg.database() {
         Some(db) => {
@@ -478,7 +478,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     // Wave 1 route cache: a present artifact must match the current
     // manifests + middleware.toml (and module ABI) or boot is refused with a
-    // pointer to `kelson route:cache`; absent artifact = live compile.
+    // pointer to `eghil route:cache`; absent artifact = live compile.
     let route_plans =
         graph_routes::route_cache_check(&root).map_err(|e| format!("route cache rejected: {e}"))?;
     // Wave 1 middleware model: middleware.toml at the discovery root (absent
@@ -920,9 +920,9 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .await
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
     *health.services.lock().unwrap() = host.registry().service_names();
-    tracing::info!(services = ?host.registry().service_names(), "kelson-demo booted");
+    tracing::info!(services = ?host.registry().service_names(), "eghil-demo booted");
 
-    // Platform graph compile is a BOOT GATE (parity with `kelson check`): a
+    // Platform graph compile is a BOOT GATE (parity with `eghil check`): a
     // broken manifest never produces a serving edge (S7 C1). It runs AFTER
     // provider boot on purpose (Wave 4 Phase 4): module providers register
     // their custom validation rules from `Provider::init`, and the
@@ -938,7 +938,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     );
     // W13 (ADR 0027 / T7): a present Application Plan must equal the plan this
     // graph derives now; any module, route or service drift refuses boot with
-    // a pointer to `kelson plan:cache`. Absent artifact = live derivation.
+    // a pointer to `eghil plan:cache`. Absent artifact = live derivation.
     graph_routes::plan_pin_check(&root, &graph, &middleware_catalog)
         .map_err(|e| format!("application plan rejected: {e}"))?;
     // W18 (ADR 0031): the booted host serves the plan this boot acts on. It
@@ -1156,7 +1156,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Wave 2 subdomain tenancy (19-PARITY route host matching): the host
     // gate resolves a subdomain's tenant here and feeds it into tenant
     // resolution. The registry is the in-memory control-plane port until
-    // the kelson-postgres `tenants` adapter lands; Dev/Test get the seeded
+    // the eghil-postgres `tenants` adapter lands; Dev/Test get the seeded
     // dev tenant the database bootstrap writes, so `subdomain = "dev"`
     // resolves out of the box. Unknown slugs fall back to the default
     // tenant (the host match itself still applies).
@@ -1276,7 +1276,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         // Wave 8 ADR 0009: schedules register programmatically (the worker
         // process owns the registry — docs/13), so the API holds none; the
         // traces handle points at the SAME file plane the engine saves to
-        // and `kelson inspect` reads (`storage/framework/traces`).
+        // and `eghil inspect` reads (`storage/framework/traces`).
         schedule: None,
         traces: Some(Arc::new(eghil_execution::FileTraceStore::standard(&root))),
         route_inventory,
@@ -1312,7 +1312,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         csrf: csrf_guard_from(cfg.security()),
     };
 
-    // B-29: `kelson shell` — interactive console over the booted graph. Same
+    // B-29: `eghil shell` — interactive console over the booted graph. Same
     // production boot (pool, host, flag snapshot, graph gate); the REPL runs
     // under the principal you log in as, and no listener is opened.
     if shell_mode {
@@ -1321,7 +1321,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         return result;
     }
 
-    // Wave 3 Phase 6: `kelson model:prune` — sweep every registered prunable
+    // Wave 3 Phase 6: `eghil model:prune` — sweep every registered prunable
     // model through the store in `--chunk`-sized pages, print per-model
     // counts, exit (same production boot as `--shell`; no listener opens).
     // An empty registry reports "none" — the `schedule:list` posture.
@@ -1340,17 +1340,17 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
         let results = registry.sweep(&*store.0, prune_tenant, prune_chunk)?;
         if results.is_empty() {
-            println!("kelson model:prune: none (no prunable models registered)");
+            println!("eghil model:prune: none (no prunable models registered)");
         } else {
             for (model, count) in &results {
-                println!("kelson model:prune: {model} purged {count} row(s)");
+                println!("eghil model:prune: {model} purged {count} row(s)");
             }
         }
         telemetry_runtime.shutdown(std::time::Duration::from_secs(5));
         return Ok(());
     }
 
-    // Wave 5 Phase 7: `kelson call` — one-shot dispatch of a routes/console.toml
+    // Wave 5 Phase 7: `eghil call` — one-shot dispatch of a routes/console.toml
     // command through the CommandBus under the operator principal (same boot
     // as `--shell`; the JSON result owns stdout, failures go to stderr with a
     // non-zero exit so scripts can branch on capability denial).
@@ -1366,7 +1366,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .await;
         telemetry_runtime.shutdown(std::time::Duration::from_secs(5));
         if let Err(message) = result {
-            eprintln!("kelson call: {message}");
+            eprintln!("eghil call: {message}");
             std::process::exit(1);
         }
         return Ok(());
@@ -1474,7 +1474,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // the SAME layered load (this is config version 1), subscribe the
     // route bundle and the ambient flag set, and start the trigger
     // poller: config file mtime every 500ms PLUS the route artifact's own
-    // mtime, so a `kelson route:cache` rewrite lands with no config edit.
+    // mtime, so a `eghil route:cache` rewrite lands with no config edit.
     // Every swap is Arc-level behind a read lock — no restart, in-flight requests unaffected.
     let config_rt = eghil_config::ConfigRuntime::boot(
         eghil_config::FileConfigSource::new(&cfg_path),
@@ -1495,7 +1495,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     )
     .with_status(state.runtime.clone());
     config_rt.subscribe(route_reloader.clone());
-    // C3 / MNC-037: `kelson promote` writes the pin map (and `pkg:add` the
+    // C3 / MNC-037: `eghil promote` writes the pin map (and `pkg:add` the
     // index). Either file moving on disk is a reload trigger; the subscriber
     // enforces the boot pin gate and publishes the installed version.
     let promote_reloader = crate::wasm_runtime::PromoteReloader::new(state.clone(), root.clone());
@@ -2513,7 +2513,7 @@ fn build_app_state_inner(
     // once the token service the oauth2 module needs exists.
 
     // Graph from the real appointments manifest (compile-path parity with
-    // `kelson graph`, independent of process cwd).
+    // `eghil graph`, independent of process cwd).
     let manifest = eghil_registry::ModuleManifest::from_toml(include_str!(
         "../../../examples/app-appointments/module.toml"
     ))
@@ -2843,7 +2843,7 @@ fn build_app_state_inner(
                     tcfg.paths.health_dir = storage_root.join("telemetry/exporters");
                     tcfg
                 },
-                eghil_observability::ServiceIdentity::new("kelson-demo-test", "test"),
+                eghil_observability::ServiceIdentity::new("eghil-demo-test", "test"),
                 &[],
             )
             .expect("telemetry runtime constructs"),
@@ -2914,7 +2914,7 @@ mod views_tests {
 
     #[test]
     fn absolute_paths_and_pinned_env_win() {
-        let abs = std::env::temp_dir().join("kelson-abs-views");
+        let abs = std::env::temp_dir().join("eghil-abs-views");
         let section = eghil_config::ViewsSection {
             paths: vec![abs.display().to_string()],
             cache_dir: None,
@@ -2965,7 +2965,7 @@ mod wave6_mail_tests {
     /// (namespace lookups behave exactly like an unwired engine).
     #[test]
     fn package_view_namespaces_register_from_the_index() {
-        let root = std::env::temp_dir().join(format!("kelson-pkgviews-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-pkgviews-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(root.join("packages").join("billing").join("views"))
             .expect("view dirs");
         std::fs::write(
@@ -3026,7 +3026,7 @@ mod wave6_mail_tests {
 
         // No index -> no resolver installed -> namespaces stay closed.
         let bare =
-            std::env::temp_dir().join(format!("kelson-pkgviews-bare-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-pkgviews-bare-{}", uuid::Uuid::now_v7()));
         let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![],
             cache_dir: None,
@@ -3050,7 +3050,7 @@ mod wave6_mail_tests {
         };
 
         let root =
-            std::env::temp_dir().join(format!("kelson-notif-views-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-notif-views-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(root.join("notifications/appointment")).expect("view dirs");
         std::fs::write(
             root.join("notifications/appointment/booked.html"),
@@ -3198,7 +3198,7 @@ mod wave6_mail_tests {
     /// `platform/lang` catalogs load through the boot loader, the real
     /// `i18n::resolve` picks `fr` from `Accept-Language` (the edge's
     /// resolution, unchanged), and the REAL producer def
-    /// (`kelson-mod-appointments::AppointmentBooked`) renders subject and
+    /// (`eghil-mod-appointments::AppointmentBooked`) renders subject and
     /// text through the hub catalog with `{patient}` interpolated from
     /// the payload: FR bytes out of an FR request locale.
     #[tokio::test]
@@ -3475,7 +3475,7 @@ mod read_replica_tests {
             database: Some(eghil_config::DatabaseSection {
                 driver: eghil_config::DatabaseDriver::Postgres,
                 conn: eghil_config::DatabaseConfig {
-                    url: "postgres://127.0.0.1:1/keel".to_string(),
+                    url: "postgres://127.0.0.1:1/eghil".to_string(),
                     max_connections: 2,
                     run_migrations: false,
                     required: false,
@@ -3526,7 +3526,7 @@ mod wave6_disk_tests {
     #[test]
     fn synthetic_local_disk_fills_an_empty_storage_section() {
         let root =
-            std::env::temp_dir().join(format!("kelson-disks-synth-{}", uuid::Uuid::now_v7()));
+            std::env::temp_dir().join(format!("eghil-disks-synth-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).expect("temp root");
         let registry = disk_registry(&eghil_config::StorageConfig::default(), &root).unwrap();
         assert_eq!(registry.default_name(), "local");
@@ -3548,7 +3548,7 @@ mod wave6_disk_tests {
     /// root/bucket, an unknown `storage.default`).
     #[test]
     fn declared_disks_map_to_adapters_and_bad_sections_refuse_boot() {
-        let root = std::env::temp_dir().join(format!("kelson-disks-decl-{}", uuid::Uuid::now_v7()));
+        let root = std::env::temp_dir().join(format!("eghil-disks-decl-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).expect("temp root");
         let mut section = eghil_config::StorageConfig {
             default: "cdn".into(),

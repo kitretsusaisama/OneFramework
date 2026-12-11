@@ -123,7 +123,7 @@ def measure_packages(root: Path) -> list[dict]:
 
 
 def measure_apis(root: Path) -> dict:
-    data = lib.read_toml(root / "platform" / "keel-contracts" / "api-registry.toml")
+    data = lib.read_toml(root / "platform" / "eghil-contracts" / "api-registry.toml")
     entries = [e for e in data.get("api", []) if isinstance(e, dict)]
     with_path = sum(1 for e in entries if e.get("path"))
     with_tier = sum(1 for e in entries if e.get("stability"))
@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
         f"| Deprecated with an adaptation rule | {apis['deprecated_with_adaptation_rule']} |",
         "",
         "The registry is authoritative at",
-        "`platform/keel-contracts/api-registry.toml`; `cargo xtask surface`",
+        "`platform/eghil-contracts/api-registry.toml`; `cargo xtask surface`",
         "validates it. These counts are read from that file, not maintained here.",
         "",
         "## 4. What coverage does not mean",

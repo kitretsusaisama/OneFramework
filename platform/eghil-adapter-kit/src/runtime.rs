@@ -1361,7 +1361,7 @@ mod tests {
     #[tokio::test]
     async fn attempt_context_debug_redacts_idempotency_key() {
         let context = AttemptContext {
-            adapter_id: Arc::from("keel.test.adapter"),
+            adapter_id: Arc::from("eghil.test.adapter"),
             operation: Arc::from("send"),
             attempt: 1,
             idempotency_key: Some(Arc::from("canary-secret-key")),

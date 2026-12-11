@@ -16,7 +16,7 @@ fn headless_chrome_executes_client_side_script() {
         "browser-e2e lane requires Chrome; set CHROME_PATH or install Chrome (fail-not-skip)",
     );
 
-    let dir = std::env::temp_dir().join(format!("kelson-browser-test-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("eghil-browser-test-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
     let page = dir.join("index.html");
     let mut f = std::fs::File::create(&page).unwrap();
@@ -48,7 +48,7 @@ fn headless_chrome_executes_client_side_script() {
 #[test]
 fn screenshot_is_produced() {
     let driver = BrowserDriver::locate().expect("Chrome required (fail-not-skip)");
-    let dir = std::env::temp_dir().join(format!("kelson-browser-shot-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("eghil-browser-shot-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&dir).unwrap();
     let page = dir.join("index.html");
     std::fs::write(&page, "<html><body><h1>shot</h1></body></html>").unwrap();

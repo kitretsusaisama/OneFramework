@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson audit hash-chain primitives (sha2) + HMAC batch signing; consumable by data/execution layers (D-74)."
+description = "Eghil audit hash-chain primitives (sha2) + HMAC batch signing; consumable by data/execution layers (D-74)."
 
 [lib]
 name = "eghil_integrity"

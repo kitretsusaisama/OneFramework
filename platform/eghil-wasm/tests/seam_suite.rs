@@ -1,4 +1,4 @@
-//! P9a.1 & P9a.4: Direct `keel-wasm` sandbox, ABI, budget, lifecycle, and container-sniff suite.
+//! P9a.1 & P9a.4: Direct `eghil-wasm` sandbox, ABI, budget, lifecycle, and container-sniff suite.
 //!
 //! Uses `CARGO_MANIFEST_DIR/fixtures` directly (zero `../../` relative fixture paths).
 

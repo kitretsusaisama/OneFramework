@@ -22,7 +22,7 @@ def run_checks(root: Path) -> dict[str, Any]:
     pg_commit = read(root, "crates/adapters/src/database/postgres/workflow_storage/operator_recovery/commit.rs")
     mysql_commit = read(root, "crates/adapters/src/database/mysql/workflow_storage/operator_recovery/commit.rs")
     shared_commit = read(root, "crates/adapters/src/database/recovery_commit.rs")
-    worker_host = read(root, "examples/keel-host-worker/src/main.rs")
+    worker_host = read(root, "examples/eghil-host-worker/src/main.rs")
     pg_parent = read(root, "crates/adapters/src/database/postgres/workflow_storage.rs")
     my_parent = read(root, "crates/adapters/src/database/mysql/workflow_storage.rs")
     backlog = read(root, "BACKLOG.md")

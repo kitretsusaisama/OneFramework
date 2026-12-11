@@ -82,11 +82,11 @@ class P0RefactorContractTests(unittest.TestCase):
     def test_forbidden_adapter_to_application_edge_is_removed(self):
         import tomllib
         policy = tomllib.loads((ROOT / "deps-policy.toml").read_text(encoding="utf-8"))["allow"]
-        self.assertNotIn("keel-runtime-control", policy["adapters"]["platform"])
+        self.assertNotIn("eghil-runtime-control", policy["adapters"]["platform"])
         manifest = tomllib.loads((ROOT / "crates/adapters/Cargo.toml").read_text(encoding="utf-8"))
-        self.assertNotIn("keel-runtime-control", manifest["dependencies"])
-        self.assertNotIn("dep:keel-runtime-control", str(manifest.get("features", {})))
-        contract = (ROOT / "platform/keel-contracts/src/key_agent.rs").read_text(encoding="utf-8")
+        self.assertNotIn("eghil-runtime-control", manifest["dependencies"])
+        self.assertNotIn("dep:eghil-runtime-control", str(manifest.get("features", {})))
+        contract = (ROOT / "platform/eghil-contracts/src/key_agent.rs").read_text(encoding="utf-8")
         self.assertIn("pub trait ArtifactKeyAgentReplayLedger", contract)
         self.assertIn("pub struct KeyAgentPeerScope", contract)
         self.assertIn("NOT evidence of authentication", contract)
@@ -107,25 +107,25 @@ class P0RefactorContractTests(unittest.TestCase):
             self.assertIn("## Acceptance", path.read_text(encoding="utf-8"))
 
     def test_rf10_duplicate_service_and_dynamic_phase_regressions_are_guarded(self):
-        source = (ROOT / "platform/keel-lifecycle/src/lib.rs").read_text(encoding="utf-8")
+        source = (ROOT / "platform/eghil-lifecycle/src/lib.rs").read_text(encoding="utf-8")
         self.assertIn("contains_key(&type_id)", source)
         self.assertIn("DynamicPhaseRegression", source)
         self.assertIn("self.providers[index].ready(&self.registry).await", source)
         self.assertIn("pub async fn shutdown(&mut self)", source)
 
     def test_rf10_host_readiness_tracks_shutdown(self):
-        source = (ROOT / "platform/keel-application-host/src/lib.rs").read_text(encoding="utf-8")
+        source = (ROOT / "platform/eghil-application-host/src/lib.rs").read_text(encoding="utf-8")
         self.assertIn("booted: Arc<AtomicBool>", source)
         self.assertIn("self.shared.booted.store(false, Ordering::Release)", source)
         self.assertIn("readiness_and_module_endpoint_reflect_host_shutdown", source)
 
     def test_rf11_command_bus_duplicate_rejection_is_non_destructive(self):
-        source = (ROOT / "platform/keel-command/src/lib.rs").read_text(encoding="utf-8")
+        source = (ROOT / "platform/eghil-command/src/lib.rs").read_text(encoding="utf-8")
         self.assertIn("if self.handlers.contains_key(&op)", source)
         self.assertIn("duplicate_registration_rejected_without_replacing_original_handler", source)
 
     def test_rf11_command_bus_can_close_declared_plan_operations_exactly(self):
-        source = (ROOT / "platform/keel-command/src/lib.rs").read_text(encoding="utf-8")
+        source = (ROOT / "platform/eghil-command/src/lib.rs").read_text(encoding="utf-8")
         for token in (
             "pub fn from_declared_operations(",
             ".difference(&provided)",
@@ -136,14 +136,14 @@ class P0RefactorContractTests(unittest.TestCase):
             self.assertIn(token, source)
 
     def test_rf11_application_plan_is_injected_before_provider_initialization(self):
-        host = (ROOT / "platform/keel-application-host/src/lib.rs").read_text(encoding="utf-8")
-        lifecycle = (ROOT / "platform/keel-lifecycle/src/lib.rs").read_text(encoding="utf-8")
+        host = (ROOT / "platform/eghil-application-host/src/lib.rs").read_text(encoding="utf-8")
+        lifecycle = (ROOT / "platform/eghil-lifecycle/src/lib.rs").read_text(encoding="utf-8")
         self.assertIn('lifecycle.insert_bootstrap_service("application.plan"', host)
         self.assertIn("pub fn insert_bootstrap_service<", lifecycle)
         self.assertIn("attached_application_plan_is_available_during_provider_initialization", host)
 
     def test_rf11_demo_compares_final_graph_plan_with_live_handler_bus_before_publish(self):
-        demo = (ROOT / "examples/keel-host-demo/src/lib.rs").read_text(encoding="utf-8")
+        demo = (ROOT / "examples/eghil-host-demo/src/lib.rs").read_text(encoding="utf-8")
         validate = demo.index("validate_declared_operations(&declared_operations)")
         publish = demo.index("host.attach_plan(boot_plan)")
         self.assertLess(validate, publish)

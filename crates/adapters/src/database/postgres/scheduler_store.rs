@@ -33,7 +33,7 @@ impl PgScheduleStore {
         tenant: Option<Uuid>,
     ) -> Result<(), ScheduleStoreError> {
         if let Some(tenant) = tenant {
-            sqlx::query("SELECT set_config('kelson.tenant_id',$1,true)")
+            sqlx::query("SELECT set_config('eghil.tenant_id',$1,true)")
                 .bind(tenant.to_string())
                 .execute(&mut **tx)
                 .await

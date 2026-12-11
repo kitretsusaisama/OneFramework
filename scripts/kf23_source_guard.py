@@ -32,7 +32,7 @@ def parse_toml_files(root: Path) -> int:
             continue
         # These checked-in scaffolding templates intentionally contain
         # substitution tokens and are not directly parseable Cargo manifests.
-        if "tooling" in path.parts and "keel-templates" in path.parts:
+        if "tooling" in path.parts and "eghil-templates" in path.parts:
             continue
         try:
             tomllib.loads(path.read_text(encoding="utf-8"))
@@ -69,7 +69,7 @@ def main() -> int:
     root = args.root.resolve()
     baseline = args.baseline.resolve()
     if not (root / "Cargo.toml").is_file() or not (baseline / "Cargo.toml").is_file():
-        fail("root or baseline is not a KELSON Cargo workspace")
+        fail("root or baseline is not a EGHIL Cargo workspace")
 
     current_manifests = cargo_manifests(root)
     baseline_manifests = cargo_manifests(baseline)
@@ -125,23 +125,23 @@ def main() -> int:
     normalizer = read(root, "crates/runtime/src/request/normalizer.rs")
     checks.append(("path normalizer rejects encoded separators and double encoding", "b'/' | b'\\\\' | b'%'" in normalizer))
 
-    crypto = read(root, "platform/keel-integrity/src/artifact/chunked_aead.rs")
-    secure_buffer = read(root, "platform/keel-integrity/src/artifact/secure_buffer.rs")
+    crypto = read(root, "platform/eghil-integrity/src/artifact/chunked_aead.rs")
+    secure_buffer = read(root, "platform/eghil-integrity/src/artifact/secure_buffer.rs")
     checks.extend([
         ("artifact crypto uses AES-256-GCM", "Aes256Gcm" in crypto),
         ("artifact buffers are zeroized", "impl Drop for ArtifactKey" in secure_buffer and "impl Drop for ArtifactPlaintext" in secure_buffer),
-        ("artifact key provider has no local key fallback", "no local fallback" in read(root, "platform/keel-integrity/src/artifact/key_provider.rs")),
+        ("artifact key provider has no local key fallback", "no local fallback" in read(root, "platform/eghil-integrity/src/artifact/key_provider.rs")),
     ])
     release = read(root, "crates/release/src/manifest/release_manifest.rs")
     checks.append(("release manifest has schema v3", "RELEASE_MANIFEST_SCHEMA_V3" in release))
-    control = read(root, "platform/keel-runtime-control/src/secure_artifact.rs")
+    control = read(root, "platform/eghil-runtime-control/src/secure_artifact.rs")
     checks.extend([
         ("key context validated before provider call", control.index("let aad = context.aad()") < control.index("key_provider.unwrap_data_key")),
         ("release request binds runtime generation", "pub runtime_generation: u64" in control),
         ("release grant binds evidence and fencing authority", "pub evidence_receipt_id: String" in control and "pub fencing_token: u64" in control),
         ("grant validates generation and fencing token", "self.runtime_generation != request.runtime_generation" in control and "self.fencing_token == 0" in control),
     ])
-    hpke_agent = read(root, "platform/keel-runtime-control/src/hpke_key_agent.rs")
+    hpke_agent = read(root, "platform/eghil-runtime-control/src/hpke_key_agent.rs")
     checks.extend([
         ("HPKE agent requests carry signed release capability", "signed_capability_b64" in hpke_agent and "grant_id" in hpke_agent),
         ("HPKE agent requests bind full envelope payload", "encapsulated_key_b64" in hpke_agent and "ciphertext_b64" in hpke_agent and "envelope_sha256" in hpke_agent),
@@ -154,17 +154,17 @@ def main() -> int:
         ("key-agent response is exactly one bounded DEK", "content_length() != Some(KEY_AGENT_DEK_BYTES as u64)" in hpke_agent and "saturating_add(chunk.len()) > KEY_AGENT_DEK_BYTES" in hpke_agent),
         ("key-agent output key staging is zeroizing", "Zeroizing::new(Vec::with_capacity(KEY_AGENT_DEK_BYTES))" in hpke_agent),
     ])
-    host = read(root, "examples/keel-host-demo/src/lib.rs")
+    host = read(root, "examples/eghil-host-demo/src/lib.rs")
     checks.append(("staging/prod plaintext WASM downgrade refused", "load_wasm_plugins_for_environment" in host and "refuses" in host))
 
-    secure = read(root, "platform/keel-runtime-control/src/secure_artifact.rs")
-    key_agent_server = read(root, "platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    secure = read(root, "platform/eghil-runtime-control/src/secure_artifact.rs")
+    key_agent_server = read(root, "platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     checks.extend([
-        ("key-agent server core exported from existing package", "pub mod hpke_key_agent_server;" in read(root, "platform/keel-runtime-control/src/lib.rs")),
+        ("key-agent server core exported from existing package", "pub mod hpke_key_agent_server;" in read(root, "platform/eghil-runtime-control/src/lib.rs")),
         ("client and server share strict request DTO", "pub struct KeyAgentOpenRequestV1" in key_agent_server and "use crate::hpke_key_agent_server::KeyAgentOpenRequestV1" in hpke_agent),
         ("server rejects non-canonical request and capability JSON", "serde_json::to_vec(&request)" in key_agent_server and "serde_json::to_vec(&signed)" in key_agent_server),
         ("server verifies dedicated Ed25519 capability role", "KF23_KEY_AGENT_SIGNATURE_ROLE" in key_agent_server and ".is_authorized_for_role(" in key_agent_server and ".verify(&trust_root, &canonical_claims)" in key_agent_server),
-        ("server startup rejects a role with no active trusted key", "has_usable_key_for_role(KF23_KEY_AGENT_SIGNATURE_ROLE)" in key_agent_server and "pub fn has_usable_key_for_role(" in read(root, "platform/keel-integrity/src/signature.rs")),
+        ("server startup rejects a role with no active trusted key", "has_usable_key_for_role(KF23_KEY_AGENT_SIGNATURE_ROLE)" in key_agent_server and "pub fn has_usable_key_for_role(" in read(root, "platform/eghil-integrity/src/signature.rs")),
         ("server capability binds exact issuer and audience", "claims.issuer != self.issuer" in key_agent_server and "claims.audience != KF23_KEY_AGENT_AUDIENCE" in key_agent_server),
         ("server binds signed capability to mTLS certificate and host", "claims.client_certificate_sha256 != peer.client_certificate_sha256" in key_agent_server and "claims.host_identity_sha256 != peer.host_identity_sha256" in key_agent_server),
         ("server binds AAD and canonical envelope digest", "aad_sha256 != claims.aad_sha256" in key_agent_server and "calculate_envelope_digest(" in key_agent_server),
@@ -176,7 +176,7 @@ def main() -> int:
         ("release-capability helper signs only after durable issuer registration", "registrar.register_issued_grant(&claims).await?" in key_agent_server and "let registered_claims" in key_agent_server and "sign_artifact_release_capability_v1(\n        registered_claims" in key_agent_server),
     ])
 
-    trust_root = read(root, "platform/keel-integrity/src/signature.rs")
+    trust_root = read(root, "platform/eghil-integrity/src/signature.rs")
     pg_lifecycle = read(root, "database/migrations/20261127000003_kf23_key_lifecycle.sql")
     pg_lifecycle_down = read(root, "database/migrations/20261127000003_kf23_key_lifecycle.down.sql")
     my_lifecycle = read(root, "database/migrations-mysql/20261127000003_kf23_key_lifecycle.sql")
@@ -192,7 +192,7 @@ def main() -> int:
         ("trust root has explicit epoch default and forward-only successor checks", "impl Default for TrustRoot" in trust_root and "epoch: 1" in trust_root and "next.epoch <= self.epoch" in trust_root and "next_key.public_key != old_key.public_key" in trust_root),
         ("key-agent trust-root reload is atomic and only accepts a safe successor", "pub fn reload_trust_root" in key_agent_server and "self.trust_root.write()" in key_agent_server and "current.permits_successor(&candidate" in key_agent_server and "pub fn trust_root_epoch" in key_agent_server),
         ("PostgreSQL and MySQL implement lifecycle administration in existing adapters", "impl ArtifactHpkeKeyLifecycleAdmin for PgHpkeKeyAgentStore" in pg_agent and "impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore" in my_agent),
-        ("lifecycle command supports enrollment, rotation and revocation for both credential types", all(token in read(root, "platform/keel-contracts/src/key_agent.rs") for token in ("HpkeKeyLifecycleMutation::EnrollPeerCertificate", "HpkeKeyLifecycleMutation::RotatePeerCertificate", "HpkeKeyLifecycleMutation::RevokePeerCertificate", "HpkeKeyLifecycleMutation::EnrollRecipientKey", "HpkeKeyLifecycleMutation::RotateRecipientKey", "HpkeKeyLifecycleMutation::RevokeRecipientKey"))),
+        ("lifecycle command supports enrollment, rotation and revocation for both credential types", all(token in read(root, "platform/eghil-contracts/src/key_agent.rs") for token in ("HpkeKeyLifecycleMutation::EnrollPeerCertificate", "HpkeKeyLifecycleMutation::RotatePeerCertificate", "HpkeKeyLifecycleMutation::RevokePeerCertificate", "HpkeKeyLifecycleMutation::EnrollRecipientKey", "HpkeKeyLifecycleMutation::RotateRecipientKey", "HpkeKeyLifecycleMutation::RevokeRecipientKey"))),
         ("lifecycle commands are canonical, idempotent and correlation-bound", "lifecycle_command_digest" in pg_agent and "lifecycle_command_digest" in my_agent and "stored_digest != command_digest" in pg_agent and "stored_digest != command_digest" in my_agent),
         ("lifecycle transactions lock host identity before first receipt snapshot", pg_agent.index("Self::lock_lifecycle_identity(&mut tx, command).await?") < pg_agent.index("Self::find_lifecycle_receipt_tx(&mut tx, command, &command_digest).await?", pg_agent.index("impl ArtifactHpkeKeyLifecycleAdmin")) and my_agent.index("Self::lock_lifecycle_identity(&mut tx, command).await?") < my_agent.index("Self::find_lifecycle_receipt_tx(&mut tx, command, &command_digest).await?", my_agent.index("impl ArtifactHpkeKeyLifecycleAdmin"))),
         ("credential epochs are monotonic and guarded by dedicated counter rows", "keel_runtime_hpke_credential_epoch_counters" in pg_lifecycle and "keel_runtime_hpke_credential_epoch_counters" in my_lifecycle and "FOR UPDATE" in pg_lifecycle and "FOR UPDATE" in my_lifecycle),
@@ -233,7 +233,7 @@ def main() -> int:
         ("grant replay consumption is transactional and compare-and-set", "consumed_at IS NULL AND expires_at>clock_timestamp()" in pg_agent and "consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)" in my_agent and "FOR UPDATE" in pg_agent and "FOR UPDATE" in my_agent),
         ("PostgreSQL consumption and authorization audit share one transaction", pg_agent.index("Self::insert_audit_event_tx(&mut tx, &authorization_consumed_event(claims))") < pg_agent.index("tx.commit().await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)", pg_agent.index("impl ArtifactKeyAgentReplayLedger"))),
         ("MySQL consumption and authorization audit share one transaction", my_agent.index("Self::insert_audit_event_tx(&mut tx, &authorization_consumed_event(claims))") < my_agent.index("tx.commit().await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)", my_agent.index("impl ArtifactKeyAgentReplayLedger"))),
-        ("authorization audit is not written in a second service transaction", "consume_once(&peer_scope, &claims)" in key_agent_server and "AND append the `AuthorizationConsumed` audit" in read(root, "platform/keel-contracts/src/key_agent.rs") and ".record(" not in key_agent_server.split("self.replay_ledger", 1)[1].split(".recipient_keys", 1)[0]),
+        ("authorization audit is not written in a second service transaction", "consume_once(&peer_scope, &claims)" in key_agent_server and "AND append the `AuthorizationConsumed` audit" in read(root, "platform/eghil-contracts/src/key_agent.rs") and ".record(" not in key_agent_server.split("self.replay_ledger", 1)[1].split(".recipient_keys", 1)[0]),
         ("terminal audit API rejects split-transaction authorization events", "event.outcome == KeyAgentAuditOutcome::AuthorizationConsumed" in pg_agent and "event.outcome == KeyAgentAuditOutcome::AuthorizationConsumed" in my_agent),
         ("audit writes are tied to consumed grants and contain no DEK fields", "g.consumed_at IS NOT NULL" in pg_agent and "g.consumed_at IS NOT NULL" in my_agent and "INSERT INTO keel_runtime_hpke_key_agent_audit" in pg_agent and "INSERT INTO keel_runtime_hpke_key_agent_audit" in my_agent),
         ("KF19 roster digest reuses canonical shared inventory implementation", all(token in pg_agent and token in my_agent for token in ("fleet_inventory_sha256", "RuntimeFleetMemberRecord", "validate_fleet_integrity"))),
@@ -269,9 +269,9 @@ def main() -> int:
         ("MySQL rollback revokes consumed-challenge column access", "REVOKE SELECT (authority_key,node_id,challenge_id,consumed_at)" in read(root, "database/migrations-mysql/20261127000001_kf23_key_agent_durable_grants.down.sql")),
     ])
 
-    storage = read(root, "platform/keel-storage/src/artifact.rs")
+    storage = read(root, "platform/eghil-storage/src/artifact.rs")
     checks.append(("encrypted artifact storage contract exists", "trait EncryptedArtifactStorage" in storage))
-    secrets = read(root, "platform/keel-configuration/src/secret_manager.rs")
+    secrets = read(root, "platform/eghil-configuration/src/secret_manager.rs")
     db_tests = read(root, "crates/adapters/tests/kf20_fleet_trust_tests.rs")
     kf20_pg = db_tests.split("mod postgres_tests", 1)[1].split("#[cfg(feature = \"mysql\")]", 1)[0]
     kf20_mysql = db_tests.split("mod mysql_tests", 1)[1]
@@ -291,19 +291,19 @@ def main() -> int:
         ("CI invokes the MySQL key-agent provisioner and KF23 DB feature", all(all(x in read(root, workflow) for x in ("KF23_KEY_AGENT_MYSQL_URL", "KF23_KEY_AGENT_MYSQL_PASSWORD", "kf23-key-agent-mysql")) for workflow in (".github/workflows/kf20-production-qualification.yml", ".github/workflows/kf21-native-evidence-qualification.yml"))),
         ("KF23 qualification CI runs all source regressions with a pinned pytest runner", "pytest==9.2.0" in read(root, ".github/workflows/kf20-production-qualification.yml") and "python -m pytest -q scripts/tests/test_kf23*.py" in read(root, ".github/workflows/kf20-production-qualification.yml")),
         ("KF23 qualification CI checks formatting without mutating the checkout", "cargo fmt --all -- --check" in read(root, ".github/workflows/kf20-production-qualification.yml") and "cargo fmt --all\n" not in read(root, ".github/workflows/kf20-production-qualification.yml")),
-        ("KF23 qualification CI compiles, tests and lints encrypted-artifact server core", all(value in read(root, ".github/workflows/kf20-production-qualification.yml") for value in ("cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets", "cargo test --locked -p keel-runtime-control --features encrypted-artifacts", "cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings"))),
+        ("KF23 qualification CI compiles, tests and lints encrypted-artifact server core", all(value in read(root, ".github/workflows/kf20-production-qualification.yml") for value in ("cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets", "cargo test --locked -p eghil-runtime-control --features encrypted-artifacts", "cargo clippy --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets -- -D warnings"))),
         ("KF23 qualification workflow triggers on KF23 guard/test changes", "- 'scripts/kf23*'" in read(root, ".github/workflows/kf20-production-qualification.yml") and "- 'scripts/tests/test_kf23*'" in read(root, ".github/workflows/kf20-production-qualification.yml")),
-        ("local KF23 qualification script includes encrypted-artifact compile/test/clippy", all(value in read(root, "scripts/kf23_qualification.sh") for value in ("cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets", "cargo test --locked -p keel-runtime-control --features encrypted-artifacts", "cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings"))),
-        ("KF23 mandatory-mTLS listener is feature-gated in the existing runtime-control package", 'key-agent-server = ["encrypted-artifacts"' in read(root, "platform/keel-runtime-control/Cargo.toml") and 'pub mod hpke_key_agent_listener;' in read(root, "platform/keel-runtime-control/src/lib.rs")),
-        ("KF23 listener enforces mandatory TLS 1.3 client-certificate verification", "WebPkiClientVerifier::builder(Arc::new(roots))" in read(root, "platform/keel-runtime-control/src/hpke_key_agent_listener.rs") and "builder_with_protocol_versions(&[&rustls::version::TLS13])" in read(root, "platform/keel-runtime-control/src/hpke_key_agent_listener.rs")),
-        ("KF23 listener derives peer identity from TLS leaf certificate and active credential resolver", "peer_certificates()" in read(root, "platform/keel-runtime-control/src/hpke_key_agent_listener.rs") and "resolve_active_host(&certificate_digest)" in read(root, "platform/keel-runtime-control/src/hpke_key_agent_listener.rs") and "AuthenticatedKeyAgentPeer::from_verified_mtls" in read(root, "platform/keel-runtime-control/src/hpke_key_agent_listener.rs")),
-        ("KF23 listener bounds requests, headers, handshake, body time and concurrent connections", all(token in read(root, "platform/keel-runtime-control/src/hpke_key_agent_listener.rs") for token in ("MAX_REQUEST_BYTES: usize = 32 * 1024", "MAX_HEADER_BYTES: usize = 8 * 1024", "TLS_HANDSHAKE_TIMEOUT", "REQUEST_BODY_TIMEOUT", "Semaphore::new(config.max_concurrent_connections)", "Limited::new(request.into_body(), MAX_REQUEST_BYTES)"))),
-        ("KF23 CI compiles, tests and lints mandatory-mTLS listener feature", all(value in read(root, ".github/workflows/kf20-production-qualification.yml") for value in ("cargo check --locked -p keel-runtime-control --features key-agent-server --all-targets", "cargo test --locked -p keel-runtime-control --features key-agent-server", "cargo clippy --locked -p keel-runtime-control --features key-agent-server --all-targets -- -D warnings"))),
-        ("local KF23 qualification script includes mandatory-mTLS listener gates", all(value in read(root, "scripts/kf23_qualification.sh") for value in ("cargo check --locked -p keel-runtime-control --features key-agent-server --all-targets", "cargo test --locked -p keel-runtime-control --features key-agent-server", "cargo clippy --locked -p keel-runtime-control --features key-agent-server --all-targets -- -D warnings"))),
+        ("local KF23 qualification script includes encrypted-artifact compile/test/clippy", all(value in read(root, "scripts/kf23_qualification.sh") for value in ("cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets", "cargo test --locked -p eghil-runtime-control --features encrypted-artifacts", "cargo clippy --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets -- -D warnings"))),
+        ("KF23 mandatory-mTLS listener is feature-gated in the existing runtime-control package", 'key-agent-server = ["encrypted-artifacts"' in read(root, "platform/eghil-runtime-control/Cargo.toml") and 'pub mod hpke_key_agent_listener;' in read(root, "platform/eghil-runtime-control/src/lib.rs")),
+        ("KF23 listener enforces mandatory TLS 1.3 client-certificate verification", "WebPkiClientVerifier::builder(Arc::new(roots))" in read(root, "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs") and "builder_with_protocol_versions(&[&rustls::version::TLS13])" in read(root, "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs")),
+        ("KF23 listener derives peer identity from TLS leaf certificate and active credential resolver", "peer_certificates()" in read(root, "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs") and "resolve_active_host(&certificate_digest)" in read(root, "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs") and "AuthenticatedKeyAgentPeer::from_verified_mtls" in read(root, "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs")),
+        ("KF23 listener bounds requests, headers, handshake, body time and concurrent connections", all(token in read(root, "platform/eghil-runtime-control/src/hpke_key_agent_listener.rs") for token in ("MAX_REQUEST_BYTES: usize = 32 * 1024", "MAX_HEADER_BYTES: usize = 8 * 1024", "TLS_HANDSHAKE_TIMEOUT", "REQUEST_BODY_TIMEOUT", "Semaphore::new(config.max_concurrent_connections)", "Limited::new(request.into_body(), MAX_REQUEST_BYTES)"))),
+        ("KF23 CI compiles, tests and lints mandatory-mTLS listener feature", all(value in read(root, ".github/workflows/kf20-production-qualification.yml") for value in ("cargo check --locked -p eghil-runtime-control --features key-agent-server --all-targets", "cargo test --locked -p eghil-runtime-control --features key-agent-server", "cargo clippy --locked -p eghil-runtime-control --features key-agent-server --all-targets -- -D warnings"))),
+        ("local KF23 qualification script includes mandatory-mTLS listener gates", all(value in read(root, "scripts/kf23_qualification.sh") for value in ("cargo check --locked -p eghil-runtime-control --features key-agent-server --all-targets", "cargo test --locked -p eghil-runtime-control --features key-agent-server", "cargo clippy --locked -p eghil-runtime-control --features key-agent-server --all-targets -- -D warnings"))),
         ("mTLS peer identity carries authority/node scope into the protected HPKE key provider", "ResolvedKeyAgentPeerIdentity" in key_agent_server and "peer.authority_key()" in key_agent_server and "peer.node_id()" in key_agent_server and "SELECT c.authority_key, c.node_id, c.host_identity_sha256" in pg_agent and "SELECT c.authority_key, c.node_id, c.host_identity_sha256" in my_agent),
         ("PostgreSQL and MySQL key-agent adapters implement active mTLS peer resolution on their dedicated agent pools", "impl KeyAgentPeerIdentityResolver for PgHpkeKeyAgentStore" in pg_agent and ".fetch_optional(&self.agent_pool)" in pg_agent and "impl KeyAgentPeerIdentityResolver for MySqlHpkeKeyAgentStore" in my_agent and ".fetch_optional(&self.agent_pool)" in my_agent),
         ("mTLS peer resolution rejects revoked, retired, expired, future and stale-host certificates", all(token in pg_agent and token in my_agent for token in ("c.status='active'", "c.revoked_at IS NULL", "c.not_before<=", "c.not_after>", "i.host_identity_sha256=c.host_identity_sha256"))),
-        ("mTLS peer resolver trait is available to persistence adapters without enabling the HTTP listener", "pub trait KeyAgentPeerIdentityResolver" in read(root, "platform/keel-contracts/src/key_agent.rs") and "KeyAgentPeerIdentityResolver" in read(root, "platform/keel-runtime-control/src/lib.rs") and "KeyAgentPeerIdentityResolver" in read(root, "platform/keel-contracts/src/lib.rs")),
+        ("mTLS peer resolver trait is available to persistence adapters without enabling the HTTP listener", "pub trait KeyAgentPeerIdentityResolver" in read(root, "platform/eghil-contracts/src/key_agent.rs") and "KeyAgentPeerIdentityResolver" in read(root, "platform/eghil-runtime-control/src/lib.rs") and "KeyAgentPeerIdentityResolver" in read(root, "platform/eghil-contracts/src/lib.rs")),
     ])
 
     checks.extend([

@@ -8,10 +8,10 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: zero-dep interpreted-AST views engine (Wave 2) - Blade-familiar directives over a JSON context, deliberately superseding arbitrary PHP eval."
+description = "Eghil framework: zero-dep interpreted-AST views engine (Wave 2) - Blade-familiar directives over a JSON context, deliberately superseding arbitrary PHP eval."
 
 [features]
-# The live wire (D-6, S-12): the transport over `kelson-realtime`. The
+# The live wire (D-6, S-12): the transport over `eghil-realtime`. The
 # spine (state, diff surface, session registry) needs none of it; only
 # the hub-publisher does, so the axum/tokio tree stays out of the
 # default build of the template engine.

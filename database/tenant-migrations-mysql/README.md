@@ -4,7 +4,7 @@ This directory is a separate, closed-world DDL shipment for one tenant database.
 It is **not** the workspace migration root and must never be passed to the
 workspace/control-plane migration runner.
 
-The current `kelson-tenant-data-plane-v2` profile contains twelve relations:
+The current `eghil-tenant-data-plane-v2` profile contains twelve relations:
 
 - `tenants` — one local anchor row, copied and compared with authoritative
   control-plane tenant metadata after DDL;

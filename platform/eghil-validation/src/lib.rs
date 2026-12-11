@@ -1,4 +1,4 @@
-//! # kelson-validation
+//! # eghil-validation
 //! Boundary validation: small composable primitives PLUS the collect-all
 //! Validator (S2 item 17, FormRequest role). Error-uniform (AppError).
 //! Used by Request ViewModels; domain invariants stay in the domain.

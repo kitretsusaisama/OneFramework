@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.search.pgvector"
+id = "eghil.search.pgvector"
 version = "0.1.0"
 modes = ["live"]
-implements = [{ port = "keel.port.search", since = "0.1" }]
+implements = [{ port = "eghil.port.search", since = "0.1" }]
 
 [capabilities]
 keyword_search = true

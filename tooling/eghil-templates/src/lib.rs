@@ -1,15 +1,15 @@
-//! # kelson-templates
+//! # eghil-templates
 //!
-//! The project files `kelson new` materializes, compiled into the console.
+//! The project files `eghil new` materializes, compiled into the console.
 //!
 //! A binary installed from crates.io has no checkout beside it, so reading
-//! templates off disk would leave `kelson new` generating nothing. Each
+//! templates off disk would leave `eghil new` generating nothing. Each
 //! template file is embedded here as a `&'static str` instead.
 //!
 //! This crate exists rather than an inline `include_str!` table in the
 //! console for one concrete reason: cargo packages a crate's own directory
 //! and nothing above it, so an `include_str!("../../templates/...")` in
-//! `tools/kelson-console` would compile in a checkout and then fail to
+//! `tools/eghil-console` would compile in a checkout and then fail to
 //! compile for anyone downloading the crate. Keeping the templates inside
 //! their own crate root is what makes them survive being published.
 //!
@@ -28,7 +28,7 @@ pub type TemplateFile = (&'static str, &'static str);
 /// The `--with-starter` template: full auth plus CRUD, a SPA shell and a
 /// browser smoke kit.
 ///
-/// Filename-ordered, which is the order `kelson new` writes them in.
+/// Filename-ordered, which is the order `eghil new` writes them in.
 pub const STARTER_TEMPLATE: &[TemplateFile] = &[
     ("Cargo.toml", include_str!("../starter-template/Cargo.toml")),
     ("README.md", include_str!("../starter-template/README.md")),
@@ -88,10 +88,10 @@ pub const PROJECT_TEMPLATE: &[TemplateFile] = &[
 mod tests {
     use super::*;
 
-    /// Apply the three substitutions exactly as `kelson new` does.
+    /// Apply the three substitutions exactly as `eghil new` does.
     fn render(body: &str) -> String {
         body.replace("__PROJECT_NAME__", "blog")
-            .replace("__PROJECT_CRATE__", "kelson-blog")
+            .replace("__PROJECT_CRATE__", "eghil-blog")
             .replace("__PROJECT_DESCRIPTION__", "A blog")
     }
 
@@ -167,10 +167,10 @@ mod tests {
     /// The templates must import through the crate the generated manifest
     /// actually declares.
     ///
-    /// They used to say `use kelson::...`, but no package named `kelson` exists
-    /// in this tree: the facade is `[package] name = "keel"` with `[lib] name =
+    /// They used to say `use eghil::...`, but no package named `eghil` exists
+    /// in this tree: the facade is `[package] name = "eghil"` with `[lib] name =
     /// "eghil_framework"`, and cargo links the LIB name. A template naming
-    /// `kelson::` generates a project that cannot compile, which is the exact
+    /// `eghil::` generates a project that cannot compile, which is the exact
     /// failure class this crate exists to prevent.
     #[test]
     fn the_templates_import_only_through_the_declared_facade() {
@@ -179,8 +179,8 @@ mod tests {
                 for line in body.lines() {
                     let code = line.trim();
                     assert!(
-                        !code.contains("use kelson::"),
-                        "{label}: {rel} imports the dead `kelson` package: {code}"
+                        !code.contains("use eghil::"),
+                        "{label}: {rel} imports the dead `eghil` package: {code}"
                     );
                     assert!(
                         !code.contains("use kernel::"),
@@ -213,11 +213,11 @@ mod tests {
             );
             assert!(
                 manifest.contains("__KELSON_DEPENDENCY__"),
-                "{label}: the manifest has no dependency marker for `kelson new` to render"
+                "{label}: the manifest has no dependency marker for `eghil new` to render"
             );
-            // `kelson::` in the manifest is the same dead package name.
+            // `eghil::` in the manifest is the same dead package name.
             assert!(
-                !manifest.contains("imports through `kelson::`"),
+                !manifest.contains("imports through `eghil::`"),
                 "{label}: the manifest's own comment still documents the dead package"
             );
         }

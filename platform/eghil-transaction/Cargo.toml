@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson execution contracts: transaction options/isolation, Tx ports, advisory + FOR UPDATE lock helpers (SQL lives in data/postgres)."
+description = "Eghil execution contracts: transaction options/isolation, Tx ports, advisory + FOR UPDATE lock helpers (SQL lives in data/postgres)."
 
 [lib]
 name = "eghil_transaction"

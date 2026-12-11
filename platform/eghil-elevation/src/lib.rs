@@ -1,4 +1,4 @@
-//! # kelson-elevation
+//! # eghil-elevation
 //! Cross-plane elevation (11-SPEC §3.19, invariants P4/P5). Never
 //! `platform_admin == tenant_all_access`: every elevated platform→tenant operation
 //! carries reason + capability + scope + approval + expiry + audit.

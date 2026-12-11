@@ -14,7 +14,7 @@
     "wasm"
   ],
   "wasm_engine": "Wasmtime 36.0.19",
-  "zero_prefix_check": "PASS (0 matches for keel_/keel-/kelson_/kelson-/prefix_)",
+  "zero_prefix_check": "PASS (0 matches for keel_/eghil-/kelson_/eghil-/prefix_)",
   "compilation_check": "PASS",
   "members_count": 91
 }

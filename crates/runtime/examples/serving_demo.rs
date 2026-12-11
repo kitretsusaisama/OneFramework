@@ -1,11 +1,11 @@
-//! Kelson serving reference demo (runnable).
+//! Eghil serving reference demo (runnable).
 //!
 //! Boot: `cargo run -p runtime --features http --example serving_demo -- 8080`
 //!
 //! Demonstrates, through the real pinned serving plane:
 //! - MVC server-side HTML rendering reading config through the generation pin.
 //! - A JSON API scoped to the verified principal's tenant.
-//! - Kelson MVVC: a client-side action with optimistic-concurrency version check
+//! - Eghil MVVC: a client-side action with optimistic-concurrency version check
 //!   that patches the view state without a full reload.
 //! - Authorization failing closed at the operation boundary.
 //! - Live hot-cutover: an admin action publishes a new generation; new requests
@@ -191,7 +191,7 @@ window.addEventListener('DOMContentLoaded', refresh);
 
 fn home_html(banner: &str, generation: u64) -> String {
     format!(
-        r#"<!doctype html><html><head><meta charset="utf-8"><title>Kelson Clinic</title></head>
+        r#"<!doctype html><html><head><meta charset="utf-8"><title>Eghil Clinic</title></head>
 <body>
 <header><h1 id="banner">{banner}</h1><p id="gen">generation {generation}</p></header>
 <section id="auth">
@@ -218,7 +218,7 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
     plane.register("page.home", |_req, lease, _ctx| {
         Box::pin(async move {
             let b = lease.behaviour().unwrap();
-            let banner = b.config("banner").unwrap_or("Kelson");
+            let banner = b.config("banner").unwrap_or("Eghil");
             Ok(ServingResponse::html(home_html(banner, lease.sequence())))
         })
     });
@@ -319,7 +319,7 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
         Box::pin(async move {
             let current = lease.sequence();
             let next = current + 1;
-            let banner = format!("Kelson Clinic · hot-cutover gen {next}");
+            let banner = format!("Eghil Clinic · hot-cutover gen {next}");
             let gen = Generation::new(next, format!("cutover-{next}"))
                 .with_behaviour(behaviour(&banner, next));
             let plane = weak
@@ -371,7 +371,7 @@ async fn main() {
     });
 
     let gen1 =
-        Generation::new(1, "boot").with_behaviour(behaviour("Kelson Clinic · generation 1", 1));
+        Generation::new(1, "boot").with_behaviour(behaviour("Eghil Clinic · generation 1", 1));
     // A short request deadline makes the boundary cutoff observable live: /api/slow
     // sleeps 5s and is cut off at 2s with DEADLINE_EXCEEDED (504).
     let plane = Arc::new(ServingPlane::new(gen1).with_request_timeout(Duration::from_secs(2)));
@@ -385,7 +385,7 @@ async fn main() {
     .await
     .expect("bind");
 
-    println!("Kelson serving demo listening on http://{addr}");
+    println!("Eghil serving demo listening on http://{addr}");
     println!("users: clinic-a / clinic-b / admin (tenant-scoped)");
     tokio::signal::ctrl_c().await.ok();
 }

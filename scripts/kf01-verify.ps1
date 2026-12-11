@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Force target/kf01 | Out-Null
 cargo metadata --locked --format-version 1 | Out-File -Encoding utf8 target/kf01/cargo-metadata.json
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $Commands = @(
-    @('test', '-p', 'keel-analyzer', '-p', 'keel-arch-validation', '--locked'),
+    @('test', '-p', 'eghil-analyzer', '-p', 'eghil-arch-validation', '--locked'),
     @('fmt', '--all', '--', '--check'),
     @('check', '--workspace', '--all-targets', '--locked'),
     @('test', '--workspace', '--all-features', '--locked'),

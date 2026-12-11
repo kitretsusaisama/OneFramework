@@ -1,17 +1,17 @@
 //! SDK-006: the codemod/upgrade proof.
 //!
 //! The fixture in `conformance/upgrade-fixture` is a project on the previous
-//! minor (`kelson = "=0.0.9"`). This instrument copies it out of the tree and
+//! minor (`eghil = "=0.0.9"`). This instrument copies it out of the tree and
 //! drives the real engine over the copy:
 //!
-//! 1. `kelson upgrade --dry-run` plans the move to the fused package's
+//! 1. `eghil upgrade --dry-run` plans the move to the fused package's
 //!    version and must not touch a byte — the fixture is snapshotted before
 //!    and compared after;
-//! 2. `kelson upgrade --apply --no-verify` rewrites the one-line dependency
+//! 2. `eghil upgrade --apply --no-verify` rewrites the one-line dependency
 //!    and the `eghil.toml` framework line, and its report says `applied`;
 //! 3. `cargo test` builds the upgraded project against the fused package, so
 //!    a green report over an unbuildable project cannot pass this lane;
-//! 4. `kelson fix --apply` is codemod-only: with no pending adaptations in
+//! 4. `eghil fix --apply` is codemod-only: with no pending adaptations in
 //!    the live registry the honest outcome is a byte-free `no-op`, and the
 //!    pin and profile are compared byte-for-byte;
 //! 5. a second copy carries a stale wasm guest (built against 0.0.9): the
@@ -29,8 +29,8 @@ use crate::install_verify::{
     copy_tree, display_rel, read_package_version, resolve_binary, run_capture, summary_line,
 };
 
-const PLAN_FILE: &str = "kelson-upgrade-plan.json";
-const REPORT_FILE: &str = "kelson-upgrade-report.json";
+const PLAN_FILE: &str = "eghil-upgrade-plan.json";
+const REPORT_FILE: &str = "eghil-upgrade-report.json";
 /// The fixture's committed pin; an edit to the fixture must revisit this lane.
 const FIXTURE_FROM: &str = "0.0.9";
 const PROJECT_FILES: &[&str] = &["Cargo.toml", "eghil.toml", "module.toml", "src/lib.rs"];
@@ -47,7 +47,7 @@ const FAULT_FILES: &[&str] = &[
 
 #[derive(Debug)]
 struct Options {
-    kelson: Option<PathBuf>,
+    eghil: Option<PathBuf>,
     package: PathBuf,
     fixture: PathBuf,
     version: Option<String>,
@@ -60,12 +60,12 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     let opts = match parse(args, root) {
         Ok(Some(opts)) => opts,
         Ok(None) => {
-            println!("usage: cargo xtask upgrade-fixture [--kelson <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--target-dir <dir>]");
+            println!("usage: cargo xtask upgrade-fixture [--eghil <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--target-dir <dir>]");
             return ExitCode::SUCCESS;
         }
         Err(message) => {
             println!("upgrade-fixture [!!]: {message}");
-            println!("usage: cargo xtask upgrade-fixture [--kelson <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--target-dir <dir>]");
+            println!("usage: cargo xtask upgrade-fixture [--eghil <binary>] [--package <fused Cargo.toml>] [--fixture <dir>] [--version X.Y.Z] [--out <dir>] [--report <file>] [--target-dir <dir>]");
             return ExitCode::FAILURE;
         }
     };
@@ -102,8 +102,8 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
 
 fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
     let mut opts = Options {
-        kelson: None,
-        package: root.join("target/fuse/kelson/Cargo.toml"),
+        eghil: None,
+        package: root.join("target/fuse/eghil/Cargo.toml"),
         fixture: root.join("conformance/upgrade-fixture"),
         version: None,
         out: root.join("target/w23/upgrade-run"),
@@ -120,7 +120,7 @@ fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
                 .ok_or_else(|| format!("{flag} needs a value"))
         };
         match flag {
-            "--kelson" => opts.kelson = Some(PathBuf::from(value(&mut i)?)),
+            "--eghil" => opts.eghil = Some(PathBuf::from(value(&mut i)?)),
             "--package" => opts.package = PathBuf::from(value(&mut i)?),
             "--fixture" => opts.fixture = PathBuf::from(value(&mut i)?),
             "--version" => opts.version = Some(value(&mut i)?),
@@ -181,12 +181,12 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
         Some(v) => v.clone(),
         None => package_version,
     };
-    let kelson = resolve_binary(opts.kelson.as_deref(), root)?;
-    let binary_version = run_capture(&kelson, &["--version"], root)?;
+    let eghil = resolve_binary(opts.eghil.as_deref(), root)?;
+    let binary_version = run_capture(&eghil, &["--version"], root)?;
     if !binary_version.contains(&version) {
         return Err(format!(
             "{} reports {binary_version:?}, expected version {version}",
-            kelson.display()
+            eghil.display()
         ));
     }
 
@@ -206,7 +206,7 @@ fn execute(opts: &Options, root: &Path, log: &mut Log) -> Result<(), String> {
         log,
         &version,
         &package_dir,
-        &kelson,
+        &eghil,
         &project,
         &fault,
     )
@@ -219,7 +219,7 @@ fn run_steps(
     log: &mut Log,
     version: &str,
     package_dir: &Path,
-    kelson: &Path,
+    eghil: &Path,
     project: &Path,
     fault: &Path,
 ) -> Result<(), String> {
@@ -235,7 +235,7 @@ fn run_steps(
         display_rel(root, &opts.package)
     ));
     log.lines
-        .push(format!("- binary: {}", display_rel(root, &kelson)));
+        .push(format!("- binary: {}", display_rel(root, &eghil)));
     log.lines.push(format!(
         "- fixture: {} (copied out of the tree; never mutated)",
         display_rel(root, &opts.fixture)
@@ -250,7 +250,7 @@ fn run_steps(
     log.section("Plan (dry run, read-only)");
     let before = snapshot(project, PROJECT_FILES)?;
     run_capture(
-        kelson,
+        eghil,
         &[
             "upgrade",
             "--dry-run",
@@ -262,7 +262,7 @@ fn run_steps(
         project,
     )
     .map_err(|e| {
-        log.fail("kelson upgrade --dry-run", &e);
+        log.fail("eghil upgrade --dry-run", &e);
         e
     })?;
     let plan = read_json(&project.join(PLAN_FILE))?;
@@ -275,7 +275,7 @@ fn run_steps(
     let codemods = array_len(&plan, "codemods")?;
     snapshot_matches(project, &before)?;
     log.pass(
-        "kelson upgrade --dry-run",
+        "eghil upgrade --dry-run",
         &format!(
             "{FIXTURE_FROM} -> {version} planned as a minor move; {codemods} codemod(s) in the \
              live registry; no project byte changed"
@@ -284,7 +284,7 @@ fn run_steps(
 
     log.section("Apply");
     run_capture(
-        kelson,
+        eghil,
         &[
             "upgrade",
             "--apply",
@@ -297,7 +297,7 @@ fn run_steps(
         project,
     )
     .map_err(|e| {
-        log.fail("kelson upgrade --apply", &e);
+        log.fail("eghil upgrade --apply", &e);
         e
     })?;
     let report = read_json(&project.join(REPORT_FILE))?;
@@ -310,7 +310,7 @@ fn run_steps(
         .map_or(false, |value| !value.is_null())
     {
         log.fail(
-            "kelson upgrade --apply",
+            "eghil upgrade --apply",
             "an applied report carries a failure",
         );
         return Err("the applied report carries a failure".into());
@@ -327,14 +327,14 @@ fn run_steps(
     // mention 0.0.9 on purpose, so a whole-file search would trip on them.
     let dep_line = manifest_text
         .lines()
-        .find(|line| line.trim_start().starts_with("kelson "))
+        .find(|line| line.trim_start().starts_with("eghil "))
         .unwrap_or_default()
         .trim()
         .to_string();
     if !dep_line.contains("path = \"") || dep_line.contains(FIXTURE_FROM) {
         log.fail(
             "dependency rewritten",
-            &format!("the kelson dependency line reads {dep_line:?}"),
+            &format!("the eghil dependency line reads {dep_line:?}"),
         );
         return Err("the upgraded manifest is not path-pinned at the fused package".into());
     }
@@ -348,7 +348,7 @@ fn run_steps(
         return Err("eghil.toml does not record the upgraded framework version".into());
     }
     log.pass(
-        "kelson upgrade --apply",
+        "eghil upgrade --apply",
         &format!(
             "outcome=applied; {steps} step(s); dependency rewritten to {dep_line}; \
              eghil.toml framework = {version} (backup {backup})"
@@ -368,7 +368,7 @@ fn run_steps(
     log.section("Codemod-only fix (no-op)");
     let pinned = snapshot(project, &["Cargo.toml", "eghil.toml"])?;
     run_capture(
-        kelson,
+        eghil,
         &[
             "fix",
             "--apply",
@@ -381,7 +381,7 @@ fn run_steps(
         project,
     )
     .map_err(|e| {
-        log.fail("kelson fix --apply", &e);
+        log.fail("eghil fix --apply", &e);
         e
     })?;
     let fix_report = read_json(&project.join(REPORT_FILE))?;
@@ -392,14 +392,14 @@ fn run_steps(
     expect_bool(&fix_plan, "profile.changed", false)?;
     if array_len(&fix_plan, "codemods")? != 0 {
         log.fail(
-            "kelson fix --apply",
+            "eghil fix --apply",
             "the fix plan carries codemods after the upgrade",
         );
         return Err("the fix plan is not a no-op".into());
     }
     snapshot_matches(project, &pinned)?;
     log.pass(
-        "kelson fix --apply",
+        "eghil fix --apply",
         "outcome=no-op; the pin and the profile line are byte-exact; the live registry holds \
          no adaptation at this version, and the lane says so instead of inventing one",
     );
@@ -409,7 +409,7 @@ fn run_steps(
     write_stale_guest(fault)?;
     let fault_before = snapshot(fault, FAULT_FILES)?;
     let error = run_capture(
-        kelson,
+        eghil,
         &[
             "upgrade",
             "--apply",
@@ -598,7 +598,7 @@ fn write_report(path: &Path, log: &Log, ok: bool) -> Result<(), String> {
         "Generated by `cargo xtask upgrade-fixture`: every verdict below comes\n\
          from the run that produced this file. The committed fixture in\n\
          `conformance/upgrade-fixture` is copied under `target/` and driven\n\
-         through the real `kelson upgrade` / `kelson fix` engine.\n",
+         through the real `eghil upgrade` / `eghil fix` engine.\n",
     );
     out.push_str(&format!(
         "\nResult: **{}**\n",
@@ -610,14 +610,14 @@ fn write_report(path: &Path, log: &Log, ok: bool) -> Result<(), String> {
     }
     out.push_str(
         "\n## Notes\n\n\
-         - The fixture pins `kelson = { version = \"=0.0.9\" }`, the previous\n\
+         - The fixture pins `eghil = { version = \"=0.0.9\" }`, the previous\n\
            minor. 0.0.9 was never published, so no lockfile for it can exist;\n\
            the fixture ships none and the upgraded copy regenerates one from\n\
            the fused package during its build.\n\
-         - `kelson upgrade` ran with `--no-verify` (contract-inventory\n\
+         - `eghil upgrade` ran with `--no-verify` (contract-inventory\n\
            post-check) and the lane then ran `cargo test` itself — the stronger\n\
            check — against the fused package.\n\
-         - `kelson fix` is the codemod-only surface (D-100). The live registry\n\
+         - `eghil fix` is the codemod-only surface (D-100). The live registry\n\
            carries no adaptation at this version, so the honest outcome is a\n\
            byte-free `no-op`; a fabricated codemod would prove nothing.\n\
          - The rollback lane introduces the fault the engine already knows:\n\

@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson Sentinel: exporter fabric (console, file, OTLP/HTTP-JSON, HTTP, syslog) with circuit breakers and retry budgets."
+description = "Eghil Sentinel: exporter fabric (console, file, OTLP/HTTP-JSON, HTTP, syslog) with circuit breakers and retry budgets."
 
 [lib]
 name = "eghil_export"

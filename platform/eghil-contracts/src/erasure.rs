@@ -1,6 +1,6 @@
 //! GDPR Art.17 erasure port (`P4.3.4`).
 //!
-//! `ErasurePort` abstracts tenant-scoped subject erasure so `keel-contracts`
+//! `ErasurePort` abstracts tenant-scoped subject erasure so `eghil-contracts`
 //! owns the contract while database adapters implement it (or explicitly
 //! declare `erasure = false`).
 

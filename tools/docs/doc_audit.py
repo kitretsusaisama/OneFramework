@@ -160,7 +160,7 @@ KNOWN_CONFLICTS: tuple[dict[str, str], ...] = (
         "id": "CONFLICT-002",
         "subject": "ADR authority",
         "claim": "Architecture decision records ADR-0007..ADR-0053 govern the source tree",
-        "claim_source": "platform/keel-contracts/api-registry.toml; Cargo.toml; deps-policy.toml",
+        "claim_source": "platform/eghil-contracts/api-registry.toml; Cargo.toml; deps-policy.toml",
         "tree_shows": (
             "specs/ADR/ does not exist and no ADR-NNNN document is present for any "
             "of the ADR identifiers cited by source (see adr-citation-matrix.csv "
@@ -588,7 +588,7 @@ def package_matrix(root: Path) -> list[dict[str, object]]:
 
 
 def api_matrix(root: Path) -> list[dict[str, object]]:
-    registry_path = root / "platform" / "keel-contracts" / "api-registry.toml"
+    registry_path = root / "platform" / "eghil-contracts" / "api-registry.toml"
     data = lib.read_toml(registry_path)
     rows = []
     for entry in data.get("api", []):
@@ -601,7 +601,7 @@ def api_matrix(root: Path) -> list[dict[str, object]]:
                 "stability": entry.get("stability", ""),
                 "surface": entry.get("surface", ""),
                 "has_adaptation": bool(entry.get("adaptations")),
-                "source": "platform/keel-contracts/api-registry.toml",
+                "source": "platform/eghil-contracts/api-registry.toml",
             }
         )
     rows.sort(key=lambda r: str(r["api_id"]))
@@ -773,10 +773,10 @@ def write_artifacts(root: Path, out: Path, commit: str, commit_date: str | None)
         {"subject": "Workspace membership", "canonical_source": "Cargo.toml",
          "role": "AUTHORITATIVE-EXISTING", "owner": "UNASSIGNED"},
         {"subject": "Dependency allowlists and topology class",
-         "canonical_source": "deps-policy.toml; automation/keel-analyzer",
+         "canonical_source": "deps-policy.toml; automation/eghil-analyzer",
          "role": "AUTHORITATIVE-EXISTING", "owner": "UNASSIGNED"},
         {"subject": "Public API governance metadata",
-         "canonical_source": "platform/keel-contracts/api-registry.toml",
+         "canonical_source": "platform/eghil-contracts/api-registry.toml",
          "role": "AUTHORITATIVE-EXISTING", "owner": "UNASSIGNED"},
         {"subject": "Documentation claims register", "canonical_source": "claims.toml",
          "role": "AUTHORITATIVE-EXISTING", "owner": "UNASSIGNED"},

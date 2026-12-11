@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-013
+doc_id: EGHIL-DX-013
 title: Compatibility Matrix
 document_type: governance
 domain: developer-experience
@@ -27,8 +27,8 @@ related_adrs:
   - ADR-0051
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
@@ -37,7 +37,7 @@ related_evidence:
   - docs/compatibility/README.md
   - docs/registry/compatibility.json
   - docs/registry/releases.json
-  - platform/keel-contracts/api-registry.toml
+  - platform/eghil-contracts/api-registry.toml
   - rust-toolchain.toml
 related_releases: []
 
@@ -73,13 +73,13 @@ The statuses below are the RFC §4.4 / DX-0 vocabulary already in use in
 
 | # | Domain | Current status | What actually exists | What is missing |
 |---|---|---|---|---|
-| 1 | **Facade** (`keel`) | `IMPLEMENTED_UNVERIFIED` | 42 `pub use` re-exports; 35 tiered registry entries; bijection measured clean | no release; every facade tier is `experimental`; no `semver` diff has ever run |
-| 2 | **SDK** (`keel-testkit`, `keel-sdk`) | `DESIGN_ONLY` | `TEST-API-0001` tiered `beta` in the registry; `platform/keel-sdk` exists but is `publish = false` | no published SDK; no SDK version line distinct from the workspace version |
-| 3 | **CLI** (`kelson-cli`) | `PARTIAL` | 48 dispatch arms; 20 tests pass; `cargo check -p kelson-cli` exit `0` (measured) | no `--version`, no clap; 28 commands return hardcoded JSON; a usage error exits `0`; no published binary |
-| 4 | **Templates** | `DESIGN_ONLY` | `tooling/keel-templates/{starter,project}-template/` exist and are **unwired** | `--starter` is parsed and discarded; the generator emits no template |
-| 5 | **Module manifest** (`module.toml`) | `PARTIAL` | the manifest is parsed and pinned in the application plan; malformed manifests fail closed (unit-tested in `framework/keel/src/lib.rs:281-300`) | no schema version field enforcement; no compatibility window |
-| 6 | **Extension ABI** (WASM) | `DESIGN_ONLY` | `platform/keel-contract`, `platform/keel-wasm`; `wasmtime` pinned `=36.0.19`; guest target `wasm32-wasip1` | **no ABI compatibility policy at all** — `docs/compatibility/README.md:124-126` calls this "a gap, not a decision" |
-| 7 | **Config schema** (`application.toml`) | `PARTIAL` | `schema = "keel.application/v1"` is written by the generator; the CLI names the schema in a diagnostic (`tooling/kelson-cli/src/lib.rs:183`) | no schema validator, no migration path between schema versions |
+| 1 | **Facade** (`eghil`) | `IMPLEMENTED_UNVERIFIED` | 42 `pub use` re-exports; 35 tiered registry entries; bijection measured clean | no release; every facade tier is `experimental`; no `semver` diff has ever run |
+| 2 | **SDK** (`eghil-testkit`, `eghil-sdk`) | `DESIGN_ONLY` | `TEST-API-0001` tiered `beta` in the registry; `platform/eghil-sdk` exists but is `publish = false` | no published SDK; no SDK version line distinct from the workspace version |
+| 3 | **CLI** (`eghil-cli`) | `PARTIAL` | 48 dispatch arms; 20 tests pass; `cargo check -p eghil-cli` exit `0` (measured) | no `--version`, no clap; 28 commands return hardcoded JSON; a usage error exits `0`; no published binary |
+| 4 | **Templates** | `DESIGN_ONLY` | `tooling/eghil-templates/{starter,project}-template/` exist and are **unwired** | `--starter` is parsed and discarded; the generator emits no template |
+| 5 | **Module manifest** (`module.toml`) | `PARTIAL` | the manifest is parsed and pinned in the application plan; malformed manifests fail closed (unit-tested in `framework/eghil/src/lib.rs:281-300`) | no schema version field enforcement; no compatibility window |
+| 6 | **Extension ABI** (WASM) | `DESIGN_ONLY` | `platform/eghil-contract`, `platform/eghil-wasm`; `wasmtime` pinned `=36.0.19`; guest target `wasm32-wasip1` | **no ABI compatibility policy at all** — `docs/compatibility/README.md:124-126` calls this "a gap, not a decision" |
+| 7 | **Config schema** (`application.toml`) | `PARTIAL` | `schema = "eghil.application/v1"` is written by the generator; the CLI names the schema in a diagnostic (`tooling/eghil-cli/src/lib.rs:183`) | no schema validator, no migration path between schema versions |
 | 8 | **DB migrations** | `PARTIAL` | 58 PostgreSQL files in `database/migrations/`, 61 MySQL files in `database/migrations-mysql/`, 314 `.sql` files under `database/` | no migration has been applied to a live engine in this environment (no PostgreSQL/MySQL binary present); `cargo xtask migration-pairs` not run |
 | 9 | **Runtime artifacts** | `DESIGN_ONLY` | schemas exist: `specs/release/release-manifest.schema.json`, `install-manifest.schema.json`, `sbom-policy.schema.json`, `signature-envelope.schema.json`, `channel-promotion.schema.json`, `uninstall-ownership.schema.json` | **zero releases**: `docs/registry/releases.json` has `"releases": []` and says so in a note |
 
@@ -104,7 +104,7 @@ one, unreleased. Consequently:
 in this session:
 
 ```
-semver [SKIP]: no kelson/platform-v* release tag yet — no baseline to compare.
+semver [SKIP]: no eghil/platform-v* release tag yet — no baseline to compare.
 This is NOT a pass — the API-versioning gate has no baseline and breaking
 changes are unverified.
 ```
@@ -153,7 +153,7 @@ and none of them is currently gated:
 | Facade ↔ SDK | An SDK released against facade version N breaks when a `beta` facade item changes. Nothing pins the pair. |
 | Module manifest ↔ facade | A `module.toml` compiled against one facade can be loaded by another; only structural validity is checked. |
 | Extension ABI ↔ host | No ABI policy, so a host upgrade may break every guest module silently. |
-| Config schema ↔ CLI | The generator writes `keel.application/v1`; nothing refuses an unknown schema version. |
+| Config schema ↔ CLI | The generator writes `eghil.application/v1`; nothing refuses an unknown schema version. |
 | DB migrations ↔ adapters | PostgreSQL and MySQL migration sets are separate (58 vs 61 files) and have never been proven equivalent — `docs/registry/compatibility.json` records them independently for this reason. |
 
 ## 6. What I could not verify

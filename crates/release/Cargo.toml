@@ -1,7 +1,7 @@
 [package]
 name = "release"
 publish = false
-description = "Kelson release & trust: release manifests, artifact verification, compatibility, signatures, and provenance."
+description = "Eghil release & trust: release manifests, artifact verification, compatibility, signatures, and provenance."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

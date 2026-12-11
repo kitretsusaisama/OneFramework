@@ -50,7 +50,7 @@ mod tests {
 
     fn fresh_root(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-plan-loader-{tag}-{}-{}",
+            "eghil-plan-loader-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/signature-envelope/v1.json",
-  "title": "Kelson Ed25519 Detached Signature Envelope",
+  "$id": "https://eghil.dev/schemas/signature-envelope/v1.json",
+  "title": "Eghil Ed25519 Detached Signature Envelope",
   "description": "Wire schema used by release manifest, provenance, scanner, TUF and other signed evidence sidecars.",
   "type": "object",
   "additionalProperties": false,

@@ -24,7 +24,7 @@ fn test_enterprise_extension_certification_policy() {
 
     let digest = PackageDigest::new("sha256:0123456789abcdef0123456789abcdef").unwrap();
     let valid_manifest = ExtensionManifestSpec::new(
-        ExtensionId::new("kelson.finance.ledger").unwrap(),
+        ExtensionId::new("eghil.finance.ledger").unwrap(),
         "Enterprise Ledger",
         ExtensionVersion::new(1, 0, 0),
         approved_pub,
@@ -38,7 +38,7 @@ fn test_enterprise_extension_certification_policy() {
 
     // Untrusted publisher must fail certification
     let unapproved_manifest = ExtensionManifestSpec::new(
-        ExtensionId::new("kelson.addon.crypto").unwrap(),
+        ExtensionId::new("eghil.addon.crypto").unwrap(),
         "Crypto Addon",
         ExtensionVersion::new(1, 0, 0),
         untrusted_pub,

@@ -12,7 +12,7 @@
 //! contended ops stalled the whole runtime ✓ ✓). The semaphore is FIFO-fair ✓:
 //! an earlier acquirer is never outranked by a later one ✓.
 //!
-//! Production durability still comes from `kelson-transaction` locks
+//! Production durability still comes from `eghil-transaction` locks
 //! (postgres advisory locks) wired by the data layer ✓ — the engine accepts
 //! any [`ConcurrencyPort`] via [`Engine::with_concurrency`](crate::Engine).
 

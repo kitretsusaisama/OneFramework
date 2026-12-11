@@ -1,6 +1,6 @@
-//! # kelson-execution
+//! # eghil-execution
 //! Execution kernel (TCB): `ExecutionPlan`, the engine pipeline, backend ports and
-//! the in-memory reference backend. The postgres backend lives in `kelson-postgres`.
+//! the in-memory reference backend. The postgres backend lives in `eghil-postgres`.
 
 pub mod concurrency;
 pub mod engine;
@@ -157,7 +157,7 @@ mod tests {
         let issuer = eghil_context::ContextIssuer::from_pkcs8_der(
             "engine-test-issuer",
             "engine-test-key",
-            "keel-engine",
+            "eghil-engine",
             30_000,
             &pkcs8,
         )
@@ -168,7 +168,7 @@ mod tests {
                 issuer_id: "engine-test-issuer".into(),
                 key_id: "engine-test-key".into(),
                 public_key_hex: issuer.public_key_hex(),
-                audiences: vec!["keel-engine".into()],
+                audiences: vec!["eghil-engine".into()],
                 max_ttl_ms: 30_000,
                 revoked: false,
             }],
@@ -177,7 +177,7 @@ mod tests {
         let verifier = Arc::new(
             eghil_context::ContextVerifier::new_local_for_development(
                 trust,
-                "keel-engine",
+                "eghil-engine",
                 1_000,
                 replay,
             )

@@ -1,4 +1,4 @@
-//! # kelson-ai-tools — tool contract (items 33/34)
+//! # eghil-ai-tools — tool contract (items 33/34)
 //!
 //! A tool is a named binding onto one platform operation: the model sees a
 //! schema, the runtime executes the operation through the normal pipeline —

@@ -1,4 +1,4 @@
-//! W3C Trace Context helpers (pure functions over kelson-foundation typed ids):
+//! W3C Trace Context helpers (pure functions over eghil-foundation typed ids):
 //! parse/serialize `traceparent` so inbound requests continue an existing
 //! trace and outbound calls propagate ours.
 

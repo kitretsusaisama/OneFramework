@@ -11,8 +11,8 @@
 INSERT INTO tenants (id, slug, name, status, plan)
 VALUES (
     '00000000-0000-0000-0000-000000000000'::uuid,
-    'kelson-system',
-    'Kelson Platform Authority Anchor',
+    'eghil-system',
+    'Eghil Platform Authority Anchor',
     'active',
     'system'
 )
@@ -22,8 +22,8 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM tenants
         WHERE id = '00000000-0000-0000-0000-000000000000'::uuid
-          AND slug = 'kelson-system'
-          AND name = 'Kelson Platform Authority Anchor'
+          AND slug = 'eghil-system'
+          AND name = 'Eghil Platform Authority Anchor'
           AND status = 'active'
           AND plan = 'system'
     ) THEN
@@ -33,10 +33,10 @@ END $$;
 ALTER TABLE tenants
     ADD CONSTRAINT ck_kelson_system_tenant_reserved CHECK (
         (id = '00000000-0000-0000-0000-000000000000'::uuid
-            AND slug = 'kelson-system' AND plan = 'system')
+            AND slug = 'eghil-system' AND plan = 'system')
         OR
         (id <> '00000000-0000-0000-0000-000000000000'::uuid
-            AND slug <> 'kelson-system')
+            AND slug <> 'eghil-system')
     );
 
 CREATE TABLE IF NOT EXISTS eghil_tenant_db_principals (
@@ -115,7 +115,7 @@ REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM eghil_tenant;
 
 -- Create a restrictive identity guard for EVERY table with tenant_id. The
 -- restrictive policy intersects with legacy permissive policies, so a forged
--- `SET kelson.tenant_id` can never widen a tenant session beyond session_user.
+-- `SET eghil.tenant_id` can never widen a tenant session beyond session_user.
 DO $$
 DECLARE r record;
 BEGIN

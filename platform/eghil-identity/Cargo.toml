@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson security: Principal / Actor / Membership / Credential / Session types + argon2 + OTP."
+description = "Eghil security: Principal / Actor / Membership / Credential / Session types + argon2 + OTP."
 
 [lib]
 name = "eghil_identity"

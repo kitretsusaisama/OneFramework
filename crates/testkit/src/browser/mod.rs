@@ -222,7 +222,7 @@ fn standard_paths() -> Vec<PathBuf> {
 }
 
 fn scratch_profile() -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelson-browser-{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("eghil-browser-{}", uuid::Uuid::new_v4()));
     let _ = std::fs::create_dir_all(&dir);
     dir
 }

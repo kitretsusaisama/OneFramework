@@ -30,4 +30,4 @@ if ! command -v cargo >/dev/null 2>&1 || ! command -v rustc >/dev/null 2>&1; the
   exit 2
 fi
 cargo fmt --all -- --check
-cargo test -p kernel -p keel-core -p runtime -p testkit --all-targets --locked
+cargo test -p kernel -p eghil-core -p runtime -p testkit --all-targets --locked

@@ -86,7 +86,7 @@ scan_blob() {
         fi
         ;;
     esac
-  done < <(printf '%s\n' "$content" | grep -E '^(export[[:space:]]+)?(KEEL|KELSON)_APP_KEY=[^[:space:]]+' || true)
+  done < <(printf '%s\n' "$content" | grep -E '^(export[[:space:]]+)?(KEEL|EGHIL)_APP_KEY=[^[:space:]]+' || true)
 
   # 4. Raw base64: material >= 40 chars (excluding known placeholders and test vectors)
   while IFS= read -r bmatch; do

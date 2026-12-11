@@ -62,7 +62,7 @@ async fn pg_pool() -> Option<adapters::database::postgres::PgPool> {
 /// builds, but with the appointments handlers bound to the injected
 /// PostgreSQL backend (the `PersistenceProvider` posture).
 fn app_over_pg(store: adapters::database::postgres::PgModelStore) -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-demo-pg-http-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-demo-pg-http-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (state, graph, _store) =
         eghil_demo::build_app_state_with_backend(&dir, true, true, Arc::new(store));

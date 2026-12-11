@@ -34,10 +34,10 @@ an internal crate would prove something other than the published contract.
 | Requirement | Present on this candidate? |
 | --- | --- |
 | A built `wasm32` guest pair at two ABI generations | No — no wasm toolchain artifacts are staged |
-| The `kelson` binary resolved from a fused package | No — the fused package is absent |
+| The `eghil` binary resolved from a fused package | No — the fused package is absent |
 | The host-fixture test target compiled and run | No — the lane is not wired into a runner in this checkout |
 
-The `keel-wasm` package sets `test = false`, so its suite lives in the host demo
+The `eghil-wasm` package sets `test = false`, so its suite lives in the host demo
 rather than in the crate; the lane therefore cannot be approximated by running
 one package's tests.
 

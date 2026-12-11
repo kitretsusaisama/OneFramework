@@ -5,7 +5,7 @@
 //!   through the explicit, grep-able [`Secret::expose`] / [`Secret::into_string`].
 //! - [`SealedEnvelope`]: serializable at-rest shape (alg, key id, nonce, ciphertext).
 //! - [`Sealer`]: the encryption port. Foundation defines the contract; the
-//!   security class ships concrete ciphers (AES-GCM in kelson-tokens). Core
+//!   security class ships concrete ciphers (AES-GCM in eghil-tokens). Core
 //!   intentionally adds no crypto externals for this.
 
 use serde::{Deserialize, Serialize};
@@ -170,7 +170,7 @@ pub fn ability_list(value: &serde_json::Value) -> Vec<String> {
 /// token. The default implementation keeps the buckets **in the process**; a
 /// deployment that runs more than one web instance (the documented topology
 /// is an HPA with `minReplicas: 3`) must supply a **shared** store (see the
-/// `kelson-ratelimit-redis` adapter), or every instance enforces its own
+/// `eghil-ratelimit-redis` adapter), or every instance enforces its own
 /// limit and the effective limit multiplies by the instance count.
 ///
 /// `capacity` and `refill_per_sec` come from the caller, so the limit itself

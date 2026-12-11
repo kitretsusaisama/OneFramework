@@ -7,8 +7,8 @@ depends on exactly two published doors:
 [workspace]                                   # mandatory — see below
 
 [dependencies]
-keel_framework = { package = "keel", path = "../../framework/keel" }
-keel-testkit = { path = "../../tooling/keel-testkit" }
+keel_framework = { package = "eghil", path = "../../framework/eghil" }
+eghil-testkit = { path = "../../tooling/eghil-testkit" }
 ```
 
 It boots through the documented builder path and serves routes. This README
@@ -21,15 +21,15 @@ fixture had to write around.
 
 **P1 — the facade is consumable from outside the workspace.**
 The crate's `Cargo.toml` is its own workspace root and names no workspace
-member. `cargo build`/`cargo test` in this directory resolves `keel` and
-`keel-testkit` by path, compiles their closure, and links it. Nothing in
+member. `cargo build`/`cargo test` in this directory resolves `eghil` and
+`eghil-testkit` by path, compiles their closure, and links it. Nothing in
 `[workspace].members` participates.
 
 **P2 — the documented boot path is the real one.**
 `src/lib.rs` uses, in the documented order:
 
 ```rust
-Kelson::app(name)                 // `Keel::app` / `Keel::application` — same type
+Eghil::app(name)                 // `Keel::app` / `Keel::application` — same type
     .configuration("config/app.toml")
     .with_routes(|router| router.merge(app_routes()))
     .prepare().await?             // -> PreparedKeelApplication
@@ -77,7 +77,7 @@ This section is the reason the fixture is evidence rather than advertising.
 **N1 — it does not prove the *published* crates work.**
 Both dependencies are `path` dependencies on this checkout. The fixture proves
 *this tree* is consumable out of workspace; it does **not** prove that a
-`keel 0.1.0` from a registry is. No `version` requirement, no registry
+`eghil 0.1.0` from a registry is. No `version` requirement, no registry
 resolution, no `cargo publish --dry-run` is exercised. RFC §61's claim about
 published packages is only half-tested here.
 
@@ -133,48 +133,48 @@ not be caught here.
 
 ## 3. The traps this fixture is built around
 
-### 3.1 The crate-name mismatch (`keel` vs `keel_framework`)
+### 3.1 The crate-name mismatch (`eghil` vs `keel_framework`)
 
-`framework/keel/Cargo.toml` declares:
+`framework/eghil/Cargo.toml` declares:
 
 ```toml
-[package] name = "keel"
+[package] name = "eghil"
 [lib]     name = "keel_framework"
 ```
 
 Cargo links the **lib** name. So this manifest/import pair does not compile:
 
 ```toml
-keel = { path = "../../framework/keel" }   # WRONG
+eghil = { path = "../../framework/eghil" }   # WRONG
 ```
 ```rust
-use keel::prelude::*;                      // E0433: unresolved crate `keel`
+use eghil::prelude::*;                      // E0433: unresolved crate `eghil`
 ```
 
 and this pair does:
 
 ```toml
-keel_framework = { package = "keel", path = "../../framework/keel" }   # RIGHT
+keel_framework = { package = "eghil", path = "../../framework/eghil" }   # RIGHT
 ```
 ```rust
 use keel_framework::prelude::*;
 ```
 
-The alias keeps **package** resolution (`package = "keel"`) while naming the
+The alias keeps **package** resolution (`package = "eghil"`) while naming the
 dependency key after the **lib**. `tools/dx001/check_consumer.py` fails a
-manifest that names the key `keel`, precisely so a fixture cannot be written
+manifest that names the key `eghil`, precisely so a fixture cannot be written
 against the spelling that does not build.
 
 This is a finding in its own right: the out-of-tree build of the 273-crate
 closure succeeded, and the consumer then failed on exactly this mismatch. The
 package name and the lib name disagree, and nothing in the workspace catches it
-because every workspace member depends on it as `keel-framework = { package =
-"keel", .. }` — already aliased. Only a consumer writing the *plain* package name
+because every workspace member depends on it as `eghil-framework = { package =
+"eghil", .. }` — already aliased. Only a consumer writing the *plain* package name
 sees the error.
 
 ### 3.2 `.configuration(<directory>)` does not load a directory
 
-`framework/keel/src/builder.rs` documents the parameter as "the path to the
+`framework/eghil/src/builder.rs` documents the parameter as "the path to the
 configuration file **or directory**", and `docs/APP-AUTHORING.md` §1 says "a
 missing path falls back to the default configuration rather than failing".
 
@@ -255,7 +255,7 @@ assertion idioms. It is recorded here rather than worked around silently, and
 it; the compiler said so. The import was **removed** rather than silenced,
 because an unused prelude import in a fixture is worse than untidy: it suggests
 the file reaches the facade and it does not. `tests/boot.rs` still uses the
-prelude (for `Kelson`, `PreparedKeelApplication`), and every file in this fixture
+prelude (for `Eghil`, `PreparedKeelApplication`), and every file in this fixture
 now imports exactly what it exercises.
 
 ---
@@ -348,7 +348,7 @@ integration-test fixture, so they carry none.)
 ```text
 check_consumer: qualification\external-consumer
   sources inspected  5
-  dependencies       {'keel_framework': 'keel', 'keel-testkit': 'keel-testkit'}
+  dependencies       {'keel_framework': 'eghil', 'eghil-testkit': 'eghil-testkit'}
 
 OK: the fixture is facade-only.
 ```
@@ -370,7 +370,7 @@ signatures (N2).
 
 **Found by this fixture, reported rather than worked around:**
 
-1. §3.1 — package `keel` vs lib `keel_framework`: the plain package name does not
+1. §3.1 — package `eghil` vs lib `keel_framework`: the plain package name does not
    compile, and nothing in the workspace catches it because every member already
    aliases it.
 2. §3.2 — `.configuration(..)` is documented as accepting a directory and does

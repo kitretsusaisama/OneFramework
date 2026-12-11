@@ -44,7 +44,7 @@ struct App {
 }
 
 fn app() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-ops-auth-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-ops-auth-{}", uuid::Uuid::now_v7()));
     let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::routes::router(state.clone())
         .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))

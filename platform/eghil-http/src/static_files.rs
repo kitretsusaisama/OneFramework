@@ -221,7 +221,7 @@ mod tests {
     use super::*;
 
     fn fixture() -> (PathBuf, StaticFiles) {
-        let dir = std::env::temp_dir().join(format!("kelson-static-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("eghil-static-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(dir.join("assets")).expect("fixture dirs");
         std::fs::create_dir_all(dir.join("docs")).expect("fixture dirs");
         std::fs::write(dir.join("assets").join("app-B7f3k9Jh.css"), "body{}").expect("css writes");
@@ -262,16 +262,16 @@ mod tests {
         let secret = dir
             .parent()
             .expect("temp parent")
-            .join("kelson-static-secret.txt");
+            .join("eghil-static-secret.txt");
         std::fs::write(&secret, "hunter2").expect("secret writes");
 
         for attempt in [
-            "/../kelson-static-secret.txt",
+            "/../eghil-static-secret.txt",
             "/..%2Fkelson-static-secret.txt",
-            "/assets/../../kelson-static-secret.txt",
-            "/%2e%2e/kelson-static-secret.txt",
-            "/./../kelson-static-secret.txt",
-            "/..\\kelson-static-secret.txt",
+            "/assets/../../eghil-static-secret.txt",
+            "/%2e%2e/eghil-static-secret.txt",
+            "/./../eghil-static-secret.txt",
+            "/..\\eghil-static-secret.txt",
             "/assets%2fsecret.txt",
             "/assets%5csecret.txt",
             "/assets%252fsecret.txt",
@@ -292,7 +292,7 @@ mod tests {
         let outside = dir
             .parent()
             .expect("temp parent")
-            .join("kelson-static-outside.txt");
+            .join("eghil-static-outside.txt");
         std::fs::write(&outside, "outside").expect("outside writes");
         let link = dir.join("escape.txt");
         #[cfg(windows)]

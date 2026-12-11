@@ -1,4 +1,4 @@
-//! Build planning and evidence primitives for Kelson.
+//! Build planning and evidence primitives for Eghil.
 //!
 //! This crate deliberately separates *planning* from *measurement*. Semantic
 //! classification can tell a caller whether a path is expected to require a

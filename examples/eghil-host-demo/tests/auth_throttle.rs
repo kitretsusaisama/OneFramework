@@ -25,7 +25,7 @@ struct App {
 /// built (the same `state.trusted_proxies` the live boot parses from
 /// `[http].trusted_proxies`).
 fn app_with_trusted_proxies(proxies: Option<&[&str]>) -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-auth-throttle-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-auth-throttle-{}", uuid::Uuid::now_v7()));
     let (mut state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     if let Some(proxies) = proxies {
         let specs: Vec<String> = proxies.iter().map(|s| s.to_string()).collect();

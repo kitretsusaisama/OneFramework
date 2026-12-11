@@ -1,7 +1,7 @@
 //! Echo module: returns input unchanged. Phase 5 third-party module proof.
 //!
 //! This is the smallest module that exercises the ADR 0020 seam end to end
-//! using the `kelson-module-sdk`. It depends only on the SDK (and its
+//! using the `eghil-module-sdk`. It depends only on the SDK (and its
 //! transitive contract crates) — never on kernel internals — so it can be
 //! built, versioned and activated independently of the kernel.
 

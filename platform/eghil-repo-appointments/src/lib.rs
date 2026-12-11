@@ -1,5 +1,5 @@
 //! Module: appointments — Clinic appointments: book, cancel, list.
-//! Scaffolded by `kelson make:module`, then expanded into the first real domain
+//! Scaffolded by `eghil make:module`, then expanded into the first real domain
 //! module. Contracts live in module.toml; code lives here. State sits behind
 //! the framework `ModelStore` port (S8): `InMemoryModelStore` in tests and
 //! degraded boot, `PgModelStore` in production. Both backends speak the same
@@ -33,7 +33,7 @@ pub const EVENT_BOOKED: &str = "appointment.booked";
 pub const EVENT_CANCELLED: &str = "appointment.cancelled";
 
 /// Model names this module registers binding resolvers for in `route.bindings`
-/// (static knowledge for tooling such as the `kelson check`
+/// (static knowledge for tooling such as the `eghil check`
 /// GRAPH-BINDING-RESOLVER gate; production registration happens in
 /// `Provider::init`).
 pub const REGISTERED_BINDING_MODELS: &[&str] = &["Appointment"];

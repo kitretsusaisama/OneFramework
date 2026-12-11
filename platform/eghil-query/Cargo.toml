@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson framework: query side — pagination contract + projection/report markers."
+description = "Eghil framework: query side — pagination contract + projection/report markers."
 
 [lib]
 name = "eghil_query"

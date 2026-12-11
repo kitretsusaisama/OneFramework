@@ -144,7 +144,7 @@ fn reply(caller: &mut Caller<'_, CallState>, answer: &str) -> i64 {
 //
 // * **ABI v1** — `host.*` registrations below, whose closures first copy the
 //   arguments out of the guest's linear memory and then hand over `&str`.
-// * **ABI v2** — the generated `kelson:plugin::host::Host` trait at the bottom
+// * **ABI v2** — the generated `eghil:plugin::host::Host` trait at the bottom
 //   of this file, whose arguments the Component Model canonical ABI has
 //   already lifted into owned `String`s.
 //
@@ -161,7 +161,7 @@ fn reply(caller: &mut Caller<'_, CallState>, answer: &str) -> i64 {
 impl CallState {
     /// `log(message)` — one structured line, tagged with the plugin label.
     pub(crate) fn host_log(&self, message: &str) {
-        tracing::info!(target: "kelson::wasm", plugin = %self.label, message = %message);
+        tracing::info!(target: "eghil::wasm", plugin = %self.label, message = %message);
     }
 
     /// `capability_check(action, path)` — allow?
@@ -266,14 +266,14 @@ impl CallState {
 }
 
 /// The ABI v2 face of the same four primitives: the `Host` trait generated
-/// from `wit/kelson-plugin.wit` by `wasmtime::component::bindgen!`.
+/// from `wit/eghil-plugin.wit` by `wasmtime::component::bindgen!`.
 ///
 /// This is the *production* implementation — the one
 /// [`WasmHost::prepare`](crate::WasmHost::prepare) links a component against,
 /// so `component-model` is no longer a compiled-but-unreachable feature.
 /// Every method is a one-line delegation to [`CallState`] above.
 #[cfg(feature = "component-model")]
-impl crate::component::kelson::plugin::host::Host for CallState {
+impl crate::component::eghil::plugin::host::Host for CallState {
     fn log(&mut self, message: String) {
         self.host_log(&message);
     }
@@ -774,7 +774,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
     // only through an import that checks the guest's profile, so a method
     // added to `ModelStore` tomorrow inherits the right posture without a
     // new match arm remembering to gate it. The dispatch itself lives in
-    // `kelson-module-contract`, where both sides of the seam agree on it.
+    // `eghil-module-contract`, where both sides of the seam agree on it.
 
     // host.model_read(method, args) -> packed SeamResult JSON, or 0 when
     // the guest cannot receive an answer. Reads carry no capability gate:

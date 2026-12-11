@@ -1,13 +1,13 @@
-//! keel: the framework umbrella crate — the published, consumable surface.
+//! eghil: the framework umbrella crate — the published, consumable surface.
 //!
 //! This is the one dependency an application takes. What it exports *is* the
 //! contract (ADR 0031):
 //!
 //! - **Ports, contracts and app-facing types only.** Persistence engines
-//!   (`keel-postgres`, `keel-mysql`) and operator internals (`keel-integrity`,
-//!   `keel-telemetry`) are deliberately absent: an application selects an
+//!   (`eghil-postgres`, `eghil-mysql`) and operator internals (`eghil-integrity`,
+//!   `eghil-telemetry`) are deliberately absent: an application selects an
 //!   engine through an adapter, never through the facade.
-//! - **One boot path.** [`ApplicationHost`] is `keel-application-host`'s
+//! - **One boot path.** [`ApplicationHost`] is `eghil-application-host`'s
 //!   builder over the lifecycle host. The lifecycle primitive itself stays
 //!   reachable under [`eghil_lifecycle`], not at this root.
 //! - **Tiers live in the registry.** Every public item is tiered in
@@ -23,7 +23,7 @@
 //! # Features
 //!
 //! `default = []`: the facade enables no optional surface. `realtime`
-//! forwards to `keel-views/live-transport`, the one optional transport.
+//! forwards to `eghil-views/live-transport`, the one optional transport.
 
 // ------------------------------------------------------------- the ports
 pub use eghil_application_host;
@@ -72,7 +72,7 @@ pub use eghil_ai_tools;
 // tests, axum/tower for the app-facing web layer). Re-exporting keeps
 // generated manifests to a single line and pins the project to the exact
 // versions the framework was built and tested against. Third-party
-// pass-throughs carry no tier: they are not Kelson surface (ADR 0031 §2).
+// pass-throughs carry no tier: they are not Eghil surface (ADR 0031 §2).
 pub use axum;
 pub use serde;
 pub use serde_json;
@@ -116,11 +116,11 @@ pub use kernel::identity::TenantId;
 
 // ------------------------------------------------ public application builder
 pub mod builder;
-pub use builder::{Keel, Kelson, PreparedKeelApplication};
+pub use builder::{Keel, Eghil, PreparedKeelApplication};
 
 /// The standard framework prelude for application code.
 pub mod prelude {
-    pub use crate::builder::{Keel, Kelson, PreparedKeelApplication};
+    pub use crate::builder::{Keel, Eghil, PreparedKeelApplication};
     pub use crate::AppError;
     pub use crate::ApplicationHost;
     pub use crate::ExecutionContext;
@@ -141,7 +141,7 @@ pub mod prelude {
 // application needs and could not reach before (ADR 0021, F-11).
 #[cfg(test)]
 mod tests {
-    use crate::Kelson;
+    use crate::Eghil;
     /// The view layer is part of the published framework surface: an
     /// application takes this one dependency and reaches the view model,
     /// the view registry and the field schema through it.
@@ -218,7 +218,7 @@ mod tests {
     fn fresh_application_root(tag: &str) -> std::path::PathBuf {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "kelson-facade-{tag}-{}-{}",
+            "eghil-facade-{tag}-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -243,7 +243,7 @@ mod tests {
         let root = fresh_application_root("discovery");
         write_module(&root, "modules", "patients", "1.2.0");
 
-        let prepared = Kelson::app("clinic")
+        let prepared = Eghil::app("clinic")
             .discover_modules(&root)
             .prepare()
             .await
@@ -262,7 +262,7 @@ mod tests {
     #[tokio::test]
     async fn facade_builder_rejects_a_missing_application_root() {
         let root = fresh_application_root("missing-root").join("does-not-exist");
-        let error = match Kelson::app("clinic")
+        let error = match Eghil::app("clinic")
             .discover_modules(&root)
             .prepare()
             .await
@@ -286,7 +286,7 @@ mod tests {
         std::fs::write(dir.join("module.toml"), "[module\nname = \"patients\"")
             .expect("write malformed manifest");
 
-        let error = match Kelson::app("clinic")
+        let error = match Eghil::app("clinic")
             .discover_modules(&root)
             .prepare()
             .await
@@ -305,7 +305,7 @@ mod tests {
         write_module(&root, "modules", "patients", "1.0.0");
         write_module(&root, "applications", "patients", "2.0.0");
 
-        let error = match Kelson::app("clinic")
+        let error = match Eghil::app("clinic")
             .discover_modules(&root)
             .prepare()
             .await
@@ -325,7 +325,7 @@ mod tests {
         use crate::prelude::*;
         use axum::routing::get;
 
-        let app = Kelson::app("saas-demo")
+        let app = Eghil::app("saas-demo")
             .with_routes(|r| r.route("/api/v1/custom", get(|| async { "custom response" })));
 
         assert_eq!(app.name(), "saas-demo");

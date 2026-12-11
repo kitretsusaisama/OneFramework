@@ -206,7 +206,7 @@ impl std::fmt::Debug for ArtifactHpkeEnvelope {
 impl ArtifactHpkeEnvelope {
     pub fn calculate_digest(&self) -> String {
         let mut hash = Sha256::new();
-        hash.update(b"KELSON-KF23-HPKE-ENVELOPE-v1\0");
+        hash.update(b"EGHIL-KF23-HPKE-ENVELOPE-v1\0");
         for field in [
             self.recipient_key_id.as_bytes(),
             self.recipient_public_key_sha256.as_bytes(),
@@ -242,7 +242,7 @@ impl ArtifactHpkeEnvelope {
 /// Protected recipient key-agreement boundary. Implementations must perform
 /// HPKE authentication/decryption and return only a zeroizing 32-byte DEK.
 /// A KMS unwrap implementation is not a valid substitute for this contract.
-pub const KF23_HPKE_INFO: &[u8] = b"KELSON-KF23-ARTIFACT-KEY-RELEASE-v1";
+pub const KF23_HPKE_INFO: &[u8] = b"EGHIL-KF23-ARTIFACT-KEY-RELEASE-v1";
 
 /// Fully bound input passed to a protected recipient key agent. Carrying the
 /// release grant into this boundary is mandatory: an mTLS identity alone is
@@ -930,13 +930,13 @@ mod tests {
             tenant_id: "tenant-a".into(),
             artifact_id: "orders-wasm".into(),
             release_id: "release-42".into(),
-            profile_id: "kelson.aes-256-gcm.chunked.v1".into(),
+            profile_id: "eghil.aes-256-gcm.chunked.v1".into(),
         };
         let plaintext = vec![b'K'; 32 * 1024 + 19];
         let mut ciphertext = Vec::new();
         let (manifest, summary) = encrypt_artifact(
             &TestKeyProvider,
-            "kms/kelson-artifacts",
+            "kms/eghil-artifacts",
             &context,
             std::io::Cursor::new(plaintext.clone()),
             &mut ciphertext,

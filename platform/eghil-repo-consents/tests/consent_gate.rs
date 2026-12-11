@@ -145,7 +145,7 @@ fn engine() -> (Engine, Arc<InMemoryBackend>, Arc<ContextIssuer>) {
         ContextIssuer::from_pkcs8_der(
             "consent-test-issuer",
             "consent-test-key",
-            "keel-engine",
+            "eghil-engine",
             30_000,
             &pkcs8,
         )
@@ -157,14 +157,14 @@ fn engine() -> (Engine, Arc<InMemoryBackend>, Arc<ContextIssuer>) {
             issuer_id: "consent-test-issuer".into(),
             key_id: "consent-test-key".into(),
             public_key_hex: issuer.public_key_hex(),
-            audiences: vec!["keel-engine".into()],
+            audiences: vec!["eghil-engine".into()],
             max_ttl_ms: 30_000,
             revoked: false,
         }],
     };
     let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
     let verifier = Arc::new(
-        ContextVerifier::new_local_for_development(trust, "keel-engine", 1_000, replay)
+        ContextVerifier::new_local_for_development(trust, "eghil-engine", 1_000, replay)
             .expect("test verifier"),
     );
     let eng = Engine::new(

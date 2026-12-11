@@ -30,7 +30,7 @@ P13-COST-002,Pre-execution budget reservation,crates/platform-services/src/meter
 P13-OBS-001,End-to-end W3C trace correlation,crates/platform-services/src/observability/ai_telemetry.rs,cargo test -p platform-services --test ai_telemetry_tests,Agent step parentage propagated,P13-AGENT-002,PASSED
 P13-OBS-002,Bounded metric cardinality for AI workloads,crates/platform-services/src/observability/ai_telemetry.rs,cargo test -p platform-services --test ai_telemetry_tests,No dynamic text in Prometheus labels,P13-OBS-001,PASSED
 P13-SC-001,Model and tool artifact signature attestation,crates/release/src/trust_root.rs,cargo test -p release --test ai_artifact_provenance_tests,Signed manifests required for tools,P13-BASE-005,PASSED
-P13-DX-001,Framework facade integration for AI & Agents,framework/keel/src/builder.rs,cargo test -p kelson-cli,Ergonomic builder pattern,P13-AGENT-002,PASSED
-P13-DX-002,CLI management commands for agents and tools,tooling/kelson-cli/src/main.rs,cargo test -p kelson-cli,CLI agent list and run verified,P13-DX-001,PASSED
+P13-DX-001,Framework facade integration for AI & Agents,framework/eghil/src/builder.rs,cargo test -p eghil-cli,Ergonomic builder pattern,P13-AGENT-002,PASSED
+P13-DX-002,CLI management commands for agents and tools,tooling/eghil-cli/src/main.rs,cargo test -p eghil-cli,CLI agent list and run verified,P13-DX-001,PASSED
 P13-SEC-001,Adversarial authority escalation defense,crates/control/tests/adversarial_agent_assurance_tests.rs,cargo test -p platform-services --test adversarial_agent_assurance_tests,Simulated rogue agent blocked,P13-AGENT-003,PASSED
 P13-SEC-002,Cross-tenant RAG injection defense,crates/control/tests/adversarial_agent_assurance_tests.rs,cargo test -p platform-services --test adversarial_agent_assurance_tests,Cross-tenant retrieval blocked,P13-RAG-002,PASSED

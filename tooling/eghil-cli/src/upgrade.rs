@@ -33,7 +33,7 @@ pub fn plan_upgrade(
     advisory_refs: Vec<String>,
 ) -> UpgradePlan {
     UpgradePlan {
-        schema: "keel.upgrade-plan/1".to_string(),
+        schema: "eghil.upgrade-plan/1".to_string(),
         from_version: from_version.into(),
         to_version: to_version.into(),
         honesty_notice: UPGRADE_HONESTY_DISCLAIMER.to_string(),

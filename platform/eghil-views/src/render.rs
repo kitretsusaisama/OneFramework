@@ -244,7 +244,7 @@ impl<'e> Renderer<'e> {
         };
         let button = label.unwrap_or(op);
         self.out.push_str(&format!(
-            "<form method=\"{form_method}\" action=\"{}\" class=\"kelson-command\">",
+            "<form method=\"{form_method}\" action=\"{}\" class=\"eghil-command\">",
             html_escape(&route.path),
         ));
         self.out.push_str(&format!(
@@ -914,7 +914,7 @@ mod tests {
     use serde_json::json;
 
     fn render_str(template: &str, ctx: Value) -> Result<String, ViewError> {
-        let dir = std::env::temp_dir().join(format!("kelson-views-render-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-views-render-{}", std::process::id()));
         let views = dir.join("resources").join("views");
         std::fs::create_dir_all(&views).unwrap();
         let config = crate::engine::ViewsConfig {

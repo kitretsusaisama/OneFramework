@@ -279,7 +279,7 @@ impl RedisDistributedLock {
             .map_err(|e| format!("Redis connection failed: {e}"))?;
         Ok(Self {
             conn,
-            prefix: "keel:lock:".to_string(),
+            prefix: "eghil:lock:".to_string(),
         })
     }
 

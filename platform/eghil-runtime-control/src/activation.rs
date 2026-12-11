@@ -684,7 +684,7 @@ mod tests {
     /// A scratch root, removed before use so a previous run's journal cannot
     /// masquerade as this run's evidence.
     fn root(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("kelson-activator-{name}"));
+        let dir = std::env::temp_dir().join(format!("eghil-activator-{name}"));
         std::fs::remove_dir_all(&dir).ok();
         dir
     }
@@ -831,7 +831,7 @@ mod tests {
         // So is a corrupted journal: no partial trust.
         std::fs::write(
             Journal::under(&dir).path(),
-            "{\"schema\":\"keel.activation-journal/1\",\"event\":\"activated\",\"epoch\":1,\"generation\":2,\"hash\":\"short\"}\n",
+            "{\"schema\":\"eghil.activation-journal/1\",\"event\":\"activated\",\"epoch\":1,\"generation\":2,\"hash\":\"short\"}\n",
         )
         .expect("corrupt write");
         assert!(matches!(

@@ -185,7 +185,7 @@ def build_inventory(root: Path) -> dict[str, Any]:
 
     members = len(register)
     return {
-        "schema": "kelson.p0.package-evidence/1",
+        "schema": "eghil.p0.package-evidence/1",
         "root": ".",
         "package_count": members,
         "manifest_count": sum(1 for p in packages.values() if p["manifest_present"]),

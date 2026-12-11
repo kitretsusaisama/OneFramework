@@ -1,10 +1,10 @@
 schema_version = "2"
 
 [adapter]
-id = "keel.messaging.redis-streams"
+id = "eghil.messaging.redis-streams"
 version = "0.1.0"
 modes = ["live"]
-implements = [{ port = "keel.port.messaging", since = "0.1", guarantees = ["at-least-once", "per-stream-ordering"] }]
+implements = [{ port = "eghil.port.messaging", since = "0.1", guarantees = ["at-least-once", "per-stream-ordering"] }]
 
 [capabilities]
 delivery = "at-least-once"

@@ -55,7 +55,7 @@ def test_manifest_resolver_rejects_unreferenced_and_unsafe_files():
 
 
 def test_raw_query_surface_is_bounded_and_single_source_only():
-    select = source("platform/keel-query/src/select.rs")
+    select = source("platform/eghil-query/src/select.rs")
     assert "pub fn is_single_source_read" in select
     assert "self.joins.is_empty()" in select
     assert "self.ctes.is_empty()" in select
@@ -74,7 +74,7 @@ def test_raw_query_surface_is_bounded_and_single_source_only():
 
 def test_postgres_orm_sets_transaction_local_rls_context():
     pg = source("crates/adapters/src/database/postgres/modelstore.rs")
-    assert "set_config('kelson.tenant_id', $1, true)" in pg
+    assert "set_config('eghil.tenant_id', $1, true)" in pg
     assert "pub async fn begin_transaction" in pg
     assert "pub struct PgModelTransaction" in pg
     assert "pub async fn find_for_update" in pg
@@ -156,7 +156,7 @@ def test_legacy_find_for_update_does_not_claim_a_lock_past_return():
 
 
 def test_raw_single_source_gate_rejects_raw_order_expressions():
-    select = source("platform/keel-query/src/select.rs")
+    select = source("platform/eghil-query/src/select.rs")
     assert "&& self.expr_order.is_empty()" in select
 
 
@@ -408,8 +408,8 @@ def test_migration_docs_do_not_claim_unsafe_mysql_shadow_copy_is_enabled():
 
 
 def test_generic_mysql_upsert_builder_refuses_unsupported_conflict_target_semantics():
-    dialect = source("platform/keel-query/src/dialect.rs")
-    insert = source("platform/keel-query/src/insert.rs")
+    dialect = source("platform/eghil-query/src/dialect.rs")
+    insert = source("platform/eghil-query/src/insert.rs")
     assert "pub unsupported: Option<String>" in dialect
     assert "MySQL cannot guarantee an explicit upsert conflict target" in dialect
     assert "if let Some(reason) = rendered.unsupported" in insert

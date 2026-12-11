@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KELSON Repository Intelligence Package (RIP)
+"""EGHIL Repository Intelligence Package (RIP)
 
 A read-only, single-file exporter that creates exactly six JSONL partitions:
   00_INDEX.jsonl       manifest, schemas, locators, aliases, lexical postings
@@ -143,7 +143,7 @@ def jline(obj: dict[str, Any]) -> bytes:
 
 
 def envelope(snapshot: str, record_type: str, record_id: str, data: dict[str, Any]) -> dict[str, Any]:
-    return {"v": 1, "graph_id": "kelson", "snapshot_id": snapshot, "record_type": record_type, "id": record_id, "data": data}
+    return {"v": 1, "graph_id": "eghil", "snapshot_id": snapshot, "record_type": record_type, "id": record_id, "data": data}
 
 
 def sensitive(path: Path) -> str | None:
@@ -781,7 +781,7 @@ class Exporter:
     def _write_partitions(self) -> None:
         self.output.mkdir(parents=True, exist_ok=True)
         # Stage all six files in a temporary sibling directory, then atomically replace each.
-        staging = Path(tempfile.mkdtemp(prefix=".kelson-rip-stage-", dir=str(self.output.parent)))
+        staging = Path(tempfile.mkdtemp(prefix=".eghil-rip-stage-", dir=str(self.output.parent)))
         try:
             records = {
                 "01_NODES.jsonl": self.nodes,
@@ -1081,7 +1081,7 @@ def graph_path(graph: dict[str, Any], start: str, end: str, max_hops: int = 10,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Build a six-file KELSON AI Repository Intelligence Package.")
+    ap = argparse.ArgumentParser(description="Build a six-file EGHIL AI Repository Intelligence Package.")
     sub = ap.add_subparsers(dest="command", required=True)
     scan = sub.add_parser("scan", help="Read-only scan and export exactly six JSONL partitions")
     scan.add_argument("--root", required=True, help="Repository root")

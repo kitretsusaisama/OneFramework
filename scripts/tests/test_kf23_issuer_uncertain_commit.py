@@ -10,7 +10,7 @@ def read(path: str) -> str:
 
 
 def test_claim_model_separates_stable_intent_from_per_attempt_fields() -> None:
-    model = read("platform/keel-contracts/src/key_agent.rs")
+    model = read("platform/eghil-contracts/src/key_agent.rs")
     intent = model.split("pub fn same_issuance_intent", 1)[1].split("}\n}", 1)[0]
     for field in (
         "challenge_id", "host_identity_sha256", "client_certificate_sha256",
@@ -37,7 +37,7 @@ def test_both_dialects_persist_and_verify_the_exact_claim_snapshot() -> None:
 
 
 def test_registration_returns_persisted_claims_before_signing() -> None:
-    service = read("platform/keel-runtime-control/src/hpke_key_agent_server.rs")
+    service = read("platform/eghil-runtime-control/src/hpke_key_agent_server.rs")
     helper = service.split("pub async fn register_and_sign_artifact_release_capability_v1", 1)[1].split("/// Protected RFC 9180", 1)[0]
     assert "registrar.register_issued_grant(&claims).await?" in helper
     assert "sign_artifact_release_capability_v1(\n        registered_claims" in helper

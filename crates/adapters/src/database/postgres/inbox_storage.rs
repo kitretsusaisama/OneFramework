@@ -288,7 +288,7 @@ impl PgInboxStorage {
             }
         };
         let current: Option<Uuid> = sqlx::query_scalar(
-            "SELECT NULLIF(current_setting('kelson.tenant_id', true), '')::uuid",
+            "SELECT NULLIF(current_setting('eghil.tenant_id', true), '')::uuid",
         )
         .fetch_one(&mut **tx)
         .await
@@ -298,7 +298,7 @@ impl PgInboxStorage {
                 "transaction tenant context mismatch".into(),
             ));
         }
-        let _: String = sqlx::query_scalar("SELECT set_config('kelson.tenant_id', $1, true)")
+        let _: String = sqlx::query_scalar("SELECT set_config('eghil.tenant_id', $1, true)")
             .bind(tenant.to_string())
             .fetch_one(&mut **tx)
             .await
@@ -343,7 +343,7 @@ fn ordered_identity_digest(
     payload_bytes: &[u8],
 ) -> [u8; 32] {
     let mut hasher = Sha256::new();
-    hasher.update(b"kelson.ordered-inbox.identity.v1\0");
+    hasher.update(b"eghil.ordered-inbox.identity.v1\0");
     hasher.update((aggregate_type.len() as u64).to_be_bytes());
     hasher.update(aggregate_type.as_bytes());
     hasher.update((aggregate_id.len() as u64).to_be_bytes());

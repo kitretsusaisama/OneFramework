@@ -1,7 +1,7 @@
-//! KELSON Phase 10: Independent Enterprise Platform Conformance Certification (P10.17).
+//! EGHIL Phase 10: Independent Enterprise Platform Conformance Certification (P10.17).
 //!
 //! Validates the entire end-to-end operational lifecycle conducted by an external
-//! enterprise organization operating the Kelson platform independently:
+//! enterprise organization operating the Eghil platform independently:
 //! 1. Organization & Application Fleet Lifecycle
 //! 2. Multi-Region Control Plane Monotonic Coordination
 //! 3. Cryptographically Bound Deployment & Canary Rollout

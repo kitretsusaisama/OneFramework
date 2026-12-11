@@ -6,7 +6,7 @@
 //! artifact `storage/framework/routes.json`, pinned to a content hash over
 //! every module manifest + `middleware.toml`. Boot semantics (strictly
 //! stricter than Laravel): the graph always recompiles; a present artifact with
-//! a mismatching hash refuses boot ("run `kelson route:cache`").
+//! a mismatching hash refuses boot ("run `eghil route:cache`").
 
 use std::path::{Path, PathBuf};
 
@@ -463,7 +463,7 @@ view_model = "ThingIndexVm"
     fn route_files_participate_in_the_manifest_hash() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-routefiles-{}-{}",
+            "eghil-routefiles-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -508,7 +508,7 @@ view_model = "ThingIndexVm"
     fn a_config_change_does_not_invalidate_the_compiled_routes() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "kelson-norebuild-{}-{}",
+            "eghil-norebuild-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -588,7 +588,7 @@ operation = "index"
     fn packages_participate_in_the_manifest_hash() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-pkghash-{}-{}",
+            "eghil-pkghash-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -634,7 +634,7 @@ operation = "index"
     fn wasm_plugins_participate_in_the_manifest_hash() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-wasmhash-{}-{}",
+            "eghil-wasmhash-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -706,7 +706,7 @@ middleware = ["ghost", "phantom"]
     fn artifact_roundtrip_and_hash_pin() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-routecache-{}-{}",
+            "eghil-routecache-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -772,7 +772,7 @@ operation = "index"
     fn absent_artifact_loads_none_and_malformed_fails() {
         static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "kelson-routecache2-{}-{}",
+            "eghil-routecache2-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));

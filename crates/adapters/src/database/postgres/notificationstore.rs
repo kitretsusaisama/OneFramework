@@ -1,5 +1,5 @@
 //! Wave 6 P5 database channel: durable `notifications` rows (19-PARITY
-//! "Notifications v2"). Implements the kelson-notifications `NotificationStore`
+//! "Notifications v2"). Implements the eghil-notifications `NotificationStore`
 //! port so the inbox survives restarts and scales across instances; the
 //! in-memory store backs degraded boot (D-52).
 

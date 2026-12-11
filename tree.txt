@@ -1,4 +1,4 @@
-C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
+C:\Users\Victo\Downloads\webproj\EGHIL\eghil-platform
 ├── .gitignore
 ├── AGENTS.md
 ├── ARCHITECTURE.md
@@ -23,37 +23,37 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 ├── THREAT-MODEL.md
 ├── Xplanner.md
 ├── adapters
-│   ├── keel-cache-memory
+│   ├── eghil-cache-memory
 │   │   └── adapter.toml
-│   ├── keel-cache-redis
+│   ├── eghil-cache-redis
 │   │   └── adapter.toml
-│   ├── keel-mail-smtp
+│   ├── eghil-mail-smtp
 │   │   └── adapter.toml
-│   ├── keel-messaging-redis-streams
+│   ├── eghil-messaging-redis-streams
 │   │   └── adapter.toml
-│   ├── keel-persistence-mysql
+│   ├── eghil-persistence-mysql
 │   │   └── adapter.toml
-│   ├── keel-persistence-postgres
+│   ├── eghil-persistence-postgres
 │   │   └── adapter.toml
-│   ├── keel-push-fcm
+│   ├── eghil-push-fcm
 │   │   └── adapter.toml
-│   ├── keel-ratelimit-redis
+│   ├── eghil-ratelimit-redis
 │   │   └── adapter.toml
-│   ├── keel-search-pgvector
+│   ├── eghil-search-pgvector
 │   │   └── adapter.toml
-│   ├── keel-session-redis
+│   ├── eghil-session-redis
 │   │   └── adapter.toml
-│   ├── keel-sms-msg91
+│   ├── eghil-sms-msg91
 │   │   └── adapter.toml
-│   ├── keel-storage-local
+│   ├── eghil-storage-local
 │   │   └── adapter.toml
-│   ├── keel-storage-s3
+│   ├── eghil-storage-s3
 │   │   └── adapter.toml
-│   └── keel-webhooks
+│   └── eghil-webhooks
 │       └── adapter.toml
 ├── advanced.md
 ├── automation
-│   ├── keel-analyzer
+│   ├── eghil-analyzer
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -61,7 +61,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── devloop.rs
 │   │       ├── lib.rs
 │   │       └── name_inventory.rs
-│   └── keel-codegen
+│   └── eghil-codegen
 │       ├── Cargo.toml
 │       ├── README.md
 │       └── src
@@ -225,12 +225,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   ├── kdef-advanced-1000x-blueprint.md
 │   ├── kdef-implementation-and-regression-plan.md
 │   ├── kdef-v3-adversarial-audit-execution-plan.md
-│   ├── keel-arch-validation
+│   ├── eghil-arch-validation
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── tests
 │   │       └── architecture.rs
-│   ├── kelson-master-laravel-competitor-plan.md
+│   ├── eghil-master-laravel-competitor-plan.md
 │   ├── managed-source-spike.md
 │   ├── move-couplings.md
 │   ├── name-inventory.json
@@ -828,7 +828,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   ├── DEVELOPER-GUIDE.md
 │   ├── DOMAIN-PERIMETERS.md
 │   ├── GO-NOGO-1.0.md
-│   ├── KELSON-VS-LARAVEL-COMPARISON.md
+│   ├── EGHIL-VS-LARAVEL-COMPARISON.md
 │   ├── KIT-PLAN.md
 │   ├── LARAVEL-COMPETITIVE-ASSESSMENT.md
 │   ├── LARAVEL-FEATURE-ATLAS-COMPLETE.md
@@ -863,7 +863,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   ├── .gitkeep
 │   │   └── constitution
 │   │       └── v1
-│   │           ├── 00-KELSON-ARCHITECTURE-CONSTITUTION.md
+│   │           ├── 00-EGHIL-ARCHITECTURE-CONSTITUTION.md
 │   │           ├── 01-SYSTEM-BOUNDARY-AND-OWNERSHIP.md
 │   │           ├── 02-CAPABILITY-OWNERSHIP.csv
 │   │           ├── 03-DEPENDENCY-AND-BOUNDARY-RULES.md
@@ -908,7 +908,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── kdef-v3-empirical-audit-execution-findings.md
 │   │   │   └── traces
 │   │   │       └── cite-audit-ledger-2026-11-13.log
-│   │   ├── kelson-laravel-competitor-audit
+│   │   ├── eghil-laravel-competitor-audit
 │   │   │   ├── MASTER_PROMPT.md
 │   │   │   ├── PRIOR_ARTIFACTS_TO_INGEST.md
 │   │   │   ├── README.md
@@ -930,13 +930,13 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   │   ├── findings-register-template.csv
 │   │   │   │   └── selection-scorecard-template.csv
 │   │   │   └── validate_bundle.py
-│   │   ├── kelson-laravel-forensic-2026-10-21
+│   │   ├── eghil-laravel-forensic-2026-10-21
 │   │   │   ├── ACTIONABLE-FINDINGS.csv
 │   │   │   ├── ARCHITECTURE-BOUNDARIES.md
 │   │   │   ├── AUDIT-COVERAGE.json
 │   │   │   ├── EXECUTIVE-VERDICT.md
 │   │   │   ├── FEATURE-CAPABILITY-MATRIX.csv
-│   │   │   ├── KELSON-IMPLEMENTATION-MAP.csv
+│   │   │   ├── EGHIL-IMPLEMENTATION-MAP.csv
 │   │   │   ├── LARAVEL-DB-PARITY-MAP.csv
 │   │   │   ├── LARAVEL-DB-PARITY-MAP.md
 │   │   │   ├── LARAVEL-PACKAGE-SCOPE.md
@@ -950,8 +950,8 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   │   ├── demo-boot.stderr
 │   │   │   │   ├── demo-boot.stdout
 │   │   │   │   ├── demo-call.stderr
-│   │   │   │   ├── kelson-graph.out
-│   │   │   │   ├── kelson-route-list.out
+│   │   │   │   ├── eghil-graph.out
+│   │   │   │   ├── eghil-route-list.out
 │   │   │   │   ├── nr01-partial.txt
 │   │   │   │   ├── panic-family-by-crate.txt
 │   │   │   │   └── static-defect-inventory.txt
@@ -961,7 +961,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── SELECTION-DECISIONS.csv
 │   │   │   ├── STATIC-DEFECT-INVENTORY.csv
 │   │   │   └── TEST-AND-CI-EVIDENCE.md
-│   │   ├── kelson-p00-baseline-2026-11-13
+│   │   ├── eghil-p00-baseline-2026-11-13
 │   │   │   ├── 00-EXECUTIVE-FORENSIC-REPORT.md
 │   │   │   ├── 01-LARAVEL-SOURCE-LOCK.json
 │   │   │   ├── 02-LARAVEL-SKELETON-INVENTORY.csv
@@ -970,23 +970,23 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 05-LARAVEL-EXECUTION-TRACE.md
 │   │   │   ├── 06-LARAVEL-TEST-EVIDENCE.csv
 │   │   │   ├── 07-LARAVEL-ECOSYSTEM-CLASSIFICATION.csv
-│   │   │   ├── 08-KELSON-REPOSITORY-INVENTORY.csv
-│   │   │   ├── 09-KELSON-OWNERSHIP-AND-DEPENDENCIES.md
-│   │   │   ├── 10-KELSON-IMPLEMENTATION-EVIDENCE.csv
-│   │   │   ├── 11-KELSON-END-TO-END-EXECUTION.md
-│   │   │   ├── 12-KELSON-GOVERNANCE-BASELINE.md
-│   │   │   ├── 13-KELSON-TEST-CONFORMANCE-BASELINE.csv
-│   │   │   ├── 14-KELSON-PERFORMANCE-BASELINE.md
+│   │   │   ├── 08-EGHIL-REPOSITORY-INVENTORY.csv
+│   │   │   ├── 09-EGHIL-OWNERSHIP-AND-DEPENDENCIES.md
+│   │   │   ├── 10-EGHIL-IMPLEMENTATION-EVIDENCE.csv
+│   │   │   ├── 11-EGHIL-END-TO-END-EXECUTION.md
+│   │   │   ├── 12-EGHIL-GOVERNANCE-BASELINE.md
+│   │   │   ├── 13-EGHIL-TEST-CONFORMANCE-BASELINE.csv
+│   │   │   ├── 14-EGHIL-PERFORMANCE-BASELINE.md
 │   │   │   ├── 15-ACCEPTANCE-REGISTER-RECONCILIATION.csv
 │   │   │   ├── 16-DUPLICATE-DISCONNECTED-UNOWNED-FINDINGS.csv
-│   │   │   ├── 17-LARAVEL-KELSON-CAPABILITY-MATRIX.csv
+│   │   │   ├── 17-LARAVEL-EGHIL-CAPABILITY-MATRIX.csv
 │   │   │   ├── 18-COMPETITIVE-FINDINGS-REGISTER.csv
 │   │   │   ├── 19-CRITICAL-ARCHITECTURE-AND-RISK-ASSESSMENT.md
 │   │   │   ├── 20-P00-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   ├── README.md
 │   │   │   └── evidence
 │   │   │       └── cargo-metadata.json
-│   │   ├── kelson-p02-governance-2026-11-13
+│   │   ├── eghil-p02-governance-2026-11-13
 │   │   │   ├── 01-GOVERNANCE-BASELINE.md
 │   │   │   ├── 02-DEPENDENCY-VIOLATIONS.csv
 │   │   │   ├── 03-ENVIRONMENT-ACCESS-INVENTORY.csv
@@ -1002,7 +1002,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 15-P02-TRACEABILITY.csv
 │   │   │   ├── 16-P02-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p03-ingress-2026-11-13
+│   │   ├── eghil-p03-ingress-2026-11-13
 │   │   │   ├── 01-HTTP-INGRESS-AND-TRANSPORT-BOUNDARY.md
 │   │   │   ├── 02-TRANSPORT-RUNTIME-DISPATCH-BRIDGE.md
 │   │   │   ├── 03-DYNAMIC-ROUTER-INTEGRATION.md
@@ -1015,7 +1015,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 14-P03-TRACEABILITY.csv
 │   │   │   ├── 15-P03-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p04-security-2026-11-13
+│   │   ├── eghil-p04-security-2026-11-13
 │   │   │   ├── 01-IDENTITY-AND-PRINCIPAL-IMPLEMENTATION.md
 │   │   │   ├── 02-AUTHENTICATION-AND-CREDENTIAL-LIFECYCLE.md
 │   │   │   ├── 04-EIGHT-LEVEL-TENANCY-ENFORCEMENT.md
@@ -1030,7 +1030,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 18-P04-TRACEABILITY.csv
 │   │   │   ├── 19-P04-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p05-resource-lifecycle-2026-11-13
+│   │   ├── eghil-p05-resource-lifecycle-2026-11-13
 │   │   │   ├── 00-P05-EXECUTION-REPORT.md
 │   │   │   ├── 01-D0-D3-SEMANTIC-CHANGE-CLASSIFICATION.md
 │   │   │   ├── 02-RESOURCE-SCHEMA-AND-CANONICAL-DIGESTS.md
@@ -1040,7 +1040,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 06-P05-TRACEABILITY.csv
 │   │   │   ├── 07-P05-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p06-database-orm-2026-11-13
+│   │   ├── eghil-p06-database-orm-2026-11-13
 │   │   │   ├── 00-P06-EXECUTION-REPORT.md
 │   │   │   ├── 01-DATABASE-ADAPTER-CAPABILITY-MATRIX.md
 │   │   │   ├── 02-UNIFIED-ORM-AND-PARAMETERIZED-QUERY-PIPELINE.md
@@ -1050,7 +1050,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 06-P06-TRACEABILITY.csv
 │   │   │   ├── 07-P06-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p07-jobs-events-2026-11-13
+│   │   ├── eghil-p07-jobs-events-2026-11-13
 │   │   │   ├── 00-P07-EXECUTION-REPORT.md
 │   │   │   ├── 01-DURABLE-JOBS-AND-LEASE-FENCING.md
 │   │   │   ├── 02-TRANSACTIONAL-OUTBOX-AND-INBOX-DEDUPLICATION.md
@@ -1060,7 +1060,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 06-P07-TRACEABILITY.csv
 │   │   │   ├── 07-P07-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p08-wasm-modules-2026-11-13
+│   │   ├── eghil-p08-wasm-modules-2026-11-13
 │   │   │   ├── 00-P08-EXECUTION-REPORT.md
 │   │   │   ├── 01-WASM-COMPONENT-IDENTITY-AND-WIT-ABI.md
 │   │   │   ├── 02-SANDBOX-ISOLATION-AND-RESOURCE-LIMITS.md
@@ -1070,7 +1070,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   ├── 06-P08-TRACEABILITY.csv
 │   │   │   ├── 07-P08-ACCEPTANCE-AND-SIGNOFF.md
 │   │   │   └── README.md
-│   │   ├── kelson-p09-control-plane-2026-11-13
+│   │   ├── eghil-p09-control-plane-2026-11-13
 │   │   │   ├── 00-P09-EXECUTION-REPORT.md
 │   │   │   ├── 01-DISTRIBUTED-COORDINATION-AND-EPOCH-FENCING.md
 │   │   │   ├── 02-FLEET-MEMBERSHIP-AND-CONVERGENCE.md
@@ -1204,7 +1204,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       └── lib.rs
 │   ├── enterprise-app
 │   │   └── .gitkeep
-│   ├── keel-example-minimal
+│   ├── eghil-example-minimal
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── src
@@ -1212,7 +1212,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   └── main.rs
 │   │   └── tests
 │   │       └── golden.rs
-│   ├── keel-example-reference
+│   ├── eghil-example-reference
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── module.toml
@@ -1221,7 +1221,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   └── main.rs
 │   │   └── tests
 │   │       └── reference.rs
-│   ├── keel-host-demo
+│   ├── eghil-host-demo
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── src
@@ -1292,7 +1292,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │           ├── mvc-book-form.html
 │   │           ├── mvc-daily.html
 │   │           └── mvc-live.html
-│   ├── keel-host-worker
+│   ├── eghil-host-worker
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1318,7 +1318,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   └── schemas
 │       └── .gitkeep
 ├── framework
-│   └── keel
+│   └── eghil
 │       ├── Cargo.toml
 │       ├── README.md
 │       └── src
@@ -1354,7 +1354,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   └── fr.toml
 ├── packages.toml
 ├── platform
-│   ├── keel-adapter-kit
+│   ├── eghil-adapter-kit
 │   │   ├── Cargo.toml
 │   │   └── src
 │   │       ├── bridge.rs
@@ -1362,21 +1362,21 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── lib.rs
 │   │       ├── manifest.rs
 │   │       └── seeders.rs
-│   ├── keel-agents
+│   ├── eghil-agents
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-application-host
+│   ├── eghil-application-host
 │   │   ├── Cargo.toml
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-audit
+│   ├── eghil-audit
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-buffer
+│   ├── eghil-buffer
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1384,7 +1384,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── lib.rs
 │   │       ├── memqueue.rs
 │   │       └── wal.rs
-│   ├── keel-cache
+│   ├── eghil-cache
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1393,18 +1393,18 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── plugins.rs
 │   │       ├── service.rs
 │   │       └── swappable.rs
-│   ├── keel-client
+│   ├── eghil-client
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-command
+│   ├── eghil-command
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── lib.rs
 │   │       └── typed.rs
-│   ├── keel-composition
+│   ├── eghil-composition
 │   │   ├── Cargo.toml
 │   │   ├── src
 │   │   │   ├── delta.rs
@@ -1415,7 +1415,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   └── schema.rs
 │   │   └── tests
 │   │       └── plan_bridge.rs
-│   ├── keel-configuration
+│   ├── eghil-configuration
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1427,18 +1427,18 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── redaction.rs
 │   │       ├── runtime.rs
 │   │       └── secrets.rs
-│   ├── keel-context
+│   ├── eghil-context
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-contract
+│   ├── eghil-contract
 │   │   ├── Cargo.toml
 │   │   ├── src
 │   │   │   └── lib.rs
 │   │   └── tests
 │   │       └── smoke.rs
-│   ├── keel-contracts
+│   ├── eghil-contracts
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── api-registry.toml
@@ -1450,7 +1450,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── messaging.rs
 │   │       ├── secrets.rs
 │   │       └── webhooks.rs
-│   ├── keel-core
+│   ├── eghil-core
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1477,7 +1477,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── translate.rs
 │   │       ├── tz.rs
 │   │       └── viewcontext.rs
-│   ├── keel-deployment
+│   ├── eghil-deployment
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1491,12 +1491,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── promote.rs
 │   │       ├── rollback.rs
 │   │       └── tuf.rs
-│   ├── keel-elevation
+│   ├── eghil-elevation
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-engine
+│   ├── eghil-engine
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1511,7 +1511,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── ports.rs
 │   │       ├── trace.rs
 │   │       └── unit.rs
-│   ├── keel-entities
+│   ├── eghil-entities
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1525,14 +1525,14 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── readmodel.rs
 │   │       ├── runtime.rs
 │   │       └── store.rs
-│   ├── keel-events
+│   ├── eghil-events
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── domain.rs
 │   │       ├── integration.rs
 │   │       └── lib.rs
-│   ├── keel-export
+│   ├── eghil-export
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1546,12 +1546,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── otlp.rs
 │   │       ├── retry.rs
 │   │       └── syslog.rs
-│   ├── keel-feature-flags
+│   ├── eghil-feature-flags
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-http
+│   ├── eghil-http
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1577,19 +1577,19 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── static_files.rs
 │   │       ├── upload.rs
 │   │       └── viewmodel.rs
-│   ├── keel-http-client
+│   ├── eghil-http-client
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── egress.rs
 │   │       └── lib.rs
-│   ├── keel-identity
+│   ├── eghil-identity
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── lib.rs
 │   │       └── store.rs
-│   ├── keel-integrity
+│   ├── eghil-integrity
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1597,7 +1597,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── hmac.rs
 │   │       ├── lib.rs
 │   │       └── signature.rs
-│   ├── keel-jobs
+│   ├── eghil-jobs
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── src
@@ -1605,12 +1605,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   └── lib.rs
 │   │   └── tests
 │   │       └── engine_parity.rs
-│   ├── keel-lifecycle
+│   ├── eghil-lifecycle
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-logging
+│   ├── eghil-logging
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1623,12 +1623,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── provider.rs
 │   │       ├── runtime.rs
 │   │       └── runtime_tests.rs
-│   ├── keel-mcp
+│   ├── eghil-mcp
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-metrics
+│   ├── eghil-metrics
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1637,17 +1637,17 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── prom.rs
 │   │       ├── registry.rs
 │   │       └── slo.rs
-│   ├── keel-notifications
+│   ├── eghil-notifications
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-ownership
+│   ├── eghil-ownership
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-pipeline
+│   ├── eghil-pipeline
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1656,12 +1656,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── policy.rs
 │   │       ├── processors.rs
 │   │       └── router.rs
-│   ├── keel-policies
+│   ├── eghil-policies
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-query
+│   ├── eghil-query
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── src
@@ -1678,12 +1678,12 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── dialect_divergence.rs
 │   │       ├── golden_capture.rs
 │   │       └── golden_postgres.txt
-│   ├── keel-realtime
+│   ├── eghil-realtime
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-registry
+│   ├── eghil-registry
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1696,24 +1696,24 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── middleware_catalog.rs
 │   │       ├── packages.rs
 │   │       └── route_plan.rs
-│   ├── keel-repo-appointments
+│   ├── eghil-repo-appointments
 │   │   ├── Cargo.toml
 │   │   ├── src
 │   │   │   └── lib.rs
 │   │   └── tests
 │   │       ├── page_clamp.rs
 │   │       └── phi_at_rest.rs
-│   ├── keel-repo-consents
+│   ├── eghil-repo-consents
 │   │   ├── Cargo.toml
 │   │   ├── src
 │   │   │   └── lib.rs
 │   │   └── tests
 │   │       └── consent_gate.rs
-│   ├── keel-repo-oauth2
+│   ├── eghil-repo-oauth2
 │   │   ├── Cargo.toml
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-runtime-control
+│   ├── eghil-runtime-control
 │   │   ├── Cargo.toml
 │   │   ├── src
 │   │   │   ├── activation.rs
@@ -1723,24 +1723,24 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   └── rollout.rs
 │   │   └── tests
 │   │       └── fault_battery.rs
-│   ├── keel-runtime-data-plane
+│   ├── eghil-runtime-data-plane
 │   │   ├── Cargo.toml
 │   │   └── src
 │   │       ├── cell.rs
 │   │       ├── lib.rs
 │   │       └── snapshot.rs
-│   ├── keel-scheduler
+│   ├── eghil-scheduler
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── cron.rs
 │   │       └── lib.rs
-│   ├── keel-scopes
+│   ├── eghil-scopes
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-sdk
+│   ├── eghil-sdk
 │   │   ├── Cargo.toml
 │   │   ├── src
 │   │   │   ├── lib.rs
@@ -1749,22 +1749,22 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   │   └── unit.rs
 │   │   └── tests
 │   │       └── smoke.rs
-│   ├── keel-search
+│   ├── eghil-search
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-sessions
+│   ├── eghil-sessions
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-storage
+│   ├── eghil-storage
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-telemetry
+│   ├── eghil-telemetry
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1774,37 +1774,37 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── fingerprint.rs
 │   │       ├── lib.rs
 │   │       └── plugin.rs
-│   ├── keel-tenancy
+│   ├── eghil-tenancy
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── lib.rs
 │   │       └── scoped.rs
-│   ├── keel-tokens
+│   ├── eghil-tokens
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── lib.rs
 │   │       ├── reset.rs
 │   │       └── seal.rs
-│   ├── keel-tools
+│   ├── eghil-tools
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-tracing
+│   ├── eghil-tracing
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       ├── lib.rs
 │   │       ├── sampler.rs
 │   │       └── traceparent.rs
-│   ├── keel-transaction
+│   ├── eghil-transaction
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-validation
+│   ├── eghil-validation
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -1813,7 +1813,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── lib.rs
 │   │       ├── probe.rs
 │   │       └── validator.rs
-│   ├── keel-views
+│   ├── eghil-views
 │   │   ├── Cargo.toml
 │   │   └── src
 │   │       ├── ast.rs
@@ -1829,7 +1829,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── registry.rs
 │   │       ├── render.rs
 │   │       └── viewmodel.rs
-│   └── keel-wasm
+│   └── eghil-wasm
 │       ├── Cargo.toml
 │       ├── fixtures
 │       │   ├── budget.module.toml
@@ -1858,7 +1858,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │       │   ├── seam_suite.rs
 │       │   └── smoke.rs
 │       └── wit
-│           └── kelson-plugin.wit
+│           └── eghil-plugin.wit
 ├── resources
 │   └── views
 │       ├── README.md
@@ -1907,7 +1907,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   ├── 0019-wasm-abi-v2-component-model.md
 │   │   ├── 0020-module-host-import-world.md
 │   │   ├── 0021-mvvc-layers.md
-│   │   ├── 0022-keel-layout-and-workspace-canonicality.md
+│   │   ├── 0022-eghil-layout-and-workspace-canonicality.md
 │   │   ├── 0023-identifier-namespaces-gates-findings-diagnostics.md
 │   │   ├── 0024-topology-class-declaration.md
 │   │   ├── 0025-managed-source-spike.md
@@ -2008,7 +2008,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   └── upgrade
 │       └── .gitkeep
 ├── tooling
-│   ├── keel-console
+│   ├── eghil-console
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   └── src
@@ -2020,14 +2020,14 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       ├── observe.rs
 │   │       ├── promotion.rs
 │   │       └── upgrade.rs
-│   ├── keel-module-marker
+│   ├── eghil-module-marker
 │   │   ├── Cargo.toml
 │   │   ├── artifact
 │   │   │   └── keel_module_marker.wasm
 │   │   ├── module.toml
 │   │   └── src
 │   │       └── lib.rs
-│   ├── keel-templates
+│   ├── eghil-templates
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── project-template
@@ -2058,7 +2058,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │       └── web
 │   │           ├── app.js
 │   │           └── index.html
-│   ├── keel-testkit
+│   ├── eghil-testkit
 │   │   ├── Cargo.toml
 │   │   ├── README.md
 │   │   ├── src
@@ -2072,7 +2072,7 @@ C:\Users\Victo\Downloads\webproj\KELSON\keel-platform
 │   │   └── tests
 │   │       ├── harness.rs
 │   │       └── sec_catalogue.rs
-│   └── kelson-cli
+│   └── eghil-cli
 │       ├── Cargo.toml
 │       ├── src
 │       │   ├── lib.rs

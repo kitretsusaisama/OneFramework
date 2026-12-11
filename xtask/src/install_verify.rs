@@ -8,7 +8,7 @@
 //! What a run does, in order:
 //!
 //! 1. stages a release-like directory under `target/w23/release-like/`: the
-//!    real host archive (built from the given `kelson` binary), clearly
+//!    real host archive (built from the given `eghil` binary), clearly
 //!    labelled placeholder archives for the six targets this host cannot
 //!    build, a deterministic CycloneDX SBOM from the lock, and the
 //!    `install-manifest.json` that hashes all of them;
@@ -21,9 +21,9 @@
 //!    and downloads the manifest, every archive, the SBOM, the statement and
 //!    its signature through the same URL-and-digest path a consumer uses,
 //!    verifying each byte before keeping it;
-//! 6. extracts the downloaded host archive, runs the installed `kelson
-//!    --version` and `kelson new --standalone`, and checks the generated
-//!    project carries exactly one `kelson` dependency.
+//! 6. extracts the downloaded host archive, runs the installed `eghil
+//!    --version` and `eghil new --standalone`, and checks the generated
+//!    project carries exactly one `eghil` dependency.
 //!
 //! The run writes `conformance/verification-log.md` from its own verdicts:
 //! no line in that report is hand-written. The six placeholder archives are
@@ -52,7 +52,7 @@ const DEFAULT_TIMESTAMP: &str = "2026-01-01T00:00:00Z";
 
 #[derive(Debug)]
 struct Options {
-    kelson: Option<PathBuf>,
+    eghil: Option<PathBuf>,
     package: PathBuf,
     lock: Option<PathBuf>,
     version: Option<String>,
@@ -65,12 +65,12 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     let opts = match parse(args, root) {
         Ok(Some(opts)) => opts,
         Ok(None) => {
-            println!("usage: cargo xtask install-verify [--kelson <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--lock <Cargo.lock>] [--out <dir>] [--report <file>] [--timestamp RFC3339]");
+            println!("usage: cargo xtask install-verify [--eghil <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--lock <Cargo.lock>] [--out <dir>] [--report <file>] [--timestamp RFC3339]");
             return ExitCode::SUCCESS;
         }
         Err(message) => {
             println!("install-verify [!!]: {message}");
-            println!("usage: cargo xtask install-verify [--kelson <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--lock <Cargo.lock>] [--out <dir>] [--report <file>] [--timestamp RFC3339]");
+            println!("usage: cargo xtask install-verify [--eghil <binary>] [--package <fused Cargo.toml>] [--version X.Y.Z] [--lock <Cargo.lock>] [--out <dir>] [--report <file>] [--timestamp RFC3339]");
             return ExitCode::FAILURE;
         }
     };
@@ -109,8 +109,8 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
 
 fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
     let mut opts = Options {
-        kelson: None,
-        package: root.join("target/fuse/kelson/Cargo.toml"),
+        eghil: None,
+        package: root.join("target/fuse/eghil/Cargo.toml"),
         lock: None,
         version: None,
         out: root.join("target/w23/release-like"),
@@ -127,7 +127,7 @@ fn parse(args: &[String], root: &Path) -> Result<Option<Options>, String> {
                 .ok_or_else(|| format!("{flag} needs a value"))
         };
         match flag {
-            "--kelson" => opts.kelson = Some(PathBuf::from(value(&mut i)?)),
+            "--eghil" => opts.eghil = Some(PathBuf::from(value(&mut i)?)),
             "--package" => opts.package = PathBuf::from(value(&mut i)?),
             "--lock" => opts.lock = Some(PathBuf::from(value(&mut i)?)),
             "--version" => opts.version = Some(value(&mut i)?),
@@ -182,7 +182,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
         Some(v) => v.clone(),
         None => package_version,
     };
-    let kelson = resolve_binary(opts.kelson.as_deref(), root)?;
+    let eghil = resolve_binary(opts.eghil.as_deref(), root)?;
 
     if opts.out.exists() {
         std::fs::remove_dir_all(&opts.out).map_err(|e| {
@@ -215,7 +215,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
         "- fused package: {}",
         display_rel(root, &opts.package)
     ));
-    journal.note(format!("- binary: {}", display_rel(root, &kelson)));
+    journal.note(format!("- binary: {}", display_rel(root, &eghil)));
     journal.note(format!("- base URL: {base_url}"));
     journal.note(format!("- fixture signing key: {KEY_ID}"));
     journal.note("- timestamp: ".to_string() + &opts.timestamp);
@@ -224,7 +224,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
     let (host_archive_name, _) = step(
         journal,
         "host archive",
-        stage_host_archive(&kelson, &dist, &version, host_triple, host_kind),
+        stage_host_archive(&eghil, &dist, &version, host_triple, host_kind),
     )?;
     step(
         journal,
@@ -240,7 +240,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
             fused.exists().then_some(fused)
         })
         .unwrap_or_else(|| root.join("Cargo.lock"));
-    let sbom_name = format!("kelson-{version}.cdx.json");
+    let sbom_name = format!("eghil-{version}.cdx.json");
     step(
         journal,
         "sbom",
@@ -251,7 +251,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
         &dist,
         &ManifestInputs {
             version: version.clone(),
-            tag: format!("kelson/platform-v{version}"),
+            tag: format!("eghil/platform-v{version}"),
             channel: "stable".into(),
             base_url: base_url.clone(),
             features: vec!["ai".into(), "web-core".into()],
@@ -275,7 +275,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
         step(journal, "signing fixture", write_signing_fixture(&keys_dir))?;
     let trust = TrustRoot::load(&trust_path).map_err(|e| format!("trust root: {e}"))?;
 
-    let statement_name = format!("kelson-{version}.intoto.json");
+    let statement_name = format!("eghil-{version}.intoto.json");
     let statement_path = dist.join(&statement_name);
     step(
         journal,
@@ -383,11 +383,11 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
     let version_output = run_capture(&installed, &["--version"], &install_dir)?;
     if !version_output.contains(&version) {
         return Err(format!(
-            "installed `kelson --version` did not report {version}: {version_output}"
+            "installed `eghil --version` did not report {version}: {version_output}"
         ));
     }
     journal.note(format!(
-        "- `kelson --version` -> {}",
+        "- `eghil --version` -> {}",
         version_output.lines().next().unwrap_or("").trim()
     ));
 
@@ -415,7 +415,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
     )?;
     let generated = smoke_dir.join("smoke/Cargo.toml");
     let manifest_text = std::fs::read_to_string(&generated)
-        .map_err(|e| format!("`kelson new` did not write {}: {e}", generated.display()))?;
+        .map_err(|e| format!("`eghil new` did not write {}: {e}", generated.display()))?;
     let parsed: toml::Value = manifest_text
         .parse()
         .map_err(|e| format!("the generated manifest does not parse: {e}"))?;
@@ -424,8 +424,8 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
         .and_then(toml::Value::as_table)
         .ok_or("the generated manifest has no [dependencies]")?;
     let dep = deps
-        .get("kelson")
-        .ok_or("the generated manifest carries no kelson dependency")?;
+        .get("eghil")
+        .ok_or("the generated manifest carries no eghil dependency")?;
     if deps.len() != 1 {
         return Err(format!(
             "the generated manifest carries {} dependencies; the one-door contract allows 1",
@@ -435,7 +435,7 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
     let dep_path = dep
         .get("path")
         .and_then(toml::Value::as_str)
-        .ok_or("the generated kelson dependency is not path-pinned")?;
+        .ok_or("the generated eghil dependency is not path-pinned")?;
     let expected = std::fs::canonicalize(&package_dir)
         .map_err(|e| format!("cannot canonicalize {}: {e}", package_dir.display()))?;
     let actual = std::fs::canonicalize(dep_path)
@@ -448,10 +448,10 @@ fn execute(opts: &Options, root: &Path, journal: &mut Journal) -> Result<(), Str
         ));
     }
     if !new_output.contains("smoke") {
-        return Err("`kelson new` printed no project listing".to_string());
+        return Err("`eghil new` printed no project listing".to_string());
     }
     journal.note(format!(
-        "- `kelson new smoke --standalone --deps-root {}` wrote {} (one dependency, path-pinned)",
+        "- `eghil new smoke --standalone --deps-root {}` wrote {} (one dependency, path-pinned)",
         display_rel(root, &package_dir),
         display_rel(root, &generated)
     ));
@@ -525,9 +525,9 @@ pub(crate) fn read_package_version(path: &Path) -> Result<String, String> {
         .get("name")
         .and_then(toml::Value::as_str)
         .ok_or("fused manifest has no package name")?;
-    if name != "kelson" {
+    if name != "eghil" {
         return Err(format!(
-            "fused manifest names package {name:?}, expected \"kelson\""
+            "fused manifest names package {name:?}, expected \"eghil\""
         ));
     }
     package
@@ -540,23 +540,23 @@ pub(crate) fn read_package_version(path: &Path) -> Result<String, String> {
 pub(crate) fn resolve_binary(explicit: Option<&Path>, root: &Path) -> Result<PathBuf, String> {
     if let Some(path) = explicit {
         if !path.exists() {
-            return Err(format!("--kelson {} does not exist", path.display()));
+            return Err(format!("--eghil {} does not exist", path.display()));
         }
         return Ok(path.to_path_buf());
     }
     let suffix = std::env::consts::EXE_SUFFIX;
     let candidates = [
-        root.join(format!("target/w23/fused-target/debug/kelson{suffix}")),
-        root.join(format!("target/w23/fused-target/release/kelson{suffix}")),
-        root.join(format!("target/debug/kelson{suffix}")),
-        root.join(format!("target/release/kelson{suffix}")),
+        root.join(format!("target/w23/fused-target/debug/eghil{suffix}")),
+        root.join(format!("target/w23/fused-target/release/eghil{suffix}")),
+        root.join(format!("target/debug/eghil{suffix}")),
+        root.join(format!("target/release/eghil{suffix}")),
     ];
     candidates
         .into_iter()
         .find(|path| path.exists())
         .ok_or_else(|| {
-            "no kelson binary found; pass --kelson <binary> (build the fused package: \
-             `cargo build --manifest-path target/fuse/kelson/Cargo.toml --target-dir \
+            "no eghil binary found; pass --eghil <binary> (build the fused package: \
+             `cargo build --manifest-path target/fuse/eghil/Cargo.toml --target-dir \
              target/w23/fused-target`)"
                 .to_string()
         })
@@ -622,7 +622,7 @@ fn stage_sbom(
 ) -> Result<String, String> {
     let raw = std::fs::read_to_string(lock)
         .map_err(|e| format!("cannot read lock {}: {e}", lock.display()))?;
-    let (json, components) = build_sbom(&raw, "kelson", version, timestamp)?;
+    let (json, components) = build_sbom(&raw, "eghil", version, timestamp)?;
     std::fs::write(dist.join(name), json).map_err(|e| format!("cannot write {name}: {e}"))?;
     Ok(format!(
         "{name} ({components} components from {})",
@@ -792,7 +792,7 @@ fn download_release(
         &sbom.sha256[..12]
     ));
 
-    let statement_name = format!("kelson-{}.intoto.json", manifest.version);
+    let statement_name = format!("eghil-{}.intoto.json", manifest.version);
     let statement = http_get(port, &format!("{base_url}/{statement_name}"))?;
     let envelope_bytes = http_get(port, &format!("{base_url}/{statement_name}.sig"))?;
     let envelope_raw = String::from_utf8(envelope_bytes)
@@ -1170,17 +1170,17 @@ mod tests {
     #[test]
     fn a_url_resolves_to_its_request_path() {
         assert_eq!(
-            url_path("http://127.0.0.1:9/download/kelson-0.1.0-x.zip").unwrap(),
-            "/download/kelson-0.1.0-x.zip"
+            url_path("http://127.0.0.1:9/download/eghil-0.1.0-x.zip").unwrap(),
+            "/download/eghil-0.1.0-x.zip"
         );
         assert_eq!(url_path("http://127.0.0.1:9").unwrap(), "/");
-        assert!(url_path("kelson.zip").is_err());
+        assert!(url_path("eghil.zip").is_err());
     }
 
     #[test]
     fn the_loopback_server_serves_plain_files_and_refuses_nothing_else() {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-install-verify-server-{}-{}",
+            "eghil-install-verify-server-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1215,7 +1215,7 @@ mod tests {
     #[test]
     fn the_report_carries_the_result_and_every_line() {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-install-verify-report-{}-{}",
+            "eghil-install-verify-report-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

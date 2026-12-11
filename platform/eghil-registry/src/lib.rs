@@ -1,6 +1,6 @@
-//! # kelson-registry
+//! # eghil-registry
 //! Module manifests + PlatformGraph compilation (G11/G12). Only a valid graph may
-//! produce a release artifact. Violations carry stable codes for `kelson check`.
+//! produce a release artifact. Violations carry stable codes for `eghil check`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -216,7 +216,7 @@ pub struct RouteGroupSpec {
     pub plane: Option<String>,
 }
 
-/// Console route (Wave 2, `routes/console.toml`): `kelson call <name>`
+/// Console route (Wave 2, `routes/console.toml`): `eghil call <name>`
 /// (Wave 5) executes the referenced module operation under the caller's
 /// principal.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -268,7 +268,7 @@ pub struct RouteSpec {
     pub capability: Option<String>,
     #[serde(default = "default_version")]
     pub version: String,
-    /// Optional route name (S9): enables URL generation and `kelson route:list`
+    /// Optional route name (S9): enables URL generation and `eghil route:list`
     /// names. Unique within a module (GRAPH-DUP-ROUTENAME).
     #[serde(default)]
     pub name: Option<String>,
@@ -655,7 +655,7 @@ pub struct ModuleManifest {
     ///
     /// `Some(1)` = core module exporting `eghil_manifest`/`eghil_alloc`/
     /// `eghil_call`; `Some(2)` = Component Model component exporting
-    /// `kelson:plugin/dispatch`.
+    /// `eghil:plugin/dispatch`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abi: Option<u8>,
     #[serde(default)]
@@ -677,7 +677,7 @@ pub struct ModuleManifest {
     #[serde(default)]
     pub route_groups: Vec<RouteGroupSpec>,
     /// Console commands (Wave 2): merged from `routes/console.toml` via
-    /// [RouteFileManifest::into_module]; `kelson call <name>` (Wave 5)
+    /// [RouteFileManifest::into_module]; `eghil call <name>` (Wave 5)
     /// executes the referenced operation. Unknown operations fail the
     /// GRAPH-ROUTEFILE-OP gate.
     #[serde(default)]
@@ -995,7 +995,7 @@ fn valid_binding_field(name: &str) -> bool {
 }
 
 /// The wire methods a manifest `method` may declare — the canonical set the
-/// HTTP edge registers (`graph_routes::declared_methods` in kelson-demo
+/// HTTP edge registers (`graph_routes::declared_methods` in eghil-demo
 /// uppercases the manifest token and matches this same list). Anything else
 /// is refused by GRAPH-ROUTE-METHOD at compile, so the edge's warn-and-skip
 /// registration path — a declared route silently becoming a runtime 404 —
@@ -1130,7 +1130,7 @@ impl PlatformGraph {
                 // skips the rest with a warning). Refuse them here instead, so
                 // a route declared in a manifest can never silently degrade
                 // into a runtime 404 miss — the boot graph holds only routes
-                // that fully register (fail closed; `kelson graph`/`kelson
+                // that fully register (fail closed; `eghil graph`/`eghil
                 // check` report the same codes).
                 if !ROUTE_METHODS.contains(&r.method.to_ascii_uppercase().as_str()) {
                     violations.push(GraphViolation {

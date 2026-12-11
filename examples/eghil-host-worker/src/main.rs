@@ -1,5 +1,5 @@
-//! kelson-worker: durable job runner host (11-SPEC §29/§41, item 23). Boots the
-//! same lifecycle host as kelson-demo, then runs a claim loop: claims due jobs,
+//! eghil-worker: durable job runner host (11-SPEC §29/§41, item 23). Boots the
+//! same lifecycle host as eghil-demo, then runs a claim loop: claims due jobs,
 //! dispatches them to registered handlers, records completion or failure
 //! (retry budget and backoff live in the store), and drains the outbox via a
 //! concurrent pump. Degraded boot (D-52): without postgres the worker runs on
@@ -40,7 +40,7 @@ mod mail;
 mod memory_cache;
 
 #[derive(Debug, Parser)]
-#[command(name = "kelson-worker", about = "Kelson durable job worker")]
+#[command(name = "eghil-worker", about = "Eghil durable job worker")]
 struct Args {
     /// Claim until the queues drain, then exit.
     #[arg(long)]
@@ -202,7 +202,7 @@ impl ListenerHandler for WorkflowWakeupListener {
 
         Box::pin(async move {
             if event_type != adapters::workflow_job_bridge::WORKFLOW_WAKEUP_OUTBOX_SCHEMA
-                || topic != "kelson.workflow.wakeup"
+                || topic != "eghil.workflow.wakeup"
             {
                 return Err(AppError::validation(
                     "workflow wake-up listener received an unexpected event envelope",
@@ -865,7 +865,7 @@ fn mail_chain(section: &eghil_config::MailSection) -> Result<crate::mail::MailCh
 }
 
 /// Wave 6 P2: build the named-disk registry from `[storage]` — a mirror of
-/// kelson-demo's builder (each runtime owns this mapping because the layer
+/// eghil-demo's builder (each runtime owns this mapping because the layer
 /// matrix keeps adapter constructors out of the config and service crates).
 /// No declared disks yields one synthetic `local` disk at `fallback_root`;
 /// a `local` disk without `root`, an `s3` disk without `bucket`, or a
@@ -1385,7 +1385,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let worker_started = std::time::SystemTime::now();
     let telemetry_runtime = eghil_observability::ObservabilityRuntime::new(
         telemetry_config,
-        eghil_observability::ServiceIdentity::new("kelson-worker", env.as_str()),
+        eghil_observability::ServiceIdentity::new("eghil-worker", env.as_str()),
         &[],
     )
     .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
@@ -1398,7 +1398,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // refused boot could leave the failure unsaid in the operator's telemetry.
     let _telemetry_drain = telemetry_runtime.drain_guard();
 
-    // Database probe (same semantics as kelson-demo; degraded boot D-52).
+    // Database probe (same semantics as eghil-demo; degraded boot D-52).
     // Wave 9 B-31: `[database].driver` selects the probe + runner; `postgres`
     // (the default) keeps the existing path byte-identical.
     let pool: Option<adapters::database::mysql::DbPool> = match cfg.database() {
@@ -1451,7 +1451,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let worker_name = args
         .worker_name
         .clone()
-        .unwrap_or_else(|| format!("kelson-worker-{}", std::process::id()));
+        .unwrap_or_else(|| format!("eghil-worker-{}", std::process::id()));
 
     // Stores (S10 B-13): postgres when reachable; else in-memory (D-52 degraded boot).
     let (jobs, jobs_admin, job_handoff_store) = fallback_job_stores(&pool);
@@ -1471,7 +1471,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // S3 enterprise runtime: batches, chains, scheduler tick (L33/L34/L35).
     // Wave 6 P9 (B-32): batch membership mirrors to the durable ledger —
     // postgres when a pool exists, memory on the degraded boot (D-52) — so
-    // kelson-demo's batch operations and the console batch commands resolve
+    // eghil-demo's batch operations and the console batch commands resolve
     // batches this worker dispatches, and a restart never loses a fan-out.
     let batch_ledger: Arc<dyn eghil_jobs::BatchLedger> = match &pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
@@ -1490,7 +1490,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // bad `[storage]` section refuses boot right here).
     let (mail_def, mail_handler) = mail_job(&cfg, &root.join("storage").join("local"))?;
     // Wave 6 P6: the queued-notification def + drain handler — the
-    // database-channel store mirrors kelson-demo's inbox (postgres when
+    // database-channel store mirrors eghil-demo's inbox (postgres when
     // reachable, in-memory otherwise, D-52), so a `Database` envelope
     // drained here lands in the same table the HTTP feed reads.
     let notification_store: Arc<dyn eghil_notifications::NotificationStore> = match &pool {
@@ -1693,7 +1693,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         services = ?host.registry().service_names(),
         worker = %worker_name,
         degraded = pool.is_none(),
-        "kelson-worker booted"
+        "eghil-worker booted"
     );
 
     let stop = Arc::new(AtomicBool::new(false));
@@ -2257,7 +2257,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     tracing::info!(
         jobs = processed.load(Ordering::SeqCst),
-        "kelson-worker stopped"
+        "eghil-worker stopped"
     );
     // Drain telemetry before exit (S5 graceful shutdown: flush buffers + WAL
     // within the deadline; exporters close even on timeout).
@@ -2308,7 +2308,7 @@ mod tests {
             port: 587,
             username: "u".into(),
             password: "p".into(),
-            from: "Kelson <no-reply@example.com>".into(),
+            from: "Eghil <no-reply@example.com>".into(),
             timeout_ms: 750,
         }
     }
@@ -2317,7 +2317,7 @@ mod tests {
     /// `LocalDisk` creates it, and `create_dir_all` is idempotent under
     /// parallel tests.
     fn mail_storage_root() -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("kelson-worker-mail-disk-{}", std::process::id()))
+        std::env::temp_dir().join(format!("eghil-worker-mail-disk-{}", std::process::id()))
     }
 
     /// Wave 6 P1: the default config boots the mail job (built-in `log`
@@ -2403,7 +2403,7 @@ mod tests {
     /// their visibility/url policy, and malformed sections refuse boot.
     #[test]
     fn disk_registry_builds_synthetic_default_and_refuses_bad_sections() {
-        let root = std::env::temp_dir().join(format!("kelson-worker-disks-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("eghil-worker-disks-{}", std::process::id()));
         let registry = disk_registry(&eghil_config::StorageConfig::default(), &root)
             .expect("synthetic local disk");
         assert_eq!(registry.default_name(), "local");
@@ -2502,7 +2502,7 @@ mod tests {
     /// (deliberately) does not exist yields the empty default catalog,
     /// exactly like a fresh deploy with no `lang/` yet.
     fn i18n_root() -> std::path::PathBuf {
-        std::env::temp_dir().join(format!("kelson-worker-i18n-{}", std::process::id()))
+        std::env::temp_dir().join(format!("eghil-worker-i18n-{}", std::process::id()))
     }
 
     /// Wave 6 P6: the default config boots the notification job (built-in
@@ -2544,7 +2544,7 @@ mod tests {
     }
 
     /// Wave 6 P6: the drain round trip — a serialized v1 envelope (exactly
-    /// what kelson-demo's enqueue port builds) deserializes and delivers
+    /// what eghil-demo's enqueue port builds) deserializes and delivers
     /// through the worker hub: the `Database` payload lands as a row in
     /// the very store the caller injected (the HTTP feed's twin in
     /// production), addressed to the envelope's principal under the

@@ -118,7 +118,7 @@ def _impl_exists(root: Path, engine: str) -> bool:
 
 
 def _host_wiring(root: Path) -> dict[str, bool]:
-    base = root / "examples" / "keel-host-worker" / "src"
+    base = root / "examples" / "eghil-host-worker" / "src"
     corpus = "\n".join(
         path.read_text(encoding="utf-8", errors="replace")
         for path in base.rglob("*.rs")
@@ -230,7 +230,7 @@ def audit_repository(root: Path) -> dict[str, Any]:
         })
 
     return {
-        "schema": "kelson.kf06.closure-audit.v1",
+        "schema": "eghil.kf06.closure-audit.v1",
         "repository_root": str(root),
         "assessment_type": "STATIC_SOURCE_AUDIT_ONLY",
         "overall_status": "NOT_ACCEPTED_BLOCKED" if blockers else "STATIC_GATES_CLEAR_RUNTIME_NOT_RUN",

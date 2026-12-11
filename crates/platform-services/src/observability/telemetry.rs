@@ -159,7 +159,7 @@ impl PrometheusMetricsRegistry {
         let lock = self.counters.read().await;
         let mut lines = Vec::new();
 
-        lines.push("# HELP eghil_metrics Aggregated KELSON framework metrics".to_string());
+        lines.push("# HELP eghil_metrics Aggregated EGHIL framework metrics".to_string());
         lines.push("# TYPE eghil_metrics counter".to_string());
 
         for (key, val) in lock.iter() {

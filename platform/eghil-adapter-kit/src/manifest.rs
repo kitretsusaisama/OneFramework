@@ -320,10 +320,10 @@ mod tests {
     fn rejects_true_capability_with_empty_conformance_cases() {
         let raw = r#"
 [adapter]
-id = "keel.test.fake"
+id = "eghil.test.fake"
 version = "0.1.0"
 modes = ["memory"]
-implements = [{ port = "keel.port.test", since = "0.1" }]
+implements = [{ port = "eghil.port.test", since = "0.1" }]
 
 [capabilities]
 durable = true

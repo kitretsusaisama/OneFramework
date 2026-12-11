@@ -1,7 +1,7 @@
 //! Engine ports surface: authorization + idempotency re-exports.
-//! Implementations live outside the TCB (kelson-policy, kelson-postgres, memory).
+//! Implementations live outside the TCB (eghil-policy, eghil-postgres, memory).
 
-// Authorization contract lives in kelson-contracts (foundation): the security
+// Authorization contract lives in eghil-contracts (foundation): the security
 // layer implements the port without depending on the engine (STAGE-0-SPEC §3).
 pub use eghil_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
 

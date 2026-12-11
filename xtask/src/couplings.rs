@@ -212,7 +212,7 @@ fn dir_stages(moves: &[Move]) -> BTreeMap<String, (String, String)> {
 ///
 /// A member lives at its source while the source exists and at its target once
 /// it lands. Both ends are checked, because a group may rename its children in
-/// place — `adapters/kelson-*` → `adapters/keel-*` — and such a directory keeps
+/// place — `adapters/eghil-*` → `adapters/eghil-*` — and such a directory keeps
 /// every member it ever had, however many stages land.
 fn stage_landed(workspace: &Path, moves: &[Move], dir: &str) -> bool {
     let under =
@@ -839,7 +839,7 @@ mod tests {
 
     impl Lab {
         fn new(tag: &str) -> Lab {
-            let root = std::env::temp_dir().join(format!("keel-couplings-{tag}"));
+            let root = std::env::temp_dir().join(format!("eghil-couplings-{tag}"));
             let _ = std::fs::remove_dir_all(&root);
             std::fs::create_dir_all(root.join("conformance")).unwrap();
             std::fs::create_dir_all(root.join("crates/foundation/core/src")).unwrap();
@@ -942,7 +942,7 @@ mod tests {
 
     #[test]
     fn a_group_that_renames_its_children_in_place_is_not_emptied() {
-        // R4's shape: `adapters/kelson-*` → `adapters/keel-*`. Every source
+        // R4's shape: `adapters/eghil-*` → `adapters/eghil-*`. Every source
         // leaves, but every target lands under the same directory, so the group
         // keeps its members and a reference to it stays true.
         let lab = Lab::new("group-kept");

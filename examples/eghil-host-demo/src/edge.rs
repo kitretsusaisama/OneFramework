@@ -5,7 +5,7 @@
 //! Both are applied through one layer ([`edge_mw`]) so every route sees them
 //! exactly once in a fixed order: cookies first (transport), then hooks
 //! (observation). Neither can mutate the response the handler chose. The
-//! layer lives here rather than in `kelson-http` because dropping a cookie or
+//! layer lives here rather than in `eghil-http` because dropping a cookie or
 //! a hook that panics is an observation concern — the web crate stays free
 //! of logging.
 
@@ -67,7 +67,7 @@ impl TerminatingHooks {
         for hook in snapshot {
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hook(meta)));
             if result.is_err() {
-                tracing::warn!(target: "kelson::terminating", "terminating hook panicked");
+                tracing::warn!(target: "eghil::terminating", "terminating hook panicked");
             }
         }
     }
@@ -145,7 +145,7 @@ fn flush_cookies(cfg: &EdgeConfig, queue: &CookieQueue, response: &mut Response)
                 Ok(sealed) => sealed,
                 Err(error) => {
                     tracing::warn!(
-                        target: "kelson::cookies",
+                        target: "eghil::cookies",
                         cookie = %cookie.name,
                         error = %error.public_message,
                         "queued cookie could not be sealed; dropped"
@@ -162,7 +162,7 @@ fn flush_cookies(cfg: &EdgeConfig, queue: &CookieQueue, response: &mut Response)
             .and_then(|raw| HeaderValue::from_str(&raw).ok());
         let Some(header_value) = rendered else {
             tracing::warn!(
-                target: "kelson::cookies",
+                target: "eghil::cookies",
                 cookie = %sealed.name,
                 "queued cookie could not be rendered; dropped"
             );

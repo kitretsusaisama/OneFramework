@@ -47,15 +47,15 @@ class InstallerSignatureTests(unittest.TestCase):
 
     def create_slsa_release(self) -> Path:
         targets = {
-            "x86_64-unknown-linux-gnu": ("tar.gz", "kelson"),
-            "aarch64-unknown-linux-gnu": ("tar.gz", "kelson"),
-            "x86_64-unknown-linux-musl": ("tar.gz", "kelson"),
-            "aarch64-unknown-linux-musl": ("tar.gz", "kelson"),
-            "x86_64-apple-darwin": ("tar.gz", "kelson"),
-            "aarch64-apple-darwin": ("tar.gz", "kelson"),
-            "x86_64-pc-windows-msvc": ("zip", "kelson.exe"),
+            "x86_64-unknown-linux-gnu": ("tar.gz", "eghil"),
+            "aarch64-unknown-linux-gnu": ("tar.gz", "eghil"),
+            "x86_64-unknown-linux-musl": ("tar.gz", "eghil"),
+            "aarch64-unknown-linux-musl": ("tar.gz", "eghil"),
+            "x86_64-apple-darwin": ("tar.gz", "eghil"),
+            "aarch64-apple-darwin": ("tar.gz", "eghil"),
+            "x86_64-pc-windows-msvc": ("zip", "eghil.exe"),
         }
-        sbom_name = "kelson-1.2.3.cdx.json"
+        sbom_name = "eghil-1.2.3.cdx.json"
         sbom_sha = hashlib.sha256(b"sbom fixture").hexdigest()
         assets = []
         subjects = [
@@ -63,7 +63,7 @@ class InstallerSignatureTests(unittest.TestCase):
             {"name": sbom_name, "digest": {"sha256": sbom_sha}},
         ]
         for target, (kind, binary) in targets.items():
-            name = f"kelson-1.2.3-{target}.{kind}"
+            name = f"eghil-1.2.3-{target}.{kind}"
             digest = hashlib.sha256(name.encode()).hexdigest()
             assets.append({
                 "target": target,
@@ -78,7 +78,7 @@ class InstallerSignatureTests(unittest.TestCase):
         manifest = {
             "schema": 1,
             "version": "1.2.3",
-            "tag": "kelson-v1.2.3",
+            "tag": "eghil-v1.2.3",
             "channel": "stable",
             "features": [],
             "capabilities": {},
@@ -96,7 +96,7 @@ class InstallerSignatureTests(unittest.TestCase):
             "predicateType": "https://slsa.dev/provenance/v1",
             "predicate": {
                 "buildDefinition": {
-                    "buildType": "https://kelson.dev/buildtypes/fused-release/v1",
+                    "buildType": "https://eghil.dev/buildtypes/fused-release/v1",
                     "externalParameters": {
                         "version": manifest["version"], "tag": manifest["tag"], "channel": manifest["channel"],
                         "features": manifest["features"], "capabilities": manifest["capabilities"],

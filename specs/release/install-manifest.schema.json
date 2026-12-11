@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kelson.dev/schemas/install-manifest/v1.json",
-  "title": "Kelson Installer Manifest",
+  "$id": "https://eghil.dev/schemas/install-manifest/v1.json",
+  "title": "Eghil Installer Manifest",
   "description": "The schema-1 line-oriented manifest consumed by install.sh and install.ps1. The exact bytes must be signed by a pinned release-role Ed25519 key in install-manifest.json.sig.",
   "type": "object",
   "additionalProperties": false,
@@ -51,7 +51,7 @@
           "sha256": { "$ref": "#/$defs/sha256" },
           "size": { "type": "integer", "minimum": 1 },
           "min_os": { "type": "string", "minLength": 1 },
-          "binary": { "enum": ["kelson", "kelson.exe"] },
+          "binary": { "enum": ["eghil", "eghil.exe"] },
           "capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
         }
       }

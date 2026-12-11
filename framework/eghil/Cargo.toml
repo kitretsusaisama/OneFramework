@@ -1,19 +1,19 @@
 [package]
 name = "eghil"
-description = "Kelson framework umbrella: the one dependency an application needs - re-exports the published framework surface"
+description = "Eghil framework umbrella: the one dependency an application needs - re-exports the published framework surface"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "README.md"
-keywords = ["kelson", "framework", "umbrella"]
+keywords = ["eghil", "framework", "umbrella"]
 categories = ["web-programming"]
 
 # The umbrella is a re-export surface only: no logic, no new dependencies.
 # D-62 (external dependency budget, 25/25) is untouched by this crate.
 # Stable distribution feature names. Generated projects write these names into
-# their one `kelson` line; the fused package exposes the same aliases, so a
+# their one `eghil` line; the fused package exposes the same aliases, so a
 # manifest works unchanged against either resolution.
 [features]
 default = []
@@ -25,8 +25,8 @@ name = "eghil_framework"
 
 [dependencies]
 # W18 (ADR 0031): ports, contracts and app-facing types only. Persistence
-# engines (keel-postgres, keel-mysql) and operator internals (keel-integrity,
-# keel-telemetry) are deliberately absent - an application selects an engine
+# engines (eghil-postgres, eghil-mysql) and operator internals (eghil-integrity,
+# eghil-telemetry) are deliberately absent - an application selects an engine
 # through an adapter, never through the facade.
 #
 # `adapters` used to be declared here with no `pub use` behind it, so the

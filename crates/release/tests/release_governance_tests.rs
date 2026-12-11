@@ -12,18 +12,18 @@ fn release_artifact_requires_real_ed25519_signature_over_manifest() {
     let signing = key(1);
     let mut trust_root = TrustRoot::new();
     pin(&mut trust_root, "rel-key-001", &signing);
-    let bytes = b"kelson-runtime-binary-v15.0.0-windows-x64";
+    let bytes = b"eghil-runtime-binary-v15.0.0-windows-x64";
     let mut release = manifest(
-        "kelson-server",
-        "kelson-server.exe",
-        "bin/kelson-server.exe",
+        "eghil-server",
+        "eghil-server.exe",
+        "bin/eghil-server.exe",
         bytes,
     );
     sign(&mut release, "rel-key-001", &signing);
 
     assert!(ArtifactProvenanceVerifier::verify_release_artifact(
         &release,
-        "kelson-server.exe",
+        "eghil-server.exe",
         bytes,
         "rel-key-001",
         &trust_root,
@@ -38,7 +38,7 @@ fn release_artifact_requires_real_ed25519_signature_over_manifest() {
     assert!(matches!(
         ArtifactProvenanceVerifier::verify_release_artifact(
             &release,
-            "kelson-server.exe",
+            "eghil-server.exe",
             bytes,
             "rel-key-001",
             &trust_root,
@@ -56,11 +56,11 @@ fn release_quorum_requires_distinct_independent_signatures() {
     let mut trust_root = TrustRoot::new();
     pin(&mut trust_root, "ci-pipeline-key", &ci);
     pin(&mut trust_root, "sec-ops-key", &security);
-    let bytes = b"kelson-app-core-v15.0";
+    let bytes = b"eghil-app-core-v15.0";
     let mut release = manifest(
-        "kelson-core",
-        "kelson-core.dll",
-        "lib/kelson-core.dll",
+        "eghil-core",
+        "eghil-core.dll",
+        "lib/eghil-core.dll",
         bytes,
     );
     sign(&mut release, "ci-pipeline-key", &ci);
@@ -68,7 +68,7 @@ fn release_quorum_requires_distinct_independent_signatures() {
 
     assert!(ArtifactProvenanceVerifier::verify_release_quorum(
         &release,
-        "kelson-core.dll",
+        "eghil-core.dll",
         bytes,
         &["ci-pipeline-key", "sec-ops-key"],
         &trust_root,
@@ -77,7 +77,7 @@ fn release_quorum_requires_distinct_independent_signatures() {
     assert!(matches!(
         ArtifactProvenanceVerifier::verify_release_quorum(
             &release,
-            "kelson-core.dll",
+            "eghil-core.dll",
             bytes,
             &["ci-pipeline-key", "ci-pipeline-key"],
             &trust_root,
@@ -89,7 +89,7 @@ fn release_quorum_requires_distinct_independent_signatures() {
     assert!(matches!(
         ArtifactProvenanceVerifier::verify_release_artifact(
             &release,
-            "kelson-core.dll",
+            "eghil-core.dll",
             tampered,
             "ci-pipeline-key",
             &trust_root,
@@ -106,7 +106,7 @@ fn crl_is_monotonic_and_revoked_key_is_never_reaccepted() {
     let mut trust_root = TrustRoot::new();
     pin(&mut trust_root, "compromised-key", &signing);
     let bytes = b"plugin-data";
-    let mut release = manifest("kelson-plugin", "plugin.wasm", "wasm/plugin.wasm", bytes);
+    let mut release = manifest("eghil-plugin", "plugin.wasm", "wasm/plugin.wasm", bytes);
     sign(&mut release, "compromised-key", &signing);
     assert!(ArtifactProvenanceVerifier::verify_release_artifact(
         &release,
@@ -170,12 +170,12 @@ fn wrong_key_and_invalid_signature_are_rejected_cryptographically() {
     let mut trust_root = TrustRoot::new();
     pin(&mut trust_root, "publisher", &trusted);
     let bytes = b"release bytes";
-    let mut release = manifest("kelson", "kelson", "bin/kelson", bytes);
+    let mut release = manifest("eghil", "eghil", "bin/eghil", bytes);
     sign(&mut release, "publisher", &attacker);
     assert!(matches!(
         ArtifactProvenanceVerifier::verify_release_artifact(
             &release,
-            "kelson",
+            "eghil",
             bytes,
             "publisher",
             &trust_root,

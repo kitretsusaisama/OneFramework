@@ -22,7 +22,7 @@
 //! - Case sensitivity: `token_hash` is `VARCHAR(64)` under
 //!   `utf8mb4_0900_ai_ci`, so `find_by_hash` equality (and its UNIQUE
 //!   index) is case/accent-insensitive where pg's `text` equality is
-//!   case-sensitive. kelson-tokens emits lowercase hex, so lookups behave
+//!   case-sensitive. eghil-tokens emits lowercase hex, so lookups behave
 //!   identically in practice; the SQL is unchanged per the port brief.
 
 use eghil_foundation::{AppError, PrincipalId};

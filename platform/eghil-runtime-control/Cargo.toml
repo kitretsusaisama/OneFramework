@@ -8,10 +8,10 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson runtime control plane: candidate validation, activation journal, rollout state (ADR 0028)."
+description = "Eghil runtime control plane: candidate validation, activation journal, rollout state (ADR 0028)."
 
 # ADR 0028/D-90: the control plane named by ADR 0022 §2. Class `application`
-# because it reads `keel-configuration` and `keel-registry` state and projects it
+# because it reads `eghil-configuration` and `eghil-registry` state and projects it
 # into the data plane's value types; the edge is strictly control -> data plane.
 [lib]
 name = "eghil_runtime_control"

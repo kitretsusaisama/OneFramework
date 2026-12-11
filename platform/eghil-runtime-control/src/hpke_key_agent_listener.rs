@@ -38,7 +38,7 @@ use crate::hpke_key_agent_server::{
 
 const ROUTE: &str = "/v1/hpke/open";
 const REQUEST_MEDIA_TYPE: &str = "application/json";
-const RESPONSE_MEDIA_TYPE: &str = "application/vnd.kelson.kf23.dek";
+const RESPONSE_MEDIA_TYPE: &str = "application/vnd.eghil.kf23.dek";
 const MAX_REQUEST_BYTES: usize = 32 * 1024;
 const MAX_HEADER_BYTES: usize = 8 * 1024;
 const MAX_HEADER_COUNT: usize = 32;

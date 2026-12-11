@@ -2,23 +2,23 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: keel
+      POSTGRES_USER: eghil
       POSTGRES_PASSWORD: keel_dev_only
       POSTGRES_DB: eghil
     ports: ["5432:5432"]
     volumes: [keel_pg:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U keel"]
+      test: ["CMD-SHELL", "pg_isready -U eghil"]
       interval: 3s
       timeout: 3s
       retries: 10
   mysql:
     # Wave 9 B-31: second first-class driver. Point DATABASE_URL at
-    # mysql://keel:keel_dev_only@localhost:3306/keel to run the live-MySQL
-    # store matrix (`cargo test -p kelson-postgres --features pg-tests`).
+    # mysql://eghil:keel_dev_only@localhost:3306/eghil to run the live-MySQL
+    # store matrix (`cargo test -p eghil-postgres --features pg-tests`).
     image: mysql:8.4
     environment:
-      MYSQL_USER: keel
+      MYSQL_USER: eghil
       MYSQL_PASSWORD: keel_dev_only
       MYSQL_DATABASE: eghil
       MYSQL_ROOT_PASSWORD: keel_dev_only
@@ -33,7 +33,7 @@ services:
     image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: keel
+      MINIO_ROOT_USER: eghil
       MINIO_ROOT_PASSWORD: keel_dev_only
     ports: ["9000:9000", "9001:9001"]
     volumes: [keel_minio:/data]

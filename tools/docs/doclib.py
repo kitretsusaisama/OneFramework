@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for the KELSON documentation validation toolchain.
+"""Shared helpers for the EGHIL documentation validation toolchain.
 
 Standard library only. Every validator in ``tools/docs`` imports from here so
 that frontmatter parsing, path handling, repository-root discovery and link

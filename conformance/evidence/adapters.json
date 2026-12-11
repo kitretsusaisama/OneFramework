@@ -2,8 +2,8 @@
   "schema_version": "2",
   "adapter_count": 15,
   "adapters": {
-    "keel.cache.memory": {
-      "id": "keel.cache.memory",
+    "eghil.cache.memory": {
+      "id": "eghil.cache.memory",
       "version": "0.1.0",
       "harness": "cache@1",
       "modes": [
@@ -131,8 +131,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.cache.redis": {
-      "id": "keel.cache.redis",
+    "eghil.cache.redis": {
+      "id": "eghil.cache.redis",
       "version": "0.1.0",
       "harness": "cache@1",
       "modes": [
@@ -267,8 +267,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.mail.smtp": {
-      "id": "keel.mail.smtp",
+    "eghil.mail.smtp": {
+      "id": "eghil.mail.smtp",
       "version": "0.1.0",
       "harness": "mail@1",
       "modes": [
@@ -366,8 +366,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.messaging.redis-streams": {
-      "id": "keel.messaging.redis-streams",
+    "eghil.messaging.redis-streams": {
+      "id": "eghil.messaging.redis-streams",
       "version": "0.1.0",
       "harness": "messaging@1",
       "modes": [
@@ -491,8 +491,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.persistence.mysql": {
-      "id": "keel.persistence.mysql",
+    "eghil.persistence.mysql": {
+      "id": "eghil.persistence.mysql",
       "version": "0.1.0",
       "harness": "modelstore@1",
       "modes": [
@@ -642,8 +642,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.persistence.postgres": {
-      "id": "keel.persistence.postgres",
+    "eghil.persistence.postgres": {
+      "id": "eghil.persistence.postgres",
       "version": "0.1.0",
       "harness": "modelstore@1",
       "modes": [
@@ -789,8 +789,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.push.fcm": {
-      "id": "keel.push.fcm",
+    "eghil.push.fcm": {
+      "id": "eghil.push.fcm",
       "version": "0.1.0",
       "harness": "push@1",
       "modes": [
@@ -885,8 +885,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.ratelimit.redis": {
-      "id": "keel.ratelimit.redis",
+    "eghil.ratelimit.redis": {
+      "id": "eghil.ratelimit.redis",
       "version": "0.1.0",
       "harness": "ratelimit@1",
       "modes": [
@@ -1003,8 +1003,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.search.pgvector": {
-      "id": "keel.search.pgvector",
+    "eghil.search.pgvector": {
+      "id": "eghil.search.pgvector",
       "version": "0.1.0",
       "harness": "search@1",
       "modes": [
@@ -1124,8 +1124,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.session.redis": {
-      "id": "keel.session.redis",
+    "eghil.session.redis": {
+      "id": "eghil.session.redis",
       "version": "0.1.0",
       "harness": "session@1",
       "modes": [
@@ -1242,8 +1242,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.sms.msg91": {
-      "id": "keel.sms.msg91",
+    "eghil.sms.msg91": {
+      "id": "eghil.sms.msg91",
       "version": "0.1.0",
       "harness": "sms@1",
       "modes": [
@@ -1338,8 +1338,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.storage.local": {
-      "id": "keel.storage.local",
+    "eghil.storage.local": {
+      "id": "eghil.storage.local",
       "version": "0.1.0",
       "harness": "storage@1",
       "modes": [
@@ -1467,8 +1467,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.storage.memory": {
-      "id": "keel.storage.memory",
+    "eghil.storage.memory": {
+      "id": "eghil.storage.memory",
       "version": "0.1.0",
       "harness": "storage@1",
       "modes": [
@@ -1589,8 +1589,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.storage.s3": {
-      "id": "keel.storage.s3",
+    "eghil.storage.s3": {
+      "id": "eghil.storage.s3",
       "version": "0.1.0",
       "harness": "storage@1",
       "modes": [
@@ -1741,8 +1741,8 @@
         "shutdown_under_load": "NOT_RUN"
       }
     },
-    "keel.webhooks": {
-      "id": "keel.webhooks",
+    "eghil.webhooks": {
+      "id": "eghil.webhooks",
       "version": "0.1.0",
       "harness": "webhooks@1",
       "modes": [

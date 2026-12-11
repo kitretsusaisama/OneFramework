@@ -98,7 +98,7 @@ pub fn etag_for(body: &[u8]) -> String {
 /// remains tied to the persisted revision used by the database CAS, so a
 /// mutation can validate the same token it later pins into `WHERE version = n`.
 pub fn etag_for_revision(model: &str, id: &str, revision: i64) -> String {
-    let material = format!("kelson-resource-etag-v1\n{model}\n{id}\n{revision}");
+    let material = format!("eghil-resource-etag-v1\n{model}\n{id}\n{revision}");
     let digest = etag_for(material.as_bytes());
     let digest = digest.trim_matches('"');
     format!("\"kr1.{revision}.{digest}\"")
@@ -254,7 +254,7 @@ pub fn revision_from_if_match(
     {
         return Err(IfMatchError::Failed);
     }
-    let material = format!("kelson-resource-etag-v1\n{model}\n{id}\n{revision}");
+    let material = format!("eghil-resource-etag-v1\n{model}\n{id}\n{revision}");
     let expected_digest = etag_for(material.as_bytes());
     if expected_digest.trim_matches('"') != supplied_digest {
         return Err(IfMatchError::Failed);

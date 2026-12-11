@@ -8,9 +8,9 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson TCB: typed ids, AppError protocol, planes, profiles, revisions, delta stones."
+description = "Eghil TCB: typed ids, AppError protocol, planes, profiles, revisions, delta stones."
 
-# ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
+# ADR 0022 s3: the directory and package rename to eghil-*, the [lib] name
 # stays pinned for the W11-W12 window so `use eghil_foundation::...` keeps resolving.
 [lib]
 name = "eghil_foundation"

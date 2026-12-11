@@ -1,4 +1,4 @@
-//! `kelson` validation edge integration.
+//! `eghil` validation edge integration.
 //! Wave 4 Phase 4 validation edge (19-PARITY database rules + per-field
 //! messages + custom rules): the manifest's `unique`/`exists` grammar runs
 //! against the `model.probes` registry (default column = final field segment,
@@ -86,7 +86,7 @@ fn app() -> App {
     }
     eghil_validation::register_custom_rule("wave4_phase4_edge_rule", Arc::new(EdgeRule));
 
-    let dir = std::env::temp_dir().join(format!("kelson-p4-edge-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-p4-edge-{}", uuid::Uuid::now_v7()));
     let (state, _, store) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_VALIDATION}",

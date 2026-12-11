@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 readme.workspace = true
 keywords.workspace = true
-description = "Kelson TCB: active execution context, untrusted versioned snapshots and builder."
+description = "Eghil TCB: active execution context, untrusted versioned snapshots and builder."
 
 [lib]
 name = "eghil_context"

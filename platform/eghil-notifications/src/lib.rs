@@ -1,4 +1,4 @@
-//! # kelson-notifications
+//! # eghil-notifications
 //! Notification ports (MSG91 SMS / SMTP mail / FCM push per D-16..D-18).
 //! Adapters implement; hub dispatches; failures follow the external dependency
 //! behavior matrix (timeout, 429, duplicate risk...).
@@ -59,7 +59,7 @@ pub struct ResolvedMailAttachment {
 }
 
 /// Default attachment cap for mail: mirrors
-/// `UploadLimits::default().max_file_bytes` (8 MiB). A kelson-demo test pins the
+/// `UploadLimits::default().max_file_bytes` (8 MiB). A eghil-demo test pins the
 /// two together so an attachment the upload edge accepts is always sendable.
 pub const DEFAULT_MAX_ATTACHMENT_BYTES: u64 = 8 * 1024 * 1024;
 
@@ -84,7 +84,7 @@ pub struct Mailable {
     pub text: Option<String>,
     #[serde(default)]
     pub html: Option<String>,
-    /// Extra RFC822 headers (`X-Kelson-Tenant`, `List-Unsubscribe`, ...).
+    /// Extra RFC822 headers (`X-Eghil-Tenant`, `List-Unsubscribe`, ...).
     #[serde(default)]
     pub headers: Vec<(String, String)>,
     #[serde(default)]
@@ -357,8 +357,8 @@ impl QueuedNotificationDelivery {
 }
 
 /// Wave 6 P6: job name of the queued delivery — a def's `queue_via`
-/// returns it, kelson-demo registers the buildable def (enqueue side), and
-/// kelson-worker registers the matching drain handler. One name, both
+/// returns it, eghil-demo registers the buildable def (enqueue side), and
+/// eghil-worker registers the matching drain handler. One name, both
 /// halves: a typo fails `registry.build` loudly at dispatch.
 pub const NOTIFICATION_SEND_JOB: &str = "notification.send";
 
@@ -407,7 +407,7 @@ pub struct NotificationPage {
 pub use eghil_foundation::futures::BoxFuture;
 
 // ------------------------------------------------- MNC-022: the consent gate
-/// Wave 6 P5: database-channel port. Implemented by kelson-postgres (the
+/// Wave 6 P5: database-channel port. Implemented by eghil-postgres (the
 /// `notifications` table) and by [`InMemoryNotificationStore`] for degraded
 /// boot and tests (D-52). Every method is principal-scoped: a caller can
 /// only ever read or mark its own rows.
@@ -506,7 +506,7 @@ impl NotificationStore for InMemoryNotificationStore {
 
 /// Wave 6 P5: HTML body seam (19-PARITY "HTML mail bodies rendered via
 /// Wave 2 views"). The service layer cannot depend on the web layer, so the
-/// views engine reaches the hub through this port — kelson-demo adapts
+/// views engine reaches the hub through this port — eghil-demo adapts
 /// `ViewsEngine` onto it.
 pub trait NotificationViewRenderer: Send + Sync {
     fn render(&self, template: &str, context: serde_json::Value) -> Result<String, AppError>;
@@ -769,7 +769,7 @@ impl NotifyHub {
         self
     }
 
-    /// Wave 6 P5: attach the notification HTML view renderer (kelson-demo
+    /// Wave 6 P5: attach the notification HTML view renderer (eghil-demo
     /// adapts the Wave 2 views engine onto the port).
     pub fn with_view_renderer(
         mut self,
@@ -1500,7 +1500,7 @@ mod tests {
     fn mailable_job_payload_roundtrips_with_object_refs_only() {
         let mut m = mail();
         m.cc.push("audit@example.com".into());
-        m.headers.push(("X-Kelson-Tenant".into(), "t-1".into()));
+        m.headers.push(("X-Eghil-Tenant".into(), "t-1".into()));
         m.attachments.push(attachment("invoice.pdf"));
 
         let payload = serde_json::to_value(&m).expect("serializes");

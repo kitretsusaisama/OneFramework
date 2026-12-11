@@ -295,7 +295,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
 
     if opts.json {
         let scoreboard = serde_json::json!({
-            "schema": "keel-gate-bundle-run/1",
+            "schema": "eghil-gate-bundle-run/1",
             "applied": opts.apply,
             "out": opts.out,
             "git_commit": ident.commit,
@@ -366,7 +366,7 @@ mod tests {
     }
 
     fn root(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("keel-gb-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil-gb-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("conformance")).unwrap();
         dir
@@ -379,7 +379,7 @@ mod tests {
         std::fs::write(
             dir.join(crate::gates::MATRIX_FILE),
             "Gate ID,Priority,Area,Acceptance criterion,Test method,Trigger,Owner role,Status,Evidence required\n\
-             SDK-004,P1,Developer experience,kelson new and kelson up produce a passing test suite on a clean machine,Scripted end-to-end on a clean machine,Release candidate,Build plane owner,{status},Clean-machine install log\n"
+             SDK-004,P1,Developer experience,eghil new and eghil up produce a passing test suite on a clean machine,Scripted end-to-end on a clean machine,Release candidate,Build plane owner,{status},Clean-machine install log\n"
                 .replace("{status}", status),
         )
         .unwrap();
@@ -462,7 +462,7 @@ mod tests {
             "2026-10-31T00:00:00+00:00",
         )
         .expect("green lane bundles");
-        assert_eq!(record["schema"], serde_json::json!("keel-evidence/1"));
+        assert_eq!(record["schema"], serde_json::json!("eghil-evidence/1"));
         assert_eq!(record["gate"], serde_json::json!("SDK-004"));
         assert_eq!(record["outcome"], serde_json::json!("PASS"));
         assert_eq!(record["row_status"], serde_json::json!("ENFORCED"));

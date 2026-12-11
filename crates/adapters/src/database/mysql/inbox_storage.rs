@@ -314,7 +314,7 @@ fn ordered_identity_digest(
     payload_bytes: &[u8],
 ) -> [u8; 32] {
     let mut hasher = Sha256::new();
-    hasher.update(b"kelson.ordered-inbox.identity.v1\0");
+    hasher.update(b"eghil.ordered-inbox.identity.v1\0");
     hasher.update((aggregate_type.len() as u64).to_be_bytes());
     hasher.update(aggregate_type.as_bytes());
     hasher.update((aggregate_id.len() as u64).to_be_bytes());

@@ -6,8 +6,8 @@
 //! under the cache dir as JSON, pinned by the template's content hash (the
 //! mtime is recorded alongside for operations). Any drift between the
 //! stored source hash and the file on disk invalidates the entry and the
-//! template reparses. kelson view:cache precompiles everything up front;
-//! kelson view:clear drops every compiled entry (fail-closed: a corrupt
+//! template reparses. eghil view:cache precompiles everything up front;
+//! eghil view:clear drops every compiled entry (fail-closed: a corrupt
 //! cache entry reparses from source, never boots stale).
 
 use std::collections::{BTreeMap, HashMap};
@@ -707,7 +707,7 @@ impl ViewsEngine {
 
     /// The build-time half of E1 that needs no registered model: a bound
     /// template may not read a root key outside `vm.*` and the reserved
-    /// context keys (C07). `view:cache` and `kelson check` run without an
+    /// context keys (C07). `view:cache` and `eghil check` run without an
     /// application's host-side registry (C17), so they run this; the
     /// declared-path half runs where the registry is installed (the
     /// runtime's proof suite).
@@ -734,7 +734,7 @@ impl ViewsEngine {
     // -------------------------------------------------------- cache admin
 
     /// Precompile every discoverable template into the compiled cache
-    /// (kelson view:cache). Returns the number of templates compiled.
+    /// (eghil view:cache). Returns the number of templates compiled.
     pub fn precompile_all(&self) -> Result<usize, ViewError> {
         let mut names = Vec::new();
         for root in &self.config.paths {
@@ -750,7 +750,7 @@ impl ViewsEngine {
         Ok(count)
     }
 
-    /// Drop every compiled cache entry (kelson view:clear). Returns the
+    /// Drop every compiled cache entry (eghil view:clear). Returns the
     /// number of entries removed.
     pub fn clear_cache(&self) -> Result<usize, ViewError> {
         self.memo.lock().unwrap().clear();
@@ -774,7 +774,7 @@ impl ViewsEngine {
     }
 
     /// Drop **one** compiled cache entry (Wave 4 Phase 5,
-    /// `kelson cache:forget views:<name>`): the in-process memo plus the disk
+    /// `eghil cache:forget views:<name>`): the in-process memo plus the disk
     /// artifact. Returns true when anything was removed.
     pub fn forget_cache(&self, name: &str) -> Result<bool, ViewError> {
         let removed_memo = self.memo.lock().unwrap().remove(name).is_some();
@@ -849,7 +849,7 @@ mod tests {
     /// (paths relative to resources/views).
     fn engine_with(files: &[(&str, &str)]) -> (PathBuf, ViewsEngine) {
         let dir = std::env::temp_dir().join(format!(
-            "kelson-views-{}-{}",
+            "eghil-views-{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
@@ -1224,7 +1224,7 @@ mod tests {
         let out = render(&engine, "page", json!({ "_csrf": "tok&en" }));
         assert!(
             out.starts_with(
-                "<form method=\"POST\" action=\"/appointments/cancel\" class=\"kelson-command\">"
+                "<form method=\"POST\" action=\"/appointments/cancel\" class=\"eghil-command\">"
             ),
             "{out}"
         );

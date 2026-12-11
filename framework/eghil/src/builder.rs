@@ -1,6 +1,6 @@
-//! The fluent, public framework bootstrap builder for KELSON.
+//! The fluent, public framework bootstrap builder for EGHIL.
 //!
-//! Provides the canonical `Kelson::app("name")` and `Keel::application("name")` bootstrap facade
+//! Provides the canonical `Eghil::app("name")` and `Keel::application("name")` bootstrap facade
 //! defined in Architecture Master Specification V2 §3.1 and Phase 8 Master Engineering Plan.
 
 use std::path::PathBuf;
@@ -12,7 +12,7 @@ use eghil_lifecycle::Provider;
 use eghil_registry::{ApplicationPlan, MiddlewareCatalog, PlatformGraph};
 use kernel::error::AppError;
 
-/// The canonical KELSON application bootstrapper.
+/// The canonical EGHIL application bootstrapper.
 pub struct Keel {
     name: String,
     config_path: Option<PathBuf>,
@@ -23,7 +23,7 @@ pub struct Keel {
 }
 
 /// Primary framework facade alias.
-pub type Kelson = Keel;
+pub type Eghil = Keel;
 
 impl Keel {
     /// Establish application identity and create a new builder.
@@ -38,7 +38,7 @@ impl Keel {
         }
     }
 
-    /// Ergonomic shorthand to initialize a KELSON application builder.
+    /// Ergonomic shorthand to initialize a EGHIL application builder.
     pub fn app(name: impl Into<String>) -> Self {
         Self::application(name)
     }
@@ -204,7 +204,7 @@ impl Keel {
     }
 }
 
-/// A validated, booted KELSON application ready to serve traffic.
+/// A validated, booted EGHIL application ready to serve traffic.
 pub struct PreparedKeelApplication {
     name: String,
     host: Host,

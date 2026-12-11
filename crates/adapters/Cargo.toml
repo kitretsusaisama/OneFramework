@@ -1,7 +1,7 @@
 [package]
 name = "adapters"
 publish = false
-description = "Kelson infrastructure adapters: database, message broker, object storage, telemetry, and external integrations."
+description = "Eghil infrastructure adapters: database, message broker, object storage, telemetry, and external integrations."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -56,7 +56,7 @@ mysql = [
 ]
 redis = ["dep:redis"]
 # KF23 encrypted-artifact key-agent persistence adapters. The stable persistence
-# ports live in keel-contracts; mTLS and key-agent orchestration stay in runtime-control.
+# ports live in eghil-contracts; mTLS and key-agent orchestration stay in runtime-control.
 kf23-key-agent-postgres = ["postgres"]
 kf23-key-agent-mysql = ["mysql"]
 

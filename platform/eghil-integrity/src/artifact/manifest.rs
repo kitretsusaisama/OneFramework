@@ -23,7 +23,7 @@ pub struct ArtifactEncryptionManifestV1 {
 
 impl ArtifactEncryptionManifestV1 {
     pub fn validate(&self) -> Result<(), String> {
-        if self.format != "KELSA-v1" || self.profile_id != "kelson.aes-256-gcm.chunked.v1" {
+        if self.format != "KELSA-v1" || self.profile_id != "eghil.aes-256-gcm.chunked.v1" {
             return Err("unsupported encrypted artifact format or profile".into());
         }
         for (label, value) in [

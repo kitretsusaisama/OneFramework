@@ -1,4 +1,4 @@
-//! Strongly-typed identifiers for KELSON Enterprise Data & Intelligence Fabric (P17.1).
+//! Strongly-typed identifiers for EGHIL Enterprise Data & Intelligence Fabric (P17.1).
 
 use serde::{Deserialize, Serialize};
 use std::fmt;

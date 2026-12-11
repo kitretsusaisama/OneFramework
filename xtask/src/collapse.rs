@@ -1,7 +1,7 @@
 //! `cargo xtask collapse` — The 9-umbrella consolidation engine.
 //!
 //! Implements ADR 0051 and Xplanner: collapses 89 granular crates into
-//! 9 canonical principal packages under `crates/`, eliminating all `keel-`
+//! 9 canonical principal packages under `crates/`, eliminating all `eghil-`
 //! and `keel_` prefixes and enforcing zero `prefix_` everywhere.
 //!
 //! Canonical 9 packages:
@@ -34,35 +34,35 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 1. Kernel ---
     MemberMapping {
         source_path: "platform/eghil-core",
-        source_package: "keel-core",
+        source_package: "eghil-core",
         source_ident: "eghil_core",
         target_umbrella: "kernel",
         target_mod: "core",
     },
     MemberMapping {
         source_path: "platform/eghil-context",
-        source_package: "keel-context",
+        source_package: "eghil-context",
         source_ident: "eghil_context",
         target_umbrella: "kernel",
         target_mod: "context",
     },
     MemberMapping {
         source_path: "platform/eghil-contracts",
-        source_package: "keel-contracts",
+        source_package: "eghil-contracts",
         source_ident: "eghil_contracts",
         target_umbrella: "kernel",
         target_mod: "contracts",
     },
     MemberMapping {
         source_path: "platform/eghil-lifecycle",
-        source_package: "keel-lifecycle",
+        source_package: "eghil-lifecycle",
         source_ident: "eghil_lifecycle",
         target_umbrella: "kernel",
         target_mod: "lifecycle",
     },
     MemberMapping {
         source_path: "platform/eghil-validation",
-        source_package: "keel-validation",
+        source_package: "eghil-validation",
         source_ident: "eghil_validation",
         target_umbrella: "kernel",
         target_mod: "validation",
@@ -70,42 +70,42 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 2. Runtime ---
     MemberMapping {
         source_path: "platform/eghil-runtime-control",
-        source_package: "keel-runtime-control",
+        source_package: "eghil-runtime-control",
         source_ident: "eghil_runtime_control",
         target_umbrella: "runtime",
         target_mod: "control",
     },
     MemberMapping {
         source_path: "platform/eghil-runtime-data-plane",
-        source_package: "keel-runtime-data-plane",
+        source_package: "eghil-runtime-data-plane",
         source_ident: "eghil_runtime_data_plane",
         target_umbrella: "runtime",
         target_mod: "data_plane",
     },
     MemberMapping {
         source_path: "platform/eghil-engine",
-        source_package: "keel-engine",
+        source_package: "eghil-engine",
         source_ident: "eghil_execution",
         target_umbrella: "runtime",
         target_mod: "engine",
     },
     MemberMapping {
         source_path: "platform/eghil-command",
-        source_package: "keel-command",
+        source_package: "eghil-command",
         source_ident: "eghil_command",
         target_umbrella: "runtime",
         target_mod: "command",
     },
     MemberMapping {
         source_path: "platform/eghil-query",
-        source_package: "keel-query",
+        source_package: "eghil-query",
         source_ident: "eghil_query",
         target_umbrella: "runtime",
         target_mod: "query",
     },
     MemberMapping {
         source_path: "platform/eghil-transaction",
-        source_package: "keel-transaction",
+        source_package: "eghil-transaction",
         source_ident: "eghil_transaction",
         target_umbrella: "runtime",
         target_mod: "transaction",
@@ -113,259 +113,259 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 3. Platform Services ---
     MemberMapping {
         source_path: "platform/eghil-identity",
-        source_package: "keel-identity",
+        source_package: "eghil-identity",
         source_ident: "eghil_identity",
         target_umbrella: "platform-services",
         target_mod: "identity",
     },
     MemberMapping {
         source_path: "platform/eghil-scopes",
-        source_package: "keel-scopes",
+        source_package: "eghil-scopes",
         source_ident: "eghil_scope",
         target_umbrella: "platform-services",
         target_mod: "scopes",
     },
     MemberMapping {
         source_path: "platform/eghil-ownership",
-        source_package: "keel-ownership",
+        source_package: "eghil-ownership",
         source_ident: "eghil_ownership",
         target_umbrella: "platform-services",
         target_mod: "ownership",
     },
     MemberMapping {
         source_path: "platform/eghil-policies",
-        source_package: "keel-policies",
+        source_package: "eghil-policies",
         source_ident: "eghil_policy",
         target_umbrella: "platform-services",
         target_mod: "policies",
     },
     MemberMapping {
         source_path: "platform/eghil-elevation",
-        source_package: "keel-elevation",
+        source_package: "eghil-elevation",
         source_ident: "eghil_elevation",
         target_umbrella: "platform-services",
         target_mod: "elevation",
     },
     MemberMapping {
         source_path: "platform/eghil-tokens",
-        source_package: "keel-tokens",
+        source_package: "eghil-tokens",
         source_ident: "eghil_tokens",
         target_umbrella: "platform-services",
         target_mod: "tokens",
     },
     MemberMapping {
         source_path: "platform/eghil-sessions",
-        source_package: "keel-sessions",
+        source_package: "eghil-sessions",
         source_ident: "eghil_session",
         target_umbrella: "platform-services",
         target_mod: "sessions",
     },
     MemberMapping {
         source_path: "platform/eghil-integrity",
-        source_package: "keel-integrity",
+        source_package: "eghil-integrity",
         source_ident: "eghil_integrity",
         target_umbrella: "platform-services",
         target_mod: "integrity",
     },
     MemberMapping {
         source_path: "platform/eghil-tenancy",
-        source_package: "keel-tenancy",
+        source_package: "eghil-tenancy",
         source_ident: "eghil_tenancy",
         target_umbrella: "platform-services",
         target_mod: "tenancy",
     },
     MemberMapping {
         source_path: "platform/eghil-configuration",
-        source_package: "keel-configuration",
+        source_package: "eghil-configuration",
         source_ident: "eghil_config",
         target_umbrella: "platform-services",
         target_mod: "configuration",
     },
     MemberMapping {
         source_path: "platform/eghil-http",
-        source_package: "keel-http",
+        source_package: "eghil-http",
         source_ident: "eghil_http",
         target_umbrella: "platform-services",
         target_mod: "http",
     },
     MemberMapping {
         source_path: "platform/eghil-http-client",
-        source_package: "keel-http-client",
+        source_package: "eghil-http-client",
         source_ident: "eghil_http_client",
         target_umbrella: "platform-services",
         target_mod: "http_client",
     },
     MemberMapping {
         source_path: "platform/eghil-realtime",
-        source_package: "keel-realtime",
+        source_package: "eghil-realtime",
         source_ident: "eghil_realtime",
         target_umbrella: "platform-services",
         target_mod: "realtime",
     },
     MemberMapping {
         source_path: "platform/eghil-search",
-        source_package: "keel-search",
+        source_package: "eghil-search",
         source_ident: "eghil_search",
         target_umbrella: "platform-services",
         target_mod: "search",
     },
     MemberMapping {
         source_path: "platform/eghil-storage",
-        source_package: "keel-storage",
+        source_package: "eghil-storage",
         source_ident: "eghil_storage",
         target_umbrella: "platform-services",
         target_mod: "storage",
     },
     MemberMapping {
         source_path: "platform/eghil-cache",
-        source_package: "keel-cache",
+        source_package: "eghil-cache",
         source_ident: "eghil_caching",
         target_umbrella: "platform-services",
         target_mod: "cache",
     },
     MemberMapping {
         source_path: "platform/eghil-events",
-        source_package: "keel-events",
+        source_package: "eghil-events",
         source_ident: "eghil_event",
         target_umbrella: "platform-services",
         target_mod: "events",
     },
     MemberMapping {
         source_path: "platform/eghil-jobs",
-        source_package: "keel-jobs",
+        source_package: "eghil-jobs",
         source_ident: "eghil_jobs",
         target_umbrella: "platform-services",
         target_mod: "jobs",
     },
     MemberMapping {
         source_path: "platform/eghil-scheduler",
-        source_package: "keel-scheduler",
+        source_package: "eghil-scheduler",
         source_ident: "eghil_scheduling",
         target_umbrella: "platform-services",
         target_mod: "scheduler",
     },
     MemberMapping {
         source_path: "platform/eghil-notifications",
-        source_package: "keel-notifications",
+        source_package: "eghil-notifications",
         source_ident: "eghil_notifications",
         target_umbrella: "platform-services",
         target_mod: "notifications",
     },
     MemberMapping {
         source_path: "platform/eghil-views",
-        source_package: "keel-views",
+        source_package: "eghil-views",
         source_ident: "eghil_views",
         target_umbrella: "platform-services",
         target_mod: "views",
     },
     MemberMapping {
         source_path: "platform/eghil-logging",
-        source_package: "keel-logging",
+        source_package: "eghil-logging",
         source_ident: "eghil_observability",
         target_umbrella: "platform-services",
         target_mod: "logging",
     },
     MemberMapping {
         source_path: "platform/eghil-telemetry",
-        source_package: "keel-telemetry",
+        source_package: "eghil-telemetry",
         source_ident: "eghil_telemetry",
         target_umbrella: "platform-services",
         target_mod: "telemetry",
     },
     MemberMapping {
         source_path: "platform/eghil-tracing",
-        source_package: "keel-tracing",
+        source_package: "eghil-tracing",
         source_ident: "eghil_tracing",
         target_umbrella: "platform-services",
         target_mod: "tracing",
     },
     MemberMapping {
         source_path: "platform/eghil-metrics",
-        source_package: "keel-metrics",
+        source_package: "eghil-metrics",
         source_ident: "eghil_metrics",
         target_umbrella: "platform-services",
         target_mod: "metrics",
     },
     MemberMapping {
         source_path: "platform/eghil-audit",
-        source_package: "keel-audit",
+        source_package: "eghil-audit",
         source_ident: "eghil_audit",
         target_umbrella: "platform-services",
         target_mod: "audit",
     },
     MemberMapping {
         source_path: "platform/eghil-pipeline",
-        source_package: "keel-pipeline",
+        source_package: "eghil-pipeline",
         source_ident: "eghil_pipeline",
         target_umbrella: "platform-services",
         target_mod: "pipeline",
     },
     MemberMapping {
         source_path: "platform/eghil-buffer",
-        source_package: "keel-buffer",
+        source_package: "eghil-buffer",
         source_ident: "eghil_buffer",
         target_umbrella: "platform-services",
         target_mod: "buffer",
     },
     MemberMapping {
         source_path: "platform/eghil-export",
-        source_package: "keel-export",
+        source_package: "eghil-export",
         source_ident: "eghil_export",
         target_umbrella: "platform-services",
         target_mod: "export",
     },
     MemberMapping {
         source_path: "platform/eghil-entities",
-        source_package: "keel-entities",
+        source_package: "eghil-entities",
         source_ident: "eghil_models",
         target_umbrella: "platform-services",
         target_mod: "entities",
     },
     MemberMapping {
         source_path: "platform/eghil-repo-appointments",
-        source_package: "keel-repo-appointments",
+        source_package: "eghil-repo-appointments",
         source_ident: "eghil_appointments_contract",
         target_umbrella: "platform-services",
         target_mod: "repo_appointments",
     },
     MemberMapping {
         source_path: "platform/eghil-repo-consents",
-        source_package: "keel-repo-consents",
+        source_package: "eghil-repo-consents",
         source_ident: "eghil_consents",
         target_umbrella: "platform-services",
         target_mod: "repo_consents",
     },
     MemberMapping {
         source_path: "platform/eghil-repo-oauth2",
-        source_package: "keel-repo-oauth2",
+        source_package: "eghil-repo-oauth2",
         source_ident: "eghil_oauth2_contract",
         target_umbrella: "platform-services",
         target_mod: "repo_oauth2",
     },
     MemberMapping {
         source_path: "platform/eghil-client",
-        source_package: "keel-client",
+        source_package: "eghil-client",
         source_ident: "eghil_ai",
         target_umbrella: "platform-services",
         target_mod: "client",
     },
     MemberMapping {
         source_path: "platform/eghil-tools",
-        source_package: "keel-tools",
+        source_package: "eghil-tools",
         source_ident: "eghil_ai_tools",
         target_umbrella: "platform-services",
         target_mod: "tools",
     },
     MemberMapping {
         source_path: "platform/eghil-agents",
-        source_package: "keel-agents",
+        source_package: "eghil-agents",
         source_ident: "eghil_ai_agents",
         target_umbrella: "platform-services",
         target_mod: "agents",
     },
     MemberMapping {
         source_path: "platform/eghil-mcp",
-        source_package: "keel-mcp",
+        source_package: "eghil-mcp",
         source_ident: "eghil_ai_mcp",
         target_umbrella: "platform-services",
         target_mod: "mcp",
@@ -373,42 +373,42 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 4. Application ---
     MemberMapping {
         source_path: "platform/eghil-registry",
-        source_package: "keel-registry",
+        source_package: "eghil-registry",
         source_ident: "eghil_registry",
         target_umbrella: "application",
         target_mod: "registry",
     },
     MemberMapping {
         source_path: "platform/eghil-composition",
-        source_package: "keel-composition",
+        source_package: "eghil-composition",
         source_ident: "eghil_composition",
         target_umbrella: "application",
         target_mod: "composition",
     },
     MemberMapping {
         source_path: "platform/eghil-application-host",
-        source_package: "keel-application-host",
+        source_package: "eghil-application-host",
         source_ident: "eghil_application_host",
         target_umbrella: "application",
         target_mod: "host",
     },
     MemberMapping {
         source_path: "platform/eghil-contract",
-        source_package: "keel-contract",
+        source_package: "eghil-contract",
         source_ident: "eghil_module_contract",
         target_umbrella: "application",
         target_mod: "contract",
     },
     MemberMapping {
         source_path: "platform/eghil-wasm",
-        source_package: "keel-wasm",
+        source_package: "eghil-wasm",
         source_ident: "eghil_wasm",
         target_umbrella: "application",
         target_mod: "wasm",
     },
     MemberMapping {
         source_path: "platform/eghil-sdk",
-        source_package: "keel-sdk",
+        source_package: "eghil-sdk",
         source_ident: "eghil_module_sdk",
         target_umbrella: "application",
         target_mod: "sdk",
@@ -416,7 +416,7 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 5. Build ---
     MemberMapping {
         source_path: "automation/eghil-analyzer",
-        source_package: "keel-analyzer",
+        source_package: "eghil-analyzer",
         source_ident: "eghil_analyzer",
         target_umbrella: "build",
         target_mod: "analyzer",
@@ -424,21 +424,21 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 6. Control ---
     MemberMapping {
         source_path: "tooling/eghil-cli",
-        source_package: "kelson-cli",
+        source_package: "eghil-cli",
         source_ident: "eghil_cli",
         target_umbrella: "control",
         target_mod: "cli",
     },
     MemberMapping {
         source_path: "tooling/eghil-console",
-        source_package: "keel-console",
-        source_ident: "kelson",
+        source_package: "eghil-console",
+        source_ident: "eghil",
         target_umbrella: "control",
         target_mod: "console",
     },
     MemberMapping {
         source_path: "automation/eghil-codegen",
-        source_package: "keel-codegen",
+        source_package: "eghil-codegen",
         source_ident: "eghil_codegen",
         target_umbrella: "control",
         target_mod: "codegen",
@@ -446,14 +446,14 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 7. Release ---
     MemberMapping {
         source_path: "platform/eghil-deployment",
-        source_package: "keel-deployment",
+        source_package: "eghil-deployment",
         source_ident: "eghil_deployment",
         target_umbrella: "release",
         target_mod: "deployment",
     },
     MemberMapping {
         source_path: "platform/eghil-feature-flags",
-        source_package: "keel-feature-flags",
+        source_package: "eghil-feature-flags",
         source_ident: "eghil_feature_flags",
         target_umbrella: "release",
         target_mod: "feature_flags",
@@ -461,105 +461,105 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 8. Adapters ---
     MemberMapping {
         source_path: "platform/eghil-adapter-kit",
-        source_package: "keel-adapter-kit",
+        source_package: "eghil-adapter-kit",
         source_ident: "eghil_adapter_kit",
         target_umbrella: "adapters",
         target_mod: "kit",
     },
     MemberMapping {
         source_path: "adapters/eghil-cache-memory",
-        source_package: "keel-cache-memory",
+        source_package: "eghil-cache-memory",
         source_ident: "eghil_cache_memory",
         target_umbrella: "adapters",
         target_mod: "cache_memory",
     },
     MemberMapping {
         source_path: "adapters/eghil-cache-redis",
-        source_package: "keel-cache-redis",
+        source_package: "eghil-cache-redis",
         source_ident: "eghil_cache_redis",
         target_umbrella: "adapters",
         target_mod: "cache_redis",
     },
     MemberMapping {
         source_path: "adapters/eghil-mail-smtp",
-        source_package: "keel-mail-smtp",
+        source_package: "eghil-mail-smtp",
         source_ident: "eghil_mail_smtp",
         target_umbrella: "adapters",
         target_mod: "mail_smtp",
     },
     MemberMapping {
         source_path: "adapters/eghil-persistence-mysql",
-        source_package: "keel-persistence-mysql",
+        source_package: "eghil-persistence-mysql",
         source_ident: "eghil_mysql",
         target_umbrella: "adapters",
         target_mod: "mysql",
     },
     MemberMapping {
         source_path: "adapters/eghil-persistence-postgres",
-        source_package: "keel-persistence-postgres",
+        source_package: "eghil-persistence-postgres",
         source_ident: "eghil_postgres",
         target_umbrella: "adapters",
         target_mod: "postgres",
     },
     MemberMapping {
         source_path: "adapters/eghil-push-fcm",
-        source_package: "keel-push-fcm",
+        source_package: "eghil-push-fcm",
         source_ident: "eghil_push_fcm",
         target_umbrella: "adapters",
         target_mod: "push_fcm",
     },
     MemberMapping {
         source_path: "adapters/eghil-ratelimit-redis",
-        source_package: "keel-ratelimit-redis",
+        source_package: "eghil-ratelimit-redis",
         source_ident: "eghil_ratelimit_redis",
         target_umbrella: "adapters",
         target_mod: "ratelimit_redis",
     },
     MemberMapping {
         source_path: "adapters/eghil-search-pgvector",
-        source_package: "keel-search-pgvector",
+        source_package: "eghil-search-pgvector",
         source_ident: "eghil_search_pgvector",
         target_umbrella: "adapters",
         target_mod: "search_pgvector",
     },
     MemberMapping {
         source_path: "adapters/eghil-session-redis",
-        source_package: "keel-session-redis",
+        source_package: "eghil-session-redis",
         source_ident: "eghil_session_redis",
         target_umbrella: "adapters",
         target_mod: "session_redis",
     },
     MemberMapping {
         source_path: "adapters/eghil-sms-msg91",
-        source_package: "keel-sms-msg91",
+        source_package: "eghil-sms-msg91",
         source_ident: "eghil_sms_msg91",
         target_umbrella: "adapters",
         target_mod: "sms_msg91",
     },
     MemberMapping {
         source_path: "adapters/eghil-storage-local",
-        source_package: "keel-storage-local",
+        source_package: "eghil-storage-local",
         source_ident: "eghil_storage_local",
         target_umbrella: "adapters",
         target_mod: "storage_local",
     },
     MemberMapping {
         source_path: "adapters/eghil-storage-s3",
-        source_package: "keel-storage-s3",
+        source_package: "eghil-storage-s3",
         source_ident: "eghil_storage_s3",
         target_umbrella: "adapters",
         target_mod: "storage_s3",
     },
     MemberMapping {
         source_path: "adapters/eghil-webhooks",
-        source_package: "keel-webhooks",
+        source_package: "eghil-webhooks",
         source_ident: "eghil_webhooks",
         target_umbrella: "adapters",
         target_mod: "webhooks",
     },
     MemberMapping {
         source_path: "adapters/eghil-messaging-redis-streams",
-        source_package: "keel-messaging-redis-streams",
+        source_package: "eghil-messaging-redis-streams",
         source_ident: "eghil_messaging_redis_streams",
         target_umbrella: "adapters",
         target_mod: "messaging_redis_streams",
@@ -567,7 +567,7 @@ pub const MAPPINGS: &[MemberMapping] = &[
     // --- 9. Testkit ---
     MemberMapping {
         source_path: "tooling/eghil-testkit",
-        source_package: "keel-testkit",
+        source_package: "eghil-testkit",
         source_ident: "eghil_testkit",
         target_umbrella: "testkit",
         target_mod: "testkit",
@@ -648,7 +648,7 @@ pub fn rewrite_source(src: &str, current_umbrella: &str, current_mod: &str) -> S
 
 /// Print the full plan for an umbrella or all umbrellas.
 pub fn plan(umbrella_filter: Option<&str>) {
-    println!("=== KELSON Zero-Prefix Collapse Plan (ADR 0051) ===");
+    println!("=== EGHIL Zero-Prefix Collapse Plan (ADR 0051) ===");
     let mut by_umbrella: BTreeMap<&str, Vec<&MemberMapping>> = BTreeMap::new();
     for m in MAPPINGS {
         by_umbrella.entry(m.target_umbrella).or_default().push(m);
@@ -672,12 +672,12 @@ pub fn plan(umbrella_filter: Option<&str>) {
     }
 }
 
-/// Verification check: proves zero `keel_` or `keel-` exists in target paths/names.
+/// Verification check: proves zero `keel_` or `eghil-` exists in target paths/names.
 #[allow(dead_code)]
 pub fn verify_zero_prefix(path: &Path) -> Result<(), Vec<String>> {
     let mut violations = Vec::new();
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    if name.starts_with("keel-") || name.starts_with("keel_") {
+    if name.starts_with("eghil-") || name.starts_with("keel_") {
         violations.push(format!("{}: forbidden prefix in path", path.display()));
     }
     if violations.is_empty() {
@@ -740,7 +740,7 @@ mod tests {
 
     #[test]
     fn test_zero_prefix_invariant() {
-        let bad_path = Path::new("crates/keel-kernel");
+        let bad_path = Path::new("crates/eghil-kernel");
         assert!(verify_zero_prefix(bad_path).is_err());
 
         let good_path = Path::new("crates/kernel");

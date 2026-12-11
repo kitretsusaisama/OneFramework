@@ -1,4 +1,4 @@
-//! Tests for KELSON Data Contract & Schema Evolution Engine (P17.4).
+//! Tests for EGHIL Data Contract & Schema Evolution Engine (P17.4).
 
 use control::catalog::{SchemaChange, SchemaCompatibility, SchemaEvolutionEngine};
 use kernel::data::schema::{DataField, DataFieldType, DataSchemaDefinition};

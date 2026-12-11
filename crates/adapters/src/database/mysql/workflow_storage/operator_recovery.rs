@@ -962,7 +962,7 @@ async fn ensure_recovery_lease_horizon_tx(
 fn recovery_audit_evidence_reference(
     event_id: Uuid,
 ) -> Result<RecoveryEvidenceReference, WorkflowPortError> {
-    RecoveryEvidenceReference::parse(format!("evidence://kelson/recovery-audit/{event_id}"))
+    RecoveryEvidenceReference::parse(format!("evidence://eghil/recovery-audit/{event_id}"))
 }
 
 fn execution_token(epoch: u64) -> Result<FencingToken, WorkflowPortError> {

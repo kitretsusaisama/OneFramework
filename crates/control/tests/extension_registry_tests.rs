@@ -9,7 +9,7 @@ use kernel::extension::{
 fn test_extension_registry_publication_and_immutability() {
     let mut registry = EnterpriseExtensionRegistry::new();
 
-    let ext_id = ExtensionId::new("kelson.auth.saml").unwrap();
+    let ext_id = ExtensionId::new("eghil.auth.saml").unwrap();
     let pub_id = PublisherId::new("pub_enterprise_security").unwrap();
     let version = ExtensionVersion::new(1, 0, 0);
     let digest = PackageDigest::new("sha256:0123456789abcdef0123456789abcdef").unwrap();
@@ -45,7 +45,7 @@ fn test_extension_registry_publication_and_immutability() {
     // 3. Revoked publisher rejection
     registry.revoke_publisher("pub_compromised", "Key compromised in incident INC-88");
     let compromised_manifest = ExtensionManifestSpec::new(
-        ExtensionId::new("kelson.malicious").unwrap(),
+        ExtensionId::new("eghil.malicious").unwrap(),
         "Malicious",
         ExtensionVersion::new(1, 0, 0),
         PublisherId::new("pub_compromised").unwrap(),

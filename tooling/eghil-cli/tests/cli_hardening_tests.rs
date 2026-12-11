@@ -32,7 +32,7 @@ fn workspace_root() -> &'static Path {
 /// A unique scratch directory, removed by the caller.
 fn scratch(label: &str) -> std::path::PathBuf {
     let base = std::env::temp_dir().join(format!(
-        "kelson-t2-{label}-{}-{:?}",
+        "eghil-t2-{label}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -46,10 +46,10 @@ fn evidence(err: &CliDiagnostic) -> &str {
 }
 
 // ---------------------------------------------------------------------------
-// `kelson new` name safety (DX-005) and destination safety (DX-006)
+// `eghil new` name safety (DX-005) and destination safety (DX-006)
 // ---------------------------------------------------------------------------
 
-/// Baseline: `kelson new ../EVIL` wrote ten files outside the target directory.
+/// Baseline: `eghil new ../EVIL` wrote ten files outside the target directory.
 /// It must now be refused with a path-traversal diagnostic and write nothing.
 #[test]
 fn new_refuses_a_name_that_escapes_the_parent() {
@@ -543,7 +543,7 @@ fn release_inspect_reports_measured_facts_and_never_claims_a_signature() {
         "channel": "stable",
         "assets": [{
             "target": "x86_64-pc-windows-msvc",
-            "url": "https://example.invalid/kelson.zip",
+            "url": "https://example.invalid/eghil.zip",
             "sha256": "0".repeat(64),
             "size": 1024
         }]
@@ -577,7 +577,7 @@ fn release_inspect_reports_measured_facts_and_never_claims_a_signature() {
             );
             assert_eq!(out.data["version"], "1.0.0");
         }
-        // The exact structural rules belong to keel-deployment; what matters
+        // The exact structural rules belong to eghil-deployment; what matters
         // here is that an invalid manifest fails closed rather than approving.
         Err(err) => assert_eq!(evidence(&err), "ERR_INVALID_MANIFEST"),
     }
@@ -785,7 +785,7 @@ fn status_type_is_reexported_once() {
 /// anything with the value; pin its accept set.
 #[test]
 fn valid_names_are_accepted() {
-    for good in ["my-app", "orders", "a1", "kelson-app-2"] {
+    for good in ["my-app", "orders", "a1", "eghil-app-2"] {
         assert!(
             validate_app_id(good).is_ok(),
             "{good:?} should be accepted, got {:?}",

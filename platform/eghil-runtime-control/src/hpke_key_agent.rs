@@ -18,7 +18,7 @@ use zeroize::Zeroizing;
 use crate::hpke_key_agent_server::KeyAgentOpenRequestV1;
 use crate::secure_artifact::{ArtifactHpkeOpenContext, ArtifactHpkeOpener, SecureArtifactError};
 
-const KEY_AGENT_RESPONSE_MEDIA_TYPE: &str = "application/vnd.kelson.kf23.dek";
+const KEY_AGENT_RESPONSE_MEDIA_TYPE: &str = "application/vnd.eghil.kf23.dek";
 const KEY_AGENT_ROUTE_MEDIA_TYPE: &str = "application/json";
 const KEY_AGENT_REQUEST_SCHEMA: &str = crate::hpke_key_agent_server::KF23_KEY_AGENT_REQUEST_SCHEMA;
 /// One fixed RFC 9180 suite per KF23 profile; the service must reject all

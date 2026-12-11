@@ -8,14 +8,14 @@ use std::sync::Arc;
 use std::time::Duration;
 use uuid::Uuid;
 
-/// Primary entry point for external applications connecting to a Kelson platform fleet.
+/// Primary entry point for external applications connecting to a Eghil platform fleet.
 #[derive(Clone)]
 pub struct KelsonClient {
     config: Arc<SdkConfig>,
 }
 
 impl KelsonClient {
-    /// Initializes a new Kelson SDK client.
+    /// Initializes a new Eghil SDK client.
     pub fn new(config: SdkConfig) -> Self {
         Self {
             config: Arc::new(config),

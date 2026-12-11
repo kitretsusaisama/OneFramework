@@ -64,7 +64,7 @@ fn event(name: &str, tenant: Option<TenantId>, payload: Value) -> OutboxEvent {
     OutboxEvent {
         id: Uuid::now_v7(),
         event: name.to_string(),
-        topic: "keel.events".to_string(),
+        topic: "eghil.events".to_string(),
         tenant_id: tenant,
         payload,
         idempotency_key: key,

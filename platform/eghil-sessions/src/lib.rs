@@ -1,4 +1,4 @@
-//! # kelson-session
+//! # eghil-session
 //! Opt-in server sessions (blueprint L25, D-66, S3). Sessions are OFF by
 //! default; the runtime enables them explicitly (stateless JWT covers most
 //! API traffic). When enabled they back browser flows that need revocable,
@@ -148,7 +148,7 @@ impl Session {
     /// tenant. The message uses fixed-width IDs and explicit domain separation.
     pub fn csrf_token(&self, secret: &[u8]) -> String {
         let mut message = Vec::with_capacity(96);
-        message.extend_from_slice(b"KELSON-CSRF-V1\0");
+        message.extend_from_slice(b"EGHIL-CSRF-V1\0");
         message.extend_from_slice(self.id.as_str().as_bytes());
         message.extend_from_slice(self.principal.as_uuid().as_bytes());
         match self.tenant {
@@ -201,7 +201,7 @@ fn hmac_sha256(key: &[u8], message: &[u8]) -> [u8; 32] {
     result
 }
 
-/// Session storage port. `kelson-cache-memory`-style in-memory ships here;
+/// Session storage port. `eghil-cache-memory`-style in-memory ships here;
 /// redis/postgres adapters later share the same trait.
 pub trait SessionStore: Send + Sync {
     fn load(&self, id: &SessionId) -> Result<Option<Session>, AppError>;
@@ -556,7 +556,7 @@ impl SessionManager {
 /// MNC-003: content- and length-oblivious byte comparison. Every position is
 /// folded into one XOR accumulator (padding the shorter side with zeros), so
 /// the work and the observable result do not depend on where — or whether —
-/// the inputs differ. The same pattern as `kelson-identity`'s `otp_matches`
+/// the inputs differ. The same pattern as `eghil-identity`'s `otp_matches`
 /// (each security crate carries its own copy; they cannot share without a
 /// layering violation).
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
@@ -582,7 +582,7 @@ mod tests {
                 absolute_secs: 3600,
                 ..SessionPolicy::default()
             },
-            b"unit-secret-32-bytes-minimum-for-kelson",
+            b"unit-secret-32-bytes-minimum-for-eghil",
         )
     }
 
@@ -749,7 +749,7 @@ mod tests {
 
     #[test]
     fn constant_time_eq_folds_every_position() {
-        assert!(constant_time_eq(b"kelson-csrf-token", b"kelson-csrf-token"));
+        assert!(constant_time_eq(b"eghil-csrf-token", b"eghil-csrf-token"));
         assert!(constant_time_eq(b"", b""));
         // Prefix/suffix differences at both extremes.
         assert!(!constant_time_eq(b"abc", b"xyz"));

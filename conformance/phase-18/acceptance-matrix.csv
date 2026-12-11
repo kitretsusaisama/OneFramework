@@ -14,7 +14,7 @@ P18-TENANT,Tenancy,"Multi-Tenant Extension Governance","Tenant allowlists/denyli
 P18-UPGRADE,Upgrade,"Upgrade, Rollback & Compatibility Safety","Canary rollout, health-based promotion and backward-compatible rollback","crates/control/tests/extension_upgrade_rollback_tests.rs",PASSED
 P18-REVOCATION,Revocation,"Security Intelligence & Revocation","TrustRoot key revocation, emergency quarantine & runtime termination","crates/control/tests/extension_revocation_tests.rs",PASSED
 P18-OBSERVABILITY,Observability,"Extension Observability","Invocation telemetry, CPU/fuel tracking, host-call rejection & Prometheus","crates/platform-services/tests/extension_observability_tests.rs",PASSED
-P18-CLI,CLI,"Developer & Operator CLI","Operator subcommands for extension lifecycle and management","tooling/kelson-cli/tests/cli_tests.rs",PASSED
+P18-CLI,CLI,"Developer & Operator CLI","Operator subcommands for extension lifecycle and management","tooling/eghil-cli/tests/cli_tests.rs",PASSED
 P18-POLICY,Certification,"Enterprise Policy & Certification","Publisher verification, vulnerability thresholds and certification records","crates/platform-services/tests/enterprise_extension_policy_tests.rs",PASSED
 P18-ADVERSARIAL,Adversarial,"Adversarial Security & Failure Testing","Host escape refusal, fuel exhaustion, permission escalation & stale revocation","crates/runtime/tests/adversarial_extension_tests.rs",PASSED
 P18-PERF,Performance,"Performance & Compatibility Qualification","Sub-2ms startup, sub-10us host-call overhead & dependency benchmark","crates/runtime/tests/extension_performance_tests.rs",PASSED

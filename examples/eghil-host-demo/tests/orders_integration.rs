@@ -25,7 +25,7 @@ struct App {
 }
 
 fn app() -> App {
-    let dir = std::env::temp_dir().join(format!("kelson-orders-test-{}", Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-orders-test-{}", Uuid::now_v7()));
     let (state, graph, _appt_store) = eghil_demo::build_app_state(&dir, true, true);
     let router = eghil_demo::routes::router(state.clone())
         .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
@@ -298,7 +298,7 @@ fn client_side_headless_chrome_order_invoice_verification() {
     let driver = BrowserDriver::locate()
         .expect("client-side browser lane requires Chrome (fail-not-skip per AGENTS.md §9)");
 
-    let temp_dir = std::env::temp_dir().join(format!("kelson-client-proof-{}", Uuid::now_v7()));
+    let temp_dir = std::env::temp_dir().join(format!("eghil-client-proof-{}", Uuid::now_v7()));
     std::fs::create_dir_all(&temp_dir).unwrap();
     let html_path = temp_dir.join("order_invoice.html");
 
@@ -307,7 +307,7 @@ fn client_side_headless_chrome_order_invoice_verification() {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Kelson Enterprise Order Confirmation</title>
+  <title>Eghil Enterprise Order Confirmation</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 2rem; background: #f8fafc; }
     .card { background: white; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 2rem; max-width: 600px; margin: auto; }
@@ -348,7 +348,7 @@ fn client_side_headless_chrome_order_invoice_verification() {
     totalDisplay.textContent = dollars;
 
     const proof = document.getElementById('proof-container');
-    proof.textContent = 'Verified by Kelson Dynamic Client Engine (1000x-WASM)';
+    proof.textContent = 'Verified by Eghil Dynamic Client Engine (1000x-WASM)';
   </script>
 </body>
 </html>"#;
@@ -368,7 +368,7 @@ fn client_side_headless_chrome_order_invoice_verification() {
     rendered.assert_contains("PAID AND INVOICED").unwrap();
     rendered.assert_contains("$1,200.00").unwrap();
     rendered
-        .assert_contains("Verified by Kelson Dynamic Client Engine (1000x-WASM)")
+        .assert_contains("Verified by Eghil Dynamic Client Engine (1000x-WASM)")
         .unwrap();
     assert_eq!(
         rendered.text_of_id("status-badge").as_deref(),

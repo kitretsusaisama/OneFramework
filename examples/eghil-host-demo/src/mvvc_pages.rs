@@ -60,8 +60,8 @@ pub const BOOK_FORM_VIEW: &str = "pages.mvc-book-form";
 pub const BOOK_FORM_ACTION: &str = "/mvc/book-form";
 
 /// The report's head identity (per-page head authoring).
-const DAILY_TITLE: &str = "Appointments daily report · Kelson";
-const BOOK_FORM_TITLE: &str = "Book an appointment · Kelson";
+const DAILY_TITLE: &str = "Appointments daily report · Eghil";
+const BOOK_FORM_TITLE: &str = "Book an appointment · Eghil";
 
 // ------------------------------------------------------------- read model
 
@@ -553,7 +553,7 @@ fn locale_of(
 fn page_head(title: &str) -> eghil_foundation::HeadStore {
     eghil_foundation::HeadBuilder::new()
         .title(title)
-        .meta("description", "Kelson application")
+        .meta("description", "Eghil application")
         .build()
 }
 

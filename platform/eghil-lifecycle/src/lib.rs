@@ -1,4 +1,4 @@
-//! # kelson-lifecycle
+//! # eghil-lifecycle
 //! `LifecycleBoot` + `Provider` lifecycle (G03/G04). Providers declare
 //! `dependencies()`; the host registers, topo-sorts (cycle = boot refusal, S1),
 //! boots in dependency order, then freezes the registry. Missing/duplicate

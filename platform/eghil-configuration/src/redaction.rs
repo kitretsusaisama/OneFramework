@@ -44,12 +44,12 @@ mod tests {
         assert!(!scrubbed.contains(canary));
         assert_eq!(scrubbed, "<redacted:EGHIL_APP_KEY>");
 
-        let pg = "postgres://eghil_tenant:CANARY_PW_77@db.internal:5432/keel";
+        let pg = "postgres://eghil_tenant:CANARY_PW_77@db.internal:5432/eghil";
         let scrubbed_url = redact_key_value("DATABASE_URL", pg);
         assert!(!scrubbed_url.contains("CANARY_PW_77"));
         assert_eq!(
             scrubbed_url,
-            "postgres://eghil_tenant:[REDACTED]@db.internal:5432/keel"
+            "postgres://eghil_tenant:[REDACTED]@db.internal:5432/eghil"
         );
     }
 }

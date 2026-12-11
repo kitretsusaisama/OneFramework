@@ -6,7 +6,7 @@
     "adapter_manifests": 15,
     "external_provider_manifests": 14,
     "reference_adapters": 1,
-    "reference_adapter_id": "keel.storage.memory",
+    "reference_adapter_id": "eghil.storage.memory",
     "reference_adapter_durability": "process-local volatile",
     "host_supervisor": "implemented in source",
     "managed_runtime_operations": [

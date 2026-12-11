@@ -1,4 +1,4 @@
-# module.toml — immutable contract shape (11-SPEC §7). "kelson graph" compiles it.
+# module.toml — immutable contract shape (11-SPEC §7). "eghil graph" compiles it.
 [module]
 name = "__PROJECT_NAME__"
 api = 1

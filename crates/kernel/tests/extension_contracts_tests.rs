@@ -1,4 +1,4 @@
-//! Tests for KELSON Extension Contracts & Domain Types (P18.1).
+//! Tests for EGHIL Extension Contracts & Domain Types (P18.1).
 
 use kernel::extension::{
     ExtensionCapability, ExtensionError, ExtensionId, ExtensionLifecycleState, ExtensionPermission,
@@ -8,8 +8,8 @@ use kernel::identity::TenantId;
 
 #[test]
 fn test_extension_identity_and_version_compatibility() {
-    let ext_id = ExtensionId::new("kelson.connectors.salesforce").unwrap();
-    assert_eq!(ext_id.as_str(), "kelson.connectors.salesforce");
+    let ext_id = ExtensionId::new("eghil.connectors.salesforce").unwrap();
+    assert_eq!(ext_id.as_str(), "eghil.connectors.salesforce");
 
     let pub_id = PublisherId::new("pub_enterprise_integrations").unwrap();
     assert_eq!(pub_id.as_str(), "pub_enterprise_integrations");
@@ -29,7 +29,7 @@ fn test_extension_identity_and_version_compatibility() {
 #[test]
 fn test_extension_capabilities_and_scoped_permissions() {
     let tenant = TenantId::new();
-    let ext_id = ExtensionId::new("kelson.db.query").unwrap();
+    let ext_id = ExtensionId::new("eghil.db.query").unwrap();
     let perm = ExtensionPermission::new(
         ext_id,
         ExtensionCapability::DatabaseRead,

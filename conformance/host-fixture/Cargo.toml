@@ -10,7 +10,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# The tree above `keel-platform` is itself a workspace; the empty table makes
+# The tree above `eghil-platform` is itself a workspace; the empty table makes
 # this package its own workspace root instead of a stray member of either.
 [workspace]
 

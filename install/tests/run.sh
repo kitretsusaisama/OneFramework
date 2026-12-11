@@ -26,8 +26,8 @@ PLATFORM_DIR=$(cd "$WORKSPACE/.." && pwd)
 VERSION=9.9.9
 TARGET=x86_64-unknown-linux-gnu
 PS_TARGET=x86_64-pc-windows-msvc
-SBOM_NAME="kelson-$VERSION.cdx.json"
-PROVENANCE_NAME="kelson-$VERSION.intoto.json"
+SBOM_NAME="eghil-$VERSION.cdx.json"
+PROVENANCE_NAME="eghil-$VERSION.intoto.json"
 PYTHON=${PYTHON:-python}
 SERVER_PID=""
 
@@ -59,7 +59,7 @@ bash -n "$INSTALL_SH" || fail "install.sh does not parse"
 say "bash syntax: install.sh parses"
 "$INSTALL_SH" --help >/dev/null || fail "install.sh --help failed"
 
-TMP=$(mktemp -d "${TMPDIR:-/tmp}/kelson-install-test.XXXXXX")
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/eghil-install-test.XXXXXX")
 DIST="$TMP/dist"
 FIXTURE="$TMP/fixture"
 TRUST_DIR="$TMP/release-trust"
@@ -80,37 +80,37 @@ for triple in \
     x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu \
     x86_64-unknown-linux-musl aarch64-unknown-linux-musl \
     x86_64-apple-darwin aarch64-apple-darwin; do
-    printf '#!/usr/bin/env sh\nprintf "fixture %s\\n"\n' "$triple" >"$FIXTURE/unix/kelson"
-    chmod +x "$FIXTURE/unix/kelson"
-    tar -czf "$DIST/kelson-$VERSION-$triple.tar.gz" -C "$FIXTURE/unix" kelson
+    printf '#!/usr/bin/env sh\nprintf "fixture %s\\n"\n' "$triple" >"$FIXTURE/unix/eghil"
+    chmod +x "$FIXTURE/unix/eghil"
+    tar -czf "$DIST/eghil-$VERSION-$triple.tar.gz" -C "$FIXTURE/unix" eghil
 done
-printf 'fixture %s\r\n' "$PS_TARGET" >"$FIXTURE/win/kelson.exe"
+printf 'fixture %s\r\n' "$PS_TARGET" >"$FIXTURE/win/eghil.exe"
 
 if command -v powershell >/dev/null 2>&1; then
-    WIN_ZIP=$(cygpath -w "$DIST/kelson-$VERSION-$PS_TARGET.zip")
-    WIN_EXE=$(cygpath -w "$FIXTURE/win/kelson.exe")
+    WIN_ZIP=$(cygpath -w "$DIST/eghil-$VERSION-$PS_TARGET.zip")
+    WIN_EXE=$(cygpath -w "$FIXTURE/win/eghil.exe")
     powershell -NoProfile -Command \
         "Compress-Archive -Path '$WIN_EXE' -DestinationPath '$WIN_ZIP' -Force" >/dev/null \
         || fail "cannot build the Windows fixture zip"
 else
     # The generator needs the Windows archive even where PowerShell is absent.
-    printf 'fixture %s\n' "$PS_TARGET" >"$DIST/kelson-$VERSION-$PS_TARGET.zip"
+    printf 'fixture %s\n' "$PS_TARGET" >"$DIST/eghil-$VERSION-$PS_TARGET.zip"
 fi
 
 cat >"$FIXTURE/Cargo.toml" <<'EOF'
 [package]
-name = "kelson"
+name = "eghil"
 version = "9.9.9"
 
 [features]
 default = []
 ai = []
 
-[package.metadata.kelson]
+[package.metadata.eghil]
 external-budget = 26
 external-used = 25
 
-[package.metadata.kelson.capabilities]
+[package.metadata.eghil.capabilities]
 "test-gate" = []
 EOF
 
@@ -172,7 +172,7 @@ set -e
 [ "$code" -ne 0 ] || fail "a missing manifest signature exited 0"
 grep -qi 'download failed' "$TMP/sh-no-manifest-sig.log" \
     || { cat "$TMP/sh-no-manifest-sig.log" >&2; fail "no missing-manifest-signature failure"; }
-[ ! -e "$SH_DIR/kelson" ] || fail "a missing manifest signature installed a binary"
+[ ! -e "$SH_DIR/eghil" ] || fail "a missing manifest signature installed a binary"
 cp "$TMP/manifest.sig.good" "$DIST/install-manifest.json.sig"
 
 say "install.sh refuses a checksum mismatch"
@@ -186,7 +186,7 @@ code=$?
 set -e
 [ "$code" -ne 0 ] || fail "a checksum mismatch exited 0"
 grep -qi 'signature verification failed' "$TMP/sh-bad.log" || { cat "$TMP/sh-bad.log" >&2; fail "no manifest-signature mismatch message"; }
-[ ! -e "$SH_DIR/kelson" ] || fail "a checksum mismatch installed a binary"
+[ ! -e "$SH_DIR/eghil" ] || fail "a checksum mismatch installed a binary"
 cp "$TMP/manifest.good" "$DIST/install-manifest.json"
 
 say "install.sh refuses a tampered SBOM"
@@ -199,15 +199,15 @@ set -e
 [ "$code" -ne 0 ] || fail "a tampered SBOM exited 0"
 grep -qi 'SBOM checksum mismatch' "$TMP/sh-sbom-bad.log" \
     || { cat "$TMP/sh-sbom-bad.log" >&2; fail "no SBOM mismatch message"; }
-[ ! -e "$SH_DIR/kelson" ] || fail "a tampered SBOM installed a binary"
+[ ! -e "$SH_DIR/eghil" ] || fail "a tampered SBOM installed a binary"
 cp "$TMP/sbom.good" "$DIST/$SBOM_NAME"
 
 say "install.sh happy path"
 "$INSTALL_SH" --base-url "$BASE" --install-dir "$SH_DIR" >"$TMP/sh-ok.log" 2>&1 \
     || { cat "$TMP/sh-ok.log" >&2; fail "install.sh failed"; }
 grep -q 'SBOM verified' "$TMP/sh-ok.log" || fail "install.sh did not verify the SBOM"
-[ -x "$SH_DIR/kelson" ] || fail "the binary is missing or not executable"
-out=$("$SH_DIR/kelson")
+[ -x "$SH_DIR/eghil" ] || fail "the binary is missing or not executable"
+out=$("$SH_DIR/eghil")
 [ "$out" = "fixture $TARGET" ] || fail "installed binary printed '$out'"
 
 say "install.sh refuses a pinned version the manifest does not describe"
@@ -230,7 +230,7 @@ set -e
 [ "$code" -ne 0 ] || fail "a missing required provenance statement exited 0"
 grep -qi 'download failed' "$TMP/sh-prov-missing.log" \
     || { cat "$TMP/sh-prov-missing.log" >&2; fail "no missing-provenance message"; }
-[ ! -e "$PROV_DIR/kelson" ] || fail "a missing provenance statement installed a binary"
+[ ! -e "$PROV_DIR/eghil" ] || fail "a missing provenance statement installed a binary"
 
 say "install.sh verifies the provenance chain by default"
 cp "$TMP/provenance.good" "$DIST/$PROVENANCE_NAME"
@@ -238,7 +238,7 @@ cp "$TMP/provenance.good" "$DIST/$PROVENANCE_NAME"
     >"$TMP/sh-prov-ok.log" 2>&1 \
     || { cat "$TMP/sh-prov-ok.log" >&2; fail "required provenance rejected a valid statement"; }
 grep -q 'provenance signature and complete manifest subject set verified' "$TMP/sh-prov-ok.log" || fail "install.sh did not verify provenance"
-[ -x "$PROV_DIR/kelson" ] || fail "the required-provenance install is missing the binary"
+[ -x "$PROV_DIR/eghil" ] || fail "the required-provenance install is missing the binary"
 
 say "install.sh refuses a provenance statement with a rewritten subject"
 PROV_BAD_DIR="$TMP/sh-prov-bad"
@@ -251,7 +251,7 @@ set -e
 [ "$code" -ne 0 ] || fail "a rewritten provenance subject exited 0"
 grep -qi 'provenance signature' "$TMP/sh-prov-bad.log" \
     || { cat "$TMP/sh-prov-bad.log" >&2; fail "no provenance-signature message"; }
-[ ! -e "$PROV_BAD_DIR/kelson" ] || fail "a rewritten provenance subject installed a binary"
+[ ! -e "$PROV_BAD_DIR/eghil" ] || fail "a rewritten provenance subject installed a binary"
 cp "$TMP/provenance.good" "$DIST/$PROVENANCE_NAME"
 
 # --- install.ps1 ----------------------------------------------------------
@@ -275,7 +275,7 @@ if command -v powershell >/dev/null 2>&1; then
     [ "$code" -ne 0 ] || fail "a PowerShell missing manifest signature exited 0"
     grep -qi 'download failed' "$TMP/ps-no-manifest-sig.log" \
         || { cat "$TMP/ps-no-manifest-sig.log" >&2; fail "no PowerShell missing-manifest-signature failure"; }
-    [ ! -e "$PS_DIR/kelson.exe" ] || fail "a PowerShell missing manifest signature installed a binary"
+    [ ! -e "$PS_DIR/eghil.exe" ] || fail "a PowerShell missing manifest signature installed a binary"
     cp "$TMP/manifest.sig.good" "$DIST/install-manifest.json.sig"
 
     say "install.ps1 refuses a checksum mismatch"
@@ -289,7 +289,7 @@ if command -v powershell >/dev/null 2>&1; then
     set -e
     [ "$code" -ne 0 ] || fail "a PowerShell checksum mismatch exited 0"
     grep -qi 'signature verification failed' "$TMP/ps-bad.log" || { cat "$TMP/ps-bad.log" >&2; fail "no PowerShell manifest-signature mismatch message"; }
-    [ ! -e "$PS_DIR/kelson.exe" ] || fail "a PowerShell checksum mismatch installed a binary"
+    [ ! -e "$PS_DIR/eghil.exe" ] || fail "a PowerShell checksum mismatch installed a binary"
     cp "$TMP/manifest.good" "$DIST/install-manifest.json"
 
     say "install.ps1 happy path"
@@ -297,8 +297,8 @@ if command -v powershell >/dev/null 2>&1; then
         -BaseUrl "$BASE" -InstallDir "$PS_DIR" -NoPathUpdate >"$TMP/ps-ok.log" 2>&1 \
         || { cat "$TMP/ps-ok.log" >&2; fail "install.ps1 failed"; }
     grep -q 'SBOM verified' "$TMP/ps-ok.log" || fail "install.ps1 did not verify the SBOM"
-    [ -f "$PS_DIR/kelson.exe" ] || fail "kelson.exe is missing"
-    grep -q "fixture $PS_TARGET" "$PS_DIR/kelson.exe" || fail "kelson.exe is not the fixture bytes"
+    [ -f "$PS_DIR/eghil.exe" ] || fail "eghil.exe is missing"
+    grep -q "fixture $PS_TARGET" "$PS_DIR/eghil.exe" || fail "eghil.exe is not the fixture bytes"
 
     say "install.ps1 refuses a tampered SBOM"
     PS_SBOM_BAD_DIR="$TMP/ps-sbom-bad"
@@ -311,7 +311,7 @@ if command -v powershell >/dev/null 2>&1; then
     [ "$code" -ne 0 ] || fail "a PowerShell tampered SBOM exited 0"
     grep -qi 'SBOM checksum mismatch' "$TMP/ps-sbom-bad.log" \
         || { cat "$TMP/ps-sbom-bad.log" >&2; fail "no PowerShell SBOM mismatch message"; }
-    [ ! -e "$PS_SBOM_BAD_DIR/kelson.exe" ] || fail "a PowerShell tampered SBOM installed a binary"
+    [ ! -e "$PS_SBOM_BAD_DIR/eghil.exe" ] || fail "a PowerShell tampered SBOM installed a binary"
     cp "$TMP/sbom.good" "$DIST/$SBOM_NAME"
 
     say "install.ps1 requires provenance by default when the statement is missing"
@@ -325,7 +325,7 @@ if command -v powershell >/dev/null 2>&1; then
     [ "$code" -ne 0 ] || fail "a PowerShell missing provenance statement exited 0"
     grep -qi 'download failed' "$TMP/ps-prov-missing.log" \
         || { cat "$TMP/ps-prov-missing.log" >&2; fail "no PowerShell missing-provenance message"; }
-    [ ! -e "$PS_PROV_MISSING_DIR/kelson.exe" ] || fail "a PowerShell missing provenance statement installed a binary"
+    [ ! -e "$PS_PROV_MISSING_DIR/eghil.exe" ] || fail "a PowerShell missing provenance statement installed a binary"
 
     say "install.ps1 verifies the provenance chain by default"
     cp "$TMP/provenance.good" "$DIST/$PROVENANCE_NAME"
@@ -334,7 +334,7 @@ if command -v powershell >/dev/null 2>&1; then
         -BaseUrl "$BASE" -InstallDir "$PS_PROV_DIR" -NoPathUpdate >"$TMP/ps-prov-ok.log" 2>&1 \
         || { cat "$TMP/ps-prov-ok.log" >&2; fail "PowerShell required provenance rejected a valid statement"; }
     grep -q 'provenance signature and complete manifest subject set verified' "$TMP/ps-prov-ok.log" || fail "install.ps1 did not verify provenance"
-    [ -f "$PS_PROV_DIR/kelson.exe" ] || fail "the PowerShell required-provenance install is missing the binary"
+    [ -f "$PS_PROV_DIR/eghil.exe" ] || fail "the PowerShell required-provenance install is missing the binary"
 
     say "install.ps1 refuses a rewritten provenance subject"
     PS_PROV_BAD_DIR="$TMP/ps-prov-bad"
@@ -347,7 +347,7 @@ if command -v powershell >/dev/null 2>&1; then
     [ "$code" -ne 0 ] || fail "a PowerShell rewritten provenance subject exited 0"
     grep -qi 'provenance signature' "$TMP/ps-prov-bad.log" \
         || { cat "$TMP/ps-prov-bad.log" >&2; fail "no PowerShell provenance-signature message"; }
-    [ ! -e "$PS_PROV_BAD_DIR/kelson.exe" ] || fail "a PowerShell rewritten provenance subject installed a binary"
+    [ ! -e "$PS_PROV_BAD_DIR/eghil.exe" ] || fail "a PowerShell rewritten provenance subject installed a binary"
     cp "$TMP/provenance.good" "$DIST/$PROVENANCE_NAME"
 else
     say "install.ps1: skipped (no powershell on this host)"

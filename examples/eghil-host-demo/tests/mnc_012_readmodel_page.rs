@@ -60,7 +60,7 @@ async fn mnc_012_the_clinic_day_page_answers_from_the_materialised_table() {
     let tenant = eghil_foundation::TenantId::from_uuid(dev);
 
     // The production-shaped edge: appointments bound to the pg backend...
-    let dir = std::env::temp_dir().join(format!("kelson-mnc012-page-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("eghil-mnc012-page-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (mut state, graph, _store) = eghil_demo::build_app_state_with_backend(
         &dir,

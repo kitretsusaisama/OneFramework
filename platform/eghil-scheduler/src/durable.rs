@@ -196,7 +196,7 @@ pub fn occurrence_identity(
     scheduled_for_ms: u64,
 ) -> (Uuid, Uuid) {
     let identity =
-        format!("kelson.schedule.occurrence.v1|{schedule_key}|{version}|{scheduled_for_ms}");
+        format!("eghil.schedule.occurrence.v1|{schedule_key}|{version}|{scheduled_for_ms}");
     let occurrence = Uuid::new_v5(&Uuid::NAMESPACE_URL, identity.as_bytes());
     let job = Uuid::new_v5(&Uuid::NAMESPACE_OID, format!("{identity}|job").as_bytes());
     (occurrence, job)

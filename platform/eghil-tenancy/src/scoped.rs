@@ -1,7 +1,7 @@
 //! # §3.2 compile-time tenant enforcement (target-arch §3.2)
 //!
 //! Port **extension traits** whose methods REQUIRE a `&TenantContext`
-//! (`kelson-context`, produced only by a resolved execution path): a caller
+//! (`eghil-context`, produced only by a resolved execution path): a caller
 //! without a context cannot invoke tenant-scoped access at all — the
 //! compiler demands the argument. No ambient context, no thread-local and
 //! no implicit tenant exists anywhere in the platform; the tenant is either
@@ -13,11 +13,11 @@
 //! context-taking surface for free; the registry-shaped ports (events,
 //! scheduler) are structs, so they receive direct impls instead.
 //!
-//! All five extensions live here — in `kelson-tenancy`, the enterprise crate —
-//! because the matrix (`allowed_deps`, tools/kelson-analyzer) permits
+//! All five extensions live here — in `eghil-tenancy`, the enterprise crate —
+//! because the matrix (`allowed_deps`, tools/eghil-analyzer) permits
 //! Enterprise → Services (cache/storage) and Enterprise → Async
 //! (jobs/events/scheduler), and no workspace crate depends on
-//! kelson-tenancy, so adding the five deps creates no cycle.
+//! eghil-tenancy, so adding the five deps creates no cycle.
 
 use eghil_caching::TenantCachePort;
 use eghil_context::TenantContext;
@@ -228,7 +228,7 @@ mod tests {
     }
 
     /// Map-backed CachePort fake — this crate can't depend on testkit
-    /// (testkit depends on the platform facades, not on kelson-tenancy).
+    /// (testkit depends on the platform facades, not on eghil-tenancy).
     #[derive(Default)]
     struct FakeCache(Mutex<HashMap<String, Vec<u8>>>);
 

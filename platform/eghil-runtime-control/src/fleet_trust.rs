@@ -704,7 +704,7 @@ impl RuntimeFleetTrustManager {
 /// provider identifier must not leave the attestor process.
 pub fn host_identity_digest(issuer: &str, opaque_host_id: &str) -> String {
     let mut digest = Sha256::new();
-    digest.update(b"kelson-kf20-host-identity/v1\0");
+    digest.update(b"eghil-kf20-host-identity/v1\0");
     digest.update((issuer.len() as u64).to_be_bytes());
     digest.update(issuer.as_bytes());
     digest.update((opaque_host_id.len() as u64).to_be_bytes());
