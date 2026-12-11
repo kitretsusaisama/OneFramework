@@ -1,10 +1,10 @@
-# KELSON — Project and Framework Handbook
+# EGHIL — Project and Framework Handbook
 
 **Documentation set:** 28 November 2026  
-**Scope:** the whole checked-in KELSON/KEEL workspace, not only KF23  
+**Scope:** the whole checked-in EGHIL/EGHIL workspace, not only KF23  
 **Primary audience:** application developers, module authors, platform engineers, security reviewers, SREs and operators
 
-KELSON is a Rust-based application framework and enterprise platform workspace. `keel` is the intended application-facing Rust facade; the workspace also contains its kernel, runtime, services, infrastructure adapters, control plane, release/trust tooling, WASM module system, command-line tools and conformance assets. This handbook explains how those parts relate and how people are expected to use them.
+EGHIL is a Rust-based application framework and enterprise platform workspace. `eghil` is the intended application-facing Rust facade; the workspace also contains its kernel, runtime, services, infrastructure adapters, control plane, release/trust tooling, WASM module system, command-line tools and conformance assets. This handbook explains how those parts relate and how people are expected to use them.
 
 > **Evidence rule:** this handbook documents the current source tree. A declared interface, feature, example, migration or report is not proof that the complete path is integrated, compiled, deployed or production-qualified. Each page calls out important boundaries. Runtime claims require executable evidence from the pinned toolchain and the required external systems.
 
@@ -12,7 +12,7 @@ KELSON is a Rust-based application framework and enterprise platform workspace. 
 
 | Your role | Recommended reading | What you will learn |
 |---|---|---|
-| New to KELSON | [Project overview](01-project-overview.md), [architecture](02-architecture-and-data-flow.md), [repository map](03-repository-map.md) | What the platform is, how it is divided and where things live |
+| New to EGHIL | [Project overview](01-project-overview.md), [architecture](02-architecture-and-data-flow.md), [repository map](03-repository-map.md) | What the platform is, how it is divided and where things live |
 | Application developer | [Getting started](04-getting-started.md), [application development](05-application-development.md), [configuration](19-configuration-reference.md) | How to create an application, configure boot and compose routes/providers |
 | Domain/module author | [Modules and WASM](10-modules-extensions-and-wasm.md), [runtime execution](06-runtime-execution.md), [testing](16-testing-and-qualification.md) | How operations, manifests, contracts and modules fit together |
 | API/backend developer | [HTTP and views](09-http-api-and-presentation.md), [identity and tenancy](07-identity-authorization-and-tenancy.md), [data and adapters](08-data-and-adapters.md) | Request admission, access checks, database boundaries and presentation contracts |
@@ -79,4 +79,4 @@ No claim is made here that the workspace compiles, the full test suite passes, o
 - Never translate a trait into a provider implementation, an in-memory fake into a durable service, or a CI workflow into a passing CI run.
 - Keep user-facing quickstarts aligned with checked-in examples; remove stale commands and sample configuration values.
 - Update the package catalogue when workspace manifests change.
-- Use the exact checked-in names (`keel-*`, `kelson-*`, KF identifiers); do not invent package aliases or milestones.
+- Use the exact checked-in names (`eghil-*`, `eghil-*`, KF identifiers); do not invent package aliases or milestones.

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-002
+doc_id: EGHIL-GOV-002
 title: Documentation Standard
 document_type: governance
 domain: governance
@@ -60,7 +60,7 @@ blocks, tab containers, JSX components) are not used.
 
 Every governed document has, in this order:
 
-1. **Frontmatter** — see [KELSON-GOV-003](document-metadata-schema.md).
+1. **Frontmatter** — see [EGHIL-GOV-003](document-metadata-schema.md).
 2. **One `<h1>`** — matching `title`, with no trailing punctuation.
 3. **A short lead** — two to four sentences stating what the page covers and
    what it does not. No throat-clearing.
@@ -87,7 +87,7 @@ Every statement about the implementation carries one of two things: a
 Use repo-relative paths. A path that does not resolve is a documentation defect:
 
 ```markdown
-The facade re-exports the published surface from `framework/keel/src/lib.rs`.
+The facade re-exports the published surface from `framework/eghil/src/lib.rs`.
 ```
 
 Line numbers are welcome where they aid verification, but they rot. Prefer the
@@ -103,7 +103,7 @@ symbol name: `PackageIndex::resolve_path` over `packages.toml:19`.
 | "it cannot be executed here" | `BLOCKED` |
 | "it was executed and failed" | `FAILED` |
 
-Definitions in [KELSON-GOV-007](evidence-vocabulary.md).
+Definitions in [EGHIL-GOV-007](evidence-vocabulary.md).
 
 **Never** write "works", "is production-ready", "supports", "complies" or
 "aligned" without the tag or reference that substantiates it. `claims.toml`
@@ -118,7 +118,7 @@ fence:
 
 | Fence | Meaning |
 |---|---|
-| ```` ```rust,doc-test ```` | Compiles and runs against the fused `kelson` package |
+| ```` ```rust,doc-test ```` | Compiles and runs against the fused `eghil` package |
 | ```` ```rust,ignore ```` | Illustrative fragment; explicitly exempt |
 | ```` ```rust ```` | **Refused** by the doc-test gate |
 

@@ -1,7 +1,7 @@
 # Changelog — not carried in this checkout
 
 This file is a **placeholder**. The repository layout that carries the real
-changelog is not the layout of this working copy: `kelson_kf23_work` was
+changelog is not the layout of this working copy: `eghil_kf23_work` was
 assembled from a source bundle, and this document was not part of the copy.
 
 It exists for one reason. `xtask/src/cite_audit.rs` names this path in its

@@ -32,7 +32,7 @@ They are intentionally invalid until reviewed key IDs and 32-byte Ed25519 public
    python3 scripts/kf22_tpm2_identity_digest.py /secure/enrollment/ak-public.pem
    ```
 
-4. Pin that identity digest in the existing KF19 host-identity binding under issuer `urn:kelson:attestation:tpm2-ak-sha256:v1`.
+4. Pin that identity digest in the existing KF19 host-identity binding under issuer `urn:eghil:attestation:tpm2-ak-sha256:v1`.
 5. For hardware-backed enrollment, independently validate the EK certificate chain, run a successful ActivateCredential exchange, retain the audit transcript securely, and record only the transcript digest in the enrollment manifest.
 6. The trusted enrollment authority signs the canonical AK manifest under the `tpm-ak-enrollment` role.
 7. Persist the manifest bytes, signature envelope, trust-root version, issuer, epoch and audit artifacts in immutable deployment storage.
@@ -50,7 +50,7 @@ A PCR change must not be silently accepted by adding a new digest. Require a rev
 Build with:
 
 ```bash
-cargo check --locked -p keel-runtime-control --features fleet-attestation-tpm2
+cargo check --locked -p eghil-runtime-control --features fleet-attestation-tpm2
 ```
 
 Construct `Tpm2ToolsEvidenceVerifier` with:
@@ -70,7 +70,7 @@ The provider emits a verifier ID containing the exact executable SHA-256 and a v
 
 `Tpm2QuoteEvidenceV2` is canonical JSON with:
 
-- schema `https://kelson.dev/attestation/tpm2-quote/v2`;
+- schema `https://eghil.dev/attestation/tpm2-quote/v2`;
 - exact AK public PEM bytes encoded as UTF-8;
 - `boot_session_id_hex`, exactly 16 bytes of lowercase hex;
 - `quote_message_hex`, raw TPM quote message bytes as lowercase hex;
@@ -131,7 +131,7 @@ python3 scripts/kf22_tpm2_ek_enroll.py \
   --manufacturer-trust-anchors /secure/trust/tpm-manufacturer-roots.pem \
   --manufacturer-roots-review-ref SEC-CHANGE-2026-001 \
   --qualification-class hardware \
-  --ek-context 0x81010001 --ak-context /run/kelson/ak.ctx \
+  --ek-context 0x81010001 --ak-context /run/eghil/ak.ctx \
   --openssl /usr/bin/openssl --openssl-sha256 <64-lowercase-hex> \
   --tpm2-readpublic /usr/bin/tpm2_readpublic --tpm2-readpublic-sha256 <64-lowercase-hex> \
   --tpm2-makecredential /usr/bin/tpm2_makecredential --tpm2-makecredential-sha256 <64-lowercase-hex> \

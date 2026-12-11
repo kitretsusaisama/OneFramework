@@ -120,7 +120,7 @@ who may name it and what a change costs.
 
 | Class | Example | Who may name it | Gate that decides |
 |---|---|---|---|
-| **Facade public** | `eghil::prelude::*`, `eghil::Keel`, `eghil::ApplicationHost` | any consumer, one dependency | `cargo xtask surface` (registry bijection + `SURFACE-ENGINE-LEAK`) |
+| **Facade public** | `eghil::prelude::*`, `eghil::Eghil`, `eghil::ApplicationHost` | any consumer, one dependency | `cargo xtask surface` (registry bijection + `SURFACE-ENGINE-LEAK`) |
 | **Workspace public** | `keel_execution::Engine::execute` with `surface = "workspace"` | workspace members only | `cargo xtask dep-rules` (`deps-policy.toml` allow-lists) |
 | **Third-party pass-through** | `eghil::serde`, `eghil::axum`, `eghil::tokio` | any consumer through the facade | none — carries no tier; upstream's compatibility applies (`docs/API-STABILITY.md:31-34`) |
 | **Adapter / engine** | `eghil-postgres`, `eghil-mysql` | composition root only; **never** the facade | `cargo xtask surface` (`SURFACE-ENGINE-LEAK` closure fence) |

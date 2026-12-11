@@ -4,7 +4,7 @@
 
 Application and domain code should depend on data contracts, not directly on a particular database driver. The granular packages define contracts for models/entities, queries, transactions, storage, cache, search and events. `crates/adapters` groups the concrete infrastructure adapters behind feature flags.
 
-The `keel` facade intentionally does not re-export a concrete PostgreSQL or MySQL engine. An application chooses the required adapter in its own composition root. This keeps the application-facing contract stable when the underlying infrastructure changes.
+The `eghil` facade intentionally does not re-export a concrete PostgreSQL or MySQL engine. An application chooses the required adapter in its own composition root. This keeps the application-facing contract stable when the underlying infrastructure changes.
 
 ## 8.2 Adapter feature matrix
 
@@ -25,12 +25,12 @@ Feature names are manifest declarations. They do not imply that the feature is a
 
 `database/roles.sql` separates database ownership and runtime identities. The current source creates:
 
-- `kelson_owner`: owns schema objects and runs migrations; not the ordinary application runtime.
+- `eghil_owner`: owns schema objects and runs migrations; not the ordinary application runtime.
 - `eghil_platform`: platform-plane runtime; no DDL, no `BYPASSRLS`.
 - `eghil_trust_verifier`: isolated verifier-plane identity for KF20/KF23 attestation/grant operations.
 - `eghil_key_agent`: narrower KF23 key-agent identity, `NOINHERIT`, `NOBYPASSRLS`, and explicitly not a member of the platform or verifier roles.
 - `eghil_tenant`: non-login group role; per-tenant login principals are mapped separately.
-- `kelson_report`: read-only reporting identity.
+- `eghil_report`: read-only reporting identity.
 
 Do not share the key-agent or trust-verifier credential with the normal API or general platform runtime. Supply passwords using bootstrap variables/secret management, never by committing them to the repository. Run migration SQL using the owner/migration identity, not the application runtime identity.
 

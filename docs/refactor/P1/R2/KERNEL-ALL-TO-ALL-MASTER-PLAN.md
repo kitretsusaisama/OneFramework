@@ -1,4 +1,4 @@
-# KELSON — KERNEL LAYER ALL-TO-ALL MASTER PLAN
+# EGHIL — KERNEL LAYER ALL-TO-ALL MASTER PLAN
 
 **Document class:** Exhaustive layer plan (file -> item -> test -> consumer -> gate)
 **Date:** 2026-12-02
@@ -56,9 +56,9 @@ L0 kernel (this plan)        pure primitives, no internal deps, no IO, no async
   identity, error, clock contract, cancellation, deadline,
   lifecycle state/transition, limits values, digest, version, domain primitives
 
-L1 foundation (keel-core,     resource governance, verified principal, data contracts,
-keel-contracts, keel-registry, extension governance, infra contracts, delegation grants,
-keel-identity)                system clock implementation, error mapping
+L1 foundation (eghil-core,     resource governance, verified principal, data contracts,
+eghil-contracts, eghil-registry, extension governance, infra contracts, delegation grants,
+eghil-identity)                system clock implementation, error mapping
 
 L2 platform/runtime           hosts, adapters, policies, durable execution
 ```
@@ -76,10 +76,10 @@ L2 platform/runtime           hosts, adapters, policies, durable execution
 | `limits` | KEEP values; document enforcement | `ResourceKind`/budget are value types |
 | `digest`, `version` | KEEP L0 | Content identity and revisions |
 | `domain` | KEEP L0 primitives | RF04 lists domain primitives |
-| `data` | MOVE L1 (`keel-contracts`) | Data contracts/classification are not TCB |
-| `extension` | MOVE L1 (`keel-registry`) | Governance/manifest policy |
-| `infra` | MOVE L1 (`keel-core`) | Infrastructure contracts |
-| `agent/delegation` | MOVE L1 (`keel-identity`) | Grants are authority, not primitives |
+| `data` | MOVE L1 (`eghil-contracts`) | Data contracts/classification are not TCB |
+| `extension` | MOVE L1 (`eghil-registry`) | Governance/manifest policy |
+| `infra` | MOVE L1 (`eghil-core`) | Infrastructure contracts |
+| `agent/delegation` | MOVE L1 (`eghil-identity`) | Grants are authority, not primitives |
 
 ---
 
@@ -92,13 +92,13 @@ Legend: **K** keep/harden, **F** feature-gate, **M** move L1, **D** delete/retir
 | 1 | `src\lib.rs` | 64 | K | Add crate attributes, tighten re-exports; document stability tiers | K2-02 |
 | 2 | `src\deadline.rs` | 116 | K | Deprecate panicking ctor; property tests; private instant | K2-10 |
 | 3 | `src\agent\mod.rs` | 5 | M | Re-export shim removed after move | K2-30 |
-| 4 | `src\agent\delegation.rs` | 280 | M | Move to `keel-identity`; seal fields; inject `now`; drop wall clock | K2-30 |
+| 4 | `src\agent\delegation.rs` | 280 | M | Move to `eghil-identity`; seal fields; inject `now`; drop wall clock | K2-30 |
 | 5 | `src\cancellation\mod.rs` | 5 | K | — | K2-12 |
 | 6 | `src\cancellation\token.rs` | 158 | K | Re-entrancy + panic-isolation tests; callback ordering | K2-12 |
 | 7 | `src\clock\mod.rs` | 5 | K | — | K2-09 |
 | 8 | `src\clock\monotonic.rs` | 41 | S | Keep `MonotonicInstant`/`Clock`; move `SystemClock` + `now()` to L1 | K2-09 |
 | 9 | `src\data\mod.rs` | 18 | M | Re-export shim removed after move | K2-28 |
-| 10 | `src\data\classification.rs` | 105 | M | Move to `keel-contracts`; keep decision semantics | K2-28 |
+| 10 | `src\data\classification.rs` | 105 | M | Move to `eghil-contracts`; keep decision semantics | K2-28 |
 | 11 | `src\data\contract.rs` | 76 | M | Move; validate SLA ranges | K2-28 |
 | 12 | `src\data\error.rs` | 71 | M | Move; map to `AppError` at boundary | K2-28 |
 | 13 | `src\data\identity.rs` | 248 | M | Move 10 newtypes; keep `AppError` usage | K2-28 |
@@ -118,7 +118,7 @@ Legend: **K** keep/harden, **F** feature-gate, **M** move L1, **D** delete/retir
 | 27 | `src\error\code.rs` | 20 | K | Append-only registry; guard script | K2-11 |
 | 28 | `src\error\context.rs` | 301 | F | `serde_json` behind `error-details`; concealment tests | K2-11 |
 | 29 | `src\extension\mod.rs` | 17 | M | Re-export shim removed after move | K2-29 |
-| 30 | `src\extension\capability.rs` | 87 | M | Move to `keel-registry`; scope semantics | K2-29 |
+| 30 | `src\extension\capability.rs` | 87 | M | Move to `eghil-registry`; scope semantics | K2-29 |
 | 31 | `src\extension\error.rs` | 92 | M | Move; map to `AppError` | K2-29 |
 | 32 | `src\extension\identity.rs` | 172 | M | Move; digest format validation | K2-29 |
 | 33 | `src\extension\manifest.rs` | 108 | M | Move; ABI policy out of kernel | K2-29 |
@@ -130,12 +130,12 @@ Legend: **K** keep/harden, **F** feature-gate, **M** move L1, **D** delete/retir
 | 39 | `src\identity\region_id.rs` | 90 | K | Remove `from_static`; parse fuzz | K2-07 |
 | 40 | `src\identity\tenant_id.rs` | 66 | K | Remove `Default`; system tenant tests | K2-07 |
 | 41 | `src\infra\mod.rs` | 18 | M | Re-export shim removed after move | K2-31 |
-| 42 | `src\infra\capability.rs` | 64 | M | Move to `keel-core` | K2-31 |
+| 42 | `src\infra\capability.rs` | 64 | M | Move to `eghil-core` | K2-31 |
 | 43 | `src\infra\error.rs` | 48 | M | Move; map to `AppError` | K2-31 |
 | 44 | `src\infra\identity.rs` | 171 | M | Move; replace v4 with v7/injected | K2-31 |
 | 45 | `src\infra\placement.rs` | 67 | M | Move; validate constraints | K2-31 |
 | 46 | `src\lifecycle\mod.rs` | 15 | K | — | K2-08 |
-| 47 | `src\lifecycle\ownership.rs` | 317 | M | Move to `keel-core`; enforce dependency invariant in release | K2-27 |
+| 47 | `src\lifecycle\ownership.rs` | 317 | M | Move to `eghil-core`; enforce dependency invariant in release | K2-27 |
 | 48 | `src\lifecycle\resource_envelope.rs` | 99 | M | Move | K2-27 |
 | 49 | `src\lifecycle\state.rs` | 126 | K | Canonical `AppState`; remove duplicate layer consumers | K2-08 |
 | 50 | `src\lifecycle\transition.rs` | 114 | K | Totality + property tests | K2-08 |
@@ -236,20 +236,20 @@ Acceptance: `grep -R "now_utc\|Instant::now\|now_v7\|new_v4" crates/kernel/src` 
 | `release` | `:19` | error, digest | Low |
 | `build` | `:13` | error, digest | Low |
 | `testkit` | `:22` | clock, deadline | Low |
-| `keel-core` | `platform\keel-core\Cargo.toml:18` | re-exports identity/error | High (central re-export) |
-| `keel-repo-orders` | `:15` | AggregateRoot, DomainEvent, error | Low |
-| `keel` facade | `framework\keel\Cargo.toml:38` | re-exports | Low |
-| `keel-runtime-control` | `:49` (optional) | identity, error | Medium |
+| `eghil-core` | `platform\eghil-core\Cargo.toml:18` | re-exports identity/error | High (central re-export) |
+| `eghil-repo-orders` | `:15` | AggregateRoot, DomainEvent, error | Low |
+| `eghil` facade | `framework\eghil\Cargo.toml:38` | re-exports | Low |
+| `eghil-runtime-control` | `:49` (optional) | identity, error | Medium |
 | `multi-tenant-saas` | example | identity | Low |
 
 **Sequencing (no big-bang):**
 
 1. **Freeze** kernel public API (`cargo public-api` baseline).
 2. **Add** new hardened APIs (`try_from_timeout`, `checked_next`, injected-now delegation, validated IDs) without removing old.
-3. **Migrate** consumers in dependency order: kernel -> keel-core -> runtime -> application -> control -> platform-services -> adapters -> release -> facade -> examples.
+3. **Migrate** consumers in dependency order: kernel -> eghil-core -> runtime -> application -> control -> platform-services -> adapters -> release -> facade -> examples.
 4. **Deprecate** old APIs with `#[deprecated(since, note)]`; compile with `-D warnings` to force migration.
 5. **Remove** deprecated APIs and moved modules only after all 13 consumers + 115 test files compile.
-6. **Codemod** lists: `rg "kernel::data"`, `kernel::extension`, `kernel::infra`, `kernel::agent`, then rewrite imports to `keel_contracts::data`, `keel_registry::extension`, `keel_core::infra`, `keel_identity::delegation`.
+6. **Codemod** lists: `rg "kernel::data"`, `kernel::extension`, `kernel::infra`, `kernel::agent`, then rewrite imports to `eghil_contracts::data`, `eghil_registry::extension`, `eghil_core::infra`, `eghil_identity::delegation`.
 
 **Compatibility rule:** keep `AppError` name/serde contract frozen (1237 uses); never rename the six kernel externals; module moves are import-only, no behavioural change.
 
@@ -330,17 +330,17 @@ Existing coverage: 9 files / ~40 tests (lifecycle 20, primitives 10, delegation 
 | K2-23 | Package digest format | `extension\identity.rs` | exact encoding |
 | K2-24 | Manifest validation | `extension\manifest.rs` | policy moved/validated |
 | K2-25 | SemVer 0.x fix | `version\semantic.rs` | compatibility matrix |
-| K2-26 | Consumer migration batch 1 | keel-core, runtime | compile + tests |
+| K2-26 | Consumer migration batch 1 | eghil-core, runtime | compile + tests |
 
 ### Wave K3 — Module extraction
 
 | ID | Task | Files | Acceptance |
 |---|---|---|---|
 | K2-27 | Move lifecycle ownership/envelope | `lifecycle\ownership.rs`, `resource_envelope.rs` | imports migrated |
-| K2-28 | Move data contracts | `data\*` | `keel-contracts` owns; consumers migrated |
-| K2-29 | Move extension governance | `extension\*` | `keel-registry` owns |
-| K2-30 | Move delegation | `agent\*` | `keel-identity` owns |
-| K2-31 | Move infra contracts | `infra\*` | `keel-core` owns |
+| K2-28 | Move data contracts | `data\*` | `eghil-contracts` owns; consumers migrated |
+| K2-29 | Move extension governance | `extension\*` | `eghil-registry` owns |
+| K2-30 | Move delegation | `agent\*` | `eghil-identity` owns |
+| K2-31 | Move infra contracts | `infra\*` | `eghil-core` owns |
 | K2-32 | Remove kernel shims | moved modules | kernel has no moved module |
 | K2-33 | Consumer migration batch 2 | platform-services, adapters, control | compile + tests |
 | K2-34 | Consumer migration batch 3 | release, build, facade, examples | compile + tests |

@@ -1,7 +1,7 @@
-# KELSON documentation completion report
+# EGHIL documentation completion report
 
 **Snapshot:** 28 November 2026  
-**Scope:** whole checked-out KELSON/KEEL repository  
+**Scope:** whole checked-out EGHIL/EGHIL repository  
 **Purpose:** describe how the project is structured, how its parts connect, how developers and operators use it, and which capabilities are implemented versus incomplete or unqualified.
 
 ## Deliverables

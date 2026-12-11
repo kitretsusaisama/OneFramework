@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-003
+doc_id: EGHIL-TPL-003
 title: System Requirements Template
 document_type: template
 domain: governance
@@ -44,7 +44,7 @@ only because a template is the blank form, never the filled document.
 
 ## 1. How to use this template
 
-1. Copy to `docs/specifications/` and allocate a `KELSON-SPEC-` `doc_id`.
+1. Copy to `docs/specifications/` and allocate a `EGHIL-SPEC-` `doc_id`.
 2. One requirement per row. A row containing "and" is usually two requirements.
 3. Every requirement needs a verification method. A requirement nobody can
    verify is a preference, and preferences do not belong in this document.

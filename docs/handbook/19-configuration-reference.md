@@ -4,7 +4,7 @@
 
 The configuration package supports layered configuration: compiled defaults, TOML file values and environment overlays. The loaded configuration is frozen before runtime use (`FrozenConfig`), so mutable global configuration should not be used as an implicit runtime control channel. Changes that must be dynamic should use an explicit versioned overlay/feature/policy mechanism with audit and revision handling.
 
-The sample file `config/dev.toml` is the primary local reference. Not every possible key is enumerated below; inspect the typed config schema in `platform/keel-configuration` before adding one.
+The sample file `config/dev.toml` is the primary local reference. Not every possible key is enumerated below; inspect the typed config schema in `platform/eghil-configuration` before adding one.
 
 ## 19.2 Main configuration sections
 
@@ -40,7 +40,7 @@ The current sources use environment-specific values in addition to the typed fil
 | `RUST_LOG` | Telemetry/log-level override | Application applies this to telemetry config |
 | `EGHIL_MIGRATIONS_URL` | Migration owner connection in DB bootstrap/runbooks | Must use dedicated owner credential |
 | `EGHIL_BOOTSTRAP_URL` | PostgreSQL role bootstrap connection | Privileged bootstrap only; do not expose to app process |
-| `EGHIL_OWNER_PASSWORD` | `kelson_owner` bootstrap password | Supplied as a protected psql variable |
+| `EGHIL_OWNER_PASSWORD` | `eghil_owner` bootstrap password | Supplied as a protected psql variable |
 | `EGHIL_PLATFORM_PASSWORD` | platform runtime password | Separate from tenant and verifier identities |
 | `EGHIL_REPORT_PASSWORD` | reporting password | Read-only role |
 | `EGHIL_TRUST_VERIFIER_PASSWORD` | verifier role password | Must not be shared with normal API runtime |
@@ -52,8 +52,8 @@ This table lists variables evidenced by checked-in code and SQL. It is not a com
 
 For local `docker-compose.yml`:
 
-- PostgreSQL: `postgres://keel:keel_dev_only@localhost:5432/keel`;
-- MySQL: `mysql://keel:keel_dev_only@localhost:3306/keel`.
+- PostgreSQL: `postgres://eghil:eghil_dev_only@localhost:5432/eghil`;
+- MySQL: `mysql://eghil:eghil_dev_only@localhost:3306/eghil`.
 
 The `your-app` sample can split tenant and platform URLs through `EGHIL_TENANT_DATABASE_URL` and `EGHIL_PLATFORM_DATABASE_URL`, but its dev fallback uses one URL. A production deployment must use dedicated database users/roles and exact connection grants.
 

@@ -4,7 +4,7 @@
 
 ## 1. Trust domains and wire formats
 
-KEEL now has two intentionally different context wire contracts:
+EGHIL now has two intentionally different context wire contracts:
 
 - `ExecutionContextSnapshotV1` is the reduced data-only DTO used by the WASM guest downgrade. It is not an authenticated host context, cannot recreate the active host object, and continues to become `GuestSnapshot` when reconstructed by the SDK. Its omission of the runtime pin is deliberate for this guest ABI.
 - `HostExecutionContextSnapshotV2` is the native host-to-host attestation payload. It contains the `ExecutionContextSnapshotV1` authority/request fields **plus the exact `RuntimeSnapshot`** pinned by the issuer. The envelope and claims are version 2. This prevents a valid signature from being attached to a context whose runtime generation is silently replaced with the boot generation.
@@ -61,7 +61,7 @@ The public `ContextBuilder` remains a local construction API and is explicitly *
 - `Engine::execute_attested` verifies `SignedExecutionContextV2` and invokes the private verified execution path.
 - The verified wrapper stays alive over the async execution and exposes only immutable context data.
 - The deprecated raw `Engine::execute(Arc<ExecutionContext>, ...)` remains callable for source compatibility but unconditionally returns `DENIED`; it never enters the execution pipeline.
-- `ExecutionBackend::run` now requires a non-cloneable `ExecutionPermit` whose constructor is crate-private to `keel-engine`. The engine creates it only after checking its Engine-bound `VerifiedExecutionContext`. PostgreSQL, MySQL and in-memory backends validate the permit against the context and plan before connection acquisition, transaction begin or in-memory unit construction. The permit retains the exact immutable context allocation and checks execution, principal, tenant, plane, correlation, operation and profile; a copied context object with identical scalar values is not an accepted substitute.
+- `ExecutionBackend::run` now requires a non-cloneable `ExecutionPermit` whose constructor is crate-private to `eghil-engine`. The engine creates it only after checking its Engine-bound `VerifiedExecutionContext`. PostgreSQL, MySQL and in-memory backends validate the permit against the context and plan before connection acquisition, transaction begin or in-memory unit construction. The permit retains the exact immutable context allocation and checks execution, principal, tenant, plane, correlation, operation and profile; a copied context object with identical scalar values is not an accepted substitute.
 - `CommandBus` exposes `verify_context`, `dispatch_verified` and `dispatch_handler_verified` for one-verification/multi-operation ingress. Its raw-context dispatch adapters remain deprecated and fail closed.
 - Agent and job execution paths use signed verification and engine-bound contexts. Job attestation binds the complete versioned serialization of `DurableJob`—payload, schema version, attempt, queue, status, deadline, tenant, worker identity, claim timestamp and execution ID—and the adapter recomputes the digest before dispatch. Job ID/principal, tenant and plane are also compared to the verified context. The job execution context deadline is set to the minimum of the persisted job deadline and the resolved System-profile timeout.
 

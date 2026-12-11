@@ -1,4 +1,4 @@
-# KELSON — MNC-GRADE REFACTOR MASTER PLAN (Harness)
+# EGHIL — MNC-GRADE REFACTOR MASTER PLAN (Harness)
 
 **Document class:** Engineering execution harness / master plan (proposed target, not an acceptance record)
 **Date:** 2026-12-02
@@ -15,9 +15,9 @@ The four controlling artifacts reviewed in full this session:
 | # | Artifact | Exact consulted range | Total lines | Role in precedence |
 |---|---|---|---|---|
 | 1 | `RFC Index.md` | L0-98 (whole file) | 98 | RFC-0000 index/process — requirement decomposition, ID scheme, verification methods, evidence, change process |
-| 2 | `KELSON-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` | L0-6169 (whole file) | 6169 | V6 controlling architecture/execution plan — V4 Kernel/Framework/Application, W0-W16, G0-G12, EPIC K1-K6, final verdict |
+| 2 | `EGHIL-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` | L0-6169 (whole file) | 6169 | V6 controlling architecture/execution plan — V4 Kernel/Framework/Application, W0-W16, G0-G12, EPIC K1-K6, final verdict |
 | 3 | `Tab 1.md` | L2612 (whole file) | 2612 | V9 Production Engineering Specification — V9 increments, G1-G14 gaps, authority types, activation CAS, simulation, durable execution, overload, WASM, supply chain, crypto, performance, SLO, cells, fitness, readiness |
-| 4 | `KELSON-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` | whole file | 3143 | V8 architecture/repository layout — L0/L1/L2, M0-M6 migration, contracts, no-rebuild, security, CI/CD, qualification matrix, decision requests |
+| 4 | `EGHIL-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` | whole file | 3143 | V8 architecture/repository layout — L0/L1/L2, M0-M6 migration, contracts, no-rebuild, security, CI/CD, qualification matrix, decision requests |
 
 Companion controlling sources referenced by the above (read for context, not re-litigated here):
 - V6 master plan companions: V2 enterprise product spec, V3 no-rebuild addendum, V4 Kernel/Framework/Application plan, V5 Laravel/Next.js developer product plan.
@@ -52,13 +52,13 @@ Every module named in V8/V9/V6 must be classified before any move. Deletion/migr
 
 | Module family | Canonical source location(s) | V8/V9 disposition | Refactor work package(s) | Owning phase |
 |---|---|---|---|---|
-| Kernel primitives | `crates/kernel/src/{id,error,time,cancellation,lifecycle,resource,digest,version,context,capability}` + legacy `agent,data,domain,extension,infra,identity,limits,clock,deadline,lifecycle` | Narrow TCB; split primitive vs policy/orchestration; move policy-orchestration upward; principal→`keel-identity` | WP-KERNEL-01..05 | R2 |
+| Kernel primitives | `crates/kernel/src/{id,error,time,cancellation,lifecycle,resource,digest,version,context,capability}` + legacy `agent,data,domain,extension,infra,identity,limits,clock,deadline,lifecycle` | Narrow TCB; split primitive vs policy/orchestration; move policy-orchestration upward; principal→`eghil-identity` | WP-KERNEL-01..05 | R2 |
 | Runtime | `crates/runtime/src/{engine,request,routing,serving,generation,wasm,job,query,component}` | One host lifecycle, typed composition, execution envelope, module contracts, adapter contracts | WP-RUNTIME-01..08 | R3, R7 |
-| Platform services | `crates/platform-services/src/**` + `platform/keel-*/` | Capability ownership map; no dumping ground | WP-PLAT-01..12 | R3, R5, R6 |
-| Public facade | `framework/keel/` | Curated facade; no private crate re-export leakage; API registry | WP-FACADE-01..03 | R4 |
+| Platform services | `crates/platform-services/src/**` + `platform/eghil-*/` | Capability ownership map; no dumping ground | WP-PLAT-01..12 | R3, R5, R6 |
+| Public facade | `framework/eghil/` | Curated facade; no private crate re-export leakage; API registry | WP-FACADE-01..03 | R4 |
 | Authorities | `crates/{build,release,control}/` | Separate build/sign/control/serving authorities | WP-AUTH-01..03 | R7, R8 |
 | Adapters | `crates/adapters/src/{database,cache,messaging,storage,identity}` | Provider conformance; PG vs MySQL independent | WP-ADT-01..06 | R5, R6 |
-| CLI/tooling | `tooling/{kelson-cli,keel-templates,keel-testkit,keel-console,keel-module-marker}` + `automation/{keel-analyzer,keel-codegen}` | One command model; generated apps independent | WP-DX-01..07 | R0, R4, R8 |
+| CLI/tooling | `tooling/{eghil-cli,eghil-templates,eghil-testkit,eghil-console,eghil-module-marker}` + `automation/{eghil-analyzer,eghil-codegen}` | One command model; generated apps independent | WP-DX-01..07 | R0, R4, R8 |
 | Database/specs/conformance/evidence/obs/distribution/trust/install/config/resources/fuzz/bench — remaining module families | respective top-level dirs | Governance registries; no duplicate authorities | WP-GOV-01..10 | R0, R8, R8 |
 
 ---
@@ -88,7 +88,7 @@ Every module named in V8/V9/V6 must be classified before any move. Deletion/migr
 **Sub-phases / tasks**
 - S1.1 Assign accountable owner + backup reviewer per package (0 of 79 currently approved).
 - S1.2 Reconcile nine umbrella packages with all workspace members/exclusions.
-- S1.3 Resolve public/private facade policy (`framework/keel` sole normal app dependency).
+- S1.3 Resolve public/private facade policy (`framework/eghil` sole normal app dependency).
 - S1.4 Approve/resolve 16 transitional dependency exceptions (each: owner, approving ADR, expiry milestone, threat impact, removal test).
 - S1.5 Resolve 7 historical findings; ratify constitution v2 via authorized maintainers.
 
@@ -128,9 +128,9 @@ Every module named in V8/V9/V6 must be classified before any move. Deletion/migr
 ### Phase R4 — Facade and external golden-path DX (V8-04 / W4 / EPIC K3+K4)
 
 **Sub-phases / tasks**
-- S4.1 Curated `keel` prelude/facade; supported feature groups (`minimal`, `web`, `data-postgres`, `data-mysql`, `enterprise`, `wasm`, `agents`); feature-combination isolation.
-- S4.2 External consumer fixture: clean dir, only `keel` + documented third-party deps, no private crate/path deps; F15 build outside workspace; F16 docs compile.
-- S4.3 CLI foundation: `kelson new/dev/check/test/doctor/...` stable contracts, exit codes, JSON, diagnostics.
+- S4.1 Curated `eghil` prelude/facade; supported feature groups (`minimal`, `web`, `data-postgres`, `data-mysql`, `enterprise`, `wasm`, `agents`); feature-combination isolation.
+- S4.2 External consumer fixture: clean dir, only `eghil` + documented third-party deps, no private crate/path deps; F15 build outside workspace; F16 docs compile.
+- S4.3 CLI foundation: `eghil new/dev/check/test/doctor/...` stable contracts, exit codes, JSON, diagnostics.
 
 **Acceptance criteria**
 - Clean external app builds/runs/serves/dumps via facade only; CLI clean-machine install pass.
@@ -141,9 +141,9 @@ Every module named in V8/V9/V6 must be classified before any move. Deletion/migr
 ### Phase R5 — Identity, authorization, tenancy (V8-05 / W5 / EPIC K5)
 
 **Sub-phases / tasks**
-- S5.1 Unforgeable authority types (V9 §2, RF15 closure): `VerifiedPrincipal` mint only via `keel-identity`; `Grant<A,R>` mint only via `keel-policies`; `TenantScope/TenantTx`; no `Deserialize`/`Default`/public ctor on authority types; compile-fail suite incl. `serde_json::from_str`; F5; task-locals banned via clippy.
-- S5.2 Authorization engine: **no Cedar/Biscuit in the tree**; authorizer of record is `PolicyEngine::decide` (keel-policies:116-233), hardened (golden decision suite, deny-on-evaluation-error, revision/cache staleness); Cedar/Biscuit only via ADR-backed adapter.
-- S5.3 Tenant data plane (V9 §6): roles `kelson_owner`/`eghil_platform`/`eghil_trust_verifier`/`eghil_key_agent`/`eghil_tenant`/`kelson_report` (no BYPASSRLS); fail-closed `current_setting('kelson.tenant_id')` + DB-login binding `kelson_session_tenant()`; `TenantGuardedPool` binding check + GUC re-check; tenant-leading keys; RLS restrictive/permissive policies; catalog proof zero rows (F9); leak tests §6.8; MySQL per-tenant DB.
+- S5.1 Unforgeable authority types (V9 §2, RF15 closure): `VerifiedPrincipal` mint only via `eghil-identity`; `Grant<A,R>` mint only via `eghil-policies`; `TenantScope/TenantTx`; no `Deserialize`/`Default`/public ctor on authority types; compile-fail suite incl. `serde_json::from_str`; F5; task-locals banned via clippy.
+- S5.2 Authorization engine: **no Cedar/Biscuit in the tree**; authorizer of record is `PolicyEngine::decide` (eghil-policies:116-233), hardened (golden decision suite, deny-on-evaluation-error, revision/cache staleness); Cedar/Biscuit only via ADR-backed adapter.
+- S5.3 Tenant data plane (V9 §6): roles `eghil_owner`/`eghil_platform`/`eghil_trust_verifier`/`eghil_key_agent`/`eghil_tenant`/`eghil_report` (no BYPASSRLS); fail-closed `current_setting('eghil.tenant_id')` + DB-login binding `eghil_session_tenant()`; `TenantGuardedPool` binding check + GUC re-check; tenant-leading keys; RLS restrictive/permissive policies; catalog proof zero rows (F9); leak tests §6.8; MySQL per-tenant DB.
 
 **Acceptance criteria**
 - Forged principal rejected at compile and runtime; cross-tenant substitution denied across DB/cache/storage/events/jobs/search/exports/audit; §5.6 and §6.8 pass on real PostgreSQL as runtime roles.
@@ -170,7 +170,7 @@ Every module named in V8/V9/V6 must be classified before any move. Deletion/migr
 **Sub-phases / tasks**
 - S7.1 Activation ledger + CAS (§3): `control.fence`, `control.generation`, `control.activation`, `control.active_head`, `control.node_ack`; invariants A1–A7; CAS commit; controller procedure; serving-node procedure.
 - S7.2 Formal spec + simulation (§4): TLA+/Quint/P; determinism (seed runs twice, trace hash equal else `NON_DETERMINISTIC`); ports for time/entropy; nemesis menu; oracles A1-A7; spec-to-code trace validation; change coupling.
-- S7.3 D2 WASM runtime (§9): pooling allocator/InstancePre/COW/import resolution per (artifact digest, grant set); WIT world `keel:extension@2.0.0`; trust tiers; ABI v1 frozen/v2 experimental; hostile module suite; isolation.
+- S7.3 D2 WASM runtime (§9): pooling allocator/InstancePre/COW/import resolution per (artifact digest, grant set); WIT world `eghil:extension@2.0.0`; trust tiers; ABI v1 frozen/v2 experimental; hostile module suite; isolation.
 - S7.4 No-rebuild guarantees measured separately: `NR-BUILD`, `NR-RESTART`, `NR-INTERRUPTION`, `NR-FLEET`, `NR-ROLLBACK`.
 
 **Acceptance criteria**
@@ -250,7 +250,7 @@ Key normative anchors and their harness mapping (representative of the full matr
 5. W4/V8-04 external golden-path DX.
 6. Then W5+ security/tenant/data, W6 durable, W7+ no-rebuild, W8+ release/ops/performance/qualification — never start later phases before earlier gates pass.
 
-**First executable vertical slice (V8 §37.1 / V9 methodology Stage 1-4):** external generated app → `framework/keel` facade → one composition root/host → one request/operation path → kernel primitives + one adapter port; proof: clean install, `cargo build --locked`, liveness≠readiness, typed command+query, deny reason, graceful drain, digest/provenance, clean-env rerun.
+**First executable vertical slice (V8 §37.1 / V9 methodology Stage 1-4):** external generated app → `framework/eghil` facade → one composition root/host → one request/operation path → kernel primitives + one adapter port; proof: clean install, `cargo build --locked`, liveness≠readiness, typed command+query, deny reason, graceful drain, digest/provenance, clean-env rerun.
 
 **Hard gates that must not be bypassed:**
 - G0 source/evidence integrity; G1 architecture; G2 build; G3 functional; G4 security; G5 data; G6 reliability; G7 performance; G8 supply chain; G9 operations; G10 compatibility; G11 documentation; G12 independent approval.

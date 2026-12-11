@@ -25,7 +25,7 @@ the citation drift it exists to find.
 - `conformance/acceptance-matrix.csv` — every row's `Status` column is the
   register's own statement of what is done and what is not.
 - `conformance/README.md` — records which lane reports state no verdict and why,
-  including the `KEEL-` identifier family that is still open.
+  including the `EGHIL-` identifier family that is still open.
 - `docs/rust/11-FOUNDATION-MASTER-SPEC.md` §16 — states what that specification
   does not claim.
 

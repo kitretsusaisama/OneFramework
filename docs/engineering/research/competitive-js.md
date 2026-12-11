@@ -1,5 +1,5 @@
-﻿---
-doc_id: KELSON-GOV-012
+---
+doc_id: EGHIL-GOV-012
 title: "Competitive Research: JavaScript and TypeScript Ecosystem"
 document_type: governance
 domain: governance
@@ -36,7 +36,7 @@ review_cycle: on-change
 ---
 # Competitive Research: JavaScript and TypeScript Ecosystem
 
-This document surveys five JavaScript/TypeScript server frameworks as competitive input for KELSON, a Rust application
+This document surveys five JavaScript/TypeScript server frameworks as competitive input for EGHIL, a Rust application
 framework. Every version number, license and engine floor below was read from the package's own registry metadata on
 `registry.npmjs.org` (`/<pkg>/latest`) on 2026-12-09, not from a blog or memory. Behaviour claims are cited to the
 vendor's own documentation, and where a vendor makes a comparative claim about a *different* vendor (NestJS's benchmark
@@ -58,7 +58,7 @@ sequence â€” and **throughput/bundle-size comparisons** â€” the only c
 
 All five are MIT. None of them is a "framework" in the same sense: NestJS and AdonisJS are *application architectures*;
 Fastify and Hono are *HTTP cores and composition primitives*; Next.js is a *rendering runtime*. The useful comparison for
-KELSON is therefore not "which is fastest" but "which layer of the stack does each own, and what does it make the
+EGHIL is therefore not "which is fastest" but "which layer of the stack does each own, and what does it make the
 application author write by hand".
 
 ## NestJS
@@ -161,7 +161,7 @@ This is where NestJS is furthest ahead of the rest and where the list is entirel
 application logs and framework logs share one sink. For observability Nest now ships a *product*, **NestJS Observe**
 (`@nestjs/observe`), wired into `NestFactory.create()` and reporting in terms of Nest's own building blocks (controllers,
 providers, resolvers, queue consumers) rather than raw HTTP routes. It also documents an OpenTelemetry path and an
-"choosing an APM" chapter. **This is a competitive signal for KELSON:** the vendor has concluded that framework-aware
+"choosing an APM" chapter. **This is a competitive signal for EGHIL:** the vendor has concluded that framework-aware
 tracing beats generic HTTP tracing, and monetises the difference.
 
 **Enterprise.** Documented: a full multi-tenant SaaS tutorial (organizations, roles, invitations, tenant-scoped queries),
@@ -468,7 +468,7 @@ independently.
   application vulnerable. Use this approach with caution."*
 - Schedule table: 4.0.0 released 2022-06-08, EOL 2025-06-30; **5.0.0 released 2024-09-17, EOL "TBD"**; 6.0.0 unreleased.
 
-That is a candid, well-specified policy with one genuinely hard tradeoff (semver is not absolute for security). KELSON
+That is a candid, well-specified policy with one genuinely hard tradeoff (semver is not absolute for security). EGHIL
 should expect to be asked the same question and should have a written answer.
 
 **Extensibility.** Plugins + encapsulation + `decorate` + hooks + `addSchema`/`getSchema` (encapsulated, scope-aware).
@@ -697,7 +697,7 @@ not benchmarked in the Nest table and its per-request work is dominated by rende
 ## Dependency injection and composition models
 
 The five frameworks split cleanly into three composition models, and the split is the most decision-relevant finding for
-KELSON.
+EGHIL.
 
 ### Model A â€” runtime container with reflection (NestJS, AdonisJS)
 
@@ -758,7 +758,7 @@ application, which keeps the framework small and puts the burden on the team.
    is a global mutable registry; they make it possible to fetch anything from anywhere, which is the anti-pattern a
    framework should not make easy.
 
-**Recommended shape for KELSON:**
+**Recommended shape for EGHIL:**
 
 * **Explicit composition root.** A `main` (or `App::builder()`) that constructs concrete types and wires them into
   handlers by value/`Arc`. No global registry; no `resolve::<T>()`.
@@ -769,7 +769,7 @@ application, which keeps the framework small and puts the burden on the team.
 * **Typed request extractors instead of pipes.** Where Nest has an ordered list of enhancers resolved by reflection, Rust
   frameworks should make each stage a *type*: `Authenticated<User>`, `Validated<CreateUser>`, `Transaction<'_, Tx>`.
   Nest's five-stage pipeline is a good *conceptual* model; its runtime implementation is not.
-* **Compile-time module boundaries.** If KELSON wants Nest-style modules, they should be Rust modules/workspace crates
+* **Compile-time module boundaries.** If EGHIL wants Nest-style modules, they should be Rust modules/workspace crates
   with `pub(crate)` visibility, not runtime registries. Visibility is enforced by the compiler; a registry is enforced by
   convention and boot-time errors.
 * **If a plugin registry is required (dynamic loading, third-party extensions), treat it as an explicit, opt-in,
@@ -811,7 +811,7 @@ ecosystem had to invent â€” and the JS ecosystem's mistake is instructive: 
 `forbidNonWhitelisted` to **off**, so the safe behaviour requires opt-in; Next.js's Route Handlers accept any Web
 `Request` and the handler does `await request.json()` with no schema at all.
 
-**Recommendations for KELSON:**
+**Recommendations for EGHIL:**
 
 1. **One request type per endpoint, derived, never hand-written.** `#[derive(Deserialize, Validate)] struct CreateUser`
    and a single extractor (`Validated<CreateUser>`) as the *only* way a handler receives user input. No raw
@@ -830,7 +830,7 @@ ecosystem had to invent â€” and the JS ecosystem's mistake is instructive: 
    boundary, so the only way to share them is to *not* have a wire boundary (same repo, same types). Rust cannot copy
    this and does not need to: `utoipa`/`schemars`-style generation from the server types produces OpenAPI (or a
    `progenitor`-style client) where TypeScript hand-writes or infers. The honest framing for competitive materials:
-   **tRPC solves a TypeScript problem; Rust's equivalent is codegen, and KELSON should invest in the generator rather
+   **tRPC solves a TypeScript problem; Rust's equivalent is codegen, and EGHIL should invest in the generator rather
    than in a client protocol.**
 6. **Do not repeat the "schema vs type drift" failure.** Zod's `z.infer` exists because a hand-written type next to a
    schema will drift. In Rust the drift direction is the opposite (derive from the type), which is safer â€” so the
@@ -841,7 +841,7 @@ ecosystem had to invent â€” and the JS ecosystem's mistake is instructive: 
 1. **The Node floor is rising across the board.** Nest 20.19+, Next 20.9+, Hono 22.12+, **AdonisJS 24**. AdonisJS
    requiring Node 24 (and npm 11) is the most aggressive; it buys native ESM, `import.meta.dirname` and a modern glob,
    and it costs reach. Every framework here also moved to ESM-only or ESM-default (Nest's CLI defaults to ESM in v12;
-   Hono dropped CJS entirely in v5). KELSON's MSRV policy will be compared against these numbers in the same breath.
+   Hono dropped CJS entirely in v5). EGHIL's MSRV policy will be compared against these numbers in the same breath.
 2. **"Batteries included" is back.** NestJS has a first-party package for auth, authz, queues, scheduling, locks,
    resilience, idempotency, outbox, workflows, mail, storage, health and observability. AdonisJS has Lucid, auth, Bouncer,
    queues, health, mail, cache, limiter, locks, SSE, i18n and OTel. Fastify and Hono have essentially nothing beyond HTTP.
@@ -850,7 +850,7 @@ ecosystem had to invent â€” and the JS ecosystem's mistake is instructive: 
 3. **Vendors are selling framework-aware observability.** NestJS Observe reports in terms of "controllers, providers,
    resolvers, queue consumers" rather than routes; AdonisJS wraps health checks in a named diagnostics tracing channel;
    Fastify publishes a `fastify.initialization` diagnostics channel and Node TracingChannel events. All three concluded
-   that generic HTTP tracing is insufficient. For KELSON this is a direct requirement: emit spans that name the *KELSON*
+   that generic HTTP tracing is insufficient. For EGHIL this is a direct requirement: emit spans that name the *EGHIL*
    concepts (command, query, transaction, job, workflow step), not just the HTTP route.
 4. **Release policy is a competitive feature.** Fastify writes down a 6+6-month LTS schedule and openly permits breaking
    changes in minors for security. Hono publishes a v4 security-only window with an end date. Nest publishes a
@@ -866,7 +866,7 @@ ecosystem had to invent â€” and the JS ecosystem's mistake is instructive: 
 6. **The DI question is really a language question.** Both frameworks that ship a runtime container do so because
    TypeScript erases types; both that do not ship one (Fastify, Hono) rely on lexical ordering and conventions. Rust sits
    outside this tradeoff entirely â€” its types survive compilation, so a container would add reflection-like machinery to
-   recover information the compiler already has. **KELSON should compete on "the graph is checked before the process
+   recover information the compiler already has. **EGHIL should compete on "the graph is checked before the process
    starts", which none of these five can honestly claim.**
 7. **Security releases are the norm, not the exception, and they are frequent.** In roughly the sampled window:
    AdonisJS shipped multipart DoS fixes (two majors), an OAuth state-bypass fix (two majors), a ReDoS fix, and an open

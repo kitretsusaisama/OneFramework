@@ -24,7 +24,7 @@
 
 ### PostgreSQL
 
-- Use the `eghil_tenant` role with `kelson.tenant_id` set transaction-locally for tenant scope. The fencing table RLS policy denies absent/mismatched tenant context.
+- Use the `eghil_tenant` role with `eghil.tenant_id` set transaction-locally for tenant scope. The fencing table RLS policy denies absent/mismatched tenant context.
 - Platform-scope fencing requires the dedicated `eghil_platform` role.
 - Keep the authority row in the same authoritative database as resource-side checks.
 - Apply migration `20261121000005_kf05_fencing_lease_expiry`. It expires legacy counter-only rows at cutover; workers holding pre-upgrade tokens must reacquire.

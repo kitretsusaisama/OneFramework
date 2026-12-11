@@ -8,7 +8,7 @@
 
 This increment implements the timer execution and workflow-deadline primitives over the existing `TimerStore` and durable workflow tables. It does not introduce a second broker publisher. `TimerStore::complete_claim` remains the single transaction boundary that marks a timer fired, appends the event, and enqueues the workflow wake-up. The KF04 relay remains responsible for publishing the resulting outbox record.
 
-The `WorkflowTimerWorker::run_once` and `WorkflowDeadlineSweeper::run_once` methods are bounded service APIs. A production host still must own their recurring cadence, lifecycle, health/readiness and graceful shutdown. This increment does not wire them into `keel-host-worker`.
+The `WorkflowTimerWorker::run_once` and `WorkflowDeadlineSweeper::run_once` methods are bounded service APIs. A production host still must own their recurring cadence, lifecycle, health/readiness and graceful shutdown. This increment does not wire them into `eghil-host-worker`.
 
 Durable event-wait registration and signal matching are intentionally deferred to CONT-05-03-02-02. The default timer builder recognizes `event_wait.timeout` only as the typed timeout event mapping; no event-wait ledger or signal API is claimed here.
 
@@ -68,7 +68,7 @@ A workflow in `Running`, `Compensating` or `Resuming`, or one with a persisted r
 
 ## 5. Persistence and isolation rules
 
-- PostgreSQL tenant queries set `kelson.tenant_id` transaction-locally before touching RLS-protected workflow rows.
+- PostgreSQL tenant queries set `eghil.tenant_id` transaction-locally before touching RLS-protected workflow rows.
 - MySQL relies on the adapter's fixed `WorkflowAccessScope` and explicit `scope_kind` plus `tenant_scope_id` predicates; this is not native RLS.
 - The deadline sweeper does not lock candidate instances before execution-lease rows. Reversing that order can deadlock with worker completion/heartbeat.
 - Timer claim selection locks timer rows only. State transitions, timer completion and timer-claim renewal lock instance before timer; claim selection must not lock the instance in its correlated eligibility read.

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-028
+doc_id: EGHIL-TPL-028
 title: Troubleshooting Guide Template
 document_type: template
 domain: governance

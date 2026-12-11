@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TB
-  DEV[Application and module code] --> FACADE[framework/keel: public facade]
+  DEV[Application and module code] --> FACADE[framework/eghil: public facade]
   FACADE --> HOST[ApplicationHost and application composition]
   HOST --> REG[Manifest and PlatformGraph validation]
   REG --> PLAN[ApplicationPlan and middleware catalog]
@@ -21,27 +21,27 @@ flowchart TB
   RELEASE[Release manifests, signature and provenance] --> CTRL
 ```
 
-This is a conceptual map of the major responsibilities. It is not a single compiled call graph. The repository has multiple generations of package structure: the `crates/*` umbrella packages coexist with granular `platform/keel-*` packages and `framework/keel`. The package catalogue identifies each checked-in workspace member.
+This is a conceptual map of the major responsibilities. It is not a single compiled call graph. The repository has multiple generations of package structure: the `crates/*` umbrella packages coexist with granular `platform/eghil-*` packages and `framework/eghil`. The package catalogue identifies each checked-in workspace member.
 
 ## 2.2 Main architecture layers
 
 ### A. Public framework surface
 
-`framework/keel` is a re-export facade. The source intentionally exposes application ports, contracts and application-facing types, and avoids pulling concrete database engines and operator-only internals into normal applications. Its API tier registry is `platform/keel-contracts/api-registry.toml`.
+`framework/eghil` is a re-export facade. The source intentionally exposes application ports, contracts and application-facing types, and avoids pulling concrete database engines and operator-only internals into normal applications. Its API tier registry is `platform/eghil-contracts/api-registry.toml`.
 
-The facade exposes the `Keel`/`Kelson` builder, `ApplicationHost`, configuration, execution context, error and identity primitives, policy, HTTP primitives, registry/plan types, jobs/events, storage/search, sessions/tenancy, views and WASM. AI exports require `experimental-ai`; realtime forwards to an optional view transport feature. Default facade features are empty.
+The facade exposes the `Eghil`/`Eghil` builder, `ApplicationHost`, configuration, execution context, error and identity primitives, policy, HTTP primitives, registry/plan types, jobs/events, storage/search, sessions/tenancy, views and WASM. AI exports require `experimental-ai`; realtime forwards to an optional view transport feature. Default facade features are empty.
 
 ### B. Kernel and contracts
 
-`crates/kernel` and several granular `platform/keel-*` packages contain small primitives and contracts: IDs, identity types, errors, clocks, deadlines, canonical digests, domain traits, extension contracts, authorization ports and lifecycle concepts. The kernel deliberately avoids external service clients and web frameworks.
+`crates/kernel` and several granular `platform/eghil-*` packages contain small primitives and contracts: IDs, identity types, errors, clocks, deadlines, canonical digests, domain traits, extension contracts, authorization ports and lifecycle concepts. The kernel deliberately avoids external service clients and web frameworks.
 
 ### C. Application and composition
 
-`crates/application`, `platform/keel-application-host`, `platform/keel-lifecycle`, `platform/keel-registry` and `platform/keel-composition` cover providers, lifecycle, manifests, module resolution, graph validation and application plans. The application host is the canonical public boot carrier over lifecycle services.
+`crates/application`, `platform/eghil-application-host`, `platform/eghil-lifecycle`, `platform/eghil-registry` and `platform/eghil-composition` cover providers, lifecycle, manifests, module resolution, graph validation and application plans. The application host is the canonical public boot carrier over lifecycle services.
 
 ### D. Runtime execution
 
-`crates/runtime`, `platform/keel-engine`, command/query/transaction packages, `platform/keel-runtime-data-plane` and related contracts own dispatch, request and job execution, operation plans, generation pinning and WASM runtime interactions.
+`crates/runtime`, `platform/eghil-engine`, command/query/transaction packages, `platform/eghil-runtime-data-plane` and related contracts own dispatch, request and job execution, operation plans, generation pinning and WASM runtime interactions.
 
 ### E. Platform services and infrastructure
 
@@ -49,7 +49,7 @@ The facade exposes the `Keel`/`Kelson` builder, `ApplicationHost`, configuration
 
 ### F. Control and release
 
-`crates/control`, `platform/keel-runtime-control`, `platform/keel-deployment` and `crates/release` handle desired-state management, activation authority, fleet coordination, rollout, release manifests, signatures, provenance and compatibility. They are distinct from serving request handlers.
+`crates/control`, `platform/eghil-runtime-control`, `platform/eghil-deployment` and `crates/release` handle desired-state management, activation authority, fleet coordination, rollout, release manifests, signatures, provenance and compatibility. They are distinct from serving request handlers.
 
 ### G. Tooling and evidence
 
@@ -90,7 +90,7 @@ A typical request path is:
 9. **Side effects:** durable outbox intent is committed with mutations; workers later deliver it with idempotency and fencing.
 10. **Evidence:** audit/telemetry/traces/metrics capture the operation under redaction and retention policy.
 
-Not every example composes every stage. For example, `examples/keel-example-reference` intentionally uses in-memory stores to demonstrate the operation path, while `your-app/apps/api` demonstrates a tenant-guarded PostgreSQL pool and explicitly rejects missing verified tenant context.
+Not every example composes every stage. For example, `examples/eghil-example-reference` intentionally uses in-memory stores to demonstrate the operation path, while `your-app/apps/api` demonstrates a tenant-guarded PostgreSQL pool and explicitly rejects missing verified tenant context.
 
 ## 2.5 Module and operation path
 

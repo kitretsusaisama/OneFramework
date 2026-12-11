@@ -2,7 +2,7 @@
 
 ## 12.1 Why a separate control plane exists
 
-A large KELSON deployment needs a durable authority that decides which application artifact and runtime generation should be active on which serving nodes. If every serving process can independently decide that a release is active, a rolling update can split the fleet, revive stale code or allow an old host to commit writes after a newer host has taken over.
+A large EGHIL deployment needs a durable authority that decides which application artifact and runtime generation should be active on which serving nodes. If every serving process can independently decide that a release is active, a rolling update can split the fleet, revive stale code or allow an old host to commit writes after a newer host has taken over.
 
 The control plane records desired state and admission/activation authority. Serving nodes report observed state and execute only under a valid generation, identity, lease and fencing token.
 
@@ -27,9 +27,9 @@ Do not mutate a live generation in place. Build and validate a new candidate, th
 ## 12.3 Control-plane package roles
 
 - `crates/control`: desired state, activation, application registry, deployment, extensions, fencing, fleet, infrastructure, marketplace, organization, regional control, remediation and rollout concepts.
-- `platform/keel-runtime-control`: candidate validation, activation journal, rollout state, serving bridge, distributed serving, fleet trust and attestation surfaces.
-- `platform/keel-runtime-data-plane`: pinned `RuntimeSnapshot` generation and its execution cell.
-- `platform/keel-deployment`: release channels, install/upgrade/uninstall, promotion/rollback and TUF-related concepts.
+- `platform/eghil-runtime-control`: candidate validation, activation journal, rollout state, serving bridge, distributed serving, fleet trust and attestation surfaces.
+- `platform/eghil-runtime-data-plane`: pinned `RuntimeSnapshot` generation and its execution cell.
+- `platform/eghil-deployment`: release channels, install/upgrade/uninstall, promotion/rollback and TUF-related concepts.
 - `crates/release`: release manifest, signature/provenance, trust roots, SBOM and compatibility.
 
 These packages overlap intentionally at different abstraction levels, but their canonical ownership and final dependency boundaries are part of KF-01 governance, which is currently blocked. Do not create a second activation authority or bypass the durable runtime-control interfaces.

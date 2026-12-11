@@ -1,8 +1,8 @@
 # Foundation Master Specification
 
 **Status:** normative for the foundation layer, descriptive elsewhere.
-**Scope:** the trusted computing base (the `keel-core` package, published as
-`keel_foundation`), the security planes and execution profiles above it, and the
+**Scope:** the trusted computing base (the `eghil-core` package, published as
+`eghil_foundation`), the security planes and execution profiles above it, and the
 identifier namespaces the whole platform is checked against.
 
 This document is the anchor several gates point at. It is not a design essay: the
@@ -187,17 +187,17 @@ and its prefix comes from a closed set (the register's namespace table records
 the same set). The grammar cannot match a snake_case test name, so a legacy
 `dev_01` proof can never be *parsed* as a gate ID.
 
-### 14.2 Audit findings — `MNC-###`, `DG-###`, `KFA-###`, `KEEL-###`
+### 14.2 Audit findings — `MNC-###`, `DG-###`, `KFA-###`, `EGHIL-###`
 
 A finding names something an audit observed and someone fixed, or has not fixed
 yet. It is not a row the build blocks on, and `cargo xtask gates` does not require
 it to resolve in the register. The `MNC-` family is the security and tenancy
-findings; `KEEL-` remains, at the time of writing, a dangling family — see
+findings; `EGHIL-` remains, at the time of writing, a dangling family — see
 `conformance/README.md` for the record.
 
 ### 14.3 Analyzer diagnostics — the published families
 
-An analyzer diagnostic is what `kelson check` and `cargo xtask dep-rules` print
+An analyzer diagnostic is what `eghil check` and `cargo xtask dep-rules` print
 for a workspace member. Its families are:
 
 | Family | Concern |
@@ -217,7 +217,7 @@ accesses persistence" diagnostic, is now `DEP-001`, by ADR 0023's third decision
 The old `SEC-`-prefixed *findings* moved to the live findings that describe them;
 `SEC-` remains a live *gate* prefix.
 
-### 14.4 The published `kelson check` sample
+### 14.4 The published `eghil check` sample
 
 The diagnostic namespace is published here, in a code block, because that is
 where the boundary is policed: prose may legitimately cite a gate ID — that is

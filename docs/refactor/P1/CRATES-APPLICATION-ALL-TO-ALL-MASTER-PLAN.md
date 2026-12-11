@@ -1,9 +1,9 @@
-# KELSON — APPLICATION LAYER ALL-TO-ALL MASTER PLAN
+# EGHIL — APPLICATION LAYER ALL-TO-ALL MASTER PLAN
 
 **Document class:** Application-layer master plan
 **Date:** 2026-12-02
 **Status:** PLAN COMPLETE — execution `NOT_RUN`
-**Scope:** `crates/application` (36 src files, ~3,237 LOC, 8 test files, ~2,390 LOC, 63 tests) + `platform/keel-application-host` (production composition root)
+**Scope:** `crates/application` (36 src files, ~3,237 LOC, 8 test files, ~2,390 LOC, 63 tests) + `platform/eghil-application-host` (production composition root)
 **Phase:** R3 (V8-03 / Wave W3 / EPIC K3)
 **Harness:** [`MNC-GRADE-REFRACTOR-MASTER-PLAN.md`](../MNC-GRADE-REFRACTOR-MASTER-PLAN.md)
 **Register:** [`PLATFORM-ALL-TO-ALL-MASTER-PLAN.md`](../PLATFORM-ALL-TO-ALL-MASTER-PLAN.md)
@@ -42,7 +42,7 @@
 | Outbox coordinator | Keep; tests strong (4) | AA-06 |
 | Validation | Keep; tests partial (no `ModuleResolver` coverage) | AA-07 |
 | SDK | Keep; client tests thin (1) | AA-08 |
-| Host (platform) | ApplicationHost delegates boot to `keel_lifecycle::LifecycleBoot` (`lib.rs:161-178`) | AA-09 |
+| Host (platform) | ApplicationHost delegates boot to `eghil_lifecycle::LifecycleBoot` (`lib.rs:161-178`) | AA-09 |
 
 ---
 

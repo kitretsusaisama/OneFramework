@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-030
+doc_id: EGHIL-TPL-030
 title: Enterprise Assurance Report Template
 document_type: template
 domain: governance

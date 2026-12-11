@@ -66,15 +66,15 @@ Read [Configuration reference](19-configuration-reference.md) before changing se
 
 ## 4.5 A minimal facade bootstrap
 
-The `keel` facade exposes the `Keel` and `Kelson` builders. The following is the shape shown by the checked-in builder tests:
+The `eghil` facade exposes the `Eghil` and `Eghil` builders. The following is the shape shown by the checked-in builder tests:
 
 ```rust
-use keel::prelude::*;
+use eghil::prelude::*;
 use axum::routing::get;
 
 #[tokio::main]
 async fn main() -> Result<(), AppError> {
-    let app = Kelson::app("hello-kelson")
+    let app = Eghil::app("hello-eghil")
         .configuration("config")
         .with_routes(|router| {
             router.route("/hello", get(|| async { "hello" }))
@@ -85,36 +85,36 @@ async fn main() -> Result<(), AppError> {
 ```
 
 > **Correction — the documented crate spelling in this snippet does not
-> compile.** `framework/keel` declares `[package] name = "keel"` but `[lib]
-> name = "keel_framework"`, and Cargo links the *lib* name. An out-of-tree crate
-> that writes `use keel::prelude::*;` gets
+> compile.** `framework/eghil` declares `[package] name = "eghil"` but `[lib]
+> name = "eghil_framework"`, and Cargo links the *lib* name. An out-of-tree crate
+> that writes `use eghil::prelude::*;` gets
 > `error[E0433]: failed to resolve: use of unresolved module or unlinked crate
-> 'keel'` (measured in the DX-0 baseline; see
+> 'eghil'` (measured in the DX-0 baseline; see
 > `docs/engineering/dx-001/02-public-api-inventory.md`). The shape of the
 > builder chain below is correct; only the crate name in the `use` line is
 > wrong. The spelling that compiles today is:
 >
 > ```toml
-> keel_framework = { package = "keel", path = "…/framework/keel" }
+> eghil_framework = { package = "eghil", path = "…/framework/eghil" }
 > ```
 > ```rust
-> use keel_framework::prelude::*;
+> use eghil_framework::prelude::*;
 > ```
 >
 > `docs/APP-AUTHORING.md` §0 carries the same three-spelling table. This note
 > is a verdict correction; the builder snippet itself has not been re-executed
 > here.
 
-This is a **facade/builder example**, not by itself a production qualification. The P0 composition fix wires `discover_modules(application_root)` into `prepare()`: it discovers manifests through `keel_registry::discover_manifests`, compiles the `PlatformGraph`, derives the canonical plan and refuses malformed or conflicting declarations. The path is the application root (containing `modules/`, `applications/`, `packages.toml` and/or `routes/`), not the `modules/` subdirectory. The old `with_http()` and `with_observability()` methods are deprecated compatibility no-ops: HTTP is already enabled by the host, and telemetry providers must be registered explicitly with `with_provider()`.
+This is a **facade/builder example**, not by itself a production qualification. The P0 composition fix wires `discover_modules(application_root)` into `prepare()`: it discovers manifests through `eghil_registry::discover_manifests`, compiles the `PlatformGraph`, derives the canonical plan and refuses malformed or conflicting declarations. The path is the application root (containing `modules/`, `applications/`, `packages.toml` and/or `routes/`), not the `modules/` subdirectory. The old `with_http()` and `with_observability()` methods are deprecated compatibility no-ops: HTTP is already enabled by the host, and telemetry providers must be registered explicitly with `with_provider()`.
 
 ## 4.6 Use the reference examples
 
 | Example | Best for | Limitation to remember |
 |---|---|---|
-| `examples/keel-example-minimal` | Golden-path boot and execution concepts | Example scope only |
-| `examples/keel-example-reference` | Manifest → graph → policy-gated command/query → in-memory execution, mutation/outbox intent and search | Uses in-memory storage and policy fixtures; it does not prove durable PostgreSQL delivery |
-| `examples/keel-host-demo` | API host, auth routes, runtime status, uploads, views, realtime, secure WASM and observability wiring | Demonstration host; verify each route/provider before adopting for production |
-| `examples/keel-host-worker` | Worker claim/handler/outbox structure | Production worker trust bootstrap has documented gaps |
+| `examples/eghil-example-minimal` | Golden-path boot and execution concepts | Example scope only |
+| `examples/eghil-example-reference` | Manifest → graph → policy-gated command/query → in-memory execution, mutation/outbox intent and search | Uses in-memory storage and policy fixtures; it does not prove durable PostgreSQL delivery |
+| `examples/eghil-host-demo` | API host, auth routes, runtime status, uploads, views, realtime, secure WASM and observability wiring | Demonstration host; verify each route/provider before adopting for production |
+| `examples/eghil-host-worker` | Worker claim/handler/outbox structure | Production worker trust bootstrap has documented gaps |
 | `examples/app-appointments`, `app-orders`, `app-oauth2`, `app-counter`, `app-echo` | Domain/module examples | Check current artifact build and module sidecar before assuming binaries are current |
 | `your-app/` | Example consumer workspace and tenant-aware app structure | The patient module is compile-time composed today; dynamic module loader is stated as a target, not current behavior |
 

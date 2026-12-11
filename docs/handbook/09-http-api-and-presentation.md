@@ -2,7 +2,7 @@
 
 ## 9.1 HTTP is an adapter, not the domain
 
-`platform/keel-http` supplies HTTP/presentation integration: request/response envelopes, middleware, CSRF, cookies, security headers, JWT/session paths, pagination, signed URLs, static files, uploads and view models. `platform/keel-http-client` provides outbound HTTP client contracts/adaptation with deadlines, retry and redaction. The application host and host demo show how to mount route trees and operational endpoints.
+`platform/eghil-http` supplies HTTP/presentation integration: request/response envelopes, middleware, CSRF, cookies, security headers, JWT/session paths, pagination, signed URLs, static files, uploads and view models. `platform/eghil-http-client` provides outbound HTTP client contracts/adaptation with deadlines, retry and redaction. The application host and host demo show how to mount route trees and operational endpoints.
 
 Business authorization must not exist only in the route layer. Each route should resolve to a governed command/query or equivalent service contract so a worker, CLI or MCP transport cannot bypass the same operation rules.
 
@@ -42,7 +42,7 @@ The dev config notes that web-plane CSRF double-submit checks are intended to be
 
 ## 9.7 Views and view models
 
-`platform/keel-views` uses an interpreted AST and JSON context with familiar template directives. The design deliberately avoids arbitrary PHP evaluation. A view binding associates a view name with a view model and declared field schema; only declared fields are governed by that schema. View model data should be explicitly assembled and classified, not passed wholesale from persistence entities.
+`platform/eghil-views` uses an interpreted AST and JSON context with familiar template directives. The design deliberately avoids arbitrary PHP evaluation. A view binding associates a view name with a view model and declared field schema; only declared fields are governed by that schema. View model data should be explicitly assembled and classified, not passed wholesale from persistence entities.
 
 The view layer should be treated as presentation: policy and data authorization must be enforced before the model reaches the renderer. For live views, the realtime transport is feature-gated; the facade's `realtime` feature forwards to the view live transport.
 
@@ -52,7 +52,7 @@ Static asset serving must prevent path traversal, symlink/TOCTOU escape and acci
 
 ## 9.9 Realtime transport
 
-`platform/keel-realtime` contains WebSocket/SSE-oriented broadcasting support. Realtime subscriptions must be bound to authenticated principal, tenant and resource scope. Reauthorize after membership/policy changes or use short-lived subscription grants with revocation. Do not rely on the channel name supplied by the client as an access check.
+`platform/eghil-realtime` contains WebSocket/SSE-oriented broadcasting support. Realtime subscriptions must be bound to authenticated principal, tenant and resource scope. Reauthorize after membership/policy changes or use short-lived subscription grants with revocation. Do not rely on the channel name supplied by the client as an access check.
 
 ## 9.10 API production checklist
 

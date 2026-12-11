@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-004
+doc_id: EGHIL-GOV-004
 title: Document Identifier Registry
 document_type: governance
 domain: governance
@@ -41,18 +41,18 @@ depending on a path that will move.
 ## 1. Format
 
 ```
-KELSON-<DOMAIN>-<NNN>
+EGHIL-<DOMAIN>-<NNN>
 ```
 
-- `KELSON` — fixed prefix. `KEEL` is the crate/facade name; `KELSON` is the
+- `EGHIL` — fixed prefix. `EGHIL` is the crate/facade name; `EGHIL` is the
   project. Using one prefix keeps identifiers stable across the ongoing
-  `keel`/`kelson` naming migration.
+  `eghil`/`eghil` naming migration.
 - `<DOMAIN>` — uppercase domain token from the table below.
 - `<NNN>` — zero-padded, three digits, allocated monotonically per domain.
 
-Pattern: `^KELSON-[A-Z]+(-[A-Z]+)*-\d{3}$`
+Pattern: `^EGHIL-[A-Z]+(-[A-Z]+)*-\d{3}$`
 
-Examples: `KELSON-ARCH-001`, `KELSON-SEC-004`, `KELSON-GOV-012`.
+Examples: `EGHIL-ARCH-001`, `EGHIL-SEC-004`, `EGHIL-GOV-012`.
 
 ## 2. Domain tokens
 
@@ -79,7 +79,7 @@ Examples: `KELSON-ARCH-001`, `KELSON-SEC-004`, `KELSON-GOV-012`.
 1. **Allocate at creation, never at review.** A document gets its identifier
    when it is first written, because references to it get written immediately
    after.
-2. **Monotonic within a domain.** The next `KELSON-SEC-` document is `-003`
+2. **Monotonic within a domain.** The next `EGHIL-SEC-` document is `-003`
    even if `-002` was archived or rejected. Identifiers are never compacted.
 3. **Never reuse.** A retired identifier is retired permanently. Reuse would
    silently retarget every existing reference.
@@ -98,16 +98,16 @@ table by hand — regenerate `docs/registry/documents.json`:
 
 | ID | Document |
 |---|---|
-| `KELSON-GOV-001` | `docs/governance/README.md` |
-| `KELSON-GOV-002` | `docs/governance/documentation-standard.md` |
-| `KELSON-GOV-003` | `docs/governance/document-metadata-schema.md` |
-| `KELSON-GOV-004` | `docs/governance/document-id-registry.md` |
-| `KELSON-GOV-005` | `docs/governance/document-lifecycle.md` |
-| `KELSON-GOV-006` | `docs/governance/engineering-maturity.md` |
-| `KELSON-GOV-007` | `docs/governance/evidence-vocabulary.md` |
-| `KELSON-GOV-008` | `docs/governance/ownership-and-raci.md` |
-| `KELSON-GOV-009` | `docs/governance/source-authority-register.md` |
-| `KELSON-GOV-010` | `docs/governance/traceability-model.md` |
+| `EGHIL-GOV-001` | `docs/governance/README.md` |
+| `EGHIL-GOV-002` | `docs/governance/documentation-standard.md` |
+| `EGHIL-GOV-003` | `docs/governance/document-metadata-schema.md` |
+| `EGHIL-GOV-004` | `docs/governance/document-id-registry.md` |
+| `EGHIL-GOV-005` | `docs/governance/document-lifecycle.md` |
+| `EGHIL-GOV-006` | `docs/governance/engineering-maturity.md` |
+| `EGHIL-GOV-007` | `docs/governance/evidence-vocabulary.md` |
+| `EGHIL-GOV-008` | `docs/governance/ownership-and-raci.md` |
+| `EGHIL-GOV-009` | `docs/governance/source-authority-register.md` |
+| `EGHIL-GOV-010` | `docs/governance/traceability-model.md` |
 
 Documents without a `doc_id` — currently every document outside
 `docs/governance/` — are listed in
@@ -129,7 +129,7 @@ reference of the wrong type is a traceability defect:
 | `EVID-NNNN` | Evidence record | `docs/registry/evidence.json` |
 | `REL-NNNN` | Release | `docs/registry/releases.json` |
 | `OPS-NNNN` | Operational runbook | `docs/registry/runbooks.json` |
-| `API-NNNN` | Public API entry | `platform/keel-contracts/api-registry.toml` |
+| `API-NNNN` | Public API entry | `platform/eghil-contracts/api-registry.toml` |
 
 ## 6. Enforcement
 

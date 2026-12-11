@@ -9,9 +9,9 @@ Make the KF17 database authority the sole durable source of desired generation w
 
 ## 2. Verified baseline facts
 
-- `platform/keel-contracts/src/runtime_activation.rs` defines `RuntimeActivationAuthority` with `read`, `prepare`, `commit`, `reject`, and `abandon_stale` operations.
+- `platform/eghil-contracts/src/runtime_activation.rs` defines `RuntimeActivationAuthority` with `read`, `prepare`, `commit`, `reject`, and `abandon_stale` operations.
 - PostgreSQL and MySQL adapters implement that authority in `crates/adapters/src/database/{postgres,mysql}/runtime_activation.rs`.
-- `platform/keel-runtime-control/src/serving_bridge.rs` still owns a process-local `Activator`, a process-local `pending` publication slot, and a local `ServingActivation` publisher.
+- `platform/eghil-runtime-control/src/serving_bridge.rs` still owns a process-local `Activator`, a process-local `pending` publication slot, and a local `ServingActivation` publisher.
 - `ServingBridge::boot` compares local control and serving sequence/derived IDs. It does not read KF17's database authority.
 - `ServingBridge::reconcile_pending` reconciles local journal/publication state, not a durable per-node acknowledgement ledger.
 - `ServingActivation` is sealed in `crates/runtime/src/serving/port.rs`; this is intentional and should remain sealed.
@@ -206,14 +206,14 @@ The source implementation is now present in the KF18 increment. This section rec
 
 ### 13.1 Implemented contracts and persistence
 
-- `platform/keel-contracts/src/runtime_serving_node.rs` adds the per-node identity, incarnation, state projection, monotonic transition validator, ledger port, DB admission-lease value and admission authority port.
+- `platform/eghil-contracts/src/runtime_serving_node.rs` adds the per-node identity, incarnation, state projection, monotonic transition validator, ledger port, DB admission-lease value and admission authority port.
 - PostgreSQL and MySQL each have node projection, append-only node event and admission lease tables, with paired up/down migrations.
 - Both database adapters transactionally update the projection and append an event, use state-sequence CAS, make transition operation IDs idempotent, and check that current projection matches a contiguous immutable history.
 - PostgreSQL uses RLS and the `eghil_platform` role. MySQL immutable-event triggers are included; production DB grants remain a deployment responsibility.
 
 ### 13.2 Implemented serving reconciliation
 
-`platform/keel-runtime-control/src/distributed_serving.rs` adds an opt-in reconciler. It reads the KF17 committed head, persists per-node transitions, calls a trusted artifact verification/materialization port, validates and hashes the `RuntimeSnapshot`, derives a serving `GenerationId` bound to manifest + executable bundle + runtime snapshot digests, publishes through the sealed serving authority, reads back the exact local serving identity, runs a generation-pinned readiness probe, persists `ready`/`serving` acknowledgements and obtains a DB admission lease before opening ingress.
+`platform/eghil-runtime-control/src/distributed_serving.rs` adds an opt-in reconciler. It reads the KF17 committed head, persists per-node transitions, calls a trusted artifact verification/materialization port, validates and hashes the `RuntimeSnapshot`, derives a serving `GenerationId` bound to manifest + executable bundle + runtime snapshot digests, publishes through the sealed serving authority, reads back the exact local serving identity, runs a generation-pinned readiness probe, persists `ready`/`serving` acknowledgements and obtains a DB admission lease before opening ingress.
 
 The verifier and readiness report digests are computed by KF18 over bounded canonical report bytes and exact target identity. KF18 does not accept caller-supplied digest strings for these reports.
 

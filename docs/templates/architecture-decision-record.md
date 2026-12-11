@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-005
+doc_id: EGHIL-TPL-005
 title: Architecture Decision Record Template
 document_type: template
 domain: governance

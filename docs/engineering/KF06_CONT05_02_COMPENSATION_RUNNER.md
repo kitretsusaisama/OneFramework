@@ -50,7 +50,7 @@ The runner provides stable effect identity and current workflow lease context. I
 
 ## Host composition
 
-`WorkflowCompensationRunner` and the immutable registry are exported from `platform-services`. The existing `keel-host-worker` composition must register exact compensation bindings and mount the runner behind the workflow queue/job lifecycle before production readiness. This increment does not claim the host is already composing a compensation runner.
+`WorkflowCompensationRunner` and the immutable registry are exported from `platform-services`. The existing `eghil-host-worker` composition must register exact compensation bindings and mount the runner behind the workflow queue/job lifecycle before production readiness. This increment does not claim the host is already composing a compensation runner.
 
 ## Runtime and release limitations
 

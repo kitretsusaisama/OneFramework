@@ -2,7 +2,7 @@
 //! composed router, and the host's reserved paths stay intact.
 //!
 //! The router under test is the one `prepare()` hands back
-//! (`PreparedKeelApplication::router()`), i.e. the host's operational edge with
+//! (`PreparedEghilApplication::router()`), i.e. the host's operational edge with
 //! the application's routes mounted as its **fallback**. That ordering is part
 //! of the contract: the host owns `/healthz`, `/readyz`, `/_host/plan` and
 //! `/_host/modules`, and an application cannot shadow them.

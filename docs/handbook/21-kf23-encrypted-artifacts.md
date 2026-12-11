@@ -4,7 +4,7 @@
 
 KF23 extends release trust so executable artifacts—particularly WASM modules—can be stored and distributed as authenticated ciphertext, while content-encryption keys are released only to an authorized, currently trusted serving host. The intended design links release metadata, fleet identity/evidence, a durable one-time grant and a protected recipient-key operation.
 
-KF23 is one subsystem in the wider KELSON architecture. It depends on the KF17 activation authority and KF18–KF22 serving/fleet/trust chain. It is not a replacement for the release manifest, activation fence, runtime generation or WASM import policy.
+KF23 is one subsystem in the wider EGHIL architecture. It depends on the KF17 activation authority and KF18–KF22 serving/fleet/trust chain. It is not a replacement for the release manifest, activation fence, runtime generation or WASM import policy.
 
 ## 21.2 Intended end-to-end flow
 
@@ -68,7 +68,7 @@ The current protocol pins the recipient-wrapping suite identifier to `DHKEM(X255
 
 ## 21.5 Key-agent authorization
 
-The transport-independent service core (`platform/keel-runtime-control/src/hpke_key_agent_server.rs`) contains the authorization path and provider/ledger/audit ports. Its canonical capability envelope binds, among other fields:
+The transport-independent service core (`platform/eghil-runtime-control/src/hpke_key_agent_server.rs`) contains the authorization path and provider/ledger/audit ports. Its canonical capability envelope binds, among other fields:
 
 - grant/JTI/challenge identity;
 - host/fleet identity and TLS client-certificate digest;
@@ -166,10 +166,10 @@ Do not skip steps or enable production flags simply because configuration can be
 - `KF23-MTLS-LISTENER-IMPLEMENTATION-REPORT.md`
 - `KF23-MTLS-PEER-IDENTITY-RESOLVER-REPORT.md`
 - `KF23-SCOPED-RECIPIENT-KEY-IDENTITY-REPORT.md`
-- `platform/keel-runtime-control/src/secure_artifact/`
-- `platform/keel-runtime-control/src/hpke_key_agent.rs`
-- `platform/keel-runtime-control/src/hpke_key_agent_server.rs`
-- `platform/keel-runtime-control/src/hpke_key_agent_listener.rs`
+- `platform/eghil-runtime-control/src/secure_artifact/`
+- `platform/eghil-runtime-control/src/hpke_key_agent.rs`
+- `platform/eghil-runtime-control/src/hpke_key_agent_server.rs`
+- `platform/eghil-runtime-control/src/hpke_key_agent_listener.rs`
 - `crates/adapters/src/` KF23 grant, audit, peer and key lifecycle implementations
 - `database/migrations-pairs/` KF23 migration pairs
 

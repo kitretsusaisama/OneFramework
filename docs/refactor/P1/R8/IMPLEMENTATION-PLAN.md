@@ -1,4 +1,4 @@
-# KELSON — PHASE R8 IMPLEMENTATION PLAN — RELEASE, OPERATIONS, PERFORMANCE, QUALIFICATION
+# EGHIL — PHASE R8 IMPLEMENTATION PLAN — RELEASE, OPERATIONS, PERFORMANCE, QUALIFICATION
 
 **Document class:** Phase implementation plan (planned)
 **Date:** 2026-12-02
@@ -26,12 +26,12 @@ Phase R8 executes **V8-08 / Waves W10-W16 / EPIC K6 + M6** of the MNC-grade refa
 
 | Sub-phase | Task | Description | Acceptance criterion | Exit artefact |
 |---|---|---|---|---|
-| S8.1 | Build L3 / reproducible / TUF / SBOM | Ephemeral runners, provenance, reproducibility controls, cargo-deny/vet/auditable, canonical SBOM, verification policy. **Verified anchors:** `release\src\manifest\release_manifest.rs:38,131,171`; `release\src\trust_root.rs:189 TrustRoot` (quorum 604); `release\src\sbom.rs:264`; `release\src\provenance\attestation.rs:4`; `xtask\src\dist.rs`, `sbom.rs`, `provenance.rs`. **Caveat:** `release\Cargo.toml:28` ring is used (`trust_root.rs:11`, `signing\signature_verifier.rs:3`) yet P0 test `test_release_does_not_retain_unused_direct_ring_dependency` fails — resolve by feature-gating/routing via `keel-integrity` or correcting the test; do not delete blindly | §10 controls hold; rejection suite green; ring disposition recorded | Release engineering record |
+| S8.1 | Build L3 / reproducible / TUF / SBOM | Ephemeral runners, provenance, reproducibility controls, cargo-deny/vet/auditable, canonical SBOM, verification policy. **Verified anchors:** `release\src\manifest\release_manifest.rs:38,131,171`; `release\src\trust_root.rs:189 TrustRoot` (quorum 604); `release\src\sbom.rs:264`; `release\src\provenance\attestation.rs:4`; `xtask\src\dist.rs`, `sbom.rs`, `provenance.rs`. **Caveat:** `release\Cargo.toml:28` ring is used (`trust_root.rs:11`, `signing\signature_verifier.rs:3`) yet P0 test `test_release_does_not_retain_unused_direct_ring_dependency` fails — resolve by feature-gating/routing via `eghil-integrity` or correcting the test; do not delete blindly | §10 controls hold; rejection suite green; ring disposition recorded | Release engineering record |
 | S8.2 | Crypto / keys | Key hierarchy, hybrid PQ mTLS (`X25519MLKEM768`), algorithm agility, drills. Anchors: `trust_root.rs:189-345` (rotate/revoke), `signing\key_provider.rs:10` | Drills pass; agility allow-list | Crypto qualification record |
-| S8.3 | Observability / SLO / burn alerts | SLO YAML, burn-rate multiwindow, error budget, telemetry pipeline, golden signals, runbooks. Anchors: `platform\keel-telemetry`, `keel-tracing`, `keel-metrics`, `platform\keel-audit` (hash-chain: `keel-integrity\src\chain.rs:119,145`) | Burn alerts within budget | Observability qualification record |
+| S8.3 | Observability / SLO / burn alerts | SLO YAML, burn-rate multiwindow, error budget, telemetry pipeline, golden signals, runbooks. Anchors: `platform\eghil-telemetry`, `eghil-tracing`, `eghil-metrics`, `platform\eghil-audit` (hash-chain: `eghil-integrity\src\chain.rs:119,145`) | Burn alerts within budget | Observability qualification record |
 | S8.4 | Cells / DR / overload / canary | Cell contract, placement directory, shuffle sharding, restore drill, rollout waves, auto-rollback | Restore drill; auto-rollback | DR/ops record |
 | S8.5 | Performance | Instruction-count lane, wall-clock micro/macro load; capacity arithmetic; efficiency budgets. **Verified:** `benchmarks\baseline.json` is `SEED_BASELINE` with zeroed p50/p95 for 6 benches — replace with measured baselines | Budgets met | Performance record |
-| S8.6 | Reference apps & PRR | SaaS/workflow/commerce/healthcare/API/agent journeys; GA per feature+adapter+platform+profile. **Verified:** root `evidence/` and `distribution/` do not exist; evidence lives in `conformance\evidence\` (101 files), distribution via `xtask dist/sbom/provenance`; `tests\` is an empty scaffold; `specs\` has empty dirs and `specs\ADR` is missing though `kelson-cli\src\lib.rs:215` reads it | First service profile passes computed readiness check; RC/GA gates G0-G12 per exact candidate | Qualification dossier |
+| S8.6 | Reference apps & PRR | SaaS/workflow/commerce/healthcare/API/agent journeys; GA per feature+adapter+platform+profile. **Verified:** root `evidence/` and `distribution/` do not exist; evidence lives in `conformance\evidence\` (101 files), distribution via `xtask dist/sbom/provenance`; `tests\` is an empty scaffold; `specs\` has empty dirs and `specs\ADR` is missing though `eghil-cli\src\lib.rs:215` reads it | First service profile passes computed readiness check; RC/GA gates G0-G12 per exact candidate | Qualification dossier |
 
 ---
 
@@ -69,7 +69,7 @@ Phase R8 executes **V8-08 / Waves W10-W16 / EPIC K6 + M6** of the MNC-grade refa
 ## 8. Delta-closure tasks (audit DELTA-06, DELTA-10, DELTA-11, DELTA-12 — binding)
 
 ### S8.7 Observability and verification split (V8 §32-34)
-- **Actions:** signal registry (metric/log/trace/audit) per capability across `platform/keel-telemetry`, `keel-metrics`, `keel-tracing`, `platform/keel-logging`, `platform/keel-audit`; trace = correlation only; verification assertions over telemetry; redaction rules; runbooks linked.
+- **Actions:** signal registry (metric/log/trace/audit) per capability across `platform/eghil-telemetry`, `eghil-metrics`, `eghil-tracing`, `platform/eghil-logging`, `platform/eghil-audit`; trace = correlation only; verification assertions over telemetry; redaction rules; runbooks linked.
 - **Acceptance:** every capability emits registered signals; zero secret/PII leakage in ADV tests; runbooks resolve.
 
 ### S8.8 Evidence registry
@@ -90,7 +90,7 @@ Phase R8 executes **V8-08 / Waves W10-W16 / EPIC K6 + M6** of the MNC-grade refa
 
 ### S8.11 Compatibility and migration conformance (RF17)
 - **Actions:** compatibility matrix per axis (HTTP API, DB schema, module ABI, event schema, job payload, checkpoint format); expand/contract migration rehearsal on PostgreSQL and MySQL; downgrade and forward-fix procedures; minimum supported skew tests; G10 evidence.
-- **Code anchors:** `crates\release\src\manifest\release_manifest.rs`; `database\migrations-pairs\*.up.sql`/`*.down.sql`; `database\migrations-mysql\*`; `platform\keel-registry\src\lib.rs` (`ModuleManifest`); `platform\keel-jobs\src\lib.rs:100 DurableJob`; `crates\build\src\planner.rs:12`.
+- **Code anchors:** `crates\release\src\manifest\release_manifest.rs`; `database\migrations-pairs\*.up.sql`/`*.down.sql`; `database\migrations-mysql\*`; `platform\eghil-registry\src\lib.rs` (`ModuleManifest`); `platform\eghil-jobs\src\lib.rs:100 DurableJob`; `crates\build\src\planner.rs:12`.
 - **Acceptance:** mixed-version matrix passes within declared skew; downgrade proven; no destructive migration.
 
 ### S8.12 CI qualification and release operations (RF18)
@@ -99,15 +99,15 @@ Phase R8 executes **V8-08 / Waves W10-W16 / EPIC K6 + M6** of the MNC-grade refa
 - **Acceptance:** one commit-bound green run covering G2/G3/G5/G8/G9; all artifacts verified; rollback drill recorded.
 
 ### S8.13 Realtime multi-node adapter (CAP-02)
-- **Actions:** replace the single-node hub in `platform/keel-realtime` with a pluggable multi-node adapter (PG LISTEN/NOTIFY or broker); ordering, reconnect, tenant isolation.
+- **Actions:** replace the single-node hub in `platform/eghil-realtime` with a pluggable multi-node adapter (PG LISTEN/NOTIFY or broker); ordering, reconnect, tenant isolation.
 - **Acceptance:** multi-node delivery converges; ordering and isolation proven.
 
 ### S8.14 Live AI provider client (CAP-04)
-- **Actions:** replace the stub in `platform/keel-client` with a live provider adapter behind the existing contract; deadline/cancel; tenant-safe prompt/response handling.
+- **Actions:** replace the stub in `platform/eghil-client` with a live provider adapter behind the existing contract; deadline/cancel; tenant-safe prompt/response handling.
 - **Acceptance:** live provider integration test with deadline/cancel and no cross-tenant data.
 
 ### S8.15 Export sink runtime (CAP-05)
-- **Actions:** implement `Exporter` for `platform/keel-export` (`ManagedExporter` currently does not implement it); durable export jobs; redaction.
+- **Actions:** implement `Exporter` for `platform/eghil-export` (`ManagedExporter` currently does not implement it); durable export jobs; redaction.
 - **Acceptance:** scheduled export completes, is redacted and resumable.
 
 ---

@@ -30,8 +30,8 @@ No package is moved, deleted, renamed, merged or marked canonical solely by stat
 ## Historical findings disposition policy
 
 - `DUP-01` validation: compare semantics and consumers before choosing the single public validation contract; keep a facade only if compatibility requires it.
-- `DUP-02` composition: compare the application composer/plan against `keel-composition` resolver/schema/delta behavior; decide ownership after deterministic serialization and consumer tests.
-- `DUP-03` storage: do not deprecate `keel-storage` until generic storage and streaming semantics are mapped and tested; existing interfaces are not assumed equivalent.
+- `DUP-02` composition: compare the application composer/plan against `eghil-composition` resolver/schema/delta behavior; decide ownership after deterministic serialization and consumer tests.
+- `DUP-03` storage: do not deprecate `eghil-storage` until generic storage and streaming semantics are mapped and tested; existing interfaces are not assumed equivalent.
 - `DISC-01` ORM: prove model-to-repository-to-transaction-to-request flow with real database and generated-app tests.
 - `DISC-02` realtime: add a host integration port and verify authenticated route mounting, tenant channels, backpressure and shutdown without reversing dependency direction.
 - `ORPH-01` historical 49-package count: only close after `cargo metadata --locked` from a restored workspace reconciles members, excludes, lockfile and source manifests.

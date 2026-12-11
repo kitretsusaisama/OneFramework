@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-032
+doc_id: EGHIL-GOV-032
 title: "Competitive Research: Composition Models and Framework Gaps"
 document_type: governance
 domain: governance
@@ -38,7 +38,7 @@ review_cycle: on-change
 
 # Competitive Research: Composition Models and Framework Gaps
 
-A synthesis of what is established, what is not, and what KELSON must decide.
+A synthesis of what is established, what is not, and what EGHIL must decide.
 
 ## 1. Scope and an honest limit
 
@@ -72,7 +72,7 @@ measurements actually establish.
 ## 2. The composition finding â€” the most decision-relevant result
 
 The JS research separates five frameworks into three composition models and
-documents the cost of each. This bears directly on KELSON's missing DI.
+documents the cost of each. This bears directly on EGHIL's missing DI.
 
 ### Model A â€” runtime container with reflection (NestJS, AdonisJS)
 
@@ -104,7 +104,7 @@ does not have. A Rust framework that copied a runtime container would:
 loading and plugin discovery** â€” and those are exactly the boundaries where a
 runtime container is justified.
 
-**Recommendation, recorded as a decision to ratify:** KELSON composes
+**Recommendation, recorded as a decision to ratify:** EGHIL composes
 applications at compile time through constructor parameters. Where dynamic
 plugin resolution is genuinely needed (WASM modules, third-party extensions),
 scope a container to that boundary only. Do not expose a general-purpose
@@ -114,24 +114,24 @@ This resolves `docs/research/README.md` Â§5's open question about research
 section "8.1 Dependency injection" â€” there is no DI crate because the decision
 was never recorded, not because the work was missed.
 
-## 3. What the JS ecosystem confirms about KELSON's gaps
+## 3. What the JS ecosystem confirms about EGHIL's gaps
 
 From the delivered research, three findings transfer beyond JavaScript:
 
 1. **Convention over configuration wins onboarding.** Every framework studied
    ships a project generator that produces a working application in one
-   command. KELSON's `kelson new` produces two configuration files and no
+   command. EGHIL's `eghil new` produces two configuration files and no
    source. This is the on-ramp gap recorded in
    [`17-developer-journey-audit.md`](../17-developer-journey-audit.md).
 
 2. **Type-safety at boundaries is table stakes.** Zod, tRPC and class-validator
    exist because untyped JSON at an API boundary is a defect generator. Rust
-   already provides this via serde and the type system â€” which means KELSON can
+   already provides this via serde and the type system â€” which means EGHIL can
    claim an advantage *if it demonstrates it*, and cannot claim it merely by
    existing.
 
 3. **Package registries define ecosystems.** npm's reach is why the JS
-   ecosystem is large. KELSON has no registry, recorded as `MISSING` in the
+   ecosystem is large. EGHIL has no registry, recorded as `MISSING` in the
    parity matrix.
 
 ## 4. What remains genuinely unknown
@@ -144,16 +144,16 @@ them is more useful than guessing:
 | What is Laravel's actual supported-version window? | Defines the credible LTS promise | Release policy |
 | What does Symfony's LTS cost to maintain? | Sizes the backport burden | Maintenance plan |
 | What is Spring Boot's OSS vs commercial split? | Defines what "enterprise support" means | Commercial model |
-| What is Rust's MSRV and edition policy in practice? | Defines KELSON's MSRV obligation | Compatibility policy |
+| What is Rust's MSRV and edition policy in practice? | Defines EGHIL's MSRV obligation | Compatibility policy |
 | What are real compile-time penalties for Rust frameworks? | Honest positioning vs interpreted languages | Performance section |
-| Does WASM work as a plugin model in practice? | KELSON's headline differentiator | Extension strategy |
+| Does WASM work as a plugin model in practice? | EGHIL's headline differentiator | Extension strategy |
 | What actually happened in xz-utils CVE-2024-3094? | Informs supply-chain design | Release security |
 
 Each needs a working search endpoint or a human researcher.
 
 ## 5. What this document does not claim
 
-- That KELSON is better than any competitor. Section 3 of the parity matrix
+- That EGHIL is better than any competitor. Section 3 of the parity matrix
   lists seven differentiators, all `IMPLEMENTED_UNVERIFIED`.
 - That the blocked ecosystems behave like the JS one. They may not; the JS
   patterns are documented, the others are assumed.
@@ -165,7 +165,7 @@ Each needs a working search endpoint or a human researcher.
    `BLOCKED` research areas.
 2. **Ratify the compile-time composition decision** (Â§2) so the DI question
    stops being open.
-3. **Fix the on-ramp.** `kelson new` producing a compiling, servable
+3. **Fix the on-ramp.** `eghil new` producing a compiling, servable
    application is worth more than any remaining research, because it makes
    every other evaluation possible.
 

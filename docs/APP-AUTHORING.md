@@ -1,54 +1,54 @@
-# Authoring an application against the `keel` facade
+# Authoring an application against the `eghil` facade
 
-The `keel` package is the one dependency an application takes. This guide walks
+The `eghil` package is the one dependency an application takes. This guide walks
 from an empty crate to a booting host that serves a route, does a model write
 through the store port, and runs under an execution context.
 
 Every example below is written against the **real** surface of
-`framework/keel/src/lib.rs` and `framework/keel/src/builder.rs`. Where this guide
+`framework/eghil/src/lib.rs` and `framework/eghil/src/builder.rs`. Where this guide
 says an item is at the facade root, it is a `pub use` in that file. Items that
 are only reachable through a module path are named that way, because the facade
 deliberately does not flatten everything.
 
 ## 0. How the crate name resolves
 
-The package is `keel`, and its `[lib] name` is `keel_framework`, so the examples
-below use the `keel::` root — the spelling a project gets when it names the
-package `keel` under the dependency key `keel`:
+The package is `eghil`, and its `[lib] name` is `eghil_framework`, so the examples
+below use the `eghil::` root — the spelling a project gets when it names the
+package `eghil` under the dependency key `eghil`:
 
 ```toml
 [dependencies]
-keel = "0.1.0"
+eghil = "0.1.0"
 ```
 
 Three other spellings appear in this tree and all reach the same code:
 
 | Where you are | Dependency key | Root you write |
 | --- | --- | --- |
-| A project naming the package directly | `keel` | `keel::` |
-| This workspace's members and fixtures | `keel-framework` (package `keel`) | `keel_framework::` |
-| A one-dependency project on the fused distribution | `kelson` | `kelson::keel_framework` or `kelson::framework` |
+| A project naming the package directly | `eghil` | `eghil::` |
+| This workspace's members and fixtures | `eghil-framework` (package `eghil`) | `eghil_framework::` |
+| A one-dependency project on the fused distribution | `eghil` | `eghil::eghil_framework` or `eghil::framework` |
 
-The fused `kelson` package re-exports the facade as
-`pub use crate::keel_framework as framework;`, so `kelson::framework::Keel` and
-`keel::Keel` are the same type. Pick one spelling per project and stay with it.
+The fused `eghil` package re-exports the facade as
+`pub use crate::eghil_framework as framework;`, so `eghil::framework::Eghil` and
+`eghil::Eghil` are the same type. Pick one spelling per project and stay with it.
 
 The facade is re-exports only — it adds no logic and no dependency of its own, so
 taking it does not pull a database engine or an operator internal into your
 build. Persistence engines are selected through an adapter, never through the
 facade.
 
-## 1. Minimal boot: `keel::Keel` / `keel::Kelson`
+## 1. Minimal boot: `eghil::Eghil` / `eghil::Eghil`
 
-`Keel` and `Kelson` are the same type (`pub type Kelson = Keel`), so the two
+`Eghil` and `Eghil` are the same type (`pub type Eghil = Eghil`), so the two
 spellings are interchangeable and both appear in this tree.
 
 ```rust,doc-test
-use keel::prelude::*;
+use eghil::prelude::*;
 
 #[tokio::main]
-async fn main() -> Result<(), keel::AppError> {
-    let app = Keel::application("clinic-mgmt")
+async fn main() -> Result<(), eghil::AppError> {
+    let app = Eghil::application("clinic-mgmt")
         .configuration("config")
         .discover_modules(".");
 
@@ -68,7 +68,7 @@ What each call does, in the builder's own terms:
 
 | Call | Effect |
 | --- | --- |
-| `Keel::application(name)` / `Keel::app(name)` | establishes application identity and the defaults: config path `config`, application root `.` |
+| `Eghil::application(name)` / `Eghil::app(name)` | establishes application identity and the defaults: config path `config`, application root `.` |
 | `.configuration(path)` | the config file or directory to load; a missing path falls back to the default configuration rather than failing |
 | `.with_config(PlatformConfig)` | supply the configuration programmatically instead |
 | `.discover_modules(root)` | the **application root** discovery runs against — pass the root, not its `modules/` subdirectory |
@@ -83,13 +83,13 @@ What each call does, in the builder's own terms:
 warnings:
 
 ```rust,doc-test
-use keel::prelude::*;
+use eghil::prelude::*;
 
 #[tokio::main]
 async fn main() {
     // A root that does not exist refuses preparation instead of booting an
     // empty, healthy-looking host.
-    let error = Keel::app("clinic")
+    let error = Eghil::app("clinic")
         .discover_modules("this/root/does/not/exist")
         .prepare()
         .await
@@ -104,9 +104,9 @@ compatibility. Ingress is already enabled by the host, and observability
 providers are registered explicitly with `with_provider`. Do not call them in new
 code.
 
-## 2. The booted application: `PreparedKeelApplication`
+## 2. The booted application: `PreparedEghilApplication`
 
-`prepare()` returns a `PreparedKeelApplication`, which owns the lifecycle host.
+`prepare()` returns a `PreparedEghilApplication`, which owns the lifecycle host.
 Which method you call decides who shuts down:
 
 | Method | Returns | Shutdown |
@@ -120,14 +120,14 @@ Which method you call decides who shuts down:
 followed by `shutdown()`, or `into_router_with_host()`, when you are hosting the
 router inside your own server.
 
-## 3. `keel::ApplicationHost` — the boot path underneath the builder
+## 3. `eghil::ApplicationHost` — the boot path underneath the builder
 
-`ApplicationHost` is the one public boot path, and `Keel::prepare()` is a
+`ApplicationHost` is the one public boot path, and `Eghil::prepare()` is a
 convenience over it. Go direct when you already have a plan, or need to inject a
 clock the providers should read instead of wall time:
 
 ```rust,doc-test
-use keel::{
+use eghil::{
     ApplicationHost, ApplicationPlan, MiddlewareCatalog, PlatformGraph, Provider,
 };
 
@@ -155,7 +155,7 @@ async fn main() {
     assert!(host.plan_hash().is_some());
 
     // `router_with` composes the reserved host routes with your application's.
-    let app = keel::axum::Router::new();
+    let app = eghil::axum::Router::new();
     let _router = host.router_with(app);
 }
 ```
@@ -174,7 +174,7 @@ A `RouteSpec` is the declarative description of one route, and it is what the
 registry compiles into the application plan. The fields you will use most:
 
 ```rust,ignore
-use keel::RouteSpec;
+use eghil::RouteSpec;
 
 // A plain API route: method + path + the operation it dispatches.
 let route = RouteSpec {
@@ -209,12 +209,12 @@ Notable fields beyond the basics:
 builder, use `with_routes`:
 
 ```rust,doc-test
-use keel::prelude::*;
-use keel::axum::routing::get;
+use eghil::prelude::*;
+use eghil::axum::routing::get;
 
 #[tokio::main]
-async fn main() -> Result<(), keel::AppError> {
-    let app = Kelson::app("saas-demo")
+async fn main() -> Result<(), eghil::AppError> {
+    let app = Eghil::app("saas-demo")
         .discover_modules(".")
         .with_routes(|router| router.route("/api/v1/custom", get(|| async { "ok" })));
 
@@ -225,17 +225,17 @@ async fn main() -> Result<(), keel::AppError> {
 }
 ```
 
-## 5. `keel::ExecutionContext` — the authority a handler runs under
+## 5. `eghil::ExecutionContext` — the authority a handler runs under
 
 `ExecutionContext` is reachable at the facade root. You do not construct one in a
 handler; the edge installs it. You *do* construct one in tests and in non-HTTP
 entry points, and the constructor is the builder:
 
 ```rust,doc-test
-use keel::keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-use keel::{AuthorizationRevision, ExecutionProfileKind, PrincipalId, TenantId};
+use eghil::eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil::{AuthorizationRevision, ExecutionProfileKind, PrincipalId, TenantId};
 
-fn context() -> Result<std::sync::Arc<ExecutionContext>, keel::AppError> {
+fn context() -> Result<std::sync::Arc<ExecutionContext>, eghil::AppError> {
     let tenant = TenantContext {
         id: TenantId::new(),
         slug: "acme".to_string(),
@@ -248,7 +248,7 @@ fn context() -> Result<std::sync::Arc<ExecutionContext>, keel::AppError> {
 
     ExecutionContext::builder(
         ExecutionProfileKind::Command,
-        keel::time::OffsetDateTime::now_utc(),
+        eghil::time::OffsetDateTime::now_utc(),
     )
     .principal(principal)
     .tenant(tenant)
@@ -258,7 +258,7 @@ fn context() -> Result<std::sync::Arc<ExecutionContext>, keel::AppError> {
         tenant_id: Some(TenantId::new()),
         nodes: Vec::new(),
         revision: AuthorizationRevision(1),
-        computed_at: keel::time::OffsetDateTime::now_utc(),
+        computed_at: eghil::time::OffsetDateTime::now_utc(),
     })
     .build()
 }
@@ -299,7 +299,7 @@ The port is CRUD over validated records, not raw SQL, so a backend swap does not
 touch domain code.
 
 ```rust,doc-test
-use keel::keel_models::{FieldDef, FieldType, InMemoryModelStore, ModelDef};
+use eghil::eghil_models::{FieldDef, FieldType, InMemoryModelStore, ModelDef};
 
 fn appointment_model() -> ModelDef {
     ModelDef::new("Appointment", "appointments")
@@ -372,12 +372,12 @@ JSON. Both backends speak that shape.
 ## 7. Putting it together
 
 ```rust,doc-test
-use keel::keel_models::{FieldDef, FieldType, InMemoryModelStore, ListOpts, ModelDef, ModelStore, Record};
-use keel::serde_json::json;
-use keel::TenantId;
+use eghil::eghil_models::{FieldDef, FieldType, InMemoryModelStore, ListOpts, ModelDef, ModelStore, Record};
+use eghil::serde_json::json;
+use eghil::TenantId;
 
 #[tokio::main]
-async fn main() -> Result<(), keel::AppError> {
+async fn main() -> Result<(), eghil::AppError> {
     let model = ModelDef::new("Note", "notes")
         .tenant_scoped()
         .field(FieldDef::new("id", FieldType::Uuid).required().unique())
@@ -387,7 +387,7 @@ async fn main() -> Result<(), keel::AppError> {
     let store = InMemoryModelStore::new();
 
     let record: Record = json!({
-        "id": keel::uuid::Uuid::new_v4().to_string(),
+        "id": eghil::uuid::Uuid::new_v4().to_string(),
         "tenant_id": tenant.as_uuid().to_string(),
         "title": "first note",
     })
@@ -423,10 +423,10 @@ to the caller's discipline.
 ## 8. Where to go next
 
 - The facade's own rustdoc is the authority on the exact export set:
-  `cargo doc -p keel --no-deps`.
+  `cargo doc -p eghil --no-deps`.
 - The API stability policy (`docs/API-STABILITY.md`) says what a minor or major
   bump may do to the items named here.
-- `platform/keel-contracts/api-registry.toml` is the machine-readable registry
+- `platform/eghil-contracts/api-registry.toml` is the machine-readable registry
   behind that policy; `cargo xtask surface` is the gate that keeps the two
   honest.
 
@@ -441,7 +441,7 @@ exemption that gate exists to prevent.
 
 **These examples have not been compiled on this checkout**, which has no staged
 fused package. They are written against the real signatures in
-`framework/keel/src/lib.rs`, `framework/keel/src/builder.rs`,
-`platform/keel-context/src/lib.rs`, `platform/keel-entities/src/lib.rs` and
-`platform/keel-entities/src/store.rs`, so they are compile-plausible — but
+`framework/eghil/src/lib.rs`, `framework/eghil/src/builder.rs`,
+`platform/eghil-context/src/lib.rs`, `platform/eghil-entities/src/lib.rs` and
+`platform/eghil-entities/src/store.rs`, so they are compile-plausible — but
 "plausible" is not "verified", and this page does not claim the difference.

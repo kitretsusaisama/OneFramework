@@ -88,7 +88,7 @@ fn the_builder_reports_identity_before_preparing() {
 /// A qualification fixture that only ever tests the happy path would not be
 /// evidence; this pins the documented failure posture from the outside.
 ///
-/// Note the `match` rather than `.expect_err(..)`: `PreparedKeelApplication`
+/// Note the `match` rather than `.expect_err(..)`: `PreparedEghilApplication`
 /// does not implement `Debug` (see README.md §3.4), so `Result::expect_err` —
 /// which requires `T: Debug` — does not compile against `prepare()`'s return
 /// type. Matching on the variant is the spelling that works.
@@ -113,7 +113,7 @@ async fn a_missing_application_root_refuses_preparation() {
 
 /// The configuration trap, pinned.
 ///
-/// `Keel::configuration`'s doc comment says "the path to the configuration file
+/// `Eghil::configuration`'s doc comment says "the path to the configuration file
 /// **or directory**", and `docs/APP-AUTHORING.md` §1 says a missing path falls
 /// back to defaults. The implementation does neither for a directory: it hands
 /// the path to `PlatformConfig::load`, which calls `std::fs::read_to_string` and

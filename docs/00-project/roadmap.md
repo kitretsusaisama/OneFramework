@@ -1,5 +1,5 @@
-﻿---
-doc_id: KELSON-PROJ-008
+---
+doc_id: EGHIL-PROJ-008
 title: Executable Implementation Roadmap
 document_type: executive
 domain: project
@@ -55,7 +55,7 @@ flowchart LR
     subgraph done [Done]
         D1[Build + test triage<br/>233 to 85 failures]
         D2[Forensic audit]
-        D3[kelson new scaffold<br/>VERIFIED]
+        D3[eghil new scaffold<br/>VERIFIED]
     end
     subgraph unblock [Unblocked now]
         U1[Cut 2 dependency inversions]
@@ -112,7 +112,7 @@ Reproducible by hand from the table.
 | **U2** | Wire 11 xtask gates into CI | 3 | 2 | 2 | 1 | 1 | **8.0** | Regression detection |
 | **U3** | Test backlog 85 â†’ 0 | 3 | 3 | 2 | 2 | 2 | **5.0** | Release |
 | **U4** | Qualify PostgreSQL end to end | 3 | 3 | 3 | 2 | 2 | **5.5** | MySQL, release, tenancy |
-| **U5** | Fix `keel-host-worker` dispatch | 2 | 3 | 2 | 2 | 2 | **4.5** | Durability claims |
+| **U5** | Fix `eghil-host-worker` dispatch | 2 | 3 | 2 | 2 | 2 | **4.5** | Durability claims |
 | **U6** | Kernel `async fn` check | 0 | 1 | 0 | 1 | 1 | **3.0** | Kernel integrity |
 | **H1** | Assign 9 domain owners | 3 | 3 | 3 | 3 | 1 | **12.0** | Everything ratified |
 | **H2** | Recover or re-ratify 33 ADRs | 3 | 3 | 2 | 1 | 3 | **3.0** | Architectural authority |
@@ -162,7 +162,7 @@ Reproducible by hand from the table.
 |---|---|
 | **I2** Cross-tenant | Adversarial read refused on **both** engines |
 | **I3** Release 0.1.0 | `just fuse-check` byte-identical; signed artifact; `install/tests/run.sh` passes |
-| **D-new** `kelson dev` serves | `kelson dev` starts a server instead of returning `dry_run: true` |
+| **D-new** `eghil dev` serves | `eghil dev` starts a server instead of returning `dry_run: true` |
 
 ## 5. What is deliberately deferred
 
@@ -195,7 +195,7 @@ The engineering path is clear and the work is bounded. What is missing is
 - A date. Effort estimates are relative complexity, not calendar time, because
   no one is assigned to measure velocity.
 - That 3,981 test functions become green. Some failures are wrong assertions.
-- That KELSON reaches parity with any competitor. Â§5 of the parity matrix lists
+- That EGHIL reaches parity with any competitor. Â§5 of the parity matrix lists
   seven differentiators, all `IMPLEMENTED_UNVERIFIED`; proving them is Track E
   and comes after Wave 3.
 

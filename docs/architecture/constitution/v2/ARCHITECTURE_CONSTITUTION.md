@@ -1,4 +1,4 @@
-# KEEL Architecture Constitution v2.0 — Draft for Review
+# EGHIL Architecture Constitution v2.0 — Draft for Review
 
 **Status:** Draft; not ratified  
 **Scope:** All active Cargo workspace packages, excluded consumer/fixture projects, generated applications, platform services, adapters, runtime hosts, control-plane tools and release artifacts.  
@@ -6,16 +6,16 @@
 
 ## 1. Purpose and decision hierarchy
 
-KEEL is a Rust application framework and enterprise platform. The architecture must make the normal application lifecycle composable through one supported facade while preserving explicit lower-level ports, adapters, runtime and control-plane boundaries.
+EGHIL is a Rust application framework and enterprise platform. The architecture must make the normal application lifecycle composable through one supported facade while preserving explicit lower-level ports, adapters, runtime and control-plane boundaries.
 
-The repository has multiple implementation strata (`crates/*`, `platform/keel-*`, `framework/keel`, tooling and conformance). Co-location, naming, comments, README claims, lockfile entries and historic acceptance matrices do not establish canonical ownership.
+The repository has multiple implementation strata (`crates/*`, `platform/eghil-*`, `framework/eghil`, tooling and conformance). Co-location, naming, comments, README claims, lockfile entries and historic acceptance matrices do not establish canonical ownership.
 
 The following authority hierarchy applies:
 
 1. **Source manifests and executable source** establish what is present and what is compiled.
 2. `Cargo.toml` workspace membership and `deps-policy.toml` establish the current build graph and reviewed direct dependency allowlists.
-3. `automation/keel-analyzer` is the current implementation of topology-class dependency posture. KF-01's Python preflight supplements it; it does not duplicate its class matrix.
-4. `platform/keel-contracts/api-registry.toml` governs declared API governance metadata, subject to verification against actual exports.
+3. `automation/eghil-analyzer` is the current implementation of topology-class dependency posture. KF-01's Python preflight supplements it; it does not duplicate its class matrix.
+4. `platform/eghil-contracts/api-registry.toml` governs declared API governance metadata, subject to verification against actual exports.
 5. The KF-01 package registry records ownership and disposition decisions. A registry row is not itself proof that the named implementation works.
 6. Historical P00/P02 registers are evidence leads. They must be reconciled against the current source before closure.
 7. CI reports and acceptance evidence establish only the checks they actually executed.
@@ -66,15 +66,15 @@ Do not delete or merge a package because a spreadsheet says it is duplicated. Fi
 
 ### 3.1 Context view
 
-External actors include application developers, application operators, end users, infrastructure operators, release authorities, adapter providers and AI/tool consumers. Applications consume the public `framework/keel` facade where supported. Operators use CLI/xtask/control tooling. End users interact through transport adapters.
+External actors include application developers, application operators, end users, infrastructure operators, release authorities, adapter providers and AI/tool consumers. Applications consume the public `framework/eghil` facade where supported. Operators use CLI/xtask/control tooling. End users interact through transport adapters.
 
 ### 3.2 Workspace/container view
 
 The current source contains:
 
-- `framework/keel`: public application-facing facade;
+- `framework/eghil`: public application-facing facade;
 - `crates/kernel`, `runtime`, `application`, `platform-services`, `adapters`, `control`, `release`, `testkit`: umbrella and legacy integration strata;
-- `platform/keel-*`: granular capability implementations and contracts;
+- `platform/eghil-*`: granular capability implementations and contracts;
 - `tooling/`, `automation/`, `xtask/`: developer, analysis and operator tools;
 - `conformance/`: executable architecture and compatibility checks;
 - `examples/`, excluded fixture workspaces and `your-app/`: consumers and proof fixtures.
@@ -83,7 +83,7 @@ This is a source topology, not a statement that every path is canonical or fully
 
 ### 3.3 Component/dependency view
 
-Each package has a topology class in `deps-policy.toml`. The exact direct dependency allowlist is package-specific. The class matrix is implemented in `automation/keel-analyzer/src/lib.rs` and must remain the class-matrix authority until an ADR migrates it to a shared declarative source consumed by both Rust and pre-Cargo tooling.
+Each package has a topology class in `deps-policy.toml`. The exact direct dependency allowlist is package-specific. The class matrix is implemented in `automation/eghil-analyzer/src/lib.rs` and must remain the class-matrix authority until an ADR migrates it to a shared declarative source consumed by both Rust and pre-Cargo tooling.
 
 No new package or direct internal dependency may enter the active graph without a package-policy entry and an ownership-registry row.
 
@@ -126,7 +126,7 @@ A package's Cargo topology class and its disposition are separate fields. A clas
 ## 5. Dependency governance
 
 1. `deps-policy.toml` remains the exact shipped-dependency allowlist.
-2. `automation/keel-analyzer` remains the topology-class policy implementation.
+2. `automation/eghil-analyzer` remains the topology-class policy implementation.
 3. `scripts/kf01_architecture_guard.py` validates package registry coverage, manifest-to-policy reconciliation, missing path targets, ownership status, historical finding coverage, transition exception coverage and dependency graph output before Cargo can run.
 4. All transitional edges must be recorded with source evidence, owner, approval, expiry phase, migration action and removal test.
 5. An exception without owner, expiry or approval is review-required and cannot be represented as an approved architectural state.

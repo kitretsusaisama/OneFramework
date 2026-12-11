@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-010
+doc_id: EGHIL-GOV-010
 title: Traceability Model
 document_type: governance
 domain: governance
@@ -75,13 +75,13 @@ fields; they do not have to read prose to find the next link.
 | `ARCH-NNNN` | `docs/architecture/` | Architecture owner |
 | `ADR-NNNN` | `docs/architecture/adr-register.md` | Architecture owner |
 | `SPEC-NNNN` | `docs/specifications/` | Specification owner |
-| `API-NNNN` | `platform/keel-contracts/api-registry.toml` | `cargo xtask surface` |
+| `API-NNNN` | `platform/eghil-contracts/api-registry.toml` | `cargo xtask surface` |
 | `TEST-NNNN` | `docs/registry/tests.json` | QA architect |
 | `EVID-NNNN` | `docs/registry/evidence.json` | QA architect |
 | `REL-NNNN` | `docs/registry/releases.json` | Release engineer |
 | `OPS-NNNN` | `docs/registry/runbooks.json` | SRE architect |
 
-Existing identifiers in `platform/keel-contracts/api-registry.toml` are **not**
+Existing identifiers in `platform/eghil-contracts/api-registry.toml` are **not**
 reallocated. The registry is authoritative and `cargo xtask surface` validates
 it.
 

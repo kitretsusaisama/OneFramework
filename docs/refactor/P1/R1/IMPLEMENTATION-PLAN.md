@@ -1,4 +1,4 @@
-# KELSON — PHASE R1 IMPLEMENTATION PLAN — GOVERNANCE AND ARCHITECTURE RATIFICATION
+# EGHIL — PHASE R1 IMPLEMENTATION PLAN — GOVERNANCE AND ARCHITECTURE RATIFICATION
 
 **Document class:** Phase implementation plan (planned)
 **Date:** 2026-12-02
@@ -32,7 +32,7 @@ No source change is authorized by this plan alone. Every task requires its exit 
 |---|---|---|---|---|
 | S1.1 | Assign accountable owner + backup reviewer per package | V9 §19.3 / V8 §21.3 | Every package has a named accountable owner plus backup reviewer; no AI or system approval substitutes maintainer authority | Owner decision register |
 | S1.2 | Reconcile nine umbrella packages with all workspace members/exclusions | V8-01, V6 package disposition | Umbrella set equals workspace members minus exclusions, with no drift | Package reconciliation record |
-| S1.3 | Resolve public/private facade policy | V8-01, V6 §V4.2 | `framework/keel` is the sole normal application dependency; no private crate re-export leakage | Facade policy decision |
+| S1.3 | Resolve public/private facade policy | V8-01, V6 §V4.2 | `framework/eghil` is the sole normal application dependency; no private crate re-export leakage | Facade policy decision |
 | S1.4 | Resolve 16 transitional dependency exceptions | V8-01, V6 §23.4 | Each exception carries owner, approving ADR, expiry milestone, threat impact, removal test | Exception decision log |
 | S1.5 | Resolve 7 historical findings; ratify constitution v2 | V8-01, V6 ADRs | Findings (DISC-01, DISC-02, DUP-01..03, LEAK-01, ORPH-01) have approved decisions; constitution v2 ratified by authorized maintainers | Findings disposition + ADR ratification records |
 
@@ -95,7 +95,7 @@ Source: [`DELTA-CLOSURE-PLAN.md`](../DELTA-CLOSURE-PLAN.md). These tasks extend 
 ## 11. Governance architecture all-to-all (binding)
 
 - **Detail:** [`GOVERNANCE-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md`](../GOVERNANCE-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md); deep [`DEEP-GOVERNANCE-ARCHITECTURE.md`](../DEEP-GOVERNANCE-ARCHITECTURE.md).
-- **Tasks:** GV-01..GV-22; deep DG-S1..DG-S12. **Exit additions:** one authority model; `keel-policies` canonical + tests fixed; `A-01..A-10` + `kelson-analyzer`; `specs/ADR`; `package-ownership` ratified; `CLOSED-BY-PLAN` != execution.
+- **Tasks:** GV-01..GV-22; deep DG-S1..DG-S12. **Exit additions:** one authority model; `eghil-policies` canonical + tests fixed; `A-01..A-10` + `eghil-analyzer`; `specs/ADR`; `package-ownership` ratified; `CLOSED-BY-PLAN` != execution.
 
 ---
 

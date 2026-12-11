@@ -223,7 +223,7 @@ Deliver externally visible side effects with durable at-least-once semantics, ex
 
 - [x] Inspect `platform-services/events/outbox.rs`, adapter in-memory outbox, relay worker, retry classifier, reconciliation path, and legacy SQL outbox adapters.
 - [x] Identify lease-expiry finalization gaps, no-op success defaults, batch partial-write risk, nondeterministic HashMap claim order, duplicate-ID overwrite risk in adapter, and concrete-store coupling in reconciliation.
-- [x] Identify that `PgOutboxStore` and `MySqlOutboxStore` currently implement the separate legacy `keel_event::OutboxStore` API, not the new `platform_services::events::OutboxStorage` fence/batch contract.
+- [x] Identify that `PgOutboxStore` and `MySqlOutboxStore` currently implement the separate legacy `eghil_event::OutboxStore` API, not the new `platform_services::events::OutboxStorage` fence/batch contract.
 
 **CONT-01 status:** source inventory and threat model completed; no production or database adapter acceptance implied.
 
@@ -254,7 +254,7 @@ Deliver externally visible side effects with durable at-least-once semantics, ex
 
 ### CONT-03 — Durable PostgreSQL/MySQL outbox adapter
 
-- [x] Add separate `PgOutboxStorage` and `MySqlOutboxStorage` implementations for the new `platform_services::events::OutboxStorage` contract; leave legacy `keel_event::OutboxStore` adapters separate.
+- [x] Add separate `PgOutboxStorage` and `MySqlOutboxStorage` implementations for the new `platform_services::events::OutboxStorage` contract; leave legacy `eghil_event::OutboxStore` adapters separate.
 - [x] Add caller-owned SQLx transaction append helpers so aggregate/domain writes and outbox rows share one transaction; use savepoints so a failed multi-row append cannot leak a committed prefix.
 - [x] Add PostgreSQL `FOR UPDATE SKIP LOCKED` claiming and MySQL transaction/row-lock claiming; assign lease token, owner, database-clock expiry and attempt atomically.
 - [x] Fence published/retry/dead-letter/indeterminate/reconcile transitions after row lock using status, owner, token and database-clock expiry.

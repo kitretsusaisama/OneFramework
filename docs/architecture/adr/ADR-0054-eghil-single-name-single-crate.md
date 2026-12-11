@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-ARCH-026
+doc_id: EGHIL-ARCH-026
 title: "ADR-0054: One Name, One Published Crate — eghil"
 document_type: adr
 domain: architecture
@@ -49,20 +49,20 @@ The repository currently carries **three** names for one framework:
 
 | Layer | Current name | Scope |
 |---|---|---|
-| Product brand | `KELSON` / `Kelson` | prose, ~1,600 occurrences |
-| Crate prefix | `keel-*`, lib `keel_*` | 79 workspace members |
-| Fused/CLI package | `kelson` | the published artifact and the CLI binary |
+| Product brand | `EGHIL` / `Eghil` | prose, ~1,600 occurrences |
+| Crate prefix | `eghil-*`, lib `eghil_*` | 79 workspace members |
+| Fused/CLI package | `eghil` | the published artifact and the CLI binary |
 
 None of the three is the name of the framework a developer adopts. A developer who
-follows the current documentation meets `keel` in `Cargo.toml`, `kelson` on
-crates.io, and `KELSON` in the handbook, and has to be told that these are the
+follows the current documentation meets `eghil` in `Cargo.toml`, `eghil` on
+crates.io, and `EGHIL` in the handbook, and has to be told that these are the
 same thing. That is a naming defect, not a branding preference.
 
 Separately, the repository makes a **claim it does not keep**. `claims.toml`
 declares:
 
 > `one-crate-distribution` (W8/D17): "The release ships exactly one crate: the
-> publishable closure is flattened into a single `kelson` package and a fresh
+> publishable closure is flattened into a single `eghil` package and a fresh
 > fuse must match the staging byte for byte."
 
 Measured against the tree at `7962b4d`:
@@ -87,15 +87,15 @@ package the release actually ships.
 
 | Layer | Before | After |
 |---|---|---|
-| Brand | `KELSON` / `Kelson` | `EGHIL` / `Eghil` |
-| Facade | `framework/keel`, package `keel`, lib `keel_framework` | `framework/eghil`, package `eghil`, lib `eghil_framework` |
-| Crate dirs and packages | `platform/keel-core`, `keel-core` | `platform/eghil-core`, `eghil-core` |
-| Workspace dependency keys | `keel-foundation`, … | `eghil-foundation`, … |
-| Published crate | `kelson` | `eghil` |
-| CLI binary | `kelson` | `eghil` |
+| Brand | `EGHIL` / `Eghil` | `EGHIL` / `Eghil` |
+| Facade | `framework/eghil`, package `eghil`, lib `eghil_framework` | `framework/eghil`, package `eghil`, lib `eghil_framework` |
+| Crate dirs and packages | `platform/eghil-core`, `eghil-core` | `platform/eghil-core`, `eghil-core` |
+| Workspace dependency keys | `eghil-foundation`, … | `eghil-foundation`, … |
+| Published crate | `eghil` | `eghil` |
+| CLI binary | `eghil` | `eghil` |
 | Environment variables | `KEEL_*` (62), `KELSON_*` (30) | `EGHIL_*` |
 | Project profile file | `eghil.toml` | `eghil.toml` |
-| WASM guest exports | `kelson_manifest/alloc/call/response_alloc` | `eghil_*` |
+| WASM guest exports | `eghil_manifest/alloc/call/response_alloc` | `eghil_*` |
 | Trust root IDs | `eghil-dev*` | `eghil-dev*` |
 
 The alias→package structure is preserved exactly: `eghil-execution` is the
@@ -103,7 +103,7 @@ dependency key for package `eghil-engine` with lib `eghil_execution`. This ADR
 renames; it does not re-architect the mapping.
 
 `eghil` is unclaimed on crates.io (verified: HTTP 404 at
-`https://crates.io/api/v1/crates/eghil`), as is `kelson`, so no squatting blocks
+`https://crates.io/api/v1/crates/eghil`), as is `eghil`, so no squatting blocks
 either name.
 
 ### 2.2 One published crate
@@ -128,15 +128,15 @@ already records this: *"The target is not 'delete platform/' — it is 'make
 
 ### 3.1 Breaking changes
 
-- **WASM guest ABI.** `kelson_manifest`/`kelson_alloc`/`kelson_call`/
-  `kelson_response_alloc` are binary export names matched as strings by the host,
+- **WASM guest ABI.** `eghil_manifest`/`eghil_alloc`/`eghil_call`/
+  `eghil_response_alloc` are binary export names matched as strings by the host,
   emitted by SDK macros, and baked into six tracked `.wasm` artifacts. Renaming
-  them breaks every out-of-tree module built against `kelson_*`. The manifest
+  them breaks every out-of-tree module built against `eghil_*`. The manifest
   `abi` discriminator is bumped so a stale guest is refused with an explicit ABI
   error rather than an opaque "export not found".
 - **Environment variables.** `KEEL_*` and `KELSON_*` become `EGHIL_*`.
 - **Project file.** `eghil.toml` becomes `eghil.toml`.
-- **Published crate.** `kelson` becomes `eghil`; no version of the old name was
+- **Published crate.** `eghil` becomes `eghil`; no version of the old name was
   ever published, so no deprecation release is owed.
 
 Two surfaces get a **one-release compatibility fallback**, because they are
@@ -166,17 +166,17 @@ frozen; a document that instructs what to build is renamed.**
 ### 3.3 Supersession
 
 This record supersedes the naming half of ADR-0022 §3 ("directories and packages
-become `keel-*`, the `[lib] name` follows in W16"). ADR-0022's structural content
+become `eghil-*`, the `[lib] name` follows in W16"). ADR-0022's structural content
 —the stage plan, the coverage/uniqueness/freshness gate, the topology-class
 freeze— remains in force and is what the rename manifest continues to enforce. It
-also supersedes ADR-P0-01's "supported dependency is `framework/keel`" on the
+also supersedes ADR-P0-01's "supported dependency is `framework/eghil`" on the
 name alone; the one-facade decision stands.
 
 ## 4. Alternatives considered
 
 | Alternative | Rejected because |
 |---|---|
-| Keep `keel`, rename only `kelson` → `keel` | Leaves three names collapsing to two, and the docs.rs page (`keel`) still differs from the CLI (`kelson`) |
+| Keep `eghil`, rename only `eghil` → `eghil` | Leaves three names collapsing to two, and the docs.rs page (`eghil`) still differs from the CLI (`eghil`) |
 | One source crate, delete `platform/` | Discards 265k of 421k lines of working implementation and the topology `dep-rules`/`classes`/`graph-coverage` enforce |
 | Keep publishing 66 crates, fix only the claim | Keeps the claim true by weakening it, when the packaging machinery to do better already exists and is tested |
 | Rename evidence artifacts too | Invalidates the KF18→KF22 hash chain and makes historical audit findings unfalsifiable |
@@ -184,7 +184,7 @@ name alone; the one-facade decision stands.
 
 ## 5. Acceptance
 
-1. `git grep -i -E 'kelson|keel'` returns only §3.2 allowlist paths.
+1. `git grep -i -E 'eghil|eghil'` returns only §3.2 allowlist paths.
 2. `cargo xtask publish --dry-run` selects exactly one crate, `eghil`.
 3. A gate fails if the publishable set exceeds one.
 4. `just fuse-check` byte-identical; `just fuse-verify` compiles the fused crate.

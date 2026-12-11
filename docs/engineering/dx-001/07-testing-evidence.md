@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-005
+doc_id: EGHIL-QA-005
 title: "DX-001 07 — Testing Evidence"
 document_type: audit-report
 domain: quality
@@ -48,7 +48,7 @@ production-ready because its individual crates compile.*
 `tools/dx001/receipts/<lane>.json`:
 
 ```json
-{ "lane": "L-CLI", "status": "PASS", "command": "cargo test -p kelson-cli …",
+{ "lane": "L-CLI", "status": "PASS", "command": "cargo test -p eghil-cli …",
   "exit_code": 0, "passed": 20, "failed": 0, "ignored": 0,
   "host": "x86_64-pc-windows-msvc", "toolchain": "rustc 1.92.0",
   "commit": "4f97196", "free_gb": 6.1, "captured_at": "…" }
@@ -71,9 +71,9 @@ session, it largely is.
 
 | Lane | What it runs | Needs |
 |---|---|---|
-| `L-CLI` | `cargo test -p kelson-cli` | build |
+| `L-CLI` | `cargo test -p eghil-cli` | build |
 | `L-CORE` | `cargo check --workspace --all-targets` | build |
-| `L-FACADE` | `cargo test -p keel` | build |
+| `L-FACADE` | `cargo test -p eghil` | build |
 | `L-GEN` | generated-app build, serve, health check, shutdown (RFC §17.4) | build + network port |
 | `L-CONSUMER` | `qualification/external-consumer` tests | build |
 
@@ -99,10 +99,10 @@ though they are not lane receipts:
 
 | Run | Result | Where |
 |---|---|---|
-| `cargo check -p kelson-cli --target-dir target/k` | exit 0, 1m50s | this session |
+| `cargo check -p eghil-cli --target-dir target/k` | exit 0, 1m50s | this session |
 | `cargo metadata --locked --format-version 1 --no-deps` | exit 0 | this session |
-| `cargo test -p kelson-cli` | 20 passed, 0 failed | this session |
-| `kelson new clinic-probe` then `cargo build --offline` inside it | exit 0, 1m06s | this session |
+| `cargo test -p eghil-cli` | 20 passed, 0 failed | this session |
+| `eghil new clinic-probe` then `cargo build --offline` inside it | exit 0, 1m06s | this session |
 | out-of-tree facade consumer build | 273 crates compiled; consumer failed on crate name | this session |
 | `conformance/sdk-fixture` test run | **unknown** — aborted on disk exhaustion | this session |
 

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-015
+doc_id: EGHIL-TPL-015
 title: Test Report Template
 document_type: template
 domain: governance

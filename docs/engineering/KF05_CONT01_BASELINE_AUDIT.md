@@ -12,8 +12,8 @@ Start KF05 as **Distributed Coordination and Fenced Locks**. The repository's LF
 | KF05-002 | In-memory acquire allowed same-holder overwrite | High | Original `InMemoryDistributedLock::acquire` | Deny all live second acquisitions |
 | KF05-003 | Redis lock code used a synchronous connection in async methods | High | Original `RedisDistributedLock` | Use multiplexed async connection |
 | KF05-004 | No fencing generation existed in lock lease | Critical | `LockLease` model | Add generation now; implement durable authority and resource-side validation in CONT-02 |
-| KF05-005 | Job uniqueness releases by key | Critical | `UniqueLock::release(&str)` in `platform/keel-jobs` | Replace with lease-handle release in CONT-04 |
-| KF05-006 | Worker example uses token-free force release | Critical | `examples/keel-host-worker/src/main.rs::CacheUniqueLock::release` | Remove from normal path in CONT-04 |
+| KF05-005 | Job uniqueness releases by key | Critical | `UniqueLock::release(&str)` in `platform/eghil-jobs` | Replace with lease-handle release in CONT-04 |
+| KF05-006 | Worker example uses token-free force release | Critical | `examples/eghil-host-worker/src/main.rs::CacheUniqueLock::release` | Remove from normal path in CONT-04 |
 | KF05-007 | Leader election is process-local only and unfenced | High | `coordination/leader_election.rs` | Lease-backed epoch and durable authority in CONT-05 |
 | KF05-008 | Singleflight is process-local; leader cancellation/panic can strand in-flight state | High | `crates/adapters/src/cache/singleflight.rs` | Cancellation-safe completion cleanup in CONT-05 |
 | KF05-009 | Redis `INCR` can only be trusted under explicit persistence/failover assumptions | Critical | Redis counter semantics; adapter code comment | Use durable authority for irreversible protected writes |

@@ -1,4 +1,4 @@
-# KELSON — AUDIT: REFACTOR PLANS VS. SOURCE CODE AND THE FOUR CONTROLLING ARTIFACTS
+# EGHIL — AUDIT: REFACTOR PLANS VS. SOURCE CODE AND THE FOUR CONTROLLING ARTIFACTS
 
 **Document class:** Final plan audit (artifacts x code x plans)
 **Date:** 2026-12-02
@@ -6,9 +6,9 @@
 **Status:** AUDIT EXECUTED — 13/13 deltas CLOSED-BY-PLAN via `DELTA-CLOSURE-PLAN.md` (plan-level; execution evidence NOT_RUN)
 **Controlling artifacts audited:**
 1. `C:\Users\Victo\Downloads\RFC Index.md` — L0-98 (whole file)
-2. `02dec2026\KELSON-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` — L0-6169 (whole file)
+2. `02dec2026\EGHIL-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` — L0-6169 (whole file)
 3. `02dec2026\Tab 1.md` — L0-2612 (whole file)
-4. `02dec2026\KELSON-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` — whole file
+4. `02dec2026\EGHIL-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` — whole file
 **Plans audited:** R0-R8 phase plans, DEEP-R1..R8, DEEP-INDEX, DEEP-COVERAGE-MATRIX.
 
 ---
@@ -104,7 +104,7 @@ Status vocabulary: `COVERED` (explicit task + deep task), `PARTIAL` (task exists
 
 | Code area | Workspace reality | Owning phase | Deep plan | Status |
 |---|---|---|---|---|
-| `framework/keel` | facade crate `keel` 0.1.0 | R0/R4 | DEEP-R4 | COVERED |
+| `framework/eghil` | facade crate `eghil` 0.1.0 | R0/R4 | DEEP-R4 | COVERED |
 | `crates/kernel` | L0 kernel | R2 | DEEP-R2 | COVERED |
 | `crates/runtime` | runtime engine/request/serving/generation/wasm/job/query/component | R3/R7 | DEEP-R3/R7 | COVERED |
 | `crates/platform-services` | platform service composition | R3/R5/R6 | DEEP-R3/R5/R6 | COVERED |
@@ -114,9 +114,9 @@ Status vocabulary: `COVERED` (explicit task + deep task), `PARTIAL` (task exists
 | `crates/release` | release/signing authority | R7/R8 | DEEP-R7/R8 | COVERED |
 | `crates/control` | control-plane authority | R7 | DEEP-R7 | COVERED |
 | `crates/testkit` | testkit | R0/R4 | DEEP-R4 | COVERED |
-| `platform/keel-*` (58 crates) | capability crates | R1/R3/R5/R6 | DEEP-R1/R3/R5/R6 | COVERED (capability-level) |
-| `tooling/*` | kelson-cli, keel-templates, keel-testkit, keel-console, keel-module-marker | R4 | DEEP-R4 | COVERED |
-| `automation/*` | keel-analyzer, keel-codegen | R4/R8 | DEEP-R4 (D4.6.1) | CLOSED-BY-PLAN (DELTA-07) |
+| `platform/eghil-*` (58 crates) | capability crates | R1/R3/R5/R6 | DEEP-R1/R3/R5/R6 | COVERED (capability-level) |
+| `tooling/*` | eghil-cli, eghil-templates, eghil-testkit, eghil-console, eghil-module-marker | R4 | DEEP-R4 | COVERED |
+| `automation/*` | eghil-analyzer, eghil-codegen | R4/R8 | DEEP-R4 (D4.6.1) | CLOSED-BY-PLAN (DELTA-07) |
 | `database/` | SQL/migrations | R5/R6 | DEEP-R5/R6 | COVERED |
 | `specs/` | specifications | R1/R8 | DEEP-R1 (D1.7.1) | CLOSED-BY-PLAN (DELTA-08) |
 | `conformance/` | conformance suites | R1/R8 | DEEP-R1 (D1.8.1) | CLOSED-BY-PLAN (DELTA-09) |

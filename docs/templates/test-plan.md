@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-014
+doc_id: EGHIL-TPL-014
 title: Test Plan Template
 document_type: template
 domain: governance

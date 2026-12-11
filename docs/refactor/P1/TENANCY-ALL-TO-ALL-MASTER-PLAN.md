@@ -1,9 +1,9 @@
-# KELSON — TENANCY ALL-TO-ALL MASTER PLAN
+# EGHIL — TENANCY ALL-TO-ALL MASTER PLAN
 
 **Document class:** Tenancy master plan
 **Date:** 2026-12-03
 **Status:** PLAN COMPLETE - execution `NOT_RUN`
-**Scope:** Tenancy - `platform/keel-tenancy`; `keel-sessions`; `keel-scopes`; `keel-context`; `keel-identity`; `keel-entities`; `keel-storage`; `keel-jobs`; `keel-scheduler`; `keel-events`; `keel-cache`; kernel tenant types; `crates/platform-services` tenancy; `crates/control` extension tenancy; `crates/adapters` + `database` (RLS/roles/tenant pools); `keel-elevation`; `keel-policies`.
+**Scope:** Tenancy - `platform/eghil-tenancy`; `eghil-sessions`; `eghil-scopes`; `eghil-context`; `eghil-identity`; `eghil-entities`; `eghil-storage`; `eghil-jobs`; `eghil-scheduler`; `eghil-events`; `eghil-cache`; kernel tenant types; `crates/platform-services` tenancy; `crates/control` extension tenancy; `crates/adapters` + `database` (RLS/roles/tenant pools); `eghil-elevation`; `eghil-policies`.
 **Phase:** R5 (G4); links R6. See `DEEP-R5-AUTH.md`, `DATA-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md`, `GOVERNANCE-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md`.
 **Harness:** [`MNC-GRADE-REFRACTOR-MASTER-PLAN.md`](../MNC-GRADE-REFRACTOR-MASTER-PLAN.md)
 
@@ -14,20 +14,20 @@
 | Fact | Value |
 |---|---|
 | Kernel tenant id | `TenantId` UUIDv7 newtype; `system()`=nil reserved; `OrganizationId`; `is_anonymous`; `TenantRevision` monotonic; `SecurityPlane::{Edge,Platform,Tenant}` |
-| keel-tenancy | `TenantStatus`; `TenantRecord`; `TenantStore` (ONLY `InMemoryTenantStore`); `TenantHint`; `TenantService::authorize_execution`; `PlanPolicy`; `TenantScope`; `scoped::{TenantScopedCache/Storage/Jobs/Events/Scheduler}` compile-time `&TenantContext` |
-| Tenant carrier | `keel_context::ExecutionContext` sealed; `tenant`; `ensure_verified_tenant[_is]` requires verified host attestation; `GuestSnapshot`/`BuilderIssued` not authority; `SnapshotV2`+replay+app binding; platform plane no tenant |
+| eghil-tenancy | `TenantStatus`; `TenantRecord`; `TenantStore` (ONLY `InMemoryTenantStore`); `TenantHint`; `TenantService::authorize_execution`; `PlanPolicy`; `TenantScope`; `scoped::{TenantScopedCache/Storage/Jobs/Events/Scheduler}` compile-time `&TenantContext` |
+| Tenant carrier | `eghil_context::ExecutionContext` sealed; `tenant`; `ensure_verified_tenant[_is]` requires verified host attestation; `GuestSnapshot`/`BuilderIssued` not authority; `SnapshotV2`+replay+app binding; platform plane no tenant |
 | Request metadata | NOT authority: `tenant_resolver` removal `resolve_from_header`; `selection_hint`/`confirm`; `MembershipAuthority::require_membership` fail closed; no synthesized membership |
-| Scopes | `keel-scopes` `ScopeNode/ScopeGrant/ScopeSet/ScopeGraph`; canonical path; one snapshot cannot combine tenants; `ScopeSnapshot` in ctx |
+| Scopes | `eghil-scopes` `ScopeNode/ScopeGrant/ScopeSet/ScopeGraph`; canonical path; one snapshot cannot combine tenants; `ScopeSnapshot` in ctx |
 | Identity | `Principal != Actor != Membership != Credential != Session`; `MembershipStore::active_for` MNC-001; `AuthorizationGrantStore` tenant-scoped + revision bump atomic; `EffectiveAuthorization`; `credential_abilities` |
-| Models | `keel-entities` `tenant_scoped`; `tenant_id` framework col; `prepare_insert` injects tenant; `ModelStore tenant:Option`; `tenant_row_ok`; `tenant_matches`; `conformance::tenant_isolation`; `FieldFilter` cannot widen tenant; `raw_query` restricted |
+| Models | `eghil-entities` `tenant_scoped`; `tenant_id` framework col; `prepare_insert` injects tenant; `ModelStore tenant:Option`; `tenant_row_ok`; `tenant_matches`; `conformance::tenant_isolation`; `FieldFilter` cannot widen tenant; `raw_query` restricted |
 | Storage | `TenantStoragePort`; `TenantStorageShard` `tenant/{id}/`; `TenantCacheShard` `t:{tenant}:`; encrypted artifact `tenants/...`; `TenantScoped*` |
-| Jobs/outbox/scheduler | `TenantJobStore`; tenant namespacing `t:`; `enqueue_for` stamps; fenced claim complete/fail; outbox `tenant_id`/`tenant_scope_id`; `kelson.jobs.enqueue`; `scoped_name`; `PgScheduleStore` scope P/T |
+| Jobs/outbox/scheduler | `TenantJobStore`; tenant namespacing `t:`; `enqueue_for` stamps; fenced claim complete/fail; outbox `tenant_id`/`tenant_scope_id`; `eghil.jobs.enqueue`; `scoped_name`; `PgScheduleStore` scope P/T |
 | platform-services | `TenantContext`; `TenantPolicy`; `TenantKillSwitchRegistry`; `TenantLifecycleState` 11; `DurableTenantLifecycleRepository`; `TenantLifecycleAdministrationService`; `TenantElevationAdministrationService`; `TenantRevision` |
-| Elevation | `keel-elevation` `ElevationLease`; dual-control; read_only; no tenant-wide write; `DurableElevationRepository`; `eghil_platform` break-glass separate |
-| PostgreSQL (`kelson_*`) | `kelson.tenant_id` tx-local GUC (consistency hint only); `kelson_current_tenant()`; `kelson_session_tenant()`; RLS + FORCE + restrictive `kf10_tenant_access`/`kf10_tenant_identity_guard`; KF10; unset GUC matches nothing (MNC-010); `DISCARD ALL` |
-| Roles | `kelson_owner`,`eghil_platform`,`eghil_tenant`(NOLOGIN)+`kelson_t_<uuid32>`,`kelson_report`,`eghil_trust_verifier`,`eghil_key_agent`; NOBYPASSRLS; `eghil_tenant_db_principals`; `kelson-system` reserved nil |
-| MySQL | NO RLS; per-tenant schema `kelson_t_<uuid32>` + principal; `MySqlTenantPoolRegistry`; explicit tenant scope; no `eghil_platform`; `tenant_scope_id` nil reserved |
-| `TenantGuardedPool` | verify `kelson_session_tenant()==tenant`; set_config local; verify before commit; `with_verified_tenant`; `platform` separate; error->rollback |
+| Elevation | `eghil-elevation` `ElevationLease`; dual-control; read_only; no tenant-wide write; `DurableElevationRepository`; `eghil_platform` break-glass separate |
+| PostgreSQL (`eghil_*`) | `eghil.tenant_id` tx-local GUC (consistency hint only); `eghil_current_tenant()`; `eghil_session_tenant()`; RLS + FORCE + restrictive `kf10_tenant_access`/`kf10_tenant_identity_guard`; KF10; unset GUC matches nothing (MNC-010); `DISCARD ALL` |
+| Roles | `eghil_owner`,`eghil_platform`,`eghil_tenant`(NOLOGIN)+`eghil_t_<uuid32>`,`eghil_report`,`eghil_trust_verifier`,`eghil_key_agent`; NOBYPASSRLS; `eghil_tenant_db_principals`; `eghil-system` reserved nil |
+| MySQL | NO RLS; per-tenant schema `eghil_t_<uuid32>` + principal; `MySqlTenantPoolRegistry`; explicit tenant scope; no `eghil_platform`; `tenant_scope_id` nil reserved |
+| `TenantGuardedPool` | verify `eghil_session_tenant()==tenant`; set_config local; verify before commit; `with_verified_tenant`; `platform` separate; error->rollback |
 
 ## 2. Disposition
 
@@ -43,7 +43,7 @@
 | Jobs/outbox/scheduler | tenant namespacing + fencing + platform nil distinction | T-13..T-15 |
 | Lifecycle/kill-switch | reconcile three `TenantStatus`; quarantine dual-control; kill-switch audit | T-16..T-17 |
 | Elevation | dual-control; `eghil_platform` break-glass; fencing | T-18 |
-| PG/MySQL | `kelson_*` naming; RLS KF10; tenant pools; `eghil_platform` | T-19 |
+| PG/MySQL | `eghil_*` naming; RLS KF10; tenant pools; `eghil_platform` | T-19 |
 | Extension tenancy | `TenantExtensionGovernor` fail-open note; isolation | T-20 |
 
 ## 3. Task register (T-01..T-20)
@@ -68,13 +68,13 @@
 | T-16 | Reconcile `TenantStatus`(x3) | one lifecycle | G4 |
 | T-17 | Lifecycle + quarantine dual-control | DB clock; op-key; revision | G4 |
 | T-18 | Elevation + `eghil_platform` | dual-control; fencing | G4 |
-| T-19 | PG/MySQL tenant isolation | `kelson_*`; RLS KF10; pools | G4/G5 |
+| T-19 | PG/MySQL tenant isolation | `eghil_*`; RLS KF10; pools | G4/G5 |
 | T-20 | Extension tenancy isolation | note fail-open; ceilings | G3/G4 |
 
 ## 4. Exit criteria
 
 - Tenant authority verified; not request metadata; membership fail closed; revision-pinned.
-- One tenant lifecycle; durable store; `kelson_*` RLS KF10 (PG) / schema binding (MySQL); `eghil_platform` separate; nil reserved.
+- One tenant lifecycle; durable store; `eghil_*` RLS KF10 (PG) / schema binding (MySQL); `eghil_platform` separate; nil reserved.
 - Every data/jobs/outbox/scheduler/storage/cache/event path tenant-safe; cross-tenant tests green (currently NOT_RUN).
 
 ---

@@ -39,7 +39,7 @@ Executed evidence in this environment:
 
 - Rust toolchain is unavailable: Cargo, rustc and rustfmt are not present.
 - PostgreSQL and MySQL live endpoints are unavailable; SQL locking, migration execution, RLS and concurrent decision/expiry races remain unverified.
-- Concrete host `AuthenticatedWorkflowActor` and production `WorkflowApprovalAuthorizer` implementations are not wired into `keel-host-worker` in this sub-increment.
+- Concrete host `AuthenticatedWorkflowActor` and production `WorkflowApprovalAuthorizer` implementations are not wired into `eghil-host-worker` in this sub-increment.
 - Cross-tenant adversarial API tests and policy rollover tests are authored as required qualification gates, not reported as executed.
 - Durable timer worker, event-wait ledger, suspension/resume timer preservation and workflow deadline sweeps remain in CONT-05-03-02.
 

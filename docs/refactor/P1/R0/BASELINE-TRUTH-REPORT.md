@@ -1,4 +1,4 @@
-# KELSON — PHASE R0 EXECUTION REPORT — BASELINE TRUTH
+# EGHIL — PHASE R0 EXECUTION REPORT — BASELINE TRUTH
 
 **Document class:** Phase execution report / baseline truth record
 **Date:** 2026-12-02
@@ -48,7 +48,7 @@ Phase R0 (V8-00 / W0 / EPIC K1) of the MNC-grade refactor harness: establish **b
 | clippy | `0.1.92 (ded5c06cf2, 2025-12-08)` | — | `SOURCE_PRESENT` |
 | `cargo test --version` | unsupported by this cargo build | CLI limitation (no `--version` flag accepted) | `NOT_RUN` (probe) |
 
-**Framework crate declared toolchain:** `keel` (`framework/keel`) `rust_version = "1.92"`, edition `2021`, lib target `keel_framework`, manifest `framework/keel/Cargo.toml`.
+**Framework crate declared toolchain:** `eghil` (`framework/eghil`) `rust_version = "1.92"`, edition `2021`, lib target `eghil_framework`, manifest `framework/eghil/Cargo.toml`.
 
 ---
 
@@ -58,7 +58,7 @@ Phase R0 (V8-00 / W0 / EPIC K1) of the MNC-grade refactor harness: establish **b
 - Workspace members: **79**.
 - Parsed manifests: **100**.
 - Total visible packages in graph: **468** (includes registry dependencies).
-- Facade package `keel` 0.1.0: description "Kelson framework umbrella: the one dependency an application needs - re-exports the published framework surface"; dependencies: internal platform crates plus `serde`, `serde_json`, `time`, `tokio`, `tower`, `uuid`, and `axum` (optional features `ws`, `multipart`).
+- Facade package `eghil` 0.1.0: description "Eghil framework umbrella: the one dependency an application needs - re-exports the published framework surface"; dependencies: internal platform crates plus `serde`, `serde_json`, `time`, `tokio`, `tower`, `uuid`, and `axum` (optional features `ws`, `multipart`).
 - Facade features declared: `default = []`, `experimental-ai`, `realtime`.
 - **Status:** `STATIC_PASS` for metadata resolution; full member/exclusion/feature-edge inventory still to be double-checked via `cargo xtask graph-coverage`, `cargo xtask dep-rules`, `cargo xtask surface` which remain `NOT_RUN`.
 
@@ -116,8 +116,8 @@ Phase R0 (V8-00 / W0 / EPIC K1) of the MNC-grade refactor harness: establish **b
 ## 8. Exit evidence
 
 1. Source fingerprint: `7bf91e31dd82863879ab92c1285c0225a991fd0d` (tree `4bbb398c…`), KF00 `04202e3278052ab10c10f41762e3b140bc91f0087e97e7a8499370592cdc3577`.
-2. Toolchain: rustc/cargo/rustfmt/clippy `1.92.0` family, host `x86_64-pc-windows-msvc`; keel `rust_version = 1.92`.
-3. Package graph: 79 members / 100 manifests / 468 packages; `keel` facade graph captured.
+2. Toolchain: rustc/cargo/rustfmt/clippy `1.92.0` family, host `x86_64-pc-windows-msvc`; eghil `rust_version = 1.92`.
+3. Package graph: 79 members / 100 manifests / 468 packages; `eghil` facade graph captured.
 4. KF state: KF00 `PASS`; KF01 re-run on current tree `BLOCKED` (2 blockers); KF02 re-run on current tree `BLOCKED` (`KF-P02-G03: BLOCKED`); P0 refactor contract suite 22/23 + 1 FAIL.
 5. Baseline commands: `cargo metadata --locked` `STATIC_PASS`; compile/test/clippy/fmt/xtask/DB: `NOT_RUN`.
 

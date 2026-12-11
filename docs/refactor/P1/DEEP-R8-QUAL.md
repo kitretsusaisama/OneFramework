@@ -1,4 +1,4 @@
-# KELSON — PHASE R8 DEEP IMPLEMENTATION PLAN — RELEASE, OPERATIONS, PERFORMANCE, QUALIFICATION
+# EGHIL — PHASE R8 DEEP IMPLEMENTATION PLAN — RELEASE, OPERATIONS, PERFORMANCE, QUALIFICATION
 
 **Document class:** Deep implementation plan
 **Date:** 2026-12-02
@@ -46,7 +46,7 @@ S8.1 (build L3/TUF/SBOM), S8.2 (crypto/keys), S8.3 (observability/SLO/burn), S8.
 ## 4. Deep delta tasks (DELTA-06, DELTA-10, DELTA-11, DELTA-12)
 
 ### Deep S8.7-01 — Observability/verification split
-- **Targets:** `platform/keel-telemetry`, `keel-metrics`, `keel-tracing`, `platform/keel-logging`, `platform/keel-audit`; `docs/operations`.
+- **Targets:** `platform/eghil-telemetry`, `eghil-metrics`, `eghil-tracing`, `platform/eghil-logging`, `platform/eghil-audit`; `docs/operations`.
 - **Contract:** signal registry entry `{capability, signal_kind: Metric|Log|Trace|Audit, name, schema, redaction_class}`; trace carries correlation only, never authority; verification assertions consume emitted telemetry.
 - **Tests:** UT registry; ADV redaction/injection; LOAD overhead; DRILL alert/runbook.
 - **Acceptance:** every capability emits registered signals; zero secret/PII leakage; runbooks resolve.
@@ -79,7 +79,7 @@ Full register: [`CODE-ANCHORS-AND-CORRECTIONS.md`](../CODE-ANCHORS-AND-CORRECTIO
 - Evidence: root `evidence/` absent; `conformance\evidence\` has 101 files; `xtask\src\evidence.rs` exists.
 - Distribution: root `distribution/` absent; `xtask\src\dist.rs`, `sbom.rs`, `provenance.rs`, `specs\release\`, `install\`.
 - Benchmarks: `benchmarks\baseline.json` = `SEED_BASELINE`, zeroed p50/p95 (6 benches).
-- Docs/specs: `specs\` empty dirs + release schemas; `specs\ADR` missing but read by `kelson-cli\src\lib.rs:215`; `tests\` is 5 empty `.gitkeep` dirs.
+- Docs/specs: `specs\` empty dirs + release schemas; `specs\ADR` missing but read by `eghil-cli\src\lib.rs:215`; `tests\` is 5 empty `.gitkeep` dirs.
 
 ---
 

@@ -1,6 +1,6 @@
 //! The fluent, public framework bootstrap builder for EGHIL.
 //!
-//! Provides the canonical `Eghil::app("name")` and `Keel::application("name")` bootstrap facade
+//! Provides the canonical `Eghil::app("name")` and `Eghil::application("name")` bootstrap facade
 //! defined in Architecture Master Specification V2 §3.1 and Phase 8 Master Engineering Plan.
 
 use std::path::PathBuf;
@@ -13,7 +13,7 @@ use eghil_registry::{ApplicationPlan, MiddlewareCatalog, PlatformGraph};
 use kernel::error::AppError;
 
 /// The canonical EGHIL application bootstrapper.
-pub struct Keel {
+pub struct Eghil {
     name: String,
     config_path: Option<PathBuf>,
     explicit_config: Option<PlatformConfig>,
@@ -22,10 +22,11 @@ pub struct Keel {
     providers: Vec<Box<dyn Provider>>,
 }
 
-/// Primary framework facade alias.
-pub type Eghil = Keel;
+// The pre-rename spelling was Kelson aliasing Keel. Both names are now the
+// same word, so the alias has no second identity to preserve and is dropped.
+// ADR-0054 section 3.1: this is a breaking removal, not an oversight.
 
-impl Keel {
+impl Eghil {
     /// Establish application identity and create a new builder.
     pub fn application(name: impl Into<String>) -> Self {
         Self {
@@ -116,7 +117,7 @@ impl Keel {
 
     /// Validate configuration, compile platform graphs and module plans,
     /// and prepare the host lifecycle for serving traffic.
-    pub async fn prepare(self) -> Result<PreparedKeelApplication, AppError> {
+    pub async fn prepare(self) -> Result<PreparedEghilApplication, AppError> {
         let cfg = if let Some(explicit) = self.explicit_config {
             explicit.freeze()
         } else if let Some(ref path) = self.config_path {
@@ -180,7 +181,7 @@ impl Keel {
             .await
             .map_err(|e| AppError::internal(format!("application host boot failed: {e}")))?;
 
-        Ok(PreparedKeelApplication {
+        Ok(PreparedEghilApplication {
             name: self.name,
             host,
             cfg,
@@ -205,14 +206,14 @@ impl Keel {
 }
 
 /// A validated, booted EGHIL application ready to serve traffic.
-pub struct PreparedKeelApplication {
+pub struct PreparedEghilApplication {
     name: String,
     host: Host,
     cfg: FrozenConfig,
     routes: Option<Router>,
 }
 
-impl PreparedKeelApplication {
+impl PreparedEghilApplication {
     /// Return the application name.
     pub fn name(&self) -> &str {
         &self.name

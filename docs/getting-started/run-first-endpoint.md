@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-019
+doc_id: EGHIL-DX-019
 title: Run Your First Endpoint
 document_type: tutorial
 domain: developer-experience
@@ -25,8 +25,8 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
@@ -107,7 +107,7 @@ Measured:
 STATUS=404
 ```
 
-Axum's default 404 — there is no KELSON error envelope on this route, because the
+Axum's default 404 — there is no EGHIL error envelope on this route, because the
 generated app does not use the framework's HTTP layer.
 
 ## 3. Add your own route
@@ -130,7 +130,7 @@ async fn list_patients() -> Json<Value> {
 }
 ```
 
-Rebuild and the route is served. This is plain Axum; nothing KELSON-specific
+Rebuild and the route is served. This is plain Axum; nothing EGHIL-specific
 happens yet.
 
 ## 4. What this does *not* demonstrate
@@ -140,25 +140,25 @@ easy to over-read.
 
 | Not demonstrated | Why |
 |---|---|
-| The KELSON facade boot path | the generated crate has **no KELSON dependency** (`Cargo.toml` lists only `tokio`, `axum`, `serde`, `serde_json`) |
+| The EGHIL facade boot path | the generated crate has **no EGHIL dependency** (`Cargo.toml` lists only `tokio`, `axum`, `serde`, `serde_json`) |
 | `application.toml` capabilities being enforced | nothing reads `application.toml` at runtime |
-| Persistence through `keel.persistence.postgres` | no PostgreSQL is installed here, and the app never connects to one |
+| Persistence through `eghil.persistence.postgres` | no PostgreSQL is installed here, and the app never connects to one |
 | The framework's reserved host routes | `ApplicationHost::router_with` composes them; the generated app uses `axum::serve` directly |
 | Error envelopes / security headers | the generated app has no `CsrfGuard`, `SecurityHeaders` or `AppError` mapping |
 | Graceful shutdown / provider teardown | the generated `main` has no lifecycle host to shut down |
 
 When task **T4** lands and the generated app depends on the facade, the
-equivalent page will boot through `Kelson::app(...).prepare().serve()` and most of
+equivalent page will boot through `Eghil::app(...).prepare().serve()` and most of
 this table becomes reachable. Today it is not.
 
-## 5. A related trap: `kelson serve` is not a server
+## 5. A related trap: `eghil serve` is not a server
 
 If you reach for the CLI instead of the generated app:
 
 ```powershell
-PS> kelson serve
+PS> eghil serve
 {
-  "schema": "kelson.cli.output/v1",
+  "schema": "eghil.cli.output/v1",
   "command": "serve",
   "dry_run": false,
   "ok": true,
@@ -169,7 +169,7 @@ PS> kelson serve
 Measured: the process **exits immediately** and **binds no socket**. A TCP connect
 to `127.0.0.1:8000` fails; the JSON says `"status": "running"` and it is not.
 
-`kelson serve` is one of the 28 commands that emit a hardcoded response regardless
+`eghil serve` is one of the 28 commands that emit a hardcoded response regardless
 of input. Do not use it as a dev server; run the generated application with
 `cargo run`.
 
@@ -186,8 +186,8 @@ consequence of not using the lifecycle host.
 
 | Claim | Status |
 |---|---|
-| "The app serves through the KELSON HTTP edge" | **No** — it serves through plain `axum::serve` |
-| "`kelson serve` starts a dev server" | **No** — measured: exits immediately, binds nothing |
+| "The app serves through the EGHIL HTTP edge" | **No** — it serves through plain `axum::serve` |
+| "`eghil serve` starts a dev server" | **No** — measured: exits immediately, binds nothing |
 | "`GET /health` reflects framework health" | **No** — it returns a literal `{"status":"healthy"}` |
 | "The server drains on shutdown" | **No** — no signal handling in the generated `main` |
 
@@ -198,7 +198,7 @@ are the reliable evidence here, not the listener enumeration.
 
 ## Next
 
-You have a running skeleton. To make it a KELSON application, you need:
+You have a running skeleton. To make it a EGHIL application, you need:
 
 - `docs/APP-AUTHORING.md` — the facade's real authoring surface;
 - `specs/public-api/PUBLIC-API-POLICY.md` — what is public and what may change;
@@ -209,4 +209,4 @@ You have a running skeleton. To make it a KELSON application, you need:
 
 | Date | Version | Change |
 |---|---|---|
-| 2026-12-10 | 1.0.0 | Server started on `127.0.0.1:18081`; `GET /`, `GET /health` and a 404 measured; `kelson serve` no-socket behaviour measured |
+| 2026-12-10 | 1.0.0 | Server started on `127.0.0.1:18081`; `GET /`, `GET /health` and a 404 measured; `eghil serve` no-socket behaviour measured |

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-016
+doc_id: EGHIL-DX-016
 title: Prerequisites
 document_type: tutorial
 domain: developer-experience
@@ -24,8 +24,8 @@ source_commit: 4f97196fa90b1cafc3ebcefda0243a5e8a0472ec
 related_adrs: []
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
@@ -41,7 +41,7 @@ review_cycle: on-change
 
 # Prerequisites
 
-What you need installed to build and run a KELSON application, measured on the
+What you need installed to build and run a EGHIL application, measured on the
 reference host rather than copied from an aspirational list.
 
 Every version below came from running the tool on **2026-12-10**. Where a tool is
@@ -65,7 +65,7 @@ repository. Measured:
 
 ```powershell
 PS> rustup show active-toolchain
-1.92.0-x86_64-pc-windows-msvc (overridden by '…\kelson_kf23_work\rust-toolchain.toml')
+1.92.0-x86_64-pc-windows-msvc (overridden by '…\eghil_kf23_work\rust-toolchain.toml')
 ```
 
 The word "overridden" is the point: the pin in the repository is what selects the
@@ -105,7 +105,7 @@ rustfmt-x86_64-pc-windows-msvc
 | `git` | to obtain the source | `git version 2.45.2.windows.1` — exit `0` |
 | Python 3.11+ | repository documentation and gate tooling (`tools/docs/`, `tools/dx001/`) | `Python 3.14.2` — exit `0` |
 
-Python is not needed to build a KELSON application. It is needed to run the
+Python is not needed to build a EGHIL application. It is needed to run the
 repository's own gates, and `python tools/docs/validate_metadata.py` is the
 command the governance pages in `specs/public-api/` lean on.
 
@@ -144,7 +144,7 @@ reach for a getting-started walkthrough.
 Consequences you will hit in `create-first-app.md`:
 
 1. The generator writes an `application.toml` that requests
-   `keel.persistence.postgres` and a `DATABASE_URL` — but the generated app does
+   `eghil.persistence.postgres` and a `DATABASE_URL` — but the generated app does
    not actually connect to it (see that page).
 2. Any example requiring `DATABASE_URL` is **BLOCKED** here, not failed. It has no
    engine to talk to.
@@ -163,7 +163,7 @@ are used throughout `docs/getting-started/`:
 ```powershell
 $env:TMP  = "$PWD\.tmp\build"
 $env:TEMP = $env:TMP
-cargo build -p kelson-cli --offline --target-dir target/k
+cargo build -p eghil-cli --offline --target-dir target/k
 ```
 
 - `--target-dir target/k` keeps artifacts out of the shared `target/`.
@@ -180,7 +180,7 @@ roughly **0.31 GB**. Budget accordingly — `target/k/debug` alone is about
 | Claim | Status |
 |---|---|
 | "The repository builds on Linux or macOS" | **unverified** — only `x86_64-pc-windows-msvc` was available |
-| "A fresh `cargo build -p kelson-cli` succeeds" | **No** — measured exit `101` at the time of writing, because of in-flight edits; see `installation.md` §3.2 |
+| "A fresh `cargo build -p eghil-cli` succeeds" | **No** — measured exit `101` at the time of writing, because of in-flight edits; see `installation.md` §3.2 |
 | "Installed targets match `rust-toolchain.toml`" | **they do not, entirely** — an extra target (`wasm32-unknown-unknown`) is present but not requested |
 | `cargo nextest --version` / `cargo audit --version` exit codes | **not reliable** as measured — the versions printed, but the pipeline's exit code was an artifact of early pipe closure (`Select-Object -First 1`), so only presence and version are claimed, not success codes |
 

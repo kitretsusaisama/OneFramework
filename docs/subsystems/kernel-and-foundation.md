@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-002
+doc_id: EGHIL-SUB-002
 title: Kernel and Foundation Subsystem
 document_type: subsystem
 domain: subsystem
@@ -28,7 +28,7 @@ related_adrs:
 related_specs: []
 related_packages:
   - kernel
-  - keel-core
+  - eghil-core
 related_requirements:
   - REQ-0001
   - REQ-0006
@@ -45,7 +45,7 @@ review_cycle: on-change
 
 # Kernel and Foundation Subsystem
 
-The lowest layer of KELSON: the types everything else shares, and the error,
+The lowest layer of EGHIL: the types everything else shares, and the error,
 time, identity and lifecycle contracts other crates build against.
 
 **Implementation status: `SOURCE_PRESENT`.** 56 files, 4,023 lines, 75 `#[test]`
@@ -88,7 +88,7 @@ revision/version types, resource budgets, canonical serialisation.
 - **No policy decisions.** It defines `Retryability`; it does not decide a retry
   policy. It defines `ResourceKind`; it does not enforce a budget.
 - **No concrete identity provider.** It defines traits; providers live in
-  `keel-identity`.
+  `eghil-identity`.
 
 ## 5. Component model
 
@@ -190,8 +190,8 @@ What is not established:
 2. `Retryability` is a classification, not a policy engine. No subsystem is
    required to consult it.
 3. The relationship between `crates/kernel` and the older
-   `platform/keel-core` alias is a migration state. `Cargo.toml` maps
-   `keel-foundation = { package = "keel-core", ... }`, so both names exist.
+   `platform/eghil-core` alias is a migration state. `Cargo.toml` maps
+   `eghil-foundation = { package = "eghil-core", ... }`, so both names exist.
 
 ## 14. Open risks
 

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-022
+doc_id: EGHIL-TPL-022
 title: Incident Report Template
 document_type: template
 domain: governance

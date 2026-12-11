@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-003
+doc_id: EGHIL-SUB-003
 title: Application Lifecycle and Host Subsystem
 document_type: subsystem
 domain: subsystem
@@ -28,9 +28,9 @@ related_adrs:
 related_specs: []
 related_packages:
   - application
-  - keel-application-host
-  - keel-lifecycle
-  - keel-composition
+  - eghil-application-host
+  - eghil-lifecycle
+  - eghil-composition
 related_requirements:
   - REQ-0009
 related_tests:
@@ -44,15 +44,15 @@ review_cycle: on-change
 
 # Application Lifecycle and Host Subsystem
 
-How a KELSON process starts, serves, drains and stops.
+How a EGHIL process starts, serves, drains and stops.
 
-**Implementation status: `SOURCE_PRESENT`.** `platform/keel-application-host` is
+**Implementation status: `SOURCE_PRESENT`.** `platform/eghil-application-host` is
 642 lines in one file. `crates/application` carries the lifecycle engine. No
 build or run is recorded.
 
 ## 1. Executive summary
 
-A KELSON application boots by composing providers, starting them in order,
+A EGHIL application boots by composing providers, starting them in order,
 serving requests against an immutable generation, then draining and stopping in
 reverse order. Rollback is required if startup fails partway.
 
@@ -66,13 +66,13 @@ semantics, shutdown ordering, lifecycle states.
 
 ## 3. Non-goals
 
-- Request routing (`keel-http`).
-- Generation activation (`keel-runtime-control`).
-- Configuration parsing (`keel-configuration`).
+- Request routing (`eghil-http`).
+- Generation activation (`eghil-runtime-control`).
+- Configuration parsing (`eghil-configuration`).
 
 ## 4. Lifecycle states and transitions
 
-The engine drives a state machine over `keel-lifecycle`. The load-bearing
+The engine drives a state machine over `eghil-lifecycle`. The load-bearing
 transitions:
 
 ```mermaid
@@ -120,9 +120,9 @@ which names the drain ceiling.
 to await". `crates/kernel` stays async-free, so the provider contract cannot
 move down into it.
 
-Consequence: `keel-lifecycle` carries the `Provider` contract, `crates/application`
-drives it, and `keel-application-host` presents it publicly. A provider that
-wants to be driven by the host implements the trait from `keel-lifecycle`, not a
+Consequence: `eghil-lifecycle` carries the `Provider` contract, `crates/application`
+drives it, and `eghil-application-host` presents it publicly. A provider that
+wants to be driven by the host implements the trait from `eghil-lifecycle`, not a
 host-specific one.
 
 ## 7. Failure modes
@@ -136,7 +136,7 @@ host-specific one.
 
 ## 8. Configuration
 
-Boot configuration is read through `keel-configuration` from `config/*.toml`
+Boot configuration is read through `eghil-configuration` from `config/*.toml`
 (`dev.toml`, `dev-mysql.toml` in this tree) or environment. See
 `docs/subsystems/configuration.md`.
 
@@ -150,7 +150,7 @@ structured log or metric. That is a per-provider audit.
 
 | Claim | Test | State |
 |---|---|---|
-| Drain ceiling releases a stalled handler | `mnc_036_...` in `examples/keel-host-demo/tests/graceful_shutdown.rs` | `SOURCE_PRESENT` |
+| Drain ceiling releases a stalled handler | `mnc_036_...` in `examples/eghil-host-demo/tests/graceful_shutdown.rs` | `SOURCE_PRESENT` |
 | Rollback after partial startup | not located in source | `NOT_RUN` |
 | Reverse-order shutdown | not located in source | `NOT_RUN` |
 
@@ -160,7 +160,7 @@ structured log or metric. That is a per-provider audit.
    responsibilities and engine responsibilities is defined by ADR-0031, which
    has no document.
 2. No recorded run of the graceful-shutdown suite exists.
-3. `examples/keel-host-worker` disables job execution until its authenticated
+3. `examples/eghil-host-worker` disables job execution until its authenticated
    `JobClaimBroker` bootstrap is configured (stated in `README.md`), so worker
    lifecycle differs from serving lifecycle in a way no single document covers.
 
@@ -176,16 +176,16 @@ structured log or metric. That is a per-provider audit.
 
 | Path | What |
 |---|---|
-| `platform/keel-application-host/src/lib.rs` | Public boot path |
+| `platform/eghil-application-host/src/lib.rs` | Public boot path |
 | `crates/application/src/lifecycle/mod.rs` | Lifecycle engine |
 | `crates/application/src/lifecycle/contract.rs` | Provider contract and drain ceiling |
-| `platform/keel-lifecycle/` | The async `Provider` trait |
+| `platform/eghil-lifecycle/` | The async `Provider` trait |
 | `crates/kernel/src/lifecycle/state.rs` | Lifecycle state types |
-| `examples/keel-host-demo/tests/graceful_shutdown.rs` | The drain-ceiling test |
+| `examples/eghil-host-demo/tests/graceful_shutdown.rs` | The drain-ceiling test |
 
 ## 14. Acceptance criteria
 
-- [ ] `cargo test -p keel-application-host` passes at a named commit
+- [ ] `cargo test -p eghil-application-host` passes at a named commit
 - [ ] The graceful-shutdown suite runs and the ceiling test passes
 - [ ] Rollback after partial startup has a test
 - [ ] Every lifecycle transition emits a structured event

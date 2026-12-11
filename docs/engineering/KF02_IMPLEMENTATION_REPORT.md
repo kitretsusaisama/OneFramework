@@ -9,7 +9,7 @@
 This update closes two source-level security bypasses identified during the initial KF-02 implementation:
 
 1. The public raw `Engine::execute(Arc<ExecutionContext>, ...)` API is retained only for source compatibility and now unconditionally returns `DENIED`. It never calls the private execution pipeline.
-2. `ExecutionBackend::run` now requires a non-cloneable, non-serializable `ExecutionPermit`. Only `keel-engine` can construct the permit. PostgreSQL, MySQL and in-memory backends validate the permit against the immutable verified context and plan before acquiring a connection, beginning a transaction or constructing in-memory unit state.
+2. `ExecutionBackend::run` now requires a non-cloneable, non-serializable `ExecutionPermit`. Only `eghil-engine` can construct the permit. PostgreSQL, MySQL and in-memory backends validate the permit against the immutable verified context and plan before acquiring a connection, beginning a transaction or constructing in-memory unit state.
 
 The permit retains the exact immutable context allocation and is also checked against execution ID, principal ID, tenant ID, security plane, correlation ID, operation ID and execution profile. A copied context object with identical scalar values is not accepted as a substitute. `VerifiedExecutionContext` is additionally bound to the exact verifier instance pinned by the engine, preventing cross-engine handoff of a verified wrapper.
 
@@ -22,7 +22,7 @@ This is not production certification. The missing `crates/build` package still b
 ### Canonical identities and classifications
 
 - Kernel owns the shared UUID identity wrappers and `OperationId`.
-- `keel-core` re-exports the canonical kernel definitions rather than maintaining parallel definitions for the shared types.
+- `eghil-core` re-exports the canonical kernel definitions rather than maintaining parallel definitions for the shared types.
 - Error classification types are owned by the kernel and re-exported through the foundation facade.
 - The primitive authority registry records the intended canonical source and compatibility surfaces.
 

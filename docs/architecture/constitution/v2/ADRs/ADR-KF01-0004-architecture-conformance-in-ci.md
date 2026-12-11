@@ -14,7 +14,7 @@ Cargo workspace resolution currently fails before normal Rust compilation becaus
 CI runs two independent levels:
 
 1. **Pre-Cargo governance:** Python standard-library guard validates workspace/member/registry/dependency allowlists and produces JSON/DOT artifacts. It can diagnose missing local paths even when Cargo metadata cannot run.
-2. **Cargo/Rust architecture conformance:** once workspace closure is repaired, run `cargo metadata --locked`, the Rust `keel-analyzer`, architecture integration tests, feature/target checks and consumer tests.
+2. **Cargo/Rust architecture conformance:** once workspace closure is repaired, run `cargo metadata --locked`, the Rust `eghil-analyzer`, architecture integration tests, feature/target checks and consumer tests.
 
 A failure in either required layer blocks the corresponding gate. Artifact upload uses `always()` so reports survive a failed audit. A blocked Cargo job is not converted into a successful pre-Cargo result.
 

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-026
+doc_id: EGHIL-TPL-026
 title: Package Readme Template
 document_type: template
 domain: governance

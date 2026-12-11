@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-004
+doc_id: EGHIL-QA-004
 title: "DX-001 06 — Platform Qualification"
 document_type: audit-report
 domain: quality
@@ -25,7 +25,7 @@ source_commit: 4f97196
 related_adrs: []
 related_specs: []
 related_packages:
-  - kelson-cli
+  - eghil-cli
 related_requirements:
   - RFC-DX-001
 related_tests: []
@@ -60,9 +60,9 @@ what could not, on the host this session ran on.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Clean build | **PASS** | `cargo check -p kelson-cli --target-dir target/k` → exit 0 |
-| CLI executes | **PASS** | `kelson new`, `about`, `doctor`, `explain`, `make:*` all execute |
-| Tests run | **PASS** | `cargo test -p kelson-cli` → 20 passed, 0 failed |
+| Clean build | **PASS** | `cargo check -p eghil-cli --target-dir target/k` → exit 0 |
+| CLI executes | **PASS** | `eghil new`, `about`, `doctor`, `explain`, `make:*` all execute |
+| Tests run | **PASS** | `cargo test -p eghil-cli` → 20 passed, 0 failed |
 | Generated app compiles | **PASS** | `cargo build --offline` in the generated dir → exit 0 |
 | CLI installs from a package | **NOT_RUN** | No package has been produced |
 | Installer upgrade / uninstall | **NOT_RUN** | No installer has ever run |

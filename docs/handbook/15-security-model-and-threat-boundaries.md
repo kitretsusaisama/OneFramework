@@ -2,7 +2,7 @@
 
 ## 15.1 Security objectives
 
-KELSON's security objective is to ensure that every sensitive operation is performed by an authenticated principal/agent, inside the correct tenant and resource scope, under current policy and runtime authority, through a bounded and auditable path. Infrastructure components must not broaden that authority or let stale processes continue after revocation/fencing.
+EGHIL's security objective is to ensure that every sensitive operation is performed by an authenticated principal/agent, inside the correct tenant and resource scope, under current policy and runtime authority, through a bounded and auditable path. Infrastructure components must not broaden that authority or let stale processes continue after revocation/fencing.
 
 Security is layered. No single signature, token, RLS policy, WASM sandbox, TPM measurement or network ACL is sufficient alone.
 

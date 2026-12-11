@@ -1,9 +1,9 @@
-# KELSON — VERIFIED CODE ANCHORS AND PLAN CORRECTIONS
+# EGHIL — VERIFIED CODE ANCHORS AND PLAN CORRECTIONS
 
 **Document class:** Code-verified anchor register + plan correction record
 **Date:** 2026-12-02
 **Status:** VERIFIED (file:line checked against working tree at HEAD 7bf91e31)
-**Base:** `C:\Users\Victo\Downloads\EGHIL_RF08_RF18_Updated_Source\kelson_kf23_work`
+**Base:** `C:\Users\Victo\Downloads\EGHIL_RF08_RF18_Updated_Source\eghil_kf23_work`
 **Harness:** [`MNC-GRADE-REFRACTOR-MASTER-PLAN.md`](MNC-GRADE-REFRACTOR-MASTER-PLAN.md)
 **Deep index:** [`DEEP-INDEX.md`](DEEP-INDEX.md)
 **Delta closure:** [`DELTA-CLOSURE-PLAN.md`](DELTA-CLOSURE-PLAN.md)
@@ -45,10 +45,10 @@ No source file was modified. Every anchor below was read from the working tree.
 
 | Anchor | Location | Fact |
 |---|---|---|
-| Facade builder | `framework\keel\src\builder.rs:16 Keel`, `:119 prepare`, `:192 run`, `:208 PreparedKeelApplication`, `:275 serve` | one facade entry |
-| Host composition root | `platform\keel-application-host\src\lib.rs:108 builder`, `:161-185 boot` | boot inserts `"application.plan"` 173, providers 175-177, `lifecycle.boot()` 178 |
+| Facade builder | `framework\eghil\src\builder.rs:16 Eghil`, `:119 prepare`, `:192 run`, `:208 PreparedEghilApplication`, `:275 serve` | one facade entry |
+| Host composition root | `platform\eghil-application-host\src\lib.rs:108 builder`, `:161-185 boot` | boot inserts `"application.plan"` 173, providers 175-177, `lifecycle.boot()` 178 |
 | Legacy IoC root | `crates\application\src\app.rs:14 ApplicationBuilder`, `:64 build`, `:144 ApplicationInstance`, `:195 drain` | second composition path |
-| Duplicate provider registries | `crates\application\src\provider.rs:13 ServiceProvider`, `:43 ProviderRegistry`, `:66 resolve_order` | not the same registry as `keel_lifecycle::Provider` |
+| Duplicate provider registries | `crates\application\src\provider.rs:13 ServiceProvider`, `:43 ProviderRegistry`, `:66 resolve_order` | not the same registry as `eghil_lifecycle::Provider` |
 | Kernel app lifecycle | `crates\kernel\src\lifecycle\state.rs:77 AppState`; `transition.rs:69` | canonical host lifecycle candidate |
 | Duplicate app lifecycle | `crates\application\src\lifecycle\state_machine.rs:16 ApplicationState`, `:79 validate_transition`, `:131 ApplicationLifecycle` | second lifecycle |
 | Lifecycle engine | `crates\application\src\lifecycle\engine.rs:42 WorkPermit`, `:53 LifecycleEngine`, `:304 start`, `:365 shutdown` | consumes kernel `AppState` |
@@ -62,16 +62,16 @@ No source file was modified. Every anchor below was read from the working tree.
 
 | Anchor | Location | Fact |
 |---|---|---|
-| Facade re-exports | `framework\keel\src\lib.rs:29-68` | 32 keel crates re-exported |
+| Facade re-exports | `framework\eghil\src\lib.rs:29-68` | 32 eghil crates re-exported |
 | Third-party pass-through | `lib.rs:76-82` | axum, serde, serde_json, time, tokio, tower, uuid |
 | Prelude | `lib.rs:122-135` | — |
-| Facade features | `framework\keel\Cargo.toml:18-21` | only `default = []`, `realtime`, `experimental-ai` — **none of minimal/web/data-postgres/data-mysql/enterprise/wasm/agents exist** |
-| CLI #1 | `tooling\kelson-cli\src\main.rs` (236 L) string dispatch `match args.first()` at `:23-211`; `src\lib.rs:29 CLI_OUTPUT_SCHEMA`, `:54 CliDiagnostic`, exit 221/229 | no clap; `--json` documented but not parsed; many handlers return static demo JSON (`lib.rs:478-832`) |
-| CLI #2 | `tooling\keel-console\src\main.rs` (12,426 L), `Cli :31`, `Cmd :39` (~90 variants) | second, overlapping CLI |
-| Templates | `tooling\keel-templates\src\lib.rs:26 TemplateFile`, `:32 STARTER_TEMPLATE`, `:77 PROJECT_TEMPLATE` | — |
-| Module marker | `tooling\keel-module-marker\src\lib.rs:34 MARKER`, `:49 MANIFEST_JSON`, `:109 kelson_manifest`, `:120 kelson_alloc`, `:175 kelson_call` | WASM guest ABI v1 |
-| Analyzer | `automation\keel-analyzer\src\lib.rs:709 analyze_workspace`, `:501 Violation`, `:123 Class` (23 classes), `:31 CratePolicy`; `name_inventory.rs:255 run_name_inventory`; `devloop.rs:108 classify` | rules exist; dependency policy `POLICY_FILE` 50 |
-| Codegen | `automation\keel-codegen\src\lib.rs:28 ModuleSpec`, `:71 module_files`, `:294 write_module`, `:324 add_workspace_member`; `generators.rs:7 GENERATOR_KINDS` (27 kinds), `:78 generate` | deterministic generation not yet proven |
+| Facade features | `framework\eghil\Cargo.toml:18-21` | only `default = []`, `realtime`, `experimental-ai` — **none of minimal/web/data-postgres/data-mysql/enterprise/wasm/agents exist** |
+| CLI #1 | `tooling\eghil-cli\src\main.rs` (236 L) string dispatch `match args.first()` at `:23-211`; `src\lib.rs:29 CLI_OUTPUT_SCHEMA`, `:54 CliDiagnostic`, exit 221/229 | no clap; `--json` documented but not parsed; many handlers return static demo JSON (`lib.rs:478-832`) |
+| CLI #2 | `tooling\eghil-console\src\main.rs` (12,426 L), `Cli :31`, `Cmd :39` (~90 variants) | second, overlapping CLI |
+| Templates | `tooling\eghil-templates\src\lib.rs:26 TemplateFile`, `:32 STARTER_TEMPLATE`, `:77 PROJECT_TEMPLATE` | — |
+| Module marker | `tooling\eghil-module-marker\src\lib.rs:34 MARKER`, `:49 MANIFEST_JSON`, `:109 eghil_manifest`, `:120 eghil_alloc`, `:175 eghil_call` | WASM guest ABI v1 |
+| Analyzer | `automation\eghil-analyzer\src\lib.rs:709 analyze_workspace`, `:501 Violation`, `:123 Class` (23 classes), `:31 CratePolicy`; `name_inventory.rs:255 run_name_inventory`; `devloop.rs:108 classify` | rules exist; dependency policy `POLICY_FILE` 50 |
+| Codegen | `automation\eghil-codegen\src\lib.rs:28 ModuleSpec`, `:71 module_files`, `:294 write_module`, `:324 add_workspace_member`; `generators.rs:7 GENERATOR_KINDS` (27 kinds), `:78 generate` | deterministic generation not yet proven |
 | Testkit | `crates\testkit\src\lib.rs` exports; `fixtures\app_fixture.rs:90 AppTestHarness`; `clock\deterministic_clock.rs:20 DeterministicClock` | — |
 | xtask | `xtask\src\main.rs:158-244` dispatch; `db_gates.rs`, `dist.rs`, `sbom.rs`, `provenance.rs`, `unsafe_inventory.rs`, `evidence.rs`, `exceptions.rs` | 40 files |
 
@@ -79,15 +79,15 @@ No source file was modified. Every anchor below was read from the working tree.
 
 | Anchor | Location | Fact |
 |---|---|---|
-| **VerifiedPrincipal** | `crates\runtime\src\serving\mod.rs:45-49` | `pub struct VerifiedPrincipal { pub tenant_id, pub principal_id, pub capabilities: BTreeSet<String> }`; derives `Debug, Clone` only; `new` 52, `with_capability` 60, `has` 65; **public fields => forgeable by struct literal** (tests: `runtime\tests\serving_deadline_cancellation_tests.rs:45`, `live_serving_cutover_tests.rs:33`, `platform\keel-runtime-control\tests\serving_bridge_live_tests.rs:56`) |
+| **VerifiedPrincipal** | `crates\runtime\src\serving\mod.rs:45-49` | `pub struct VerifiedPrincipal { pub tenant_id, pub principal_id, pub capabilities: BTreeSet<String> }`; derives `Debug, Clone` only; `new` 52, `with_capability` 60, `has` 65; **public fields => forgeable by struct literal** (tests: `runtime\tests\serving_deadline_cancellation_tests.rs:45`, `live_serving_cutover_tests.rs:33`, `platform\eghil-runtime-control\tests\serving_bridge_live_tests.rs:56`) |
 | Principal resolver | `crates\runtime\src\serving\http.rs:28-30` | returns `Option<VerifiedPrincipal>`; verification is by convention |
-| Identity store | `platform\keel-identity\src\lib.rs:55 Principal`, `:118 Credential`, `:149 hash_password`; `authorization.rs:91 EffectiveAuthorization`, `:259 AuthorizationGrantStore`, `:308 InMemoryAuthorizationGrantStore` | DB-backed grants exist |
-| **No Cedar / no Biscuit** | absent from Cargo.toml/Cargo.lock | authorization is hand-rolled: `platform\keel-policies\src\lib.rs:116 PolicyEngine`, `:233 decide`, `:366 PolicyAuthz`, `:371 authorize`, `:422 PlatformPolicyAuthz`, `:427 authorize`; snapshot staleness `:113 MAX_SNAPSHOT_AGE_SECS` |
-| Tenancy service | `platform\keel-tenancy\src\lib.rs:260 TenantService`, `:272 authorize_execution`, `:302 authorize`, `:410 TenantScope` | `TenantScope` is a service container, not a transaction |
+| Identity store | `platform\eghil-identity\src\lib.rs:55 Principal`, `:118 Credential`, `:149 hash_password`; `authorization.rs:91 EffectiveAuthorization`, `:259 AuthorizationGrantStore`, `:308 InMemoryAuthorizationGrantStore` | DB-backed grants exist |
+| **No Cedar / no Biscuit** | absent from Cargo.toml/Cargo.lock | authorization is hand-rolled: `platform\eghil-policies\src\lib.rs:116 PolicyEngine`, `:233 decide`, `:366 PolicyAuthz`, `:371 authorize`, `:422 PlatformPolicyAuthz`, `:427 authorize`; snapshot staleness `:113 MAX_SNAPSHOT_AGE_SECS` |
+| Tenancy service | `platform\eghil-tenancy\src\lib.rs:260 TenantService`, `:272 authorize_execution`, `:302 authorize`, `:410 TenantScope` | `TenantScope` is a service container, not a transaction |
 | **No TenantTx** | absent | DB paths: `crates\adapters\src\database\postgres\mod.rs:424 TenantGuardedPool`, `:461 with_verified_tenant`, `:488 with_tenant` (DB-login binding check 507-520, `set_config` 530, GUC re-check 539, `DISCARD ALL` 554); `postgres\tx.rs:57 PgUnit`, `:89 PostgresBackend`, `:110 run`, `:168 set_config`, `:188-220` idempotency claim; `postgres\txport.rs:49 PgTxHandle` |
 | MySQL | `crates\adapters\src\database\mysql\tenant_pool.rs:301 pool_for_execution` | per-tenant DB, no GUC/RLS |
-| DB roles | `database\roles.sql:24 kelson_owner`, `:34 eghil_platform`, `:47 eghil_trust_verifier`, `:58 eghil_key_agent`, `:72 eghil_tenant`, `:82 kelson_report` | **names are `kelson_*`, not `keel_*`** |
-| Tenant function | `database\migrations\20260819000001_foundation.sql:181` `current_setting('kelson.tenant_id', true)::uuid`; session binding `20261122000005_kf10_tenant_authority_isolation.sql:50 kelson_session_tenant()` | **`kelson_current_tenant` concept, not `keel.current_tenant()`** |
+| DB roles | `database\roles.sql:24 eghil_owner`, `:34 eghil_platform`, `:47 eghil_trust_verifier`, `:58 eghil_key_agent`, `:72 eghil_tenant`, `:82 eghil_report` | **names are `eghil_*`, not `eghil_*`** |
+| Tenant function | `database\migrations\20260819000001_foundation.sql:181` `current_setting('eghil.tenant_id', true)::uuid`; session binding `20261122000005_kf10_tenant_authority_isolation.sql:50 eghil_session_tenant()` | **`eghil_current_tenant` concept, not `eghil.current_tenant()`** |
 | RLS | `database\rls\01_tenanted_direct.sql`, `02_tenanted_membership.sql`, `03_platform_only.sql`; deny-unset `20261024000002_rls_deny_unset_tenant.sql`; gate `xtask\src\db_gates.rs:29,914` | — |
 
 ### R6 — Durable execution
@@ -98,9 +98,9 @@ No source file was modified. Every anchor below was read from the working tree.
 | Outbox relay | `platform-services\src\events\worker.rs:51 RelayWorker`, `:95 pump_once` (recover 97, claim 107), `:212 process_record` | — |
 | Inbox | `platform-services\src\events\inbox.rs:62 DurableConsumerInbox`, `:78 execute_verified`; SQL `adapters\...\inbox_storage.rs:33 execute_once`, `:161 execute_once_ordered` | dedupe exists |
 | Outbox SQL | `adapters\...\postgres\outbox_storage.rs:490 claim_batch`, `:789 renew_lease_fenced`, `:834 mark_published_fenced`, `:959 recover_expired_leases` | — |
-| Jobs | `platform\keel-jobs\src\lib.rs:100 DurableJob` (`claim_generation` 114, `lease_expires_at` 133), `:622 JobStore` (`claim` 626, `complete_claim` 685), `:725 TenantJobStore`; `claim_broker.rs:309 LeaseExecutionFence`, `:440 JobClaimBroker` (`claim_and_attest` 474) | — |
+| Jobs | `platform\eghil-jobs\src\lib.rs:100 DurableJob` (`claim_generation` 114, `lease_expires_at` 133), `:622 JobStore` (`claim` 626, `complete_claim` 685), `:725 TenantJobStore`; `claim_broker.rs:309 LeaseExecutionFence`, `:440 JobClaimBroker` (`claim_and_attest` 474) | — |
 | Job SQL | `adapters\...\postgres\jobstore.rs:132 claim`, `:186 FOR UPDATE SKIP LOCKED`, `:174 claim_generation+1`, `:285 complete_claim` | — |
-| Scheduler | `platform\keel-scheduler\src\durable.rs:92 DurableScheduleStore`, `:94 claim_due`; SQL `scheduler_store.rs:159 claim_due`, fence 245-268 | — |
+| Scheduler | `platform\eghil-scheduler\src\durable.rs:92 DurableScheduleStore`, `:94 claim_due`; SQL `scheduler_store.rs:159 claim_due`, fence 245-268 | — |
 | Tables | `platform_outbox` `20261121000001:3`; `platform_inbox` `20261121000002:3`; cursors `20261124000001:4`; idempotency `foundation.sql:145` + `20261123000001:3-32`; `jobs_queue` `20260820000002:8` + claim gen `20261120000001:3`; scheduler `20261124000003:2,23` | — |
 | **`external_call` ledger** | **absent** | design-only in `02dec2026\Tab 1.md:575`; no migration/type |
 
@@ -126,8 +126,8 @@ No source file was modified. Every anchor below was read from the working tree.
 | Build planner | `crates\build\src\planner.rs:12 SemanticChangeClass`, `:21 SemanticChangeClassifier`, `:148 is_zero_rebuild`, `:204 DeltaEngine::plan`; `trace.rs:23 ZeroBuildTraceReport` | — |
 | **evidence/** | absent at root | lives in `conformance\evidence\` (101 files); `xtask\src\evidence.rs` exists |
 | **distribution/** | absent at root | material in `install\`, `xtask\src\dist.rs`, `specs\release\`, `conformance\deployment\` |
-| Benchmarks | `benchmarks\baseline.json` | schema `kelson.bench/v1`, status `SEED_BASELINE`, all p50/p95 zeroed |
-| specs | `specs\` 13 files (release schemas); dirs empty | `specs\ADR` **missing** but `tooling\kelson-cli\src\lib.rs:215 cmd_explain` reads it |
+| Benchmarks | `benchmarks\baseline.json` | schema `eghil.bench/v1`, status `SEED_BASELINE`, all p50/p95 zeroed |
+| specs | `specs\` 13 files (release schemas); dirs empty | `specs\ADR` **missing** but `tooling\eghil-cli\src\lib.rs:215 cmd_explain` reads it |
 | tests/ | `tests\` 5 `.gitkeep` only | compatibility/end-to-end/failure-injection/integration/upgrade are empty scaffolds |
 | Conformance | `conformance\` 218 files, 55 dirs, evidence 101 | `acceptance-matrix.csv`, `exceptions.toml`, `threat-control-test-map.csv` |
 
@@ -140,21 +140,21 @@ No source file was modified. Every anchor below was read from the working tree.
 | DCODE-01 | Kernel relies on convention for unsafe | no crate attribute, **but** workspace lint `unsafe_code = "forbid"` is inherited; zero unsafe sites | Add `#![forbid(unsafe_code)]` in `crates\kernel\src\lib.rs` as defence-in-depth; keep `xtask unsafe-inventory` at 0; add CI assertion that the workspace lint root remains `forbid` |
 | DCODE-02 | Kernel has no time/uuid/serde_json deps | serde_json at `error\context.rs:36`; uuid v7 minting in identity/domain/agent; time in `clock\monotonic.rs:35` | Classify each: keep `time`/`uuid` as L0 primitives with injected entropy/clock, or feature-gate; extract `serde_json::Value` details behind a feature (`error-details`) |
 | DCODE-03 | Kernel clock is a pure contract | `SystemClock` reads wall clock | Move `SystemClock` to L1 (or `#[cfg(feature = "system-clock")]`); kernel exports `Clock` trait only |
-| DCODE-04 | `VerifiedPrincipal` mint lives in `keel-identity` | type is in `crates\runtime\src\serving\mod.rs:45`, pub fields, pub `new`, no mint guard | R5-S5.1 must target this exact type: move to `keel-identity`, private fields, crate-private `mint`, add `VerifiedPrincipalRef`; update the 3 test/example literal sites |
-| DCODE-05 | Authorization adopts Cedar behind `Authorizer` | no cedar/biscuit; hand-rolled `PolicyEngine::decide` (keel-policies:116-233) | Plan must state "existing PolicyEngine is the authorizer of record; Cedar is an optional ADR with adapter trait"; tests target `decide`/`authorize` |
+| DCODE-04 | `VerifiedPrincipal` mint lives in `eghil-identity` | type is in `crates\runtime\src\serving\mod.rs:45`, pub fields, pub `new`, no mint guard | R5-S5.1 must target this exact type: move to `eghil-identity`, private fields, crate-private `mint`, add `VerifiedPrincipalRef`; update the 3 test/example literal sites |
+| DCODE-05 | Authorization adopts Cedar behind `Authorizer` | no cedar/biscuit; hand-rolled `PolicyEngine::decide` (eghil-policies:116-233) | Plan must state "existing PolicyEngine is the authorizer of record; Cedar is an optional ADR with adapter trait"; tests target `decide`/`authorize` |
 | DCODE-06 | Tenant transaction type `TenantTx` exists | none; `TenantGuardedPool` + `PgUnit` + `PgTxHandle`; `TenantScope` is a service container | Rename plan target to the real types; introduce `TenantTx` facade as new work; preserve DB-login binding check (mod.rs:507-520) and GUC re-check (:539) |
-| DCODE-07 | Roles `keel_owner`…, function `keel.current_tenant()` | `kelson_owner`… (`roles.sql:24-82`); `current_setting('kelson.tenant_id')` (`foundation.sql:181`); `kelson_session_tenant()` | Replace all plan/test names with actual `kelson_*`; test files must query the real function |
+| DCODE-07 | Roles `eghil_owner`…, function `eghil.current_tenant()` | `eghil_owner`… (`roles.sql:24-82`); `current_setting('eghil.tenant_id')` (`foundation.sql:181`); `eghil_session_tenant()` | Replace all plan/test names with actual `eghil_*`; test files must query the real function |
 | DCODE-08 | One `OpCtx` operation envelope | none; three contexts (`ServingContext`, `RequestContext`, `RuntimeInvocationContext`) | Add explicit consolidation design: canonical `OpCtx` with fields from all three, migration map per call site, deprecation shims |
 | DCODE-09 | Serving uses `ArcSwap<Generation>` | `RwLock<Arc<ActivationSet>>` + `AtomicU64` (`EpochRegistry` pinning.rs:12-16) | Choose: (a) add `arc-swap` and migrate with loom proof, or (b) formalize the epoch-RwLock as the mechanism. Plan must not claim ArcSwap exists |
 | DCODE-10 | Single lifecycle | 2 kernel state machines + `ApplicationState` + `GenerationState` + `CutoverState` | Add mapping table and deletion/relegation task for `ApplicationState`; canonical host lifecycle = kernel `AppState` |
-| DCODE-11 | Facade feature groups `minimal/web/data-postgres/...` | only `default`, `realtime`, `experimental-ai` (`framework\keel\Cargo.toml:18-21`) | R4-S4.1 is a **creation** task, not curation; add combination-isolation tests after features exist |
-| DCODE-12 | One CLI | two CLIs (kelson-cli 236 L dispatch; keel-console 12,426 L, ~90 variants); kelson-cli returns demo JSON for many commands (`lib.rs:478-832`) | Add consolidation decision task + "no demo JSON in shipped commands" acceptance; shared output schema `kelson.cli.output/v1` |
+| DCODE-11 | Facade feature groups `minimal/web/data-postgres/...` | only `default`, `realtime`, `experimental-ai` (`framework\eghil\Cargo.toml:18-21`) | R4-S4.1 is a **creation** task, not curation; add combination-isolation tests after features exist |
+| DCODE-12 | One CLI | two CLIs (eghil-cli 236 L dispatch; eghil-console 12,426 L, ~90 variants); eghil-cli returns demo JSON for many commands (`lib.rs:478-832`) | Add consolidation decision task + "no demo JSON in shipped commands" acceptance; shared output schema `eghil.cli.output/v1` |
 | DCODE-13 | Control exposes `active_head` | no symbol; four scattered `active_generation` fields | Define canonical `ActiveHead` (or formally adopt `CutoverCoordinator.active_generation`) and map A1-A7 to it |
 | DCODE-14 | `external_call` ledger exists | absent from schema and code | R6-S6.1 includes a **new** migration + type + reconcile semantics; do not mark as existing |
 | DCODE-15 | Root `evidence/` and `distribution/` | absent; evidence in `conformance\evidence` (101 files); distribution via `xtask dist/sbom/provenance` | DELTA-10/11 wording: evidence registry = index over `conformance\evidence` + `xtask evidence`; distribution = `xtask dist` output tree (new `distribution/` or `artifacts/`) |
-| DCODE-16 | `release` retains an unused direct `ring` | ring is used (`trust_root.rs:11`, `signature_verifier.rs:3`) but P0 test fails | Investigate default-feature gating; either feature-gate `ring` in release, route via `keel-integrity`, or the test expectation is stale. Do not delete blindly |
+| DCODE-16 | `release` retains an unused direct `ring` | ring is used (`trust_root.rs:11`, `signature_verifier.rs:3`) but P0 test fails | Investigate default-feature gating; either feature-gate `ring` in release, route via `eghil-integrity`, or the test expectation is stale. Do not delete blindly |
 | DCODE-17 | Integration tests live in `tests/` | `tests/` is 5 empty `.gitkeep` dirs | Add population plan or retire dirs; conformance/crate-local tests are the real coverage |
-| DCODE-18 | `specs/ADR` exists for `kelson explain` | `specs/ADR` absent; `cmd_explain` reads it (`lib.rs:215`) | Add ADR directory creation or fix the CLI path; include in spec registry task |
+| DCODE-18 | `specs/ADR` exists for `eghil explain` | `specs/ADR` absent; `cmd_explain` reads it (`lib.rs:215`) | Add ADR directory creation or fix the CLI path; include in spec registry task |
 
 ---
 

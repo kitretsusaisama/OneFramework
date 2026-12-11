@@ -1,7 +1,7 @@
 # KF-04 CONT-02 / CONT-02B — Outbox correctness hardening
 
 **State:** Source implementation increments CONT-02 and CONT-02B; not runtime accepted.  
-**Baseline:** `keel-platform-kf03-cont03-05.zip` repository state.  
+**Baseline:** `eghil-platform-kf03-cont03-05.zip` repository state.  
 **Scope:** in-memory `OutboxStorage` implementations, relay worker state transitions, reconciliation API, and in-process domain/outbox sample.
 
 ## Problems addressed
@@ -58,7 +58,7 @@ The prior source had several independent correctness defects:
 
 ### Durable storage is not yet wired
 
-The repository contains `PgOutboxStore` and `MySqlOutboxStore` for a separate legacy `keel_event::OutboxStore` interface. Those implementations do not establish this `platform_services::events::OutboxStorage` lease-fencing, atomic-batch or indeterminate-reconciliation contract. KF-04 CONT-03 must implement the new port explicitly and avoid conflating the two abstractions.
+The repository contains `PgOutboxStore` and `MySqlOutboxStore` for a separate legacy `eghil_event::OutboxStore` interface. Those implementations do not establish this `platform_services::events::OutboxStorage` lease-fencing, atomic-batch or indeterminate-reconciliation contract. KF-04 CONT-03 must implement the new port explicitly and avoid conflating the two abstractions.
 
 ### Important remaining gaps
 

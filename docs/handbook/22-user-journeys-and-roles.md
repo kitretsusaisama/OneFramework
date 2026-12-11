@@ -1,8 +1,8 @@
 # 22. User journeys and operating roles
 
-KELSON is a framework/platform. It provides the backend trust and execution machinery; each application defines the actual screens, language, business rules and customer-facing journey. This page explains the journeys KELSON is intended to support and the responsibilities of each role without claiming that one universal UI ships in the repository.
+EGHIL is a framework/platform. It provides the backend trust and execution machinery; each application defines the actual screens, language, business rules and customer-facing journey. This page explains the journeys EGHIL is intended to support and the responsibilities of each role without claiming that one universal UI ships in the repository.
 
-## 22.1 End user journey through a KELSON application
+## 22.1 End user journey through a EGHIL application
 
 A typical application-specific user journey can follow this sequence:
 
@@ -51,7 +51,7 @@ Tenant administrators must not be able to alter platform-wide trust roots, datab
 
 ## 22.4 Application developer journey
 
-- Select `keel` facade and create a composition root.
+- Select `eghil` facade and create a composition root.
 - Define domain contracts and operations.
 - Declare required capability and scope.
 - Add routes or transport bindings.
@@ -98,7 +98,7 @@ A certificate/key rotation should record old/new fingerprints or key digests, ep
 
 ## 22.8 What the user actually sees
 
-The end-user's UI depends on the application. The KELSON workspace includes an example host with route and view code, but does not prove it ships a universal production dashboard or admin console. A product team must still design and implement:
+The end-user's UI depends on the application. The EGHIL workspace includes an example host with route and view code, but does not prove it ships a universal production dashboard or admin console. A product team must still design and implement:
 
 - onboarding and authentication UX;
 - tenant/workspace selection UX;

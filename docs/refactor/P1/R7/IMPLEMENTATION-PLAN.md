@@ -1,4 +1,4 @@
-# KELSON — PHASE R7 IMPLEMENTATION PLAN — NO-REBUILD D0/D1/D2
+# EGHIL — PHASE R7 IMPLEMENTATION PLAN — NO-REBUILD D0/D1/D2
 
 **Document class:** Phase implementation plan (planned)
 **Date:** 2026-12-02
@@ -28,7 +28,7 @@ Phase R7 executes **V8-07 / Waves W8-W9 / RF16, RF11, RF12 closure** of the MNC-
 |---|---|---|---|---|
 | S7.1 | Activation ledger + CAS | **Verified 2026-12-02: no `active_head` symbol exists;** primitives are `FencingToken` (`control\src\fencing\fencing_token.rs:4`), `ActivationProtocol` (`activation\activation_protocol.rs:27`), `CutoverCoordinator` (`cutover_coordinator.rs:24`), `DurableActivationJournal` (`durable_recovery.rs:37`), `FleetGenerationCoordinator` (`fleet\fleet_generation.rs:50`), and four scattered `active_generation` fields. Define canonical `ActiveHead`; map A1-A7; CAS commit; controller procedure; serving-node procedure | Canonical ActiveHead defined; single CAS commit; fence predicate; pinning; rollback = new activation; idempotent | CAS qualification record |
 | S7.2 | Formal spec + simulation | TLA+/Quint/P; determinism (seed runs twice, trace hash equal else `NON_DETERMINISTIC`); ports for time/entropy; nemesis menu; oracles A1-A7; spec-to-code trace validation; change coupling | A1-A7 model-checked/simulated; failing seeds are artifacts | Formal spec + simulation record |
-| S7.3 | D2 WASM runtime | pooling allocator/InstancePre/COW/import resolution per (artifact digest, grant set); WIT world `keel:extension@2.0.0`; trust tiers; ABI v1 frozen/v2 experimental; hostile module suite; isolation | Hostile module suite passes; isolation holds | WASM runtime qualification record |
+| S7.3 | D2 WASM runtime | pooling allocator/InstancePre/COW/import resolution per (artifact digest, grant set); WIT world `eghil:extension@2.0.0`; trust tiers; ABI v1 frozen/v2 experimental; hostile module suite; isolation | Hostile module suite passes; isolation holds | WASM runtime qualification record |
 | S7.4 | No-rebuild guarantees | `NR-BUILD`, `NR-RESTART`, `NR-INTERRUPTION`, `NR-FLEET`, `NR-ROLLBACK` measured separately | Rejected candidate leaves active generation unchanged | No-rebuild evidence |
 
 ---
@@ -107,7 +107,7 @@ Phase R7 executes **V8-07 / Waves W8-W9 / RF16, RF11, RF12 closure** of the MNC-
 ## 12. Control architecture all-to-all (binding)
 
 - **Detail:** [`CONTROL-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md`](../CONTROL-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md); deep [`DEEP-CONTROL-ARCHITECTURE.md`](../DEEP-CONTROL-ARCHITECTURE.md).
-- **Tasks:** C-01..C-22; deep DC-S1..DC-S12. **Exit additions:** durable control-plane; real reconciliation/fencing/rollout; unified canary; real approval; control/data-plane split; no `keel-ops`/`keel-admin` (note gap).
+- **Tasks:** C-01..C-22; deep DC-S1..DC-S12. **Exit additions:** durable control-plane; real reconciliation/fencing/rollout; unified canary; real approval; control/data-plane split; no `eghil-ops`/`eghil-admin` (note gap).
 
 ---
 

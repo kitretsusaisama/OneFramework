@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-024
+doc_id: EGHIL-GOV-024
 title: Build and CI Audit
 document_type: audit-report
 domain: governance
@@ -59,10 +59,10 @@ review_cycle: on-change
 - Steps: 9
 - Runners: ubuntu-latest
 - Cargo commands:
-  - `cargo check --locked -p release -p keel-integrity -p keel-deployment --all-targets`
-  - `cargo clippy --locked -p release -p keel-integrity -p keel-deployment --all-targets -- -D warnings`
+  - `cargo check --locked -p release -p eghil-integrity -p eghil-deployment --all-targets`
+  - `cargo clippy --locked -p release -p eghil-integrity -p eghil-deployment --all-targets -- -D warnings`
   - `cargo fmt --all -- --check`
-  - `cargo test --locked -p release -p keel-integrity -p keel-deployment --all-targets`
+  - `cargo test --locked -p release -p eghil-integrity -p eghil-deployment --all-targets`
 
 ### `kf20-production-qualification.yml`
 
@@ -71,13 +71,13 @@ review_cycle: on-change
 - Cargo commands:
   - `cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets`
   - `cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets`
-  - `cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-trust-enforcement`
-  - `cargo check --locked -p keel-runtime-control --features encrypted-artifacts --all-targets`
-  - `cargo check --locked -p keel-runtime-control --features key-agent-server --all-targets`
+  - `cargo check --locked -p eghil-contracts -p eghil-integrity -p eghil-runtime-control --features eghil-runtime-control/fleet-trust-enforcement`
+  - `cargo check --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets`
+  - `cargo check --locked -p eghil-runtime-control --features key-agent-server --all-targets`
   - `cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings`
   - `cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings`
-  - `cargo clippy --locked -p keel-runtime-control --features encrypted-artifacts --all-targets -- -D warnings`
-  - `cargo clippy --locked -p keel-runtime-control --features key-agent-server --all-targets -- -D warnings`
+  - `cargo clippy --locked -p eghil-runtime-control --features encrypted-artifacts --all-targets -- -D warnings`
+  - `cargo clippy --locked -p eghil-runtime-control --features key-agent-server --all-targets -- -D warnings`
   - `cargo fmt --all -- --check`
   - `cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored`
   - `cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored`
@@ -89,25 +89,25 @@ review_cycle: on-change
 - Cargo commands:
   - `cargo check --locked -p adapters --features kf23-key-agent-mysql --all-targets`
   - `cargo check --locked -p adapters --features kf23-key-agent-postgres --all-targets`
-  - `cargo check --locked -p keel-contracts -p keel-integrity -p keel-runtime-control --features keel-runtime-control/fleet-attestation-broker`
+  - `cargo check --locked -p eghil-contracts -p eghil-integrity -p eghil-runtime-control --features eghil-runtime-control/fleet-attestation-broker`
   - `cargo clippy --locked -p adapters --features kf23-key-agent-mysql --all-targets -- -D warnings`
   - `cargo clippy --locked -p adapters --features kf23-key-agent-postgres --all-targets -- -D warnings`
-  - `cargo clippy --locked -p keel-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings`
+  - `cargo clippy --locked -p eghil-runtime-control --features fleet-attestation-broker --all-targets -- -D warnings`
   - `cargo fmt --all -- --check`
   - `cargo test --locked -p adapters --features kf23-key-agent-mysql --test kf20_fleet_trust_tests -- --ignored`
   - `cargo test --locked -p adapters --features kf23-key-agent-postgres --test kf20_fleet_trust_tests -- --ignored`
-  - `cargo test --locked -p keel-contracts`
-  - `cargo test --locked -p keel-runtime-control --features fleet-attestation-broker`
+  - `cargo test --locked -p eghil-contracts`
+  - `cargo test --locked -p eghil-runtime-control --features fleet-attestation-broker`
 
 ### `kf22-tpm2-qualification.yml`
 
 - Steps: 19
 - Runners: ubuntu-latest
 - Cargo commands:
-  - `cargo check --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets`
-  - `cargo clippy --locked -p keel-runtime-control --features fleet-attestation-tpm2 --all-targets -- -D warnings`
+  - `cargo check --locked -p eghil-runtime-control --features fleet-attestation-tpm2 --all-targets`
+  - `cargo clippy --locked -p eghil-runtime-control --features fleet-attestation-tpm2 --all-targets -- -D warnings`
   - `cargo fmt --all -- --check`
-  - `cargo test --locked -p keel-runtime-control --features fleet-attestation-tpm2`
+  - `cargo test --locked -p eghil-runtime-control --features fleet-attestation-tpm2`
 
 ## Gates CI never invokes
 

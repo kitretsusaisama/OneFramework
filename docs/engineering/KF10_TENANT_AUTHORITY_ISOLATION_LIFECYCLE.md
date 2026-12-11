@@ -2,7 +2,7 @@
 
 **Disposition: IMPLEMENTATION CANDIDATE / NOT ACCEPTED.**
 
-Source baseline: `KELSON-KF09-DISTRIBUTED-THROTTLE-INCREMENT-03-WORKTREE.zip`  
+Source baseline: `EGHIL-KF09-DISTRIBUTED-THROTTLE-INCREMENT-03-WORKTREE.zip`  
 Phase contract: `KF07_KF20_IMPLEMENTATION_MASTER_PLAN.md`, KF10 section  
 Migration: `20261122000005_kf10_tenant_authority_isolation`
 
@@ -32,7 +32,7 @@ This report distinguishes source changes from production evidence. It does not a
 
 ### PostgreSQL
 
-- Added `eghil_tenant_db_principals`, mapping a database login role to one tenant. `kelson_session_tenant()` resolves the authenticated `session_user`; the mutable `kelson.tenant_id` setting is only a transaction consistency hint.
+- Added `eghil_tenant_db_principals`, mapping a database login role to one tenant. `eghil_session_tenant()` resolves the authenticated `session_user`; the mutable `eghil.tenant_id` setting is only a transaction consistency hint.
 - Added restrictive identity policies for tables with `tenant_id`, plus tenant-bound policies for the root `tenants` registry and membership-owned identity records.
 - Enabled and forced RLS for affected tables and added an RLS-state snapshot so rollback restores the previous FORCE/ENABLE flags rather than blindly disabling FORCE RLS.
 - Changed `eghil_tenant` to a `NOLOGIN` group. New table/sequence default privileges are platform-only; tenant access must be explicitly granted after its RLS contract is installed.
@@ -46,7 +46,7 @@ This report distinguishes source changes from production evidence. It does not a
 - The effective grant parser rejects global privileges other than `USAGE`, role grants, cross-schema grants, grant option and privileges outside the narrow CRUD/execute/show-view set.
 - Checkout identity retains the matched `CURRENT_USER()` host component and rejects `%`/`_` wildcard hosts; the provisioning input is restricted to a concrete DNS/IP literal. This prevents an account with the correct username but a broad host matcher from passing the binding check.
 - Added `database/provisioning/mysql_tenant_schema.sql`, which provisions a deterministic schema, a runtime account with schema-local DML-only grants, and a separate schema-scoped migrator account; both require TLS and an exact non-wildcard account host. The central `tenant_db_bindings` row stores the exact account host and tenant-scoped `SecretProvider` identifiers, never plaintext passwords. The serving host injects a SecretProvider (mounted-file only in Staging/Production) and composes explicit platform-authorized drain, migrate and enroll operations. Authenticated HTTP/worker ingress and the controlled first-operator bootstrap are not wired, so these APIs are not externally executable yet.
-- Added `database/tenant-migrations-mysql/manifest.toml` and a dedicated `kelson-tenant-data-plane-v2` shipment. The runner validates the complete manifest and per-file SHA-256 checksums before DDL, rejects unlisted files/symlinks/legacy workspace migration ledgers and server/account-level SQL operations, validates the exact relation allowlist (and rejects views, triggers, routines and events), serializes on a schema-specific `GET_LOCK`, and records started/completed/failed attempts. It never calls the workspace/control-plane migration runner. The coordinator copies and compares the local tenant FK anchor against authoritative control-plane metadata, checks the resulting shipment digest, and commits binding-ready state plus a revision-fenced, actor-attributed immutable receipt. Failed/ambiguous MySQL DDL is not automatically replayed because DDL may auto-commit.
+- Added `database/tenant-migrations-mysql/manifest.toml` and a dedicated `eghil-tenant-data-plane-v2` shipment. The runner validates the complete manifest and per-file SHA-256 checksums before DDL, rejects unlisted files/symlinks/legacy workspace migration ledgers and server/account-level SQL operations, validates the exact relation allowlist (and rejects views, triggers, routines and events), serializes on a schema-specific `GET_LOCK`, and records started/completed/failed attempts. It never calls the workspace/control-plane migration runner. The coordinator copies and compares the local tenant FK anchor against authoritative control-plane metadata, checks the resulting shipment digest, and commits binding-ready state plus a revision-fenced, actor-attributed immutable receipt. Failed/ambiguous MySQL DDL is not automatically replayed because DDL may auto-commit.
 - The current tenant shipment contains only `tenants`, `delta_streams`, `delta_stones`, `audit_records` and `platform_outbox`. It is an execution-core slice, not a complete per-tenant application schema: model/domain stores, idempotency, jobs/workflows, notification, cache, event, storage, search and replica surfaces are not all shipped or routed. The runtime pool registry is populated only by the explicit ready-binding enrollment operation; boot does not auto-enroll tenants. Existing schemas containing the former workspace migration ledger are refused for operator-led reconciliation.
 - The MySQL adapter still has no native RLS. Any data path not routed through a dedicated schema/principal and tenant-scoped adapter remains a release blocker.
 
@@ -128,7 +128,7 @@ The PostgreSQL down migration restores recorded RLS enabled/FORCE flags and leav
 
 ## KF10.08 — MySQL tenant business-domain schema expansion
 
-The tenant-only shipment advances to `kelson-tenant-data-plane-v2`. Version 2
+The tenant-only shipment advances to `eghil-tenant-data-plane-v2`. Version 2
 adds six tenant-owned application relations: `appointments`,
 `appointments_daily`, `consents`, `orders`, `order_lines` and `invoices`. Each
 contains a tenant anchor FK. The order child relations use a composite

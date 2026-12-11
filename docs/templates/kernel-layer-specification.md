@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-010
+doc_id: EGHIL-TPL-010
 title: Kernel Layer Specification Template
 document_type: template
 domain: governance

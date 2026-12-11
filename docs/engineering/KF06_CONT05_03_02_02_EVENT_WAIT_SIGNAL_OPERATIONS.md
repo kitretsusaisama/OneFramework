@@ -8,7 +8,7 @@
 
 This increment adds a durable one-shot wait ledger and a scoped signal inbox to the existing KF06 workflow runtime. It does not create another broker publisher or replace KF04. A successful signal match writes the signal receipt, wait state, append-only workflow event and KF04 wake-up in one database transaction. KF04 remains the only broker relay.
 
-`WorkflowEventWaitService` is an application service. A production host must construct it with the correct `WorkflowEventWaitStore` and an authoritative `WorkflowSignalAuthorizer`, derive `AuthenticatedWorkflowActor` only from its verified authentication boundary, and run bounded signal-retention housekeeping. This source increment does not wire a production HTTP endpoint, auth provider or recurring housekeeping loop into `keel-host-worker`.
+`WorkflowEventWaitService` is an application service. A production host must construct it with the correct `WorkflowEventWaitStore` and an authoritative `WorkflowSignalAuthorizer`, derive `AuthenticatedWorkflowActor` only from its verified authentication boundary, and run bounded signal-retention housekeeping. This source increment does not wire a production HTTP endpoint, auth provider or recurring housekeeping loop into `eghil-host-worker`.
 
 ## 2. Contracts and identity
 
@@ -49,7 +49,7 @@ Only `status='waiting'` rows with `expires_at > database_now` are eligible. If t
 
 Migration `20261121000010_kf06_event_wait_signals` creates `platform_workflow_event_waits` and `platform_workflow_signals` and is registered as a reversible PostgreSQL/MySQL pair. Root migration copies are included for the existing migration discovery conventions.
 
-PostgreSQL tables use RLS. Tenant transactions must set `kelson.tenant_id` transaction-locally; platform operations require the configured platform authority. MySQL has no native RLS equivalent in this implementation. MySQL construction therefore requires a fixed `WorkflowAccessScope`, and every statement carries `scope_kind` and `tenant_scope_id`; this is defense in depth, not a hostile-tenant boundary against a shared credential that can bypass the adapter.
+PostgreSQL tables use RLS. Tenant transactions must set `eghil.tenant_id` transaction-locally; platform operations require the configured platform authority. MySQL has no native RLS equivalent in this implementation. MySQL construction therefore requires a fixed `WorkflowAccessScope`, and every statement carries `scope_kind` and `tenant_scope_id`; this is defense in depth, not a hostile-tenant boundary against a shared credential that can bypass the adapter.
 
 Signal inbox payload is bounded JSON. It must not be used as a general file store or as a place for credentials, unrestricted PHI/PII or raw secrets. Producer authentication/authorization and payload schema validation remain host/application policy responsibilities.
 

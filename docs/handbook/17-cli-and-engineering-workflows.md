@@ -2,9 +2,9 @@
 
 ## 17.1 Two command-line surfaces
 
-The repository contains a standalone `kelson-cli` (`tooling/kelson-cli`) and an operator/developer console package (`tooling/keel-console`). Their functions overlap in places but they are not interchangeable. `tooling/kelson-cli/src/main.rs` is the current dispatch authority for the standalone CLI; package/source behavior should be checked before documenting exact output or operational side effects.
+The repository contains a standalone `eghil-cli` (`tooling/eghil-cli`) and an operator/developer console package (`tooling/eghil-console`). Their functions overlap in places but they are not interchangeable. `tooling/eghil-cli/src/main.rs` is the current dispatch authority for the standalone CLI; package/source behavior should be checked before documenting exact output or operational side effects.
 
-## 17.2 Standalone `kelson` command families
+## 17.2 Standalone `eghil` command families
 
 The current dispatcher contains the following command names. They are listed by
 family only. **The right-hand column states what the handler did at the DX-0
@@ -20,12 +20,12 @@ is being rewritten to a `clap` front end with real exit codes and an
 `implementation_status` field on every command, so a specific row below may
 already be out of date. Do not read a command's presence in this table, in the
 usage string, or in `--help` as a working capability: check the handler or
-`kelson <command>` and read its exit code. What has *not* changed is the rule —
+`eghil <command>` and read its exit code. What has *not* changed is the rule —
 a command that prints plausible JSON is not evidence that the work happened.
 
 | Command family | Examples | What it did at `4f97196` |
 |---|---|---|
-| Project creation | `kelson new <app> [--profile] [--starter]` | **Real writes.** Writes 10 files and the result compiles — as a plain Axum app with no KELSON dependency. No name validation, no destination check, silent overwrite; `--starter` is parsed and discarded. |
+| Project creation | `eghil new <app> [--profile] [--starter]` | **Real writes.** Writes 10 files and the result compiles — as a plain Axum app with no EGHIL dependency. No name validation, no destination check, silent overwrite; `--starter` is parsed and discarded. |
 | Code generation | `make:controller`, `make:model`, `make:module`, `make:migration`, `make:job`, `make:event`, `make:policy`, `make:form`, `make:test`, `make:contract`, `make:agent`, `make:tool`, `make:mcp`, `make:middleware`, `make:seeder` | **Real writes**, `--dry-run` honoured. The emitted modules name crates the generated project does not depend on, so they do not compile in place. |
 | Local inspection | `about`, `config:show`, `route:list`, `dev`, `check`, `doctor`, `explain <id>` | `check` and `explain` did real reads. `doctor` was two `Path::exists()` probes. `route:list` returned 4 hardcoded routes; `about` returned a hardcoded `"0.1.0"`; `config:show` fabricated a document when no `application.toml` was present; `dev` was a static demo. |
 | App and worker | `serve`, `queue:work [--queue]`, `worker:drain [--worker]` | **`STATIC_DEMO`, all three.** `serve` bound no socket and exited after printing `"status": "running"`. No worker existed. |
@@ -57,16 +57,16 @@ test proves the new behaviour.
 ### Create a starter project
 
 ```bash
-kelson new clinic-platform --profile starter --starter minimal@stable
+eghil new clinic-platform --profile starter --starter minimal@stable
 ```
 
 At `4f97196` this wrote a project that compiles and serves `/` and `/health` —
 but as a plain Axum application: its `Cargo.toml` depended on `tokio`, `axum`,
-`serde` and `serde_json` and on **no KELSON crate**, so none of the framework's
+`serde` and `serde_json` and on **no EGHIL crate**, so none of the framework's
 capabilities were reachable from it. That gap is the DX-0 baseline's headline
 finding and is being closed under T4; verify the generated `Cargo.toml` yourself
 rather than assuming either state. `--starter minimal@stable` was accepted and
-then discarded (the identity written into `.kelson/starter.lock` was a constant),
+then discarded (the identity written into `.eghil/starter.lock` was a constant),
 and `--profile` here is the CLI's own `starter/saas/business/enterprise`
 vocabulary, not RFC §10's `minimal/modular/enterprise/worker/api-only`. Inspect
 the generated manifest and config before adding anything, and do not add
@@ -75,22 +75,22 @@ production credentials to the generated files.
 ### Generate a module
 
 ```bash
-kelson make:module appointments
+eghil make:module appointments
 ```
 
 The file writes are real and `--dry-run` writes nothing. Inspect the emitted
 module tree before implementation: at `4f97196` the generated imports named
-crates (`kernel::`, `keel_views::`, `kelson_framework::`) that the generated
+crates (`kernel::`, `eghil_views::`, `eghil_framework::`) that the generated
 project did not declare, so a generated module did not compile in place. Check
 the emitted imports against the target project's manifest before adopting them.
 
 ### Inspect application health and routes
 
 ```bash
-kelson doctor
-kelson about
-kelson route:list
-kelson config:show
+eghil doctor
+eghil about
+eghil route:list
+eghil config:show
 ```
 
 Do not read these four as measurements of the application. At `4f97196`
@@ -102,8 +102,8 @@ paste their output into an incident ticket as evidence of its own claims.
 ### Inspect a release
 
 ```bash
-kelson release:inspect release-manifest.json
-kelson release verify install-manifest.json
+eghil release:inspect release-manifest.json
+eghil release verify install-manifest.json
 ```
 
 **At `4f97196` `release:inspect` did not open the file.** It answered

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This procedure establishes evidence that an Attestation Key (AK) is resident in a TPM associated with a certified Endorsement Key (EK). It produces a reviewable enrollment report; it does not write, sign, or install the authoritative KELSON AK enrollment manifest.
+This procedure establishes evidence that an Attestation Key (AK) is resident in a TPM associated with a certified Endorsement Key (EK). It produces a reviewable enrollment report; it does not write, sign, or install the authoritative EGHIL AK enrollment manifest.
 
 ## Trust inputs
 
@@ -39,7 +39,7 @@ python3 scripts/kf22_tpm2_ek_enroll.py \
   --manufacturer-trust-anchors /secure/trust/tpm-manufacturer-roots.pem \
   --manufacturer-roots-review-ref SEC-CHANGE-2026-001 \
   --qualification-class hardware \
-  --ek-context 0x81010001 --ak-context /run/kelson/ak.ctx \
+  --ek-context 0x81010001 --ak-context /run/eghil/ak.ctx \
   --openssl /usr/bin/openssl --openssl-sha256 <64-lowercase-hex> \
   --tpm2-readpublic /usr/bin/tpm2_readpublic --tpm2-readpublic-sha256 <64-lowercase-hex> \
   --tpm2-makecredential /usr/bin/tpm2_makecredential --tpm2-makecredential-sha256 <64-lowercase-hex> \

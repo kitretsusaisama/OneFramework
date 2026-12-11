@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-008
+doc_id: EGHIL-GOV-008
 title: Ownership and RACI
 document_type: governance
 domain: governance
@@ -71,14 +71,14 @@ Exactly **one A** per item. Two accountable owners is zero accountable owners.
 
 | Role | Accountable for |
 |---|---|
-| **Kernel architect** | `crates/kernel`, `platform/keel-core`, `keel-context`, `keel-contracts`; layer dependency rules |
-| **Runtime architect** | `crates/runtime`, `keel-engine`, `keel-application-host`, `keel-lifecycle`; execution and activation semantics |
-| **Platform services architect** | `crates/platform-services`, `keel-jobs`, `keel-events`, `keel-scheduler`, `keel-transaction` |
-| **Data architect** | `crates/adapters`, `database/`, `keel-entities`, `keel-query`; PostgreSQL and MySQL independently |
-| **Security architect** | `keel-identity`, `keel-scopes`, `keel-policies`, `keel-integrity`, `keel-elevation`, `trust/` |
-| **Control-plane architect** | `crates/control`, `keel-runtime-control`, `keel-deployment` |
+| **Kernel architect** | `crates/kernel`, `platform/eghil-core`, `eghil-context`, `eghil-contracts`; layer dependency rules |
+| **Runtime architect** | `crates/runtime`, `eghil-engine`, `eghil-application-host`, `eghil-lifecycle`; execution and activation semantics |
+| **Platform services architect** | `crates/platform-services`, `eghil-jobs`, `eghil-events`, `eghil-scheduler`, `eghil-transaction` |
+| **Data architect** | `crates/adapters`, `database/`, `eghil-entities`, `eghil-query`; PostgreSQL and MySQL independently |
+| **Security architect** | `eghil-identity`, `eghil-scopes`, `eghil-policies`, `eghil-integrity`, `eghil-elevation`, `trust/` |
+| **Control-plane architect** | `crates/control`, `eghil-runtime-control`, `eghil-deployment` |
 | **Release engineer** | `crates/release`, `crates/build`, `install/`, `specs/release/`, `xtask/src/{fuse,dist,sbom,provenance}.rs` |
-| **Developer experience engineer** | `framework/keel`, `tooling/kelson-cli`, `tooling/keel-templates`, `docs/developer-guide/` |
+| **Developer experience engineer** | `framework/eghil`, `tooling/eghil-cli`, `tooling/eghil-templates`, `docs/developer-guide/` |
 | **QA architect** | `conformance/`, `xtask/src/{matrix,evidence,gate_evidence}.rs`, `docs/quality/` |
 | **SRE architect** | `runbooks/`, `docs/operations/`, deployment and recovery procedures |
 | **Documentation architect** | `docs/governance/`, `docs/registry/`, `docs/templates/`, `tools/docs/` |
@@ -129,7 +129,7 @@ forbids.
 An owned decision with no owner is `BLOCKED`. State it that way:
 
 ```markdown
-**Status:** BLOCKED — requires an accountable owner for `keel-tenancy`.
+**Status:** BLOCKED — requires an accountable owner for `eghil-tenancy`.
 No owner is assigned (see `package-ownership.csv`).
 ```
 

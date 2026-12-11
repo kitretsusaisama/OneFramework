@@ -1,4 +1,4 @@
-# KELSON KF09 — Increment 03: Distributed Credential Throttling
+# EGHIL KF09 — Increment 03: Distributed Credential Throttling
 
 **Disposition: `NOT_ACCEPTED_BLOCKED`**  
 **Scope of this increment:** shared distributed admission/route/credential throttling and trustworthy client identity. This is a source-level implementation increment, not KF09 closure.
@@ -13,7 +13,7 @@ The result passes the repository's **87/87 KF09 source guards** and **154/154 Py
 
 ### 1. Shared async rate-limit contract
 
-`platform/keel-core/src/secret.rs` now defines the asynchronous `RateLimitStore` contract. It separates:
+`platform/eghil-core/src/secret.rs` now defines the asynchronous `RateLimitStore` contract. It separates:
 
 - `Ok(true)`: request admitted;
 - `Ok(false)`: policy quota exhausted;

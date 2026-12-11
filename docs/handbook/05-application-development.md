@@ -2,7 +2,7 @@
 
 ## 5.1 Application composition responsibilities
 
-An application owns its domain behavior and product experience. It declares which modules, providers, routes, identity mechanisms, storage backends and external adapters it uses. KELSON supplies the reusable contracts, lifecycle, runtime and platform services.
+An application owns its domain behavior and product experience. It declares which modules, providers, routes, identity mechanisms, storage backends and external adapters it uses. EGHIL supplies the reusable contracts, lifecycle, runtime and platform services.
 
 A typical application has:
 
@@ -46,12 +46,12 @@ That sequence describes the intended composition. The P0 facade fix now consumes
 
 ## 5.3 Public facade pattern
 
-`framework/keel/src/lib.rs` is the authoritative list of public re-exports. `Keel::application(name)` and `Keel::app(name)` establish application identity. The builder offers configuration path/programmatic config, application-root setting and module discovery, provider registration, route/router registration, preparation, run and shutdown-aware serving methods. `discover_modules(path)` accepts the application root, not the nested `modules/` directory.
+`framework/eghil/src/lib.rs` is the authoritative list of public re-exports. `Eghil::application(name)` and `Eghil::app(name)` establish application identity. The builder offers configuration path/programmatic config, application-root setting and module discovery, provider registration, route/router registration, preparation, run and shutdown-aware serving methods. `discover_modules(path)` accepts the application root, not the nested `modules/` directory.
 
 Example shape:
 
 ```rust
-let app = Keel::application("orders")
+let app = Eghil::application("orders")
     .configuration("config")
     .with_provider(MyDatabaseProvider::new())
     .with_routes(|router| router.merge(orders_router()));
@@ -75,7 +75,7 @@ Model business behavior as explicit operations, normally commands for state tran
 - transaction requirements and side-effect behavior;
 - audit and telemetry classification.
 
-`examples/keel-example-reference` demonstrates `ExecutionPlan`, `OperationHandler`, `ExecutionContext`, `PolicyEngine`, `CommandBus`, in-memory execution backend, mutation records and outbox messages. It is a useful teaching example for the shape of the pipeline. Its `AppointmentStore` is process-local memory and the search engine is in-memory: it is not a production persistence example.
+`examples/eghil-example-reference` demonstrates `ExecutionPlan`, `OperationHandler`, `ExecutionContext`, `PolicyEngine`, `CommandBus`, in-memory execution backend, mutation records and outbox messages. It is a useful teaching example for the shape of the pipeline. Its `AppointmentStore` is process-local memory and the search engine is in-memory: it is not a production persistence example.
 
 ## 5.5 Module manifest and application plan
 
@@ -83,7 +83,7 @@ A module manifest is a declarative description of a module's identity and declar
 
 Manifest validation should reject unknown fields, invalid names/versions, unresolved dependencies, duplicate or conflicting declarations and unsupported capability references. Do not bypass graph validation by constructing handlers directly in a production host if the route/operation contract is intended to be governed by the manifest.
 
-The exact current examples are `examples/keel-example-reference/module.toml` and module sidecars under `examples/app-*`. `packages.toml` also indexes WASM artifacts and their reviewed sidecar manifests; artifact name/version/path and manifest identity must remain aligned.
+The exact current examples are `examples/eghil-example-reference/module.toml` and module sidecars under `examples/app-*`. `packages.toml` also indexes WASM artifacts and their reviewed sidecar manifests; artifact name/version/path and manifest identity must remain aligned.
 
 ## 5.6 Dependency injection and service registry
 
@@ -121,4 +121,4 @@ On shutdown:
 - Validate request payloads and normalize errors at the HTTP boundary.
 - Add migration tests, concurrency tests and failure-injection tests for durable invariants.
 - Provide health/readiness and graceful shutdown behavior.
-- Document user-facing flows at the application layer; KELSON itself does not provide universal screens.
+- Document user-facing flows at the application layer; EGHIL itself does not provide universal screens.

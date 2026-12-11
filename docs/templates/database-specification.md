@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-012
+doc_id: EGHIL-TPL-012
 title: Database Specification Template
 document_type: template
 domain: governance

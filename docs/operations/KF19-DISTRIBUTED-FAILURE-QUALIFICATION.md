@@ -34,9 +34,9 @@ From the workspace root after installing the pinned Rust toolchain:
 ```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test -p keel-contracts
-cargo test -p keel-runtime-control --features serving-bridge
-cargo test -p keel-runtime-control --features legacy-serving-bridge
+cargo test -p eghil-contracts
+cargo test -p eghil-runtime-control --features serving-bridge
+cargo test -p eghil-runtime-control --features legacy-serving-bridge
 cargo test -p adapters --features postgres --test kf19_serving_fleet_tests -- --ignored
 cargo test -p adapters --features mysql --test kf19_serving_fleet_tests -- --ignored
 python scripts/kf18_source_guard.py

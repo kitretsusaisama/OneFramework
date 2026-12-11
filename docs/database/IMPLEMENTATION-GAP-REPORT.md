@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DB-002
+doc_id: EGHIL-DB-002
 title: Database Implementation Gap Report
 document_type: database
 domain: database
@@ -26,18 +26,18 @@ related_adrs:
 related_specs: []
 related_packages:
   - adapters
-  - keel-query
-  - keel-entities
-  - keel-transaction
-  - keel-adapter-kit
-  - keel-console
-  - kelson-cli
+  - eghil-query
+  - eghil-entities
+  - eghil-transaction
+  - eghil-adapter-kit
+  - eghil-console
+  - eghil-cli
 related_requirements:
   - BR-0002
 related_evidence:
-  - docs/audits/kelson-laravel-forensic-2026-10-21/LARAVEL-DB-PARITY-MAP.csv
-  - platform/keel-query/tests/golden_postgres.txt
-  - platform/keel-query/tests/golden_parity.txt
+  - docs/audits/eghil-laravel-forensic-2026-10-21/LARAVEL-DB-PARITY-MAP.csv
+  - platform/eghil-query/tests/golden_postgres.txt
+  - platform/eghil-query/tests/golden_parity.txt
   - conformance/evidence/adapters.json
 related_releases: []
 implementation_status: SOURCE_PRESENT
@@ -46,7 +46,7 @@ review_cycle: on-change
 
 # Database Implementation Gap Report
 
-This is the Phase-0 artifact: an evidence-backed inventory of what the KELSON
+This is the Phase-0 artifact: an evidence-backed inventory of what the EGHIL
 database subsystem actually implements, measured against the Laravel DB parity
 map. **The parity CSV is the authoritative backlog.** This document records what
 changed against it and what remains, with the file that settles each line.
@@ -66,33 +66,33 @@ bytes) proves it.
 
 ## 1. Where the subsystem actually lives
 
-The proposed `crates/kelson-database`, `kelson-orm`, `kelson-schema` and
-`kelson-db-*` packages **do not exist and were not created**. Membership in this
+The proposed `crates/eghil-database`, `eghil-orm`, `eghil-schema` and
+`eghil-db-*` packages **do not exist and were not created**. Membership in this
 workspace is an explicit governance act (`Cargo.toml` states it), the topology
 class matrix constrains which crate may depend on which, and duplicating working
 infrastructure would have been the largest possible regression. The real layout:
 
 | Concern | Package | Class |
 |---|---|---|
-| Query AST, grammar, dialects | `platform/keel-query` | `execution` |
-| Model definitions, ORM runtime, store port | `platform/keel-entities` | `data` |
+| Query AST, grammar, dialects | `platform/eghil-query` | `execution` |
+| Model definitions, ORM runtime, store port | `platform/eghil-entities` | `data` |
 | Concrete PostgreSQL + MySQL engines | `crates/adapters` | `adapters` |
-| Transaction contracts | `platform/keel-transaction` | `execution` |
-| Adapter conformance kit | `platform/keel-adapter-kit` | `adapter-support` |
-| Shipping CLI (`bin = "kelson"`) | `tooling/keel-console` | `tools` |
-| Product CLI (`bin = "kelson"`) | `tooling/kelson-cli` | `tools` |
+| Transaction contracts | `platform/eghil-transaction` | `execution` |
+| Adapter conformance kit | `platform/eghil-adapter-kit` | `adapter-support` |
+| Shipping CLI (`bin = "eghil"`) | `tooling/eghil-console` | `tools` |
+| Product CLI (`bin = "eghil"`) | `tooling/eghil-cli` | `tools` |
 
 ### The one structural defect worth naming first
 
-**Two packages declare `[[bin]] name = "kelson"`.** `cargo install` cannot ship
-both, and only `tooling/keel-console` is the shipped root console
-(`xtask/src/fuse.rs:45 const ROOT_CONSOLE: &str = "keel-console"`).
+**Two packages declare `[[bin]] name = "eghil"`.** `cargo install` cannot ship
+both, and only `tooling/eghil-console` is the shipped root console
+(`xtask/src/fuse.rs:45 const ROOT_CONSOLE: &str = "eghil-console"`).
 
-`tooling/kelson-cli` is a parallel effort with 80 KB of tested scaffold/generator
+`tooling/eghil-cli` is a parallel effort with 80 KB of tested scaffold/generator
 behaviour. Its database commands are honest about doing nothing — measured:
 
 ```
-$ kelson migrate:rollback --step 1
+$ eghil migrate:rollback --step 1
 { "implementation_status": "NOT_IMPLEMENTED",
   "data": { "database_contacted": false,
             "reason": "no migration runner is wired into the CLI; no connection was opened" } }
@@ -112,9 +112,9 @@ otherwise.
 The residual defect is therefore exactly one thing:
 
 1. **Two binaries with one name** — `cargo install` cannot ship both. This is a
-   distribution blocker, not a truthfulness bug. Resolve by making `kelson-cli`
-   library-only so `keel-console` owns the `kelson` binary
-   (`xtask/src/fuse.rs:45` already names `keel-console` as `ROOT_CONSOLE`), and
+   distribution blocker, not a truthfulness bug. Resolve by making `eghil-cli`
+   library-only so `eghil-console` owns the `eghil` binary
+   (`xtask/src/fuse.rs:45` already names `eghil-console` as `ROOT_CONSOLE`), and
    then either wire its commands into the console or retire the database ones.
 
 **Status: open. See §4.1.**
@@ -126,7 +126,7 @@ Every construct below has a golden or unit test that pins the rendered bytes for
 
 ### 2.1 Exact decimals (LDB-128, new row)
 
-The finding: `keel_query::Value` had no decimal variant, so a money value had to
+The finding: `eghil_query::Value` had no decimal variant, so a money value had to
 be bound as `Value::Float(f64)`. `NUMERIC(18,2)` holds `0.10`; a double does
 not. This was a real correctness defect, not a portability nicety.
 
@@ -229,7 +229,7 @@ can safely retry.
 ### 2.6 Database events — `DB::listen` (LDB-089)
 
 Was `PARTIAL`: "the tap exists for tests and telemetry; there is no user-facing
-`DB::listen` hook." `keel-engine/src/trace.rs`'s `QueryTap` is a test
+`DB::listen` hook." `eghil-engine/src/trace.rs`'s `QueryTap` is a test
 instrument; nothing let an application subscribe.
 
 `crates/adapters/src/database/events.rs` now carries a `DbEventBus`:
@@ -260,7 +260,7 @@ group identically — the precondition for duplicate-query and N+1 detection.
 
 **Constraint respected:** `adapters` is the `Adapters` topology class and cannot
 reach `Observability`, so this module defines its own event type rather than
-importing `keel-telemetry`. A deployment converts the event to OTel spans at the
+importing `eghil-telemetry`. A deployment converts the event to OTel spans at the
 wiring layer, where that edge is legal.
 
 ### 2.7 One bind table per engine
@@ -329,7 +329,7 @@ so.
 
 **2. `LDB-080` was mis-recorded as `OPEN`.** Reading the contract settled it:
 the trait (`RouteBindingResolver`), the registry, two store-backed resolvers
-(`keel-repo-orders`, `keel-repo-appointments`, both tenant-scoped so a
+(`eghil-repo-orders`, `eghil-repo-appointments`, both tenant-scoped so a
 neighbour's id answers 404 rather than confirming existence), the `with_trashed`
 opt-in whose **default fails closed**, and a `GRAPH-BINDING-RESOLVER` boot gate
 that refuses a route naming a model with no resolver were all already present
@@ -346,12 +346,12 @@ caught was by going to the file.
 The MySQL schema builder's module header claimed its byte-stability was
 "enforced, not asserted" by `tests/schema_roundtrip.rs`, which regenerated
 every shipped migration and byte-compared it, and it gave a regeneration
-command inside a package named `keel-persistence-mysql`.
+command inside a package named `eghil-persistence-mysql`.
 
 **None of it existed.** Verified by search across the tree: the only references
 to `schema_roundtrip` were in that header's own text; `crates/adapters/tests/`
 has 25 files and none is a round-trip gate; no package is named
-`keel-persistence-mysql`. The claim was false for as long as it was written
+`eghil-persistence-mysql`. The claim was false for as long as it was written
 down, and nothing could have caught it, because a claim about a *missing* test
 is not contradicted by any green run.
 
@@ -392,18 +392,18 @@ the *rendering* and *policy* halves are pinned by executed fixtures.
 
 ## 4. What remains, ranked by risk
 
-### 4.1 Highest: two `kelson` binaries (structural, blocks distribution)
+### 4.1 Highest: two `eghil` binaries (structural, blocks distribution)
 
-See §1. The fix is a decision, not code: keep `tooling/keel-console` as the
+See §1. The fix is a decision, not code: keep `tooling/eghil-console` as the
 shipping binary (`xtask/src/fuse.rs` already names it `ROOT_CONSOLE`) and drop
-`[[bin]]` from `tooling/kelson-cli`, leaving it a library. Nothing depends on
-`kelson-cli` as a library today (`Cargo.toml` names it only as a workspace
+`[[bin]]` from `tooling/eghil-cli`, leaving it a library. Nothing depends on
+`eghil-cli` as a library today (`Cargo.toml` names it only as a workspace
 member), so the reverse — retiring it — is also available and is the smaller
 change if its 80 KB of scaffold/generator behaviour is already reachable through
 the console.
 
 **Not done in this pass:** the two packages carry different command surfaces and
-different test suites (96 passing tests in `kelson-cli`). Merging them is a real
+different test suites (96 passing tests in `eghil-cli`). Merging them is a real
 refactor whose blast radius is the generator, not the database, and it should be
 its own reviewed change rather than a side effect of a database pass. What this
 pass did establish is the measurement: the exit-code discipline is correct, so
@@ -430,9 +430,9 @@ engines, so it needs its own pass with the migration round-trip gate re-proven.
 
 - **LDB-079 factory relationships** — states exist; a factory cannot make
   another model's rows. Real gap.
-- **LDB-080 route model binding** — `platform/keel-entities/src/bindings.rs`
+- **LDB-080 route model binding** — `platform/eghil-entities/src/bindings.rs`
   already has `resolve_binding`/`RouteBindingResolver` and
-  `platform/keel-registry` resolves `{param}`. **Status must be settled by
+  `platform/eghil-registry` resolves `{param}`. **Status must be settled by
   reading that contract**, not assumed; the row may be closer to `VERIFIED`
   than `OPEN` claims.
 - **LDB-090 reconnect** — sqlx reconnects transiently; there is no
@@ -442,7 +442,7 @@ engines, so it needs its own pass with the migration round-trip gate re-proven.
   operator-triggered rebuild.
 - **LDB-056 observers / LDB-078 API resources** — both are *shape* differences
   (a typed pipeline instead of a string-keyed observer registry; a projection
-  instead of a `JsonResource` class). `keel-http::resource::Resource` already
+  instead of a `JsonResource` class). `eghil-http::resource::Resource` already
   exists for the resource row. These are candidates for
   `EXCLUDED_BY_DESIGN` with a stated reason rather than new machinery.
 
@@ -453,7 +453,7 @@ bus above.
 
 - **WP-8 `db_contract.rs`** — the shared cross-engine suite. The pattern already
   exists: `crates/adapters/tests/kf08_sql_adapter_conformance.rs` runs 19 shared
-  conformance cases through `keel_models::conformance` on both engines, gated on
+  conformance cases through `eghil_models::conformance` on both engines, gated on
   `EGHIL_TEST_*`. Extending it is right; replacing it is not.
 - **WP-5 migration safety rails** — `db:baseline`, `db:diff`, `db:validate`,
   `db:check` do not exist in the console. `xtask::db_gates::check_migration_pairs`
@@ -468,7 +468,7 @@ bus above.
 **Local (no server required):**
 
 ```
-cargo test -p keel-query
+cargo test -p eghil-query
 cargo test -p adapters --features postgres,mysql --lib
 cargo check --workspace --all-targets
 cargo run -p xtask -- dep-rules
@@ -485,7 +485,7 @@ workspace makes all of them pass:
 $env:TEMP = Join-Path $PWD '.tmp\testtmp'; $env:TMP = $env:TEMP
 ```
 
-Result with that redirect: `adapters` 138/138 (both features), `keel-query`
+Result with that redirect: `adapters` 138/138 (both features), `eghil-query`
 100/100.
 
 **Live (CI only):**
@@ -506,7 +506,7 @@ to a commit.
 
 | Prompt item | Why not |
 |---|---|
-| New crates (`kelson-database`, `kelson-orm`, `kelson-schema`, …) | Duplicates working infrastructure; workspace membership is a governance act; the class matrix would need re-amending |
+| New crates (`eghil-database`, `eghil-orm`, `eghil-schema`, …) | Duplicates working infrastructure; workspace membership is a governance act; the class matrix would need re-amending |
 | Custom wire-protocol drivers (drop sqlx) | sqlx 0.8 is the pinned, audited transport for both engines; replacing it is a rewrite |
 | `Database::connect("primary")` multi-connection manager | The tree has one connection per deployment plus an optional read replica. `[database]` is a flat, `deny`-checked section; a connection map is a config-schema decision first |
 | Python `verification/` pytest suite | `scripts/` holds 50+ qualification guards and `conformance/` holds the matrices; a second harness duplicates the evidence chain |
@@ -523,7 +523,7 @@ to a commit.
 - [x] Deadlock/retry policy proven on both, divergence documented
 - [x] A user-facing `DB::listen` hook with redaction by construction
 - [x] One bind table per engine (five copies → two)
-- [ ] Duplicate `kelson` binary resolved (§4.1)
+- [ ] Duplicate `eghil` binary resolved (§4.1)
 - [ ] Schema-builder coverage raised (§4.2)
 - [ ] Shared cross-engine contract suite wired into CI (`db_contract.rs`)
 - [ ] Live `EGHIL_TEST_*` lanes executed and recorded against a commit

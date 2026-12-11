@@ -2,7 +2,7 @@
 
 ## 23.1 Glossary
 
-| Term | Meaning in KELSON |
+| Term | Meaning in EGHIL |
 |---|---|
 | Adapter | Concrete provider for an application/platform port, such as PostgreSQL or Redis |
 | Activation fence | Monotonic authority token preventing stale hosts/controllers from committing after newer activation |
@@ -20,7 +20,7 @@
 | HPKE | Hybrid Public Key Encryption; protocol used for envelope-encrypting a small DEK to a recipient public key |
 | Inbox | Durable consumer-side deduplication and ordering ledger |
 | KELSA | Encrypted artifact format/implementation name in the KF23 source |
-| KF | KELSON engineering milestone/workstream identifier |
+| KF | EGHIL engineering milestone/workstream identifier |
 | Manifest | Declarative package/module/release metadata used for validation and composition |
 | Membership | Durable association between a principal and a tenant/organization with a status |
 | mTLS | Mutual TLS: both sides authenticate using certificates |
@@ -30,7 +30,7 @@
 | Provider | Lifecycle component that initializes and publishes typed services |
 | RLS | Database Row-Level Security policies enforcing row access at the database boundary |
 | Scope | Allowed region/path of a resource hierarchy |
-| Sentinel | KELSON observability/telemetry pipeline family |
+| Sentinel | EGHIL observability/telemetry pipeline family |
 | Tenant | Logical customer/workspace boundary for data and operations |
 | TCB | Trusted Computing Base; code whose correctness is security-critical |
 | WASM | WebAssembly execution format used for constrained module/plugin execution |

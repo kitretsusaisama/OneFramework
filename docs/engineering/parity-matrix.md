@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-031
+doc_id: EGHIL-GOV-031
 title: Competitive Feature Parity and Differentiation Matrix
 document_type: governance
 domain: governance
@@ -39,7 +39,7 @@ review_cycle: quarterly
 
 # Competitive Feature Parity and Differentiation Matrix
 
-What KELSON has, measured against what established frameworks provide, with
+What EGHIL has, measured against what established frameworks provide, with
 every claim traceable to either a measurement in this repository or a named
 external source.
 
@@ -49,7 +49,7 @@ external source.
 |---|---|
 | Measured in this repository | figure + path to the generated artifact |
 | Competitor capability | named, with the caveat that it is from vendor documentation |
-| KELSON capability status | the directive's 8-status vocabulary |
+| EGHIL capability status | the directive's 8-status vocabulary |
 | Unverified | **`UNVERIFIED`** in bold, always |
 
 **A constraint on this document, stated up front.** Web search and fetch were
@@ -59,7 +59,7 @@ general knowledge of these frameworks and are **`UNVERIFIED`** unless a source
 appears in `docs/engineering/research/`. They must be re-checked against
 primary documentation before any external claim is published.
 
-## 2. KELSON's measured position
+## 2. EGHIL's measured position
 
 From [`audit-summary.json`](../engineering/audit-summary.json):
 
@@ -79,10 +79,10 @@ entire product problem in one row.
 
 ## 3. Feature parity matrix
 
-KELSON status values are measured (`feature-status.csv`). Competitor values are
+EGHIL status values are measured (`feature-status.csv`). Competitor values are
 vendor-documented and `UNVERIFIED` here.
 
-| Capability | KELSON status | Laravel | Symfony | Django | Spring Boot | NestJS |
+| Capability | EGHIL status | Laravel | Symfony | Django | Spring Boot | NestJS |
 |---|---|---|---|---|---|---|
 | HTTP routing | `IMPLEMENTED_UNVERIFIED` | yes | yes | yes | yes | yes |
 | Middleware | `IMPLEMENTED_UNVERIFIED` | yes | yes | yes | yes | yes |
@@ -113,15 +113,15 @@ vendor-documented and `UNVERIFIED` here.
 
 ### The three `MISSING` rows that matter most
 
-1. **Dependency injection.** Every competitor has a service container; KELSON
-   has none. Verified: no `keel-di`/`keel-inject`/`keel-container` exists, and
-   `keel-composition` is an extension-manifest resolver, not a container.
+1. **Dependency injection.** Every competitor has a service container; EGHIL
+   has none. Verified: no `eghil-di`/`eghil-inject`/`eghil-container` exists, and
+   `eghil-composition` is an extension-manifest resolver, not a container.
 2. **Package registry.** A framework without a way for third parties to publish
    extensions cannot grow an ecosystem.
-3. **Release pipeline executed.** Every competitor ships regularly. KELSON has
+3. **Release pipeline executed.** Every competitor ships regularly. EGHIL has
    never produced a release.
 
-## 4. Where KELSON can genuinely differentiate
+## 4. Where EGHIL can genuinely differentiate
 
 These are capabilities with no first-party equivalent in the named competitors.
 Each is `IMPLEMENTED_UNVERIFIED` — the code exists, nothing is proven.
@@ -139,29 +139,29 @@ Each is `IMPLEMENTED_UNVERIFIED` — the code exists, nothing is proven.
 The differentiation is real *in design*. It becomes real *in product* only when
 the fourth column passes.
 
-## 5. Where KELSON is structurally behind
+## 5. Where EGHIL is structurally behind
 
 These are not implementation gaps; they are consequences of the platform choice.
 
-| Area | KELSON | Competitors | Why |
+| Area | EGHIL | Competitors | Why |
 |---|---|---|---|
 | Compile time | Unmeasured | Laravel: instant; Django: instant | Rust monomorphisation and codegen. **`UNVERIFIED`** — no benchmark exists |
 | Binary size | Unmeasured | N/A (interpreted) | Rust links a runtime |
 | Ecosystem | 0 packages | Packagist: 30k+ | **`UNVERIFIED`** count, but the gap is structural |
 | Hiring pool | Small | Large | Rust developers are scarcer than PHP/Python/Java |
 | Learning curve | High | Moderate | Ownership, lifetimes, async |
-| Iteration speed | Slow (recompile) | Fast (interpreted) | The `kelson dev` hot-reload story must compensate — today it is a stub |
+| Iteration speed | Slow (recompile) | Fast (interpreted) | The `eghil dev` hot-reload story must compensate — today it is a stub |
 
-The honest framing: KELSON trades iteration speed and ecosystem size for
+The honest framing: EGHIL trades iteration speed and ecosystem size for
 memory safety, predictable performance and compile-time correctness. That trade
 is defensible for some products and wrong for others. A framework that pretends
 otherwise is lying to its users.
 
-## 6. What must be true before KELSON claims parity
+## 6. What must be true before EGHIL claims parity
 
 | # | Claim | Evidence required | Current |
 |---|---|---|---|
-| 1 | A developer can create and run an app | `kelson new` produces a compiling app that serves `GET /` | `FAILED` — writes 2 config files |
+| 1 | A developer can create and run an app | `eghil new` produces a compiling app that serves `GET /` | `FAILED` — writes 2 config files |
 | 2 | Tests pass | `cargo test --workspace --all-features`, 0 failures | 85 failures |
 | 3 | A database works | PostgreSQL qualified from empty | `NOT_RUN` |
 | 4 | A second database works | MySQL qualified independently | `NOT_RUN` |
@@ -174,13 +174,13 @@ in dependency order: you cannot measure a framework you cannot run.
 
 ## 7. The strategic read
 
-KELSON's feature breadth is genuinely competitive — 47 capabilities implemented
+EGHIL's feature breadth is genuinely competitive — 47 capabilities implemented
 across an ORM, HTTP layer, template engine, queue system, tenancy and WASM
 runtime. Seven capabilities have no first-party competitor equivalent.
 
 The gap is not features. It is:
 
-1. **On-ramp**: `kelson new` produces nothing runnable. This is the single
+1. **On-ramp**: `eghil new` produces nothing runnable. This is the single
    highest-value fix in the programme.
 2. **Verification**: zero capabilities verified, zero databases qualified.
 3. **Distribution**: zero releases.
@@ -194,11 +194,11 @@ programme work requiring owners.
 ```bash
 python tools/audit/repo_audit.py     # feature statuses and inventory
 python tools/audit/arch_audit.py     # package generations
-python tools/audit/metrics.py        # this document's KELSON figures
+python tools/audit/metrics.py        # this document's EGHIL figures
 ```
 
 ## Revision history
 
 | Date | Version | Change |
 |---|---|---|
-| 2026-12-09 | 1.0.0 | KELSON figures measured; competitor cells vendor-documented and unverified |
+| 2026-12-09 | 1.0.0 | EGHIL figures measured; competitor cells vendor-documented and unverified |

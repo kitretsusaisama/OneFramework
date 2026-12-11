@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-007
+doc_id: EGHIL-SUB-007
 title: Configuration Subsystem
 document_type: subsystem
 domain: subsystem
@@ -26,7 +26,7 @@ related_adrs:
   - ADR-0009
 related_specs: []
 related_packages:
-  - keel-configuration
+  - eghil-configuration
 related_requirements: []
 related_tests: []
 related_evidence:
@@ -40,10 +40,10 @@ review_cycle: on-change
 
 # Configuration Subsystem
 
-How a KELSON process is configured, and what happens when it is configured
+How a EGHIL process is configured, and what happens when it is configured
 wrong.
 
-**Implementation status: `SOURCE_PRESENT`.** `platform/keel-configuration` is
+**Implementation status: `SOURCE_PRESENT`.** `platform/eghil-configuration` is
 5,547 lines with 90 `#[test]` functions. Two checked-in profiles exist:
 `config/dev.toml` and `config/dev-mysql.toml`.
 
@@ -74,7 +74,7 @@ security-relevant setting must be *deliberately* permitted, not accidentally
 wins.
 
 **Not established:** the exact precedence order is defined by
-`platform/keel-configuration` and is not documented in this tree. Reading the
+`platform/eghil-configuration` and is not documented in this tree. Reading the
 source is currently the only way to know it. That is a documentation gap
 recorded in `docs/documentation-audit/documentation-gap-register.csv`.
 
@@ -104,7 +104,7 @@ ignores `.env`. That is the right posture — the secret is not committed — bu
 also means a fresh clone has no key and will fail to boot until one is
 provisioned.
 
-The secret source abstraction is `platform/keel-contracts/src/secrets.rs`, which
+The secret source abstraction is `platform/eghil-contracts/src/secrets.rs`, which
 cites `ADR-0039` (no document).
 
 ## 6. Failure modes
@@ -120,7 +120,7 @@ cites `ADR-0039` (no document).
 ## 7. Why "not established" appears six times above
 
 Because a configuration subsystem's correctness is almost entirely about
-failure behaviour, and failure behaviour requires execution. `keel-configuration`
+failure behaviour, and failure behaviour requires execution. `eghil-configuration`
 has 90 tests; none is recorded as having run. The page states what the code is
 *for*; it does not claim the code does it.
 
@@ -159,10 +159,10 @@ Step 5 is the only one that turns a claim into a fact.
 
 | Path | What |
 |---|---|
-| `platform/keel-configuration/` | Parser, precedence, typed settings |
+| `platform/eghil-configuration/` | Parser, precedence, typed settings |
 | `config/dev.toml` | Development profile (PostgreSQL) |
 | `config/dev-mysql.toml` | Development profile (MySQL) |
-| `platform/keel-contracts/src/secrets.rs` | Secret source contract |
+| `platform/eghil-contracts/src/secrets.rs` | Secret source contract |
 | `.gitignore` | Records that `config/.env` holds a real key and is ignored |
 
 ## 12. Acceptance criteria

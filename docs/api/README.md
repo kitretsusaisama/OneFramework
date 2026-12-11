@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-API-001
+doc_id: EGHIL-API-001
 title: API Reference Index
 document_type: index
 domain: api
@@ -25,12 +25,12 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
+  - eghil
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
-  - platform/keel-contracts/api-registry.toml
+  - platform/eghil-contracts/api-registry.toml
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -43,7 +43,7 @@ Where the authoritative API surface lives, and why it is not reproduced here.
 
 ## 1. The authority
 
-**`platform/keel-contracts/api-registry.toml`** is the single source of truth
+**`platform/eghil-contracts/api-registry.toml`** is the single source of truth
 for the public API surface. 58 entries, each with an id, a path, a stability
 tier and a surface.
 
@@ -68,7 +68,7 @@ registry — precisely the duplication the source-authority register forbids.
 To read the API:
 
 ```bash
-cat platform/keel-contracts/api-registry.toml
+cat platform/eghil-contracts/api-registry.toml
 ```
 
 To validate it at your commit:
@@ -87,7 +87,7 @@ cargo xtask surface
 
 The `cargo xtask docs-test` lane compiles `rust,doc-test` fences from a declared
 corpus and runs `cargo test --doc` on the two facade packages
-(`keel`, `keel-application-host`).
+(`eghil`, `eghil-application-host`).
 
 **It currently fails before compiling anything**: two of its three declared
 corpus documents (`docs/APP-AUTHORING.md`, `docs/API-STABILITY.md`) do not
@@ -115,20 +115,20 @@ guarantee. See [Compatibility](../compatibility/README.md) §2.
 | Surface | Meaning |
 |---|---|
 | `workspace` | An API a workspace member may name directly |
-| `facade` | A module the `keel` umbrella documents |
+| `facade` | A module the `eghil` umbrella documents |
 
-`framework/keel/src/lib.rs` contains 66 `pub use` / `pub mod` items; the facade
+`framework/eghil/src/lib.rs` contains 66 `pub use` / `pub mod` items; the facade
 tier is what an adopter sees.
 
 ## 6. Other API surfaces
 
 | Surface | Where | Status |
 |---|---|---|
-| CLI | `tooling/kelson-cli` (`new`, `dev`, `check`, `doctor`, `explain`, `outdated`, `upgrade`, `release`) | `SOURCE_PRESENT`, not executed |
-| WASM guest | `platform/keel-sdk` + `platform/keel-contract` | `SOURCE_PRESENT`; **no ABI compatibility policy** |
-| HTTP routes | `platform/keel-http`, `examples/keel-host-demo/src/routes/` | `SOURCE_PRESENT`, undocumented |
-| Configuration | `platform/keel-configuration` | `SOURCE_PRESENT`, no key reference |
-| Protocol (MCP) | `platform/keel-mcp` | `SOURCE_PRESENT`, undocumented |
+| CLI | `tooling/eghil-cli` (`new`, `dev`, `check`, `doctor`, `explain`, `outdated`, `upgrade`, `release`) | `SOURCE_PRESENT`, not executed |
+| WASM guest | `platform/eghil-sdk` + `platform/eghil-contract` | `SOURCE_PRESENT`; **no ABI compatibility policy** |
+| HTTP routes | `platform/eghil-http`, `examples/eghil-host-demo/src/routes/` | `SOURCE_PRESENT`, undocumented |
+| Configuration | `platform/eghil-configuration` | `SOURCE_PRESENT`, no key reference |
+| Protocol (MCP) | `platform/eghil-mcp` | `SOURCE_PRESENT`, undocumented |
 
 ## 7. What is missing
 

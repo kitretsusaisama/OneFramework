@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-020
+doc_id: EGHIL-TPL-020
 title: Deployment Guide Template
 document_type: template
 domain: governance

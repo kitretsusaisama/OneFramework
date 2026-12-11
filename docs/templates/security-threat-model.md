@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-013
+doc_id: EGHIL-TPL-013
 title: Security Threat Model Template
 document_type: template
 domain: governance

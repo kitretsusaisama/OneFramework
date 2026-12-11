@@ -28,15 +28,15 @@ The default observer is intentionally a no-op. Until the production host wires a
 
 Host adapter should export:
 
-- counter: `kelson_job_lease_renewal_total{result}`
-- histogram: `kelson_job_lease_renewal_duration_seconds`
-- histogram: `kelson_job_lease_remaining_seconds`
-- counter: `kelson_job_attestation_refresh_total{result}`
-- counter: `kelson_job_fence_rejection_total{boundary}`
-- gauge: `kelson_job_running_claims`
-- counter: `kelson_job_reclaims_total{reason}`
-- histogram: `kelson_job_handler_duration_seconds`
-- gauge: `kelson_job_control_pool_wait_seconds`
+- counter: `eghil_job_lease_renewal_total{result}`
+- histogram: `eghil_job_lease_renewal_duration_seconds`
+- histogram: `eghil_job_lease_remaining_seconds`
+- counter: `eghil_job_attestation_refresh_total{result}`
+- counter: `eghil_job_fence_rejection_total{boundary}`
+- gauge: `eghil_job_running_claims`
+- counter: `eghil_job_reclaims_total{reason}`
+- histogram: `eghil_job_handler_duration_seconds`
+- gauge: `eghil_job_control_pool_wait_seconds`
 
 These are metric names and dimensions to implement, not metrics that already exist in the repo.
 

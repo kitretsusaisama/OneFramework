@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-009
+doc_id: EGHIL-TPL-009
 title: Subsystem Specification Template
 document_type: template
 domain: governance

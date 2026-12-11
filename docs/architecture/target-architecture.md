@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-ARCH-002
+doc_id: EGHIL-ARCH-002
 title: Target Architecture and Package Ownership
 document_type: architecture
 domain: architecture
@@ -52,13 +52,13 @@ flowchart TB
         A[Developer code]
     end
     subgraph facade [Facade â€” one published crate]
-        F["keel / kelson"]
+        F["eghil / eghil"]
     end
     subgraph umbrella [Umbrella â€” 9 packages]
         U[crates/*]
     end
     subgraph base [Foundation â€” n packages]
-        B["crates/kernel + platform/keel-*"]
+        B["crates/kernel + platform/eghil-*"]
     end
     subgraph adapters [Adapters]
         AD["crates/adapters"]
@@ -79,9 +79,9 @@ times; three are the kernel migration and two are real inversions.
 
 | Generation | Packages | Lines | Fate |
 |---|---:|---:|---|
-| `platform/keel-*` granular | 58 | 265,146 | **Retains the real implementations** |
+| `platform/eghil-*` granular | 58 | 265,146 | **Retains the real implementations** |
 | `crates/*` umbrella | 9 | 92,728 | **The intended composition layer** |
-| `framework/keel` facade | 1 | 2,890 | **The published surface** |
+| `framework/eghil` facade | 1 | 2,890 | **The published surface** |
 | tooling | 5 | 12,071 | Stays |
 | examples | 10 | 8,861 | Stays, must be tested |
 | conformance fixtures | 4 | â€” | Stays, must be built |
@@ -98,11 +98,11 @@ deleting the granular layer would discard the majority of the working code.
 
 | From | To | Verdict |
 |---|---|---|
-| `platform/keel-core` | `crates/kernel` | Kernel migration; expected |
-| `platform/keel-repo-orders` | `crates/kernel` | Kernel migration; expected |
-| `platform/keel-runtime-control` | `crates/kernel` | Kernel migration; expected |
-| `platform/keel-runtime-control` | `crates/runtime` | **Real inversion â€” cut** |
-| `platform/keel-http` | `crates/platform-services` | **Real inversion â€” cut** |
+| `platform/eghil-core` | `crates/kernel` | Kernel migration; expected |
+| `platform/eghil-repo-orders` | `crates/kernel` | Kernel migration; expected |
+| `platform/eghil-runtime-control` | `crates/kernel` | Kernel migration; expected |
+| `platform/eghil-runtime-control` | `crates/runtime` | **Real inversion â€” cut** |
+| `platform/eghil-http` | `crates/platform-services` | **Real inversion â€” cut** |
 
 Two edges. That is the entire structural debt, and it is small.
 
@@ -116,15 +116,15 @@ packages actually do:
 
 | Domain | Packages | Ownership unit |
 |---|---|---|
-| Foundation | `crates/kernel`, `keel-core`, `keel-context`, `keel-contracts`, `keel-contract`, `keel-validation`, `keel-lifecycle`, `keel-adapter-kit` | One owner â€” this is one contract surface |
-| HTTP and views | `keel-http`, `keel-views`, `keel-http-client`, `keel-export` | One owner |
-| Data | `keel-entities`, `keel-query`, `keel-transaction`, `keel-models`, `crates/adapters` | One owner â€” engine differences make split ownership unsafe |
-| Identity and tenancy | `keel-identity`, `keel-policies`, `keel-scopes`, `keel-tenancy`, `keel-ownership`, `keel-elevation`, `keel-tokens`, `keel-sessions` | One owner â€” the isolation claim crosses all eight |
-| Durable execution | `keel-jobs`, `keel-events`, `keel-scheduler`, `keel-pipeline`, `keel-buffer` | One owner â€” outbox/inbox/lease/fencing is one protocol |
-| Runtime | `keel-runtime-control`, `keel-runtime-data-plane`, `keel-engine`, `crates/runtime`, `crates/application`, `keel-application-host`, `keel-composition` | One owner |
-| Observability | `keel-logging`, `keel-metrics`, `keel-tracing`, `keel-telemetry`, `keel-audit` | One owner |
-| Extensions | `keel-wasm`, `keel-sdk`, `keel-module-*`, `keel-mcp`, AI crates | One owner |
-| Supply chain | `keel-integrity`, `keel-deployment`, `crates/release`, `crates/build` | One owner |
+| Foundation | `crates/kernel`, `eghil-core`, `eghil-context`, `eghil-contracts`, `eghil-contract`, `eghil-validation`, `eghil-lifecycle`, `eghil-adapter-kit` | One owner â€” this is one contract surface |
+| HTTP and views | `eghil-http`, `eghil-views`, `eghil-http-client`, `eghil-export` | One owner |
+| Data | `eghil-entities`, `eghil-query`, `eghil-transaction`, `eghil-models`, `crates/adapters` | One owner â€” engine differences make split ownership unsafe |
+| Identity and tenancy | `eghil-identity`, `eghil-policies`, `eghil-scopes`, `eghil-tenancy`, `eghil-ownership`, `eghil-elevation`, `eghil-tokens`, `eghil-sessions` | One owner â€” the isolation claim crosses all eight |
+| Durable execution | `eghil-jobs`, `eghil-events`, `eghil-scheduler`, `eghil-pipeline`, `eghil-buffer` | One owner â€” outbox/inbox/lease/fencing is one protocol |
+| Runtime | `eghil-runtime-control`, `eghil-runtime-data-plane`, `eghil-engine`, `crates/runtime`, `crates/application`, `eghil-application-host`, `eghil-composition` | One owner |
+| Observability | `eghil-logging`, `eghil-metrics`, `eghil-tracing`, `eghil-telemetry`, `eghil-audit` | One owner |
+| Extensions | `eghil-wasm`, `eghil-sdk`, `eghil-module-*`, `eghil-mcp`, AI crates | One owner |
+| Supply chain | `eghil-integrity`, `eghil-deployment`, `crates/release`, `crates/build` | One owner |
 | Tooling | `tooling/*`, `xtask`, `automation/*` | One owner |
 
 **Nine owners** would cover 90 packages. That is the minimum viable ownership
@@ -133,7 +133,7 @@ domain is split across owners who cannot see each other's decisions.
 
 ## 5. Public API policy
 
-`platform/keel-contracts/api-registry.toml` is authoritative and enforced by
+`platform/eghil-contracts/api-registry.toml` is authoritative and enforced by
 `cargo xtask surface`: 58 entries, four stability tiers, and a required
 executable adaptation rule for every deprecated entry.
 
@@ -155,7 +155,7 @@ advisory until then.
 ## 6. Application profiles
 
 The CLI already implements four profiles (`starter`, `saas`, `business`,
-`enterprise`) that map to composition manifests in `keel-composition`. The
+`enterprise`) that map to composition manifests in `eghil-composition`. The
 directive asks for three (Standard, Advanced, Enterprise).
 
 **Recommendation, `PROPOSED`:** keep the four the code already has rather than
@@ -186,11 +186,11 @@ fail protects nothing, so that second check is the one that matters.
 |---|---|---|---|
 | 1 | Assign nine domain owners | Everything downstream | Human decision |
 | 2 | Recover or re-ratify the 33 missing ADRs | Architectural authority | Human decision |
-| 3 | Cut `keel-http â†’ platform-services` | Clean layering | Small |
-| 4 | Cut `keel-runtime-control â†’ runtime` | Clean layering | Small |
+| 3 | Cut `eghil-http â†’ platform-services` | Clean layering | Small |
+| 4 | Cut `eghil-runtime-control â†’ runtime` | Clean layering | Small |
 | 5 | ~~Add a check that `crates/kernel` contains no `async fn`~~ **DONE — `cargo xtask kernel-async-free`** | Kernel constraint is now enforced | Done |
 | 6 | Publish 1.0.0 or downgrade all API tiers to advisory | API honesty | Decision + work |
-| 7 | Retire `platform/keel-core` after dependents move | Two-layer target | Medium |
+| 7 | Retire `platform/eghil-core` after dependents move | Two-layer target | Medium |
 
 Items 3, 4 and 5 are small and unblocked. Items 1, 2 and 6 need people.
 

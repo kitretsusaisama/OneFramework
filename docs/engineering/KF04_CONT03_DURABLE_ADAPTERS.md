@@ -2,7 +2,7 @@
 
 **State:** Source implementation increment created; not compiled, migrated or runtime accepted.  
 **Scope:** `platform_services::events::OutboxStorage` implementations for PostgreSQL and MySQL, new schema, database-clock fencing, and caller-owned transaction append methods.  
-**Compatibility:** The historical `outbox` table and `keel_event::OutboxStore` adapters are deliberately unchanged.
+**Compatibility:** The historical `outbox` table and `eghil_event::OutboxStore` adapters are deliberately unchanged.
 
 ## Design decisions
 
@@ -51,7 +51,7 @@ This increment provides the required transaction seam, but does **not** yet repl
 
 ### Authorization
 
-- PostgreSQL applies an explicit adapter tenant predicate and database RLS (`eghil_platform` for cross-tenant relay work; tenant roles are anchored to `kelson_current_tenant()`). Adapter-owned transactions set `kelson.tenant_id` transaction-locally and reject a conflicting context; no session-level GUC is left behind. Caller-owned domain transactions must already carry the matching tenant GUC before the domain mutation: the append helper rejects an unset or conflicting context and never retrofits authority after earlier statements. RLS is the final barrier, not a replacement for adapter scoping.
+- PostgreSQL applies an explicit adapter tenant predicate and database RLS (`eghil_platform` for cross-tenant relay work; tenant roles are anchored to `eghil_current_tenant()`). Adapter-owned transactions set `eghil.tenant_id` transaction-locally and reject a conflicting context; no session-level GUC is left behind. Caller-owned domain transactions must already carry the matching tenant GUC before the domain mutation: the append helper rejects an unset or conflicting context and never retrofits authority after earlier statements. RLS is the final barrier, not a replacement for adapter scoping.
 - MySQL has no native RLS. Every adapter must be constructed with `OutboxAccessScope::Platform` or `OutboxAccessScope::Tenant(tenant_uuid)`. Cross-tenant relay workers must use a dedicated platform-authorized pool. Tenant-scope construction rejects nil UUID and every query includes a scope predicate.
 
 Do not share a platform-scoped MySQL adapter with tenant request paths. The Rust scope is a guardrail, not a substitute for distinct DB credentials and service composition.

@@ -1,5 +1,5 @@
-﻿---
-doc_id: KELSON-GOV-011
+---
+doc_id: EGHIL-GOV-011
 title: Research Plans: Supersession Register
 document_type: governance
 domain: governance
@@ -54,8 +54,8 @@ Generated evidence:
 
 | Plan | File | Bytes | Sections | Actual content |
 |---|---|---:|---:|---|
-| **V6** | `KELSON-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` | 381,705 | 234 | Scope, product outcome, programme sequencing |
-| **V8** | `KELSON-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` | 144,554 | 110 | Package layout, file responsibilities, kernel boundaries |
+| **V6** | `EGHIL-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` | 381,705 | 234 | Scope, product outcome, programme sequencing |
+| **V8** | `EGHIL-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` | 144,554 | 110 | Package layout, file responsibilities, kernel boundaries |
 | **V9** | `Tab 1.md` | 163,999 | 31 | Engineering critique of V8, formal methods, authority-as-types |
 
 375 sections, 690 KB, zero tracked in version control.
@@ -134,9 +134,9 @@ Sections naming capabilities with no implementation crate:
 `8.1 Dependency injection` is the notable one, and it is **verified, not just
 classified**. There is no DI crate:
 
-- No `keel-di`, `keel-inject` or `keel-container` exists in `platform/` or
+- No `eghil-di`, `eghil-inject` or `eghil-container` exists in `platform/` or
   `crates/`.
-- `platform/keel-composition` declares itself as "Kelson Application Composition
+- `platform/eghil-composition` declares itself as "Eghil Application Composition
   Manifest (ACM), deterministic resolver, C0-C5 extension precedence, and delta
   graphs" â€” that is an **extension resolver**, not a service container.
 - Its only public entry points are `resolve_extensions()` and `resolve()`.
@@ -156,7 +156,7 @@ the research describes a facility, the tree has not built it, and no document
 says why.
 
 **Recommendation:** record an ADR declaring compile-time composition as the
-KELSON position, describe the pattern in the developer guide with a worked
+EGHIL position, describe the pattern in the developer guide with a worked
 example, and mark research Â§8.1 obsolete. If a runtime container is genuinely
 wanted for dynamic plugins, scope it to that boundary only.
 
@@ -170,7 +170,7 @@ wanted for dynamic plugins, scope it to that boundary only.
    each to a track: build it, or record it as out of scope. This is substantial
    human work and cannot be automated.
 4. **Resolve `8.1 Dependency injection`** â€” either commission the component or
-   record that composition via `keel-composition` is the decision and the
+   record that composition via `eghil-composition` is the decision and the
    research section is obsolete.
 
 ## 7. Honest status

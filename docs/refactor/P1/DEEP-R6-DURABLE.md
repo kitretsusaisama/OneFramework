@@ -1,4 +1,4 @@
-# KELSON — PHASE R6 DEEP IMPLEMENTATION PLAN — DURABLE EXECUTION
+# EGHIL — PHASE R6 DEEP IMPLEMENTATION PLAN — DURABLE EXECUTION
 
 **Document class:** Deep implementation plan
 **Date:** 2026-12-02
@@ -43,8 +43,8 @@ Full register: [`CODE-ANCHORS-AND-CORRECTIONS.md`](../CODE-ANCHORS-AND-CORRECTIO
 
 - Outbox: `platform-services\src\events\outbox.rs:53 OutboxRecord`, `:133 OutboxStorage`, `:155 claim_batch`, `:224 renew_lease_fenced`, `:238 mark_published_fenced`; relay `events\worker.rs:51 RelayWorker`, `:95 pump_once`, `:212 process_record`; SQL `adapters\...\postgres\outbox_storage.rs:490,789,834,959`.
 - Inbox: `events\inbox.rs:62 DurableConsumerInbox`, `:78 execute_verified`; SQL `inbox_storage.rs:33,161`.
-- Jobs: `keel-jobs\src\lib.rs:100 DurableJob` (`claim_generation` 114, `lease_expires_at` 133), `:622 JobStore`, `:725 TenantJobStore`; `claim_broker.rs:309 LeaseExecutionFence`, `:440 JobClaimBroker`; SQL `jobstore.rs:132,174,186 (SKIP LOCKED),285`.
-- Scheduler: `keel-scheduler\src\durable.rs:92,94`; SQL `scheduler_store.rs:159` (fence 245-268).
+- Jobs: `eghil-jobs\src\lib.rs:100 DurableJob` (`claim_generation` 114, `lease_expires_at` 133), `:622 JobStore`, `:725 TenantJobStore`; `claim_broker.rs:309 LeaseExecutionFence`, `:440 JobClaimBroker`; SQL `jobstore.rs:132,174,186 (SKIP LOCKED),285`.
+- Scheduler: `eghil-scheduler\src\durable.rs:92,94`; SQL `scheduler_store.rs:159` (fence 245-268).
 - Tables: `20261121000001:3`, `20261121000002:3`, `20261124000001:4`, `foundation.sql:145`, `20261123000001:3-32`, `20260820000002:8`, `20261120000001:3`, `20261124000003:2,23`.
 - **`external_call` ledger absent** — must be created in S6.1.
 

@@ -57,7 +57,7 @@ Release compatibility includes API/ABI, application/module dependency versions, 
 
 ## 13.7 Installation and updates
 
-`install/`, `platform/keel-deployment` and `tooling/kelson-cli` contain install/update/upgrade/verify concepts and scripts. Inspect the exact script and target OS before using it. Installation must verify signatures and digests before execution, apply least privilege, write only approved paths, preserve recovery metadata and fail without replacing a known-good version when verification fails.
+`install/`, `platform/eghil-deployment` and `tooling/eghil-cli` contain install/update/upgrade/verify concepts and scripts. Inspect the exact script and target OS before using it. Installation must verify signatures and digests before execution, apply least privilege, write only approved paths, preserve recovery metadata and fail without replacing a known-good version when verification fails.
 
 ## 13.8 Release operator checklist
 

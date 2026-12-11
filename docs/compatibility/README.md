@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-COMPAT-001
+doc_id: EGHIL-COMPAT-001
 title: Compatibility and Lifecycle
 document_type: compatibility
 domain: compatibility
@@ -26,13 +26,13 @@ related_adrs:
   - ADR-0034
 related_specs: []
 related_packages:
-  - keel
+  - eghil
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
   - docs/registry/compatibility.json
-  - platform/keel-contracts/api-registry.toml
+  - platform/eghil-contracts/api-registry.toml
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -71,11 +71,11 @@ both written down and mechanically checked.
 |---|---|---|
 | Workspace version | `0.1.0` | `Cargo.toml` `[workspace.package].version` |
 | Versioning | Lockstep — every member inherits the workspace version | `version.workspace = true` |
-| Published crates | `framework/keel` only | `Cargo.toml` member comment; `cargo xtask surface` |
+| Published crates | `framework/eghil` only | `Cargo.toml` member comment; `cargo xtask surface` |
 | Releases produced | **None** | `docs/registry/releases.json` is empty |
 
 The distribution model (`claims.toml:one-crate-distribution`): the publishable
-closure is flattened into a single `kelson` package by `cargo xtask fuse`, and a
+closure is flattened into a single `eghil` package by `cargo xtask fuse`, and a
 fresh fuse must match the staging byte for byte.
 
 **0.1.0 is a pre-1.0 version.** Under semver, anything may change. Consumers
@@ -84,7 +84,7 @@ per-entry stability tiers below.
 
 ## 3. API stability tiers
 
-`platform/keel-contracts/api-registry.toml` is authoritative. 58 entries, each
+`platform/eghil-contracts/api-registry.toml` is authoritative. 58 entries, each
 with `stability` in:
 
 | Tier | Meaning |
@@ -118,8 +118,8 @@ separately — see `docs/subsystems/data-and-adapters.md` §2.
 |---|---|
 | Runtime | `wasmtime`, pinned `=36.0.19` |
 | Guest target | `wasm32-wasip1` |
-| Contract | `platform/keel-contract` |
-| Guest SDK | `platform/keel-sdk` |
+| Contract | `platform/eghil-contract` |
+| Guest SDK | `platform/eghil-sdk` |
 
 **No ABI compatibility policy is documented.** A host upgrade that changes the
 seam would break every guest module, and nothing in the tree states which changes
@@ -140,7 +140,7 @@ boundary. `Cargo.toml` records the reasoning for `wasmtime` explicitly.
 
 | Statement | Reliable? |
 |---|---|
-| "The crate is named `kelson`" | Yes — `framework/keel` is the published facade |
+| "The crate is named `eghil`" | Yes — `framework/eghil` is the published facade |
 | "It builds on Rust 1.92" | **Unverified** — no build recorded |
 | "The API will not break before 1.0" | **No** — 0.1.0 permits anything |
 | "Deprecated APIs carry a codemod" | Yes, by construction of `cargo xtask surface` |

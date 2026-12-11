@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-PROJ-002
+doc_id: EGHIL-PROJ-002
 title: Executive Overview
 document_type: executive
 domain: project
@@ -41,7 +41,7 @@ is reproducible with `python tools/docs/doc_audit.py`.
 
 ## 1. The one-paragraph version
 
-KELSON is a substantial Rust application framework and enterprise platform with
+EGHIL is a substantial Rust application framework and enterprise platform with
 roughly 363,000 lines of source and 3,715 automated test functions written. It
 is also **not currently in a state where any production claim can be made**:
 nothing has been built or tested at a recorded commit, no capability has an

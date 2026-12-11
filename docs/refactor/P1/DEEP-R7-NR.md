@@ -1,4 +1,4 @@
-# KELSON — PHASE R7 DEEP IMPLEMENTATION PLAN — NO-REBUILD D0/D1/D2
+# EGHIL — PHASE R7 DEEP IMPLEMENTATION PLAN — NO-REBUILD D0/D1/D2
 
 **Document class:** Deep implementation plan
 **Date:** 2026-12-02
@@ -32,7 +32,7 @@ S7.1 (activation CAS), S7.2 (formal spec + simulation), S7.3 (D2 WASM runtime), 
 - TLA+/Quint/P; determinism (seed runs twice, trace hash equal else `NON_DETERMINISTIC`); ports for time/entropy; nemesis menu; oracles A1-A7; spec-to-code trace validation; change coupling.
 
 ### Deep S7.3-01 — D2 WASM runtime fn-level
-- Pooling allocator/InstancePre/COW/import resolution per (artifact digest, grant set); WIT world `keel:extension@2.0.0`; trust tiers; ABI v1 frozen/v2 experimental; hostile module suite; isolation.
+- Pooling allocator/InstancePre/COW/import resolution per (artifact digest, grant set); WIT world `eghil:extension@2.0.0`; trust tiers; ABI v1 frozen/v2 experimental; hostile module suite; isolation.
 
 ### Deep S7.4-01 — NR guarantees fn-level
 - `NR-BUILD`, `NR-RESTART`, `NR-INTERRUPTION`, `NR-FLEET`, `NR-ROLLBACK` measured separately; rejected candidate leaves active generation unchanged.
@@ -50,7 +50,7 @@ S7.1 (activation CAS), S7.2 (formal spec + simulation), S7.3 (D2 WASM runtime), 
 ## 4. Deep delta task — W7 qualification enablement (DELTA-01)
 
 ### Deep S7.0-01 — W7 conformance harness
-- **Targets:** `conformance/` registry; `xtask/` runner; `automation/keel-analyzer` preconditions; `crates/testkit` headless harness; `specs/` links.
+- **Targets:** `conformance/` registry; `xtask/` runner; `automation/eghil-analyzer` preconditions; `crates/testkit` headless harness; `specs/` links.
 - **Contract:** `ConformanceCase { req_id, suite, must_pass, must_fail, waiver }`; runner emits `{req_id, suite, status, evidence_hash}`; `HarnessBuilder::headless()` injects deterministic clock/entropy.
 - **Steps:** (1) enumerate V9 §2-§20 requirement IDs; (2) register must-pass/must-fail fixtures per requirement; (3) implement headless runner + JSON evidence; (4) analyzer preconditions (authority imports, generation pinning, CAS call sites); (5) waiver expiry enforcement.
 - **Tests:** CF harness config; UT registry completeness; MC missing case fails; SIM headless run.

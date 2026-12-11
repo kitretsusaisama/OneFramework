@@ -1,6 +1,6 @@
-# KEEL / EGHIL
+# EGHIL / EGHIL
 
-KEEL is a Rust application-framework and platform workspace. The repository contains a public framework facade, application/runtime primitives, platform capabilities, infrastructure adapters, developer tooling, examples, and conformance material.
+EGHIL is a Rust application-framework and platform workspace. The repository contains a public framework facade, application/runtime primitives, platform capabilities, infrastructure adapters, developer tooling, examples, and conformance material.
 
 > **Repository status (28 November 2026):** the current KF-00 repository-integrity preflight passes with zero blockers (79 workspace members; 100 non-template Cargo manifests parsed). The run records warnings because Git metadata, Cargo and rustc are unavailable in this environment, so no commit-bound or compile/test evidence is available. KF-01 architecture governance is currently blocked by unreviewed dependency-policy edges and ownership/canonicality decisions. Passing KF-00 does not mean the workspace builds or is production-certified.
 
@@ -141,7 +141,7 @@ Important integration gaps remain: the worker still fails closed because a produ
 
 ## Development posture
 
-KEEL is under active architecture consolidation and qualification. Avoid claims of complete Laravel parity, no-rebuild guarantees, multi-tenant certification, cryptographic supply-chain compliance, or production readiness unless the corresponding executable acceptance evidence exists for the current source revision.
+EGHIL is under active architecture consolidation and qualification. Avoid claims of complete Laravel parity, no-rebuild guarantees, multi-tenant certification, cryptographic supply-chain compliance, or production readiness unless the corresponding executable acceptance evidence exists for the current source revision.
 
 
 ## KF06 CONT-05-04-01 — Governed operator recovery ledger

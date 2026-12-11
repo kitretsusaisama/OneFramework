@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-007
+doc_id: EGHIL-TPL-007
 title: High-Level Design Template
 document_type: template
 domain: governance

@@ -2,7 +2,7 @@
 
 **Disposition:** `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`  
 **Updated:** 2026-11-23  
-**Baseline:** `KELSON-KF12-MANAGED-RUNTIME-SHUTDOWN-CANDIDATE.zip`  
+**Baseline:** `EGHIL-KF12-MANAGED-RUNTIME-SHUTDOWN-CANDIDATE.zip`  
 **Evidence scope:** source inspection, Python regression tests, static source guards and JSON Schema validation only
 
 ## 1. Executive assessment
@@ -19,17 +19,17 @@ The conformance model deliberately separates declaration from proof. The version
 
 | Surface | Files / area | Candidate behavior |
 |---|---|---|
-| Typed operation contract | `platform/keel-adapter-kit/src/contract.rs` | Typed consistency, ordering, durability, idempotency, cancellation, retry-safety and failure-mode enums; validates unsafe retry/idempotency combinations and operation timeout bounds |
-| Manifest parsing | `platform/keel-adapter-kit/src/manifest.rs` | Schema v2 with strict operation/default contracts, resilience, credential rotation and lifecycle deadlines; v1 parser path retained for compatibility |
+| Typed operation contract | `platform/eghil-adapter-kit/src/contract.rs` | Typed consistency, ordering, durability, idempotency, cancellation, retry-safety and failure-mode enums; validates unsafe retry/idempotency combinations and operation timeout bounds |
+| Manifest parsing | `platform/eghil-adapter-kit/src/manifest.rs` | Schema v2 with strict operation/default contracts, resilience, credential rotation and lifecycle deadlines; v1 parser path retained for compatibility |
 | JSON Schema | `conformance/schemas/capability-manifest.v2.schema.json` | Draft 2020-12 strict schema; rejects unknown fields and invalid retry/credential/lifecycle combinations |
 | Adapter declarations | `adapters/*/adapter.toml` | Fourteen external-provider declarations plus one process-local memory reference adapter; all use v2 manifests |
-| Lifecycle | `platform/keel-adapter-kit/src/lifecycle.rs` | Serialized construct/configure/start/readiness/health/drain/close state machine; per-stage timeout; failed/partial starts require drain before close; immutable deadline accessor for manifest/runtime parity |
-| Managed runtime | `platform/keel-adapter-kit/src/runtime.rs` | Shared `AdapterOperationRuntime` gates on readiness and composes operation semantics, caller/manifest deadline, bulkhead, breaker, retry budget, key requirements, ambiguity hand-off and redacted low-cardinality events |
-| Host supervisor | `platform/keel-adapter-kit/src/host.rs` | Registers unique long-lived runtimes, starts in registration order, rolls back partial startup in reverse order and performs reverse-order shutdown while continuing after per-adapter failures |
-| Concrete reference adapter | `crates/adapters/src/storage/managed.rs`, `adapters/keel-storage-memory/adapter.toml` | `ManagedInMemoryBlobStore` wires put/get/delete through one runtime and host supervisor; validates manifest key/object limits; explicitly volatile and single-instance scoped |
-| Retry and resilience | `platform/keel-adapter-kit/src/resilience.rs` | Operation-aware retry decisions; retry budget, breaker and bulkhead constructors read manifest values; one half-open probe; bounded fail-fast concurrency |
-| Credential generations | `platform/keel-adapter-kit/src/credentials.rs` | Monotonic generations, readiness validation before activation, bounded overlap, revocation/expiry checked at handle use, redacted `Debug` |
-| Conformance model | `platform/keel-adapter-kit/src/conformance.rs` | Versioned evidence generation; duplicate adapter IDs rejected; declarations are emitted as `NOT_RUN`, never promoted to passed tests |
+| Lifecycle | `platform/eghil-adapter-kit/src/lifecycle.rs` | Serialized construct/configure/start/readiness/health/drain/close state machine; per-stage timeout; failed/partial starts require drain before close; immutable deadline accessor for manifest/runtime parity |
+| Managed runtime | `platform/eghil-adapter-kit/src/runtime.rs` | Shared `AdapterOperationRuntime` gates on readiness and composes operation semantics, caller/manifest deadline, bulkhead, breaker, retry budget, key requirements, ambiguity hand-off and redacted low-cardinality events |
+| Host supervisor | `platform/eghil-adapter-kit/src/host.rs` | Registers unique long-lived runtimes, starts in registration order, rolls back partial startup in reverse order and performs reverse-order shutdown while continuing after per-adapter failures |
+| Concrete reference adapter | `crates/adapters/src/storage/managed.rs`, `adapters/eghil-storage-memory/adapter.toml` | `ManagedInMemoryBlobStore` wires put/get/delete through one runtime and host supervisor; validates manifest key/object limits; explicitly volatile and single-instance scoped |
+| Retry and resilience | `platform/eghil-adapter-kit/src/resilience.rs` | Operation-aware retry decisions; retry budget, breaker and bulkhead constructors read manifest values; one half-open probe; bounded fail-fast concurrency |
+| Credential generations | `platform/eghil-adapter-kit/src/credentials.rs` | Monotonic generations, readiness validation before activation, bounded overlap, revocation/expiry checked at handle use, redacted `Debug` |
+| Conformance model | `platform/eghil-adapter-kit/src/conformance.rs` | Versioned evidence generation; duplicate adapter IDs rejected; declarations are emitted as `NOT_RUN`, never promoted to passed tests |
 | Machine-readable matrix | `conformance/evidence/adapters.json`, `conformance/kf12/adapter-capability-matrix.json` | Schema-v2 capability declarations, operation guarantees and explicit qualification status |
 | Shared fixtures | `conformance/kf12/contract-fixtures.json` | Twenty-three provider-independent fixture definitions covering retry safety, budgets, breakers, bulkheads, lifecycle, credentials, redaction, ambiguity reconciliation, host startup rollback and reverse-order shutdown; all `NOT_RUN` |
 | Failure-mode inventory | `conformance/kf12/failure-mode-matrix.csv` | 223 derived operation/failure-mode rows across fifteen manifests; every row remains `NOT_RUN` until adapter/provider execution evidence exists |
@@ -64,7 +64,7 @@ The generic lifecycle controller is reachable through the managed runtime. The r
 
 `AdapterHostSupervisor` owns the configured runtime list for one host process. Registration is allowed only before startup and rejects duplicate adapter IDs or runtimes that have already left `Constructed`. Startup runs configure/start in registration order. If configure or start fails, the host closes the failing instance and rolls back previous instances in reverse order; this includes draining an instance whose start may have partially allocated resources. Shutdown runs in reverse order, continues after individual failures and can be retried after a failed close.
 
-`ManagedInMemoryBlobStore` is the first concrete adapter using this composition. It loads `adapters/keel-storage-memory/adapter.toml`, constructs one long-lived `AdapterOperationRuntime`, exposes a clone of that runtime for host registration, and routes put/get/delete through the shared executor. The wrapper enforces declared `max_key_bytes` and `max_object_bytes`. Its manifest is intentionally `volatile`, `process_local` and `single-tenant-instance-only`; it is a reference/test adapter, not persistent local storage, shared multi-tenant storage or an S3 implementation. The remaining external provider directories do not yet have equivalent live factories.
+`ManagedInMemoryBlobStore` is the first concrete adapter using this composition. It loads `adapters/eghil-storage-memory/adapter.toml`, constructs one long-lived `AdapterOperationRuntime`, exposes a clone of that runtime for host registration, and routes put/get/delete through the shared executor. The wrapper enforces declared `max_key_bytes` and `max_object_bytes`. Its manifest is intentionally `volatile`, `process_local` and `single-tenant-instance-only`; it is a reference/test adapter, not persistent local storage, shared multi-tenant storage or an S3 implementation. The remaining external provider directories do not yet have equivalent live factories.
 
 ### 3.5 Credential rotation and redaction
 

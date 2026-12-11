@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-002
+doc_id: EGHIL-TPL-002
 title: Product Requirements Template
 document_type: template
 domain: governance
@@ -44,7 +44,7 @@ only because a template is the blank form, never the filled document.
 
 ## 1. How to use this template
 
-1. Copy to `docs/00-project/` and allocate a `KELSON-PROJ-` `doc_id`
+1. Copy to `docs/00-project/` and allocate a `EGHIL-PROJ-` `doc_id`
    ([allocation rules](../governance/document-id-registry.md)).
 2. Keep it to user-visible statements. If a sentence names a crate, a table or a
    function, it belongs in the

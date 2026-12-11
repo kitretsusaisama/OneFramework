@@ -6,9 +6,9 @@ The KF17 activation head is the database-authoritative desired generation for on
 
 ## Storage model
 
-- `keel_runtime_activation_heads` is the mutable compare-and-swap projection: latest event sequence, highest generation number ever reserved (including rejected attempts), latest accepted fencing epoch, active generation identity, pending prepared intent, and derived status.
-- `keel_runtime_activation_events` is append-only audit history. Each prepare, activation, or rejection consumes exactly one event sequence.
-- `keel_coordination_fence_counters` and `keel_resource_fences` from KF05 supply the monotonic cross-process fencing lease. The KF17 adapter checks the live token inside the same SQL transaction that locks and updates the activation head and appends the event.
+- `eghil_runtime_activation_heads` is the mutable compare-and-swap projection: latest event sequence, highest generation number ever reserved (including rejected attempts), latest accepted fencing epoch, active generation identity, pending prepared intent, and derived status.
+- `eghil_runtime_activation_events` is append-only audit history. Each prepare, activation, or rejection consumes exactly one event sequence.
+- `eghil_coordination_fence_counters` and `eghil_resource_fences` from KF05 supply the monotonic cross-process fencing lease. The KF17 adapter checks the live token inside the same SQL transaction that locks and updates the activation head and appends the event.
 
 A generation identity is `(generation, sha256)`. Generation numbers are strictly increasing across all prepared attempts, including rejected or abandoned attempts; a rejected sequence cannot be reused with a different artifact. The digest must be 64 lowercase hexadecimal characters and is intended to identify the canonical signed generation manifest, not a route-only or config-only snapshot.
 
@@ -43,23 +43,23 @@ A connection error returned during `COMMIT` is an uncertain outcome. The caller 
 
 ### PostgreSQL
 
-The migration enables and forces RLS on both KF17 tables, revokes PUBLIC privileges, grants `SELECT, INSERT, UPDATE` on the head to `eghil_platform`, and grants `SELECT, INSERT` on events. It also grants the same minimum DML set needed by the reused KF05 fencing adapter (`SELECT, INSERT, UPDATE`) on `keel_coordination_fence_counters` and `keel_resource_fences`; KF05 RLS policies continue to limit platform rows to `eghil_platform`. The runtime adapter rejects any `current_user` other than `eghil_platform`. The role must not be superuser and must not have `BYPASSRLS`; event mutation is blocked by a trigger. The platform role also needs schema `USAGE`.
+The migration enables and forces RLS on both KF17 tables, revokes PUBLIC privileges, grants `SELECT, INSERT, UPDATE` on the head to `eghil_platform`, and grants `SELECT, INSERT` on events. It also grants the same minimum DML set needed by the reused KF05 fencing adapter (`SELECT, INSERT, UPDATE`) on `eghil_coordination_fence_counters` and `eghil_resource_fences`; KF05 RLS policies continue to limit platform rows to `eghil_platform`. The runtime adapter rejects any `current_user` other than `eghil_platform`. The role must not be superuser and must not have `BYPASSRLS`; event mutation is blocked by a trigger. The platform role also needs schema `USAGE`.
 
 ### MySQL
 
 MySQL has no PostgreSQL-style RLS in this design. Deploy the adapter with a dedicated platform-only database account and grant only:
 
-- `SELECT, INSERT, UPDATE` on `keel_runtime_activation_heads`;
-- `SELECT, INSERT` on `keel_runtime_activation_events`;
-- `SELECT, INSERT, UPDATE` on `keel_coordination_fence_counters` and `keel_resource_fences` from KF05.
+- `SELECT, INSERT, UPDATE` on `eghil_runtime_activation_heads`;
+- `SELECT, INSERT` on `eghil_runtime_activation_events`;
+- `SELECT, INSERT, UPDATE` on `eghil_coordination_fence_counters` and `eghil_resource_fences` from KF05.
 
 Do not grant the runtime account `ALTER`, `DROP`, `TRIGGER`, or `DELETE` on these tables. The migration creates triggers that reject event updates and deletes, but an account able to alter schema can remove those triggers. Example grants (replace the database name and account host with deployment values):
 
 ```sql
-GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_runtime_activation_heads TO 'eghil_platform'@'<host>';
-GRANT SELECT, INSERT ON `<database>`.keel_runtime_activation_events TO 'eghil_platform'@'<host>';
-GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_coordination_fence_counters TO 'eghil_platform'@'<host>';
-GRANT SELECT, INSERT, UPDATE ON `<database>`.keel_resource_fences TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT, UPDATE ON `<database>`.eghil_runtime_activation_heads TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT ON `<database>`.eghil_runtime_activation_events TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT, UPDATE ON `<database>`.eghil_coordination_fence_counters TO 'eghil_platform'@'<host>';
+GRANT SELECT, INSERT, UPDATE ON `<database>`.eghil_resource_fences TO 'eghil_platform'@'<host>';
 ```
 
 ## Important integration boundary

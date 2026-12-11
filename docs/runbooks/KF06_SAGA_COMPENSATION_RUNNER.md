@@ -40,4 +40,4 @@ The workflow lease generation is instance-scoped; never use it as the only fence
 
 ## Current limitations
 
-CONT-05-02 source candidate does not mean the runner is mounted into `keel-host-worker`, and it does not mean every application repository has been instrumented. Rust and live PostgreSQL/MySQL qualification have not been run in the current environment. See `docs/engineering/KF06_CONT05_02_QUALIFICATION.md`.
+CONT-05-02 source candidate does not mean the runner is mounted into `eghil-host-worker`, and it does not mean every application repository has been instrumented. Rust and live PostgreSQL/MySQL qualification have not been run in the current environment. See `docs/engineering/KF06_CONT05_02_QUALIFICATION.md`.

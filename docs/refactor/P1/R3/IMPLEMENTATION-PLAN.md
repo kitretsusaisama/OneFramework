@@ -1,4 +1,4 @@
-# KELSON — PHASE R3 IMPLEMENTATION PLAN — FRAMEWORK CONTRACT CONSOLIDATION AND SINGLE BOOT/RUNTIME PATH
+# EGHIL — PHASE R3 IMPLEMENTATION PLAN — FRAMEWORK CONTRACT CONSOLIDATION AND SINGLE BOOT/RUNTIME PATH
 
 **Document class:** Phase implementation plan (planned)
 **Date:** 2026-12-02
@@ -69,7 +69,7 @@ Phase R3 executes **V8-03 / Wave W3 / EPIC K3** of the MNC-grade refactor: conso
 ## 8. Delta-closure task (audit DELTA-03 — binding)
 
 ### S3.5 Configuration contract (V6 §13)
-- **Actions:** typed config schema in `platform/keel-configuration`; precedence `env > file > default`; unknown-key fail-closed; profile-aware validation bound to lifecycle `Configured -> Validated`; secret redaction in `Debug`/dump; config drift check; canonical samples in `config/`.
+- **Actions:** typed config schema in `platform/eghil-configuration`; precedence `env > file > default`; unknown-key fail-closed; profile-aware validation bound to lifecycle `Configured -> Validated`; secret redaction in `Debug`/dump; config drift check; canonical samples in `config/`.
 - **Tests:** UT precedence; CF unknown key; PG profile matrix; DRIFT config-vs-schema.
 - **Acceptance:** no runtime start without `Validated` config; unknown keys fail closed; secrets absent from dumps; drift check in CI.
 - **Deep task:** D3.5.1.
@@ -87,7 +87,7 @@ Phase R3 executes **V8-03 / Wave W3 / EPIC K3** of the MNC-grade refactor: conso
 ## 10. Application layer all-to-all (binding)
 
 - **Detail:** [`CRATES-APPLICATION-ALL-TO-ALL-MASTER-PLAN.md`](../CRATES-APPLICATION-ALL-TO-ALL-MASTER-PLAN.md); deep [`DEEP-CRATES-APPLICATION.md`](../DEEP-CRATES-APPLICATION.md).
-- **Scope:** `crates/application` (36 src / 8 tests / 63 tests) + `platform/keel-application-host` boot delegation.
+- **Scope:** `crates/application` (36 src / 8 tests / 63 tests) + `platform/eghil-application-host` boot delegation.
 - **Tasks:** AA-01..AA-20; deep AA-01-01..AA-09-01.
 - **Exit additions:** single application composition/lifecycle path; module/plan/host evidence.
 

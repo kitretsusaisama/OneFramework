@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-001
+doc_id: EGHIL-SUB-001
 title: Subsystem Documentation Contract
 document_type: subsystem
 domain: subsystem
@@ -36,7 +36,7 @@ review_cycle: on-change
 
 # Subsystem Documentation Contract
 
-Every KELSON subsystem specification answers the same 40 questions. Not every
+Every EGHIL subsystem specification answers the same 40 questions. Not every
 page needs 40 headings — a small subsystem answers several in one paragraph —
 but **no page may omit security, failure behaviour or evidence** where they
 apply.

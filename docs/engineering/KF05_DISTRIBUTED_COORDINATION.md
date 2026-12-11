@@ -1,7 +1,7 @@
 # KF-05 — Distributed Coordination and Fenced Locks
 
 **Status:** CONT-01 through CONT-06 source candidate assembled; runtime gates open; NOT ACCEPTED  
-**Baseline:** repository candidate `keel-platform-kf04-cont03-through-final-candidate`  
+**Baseline:** repository candidate `eghil-platform-kf04-cont03-through-final-candidate`  
 **Scope owner:** platform/runtime architecture  
 **Release rule:** no distributed correctness claim until live multi-process, failover and resource-side fencing evidence exists.
 
@@ -15,9 +15,9 @@ KF-05 does **not** promise that a Redis lock alone makes arbitrary side effects 
 
 The source contains several partially overlapping mechanisms:
 
-- `platform/keel-cache`: `CachePort` atomic set-if-absent and compare-delete, `CacheLock`, `CacheGuard`, `CacheService::remember`, tenant-sharded cache keys.
-- `platform/keel-jobs`: `UniqueLock` and `UniqueMiddleware`; the KF05 source increment now returns/release exact acquisition handles.
-- `examples/keel-host-worker`: the KF05 source increment adapts cache compare-token release to the unique-job and scheduler handles; cluster mode is rejected while only process-local cache locking is configured.
+- `platform/eghil-cache`: `CachePort` atomic set-if-absent and compare-delete, `CacheLock`, `CacheGuard`, `CacheService::remember`, tenant-sharded cache keys.
+- `platform/eghil-jobs`: `UniqueLock` and `UniqueMiddleware`; the KF05 source increment now returns/release exact acquisition handles.
+- `examples/eghil-host-worker`: the KF05 source increment adapts cache compare-token release to the unique-job and scheduler handles; cluster mode is rejected while only process-local cache locking is configured.
 - `crates/adapters/src/coordination/distributed_lock.rs`: in-memory and Redis lock implementations; the original lease keyed authority only to `holder_id` and used a synchronous Redis connection from async methods.
 - `crates/adapters/src/coordination/leader_election.rs`: now has exact leader leases, freshness-aware observations and a fenced coordinator composition point.
 - `crates/adapters/src/cache/singleflight.rs`: now has cancellation/panic cleanup and an optional follower-wait timeout; it remains process-local.

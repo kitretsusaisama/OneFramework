@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SEC-001
+doc_id: EGHIL-SEC-001
 title: Security Documentation Index and Trust Boundaries
 document_type: security
 domain: security
@@ -29,10 +29,10 @@ related_adrs:
   - ADR-0039
 related_specs: []
 related_packages:
-  - keel-identity
-  - keel-policies
-  - keel-integrity
-  - keel-elevation
+  - eghil-identity
+  - eghil-policies
+  - eghil-integrity
+  - eghil-elevation
 related_requirements:
   - REQ-0006
 related_tests: []

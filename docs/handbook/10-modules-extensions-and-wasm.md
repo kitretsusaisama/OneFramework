@@ -6,19 +6,19 @@ Modules are a way to isolate business capabilities and extension packages from t
 
 The repository has several module-related pieces:
 
-- `platform/keel-contract`: host/guest seam and wire-level argument/reply contracts;
-- `platform/keel-sdk`: guest-side SDK and host-backed contract implementations;
-- `platform/keel-registry`: manifest parsing, package index and graph compilation;
-- `platform/keel-composition`: application composition manifests and extension precedence;
-- `platform/keel-wasm`: sandboxed Wasmtime runtime and guest ABI;
-- `tooling/keel-module-marker`: marker module and reviewed sidecar;
-- `automation/keel-codegen` and `tooling/kelson-cli`: module scaffolding and developer commands.
+- `platform/eghil-contract`: host/guest seam and wire-level argument/reply contracts;
+- `platform/eghil-sdk`: guest-side SDK and host-backed contract implementations;
+- `platform/eghil-registry`: manifest parsing, package index and graph compilation;
+- `platform/eghil-composition`: application composition manifests and extension precedence;
+- `platform/eghil-wasm`: sandboxed Wasmtime runtime and guest ABI;
+- `tooling/eghil-module-marker`: marker module and reviewed sidecar;
+- `automation/eghil-codegen` and `tooling/eghil-cli`: module scaffolding and developer commands.
 
 ## 10.2 Manifest-first lifecycle
 
 A module lifecycle should move through explicit states, such as Discovered → Validated → Registered → Initialized → Ready, with Degraded/Disabled states for controlled failure. The manifest must be checked before loading guest code. Dependencies and capabilities must resolve to allowed host contracts.
 
-The sidecar manifest is security-sensitive. `packages.toml` describes WASM artifacts and their manifest paths. The comments in that registry specify that the guest's `kelson_manifest()` result must normalize to the same reviewed sidecar document or loading is refused with drift. Artifact path/name/version and manifest identity must be consistent.
+The sidecar manifest is security-sensitive. `packages.toml` describes WASM artifacts and their manifest paths. The comments in that registry specify that the guest's `eghil_manifest()` result must normalize to the same reviewed sidecar document or loading is refused with drift. Artifact path/name/version and manifest identity must be consistent.
 
 ## 10.3 Host/guest ABI
 
@@ -38,7 +38,7 @@ Do not treat WASM as a security boundary unless the host import surface is minim
 
 ## 10.4 Runtime sandbox
 
-`platform/keel-wasm` uses Wasmtime, fuel metering and a constrained import surface. The source describes `kelson_manifest()`/`kelson_call()` guest entry points and fail-closed import behavior. Component-model support is optional behind a package feature. Exact memory/fuel/time limits must be read from the current runtime configuration and enforcement code, not invented in app documentation.
+`platform/eghil-wasm` uses Wasmtime, fuel metering and a constrained import surface. The source describes `eghil_manifest()`/`eghil_call()` guest entry points and fail-closed import behavior. Component-model support is optional behind a package feature. Exact memory/fuel/time limits must be read from the current runtime configuration and enforcement code, not invented in app documentation.
 
 A module should be tested against malicious input, excessive loops, allocation pressure, invalid ABI versions, missing imports, trap/panic, cancellation, host timeout, module revocation and runtime restart.
 
@@ -48,7 +48,7 @@ The control plane and platform services include extension/marketplace concepts: 
 
 ## 10.6 Current integration caution
 
-The P0 composition fix wires the `Kelson` facade builder's `discover_modules(application_root)` into `prepare()`: it discovers module manifests, indexed package sidecars and root route files through the canonical registry, then compiles the graph and attaches the resulting plan before host boot. The argument is the application/workspace root, not the nested `modules/` directory. This closes the earlier empty-graph boot gap; it does not prove that every declared operation is connected to a handler or that every WASM artifact participates in a live no-rebuild generation swap. Some examples and `packages.toml` show the WASM package index, and the host demo has secure-WASM-related code, but a fully automatic drop-in-module/no-rebuild lifecycle must be qualified for each host. The `your-app` sample explicitly says its current module list is compile-time until dynamic `ModuleLoader` integration lands.
+The P0 composition fix wires the `Eghil` facade builder's `discover_modules(application_root)` into `prepare()`: it discovers module manifests, indexed package sidecars and root route files through the canonical registry, then compiles the graph and attaches the resulting plan before host boot. The argument is the application/workspace root, not the nested `modules/` directory. This closes the earlier empty-graph boot gap; it does not prove that every declared operation is connected to a handler or that every WASM artifact participates in a live no-rebuild generation swap. Some examples and `packages.toml` show the WASM package index, and the host demo has secure-WASM-related code, but a fully automatic drop-in-module/no-rebuild lifecycle must be qualified for each host. The `your-app` sample explicitly says its current module list is compile-time until dynamic `ModuleLoader` integration lands.
 
 Therefore, distinguish:
 
@@ -76,7 +76,7 @@ Therefore, distinguish:
 - `examples/app-oauth2/`
 - `examples/app-echo/`
 - `examples/app-counter/`
-- `examples/keel-example-reference/`
-- `tooling/keel-module-marker/`
+- `examples/eghil-example-reference/`
+- `tooling/eghil-module-marker/`
 
 Use each example's `module.toml`, source and tests as the actual implementation reference. Check artifact presence/freshness before using checked-in WASM files.

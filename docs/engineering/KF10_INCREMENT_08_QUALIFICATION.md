@@ -4,7 +4,7 @@
 
 ## Scope delivered
 
-The dedicated MySQL tenant-only schema shipment has advanced from the five-relation execution core to `kelson-tenant-data-plane-v2`.
+The dedicated MySQL tenant-only schema shipment has advanced from the five-relation execution core to `eghil-tenant-data-plane-v2`.
 
 Version 2 adds six application relations:
 

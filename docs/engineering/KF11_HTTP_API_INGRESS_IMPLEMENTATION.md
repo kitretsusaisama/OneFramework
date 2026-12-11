@@ -2,7 +2,7 @@
 
 **Disposition:** `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`  
 **Updated:** 2026-11-23  
-**Baseline:** `KELSON-KF10-10-TRUSTED-EXECUTION-INGRESS-CANDIDATE.zip`  
+**Baseline:** `EGHIL-KF10-10-TRUSTED-EXECUTION-INGRESS-CANDIDATE.zip`  
 **Evidence scope:** source inspection, Python/source-contract tests and static checks only
 
 ## 1. Executive assessment
@@ -19,19 +19,19 @@ The sample versioned appointment mutation now has an end-to-end source path: GET
 
 | Surface | Files / area | Candidate behavior |
 |---|---|---|
-| Ingress admission | `platform/keel-http/src/ingress.rs`, `middleware.rs` | Bounded target/path/query/header/body metadata; duplicate security-sensitive header rejection; strict framing/content-type checks; API-version/deprecation metadata; deterministic admission ordering |
-| Network peer | `examples/keel-host-demo/src/lib.rs` | Accepted socket peer is attached as `ConnectInfo` before router execution for trusted-proxy-aware rate limiting |
-| Validation | `platform/keel-validation/src/validator.rs` | Iterative budgets for depth, nodes, collection width, string bytes, schema fields and field-path expansion before rule execution |
-| Pagination | `platform/keel-http/src/pagination.rs` | Duplicate selector rejection, offset overflow protection, bounded cursor tokens and safe anchor identifiers |
-| Multipart | `platform/keel-http/src/upload.rs`, configuration and graph routes | Per-part and aggregate decoded-byte accounting; host request-wide body cap remains authoritative |
-| Idempotency contract | `platform/keel-engine/src/idempotency.rs`, `engine.rs`, `unit.rs` | SHA-256 request fingerprint; server-minted fenced claim; reservation/replay/conflict/in-progress state; token-fenced abandon on failed backend execution |
+| Ingress admission | `platform/eghil-http/src/ingress.rs`, `middleware.rs` | Bounded target/path/query/header/body metadata; duplicate security-sensitive header rejection; strict framing/content-type checks; API-version/deprecation metadata; deterministic admission ordering |
+| Network peer | `examples/eghil-host-demo/src/lib.rs` | Accepted socket peer is attached as `ConnectInfo` before router execution for trusted-proxy-aware rate limiting |
+| Validation | `platform/eghil-validation/src/validator.rs` | Iterative budgets for depth, nodes, collection width, string bytes, schema fields and field-path expansion before rule execution |
+| Pagination | `platform/eghil-http/src/pagination.rs` | Duplicate selector rejection, offset overflow protection, bounded cursor tokens and safe anchor identifiers |
+| Multipart | `platform/eghil-http/src/upload.rs`, configuration and graph routes | Per-part and aggregate decoded-byte accounting; host request-wide body cap remains authoritative |
+| Idempotency contract | `platform/eghil-engine/src/idempotency.rs`, `engine.rs`, `unit.rs` | SHA-256 request fingerprint; server-minted fenced claim; reservation/replay/conflict/in-progress state; token-fenced abandon on failed backend execution |
 | PostgreSQL execution | `crates/adapters/src/database/postgres/{store.rs,tx.rs}` | Claim lock before handler; exact token/hash/status validation; receipt completion in same domain/audit/outbox transaction before COMMIT |
 | MySQL execution | `crates/adapters/src/database/mysql/{store.rs,tx.rs}` | Equivalent claim/receipt transaction behavior; tenant claims use authenticated tenant pool registry and tenant-local idempotency relation |
 | Idempotency schema | `database/migrations-pairs/20261123000001_kf11_transactional_idempotency.*`, migration mirrors, `database/tenant-migrations-mysql/0003_kf11_idempotency.sql` | Tenant/operation/key natural primary key, claim token, lease and completed result columns; MySQL tenant manifest/checksum and relation inventory updated |
-| Model CAS | `platform/keel-entities/src/runtime.rs` | `update_if_version` pins the caller's revision in the store update predicate; it does not silently replace it with a newer pre-read version |
-| Versioned HTTP resource | `platform/keel-http/src/cache.rs`, `platform/keel-registry/src/lib.rs`, `examples/keel-host-demo/src/graph_routes.rs` | Model/id-bound revision ETags; strict single strong version tag parser; version-column identifiers validated; host injects server-owned precondition metadata |
-| Demonstrated route | `platform/keel-repo-appointments/src/lib.rs`, `examples/app-appointments/src/lib.rs`, `examples/app-appointments/module.toml` | Appointment GET allowlists response fields and emits revision ETag; DELETE requires If-Match and uses `update_if_version`; authored stale-write and same-key replay tests |
-| Contract surface | `automation/keel-codegen/src/openapi.rs`, `platform/keel-http/src/middleware.rs`, configuration | OpenAPI documents If-Match/ETag, 304/412/428 and version-tag grammar; CORS permits conditional request headers and exposes ETag |
+| Model CAS | `platform/eghil-entities/src/runtime.rs` | `update_if_version` pins the caller's revision in the store update predicate; it does not silently replace it with a newer pre-read version |
+| Versioned HTTP resource | `platform/eghil-http/src/cache.rs`, `platform/eghil-registry/src/lib.rs`, `examples/eghil-host-demo/src/graph_routes.rs` | Model/id-bound revision ETags; strict single strong version tag parser; version-column identifiers validated; host injects server-owned precondition metadata |
+| Demonstrated route | `platform/eghil-repo-appointments/src/lib.rs`, `examples/app-appointments/src/lib.rs`, `examples/app-appointments/module.toml` | Appointment GET allowlists response fields and emits revision ETag; DELETE requires If-Match and uses `update_if_version`; authored stale-write and same-key replay tests |
+| Contract surface | `automation/eghil-codegen/src/openapi.rs`, `platform/eghil-http/src/middleware.rs`, configuration | OpenAPI documents If-Match/ETag, 304/412/428 and version-tag grammar; CORS permits conditional request headers and exposes ETag |
 | Regression guard | `scripts/kf11_ingress_guard.py`, `scripts/tests/test_kf11_ingress_guard.py` | 26 static source-contract checks; these are not native Rust or live integration evidence |
 
 ## 3. Important invariants and boundaries

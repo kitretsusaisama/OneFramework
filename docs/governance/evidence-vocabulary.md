@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-007
+doc_id: EGHIL-GOV-007
 title: Evidence Vocabulary
 document_type: governance
 domain: governance
@@ -120,8 +120,8 @@ Where they differ:
 | "documentation examples compile" | `docs/APP-AUTHORING.md` and `docs/API-STABILITY.md` declared by the corpus do not exist | `FAILED` |
 | "the workspace builds" | No build was run in this programme | `NOT_RUN` |
 | "3,715 `#[test]` functions exist" | Counted in source | `SOURCE_PRESENT` |
-| "the facade exports a published surface" | `framework/keel/src/lib.rs` contains 66 `pub use`/`pub mod` items | `SOURCE_PRESENT` |
-| "58 public API entries are registered" | `platform/keel-contracts/api-registry.toml` lists them | `SOURCE_PRESENT` |
+| "the facade exports a published surface" | `framework/eghil/src/lib.rs` contains 66 `pub use`/`pub mod` items | `SOURCE_PRESENT` |
+| "58 public API entries are registered" | `platform/eghil-contracts/api-registry.toml` lists them | `SOURCE_PRESENT` |
 
 Reading a row in that table is the whole discipline: it is the difference
 between a documentation set and a brochure.

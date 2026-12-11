@@ -1,5 +1,5 @@
-﻿---
-doc_id: KELSON-OPS-001
+---
+doc_id: EGHIL-OPS-001
 title: Operations and SRE Index
 document_type: index
 domain: operations
@@ -37,7 +37,7 @@ review_cycle: on-change
 
 # Operations and SRE Index
 
-How to deploy, run, observe and recover a KELSON service â€” and what is honestly
+How to deploy, run, observe and recover a EGHIL service â€” and what is honestly
 not yet known about doing so.
 
 ## 1. The operator's starting position
@@ -45,7 +45,7 @@ not yet known about doing so.
 | Requirement | State |
 |---|---|
 | Deployment procedure | Exists as narrative (`docs/handbook/14-operations-and-deployment.md`), pre-standard |
-| Health and readiness endpoints | Present in `examples/keel-host-demo` |
+| Health and readiness endpoints | Present in `examples/eghil-host-demo` |
 | SLOs / SLIs defined | **None recorded** |
 | Monitoring configured | **None recorded** |
 | Alerting rules | **None recorded** |
@@ -83,12 +83,12 @@ From `Dockerfile`, `docker-compose.yml`, `docker-compose.test.yml` and
 | Test dependency set | `docker-compose.test.yml` |
 | Installer | `install/` with `install/tests/run.sh` |
 
-`just dev` runs `docker compose up -d` then `cargo run -p keel-host-demo`.
+`just dev` runs `docker compose up -d` then `cargo run -p eghil-host-demo`.
 
 ## 4. Health and readiness
 
 The demo host serves health and readiness endpoints
-(`examples/keel-host-demo`). What an operator needs and what is not documented:
+(`examples/eghil-host-demo`). What an operator needs and what is not documented:
 
 - What readiness actually checks â€” a process that answers `/health` while its
   database pool is exhausted reports healthy and is not.
@@ -134,8 +134,8 @@ behaviour, not a bug. A deployment missing trusted ingress is supposed to return
 
 ## 7. Observability
 
-`keel-logging`, `keel-metrics`, `keel-tracing`, `keel-telemetry` and
-`keel-audit` exist. `crates/application/src/lifecycle/contract.rs` names the
+`eghil-logging`, `eghil-metrics`, `eghil-tracing`, `eghil-telemetry` and
+`eghil-audit` exist. `crates/application/src/lifecycle/contract.rs` names the
 drain ceiling.
 
 **Not established:** what is actually emitted, in what format, at which level,

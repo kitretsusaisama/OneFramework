@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-025
+doc_id: EGHIL-TPL-025
 title: Migration Guide Template
 document_type: template
 domain: governance

@@ -2,12 +2,12 @@
 
 ## 11.1 AI is an optional capability surface
 
-The public `keel` facade makes AI exports conditional on the `experimental-ai` feature. The relevant granular packages are:
+The public `eghil` facade makes AI exports conditional on the `experimental-ai` feature. The relevant granular packages are:
 
-- `platform/keel-client` — `AiClient` port and deterministic stub provider;
-- `platform/keel-tools` — tool contracts binding names to operations and capability metadata;
-- `platform/keel-agents` — agent runtime contract;
-- `platform/keel-mcp` — MCP surface and tool-manifest generation.
+- `platform/eghil-client` — `AiClient` port and deterministic stub provider;
+- `platform/eghil-tools` — tool contracts binding names to operations and capability metadata;
+- `platform/eghil-agents` — agent runtime contract;
+- `platform/eghil-mcp` — MCP surface and tool-manifest generation.
 
 `crates/platform-services` also contains AI/MCP runtime-host service abstractions. These packages do not mean a production model provider, vector database, hosted agent orchestration service or MCP server has been configured. A live provider is an adapter behind the client port and must be separately configured and qualified.
 
@@ -27,7 +27,7 @@ flowchart LR
   HANDLER --> RESULT[Constrained result]
 ```
 
-The `keel-agents` package description explicitly states that agents run under the caller's principal and that capability, scope and policy apply unchanged. The MCP package description states that MCP calls enter the same ToolSpec → operation → Engine path. Preserve that design.
+The `eghil-agents` package description explicitly states that agents run under the caller's principal and that capability, scope and policy apply unchanged. The MCP package description states that MCP calls enter the same ToolSpec → operation → Engine path. Preserve that design.
 
 ## 11.3 Identity and context propagation
 

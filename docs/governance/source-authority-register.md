@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-009
+doc_id: EGHIL-GOV-009
 title: Source Authority Register
 document_type: governance
 domain: governance
@@ -54,9 +54,9 @@ corrected. Historical evidence that drifts is left alone and labelled.
 | Subject | Authoritative source | Role of every other occurrence |
 |---|---|---|
 | Workspace membership | `Cargo.toml` `[workspace].members` | `docs/handbook/20-workspace-package-catalogue.md` regenerates from it |
-| Dependency allowlists | `deps-policy.toml` | `automation/keel-analyzer` enforces; `scripts/kf01_architecture_guard.py` supplements |
-| Topology class matrix | `automation/keel-analyzer/src/lib.rs` | — |
-| Public API metadata | `platform/keel-contracts/api-registry.toml` | `cargo xtask surface --write` regenerates the facade block |
+| Dependency allowlists | `deps-policy.toml` | `automation/eghil-analyzer` enforces; `scripts/kf01_architecture_guard.py` supplements |
+| Topology class matrix | `automation/eghil-analyzer/src/lib.rs` | — |
+| Public API metadata | `platform/eghil-contracts/api-registry.toml` | `cargo xtask surface --write` regenerates the facade block |
 | Documentation claims | `claims.toml` | `cargo xtask claims` enforces |
 | Unsafe inventory | `conformance/unsafe-inventory.toml` | `cargo xtask unsafe-inventory` checks |
 | Package ownership | `docs/architecture/constitution/v2/package-ownership.csv` | All owners `UNASSIGNED` |

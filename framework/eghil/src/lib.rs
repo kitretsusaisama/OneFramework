@@ -116,11 +116,11 @@ pub use kernel::identity::TenantId;
 
 // ------------------------------------------------ public application builder
 pub mod builder;
-pub use builder::{Keel, Eghil, PreparedKeelApplication};
+pub use builder::{Eghil, PreparedEghilApplication};
 
 /// The standard framework prelude for application code.
 pub mod prelude {
-    pub use crate::builder::{Keel, Eghil, PreparedKeelApplication};
+    pub use crate::builder::{Eghil, PreparedEghilApplication};
     pub use crate::AppError;
     pub use crate::ApplicationHost;
     pub use crate::ExecutionContext;
@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn the_fluent_keel_builder_configures_application_identity() {
         use crate::prelude::*;
-        let app = Keel::application("clinic-mgmt")
+        let app = Eghil::application("clinic-mgmt")
             .configuration("config")
             .discover_modules(".");
         assert_eq!(app.name(), "clinic-mgmt");

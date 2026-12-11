@@ -4,7 +4,7 @@
 
 ## Implemented hardening
 
-`platform/keel-context::ExecutionContext` is an active process-local type:
+`platform/eghil-context::ExecutionContext` is an active process-local type:
 
 - it does not implement `Serialize` or `Deserialize`;
 - it contains a private construction seal, preventing downstream struct-literal construction;

@@ -1,12 +1,12 @@
 # 1. Project overview and terminology
 
-## 1.1 What KELSON is
+## 1.1 What EGHIL is
 
-KELSON is a software platform workspace whose center is a Rust application framework. It provides contracts and implementations for application composition, identity, authorization, tenancy, request handling, domain execution, persistence ports, jobs, events, workflows, storage, search, notifications, realtime communication, observability, modular extensions, runtime activation and release trust.
+EGHIL is a software platform workspace whose center is a Rust application framework. It provides contracts and implementations for application composition, identity, authorization, tenancy, request handling, domain execution, persistence ports, jobs, events, workflows, storage, search, notifications, realtime communication, observability, modular extensions, runtime activation and release trust.
 
-The repository uses **KEEL** for the core framework/facade naming in package and crate identifiers. The public application crate is `keel` (`framework/keel`); the root `Kelson` builder is an alias over `Keel`. The repository therefore contains both brand-level KELSON names and Rust package names beginning with `keel-`. They refer to the same project family, not two independently deployable products.
+The repository uses **EGHIL** for the core framework/facade naming in package and crate identifiers. The public application crate is `eghil` (`framework/eghil`); the root `Eghil` builder is an alias over `Eghil`. The repository therefore contains both brand-level EGHIL names and Rust package names beginning with `eghil-`. They refer to the same project family, not two independently deployable products.
 
-KELSON is not itself one end-user business application. It is the foundation from which applications are built. The checked-in examples include appointments, orders, OAuth2, a host demo, a worker and a multi-tenant SaaS example. The current `your-app/` tree is a sample consumer workspace with a patient module.
+EGHIL is not itself one end-user business application. It is the foundation from which applications are built. The checked-in examples include appointments, orders, OAuth2, a host demo, a worker and a multi-tenant SaaS example. The current `your-app/` tree is a sample consumer workspace with a patient module.
 
 ## 1.2 What the platform is intended to provide
 
@@ -22,23 +22,23 @@ KELSON is not itself one end-user business application. It is the foundation fro
 
 The intended end-to-end relationship is: a developer defines a domain operation; the application composes and exposes it; a verified request identity and tenant context reach the execution engine; policy authorizes the operation; data mutations and outbox intent commit through adapters; asynchronous workers deliver follow-on work; telemetry and audit record the operation; release and control-plane components manage the code and runtime lifecycle.
 
-## 1.3 Who uses KELSON
+## 1.3 Who uses EGHIL
 
 | Role | Main interaction | Relevant systems |
 |---|---|---|
-| Application developer | Builds API/web/worker applications, defines providers and routes, configures adapters | `keel`, application host, configuration, HTTP, runtime and adapter packages |
+| Application developer | Builds API/web/worker applications, defines providers and routes, configures adapters | `eghil`, application host, configuration, HTTP, runtime and adapter packages |
 | Domain/module developer | Implements business operations and contracts, package/module manifest, tests | command/query/transaction contracts, registry, module SDK, WASM runtime |
 | Integration developer | Supplies a concrete database/cache/storage/identity/notification provider | adapter contracts and `crates/adapters` |
 | AI/tool developer | Defines constrained tools and agent behavior | AI client, tool, agent and MCP packages; `experimental-ai` feature |
 | Platform engineer | Manages deployment plans, immutable generations, serving nodes and fleet policy | `crates/control`, runtime control/data plane, deployment and release packages |
 | Operator/SRE | Runs migrations, starts services, manages trust/keys, monitors and recovers | CLI, adapters, runbooks, telemetry, release and security systems |
-| End user | Uses the business application built on KELSON | Application-specific UI/API, identity and domain operations |
+| End user | Uses the business application built on EGHIL | Application-specific UI/API, identity and domain operations |
 
-KELSON does not prescribe one universal user interface or business workflow. Authentication screens, dashboards, customer booking journeys, billing pages and admin consoles are application concerns built using the framework.
+EGHIL does not prescribe one universal user interface or business workflow. Authentication screens, dashboards, customer booking journeys, billing pages and admin consoles are application concerns built using the framework.
 
 ## 1.4 Design principles visible in the source
 
-1. **Ports before engines.** Application-facing crates depend on contracts; concrete database engines and operator internals are intentionally not re-exported from the `keel` facade.
+1. **Ports before engines.** Application-facing crates depend on contracts; concrete database engines and operator internals are intentionally not re-exported from the `eghil` facade.
 2. **Small trusted foundation.** `crates/kernel` describes itself as a pure foundation without database clients, HTTP frameworks, cloud SDKs or async runtime dependencies.
 3. **Context is authority-bearing.** Principal, tenant, authorization revision, scope and other execution context must be established by trusted authentication/host paths, not copied from arbitrary request fields.
 4. **Policy is separate from resource ownership.** Scope and ownership represent different checks; neither is a substitute for authentication or capability authorization.
@@ -46,7 +46,7 @@ KELSON does not prescribe one universal user interface or business workflow. Aut
 6. **Feature-gated surfaces stay opt-in.** Optional AI, realtime, database, hardware-attestation and encrypted-artifact capabilities have explicit feature boundaries.
 7. **Evidence is separate from implementation.** A source implementation, static guard, unit test, database test and production qualification are different evidence levels.
 
-## 1.5 What KELSON is not (today)
+## 1.5 What EGHIL is not (today)
 
 - It is not a verified drop-in replacement for every behavior of Laravel or another framework.
 - It is not a managed cloud platform with all cloud providers wired and qualified.

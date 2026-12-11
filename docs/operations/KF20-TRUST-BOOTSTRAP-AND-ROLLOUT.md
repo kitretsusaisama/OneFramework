@@ -44,14 +44,14 @@ Provision the dedicated account through the DBA secret process before exposing t
 
 ```sql
 CREATE USER IF NOT EXISTS 'eghil_trust_verifier'@'%' IDENTIFIED BY '<secret>';
-GRANT SELECT ON `YOUR_DB`.keel_runtime_fleet_members TO 'eghil_trust_verifier'@'%';
-GRANT SELECT ON `YOUR_DB`.keel_runtime_serving_admission_leases TO 'eghil_trust_verifier'@'%';
-GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_trust_policies TO 'eghil_trust_verifier'@'%';
-GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_trust_policy_events TO 'eghil_trust_verifier'@'%';
-GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_expected_host_identities TO 'eghil_trust_verifier'@'%';
-GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_expected_host_identity_events TO 'eghil_trust_verifier'@'%';
-GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.keel_runtime_fleet_attestation_challenges TO 'eghil_trust_verifier'@'%';
-GRANT SELECT, INSERT ON `YOUR_DB`.keel_runtime_fleet_host_attestations TO 'eghil_trust_verifier'@'%';
+GRANT SELECT ON `YOUR_DB`.eghil_runtime_fleet_members TO 'eghil_trust_verifier'@'%';
+GRANT SELECT ON `YOUR_DB`.eghil_runtime_serving_admission_leases TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.eghil_runtime_fleet_trust_policies TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT ON `YOUR_DB`.eghil_runtime_fleet_trust_policy_events TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.eghil_runtime_fleet_expected_host_identities TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT ON `YOUR_DB`.eghil_runtime_fleet_expected_host_identity_events TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT, UPDATE ON `YOUR_DB`.eghil_runtime_fleet_attestation_challenges TO 'eghil_trust_verifier'@'%';
+GRANT SELECT, INSERT ON `YOUR_DB`.eghil_runtime_fleet_host_attestations TO 'eghil_trust_verifier'@'%';
 ```
 
 The ordinary `eghil_platform` account receives SELECT only on trust policies, policy events, expected-host identity projections/events and host-attestation receipts; it receives no challenge-table access and no insert/update privilege on any KF20 trust table. It separately retains its existing KF18/KF19 fleet/admission privileges. The verifier account must not receive broad schema privileges, `FILE`, `PROCESS`, `SUPER`, or DDL permissions.

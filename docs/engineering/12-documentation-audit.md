@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-025
+doc_id: EGHIL-GOV-025
 title: Documentation Audit
 document_type: audit-report
 domain: governance
@@ -58,8 +58,8 @@ which is authoritative, and any two may contradict each other.
 
 Three untracked research plans coexist and openly disagree:
 
-- `02dec2026/KELSON-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` â€” 234 sections
-- `02dec2026/KELSON-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` â€” 110 sections
+- `02dec2026/EGHIL-ONE-FRAMEWORK-CONSOLIDATED-MASTER-PLAN-V6 (1).md` â€” 234 sections
+- `02dec2026/EGHIL-ONE-FRAMEWORK-PRODUCTION-ARCHITECTURE-SPEC-V8 (1).md` â€” 110 sections
 - `02dec2026/Tab 1.md` (V9) â€” 31 sections, containing
   *"1. Gap analysis: where V8 stops short of production"*
 

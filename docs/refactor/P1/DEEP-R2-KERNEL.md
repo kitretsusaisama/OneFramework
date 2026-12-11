@@ -1,4 +1,4 @@
-# KELSON — PHASE R2 DEEP IMPLEMENTATION PLAN — KERNEL MINIMIZATION AND TCB QUALIFICATION
+# EGHIL — PHASE R2 DEEP IMPLEMENTATION PLAN — KERNEL MINIMIZATION AND TCB QUALIFICATION
 
 **Document class:** Deep implementation plan
 **Date:** 2026-12-02
@@ -19,7 +19,7 @@ S2.1 (file-by-file disposition), S2.2 (closure allowlist), S2.3 (public API/comp
 - Target: `crates/kernel/src/identity/`
 - Actions:
   - `identity/*_id` types -> L0 subject to type/API review (record review outcome per type).
-  - `identity/principal.rs` -> split `principal-ref` (L0) vs `VerifiedPrincipal` (L1): retain principal-ref in kernel L0; move verified principal mint path to `keel-identity` L1; kernel keeps no verified-principal state.
+  - `identity/principal.rs` -> split `principal-ref` (L0) vs `VerifiedPrincipal` (L1): retain principal-ref in kernel L0; move verified principal mint path to `eghil-identity` L1; kernel keeps no verified-principal state.
 - Acceptance: disposition register written per function.
 
 ### Deep S2.1-02 — Kernel module disposition: errors
@@ -68,7 +68,7 @@ Full plan: [`R2\KERNEL-ALL-TO-ALL-MASTER-PLAN.md`](KERNEL-ALL-TO-ALL-MASTER-PLAN
 
 - **D2.4.1 — Invariant hardening (K2-06..K2-16):** error concealment, identity validation, lifecycle totality, clock split, deadline overflow, cancellation re-entrancy, digest vectors, domain determinism, limits overflow, revision/semver.
 - **D2.5.1 — Breaking hardening (K2-17..K2-26):** remove authority `Default`, seal `DelegationGrant`, inject `now`, private `MonotonicInstant`, release-mode ledger invariant, EventBuffer totality, package-digest format, 0.x semver.
-- **D2.6.1 — Module extraction (K2-27..K2-34):** move `lifecycle::ownership`/`resource_envelope` -> `keel-core`; `data` -> `keel-contracts`; `extension` -> `keel-registry`; `agent` -> `keel-identity`; `infra` -> `keel-core`; migrate 13 consumers in dependency order.
+- **D2.6.1 — Module extraction (K2-27..K2-34):** move `lifecycle::ownership`/`resource_envelope` -> `eghil-core`; `data` -> `eghil-contracts`; `extension` -> `eghil-registry`; `agent` -> `eghil-identity`; `infra` -> `eghil-core`; migrate 13 consumers in dependency order.
 - **D2.7.1 — Evidence (K2-35..K2-42):** property, compile-fail, golden/fuzz, API/semver, unsafe/lint, closure, determinism, evidence bundle.
 - **Correction:** workspace lint already forbids `unsafe`; crate attribute is defence-in-depth. 56 src files, 9 test files, 13 dependents, 115 external test files.
 

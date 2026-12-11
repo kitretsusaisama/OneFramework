@@ -1,9 +1,9 @@
-# KELSON — CONTROL ARCHITECTURE ALL-TO-ALL MASTER PLAN
+# EGHIL — CONTROL ARCHITECTURE ALL-TO-ALL MASTER PLAN
 
 **Document class:** Control-architecture master plan
 **Date:** 2026-12-03
 **Status:** PLAN COMPLETE - execution `NOT_RUN`
-**Scope:** Control - `crates/control` (activation, application_registry, catalog, cli, deployment, extension, fencing, fleet, infrastructure, marketplace, organization, regions, remediation, rollout); `platform/keel-runtime-control`; `platform/keel-command`; `platform/keel-ownership`; `platform/keel-deployment`; `platform/keel-lifecycle`; `keel-runtime-data-plane`. NOTE: `keel-ops`, `keel-admin` do NOT exist; `keel-observability` is alias->`keel-logging`.
+**Scope:** Control - `crates/control` (activation, application_registry, catalog, cli, deployment, extension, fencing, fleet, infrastructure, marketplace, organization, regions, remediation, rollout); `platform/eghil-runtime-control`; `platform/eghil-command`; `platform/eghil-ownership`; `platform/eghil-deployment`; `platform/eghil-lifecycle`; `eghil-runtime-data-plane`. NOTE: `eghil-ops`, `eghil-admin` do NOT exist; `eghil-observability` is alias->`eghil-logging`.
 **Phase:** R7 (G6) + R8 (G12); no-rebuild `NO-REBUILD-ALL-TO-ALL-MASTER-PLAN.md`; `DEEP-PLATFORM-RUNTIME.md`.
 **Harness:** [`MNC-GRADE-REFRACTOR-MASTER-PLAN.md`](../MNC-GRADE-REFRACTOR-MASTER-PLAN.md)
 
@@ -25,12 +25,12 @@
 | organization | `Organization` last-owner + transfer; `Purged` unproduced; no purge timer; `DeletionScheduled` no executor |
 | regions | `MultiRegionCoordinator` epoch+sequence+dedup+partition+strict `+1`; `MultiRegionEventRouter`; `Diverged` unused; `CommandPayload` not executed; `Draining` unset; `CommandStatus::{Rejected,Expired}` unused; `RegionalControlPlane` |
 | infrastructure | `InfrastructureInventory::detect_drift` read-only; `DurableProvisioningEngine` in-memory+injected failure; `PolicyPlacementEngine`; `MultiCloudDisasterRecoveryCoordinator` no real failover RTO ignored `FailbackComplete` unreachable; `EdgeCoordinator`; `Hybrid`; `NetworkSecurityFabric` `inject_partition`; `ZeroTrustInfrastructureSecurity` predictable token; `StoragePortabilityCoordinator` no data move; `SovereigntyGovernor`; telemetry render-only |
-| `keel-runtime-control` | `Activator`,`Candidate`,`Journal`,`RolloutState`,`RolloutStatus`,`RUN-001/003/004/006`,`REQUIRED_CHECKS=6`,`fails_closed`,`Unapproved`, durable epoch; `serving-bridge`,`DistributedServingReconciler` KF18, `RuntimeFleetManager` KF19, fleet trust KF20/KF21, TPM2 KF22, HPKE KF23, `legacy-serving-bridge`, feature-gated; single-process; multi-node deferred; `candidate` approval not crypto |
-| `keel-deployment` | `PromotionPipeline`,`PromotionState`,`RollbackExecutor`,`FilePromotionLock`, `Config/Migration/Module/Job/Event/Health/PromotionLock`, checkpoint->promote->rollback, not transactional across dims; `ChannelGovernance` quorum crypto KF15; TUF; transactional install/uninstall; `InstallManifest`; `ReleaseManifest`; `verify_install_release*` |
-| `keel-command` | `CommandBus`,`SignedExecutionContextV2`,`VerifiedExecutionContext`, attested dispatch, exact handler closure, `TypedHandler`,`OperationOutcome`, raw dispatch fails closed, no CLI |
-| `keel-ownership` | `OwnershipGraph`,`OwnershipRef`,`OwnershipSnapshot`,`compatible_with`, scope-vs-ownership, separate from `ResourceLedger` |
-| `keel-lifecycle` | module lifecycle + `ServiceRegistry`+`Provider`, boot topo->init->boot->ready->freeze->shutdown; `Provider::is_optional` IGNORED; not control-plane reconciliation |
-| CLI | `crates/control::cli` `CommandParser`+`ControlClient` STUB no network no bin; real `kelson`/`kelson-cli` OUTSIDE scope; `keel-deployment` `RELEASE_BINARIES` |
+| `eghil-runtime-control` | `Activator`,`Candidate`,`Journal`,`RolloutState`,`RolloutStatus`,`RUN-001/003/004/006`,`REQUIRED_CHECKS=6`,`fails_closed`,`Unapproved`, durable epoch; `serving-bridge`,`DistributedServingReconciler` KF18, `RuntimeFleetManager` KF19, fleet trust KF20/KF21, TPM2 KF22, HPKE KF23, `legacy-serving-bridge`, feature-gated; single-process; multi-node deferred; `candidate` approval not crypto |
+| `eghil-deployment` | `PromotionPipeline`,`PromotionState`,`RollbackExecutor`,`FilePromotionLock`, `Config/Migration/Module/Job/Event/Health/PromotionLock`, checkpoint->promote->rollback, not transactional across dims; `ChannelGovernance` quorum crypto KF15; TUF; transactional install/uninstall; `InstallManifest`; `ReleaseManifest`; `verify_install_release*` |
+| `eghil-command` | `CommandBus`,`SignedExecutionContextV2`,`VerifiedExecutionContext`, attested dispatch, exact handler closure, `TypedHandler`,`OperationOutcome`, raw dispatch fails closed, no CLI |
+| `eghil-ownership` | `OwnershipGraph`,`OwnershipRef`,`OwnershipSnapshot`,`compatible_with`, scope-vs-ownership, separate from `ResourceLedger` |
+| `eghil-lifecycle` | module lifecycle + `ServiceRegistry`+`Provider`, boot topo->init->boot->ready->freeze->shutdown; `Provider::is_optional` IGNORED; not control-plane reconciliation |
+| CLI | `crates/control::cli` `CommandParser`+`ControlClient` STUB no network no bin; real `eghil`/`eghil-cli` OUTSIDE scope; `eghil-deployment` `RELEASE_BINARIES` |
 | Control/data plane | ADR-0028/D-90: control=desired/validation/approval/rollout/epoch/journal; data=request exec+pinned view; only edge `SnapshotCell::publish` CAS; forbidden control->registry mutation |
 
 ## 2. Disposition
@@ -48,7 +48,7 @@
 | Organization/regions | purge executor; execute `CommandPayload`; `Diverged`; `Draining`; `CommandStatus` | C-17..C-18 |
 | Infrastructure | real provisioning/DR/edge/network/zero-trust; read-only->actuation option | C-19 |
 | Persistence | durable `crates/control` (no in-memory only); unbounded logs bounded | C-20 |
-| CLI | wire `control::cli` or retire to `kelson`; no stub client | C-21 |
+| CLI | wire `control::cli` or retire to `eghil`; no stub client | C-21 |
 | Control/data split | `SnapshotCell` canonical; control never mutates registries; durable | C-22 |
 
 ## 3. Task register (C-01..C-22)
@@ -81,8 +81,8 @@
 ## 4. Exit criteria
 
 - Durable control-plane; real reconciliation/fencing/rollout; no in-memory-only or stub transport; canary unified; approval real.
-- Control/data-plane split (`SnapshotCell` canonical); no-rebuild no-rebuild intact; `kelson_*` (see data/tenancy).
-- NOT_RUN at plan; evidence at execution; no `keel-ops`/`keel-admin` claimed (note gap).
+- Control/data-plane split (`SnapshotCell` canonical); no-rebuild no-rebuild intact; `eghil_*` (see data/tenancy).
+- NOT_RUN at plan; evidence at execution; no `eghil-ops`/`eghil-admin` claimed (note gap).
 
 ---
 

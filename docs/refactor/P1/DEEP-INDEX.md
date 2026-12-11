@@ -1,4 +1,4 @@
-﻿# KELSON — MNC-GRADE REFACTOR DEEP IMPLEMENTATION PLANS INDEX AND COMPLETENESS AUDIT
+# EGHIL — MNC-GRADE REFACTOR DEEP IMPLEMENTATION PLANS INDEX AND COMPLETENESS AUDIT
 
 **Document class:** Deep implementation plan index + audit (living)
 **Date:** 2026-12-02
@@ -79,7 +79,7 @@ For each phase: phase-plan task list ∩ deep task coverage = covered; phase-pla
 
 ## 4. MISSING-ITEMS REGISTER (added during deep audit)
 
-1. **R1-S1.2 (owner register coverage):** KF01 `OWNER-UNASSIGNED` subjects enumerated 79 packages (including `keel-sdk`, `keel-search`, `keel-sessions`, `keel-storage`, `keel-telemetry`, `keel-templates`, `keel-tenancy`, `keel-testkit`, `keel-tokens`, `keel-tools`, `keel-tracing`, `keel-transaction`, `keel-validation`, `keel-views`, `keel-wasm`, `kelson-cli`, `kernel`, `platform-services`, etc.) — deep owner-assign task must produce an owner register covering every such package. **ADDED TO DEEP TASK S1.2-DEEP-01.**
+1. **R1-S1.2 (owner register coverage):** KF01 `OWNER-UNASSIGNED` subjects enumerated 79 packages (including `eghil-sdk`, `eghil-search`, `eghil-sessions`, `eghil-storage`, `eghil-telemetry`, `eghil-templates`, `eghil-tenancy`, `eghil-testkit`, `eghil-tokens`, `eghil-tools`, `eghil-tracing`, `eghil-transaction`, `eghil-validation`, `eghil-views`, `eghil-wasm`, `eghil-cli`, `kernel`, `platform-services`, etc.) — deep owner-assign task must produce an owner register covering every such package. **ADDED TO DEEP TASK S1.2-DEEP-01.**
 2. **R2-S2.2 (kernel closure):** deep task must diff `cargo tree -e normal -p kernel` against allowlist fn by fn; forbidden framework/application/vendor edges. **COVERED IN DEEP-R2.**
 3. **R5-S5.1 (authority types):** deep task must cover compile-fail suites per type (`serde_json::from_str` forging) — authored in DEEP-R5.
 4. **R6-S6.4 (job fencing):** deep task must cover lease-epoch fn-level checks - authored in DEEP-R6.
@@ -87,7 +87,7 @@ For each phase: phase-plan task list ∩ deep task coverage = covered; phase-pla
 6. **R7-S7.1 (CAS):** deep task must cover CAS fn-level invariants — **COVERED IN DEEP-R7** (`Deep S7.1-01`).
 7. **Cross-artifact audit deltas DELTA-01..DELTA-13:** findings in `AUDIT-PLANS-VS-SOURCE-AND-ARTIFACTS.md`; each mapped to a new phase task + deep task + tests + acceptance in `DELTA-CLOSURE-PLAN.md`; **13/13 CLOSED-BY-PLAN** (execution evidence NOT_RUN).
 8. **Delta-mapped phase tasks (new, binding):** R1-S1.6 (approval model), R1-S1.7 (spec registry), R1-S1.8 (conformance ownership), R3-S3.5 (configuration contract), R4-S4.4 (DX1-DX6), R4-S4.5 (adoption journey), R4-S4.6 (analyzer/codegen), R4-S4.7 (support-area classification), R7-S7.0 (W7 qualification enablement), R8-S8.7 (observability/verification), R8-S8.8 (evidence registry), R8-S8.9 (distribution artifacts), R8-S8.10 (documentation qualification).
-9. **Plan-vs-code discrepancies DCODE-01..DCODE-18:** recorded in [`CODE-ANCHORS-AND-CORRECTIONS.md`](CODE-ANCHORS-AND-CORRECTIONS.md) with exact file:line anchors; patched in R2/R3/R4/R5/R6/R7/R8 plan rows and deep plans. Key truths: no crate attribute (workspace lint forbids unsafe), no Cedar/Biscuit, no `ArcSwap`, no `OpCtx`, no `TenantTx`, no facade feature groups, `kelson_*` DB naming, `external_call` absent, evidence/distribution dirs absent, `tests/` empty scaffold, `specs/ADR` missing. **OPEN at execution level** (verification/implementation not started).
+9. **Plan-vs-code discrepancies DCODE-01..DCODE-18:** recorded in [`CODE-ANCHORS-AND-CORRECTIONS.md`](CODE-ANCHORS-AND-CORRECTIONS.md) with exact file:line anchors; patched in R2/R3/R4/R5/R6/R7/R8 plan rows and deep plans. Key truths: no crate attribute (workspace lint forbids unsafe), no Cedar/Biscuit, no `ArcSwap`, no `OpCtx`, no `TenantTx`, no facade feature groups, `eghil_*` DB naming, `external_call` absent, evidence/distribution dirs absent, `tests/` empty scaffold, `specs/ADR` missing. **OPEN at execution level** (verification/implementation not started).
 10. **RF01-RF18 traceability:** [`RF-TRACEABILITY-AND-WORK-PACKAGES.md`](RF-TRACEABILITY-AND-WORK-PACKAGES.md) maps all 18 RFs to phases/tasks/gates; RF13 closed by R7-S7.5, RF17 by R8-S8.11, RF18 by R8-S8.12; RF09/10/14 now explicit.
 11. **Capability register:** [`CAPABILITY-WORK-PACKAGES.md`](CAPABILITY-WORK-PACKAGES.md) maps all 76 workspace units to layer/phase/status; CAP-01..08 bound to R4-S4.8/S4.9, R6-S6.5, R8-S8.13/S8.14/S8.15, R1-S1.7, R8-S8.10.
 12. **Kernel all-to-all:** [`R2/KERNEL-ALL-TO-ALL-MASTER-PLAN.md`](R2/KERNEL-ALL-TO-ALL-MASTER-PLAN.md) covers all 56 kernel files, item invariants, 13 dependents and 115 external test files with tasks K2-01..K2-42 and waves K0-K4.

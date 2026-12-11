@@ -7,7 +7,7 @@
 
 ## Work performed
 
-1. Re-read the KF-01 phase specification and the source authorities (`Cargo.toml`, `deps-policy.toml`, `automation/keel-analyzer`, existing architecture conformance tests, P00/P02 findings and current package manifests).
+1. Re-read the KF-01 phase specification and the source authorities (`Cargo.toml`, `deps-policy.toml`, `automation/eghil-analyzer`, existing architecture conformance tests, P00/P02 findings and current package manifests).
 2. Added `scripts/kf01_architecture_guard.py` as a pre-Cargo companion to, not a replacement for, the Rust topology analyzer.
 3. Added unit tests for clean and broken fixture repositories, including missing member/path, unreviewed direct dependencies, topology class/registry drift, orphan package manifests, cycles, unresolved historic findings, unassigned owners, approval evidence, policy authority integrity, and safe catalog refresh behavior.
 4. Generated `package-ownership.csv` with exactly one row per declared workspace member. Proposed domains are inferred from topology class, while actual owner and canonicality fields remain unassigned/unassessed.

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-ARCH-001
+doc_id: EGHIL-ARCH-001
 title: Architecture Overview
 document_type: architecture
 domain: architecture
@@ -38,7 +38,7 @@ review_cycle: on-change
 
 # Architecture Overview
 
-The shape of KELSON as it exists in source: layering, planes, and the dependency
+The shape of EGHIL as it exists in source: layering, planes, and the dependency
 rules that hold it together.
 
 Every structural claim on this page is read from `Cargo.toml` and
@@ -48,9 +48,9 @@ Every structural claim on this page is read from `Cargo.toml` and
 
 ```mermaid
 flowchart TB
-    app[Application code] --> facade[framework/keel<br/>public facade]
+    app[Application code] --> facade[framework/eghil<br/>public facade]
     facade --> umbrella[crates/*<br/>nine umbrella packages]
-    umbrella --> platform[platform/keel-*<br/>granular capabilities]
+    umbrella --> platform[platform/eghil-*<br/>granular capabilities]
     platform --> kernel[crates/kernel<br/>foundation]
     platform --> adapters[crates/adapters<br/>PostgreSQL / MySQL / Redis / S3 / SMTP]
     facade --> wasm[WASM guest modules]
@@ -62,12 +62,12 @@ flowchart TB
 
 | Layer | Packages | Class (`deps-policy.toml`) |
 |---|---|---|
-| Foundation | `crates/kernel`, `keel-core`, `keel-context`, `keel-contracts`, `keel-adapter-kit`, `keel-lifecycle`, `keel-validation` | `foundation` |
-| Execution | `crates/runtime`, `keel-engine`, `keel-command`, `keel-query`, `keel-transaction` | `execution` |
-| Services | `crates/platform-services`, `keel-jobs`, `keel-events`, `keel-scheduler`, … | `services` |
-| Application | `crates/application`, `keel-registry`, `keel-composition`, `keel-application-host`, `keel-configuration` | `application` |
+| Foundation | `crates/kernel`, `eghil-core`, `eghil-context`, `eghil-contracts`, `eghil-adapter-kit`, `eghil-lifecycle`, `eghil-validation` | `foundation` |
+| Execution | `crates/runtime`, `eghil-engine`, `eghil-command`, `eghil-query`, `eghil-transaction` | `execution` |
+| Services | `crates/platform-services`, `eghil-jobs`, `eghil-events`, `eghil-scheduler`, … | `services` |
+| Application | `crates/application`, `eghil-registry`, `eghil-composition`, `eghil-application-host`, `eghil-configuration` | `application` |
 | Infrastructure | `crates/adapters` | `adapters` |
-| Facade | `framework/keel` | `framework` |
+| Facade | `framework/eghil` | `framework` |
 | Tools | `xtask`, `tooling/*`, `automation/*` | `tools` |
 
 `deps-policy.toml` declares the class for each package and its exact external
@@ -102,7 +102,7 @@ Plain-language version of the rule:
 | | Data plane | Control plane |
 |---|---|---|
 | Executes | An immutable runtime generation | Candidate validation and activation |
-| Where | `keel-runtime-data-plane`, serving host | `crates/control`, `keel-runtime-control` |
+| Where | `eghil-runtime-data-plane`, serving host | `crates/control`, `eghil-runtime-control` |
 | Rule | Requests pin to one generation | Must not mutate data-plane state via undocumented imports |
 
 `ARCHITECTURE_CONSTITUTION.md` A-04. See
@@ -137,9 +137,9 @@ no mechanical check. Whether they hold is a matter of review, not of CI.
 
 The tree contains three coexisting generations:
 
-1. **Granular** `platform/keel-*` — 58 packages.
+1. **Granular** `platform/eghil-*` — 58 packages.
 2. **Umbrella** `crates/*` — nine integration packages.
-3. **Facade** `framework/keel` — the published surface.
+3. **Facade** `framework/eghil` — the published surface.
 
 `README.md` states plainly: "Their coexistence is part of the current migration
 state; package presence does not establish that all paths are consolidated or

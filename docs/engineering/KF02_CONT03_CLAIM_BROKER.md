@@ -4,7 +4,7 @@
 
 ## Implemented in this slice
 
-- Added `platform/keel-jobs/src/claim_broker.rs` and exported it only on native targets.
+- Added `platform/eghil-jobs/src/claim_broker.rs` and exported it only on native targets.
 - Added a configured `WorkerAuthenticator` port. The broker accepts bounded opaque credentials, resolves the worker identity through that configured authenticator, and rejects blank/control-character identities or identities without platform queue permission.
 - The broker claims directly from `JobStore`; it does not accept a caller-supplied `DurableJob`.
 - The broker checks the returned row is running, has a non-zero generation and claim timestamp, and is owned by the authenticated worker.

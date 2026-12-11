@@ -2,7 +2,7 @@
 
 ## Scope
 
-This runbook covers the source-level KF04 outbox → KF04 inbox receipt → KF03 durable `workflow` job → KF06 dispatcher path, including pending-wakeup re-pump and the `keel-host-worker` lifecycle.
+This runbook covers the source-level KF04 outbox → KF04 inbox receipt → KF03 durable `workflow` job → KF06 dispatcher path, including pending-wakeup re-pump and the `eghil-host-worker` lifecycle.
 
 ## Required database role and deployment mode
 
@@ -19,7 +19,7 @@ Before enabling workflow dispatch:
 
 ## Inbox handoff and acknowledgement
 
-The listener is registered for `kelson.workflow.wakeup.v1` with at-least-once delivery. It checks the event topic, payload schema, event ID and tenant metadata. The database adapter then atomically:
+The listener is registered for `eghil.workflow.wakeup.v1` with at-least-once delivery. It checks the event topic, payload schema, event ID and tenant metadata. The database adapter then atomically:
 
 - locks the persisted wake-up row;
 - inserts or verifies `(tenant_scope_id, consumer_id, event_id)` in `platform_inbox`;

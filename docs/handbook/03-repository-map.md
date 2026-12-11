@@ -4,7 +4,7 @@
 
 | Path | What belongs there | Who normally changes it |
 |---|---|---|
-| `framework/keel/` | Public Rust facade and builder | Framework/API maintainers |
+| `framework/eghil/` | Public Rust facade and builder | Framework/API maintainers |
 | `crates/kernel/` | Minimal trusted primitives and contracts | Kernel maintainers |
 | `crates/runtime/` | Runtime execution umbrella | Runtime maintainers |
 | `crates/application/` | Application composition umbrella | Application maintainers |
@@ -37,13 +37,13 @@
 
 ## 3.2 How to navigate source
 
-Start from the public facade if you are writing an app: `framework/keel/src/lib.rs`. Follow the `pub use` path to the capability package, then inspect that package's contract and implementation. For concrete infrastructure, follow the port into `crates/adapters`. For control-plane features, follow the `crates/control` and `platform/keel-runtime-control` paths. For release trust, inspect `crates/release` and `platform/keel-deployment`.
+Start from the public facade if you are writing an app: `framework/eghil/src/lib.rs`. Follow the `pub use` path to the capability package, then inspect that package's contract and implementation. For concrete infrastructure, follow the port into `crates/adapters`. For control-plane features, follow the `crates/control` and `platform/eghil-runtime-control` paths. For release trust, inspect `crates/release` and `platform/eghil-deployment`.
 
 A practical trace for a feature is:
 
-1. API declaration in `platform/keel-contracts` or the relevant capability package.
-2. Public re-export in `framework/keel` (if intended for application use).
-3. Application wiring in `platform/keel-application-host`, `crates/application` or a host example.
+1. API declaration in `platform/eghil-contracts` or the relevant capability package.
+2. Public re-export in `framework/eghil` (if intended for application use).
+3. Application wiring in `platform/eghil-application-host`, `crates/application` or a host example.
 4. Runtime implementation in `crates/runtime` or `platform/*`.
 5. Infrastructure implementation in `crates/adapters`.
 6. Persistence contract and migration under `database/`.
@@ -55,7 +55,7 @@ A practical trace for a feature is:
 
 The complete 79-member source inventory is in [Workspace package catalogue](20-workspace-package-catalogue.md). That document includes Cargo package names, paths, policy classes, descriptions, feature flags, top-level public modules and direct local dependency aliases.
 
-The package inventory is intentionally generated from checked-in manifests; it does not use folder names as a substitute for Cargo package identity. Some dependency aliases differ from package names (for example, `keel-execution` is a manifest alias for package `keel-engine`). Always check the exact Cargo manifest.
+The package inventory is intentionally generated from checked-in manifests; it does not use folder names as a substitute for Cargo package identity. Some dependency aliases differ from package names (for example, `eghil-execution` is a manifest alias for package `eghil-engine`). Always check the exact Cargo manifest.
 
 ## 3.4 Important configuration and governance files
 

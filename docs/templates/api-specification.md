@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-011
+doc_id: EGHIL-TPL-011
 title: API Specification Template
 document_type: template
 domain: governance

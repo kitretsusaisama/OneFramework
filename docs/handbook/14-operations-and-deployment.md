@@ -2,7 +2,7 @@
 
 ## 14.1 Deployment topology
 
-KELSON deployments commonly separate these roles even if a small development deployment runs them in one process:
+EGHIL deployments commonly separate these roles even if a small development deployment runs them in one process:
 
 - **API/serving host:** accepts HTTP/realtime traffic, authenticates requests, pins runtime generation and dispatches domain operations.
 - **Worker host:** claims and executes durable jobs, outbox relays, workflow steps and compensation work.

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-001
+doc_id: EGHIL-TPL-001
 title: Project Charter Template
 document_type: template
 domain: governance

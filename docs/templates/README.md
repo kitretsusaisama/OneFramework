@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-031
+doc_id: EGHIL-TPL-031
 title: Documentation Templates
 document_type: template
 domain: governance
@@ -28,7 +28,7 @@ review_cycle: on-change
 
 # Documentation Templates
 
-The 30 reusable document templates for the KELSON documentation programme. Each
+The 30 reusable document templates for the EGHIL documentation programme. Each
 file is a blank form: it supplies the structure, the required sections and the
 evidence discipline for one document type. A template is copied into a domain
 directory, given a new identifier, and filled in; it is never published from
@@ -77,36 +77,36 @@ the files in this directory.
 
 | # | Template | ID | Use this when |
 |---|---|---|---|
-| 1 | [project-charter.md](project-charter.md) | `KELSON-TPL-001` | You need authority and a written scope boundary before significant engineering starts. |
-| 2 | [product-requirements.md](product-requirements.md) | `KELSON-TPL-002` | You are stating user needs, personas and capabilities before a solution is chosen. |
-| 3 | [system-requirements.md](system-requirements.md) | `KELSON-TPL-003` | You are turning product intent into numbered, verifiable engineering requirements. |
-| 4 | [architecture-overview.md](architecture-overview.md) | `KELSON-TPL-004` | A reader needs the system's context, containers, components and deployment in one page. |
-| 5 | [architecture-decision-record.md](architecture-decision-record.md) | `KELSON-TPL-005` | One architectural decision is being taken and its alternatives must be recorded as they were weighed. |
-| 6 | [request-for-comments.md](request-for-comments.md) | `KELSON-TPL-006` | You want structured objection to a cross-cutting proposal before committing to it. |
-| 7 | [high-level-design.md](high-level-design.md) | `KELSON-TPL-007` | Boundaries, responsibilities and interfaces are being fixed ahead of implementation. |
-| 8 | [low-level-design.md](low-level-design.md) | `KELSON-TPL-008` | One component's types, state, algorithms and error paths need specifying precisely. |
-| 9 | [subsystem-specification.md](subsystem-specification.md) | `KELSON-TPL-009` | A subsystem needs its complete engineering contract in a single document. |
-| 10 | [kernel-layer-specification.md](kernel-layer-specification.md) | `KELSON-TPL-010` | A foundation layer needs its surface and dependency boundaries written down and enforced. |
-| 11 | [api-specification.md](api-specification.md) | `KELSON-TPL-011` | A public surface needs a stability tier, contracts, errors and a deprecation policy. |
-| 12 | [database-specification.md](database-specification.md) | `KELSON-TPL-012` | A persisted model needs ownership, isolation, migration, retention and recovery rules. |
-| 13 | [security-threat-model.md](security-threat-model.md) | `KELSON-TPL-013` | You need assets, trust boundaries, adversaries and per-boundary STRIDE analysis on record. |
-| 14 | [test-plan.md](test-plan.md) | `KELSON-TPL-014` | You are planning what will be verified, how and in which environment, before running it. |
-| 15 | [test-report.md](test-report.md) | `KELSON-TPL-015` | You are recording what actually executed, against which commit, including what did not run. |
-| 16 | [qualification-report.md](qualification-report.md) | `KELSON-TPL-016` | A capability must be judged against its own acceptance criteria to support a `QUALIFIED` claim. |
-| 17 | [implementation-report.md](implementation-report.md) | `KELSON-TPL-017` | An increment is finished and its claims, evidence and deviations must be recorded. |
-| 18 | [audit-report.md](audit-report.md) | `KELSON-TPL-018` | A subject is being assessed against a standard and findings must be issued with severities. |
-| 19 | [benchmark-report.md](benchmark-report.md) | `KELSON-TPL-019` | A performance number must be recorded with its harness, hardware, dataset and variance. |
-| 20 | [deployment-guide.md](deployment-guide.md) | `KELSON-TPL-020` | An operator must go from a known state to a verified deployment, and back out if needed. |
-| 21 | [runbook.md](runbook.md) | `KELSON-TPL-021` | An on-call engineer needs a procedure executed under time pressure, with escalation named. |
-| 22 | [incident-report.md](incident-report.md) | `KELSON-TPL-022` | A disruption has occurred and the factual record, timeline and impact must be captured. |
-| 23 | [postmortem.md](postmortem.md) | `KELSON-TPL-023` | An incident is over and systemic causes and actions must be established blamelessly. |
-| 24 | [release-notes.md](release-notes.md) | `KELSON-TPL-024` | A release needs to tell consumers what changed, what breaks and what they must do. |
-| 25 | [migration-guide.md](migration-guide.md) | `KELSON-TPL-025` | A consumer must move between versions, schemas or platforms, with a rollback path. |
-| 26 | [package-readme.md](package-readme.md) | `KELSON-TPL-026` | A crate or package needs a front page covering purpose, install, quickstart and guarantees. |
-| 27 | [developer-tutorial.md](developer-tutorial.md) | `KELSON-TPL-027` | You are teaching one skill by making the reader run a sequence of steps that build to a result. |
-| 28 | [troubleshooting-guide.md](troubleshooting-guide.md) | `KELSON-TPL-028` | A reader has a symptom and needs to work back from it to a cause and a fix. |
-| 29 | [compatibility-record.md](compatibility-record.md) | `KELSON-TPL-029` | Support must know which versions of which things work together, and which were verified. |
-| 30 | [enterprise-assurance-report.md](enterprise-assurance-report.md) | `KELSON-TPL-030` | An external reader needs control objectives, an evidence index, gaps and a statement of limitations. |
+| 1 | [project-charter.md](project-charter.md) | `EGHIL-TPL-001` | You need authority and a written scope boundary before significant engineering starts. |
+| 2 | [product-requirements.md](product-requirements.md) | `EGHIL-TPL-002` | You are stating user needs, personas and capabilities before a solution is chosen. |
+| 3 | [system-requirements.md](system-requirements.md) | `EGHIL-TPL-003` | You are turning product intent into numbered, verifiable engineering requirements. |
+| 4 | [architecture-overview.md](architecture-overview.md) | `EGHIL-TPL-004` | A reader needs the system's context, containers, components and deployment in one page. |
+| 5 | [architecture-decision-record.md](architecture-decision-record.md) | `EGHIL-TPL-005` | One architectural decision is being taken and its alternatives must be recorded as they were weighed. |
+| 6 | [request-for-comments.md](request-for-comments.md) | `EGHIL-TPL-006` | You want structured objection to a cross-cutting proposal before committing to it. |
+| 7 | [high-level-design.md](high-level-design.md) | `EGHIL-TPL-007` | Boundaries, responsibilities and interfaces are being fixed ahead of implementation. |
+| 8 | [low-level-design.md](low-level-design.md) | `EGHIL-TPL-008` | One component's types, state, algorithms and error paths need specifying precisely. |
+| 9 | [subsystem-specification.md](subsystem-specification.md) | `EGHIL-TPL-009` | A subsystem needs its complete engineering contract in a single document. |
+| 10 | [kernel-layer-specification.md](kernel-layer-specification.md) | `EGHIL-TPL-010` | A foundation layer needs its surface and dependency boundaries written down and enforced. |
+| 11 | [api-specification.md](api-specification.md) | `EGHIL-TPL-011` | A public surface needs a stability tier, contracts, errors and a deprecation policy. |
+| 12 | [database-specification.md](database-specification.md) | `EGHIL-TPL-012` | A persisted model needs ownership, isolation, migration, retention and recovery rules. |
+| 13 | [security-threat-model.md](security-threat-model.md) | `EGHIL-TPL-013` | You need assets, trust boundaries, adversaries and per-boundary STRIDE analysis on record. |
+| 14 | [test-plan.md](test-plan.md) | `EGHIL-TPL-014` | You are planning what will be verified, how and in which environment, before running it. |
+| 15 | [test-report.md](test-report.md) | `EGHIL-TPL-015` | You are recording what actually executed, against which commit, including what did not run. |
+| 16 | [qualification-report.md](qualification-report.md) | `EGHIL-TPL-016` | A capability must be judged against its own acceptance criteria to support a `QUALIFIED` claim. |
+| 17 | [implementation-report.md](implementation-report.md) | `EGHIL-TPL-017` | An increment is finished and its claims, evidence and deviations must be recorded. |
+| 18 | [audit-report.md](audit-report.md) | `EGHIL-TPL-018` | A subject is being assessed against a standard and findings must be issued with severities. |
+| 19 | [benchmark-report.md](benchmark-report.md) | `EGHIL-TPL-019` | A performance number must be recorded with its harness, hardware, dataset and variance. |
+| 20 | [deployment-guide.md](deployment-guide.md) | `EGHIL-TPL-020` | An operator must go from a known state to a verified deployment, and back out if needed. |
+| 21 | [runbook.md](runbook.md) | `EGHIL-TPL-021` | An on-call engineer needs a procedure executed under time pressure, with escalation named. |
+| 22 | [incident-report.md](incident-report.md) | `EGHIL-TPL-022` | A disruption has occurred and the factual record, timeline and impact must be captured. |
+| 23 | [postmortem.md](postmortem.md) | `EGHIL-TPL-023` | An incident is over and systemic causes and actions must be established blamelessly. |
+| 24 | [release-notes.md](release-notes.md) | `EGHIL-TPL-024` | A release needs to tell consumers what changed, what breaks and what they must do. |
+| 25 | [migration-guide.md](migration-guide.md) | `EGHIL-TPL-025` | A consumer must move between versions, schemas or platforms, with a rollback path. |
+| 26 | [package-readme.md](package-readme.md) | `EGHIL-TPL-026` | A crate or package needs a front page covering purpose, install, quickstart and guarantees. |
+| 27 | [developer-tutorial.md](developer-tutorial.md) | `EGHIL-TPL-027` | You are teaching one skill by making the reader run a sequence of steps that build to a result. |
+| 28 | [troubleshooting-guide.md](troubleshooting-guide.md) | `EGHIL-TPL-028` | A reader has a symptom and needs to work back from it to a cause and a fix. |
+| 29 | [compatibility-record.md](compatibility-record.md) | `EGHIL-TPL-029` | Support must know which versions of which things work together, and which were verified. |
+| 30 | [enterprise-assurance-report.md](enterprise-assurance-report.md) | `EGHIL-TPL-030` | An external reader needs control objectives, an evidence index, gaps and a statement of limitations. |
 
 ## 4. Choosing between similar templates
 
@@ -137,7 +137,7 @@ inventing a structure in the document itself. Record the addition:
 | Field | Value |
 |---|---|
 | New template file | {{PLACEHOLDER}} |
-| Allocated `doc_id` | `KELSON-TPL-NNN` |
+| Allocated `doc_id` | `EGHIL-TPL-NNN` |
 | Document type it serves | {{PLACEHOLDER}} |
 | Canonical directory for the filled document | {{PLACEHOLDER}} |
 | Sections supplied | {{PLACEHOLDER}} |
@@ -154,10 +154,10 @@ Then, in the same change:
 
 | Range | Allocated to |
 |---|---|
-| `KELSON-TPL-001` .. `KELSON-TPL-030` | The 30 templates, in the order of §3 |
-| `KELSON-TPL-031` | This index |
+| `EGHIL-TPL-001` .. `EGHIL-TPL-030` | The 30 templates, in the order of §3 |
+| `EGHIL-TPL-031` | This index |
 
-New templates take the next free `KELSON-TPL-` identifier. The range is not
+New templates take the next free `EGHIL-TPL-` identifier. The range is not
 reused and not compacted if a template is retired.
 
 ## Revision history

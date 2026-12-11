@@ -1,6 +1,6 @@
 # `eghil` — public KEEL framework facade
 
-This package is the intended application-facing facade. Its source re-exports public framework modules and exposes the `Keel` / `Eghil` application builder. It is designed to keep ordinary applications from depending directly on internal platform implementation crates.
+This package is the intended application-facing facade. Its source re-exports public framework modules and exposes the `Eghil` / `Eghil` application builder. It is designed to keep ordinary applications from depending directly on internal platform implementation crates.
 
 ## Public surface
 
@@ -12,7 +12,7 @@ The exact export set is defined by `src/lib.rs` and the API registry at `platfor
 
 The source currently defines:
 
-- `Keel::application(name)` and `Keel::app(name)`;
+- `Eghil::application(name)` and `Eghil::app(name)`;
 - configuration path or programmatic configuration methods;
 - module-directory selection;
 - provider registration;

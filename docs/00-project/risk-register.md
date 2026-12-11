@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-PROJ-004
+doc_id: EGHIL-PROJ-004
 title: Risk Register
 document_type: executive
 domain: project
@@ -83,7 +83,7 @@ rather than trust it.
 |---|---|
 | **Severity** | High |
 | **Evidence** | `cargo test` at `dfddd20`: 3,166 pass, 233 fail, 19 ignored across 338 targets. 107 failures are `Os { kind: StorageFull }`; the machine has 0 bytes free. |
-| **Consequence** | The build passes, so the code type-checks. But ~126 failures remain untriaged, including 6 in `keel-host-worker` where jobs are claimed but handlers never run. Each is either a defect or a wrong assertion, and nobody knows which yet. |
+| **Consequence** | The build passes, so the code type-checks. But ~126 failures remain untriaged, including 6 in `eghil-host-worker` where jobs are claimed but handlers never run. Each is either a defect or a wrong assertion, and nobody knows which yet. |
 | **Closes when** | Disk is freed, the suite is re-run, and every remaining failure is classified as a defect with a fix or a corrected assertion |
 
 ### R-005 — No documentation gate is enforced

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-006
+doc_id: EGHIL-TPL-006
 title: Request for Comments Template
 document_type: template
 domain: governance

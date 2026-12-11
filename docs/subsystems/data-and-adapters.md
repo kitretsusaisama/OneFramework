@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-008
+doc_id: EGHIL-SUB-008
 title: Data and Adapters Subsystem
 document_type: subsystem
 domain: subsystem
@@ -29,10 +29,10 @@ related_adrs:
 related_specs: []
 related_packages:
   - adapters
-  - keel-entities
-  - keel-query
-  - keel-transaction
-  - keel-adapter-kit
+  - eghil-entities
+  - eghil-query
+  - eghil-transaction
+  - eghil-adapter-kit
 related_requirements:
   - BR-0002
 related_tests: []
@@ -103,7 +103,7 @@ All five require running it against a real database. **`NOT_RUN`.**
 
 ## 5. Transactions
 
-`keel-transaction` defines the boundary. The property that matters is that a
+`eghil-transaction` defines the boundary. The property that matters is that a
 business operation and its outbox write share one transaction — see
 `docs/subsystems/durable-execution.md` §4.
 
@@ -174,9 +174,9 @@ from expectation to fact for both engines independently.
 | Path | What |
 |---|---|
 | `crates/adapters/` | Concrete PostgreSQL and MySQL implementations |
-| `platform/keel-adapter-kit/` | Adapter contract kit |
-| `platform/keel-entities/` | Model layer |
-| `platform/keel-query/` | Query execution |
+| `platform/eghil-adapter-kit/` | Adapter contract kit |
+| `platform/eghil-entities/` | Model layer |
+| `platform/eghil-query/` | Query execution |
 | `database/migrations/` | PostgreSQL schema history |
 | `database/rls/` | RLS policies (PostgreSQL only) |
 | `conformance/kf12/` | Capability and failure-mode matrices |

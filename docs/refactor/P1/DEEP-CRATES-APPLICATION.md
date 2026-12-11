@@ -1,9 +1,9 @@
-# KELSON — APPLICATION LAYER DEEP PLAN: CRATES/APPLICATION + APPLICATION HOST
+# EGHIL — APPLICATION LAYER DEEP PLAN: CRATES/APPLICATION + APPLICATION HOST
 
 **Document class:** Deep application-layer plan
 **Date:** 2026-12-03
 **Status:** PLAN COMPLETE — execution `NOT_RUN`
-**Scope:** `crates/application` (builder/container/providers/lifecycle/manifests/modules/plans/outbox/validation/sdk) + `platform/keel-application-host` (boot delegation)
+**Scope:** `crates/application` (builder/container/providers/lifecycle/manifests/modules/plans/outbox/validation/sdk) + `platform/eghil-application-host` (boot delegation)
 
 ---
 
@@ -18,7 +18,7 @@
 | AA-05-01 | Module/plan deep | `composition/module_resolver.rs:10, module_trait.rs:7, module_manifest.rs:32, plan/route_table.rs:28, plan/service_graph.rs:7` | tests |
 | AA-06-01 | Outbox coordinator deep | `outbox.rs:34,40,92`, tests `outbox_coordinator_tests.rs:271` | G5 |
 | AA-08-01 | SDK deep | `sdk/client.rs:13,67,107`, `sdk/config.rs`, tests | G3 |
-| AA-09-01 | Host deep | `keel-application-host/src/lib.rs:105,119,161,178,214,249,257,277` | G2/G3 |
+| AA-09-01 | Host deep | `eghil-application-host/src/lib.rs:105,119,161,178,214,249,257,277` | G2/G3 |
 
 ## 2. Deep task register (AA-01-01 … AA-09-01)
 

@@ -29,7 +29,7 @@
 - Multi-process lease-turnover and process-kill tests: `NOT_RUN`.
 - Provider idempotency and post-acceptance lost-response tests: `NOT_RUN`.
 - Per-application resource fence instrumentation: `APPLICATION_ADAPTER_INTEGRATION_REQUIRED`.
-- `keel-host-worker` runner composition: `NOT_INTEGRATED`.
+- `eghil-host-worker` runner composition: `NOT_INTEGRATED`.
 - End-to-end saga final-state transition after every compensation succeeds: remains a separate lifecycle/finalization requirement.
 
 ## Cross-phase blockers

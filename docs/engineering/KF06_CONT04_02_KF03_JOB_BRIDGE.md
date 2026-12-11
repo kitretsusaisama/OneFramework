@@ -13,7 +13,7 @@ This increment does **not** implement the KF04 inbox consumer or the repair/re-p
 
 `WorkflowDispatchJobPayload` is a versioned, strict JSON envelope:
 
-- schema: `kelson.workflow.dispatch-job.v1`
+- schema: `eghil.workflow.dispatch-job.v1`
 - original `WorkflowWakeup` including event ID, scope, instance ID, reason and not-before delay
 - no closure, function pointer or executable handler data
 

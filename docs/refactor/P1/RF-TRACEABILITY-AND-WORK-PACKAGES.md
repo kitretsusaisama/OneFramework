@@ -1,4 +1,4 @@
-# KELSON — RF01-RF18 TRACEABILITY AND WORK-PACKAGE PLAN
+# EGHIL — RF01-RF18 TRACEABILITY AND WORK-PACKAGE PLAN
 
 **Document class:** RF traceability + work-package plan (P0 -> P1 closure)
 **Date:** 2026-12-02
@@ -19,7 +19,7 @@ P0 claims (`RF08-RF18-FINAL-STATUS.md`, `IMPLEMENTATION-STATUS.md`) and the P1 r
 
 | Signal | P0 claim | P1 re-run (2026-12-02) |
 |---|---|---|
-| KF01 architecture guard | `0 blockers / 181 warnings, REVIEW_REQUIRED` | **BLOCKED**: 2 external-dependency blockers (`keel-host-worker -> uuid`, `release -> ring`) |
+| KF01 architecture guard | `0 blockers / 181 warnings, REVIEW_REQUIRED` | **BLOCKED**: 2 external-dependency blockers (`eghil-host-worker -> uuid`, `release -> ring`) |
 | KF02 contract guard | `43/49, 0 blockers, 6 warnings` | **BLOCKED**: 6 blockers, gate `KF-P02-G03: BLOCKED`, 5 false source claims |
 | P0 refactor contract suite | `37/37 PASS` | **22/23 PASS**, 1 FAIL (`test_release_does_not_retain_unused_direct_ring_dependency`) |
 | Rust execution | not performed | `NOT_RUN` |
@@ -62,7 +62,7 @@ P0 claims (`RF08-RF18-FINAL-STATUS.md`, `IMPLEMENTATION-STATUS.md`) and the P1 r
 ### WP-RF10 — Host lifecycle & provider integration (R3)
 
 - **RF10 requirements:** compile/tests; optional-provider degradation; concurrency/drain; parallel `LifecycleEngine`; teardown/async `Drop` gap.
-- **Code anchors:** `platform\keel-application-host\src\lib.rs:108,161-185`; `crates\application\src\lifecycle\engine.rs:53,304,345,365`; `crates\application\src\lifecycle\state_machine.rs:16,79`; `crates\application\src\provider.rs:66`.
+- **Code anchors:** `platform\eghil-application-host\src\lib.rs:108,161-185`; `crates\application\src\lifecycle\engine.rs:53,304,345,365`; `crates\application\src\lifecycle\state_machine.rs:16,79`; `crates\application\src\provider.rs:66`.
 - **Tasks:** (1) optional provider failure => `Degraded`, not `Failed`; (2) concurrent start/shutdown tests; (3) drain deadline + in-flight accounting; (4) remove parallel `ApplicationState` (DCODE-10); (5) explicit async teardown (no blocking `Drop`); (6) lifecycle state transition table test.
 - **Acceptance:** one lifecycle; optional provider degradation proven; no blocking teardown; concurrency tests green.
 
@@ -76,7 +76,7 @@ P0 claims (`RF08-RF18-FINAL-STATUS.md`, `IMPLEMENTATION-STATUS.md`) and the P1 r
 ### WP-RF17 — Compatibility & migration conformance (R8, new S8.11)
 
 - **RF17 requirements:** API/schema/ABI/event/job/checkpoint mixed-version matrix; expand/contract migrations; downgrade/forward-fix; minimum skew; PG/MySQL.
-- **Code anchors:** `crates\release\src\manifest\release_manifest.rs`; `database\migrations-pairs\*.up/down.sql`; `database\migrations-mysql\*`; `platform\keel-registry\src\lib.rs:640 ModuleManifest`; `platform\keel-jobs\src\lib.rs:100 DurableJob`; `crates\build\src\planner.rs:12`.
+- **Code anchors:** `crates\release\src\manifest\release_manifest.rs`; `database\migrations-pairs\*.up/down.sql`; `database\migrations-mysql\*`; `platform\eghil-registry\src\lib.rs:640 ModuleManifest`; `platform\eghil-jobs\src\lib.rs:100 DurableJob`; `crates\build\src\planner.rs:12`.
 - **Tasks:** (1) compatibility matrix definition per axis (API/schema/ABI/event/job/checkpoint); (2) expand/contract migration rehearsal on PG/MySQL; (3) downgrade + forward-fix procedures; (4) minimum supported skew tests; (5) G10 evidence record.
 - **Acceptance:** mixed-version matrix passes within declared skew; downgrade path proven; no destructive migration.
 

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-004
+doc_id: EGHIL-DX-004
 title: "DX-001 04 — Template Audit"
 document_type: audit-report
 domain: developer-experience
@@ -25,14 +25,14 @@ related_adrs:
   - ADR-0001
 related_specs: []
 related_packages:
-  - kelson-cli
-  - keel-templates
+  - eghil-cli
+  - eghil-templates
 related_requirements:
   - RFC-DX-001
 related_tests:
-  - tooling/kelson-cli/src/scaffold.rs
+  - tooling/eghil-cli/src/scaffold.rs
 related_evidence:
-  - tooling/keel-templates/
+  - tooling/eghil-templates/
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -43,30 +43,30 @@ review_cycle: on-change
 
 RFC §9.2 and §10 require a generated application that compiles, runs, exposes a
 health endpoint, has a test, validates its configuration and contains no
-hardcoded secrets. This page records what `kelson new` actually produces.
+hardcoded secrets. This page records what `eghil new` actually produces.
 
 ## What exists
 
 | Template | Path | Wired to the CLI | Size |
 |---|---|---|---|
-| Scaffold (in-code) | `tooling/kelson-cli/src/scaffold.rs` | **yes** — this is what `kelson new` writes | 305 lines |
-| `project-template` | `tooling/keel-templates/project-template/` | **no** | 5 files |
-| `starter-template` | `tooling/keel-templates/starter-template/` | **no** | 20 files incl. e2e, views, web assets |
+| Scaffold (in-code) | `tooling/eghil-cli/src/scaffold.rs` | **yes** — this is what `eghil new` writes | 305 lines |
+| `project-template` | `tooling/eghil-templates/project-template/` | **no** | 5 files |
+| `starter-template` | `tooling/eghil-templates/starter-template/` | **no** | 20 files incl. e2e, views, web assets |
 
-Two maintained templates sit in the tree and `kelson new` uses neither. The
+Two maintained templates sit in the tree and `eghil new` uses neither. The
 `--starter name@channel` flag is parsed and then **discarded**: the starter
-identity that lands in `.kelson/starter.lock` is a constant, not the selected
+identity that lands in `.eghil/starter.lock` is a constant, not the selected
 template.
 
-## What `kelson new` produces
+## What `eghil new` produces
 
-Executed: `kelson new clinic-probe --profile starter` → exit 0, 10 files:
+Executed: `eghil new clinic-probe --profile starter` → exit 0, 10 files:
 
 ```
 clinic-probe/
 ├── Cargo.toml
 ├── application.toml
-├── .kelson/starter.lock
+├── .eghil/starter.lock
 ├── .env.example
 ├── .gitignore
 ├── README.md
@@ -85,8 +85,8 @@ Against RFC §10.1's ten guarantees:
 | 5 | At least one executable test | **PASS** | `tests/smoke.rs` builds the router |
 | 6 | Configuration validation | **FAIL** | No `config/` directory is written; nothing is parsed or validated |
 | 7 | No hardcoded secrets | **PASS** | `.env.example` carries placeholders only |
-| 8 | Lockfile / locking strategy | **PARTIAL** | No `Cargo.lock` is generated; `.kelson/starter.lock` records a digest but not dependencies |
-| 9 | Explains how to add a feature | **PARTIAL** | README has next steps; they reference `kelson db:migrate`, which does not exist |
+| 8 | Lockfile / locking strategy | **PARTIAL** | No `Cargo.lock` is generated; `.eghil/starter.lock` records a digest but not dependencies |
+| 9 | Explains how to add a feature | **PARTIAL** | README has next steps; they reference `eghil db:migrate`, which does not exist |
 | 10 | Production warning for unconfigured infrastructure | **FAIL** | None. The app will boot happily with no database |
 
 ## The finding that matters
@@ -101,7 +101,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-**There is no KELSON dependency.** The generated application is a plain Axum
+**There is no EGHIL dependency.** The generated application is a plain Axum
 application. It compiles and runs — which is why it looked like progress — but
 every framework capability (modules, identity, tenancy, jobs, events, the
 execution context, the policy engine) is unreachable from it. A developer who
@@ -115,18 +115,18 @@ blocked: there is no scaffold to carry it.
 ## Secondary defects
 
 **`make:*` generators emit uncompilable imports.** Generated modules contain
-`use kernel::error::AppError;`, `use keel_views::...` and
-`use kelson_framework::...` — crates the generated project never declares. The
+`use kernel::error::AppError;`, `use eghil_views::...` and
+`use eghil_framework::...` — crates the generated project never declares. The
 generators write files that cannot build.
 
 **`--profile` does not match RFC §10.** The RFC names
 `minimal / modular / enterprise / worker / api-only`. The CLI accepts
 `starter / saas / business / enterprise` (`lib.rs:81-96`), mapped to the four
-composition manifests in `platform/keel-composition/src/profiles.rs`. There is no
+composition manifests in `platform/eghil-composition/src/profiles.rs`. There is no
 `minimal`, no `worker`, no `api-only`, and nothing maps an RFC name to a
 manifest.
 
-**`kelson new` is unsafe.** No name validation, no destination check, silent
+**`eghil new` is unsafe.** No name validation, no destination check, silent
 overwrite, and `../` escapes the target directory. Recorded in
 `03-cli-capability-matrix.md` and being corrected under T2.
 

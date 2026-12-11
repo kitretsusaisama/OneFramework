@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-001
+doc_id: EGHIL-GOV-001
 title: Documentation Governance Index
 document_type: governance
 domain: governance
@@ -36,7 +36,7 @@ review_cycle: on-change
 
 # Documentation Governance Index
 
-This directory defines **how KELSON documentation is written, identified,
+This directory defines **how EGHIL documentation is written, identified,
 owned, reviewed, published and retired.** It is the rule set every other
 document in `docs/` is measured against.
 
@@ -54,16 +54,16 @@ Read this before treating any other page in `docs/` as authoritative.
 
 | ID | Document | What it decides |
 |---|---|---|
-| [KELSON-GOV-001](README.md) | This index | Which rule applies where |
-| [KELSON-GOV-002](documentation-standard.md) | Documentation standard | Structure, headings, voice, code examples |
-| [KELSON-GOV-003](document-metadata-schema.md) | Metadata schema | Required frontmatter and its permitted values |
-| [KELSON-GOV-004](document-id-registry.md) | Identifier registry | How `doc_id` values are allocated and never reused |
-| [KELSON-GOV-005](document-lifecycle.md) | Document lifecycle | `DRAFT` → … → `ARCHIVED` and who may move a document |
-| [KELSON-GOV-006](engineering-maturity.md) | Engineering maturity | The separate axis for implementation status |
-| [KELSON-GOV-007](evidence-vocabulary.md) | Evidence vocabulary | What each evidence term does and does not prove |
-| [KELSON-GOV-008](ownership-and-raci.md) | Ownership and RACI | Who is accountable, responsible, consulted, informed |
-| [KELSON-GOV-009](source-authority-register.md) | Source authority | One canonical source per subject |
-| [KELSON-GOV-010](traceability-model.md) | Traceability model | Requirement → release evidence chain |
+| [EGHIL-GOV-001](README.md) | This index | Which rule applies where |
+| [EGHIL-GOV-002](documentation-standard.md) | Documentation standard | Structure, headings, voice, code examples |
+| [EGHIL-GOV-003](document-metadata-schema.md) | Metadata schema | Required frontmatter and its permitted values |
+| [EGHIL-GOV-004](document-id-registry.md) | Identifier registry | How `doc_id` values are allocated and never reused |
+| [EGHIL-GOV-005](document-lifecycle.md) | Document lifecycle | `DRAFT` → … → `ARCHIVED` and who may move a document |
+| [EGHIL-GOV-006](engineering-maturity.md) | Engineering maturity | The separate axis for implementation status |
+| [EGHIL-GOV-007](evidence-vocabulary.md) | Evidence vocabulary | What each evidence term does and does not prove |
+| [EGHIL-GOV-008](ownership-and-raci.md) | Ownership and RACI | Who is accountable, responsible, consulted, informed |
+| [EGHIL-GOV-009](source-authority-register.md) | Source authority | One canonical source per subject |
+| [EGHIL-GOV-010](traceability-model.md) | Traceability model | Requirement → release evidence chain |
 
 ## The two axes that must never be merged
 
@@ -78,7 +78,7 @@ This separation exists because the repository already contains an artifact that
 violates it: `conformance/acceptance-matrix.csv` reports 69 of 69 gates as
 `PASSED` with no commit binding, no signer, no timestamp and six of its named
 evidence artifacts absent. That is precisely the failure mode
-[KELSON-GOV-006](engineering-maturity.md) is written to prevent.
+[EGHIL-GOV-006](engineering-maturity.md) is written to prevent.
 
 See `docs/documentation-audit/implementation-status-conflicts.csv`, finding
 `CONFLICT-001`.
@@ -89,7 +89,7 @@ When two documents disagree, the higher entry wins:
 
 1. **Executable source and manifests** — `Cargo.toml`, `deps-policy.toml`,
    Rust source, `specs/release/*.schema.json`. What compiles is what is true.
-2. **Machine registries** — `platform/keel-contracts/api-registry.toml`,
+2. **Machine registries** — `platform/eghil-contracts/api-registry.toml`,
    `claims.toml`, `conformance/unsafe-inventory.toml`.
 3. **Ratified architecture decisions** — an ADR with recorded approval.
 4. **This governance set** — rules about documents themselves.
@@ -100,13 +100,13 @@ When two documents disagree, the higher entry wins:
 Level 6 material is **retained, not authoritative**. It contains real
 engineering evidence and is therefore never deleted; it is superseded through
 an explicit record, not by silent removal. See
-[KELSON-GOV-009](source-authority-register.md).
+[EGHIL-GOV-009](source-authority-register.md).
 
 ## Known gap: the missing ADR corpus
 
 `specs/ADR/` does not exist. Twenty-eight distinct ADR identifiers
 (`0007`–`0053`) are cited across `Cargo.toml`, `deps-policy.toml`,
-`platform/keel-contracts/api-registry.toml` and Rust source, but **no ADR
+`platform/eghil-contracts/api-registry.toml` and Rust source, but **no ADR
 document is present for any of them.**
 
 `tools/ci/adr-index.sh` gates on `specs/ADR/README.md` and would fail
@@ -121,7 +121,7 @@ documentation set could do. Instead:
 - `docs/documentation-audit/implementation-status-conflicts.csv` records the
   conflict as `CONFLICT-002` at severity `BLOCKER`.
 - Reconstructing or re-ratifying an ADR requires an authorized owner and the
-  original text; see [KELSON-GOV-005](document-lifecycle.md) § Reconstructing
+  original text; see [EGHIL-GOV-005](document-lifecycle.md) § Reconstructing
   a missing decision record.
 
 ## How a document moves through this system

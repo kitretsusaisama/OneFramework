@@ -6,14 +6,14 @@ Source implementation candidate assembled. This document does not claim native R
 
 ## Scope and invariants
 
-CONT-04-03 closes the durable handoff from KF04's transactional outbox/wakeup record to KF03's durable `workflow` job queue and starts the KF06 workflow worker from `keel-host-worker`.
+CONT-04-03 closes the durable handoff from KF04's transactional outbox/wakeup record to KF03's durable `workflow` job queue and starts the KF06 workflow worker from `eghil-host-worker`.
 
 The implementation preserves these invariants:
 
 1. **Inbox acknowledgement is after commit.** `WorkflowWakeupListener` returns success only after the database transaction has committed the inbox receipt, deterministic KF03 job and wake-up status transition. `OutboxPump` marks the outbox event published only after the listener succeeds.
 2. **No handler runs in the inbox transaction.** The inbox adapter only validates, persists and hands off a durable job. The workflow dispatcher runs later through the KF03 queue worker.
 3. **Atomic handoff per database.** PostgreSQL and MySQL transactions insert or verify `platform_inbox`, insert or verify `jobs_queue`, update `platform_workflow_wakeups` from `pending` to `consumed`, and finalize the inbox marker as `processed` before commit.
-4. **Idempotency is content-bound.** The inbox consumer identity is `kelson.workflow.wakeup-to-job.v1`. A repeated `(tenant_scope_id, consumer_id, event_id)` with a different canonical payload digest is a conflict. A duplicate must also find the expected deterministic job with matching workflow identity, payload, scope, queue and schedule.
+4. **Idempotency is content-bound.** The inbox consumer identity is `eghil.workflow.wakeup-to-job.v1`. A repeated `(tenant_scope_id, consumer_id, event_id)` with a different canonical payload digest is a conflict. A duplicate must also find the expected deterministic job with matching workflow identity, payload, scope, queue and schedule.
 5. **Database due-time is authoritative.** The repumper copies `platform_workflow_wakeups.available_at` into `jobs_queue.available_at`. The serialized delay is normalized to zero so replay does not apply the original delay twice.
 6. **Concurrent repumpers are bounded.** Both adapters scan a bounded batch (`1..=500`) using `FOR UPDATE SKIP LOCKED`; each wakeup row remains locked while its inbox/job handoff is committed.
 7. **Tenant metadata is cross-checked.** The host listener verifies the outbox event ID and tenant metadata against the strict versioned payload before calling the database handoff.
@@ -34,7 +34,7 @@ The implementation preserves these invariants:
   - claim-fenced defer for temporarily missing pinned handler bindings.
 - `crates/platform-services/src/workflows/dispatcher.rs`
   - handler-registry binding count/readiness probe.
-- `examples/keel-host-worker/src/main.rs`
+- `examples/eghil-host-worker/src/main.rs`
   - outbox listener registration;
   - platform-scoped PostgreSQL/MySQL handoff and workflow storage construction;
   - lifecycle registry exposure;

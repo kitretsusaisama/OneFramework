@@ -1,6 +1,6 @@
 # KF06 — End-to-End Closure Plan and Release Gates
 
-**Assessment source:** uploaded `keel-platform-kf06-cont05-04-02-02-01.zip`
+**Assessment source:** uploaded `eghil-platform-kf06-cont05-04-02-02-01.zip`
 **Assessment date:** 2026-11-22
 **Disposition:** `NOT_ACCEPTED_BLOCKED`
 **Evidence mode:** static source audit + Python regression run only. No Rust, SQL service, multi-process or performance execution is claimed.
@@ -14,7 +14,7 @@ The current archive contains substantial source candidates for CONT-01 through C
 1. The root workspace references the missing `crates/build` package in its member list, workspace dependency table, `xtask` and `examples/multi-tenant-saas`. The repository's KF00 integrity report explicitly says not to create a placeholder or reconstruct this package from comments. The exact source revision must be restored, or a reviewed retirement/migration must replace every consumer and generate a new lockfile with Cargo.
 2. The root Rust toolchain cannot be qualified in this environment; `cargo`, `rustc` and `rustfmt` are unavailable.
 3. `WorkflowRecoveryOperationCommitStore` is declared in `crates/platform-services`, but neither SQL adapter implements it. Therefore operation-specific recovery cannot yet atomically persist the domain mutation, workflow event, KF04 outbox intent, audit entry and execution terminalization.
-4. `keel-host-worker` composes the workflow dispatcher and job bridge, but the timer worker, deadline sweeper, approval-expiry sweeper, event-wait/signal processing, recovery expiry/executor and compensation runner are not all wired into supervised host loops with readiness, heartbeat, bounded polling, shutdown and telemetry.
+4. `eghil-host-worker` composes the workflow dispatcher and job bridge, but the timer worker, deadline sweeper, approval-expiry sweeper, event-wait/signal processing, recovery expiry/executor and compensation runner are not all wired into supervised host loops with readiness, heartbeat, bounded polling, shutdown and telemetry.
 5. Reusable cross-adapter conformance fixtures and live PostgreSQL/MySQL clean-install, upgrade, rollback, locking and race suites remain open.
 6. CONT-06 security, resilience, performance and operations work is open, and KF06-FINAL has no release-owner approval.
 

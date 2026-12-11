@@ -12,7 +12,7 @@ The persisted `topic` retains `OutboxMessage.topic`; `event_type` is not substit
 
 The canonical backend passes the tenant identifier derived from its authenticated execution context to `enqueue_batch_in_transaction_scoped`.
 
-- PostgreSQL validates the supplied record scope and checks that the caller-owned transaction already has the matching transaction-local `kelson.tenant_id`. It does not create tenant authority after earlier domain writes.
+- PostgreSQL validates the supplied record scope and checks that the caller-owned transaction already has the matching transaction-local `eghil.tenant_id`. It does not create tenant authority after earlier domain writes.
 - MySQL has no native row-level security. The scoped helper verifies that each record is within the explicitly supplied tenant scope. Production must additionally use least-privilege credentials and keep the authenticated execution context as the only source of this scope.
 - A platform-owned transaction uses `None` tenant scope and platform records. A platform-capable adapter cannot append tenant-owned records through the unscoped caller-transaction helper.
 

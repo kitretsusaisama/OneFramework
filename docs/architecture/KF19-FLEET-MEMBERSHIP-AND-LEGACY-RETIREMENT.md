@@ -10,7 +10,7 @@ KF18 made activation and admission durable per serving process. It did not prove
 
 KF19 adds an authoritative roster for each activation authority, versioned membership transitions, a sticky legacy-bridge retirement seal, and a gate that prevents KF17 cutover while the fleet roster or serving lifecycle is unsafe.
 
-The expected-node roster is a first-class control-plane input. It is not inferred from whichever nodes happen to report in. An absent node is a missing inventory entry, not proof that the node does not exist. `keel-runtime-control::RuntimeFleetManager` is the privileged application facade for expected-node declaration, enrollment, drain, quarantine, retirement and reviewed inventory sealing; transport handlers must authenticate and authorize each caller before invoking it.
+The expected-node roster is a first-class control-plane input. It is not inferred from whichever nodes happen to report in. An absent node is a missing inventory entry, not proof that the node does not exist. `eghil-runtime-control::RuntimeFleetManager` is the privileged application facade for expected-node declaration, enrollment, drain, quarantine, retirement and reviewed inventory sealing; transport handlers must authenticate and authorize each caller before invoking it.
 
 ## 2. Authority and identity model
 

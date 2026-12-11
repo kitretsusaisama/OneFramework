@@ -7,14 +7,14 @@
 
 | Contract | Canonical source | Compatibility status | Evidence / limitation |
 |---|---|---|---|
-| `TenantId`, `PrincipalId`, `ActorId`, `ExecutionId`, `CorrelationId` | `crates/kernel/src/identity` | `platform/keel-core::id` re-exports the exact kernel types | Source-level alias verified; Cargo compilation unavailable because KF-00 is blocked |
-| `OperationId` | `crates/kernel/src/identity/operation_id.rs` | `platform/keel-core::id` re-exports kernel type | Original parser/module/display surface retained; literal constructor now validates |
-| `ErrorCategory`, `Severity`, `Retryability` | `crates/kernel/src/error/classification.rs` | `platform/keel-core::error` re-exports exact kernel enums | Variant sets now have one source |
-| Kernel `AppError` public projection | `crates/kernel/src/error/context.rs::PublicError` | Legacy `keel-core::AppError` is explicitly named `LegacyAppError` internally and exported through compatibility alias | The two payload structs are not yet the same type; conversion adapters exist; full migration remains open |
-| Active host `ExecutionContext` and `ExecutionContextSnapshotV1` | `platform/keel-context` | WASM host emits SnapshotV1; SDK downgrades it to private `GuestSnapshot` origin; engine and memory/PG/MySQL execution backends reject guest origin | Active context is non-Serde and sealed against struct literals, but public builder/fields remain and no verifiable host attestation exists; trust gate blocked |
+| `TenantId`, `PrincipalId`, `ActorId`, `ExecutionId`, `CorrelationId` | `crates/kernel/src/identity` | `platform/eghil-core::id` re-exports the exact kernel types | Source-level alias verified; Cargo compilation unavailable because KF-00 is blocked |
+| `OperationId` | `crates/kernel/src/identity/operation_id.rs` | `platform/eghil-core::id` re-exports kernel type | Original parser/module/display surface retained; literal constructor now validates |
+| `ErrorCategory`, `Severity`, `Retryability` | `crates/kernel/src/error/classification.rs` | `platform/eghil-core::error` re-exports exact kernel enums | Variant sets now have one source |
+| Kernel `AppError` public projection | `crates/kernel/src/error/context.rs::PublicError` | Legacy `eghil-core::AppError` is explicitly named `LegacyAppError` internally and exported through compatibility alias | The two payload structs are not yet the same type; conversion adapters exist; full migration remains open |
+| Active host `ExecutionContext` and `ExecutionContextSnapshotV1` | `platform/eghil-context` | WASM host emits SnapshotV1; SDK downgrades it to private `GuestSnapshot` origin; engine and memory/PG/MySQL execution backends reject guest origin | Active context is non-Serde and sealed against struct literals, but public builder/fields remain and no verifiable host attestation exists; trust gate blocked |
 | Runtime-local invocation metadata | `crates/runtime/src/engine/execution_context.rs::RuntimeInvocationContext` | Deprecated `ExecutionContext` type alias | No longer a second struct named `ExecutionContext`; serialization removed |
-| Monotonic `Deadline` | `crates/kernel/src/deadline.rs` | Legacy `keel-core::Deadline` remains wall-clock/serializable | Semantics differ; these are not safely aliasable |
-| `Clock` | Kernel `Clock` for wall+monotonic control; legacy `keel-core::Clock` remains in active consumers | Migration outstanding | Avoid silently treating wall-clock deadlines as monotonic budgets |
+| Monotonic `Deadline` | `crates/kernel/src/deadline.rs` | Legacy `eghil-core::Deadline` remains wall-clock/serializable | Semantics differ; these are not safely aliasable |
+| `Clock` | Kernel `Clock` for wall+monotonic control; legacy `eghil-core::Clock` remains in active consumers | Migration outstanding | Avoid silently treating wall-clock deadlines as monotonic budgets |
 
 ## Rules
 

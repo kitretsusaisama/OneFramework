@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-018
+doc_id: EGHIL-TPL-018
 title: Audit Report Template
 document_type: template
 domain: governance

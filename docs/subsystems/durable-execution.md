@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-005
+doc_id: EGHIL-SUB-005
 title: Durable Execution Subsystem
 document_type: subsystem
 domain: subsystem
@@ -26,12 +26,12 @@ related_adrs:
   - ADR-0007
 related_specs: []
 related_packages:
-  - keel-jobs
-  - keel-events
-  - keel-scheduler
-  - keel-transaction
-  - keel-pipeline
-  - keel-buffer
+  - eghil-jobs
+  - eghil-events
+  - eghil-scheduler
+  - eghil-transaction
+  - eghil-pipeline
+  - eghil-buffer
 related_requirements:
   - REQ-0001
 related_tests: []
@@ -49,15 +49,15 @@ review_cycle: on-change
 # Durable Execution Subsystem
 
 Jobs, events, the outbox/inbox, the scheduler, workflows and sagas — the part of
-KELSON that must survive a process crash.
+EGHIL that must survive a process crash.
 
-**Implementation status: `SOURCE_PRESENT`.** `platform/keel-jobs` alone is 6,424
+**Implementation status: `SOURCE_PRESENT`.** `platform/eghil-jobs` alone is 6,424
 lines with 57 `#[test]` functions. No live database run is recorded.
 
 ## 1. Executive summary
 
 Durable execution is the hardest part of any framework, because every guarantee
-is about what happens *between* two successful writes. KELSON implements the
+is about what happens *between* two successful writes. EGHIL implements the
 standard toolkit: an outbox for reliable publishing, an inbox for duplicate
 suppression, leases with fencing for job claiming, a scheduler with misfire
 policy, and sagas with compensation.
@@ -169,10 +169,10 @@ execution system. It is a description of one that has been written.
 
 | Path | What |
 |---|---|
-| `platform/keel-jobs/` | Job model, lease, claim, execution |
-| `platform/keel-events/` | Event contracts, outbox/inbox |
-| `platform/keel-scheduler/` | Definitions, occurrences, misfire policy |
-| `platform/keel-transaction/` | Transaction boundary |
+| `platform/eghil-jobs/` | Job model, lease, claim, execution |
+| `platform/eghil-events/` | Event contracts, outbox/inbox |
+| `platform/eghil-scheduler/` | Definitions, occurrences, misfire policy |
+| `platform/eghil-transaction/` | Transaction boundary |
 | `crates/platform-services/src/workflows/` | Workflow and saga runtime |
 | `database/migrations/` | Durable tables |
 | `docs/runbooks/KF06_*.md` | Operational procedures (unexecuted) |

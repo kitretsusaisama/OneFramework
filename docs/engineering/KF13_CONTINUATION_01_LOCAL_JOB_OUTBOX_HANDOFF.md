@@ -13,7 +13,7 @@ This increment implements one concrete KF13 path: durable job intent is appended
 - `crates/platform-services/src/events/outbox.rs`
   - Adds exact-topic claim and expired-indeterminate exact-topic claim ports.
   - Defaults fail closed when an adapter cannot promise atomic topic filtering.
-  - Generic delivery and generic reconciliation claims exclude `kelson.jobs.enqueue`.
+  - Generic delivery and generic reconciliation claims exclude `eghil.jobs.enqueue`.
   - In-memory storage implements exact-topic claim and reconciliation behavior.
 - `crates/adapters/src/database/postgres/outbox_storage.rs`
   - Generic delivery/reconciliation SQL excludes the local job topic.
@@ -22,8 +22,8 @@ This increment implements one concrete KF13 path: durable job intent is appended
   - Mirrors the same exact-topic and generic-exclusion behavior using MySQL DB time and `FOR UPDATE SKIP LOCKED`.
 - `crates/adapters/src/messaging/outbox.rs`
   - Closes a second in-memory implementation escape: generic relay and indeterminate claims exclude local job intents, exact-topic claim APIs are implemented, and two Rust tests cover that isolation.
-- `examples/keel-host-worker/src/job_handoff.rs`
-  - Defines the versioned `kelson.jobs.enqueue.v1` envelope and stable job UUID identity.
+- `examples/eghil-host-worker/src/job_handoff.rs`
+  - Defines the versioned `eghil.jobs.enqueue.v1` envelope and stable job UUID identity.
   - Defines `JobIntentPublisher`, `JobOutboxHandoffPump`, and the bounded one-record handoff pass.
   - Validates exact topic/type/schema/shape, tenant consistency and fresh pending job state.
   - Runs synchronous job-store operations on Tokio's blocking pool.
@@ -31,7 +31,7 @@ This increment implements one concrete KF13 path: durable job intent is appended
   - Resolves uncertain enqueue outcomes through read-back by stable job UUID and immutable enqueue identity.
   - Reconciles expired `Indeterminate` handoffs before any reinsert; present resolves Published, missing resolves Retrying, collision resolves DeadLetter, and unknown remains Indeterminate.
   - Uses fenced ack/retry/dead-letter/indeterminate transitions and capped retry backoff.
-- `examples/keel-host-worker/src/main.rs`
+- `examples/eghil-host-worker/src/main.rs`
   - Selects the PostgreSQL or MySQL outbox adapter from the same boot-selected database pool.
   - Exposes `jobs.intent_publisher` through host services when a durable database is configured.
   - Starts the local job-topic handoff loop and joins it during graceful shutdown.

@@ -1,6 +1,6 @@
 # KF-02 CONT-03 Verification Record
 
-**Baseline:** `keel-platform-kf02-cont02.zip`  
+**Baseline:** `eghil-platform-kf02-cont02.zip`  
 **Scope:** authenticated claim broker foundation and lease-bounded attestation context  
 **Result:** source slice implemented; KF-02 remains blocked.
 

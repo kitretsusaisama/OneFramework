@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-PROJ-006
+doc_id: EGHIL-PROJ-006
 title: Programme Acceptance Report
 document_type: audit-report
 domain: project
@@ -50,7 +50,7 @@ what an independent reviewer should check first.
 | Branch | `docs/engineering-programme` |
 | Base commit | `7bf91e31dd82863879ab92c1285c0225a991fd0d` (2026-11-28) |
 | Toolchain | `rustc`/`cargo` 1.92.0, matching `rust-toolchain.toml` |
-| Preserved uncommitted work | `platform/keel-integrity/src/signature.rs`, `docs/refactor/P1/` (44 files), `docs/refactor/README.md`, `02dec2026/`, the audit zip |
+| Preserved uncommitted work | `platform/eghil-integrity/src/signature.rs`, `docs/refactor/P1/` (44 files), `docs/refactor/README.md`, `02dec2026/`, the audit zip |
 
 Nothing above was modified, staged or committed.
 

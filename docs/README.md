@@ -1,6 +1,6 @@
 ---
-doc_id: KELSON-PROJ-005
-title: KELSON Documentation System
+doc_id: EGHIL-PROJ-005
+title: EGHIL Documentation System
 document_type: index
 domain: project
 
@@ -40,7 +40,7 @@ related_releases: []
 review_cycle: on-change
 ---
 
-# KELSON Documentation System
+# EGHIL Documentation System
 
 The entry point to every document in this repository. Start here, pick your
 role or your question, and follow the link.
@@ -83,7 +83,7 @@ If you read only one more page, read
 
 ```mermaid
 mindmap
-  root((KELSON<br/>Documentation))
+  root((EGHIL<br/>Documentation))
     Project
       Charter
       Executive Overview
@@ -163,7 +163,7 @@ Fourteen domains, mirroring the target architecture. State is measured by
 | Specifications | `specifications/` | Reserved; see `specs/release/` for the existing schemas |
 | Subsystems | [`subsystems/`](subsystems/README.md) | Nine evidence-backed specifications |
 | Developer experience | [`developer-guide/`](developer-guide/README.md) | Build, test, run, troubleshoot |
-| API | `api/` | Reserved; authoritative registry is `platform/keel-contracts/api-registry.toml` |
+| API | `api/` | Reserved; authoritative registry is `platform/eghil-contracts/api-registry.toml` |
 | Database | [`database/`](database/README.md) | PostgreSQL and MySQL, independently |
 | Security | [`security/`](security/README.md) | Trust boundaries and controls |
 | Quality | [`quality/`](quality/README.md) | What verification exists and what it shows |
@@ -182,7 +182,7 @@ criterion — not hidden behind an empty page.
 | [`../Cargo.toml`](../Cargo.toml) | Workspace membership | **Yes** |
 | [`../deps-policy.toml`](../deps-policy.toml) | Dependency allow-lists, topology classes | **Yes** |
 | [`../claims.toml`](../claims.toml) | 25 doc claims, each naming its enforcing check | **Yes** |
-| [`../platform/keel-contracts/api-registry.toml`](../platform/keel-contracts/api-registry.toml) | 58 public API entries | **Yes** |
+| [`../platform/eghil-contracts/api-registry.toml`](../platform/eghil-contracts/api-registry.toml) | 58 public API entries | **Yes** |
 | [`../conformance/unsafe-inventory.toml`](../conformance/unsafe-inventory.toml) | Reviewed unsafe register | **Yes** |
 | [`registry/requirements.json`](registry/requirements.json) | Requirements seeded from real artefacts | Seed |
 | [`registry/evidence.json`](registry/evidence.json) | Evidence records, each stating limits | Seed |
@@ -253,7 +253,7 @@ locally; wiring them is a separate change to `.github/workflows/`.
 
 ## 9. What this documentation does not claim
 
-- That KELSON compiles, runs, or passes its tests.
+- That EGHIL compiles, runs, or passes its tests.
 - That any capability is qualified or production-approved.
 - That any owner, reviewer or approval exists. All are `UNASSIGNED`.
 - That the 33 architectural decisions have been recovered.

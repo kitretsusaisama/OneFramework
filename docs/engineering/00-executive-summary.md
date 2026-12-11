@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-020
+doc_id: EGHIL-GOV-020
 title: Executive Summary: Repository Forensic Audit
 document_type: audit-report
 domain: governance
@@ -78,9 +78,9 @@ their own `[workspace]`, or are excluded from the root closure:
 | `examples/app-appointments` | 1,437 | 20 | excluded from the root closure |
 | `examples/app-orders` | 1,050 | 14 | declares its own `[workspace]` |
 | `examples/app-oauth2` | 776 | 0 | excluded from the root closure |
-| `examples/keel-example-reference` | 548 | 2 | excluded from the root closure |
+| `examples/eghil-example-reference` | 548 | 2 | excluded from the root closure |
 | `examples/app-counter` | 484 | 7 | excluded from the root closure |
-| `examples/keel-example-minimal` | 299 | 1 | excluded from the root closure |
+| `examples/eghil-example-minimal` | 299 | 1 | excluded from the root closure |
 | `examples/app-echo` | 96 | 3 | excluded from the root closure |
 | `conformance/host-fixture` | 76 | 0 | declares its own `[workspace]` |
 | `conformance/upgrade-fixture` | 28 | 1 | declares its own `[workspace]` |
@@ -94,7 +94,7 @@ built and tested by their own lanes.
 ## The four findings that matter
 
 **1. The code is real.** 421,367 lines across 1,180 files and
-90 crates. This is not scaffolding: `keel-runtime-control` alone is
+90 crates. This is not scaffolding: `eghil-runtime-control` alone is
 13,903 lines with 125 tests.
 
 **2. Nothing operational is verified.** No database has been qualified, no

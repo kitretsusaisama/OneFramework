@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-ARCH-006
+doc_id: EGHIL-ARCH-006
 title: Architecture Decision Record Register
 document_type: architecture
 domain: architecture
@@ -57,7 +57,7 @@ python tools/docs/doc_audit.py
 exist. That gate would fail the moment anything ran it, and nothing does.
 
 The citations span every layer of the tree: `Cargo.toml`, `deps-policy.toml`,
-`platform/keel-contracts/api-registry.toml`, `config/*.toml`, and Rust across
+`platform/eghil-contracts/api-registry.toml`, `config/*.toml`, and Rust across
 `crates/`, `platform/`, `framework/`, `tooling/`, `xtask/`, `conformance/`,
 `automation/` and `examples/`.
 
@@ -90,11 +90,11 @@ ones to recover first.
 
 | ADR | Cites | What the citing code treats it as |
 |---|---:|---|
-| `ADR-0022` | 27 | Package naming and the `keel-*`/`kelson-*` split |
+| `ADR-0022` | 27 | Package naming and the `eghil-*`/`eghil-*` split |
 | `ADR-0020` | 26 | The WASM module seam — handlers cross it rather than linking statically |
 | `ADR-0051` | 23 | `crates/kernel` stays async-free; stepping stones retire only once replaced and verified |
 | `ADR-0052` | 20 | Cited across `Cargo.toml`, `deps-policy.toml`, `xtask`, `crates/kernel`, `crates/runtime`, `examples/` |
-| `ADR-0031` | 15 | The public boot path over `keel-lifecycle`; facade/fixture boundary |
+| `ADR-0031` | 15 | The public boot path over `eghil-lifecycle`; facade/fixture boundary |
 | `ADR-0032` | 15 | Facade surface and SDK fixture boundary |
 | `ADR-0028` | 14 | Context/runtime-control wiring; `deps-policy.toml` |
 | `ADR-0029` | 14 | `unsafe_code = "forbid"` as the workspace default |
@@ -107,7 +107,7 @@ ones to recover first.
 | `ADR-0015` | 6 | Runtime control: activation, rollout, cell model |
 | `ADR-0007` | 5 | HTTP/JSON:API response and error layer |
 | `ADR-0021` | 5 | Views, notifications and facade re-exports |
-| `ADR-0047` | 5 | `platform/keel-runtime-control` is the activation authority |
+| `ADR-0047` | 5 | `platform/eghil-runtime-control` is the activation authority |
 | `ADR-0053` | 5 | The async half of the lifecycle lives in `crates/application` |
 | `ADR-0030` | 3 | Performance ledger and benchmark harness |
 | `ADR-0023` | 3 | Registry containment |
@@ -162,10 +162,10 @@ believes. These are **claims about intent**, not ratified decisions:
 | `ADR-0020` | Application modules cross a WASM seam instead of being statically linked |
 | `ADR-0024` | Every member declares a topology class, so the matrix covers the whole tree |
 | `ADR-0029` | `unsafe_code = "forbid"` is the workspace default |
-| `ADR-0031` | The public boot path sits over `keel-lifecycle`; rustdoc-JSON is blocked |
+| `ADR-0031` | The public boot path sits over `eghil-lifecycle`; rustdoc-JSON is blocked |
 | `ADR-0034` | `ring` is direct for Ed25519 attestation; cap raised 26 → 27 |
 | `ADR-0046` | Operator tooling may hold privileged dependencies |
-| `ADR-0047` | `platform/keel-runtime-control` is the activation authority |
+| `ADR-0047` | `platform/eghil-runtime-control` is the activation authority |
 | `ADR-0051` | `crates/kernel` stays async-free |
 | `ADR-0053` | The async lifecycle half lives in `crates/application` |
 

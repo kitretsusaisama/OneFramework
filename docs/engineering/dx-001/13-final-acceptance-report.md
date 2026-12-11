@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-008
+doc_id: EGHIL-QA-008
 title: "DX-001 Final Acceptance Report"
 document_type: qualification-report
 domain: quality
@@ -29,8 +29,8 @@ related_adrs:
 related_specs:
   - specs/public-api/PUBLIC-API-POLICY.md
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - RFC-DX-001
 related_tests:
@@ -55,8 +55,8 @@ forbids combining them into a single percentage. This report does that.
 
 ## 1. The one-paragraph version
 
-The framework's source was never the problem; its entry point was. `kelson new`
-produced a plain Axum application containing no KELSON code, 27 of 48 CLI
+The framework's source was never the problem; its entry point was. `eghil new`
+produced a plain Axum application containing no EGHIL code, 27 of 48 CLI
 commands returned hardcoded JSON describing work that never happened, and the
 acceptance register marked 69 of 69 gates `PASSED` while 21 of them cited
 evidence that did not exist on disk. All three are fixed and machine-verified.
@@ -101,20 +101,20 @@ working, not a shortfall.
 
 | Lane | Command | Result |
 |---|---|---:|
-| `L-FACADE` | `cargo test -p keel` | 8 passed / 0 failed |
-| `L-CLI` | `cargo test -p kelson-cli` | 96 passed / 0 failed |
+| `L-FACADE` | `cargo test -p eghil` | 8 passed / 0 failed |
+| `L-CLI` | `cargo test -p eghil-cli` | 96 passed / 0 failed |
 | `L-CONSUMER` | consumer fixture, outside the workspace | 14 passed / 0 failed |
 | `L-GEN` | generate → build → boot → serve → test → shutdown | 1 passed / 0 failed, 432.8 s |
 
 Plus, observed directly rather than through a lane:
 
 ```
-kelson --version                 -> kelson 0.1.0, exit 0
-kelson bogus                     -> exit 2, unrecognised subcommand
-kelson new ../evil               -> exit 4, ERR_PATH_TRAVERSAL, nothing written
-kelson new x --profile minimal   -> exit 0, starter lock records minimal@stable
-kelson new x --profile modular   -> exit 0, starter lock records modular@stable
-kelson new x --profile bogus     -> exit 2, ERR_UNKNOWN_PROFILE, nothing written
+eghil --version                 -> eghil 0.1.0, exit 0
+eghil bogus                     -> exit 2, unrecognised subcommand
+eghil new ../evil               -> exit 4, ERR_PATH_TRAVERSAL, nothing written
+eghil new x --profile minimal   -> exit 0, starter lock records minimal@stable
+eghil new x --profile modular   -> exit 0, starter lock records modular@stable
+eghil new x --profile bogus     -> exit 2, ERR_UNKNOWN_PROFILE, nothing written
 GET /health on generated app     -> 200 {"status":"healthy"}
 GET /readyz on generated app     -> 200 {"booted":true,"ready":true}
 cargo xtask dep-rules            -> exit 0, all eight checks clean
@@ -145,31 +145,31 @@ is not a quality guarantee; this report does not claim one.
 - **Linux** — no Linux execution environment exists here. Unmeasured is not the
   same as working.
 - **Any database** — PostgreSQL, MySQL, Redis, object storage: no server.
-- **Installation** — there is no distribution channel. `kelson` and `kelson-cli`
-  are unpublished; the crate named `keel` on crates.io is an unrelated 2018
+- **Installation** — there is no distribution channel. `eghil` and `eghil-cli`
+  are unpublished; the crate named `eghil` on crates.io is an unrelated 2018
   Kubernetes client.
 - **Signing, SBOM, provenance, installers.**
-- **`kelson serve`** — still returns `implementation_status: NOT_IMPLEMENTED` and
+- **`eghil serve`** — still returns `implementation_status: NOT_IMPLEMENTED` and
   exits 3. It does not bind a socket. Honest beats plausible.
-- **`kelson migrate:*`, `route:list`, `release:inspect`** and 24 siblings — same.
+- **`eghil migrate:*`, `route:list`, `release:inspect`** and 24 siblings — same.
 
 ## 6. Defects found in the framework by this programme
 
 Each was found by exercising the product, not by reading it.
 
-1. **The crate-name trap.** `[package] name = "keel"` with `[lib] name =
-   "keel_framework"` means the documented `use keel::prelude::*` does not
+1. **The crate-name trap.** `[package] name = "eghil"` with `[lib] name =
+   "eghil_framework"` means the documented `use eghil::prelude::*` does not
    compile. Every in-repo consumer already aliased it, so nothing caught it.
 2. **`.configuration(dir)` does not load a directory.** Documented as "file or
    directory"; `PlatformConfig::load` calls `read_to_string` and returns
    `Access is denied (os error 5)`.
-3. **`#[keel_framework::tokio::main]` does not compile.** The expansion names
+3. **`#[eghil_framework::tokio::main]` does not compile.** The expansion names
    `tokio::` unqualified; a `use` binding is required.
-4. **`PreparedKeelApplication` lacks `Debug`**, so `expect()`/`expect_err()` on
+4. **`PreparedEghilApplication` lacks `Debug`**, so `expect()`/`expect_err()` on
    the documented `prepare()` return type fail `E0277`.
 5. **Generators emitted symbols that do not exist** — `ModuleLifecycle`,
-   `AuthorizationEvaluator`, `kelson_postgres`, `kernel::`, `kelson_framework::`.
-6. **`tooling/keel-templates/` imported `use kelson::`**, a package that exists
+   `AuthorizationEvaluator`, `eghil_postgres`, `kernel::`, `eghil_framework::`.
+6. **`tooling/eghil-templates/` imported `use eghil::`**, a package that exists
    nowhere, and shipped no `[workspace]`.
 7. **`release:inspect` attested to verification it never performed.**
 8. **`new` escaped its own target directory** (`../EVIL` wrote outside it).
@@ -224,7 +224,7 @@ really `StorageFull`.
 | Is DX-7 (stable ecosystem) reached? | **No.** Nothing is published. |
 | Can an independent developer build and run an application today, on Windows, from this tree? | **Yes** — the first time that has been true. |
 
-**The governing rule, held:** KELSON is not production-ready because its internals
+**The governing rule, held:** EGHIL is not production-ready because its internals
 are sophisticated. It becomes production-ready when external applications can
 depend on its public contracts and survive real operating conditions. One
 external application can now depend on the public contract, and a machine has
@@ -238,8 +238,8 @@ python tools/dx001/gate_evidence.py
 python tools/dx001/capability_inventory.py --write
 python tools/dx001/check_consumer.py
 python tools/dx001/test_receipts.py --show
-cargo test -p keel --offline --target-dir target/k
-cargo test -p kelson-cli --offline --target-dir target/k
+cargo test -p eghil --offline --target-dir target/k
+cargo test -p eghil-cli --offline --target-dir target/k
 cargo test --offline --manifest-path qualification/external-consumer/Cargo.toml \
   --target-dir target/qualification-consumer
 cargo run -p xtask -- dep-rules

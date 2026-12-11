@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-002
+doc_id: EGHIL-QA-002
 title: "DX-001 00 — Executive Baseline"
 document_type: audit-report
 domain: quality
@@ -27,8 +27,8 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - RFC-DX-001
 related_tests:
@@ -58,7 +58,7 @@ taken, the entry says so and says why.
 
 **The framework's source is real and its public entry point is not.** 421,367
 lines across 90 packages, and the command a new developer runs first produces an
-application that does not contain a single line of KELSON code.
+application that does not contain a single line of EGHIL code.
 
 ## What changed since the November assessment
 
@@ -70,16 +70,16 @@ real:
 | Then | Now | Evidence |
 |---|---|---|
 | No recorded build | Workspace compiles | `docs/documentation-audit/build-evidence.md`; re-verified this session |
-| `kelson new` wrote 2 files, no source | `kelson new` writes 10 files and they **compile** | ran it, then `cargo build --offline` → exit 0 |
-| CLI never executed | 48 commands execute; 20 tests pass | `cargo test -p kelson-cli` → 20 passed |
+| `eghil new` wrote 2 files, no source | `eghil new` writes 10 files and they **compile** | ran it, then `cargo build --offline` → exit 0 |
+| CLI never executed | 48 commands execute; 20 tests pass | `cargo test -p eghil-cli` → 20 passed |
 
 And one has got worse, because it was never measured: **28 of the CLI's 48
 commands return hardcoded JSON.** That was invisible while nothing ran.
 
 ## The four findings that matter
 
-**1. The generated application is not a KELSON application.**
-`kelson new clinic-probe --profile starter` writes a project whose entire
+**1. The generated application is not a EGHIL application.**
+`eghil new clinic-probe --profile starter` writes a project whose entire
 dependency list is:
 
 ```toml
@@ -90,13 +90,13 @@ serde_json = "1"
 ```
 
 It compiles and serves `/` and `/health` — as a plain Axum application. Nothing
-it can reach is KELSON. This is the framework equivalent of shipping a starter
+it can reach is EGHIL. This is the framework equivalent of shipping a starter
 kit whose contents are someone else's tools. It is being corrected under T4; the
 correction is not yet verified.
 
 **2. 27 of 48 CLI commands are fabricated.**
-`kelson serve` binds no socket. `kelson migrate:status` returns three
-migrations that ran in a database that does not exist. `kelson release:inspect`
+`eghil serve` binds no socket. `eghil migrate:status` returns three
+migrations that ran in a database that does not exist. `eghil release:inspect`
 answers `"status": "APPROVED"`, `"verified_signatures": 2`,
 `"trust_root_valid": true` for a filename it never opens. The full matrix is in
 `03-cli-capability-matrix.md`; the machine-readable form is
@@ -117,12 +117,12 @@ exist anywhere in the tree. A register that marks unproven work PASSED is worse
 than one that says NOT RUN, because it removes the reason to look.
 
 **4. The public facade does not compile as documented.**
-`framework/keel` is `[package] name = "keel"` with `[lib] name = "keel_framework"`.
-The authoring guide says `use keel::prelude::*;`. An out-of-tree crate that does
+`framework/eghil` is `[package] name = "eghil"` with `[lib] name = "eghil_framework"`.
+The authoring guide says `use eghil::prelude::*;`. An out-of-tree crate that does
 exactly that gets:
 
 ```
-error[E0433]: failed to resolve: use of unresolved module or unlinked crate `keel`
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `eghil`
 ```
 
 The facade closure itself builds (273 crates, out of tree, offline) — only the
@@ -161,8 +161,8 @@ gates `PASSED` on evidence that did not exist.
 
 | Lane | Command | Result |
 |---|---|---:|
-| `L-FACADE` | `cargo test -p keel` | **8 passed**, 0 failed |
-| `L-CLI` | `cargo test -p kelson-cli` | **96 passed**, 0 failed |
+| `L-FACADE` | `cargo test -p eghil` | **8 passed**, 0 failed |
+| `L-CLI` | `cargo test -p eghil-cli` | **96 passed**, 0 failed |
 | `L-CONSUMER` | `cargo test --manifest-path qualification/external-consumer/Cargo.toml` | **14 passed**, 0 failed |
 | `L-GEN` | generated app: build, boot, serve, test (RFC §17.4) | **1 passed**, 0 failed, 432.8 s |
 

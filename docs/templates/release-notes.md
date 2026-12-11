@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-024
+doc_id: EGHIL-TPL-024
 title: Release Notes Template
 document_type: template
 domain: governance

@@ -1,9 +1,9 @@
-# KELSON — NO-REBUILD ALL-TO-ALL MASTER PLAN
+# EGHIL — NO-REBUILD ALL-TO-ALL MASTER PLAN
 
 **Document class:** No-rebuild architecture master plan
 **Date:** 2026-12-03
 **Status:** PLAN COMPLETE — execution `NOT_RUN`
-**Scope:** No-rebuild architecture — artifact signing/verification (`crates/release`), zero-rebuild planning (`crates/build`), serving (`crates/runtime`), module registry (`platform/keel-registry`), runtime control (`platform/keel-runtime-control`), integrity (`platform/keel-integrity`), deployment (`platform/keel-deployment`), CLI/evidence (`tooling/keel-console`, `xtask`).
+**Scope:** No-rebuild architecture — artifact signing/verification (`crates/release`), zero-rebuild planning (`crates/build`), serving (`crates/runtime`), module registry (`platform/eghil-registry`), runtime control (`platform/eghil-runtime-control`), integrity (`platform/eghil-integrity`), deployment (`platform/eghil-deployment`), CLI/evidence (`tooling/eghil-console`, `xtask`).
 **Phase:** R7 (V8-07 / Waves W8–W9 / RF16, RF12)
 **Harness:** [`MNC-GRADE-REFRACTOR-MASTER-PLAN.md`](../MNC-GRADE-REFRACTOR-MASTER-PLAN.md)
 **Register:** [`PLATFORM-ALL-TO-ALL-MASTER-PLAN.md`](../PLATFORM-ALL-TO-ALL-MASTER-PLAN.md)
@@ -20,7 +20,7 @@
 | Registry / activation | ModuleManifest, PlatformGraph, ApplicationPlan, Activator, Candidate, Journal, RolloutStatus, ServingBridge | — | — |
 | Integrity | TrustRoot, Ed25519, HMAC chain, AEAD artifact crypto, module attestation | — | — |
 | Deployment | InstallManifest, ReleaseManifest install verify, PromotionPipeline, RollbackExecutor, TUF, ChannelGovernance | Promotion/rollback ports use test fakes | — |
-| CLI / evidence | `kelson release --verify`, dev, serve, build --use_cache, observe, promote; attest | — | — |
+| CLI / evidence | `eghil release --verify`, dev, serve, build --use_cache, observe, promote; attest | — | — |
 | NR gates | NR-BUILD/NR-RESTART/NR-INTERRUPTION/NR-FLEET/NR-ROLLBACK semantics | NR-FLEET/NR-INTERRUPTION partial | Evidence pipelines open |
 
 ## 2. Disposition

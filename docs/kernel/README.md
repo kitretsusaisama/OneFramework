@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-KRN-001
+doc_id: EGHIL-KRN-001
 title: Kernel Layer Index
 document_type: index
 domain: kernel
@@ -26,7 +26,7 @@ related_adrs:
 related_specs: []
 related_packages:
   - kernel
-  - keel-core
+  - eghil-core
 related_requirements:
   - REQ-0001
 related_tests: []

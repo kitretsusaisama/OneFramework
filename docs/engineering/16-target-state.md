@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-028
+doc_id: EGHIL-GOV-028
 title: Target State Definition
 document_type: audit-report
 domain: governance
@@ -47,7 +47,7 @@ What "done" means, expressed as commands that exit non-zero on regression.
 | Release reproducible | `just fuse-check` | byte-identical | `NOT_RUN` |
 | Release shippable | signed artifact + installer | verifies | `NOT_RUN` |
 | Upgrade proven | upgrade fixture vNâ†’vN+1 | pass | `NOT_RUN` |
-| Developer can start | `kelson new` â†’ `dev` â†’ `release` | executes | `NOT_RUN` |
+| Developer can start | `eghil new` â†’ `dev` â†’ `release` | executes | `NOT_RUN` |
 
 "Battle-tested" is not an adjective in this programme. It is this table,
 with every row passing.

@@ -43,7 +43,7 @@ direction — the opposite of the usual failure, but still wrong:
 | November row | Re-measured at `4f97196` |
 |---|---|
 | "No Git metadata … no commit binding" | **Git metadata is present.** `git rev-parse` resolves and HEAD is `4f97196`. |
-| "Cargo check/test/clippy `NOT_RUN` — Rust toolchain unavailable" | **The toolchain is present** (rustc 1.92.0) and three narrow runs completed, recorded in `docs/engineering/dx-001/07-testing-evidence.md`: `cargo check -p kelson-cli` → exit 0; `cargo test -p kelson-cli` → 20 passed, 0 failed; `cargo metadata --locked --no-deps` → exit 0. |
+| "Cargo check/test/clippy `NOT_RUN` — Rust toolchain unavailable" | **The toolchain is present** (rustc 1.92.0) and three narrow runs completed, recorded in `docs/engineering/dx-001/07-testing-evidence.md`: `cargo check -p eghil-cli` → exit 0; `cargo test -p eghil-cli` → 20 passed, 0 failed; `cargo metadata --locked --no-deps` → exit 0. |
 
 That is **not** a workspace qualification. `cargo check --workspace`,
 `cargo test --workspace` and `cargo clippy --workspace` were still not run, the
@@ -135,7 +135,7 @@ The workflows under `.github/workflows/` define what CI is intended to run. A YA
 
 ## 16.7 Conformance and architecture checks
 
-The repository contains `conformance/acceptance-matrix.csv`, `conformance/threat-control-test-map.csv`, dependency and rename inventories, package ownership registers, and `automation/keel-analyzer`. Treat the analyzer's current output as the authority for topology-class findings. Do not silently edit expected values in a guard to make it pass; update policy and architecture decisions with ownership and approval evidence.
+The repository contains `conformance/acceptance-matrix.csv`, `conformance/threat-control-test-map.csv`, dependency and rename inventories, package ownership registers, and `automation/eghil-analyzer`. Treat the analyzer's current output as the authority for topology-class findings. Do not silently edit expected values in a guard to make it pass; update policy and architecture decisions with ownership and approval evidence.
 
 ## 16.8 Documentation validation
 

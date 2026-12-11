@@ -33,7 +33,7 @@
 //!
 //! # The configuration-path trap
 //!
-//! `Keel::configuration`'s doc comment says the path may be a "file or
+//! `Eghil::configuration`'s doc comment says the path may be a "file or
 //! directory", and `docs/APP-AUTHORING.md` §1 repeats that "a missing path falls
 //! back to the default configuration". The implementation in
 //! `framework/eghil/src/builder.rs` calls `PlatformConfig::load(Some(path))` — and
@@ -47,7 +47,7 @@
 //!
 //! [`prepared`] is the whole documented path, in the documented order:
 //! `Eghil::app(name)` → `.configuration(file)` → `.with_routes(..)` →
-//! `.prepare().await`. Callers get a [`PreparedKeelApplication`] they can turn
+//! `.prepare().await`. Callers get a [`PreparedEghilApplication`] they can turn
 //! into a router, or [`boot`] which prepares and hands back the router for
 //! in-process requests.
 
@@ -111,13 +111,13 @@ pub fn app() -> Eghil {
 /// `prepare()` fails closed: a missing application root, a malformed module
 /// manifest or an invalid config is an `AppError`, never a booted host with
 /// silently missing pieces.
-pub async fn prepared() -> Result<PreparedKeelApplication, AppError> {
+pub async fn prepared() -> Result<PreparedEghilApplication, AppError> {
     app().prepare().await
 }
 
 /// Prepare the application and hand back only the composed router.
 ///
-/// This uses `host.router_with(app)`, i.e. `PreparedKeelApplication::router()`,
+/// This uses `host.router_with(app)`, i.e. `PreparedEghilApplication::router()`,
 /// which keeps the lifecycle owner alive; the tests that use this therefore
 /// also assert the reserved operational paths (`/healthz`, `/readyz`,
 /// `/_host/plan`) that the host mounts in front of the application's fallback.

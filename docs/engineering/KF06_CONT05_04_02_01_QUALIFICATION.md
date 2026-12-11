@@ -13,7 +13,7 @@
 - Each retry receives its own creation timestamp; projection timestamps move with the latest attempt while attempt-history creation remains immutable.
 - Full worker/scope/instance/action/policy identity checks on renewal and finish; terminal timestamps/evidence are canonical and claimed records cannot carry terminal metadata.
 - Expiry reconciliation rejects missing parent rows and payload-to-key scope/identity mismatches rather than repairing corrupted rows.
-- Terminal outcomes require an opaque evidence reference; worker outcomes use governed evidence-store references, while expiry reconciliation points to its exact hash-chained audit event via `evidence://kelson/recovery-audit/{event_id}`.
+- Terminal outcomes require an opaque evidence reference; worker outcomes use governed evidence-store references, while expiry reconciliation points to its exact hash-chained audit event via `evidence://eghil/recovery-audit/{event_id}`.
 - Existing KF05 authority reused for claim epoch allocation, resource-side projection checks, renewal and exact release.
 - Reversible PostgreSQL/MySQL migration v12, migration manifest registration and root mirrors.
 - Source conformance guard and engineering/runbook documentation.

@@ -15,7 +15,7 @@ use eghil_testkit::{sample_job, FakeQueue, TestApp};
 /// The testkit harness serves the facade-composed router in-process.
 ///
 /// `TestApp::new` takes any `axum::Router`; the router here was built by
-/// `PreparedKeelApplication::router()` and never touched by hand, which is the
+/// `PreparedEghilApplication::router()` and never touched by hand, which is the
 /// part that makes this an external-consumer test rather than a unit test of
 /// the harness.
 #[tokio::test]
@@ -100,7 +100,7 @@ async fn the_testkit_wraps_a_host_booted_through_the_facade() {
         .assert_json_path("hash", json!(hash));
 }
 
-/// `PreparedKeelApplication::shutdown()` is the documented teardown for an
+/// `PreparedEghilApplication::shutdown()` is the documented teardown for an
 /// externally hosted router, and it is reachable from outside.
 ///
 /// The assertion is intentionally weak — shutdown is `Ok` and does not hang.
@@ -109,7 +109,7 @@ async fn the_testkit_wraps_a_host_booted_through_the_facade() {
 /// lifecycle types in a way the README records as unverified.
 #[tokio::test]
 async fn a_prepared_application_shuts_down_cleanly() {
-    let prepared: PreparedKeelApplication =
+    let prepared: PreparedEghilApplication =
         eghil_external_consumer::prepared().await.expect("prepares");
 
     // Build the router first, as a caller hosting its own server would, then

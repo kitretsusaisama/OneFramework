@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DB-001
+doc_id: EGHIL-DB-001
 title: Database Engineering
 document_type: database
 domain: database
@@ -28,7 +28,7 @@ related_adrs:
 related_specs: []
 related_packages:
   - adapters
-  - keel-entities
+  - eghil-entities
 related_requirements:
   - BR-0002
 related_tests: []
@@ -93,7 +93,7 @@ run at a commit.
 
 ## 4. Transaction and durability semantics
 
-`keel-transaction` defines the boundary; `keel-jobs` consumes it for the
+`eghil-transaction` defines the boundary; `eghil-jobs` consumes it for the
 outbox. The property that matters most:
 
 > A state change and its outbox record are written in the same transaction.

@@ -14,7 +14,7 @@ A reviewed, constant user-facing message may be supplied with `with_public_messa
 - Worker: pending migration/audit.
 - CLI: pending migration/audit; interactive diagnostics may be verbose only behind an explicit local operator boundary.
 - Telemetry: pending migration/audit; event attributes must use allowlisted code/category/correlation fields.
-- WASM: the older `keel-core::LegacyAppError` remains a compatibility bridge. Its generic Serde representation now contains only `code`, `category`, `severity`, `retryable` and `public_message`; `internal`, `meta` and `correlation` are omitted on output and discarded on input. This prevents those process-local diagnostics from crossing generic Serde boundaries, but it does not make arbitrary `public_message` values safe or validate the HTTP metadata projection.
+- WASM: the older `eghil-core::LegacyAppError` remains a compatibility bridge. Its generic Serde representation now contains only `code`, `category`, `severity`, `retryable` and `public_message`; `internal`, `meta` and `correlation` are omitted on output and discarded on input. This prevents those process-local diagnostics from crossing generic Serde boundaries, but it does not make arbitrary `public_message` values safe or validate the HTTP metadata projection.
 
 ## Versioning
 

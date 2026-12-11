@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-ARCH-003
+doc_id: EGHIL-ARCH-003
 title: "ADR-0001: Compile-Time Composition, Not a Runtime Container"
 document_type: adr
 domain: architecture
@@ -25,7 +25,7 @@ related_adrs:
   - ADR-0051
 related_specs: []
 related_packages:
-  - keel-composition
+  - eghil-composition
 related_requirements: []
 related_tests: []
 related_evidence:
@@ -59,10 +59,10 @@ injection:
 | AdonisJS | Runtime container (`@adonisjs/fold`) |
 | Django | Module-level imports, no container |
 
-KELSON has **none**. Verified:
+EGHIL has **none**. Verified:
 
-- No `keel-di`, `keel-inject` or `keel-container` in `platform/` or `crates/`.
-- `platform/keel-composition` is the "Application Composition Manifest (ACM),
+- No `eghil-di`, `eghil-inject` or `eghil-container` in `platform/` or `crates/`.
+- `platform/eghil-composition` is the "Application Composition Manifest (ACM),
   deterministic resolver, C0-C5 extension precedence, and delta graphs" — an
   **extension resolver**, not a service container.
 - Its only public entry points are `resolve_extensions()` and `resolve()`.
@@ -97,7 +97,7 @@ That is paying for a workaround of a problem this language does not have.
 
 ## Decision
 
-**KELSON composes applications at compile time through constructor parameters
+**EGHIL composes applications at compile time through constructor parameters
 and explicit wiring.** There is no general-purpose runtime service locator.
 
 Concretely:
@@ -106,7 +106,7 @@ Concretely:
 - Wiring happens once, in application boot code or in a `Provider`'s `start`.
 - Optional and substitutable collaborators are generic parameters or
   trait objects chosen at the composition root — not looked up at runtime.
-- `platform/keel-composition` stays an extension/resolver for declared
+- `platform/eghil-composition` stays an extension/resolver for declared
   capabilities, which is what it already is.
 
 ## Consequences
@@ -125,7 +125,7 @@ Concretely:
 
 | Cost | Mitigation |
 |---|---|
-| More wiring code than `#[inject]` | A generated `bootstrap/` file from `kelson new` |
+| More wiring code than `#[inject]` | A generated `bootstrap/` file from `eghil new` |
 | No ambient container for plugins | Scope a resolver to the extension boundary only |
 | Unfamiliar to Laravel/Spring developers | Document the pattern with a worked example; say plainly that its absence is a decision |
 | Adding a service means editing the root | Accept; it is the same edit Laravel makes in a provider |
@@ -164,7 +164,7 @@ currently does, and it leaves newcomers with no answer.
 1. **Ratify this ADR.** It is `PROPOSED`; until ratified it is a recommendation.
 2. **Write the developer-guide page** showing the pattern: a service struct, its
    wiring at the composition root, and a test that constructs it directly.
-3. **Generate `bootstrap/`** from `kelson new` so the wiring is visible rather
+3. **Generate `bootstrap/`** from `eghil new` so the wiring is visible rather
    than discovered.
 4. **Update `docs/research/README.md` §5** — research section "8.1 Dependency
    injection" is obsolete; this ADR is the answer.

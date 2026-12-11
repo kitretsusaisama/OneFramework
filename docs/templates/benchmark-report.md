@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-019
+doc_id: EGHIL-TPL-019
 title: Benchmark Report Template
 document_type: template
 domain: governance

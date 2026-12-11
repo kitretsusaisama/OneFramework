@@ -23,7 +23,7 @@ The expected machine identity is operator-pinned as `(issuer, SHA-256(stable opa
 
 ## Signed statement formats
 
-`KF20_HOST_ATTESTATION_SCHEMA` is `https://kelson.dev/attestation/serving-host/v1`. `KF20_PROVIDER_IDENTITY_SCHEMA` is `https://kelson.dev/attestation/host-identity/v1`. Both documents are strict JSON with unknown fields rejected. Signature envelopes are Ed25519 and cover the exact byte representation, not a reserialized JSON object. Clients must serialize once, sign those exact bytes, and transmit those exact bytes.
+`KF20_HOST_ATTESTATION_SCHEMA` is `https://eghil.dev/attestation/serving-host/v1`. `KF20_PROVIDER_IDENTITY_SCHEMA` is `https://eghil.dev/attestation/host-identity/v1`. Both documents are strict JSON with unknown fields rejected. Signature envelopes are Ed25519 and cover the exact byte representation, not a reserialized JSON object. Clients must serialize once, sign those exact bytes, and transmit those exact bytes.
 
 Provider statement claims include authority/node IDs, identity epoch, challenge nonce, identity issuer and digest, boot ID digest, runtime measurement digest, hardware-backed result, serving key ID/public-key digest, and issue/expiry timestamps. The provider statement does not accept an unverified `hardware_backed` assertion from the host. That claim must originate from the trusted provider broker's successful native evidence verification.
 

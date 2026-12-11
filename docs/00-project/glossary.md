@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-PROJ-003
+doc_id: EGHIL-PROJ-003
 title: Glossary
 document_type: executive
 domain: project
@@ -45,13 +45,13 @@ concept or from a governance document in this tree.
 
 | Term | Meaning |
 |---|---|
-| **KELSON** | The project. Used as the prefix for document identifiers (`KELSON-ARCH-001`). |
-| **KEEL** | The Rust crate namespace: `keel-*` packages. |
-| **`keel`** | The published facade crate at `framework/keel` — the one dependency an application names. |
+| **EGHIL** | The project. Used as the prefix for document identifiers (`EGHIL-ARCH-001`). |
+| **EGHIL** | The Rust crate namespace: `eghil-*` packages. |
+| **`eghil`** | The published facade crate at `framework/eghil` — the one dependency an application names. |
 | **OneFramework** | The repository name (`github.com/kitretsusaisama/OneFramework`); the same codebase. |
-| **`kelson`** | The fused distribution package produced by `cargo xtask fuse` into `target/fuse/kelson`, and the CLI binary from `tooling/kelson-cli`. |
+| **`eghil`** | The fused distribution package produced by `cargo xtask fuse` into `target/fuse/eghil`, and the CLI binary from `tooling/eghil-cli`. |
 
-The `kelson`/`keel` split is real and ongoing: `ADR-0022` (missing) is cited by
+The `eghil`/`eghil` split is real and ongoing: `ADR-0022` (missing) is cited by
 27 files about package naming. Use the exact checked-in name; do not invent
 aliases.
 
@@ -61,18 +61,18 @@ aliases.
 |---|---|
 | **Workspace member** | A Cargo package listed in `Cargo.toml` `[workspace].members`. Currently 79. |
 | **Topology class** | The architectural category a package declares in `deps-policy.toml` (`foundation`, `execution`, `application`, `services`, `tools`, `framework`, …). The class matrix refuses illegal cross-class edges. |
-| **Facade** | A package that re-exports another's surface without reimplementing it. `framework/keel` is the facade. |
+| **Facade** | A package that re-exports another's surface without reimplementing it. `framework/eghil` is the facade. |
 | **Umbrella** | One of the nine `crates/*` integration packages that group finer-grained packages. |
-| **Kernel** | `crates/kernel` / `platform/keel-core`. Types, context, errors, lifecycle primitives. Async-free by decision (`ADR-0051`). |
-| **Engine** | `platform/keel-engine`. Executes commands, queries and transactions. |
-| **Host** | `platform/keel-application-host`. The public boot path over `keel-lifecycle` (`ADR-0031`). |
+| **Kernel** | `crates/kernel` / `platform/eghil-core`. Types, context, errors, lifecycle primitives. Async-free by decision (`ADR-0051`). |
+| **Engine** | `platform/eghil-engine`. Executes commands, queries and transactions. |
+| **Host** | `platform/eghil-application-host`. The public boot path over `eghil-lifecycle` (`ADR-0031`). |
 
 ## 3. Runtime terms
 
 | Term | Meaning |
 |---|---|
 | **Generation** | An immutable, validated runtime plan a serving process executes. Activations swap generations; in-flight requests stay pinned to the generation they started on. |
-| **Activation** | The act of making a candidate generation authoritative. Coordinated by `platform/keel-runtime-control` (`ADR-0047`). |
+| **Activation** | The act of making a candidate generation authoritative. Coordinated by `platform/eghil-runtime-control` (`ADR-0047`). |
 | **Data plane** | The serving path that executes a generation. |
 | **Control plane** | The authority that validates and activates candidates. Must not mutate data-plane state through undocumented imports (`ARCHITECTURE_CONSTITUTION.md` A-04). |
 | **Drain** | Graceful shutdown: stop admitting, finish accepted work, then close. A drain ceiling cuts a stalled handler at the socket. |

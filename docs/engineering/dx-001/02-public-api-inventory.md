@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-002
+doc_id: EGHIL-DX-002
 title: "DX-001 02 — Public API Inventory"
 document_type: audit-report
 domain: developer-experience
@@ -27,14 +27,14 @@ related_adrs:
   - ADR-0052
 related_specs: []
 related_packages:
-  - keel
-  - keel-contracts
+  - eghil
+  - eghil-contracts
 related_requirements:
   - RFC-DX-001
 related_tests:
-  - framework/keel/src/lib.rs
+  - framework/eghil/src/lib.rs
 related_evidence:
-  - platform/keel-contracts/api-registry.toml
+  - platform/eghil-contracts/api-registry.toml
   - docs/API-STABILITY.md
   - docs/APP-AUTHORING.md
 related_releases: []
@@ -53,9 +53,9 @@ against the tree rather than against intent.
 
 | Door | What it is | Who may use it |
 |---|---|---|
-| **Facade** | `framework/keel` — 39 `pub use` blocks, no logic | external applications |
-| **Workspace** | any `platform/keel-*` crate named directly | workspace members only |
-| **Engine/operator internals** | `keel-postgres`, `keel-mysql`, `keel-integrity`, `keel-telemetry` | **nobody outside the framework** — deliberately absent from the facade closure |
+| **Facade** | `framework/eghil` — 39 `pub use` blocks, no logic | external applications |
+| **Workspace** | any `platform/eghil-*` crate named directly | workspace members only |
+| **Engine/operator internals** | `eghil-postgres`, `eghil-mysql`, `eghil-integrity`, `eghil-telemetry` | **nobody outside the framework** — deliberately absent from the facade closure |
 
 `cargo xtask surface` enforces two things: the closure fence
 (`SURFACE-ENGINE-LEAK` — no engine or operator pipeline in the facade's
@@ -65,13 +65,13 @@ export with no registry entry is refused). Both are described in
 
 ## Facade surface, measured
 
-`framework/keel/src/lib.rs` re-exports at its root:
+`framework/eghil/src/lib.rs` re-exports at its root:
 
 | Category | Re-exports |
 |---|---|
-| Framework crates (24) | `keel_application_host`, `keel_caching`, `keel_config`, `keel_consents`, `keel_context`, `keel_deployment`, `keel_elevation`, `keel_event`, `keel_execution`, `keel_feature_flags`, `keel_foundation`, `keel_http`, `keel_http_client`, `keel_identity`, `keel_jobs`, `keel_lifecycle`, `keel_models`, `keel_notifications`, `keel_ownership`, `keel_policy`, `keel_realtime`, `keel_registry`, `keel_scheduling`, `keel_scope`, `keel_search`, `keel_session`, `keel_storage`, `keel_tenancy`, `keel_tokens`, `keel_views`, `keel_wasm` |
+| Framework crates (24) | `eghil_application_host`, `eghil_caching`, `eghil_config`, `eghil_consents`, `eghil_context`, `eghil_deployment`, `eghil_elevation`, `eghil_event`, `eghil_execution`, `eghil_feature_flags`, `eghil_foundation`, `eghil_http`, `eghil_http_client`, `eghil_identity`, `eghil_jobs`, `eghil_lifecycle`, `eghil_models`, `eghil_notifications`, `eghil_ownership`, `eghil_policy`, `eghil_realtime`, `eghil_registry`, `eghil_scheduling`, `eghil_scope`, `eghil_search`, `eghil_session`, `eghil_storage`, `eghil_tenancy`, `eghil_tokens`, `eghil_views`, `eghil_wasm` |
 | App-facing types | `ApplicationHost`, `Host`, `HostError`, `PLAN_ABSENT_CODE`, `CachePort`, `FrozenConfig`, `PlatformConfig`, `ExecutionContext`, `ListenerRegistry`, `OutboxPump`, `OutboxStore`, `AuthorizationRevision`, `CorrelationId`, `ExecutionId`, `ExecutionProfile`, `ExecutionProfileKind`, `FeatureRevision`, `PrincipalId`, `CsrfGuard`, `SecurityHeaders`, `PasswordParams`, `DurableJob`, `InMemoryJobStore`, `JobRegistry`, `JobStatus`, `JobStore`, `JobStoreAdmin`, `queue_restart_requested`, `BootError`, `Phase`, `Provider`, `ServiceRegistry`, `PolicyEngine`, `BroadcastHub`, `ApplicationPlan`, `MiddlewareCatalog`, `ModuleManifest`, `PlatformGraph`, `RouteSpec`, `ScheduleRegistry`, `SchedulerRunner`, `SearchEngine`, `SessionManager`, `SessionPolicy`, `SessionStore`, `StoragePort`, `TenantScope`, `WasmHandler`, `WasmPlugin`, `AppError`, `TenantId` |
-| Builder | `Keel`, `Kelson`, `PreparedKeelApplication` |
+| Builder | `Eghil`, `Eghil`, `PreparedEghilApplication` |
 | Third-party pass-through | `axum`, `serde`, `serde_json`, `time`, `tokio`, `tower`, `uuid` |
 
 Third-party pass-throughs carry **no tier**: their compatibility is upstream's,
@@ -82,35 +82,35 @@ and the policy neither promises nor forbids anything about them
 
 ```toml
 [package]
-name = "keel"
+name = "eghil"
 
 [lib]
-name = "keel_framework"
+name = "eghil_framework"
 ```
 
 Cargo links the **lib** name. An out-of-tree crate that names the package
-`keel = { path = "…/framework/keel" }` and writes the documented
-`use keel::prelude::*;` gets:
+`eghil = { path = "…/framework/eghil" }` and writes the documented
+`use eghil::prelude::*;` gets:
 
 ```
-error[E0433]: failed to resolve: use of unresolved module or unlinked crate `keel`
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `eghil`
 ```
 
 Measured: 273 crates compiled out of tree, offline, including
-`Compiling keel v0.1.0`; `libkeel_framework-*.rlib` was produced. Only the
+`Compiling eghil v0.1.0`; `libkeel_framework-*.rlib` was produced. Only the
 17-line consumer failed, on the name.
 
 The correct spelling today is one of:
 
 ```toml
-keel_framework = { package = "keel", path = "…/framework/keel" }
+eghil_framework = { package = "eghil", path = "…/framework/eghil" }
 ```
 ```rust
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 ```
 
 `docs/APP-AUTHORING.md` §0 documents this in its three-spelling table, but its
-own examples and `docs/handbook/04-getting-started.md` §4.5 use `use keel::`,
+own examples and `docs/handbook/04-getting-started.md` §4.5 use `use eghil::`,
 which does not compile. The documentation is internally inconsistent about the
 one thing a new developer needs first.
 
@@ -120,7 +120,7 @@ change. The correction is to make the documented spelling match the shipped one.
 
 ## Registry
 
-`platform/keel-contracts/api-registry.toml` — every public API owns a stable
+`platform/eghil-contracts/api-registry.toml` — every public API owns a stable
 API-ID with a stability tier (`stable | beta | experimental | deprecated`), the
 version that introduced it, and its `surface` (`facade` or `workspace`). A
 `deprecated` entry must carry at least one executable adaptation rule.
@@ -138,7 +138,7 @@ verification.
 
 ## Workspace dependents of the facade
 
-**Zero.** No package among the 79 workspace members depends on `keel`
+**Zero.** No package among the 79 workspace members depends on `eghil`
 (`cargo metadata`, dependency scan). The facade is therefore never compiled by
 `cargo check --workspace` as a dependency — it is compiled only as a member. Its
 usability is untested by the workspace's own gates.
@@ -146,7 +146,7 @@ usability is untested by the workspace's own gates.
 The only crates that consume it are three out-of-tree fixtures, of which
 `conformance/sdk-fixture` is the meaningful one: 20 tests across 8 files
 (authn 2, authz 4, crud 1, jobs 4, mvvc 1, outbox 1, tenancy 5, uploads 2), all
-through `keel_framework::*` and `keel_testkit`, with **no internal-crate
+through `eghil_framework::*` and `eghil_testkit`, with **no internal-crate
 imports**. That is the strongest existing evidence that the facade surface is
 sufficient — and its tests were not run in this session (disk).
 
@@ -156,9 +156,9 @@ sufficient — and its tests were not run in this session (disk).
 |---|---|---|
 | Public stable | none yet — nothing has been released | SemVer not yet in force |
 | Public experimental | the facade's `experimental` registry tier | no promise |
-| Internal | the 30 `keel_*` re-exports behind the facade | no external promise; may move |
-| Test-only | `tooling/keel-testkit` | development dependency |
-| Platform extension | `keel-wasm`, `keel-adapter-kit` | dedicated contract, unproven |
+| Internal | the 30 `eghil_*` re-exports behind the facade | no external promise; may move |
+| Test-only | `tooling/eghil-testkit` | development dependency |
+| Platform extension | `eghil-wasm`, `eghil-adapter-kit` | dedicated contract, unproven |
 | Deprecated | none recorded with an adaptation rule | — |
 
 ## Honest status

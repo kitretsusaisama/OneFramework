@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SEC-002
+doc_id: EGHIL-SEC-002
 title: "DX-001 08 — Security Gap Analysis"
 document_type: audit-report
 domain: security
@@ -25,8 +25,8 @@ source_commit: 4f97196
 related_adrs: []
 related_specs: []
 related_packages:
-  - kelson-cli
-  - keel
+  - eghil-cli
+  - eghil
 related_requirements:
   - RFC-DX-001
 related_tests: []
@@ -48,7 +48,7 @@ re-audit the kernel's tenant isolation, which is a separate programme and is
 
 ## Findings, ranked by how much they cost a developer
 
-### S-1 — `kelson release:inspect` reports a passing verification it never performed {severity: high}
+### S-1 — `eghil release:inspect` reports a passing verification it never performed {severity: high}
 
 ```rust
 pub fn cmd_release_inspect(_app_dir: &Path, _manifest_file: &str) -> CliOutput<serde_json::Value> {
@@ -72,15 +72,15 @@ RFC §64 prohibition 20 names directly.
 **Mitigation in flight:** the command must open, parse and verify, or exit
 non-zero with a diagnostic. Never a constant.
 
-### S-2 — `kelson new` escapes its target directory {severity: high}
+### S-2 — `eghil new` escapes its target directory {severity: high}
 
 `target_dir = cwd.join(app_id)` with no validation of `app_id`. Measured:
-`kelson new ../EVIL` wrote 10 files into a directory outside the target. On a
+`eghil new ../EVIL` wrote 10 files into a directory outside the target. On a
 path that traverses further, or on a case-insensitive Windows filesystem, a
 crafted name can overwrite files elsewhere.
 
 Related, same function: no destination check. `fs::write` truncates, so re-running
-`kelson new` over an existing project silently destroys edits. Measured by
+`eghil new` over an existing project silently destroys edits. Measured by
 modifying a generated `README.md` and re-running.
 
 **Mitigation in flight:** RFC §9.2 name validation, canonicalised containment
@@ -89,9 +89,9 @@ foreign `Cargo.toml`.
 
 ### S-3 — The generated project inherits no security posture from the framework {severity: medium}
 
-The scaffold has no KELSON dependency, so it receives none of the framework's
+The scaffold has no EGHIL dependency, so it receives none of the framework's
 security defaults: no `SecurityHeaders`, no `CsrfGuard`, no session policy, no
-policy engine, no tenant scope. A developer who starts from `kelson new` and
+policy engine, no tenant scope. A developer who starts from `eghil new` and
 adds auth gets whatever Axum's defaults are, not the framework's.
 
 `docs/API-STABILITY.md`'s facade lists `CsrfGuard` and `SecurityHeaders` as
@@ -126,7 +126,7 @@ be described as complete secret redaction.
 ### S-6 — Path traversal guard exists for generators but not for `new` {severity: low}
 
 `write_artifact_safe` (used by `make:agent`/`make:tool`/`make:mcp`) does reject
-`..` components and is tested. `kelson new` does not use it. The guard exists and
+`..` components and is tested. `eghil new` does not use it. The guard exists and
 is simply not applied at the one call site that needs it most.
 
 ## What is genuinely good
@@ -152,7 +152,7 @@ Worth stating, because the report would otherwise read as uniformly negative:
 | Control | Present | Ever executed here |
 |---|---|---|
 | `deny.toml` (advisories, licenses, bans, sources) | yes | **no** |
-| `deps-policy.toml` per-crate allowlists | yes | **no** — and stale for `kelson-cli` before this session |
+| `deps-policy.toml` per-crate allowlists | yes | **no** — and stale for `eghil-cli` before this session |
 | `deps-duplicates.toml` | yes | **no** |
 | `tools/ci/secret-scan.sh` | yes | **no** |
 | SBOM (`xtask sbom`) | generator only | **no** |

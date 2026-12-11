@@ -1,7 +1,7 @@
 subject,canonical_source,role,owner
 Workspace membership,Cargo.toml,AUTHORITATIVE-EXISTING,UNASSIGNED
-Dependency allowlists and topology class,deps-policy.toml; automation/keel-analyzer,AUTHORITATIVE-EXISTING,UNASSIGNED
-Public API governance metadata,platform/keel-contracts/api-registry.toml,AUTHORITATIVE-EXISTING,UNASSIGNED
+Dependency allowlists and topology class,deps-policy.toml; automation/eghil-analyzer,AUTHORITATIVE-EXISTING,UNASSIGNED
+Public API governance metadata,platform/eghil-contracts/api-registry.toml,AUTHORITATIVE-EXISTING,UNASSIGNED
 Documentation claims register,claims.toml,AUTHORITATIVE-EXISTING,UNASSIGNED
 Acceptance gates,conformance/acceptance-matrix.csv,AUTHORITATIVE-CONTRADICTED (see CONFLICT-001),UNASSIGNED
 Package ownership,docs/architecture/constitution/v2/package-ownership.csv,AUTHORITATIVE-EXISTING (all rows unassigned),UNASSIGNED

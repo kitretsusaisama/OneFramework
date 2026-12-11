@@ -1,7 +1,7 @@
-# KEEL Architecture Constitution v2 (KF-01)
+# EGHIL Architecture Constitution v2 (KF-01)
 
 **Status:** DRAFT / NOT RATIFIED  
-**Policy ID:** `KEEL-ARCH-CONSTITUTION-2`  
+**Policy ID:** `EGHIL-ARCH-CONSTITUTION-2`  
 **Implementation phase:** KF-01  
 **Evidence principle:** source-derived facts are distinguished from proposals and approvals.
 
@@ -13,13 +13,13 @@ This directory is the package-governance and architecture-constitution workspace
 |---|---|---|
 | Workspace membership | Root `Cargo.toml` | Declared Cargo workspace members and exclusions |
 | Exact direct dependency allowlist | `deps-policy.toml` | Per-package allowed internal and external direct dependencies |
-| Topology class matrix | `automation/keel-analyzer/src/lib.rs` | Which dependency classes may depend on which other classes |
-| Public API records | `platform/keel-contracts/api-registry.toml` | Registered public API identifiers and metadata |
+| Topology class matrix | `automation/eghil-analyzer/src/lib.rs` | Which dependency classes may depend on which other classes |
+| Public API records | `platform/eghil-contracts/api-registry.toml` | Registered public API identifiers and metadata |
 | Human package ownership/disposition | `package-ownership.csv` | Proposed domain, accountable owner, canonicality and disposition decisions |
 | Historical finding disposition | `finding-disposition.csv` | Revalidation and board decision for P00/P02 findings |
 | Transitional edge lifecycle | `transitional-edge-register.csv` | Owner, approval, expiry and removal evidence for legacy dependency edges |
 | Pre-Cargo governance audit | `scripts/kf01_architecture_guard.py` | Cross-checks source and governance records; does not replace Cargo or Rust analyzer |
-| Rust topology analysis | `automation/keel-analyzer` | Executable topology-class policy analysis |
+| Rust topology analysis | `automation/eghil-analyzer` | Executable topology-class policy analysis |
 
 A generated report, graph, CSV row, comment, or historical `PASSED` label is evidence input, not a substitute for source or approval.
 

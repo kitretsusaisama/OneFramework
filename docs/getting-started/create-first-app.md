@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-017
+doc_id: EGHIL-DX-017
 title: Create Your First Application
 document_type: tutorial
 domain: developer-experience
@@ -25,14 +25,14 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
-  - tooling/kelson-cli/src/scaffold.rs
-  - tooling/kelson-cli/src/starter.rs
+  - tooling/eghil-cli/src/scaffold.rs
+  - tooling/eghil-cli/src/starter.rs
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -41,7 +41,7 @@ review_cycle: on-change
 
 # Create Your First Application
 
-Run `kelson new`, see exactly what it writes, and understand **what the generated
+Run `eghil new`, see exactly what it writes, and understand **what the generated
 project is not**.
 
 Every command on this page was executed. The generated files are quoted verbatim.
@@ -49,14 +49,14 @@ Every command on this page was executed. The generated files are quoted verbatim
 ## 1. The command
 
 ```powershell
-kelson new clinic-probe --profile starter
+eghil new clinic-probe --profile starter
 ```
 
 Measured output, exactly:
 
 ```json
 {
-  "schema": "kelson.cli.output/v1",
+  "schema": "eghil.cli.output/v1",
   "command": "new",
   "dry_run": false,
   "ok": true,
@@ -65,12 +65,12 @@ Measured output, exactly:
     "profile": "starter",
     "starter": "minimal@stable",
     "files_planned": [
-      "application.toml", ".kelson/starter.lock", "Cargo.toml",
+      "application.toml", ".eghil/starter.lock", "Cargo.toml",
       "src/main.rs", "src/routes.rs", "tests/smoke.rs", "src/lib.rs",
       ".env.example", ".gitignore", "README.md"
     ],
     "files_written": [
-      "application.toml", ".kelson/starter.lock", "Cargo.toml",
+      "application.toml", ".eghil/starter.lock", "Cargo.toml",
       "src/main.rs", "src/routes.rs", "tests/smoke.rs", "src/lib.rs",
       ".env.example", ".gitignore", "README.md"
     ]
@@ -99,7 +99,7 @@ rust-version = "1.92"
 # Without it, generating into a directory that sits inside another Cargo
 # workspace makes cargo report "current package believes it's in a workspace
 # when it's not" -- which is exactly what happened when this scaffold was first
-# tested inside the KELSON repository itself.
+# tested inside the EGHIL repository itself.
 [workspace]
 
 [dependencies]
@@ -109,24 +109,24 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-**There is no KELSON dependency in it.** Not `keel`, not `keel_framework`, not
-`kelson`. The generated project is a plain two-route axum application.
+**There is no EGHIL dependency in it.** Not `eghil`, not `eghil_framework`, not
+`eghil`. The generated project is a plain two-route axum application.
 
 This is a real gap in the generator, not a documentation problem:
 
 | Expectation | Reality |
 |---|---|
 | The app depends on the framework facade | **It does not.** `[dependencies]` is `tokio`, `axum`, `serde`, `serde_json` only. |
-| `use keel_framework::prelude::*;` works | **It would not compile** — the crate is not a dependency. |
-| The app boots through `Kelson::app(...)` | **It boots `axum::serve` directly**; `src/main.rs` builds `routes::router()` and serves it. |
+| `use eghil_framework::prelude::*;` works | **It would not compile** — the crate is not a dependency. |
+| The app boots through `Eghil::app(...)` | **It boots `axum::serve` directly**; `src/main.rs` builds `routes::router()` and serves it. |
 | `application.toml` declares capabilities that are used | It declares them; **nothing reads them** at runtime in the generated app. |
 
 **Status of the fix:** this is being corrected under task **T4** (generator must
-consume the `keel` facade). Until that lands, treat the generated project as a
-starting skeleton, not as a KELSON application.
+consume the `eghil` facade). Until that lands, treat the generated project as a
+starting skeleton, not as a EGHIL application.
 
 The fact that `--profile starter` echoes `"starter": "minimal@stable"` is also
-worth noting: the flag is parsed, but `tooling/kelson-cli/src/scaffold.rs` writes
+worth noting: the flag is parsed, but `tooling/eghil-cli/src/scaffold.rs` writes
 the same ten files regardless of profile.
 
 ## 3. What the ten files contain
@@ -134,7 +134,7 @@ the same ten files regardless of profile.
 ### 3.1 `src/main.rs`
 
 ```rust
-//! clinic-probe — a KELSON application.
+//! clinic-probe — a EGHIL application.
 //!
 //! Boots an HTTP server and serves a single route, so that the generated
 //! project is runnable the moment it is created. Replace `routes()` with your
@@ -160,7 +160,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The doc comment says "a KELSON application". It is an axum application. That
+The doc comment says "a EGHIL application". It is an axum application. That
 mismatch is the gap above, stated by the generator's own output.
 
 ### 3.2 `src/routes.rs`
@@ -190,10 +190,10 @@ async fn health() -> Json<Value> {
 }
 ```
 
-### 3.3 `application.toml` — the part that *is* KELSON-shaped
+### 3.3 `application.toml` — the part that *is* EGHIL-shaped
 
 ```toml
-schema = "keel.application/v1"
+schema = "eghil.application/v1"
 
 [application]
 id = "clinic-probe"
@@ -207,13 +207,13 @@ required = ["http", "validation", "persistence", "migrations"]
 enabled = []
 
 [adapters.persistence]
-provider = "keel.persistence.postgres"
+provider = "eghil.persistence.postgres"
 
 [adapters.cache]
-provider = "keel.cache.memory"
+provider = "eghil.cache.memory"
 
 [adapters.storage]
-provider = "keel.storage.local"
+provider = "eghil.storage.local"
 
 [security]
 tenant_isolation = "database-rls-and-application-scope"
@@ -233,21 +233,21 @@ hooks = []
 custom_fields = []
 ```
 
-This file is the most KELSON-aware artifact the generator produces. Note what it
+This file is the most EGHIL-aware artifact the generator produces. Note what it
 asks for versus what you can run here:
 
 - `[capabilities].required` includes `persistence` and `migrations`.
-- `[adapters.persistence].provider = "keel.persistence.postgres"`.
+- `[adapters.persistence].provider = "eghil.persistence.postgres"`.
 - `[secret_references].app_key = "env:APP_KEY"`.
 
 Nothing in the generated crate reads this file, and there is no PostgreSQL on
 this host (see `prerequisites.md` §4).
 
-### 3.4 `.kelson/starter.lock`
+### 3.4 `.eghil/starter.lock`
 
 ```json
 {
-  "schema": "keel.starter-lock/1",
+  "schema": "eghil.starter-lock/1",
   "starter": "minimal",
   "version": "0.1.0",
   "channel": "stable",
@@ -311,7 +311,7 @@ TEST_EXIT=0
 ```
 
 It compiles and its one test passes. That is genuinely useful — the skeleton is
-sound — but it proves the axum skeleton, not a KELSON application.
+sound — but it proves the axum skeleton, not a EGHIL application.
 
 ## 5. CLI behaviours you will notice
 
@@ -319,14 +319,14 @@ These are measured and are being addressed under **T2** (CLI hardening):
 
 | Behaviour | Measured result |
 |---|---|
-| `kelson bogus` | prints the usage line and exits **`0`** — a usage error is not an error |
-| `kelson --help` | no help text; `--help` is swallowed by the dispatcher |
-| `kelson new --help` | still performs a full `new`, emitting JSON — it does not print help |
-| `kelson new` with no name | not validated the way you would expect; see `scaffold.rs` for the current rules |
-| `kelson make:module` (no arguments) | wrote files into the **current working directory** (`orders/`, `migrations/*.sql`) using a default name |
+| `eghil bogus` | prints the usage line and exits **`0`** — a usage error is not an error |
+| `eghil --help` | no help text; `--help` is swallowed by the dispatcher |
+| `eghil new --help` | still performs a full `new`, emitting JSON — it does not print help |
+| `eghil new` with no name | not validated the way you would expect; see `scaffold.rs` for the current rules |
+| `eghil make:module` (no arguments) | wrote files into the **current working directory** (`orders/`, `migrations/*.sql`) using a default name |
 
 The last row is a real hazard and it was hit while writing this page: running
-`kelson make:module` from a directory that is not your application root writes
+`eghil make:module` from a directory that is not your application root writes
 into that directory. The files were removed afterwards. Until T2 lands, run
 `make:*` only from inside the project you intend to modify.
 
@@ -334,7 +334,7 @@ into that directory. The files were removed afterwards. Until T2 lands, run
 
 | Claim | Status |
 |---|---|
-| "The generated app is a KELSON application" | **No** — it has no KELSON dependency |
+| "The generated app is a EGHIL application" | **No** — it has no EGHIL dependency |
 | "`--profile starter` selects a template" | **No** — the profile is echoed, the output is identical |
 | "The starter digest is meaningful" | **unverified** — no published starter exists to check it against |
 | "The generated app connects to PostgreSQL" | **No** — and no PostgreSQL is available here |
@@ -347,4 +347,4 @@ Continue to `project-structure.md`, then `run-first-endpoint.md`.
 
 | Date | Version | Change |
 |---|---|---|
-| 2026-12-10 | 1.0.0 | `kelson new`, `cargo build` and `cargo test` executed; generated files quoted verbatim |
+| 2026-12-10 | 1.0.0 | `eghil new`, `cargo build` and `cargo test` executed; generated files quoted verbatim |

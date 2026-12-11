@@ -72,7 +72,7 @@ framework/eghil/
     └── lib.rs
 ```
 
-Its Cargo package is currently named `eghil`, with the library name `keel_framework`.
+Its Cargo package is currently named `eghil`, with the library name `eghil_framework`.
 
 Its documented role is to expose the application-facing framework API while excluding database engines and operator internals.
 
@@ -810,7 +810,7 @@ The framework must make application construction straightforward without hiding 
 Illustrative API:
 
 ```
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), KeelError> {

@@ -1,8 +1,8 @@
-# KELSON KF08 — Repair Increment and Closure Gate
+# EGHIL KF08 — Repair Increment and Closure Gate
 
 **Date:** 2026-11-22  
 **Disposition:** `IN_PROGRESS_NOT_RELEASE_QUALIFIED` / `KF08 = NOT_ACCEPTED`  
-**Source baseline:** uploaded `keel-platform-kf06-closure-audit-2026-11-22.zip`  
+**Source baseline:** uploaded `eghil-platform-kf06-closure-audit-2026-11-22.zip`  
 **Scope:** persistence, PostgreSQL/MySQL dialects, migrations, query engine and ORM.
 
 ## 1. Executive decision
@@ -33,7 +33,7 @@ The correct disposition is not “complete”. Newly changed Rust code has not b
 ### KF08-C02 / C05 / C06 — ORM transaction and tenant boundary
 
 - Added adapter-specific `PgModelTransaction` and `MySqlModelTransaction` sessions.
-- PostgreSQL transaction begin establishes `kelson.tenant_id` with transaction-local `set_config`; pooled statement transactions also establish/clear the tenant context on the same connection that executes the statement.
+- PostgreSQL transaction begin establishes `eghil.tenant_id` with transaction-local `set_config`; pooled statement transactions also establish/clear the tenant context on the same connection that executes the statement.
 - Session operations include `find_for_update`, `insert`, `update_locked`, `delete_locked`, `commit` and `rollback`. The row lock remains attached to the same SQLx transaction. Successful writes populate a session-local identity map; newly inserted rows are recorded as transaction-owned/locked for subsequent unversioned updates.
 - Versioned updates require an expected-version compare-and-swap. A MySQL CAS miss returns no updated row instead of reading the current row and making it appear that the caller's write succeeded.
 - The legacy synchronous `ModelStore::find_for_update` method is explicitly documented and implemented as a compatibility lookup, **not** as a lock guarantee. Transactional callers must use the adapter session.
@@ -117,8 +117,8 @@ The following source locations are the implementation anchors for review (line n
 | MySQL ordered migration orchestration and batch reservation | `crates/adapters/src/database/mysql/mod.rs:458-490`; `crates/adapters/src/database/mysql/upgrade.rs:279-330` |
 | PostgreSQL transaction-bound model session | `crates/adapters/src/database/postgres/modelstore.rs:578` onward |
 | MySQL transaction-bound model session | `crates/adapters/src/database/mysql/modelstore.rs:849` onward |
-| Raw-query single-source predicate and adapter enforcement | `platform/keel-query/src/select.rs:585`; PostgreSQL store `modelstore.rs:1043`; MySQL store `modelstore.rs:1362` |
-| MySQL upsert target fail-closed rendering | `platform/keel-query/src/dialect.rs:350` |
+| Raw-query single-source predicate and adapter enforcement | `platform/eghil-query/src/select.rs:585`; PostgreSQL store `modelstore.rs:1043`; MySQL store `modelstore.rs:1362` |
+| MySQL upsert target fail-closed rendering | `platform/eghil-query/src/dialect.rs:350` |
 | MySQL online DDL refusal boundary | `crates/adapters/src/database/mysql/online.rs:231-253` |
 | MySQL session SELECT deadline | `crates/adapters/src/database/mysql/mod.rs:166-171` |
 

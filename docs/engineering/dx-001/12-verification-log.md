@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-007
+doc_id: EGHIL-QA-007
 title: "DX-001 12 — Verification Log"
 document_type: test-report
 domain: quality
@@ -54,11 +54,11 @@ code. Nothing here is summarised from memory; each line is a run.
 | `python tools/dx001/check_consumer.py` (before T5) | **3** | fixture absent |
 | `python tools/dx001/check_consumer.py` (self-test on a deliberately bad fixture) | **2** | caught all 7 defect classes |
 | `python tools/docs/validate_metadata.py` | **0** | 99 governed docs, 0 errors, 99 warnings (all `owner: UNASSIGNED`) |
-| `cargo xtask dep-rules` (before the env-lint fix) | **1** | `lint [!!] tooling/kelson-cli/src/lib.rs:718: environment read outside the sanctioned boot paths` |
+| `cargo xtask dep-rules` (before the env-lint fix) | **1** | `lint [!!] tooling/eghil-cli/src/lib.rs:718: environment read outside the sanctioned boot paths` |
 | `cargo xtask dep-rules` (after) | **0** | dep-rules, sql, claims, api-adaptations, classes, surface, dep-aliases all clean |
 
 The `dep-rules` finding is worth recording precisely: it was **caused by the
-fix**, not by pre-existing code. `kelson doctor` previously read no environment
+fix**, not by pre-existing code. `eghil doctor` previously read no environment
 because it was a static stub; making it real (RFC §9.1 requires it to detect
 `DATABASE_URL`/`APP_KEY` and report remediation without echoing values) put a
 legitimate `std::env::var` into a crate the lint did not allow. The allowlist in
@@ -69,8 +69,8 @@ not weakened: every other path is still scanned.
 
 | Lane | Command | Status | Passed | Failed |
 |---|---|---|---:|---:|
-| `L-FACADE` | `cargo test -p keel` | **PASS** | **8** | 0 |
-| `L-CLI` | `cargo test -p kelson-cli` | **FAIL** | 18 | 1 |
+| `L-FACADE` | `cargo test -p eghil` | **PASS** | **8** | 0 |
+| `L-CLI` | `cargo test -p eghil-cli` | **FAIL** | 18 | 1 |
 
 `L-FACADE` is the first green receipt in the programme's history. It exercises
 the facade's re-export surface, the builder, module discovery, fail-closed

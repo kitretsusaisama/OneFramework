@@ -9,13 +9,13 @@ It is not the unrelated `conformance/phase-15` fleet/generation matrix.
 
 | Package | Canonical implementation | Acceptance boundary |
 |---|---|---|
-| KF15.01 Manifest contract | `crates/release/src/manifest/`, `platform/keel-deployment/src/install.rs`, `specs/release/` | Signed release-manifest v1/v2 plus the separate line-compatible installer-manifest v1 and Ed25519 envelope schemas; schema v2 requires target/architecture, dependency digests, migration compatibility, runtime generation, SBOM and provenance references. The installer parser rejects unknown fields, incomplete target matrices, URL/artifact identity drift, duplicate targets/features/capabilities, invalid budgets and unsafe evidence names. |
+| KF15.01 Manifest contract | `crates/release/src/manifest/`, `platform/eghil-deployment/src/install.rs`, `specs/release/` | Signed release-manifest v1/v2 plus the separate line-compatible installer-manifest v1 and Ed25519 envelope schemas; schema v2 requires target/architecture, dependency digests, migration compatibility, runtime generation, SBOM and provenance references. The installer parser rejects unknown fields, incomplete target matrices, URL/artifact identity drift, duplicate targets/features/capabilities, invalid budgets and unsafe evidence names. |
 | KF15.02 Build provenance | `crates/release/src/provenance/`, `xtask/src/provenance.rs` | in-toto Statement v1 / SLSA provenance v1; complete source/build environment/dependency/artifact declarations; detached Ed25519 signature. A `reproducible_claim` is not proof of reproducibility. |
 | KF15.03 SBOM/security gate | `crates/release/src/sbom.rs`, `xtask/src/sbom.rs` | CycloneDX 1.4–1.6 validation, component hashes, license policy, signed scanner report bound to SBOM SHA-256 and `security-scanner` role, freshness, component-to-finding binding, and independently signed `security-exception` approvals. This validates scanner evidence; it does not run Trivy/Grype itself. |
-| KF15.04 Trust and revocation | `crates/release/src/trust_root.rs`, `platform/keel-integrity/src/signature.rs`, `platform/keel-deployment/src/tuf.rs` | Ed25519-only signatures, mandatory signer roles and key validity, signed root-role CRLs, monotonic revocation version, key-ID immutability, TUF role/expiry/version/hash-chain checks and persisted version+digest anti-rollback state. |
-| KF15.05 Installer transaction | `platform/keel-deployment/src/transaction.rs` | Durable revision-CAS journal, preflight/stage/verify/activation intent/health/commit, expected-active CAS, and recovery from uncertain activation. OS-level installer backend is a required composition adapter. |
-| KF15.06 Uninstall/repair | `platform/keel-deployment/src/uninstall.rs` | Signed ownership manifest, protected-path overlap checks, digest-pinned owned files, symlink/reparse rejection, service stop/remove ports and resumable journal. OS-specific handle-relative deletion and service adapters remain mandatory for production. |
-| KF15.07 Channel governance | `platform/keel-deployment/src/channel_governance.rs` | Domain-separated promotion approvals bind request digest, actor, role, key and time; trust-root role assignments, distinct actor/key quorum, monotonic channel sequence and semantic version, content-addressed approval evidence and CAS head publication. Regulated WORM retention requires an object-lock-backed evidence adapter. |
+| KF15.04 Trust and revocation | `crates/release/src/trust_root.rs`, `platform/eghil-integrity/src/signature.rs`, `platform/eghil-deployment/src/tuf.rs` | Ed25519-only signatures, mandatory signer roles and key validity, signed root-role CRLs, monotonic revocation version, key-ID immutability, TUF role/expiry/version/hash-chain checks and persisted version+digest anti-rollback state. |
+| KF15.05 Installer transaction | `platform/eghil-deployment/src/transaction.rs` | Durable revision-CAS journal, preflight/stage/verify/activation intent/health/commit, expected-active CAS, and recovery from uncertain activation. OS-level installer backend is a required composition adapter. |
+| KF15.06 Uninstall/repair | `platform/eghil-deployment/src/uninstall.rs` | Signed ownership manifest, protected-path overlap checks, digest-pinned owned files, symlink/reparse rejection, service stop/remove ports and resumable journal. OS-specific handle-relative deletion and service adapters remain mandatory for production. |
+| KF15.07 Channel governance | `platform/eghil-deployment/src/channel_governance.rs` | Domain-separated promotion approvals bind request digest, actor, role, key and time; trust-root role assignments, distinct actor/key quorum, monotonic channel sequence and semantic version, content-addressed approval evidence and CAS head publication. Regulated WORM retention requires an object-lock-backed evidence adapter. |
 
 ## Security invariants
 
@@ -49,9 +49,9 @@ Run on the declared Rust 1.92 toolchain (workspace `rust-version = 1.92`) in a c
 ```bash
 cargo metadata --locked --format-version 1
 cargo fmt --all -- --check
-cargo check -p release -p keel-integrity -p keel-deployment --all-targets --locked
-cargo test -p release -p keel-integrity -p keel-deployment --all-features --locked
-cargo clippy -p release -p keel-integrity -p keel-deployment --all-targets --all-features --locked -- -D warnings
+cargo check -p release -p eghil-integrity -p eghil-deployment --all-targets --locked
+cargo test -p release -p eghil-integrity -p eghil-deployment --all-features --locked
+cargo clippy -p release -p eghil-integrity -p eghil-deployment --all-targets --all-features --locked -- -D warnings
 cargo xtask sbom --lock Cargo.lock --version "$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')" --out target/release/sbom.cdx.json
 cargo xtask sbom --lock Cargo.lock --version "$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')" --out target/release/sbom.cdx.json --verify
 ```

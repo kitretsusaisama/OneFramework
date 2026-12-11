@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-018
+doc_id: EGHIL-DX-018
 title: Project Structure
 document_type: tutorial
 domain: developer-experience
@@ -25,14 +25,14 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
 related_evidence:
   - docs/APP-AUTHORING.md
-  - framework/keel/src/lib.rs
+  - framework/eghil/src/lib.rs
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -44,7 +44,7 @@ review_cycle: on-change
 Two different trees share the name "project structure" in this documentation, and
 confusing them is the easiest mistake to make:
 
-1. the **generated application** — the 10 files `kelson new` writes;
+1. the **generated application** — the 10 files `eghil new` writes;
 2. the **framework repository** — the 79-member workspace you are reading.
 
 This page covers both, because you will move between them: edit your app, read
@@ -52,13 +52,13 @@ the framework to understand what a type does.
 
 ## 1. The generated application
 
-Measured from an actual `kelson new clinic-probe --profile starter` run:
+Measured from an actual `eghil new clinic-probe --profile starter` run:
 
 ```
 clinic-probe/
 ├── .env.example
 ├── .gitignore
-├── .kelson/
+├── .eghil/
 │   └── starter.lock
 ├── application.toml
 ├── Cargo.toml
@@ -71,7 +71,7 @@ clinic-probe/
     └── smoke.rs
 ```
 
-Ten files, one of them under `.kelson/`. Every path below was read after
+Ten files, one of them under `.eghil/`. Every path below was read after
 generation.
 
 ### 1.1 What each file is for
@@ -83,8 +83,8 @@ generation.
 | `src/routes.rs` | the route table — **start here** | you |
 | `src/lib.rs` | a library target so `tests/` can reach the router | Cargo |
 | `tests/smoke.rs` | one test asserting the router builds | `cargo test` |
-| `application.toml` | the KELSON application declaration: schema, profile, capabilities, adapters | **nothing in the generated app** (see §1.3) |
-| `.kelson/starter.lock` | pins the starter identity, version, channel and digest | the generator |
+| `application.toml` | the EGHIL application declaration: schema, profile, capabilities, adapters | **nothing in the generated app** (see §1.3) |
+| `.eghil/starter.lock` | pins the starter identity, version, channel and digest | the generator |
 | `.env.example` | `APP_ADDR`, `DATABASE_URL`, `APP_KEY` placeholders | you |
 | `.gitignore` | standard Rust ignores | git |
 | `README.md` | quickstart and a layout table | you |
@@ -98,7 +98,7 @@ generation.
 # Without it, generating into a directory that sits inside another Cargo
 # workspace makes cargo report "current package believes it's in a workspace
 # when it's not" -- which is exactly what happened when this scaffold was first
-# tested inside the KELSON repository itself.
+# tested inside the EGHIL repository itself.
 [workspace]
 ```
 
@@ -107,23 +107,23 @@ table, `cargo` will refuse to build with the error the comment names.
 
 ### 1.3 The gap: `application.toml` is declared but unread
 
-`application.toml` is the only artifact with real KELSON semantics:
+`application.toml` is the only artifact with real EGHIL semantics:
 
 ```toml
-schema = "keel.application/v1"
+schema = "eghil.application/v1"
 
 [capabilities]
 required = ["http", "validation", "persistence", "migrations"]
 
 [adapters.persistence]
-provider = "keel.persistence.postgres"
+provider = "eghil.persistence.postgres"
 ```
 
 No code in the generated crate parses this file. The generated `src/main.rs` does
 not reference it; the generated `Cargo.toml` has no dependency that could. So
 editing it today changes nothing at runtime.
 
-That will change when task **T4** lands (generated app must consume the `keel`
+That will change when task **T4** lands (generated app must consume the `eghil`
 facade). Treat `application.toml` as the **intended** declaration, not an active
 one.
 
@@ -143,18 +143,18 @@ create. When you wire the real facade in, you will need to create it.
 
 ## 2. Where application code goes once the facade is connected
 
-Until T4 lands, the generated app has no KELSON dependency, so the following is
+Until T4 lands, the generated app has no EGHIL dependency, so the following is
 the **documented** shape from `docs/APP-AUTHORING.md`, not what the generator
 emits. It is included because it is where the project is headed.
 
 `docs/APP-AUTHORING.md:46-65` gives the facade boot path:
 
 ```rust
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), AppError> {
-    let app = Keel::application("clinic-mgmt")
+    let app = Eghil::application("clinic-mgmt")
         .configuration("config")
         .discover_modules(".");
 
@@ -163,10 +163,10 @@ async fn main() -> Result<(), AppError> {
 }
 ```
 
-> The example above is written with `keel_framework::` rather than `keel::`
-> because `framework/keel/Cargo.toml` declares `[package] name = "keel"` but
-> `[lib] name = "keel_framework"`. In this repository the root you write is
-> `keel_framework::` unless you alias the package. See
+> The example above is written with `eghil_framework::` rather than `eghil::`
+> because `framework/eghil/Cargo.toml` declares `[package] name = "eghil"` but
+> `[lib] name = "eghil_framework"`. In this repository the root you write is
+> `eghil_framework::` unless you alias the package. See
 > `specs/public-api/PUBLIC-API-POLICY.md` §2.
 
 The builder methods that shape an application
@@ -174,7 +174,7 @@ The builder methods that shape an application
 
 | Call | Effect |
 |---|---|
-| `Keel::application(name)` / `Keel::app(name)` | establishes identity; config path `config`, application root `.` |
+| `Eghil::application(name)` / `Eghil::app(name)` | establishes identity; config path `config`, application root `.` |
 | `.configuration(path)` | config file or directory to load |
 | `.with_config(PlatformConfig)` | supply configuration programmatically |
 | `.discover_modules(root)` | the **application root** discovery runs against |
@@ -187,7 +187,7 @@ The builder methods that shape an application
 
 `prepare()` discovers `module.toml` manifests under the application root. The
 facade's own tests show the expected shape
-(`framework/keel/src/lib.rs:229-239`): a module is a directory containing
+(`framework/eghil/src/lib.rs:229-239`): a module is a directory containing
 `module.toml`:
 
 ```toml
@@ -205,7 +205,7 @@ list = { profile = "READ" }
 and discovery walks both `modules/<name>/module.toml` and
 `applications/<name>/module.toml`. Two conflicting declarations of one module are
 **refused**, not silently resolved
-(`framework/keel/src/lib.rs:302-321`).
+(`framework/eghil/src/lib.rs:302-321`).
 
 Measured from the facade's tests rather than from a generated project: the
 generator does not create a `modules/` directory either.
@@ -216,11 +216,11 @@ If you are reading the framework itself, the top level is:
 
 | Directory | Contents |
 |---|---|
-| `framework/keel/` | **the facade** — the one dependency an application takes. Re-exports only. |
+| `framework/eghil/` | **the facade** — the one dependency an application takes. Re-exports only. |
 | `platform/` | the port and contract crates the facade re-exports (40+ directories) |
 | `crates/` | the 9 principal packages (`kernel`, `runtime`, `application`, …) |
 | `adapters/` | persistence engines and adapters — **never** reachable from the facade |
-| `tooling/` | `kelson-cli`, `keel-console`, `keel-testkit`, `keel-templates` |
+| `tooling/` | `eghil-cli`, `eghil-console`, `eghil-testkit`, `eghil-templates` |
 | `xtask/` | repository automation and gates |
 | `database/` | migrations, RLS policies, seeds (314 `.sql` files) |
 | `conformance/` | the 69-gate acceptance matrix and its evidence |
@@ -230,13 +230,13 @@ If you are reading the framework itself, the top level is:
 
 Measured workspace size: **79 members** (`cargo metadata --no-deps`, exit `0`),
 of which **67 are publishable** and **12 are gated** with `publish = false`
-(`keel-arch-validation`, `keel-audit`, `keel-contract`, `keel-host-demo`,
-`keel-module-marker`, `keel-repo-appointments`, `keel-repo-consents`,
-`keel-repo-oauth2`, `keel-repo-orders`, `keel-sdk`, `keel-wasm`, `xtask`).
+(`eghil-arch-validation`, `eghil-audit`, `eghil-contract`, `eghil-host-demo`,
+`eghil-module-marker`, `eghil-repo-appointments`, `eghil-repo-consents`,
+`eghil-repo-oauth2`, `eghil-repo-orders`, `eghil-sdk`, `eghil-wasm`, `xtask`).
 
 ### 3.1 The facade's re-export set
 
-`framework/keel/src/lib.rs` is 42 `pub use` statements: 35 `keel_*` modules (all
+`framework/eghil/src/lib.rs` is 42 `pub use` statements: 35 `eghil_*` modules (all
 tiered in the registry as `experimental`), 4 feature-gated AI crates behind
 `experimental-ai`, and 7 third-party pass-throughs (`axum`, `serde`,
 `serde_json`, `time`, `tokio`, `tower`, `uuid`) that carry no tier.

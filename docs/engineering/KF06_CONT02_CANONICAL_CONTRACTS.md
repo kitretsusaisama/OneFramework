@@ -11,7 +11,7 @@ The implementation adds `workflows/contracts.rs` and `workflows/definition_regis
 ### Stable identity types
 
 - `WorkflowId`, `StepId`, `HandlerKey`, `WorkflowEventType`, `TimerKind`, `WakeupReason` and `FailureClass` are bounded lowercase ASCII identifiers.
-- Tenant and principal identities reuse Kelson's kernel `TenantId` and `PrincipalId`; they are not duplicate string IDs.
+- Tenant and principal identities reuse Eghil's kernel `TenantId` and `PrincipalId`; they are not duplicate string IDs.
 - `WorkflowInstanceId` and `AttemptId` are UUIDv7 identifiers.
 - `DefinitionVersion`, `RunGeneration`, `InstanceVersion`, `EventSequence` and `FenceGeneration` are distinct non-zero types. Deserialization uses validated conversions, so JSON cannot construct zero values by bypassing constructors.
 - `DefinitionDigest` is a validated 64-character lowercase SHA-256 hex value.
@@ -41,7 +41,7 @@ Definition validation enforces:
 
 ### Digest algorithm v1
 
-`canonicalization_version = 1` means recursively sort JSON object keys lexicographically, preserve array order, and serialize scalar values/numbers through `serde_json` before computing SHA-256. A future canonicalization change must use a new version; the algorithm must not silently change underneath registered versions. This is Kelson's explicitly versioned serialization contract, not a claim that the current implementation is a full RFC 8785/JCS implementation.
+`canonicalization_version = 1` means recursively sort JSON object keys lexicographically, preserve array order, and serialize scalar values/numbers through `serde_json` before computing SHA-256. A future canonicalization change must use a new version; the algorithm must not silently change underneath registered versions. This is Eghil's explicitly versioned serialization contract, not a claim that the current implementation is a full RFC 8785/JCS implementation.
 
 The digest covers the entire validated manifest, never a Rust function pointer or deployment-local closure. It does not attempt to hash Rust closures or code bytes. Executable handlers are referenced by stable `HandlerKey`; CONT-04 will resolve them through an immutable handler registry pinned to the registered definition reference.
 

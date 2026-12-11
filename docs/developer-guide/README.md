@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-001
+doc_id: EGHIL-DX-001
 title: Developer Guide
 document_type: tutorial
 domain: developer-experience
@@ -25,8 +25,8 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
@@ -41,7 +41,7 @@ review_cycle: on-change
 
 # Developer Guide
 
-How to build, run and test a KELSON application. Every command below is copied
+How to build, run and test a EGHIL application. Every command below is copied
 from a checked-in file — `justfile`, `README.md`, `docker-compose.yml` — and
 none has been executed as part of writing this guide.
 
@@ -144,7 +144,7 @@ the claims register in one run.
 
 ```bash
 docker compose up -d          # or: just db-up
-cargo run -p keel-host-demo -- --migrate-only   # or: just migrate
+cargo run -p eghil-host-demo -- --migrate-only   # or: just migrate
 ```
 
 `docker-compose.test.yml` defines the test dependency set.
@@ -163,7 +163,7 @@ which is:
 
 ```bash
 docker compose up -d
-cargo run -p keel-host-demo
+cargo run -p eghil-host-demo
 ```
 
 **Known blockers before it will serve anything useful:**
@@ -178,12 +178,12 @@ cargo run -p keel-host-demo
 ## 8. Create a project
 
 ```bash
-cargo run -p kelson-cli -- new <name>
+cargo run -p eghil-cli -- new <name>
 ```
 
-`kelson` supports `new`, `dev`, `check`, `doctor`, `explain`, `outdated`,
-`upgrade`, `release` (from `tooling/kelson-cli`). Templates live in
-`tooling/keel-templates/`.
+`eghil` supports `new`, `dev`, `check`, `doctor`, `explain`, `outdated`,
+`upgrade`, `release` (from `tooling/eghil-cli`). Templates live in
+`tooling/eghil-templates/`.
 
 **`NOT_RUN`** — neither the CLI nor the templates have been executed.
 

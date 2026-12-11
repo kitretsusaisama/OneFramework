@@ -9,7 +9,7 @@
 - A `Claimed` lease is valid only for its exact execution ID, claim token, worker, attempt and KF05 epoch.
 - The host must persist and reuse the same `execution_id` when retrying an ambiguous claim request. Never manufacture a new request ID just because the response timed out; use a new ID only for a new authorized attempt after a proven-not-accepted result.
 - Keep the per-attempt ledger and latest-action projection together. Do not delete or manually rewrite historical attempt identities.
-- Every terminal execution outcome must carry an opaque governed evidence reference. Worker outcomes require a governed evidence-store reference; system expiry records point to their exact immutable audit event using `evidence://kelson/recovery-audit/{event_id}`.
+- Every terminal execution outcome must carry an opaque governed evidence reference. Worker outcomes require a governed evidence-store reference; system expiry records point to their exact immutable audit event using `evidence://eghil/recovery-audit/{event_id}`.
 - Only `RetryableNotAccepted` is eligible for another automatic claim; at most five attempts.
 - `Indeterminate` and expired claims require operation-specific reconciliation. Do not reset them to retryable manually.
 - Do not invoke external handlers or make network calls inside the DB transaction that validates the resource fence.

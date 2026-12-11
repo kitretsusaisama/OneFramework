@@ -7,7 +7,7 @@
 
 ## Context
 
-KEEL has overlapping package layers (`crates/*`, `platform/keel-*`, `framework/keel`, tooling and conformance packages). Architecture rules exist in the root workspace manifest, `deps-policy.toml`, the Rust `keel-analyzer`, architecture CSVs and historical audit documents. Duplicating the topology-class matrix in another script would create multiple policy authorities and allow drift.
+EGHIL has overlapping package layers (`crates/*`, `platform/eghil-*`, `framework/eghil`, tooling and conformance packages). Architecture rules exist in the root workspace manifest, `deps-policy.toml`, the Rust `eghil-analyzer`, architecture CSVs and historical audit documents. Duplicating the topology-class matrix in another script would create multiple policy authorities and allow drift.
 
 The KF-01 source scan found 79 declared workspace members, 78 source manifests, 79 policy package entries, 669 dependency entries, 320 internal edges and 349 external edges. The missing `crates/build` package currently blocks Cargo resolution.
 
@@ -15,10 +15,10 @@ The KF-01 source scan found 79 declared workspace members, 78 source manifests, 
 
 1. Root `Cargo.toml` is authoritative for workspace membership and explicit exclusions.
 2. `deps-policy.toml` remains authoritative for each package's exact direct internal and external dependency allowlist and declared topology class.
-3. `automation/keel-analyzer/src/lib.rs` remains authoritative for the topology-class dependency matrix until a separately approved migration establishes one declarative policy consumed by both Rust and pre-Cargo tools.
-4. `platform/keel-contracts/api-registry.toml` remains the API registry authority for its declared scope.
+3. `automation/eghil-analyzer/src/lib.rs` remains authoritative for the topology-class dependency matrix until a separately approved migration establishes one declarative policy consumed by both Rust and pre-Cargo tools.
+4. `platform/eghil-contracts/api-registry.toml` remains the API registry authority for its declared scope.
 5. `package-ownership.csv`, `finding-disposition.csv` and `transitional-edge-register.csv` are human-governed decision registers; inferred values are proposals, never approvals.
-6. `scripts/kf01_architecture_guard.py` is a pre-Cargo consistency audit. It must not claim to replace `cargo metadata`, `keel-analyzer`, compilation, tests or runtime proof.
+6. `scripts/kf01_architecture_guard.py` is a pre-Cargo consistency audit. It must not claim to replace `cargo metadata`, `eghil-analyzer`, compilation, tests or runtime proof.
 7. Generated JSON and DOT outputs are disposable evidence artifacts, not policy sources.
 
 ## Alternatives considered

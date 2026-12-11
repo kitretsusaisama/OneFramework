@@ -45,7 +45,7 @@ The dispatcher derives a stable forward `EffectId` from tenant/platform scope, w
 
 A crash after `Running` but before the external request may produce a conservative false-positive quarantine. This sacrifices automatic availability to avoid duplicate external effects. An operator/provider-specific reconciler must determine the real outcome before any replay.
 
-Handlers must use `context.effect_id` as the provider idempotency key where supported. A handler that mutates a protected Kelson resource must validate the fencing generation in the same resource transaction. The dispatcher cannot create exactly-once semantics for an arbitrary third-party API that provides neither idempotency nor a reconciliation mechanism.
+Handlers must use `context.effect_id` as the provider idempotency key where supported. A handler that mutates a protected Eghil resource must validate the fencing generation in the same resource transaction. The dispatcher cannot create exactly-once semantics for an arbitrary third-party API that provides neither idempotency nor a reconciliation mechanism.
 
 ## 4. Handler registry
 
@@ -67,7 +67,7 @@ This first scheduler is serial within a workflow instance. It does not yet explo
 
 ## 6. KF04 outbox and inbox integration boundary
 
-Workflow transition/completion code writes a workflow wake-up row and its KF04 outbox row in the same database transaction. The event envelope schema is `kelson.workflow.wakeup.v1`, topic `kelson.workflow.wakeup`. KF04 remains the only broker relay.
+Workflow transition/completion code writes a workflow wake-up row and its KF04 outbox row in the same database transaction. The event envelope schema is `eghil.workflow.wakeup.v1`, topic `eghil.workflow.wakeup`. KF04 remains the only broker relay.
 
 The KF04 inbox consumer bridge is not yet implemented. The consumer must not call a side-effecting workflow handler from inside `PgInboxStorage::execute_once` or `MySqlInboxStorage::execute_once`: inbox callbacks run inside the inbox/domain/outbox transaction and must not perform remote side effects. The consumer must instead atomically hand off to a durable KF03 job claim path or equivalent durable dispatch command, then acknowledge. The internal pending wake-up record must also be re-pumped after a crash between inbox processing and job handoff. Until that bridge exists, the current dispatcher API is callable by a trusted runtime, but this increment alone is not a complete end-to-end delivery guarantee.
 

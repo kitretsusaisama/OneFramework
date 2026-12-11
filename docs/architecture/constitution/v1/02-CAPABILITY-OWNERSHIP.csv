@@ -15,5 +15,5 @@ CAP-DB-POOL-MYSQL,System 5 (Adapters),Transaction/Side-Effect Contract,crates/ad
 CAP-OUTBOX-INBOX,System 5 (Adapters),Transaction/Side-Effect Contract,crates/adapters,"Postgres, MySQL, Redis","runtime, platform-services",Public API,adapters,kernel,CANONICAL
 CAP-DIST-LOCK,System 5 (Adapters),Transaction/Side-Effect Contract,crates/adapters,"Redis, Postgres advisory","control, runtime",Adapter SPI,adapters,kernel,CANONICAL
 CAP-STREAMING-STORAGE,System 5 (Adapters),Resource Contract,crates/adapters,"Local disk, S3","runtime, application",Adapter SPI,adapters,kernel,CANONICAL
-CAP-UNIFIED-ORM,System 5 (Adapters),Resource Contract,crates/adapters,"Postgres, MySQL","application, runtime",Public API,adapters,platform-services,REPLACE_LEGACY (keel-entities)
-CAP-CONSOLE-CLI,System 6 (Framework/Dev),Application Capability Contract,tooling/keel-console,None,Developers,Developer CLI,tooling,kernel,EXTEND (Artisan parity)
+CAP-UNIFIED-ORM,System 5 (Adapters),Resource Contract,crates/adapters,"Postgres, MySQL","application, runtime",Public API,adapters,platform-services,REPLACE_LEGACY (eghil-entities)
+CAP-CONSOLE-CLI,System 6 (Framework/Dev),Application Capability Contract,tooling/eghil-console,None,Developers,Developer CLI,tooling,kernel,EXTEND (Artisan parity)

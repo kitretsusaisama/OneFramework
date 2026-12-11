@@ -1,4 +1,4 @@
-# KELSON — DELTA CLOSURE PLAN (AUDIT DELTA-01..DELTA-13 -> PLAN TASKS)
+# EGHIL — DELTA CLOSURE PLAN (AUDIT DELTA-01..DELTA-13 -> PLAN TASKS)
 
 **Document class:** Delta closure plan (audit remediation)
 **Date:** 2026-12-02
@@ -40,7 +40,7 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 **Actions (file/function level):**
 - `conformance/` — define per-requirement case registry keyed by requirement ID (`REQ-*`), with must-pass and must-fail fixtures.
 - `xtask/` — add `xtask conformance` entry that enumerates registered suites, runs headless, emits machine-readable JSON (`{req_id, suite, status, evidence_hash}`).
-- `automation/keel-analyzer` — register static checks that are preconditions of no-rebuild (authority imports, generation pinning, CAS call sites).
+- `automation/eghil-analyzer` — register static checks that are preconditions of no-rebuild (authority imports, generation pinning, CAS call sites).
 - `crates/testkit` — expose `HarnessBuilder::headless()`, deterministic clock/entropy injection for W7 rehearsal.
 - `specs/` — link each conformance suite to the spec section it verifies.
 
@@ -51,12 +51,12 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 ## 2. DELTA-02 — DX1-DX6 explicit mapping (R4-S4.4 / D4.4.1)
 
 **Actions:**
-- DX1 scaffold: `tooling/kelson-cli` (`new`), `tooling/keel-templates` (template manifests) -> R4 deep D4.1.
-- DX2 dev loop: `kelson dev`, reload/watch path, diagnostics channel.
-- DX3 codegen: `automation/keel-codegen` deterministic generation; `tooling/keel-module-marker` marker parsing.
-- DX4 diagnostics: `kelson doctor`, `automation/keel-analyzer` rule surfaces, typed error rendering (V8 §25.3).
-- DX5 testing: `crates/testkit` fixtures; `kelson test` contract.
-- DX6 deploy/ops: `install/`, `docker/`, `tooling/keel-console`.
+- DX1 scaffold: `tooling/eghil-cli` (`new`), `tooling/eghil-templates` (template manifests) -> R4 deep D4.1.
+- DX2 dev loop: `eghil dev`, reload/watch path, diagnostics channel.
+- DX3 codegen: `automation/eghil-codegen` deterministic generation; `tooling/eghil-module-marker` marker parsing.
+- DX4 diagnostics: `eghil doctor`, `automation/eghil-analyzer` rule surfaces, typed error rendering (V8 §25.3).
+- DX5 testing: `crates/testkit` fixtures; `eghil test` contract.
+- DX6 deploy/ops: `install/`, `docker/`, `tooling/eghil-console`.
 
 **Tests:** UT per command, PT golden path, FIT (docs compile), MC (missing template/config).
 **Acceptance:** every DX1-DX6 phase has a named deliverable, acceptance criterion and evidence row in the R4 plan; no DX phase is implicit.
@@ -65,10 +65,10 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 ## 3. DELTA-03 — Configuration contract (R3-S3.5 / D3.5.1)
 
 **Actions:**
-- `platform/keel-configuration` — typed config schema; precedence `env > file > default`; unknown-key fail-closed.
+- `platform/eghil-configuration` — typed config schema; precedence `env > file > default`; unknown-key fail-closed.
 - `config/` — canonical sample/production config files; schema version field.
-- `framework/keel` — profile-aware validation bound to lifecycle `Configured -> Validated` transition.
-- `platform/keel-logging` / config dump — secret redaction on `Debug` and dump output.
+- `framework/eghil` — profile-aware validation bound to lifecycle `Configured -> Validated` transition.
+- `platform/eghil-logging` / config dump — secret redaction on `Debug` and dump output.
 
 **Tests:** UT (precedence), CF (unknown key), PG (profile matrix), DRIFT (config vs schema).
 **Acceptance:** no runtime start without `Validated` config; unknown keys fail closed; secrets absent from all dumps; drift check in CI.
@@ -78,7 +78,7 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 
 **Actions:**
 - `examples/` + `your-app/` — canonical zero-to-running app; `docs/` quickstart; no private knowledge.
-- `tooling/kelson-cli` — error messages that name the fix, not internal IDs.
+- `tooling/eghil-cli` — error messages that name the fix, not internal IDs.
 - External-tester protocol: clean machine, published docs only, measured time budget.
 
 **Tests:** FIT (docs-only walkthrough), PT (clean build), REVIEW (tester transcript).
@@ -99,8 +99,8 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 ## 6. DELTA-06 — Observability and verification split (R8-S8.7 / D8.7.1)
 
 **Actions:**
-- `platform/keel-telemetry`, `keel-metrics`, `keel-tracing`, `platform/keel-logging` — signal registry (metric/log/trace/audit) per capability; golden signals; trace = correlation only (never authority).
-- `platform/keel-audit` — audit event schema and retention.
+- `platform/eghil-telemetry`, `eghil-metrics`, `eghil-tracing`, `platform/eghil-logging` — signal registry (metric/log/trace/audit) per capability; golden signals; trace = correlation only (never authority).
+- `platform/eghil-audit` — audit event schema and retention.
 - Verification harness — conformance assertions over emitted telemetry; redaction tests (no PII/secrets).
 - `docs/operations` — runbooks linked to signals and alerts.
 
@@ -111,9 +111,9 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 ## 7. DELTA-07 — Analyzer and codegen (R4-S4.6 / D4.6.1)
 
 **Actions:**
-- `automation/keel-analyzer` — rules mapped to fitness functions F1-F16; must-fail fixtures per rule.
-- `automation/keel-codegen` — deterministic output (same input -> byte-identical), golden tests, version pinning.
-- Integration — analyzer runs in `kelson check` and CI; codegen output compiles in fixture crate.
+- `automation/eghil-analyzer` — rules mapped to fitness functions F1-F16; must-fail fixtures per rule.
+- `automation/eghil-codegen` — deterministic output (same input -> byte-identical), golden tests, version pinning.
+- Integration — analyzer runs in `eghil check` and CI; codegen output compiles in fixture crate.
 
 **Tests:** FIT (seeded violation caught), REPRO (byte-identical output), UT (rule coverage).
 **Acceptance:** every F-rule has a must-fail fixture the analyzer catches; codegen reproducible and pinned.
@@ -161,7 +161,7 @@ A delta is CLOSED-BY-PLAN only when it has: new phase task ID, new deep task ID,
 
 **Actions:**
 - `docs/` — build + link check; API docs coverage; runbooks, upgrade guide, versioned docs.
-- `framework/keel` — rustdoc examples compile (F16 extension).
+- `framework/eghil` — rustdoc examples compile (F16 extension).
 
 **Tests:** FIT (docs build/link), MC (broken link fails), REVIEW (accuracy).
 **Acceptance:** G11 evidence produced: docs build clean, zero broken links, reviewed accuracy, versioned.

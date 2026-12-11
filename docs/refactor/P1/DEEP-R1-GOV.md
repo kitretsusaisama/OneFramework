@@ -1,4 +1,4 @@
-# KELSON — PHASE R1 DEEP IMPLEMENTATION PLAN — GOVERNANCE AND ARCHITECTURE RATIFICATION
+# EGHIL — PHASE R1 DEEP IMPLEMENTATION PLAN — GOVERNANCE AND ARCHITECTURE RATIFICATION
 
 **Document class:** Deep implementation plan
 **Date:** 2026-12-02
@@ -22,7 +22,7 @@ S1.1-S1.5 (governance and architecture ratification package).
 - Targets: nine umbrella packages vs workspace members/exclusions; fn-level manifest membership checks; duplicate/unknown umbrella detection.
 
 ### Deep S1.3-01 — Facade policy fn-level audit
-- Targets: `framework/keel` sole normal app dependency; no private crate re-export leakage; fn-level facade wiring checks.
+- Targets: `framework/eghil` sole normal app dependency; no private crate re-export leakage; fn-level facade wiring checks.
 
 ### Deep S1.4-01 — Exception log fn-level audit
 - Targets: 16 transitional dependency exceptions; each: owner, approving ADR, expiry milestone, threat impact, removal test.
@@ -32,7 +32,7 @@ S1.1-S1.5 (governance and architecture ratification package).
 
 ## 2. Missing items audit (R1)
 
-- **ADDED (deep-found):** owner-register fn-level coverage must include every KF01 `OWNER-UNASSIGNED` subject (79 packages enumerated incl. `keel-sdk`, `keel-search`, `keel-sessions`, `keel-storage`, `keel-telemetry`, `keel-templates`, `keel-tenancy`, `keel-testkit`, `keel-tokens`, `keel-tools`, `keel-tracing`, `keel-transaction`, `keel-validation`, `keel-views`, `keel-wasm`, `kelson-cli`, `kernel`, `platform-services`); this becomes deep task **S1.2-DEEP-01**.
+- **ADDED (deep-found):** owner-register fn-level coverage must include every KF01 `OWNER-UNASSIGNED` subject (79 packages enumerated incl. `eghil-sdk`, `eghil-search`, `eghil-sessions`, `eghil-storage`, `eghil-telemetry`, `eghil-templates`, `eghil-tenancy`, `eghil-testkit`, `eghil-tokens`, `eghil-tools`, `eghil-tracing`, `eghil-transaction`, `eghil-validation`, `eghil-views`, `eghil-wasm`, `eghil-cli`, `kernel`, `platform-services`); this becomes deep task **S1.2-DEEP-01**.
 
 ## 3. Exit linkage
 

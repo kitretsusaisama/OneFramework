@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-026
+doc_id: EGHIL-GOV-026
 title: Technical Debt Register
 document_type: audit-report
 domain: governance
@@ -45,7 +45,7 @@ Debt recorded from measurement, ordered by what it blocks.
 | TD-04 | Release pipeline never executed | `11-release-audit.md` | Any distribution claim |
 | TD-05 | No database qualified | 0 recorded PostgreSQL/MySQL runs | Persistence claims |
 | TD-06 | 11 xtask gates not wired into CI | `09-build-and-ci-audit.md` | Regression detection |
-| TD-07 | CLI and 15 generators never run | `tooling/kelson-cli` has no execution record | Developer onboarding |
+| TD-07 | CLI and 15 generators never run | `tooling/eghil-cli` has no execution record | Developer onboarding |
 | TD-08 | `conformance/acceptance-matrix.csv` all-PASSED with no evidence | 69/69 rows, 6 evidence files absent | Trust in the gate register |
 | TD-09 | Three competing master plans, untracked | `02dec2026/` | Roadmap coherence |
 | TD-10 | `0` of 79 crates have a README | `01-repository-inventory.md` | Discoverability |

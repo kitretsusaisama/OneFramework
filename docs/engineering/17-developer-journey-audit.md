@@ -1,5 +1,5 @@
-﻿---
-doc_id: KELSON-GOV-030
+---
+doc_id: EGHIL-GOV-030
 title: Developer Journey Audit
 document_type: audit-report
 domain: engineering
@@ -25,12 +25,12 @@ source_commit: dfddd20534ac30f571a14196a54778ad71324adc
 related_adrs: []
 related_specs: []
 related_packages:
-  - kelson-cli
+  - eghil-cli
 related_requirements: []
 related_tests: []
 related_evidence:
-  - tooling/kelson-cli/src/scaffold.rs
-  - tooling/kelson-cli/src/lib.rs
+  - tooling/eghil-cli/src/scaffold.rs
+  - tooling/eghil-cli/src/lib.rs
 related_releases: []
 
 implementation_status: NOT_RUN
@@ -46,40 +46,40 @@ a database, and run the application locally."
 This document records what actually happened when I tried.
 
 **Everything below was executed**, not inferred. It is the first execution of
-the `kelson` CLI in this repository's history.
+the `eghil` CLI in this repository's history.
 
 ## 1. Method
 
 ```bash
-cargo build -p kelson-cli          # exit 0, 2m 35s
-./kelson about                     # exit 0
-./kelson new my-app               # exit 0
-./kelson dev                       # exit 0
+cargo build -p eghil-cli          # exit 0, 2m 35s
+./eghil about                     # exit 0
+./eghil new my-app               # exit 0
+./eghil dev                       # exit 0
 ```
 
 ## 2. What worked
 
-**The CLI builds and runs.** `kelson about` returns a well-formed JSON document
+**The CLI builds and runs.** `eghil about` returns a well-formed JSON document
 declaring the framework version, database adapters (`postgres`, `mysql`,
 `in_memory`), cache driver, queue driver and multi-tenancy mode.
 
-The CLI emits structured JSON with a versioned schema (`kelson.cli.output/v1`)
+The CLI emits structured JSON with a versioned schema (`eghil.cli.output/v1`)
 and an `ok` flag. That is a better contract than most CLIs offer.
 
 ## 3. What did not work Ã¢â‚¬â€ the central finding
 
-### `kelson new my-app` writes two files
+### `eghil new my-app` writes two files
 
 ```
 my-app/
 Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ application.toml          661 bytes
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ .kelson/starter.lock      218 bytes
+Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ .eghil/starter.lock      218 bytes
 ```
 
 There is **no `Cargo.toml`**, **no `src/`**, **no `main.rs`**, **no routes**,
 **no tests**. The generated "application" cannot be compiled, run, or served.
 
-### `kelson dev` is a dry-run stub
+### `eghil dev` is a dry-run stub
 
 ```
 {
@@ -109,18 +109,18 @@ capabilities exist, the on-ramp does not.
 Every other finding in this audit is about depth: unqualified databases,
 unverified durability, missing releases. This one is about the **entry point**.
 
-An external developer's first five minutes are `kelson new`, then `kelson dev`.
+An external developer's first five minutes are `eghil new`, then `eghil dev`.
 Both succeed with exit 0 and produce nothing runnable. A developer following the
 documented journey would conclude the framework is broken Ã¢â‚¬â€ and they would be
 right, from their point of view.
 
-## 5. What `kelson new` must produce
+## 5. What `eghil new` must produce
 
 Minimum viable, for the directive's Phase 2 exit criterion:
 
 ```
 my-app/
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Cargo.toml                 # depends on the kelson facade
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Cargo.toml                 # depends on the eghil facade
 Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ application.toml           # already produced Ã¢â‚¬â€ keep it
 Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
 Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ main.rs                # boot the host
@@ -133,7 +133,7 @@ my-app/
 Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md                  # how to run it
 ```
 
-Acceptance: after `kelson new`, `cargo run` serves `GET /` returning 200, and
+Acceptance: after `eghil new`, `cargo run` serves `GET /` returning 200, and
 `cargo test` passes. That single capability would do more for adoption than any
 other item in this programme.
 
@@ -143,14 +143,14 @@ other item in this programme.
 
 **Closed in the commit following `3bed817`.**
 
-`tooling/kelson-cli/src/scaffold.rs` supplies the missing scaffold and `cmd_new`
-writes it alongside the capability manifest. `kelson new orders-api` now emits
+`tooling/eghil-cli/src/scaffold.rs` supplies the missing scaffold and `cmd_new`
+writes it alongside the capability manifest. `eghil new orders-api` now emits
 **10 files**:
 
 | File | Purpose |
 |---|---|
 | `application.toml` | capability manifest (pre-existing) |
-| `.kelson/starter.lock` | starter pin (pre-existing) |
+| `.eghil/starter.lock` | starter pin (pre-existing) |
 | `Cargo.toml` | package, with `[workspace]` so it is its own root |
 | `src/main.rs` | boots an axum server on `APP_ADDR` |
 | `src/routes.rs` | `GET /` and `GET /health` |
@@ -163,7 +163,7 @@ writes it alongside the capability manifest. `kelson new orders-api` now emits
 ### Verified end to end
 
 ```
-kelson new orders-api
+eghil new orders-api
 cd orders-api
 cargo generate-lockfile --offline   -> 51 packages locked
 cargo test --offline                -> 1 passed, 0 failed
@@ -175,18 +175,18 @@ cargo run --offline                 -> GET /       -> 200
 ```
 
 Both HTTP responses were observed, not inferred. This is the first time in this
-repository's history that `kelson new` has produced a working application.
+repository's history that `eghil new` has produced a working application.
 
 ### Two defects found and fixed while building it
 
 Both were found by *running the output*, not by reading the code:
 
-1. **`{{keel_path}}` was emitted literally** into the generated `Cargo.toml`
+1. **`{{eghil_path}}` was emitted literally** into the generated `Cargo.toml`
    because no substitution applied to that placeholder. Every generated project
    would have failed to build. A test now asserts no `{{` survives into any
    emitted file.
 2. **cargo reported "current package believes it's in a workspace when it's
-   not"** when generating inside the KELSON tree. The scaffold now emits an
+   not"** when generating inside the EGHIL tree. The scaffold now emits an
    empty `[workspace]` table so a generated application is always its own root.
 
 ### Still missing from the scaffold
@@ -195,24 +195,24 @@ Both were found by *running the output*, not by reading the code:
 - No `config/` beyond `.env.example`.
 - No controller/service/model split; the directive's fuller layout is authoring
   guidance, not scaffold scope.
-- **`kelson dev` still does not serve.** `cargo run` is the run command today.
+- **`eghil dev` still does not serve.** `cargo run` is the run command today.
 
 ### Status after the fix
 
 | Claim | Term |
 |---|---|
-| `kelson new` produces a compiling application | **verified â€” `cargo test` passes** |
+| `eghil new` produces a compiling application | **verified â€” `cargo test` passes** |
 | The application serves 200 on `/` and `/health` | **verified â€” responses observed** |
-| `kelson dev` starts a server | **`FAILED`** â€” still a dry-run stub |
+| `eghil dev` starts a server | **`FAILED`** â€” still a dry-run stub |
 | All 15 `make:*` generators verified | `NOT_RUN` |
 
 ## 6. Secondary finding Ã¢â‚¬â€ the config is real, the runtime is not
 
 `application.toml` is a genuine, well-formed capability manifest:
 
-- `schema = "keel.application/v1"`
+- `schema = "eghil.application/v1"`
 - required capabilities: `http`, `validation`, `persistence`, `migrations`
-- adapters: `keel.persistence.postgres`, `keel.cache.memory`, `keel.storage.local`
+- adapters: `eghil.persistence.postgres`, `eghil.cache.memory`, `eghil.storage.local`
 - `tenant_isolation = "database-rls-and-application-scope"`
 - `secret_references.app_key = "env:APP_KEY"`
 
@@ -221,7 +221,7 @@ declares what it needs and that the host provides it. But it also means the
 framework's contract is declared in TOML while the binding of that contract to
 real crates is not generated.
 
-Note the schema is `keel.application/v1` while the framework is named KELSON Ã¢â‚¬â€
+Note the schema is `eghil.application/v1` while the framework is named EGHIL Ã¢â‚¬â€
 evidence of the naming migration recorded in `14-architecture-conflicts.md`.
 
 ## 7. Honest status
@@ -229,9 +229,9 @@ evidence of the naming migration recorded in `14-architecture-conflicts.md`.
 | Claim | Term |
 |---|---|
 | CLI builds and executes | `STATIC_PASS` + executed |
-| `kelson new` produces a config manifest | **executed, verified** |
-| `kelson new` produces a runnable application | **`FAILED`** |
-| `kelson dev` starts a server | **`FAILED`** Ã¢â‚¬â€ it is a dry-run stub |
+| `eghil new` produces a config manifest | **executed, verified** |
+| `eghil new` produces a runnable application | **`FAILED`** |
+| `eghil dev` starts a server | **`FAILED`** Ã¢â‚¬â€ it is a dry-run stub |
 | All 15 `make:*` generators verified | **`NOT_RUN`** |
 
 ## 8. Recommended fix and cost

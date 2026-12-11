@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SPEC-001
+doc_id: EGHIL-SPEC-001
 title: Technical Specifications Index
 document_type: index
 domain: specification
@@ -77,13 +77,13 @@ elsewhere, and these are authoritative:
 |---|---|
 | Workspace membership | `Cargo.toml` |
 | Dependency allow-lists and topology | `deps-policy.toml` |
-| Public API surface and stability tiers | `platform/keel-contracts/api-registry.toml` |
+| Public API surface and stability tiers | `platform/eghil-contracts/api-registry.toml` |
 | Documentation claims | `claims.toml` |
 | Unsafe sites | `conformance/unsafe-inventory.toml` |
 | Release and supply chain | `specs/release/*.schema.json` |
 | Acceptance gates | `conformance/acceptance-matrix.csv` (contradicted — see §4) |
 | Database schema | `database/migrations/` |
-| Module ABI | `packages.toml` + `tooling/keel-module-marker/module.toml` |
+| Module ABI | `packages.toml` + `tooling/eghil-module-marker/module.toml` |
 
 [Source Authority](../governance/source-authority-register.md) is the complete
 map.

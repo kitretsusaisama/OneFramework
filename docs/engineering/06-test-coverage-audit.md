@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-023
+doc_id: EGHIL-GOV-023
 title: Test Coverage Audit
 document_type: audit-report
 domain: governance
@@ -52,25 +52,25 @@ review_cycle: on-change
 
 | Crate | Lines | Tests | Tests per kloc |
 |---|---:|---:|---:|
-| `keel-scopes` | 419 | 12 | 28.6 |
-| `keel-elevation` | 485 | 12 | 24.7 |
-| `keel-transaction` | 324 | 8 | 24.7 |
-| `keel-testkit` | 4,229 | 99 | 23.4 |
-| `keel-tokens` | 1,486 | 32 | 21.5 |
-| `keel-http` | 11,214 | 226 | 20.2 |
-| `keel-sessions` | 861 | 17 | 19.7 |
-| `keel-core` | 4,855 | 90 | 18.5 |
-| `keel-tracing` | 221 | 4 | 18.1 |
-| `keel-metrics` | 798 | 14 | 17.5 |
-| `keel-lifecycle` | 1,765 | 30 | 17.0 |
-| `keel-context` | 2,379 | 40 | 16.8 |
-| `keel-registry` | 7,936 | 132 | 16.6 |
-| `keel-configuration` | 5,547 | 90 | 16.2 |
-| `keel-application-host` | 642 | 10 | 15.6 |
-| `keel-scheduler` | 2,640 | 41 | 15.5 |
-| `keel-query` | 5,827 | 87 | 14.9 |
-| `keel-cache` | 2,231 | 33 | 14.8 |
-| `keel-runtime-data-plane` | 959 | 14 | 14.6 |
+| `eghil-scopes` | 419 | 12 | 28.6 |
+| `eghil-elevation` | 485 | 12 | 24.7 |
+| `eghil-transaction` | 324 | 8 | 24.7 |
+| `eghil-testkit` | 4,229 | 99 | 23.4 |
+| `eghil-tokens` | 1,486 | 32 | 21.5 |
+| `eghil-http` | 11,214 | 226 | 20.2 |
+| `eghil-sessions` | 861 | 17 | 19.7 |
+| `eghil-core` | 4,855 | 90 | 18.5 |
+| `eghil-tracing` | 221 | 4 | 18.1 |
+| `eghil-metrics` | 798 | 14 | 17.5 |
+| `eghil-lifecycle` | 1,765 | 30 | 17.0 |
+| `eghil-context` | 2,379 | 40 | 16.8 |
+| `eghil-registry` | 7,936 | 132 | 16.6 |
+| `eghil-configuration` | 5,547 | 90 | 16.2 |
+| `eghil-application-host` | 642 | 10 | 15.6 |
+| `eghil-scheduler` | 2,640 | 41 | 15.5 |
+| `eghil-query` | 5,827 | 87 | 14.9 |
+| `eghil-cache` | 2,231 | 33 | 14.8 |
+| `eghil-runtime-data-plane` | 959 | 14 | 14.6 |
 | `app-counter` | 484 | 7 | 14.5 |
 
 ## Crates with no tests
@@ -78,9 +78,9 @@ review_cycle: on-change
 | Crate | Lines | Note |
 |---|---:|---|
 | `app-oauth2` | 776 | no `#[test]` functions |
-| `keel-repo-oauth2` | 369 | no `#[test]` functions |
-| `keel-module-marker` | 187 | no `#[test]` functions |
-| `keel-host-fixture` | 76 | no `#[test]` functions |
+| `eghil-repo-oauth2` | 369 | no `#[test]` functions |
+| `eghil-module-marker` | 187 | no `#[test]` functions |
+| `eghil-host-fixture` | 76 | no `#[test]` functions |
 
 A crate with no tests is not proven broken; it is unproven. Both are recorded
 as `IMPLEMENTED_UNVERIFIED` at best.

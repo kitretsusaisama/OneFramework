@@ -32,7 +32,7 @@ The checks are repeated immediately before signing. They are not yet atomically 
 
 ## 2. Attestation signer and verifier
 
-`examples/keel-host-demo/src/context_security.rs` bootstraps a fixed host issuer and audience for this reference host. The private Ed25519 PKCS#8 DER is loaded from the file SecretProvider in Staging/Production. Development/Test can use an explicit environment override or a deterministic test-only key; that fallback is never selected for Staging/Production.
+`examples/eghil-host-demo/src/context_security.rs` bootstraps a fixed host issuer and audience for this reference host. The private Ed25519 PKCS#8 DER is loaded from the file SecretProvider in Staging/Production. Development/Test can use an explicit environment override or a deterministic test-only key; that fallback is never selected for Staging/Production.
 
 The issuer's public key is used to construct the process trust root. The trust root is not independently distributed in this increment, and there is no overlapping-key rotation window. That remains a production key-management gap.
 
@@ -45,7 +45,7 @@ Set `EGHIL_SECRETS_DIR` to a private mounted directory containing:
 | `context-attestation-ed25519.pkcs8.hex` | Hex-encoded Ed25519 PKCS#8 DER signing key | Required |
 | `context-replay-database-url` | PostgreSQL connection URL for replay storage | Required |
 
-The host validates both paths before opening secret material. Files must be regular, non-symlink files contained under the canonical secret root, between 1 and 4096 bytes, and must not grant group/other permissions or owner execute (expected mode `0600` or stricter, such as `0400`). The secret directory must not be group/world writable. The signing key's temporary decoded DER buffer is overwritten after import; `keel_core::Secret` also wipes its own backing allocation on drop.
+The host validates both paths before opening secret material. Files must be regular, non-symlink files contained under the canonical secret root, between 1 and 4096 bytes, and must not grant group/other permissions or owner execute (expected mode `0600` or stricter, such as `0400`). The secret directory must not be group/world writable. The signing key's temporary decoded DER buffer is overwritten after import; `eghil_core::Secret` also wipes its own backing allocation on drop.
 
 The replay URL must use `postgres://` or `postgresql://` and contain exactly one lowercase `sslmode=verify-full` query parameter. `require`, `prefer`, duplicate `sslmode` values, uppercase parameter aliases and URLs without TLS verification are refused.
 
@@ -77,7 +77,7 @@ Development/Test uses `InMemoryContextReplayGuard` and emits an explicit warning
 - The harness uses `development_only()` and an in-memory replay guard. It does not change production configuration.
 - The legacy raw `CommandBus::dispatch_handler` call has been removed from the host wrapper. The wrapper calls `verify_context` and then `dispatch_handler_verified`.
 
-The graph HTTP route rechecks membership before reading the request body and rejects a credential/host tenant mismatch. The `kelson call` and shell paths use the shared live-identity helper, while the `DispatchBus` check ensures those helpers are not the sole security boundary.
+The graph HTTP route rechecks membership before reading the request body and rejects a credential/host tenant mismatch. The `eghil call` and shell paths use the shared live-identity helper, while the `DispatchBus` check ensures those helpers are not the sole security boundary.
 
 ## 4. Worker status
 
@@ -87,13 +87,13 @@ A separate increment must compose the worker secret, authenticated broker, tenan
 
 ## 5. Files changed
 
-- `examples/keel-host-demo/src/context_security.rs` — host signer/verifier bootstrap and protected production secret loading.
-- `examples/keel-host-demo/src/lib.rs` — production/harness composition and secret provider wiring.
-- `examples/keel-host-demo/src/host.rs` — Engine verifier injection.
-- `examples/keel-host-demo/src/routes.rs` — signer/identity pinning, final membership recheck and verified dispatch.
-- `examples/keel-host-demo/src/graph_routes.rs` — pre-body tenant mismatch and live membership check.
-- `examples/keel-host-demo/src/call.rs` — direct-dispatch regression coverage and shared identity check.
-- `examples/keel-host-demo/src/shell.rs` — shared identity check.
+- `examples/eghil-host-demo/src/context_security.rs` — host signer/verifier bootstrap and protected production secret loading.
+- `examples/eghil-host-demo/src/lib.rs` — production/harness composition and secret provider wiring.
+- `examples/eghil-host-demo/src/host.rs` — Engine verifier injection.
+- `examples/eghil-host-demo/src/routes.rs` — signer/identity pinning, final membership recheck and verified dispatch.
+- `examples/eghil-host-demo/src/graph_routes.rs` — pre-body tenant mismatch and live membership check.
+- `examples/eghil-host-demo/src/call.rs` — direct-dispatch regression coverage and shared identity check.
+- `examples/eghil-host-demo/src/shell.rs` — shared identity check.
 - `crates/adapters/src/database/postgres/context_replay.rs` — platform-role, primary and insert/update/delete startup probe plus bounded pruning query.
 - `scripts/kf10_increment_10_guard.py` and `scripts/tests/test_kf10_increment_10_guard.py` — source-contract guard and tests, including supervisor ownership/restart/backoff and shutdown assertions.
 

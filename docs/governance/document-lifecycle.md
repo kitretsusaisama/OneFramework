@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-005
+doc_id: EGHIL-GOV-005
 title: Document Lifecycle
 document_type: governance
 domain: governance

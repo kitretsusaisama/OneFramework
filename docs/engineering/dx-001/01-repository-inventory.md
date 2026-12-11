@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-003
+doc_id: EGHIL-QA-003
 title: "DX-001 01 — Repository Inventory"
 document_type: audit-report
 domain: quality
@@ -40,7 +40,7 @@ review_cycle: on-change
 # DX-001 01 — Repository Inventory
 
 What is actually in the tree, measured. This page does not repeat the
-`platform/keel-*` capability detail already recorded in
+`platform/eghil-*` capability detail already recorded in
 `docs/engineering/crate-inventory.csv`; it records what RFC §57.A asks for that
 is not yet written down, and it corrects the numbers that have moved.
 
@@ -63,12 +63,12 @@ They must be built by their own lanes or they are not verified.
 
 ## The facade
 
-`framework/keel` — 39 `pub use` blocks at the root, re-exports only, no logic.
+`framework/eghil` — 39 `pub use` blocks at the root, re-exports only, no logic.
 
 | Property | Value |
 |---|---|
-| Package name | `keel` |
-| **Lib name** | **`keel_framework`** |
+| Package name | `eghil` |
+| **Lib name** | **`eghil_framework`** |
 | Workspace dependents | **none** |
 | Dependency closure built out of tree | yes — 273 crates, offline |
 
@@ -80,8 +80,8 @@ Two facts together, and they are the story of the DX-0 baseline:
    unexercised by the workspace's own build: it compiles, and nothing proves it
    is usable.
 2. The two out-of-tree fixtures that *do* depend on it write
-   `use keel_framework::`, while `docs/APP-AUTHORING.md` tells a developer to
-   write `use keel::`. The documented path does not compile.
+   `use eghil_framework::`, while `docs/APP-AUTHORING.md` tells a developer to
+   write `use eghil::`. The documented path does not compile.
 
 This is a precise, small, high-leverage defect. It is not a missing feature; it
 is the entry point being wrong.
@@ -90,21 +90,21 @@ is the entry point being wrong.
 
 | Fixture | Dependency form | Its own `[workspace]` | Tests | Status here |
 |---|---|---|---:|---|
-| `conformance/sdk-fixture` | path → façade + testkit | yes | 20 | Imports only `keel_framework::` and `keel_testkit` — **the strongest existing evidence that the facade surface is sufficient**. Not run: disk. |
+| `conformance/sdk-fixture` | path → façade + testkit | yes | 20 | Imports only `eghil_framework::` and `eghil_testkit` — **the strongest existing evidence that the facade surface is sufficient**. Not run: disk. |
 | `conformance/host-fixture` | path → façade | yes | 2 | Not run |
-| `conformance/upgrade-fixture` | **registry** `kelson = "=0.0.9"` | yes | 1 | Cannot resolve offline: the fused `kelson` package has never been produced |
+| `conformance/upgrade-fixture` | **registry** `eghil = "=0.0.9"` | yes | 1 | Cannot resolve offline: the fused `eghil` package has never been produced |
 | `qualification/external-consumer` | — | — | — | Did not exist; added under this programme |
 
-`target/fuse/kelson` — the single-crate distribution `xtask fuse` builds — **does
+`target/fuse/eghil` — the single-crate distribution `xtask fuse` builds — **does
 not exist in this tree**. The upgrade fixture depends on it by version and so
 cannot build here at all.
 
 ## Examples
 
-`examples/keel-example-minimal` is the framework's "golden path" example. It
-imports eight internal crates (`keel_command`, `keel_context`, `keel_execution`,
-`keel_foundation`, `keel_lifecycle`, `keel_policy`, `keel_identity`,
-`keel_observability`) and **does not depend on the facade at all**. The only
+`examples/eghil-example-minimal` is the framework's "golden path" example. It
+imports eight internal crates (`eghil_command`, `eghil_context`, `eghil_execution`,
+`eghil_foundation`, `eghil_lifecycle`, `eghil_policy`, `eghil_identity`,
+`eghil_observability`) and **does not depend on the facade at all**. The only
 example that touches the facade is `examples/multi-tenant-saas`, and it also
 path-depends on eleven internal crates.
 
@@ -117,7 +117,7 @@ now exists to prove.
 | Tool | Size | What it gates |
 |---|---:|---|
 | `xtask` | 47 modules, ~1.1 MB source | 40+ gates: `dep-rules`, `surface`, `semver`, `fuse`, `sbom`, `provenance`, `cite-audit`, `install-verify`, `docs-test`, `unsafe-inventory`, `msrv-check`, `kernel-async-free`, … |
-| `kelson-cli` | 8 files, ~120 KB | 48 commands; see `03-cli-capability-matrix.md` |
+| `eghil-cli` | 8 files, ~120 KB | 48 commands; see `03-cli-capability-matrix.md` |
 | `tools/audit/*.py` | 6 scripts | Repository, architecture and metrics measurement |
 | `tools/dx001/*.py` | 3 scripts | **New.** Gate-evidence, capability inventory, test receipts |
 
@@ -134,13 +134,13 @@ does not treat it as evidence.
 | `install/verify-release-signature.py` | yes | no |
 | `specs/release/*.schema.json` (6) | yes | n/a |
 | `trust/release-signing.toml` | yes | never used to sign |
-| `target/fuse/kelson` | **no** | no |
+| `target/fuse/eghil` | **no** | no |
 | Signed artifact | **no** | no |
 | SBOM | **no** | no |
 | Provenance | **no** | no |
 
-Publishing status, measured against crates.io: `kelson` and `kelson-cli` **do not
-exist**; the crate named `keel` on crates.io is an unrelated 2018 Kubernetes
+Publishing status, measured against crates.io: `eghil` and `eghil-cli` **do not
+exist**; the crate named `eghil` on crates.io is an unrelated 2018 Kubernetes
 client (max version 0.0.1). There is no distribution channel.
 
 ## Honest status

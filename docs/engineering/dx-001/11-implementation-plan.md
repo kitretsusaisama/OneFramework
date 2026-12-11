@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-006
+doc_id: EGHIL-DX-006
 title: "DX-001 11 — Implementation Plan"
 document_type: executive
 domain: developer-experience
@@ -70,22 +70,22 @@ They are fixed together, and the proof for each is a receipt, not a document.
 
 | Work | Proof |
 |---|---|
-| clap front end; `--help`, `--version`, `--json`, `--no-interaction` | `kelson --help` exits 0, `kelson bogus` exits 2 |
+| clap front end; `--help`, `--version`, `--json`, `--no-interaction` | `eghil --help` exits 0, `eghil bogus` exits 2 |
 | Documented exit codes 0/2/3/4/5/6 | a test per code |
 | `new` name + destination + overwrite validation | negative tests: existing dir, `../evil`, reserved device name |
 | 28 fabricated commands become honest | each carries `implementation_status: NOT_IMPLEMENTED`, exits 3 |
 | `doctor` detects toolchain, target, env, config | positive test on a generated app; negative in an empty dir |
 | `about` reads the real version | asserts against `Cargo.toml`, not a literal |
 
-## Increment 3 — the generator produces a KELSON app (T4)
+## Increment 3 — the generator produces a EGHIL app (T4)
 
 | Work | Proof |
 |---|---|
-| Generated manifest depends on the facade | generated `Cargo.toml` names `keel_framework` |
-| Generated app boots `PreparedKeelApplication` | `tests/generated_app.rs`: build, serve, `GET /health` 200, shutdown |
+| Generated manifest depends on the facade | generated `Cargo.toml` names `eghil_framework` |
+| Generated app boots `PreparedEghilApplication` | `tests/generated_app.rs`: build, serve, `GET /health` 200, shutdown |
 | `config/app.toml` generated and validated | a bad config refuses boot |
 | `--profile` accepts RFC §10 names | `minimal / modular / enterprise / worker / api-only`, old names aliased |
-| `--starter name@channel` selects a real template | `.kelson/starter.lock` records the selected identity, version and digest |
+| `--starter name@channel` selects a real template | `.eghil/starter.lock` records the selected identity, version and digest |
 | `make:*` emits resolvable imports | generated module compiles inside the generated project |
 
 **Honest fallback:** if booting the facade from a generated app does not compile
@@ -106,7 +106,7 @@ promise this compiles; it promises to find out.
 | Work | Proof |
 |---|---|
 | `qualification/external-consumer` | builds offline; tests green |
-| import-boundary gate | `check_consumer.py`: only `keel_framework` + `keel_testkit` |
+| import-boundary gate | `check_consumer.py`: only `eghil_framework` + `eghil_testkit` |
 
 ## Increment 6 — contract docs (T6)
 
@@ -125,7 +125,7 @@ each command executed before being written down.
 | Installers | No artifact to install. `BLOCKED` behind the release path. |
 | The business vertical slice (RFC §43) | Needs a database and a facade-consuming scaffold; neither exists yet. |
 | Production beta (RFC §46) | Its entry criteria are unmet by construction. |
-| Rewriting `kelson serve` into a real server | It is a control-plane operation, not a scaffold fix; it belongs with whoever owns the runtime's process model. The honest interim is exit 3. |
+| Rewriting `eghil serve` into a real server | It is a control-plane operation, not a scaffold fix; it belongs with whoever owns the runtime's process model. The honest interim is exit 3. |
 
 ## Sequence and dependencies
 

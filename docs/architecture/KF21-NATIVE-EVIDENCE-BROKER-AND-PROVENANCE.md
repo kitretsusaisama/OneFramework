@@ -68,7 +68,7 @@ The broker locally verifies every signer response against the pinned provider ro
 
 ## 6. Durable provenance
 
-KF21 adds these nullable columns to `keel_runtime_fleet_host_attestations`:
+KF21 adds these nullable columns to `eghil_runtime_fleet_host_attestations`:
 
 - `provider_statement_sha256`
 - `provider_signed_statement`

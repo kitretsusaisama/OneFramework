@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-24  
 **Disposition:** `IMPLEMENTATION_CANDIDATE_NOT_ACCEPTED`  
-**Baseline:** `KELSON-KF13-DURABLE-ASYNC-EXECUTION-CANDIDATE.zip`  
+**Baseline:** `EGHIL-KF13-DURABLE-ASYNC-EXECUTION-CANDIDATE.zip`  
 **Predecessor:** [KF13 continuation 01 — local durable job-intent outbox handoff](KF13_CONTINUATION_01_LOCAL_JOB_OUTBOX_HANDOFF.md)
 
 ## Executive result
@@ -39,19 +39,19 @@ The live SQL, contention and crash tests are authored but not run. This implemen
 
 ### Canonical job-intent producer path
 
-- Adds `crates/adapters/src/job_intent.rs` as the shared home for the versioned `kelson.jobs.enqueue.v1` envelope, publisher and outbox-record constructor.
-- `examples/keel-host-worker/src/job_handoff.rs` re-exports the canonical publisher and helpers rather than owning a second copy.
-- `platform/keel-notifications/src/lib.rs` makes the queue port async so both principal-addressed and on-demand queued notification paths await publication.
-- `examples/keel-host-demo/src/host.rs` changes the notification producer to publish through `JobIntentPublisher`; it stamps `delivery.tenant_id` onto the durable job and preserves request correlation/causation metadata; it no longer writes a job directly into `JobStore`.
-- `examples/keel-host-demo/src/lib.rs` builds the publisher from the selected PostgreSQL or MySQL outbox adapter.
-- `examples/keel-host-worker/src/main.rs` sends scheduled work through the same publisher. The worker's handoff consumer remains the only component that materializes those intents in `JobStore`.
+- Adds `crates/adapters/src/job_intent.rs` as the shared home for the versioned `eghil.jobs.enqueue.v1` envelope, publisher and outbox-record constructor.
+- `examples/eghil-host-worker/src/job_handoff.rs` re-exports the canonical publisher and helpers rather than owning a second copy.
+- `platform/eghil-notifications/src/lib.rs` makes the queue port async so both principal-addressed and on-demand queued notification paths await publication.
+- `examples/eghil-host-demo/src/host.rs` changes the notification producer to publish through `JobIntentPublisher`; it stamps `delivery.tenant_id` onto the durable job and preserves request correlation/causation metadata; it no longer writes a job directly into `JobStore`.
+- `examples/eghil-host-demo/src/lib.rs` builds the publisher from the selected PostgreSQL or MySQL outbox adapter.
+- `examples/eghil-host-worker/src/main.rs` sends scheduled work through the same publisher. The worker's handoff consumer remains the only component that materializes those intents in `JobStore`.
 
 The producer migration is currently demonstrated by the notification producer. Other business domains still need to migrate. A business service that already owns a database transaction should append the canonical outbox record using the caller-transaction API rather than opening a second transaction through the standalone publisher.
 
 ### Scheduler and worker shutdown
 
-- `platform/keel-scheduler/src/lib.rs` adds `SchedulerRunner::tick_async`; the scheduler only updates its local last-fired stamp after the awaited job-intent publication succeeds.
-- `examples/keel-host-worker/src/main.rs` uses `tick_async` and the shared publisher; the direct `jobs.enqueue(job)?` callback has been removed.
+- `platform/eghil-scheduler/src/lib.rs` adds `SchedulerRunner::tick_async`; the scheduler only updates its local last-fired stamp after the awaited job-intent publication succeeds.
+- `examples/eghil-host-worker/src/main.rs` uses `tick_async` and the shared publisher; the direct `jobs.enqueue(job)?` callback has been removed.
 - The scheduler loop now listens to a watch-channel shutdown signal, finishes the currently awaited tick where possible, and joins under a 35-second deadline. An abort is retained only as a logged timeout fallback.
 
 This is **not** a persistent scheduler. Schedule definitions, versions, occurrence identities, cursor/next-fire state and leader/fence ownership are still process-local. In the absence of durable occurrence IDs, a process restart or uncertain publish can still create duplicate scheduled jobs. `tick_async` fixes the bypass into `JobStore`; it does not solve uniqueness, misfires, DST policy or cross-replica fencing.

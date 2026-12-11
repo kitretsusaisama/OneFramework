@@ -2,7 +2,7 @@
 
 ## 6.1 Execution model
 
-KELSON separates the intent to perform an operation from the transport that invoked it. HTTP routes, scheduled jobs, internal calls and MCP tools should converge on a governed operation path where possible. The execution engine receives a plan and execution context, evaluates access requirements, invokes a handler and coordinates transaction/idempotency behavior through ports.
+EGHIL separates the intent to perform an operation from the transport that invoked it. HTTP routes, scheduled jobs, internal calls and MCP tools should converge on a governed operation path where possible. The execution engine receives a plan and execution context, evaluates access requirements, invokes a handler and coordinates transaction/idempotency behavior through ports.
 
 Core concepts include:
 
@@ -13,7 +13,7 @@ Core concepts include:
 - **Authorization port:** checks whether the current context can perform the planned operation.
 - **Backend and idempotency store:** coordinate transactional persistence and duplicate-request handling.
 
-`platform/keel-engine`, `platform/keel-command`, `platform/keel-query`, `platform/keel-transaction` and `crates/runtime` contain the granular and umbrella runtime paths. The exact production composition is host/application-specific.
+`platform/eghil-engine`, `platform/eghil-command`, `platform/eghil-query`, `platform/eghil-transaction` and `crates/runtime` contain the granular and umbrella runtime paths. The exact production composition is host/application-specific.
 
 ## 6.2 Command path
 

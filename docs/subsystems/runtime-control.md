@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-009
+doc_id: EGHIL-SUB-009
 title: Runtime Control Plane Subsystem
 document_type: subsystem
 domain: subsystem
@@ -29,9 +29,9 @@ related_adrs:
 related_specs: []
 related_packages:
   - control
-  - keel-runtime-control
-  - keel-runtime-data-plane
-  - keel-deployment
+  - eghil-runtime-control
+  - eghil-runtime-data-plane
+  - eghil-deployment
 related_requirements: []
 related_tests: []
 related_evidence:
@@ -48,7 +48,7 @@ review_cycle: on-change
 How a new version of an application becomes the version a server is running,
 without rebuilding or restarting the process.
 
-**Implementation status: `SOURCE_PRESENT`.** `platform/keel-runtime-control` is
+**Implementation status: `SOURCE_PRESENT`.** `platform/eghil-runtime-control` is
 13,903 lines across 20 files with 94 `#[test]` functions — the largest and most
 tested subsystem in the tree. No multi-node run is recorded.
 
@@ -58,7 +58,7 @@ The control plane validates a candidate generation, then activates it. A
 generation is an immutable runtime plan. Requests are pinned to the generation
 they started on, so an activation never affects in-flight work.
 
-`ADR-0047` (no document) makes `platform/keel-runtime-control` the activation
+`ADR-0047` (no document) makes `platform/eghil-runtime-control` the activation
 authority. `ADR-0015` (no document) is cited by activation, rollout and the cell
 model.
 
@@ -161,11 +161,11 @@ the most.
 
 | Path | What |
 |---|---|
-| `platform/keel-runtime-control/src/activation.rs` | Activation |
-| `platform/keel-runtime-control/src/rollout.rs` | Rollout |
-| `platform/keel-runtime-control/src/serving_bridge.rs` | Serving integration |
-| `platform/keel-runtime-data-plane/src/cell.rs` | Cell model |
-| `platform/keel-runtime-data-plane/src/snapshot.rs` | Snapshot |
+| `platform/eghil-runtime-control/src/activation.rs` | Activation |
+| `platform/eghil-runtime-control/src/rollout.rs` | Rollout |
+| `platform/eghil-runtime-control/src/serving_bridge.rs` | Serving integration |
+| `platform/eghil-runtime-data-plane/src/cell.rs` | Cell model |
+| `platform/eghil-runtime-data-plane/src/snapshot.rs` | Snapshot |
 | `crates/control/src/activation/` | Control-plane activation |
 | `xtask/src/zero_build_trace.rs` | No-rebuild evidence (cites missing `AGENTS.md`) |
 | `docs/architecture/KF18-*`, `KF19-*` | Forward design records |

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-PROJ-001
+doc_id: EGHIL-PROJ-001
 title: Project Charter
 document_type: charter
 domain: project
@@ -37,22 +37,22 @@ review_cycle: quarterly
 
 # Project Charter
 
-What KELSON is, what state it is actually in, and what this documentation
+What EGHIL is, what state it is actually in, and what this documentation
 programme is authorized to change. Written at commit `7bf91e3`.
 
 ## 1. What this project is
 
-KELSON (the application framework) and KEEL (its Rust crate namespace) are a
+EGHIL (the application framework) and EGHIL (its Rust crate namespace) are a
 Rust application-framework and enterprise-platform workspace. The repository
 contains, at the same time and not yet fully reconciled:
 
 | Layer | Contents |
 |---|---|
-| Public facade | `framework/keel` — the one crate an adopter names |
+| Public facade | `framework/eghil` — the one crate an adopter names |
 | Umbrella crates | `crates/{kernel,runtime,application,platform-services,adapters,control,release,build,testkit}` |
-| Granular platform | 58-odd `platform/keel-*` packages |
-| Adapter and data | `adapters/`, `database/`, `platform/keel-entities` |
-| Tooling | `tooling/kelson-cli`, `tooling/keel-console`, `automation/keel-{analyzer,codegen}`, `xtask` |
+| Granular platform | 58-odd `platform/eghil-*` packages |
+| Adapter and data | `adapters/`, `database/`, `platform/eghil-entities` |
+| Tooling | `tooling/eghil-cli`, `tooling/eghil-console`, `automation/eghil-{analyzer,codegen}`, `xtask` |
 | Conformance | `conformance/` — gates, matrices, fixtures, evidence |
 | Governance | `docs/architecture/constitution/`, `deps-policy.toml`, `claims.toml` |
 
@@ -62,7 +62,7 @@ build or test run is recorded in this repository at this commit.
 
 ## 2. The platform in one paragraph
 
-A KELSON application composes a kernel (types, context, errors, lifecycle),
+A EGHIL application composes a kernel (types, context, errors, lifecycle),
 an engine (command/query/transaction execution), a host (boot, drain, shutdown),
 transport (HTTP, views, realtime), security (identity, scope, policy, tenancy),
 durable execution (jobs, events, scheduler, workflows, sagas), and adapters
@@ -82,7 +82,7 @@ per-subsystem question answered in `docs/subsystems/`, with evidence.
 | Test suite passes | **3,166 pass / 233 fail / 93.1%** at `dfddd20`; 107 failures are disk-caused |
 | Live database qualification | `NOT_RUN` — no PostgreSQL/MySQL run recorded |
 | Release produced | None — `docs/registry/releases.json` is empty by design |
-| Public API registry | 58 entries in `platform/keel-contracts/api-registry.toml` |
+| Public API registry | 58 entries in `platform/eghil-contracts/api-registry.toml` |
 | Package ownership | **0 of 79 assigned** |
 | Architecture decisions | **0 of 33 cited ADR documents exist** |
 | Acceptance gates | 69 rows marked `PASSED`, 6 evidence artefacts absent → `NOT_RUN` |
@@ -110,7 +110,7 @@ Established by explicit user decision before work began:
   documented as contradicted, not rewritten.
 - Modify Rust source, `Cargo.toml`, `.github/**`, or any behavior. The only
   pre-existing uncommitted source change
-  (`platform/keel-integrity/src/signature.rs`) was preserved untouched.
+  (`platform/eghil-integrity/src/signature.rs`) was preserved untouched.
 - Claim production readiness of anything.
 
 ## 6. Success criteria for this increment

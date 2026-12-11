@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-015
+doc_id: EGHIL-DX-015
 title: Installation
 document_type: tutorial
 domain: developer-experience
@@ -25,8 +25,8 @@ related_adrs:
   - ADR-0031
 related_specs: []
 related_packages:
-  - keel
-  - kelson-cli
+  - eghil
+  - eghil-cli
 related_requirements:
   - BR-0001
 related_tests: []
@@ -43,7 +43,7 @@ review_cycle: on-change
 
 # Installation
 
-**There is currently no supported installation channel for KELSON.** No binary,
+**There is currently no supported installation channel for EGHIL.** No binary,
 no archive, no crate and no package manager distribution exists. This page
 documents the only path that works today: building from source.
 
@@ -54,13 +54,13 @@ included. Where a path does not work, that is shown too.
 
 | Channel | Status | Evidence |
 |---|---|---|
-| `crates.io` — `keel` | **not ours** | crates.io API returns an unrelated crate: "A Kubernetes client library for Rust", created `2018-09-05`, max version `0.0.1`, repository `github.com/aaronfriel/keel` |
-| `crates.io` — `kelson` | **does not exist** | `https://crates.io/api/v1/crates/kelson` → HTTP **404**, `"crate \`kelson\` does not exist"` |
-| `crates.io` — `kelson-cli` | **does not exist** | `https://crates.io/api/v1/crates/kelson-cli` → HTTP **404**, `"crate \`kelson-cli\` does not exist"` |
+| `crates.io` — `eghil` | **not ours** | crates.io API returns an unrelated crate: "A Kubernetes client library for Rust", created `2018-09-05`, max version `0.0.1`, repository `github.com/aaronfriel/eghil` |
+| `crates.io` — `eghil` | **does not exist** | `https://crates.io/api/v1/crates/eghil` → HTTP **404**, `"crate \`eghil\` does not exist"` |
+| `crates.io` — `eghil-cli` | **does not exist** | `https://crates.io/api/v1/crates/eghil-cli` → HTTP **404**, `"crate \`eghil-cli\` does not exist"` |
 | `install/install.ps1` | **fails — no release exists** | see §2 |
 | `install/install.sh` | **same defect** (not executed here — no POSIX shell available) | reads the same release manifest (§2) |
 | GitHub Releases | **no release produced** | `docs/registry/releases.json` contains `"releases": []` and a note stating no release has ever been produced from this tree |
-| From source | **partially works** | a prebuilt `target/k/debug/kelson.exe` exists and was used for every example in this directory; a *fresh* `cargo build -p kelson-cli` currently exits `101` because of in-flight edits (§3.2) |
+| From source | **partially works** | a prebuilt `target/k/debug/eghil.exe` exists and was used for every example in this directory; a *fresh* `cargo build -p eghil-cli` currently exits `101` because of in-flight edits (§3.2) |
 
 The installer scripts are real, careful code — `install/install.ps1` verifies a
 manifest signature, checks a SHA-256, and requires signed provenance before it
@@ -71,8 +71,8 @@ published.
 
 ```
 PS> powershell -ExecutionPolicy Bypass -File install/install.ps1 -DryRun
-install: fetching https://github.com/kitretsusaisama/kelson/releases/latest/download/install-manifest.json
-install [!!]: download failed: https://github.com/kitretsusaisama/kelson/releases/latest/download/install-manifest.json
+install: fetching https://github.com/kitretsusaisama/eghil/releases/latest/download/install-manifest.json
+install [!!]: download failed: https://github.com/kitretsusaisama/eghil/releases/latest/download/install-manifest.json
 (The remote server returned an error: (404) Not Found.)
 EXIT=1
 ```
@@ -107,13 +107,13 @@ the version by hand.
 
 ```powershell
 git clone <this repository>
-cd kelson_kf23_work
+cd eghil_kf23_work
 
 # The build writes into a local temp dir; keep the repo's disk usage bounded.
 $env:TMP = "$PWD\.tmp\build"
 $env:TEMP = $env:TMP
 
-cargo build -p kelson-cli --offline --target-dir target/k
+cargo build -p eghil-cli --offline --target-dir target/k
 ```
 
 **Measured status: this command does not currently succeed.** At the time of
@@ -122,21 +122,21 @@ argument dispatcher). The command exits **101**:
 
 ```
 error[E0609]: no field `application_id` on type `ApplicationCompositionManifest`
-   --> tooling\kelson-cli\src\lib.rs:555:25
+   --> tooling\eghil-cli\src\lib.rs:555:25
 error[E0599]: `CliOutput<serde_json::Value>` is not an iterator
-   --> tooling\kelson-cli\src\lib.rs:946:6
+   --> tooling\eghil-cli\src\lib.rs:946:6
 error[E0282]: type annotations needed
-   --> tooling\kelson-cli\src\lib.rs:946:11
-error: could not compile `kelson-cli` (lib) due to 3 previous errors
+   --> tooling\eghil-cli\src\lib.rs:946:11
+error: could not compile `eghil-cli` (lib) due to 3 previous errors
 BUILD_EXIT=101
 ```
 
-`cargo check -p kelson-cli` fails with the same three errors. This is a
+`cargo check -p eghil-cli` fails with the same three errors. This is a
 *working-tree* state, not the state at commit `4f97196`; the working tree carries
-uncommitted edits to `tooling/kelson-cli/src/lib.rs`.
+uncommitted edits to `tooling/eghil-cli/src/lib.rs`.
 
 **What does work:** a prebuilt binary from a clean build is present at
-`target/k/debug/kelson.exe` (5,108,224 bytes, `2026-12-10 00:39:14`). Every
+`target/k/debug/eghil.exe` (5,108,224 bytes, `2026-12-10 00:39:14`). Every
 command example in the rest of `docs/getting-started/` was executed against
 **that** binary. If you are building from source today, expect to wait for T2 to
 land before the CLI compiles.
@@ -147,13 +147,13 @@ in an air-gapped environment.
 
 ### 3.3 The binary
 
-The binary lands at `target/k/debug/kelson.exe`. Note the `--target-dir target/k`:
+The binary lands at `target/k/debug/eghil.exe`. Note the `--target-dir target/k`:
 the repository's default `target/` is large and shared, and using a separate
 target directory keeps a from-source build from disturbing it.
 
 ### 3.4 Do not expect `cargo install`
 
-`kelson-cli` is not published, so `cargo install kelson-cli` will fail with a
+`eghil-cli` is not published, so `cargo install eghil-cli` will fail with a
 registry 404. `cargo xtask publish --dry-run` shows it is a workspace member
 among 67 publishable ones, but nothing has been published:
 
@@ -171,7 +171,7 @@ Recorded here so the shape is not lost, not as an instruction:
 3. It verifies the archive SHA-256 and, by default, requires signed in-toto/SLSA
    provenance (`EGHIL_REQUIRE_PROVENANCE`, which refuses to be disabled for
    HTTPS origins).
-4. It installs to `%USERPROFILE%\.kelson\bin` and updates `PATH` unless
+4. It installs to `%USERPROFILE%\.eghil\bin` and updates `PATH` unless
    `-NoPathUpdate`.
 
 The schemas for all of that exist under `specs/release/`
@@ -186,7 +186,7 @@ real; the artifacts are not.
 | "The installer works" | **No** — measured 404 |
 | "`install.sh` fails identically" | **inferred**, not run (no POSIX shell on this host) |
 | "A release archive verifies" | **No** — no release exists to verify |
-| "`cargo install kelson-cli` works" | **No** — crate not published (404) |
+| "`cargo install eghil-cli` works" | **No** — crate not published (404) |
 | "A fresh from-source build works right now" | **No** — measured exit `101`, in-flight edits (§3.2) |
 | "The build works on Linux/macOS" | **unverified** — only Windows x86_64 MSVC was available |
 

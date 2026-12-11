@@ -22,7 +22,7 @@ An approved recovery action is an authorization record, not an executed repair. 
 
 ## Database isolation
 
-- PostgreSQL: use the approved tenant role and transaction-local `kelson.tenant_id`; platform operations use the dedicated platform role.
+- PostgreSQL: use the approved tenant role and transaction-local `eghil.tenant_id`; platform operations use the dedicated platform role.
 - MySQL: every query is scope-qualified. A shared database credential is not an RLS boundary. Do not use this adapter for hostile multi-tenant isolation without separate credentials/principals or a verified enforcement layer.
 - Do not disable append-only triggers or foreign-key restrictions to repair a recovery record. Treat audit integrity failure as a security incident.
 

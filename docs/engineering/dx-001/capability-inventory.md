@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-QA-006
+doc_id: EGHIL-QA-006
 title: "DX-001 capability inventory"
 document_type: audit-report
 domain: quality
@@ -74,63 +74,63 @@ green test receipt. A missing receipt caps the status at
 |---|---|---|---|---|---|
 | `APP-BOOT` | Application builder and boot path | `IMPLEMENTED_UNVERIFIED` | application | SDK/facade |  |
 | `MOD-RESOLVER` | Module manifest discovery and dependency resolution | `IMPLEMENTED_UNVERIFIED` | application | Application services |  |
-| `CLI-ABOUT` | kelson about | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-AGENT-LIST` | kelson agent:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-CHECK` | kelson check | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-CONFIG-SHOW` | kelson config:show | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-DATA-CATALOG` | kelson data:catalog | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-DATA-PRODUCTS` | kelson data:products | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-DEV` | kelson dev | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-DOCTOR` | kelson doctor | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-EDGE-LIST` | kelson edge:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-EVENT-REPLAY` | kelson event:replay | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-EXPLAIN` | kelson explain | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-EXTENSION-INSPECT` | kelson extension:inspect | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-EXTENSION-LIST` | kelson extension:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-EXTENSION-PERMISSIONS` | kelson extension:permissions | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-GENERATION-LIST` | kelson generation:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-INFRA-INVENTORY` | kelson infra:inventory | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-INFRA-PROVIDERS` | kelson infra:providers | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-LINEAGE-TRACE` | kelson lineage:trace | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-AGENT` | kelson make:agent | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-CONTRACT` | kelson make:contract | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-CONTROLLER` | kelson make:controller | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-EVENT` | kelson make:event | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-FORM` | kelson make:form | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-JOB` | kelson make:job | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-MCP` | kelson make:mcp | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-MIDDLEWARE` | kelson make:middleware | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-MIGRATION` | kelson make:migration | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-MODEL` | kelson make:model | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-MODULE` | kelson make:module | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-POLICY` | kelson make:policy | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-SEEDER` | kelson make:seeder | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-TEST` | kelson make:test | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MAKE-TOOL` | kelson make:tool | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MIGRATE-ROLLBACK` | kelson migrate:rollback | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MIGRATE-STATUS` | kelson migrate:status | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-MISSING-KELSON-BUILD` | kelson build (§9.4) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson build is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-BUILD-RELEASE` | kelson build --release (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson build --release is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-DEPLOY` | kelson deploy (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson deploy is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-DOCTOR-PRODUCTION` | kelson doctor --production (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson doctor --production is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-MIGRATE-RUN` | kelson migrate run (§9.4) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson migrate run is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-RELEASE-BUILD` | kelson release build (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson release build is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-RELEASE-CHECK` | kelson release check (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson release check is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-TEST` | kelson test (§9.4) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson test is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-UPGRADE-CHECK-PLAN-APPLY-VERIFY` | kelson upgrade check|plan|apply|verify (§33.2) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson upgrade check\|plan\|apply\|verify is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-MISSING-KELSON-VERSION` | kelson --version (§9.1) | `NOT_IMPLEMENTED` | cli | CLI/tooling | kelson --version is not dispatched by tooling/kelson-cli/src/main.rs. |
-| `CLI-NEW` | kelson new | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-PLACEMENT-EXPLAIN` | kelson placement:explain | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-QUERY-EXPLAIN` | kelson query:explain | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-QUEUE-WORK` | kelson queue:work | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-RELEASE-INSPECT` | kelson release:inspect | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-ROLLOUT-ROLLBACK` | kelson rollout:rollback | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-ROLLOUT-STATUS` | kelson rollout:status | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-ROUTE-LIST` | kelson route:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-SERVE` | kelson serve | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-TOOL-LIST` | kelson tool:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-WORKER-DRAIN` | kelson worker:drain | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
-| `CLI-WORKFLOW-LIST` | kelson workflow:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-ABOUT` | eghil about | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-AGENT-LIST` | eghil agent:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-CHECK` | eghil check | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-CONFIG-SHOW` | eghil config:show | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-DATA-CATALOG` | eghil data:catalog | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-DATA-PRODUCTS` | eghil data:products | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-DEV` | eghil dev | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-DOCTOR` | eghil doctor | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-EDGE-LIST` | eghil edge:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-EVENT-REPLAY` | eghil event:replay | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-EXPLAIN` | eghil explain | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-EXTENSION-INSPECT` | eghil extension:inspect | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-EXTENSION-LIST` | eghil extension:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-EXTENSION-PERMISSIONS` | eghil extension:permissions | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-GENERATION-LIST` | eghil generation:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-INFRA-INVENTORY` | eghil infra:inventory | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-INFRA-PROVIDERS` | eghil infra:providers | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-LINEAGE-TRACE` | eghil lineage:trace | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-AGENT` | eghil make:agent | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-CONTRACT` | eghil make:contract | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-CONTROLLER` | eghil make:controller | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-EVENT` | eghil make:event | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-FORM` | eghil make:form | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-JOB` | eghil make:job | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-MCP` | eghil make:mcp | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-MIDDLEWARE` | eghil make:middleware | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-MIGRATION` | eghil make:migration | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-MODEL` | eghil make:model | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-MODULE` | eghil make:module | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-POLICY` | eghil make:policy | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-SEEDER` | eghil make:seeder | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-TEST` | eghil make:test | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MAKE-TOOL` | eghil make:tool | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MIGRATE-ROLLBACK` | eghil migrate:rollback | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MIGRATE-STATUS` | eghil migrate:status | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-MISSING-EGHIL-BUILD` | eghil build (§9.4) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil build is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-BUILD-RELEASE` | eghil build --release (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil build --release is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-DEPLOY` | eghil deploy (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil deploy is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-DOCTOR-PRODUCTION` | eghil doctor --production (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil doctor --production is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-MIGRATE-RUN` | eghil migrate run (§9.4) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil migrate run is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-RELEASE-BUILD` | eghil release build (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil release build is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-RELEASE-CHECK` | eghil release check (§9.5) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil release check is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-TEST` | eghil test (§9.4) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil test is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-UPGRADE-CHECK-PLAN-APPLY-VERIFY` | eghil upgrade check|plan|apply|verify (§33.2) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil upgrade check\|plan\|apply\|verify is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-MISSING-EGHIL-VERSION` | eghil --version (§9.1) | `NOT_IMPLEMENTED` | cli | CLI/tooling | eghil --version is not dispatched by tooling/eghil-cli/src/main.rs. |
+| `CLI-NEW` | eghil new | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-PLACEMENT-EXPLAIN` | eghil placement:explain | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-QUERY-EXPLAIN` | eghil query:explain | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-QUEUE-WORK` | eghil queue:work | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-RELEASE-INSPECT` | eghil release:inspect | `IMPLEMENTED_UNVERIFIED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-ROLLOUT-ROLLBACK` | eghil rollout:rollback | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-ROLLOUT-STATUS` | eghil rollout:status | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-ROUTE-LIST` | eghil route:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-SERVE` | eghil serve | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-TOOL-LIST` | eghil tool:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-WORKER-DRAIN` | eghil worker:drain | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
+| `CLI-WORKFLOW-LIST` | eghil workflow:list | `NOT_IMPLEMENTED` | cli | CLI/tooling | Status read from the CLI catalogue (`catalog.rs`), which a drift test guards. |
 | `GOV-ACCEPTANCE-MATRIX` | Acceptance gate register with resolvable evidence | `PARTIAL` | governance | QA/conformance | 69 gates, 48 marked PASSED. 21 are open. Enforced by tools/dx001/gate_evidence.py. |
 | `GOV-PUBLIC-API-SPECS` | specs/public-api governance artifacts | `IMPLEMENTED_UNVERIFIED` | governance | Framework architecture |  |
 | `PLAT-DATABASE` | Certified database backends | `BLOCKED` | platform | Application services | No PostgreSQL/MySQL server and no Docker on this host; backend certification cannot be executed here. |
@@ -143,7 +143,7 @@ green test receipt. A missing receipt caps the status at
 | `REL-PROVENANCE` | Build provenance | `DESIGN_ONLY` | release | Release engineering |  |
 | `REL-SBOM` | SBOM generation | `DESIGN_ONLY` | release | Release engineering | Generator exists; it has never produced an artifact in this tree. |
 | `REL-SIGNING` | Signed release artifacts and signature verification | `BLOCKED` | release | Release engineering | No release signing key material exists in this tree, and no signing toolchain (`signtool`, `openssl`) is installed on this host. |
-| `SDK-FACADE` | Public facade (`keel`) re-export surface | `IMPLEMENTED_UNVERIFIED` | sdk | SDK/facade | 61 root `pub use` blocks. |
+| `SDK-FACADE` | Public facade (`eghil`) re-export surface | `IMPLEMENTED_UNVERIFIED` | sdk | SDK/facade | 61 root `pub use` blocks. |
 | `SDK-REGISTRY` | API registry with stability tiers | `PARTIAL` | sdk | Framework architecture | Registry carries 58 entries (13 stable); `cargo xtask surface` was not run in this session. |
 
 ## What this inventory does not say

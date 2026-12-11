@@ -1,20 +1,20 @@
 # KF-01 architecture governance policy. Draft until ratified.
 schema_version = 1
-policy_id = "KEEL-ARCH-CONSTITUTION-2"
+policy_id = "EGHIL-ARCH-CONSTITUTION-2"
 version = "2.0.0-draft"
 status = "DRAFT_NOT_RATIFIED"
 
 [authorities]
 workspace_manifest = "Cargo.toml"
 exact_dependency_allowlist = "deps-policy.toml"
-topology_class_matrix = "automation/keel-analyzer/src/lib.rs"
-public_api_registry = "platform/keel-contracts/api-registry.toml"
+topology_class_matrix = "automation/eghil-analyzer/src/lib.rs"
+public_api_registry = "platform/eghil-contracts/api-registry.toml"
 package_ownership_registry = "docs/architecture/constitution/v2/package-ownership.csv"
 architecture_constitution = "docs/architecture/constitution/v2/ARCHITECTURE_CONSTITUTION.md"
 finding_disposition_registry = "docs/architecture/constitution/v2/finding-disposition.csv"
 transitional_exception_registry = "docs/architecture/constitution/v2/transitional-edge-register.csv"
 pre_cargo_guard = "scripts/kf01_architecture_guard.py"
-rust_topology_analyzer = "automation/keel-analyzer/src/lib.rs"
+rust_topology_analyzer = "automation/eghil-analyzer/src/lib.rs"
 
 [enforcement]
 require_one_registry_row_per_workspace_member = true

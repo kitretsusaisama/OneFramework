@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-PROJ-007
+doc_id: EGHIL-PROJ-007
 title: Competitive Position and Framework Assessment
 document_type: executive
 domain: project
@@ -40,7 +40,7 @@ review_cycle: quarterly
 
 # Competitive Position and Framework Assessment
 
-Where KELSON stands against Laravel and its competitors, measured from source
+Where EGHIL stands against Laravel and its competitors, measured from source
 rather than from aspiration.
 
 Generated evidence:
@@ -49,12 +49,12 @@ Generated evidence:
 
 ## 1. The one-line answer
 
-**KELSON's feature surface is genuinely Laravel-class, and in four areas goes
+**EGHIL's feature surface is genuinely Laravel-class, and in four areas goes
 beyond it. Its distribution and verification are not yet at the level of a
 hobby project.**
 
 That is an unusual and encouraging shape. Most frameworks fail the opposite way:
-great distribution, thin internals. KELSON has deep internals and has never been
+great distribution, thin internals. EGHIL has deep internals and has never been
 compiled.
 
 ## 2. What "61 of 61" actually means
@@ -73,29 +73,29 @@ type-checks and mostly passes its own tests*. It still does **not** mean any
 capability works at runtime, against a real database, or in production.
 
 Read the number as: *nothing on the Laravel feature list is missing from the
-codebase, and the codebase builds.* Not as: *KELSON matches Laravel.*
+codebase, and the codebase builds.* Not as: *EGHIL matches Laravel.*
 
 ## 3. Feature parity by domain
 
 Measured source size and test count per capability area:
 
-| Domain | KELSON crate | Lines | Tests | vs Laravel |
+| Domain | EGHIL crate | Lines | Tests | vs Laravel |
 |---|---|---:|---:|---|
-| Runtime generations / hot activation | `keel-runtime-control` | 13,903 | 125 | **Beyond** (Octane is partial) |
-| ORM / models / relations | `keel-entities` | 13,030 | 155 | Parity |
-| HTTP / routing / middleware | `keel-http` | 10,356 | 171 | Parity |
-| View engine | `keel-views` | 8,258 | 121 | Parity + linting |
-| Deployment | `keel-deployment` | 8,320 | 79 | **Beyond** (Envoyer is paid/closed) |
-| Application registry / composition | `keel-registry` | 7,349 | 132 | Parity |
-| Jobs / queues | `keel-jobs` | 6,424 | 80 | Parity |
-| Query builder | `keel-query` | 5,327 | 87 | Parity |
-| Validation | `keel-validation` | 5,309 | 54 | Parity |
-| Configuration | `keel-configuration` | 5,547 | 90 | Parity |
-| Kernel / foundation | `keel-core` | 4,463 | 90 | — |
-| WASM extension modules | `keel-wasm` | 3,959 | 41 | **Unique** |
-| Observability | `keel-logging`+ | ~5,000 | 50 | **Beyond** |
+| Runtime generations / hot activation | `eghil-runtime-control` | 13,903 | 125 | **Beyond** (Octane is partial) |
+| ORM / models / relations | `eghil-entities` | 13,030 | 155 | Parity |
+| HTTP / routing / middleware | `eghil-http` | 10,356 | 171 | Parity |
+| View engine | `eghil-views` | 8,258 | 121 | Parity + linting |
+| Deployment | `eghil-deployment` | 8,320 | 79 | **Beyond** (Envoyer is paid/closed) |
+| Application registry / composition | `eghil-registry` | 7,349 | 132 | Parity |
+| Jobs / queues | `eghil-jobs` | 6,424 | 80 | Parity |
+| Query builder | `eghil-query` | 5,327 | 87 | Parity |
+| Validation | `eghil-validation` | 5,309 | 54 | Parity |
+| Configuration | `eghil-configuration` | 5,547 | 90 | Parity |
+| Kernel / foundation | `eghil-core` | 4,463 | 90 | — |
+| WASM extension modules | `eghil-wasm` | 3,959 | 41 | **Unique** |
+| Observability | `eghil-logging`+ | ~5,000 | 50 | **Beyond** |
 | Search / realtime / cache | various | ~3,600 | 48 | Parity |
-| AI / MCP tooling | `keel-mcp` | 120 | 3 | **Unique, but thinnest** |
+| AI / MCP tooling | `eghil-mcp` | 120 | 3 | **Unique, but thinnest** |
 
 ### What is at parity with Laravel
 
@@ -109,21 +109,21 @@ broadcasting, notifications, feature flags, policies and gates.
 That is not a claim I expected to be able to make. It is the strongest finding
 in this assessment.
 
-### Where KELSON genuinely goes beyond Laravel
+### Where EGHIL genuinely goes beyond Laravel
 
-| Capability | Laravel | KELSON |
+| Capability | Laravel | EGHIL |
 |---|---|---|
 | **Runtime generations** | Octane is a bolted-on partial | Immutable generations, activation, pinning, drain ceiling — 13,903 lines, 125 tests |
-| **Transactional outbox** | Not built in | `outbox` + `inbox_storage` in adapters, wired through `keel-events` |
+| **Transactional outbox** | Not built in | `outbox` + `inbox_storage` in adapters, wired through `eghil-events` |
 | **WASM extension modules** | None | Sandboxed guest modules with manifest drift guard |
 | **Supply-chain integrity** | None first-party | Ed25519 attestation, SBOM digest derived from shipped bytes, signature envelope |
-| **Multi-tenancy** | Third-party package | First-party: `keel-tenancy`, scope, ownership, RLS + schema routing |
-| **Template linting** | None | `keel-views/src/lint.rs`, 16.7 KB |
+| **Multi-tenancy** | Third-party package | First-party: `eghil-tenancy`, scope, ownership, RLS + schema routing |
+| **Template linting** | None | `eghil-views/src/lint.rs`, 16.7 KB |
 | **Livewire-class reactivity** | Livewire is a separate package | First-party `live.rs` + `live_wire.rs` in the view engine |
 
 Those seven are real differentiators. None of them is verified.
 
-### Where KELSON is behind
+### Where EGHIL is behind
 
 | Area | Gap |
 |---|---|
@@ -150,9 +150,9 @@ compiles and 93.1% of its tests pass — both firsts, both established at commit
 database has ever been qualified, and no release has ever been produced. A
 framework that has never been deployed cannot be battle-tested. Every competitor
 you named has shipped thousands of releases and had thousands of developers find
-its bugs. KELSON has had none.
+its bugs. EGHIL has had none.
 
-The distance between KELSON and "battle-tested enterprise framework" is no
+The distance between EGHIL and "battle-tested enterprise framework" is no
 longer *features*, and no longer *does it compile*. It is **failure triage,
 distribution and adoption** — and those are sequential, not parallel.
 
@@ -177,7 +177,7 @@ You named "distribution, patch, updates" as a goal. Here is exactly where that
 stands:
 
 **What exists:**
-- `cargo xtask fuse` — flattens the publishable closure into one `kelson` crate
+- `cargo xtask fuse` — flattens the publishable closure into one `eghil` crate
 - `just fuse-check` — byte-for-byte determinism gate
 - `just fuse-verify` — compiles the fused crate
 - `install/install.sh`, `install/install.ps1` — installers
@@ -205,7 +205,7 @@ The machinery is written. The pipeline has never run once.
 ### This month
 3. **Bring up PostgreSQL, apply 62 migrations, run the persistence lane.**
    Seven failures are `DB_ERROR` and need a live engine.
-4. **Fix `keel-host-worker` job dispatch.** 6 of 30 tests fail because jobs are
+4. **Fix `eghil-host-worker` job dispatch.** 6 of 30 tests fail because jobs are
    claimed but never executed.
 5. **Assign owners** to at least the nine umbrella crates.
 
@@ -239,7 +239,7 @@ without items 1–6 in §5.**
 ## 9. The encouraging part
 
 Most projects seeking "better than Laravel" have the opposite problem: a
-distribution story and no substance. KELSON has substance — real, deep,
+distribution story and no substance. EGHIL has substance — real, deep,
 well-structured internals with genuinely novel capabilities — and no distribution.
 
 That is the easier problem. It is engineering work with a known sequence, not a

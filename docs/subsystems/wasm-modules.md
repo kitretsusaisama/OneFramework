@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-006
+doc_id: EGHIL-SUB-006
 title: WASM Modules and Extension Subsystem
 document_type: subsystem
 domain: subsystem
@@ -28,17 +28,17 @@ related_adrs:
   - ADR-0033
 related_specs: []
 related_packages:
-  - keel-wasm
-  - keel-contract
-  - keel-sdk
-  - keel-module-marker
+  - eghil-wasm
+  - eghil-contract
+  - eghil-sdk
+  - eghil-module-marker
 related_requirements:
   - BR-0004
   - REQ-0008
 related_tests: []
 related_evidence:
   - packages.toml
-  - tooling/keel-module-marker/module.toml
+  - tooling/eghil-module-marker/module.toml
 related_releases: []
 
 implementation_status: SOURCE_PRESENT
@@ -47,9 +47,9 @@ review_cycle: on-change
 
 # WASM Modules and Extension Subsystem
 
-How a KELSON application is extended without rebuilding its host binary.
+How a EGHIL application is extended without rebuilding its host binary.
 
-**Implementation status: `SOURCE_PRESENT`.** `platform/keel-wasm` is 3,959 lines
+**Implementation status: `SOURCE_PRESENT`.** `platform/eghil-wasm` is 3,959 lines
 with 41 `#[test]` functions. Six module artifacts are declared in
 `packages.toml`. No sandbox-escape test is recorded.
 
@@ -87,7 +87,7 @@ From `packages.toml` — six entries, all version `0.1.0`:
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `marker` | `tooling/keel-module-marker/artifact/keel_module_marker.wasm` | The Stage C marker module |
+| `marker` | `tooling/eghil-module-marker/artifact/eghil_module_marker.wasm` | The Stage C marker module |
 | `appointments` | `examples/app-appointments/artifact/` | Appointment bounded context |
 | `oauth2` | `examples/app-oauth2/artifact/` | RFC 6749 authorization endpoints |
 | `echo` | `examples/app-echo/artifact/` | Minimal echo |
@@ -143,7 +143,7 @@ the root build never compiles them.
 2. Sandbox isolation is not tested.
 3. `packages.toml` is the module index and is hand-maintained; there is no
    generator.
-4. Guest SDK is `platform/keel-sdk`, contract is `platform/keel-contract`; the
+4. Guest SDK is `platform/eghil-sdk`, contract is `platform/eghil-contract`; the
    ABI version compatibility policy is not documented anywhere.
 
 ## 9. Open risks
@@ -170,10 +170,10 @@ If step 4 refuses, the manifest drifted — fix the manifest, not the guard.
 | Path | What |
 |---|---|
 | `packages.toml` | The module index and its review rules |
-| `platform/keel-wasm/` | Host runtime, loader, drift guard |
-| `platform/keel-contract/` | The seam's data contract |
-| `platform/keel-sdk/` | Guest-side SDK |
-| `tooling/keel-module-marker/module.toml` | The reviewed sidecar |
+| `platform/eghil-wasm/` | Host runtime, loader, drift guard |
+| `platform/eghil-contract/` | The seam's data contract |
+| `platform/eghil-sdk/` | Guest-side SDK |
+| `tooling/eghil-module-marker/module.toml` | The reviewed sidecar |
 | `xtask/src/wasm_sync.rs` | The sync and check gate |
 
 ## 12. Acceptance criteria

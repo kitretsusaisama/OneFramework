@@ -43,7 +43,7 @@ The worker claims no more than the immediate concurrency bound. Keep database co
 
 ## Tenant/platform isolation
 
-- PostgreSQL: tenant operations must run with transaction-local `kelson.tenant_id`; platform scope requires the approved platform principal. Do not bypass RLS.
+- PostgreSQL: tenant operations must run with transaction-local `eghil.tenant_id`; platform scope requires the approved platform principal. Do not bypass RLS.
 - MySQL: use a fixed `WorkflowAccessScope` and explicit scope predicates. A shared MySQL credential is not an RLS-equivalent hostile-tenant boundary.
 - Never accept workflow scope from a timer payload as authorization. Derive scope from the authenticated host/service context.
 

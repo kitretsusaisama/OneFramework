@@ -31,12 +31,12 @@ The new expiry is capped at the job's hard deadline. A heartbeat cannot resurrec
 
 | File/surface | Change |
 |---|---|
-| `platform/keel-jobs/src/lib.rs` | Added optional `DurableJob.lease_expires_at`, a 900-second maximum duration, fail-closed platform and tenant renewal ports, in-memory renewal implementations, and regression tests. |
+| `platform/eghil-jobs/src/lib.rs` | Added optional `DurableJob.lease_expires_at`, a 900-second maximum duration, fail-closed platform and tenant renewal ports, in-memory renewal implementations, and regression tests. |
 | PostgreSQL job store | Decodes and persists `lease_expires_at`; sets expiry on claim/reclaim; renews only the live generation and owner; clears expiry on terminal/defer/requeue/deadline transitions. Lease decisions use `clock_timestamp()` rather than transaction-start `now()`. |
 | MySQL job store | Decodes and persists `lease_expires_at`; uses `UTC_TIMESTAMP(6)` for claim and renewal decisions; predicates renewal on tenant, generation, owner, running state, live lease and hard deadline. |
 | Database migrations | Added PostgreSQL and MySQL forward migrations and a reversible PostgreSQL pair. Existing running claims are backfilled from the former 900-second `claimed_at` lease. Invalid running rows with missing ownership metadata are terminalized before the state constraint is added. |
 | `engine_adapter.rs` and `claim_broker.rs` | CONT-01 initially bound the full claimed job snapshot. CONT-03 supersedes that binding with versioned immutable claim identity that excludes only renewable `lease_expires_at`; the live lease is checked and renewed against the authoritative store at execution boundaries. |
-| `tooling/keel-testkit`, examples and parity tests | Added `lease_expires_at: None` to enqueue/test fixtures and updated claimed-job fixtures to include an expiry. |
+| `tooling/eghil-testkit`, examples and parity tests | Added `lease_expires_at: None` to enqueue/test fixtures and updated claimed-job fixtures to include an expiry. |
 
 ## 4. CONT-03 supersession and remaining constraints
 

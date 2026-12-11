@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-004
+doc_id: EGHIL-TPL-004
 title: Architecture Overview Template
 document_type: template
 domain: governance

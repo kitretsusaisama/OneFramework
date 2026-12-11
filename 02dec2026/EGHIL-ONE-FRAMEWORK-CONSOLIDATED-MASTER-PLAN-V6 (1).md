@@ -5774,7 +5774,7 @@ This programme extends the current RF/KF roadmap; it does not rename or overwrit
 
 **C1. Canonical module package index and immutable artifact resolver.**  
 **C2. Signed manifest and artifact verification with ABI/dependency/grant/revocation policy.  
-**C3. Host loader integration into `Keel::prepare()` and application composition.  
+**C3. Host loader integration into `Eghil::prepare()` and application composition.  
 **C4. Generated route/operation handler binding from verified module artifact bytes; no static `include_bytes!` or compile-time module list in the production dynamic path.  
 **C5. Candidate generation combines plan, handler closure, routes, policies, config, module pins and provider revisions coherently.  
 **C6. Serving dispatch pins generation and resolves the exact verified handler bytes.  
@@ -5896,7 +5896,7 @@ The current archive explicitly says RF16 executable no-rebuild artifact activati
 
 ### Critical weaknesses in the current source baseline
 
-1. **RF16 is still open:** `Keel::prepare()` discovers manifests and compiles `PlatformGraph`/`ApplicationPlan`; it does not prove executable dynamic loading, automatic route-handler registration and serving dispatch from verified artifact bytes.
+1. **RF16 is still open:** `Eghil::prepare()` discovers manifests and compiles `PlatformGraph`/`ApplicationPlan`; it does not prove executable dynamic loading, automatic route-handler registration and serving dispatch from verified artifact bytes.
 2. **Static app composition remains:** `your-app` still contains a compile-time module path, so its use does not demonstrate production no-rebuild.
 3. **No-rebuild evidence is not green:** `conformance/evidence/zero-build-config-trace.json` is `UNVERIFIED`; it records that older compiler counts were derived from the classifier rather than observed. `conformance/evidence/zero-build-trace.json` is `not_run` because the kernel tracing layer did not complete. These are honest blockers, not successful proofs.
 4. **The dev command is not yet the whole dev loop:** current `cmd_dev_classes()` reports reload classes, while the semantic analyzer contains classification/fingerprinting/scheduling logic that still needs end-to-end wiring and runtime acceptance.
@@ -5917,8 +5917,8 @@ KELSON should win by making the safe path the easiest path: one facade, three ap
 
 The following are source-derived facts from the Increment 18 archive, not external research claims:
 
-- `framework/keel/src/lib.rs` describes `keel` as the published app-facing umbrella facade and a re-export surface; it exports an application prelude and a `Keel` builder.
-- `framework/keel/src/builder.rs` has `Keel::application`, `configuration`, `discover_modules`, `with_provider`, `prepare`, and `run`. `prepare()` discovers manifests, compiles `PlatformGraph`, builds `ApplicationPlan` and boots the host.
+- `framework/keel/src/lib.rs` describes `keel` as the published app-facing umbrella facade and a re-export surface; it exports an application prelude and a `Eghil` builder.
+- `framework/keel/src/builder.rs` has `Eghil::application`, `configuration`, `discover_modules`, `with_provider`, `prepare`, and `run`. `prepare()` discovers manifests, compiles `PlatformGraph`, builds `ApplicationPlan` and boots the host.
 - `docs/handbook/24-subsystem-integration-map.md` explicitly says that manifest discovery and plan construction do not prove executable module artifact loading or automatic route-handler registration.
 - `docs/refactor/P0/RF16/README.md` explicitly marks executable no-rebuild loading open and defines the missing signed artifact index/resolver, digest/ABI/dependency/grant/revocation checks, loader boundary, generation closure, atomic activation, rollback and operator commands.
 - `docs/handbook/12-control-plane-and-runtime-generations.md` defines immutable generation pinning, control-plane desired state and the distinction between runtime generation presence and full dynamic loading.

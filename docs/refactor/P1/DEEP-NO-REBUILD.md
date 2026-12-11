@@ -1,4 +1,4 @@
-# KELSON — NO-REBUILD ALL-TO-ALL DEEP PLAN
+# EGHIL — NO-REBUILD ALL-TO-ALL DEEP PLAN
 
 **Document class:** Deep no-rebuild plan
 **Date:** 2026-12-03
@@ -16,7 +16,7 @@
 | DN7-S3 | Serving deep | `serving/mod.rs:266,332,377,399,491,531`, `serving/port.rs:26`, `context.rs:26`, admission `:174` | G6 |
 | DN7-S4 | Activation/fleet/rollback deep | `runtime-control:activation.rs:150,282; candidate.rs:24; journal.rs:449; fleet:*; serving_bridge.rs:140` | G6 |
 | DN7-S5 | Evidence deep | `xtask/src/zero_build_trace.rs:1-358`, `ZeroBuildTraceReport`, `zero-build-trace.json`, acceptance `phase-15/acceptance-matrix.csv:4` | G12 |
-| DN7-S6 | Host/CLI deep | `tooling/keel-console src/dev.rs:90-120,728-830,1271`, `main.rs:695-714,325,636,761,765`, `attest.rs:31-120` | G12 |
+| DN7-S6 | Host/CLI deep | `tooling/eghil-console src/dev.rs:90-120,728-830,1271`, `main.rs:695-714,325,636,761,765`, `attest.rs:31-120` | G12 |
 
 ## 2. Deep task register (DN7-S1 … DN7-S6)
 

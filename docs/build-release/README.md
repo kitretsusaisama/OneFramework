@@ -1,5 +1,5 @@
-﻿---
-doc_id: KELSON-BUILD-001
+---
+doc_id: EGHIL-BUILD-001
 title: Build, Release and Supply Chain
 document_type: index
 domain: build-release
@@ -28,7 +28,7 @@ related_specs: []
 related_packages:
   - release
   - build
-  - keel-integrity
+  - eghil-integrity
 related_requirements:
   - BR-0003
   - REQ-0004
@@ -48,7 +48,7 @@ review_cycle: on-change
 
 # Build, Release and Supply Chain
 
-How KELSON artefacts are built, signed, attested and verified â€” and the fact
+How EGHIL artefacts are built, signed, attested and verified â€” and the fact
 that no release has ever been produced from this tree.
 
 ## 1. Executive summary
@@ -66,9 +66,9 @@ design, because producing an entry requires artefacts that do not exist.
 `claims.toml:one-crate-distribution`:
 
 > The release ships exactly one crate: the publishable closure is flattened into
-> a single `kelson` package and a fresh fuse must match the staging byte for byte.
+> a single `eghil` package and a fresh fuse must match the staging byte for byte.
 
-Mechanism: `cargo xtask fuse` writes `target/fuse/kelson`. `just fuse-check`
+Mechanism: `cargo xtask fuse` writes `target/fuse/eghil`. `just fuse-check`
 verifies a fresh fuse matches staging byte for byte â€” a determinism gate.
 `just fuse-verify` then compiles the fused crate, because "rustc is the only
 proof the fusion rewrites are correct" (justfile).
@@ -117,7 +117,7 @@ the whole chain ornamental.
 | Signature envelope schema | `specs/release/signature-envelope.schema.json` |
 | Provenance generation | `xtask/src/provenance.rs` |
 | SBOM generation | `xtask/src/sbom.rs` |
-| Signature verification | `platform/keel-integrity` |
+| Signature verification | `platform/eghil-integrity` |
 | Ed25519 | `ring`, direct dependency (`ADR-0034`) |
 | Installer verification | `xtask/src/install_verify.rs`, `install/` |
 

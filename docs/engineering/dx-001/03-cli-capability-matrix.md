@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-DX-003
+doc_id: EGHIL-DX-003
 title: "DX-001 03 — CLI Capability Matrix"
 document_type: audit-report
 domain: developer-experience
@@ -26,11 +26,11 @@ related_adrs:
   - ADR-0001
 related_specs: []
 related_packages:
-  - kelson-cli
+  - eghil-cli
 related_requirements:
   - RFC-DX-001
 related_tests:
-  - tooling/kelson-cli/tests/cli_tests.rs
+  - tooling/eghil-cli/tests/cli_tests.rs
 related_evidence:
   - tools/dx001/cli_audit.json
 related_releases: []
@@ -52,7 +52,7 @@ This is that classification. The machine-readable form is
 
 ## Method
 
-Read `tooling/kelson-cli/src/{main,lib,generator,scaffold}.rs`, then execute each
+Read `tooling/eghil-cli/src/{main,lib,generator,scaffold}.rs`, then execute each
 command against a scratch directory. "Real work" means the handler opens, parses
 or writes something whose content depends on input. A handler that returns a
 fixed `serde_json::json!({...})` literal regardless of arguments is a
@@ -72,7 +72,7 @@ demonstration, however convincing the JSON looks.
 
 **The generator half of the CLI is real. The operational half is fabricated.**
 
-`kelson new` and the fifteen `make:*` generators write bytes to disk, honour
+`eghil new` and the fifteen `make:*` generators write bytes to disk, honour
 `--dry-run`, and carry 13 of the crate's 14 integration tests. Everything that
 would describe a *running system* — `serve`, `migrate:*`, `queue:work`,
 `rollout:*`, `infra:*`, `data:*`, `extension:*`, `release:inspect` — returns a
@@ -128,7 +128,7 @@ every command, and no silent destructive behaviour. Measured:
 | `--dry-run` | Present, honoured by `new` and `make:*` | verified: creates no directory |
 | Safe path handling in `new` | **Absent** | `new ../EVIL` writes outside the target; only the Cargo name is sanitised |
 | Existing-path handling in `new` | **Absent** | `fs::write` truncates an existing project |
-| No silent destructive change | **Violated** | re-running `kelson new` overwrote a modified `README.md` |
+| No silent destructive change | **Violated** | re-running `eghil new` overwrote a modified `README.md` |
 
 `arg_value()` is:
 
@@ -142,7 +142,7 @@ so `--model --resource` yields `model = "--resource"`. There is no parser.
 
 `build`, `build --release`, `test`, `migrate run`, `release check`,
 `release build`, `deploy`, `doctor --production`, and the whole
-`upgrade check|plan|apply|verify` flow from §33.2. `kelson --version` — the first
+`upgrade check|plan|apply|verify` flow from §33.2. `eghil --version` — the first
 command in RFC §9.1 — is also missing.
 
 ## Status

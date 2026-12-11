@@ -1,8 +1,8 @@
 # Phase Zero documentation audit — summary
 
-**Generated:** 2026-12-08T10:07:50Z  
-**Source commit:** `33d1603c0fc7ce8e4b16194e1ff19aafb032a445`  
-**Commit date:** 2026-12-08  
+**Generated:** 2026-12-11T20:37:56Z  
+**Source commit:** `4a74433c9746a0344a159f82e7c7e7c7b7c3eb61`  
+**Commit date:** 2026-12-12  
 **Generator:** `python tools/docs/doc_audit.py`
 
 > This file and every artifact beside it are **derived output**, not
@@ -13,15 +13,15 @@
 
 | Metric | Value |
 |---|---:|
-| Documentation files | 321 |
-| With YAML frontmatter | 68 |
-| With a declared owner | 0 |
-| Duplicated content or identifier | 0 |
+| Documentation files | 1185 |
+| With YAML frontmatter | 121 |
+| With a declared owner | 2 |
+| Duplicated content or identifier | 431 |
 | Stale at the audited commit | 0 |
-| Links total / broken | 428 / 44 |
+| Links total / broken | 6618 / 300 |
 | Workspace packages | 79 |
 | Packages with README | 1 |
-| Registered public APIs | 58 |
+| Registered public APIs | 63 |
 | Required domains absent | 1 |
 | Recorded implementation conflicts | 6 |
 | Declared evidence artifacts missing | 6 |
@@ -30,14 +30,14 @@
 
 | Domain | Docs | In canonical dir | State |
 |---|---:|---:|---|
-| `project` | 6 | 5 | PRESENT_METADATAED |
-| `architecture` | 7 | 19 | PRESENT_METADATAED |
+| `project` | 8 | 7 | PRESENT_METADATAED |
+| `architecture` | 10 | 22 | PRESENT_METADATAED |
 | `kernel` | 1 | 1 | PRESENT_METADATAED |
-| `specification` | 1 | 1 | PRESENT_METADATAED |
+| `specification` | 6 | 1 | PRESENT_METADATAED |
 | `subsystem` | 9 | 9 | PRESENT_METADATAED |
 | `developer-experience` | 1 | 1 | PRESENT_METADATAED |
 | `api` | 1 | 1 | PRESENT_METADATAED |
-| `database` | 2 | 1 | PRESENT_METADATAED |
+| `database` | 3 | 2 | PRESENT_METADATAED |
 | `security` | 1 | 1 | PRESENT_METADATAED |
 | `quality` | 1 | 1 | PRESENT_METADATAED |
 | `build-release` | 1 | 1 | PRESENT_METADATAED |
@@ -95,47 +95,47 @@ Undocumented members (first 40):
 - `crates/application` (`application`)
 - `crates/build` (`build`)
 - `crates/control` (`control`)
-- `platform/keel-adapter-kit` (`keel-adapter-kit`)
-- `platform/keel-agents` (`keel-agents`)
-- `automation/keel-analyzer` (`keel-analyzer`)
-- `platform/keel-application-host` (`keel-application-host`)
-- `conformance/keel-arch-validation` (`keel-arch-validation`)
-- `platform/keel-audit` (`keel-audit`)
-- `platform/keel-buffer` (`keel-buffer`)
-- `platform/keel-cache` (`keel-cache`)
-- `platform/keel-client` (`keel-client`)
-- `automation/keel-codegen` (`keel-codegen`)
-- `platform/keel-command` (`keel-command`)
-- `platform/keel-composition` (`keel-composition`)
-- `platform/keel-configuration` (`keel-configuration`)
-- `tooling/keel-console` (`keel-console`)
-- `platform/keel-context` (`keel-context`)
-- `platform/keel-contract` (`keel-contract`)
-- `platform/keel-contracts` (`keel-contracts`)
-- `platform/keel-core` (`keel-core`)
-- `platform/keel-deployment` (`keel-deployment`)
-- `platform/keel-elevation` (`keel-elevation`)
-- `platform/keel-engine` (`keel-engine`)
-- `platform/keel-entities` (`keel-entities`)
-- `platform/keel-events` (`keel-events`)
-- `platform/keel-export` (`keel-export`)
-- `platform/keel-feature-flags` (`keel-feature-flags`)
-- `examples/keel-host-demo` (`keel-host-demo`)
-- `examples/keel-host-worker` (`keel-host-worker`)
-- `platform/keel-http` (`keel-http`)
-- `platform/keel-http-client` (`keel-http-client`)
-- `platform/keel-identity` (`keel-identity`)
-- `platform/keel-integrity` (`keel-integrity`)
-- `platform/keel-jobs` (`keel-jobs`)
-- `platform/keel-lifecycle` (`keel-lifecycle`)
-- `platform/keel-logging` (`keel-logging`)
-- `platform/keel-mcp` (`keel-mcp`)
-- `platform/keel-metrics` (`keel-metrics`)
+- `platform/eghil-adapter-kit` (`eghil-adapter-kit`)
+- `platform/eghil-agents` (`eghil-agents`)
+- `automation/eghil-analyzer` (`eghil-analyzer`)
+- `platform/eghil-application-host` (`eghil-application-host`)
+- `conformance/eghil-arch-validation` (`eghil-arch-validation`)
+- `platform/eghil-audit` (`eghil-audit`)
+- `platform/eghil-buffer` (`eghil-buffer`)
+- `platform/eghil-cache` (`eghil-cache`)
+- `tooling/eghil-cli` (`eghil-cli`)
+- `platform/eghil-client` (`eghil-client`)
+- `automation/eghil-codegen` (`eghil-codegen`)
+- `platform/eghil-command` (`eghil-command`)
+- `platform/eghil-composition` (`eghil-composition`)
+- `platform/eghil-configuration` (`eghil-configuration`)
+- `tooling/eghil-console` (`eghil-console`)
+- `platform/eghil-context` (`eghil-context`)
+- `platform/eghil-contract` (`eghil-contract`)
+- `platform/eghil-contracts` (`eghil-contracts`)
+- `platform/eghil-core` (`eghil-core`)
+- `platform/eghil-deployment` (`eghil-deployment`)
+- `platform/eghil-elevation` (`eghil-elevation`)
+- `platform/eghil-engine` (`eghil-engine`)
+- `platform/eghil-entities` (`eghil-entities`)
+- `platform/eghil-events` (`eghil-events`)
+- `platform/eghil-export` (`eghil-export`)
+- `platform/eghil-feature-flags` (`eghil-feature-flags`)
+- `examples/eghil-host-demo` (`eghil-host-demo`)
+- `examples/eghil-host-worker` (`eghil-host-worker`)
+- `platform/eghil-http` (`eghil-http`)
+- `platform/eghil-http-client` (`eghil-http-client`)
+- `platform/eghil-identity` (`eghil-identity`)
+- `platform/eghil-integrity` (`eghil-integrity`)
+- `platform/eghil-jobs` (`eghil-jobs`)
+- `platform/eghil-lifecycle` (`eghil-lifecycle`)
+- `platform/eghil-logging` (`eghil-logging`)
+- `platform/eghil-mcp` (`eghil-mcp`)
 - … and 38 more in `package-documentation-matrix.csv`
 
 ## 6. Broken links
 
-44 broken relative link(s) across 21 document(s).
+300 broken relative link(s) across 65 document(s).
 
 | Document | Broken links |
 |---|---:|
@@ -160,6 +160,50 @@ Undocumented members (first 40):
 | `docs/refactor/P1/R0/BASELINE-TRUTH-REPORT.md` | 1 |
 | `docs/refactor/P1/RUNTIME-ARCHITECTURE-ALL-TO-ALL-MASTER-PLAN.md` | 1 |
 | `docs/refactor/P1/TENANCY-ALL-TO-ALL-MASTER-PLAN.md` | 1 |
+| `main-file/vendor/aws/aws-crt-php/README.md` | 1 |
+| `main-file/vendor/dflydev/dot-access-data/README.md` | 1 |
+| `main-file/vendor/google/apiclient/README.md` | 9 |
+| `main-file/vendor/guzzlehttp/guzzle/README.md` | 1 |
+| `main-file/vendor/hamcrest/hamcrest-php/CONTRIBUTING.md` | 1 |
+| `main-file/vendor/hamcrest/hamcrest-php/README.md` | 6 |
+| `main-file/vendor/laravel/prompts/README.md` | 1 |
+| `main-file/vendor/laravel/sail/README.md` | 2 |
+| `main-file/vendor/laravel/sanctum/README.md` | 1 |
+| `main-file/vendor/laravel/socialite/README.md` | 1 |
+| `main-file/vendor/laravel/tinker/README.md` | 1 |
+| `main-file/vendor/league/commonmark/README.md` | 1 |
+| `main-file/vendor/maennchen/zipstream-php/.github/PULL_REQUEST_TEMPLATE.md` | 4 |
+| `main-file/vendor/microsoft/microsoft-graph/README.md` | 5 |
+| `main-file/vendor/microsoft/microsoft-graph/UPGRADING.md` | 6 |
+| `main-file/vendor/monolog/monolog/CHANGELOG.md` | 7 |
+| `main-file/vendor/monolog/monolog/README.md` | 6 |
+| `main-file/vendor/myclabs/deep-copy/README.md` | 4 |
+| `main-file/vendor/nikic/php-parser/README.md` | 12 |
+| `main-file/vendor/nunomaduro/collision/README.md` | 1 |
+| `main-file/vendor/open-telemetry/api/Logs/README.md` | 1 |
+| `main-file/vendor/phiki/phiki/README.md` | 1 |
+| `main-file/vendor/phpoffice/phpspreadsheet/CHANGELOG.md` | 8 |
+| `main-file/vendor/phpoffice/phpspreadsheet/README.md` | 1 |
+| `main-file/vendor/pragmarx/google2fa/README.md` | 1 |
+| `main-file/vendor/ramsey/collection/README.md` | 2 |
+| `main-file/vendor/ramsey/uuid/README.md` | 2 |
+| `main-file/vendor/razorpay/razorpay/documents/account.md` | 2 |
+| `main-file/vendor/salla/zatca/README.md` | 2 |
+| `main-file/vendor/spatie/backtrace/README.md` | 3 |
+| `main-file/vendor/spatie/error-solutions/README.md` | 2 |
+| `main-file/vendor/spatie/flare-client-php/README.md` | 1 |
+| `main-file/vendor/spatie/ignition/README.md` | 3 |
+| `main-file/vendor/spatie/image-optimizer/README.md` | 3 |
+| `main-file/vendor/spatie/image/README.md` | 1 |
+| `main-file/vendor/spatie/laravel-google-calendar/README.md` | 11 |
+| `main-file/vendor/spatie/laravel-ignition/README.md` | 3 |
+| `main-file/vendor/spatie/laravel-medialibrary/README.md` | 4 |
+| `main-file/vendor/spatie/laravel-package-tools/README.md` | 3 |
+| `main-file/vendor/spatie/laravel-permission/README.md` | 3 |
+| `main-file/vendor/spatie/temporary-directory/README.md` | 3 |
+| `main-file/vendor/tightenco/ziggy/README.md` | 2 |
+| `main-file/vendor/webklex/laravel-imap/CHANGELOG.md` | 121 |
+| `main-file/vendor/webklex/php-imap/CHANGELOG.md` | 2 |
 
 Full detail in `broken-links.csv`. These are recorded, not repaired:
 repairing a historical plan's links would alter evidence.

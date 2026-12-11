@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-TPL-008
+doc_id: EGHIL-TPL-008
 title: Low-Level Design Template
 document_type: template
 domain: governance

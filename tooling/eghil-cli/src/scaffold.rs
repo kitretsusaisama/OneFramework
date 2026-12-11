@@ -416,7 +416,7 @@ pub mod routes;
         render(
             r#"//! Smoke test: the application prepares and its routes answer.
 //!
-//! This boots a real `PreparedKeelApplication` through the facade — the same
+//! This boots a real `PreparedEghilApplication` through the facade — the same
 //! boot path `src/main.rs` uses — so a broken configuration, a missing
 //! application root or a malformed module manifest fails here rather than in
 //! production. `cargo test` is the generated project's first acceptance gate.
@@ -425,7 +425,7 @@ use eghil_framework::prelude::*;
 // The attribute expansion names `tokio::` unqualified; see src/main.rs.
 use eghil_framework::tokio;
 
-async fn prepare() -> PreparedKeelApplication {
+async fn prepare() -> PreparedEghilApplication {
     Eghil::app("{{app_id}}")
         .configuration("config/app.toml")
         .with_routes(|router| router.merge({{crate_name}}::routes::router()))
@@ -601,7 +601,7 @@ override it without editing the file.
 cargo test
 ```
 
-`tests/smoke.rs` boots a real `PreparedKeelApplication` through the facade and
+`tests/smoke.rs` boots a real `PreparedEghilApplication` through the facade and
 asserts the configuration loaded. It is the first gate that should fail if a
 change breaks boot.
 
@@ -912,7 +912,7 @@ mod tests {
             .find(|(p, _)| p == "tests/smoke.rs")
             .expect("tests/smoke.rs present")
             .1;
-        assert!(smoke.contains("PreparedKeelApplication"));
+        assert!(smoke.contains("PreparedEghilApplication"));
         assert!(smoke.contains(".prepare()"));
         assert!(smoke.contains("use eghil_framework::prelude::*;"));
         assert!(smoke.contains("use eghil_framework::tokio;"));

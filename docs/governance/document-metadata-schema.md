@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-GOV-003
+doc_id: EGHIL-GOV-003
 title: Document Metadata Schema
 document_type: governance
 domain: governance
@@ -62,7 +62,7 @@ frontmatter.
 
 | Field | Type | Rule |
 |---|---|---|
-| `doc_id` | string | Unique across the tree. Must match `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-\d{3}$`. Never reused — see [KELSON-GOV-004](document-id-registry.md). |
+| `doc_id` | string | Unique across the tree. Must match `^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*-\d{3}$`. Never reused — see [EGHIL-GOV-004](document-id-registry.md). |
 | `title` | string | Must equal the document's first `<h1>`. |
 | `document_type` | enum | One of the 34 values in §3. |
 | `domain` | string | Must match the document's directory domain (see §4). |
@@ -147,13 +147,13 @@ document nobody finished.
 | `related_releases` | list | `REL-NNNN` |
 | `supersedes` | list | `doc_id` values this document replaces |
 | `superseded_by` | string | `doc_id` of the replacement |
-| `implementation_status` | enum | See [KELSON-GOV-006](engineering-maturity.md) |
+| `implementation_status` | enum | See [EGHIL-GOV-006](engineering-maturity.md) |
 
 ## 8. Worked example
 
 ```yaml
 ---
-doc_id: KELSON-SEC-004
+doc_id: EGHIL-SEC-004
 title: Tenant Isolation Threat Model
 document_type: security
 domain: security
@@ -181,8 +181,8 @@ related_adrs:
   - ADR-0039
 related_specs: []
 related_packages:
-  - keel-tenancy
-  - keel-scopes
+  - eghil-tenancy
+  - eghil-scopes
 related_requirements:
   - SEC-0003
 related_tests:

@@ -1,5 +1,5 @@
 ---
-doc_id: KELSON-SUB-004
+doc_id: EGHIL-SUB-004
 title: Identity, Authorization and Tenancy Subsystem
 document_type: subsystem
 domain: subsystem
@@ -26,12 +26,12 @@ related_adrs:
   - ADR-0039
 related_specs: []
 related_packages:
-  - keel-identity
-  - keel-scopes
-  - keel-tenancy
-  - keel-policies
-  - keel-elevation
-  - keel-ownership
+  - eghil-identity
+  - eghil-scopes
+  - eghil-tenancy
+  - eghil-policies
+  - eghil-elevation
+  - eghil-ownership
 related_requirements:
   - BR-0002
   - REQ-0003
@@ -49,7 +49,7 @@ review_cycle: on-change
 
 Who a request acts as, what it may do, and which tenant's data it may touch.
 
-**Implementation status: `SOURCE_PRESENT`.** `platform/keel-tenancy` is 1,188
+**Implementation status: `SOURCE_PRESENT`.** `platform/eghil-tenancy` is 1,188
 lines with 12 `#[test]` functions. No live database qualification is recorded.
 
 ## 1. Executive summary
@@ -82,12 +82,12 @@ for one anti-pattern is not a tenant-isolation proof.
 
 | Component | Package | Responsibility |
 |---|---|---|
-| Identity | `keel-identity` | Principal, authentication, credential verification |
-| Scope | `keel-scopes` | The resource boundary a grant applies within |
-| Ownership | `keel-ownership` | Which principal owns a resource |
-| Policy | `keel-policies` | Authorization decision |
-| Elevation | `keel-elevation` | Time-bounded, dual-controlled authority increase |
-| Tenancy | `keel-tenancy` | Tenant identity, routing, isolation |
+| Identity | `eghil-identity` | Principal, authentication, credential verification |
+| Scope | `eghil-scopes` | The resource boundary a grant applies within |
+| Ownership | `eghil-ownership` | Which principal owns a resource |
+| Policy | `eghil-policies` | Authorization decision |
+| Elevation | `eghil-elevation` | Time-bounded, dual-controlled authority increase |
+| Tenancy | `eghil-tenancy` | Tenant identity, routing, isolation |
 
 ## 4. Two isolation mechanisms, not yet proven equivalent
 
@@ -162,7 +162,7 @@ reused after revocation, or that its audit record is tamper-evident.
    bootstrap.
 4. Key rotation and overlap, and independent trust-root distribution, are
    recorded as not implemented.
-5. `ADR-0039`, cited by `platform/keel-contracts/src/secrets.rs`, has no
+5. `ADR-0039`, cited by `platform/eghil-contracts/src/secrets.rs`, has no
    document.
 
 ## 10. Open risks
@@ -188,10 +188,10 @@ reused after revocation, or that its audit record is tamper-evident.
 
 | Path | What |
 |---|---|
-| `platform/keel-tenancy/` | Tenant identity and isolation |
-| `platform/keel-scopes/` | Scope model |
-| `platform/keel-policies/` | Authorization decisions |
-| `platform/keel-elevation/` | Time-bounded elevation |
+| `platform/eghil-tenancy/` | Tenant identity and isolation |
+| `platform/eghil-scopes/` | Scope model |
+| `platform/eghil-policies/` | Authorization decisions |
+| `platform/eghil-elevation/` | Time-bounded elevation |
 | `database/rls/` | PostgreSQL row-level security policies |
 | `database/tenant-migrations-mysql/` | MySQL tenant schema shipment |
 | `claims.toml` | `no-cross-tenant-tautology` claim |

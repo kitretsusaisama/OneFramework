@@ -1,4 +1,4 @@
-﻿# KELSON REFACTOR — DOCUMENTATION ENTRY POINT
+# EGHIL REFACTOR — DOCUMENTATION ENTRY POINT
 
 **Status:** plans complete and code-verified; execution `NOT_RUN` (no build/test/live-DB evidence yet)
 **Baseline commit:** `7bf91e31dd82863879ab92c1285c0225a991fd0d` (2026-11-28), tracked tree clean
@@ -48,7 +48,7 @@ P0 defines **what must be true**. P1 defines **how it will be executed and prove
 | Controlling artifacts | RFC Index, V6 (6169 lines), V9/Tab 1 (2612), V8 (3143) — read in full |
 | Workstreams | RF01-RF18 — all traced; 3 had no owner and are closed (RF13/17/18) |
 | Phases | R0-R8 — each with plan + deep plan + exit gate |
-| Workspace units | 76 (58 `platform/keel-*`, 9 `crates/*`, `framework/keel`, 5 tooling, 2 automation, xtask) |
+| Workspace units | 76 (58 `platform/eghil-*`, 9 `crates/*`, `framework/eghil`, 5 tooling, 2 automation, xtask) |
 | Plan-vs-code deltas | 18 (DCODE) — recorded and patched |
 | Plan-vs-artifact deltas | 13 (DELTA) — CLOSED-BY-PLAN |
 | Capability gaps | 8 (CAP) — bound to phase tasks |

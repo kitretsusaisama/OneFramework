@@ -2,7 +2,7 @@
 
 ## 7.1 Separate security questions
 
-KELSON uses distinct concepts that should not be collapsed into one `user_id` check:
+EGHIL uses distinct concepts that should not be collapsed into one `user_id` check:
 
 | Question | Concept | Typical source |
 |---|---|---|
@@ -19,7 +19,7 @@ These checks are related but not interchangeable. Tenant membership does not imp
 
 ## 7.2 Identity primitives
 
-The source includes principals, actors, memberships, credentials and sessions. Identity-related packages include `platform/keel-identity`, `platform/keel-sessions`, `platform/keel-tokens`, `platform/keel-context`, and related contract packages. Password verification uses Argon2id configuration; token flows include hashed single-use TTL tokens and revocation paths. OAuth2 support exists in the repository examples/contracts; a deployed identity-provider integration still needs configuration and qualification.
+The source includes principals, actors, memberships, credentials and sessions. Identity-related packages include `platform/eghil-identity`, `platform/eghil-sessions`, `platform/eghil-tokens`, `platform/eghil-context`, and related contract packages. Password verification uses Argon2id configuration; token flows include hashed single-use TTL tokens and revocation paths. OAuth2 support exists in the repository examples/contracts; a deployed identity-provider integration still needs configuration and qualification.
 
 Never store raw reset/verification tokens where only a one-way digest is required. Avoid logging access tokens, passwords, OTPs, session cookies, private keys or credential-bearing URLs.
 

@@ -61,7 +61,7 @@ The root workspace dependency `build` points to `crates/build`; the multi-tenant
 ## 3. Repairs included in KF-00
 
 - Added root `README.md`, matching `[workspace.package].readme`.
-- Added `framework/keel/README.md`, matching that package's explicit `readme = "README.md"`.
+- Added `framework/eghil/README.md`, matching that package's explicit `readme = "README.md"`.
 - Added `scripts/kf00_repo_audit.py`, which uses Python 3.11+ `tomllib` and runs before Cargo.
 - Added nine standard-library unit tests for clean workspaces, missing members, path dependencies, orphan local lock entries, excluded template placeholders, MSRV drift and package README errors.
 - Added `scripts/kf00-verify.sh` and `scripts/kf00-verify.ps1`.

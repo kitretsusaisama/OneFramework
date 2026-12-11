@@ -29,10 +29,10 @@ member. `cargo build`/`cargo test` in this directory resolves `eghil` and
 `src/lib.rs` uses, in the documented order:
 
 ```rust
-Eghil::app(name)                 // `Keel::app` / `Keel::application` — same type
+Eghil::app(name)                 // `Eghil::app` / `Eghil::application` — same type
     .configuration("config/app.toml")
     .with_routes(|router| router.merge(app_routes()))
-    .prepare().await?             // -> PreparedKeelApplication
+    .prepare().await?             // -> PreparedEghilApplication
 ```
 
 `tests/boot.rs` asserts the prepared application reports the configured
@@ -213,11 +213,11 @@ use keel_framework::tokio;         // a real `use`, not an aliased attribute pat
 
 `src/main.rs` documents this at the call site.
 
-### 3.4 `PreparedKeelApplication` does not implement `Debug`
+### 3.4 `PreparedEghilApplication` does not implement `Debug`
 
-`prepare()` returns `Result<PreparedKeelApplication, AppError>`. `AppError`
+`prepare()` returns `Result<PreparedEghilApplication, AppError>`. `AppError`
 implements `Debug`, so the success path is fine — but two ordinary idioms need
-`PreparedKeelApplication: Debug` and therefore do not compile:
+`PreparedEghilApplication: Debug` and therefore do not compile:
 
 ```rust
 let prepared = app.prepare().await.expect_err("must refuse");   // E0277
@@ -225,10 +225,10 @@ let prepared = app.prepare().await.expect("must prepare");      // E0277 (T: Deb
 ```
 
 ```text
-error[E0277]: `PreparedKeelApplication` doesn't implement `Debug`
+error[E0277]: `PreparedEghilApplication` doesn't implement `Debug`
    |
 97 |         .expect_err("a missing application root must refuse preparation");
-   |          ^^^^^^^^^^ the trait `Debug` is not implemented for `PreparedKeelApplication`
+   |          ^^^^^^^^^^ the trait `Debug` is not implemented for `PreparedEghilApplication`
 ```
 
 `.expect_err()` needs `T: Debug` (it formats the *unexpected success* value), and
@@ -255,7 +255,7 @@ assertion idioms. It is recorded here rather than worked around silently, and
 it; the compiler said so. The import was **removed** rather than silenced,
 because an unused prelude import in a fixture is worse than untidy: it suggests
 the file reaches the facade and it does not. `tests/boot.rs` still uses the
-prelude (for `Eghil`, `PreparedKeelApplication`), and every file in this fixture
+prelude (for `Eghil`, `PreparedEghilApplication`), and every file in this fixture
 now imports exactly what it exercises.
 
 ---
@@ -377,5 +377,5 @@ signatures (N2).
    not; it needs a file.
 3. §3.3 — `#[keel_framework::tokio::main]` does not compile; the re-export must be
    `use`-bound first.
-4. §3.4 — `PreparedKeelApplication` does not implement `Debug`, so `expect()` and
+4. §3.4 — `PreparedEghilApplication` does not implement `Debug`, so `expect()` and
    `expect_err()` on `prepare()`'s documented return type fail with `E0277`.
