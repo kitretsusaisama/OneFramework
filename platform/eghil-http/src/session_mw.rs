@@ -1,6 +1,6 @@
 //! Session middleware (S7 C6): binds `kelson-session` to the HTTP edge.
 //!
-//! Request flow: parse the `keel_session` cookie (session id + HMAC-style tag
+//! Request flow: parse the `eghil_session` cookie (session id + HMAC-style tag
 //! over the server secret) -> `SessionManager::touch` -> insert a
 //! `ResolvedSession` extension for downstream handlers. Unknown/forged/expired
 //! cookies are treated as anonymous (never an error); the login/logout edge
@@ -12,13 +12,13 @@ use axum::body::Body;
 use axum::extract::State;
 use axum::http::{HeaderValue, Request, Response};
 use axum::middleware::Next;
-use keel_session::{Session, SessionId, SessionManager};
+use eghil_session::{Session, SessionId, SessionManager};
 use time::OffsetDateTime;
 
 use crate::cookie::{Cookie, CookieJar, SameSite};
 
 /// Browser session cookie name.
-pub const SESSION_COOKIE: &str = "keel_session";
+pub const SESSION_COOKIE: &str = "eghil_session";
 
 fn hex(bytes: &[u8]) -> String {
     const NIBBLES: &[u8; 16] = b"0123456789abcdef";
@@ -78,7 +78,7 @@ pub struct SessionMiddleware {
     pub secret: Vec<u8>,
     pub secure: bool,
     pub cookie_ttl_secs: u64,
-    pub clock: Arc<dyn keel_foundation::Clock>,
+    pub clock: Arc<dyn eghil_foundation::Clock>,
 }
 
 impl SessionMiddleware {
@@ -90,10 +90,10 @@ impl SessionMiddleware {
     pub fn try_new(
         manager: Arc<SessionManager>,
         secret: impl AsRef<[u8]>,
-    ) -> Result<Self, keel_foundation::AppError> {
+    ) -> Result<Self, eghil_foundation::AppError> {
         let secret = secret.as_ref();
         if secret.len() < 32 {
-            return Err(keel_foundation::AppError::validation(
+            return Err(eghil_foundation::AppError::validation(
                 "session cookie secret must contain at least 32 bytes",
             ));
         }
@@ -102,7 +102,7 @@ impl SessionMiddleware {
             secret: secret.to_vec(),
             secure: false,
             cookie_ttl_secs: 0,
-            clock: Arc::new(keel_foundation::SystemClock),
+            clock: Arc::new(eghil_foundation::SystemClock),
         })
     }
 
@@ -117,7 +117,7 @@ impl SessionMiddleware {
     }
 
     /// Wave 7 P3: inject the time source (tests freeze it, then `travel`).
-    pub fn with_clock(mut self, clock: Arc<dyn keel_foundation::Clock>) -> Self {
+    pub fn with_clock(mut self, clock: Arc<dyn eghil_foundation::Clock>) -> Self {
         self.clock = clock;
         self
     }
@@ -137,7 +137,7 @@ impl SessionMiddleware {
     pub fn issue_cookie(
         &self,
         session: &Session,
-    ) -> Result<HeaderValue, keel_foundation::AppError> {
+    ) -> Result<HeaderValue, eghil_foundation::AppError> {
         self.cookie_header(session, None)
     }
 
@@ -148,7 +148,7 @@ impl SessionMiddleware {
         &self,
         session: &Session,
         max_age_secs: u64,
-    ) -> Result<HeaderValue, keel_foundation::AppError> {
+    ) -> Result<HeaderValue, eghil_foundation::AppError> {
         self.cookie_header(session, Some(max_age_secs))
     }
 
@@ -156,14 +156,14 @@ impl SessionMiddleware {
         &self,
         session: &Session,
         max_age_secs: Option<u64>,
-    ) -> Result<HeaderValue, keel_foundation::AppError> {
+    ) -> Result<HeaderValue, eghil_foundation::AppError> {
         let mut cookie = Cookie::new(SESSION_COOKIE, session_cookie_value(session, &self.secret))?
             .same_site(SameSite::Lax)
             .secure(self.secure);
         let ttl = max_age_secs.unwrap_or(self.cookie_ttl_secs);
         if ttl > 0 {
             let max_age = i64::try_from(ttl).map_err(|_| {
-                keel_foundation::AppError::validation("session cookie TTL exceeds supported range")
+                eghil_foundation::AppError::validation("session cookie TTL exceeds supported range")
             })?;
             cookie = cookie.max_age_secs(max_age);
         }
@@ -171,7 +171,7 @@ impl SessionMiddleware {
     }
 
     /// Set-Cookie header that clears the session cookie (logout).
-    pub fn clear_cookie(&self) -> Result<HeaderValue, keel_foundation::AppError> {
+    pub fn clear_cookie(&self) -> Result<HeaderValue, eghil_foundation::AppError> {
         Cookie::expire(SESSION_COOKIE, self.secure)?.header_value()
     }
 }
@@ -199,8 +199,8 @@ mod tests {
     use axum::extract::Extension;
     use axum::routing::get;
     use axum::Router;
-    use keel_foundation::PrincipalId;
-    use keel_session::{InMemorySessionStore, SessionPolicy};
+    use eghil_foundation::PrincipalId;
+    use eghil_session::{InMemorySessionStore, SessionPolicy};
     use tower::ServiceExt;
 
     fn app() -> (Router, Arc<SessionManager>) {
@@ -247,7 +247,7 @@ mod tests {
             .unwrap();
         let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson");
         let res = router
-            .oneshot(get_req(Some(format!("keel_session={value}"))))
+            .oneshot(get_req(Some(format!("eghil_session={value}"))))
             .await
             .unwrap();
         assert_eq!(res.status(), axum::http::StatusCode::OK);
@@ -261,7 +261,7 @@ mod tests {
             .unwrap();
         let forged = format!("{}.deadbeef", session.id.as_str());
         let res = router
-            .oneshot(get_req(Some(format!("keel_session={forged}"))))
+            .oneshot(get_req(Some(format!("eghil_session={forged}"))))
             .await
             .unwrap();
         assert_eq!(res.status(), axum::http::StatusCode::INTERNAL_SERVER_ERROR);
@@ -276,7 +276,7 @@ mod tests {
         let value = session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson");
         manager.destroy(&session.id).unwrap();
         let res = router
-            .oneshot(get_req(Some(format!("keel_session={value}"))))
+            .oneshot(get_req(Some(format!("eghil_session={value}"))))
             .await
             .unwrap();
         assert_eq!(res.status(), axum::http::StatusCode::INTERNAL_SERVER_ERROR);
@@ -288,7 +288,7 @@ mod tests {
     #[tokio::test]
     async fn session_ttl_reads_the_injected_clock() {
         let t0 = OffsetDateTime::from_unix_timestamp(1_700_000_000).unwrap();
-        let clock = Arc::new(keel_foundation::FixedClock::new(t0));
+        let clock = Arc::new(eghil_foundation::FixedClock::new(t0));
         let manager = Arc::new(SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
@@ -310,7 +310,7 @@ mod tests {
             .start(PrincipalId::new(), None, t0)
             .expect("session stamped at the frozen instant");
         let cookie = Some(format!(
-            "keel_session={}",
+            "eghil_session={}",
             session_cookie_value(&session, b"cookie-secret-32-bytes-minimum-for-kelson")
         ));
 
@@ -384,7 +384,7 @@ mod tests {
             .to_str()
             .unwrap()
             .to_string();
-        assert!(issued.starts_with("keel_session="));
+        assert!(issued.starts_with("eghil_session="));
         assert!(issued.contains("HttpOnly"));
         assert!(issued.contains("Secure"));
         assert!(issued.contains("SameSite=Lax"));

@@ -17,11 +17,11 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::Router;
-use kelson_framework::keel_config::Environment;
-use kelson_observability::{ObservabilityRuntime, ServiceIdentity, TelemetryConfig};
-use kelson_http;
-use kelson_framework::{CsrfGuard, PlatformConfig, SecurityHeaders, TenantId};
-use kelson_postgres::TenantGuardedPool;
+use eghil_framework::eghil_config::Environment;
+use eghil_observability::{ObservabilityRuntime, ServiceIdentity, TelemetryConfig};
+use eghil_http;
+use eghil_framework::{CsrfGuard, PlatformConfig, SecurityHeaders, TenantId};
+use eghil_postgres::TenantGuardedPool;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -57,8 +57,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
     telemetry.start()?;
 
-    // Database: tenant pool (kelson_tenant, RLS enforced) + platform pool
-    // (kelson_platform, break-glass). Separate URLs in production; one URL in
+    // Database: tenant pool (eghil_tenant, RLS enforced) + platform pool
+    // (eghil_platform, break-glass). Separate URLs in production; one URL in
     // dev via [database].url.
     let db = cfg.database().ok_or("config [database] section required")?;
     let tenant_url = std::env::var("KEEL_TENANT_DATABASE_URL")
@@ -89,11 +89,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let router = Router::new()
-        .route("/healthz", get(kelson_http::healthz))
+        .route("/healthz", get(eghil_http::healthz))
         .merge(modules)
         .layer(middleware::from_fn_with_state(
             headers,
-            kelson_http::security_headers_fn,
+            eghil_http::security_headers_fn,
         ));
     let router = csrf.apply(router);
 
@@ -120,7 +120,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// whatever tenant the caller named. With no authentication stage installed there
 /// is no verified tenant to read, so every request is rejected: an unfinished
 /// template fails closed instead of failing open. Wire the session or bearer guard
-/// from `kelson_framework::keel_session` / `keel_identity` ahead of this layer.
+/// from `eghil_framework::eghil_session` / `eghil_identity` ahead of this layer.
 async fn tenant_middleware(mut req: Request, next: Next) -> Response {
     let verified = req.extensions().get::<TenantId>().copied();
     let Some(verified) = verified else {
@@ -157,7 +157,7 @@ mod tests {
     use axum::body::Body;
     use axum::http::{Request, StatusCode};
     use axum::routing::get;
-    use kelson_framework::tower::ServiceExt;
+    use eghil_framework::tower::ServiceExt;
 
     #[tokio::test]
     async fn request_with_header_and_no_verified_extension_is_rejected_401() {

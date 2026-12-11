@@ -10,8 +10,8 @@
 //! - storage keys are namespaced by a caller-supplied prefix
 
 use axum::extract::Multipart;
-use keel_foundation::AppError;
-use keel_storage::{ObjectRef, StoragePort};
+use eghil_foundation::AppError;
+use eghil_storage::{ObjectRef, StoragePort};
 use uuid::Uuid;
 
 /// Upload limits. All bounds are hard; reading stops at the first violation.
@@ -712,7 +712,7 @@ mod multipart_tests {
         let err = run(req, &limits, vec![]).await.unwrap_err();
         assert_eq!(
             err.category,
-            keel_foundation::ErrorCategory::ResourceExhausted
+            eghil_foundation::ErrorCategory::ResourceExhausted
         );
     }
 
@@ -727,7 +727,7 @@ mod multipart_tests {
         let err = run(req, &UploadLimits::default(), vec!["text/plain".into()])
             .await
             .unwrap_err();
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Validation);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Validation);
         let ok = multipart(vec![("file", Some("x.txt"), "text/plain", vec![1, 2])]);
         assert!(run(ok, &UploadLimits::default(), vec!["text/plain".into()])
             .await
@@ -754,7 +754,7 @@ mod multipart_tests {
         let err = run(req, &UploadLimits::default(), vec!["image/png".into()])
             .await
             .expect_err("a spoofed content type must be refused");
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Validation);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Validation);
         assert!(
             err.public_message.contains("does not match"),
             "the refusal names the reason: {}",
@@ -813,7 +813,7 @@ mod multipart_tests {
         let err = run(req, &limits, vec![]).await.unwrap_err();
         assert_eq!(
             err.category,
-            keel_foundation::ErrorCategory::ResourceExhausted
+            eghil_foundation::ErrorCategory::ResourceExhausted
         );
     }
 
@@ -823,7 +823,7 @@ mod multipart_tests {
         let err = run(req, &UploadLimits::default(), vec![])
             .await
             .unwrap_err();
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Validation);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Validation);
     }
     #[tokio::test]
     async fn aggregate_multipart_budget_is_enforced_and_prior_files_are_rolled_back() {
@@ -855,7 +855,7 @@ mod multipart_tests {
             .expect_err("aggregate limit must reject two individually valid files");
         assert_eq!(
             err.category,
-            keel_foundation::ErrorCategory::ResourceExhausted
+            eghil_foundation::ErrorCategory::ResourceExhausted
         );
         assert!(
             store.objects.lock().unwrap().is_empty(),

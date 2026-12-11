@@ -11,9 +11,9 @@
 //!    parsed, so output was unconditionally pretty JSON.
 //! 3. **`--no-interaction` did not exist**, although the RFC requires it.
 //!
-//! Exit codes now come from [`kelson_cli::exit`] and are documented in
+//! Exit codes now come from [`eghil_cli::exit`] and are documented in
 //! `CLI-REFERENCE.md`. Command `implementation_status` comes from
-//! [`kelson_cli::catalog`], which is also the source the reference doc is
+//! [`eghil_cli::catalog`], which is also the source the reference doc is
 //! generated from.
 
 use std::path::PathBuf;
@@ -21,11 +21,11 @@ use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
 
-use kelson_cli::appname::validate_app_id;
-use kelson_cli::catalog;
-use kelson_cli::exit as codes;
-use kelson_cli::status::ImplementationStatus;
-use kelson_cli::{
+use eghil_cli::appname::validate_app_id;
+use eghil_cli::catalog;
+use eghil_cli::exit as codes;
+use eghil_cli::status::ImplementationStatus;
+use eghil_cli::{
     cmd_about, cmd_agent_list, cmd_check, cmd_config_show, cmd_data_catalog, cmd_data_products,
     cmd_dev_classes, cmd_doctor, cmd_edge_list, cmd_event_replay, cmd_explain,
     cmd_extension_inspect, cmd_extension_list, cmd_extension_permissions, cmd_generation_list,
@@ -613,7 +613,7 @@ fn main() -> ExitCode {
                 eprintln!(
                     "{}",
                     pretty(&serde_json::json!({
-                        "schema": kelson_cli::CLI_OUTPUT_SCHEMA,
+                        "schema": eghil_cli::CLI_OUTPUT_SCHEMA,
                         "ok": false,
                         "failures": report.failures(),
                     }))

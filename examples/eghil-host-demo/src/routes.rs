@@ -14,10 +14,10 @@ use axum::extract::State;
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_command::CommandBus;
-use keel_context::ContextIssuer;
-use keel_foundation::{AppError, OperationId};
-use keel_http::{Envelope, ResolvedSession};
+use eghil_command::CommandBus;
+use eghil_context::ContextIssuer;
+use eghil_foundation::{AppError, OperationId};
+use eghil_http::{Envelope, ResolvedSession};
 use serde::Serialize;
 
 use crate::graph_routes::RouteEntry;
@@ -32,8 +32,8 @@ pub struct AppState {
     /// edge (`/meta/boot`, `/readyz`), the config poller and the admin
     /// surface (`/admin/modules`) all read and drive it through this cell.
     /// Harness boots start empty (no host).
-    pub modules: Arc<std::sync::RwLock<keel_lifecycle::ModuleRegistry>>,
-    pub env: keel_config::Environment,
+    pub modules: Arc<std::sync::RwLock<eghil_lifecycle::ModuleRegistry>>,
+    pub env: eghil_config::Environment,
     /// Feature flags enabled for the boot snapshot (S3 item 32 wiring).
     /// Phase 3 (target-arch §4.3): behind a shared cell so a config reload
     /// re-resolves the set atomically — readers take a cheap read lock,
@@ -41,28 +41,28 @@ pub struct AppState {
     pub flags: Arc<std::sync::RwLock<Vec<String>>>,
     // --- S7 edge wiring -------------------------------------------------
     /// PAT issuance/verification (bearer auth + reset tokens).
-    pub tokens: Arc<keel_tokens::TokenService>,
+    pub tokens: Arc<eghil_tokens::TokenService>,
     /// Session middleware posture when the `app.sessions` flag is on.
-    pub sessions: Option<Arc<keel_http::SessionMiddleware>>,
-    pub principals: Arc<dyn keel_identity::PrincipalStore>,
-    pub credentials: Arc<dyn keel_identity::CredentialStore>,
+    pub sessions: Option<Arc<eghil_http::SessionMiddleware>>,
+    pub principals: Arc<dyn eghil_identity::PrincipalStore>,
+    pub credentials: Arc<dyn eghil_identity::CredentialStore>,
     /// MNC-001: the (principal, tenant) membership edge. Login and snapshot
     /// install read it; only register (and local dispatch bootstrap) grant.
-    pub memberships: Arc<dyn keel_identity::MembershipStore>,
+    pub memberships: Arc<dyn eghil_identity::MembershipStore>,
     /// MNC-004: the deployment's trusted-proxy ranges (same set the admission
     /// pipeline uses). The credential throttle derives its client key from
     /// the X-Forwarded-For chain ONLY through these ranges — a client-supplied
     /// header must never rotate its own brute-force bucket.
-    pub trusted_proxies: keel_http::TrustedProxies,
+    pub trusted_proxies: eghil_http::TrustedProxies,
     /// Authz engine: login installs the access snapshot for a principal.
-    pub policy: Arc<keel_policy::PolicyEngine>,
+    pub policy: Arc<eghil_policy::PolicyEngine>,
     /// Authoritative per-principal grant hydrator. Required in staging/prod;
     /// absent only in isolated route harnesses or explicit dev fixtures.
-    pub authorization_hydrator: Option<Arc<keel_policy::AuthorizationSnapshotHydrator>>,
+    pub authorization_hydrator: Option<Arc<eghil_policy::AuthorizationSnapshotHydrator>>,
     /// Capabilities granted to authenticated principals (module manifests).
     pub granted_capabilities: Vec<String>,
     /// Fallback tenant for principals without one (dev/test only).
-    pub default_tenant_id: Option<keel_foundation::TenantId>,
+    pub default_tenant_id: Option<eghil_foundation::TenantId>,
     pub registration_open: bool,
     /// MNC-043/D24: ops-plane public hatches are boot inputs, resolved once in
     /// `lib.rs` (the sanctioned environment path) instead of reading the
@@ -78,19 +78,19 @@ pub struct AppState {
     pub confirm_timeout_secs: u64,
     /// B-22: opt-in HS256 JWT bearer interop (`app.jwt` flag). PAT + session
     /// stays the default auth model; this only verifies externally-issued tokens.
-    pub jwt: Option<Arc<keel_http::JwtHs256>>,
+    pub jwt: Option<Arc<eghil_http::JwtHs256>>,
     /// Body ceiling matched to the admission pipeline.
     pub body_limit: usize,
-    pub storage: Arc<dyn keel_storage::StoragePort>,
+    pub storage: Arc<dyn eghil_storage::StoragePort>,
     /// Wave 6 P2: named disk registry built from `[storage]` — the upload
     /// edge resolves `?disk=` through it (default = `storage.default`).
-    pub disks: Arc<keel_storage::DiskRegistry>,
+    pub disks: Arc<eghil_storage::DiskRegistry>,
     // --- Wave 6 P5 notifications -------------------------------------------
     /// Database-channel inbox store behind `GET /api/v1/notifications` and
     /// `POST /api/v1/notifications/read` (postgres at full boot,
     /// in-memory on degraded hosts — D-52). The notify hub dispatches
     /// rows through this very instance.
-    pub notifications: Arc<dyn keel_notifications::NotificationStore>,
+    pub notifications: Arc<dyn eghil_notifications::NotificationStore>,
     // --- Wave 6 P7 broadcasting -------------------------------------------
     /// Resolved broadcast channel authorization entries merged across
     /// module manifests (`routes/channels.toml`): channel name plus every
@@ -102,42 +102,42 @@ pub struct AppState {
     /// Presence roster shared between the members endpoint and the
     /// authorized subscription path (join on connect, leave on
     /// disconnect) — ONE instance per boot.
-    pub presence: Arc<keel_realtime::PresenceHub>,
+    pub presence: Arc<eghil_realtime::PresenceHub>,
     // --- Wave 6 P8 queues ------------------------------------------------
     /// Pool-gated queue census behind the `/metrics` queue series (depth /
     /// age / finished throughput), snapshotted per scrape. `None` = no
     /// durable store (no pool, or a builder) — the series stays absent
     /// rather than reporting a lying zero (docs/19, 13-OPERATIONS).
-    pub queue: Option<Arc<dyn keel_jobs::JobStoreAdmin>>,
+    pub queue: Option<Arc<dyn eghil_jobs::JobStoreAdmin>>,
     // --- Wave 6 P9 batches ------------------------------------------------
     /// Pool-gated durable batch ledger (B-32) behind `GET /api/v1/batches/{id}`
     /// and its `cancel`/`retry` operations — membership written once at
     /// dispatch, per-member state read live from `queue`. `None` = no pool
     /// (or a builder): the endpoints fail closed (D-52) instead of reporting
     /// a batch the ledger never saw.
-    pub batches: Option<Arc<dyn keel_jobs::BatchLedger>>,
+    pub batches: Option<Arc<dyn eghil_jobs::BatchLedger>>,
     // --- Wave 8 ADR 0009 ops dashboard ------------------------------------
     /// Registered schedule items behind `GET /_dashboard/ops` (ADR 0009).
     /// `None` today — registration is programmatic (docs/13), so the
     /// schedule section reports the honest note instead of a lie.
-    pub schedule: Option<Arc<keel_scheduling::ScheduleRegistry>>,
+    pub schedule: Option<Arc<eghil_scheduling::ScheduleRegistry>>,
     /// Execution traces on the byte-identical file plane `kelson inspect`
     /// reads (ADR 0009): production wires `FileTraceStore::standard(root)`;
     /// `None` on a degraded boot (D-52) degrades the section inline. Rows
     /// are rendered from a whitelist — `input` never leaves the environment.
-    pub traces: Option<Arc<dyn keel_execution::TraceStore>>,
+    pub traces: Option<Arc<dyn eghil_execution::TraceStore>>,
     pub route_inventory: Vec<RouteEntry>,
     // --- Wave 1 middleware model ------------------------------------------
     /// Named middleware catalog (middleware.toml or the builtin).
-    pub middleware_catalog: keel_http::MiddlewareCatalog,
+    pub middleware_catalog: eghil_http::MiddlewareCatalog,
     /// route.bindings service: model name -> tenant-scoped resolver.
-    pub route_bindings: Arc<keel_models::RouteBindingRegistry>,
+    pub route_bindings: Arc<eghil_models::RouteBindingRegistry>,
     /// model.probes service (Wave 4 Phase 4): model name -> row probe for
     /// the `unique`/`exists` validation rules (fail-closed when missing).
-    pub probes: Arc<keel_models::ProbeRegistry>,
+    pub probes: Arc<eghil_models::ProbeRegistry>,
     /// One shared limiter for admission, named route throttles and credential
     /// throttles. Production/Staging require the Redis implementation.
-    pub throttle_store: Arc<dyn keel_http::RateLimitStore>,
+    pub throttle_store: Arc<dyn eghil_http::RateLimitStore>,
     /// Route-cache plans (storage/framework/routes.json); None = live
     /// compile from the catalog at registration. Phase 3 (target-arch
     /// §4.2): hot-swappable — a config/route reload writes a fresh `Arc`
@@ -145,10 +145,10 @@ pub struct AppState {
     /// registration reads it once per build. Behind an outer `Arc` so
     /// `AppState::clone` (per-request `State`) SHARES the cell — a swap
     /// is visible through every clone.
-    pub route_plans: Arc<std::sync::RwLock<Option<Arc<Vec<keel_registry::RoutePlan>>>>>,
+    pub route_plans: Arc<std::sync::RwLock<Option<Arc<Vec<eghil_registry::RoutePlan>>>>>,
     // --- S10 observability -------------------------------------------------
     /// Process metrics registry (always recording; exposure is flag-gated).
-    pub metrics: Arc<keel_metrics::MetricsRegistry>,
+    pub metrics: Arc<eghil_metrics::MetricsRegistry>,
     /// Boot instant feeding the uptime gauge.
     pub booted_at: std::time::Instant,
     /// Serve `/_dashboard` (dev/test default, or the `app.dashboard` flag).
@@ -156,19 +156,19 @@ pub struct AppState {
     // --- S5 Sentinel -----------------------------------------------------
     /// Telemetry runtime handle (admin incident surface + status); `None`
     /// in harnesses that boot without the runtime.
-    pub telemetry: Option<Arc<keel_observability::ObservabilityRuntime>>,
+    pub telemetry: Option<Arc<eghil_observability::ObservabilityRuntime>>,
     // --- Wave 2 views -----------------------------------------------------
     /// Compiled views engine (booted from the `[views]` section). `None` in
     /// harnesses that opt out: HTML routes and web-plane error views then
     /// degrade to JSON envelopes instead of failing the request.
-    pub views: Option<Arc<keel_views::ViewsEngine>>,
+    pub views: Option<Arc<eghil_views::ViewsEngine>>,
     // --- MVVC runtime consumers (MVA-007 / MVA-008) ------------------------
     /// Declared read models + their installed stores (MVA-007). The
     /// reference boot registers `appointments_daily`; the store installs
     /// only when the boot has a model backend to project from — a boot
     /// without one keeps the declaration and the report page refuses
     /// honestly instead of rendering rows it never materialised.
-    pub read_models: Arc<keel_models::ReadModelRegistry>,
+    pub read_models: Arc<eghil_models::ReadModelRegistry>,
     /// The live edge this boot hosts (MVA-008): hub, session registry,
     /// wire and the typed waiting-room sessions. `None` on a boot
     /// without views (no engine to re-render a live state through) — the
@@ -179,12 +179,12 @@ pub struct AppState {
     /// Feeds the view `_locale`/`_lang` injections, localized
     /// `validation.<rule>` wording and notification string resolution;
     /// an empty catalog degrades every key to itself.
-    pub messages: Arc<keel_foundation::MessageCatalog>,
+    pub messages: Arc<eghil_foundation::MessageCatalog>,
     // --- Wave 2 error rendering -------------------------------------------
     /// Typed error → status/view/reportable registry plus per-code custom
     /// renderers. Shared with the boot `ServiceRegistry`, so modules extend
     /// this very Arc from `Provider::init` (`ErrorRenderProvider`).
-    pub error_renders: Arc<keel_http::ErrorRenderRegistry>,
+    pub error_renders: Arc<eghil_http::ErrorRenderRegistry>,
     /// `app.debug`: dev-only redacted detail on error bodies and views.
     pub debug: bool,
     /// `[http] problem_json`: RFC-7807 bodies for the api plane by default.
@@ -193,7 +193,7 @@ pub struct AppState {
     /// Queued-cookie value encryption (opt-in via `[http] encrypt_cookies`).
     /// `None` ships cookie values in the clear; `Some` seals every cookie
     /// queued through the cookie queue under a derived key.
-    pub cookie_cipher: Option<Arc<keel_http::CookieCipher>>,
+    pub cookie_cipher: Option<Arc<eghil_http::CookieCipher>>,
     /// Post-response (terminating) callbacks, shared with the boot
     /// `ServiceRegistry` so module providers register into this very Arc
     /// from `Provider::init` (`TerminatingProvider`).
@@ -203,32 +203,32 @@ pub struct AppState {
     /// verification and one-time `once` redemption through the token store.
     /// `None` without an application key — a route declaring `signed` then
     /// refuses every request (fail-closed, 500) instead of passing unsigned.
-    pub signed_urls: Option<Arc<keel_http::SignedGate>>,
+    pub signed_urls: Option<Arc<eghil_http::SignedGate>>,
     /// Control-plane tenant registry consulted by the host gate when a route
     /// declares `subdomain`: a matched subdomain resolves a record here and
     /// feeds it into tenant resolution (19-PARITY route host matching).
-    pub tenants: Option<Arc<keel_tenancy::TenantService>>,
+    pub tenants: Option<Arc<eghil_tenancy::TenantService>>,
     // --- Wave 2 static assets ----------------------------------------------
     /// `public/` file resolver behind the router fallback (19-PARITY
     /// "Static assets"): declared routes always win, a file that
     /// canonicalizes inside the root is served, anything else renders the
     /// not-found path. `None` leaves the router without a fallback.
-    pub static_files: Option<Arc<keel_http::StaticFiles>>,
+    pub static_files: Option<Arc<eghil_http::StaticFiles>>,
     /// Vite build manifest (`public/build/manifest.json`) powering the
     /// `@asset("...")` URL helper in templates; `None` (no build yet)
     /// degrades to literal root-absolute URLs.
-    pub assets: Option<Arc<keel_http::AssetManifest>>,
+    pub assets: Option<Arc<eghil_http::AssetManifest>>,
     // --- Wave 7 P4 security headers ----------------------------------------
     /// Resolved `[security.headers]` posture: layered outermost on
     /// web-plane graph routes only (19-PARITY "Security-headers
     /// middleware"); the api plane never reads it. `enabled = false` (the
     /// default) attaches nothing at all.
-    pub security_headers: keel_http::SecurityHeaders,
+    pub security_headers: eghil_http::SecurityHeaders,
     // --- Wave 7 P5 argon2 rehash-on-login -----------------------------------
     /// Resolved `[identity]` argon2 factors: register/reset hash with these,
     /// and a successful login rehashes a stored verifier whose embedded
     /// factors drift from them (19-PARITY "Argon2 rehash-on-login").
-    pub password_params: keel_identity::PasswordParams,
+    pub password_params: eghil_identity::PasswordParams,
     /// The timing-equalization dummy for unknown principals / missing
     /// credentials, built once per boot on first use at the SAME factors so
     /// docs/06's equalization claim holds after a factor change too.
@@ -239,18 +239,18 @@ pub struct AppState {
     /// the Wave 4 `password` rule composable reads the same configured
     /// posture (19-PARITY "`[auth.password_policy]` config feeding the
     /// `password` rule composable").
-    pub password_policy: keel_validation::PasswordPolicy,
+    pub password_policy: eghil_validation::PasswordPolicy,
     // --- Wave 7 P7 CSRF ----------------------------------------------------
     /// Resolved `[security.csrf]` posture: the double-submit guard is
     /// attached to web-plane graph routes ALWAYS (default-on — no flag or
     /// env; the section carries only skip paths), while the api plane
     /// attaches nothing and stays token-authenticated (19-PARITY "CSRF
     /// on-by-default for the web plane").
-    pub csrf: keel_http::CsrfGuard,
+    pub csrf: eghil_http::CsrfGuard,
     /// The `[mail]` failover chain behind the notifications `MailPort`
     /// (built at boot by `crate::mail`); `None` = no transport — the
     /// auth token flows skip delivery and dev/test keep `dev_token`.
-    pub mail: Option<Arc<dyn keel_notifications::MailPort>>,
+    pub mail: Option<Arc<dyn eghil_notifications::MailPort>>,
     /// Row 19: `[files]` limits + per-tenant quota ledger (harness: defaults, no quota).
     pub uploads: crate::upload_routes::UploadPolicy,
     /// Row 20: process identity + activation generation + canonical content
@@ -270,7 +270,7 @@ impl AppState {
     /// The tenant registry is optional (degraded boot ✓) and a tenant
     /// without a locale has none ✓ — the resolution chain then falls through
     /// to `Accept-Language` ✓ and the configured default ✓.
-    pub fn tenant_locale(&self, tenant: Option<keel_foundation::TenantId>) -> Option<String> {
+    pub fn tenant_locale(&self, tenant: Option<eghil_foundation::TenantId>) -> Option<String> {
         let tenants = self.tenants.as_ref()?;
         let tenant = tenant?;
         let record = tenants.store().by_id(tenant).ok().flatten()?;
@@ -293,7 +293,7 @@ impl AppState {
     /// serve the generic internal body.
     pub fn error_envelope(
         &self,
-        err: &keel_foundation::AppError,
+        err: &eghil_foundation::AppError,
     ) -> (axum::http::StatusCode, Envelope<serde_json::Value>) {
         let plan = self.error_renders.plan(err);
         if plan.reportable {
@@ -311,7 +311,7 @@ impl AppState {
             let mut error = envelope
                 .error
                 .take()
-                .unwrap_or_else(|| keel_http::ErrorBody::from_app_error(err));
+                .unwrap_or_else(|| eghil_http::ErrorBody::from_app_error(err));
             if let Some(detail) = self.error_renders.detail(err) {
                 error = error.with_detail(detail);
             }
@@ -333,7 +333,7 @@ impl AppState {
     /// `(status, envelope body)` tuple for the JSON edges.
     pub fn error_json(
         &self,
-        err: &keel_foundation::AppError,
+        err: &eghil_foundation::AppError,
     ) -> (axum::http::StatusCode, Json<serde_json::Value>) {
         let (status, envelope) = self.error_envelope(err);
         (
@@ -348,7 +348,7 @@ impl AppState {
     /// the Envelope otherwise. `instance` becomes the problem's `instance`.
     pub fn error_response(
         &self,
-        err: &keel_foundation::AppError,
+        err: &eghil_foundation::AppError,
         headers: &axum::http::HeaderMap,
         instance: Option<&str>,
     ) -> axum::response::Response {
@@ -356,11 +356,11 @@ impl AppState {
         let accept = headers
             .get(axum::http::header::ACCEPT)
             .and_then(|v| v.to_str().ok());
-        if keel_http::wants_problem(accept, self.problem_json) {
+        if eghil_http::wants_problem(accept, self.problem_json) {
             let error = envelope
                 .error
                 .clone()
-                .unwrap_or_else(|| keel_http::ErrorBody::from_app_error(err));
+                .unwrap_or_else(|| eghil_http::ErrorBody::from_app_error(err));
             return self.problem_response(status, &error, instance);
         }
         (
@@ -376,14 +376,14 @@ impl AppState {
     pub fn problem_response(
         &self,
         status: axum::http::StatusCode,
-        body: &keel_http::ErrorBody,
+        body: &eghil_http::ErrorBody,
         instance: Option<&str>,
     ) -> axum::response::Response {
-        let mut response = Json(keel_http::problem_json(status, body, instance)).into_response();
+        let mut response = Json(eghil_http::problem_json(status, body, instance)).into_response();
         *response.status_mut() = status;
         response.headers_mut().insert(
             axum::http::header::CONTENT_TYPE,
-            axum::http::HeaderValue::from_static(keel_http::PROBLEM_JSON),
+            axum::http::HeaderValue::from_static(eghil_http::PROBLEM_JSON),
         );
         response
     }
@@ -392,16 +392,16 @@ impl AppState {
 /// `app.debug` detail for one error: the internal context run through the
 /// logging redaction list (kernel default sensitive fields) plus the
 /// correlation id. Callers gate this on `app.debug`; secrets never render.
-pub fn debug_detail(err: &keel_foundation::AppError) -> Option<serde_json::Value> {
+pub fn debug_detail(err: &eghil_foundation::AppError) -> Option<serde_json::Value> {
     let mut detail = serde_json::Map::new();
     if let Some(internal) = &err.internal {
-        let fields: Vec<String> = keel_observability::DEFAULT_REDACTIONS
+        let fields: Vec<String> = eghil_observability::DEFAULT_REDACTIONS
             .iter()
             .map(|s| (*s).to_string())
             .collect();
         detail.insert(
             "internal".into(),
-            serde_json::Value::String(keel_observability::redact_str(internal, &fields)),
+            serde_json::Value::String(eghil_observability::redact_str(internal, &fields)),
         );
     }
     if let Some(correlation) = err.correlation {
@@ -438,7 +438,7 @@ pub struct BootBody {
     /// surface. Empty on a harness boot (no host); every boot-tracked
     /// provider is Ready on a production host until an operator or the
     /// config poller transitions it (Row 16 wiring).
-    pub modules: std::collections::BTreeMap<String, keel_lifecycle::ModuleState>,
+    pub modules: std::collections::BTreeMap<String, eghil_lifecycle::ModuleState>,
 }
 
 #[derive(Serialize)]
@@ -458,8 +458,8 @@ pub const OPS_READ_CAPABILITY: &str = "platform.ops.read";
 /// check is the access snapshot, not the transport.
 pub(crate) fn authorize_ops(
     state: &AppState,
-    principal: keel_foundation::PrincipalId,
-    tenant: Option<keel_foundation::TenantId>,
+    principal: eghil_foundation::PrincipalId,
+    tenant: Option<eghil_foundation::TenantId>,
 ) -> Result<(), AppError> {
     let Some(tenant) = tenant else {
         return Err(AppError::denied(
@@ -493,11 +493,11 @@ fn authorize_ops_session(
 /// shared by HTTP, shell and one-shot CLI dispatch; the signature never turns
 /// a stale identity snapshot into current authority.
 fn validate_live_execution_identity(
-    principals: &dyn keel_identity::PrincipalStore,
-    memberships: &dyn keel_identity::MembershipStore,
-    plane: keel_foundation::SecurityPlane,
-    principal_id: keel_foundation::PrincipalId,
-    tenant_id: Option<keel_foundation::TenantId>,
+    principals: &dyn eghil_identity::PrincipalStore,
+    memberships: &dyn eghil_identity::MembershipStore,
+    plane: eghil_foundation::SecurityPlane,
+    principal_id: eghil_foundation::PrincipalId,
+    tenant_id: Option<eghil_foundation::TenantId>,
 ) -> Result<(), AppError> {
     // The reserved anonymous principal is not a stored identity: it is what a
     // caller without a credential executes as on a `public = true` route. It
@@ -519,12 +519,12 @@ fn validate_live_execution_identity(
         return Err(AppError::unauthenticated());
     }
     match (plane, tenant_id) {
-        (keel_foundation::SecurityPlane::Tenant, None) => {
+        (eghil_foundation::SecurityPlane::Tenant, None) => {
             return Err(AppError::denied(
                 "tenant-plane execution requires a resolved tenant",
             ));
         }
-        (keel_foundation::SecurityPlane::Platform, Some(_)) => {
+        (eghil_foundation::SecurityPlane::Platform, Some(_)) => {
             return Err(AppError::denied(
                 "platform-plane execution must not carry a tenant context",
             ));
@@ -543,16 +543,16 @@ fn validate_live_execution_identity(
 
 pub(crate) fn require_live_execution_identity(
     state: &AppState,
-    plane: keel_foundation::SecurityPlane,
-    principal_id: keel_foundation::PrincipalId,
-    tenant_id: keel_foundation::TenantId,
+    plane: eghil_foundation::SecurityPlane,
+    principal_id: eghil_foundation::PrincipalId,
+    tenant_id: eghil_foundation::TenantId,
 ) -> Result<(), AppError> {
     validate_live_execution_identity(
         state.principals.as_ref(),
         state.memberships.as_ref(),
         plane,
         principal_id,
-        (plane == keel_foundation::SecurityPlane::Tenant).then_some(tenant_id),
+        (plane == eghil_foundation::SecurityPlane::Tenant).then_some(tenant_id),
     )
 }
 
@@ -560,10 +560,10 @@ pub(crate) fn require_live_execution_identity(
 /// `Ok(false)` means the identity is known to be inactive; storage failures
 /// remain errors so an outage never turns into anonymous access by accident.
 fn session_authority_is_live(
-    principals: &dyn keel_identity::PrincipalStore,
-    memberships: &dyn keel_identity::MembershipStore,
-    principal_id: keel_foundation::PrincipalId,
-    tenant_id: Option<keel_foundation::TenantId>,
+    principals: &dyn eghil_identity::PrincipalStore,
+    memberships: &dyn eghil_identity::MembershipStore,
+    principal_id: eghil_foundation::PrincipalId,
+    tenant_id: Option<eghil_foundation::TenantId>,
 ) -> Result<bool, AppError> {
     let Some(principal) = principals.by_id(principal_id)? else {
         return Ok(false);
@@ -608,7 +608,7 @@ pub(crate) async fn live_session_authority(
             if let Some(tenant) = resolved.tenant {
                 if !matches!(
                     state.env,
-                    keel_config::Environment::Dev | keel_config::Environment::Test
+                    eghil_config::Environment::Dev | eghil_config::Environment::Test
                 ) {
                     let hydrated = state
                         .authorization_hydrator
@@ -728,7 +728,7 @@ pub fn router(state: AppState) -> Router {
         if let Some(edge) = live {
             // The SAME host-side channel-token authorizer the broadcast
             // surface issues against: a token grants exactly its channel.
-            return router.merge(keel_realtime::realtime_router_authorized(
+            return router.merge(eghil_realtime::realtime_router_authorized(
                 edge.hub.clone(),
                 state.presence.clone(),
                 Arc::new(crate::broadcast_routes::ChannelTokenAuthorizer {
@@ -758,7 +758,7 @@ async fn slo_meta(
     if let Err(err) = authorize_ops_session(&s, session.as_deref()) {
         return s.error_json(&err).into_response();
     }
-    let report = keel_metrics::render_slo_report(&s.metrics.snapshot());
+    let report = eghil_metrics::render_slo_report(&s.metrics.snapshot());
     let parsed: serde_json::Value =
         serde_json::from_str(&report).unwrap_or(serde_json::Value::Null);
     Json(Envelope::ok(parsed)).into_response()
@@ -788,24 +788,24 @@ async fn metrics_text(
         return s.error_json(&err).into_response();
     }
     s.metrics.set_gauge(
-        "kelson_uptime_seconds",
+        "eghil_uptime_seconds",
         std::collections::BTreeMap::new(),
         s.booted_at.elapsed().as_secs_f64(),
     );
     s.metrics.set_gauge(
-        "kelson_degraded",
+        "eghil_degraded",
         std::collections::BTreeMap::new(),
         if s.health.is_degraded() { 1.0 } else { 0.0 },
     );
     s.metrics.set_gauge(
-        "kelson_routes_declared",
+        "eghil_routes_declared",
         std::collections::BTreeMap::new(),
         s.route_inventory.len() as f64,
     );
     // The SLO contract: the framework's declared objectives, their targets
     // and whether each one is currently missed. A platform team can hold
     // the framework to a number instead of to a vibe.
-    let slo_gauges = keel_metrics::render_slo_gauges(&s.metrics.snapshot());
+    let slo_gauges = eghil_metrics::render_slo_gauges(&s.metrics.snapshot());
     // Wave 6 P8: the queue census (docs/19: queue depth/age/throughput
     // counters on /metrics) — snapshotted at scrape from the pool-gated
     // store. No durable store = the series stays absent rather than
@@ -821,7 +821,7 @@ async fn metrics_text(
                 let mut labels = std::collections::BTreeMap::new();
                 labels.insert("status".to_string(), status.to_string());
                 s.metrics
-                    .set_gauge("kelson_queue_depth", labels, count as f64);
+                    .set_gauge("eghil_queue_depth", labels, count as f64);
             }
             let oldest = snap
                 .oldest_pending
@@ -832,7 +832,7 @@ async fn metrics_text(
                 })
                 .unwrap_or(0.0);
             s.metrics.set_gauge(
-                "kelson_queue_oldest_age_seconds",
+                "eghil_queue_oldest_age_seconds",
                 std::collections::BTreeMap::new(),
                 oldest,
             );
@@ -844,11 +844,11 @@ async fn metrics_text(
                 let mut labels = std::collections::BTreeMap::new();
                 labels.insert("outcome".to_string(), outcome.to_string());
                 s.metrics
-                    .set_gauge("kelson_queue_finished", labels, count as f64);
+                    .set_gauge("eghil_queue_finished", labels, count as f64);
             }
         }
     }
-    let body = keel_metrics::render_prometheus(&s.metrics.snapshot()) + &slo_gauges;
+    let body = eghil_metrics::render_prometheus(&s.metrics.snapshot()) + &slo_gauges;
     (
         [("content-type", "text/plain; version=0.0.4; charset=utf-8")],
         body,
@@ -896,11 +896,11 @@ pub async fn record_metrics(
     let mut labels = std::collections::BTreeMap::new();
     labels.insert("method".to_string(), method);
     labels.insert("status_class".to_string(), status_class);
-    s.metrics.inc("kelson_http_requests_total", labels, 1.0);
+    s.metrics.inc("eghil_http_requests_total", labels, 1.0);
     // Sentinel registry histograms are name-keyed (ms unit) — per-method
     // breakdown stays on the labelled request counter.
     s.metrics.observe_ms(
-        "kelson_http_request_duration_ms",
+        "eghil_http_request_duration_ms",
         start.elapsed().as_secs_f64() * 1000.0,
     );
     response
@@ -924,10 +924,10 @@ async fn healthz(State(s): State<AppState>) -> Json<Envelope<HealthBody>> {
 async fn readyz(State(s): State<AppState>) -> (axum::http::StatusCode, Json<serde_json::Value>) {
     if s.health.is_degraded() {
         let err = AppError::new(
-            keel_foundation::codes::BOOT,
-            keel_foundation::ErrorCategory::Internal,
-            keel_foundation::Severity::Medium,
-            keel_foundation::Retryability::Retryable,
+            eghil_foundation::codes::BOOT,
+            eghil_foundation::ErrorCategory::Internal,
+            eghil_foundation::Severity::Medium,
+            eghil_foundation::Retryability::Retryable,
             format!("degraded: {}", s.health.reason.lock().unwrap().clone()),
         );
         return (
@@ -951,10 +951,10 @@ async fn readyz(State(s): State<AppState>) -> (axum::http::StatusCode, Json<serd
     if !not_serving.is_empty() {
         not_serving.sort();
         let err = AppError::new(
-            keel_foundation::codes::BOOT,
-            keel_foundation::ErrorCategory::Internal,
-            keel_foundation::Severity::Medium,
-            keel_foundation::Retryability::Retryable,
+            eghil_foundation::codes::BOOT,
+            eghil_foundation::ErrorCategory::Internal,
+            eghil_foundation::Severity::Medium,
+            eghil_foundation::Retryability::Retryable,
             format!("module not serving: {}", not_serving.join(", ")),
         );
         return (
@@ -1022,7 +1022,7 @@ async fn demo_echo(
     State(s): State<AppState>,
     Json(input): Json<serde_json::Value>,
 ) -> (axum::http::StatusCode, Json<serde_json::Value>) {
-    if s.env.is_prod() || matches!(s.env, keel_config::Environment::Staging) {
+    if s.env.is_prod() || matches!(s.env, eghil_config::Environment::Staging) {
         let err = AppError::denied("demo routes are disabled outside dev/test");
         return s.error_json(&err);
     }
@@ -1046,8 +1046,8 @@ async fn demo_echo(
 
 use std::collections::HashMap;
 
-use keel_context::ExecutionContext;
-use keel_execution::{IdempotencyKey, OperationHandler, OperationOutcome};
+use eghil_context::ExecutionContext;
+use eghil_execution::{IdempotencyKey, OperationHandler, OperationOutcome};
 use serde_json::Value;
 
 /// One published generation: the operations it serves, mapped to their handlers.
@@ -1083,8 +1083,8 @@ pub struct DispatchBus {
     /// Live identity authorities are pinned into the same boundary as the
     /// signer. This prevents internal callers from asking the host to attest a
     /// stale or invented principal/tenant context merely by calling dispatch.
-    principals: Arc<dyn keel_identity::PrincipalStore>,
-    memberships: Arc<dyn keel_identity::MembershipStore>,
+    principals: Arc<dyn eghil_identity::PrincipalStore>,
+    memberships: Arc<dyn eghil_identity::MembershipStore>,
     active: std::sync::RwLock<Arc<HandlerMap>>,
     /// Operations a published generation has taken *away*.
     ///
@@ -1108,8 +1108,8 @@ impl DispatchBus {
     pub fn new(
         boot: Arc<CommandBus>,
         context_issuer: Arc<ContextIssuer>,
-        principals: Arc<dyn keel_identity::PrincipalStore>,
-        memberships: Arc<dyn keel_identity::MembershipStore>,
+        principals: Arc<dyn eghil_identity::PrincipalStore>,
+        memberships: Arc<dyn eghil_identity::MembershipStore>,
     ) -> Self {
         Self {
             boot,
@@ -1131,7 +1131,7 @@ impl DispatchBus {
     pub fn register(
         &self,
         handler: Arc<dyn OperationHandler>,
-    ) -> Result<(), keel_foundation::AppError> {
+    ) -> Result<(), eghil_foundation::AppError> {
         let op = handler.plan().operation.clone();
         let mut cell = self.active.write().unwrap_or_else(|e| e.into_inner());
         let mut map = (**cell).clone();
@@ -1250,7 +1250,7 @@ impl DispatchBus {
         operation: &OperationId,
         input: Value,
         key: Option<IdempotencyKey>,
-    ) -> Result<OperationOutcome, keel_foundation::AppError> {
+    ) -> Result<OperationOutcome, eghil_foundation::AppError> {
         let handler = self
             .handler(operation)
             .ok_or_else(|| AppError::not_found(format!("operation {operation}")))?;
@@ -1280,8 +1280,8 @@ impl DispatchBus {
 #[cfg(test)]
 mod session_authority_tests {
     use super::*;
-    use keel_foundation::{MembershipId, PrincipalId, TenantId};
-    use keel_identity::{
+    use eghil_foundation::{MembershipId, PrincipalId, TenantId};
+    use eghil_identity::{
         InMemoryMembershipStore, InMemoryPrincipalStore, Membership, MembershipStatus,
         MembershipStore, Principal, PrincipalStatus, PrincipalStore,
     };

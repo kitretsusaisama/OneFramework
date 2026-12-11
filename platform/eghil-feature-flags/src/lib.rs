@@ -14,8 +14,8 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::{Arc, RwLock};
 
-use keel_context::FeatureSnapshot;
-use keel_foundation::{AppError, FeatureRevision, PrincipalId, TenantId};
+use eghil_context::FeatureSnapshot;
+use eghil_foundation::{AppError, FeatureRevision, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 

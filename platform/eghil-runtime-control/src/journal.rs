@@ -24,7 +24,7 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
-use keel_runtime_data_plane::{Generation, SnapshotHash};
+use eghil_runtime_data_plane::{Generation, SnapshotHash};
 use serde::{Deserialize, Serialize};
 
 use crate::candidate::ControlEpoch;

@@ -1,5 +1,5 @@
 [package]
-name = "keel-engine"
+name = "eghil-engine"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,12 +10,12 @@ keywords.workspace = true
 description = "Kelson TCB: ExecutionPlan, execution engine, ports, in-memory backend."
 
 [lib]
-name = "keel_execution"
+name = "eghil_execution"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-contracts = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
+eghil-contracts = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

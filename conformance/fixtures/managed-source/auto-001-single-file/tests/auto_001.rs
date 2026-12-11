@@ -2,7 +2,7 @@
 
 #[test]
 fn import_free_single_file_app_builds_and_runs() {
-    let outcome = managed_source_auto_001::kelson_run();
+    let outcome = managed_source_auto_001::eghil_run();
     assert_eq!(outcome.method, "GET");
     assert_eq!(outcome.path, "/");
     assert_eq!(outcome.operation, "greet");

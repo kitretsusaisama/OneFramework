@@ -25,7 +25,7 @@ pub use self::runtime::{
     ConfigReloader, ConfigRuntime, ConfigSnapshot, ConfigSource, FileConfigSource, HISTORY_MAX,
 };
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -442,7 +442,7 @@ impl Default for LimitsConfig {
 ///
 /// Deliberately plain data: kelson-config sits in the application layer and the
 /// dependency matrix forbids `application -> web`, so `kelson-demo` converts this
-/// into `keel_views::ViewsConfig` at boot (relative paths resolve against the
+/// into `eghil_views::ViewsConfig` at boot (relative paths resolve against the
 /// workspace root).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ViewsSection {
@@ -511,7 +511,7 @@ fn default_request_timeout_secs() -> u64 {
 
 /// Security posture section (Wave 7 P4, `[security]`): web-plane response
 /// hardening. Plain data like [`HttpSection`] — kelson-demo resolves it into
-/// `keel_http::SecurityHeaders` at boot; the api plane never reads it.
+/// `eghil_http::SecurityHeaders` at boot; the api plane never reads it.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SecuritySection {
     #[serde(default)]
@@ -553,7 +553,7 @@ pub struct SecurityHeadersSection {
     /// replaced with a **per-response** nonce (F-6) — a strict CSP needs
     /// `script-src 'nonce-…'`, and a static value in the header is exactly
     /// what a strict policy forbids. The same nonce reaches the view through
-    /// the request extensions (`keel_http::CspNonce`), so the template can
+    /// the request extensions (`eghil_http::CspNonce`), so the template can
     /// stamp it on its `<script>` tags.
     #[serde(default = "default_csp")]
     pub csp: String,
@@ -596,7 +596,7 @@ impl Default for SecurityHeadersSection {
 #[serde(deny_unknown_fields)]
 pub struct SignedUrlsSection {
     /// Maximum TTL a signed URL may carry, in seconds (7 days by default;
-    /// pairs with `keel_http::SignedGate`'s mint-time bound).
+    /// pairs with `eghil_http::SignedGate`'s mint-time bound).
     #[serde(default = "default_signed_url_max_ttl")]
     pub max_ttl_secs: u64,
 }
@@ -635,7 +635,7 @@ pub struct CsrfSection {
 }
 
 /// `[security.cors]` (Wave 8, F-1): CORS allowlist configuration for the
-/// admission pipeline. Mirrors `keel_http::CorsConfig` but with safe defaults.
+/// admission pipeline. Mirrors `eghil_http::CorsConfig` but with safe defaults.
 /// When absent, the admission pipeline defaults to a permissive wildcard (dev).
 /// When present with an empty `allow_origins`, CORS is effectively disabled.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -705,7 +705,7 @@ fn default_cors_max_age_secs() -> u64 {
 
 /// Identity section (Wave 7 P5, `[identity]`): argon2id work factors for
 /// password verifiers. Plain data like [`SecuritySection`] — kelson-demo
-/// resolves it into `keel_identity::PasswordParams` at boot; a successful
+/// resolves it into `eghil_identity::PasswordParams` at boot; a successful
 /// login compares the stored verifier's embedded factors against these and
 /// rehashes on drift (rehash-on-login, docs/19).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -748,7 +748,7 @@ impl Default for IdentitySection {
 /// Mail section (Wave 6 P1, `[mail]`): named mailers plus the default
 /// failover chain. Plain data like [`ViewsSection`] — the adapter class may
 /// not depend on application config, so kelson-worker converts this into
-/// `keel_mail_smtp::MailerSpec`s at boot (unknown chain member → boot error).
+/// `eghil_mail_smtp::MailerSpec`s at boot (unknown chain member → boot error).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct MailSection {
     /// Comma-separated ordered mailer names; the first healthy transport
@@ -858,7 +858,7 @@ impl Default for FilesSection {
 /// i18n section (Wave 6 P3, `[i18n]`): the configured default locale plus
 /// the message roots scanned at boot for `<locale>.toml` catalogs. Plain
 /// data like [`ViewsSection`] — [`load_messages`] turns it into a
-/// `keel_foundation::MessageCatalog`.
+/// `eghil_foundation::MessageCatalog`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct I18nSection {
     /// Configured default locale — the last stop of locale resolution
@@ -900,10 +900,10 @@ impl Default for I18nSection {
 pub fn load_messages(
     root: &std::path::Path,
     section: &I18nSection,
-) -> Result<keel_foundation::MessageCatalog, AppError> {
-    keel_foundation::validate_locale(&section.default)
+) -> Result<eghil_foundation::MessageCatalog, AppError> {
+    eghil_foundation::validate_locale(&section.default)
         .map_err(|e| AppError::validation(format!("i18n.default: {}", e.public_message)))?;
-    let mut catalog = keel_foundation::MessageCatalog::new(section.default.clone());
+    let mut catalog = eghil_foundation::MessageCatalog::new(section.default.clone());
     for path in &section.paths {
         let dir = root.join(path);
         if !dir.is_dir() {
@@ -921,7 +921,7 @@ pub fn load_messages(
         files.sort();
         for file in files {
             let locale = file.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-            keel_foundation::validate_locale(locale).map_err(|e| {
+            eghil_foundation::validate_locale(locale).map_err(|e| {
                 AppError::validation(format!("{}: {}", file.display(), e.public_message))
             })?;
             let raw = std::fs::read_to_string(&file)
@@ -1415,9 +1415,9 @@ impl PlatformConfig {
             "env",
             std::sync::Arc::new(secrets::EnvProvider::new(false).with_overlay(app_key_overlay)),
         );
-        if let Ok(secret) = keel_contracts::SecretProvider::fetch(
+        if let Ok(secret) = eghil_contracts::SecretProvider::fetch(
             &app_key_provider,
-            &keel_contracts::SecretRef::new("env", "APP_KEY"),
+            &eghil_contracts::SecretRef::new("env", "APP_KEY"),
         ) {
             self.app.key = secret.expose().to_string();
         }
@@ -2228,7 +2228,7 @@ mod phase5_config_schema_tests {
         let err = PlatformConfig::load(Some(&missing)).expect_err("a missing file is refused");
         assert_eq!(
             err.category,
-            keel_foundation::ErrorCategory::Validation,
+            eghil_foundation::ErrorCategory::Validation,
             "a missing config file is a validation error, not a silent default"
         );
         assert!(
@@ -2726,7 +2726,7 @@ mod wave6_i18n_config_tests {
         assert_eq!(catalog.get("fr", "welcome"), Some("Bonjour"));
         // Missing keys fall back through the chain (fr -> en).
         assert_eq!(
-            keel_foundation::translate(&catalog, "fr", "validation.required", &[]).text,
+            eghil_foundation::translate(&catalog, "fr", "validation.required", &[]).text,
             "{attribute} is required"
         );
 
@@ -2892,7 +2892,7 @@ mod wave7_identity_config_tests {
     }
 
     /// Every documented factor survives a TOML override (the values the
-    /// boot conversion reads into `keel_identity::PasswordParams`).
+    /// boot conversion reads into `eghil_identity::PasswordParams`).
     #[test]
     fn identity_section_parses_overrides() {
         let cfg: PlatformConfig =

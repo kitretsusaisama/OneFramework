@@ -7,10 +7,10 @@
 //! testkit feature works from outside — see README.md, "What this does not
 //! prove", for the two that do not.
 
-use keel_framework::prelude::*;
-use keel_framework::serde_json::json;
-use keel_framework::tokio;
-use keel_testkit::{sample_job, FakeQueue, TestApp};
+use eghil_framework::prelude::*;
+use eghil_framework::serde_json::json;
+use eghil_framework::tokio;
+use eghil_testkit::{sample_job, FakeQueue, TestApp};
 
 /// The testkit harness serves the facade-composed router in-process.
 ///
@@ -20,7 +20,7 @@ use keel_testkit::{sample_job, FakeQueue, TestApp};
 /// the harness.
 #[tokio::test]
 async fn the_testkit_serves_the_facade_composed_router() {
-    let prepared = keel_external_consumer::prepared().await.expect("prepares");
+    let prepared = eghil_external_consumer::prepared().await.expect("prepares");
     let app = TestApp::new(prepared.router());
 
     app.get("/")
@@ -76,14 +76,14 @@ fn the_testkit_fakes_record_side_effects_for_an_external_consumer() {
 /// reserved surface. Nothing here is reached through an internal crate.
 #[tokio::test]
 async fn the_testkit_wraps_a_host_booted_through_the_facade() {
-    let graph = keel_framework::PlatformGraph::compile(Vec::new()).expect("the empty graph compiles");
-    let plan = keel_framework::ApplicationPlan::from_graph(
+    let graph = eghil_framework::PlatformGraph::compile(Vec::new()).expect("the empty graph compiles");
+    let plan = eghil_framework::ApplicationPlan::from_graph(
         &graph,
-        &keel_framework::MiddlewareCatalog::builtin(),
+        &eghil_framework::MiddlewareCatalog::builtin(),
     )
     .expect("the plan derives from the graph");
 
-    let host = keel_framework::ApplicationHost::builder()
+    let host = eghil_framework::ApplicationHost::builder()
         .with_plan(plan)
         .boot()
         .await
@@ -110,7 +110,7 @@ async fn the_testkit_wraps_a_host_booted_through_the_facade() {
 #[tokio::test]
 async fn a_prepared_application_shuts_down_cleanly() {
     let prepared: PreparedKeelApplication =
-        keel_external_consumer::prepared().await.expect("prepares");
+        eghil_external_consumer::prepared().await.expect("prepares");
 
     // Build the router first, as a caller hosting its own server would, then
     // drain and tear down.

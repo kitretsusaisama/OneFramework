@@ -6,26 +6,26 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{header, Method, Request, StatusCode};
-use keel_models::UnauditedReads;
+use eghil_models::UnauditedReads;
 use serde_json::Value;
 use tower::ServiceExt;
 
 struct App {
     router: axum::Router,
-    state: keel_demo::routes::AppState,
+    state: eghil_demo::routes::AppState,
 
-    store: Arc<keel_appointments_contract::AppointmentStore>,
+    store: Arc<eghil_appointments_contract::AppointmentStore>,
 }
 
 fn app() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
-    let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -60,7 +60,7 @@ impl Reply {
     fn session_cookie(&self) -> Option<String> {
         self.set_cookies
             .iter()
-            .find(|c| c.starts_with("keel_session="))
+            .find(|c| c.starts_with("eghil_session="))
             .map(|c| c.split(';').next().unwrap().to_string())
     }
 }
@@ -184,8 +184,8 @@ async fn ops_session(
     capabilities: &[&str],
 ) -> (
     String,
-    keel_foundation::PrincipalId,
-    keel_foundation::TenantId,
+    eghil_foundation::PrincipalId,
+    eghil_foundation::TenantId,
 ) {
     let email = format!("opsplane-{}@clinic.test", uuid::Uuid::now_v7());
     let signed_in = register(app, &email).await;
@@ -196,7 +196,7 @@ async fn ops_session(
         signed_in.body
     );
     let cookie = signed_in.session_cookie().expect("session cookie");
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(
             signed_in.data()["principal_id"]
                 .as_str()
@@ -204,7 +204,7 @@ async fn ops_session(
         )
         .expect("principal uuid"),
     );
-    let tenant = keel_foundation::TenantId::from_uuid(
+    let tenant = eghil_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(signed_in.data()["tenant_id"].as_str().expect("tenant id"))
             .expect("tenant uuid"),
     );
@@ -215,8 +215,8 @@ async fn ops_session(
 /// The router the state answers on, with the session middleware applied: the
 /// ops gate reads the identity the session middleware resolved, so a router
 /// built without it cannot carry a session at all.
-fn state_router(state: keel_demo::routes::AppState) -> axum::Router {
-    let router = keel_demo::routes::router(state.clone());
+fn state_router(state: eghil_demo::routes::AppState) -> axum::Router {
+    let router = eghil_demo::routes::router(state.clone());
     state
         .sessions
         .as_ref()
@@ -336,16 +336,16 @@ async fn a_served_booking_rests_sealed_and_the_host_holds_the_key() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-phi-{}", uuid::Uuid::now_v7()));
     // The test owns the backend, so it can read the ROW as it rests rather
     // than only what the store chooses to show it.
-    let backend: Arc<dyn keel_models::ModelStore> =
-        Arc::new(keel_models::InMemoryModelStore::new());
+    let backend: Arc<dyn eghil_models::ModelStore> =
+        Arc::new(eghil_models::InMemoryModelStore::new());
     let (state, graph, store) =
-        keel_demo::build_app_state_with_backend(&dir, true, true, backend.clone());
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+        eghil_demo::build_app_state_with_backend(&dir, true, true, backend.clone());
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -380,10 +380,10 @@ async fn a_served_booking_rests_sealed_and_the_host_holds_the_key() {
     // (1) at rest: the raw column carries an envelope, not the name.
     let raw = backend
         .list(
-            &keel_appointments_contract::appointment_model(),
+            &eghil_appointments_contract::appointment_model(),
             Some(tenant),
             &[],
-            &keel_models::ListOpts::default(),
+            &eghil_models::ListOpts::default(),
         )
         .expect("raw read");
     let column = raw.items[0]["patient"].as_str().expect("a string column");
@@ -520,9 +520,9 @@ async fn login_refuses_a_suspended_principal() {
     let principal = app
         .state
         .principals
-        .create(keel_identity::Principal {
-            id: keel_foundation::PrincipalId::new(),
-            status: keel_identity::PrincipalStatus::Suspended,
+        .create(eghil_identity::Principal {
+            id: eghil_foundation::PrincipalId::new(),
+            status: eghil_identity::PrincipalStatus::Suspended,
             email: Some(email.clone()),
             phone: None,
             email_verified_at: None,
@@ -530,15 +530,15 @@ async fn login_refuses_a_suspended_principal() {
         })
         .expect("principal creates");
     let hash =
-        keel_identity::hash_password(&keel_identity::CredentialValue::new("Valid-pass-1234"))
+        eghil_identity::hash_password(&eghil_identity::CredentialValue::new("Valid-pass-1234"))
             .expect("argon2 works");
     app.state
         .credentials
-        .create(keel_identity::Credential {
+        .create(eghil_identity::Credential {
             id: uuid::Uuid::now_v7(),
             principal_id: principal.id,
-            kind: keel_identity::CredentialKind::PasswordArgon2,
-            secret_hash: keel_identity::CredentialValue::new(hash),
+            kind: eghil_identity::CredentialKind::PasswordArgon2,
+            secret_hash: eghil_identity::CredentialValue::new(hash),
             created_at: now,
             expires_at: None,
         })
@@ -611,15 +611,15 @@ fn seed_password_with(
     app: &App,
     email: &str,
     password: &str,
-    factors: keel_identity::PasswordParams,
-) -> keel_foundation::PrincipalId {
+    factors: eghil_identity::PasswordParams,
+) -> eghil_foundation::PrincipalId {
     let now = time::OffsetDateTime::now_utc();
     let principal = app
         .state
         .principals
-        .create(keel_identity::Principal {
-            id: keel_foundation::PrincipalId::new(),
-            status: keel_identity::PrincipalStatus::Active,
+        .create(eghil_identity::Principal {
+            id: eghil_foundation::PrincipalId::new(),
+            status: eghil_identity::PrincipalStatus::Active,
             email: Some(email.to_string()),
             phone: None,
             email_verified_at: None,
@@ -627,15 +627,15 @@ fn seed_password_with(
         })
         .expect("principal creates");
     let hash =
-        keel_identity::hash_password_with(&factors, &keel_identity::CredentialValue::new(password))
+        eghil_identity::hash_password_with(&factors, &eghil_identity::CredentialValue::new(password))
             .expect("argon2 works");
     app.state
         .credentials
-        .create(keel_identity::Credential {
+        .create(eghil_identity::Credential {
             id: uuid::Uuid::now_v7(),
             principal_id: principal.id,
-            kind: keel_identity::CredentialKind::PasswordArgon2,
-            secret_hash: keel_identity::CredentialValue::new(hash),
+            kind: eghil_identity::CredentialKind::PasswordArgon2,
+            secret_hash: eghil_identity::CredentialValue::new(hash),
             created_at: now,
             expires_at: None,
         })
@@ -644,18 +644,18 @@ fn seed_password_with(
     // membership edge this fixture's login (tenant "dev") is gated on.
     app.state
         .memberships
-        .grant(keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
+        .grant(eghil_identity::Membership {
+            id: eghil_foundation::MembershipId::new(),
             principal_id: principal.id,
             tenant_id: app.state.default_tenant_id.expect("dev fallback tenant"),
-            status: keel_identity::MembershipStatus::Active,
+            status: eghil_identity::MembershipStatus::Active,
             joined_at: now,
         })
         .expect("membership grants");
     principal.id
 }
 
-fn stored_verifier(app: &App, principal: keel_foundation::PrincipalId) -> String {
+fn stored_verifier(app: &App, principal: eghil_foundation::PrincipalId) -> String {
     app.state
         .credentials
         .password_for(principal)
@@ -675,7 +675,7 @@ async fn login_rehashes_a_verifier_whose_params_drifted_from_identity_config() {
     let app = app();
     let email = format!("drift-{}@clinic.test", uuid::Uuid::now_v7());
     let password = "Correct-horse-99";
-    let drifted = keel_identity::PasswordParams {
+    let drifted = eghil_identity::PasswordParams {
         memory: 4096,
         time: 3,
         parallelism: 1,
@@ -685,7 +685,7 @@ async fn login_rehashes_a_verifier_whose_params_drifted_from_identity_config() {
     // Fixture: the stored verifier carries the pre-upgrade factors...
     let before = stored_verifier(&app, principal);
     assert_eq!(
-        keel_identity::password_params_of(&before),
+        eghil_identity::password_params_of(&before),
         Some(drifted),
         "fixture: verifier stored under drifted factors"
     );
@@ -698,8 +698,8 @@ async fn login_rehashes_a_verifier_whose_params_drifted_from_identity_config() {
     let after = stored_verifier(&app, principal);
     assert_ne!(after, before, "a fresh verifier was written");
     assert_eq!(
-        keel_identity::password_params_of(&after),
-        Some(keel_identity::PasswordParams::default()),
+        eghil_identity::password_params_of(&after),
+        Some(eghil_identity::PasswordParams::default()),
         "stored factors converged on the [identity] config"
     );
 
@@ -947,9 +947,9 @@ async fn pat_bypasses_snapshot_is_403_denied() {
     let principal = app
         .state
         .principals
-        .create(keel_identity::Principal {
-            id: keel_foundation::PrincipalId::new(),
-            status: keel_identity::PrincipalStatus::Active,
+        .create(eghil_identity::Principal {
+            id: eghil_foundation::PrincipalId::new(),
+            status: eghil_identity::PrincipalStatus::Active,
             email: Some(format!(
                 "pat-nosnapshot-{}@clinic.test",
                 uuid::Uuid::now_v7()
@@ -963,11 +963,11 @@ async fn pat_bypasses_snapshot_is_403_denied() {
     // registration path, not a shortcut: without it the request is again a 401.
     app.state
         .memberships
-        .grant(keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
+        .grant(eghil_identity::Membership {
+            id: eghil_foundation::MembershipId::new(),
             principal_id: principal.id,
             tenant_id: tenant,
-            status: keel_identity::MembershipStatus::Active,
+            status: eghil_identity::MembershipStatus::Active,
             joined_at: now,
         })
         .expect("membership grants");
@@ -982,7 +982,7 @@ async fn pat_bypasses_snapshot_is_403_denied() {
         .tokens
         .issue(
             principal.id,
-            keel_tokens::TokenPurpose::Api,
+            eghil_tokens::TokenPurpose::Api,
             time::Duration::hours(1),
             None,
         )
@@ -1017,7 +1017,7 @@ async fn session_cookie_carries_secure_defaults_not_secure_in_test() {
     let raw = reg
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .expect("session cookie")
         .clone();
     assert!(raw.contains("Path=/"), "{raw}");
@@ -1026,7 +1026,7 @@ async fn session_cookie_carries_secure_defaults_not_secure_in_test() {
     assert!(!raw.contains("Secure"), "test env is not TLS: {raw}");
     assert!(raw.contains("Max-Age=28800"), "{raw}");
     // Forged tag is treated as anonymous.
-    let forged = format!("keel_session={}.deadbeef", "a".repeat(64));
+    let forged = format!("eghil_session={}.deadbeef", "a".repeat(64));
     let res = send(
         &app,
         json_req(
@@ -1132,9 +1132,9 @@ async fn package_routes_serve_over_http_and_abi_mismatch_refuses_boot() {
 
     // Discovery merges the indexed manifest; the graph compiles with the
     // package's operation and route registered.
-    let manifests = keel_demo::graph_routes::discover_manifests(&dir).expect("discovers");
+    let manifests = eghil_demo::graph_routes::discover_manifests(&dir).expect("discovers");
     assert!(manifests.iter().any(|m| m.name() == "billing"));
-    let graph = keel_registry::PlatformGraph::compile(manifests).expect("graph compiles");
+    let graph = eghil_registry::PlatformGraph::compile(manifests).expect("graph compiles");
     assert!(
         graph.operations.contains_key("billing.invoice"),
         "the package operation registers: {:?}",
@@ -1152,8 +1152,8 @@ async fn package_routes_serve_over_http_and_abi_mismatch_refuses_boot() {
 
     // The route answers over HTTP: anonymous callers hit the 401 envelope
     // (the package route is not public), never the 404 route miss.
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::graph_routes::graph_router(state, &graph);
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::graph_routes::graph_router(state, &graph);
     let req = Request::builder()
         .method(Method::GET)
         .uri("/api/v1/billing/invoice")
@@ -1169,8 +1169,8 @@ async fn package_routes_serve_over_http_and_abi_mismatch_refuses_boot() {
         manifest_v1.replace("api = 1", "api = 2"),
     )
     .unwrap();
-    let manifests = keel_demo::graph_routes::discover_manifests(&dir).expect("still discovers");
-    let violations = keel_registry::PlatformGraph::compile(manifests)
+    let manifests = eghil_demo::graph_routes::discover_manifests(&dir).expect("still discovers");
+    let violations = eghil_registry::PlatformGraph::compile(manifests)
         .expect_err("ABI mismatch refuses the compile");
     assert!(
         violations
@@ -1326,7 +1326,7 @@ async fn the_production_wiring_answers_over_a_real_socket() {
 }
 
 /// Tenant upload intake is **deliberately disabled** and this case pins that
-/// contract. `examples/keel-host-demo/src/upload_routes.rs:71-95` answers a
+/// contract. `examples/eghil-host-demo/src/upload_routes.rs:71-95` answers a
 /// well-formed, authenticated request with `501 KSN_NOT_IMPLEMENTED`:
 ///
 /// > Tenant upload intake is intentionally disabled until the HTTP ingress can
@@ -1368,7 +1368,7 @@ async fn upload_happy_path_roundtrips_through_storage() {
     );
     assert_eq!(
         res.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         res.body
     );
@@ -1439,7 +1439,7 @@ async fn upload_disk_query_resolves_and_unknown_disk_is_422() {
     );
     assert_eq!(
         known.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         known.body
     );
@@ -1510,7 +1510,7 @@ async fn upload_traversal_filename_is_sanitized_and_unauthenticated_rejected() {
     assert_eq!(res.status, StatusCode::NOT_IMPLEMENTED, "{}", res.body);
     assert_eq!(
         res.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         res.body
     );
@@ -1533,7 +1533,7 @@ async fn upload_traversal_filename_is_sanitized_and_unauthenticated_rejected() {
         &app,
         multipart_request(
             "/api/v1/uploads",
-            "keel_session=none.deadbeef",
+            "eghil_session=none.deadbeef",
             "a.txt",
             "text/plain",
             b"x",
@@ -1579,7 +1579,7 @@ async fn upload_without_multipart_is_422_envelope() {
     assert_eq!(res.status, StatusCode::NOT_IMPLEMENTED, "{}", res.body);
     assert_eq!(
         res.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         res.body
     );
@@ -1655,13 +1655,13 @@ async fn metrics_endpoint_is_flag_gated() {
         ctype.starts_with("text/plain"),
         "prometheus content type: {ctype}"
     );
-    assert!(body.contains("kelson_uptime_seconds"));
+    assert!(body.contains("eghil_uptime_seconds"));
     // Renderer prints 0.0 as `0` (std float Display) — accept either.
     assert!(
-        body.contains("kelson_degraded 0.0") || body.contains("kelson_degraded 0"),
+        body.contains("eghil_degraded 0.0") || body.contains("eghil_degraded 0"),
         "degraded gauge present:\n{body}"
     );
-    assert!(body.contains("kelson_routes_declared"));
+    assert!(body.contains("eghil_routes_declared"));
 }
 
 /// Wave 6 P8: /metrics carries the queue census — depth per status, the
@@ -1670,7 +1670,7 @@ async fn metrics_endpoint_is_flag_gated() {
 /// stays absent (never a lying zero).
 #[tokio::test]
 async fn metrics_expose_queue_depth_age_and_throughput() {
-    use keel_jobs::{JobStore, JobStoreAdmin};
+    use eghil_jobs::{JobStore, JobStoreAdmin};
     let app = app();
     let (cookie, _, _) = ops_session(&app, &["platform.ops.read"]).await;
     let mut state = app.state.clone();
@@ -1688,18 +1688,18 @@ async fn metrics_expose_queue_depth_age_and_throughput() {
     .await;
     assert_eq!(status, StatusCode::OK);
     assert!(
-        !body.contains("kelson_queue_"),
+        !body.contains("eghil_queue_"),
         "queue series absent without a store: {body}"
     );
 
     // Seed one row per census dimension.
-    let store = Arc::new(keel_jobs::InMemoryJobStore::new());
-    let def = keel_jobs::JobDef::new("p8.metrics_probe");
+    let store = Arc::new(eghil_jobs::InMemoryJobStore::new());
+    let def = eghil_jobs::JobDef::new("p8.metrics_probe");
     let now = time::OffsetDateTime::now_utc();
 
     // One job runs to success (succeeded census).
     store
-        .enqueue(keel_jobs::build_from_def(
+        .enqueue(eghil_jobs::build_from_def(
             &def,
             serde_json::Value::Null,
             now,
@@ -1715,21 +1715,21 @@ async fn metrics_expose_queue_depth_age_and_throughput() {
         .unwrap();
 
     // One dies straight from pending (dead census; no claim needed).
-    let doomed = keel_jobs::build_from_def(&def, serde_json::Value::Null, now);
+    let doomed = eghil_jobs::build_from_def(&def, serde_json::Value::Null, now);
     let doomed_id = doomed.id;
     store.enqueue(doomed).unwrap();
     store.kill(doomed_id, "probe").unwrap();
 
     // One sits pending, enqueued 90s ago — the oldest-age gauge source.
     store
-        .enqueue(keel_jobs::build_from_def(
+        .enqueue(eghil_jobs::build_from_def(
             &def,
             serde_json::Value::Null,
             now - time::Duration::seconds(90),
         ))
         .unwrap();
 
-    state.queue = Some(store as Arc<dyn keel_jobs::JobStoreAdmin>);
+    state.queue = Some(store as Arc<dyn eghil_jobs::JobStoreAdmin>);
     let (status, _, body) = raw_text(
         state_router(state),
         Request::builder()
@@ -1741,12 +1741,12 @@ async fn metrics_expose_queue_depth_age_and_throughput() {
     .await;
     assert_eq!(status, StatusCode::OK);
     for line in [
-        "kelson_queue_depth{status=\"pending\"} 1",
-        "kelson_queue_depth{status=\"running\"} 0",
-        "kelson_queue_depth{status=\"dead\"} 1",
-        "kelson_queue_depth{status=\"succeeded\"} 1",
-        "kelson_queue_finished{outcome=\"succeeded\"} 1",
-        "kelson_queue_finished{outcome=\"dead\"} 1",
+        "eghil_queue_depth{status=\"pending\"} 1",
+        "eghil_queue_depth{status=\"running\"} 0",
+        "eghil_queue_depth{status=\"dead\"} 1",
+        "eghil_queue_depth{status=\"succeeded\"} 1",
+        "eghil_queue_finished{outcome=\"succeeded\"} 1",
+        "eghil_queue_finished{outcome=\"dead\"} 1",
     ] {
         assert!(
             body.contains(&format!("{line}\n")),
@@ -1755,7 +1755,7 @@ async fn metrics_expose_queue_depth_age_and_throughput() {
     }
     let age_line = body
         .lines()
-        .find(|l| l.starts_with("kelson_queue_oldest_age_seconds "))
+        .find(|l| l.starts_with("eghil_queue_oldest_age_seconds "))
         .expect("age gauge present");
     let age: f64 = age_line
         .split_whitespace()
@@ -1776,7 +1776,7 @@ async fn metrics_middleware_counts_requests_by_method_and_class() {
     state.flags.write().unwrap().push("app.metrics".into());
     let router = state_router(state.clone()).layer(axum::middleware::from_fn_with_state(
         state.clone(),
-        keel_demo::routes::record_metrics,
+        eghil_demo::routes::record_metrics,
     ));
     // Two happy GETs + one unmatched route (404 class).
     for _ in 0..2 {
@@ -1809,17 +1809,17 @@ async fn metrics_middleware_counts_requests_by_method_and_class() {
     )
     .await;
     assert!(
-        body.contains(r#"kelson_http_requests_total{method="GET",status_class="2xx"} 2"#),
+        body.contains(r#"eghil_http_requests_total{method="GET",status_class="2xx"} 2"#),
         "healthz counted twice:\n{body}"
     );
     assert!(
-        body.contains(r#"kelson_http_requests_total{method="GET",status_class="4xx"} 1"#),
+        body.contains(r#"eghil_http_requests_total{method="GET",status_class="4xx"} 1"#),
         "unmatched route counted:\n{body}"
     );
     // Sentinel registry histograms are name-keyed (ms buckets, no labels);
     // the method/status breakdown lives on the labelled request counter.
     assert!(
-        body.contains("kelson_http_request_duration_ms_count 3"),
+        body.contains("eghil_http_request_duration_ms_count 3"),
         "latency observes every request:\n{body}"
     );
 }
@@ -1870,7 +1870,7 @@ async fn ops_dashboard_is_flag_gated_when_off() {
     let app = app();
     let mut state = app.state.clone();
     state.dashboard_enabled = false;
-    let router = keel_demo::routes::router(state);
+    let router = eghil_demo::routes::router(state);
     let (status, _, body) = raw_text(
         router,
         Request::builder()
@@ -1952,7 +1952,7 @@ async fn ops_dashboard_degrades_to_json_envelope_without_views() {
         .expect("sessions enabled")
         .as_ref()
         .clone()
-        .apply(keel_demo::routes::router(state.clone()));
+        .apply(eghil_demo::routes::router(state.clone()));
     let app2 = App {
         router,
         state,
@@ -2191,7 +2191,7 @@ async fn the_slo_surface_declares_the_objectives_and_their_status() {
         let status = slo["status"].as_str().expect("the status is a string");
         // `no_data` is a first-class status, not a rendering bug: a metric the
         // telemetry plane has not recorded yet establishes nothing about
-        // compliance, and `keel_metrics::slo.rs:130-137` is explicit that
+        // compliance, and `eghil_metrics::slo.rs:130-137` is explicit that
         // "missing telemetry must never be reported as a healthy SLO". A harness
         // that has served no telemetry therefore reports every objective as
         // `no_data` — the honest answer — so this case must accept it. What must
@@ -2413,16 +2413,16 @@ async fn verified_email_gate_blocks_module_operations_until_confirmed() {
     let mut state = base.state.clone();
     state.require_verified_email = true;
     // Rebuild the full edge with the gated state.
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &{
-            let (_, graph, _) = keel_demo::build_app_state(
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &{
+            let (_, graph, _) = eghil_demo::build_app_state(
                 &std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7())),
                 true,
                 true,
             );
             graph
         }))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -2507,9 +2507,9 @@ async fn verified_email_gate_blocks_module_operations_until_confirmed() {
 
 const JWT_IT_SECRET: &[u8] = b"jwt-integration-secret-32-bytes-minimum";
 /// An attacker's HMAC key for the forgery case. It MUST be at least as long as
-/// the verifier's minimum key length (32 bytes; `platform/keel-http/src/jwt.rs`
+/// the verifier's minimum key length (32 bytes; `platform/eghil-http/src/jwt.rs`
 /// `MIN_HMAC_KEY_BYTES`): `JwtHs256::new` PANICS on a short key (see
-/// `platform/keel-http/src/jwt.rs:137-142`), so a 15-byte key never reaches the
+/// `platform/eghil-http/src/jwt.rs:137-142`), so a 15-byte key never reaches the
 /// edge and the case would abort instead of asserting. The property under test
 /// is that the VERIFIER rejects a well-formed token signed by a key it does not
 /// hold — which only a constructor-accepted key can demonstrate.
@@ -2517,7 +2517,7 @@ const JWT_FORGED_SECRET: &[u8] = b"attacker-secret-32-bytes-minimum-00";
 
 fn jwt_for(principal: &str, tenant: Option<&str>, ttl_secs: i64, secret: &[u8]) -> String {
     let now = time::OffsetDateTime::now_utc();
-    let claims = keel_http::JwtClaims {
+    let claims = eghil_http::JwtClaims {
         sub: principal.to_string(),
         tenant: tenant.map(|t| t.to_string()),
         exp: (now + time::Duration::seconds(ttl_secs)).unix_timestamp(),
@@ -2527,7 +2527,7 @@ fn jwt_for(principal: &str, tenant: Option<&str>, ttl_secs: i64, secret: &[u8]) 
         iss: None,
         aud: None,
     };
-    keel_http::JwtHs256::new(secret.to_vec())
+    eghil_http::JwtHs256::new(secret.to_vec())
         .expect("the forged key meets the minimum length")
         .sign(&claims)
 }
@@ -2535,14 +2535,14 @@ fn jwt_for(principal: &str, tenant: Option<&str>, ttl_secs: i64, secret: &[u8]) 
 /// Same wiring as `app()` but with the opt-in HS256 JWT verifier attached.
 fn app_with_jwt(secret: &[u8]) -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
-    let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     state.jwt = Some(std::sync::Arc::new(
-        keel_http::JwtHs256::new(secret.to_vec()).expect("the fixture key meets the minimum"),
+        eghil_http::JwtHs256::new(secret.to_vec()).expect("the fixture key meets the minimum"),
     ));
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -2764,12 +2764,12 @@ async fn pat_bearer_still_authenticates_with_jwt_enabled() {
 /// are spawned per test case.
 fn app_with_telemetry() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
-    let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::telemetry_routes::router(state.clone()));
+    let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::telemetry_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -2789,11 +2789,11 @@ fn app_with_telemetry() -> App {
 /// never fabricated by the fixture.
 fn reinstall_snapshot(
     app: &App,
-    principal: keel_foundation::PrincipalId,
-    tenant: keel_foundation::TenantId,
+    principal: eghil_foundation::PrincipalId,
+    tenant: eghil_foundation::TenantId,
     capabilities: &[&str],
 ) {
-    keel_demo::auth_routes::install_snapshot_fields(
+    eghil_demo::auth_routes::install_snapshot_fields(
         &app.state.policy,
         &capabilities
             .iter()
@@ -2810,8 +2810,8 @@ fn reinstall_snapshot(
 /// module capabilities by default).
 fn grant_incident_capability(
     app: &App,
-    principal: keel_foundation::PrincipalId,
-    tenant: keel_foundation::TenantId,
+    principal: eghil_foundation::PrincipalId,
+    tenant: eghil_foundation::TenantId,
 ) {
     reinstall_snapshot(app, principal, tenant, &["telemetry.incident.manage"]);
 }
@@ -2823,7 +2823,7 @@ fn grant_incident_capability(
 /// the edge answers `428 KSN_PRECONDITION_REQUIRED` for a `DELETE` that carries
 /// no `If-Match` — the binding exists precisely to refuse an unconditional
 /// mutation. The tag is not opaque to the client: it is derived from the sparse
-/// resource's revision (`keel_http::etag_for_revision`), and `GET
+/// resource's revision (`eghil_http::etag_for_revision`), and `GET
 /// /api/v1/appointments/{id}` advertises it as `ETag`. This helper reads that
 /// header off a reply so a case can echo the repository's own value back rather
 /// than fabricating one.
@@ -2925,7 +2925,7 @@ async fn telemetry_incident_requires_operator_capability() {
     )
     .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN, "{}", res.body);
-    assert_eq!(res.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(res.error_code(), eghil_foundation::codes::DENIED);
 }
 
 #[tokio::test]
@@ -2934,10 +2934,10 @@ async fn telemetry_incident_operator_roundtrip_and_status() {
     let email = format!("operator-{}@clinic.test", uuid::Uuid::now_v7());
     let reg = register(&app, &email).await;
     let cookie = reg.session_cookie().expect("session cookie issued");
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["principal_id"].as_str().unwrap()).unwrap(),
     );
-    let tenant = keel_foundation::TenantId::from_uuid(
+    let tenant = eghil_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["tenant_id"].as_str().unwrap()).unwrap(),
     );
     grant_incident_capability(&app, principal, tenant);
@@ -3010,12 +3010,12 @@ async fn telemetry_incident_operator_roundtrip_and_status() {
 /// wiring as `app()`).
 fn app_with_modules() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
-    let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::routes::module_routes::router(state.clone()));
+    let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::routes::module_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -3033,7 +3033,7 @@ fn app_with_modules() -> App {
 /// Seed a tracked module straight to Ready (the harness boots without a
 /// host, so the registry starts empty — tests drive the runtime states).
 fn seed_ready_module(app: &App, name: &str) {
-    use keel_lifecycle::ModuleState;
+    use eghil_lifecycle::ModuleState;
     let mut modules = app.state.modules.write().unwrap();
     modules.discover(name);
     modules.advance(name, ModuleState::Validated).unwrap();
@@ -3046,14 +3046,14 @@ fn seed_ready_module(app: &App, name: &str) {
 /// module capabilities by default — same posture as the incident gate).
 fn grant_module_capability(
     app: &App,
-    principal: keel_foundation::PrincipalId,
-    tenant: keel_foundation::TenantId,
+    principal: eghil_foundation::PrincipalId,
+    tenant: eghil_foundation::TenantId,
 ) {
     reinstall_snapshot(
         app,
         principal,
         tenant,
-        &[keel_demo::routes::module_routes::MODULE_MANAGE_CAPABILITY],
+        &[eghil_demo::routes::module_routes::MODULE_MANAGE_CAPABILITY],
     );
 }
 
@@ -3097,7 +3097,7 @@ async fn module_manage_requires_operator_capability() {
     )
     .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN, "{}", res.body);
-    assert_eq!(res.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(res.error_code(), eghil_foundation::codes::DENIED);
 }
 
 #[tokio::test]
@@ -3107,10 +3107,10 @@ async fn module_manage_roundtrip_degrade_recover_disable_and_readyz() {
     let email = format!("moduleop-{}@clinic.test", uuid::Uuid::now_v7());
     let reg = register(&app, &email).await;
     let cookie = reg.session_cookie().expect("session cookie issued");
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["principal_id"].as_str().unwrap()).unwrap(),
     );
-    let tenant = keel_foundation::TenantId::from_uuid(
+    let tenant = eghil_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["tenant_id"].as_str().unwrap()).unwrap(),
     );
     // MNC-043: the case drives the module lane AND reads `/meta/boot`, an ops
@@ -3121,7 +3121,7 @@ async fn module_manage_roundtrip_degrade_recover_disable_and_readyz() {
         principal,
         tenant,
         &[
-            keel_demo::routes::module_routes::MODULE_MANAGE_CAPABILITY,
+            eghil_demo::routes::module_routes::MODULE_MANAGE_CAPABILITY,
             "platform.ops.read",
         ],
     );
@@ -3225,10 +3225,10 @@ async fn module_manage_unknown_module_404_and_bad_action_422() {
     let email = format!("moduleop2-{}@clinic.test", uuid::Uuid::now_v7());
     let reg = register(&app, &email).await;
     let cookie = reg.session_cookie().expect("session cookie issued");
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["principal_id"].as_str().unwrap()).unwrap(),
     );
-    let tenant = keel_foundation::TenantId::from_uuid(
+    let tenant = eghil_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["tenant_id"].as_str().unwrap()).unwrap(),
     );
     grant_module_capability(&app, principal, tenant);
@@ -3298,11 +3298,11 @@ async fn disabled_module_refuses_its_routes_while_the_sibling_keeps_serving() {
     )
     .unwrap();
 
-    let manifests = keel_demo::graph_routes::discover_manifests(&dir).expect("discovers");
-    let graph = keel_registry::PlatformGraph::compile(manifests).expect("graph compiles");
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let manifests = eghil_demo::graph_routes::discover_manifests(&dir).expect("discovers");
+    let graph = eghil_registry::PlatformGraph::compile(manifests).expect("graph compiles");
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let modules = state.modules.clone();
-    let router = keel_demo::graph_routes::graph_router(state, &graph);
+    let router = eghil_demo::graph_routes::graph_router(state, &graph);
     let probe = |uri: &str| {
         Request::builder()
             .method(Method::GET)
@@ -3319,7 +3319,7 @@ async fn disabled_module_refuses_its_routes_while_the_sibling_keeps_serving() {
 
     // Track both modules through the boot path to Ready: both keep serving.
     {
-        use keel_lifecycle::ModuleState;
+        use eghil_lifecycle::ModuleState;
         let mut modules = modules.write().unwrap();
         for name in ["module.billing", "module.payments"] {
             modules.discover(name);
@@ -3344,7 +3344,7 @@ async fn disabled_module_refuses_its_routes_while_the_sibling_keeps_serving() {
     let (status, _, body) = raw_text(router.clone(), probe("/api/v1/billing/invoice")).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
     assert!(
-        body.contains(keel_foundation::codes::MODULE_NOT_SERVING),
+        body.contains(eghil_foundation::codes::MODULE_NOT_SERVING),
         "{body}"
     );
 
@@ -3493,7 +3493,7 @@ fn png_bytes(w: u32, h: u32) -> Vec<u8> {
 /// verified storage handle at this ingress":
 ///
 /// ```text
-/// let err = keel_foundation::AppError::not_implemented(
+/// let err = eghil_foundation::AppError::not_implemented(
 ///     "tenant multipart intake requires a verified tenant storage context",
 /// );
 /// ```
@@ -3532,7 +3532,7 @@ async fn multipart_book_accepts_text_fields_and_an_image_part() {
     assert_eq!(res.status, StatusCode::NOT_IMPLEMENTED, "{}", res.body);
     assert_eq!(
         res.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         res.body
     );
@@ -4084,7 +4084,7 @@ async fn pagination_injects_page_and_clamps_per_page() {
     assert_eq!(clamped.status, StatusCode::OK, "{}", clamped.body);
     assert_eq!(
         clamped.data()["page"]["per_page"],
-        serde_json::json!(keel_http::MAX_PER_PAGE)
+        serde_json::json!(eghil_http::MAX_PER_PAGE)
     );
 
     // page=0 is a validation error (422), not a silent default.
@@ -4152,16 +4152,16 @@ async fn deprecated_route_emits_header_and_meta() {
 #[tokio::test]
 async fn throttle_group_exhaustion_is_429() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-it-{}", uuid::Uuid::now_v7()));
-    let (mut state, graph, _store) = keel_demo::build_app_state(&dir, false, true);
+    let (mut state, graph, _store) = eghil_demo::build_app_state(&dir, false, true);
     state.middleware_catalog.set_throttle(
         "api",
-        keel_http::ThrottleGroupConfig {
+        eghil_http::ThrottleGroupConfig {
             capacity: 2,
             refill_per_sec: 0.0,
         },
     );
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph));
 
     let req = || {
         Request::builder()
@@ -4204,7 +4204,7 @@ async fn remember_login_issues_the_30d_cookie_and_me_reports_the_flag() {
     let plain_set = plain
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .expect("session cookie");
     assert!(plain_set.contains("Max-Age=28800"), "{plain_set}");
     let plain_cookie = plain.session_cookie().unwrap();
@@ -4238,7 +4238,7 @@ async fn remember_login_issues_the_30d_cookie_and_me_reports_the_flag() {
     let rem_set = rem
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .expect("session cookie");
     assert!(rem_set.contains("Max-Age=2592000"), "{rem_set}");
     let rem_cookie = rem.session_cookie().unwrap();
@@ -4314,8 +4314,8 @@ async fn password_confirm_stamps_the_session_and_fails_closed() {
 
     // Read the bag back through the session store for the same cookie: the
     // stamp is an rfc3339 timestamp the `confirmed` gate can parse.
-    let value = cookie.strip_prefix("keel_session=").expect("cookie value");
-    let sid = keel_session::SessionId::parse(value.split('.').next().unwrap()).expect("session id");
+    let value = cookie.strip_prefix("eghil_session=").expect("cookie value");
+    let sid = eghil_session::SessionId::parse(value.split('.').next().unwrap()).expect("session id");
     let stored = app
         .state
         .sessions
@@ -4348,7 +4348,7 @@ async fn password_confirm_stamps_the_session_and_fails_closed() {
 
 /// Register, then resolve the caller's principal id through `/auth/me` — the
 /// same identity the feed scopes to.
-async fn inbox_owner(app: &App, email: &str) -> (String, keel_foundation::PrincipalId) {
+async fn inbox_owner(app: &App, email: &str) -> (String, eghil_foundation::PrincipalId) {
     let cookie = register(app, email)
         .await
         .session_cookie()
@@ -4364,7 +4364,7 @@ async fn inbox_owner(app: &App, email: &str) -> (String, keel_foundation::Princi
         .expect("principal id")
         .to_string();
     let principal =
-        keel_foundation::PrincipalId::from_uuid(uuid::Uuid::parse_str(&raw).expect("uuid"));
+        eghil_foundation::PrincipalId::from_uuid(uuid::Uuid::parse_str(&raw).expect("uuid"));
     (cookie, principal)
 }
 
@@ -4372,7 +4372,7 @@ async fn inbox_owner(app: &App, email: &str) -> (String, keel_foundation::Princi
 /// arrive already marked so the feed counts exercise both states.
 async fn seed_notifications(
     app: &App,
-    principal: keel_foundation::PrincipalId,
+    principal: eghil_foundation::PrincipalId,
     count: usize,
     read: usize,
 ) -> Vec<String> {
@@ -4382,7 +4382,7 @@ async fn seed_notifications(
         ids.push(id.to_string());
         app.state
             .notifications
-            .insert(keel_notifications::NotificationRow {
+            .insert(eghil_notifications::NotificationRow {
                 id,
                 principal_id: principal,
                 tenant_id: app.state.default_tenant_id,
@@ -4412,7 +4412,7 @@ async fn notifications_endpoints_require_authentication() {
     )
     .await;
     assert_eq!(list.status, StatusCode::UNAUTHORIZED, "{}", list.body);
-    assert_eq!(list.error_code(), keel_foundation::codes::UNAUTHENTICATED);
+    assert_eq!(list.error_code(), eghil_foundation::codes::UNAUTHENTICATED);
 
     let read = send(
         &app,
@@ -4426,7 +4426,7 @@ async fn notifications_endpoints_require_authentication() {
     )
     .await;
     assert_eq!(read.status, StatusCode::UNAUTHORIZED, "{}", read.body);
-    assert_eq!(read.error_code(), keel_foundation::codes::UNAUTHENTICATED);
+    assert_eq!(read.error_code(), eghil_foundation::codes::UNAUTHENTICATED);
 }
 
 #[tokio::test]
@@ -4523,7 +4523,7 @@ async fn notifications_feed_lists_newest_first_with_unread_meta() {
     )
     .await;
     assert_eq!(bad.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", bad.body);
-    assert_eq!(bad.error_code(), keel_foundation::codes::VALIDATION);
+    assert_eq!(bad.error_code(), eghil_foundation::codes::VALIDATION);
 
     // Another principal's rows exist — and never leak into this feed.
     let other_email = format!("other-inbox-{}@clinic.test", uuid::Uuid::now_v7());
@@ -4554,7 +4554,7 @@ async fn notifications_read_marks_rows_and_gates_the_capability() {
     let ids = seed_notifications(&app, principal, 2, 0).await;
 
     // Foreign ids report 0 changed — scoping, not a 403 leak.
-    let foreign = keel_foundation::PrincipalId::new();
+    let foreign = eghil_foundation::PrincipalId::new();
     let foreign_ids = seed_notifications(&app, foreign, 1, 0).await;
     let res = send(
         &app,
@@ -4633,7 +4633,7 @@ async fn notifications_read_marks_rows_and_gates_the_capability() {
         )
         .await;
         assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
-        assert_eq!(res.error_code(), keel_foundation::codes::VALIDATION);
+        assert_eq!(res.error_code(), eghil_foundation::codes::VALIDATION);
     }
 
     // Capability gate: a snapshot WITHOUT notifications.mark_read refuses
@@ -4657,7 +4657,7 @@ async fn notifications_read_marks_rows_and_gates_the_capability() {
     )
     .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN, "{}", res.body);
-    assert_eq!(res.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(res.error_code(), eghil_foundation::codes::DENIED);
     let feed = send(
         &app,
         json_req(
@@ -4694,13 +4694,13 @@ fn app_with_lang() -> App {
         "[notifications]\nappointment_booked = \"Rendez-vous réservé pour {patient}\"\n",
     )
     .expect("fr lang fixture writes");
-    let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -4796,7 +4796,7 @@ async fn sse_connect(app: &App, uri: &str) -> axum::http::Response<Body> {
 /// `ChannelTokenAuthorizer` serve() wires.
 fn app_with_channels() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-p7-{}", uuid::Uuid::now_v7()));
-    let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let granted = state
         .granted_capabilities
         .iter()
@@ -4805,37 +4805,37 @@ fn app_with_channels() -> App {
         .expect("module capability granted at boot");
     let ghost = vec!["ghost.missing".to_string()];
     state.channels = vec![
-        keel_demo::broadcast_routes::ChannelAuthz {
+        eghil_demo::broadcast_routes::ChannelAuthz {
             name: "appointments:private".into(),
             allowed: vec![granted.clone()],
         },
-        keel_demo::broadcast_routes::ChannelAuthz {
+        eghil_demo::broadcast_routes::ChannelAuthz {
             name: "ghost:channel".into(),
             allowed: ghost.clone(),
         },
-        keel_demo::broadcast_routes::ChannelAuthz {
+        eghil_demo::broadcast_routes::ChannelAuthz {
             name: "presence-lobby".into(),
             allowed: vec![granted],
         },
-        keel_demo::broadcast_routes::ChannelAuthz {
+        eghil_demo::broadcast_routes::ChannelAuthz {
             name: "presence-ghost".into(),
             allowed: ghost,
         },
     ];
-    let realtime = keel_realtime::realtime_router_authorized(
-        keel_realtime::BroadcastHub::new(),
+    let realtime = eghil_realtime::realtime_router_authorized(
+        eghil_realtime::BroadcastHub::new(),
         state.presence.clone(),
-        Arc::new(keel_demo::broadcast_routes::ChannelTokenAuthorizer {
+        Arc::new(eghil_demo::broadcast_routes::ChannelTokenAuthorizer {
             tokens: state.tokens.clone(),
             principals: state.principals.clone(),
         }),
     );
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::broadcast_routes::router(state.clone()))
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::broadcast_routes::router(state.clone()))
         .merge(realtime);
     let router = state
         .sessions
@@ -4899,7 +4899,7 @@ async fn broadcast_auth_matrix_allowed_denied_and_expired() {
     )
     .await;
     assert_eq!(denied.status, StatusCode::FORBIDDEN, "{}", denied.body);
-    assert_eq!(denied.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(denied.error_code(), eghil_foundation::codes::DENIED);
 
     // Unregistered: the same denial — the endpoint never reveals which.
     let unknown = send(
@@ -4914,7 +4914,7 @@ async fn broadcast_auth_matrix_allowed_denied_and_expired() {
     )
     .await;
     assert_eq!(unknown.status, StatusCode::FORBIDDEN, "{}", unknown.body);
-    assert_eq!(unknown.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(unknown.error_code(), eghil_foundation::codes::DENIED);
 
     // Anonymous callers never reach the gate.
     let anon = send(
@@ -4954,7 +4954,7 @@ async fn broadcast_auth_matrix_allowed_denied_and_expired() {
         .tokens
         .issue(
             principal,
-            keel_tokens::TokenPurpose::Channel,
+            eghil_tokens::TokenPurpose::Channel,
             time::Duration::milliseconds(5),
             Some("appointments:private".into()),
         )
@@ -5028,7 +5028,7 @@ async fn presence_member_list_tracks_join_and_leave() {
     )
     .await;
     assert_eq!(denied.status, StatusCode::FORBIDDEN, "{}", denied.body);
-    assert_eq!(denied.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(denied.error_code(), eghil_foundation::codes::DENIED);
 
     let wrong_kind = send(
         &app,
@@ -5134,21 +5134,21 @@ async fn presence_member_list_tracks_join_and_leave() {
 /// through. Returns them for the test to dispatch with.
 fn batch_app() -> (
     App,
-    Arc<keel_jobs::InMemoryJobStore>,
-    Arc<keel_jobs::MemoryBatchLedger>,
+    Arc<eghil_jobs::InMemoryJobStore>,
+    Arc<eghil_jobs::MemoryBatchLedger>,
 ) {
     let dir = std::env::temp_dir().join(format!("kelson-demo-p9-{}", uuid::Uuid::now_v7()));
-    let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
-    let jobs = Arc::new(keel_jobs::InMemoryJobStore::new());
-    let ledger = Arc::new(keel_jobs::MemoryBatchLedger::new());
+    let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
+    let jobs = Arc::new(eghil_jobs::InMemoryJobStore::new());
+    let ledger = Arc::new(eghil_jobs::MemoryBatchLedger::new());
     state.queue = Some(jobs.clone());
     state.batches = Some(ledger.clone());
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -5169,12 +5169,12 @@ fn batch_app() -> (
 
 /// One pending batch member — the jobs suite's fixture shape (all fields
 /// public, built directly).
-fn pending_member() -> keel_jobs::DurableJob {
-    use keel_jobs::JobStatus;
+fn pending_member() -> eghil_jobs::DurableJob {
+    use eghil_jobs::JobStatus;
     let now = time::OffsetDateTime::now_utc();
-    keel_jobs::DurableJob {
+    eghil_jobs::DurableJob {
         id: uuid::Uuid::now_v7(),
-        execution_id: keel_foundation::ExecutionId::new(),
+        execution_id: eghil_foundation::ExecutionId::new(),
         name: "demo.job".into(),
         schema_version: 1,
         payload: serde_json::Value::Null,
@@ -5219,7 +5219,7 @@ async fn batch_endpoints_require_authentication_and_capabilities() {
     )
     .await;
     assert_eq!(anon.status, StatusCode::UNAUTHORIZED, "{}", anon.body);
-    assert_eq!(anon.error_code(), keel_foundation::codes::UNAUTHENTICATED);
+    assert_eq!(anon.error_code(), eghil_foundation::codes::UNAUTHENTICATED);
 
     let (cookie, principal) = inbox_owner(
         &app,
@@ -5239,7 +5239,7 @@ async fn batch_endpoints_require_authentication_and_capabilities() {
     )
     .await;
     assert_eq!(miss.status, StatusCode::NOT_FOUND, "{}", miss.body);
-    assert_eq!(miss.error_code(), keel_foundation::codes::NOT_FOUND);
+    assert_eq!(miss.error_code(), eghil_foundation::codes::NOT_FOUND);
 
     let bad = send(
         &app,
@@ -5253,7 +5253,7 @@ async fn batch_endpoints_require_authentication_and_capabilities() {
     )
     .await;
     assert_eq!(bad.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", bad.body);
-    assert_eq!(bad.error_code(), keel_foundation::codes::VALIDATION);
+    assert_eq!(bad.error_code(), eghil_foundation::codes::VALIDATION);
 
     // Capability gate: a snapshot WITHOUT batches.cancel refuses (403) —
     // the check exists and stays revocable per snapshot (P5 posture).
@@ -5275,7 +5275,7 @@ async fn batch_endpoints_require_authentication_and_capabilities() {
     )
     .await;
     assert_eq!(denied.status, StatusCode::FORBIDDEN, "{}", denied.body);
-    assert_eq!(denied.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(denied.error_code(), eghil_foundation::codes::DENIED);
 }
 
 /// The full operation round trip over one dispatched batch: status counts
@@ -5284,7 +5284,7 @@ async fn batch_endpoints_require_authentication_and_capabilities() {
 /// `queue:retry-batch` runs.
 #[tokio::test]
 async fn batch_status_cancel_retry_roundtrip() {
-    use keel_jobs::{BatchRuntime, BatchSpec, JobStore};
+    use eghil_jobs::{BatchRuntime, BatchSpec, JobStore};
 
     let (app, jobs, ledger) = batch_app();
     let (cookie, _principal) = inbox_owner(
@@ -5419,7 +5419,7 @@ async fn batch_endpoints_fail_closed_without_a_ledger() {
     .await;
     assert_eq!(
         res.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         res.body
     );
@@ -5430,16 +5430,16 @@ async fn batch_endpoints_fail_closed_without_a_ledger() {
 // (web plane + CSRF), token (JSON AND form-encoded bodies), revoke,
 // refresh rotation, and the client registry through the CommandBus.
 
-/// The `kelson_csrf` cookie half of the double-submit pair (bootstrapped by
+/// The `eghil_csrf` cookie half of the double-submit pair (bootstrapped by
 /// any safe web-plane request) — the bare token value, ready to echo in
-/// the `x-csrf-token` header (or re-attach as a `kelson_csrf=` cookie).
+/// the `x-csrf-token` header (or re-attach as a `eghil_csrf=` cookie).
 fn csrf_cookie(reply: &Reply) -> Option<String> {
     reply
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("kelson_csrf="))
+        .find(|c| c.starts_with("eghil_csrf="))
         .map(|c| c.split(';').next().unwrap_or_default().to_string())
-        .map(|c| c.trim_start_matches("kelson_csrf=").to_string())
+        .map(|c| c.trim_start_matches("eghil_csrf=").to_string())
 }
 
 /// Location header of a redirect reply.
@@ -5467,7 +5467,7 @@ fn query_param(url: &str, key: &str) -> Option<String> {
 /// challenge — computed with the SAME helper production clients derive.
 fn pkce_pair() -> (String, String) {
     let verifier = "a".repeat(43);
-    let challenge = keel_tokens::pkce_s256_challenge(&verifier);
+    let challenge = eghil_tokens::pkce_s256_challenge(&verifier);
     (verifier, challenge)
 }
 
@@ -5490,34 +5490,34 @@ fn form_req(uri: &str, form: &str, cookie: Option<&str>) -> Request<Body> {
 /// test-side).
 async fn oauth_manage(
     app: &App,
-    principal: keel_foundation::PrincipalId,
+    principal: eghil_foundation::PrincipalId,
     input: Value,
-) -> Result<Value, keel_foundation::AppError> {
+) -> Result<Value, eghil_foundation::AppError> {
     let now = time::OffsetDateTime::now_utc();
-    let ctx = keel_context::ExecutionContext::builder(
-        keel_foundation::ExecutionProfileKind::Command,
+    let ctx = eghil_context::ExecutionContext::builder(
+        eghil_foundation::ExecutionProfileKind::Command,
         now,
     )
-    .plane(keel_foundation::SecurityPlane::Tenant)
-    .principal(keel_context::PrincipalContext {
+    .plane(eghil_foundation::SecurityPlane::Tenant)
+    .principal(eghil_context::PrincipalContext {
         id: principal,
         display: None,
     })
-    .tenant(keel_context::TenantContext {
+    .tenant(eghil_context::TenantContext {
         id: app.state.default_tenant_id.expect("dev tenant"),
         slug: "dev".into(),
         plan: "standard".into(),
     })
-    .scope(keel_context::ScopeSnapshot {
+    .scope(eghil_context::ScopeSnapshot {
         nodes: vec![],
         tenant_id: None,
-        revision: keel_foundation::AuthorizationRevision(1),
+        revision: eghil_foundation::AuthorizationRevision(1),
         computed_at: now,
     })
     .build()
     .expect("execution context builds");
     let operation =
-        keel_foundation::OperationId::parse("oauth2.clients.manage").expect("operation id");
+        eghil_foundation::OperationId::parse("oauth2.clients.manage").expect("operation id");
     app.state
         .bus
         .dispatch(ctx, &operation, input, None)
@@ -5532,7 +5532,7 @@ async fn oauth_client(
     label: &str,
     redirect_uris: &[&str],
     scopes: &[&str],
-) -> (String, keel_foundation::PrincipalId, String, String) {
+) -> (String, eghil_foundation::PrincipalId, String, String) {
     let (cookie, principal) = inbox_owner(
         app,
         &format!("oauth-{label}-{}@clinic.test", uuid::Uuid::now_v7()),
@@ -5617,7 +5617,7 @@ async fn oauth_authorize_requires_a_session_and_issues_a_bound_code() {
     )
     .await;
     assert_eq!(anon.status, StatusCode::UNAUTHORIZED, "{}", anon.body);
-    assert_eq!(anon.error_code(), keel_foundation::codes::UNAUTHENTICATED);
+    assert_eq!(anon.error_code(), eghil_foundation::codes::UNAUTHENTICATED);
     assert!(
         location_of(&anon).is_empty(),
         "an unauthenticated request never redirects: {}",
@@ -5656,7 +5656,7 @@ async fn oauth_authorize_requires_a_session_and_issues_a_bound_code() {
 
 /// The POST verb (the form-submit half of the same route) sits behind the
 /// Wave 7 CSRF double-submit: session alone is refused 403, echoing the
-/// bootstrapped `kelson_csrf` cookie in `x-csrf-token` passes it.
+/// bootstrapped `eghil_csrf` cookie in `x-csrf-token` passes it.
 #[tokio::test]
 async fn oauth_authorize_post_requires_csrf_double_submit() {
     let app = app();
@@ -5680,7 +5680,7 @@ async fn oauth_authorize_post_requires_csrf_double_submit() {
         ),
     )
     .await;
-    let csrf = csrf_cookie(&bootstrap).expect("kelson_csrf cookie bootstrapped");
+    let csrf = csrf_cookie(&bootstrap).expect("eghil_csrf cookie bootstrapped");
 
     let body = serde_json::json!({
         "client_id": client_id,
@@ -5701,10 +5701,10 @@ async fn oauth_authorize_post_requires_csrf_double_submit() {
     )
     .await;
     assert_eq!(no_echo.status, StatusCode::FORBIDDEN, "{}", no_echo.body);
-    assert_eq!(no_echo.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(no_echo.error_code(), eghil_foundation::codes::DENIED);
 
     let mut echo = cookie.clone();
-    echo.push_str("; kelson_csrf=");
+    echo.push_str("; eghil_csrf=");
     echo.push_str(&csrf);
     let mut req = json_req(Method::POST, "/oauth/authorize", body, Some(&echo), None);
     req.headers_mut().insert(
@@ -5733,7 +5733,7 @@ async fn authorize_expect_fail(app: &App, cookie: &str, uri: &str) {
         "{uri} -> {}",
         res.body
     );
-    assert_eq!(res.error_code(), keel_foundation::codes::VALIDATION);
+    assert_eq!(res.error_code(), eghil_foundation::codes::VALIDATION);
     assert!(
         location_of(&res).is_empty(),
         "failures never redirect: {uri}"
@@ -5958,7 +5958,7 @@ async fn oauth_code_is_single_use_and_bound_to_its_client() {
     )
     .await;
     assert_eq!(stolen.status, StatusCode::FORBIDDEN, "{}", stolen.body);
-    assert_eq!(stolen.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(stolen.error_code(), eghil_foundation::codes::DENIED);
 
     // The victim's own replay is dead too: the theft attempt consumed it.
     let replay = send(
@@ -5980,7 +5980,7 @@ async fn oauth_code_is_single_use_and_bound_to_its_client() {
     )
     .await;
     assert_eq!(replay.status, StatusCode::FORBIDDEN, "{}", replay.body);
-    assert_eq!(replay.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(replay.error_code(), eghil_foundation::codes::DENIED);
 }
 
 /// PKCE verification: a well-formed verifier that is NOT the one the
@@ -6025,7 +6025,7 @@ async fn oauth_pkce_rejects_the_wrong_verifier_and_burns_the_code() {
     )
     .await;
     assert_eq!(bad.status, StatusCode::FORBIDDEN, "{}", bad.body);
-    assert_eq!(bad.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(bad.error_code(), eghil_foundation::codes::DENIED);
 
     // The correct verifier arrives too late — consume already happened.
     let late = send(
@@ -6047,7 +6047,7 @@ async fn oauth_pkce_rejects_the_wrong_verifier_and_burns_the_code() {
     )
     .await;
     assert_eq!(late.status, StatusCode::FORBIDDEN, "{}", late.body);
-    assert_eq!(late.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(late.error_code(), eghil_foundation::codes::DENIED);
 }
 
 /// The RFC 6749 wire format: a form-encoded token request — including a
@@ -6127,7 +6127,7 @@ async fn oauth_token_endpoint_rejects_bad_credentials() {
         )
         .await;
         assert_eq!(res.status, StatusCode::UNAUTHORIZED, "{}", res.body);
-        assert_eq!(res.error_code(), keel_foundation::codes::UNAUTHENTICATED);
+        assert_eq!(res.error_code(), eghil_foundation::codes::UNAUTHENTICATED);
     }
 
     // Valid client, unsupported grant type / missing code: 422.
@@ -6152,7 +6152,7 @@ async fn oauth_token_endpoint_rejects_bad_credentials() {
         "{}",
         bad_grant.body
     );
-    assert_eq!(bad_grant.error_code(), keel_foundation::codes::VALIDATION);
+    assert_eq!(bad_grant.error_code(), eghil_foundation::codes::VALIDATION);
 
     let no_code = send(
         &app,
@@ -6176,7 +6176,7 @@ async fn oauth_token_endpoint_rejects_bad_credentials() {
         "{}",
         no_code.body
     );
-    assert_eq!(no_code.error_code(), keel_foundation::codes::VALIDATION);
+    assert_eq!(no_code.error_code(), eghil_foundation::codes::VALIDATION);
 }
 
 /// Refresh rotation: every grant burns the presented token and mints a
@@ -6276,7 +6276,7 @@ async fn oauth_refresh_rotates_and_kills_the_old_token() {
     )
     .await;
     assert_eq!(replay.status, StatusCode::FORBIDDEN, "{}", replay.body);
-    assert_eq!(replay.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(replay.error_code(), eghil_foundation::codes::DENIED);
 
     // The rotated one keeps working.
     let again = send(
@@ -6523,7 +6523,7 @@ async fn oauth_clients_manage_crud_shows_the_secret_once() {
     )
     .await
     .expect_err("unknown id fails");
-    assert_eq!(miss.code, keel_foundation::codes::NOT_FOUND);
+    assert_eq!(miss.code, eghil_foundation::codes::NOT_FOUND);
 }
 
 /// `clients.manage` is capability-bound like every other operation: a
@@ -6554,7 +6554,7 @@ async fn oauth_clients_manage_requires_the_capability() {
     )
     .await
     .expect_err("the gate refuses");
-    assert_eq!(denied.code, keel_foundation::codes::DENIED);
+    assert_eq!(denied.code, eghil_foundation::codes::DENIED);
 }
 
 // --------------------------------------------- Wave 8 ADR 0008 Precognition
@@ -6701,7 +6701,7 @@ async fn precognition_failure_is_the_byte_identical_422_envelope() {
         "{}",
         probe.body
     );
-    assert_eq!(probe.error_code(), keel_foundation::codes::VALIDATION);
+    assert_eq!(probe.error_code(), eghil_foundation::codes::VALIDATION);
     let fields = &probe.body["error"]["meta"]["fields"];
     assert!(
         fields["slot"].is_array(),
@@ -6813,7 +6813,7 @@ async fn precognition_refuses_multipart_bodies_before_intake() {
     assert_eq!(probe.status, StatusCode::NOT_IMPLEMENTED, "{}", probe.body);
     assert_eq!(
         probe.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "the intake gate answers before precognition: {}",
         probe.body
     );
@@ -6875,12 +6875,12 @@ async fn precognition_is_not_an_anonymous_401_bypass() {
     )
     .await;
     assert_eq!(probe.status, StatusCode::UNAUTHORIZED, "{}", probe.body);
-    assert_eq!(probe.error_code(), keel_foundation::codes::UNAUTHENTICATED);
+    assert_eq!(probe.error_code(), eghil_foundation::codes::UNAUTHENTICATED);
 }
 
 /// ADR 0008 Security posture: web-plane POSTs still run the double-submit
 /// guard - a precognition probe without the token is refused 403 before
-/// any validation runs (the `kelson_csrf` half is deliberately not echoed).
+/// any validation runs (the `eghil_csrf` half is deliberately not echoed).
 #[tokio::test]
 async fn precognition_is_not_a_csrf_403_bypass() {
     let app = app();
@@ -6904,7 +6904,7 @@ async fn precognition_is_not_a_csrf_403_bypass() {
         ),
     )
     .await;
-    let _csrf = csrf_cookie(&bootstrap).expect("kelson_csrf cookie bootstrapped");
+    let _csrf = csrf_cookie(&bootstrap).expect("eghil_csrf cookie bootstrapped");
 
     let body = serde_json::json!({
         "client_id": client_id,
@@ -6922,7 +6922,7 @@ async fn precognition_is_not_a_csrf_403_bypass() {
     )
     .await;
     assert_eq!(probe.status, StatusCode::FORBIDDEN, "{}", probe.body);
-    assert_eq!(probe.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(probe.error_code(), eghil_foundation::codes::DENIED);
 }
 
 // ------------------------------------------------- P0 graph route coverage
@@ -6937,8 +6937,8 @@ async fn precognition_is_not_a_csrf_403_bypass() {
 #[tokio::test]
 async fn every_manifest_route_reaches_the_http_router() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-coverage-{}", uuid::Uuid::now_v7()));
-    let (state, graph, _store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::graph_routes::graph_router(state.clone(), &graph);
+    let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::graph_routes::graph_router(state.clone(), &graph);
 
     let mut declared = 0usize;
     for module in &graph.modules {
@@ -6979,7 +6979,7 @@ async fn every_manifest_route_reaches_the_http_router() {
     assert!(declared >= 8, "manifest routes probed: {declared}");
 
     for operation in graph.operations.keys() {
-        let id = keel_foundation::OperationId::parse(operation.clone())
+        let id = eghil_foundation::OperationId::parse(operation.clone())
             .expect("graph operation id parses");
         assert!(
             state.bus.handler(&id).is_some(),
@@ -7009,14 +7009,14 @@ async fn route_file_route_dispatches_to_the_declared_module_handler() {
 
     // Discovery: the synthetic route-file module plus the real appointments
     // module (the same manifest build_app_state wires its handlers from).
-    let mut manifests = keel_demo::graph_routes::discover_manifests(&dir).expect("discovers");
+    let mut manifests = eghil_demo::graph_routes::discover_manifests(&dir).expect("discovers");
     let appointments_path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../examples/app-appointments/module.toml"
     );
     let raw = std::fs::read_to_string(appointments_path).expect("appointments manifest");
-    manifests.push(keel_registry::ModuleManifest::from_toml(&raw).expect("parses"));
-    let graph = keel_registry::PlatformGraph::compile(manifests).expect("graph compiles");
+    manifests.push(eghil_registry::ModuleManifest::from_toml(&raw).expect("parses"));
+    let graph = eghil_registry::PlatformGraph::compile(manifests).expect("graph compiles");
     assert!(
         graph.operations.contains_key("appointments.book"),
         "{:?}",
@@ -7024,7 +7024,7 @@ async fn route_file_route_dispatches_to_the_declared_module_handler() {
     );
 
     // The inventory reports the dispatched id (raw), not a synthetic prefix.
-    let inventory = keel_demo::graph_routes::route_inventory(&graph);
+    let inventory = eghil_demo::graph_routes::route_inventory(&graph);
     assert!(
         inventory
             .iter()
@@ -7033,13 +7033,13 @@ async fn route_file_route_dispatches_to_the_declared_module_handler() {
     );
 
     // Route the production edge with THIS graph (route file included).
-    let (state, _, store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let (state, _, store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -7101,16 +7101,16 @@ async fn fallback_route_attaches_and_dispatches_on_unmatched_paths() {
         1,
     );
     let manifest =
-        keel_registry::ModuleManifest::from_toml(&mutated).expect("mutated manifest parses");
-    let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        eghil_registry::ModuleManifest::from_toml(&mutated).expect("mutated manifest parses");
+    let graph = eghil_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
 
-    let (state, _, store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let (state, _, store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -7194,19 +7194,19 @@ fn two_plane_fallbacks_refuse_at_the_edge() {
         "[[routes]]\nmethod = \"GET\"\npath = \"/\"\noperation = \"list\"\nfallback = true\n\n[[routes]]",
         1,
     );
-    let appointments = keel_registry::ModuleManifest::from_toml(&api_fallback).expect("parses");
-    let alpha = keel_registry::ModuleManifest::from_toml(
+    let appointments = eghil_registry::ModuleManifest::from_toml(&api_fallback).expect("parses");
+    let alpha = eghil_registry::ModuleManifest::from_toml(
         "[module]\nname = \"alpha\"\nversion = \"0.1.0\"\napi = 1\n\n\
          [capabilities]\n\"index\" = { profile = \"READ\" }\n\n\
          [[routes]]\nmethod = \"GET\"\npath = \"/web-catch-all\"\noperation = \"index\"\nplane = \"web\"\nfallback = true\n",
     )
     .expect("alpha parses");
-    let graph = keel_registry::PlatformGraph::compile(vec![appointments, alpha])
+    let graph = eghil_registry::PlatformGraph::compile(vec![appointments, alpha])
         .expect("compiles: one fallback per plane is legal");
 
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        keel_demo::graph_routes::graph_router(state, &graph)
+        eghil_demo::graph_routes::graph_router(state, &graph)
     }));
     assert!(
         result.is_err(),
@@ -7222,21 +7222,21 @@ fn two_plane_fallbacks_refuse_at_the_edge() {
 /// deliver, so the suite pins recipient, subject and token body without a
 /// transport.
 #[derive(Clone, Default)]
-struct RecordingMail(Arc<std::sync::Mutex<Vec<keel_notifications::Mailable>>>);
+struct RecordingMail(Arc<std::sync::Mutex<Vec<eghil_notifications::Mailable>>>);
 
 impl RecordingMail {
-    fn captured(&self) -> Vec<keel_notifications::Mailable> {
+    fn captured(&self) -> Vec<eghil_notifications::Mailable> {
         self.0.lock().unwrap().clone()
     }
 }
 
-impl keel_notifications::MailPort for RecordingMail {
+impl eghil_notifications::MailPort for RecordingMail {
     fn send(
         &self,
-        msg: &keel_notifications::NotifyMessage,
+        msg: &eghil_notifications::NotifyMessage,
         subject: &str,
-    ) -> Result<(), keel_foundation::AppError> {
-        self.0.lock().unwrap().push(keel_notifications::Mailable {
+    ) -> Result<(), eghil_foundation::AppError> {
+        self.0.lock().unwrap().push(eghil_notifications::Mailable {
             to: vec![msg.to.clone()],
             cc: vec![],
             bcc: vec![],
@@ -7253,9 +7253,9 @@ impl keel_notifications::MailPort for RecordingMail {
 
     fn send_mailable(
         &self,
-        mail: &keel_notifications::Mailable,
-        _attachments: &[keel_notifications::ResolvedMailAttachment],
-    ) -> Result<(), keel_foundation::AppError> {
+        mail: &eghil_notifications::Mailable,
+        _attachments: &[eghil_notifications::ResolvedMailAttachment],
+    ) -> Result<(), eghil_foundation::AppError> {
         self.0.lock().unwrap().push(mail.clone());
         Ok(())
     }
@@ -7274,9 +7274,9 @@ async fn a_corrupt_verifier_row_answers_like_a_wrong_password() {
     let principal = app
         .state
         .principals
-        .create(keel_identity::Principal {
-            id: keel_foundation::PrincipalId::new(),
-            status: keel_identity::PrincipalStatus::Active,
+        .create(eghil_identity::Principal {
+            id: eghil_foundation::PrincipalId::new(),
+            status: eghil_identity::PrincipalStatus::Active,
             email: Some(email.clone()),
             phone: None,
             email_verified_at: None,
@@ -7286,11 +7286,11 @@ async fn a_corrupt_verifier_row_answers_like_a_wrong_password() {
     // The stored verifier is CORRUPT (not a valid PHC string).
     app.state
         .credentials
-        .create(keel_identity::Credential {
+        .create(eghil_identity::Credential {
             id: uuid::Uuid::now_v7(),
             principal_id: principal.id,
-            kind: keel_identity::CredentialKind::PasswordArgon2,
-            secret_hash: keel_identity::CredentialValue::new("not-a-valid-argon2-hash"),
+            kind: eghil_identity::CredentialKind::PasswordArgon2,
+            secret_hash: eghil_identity::CredentialValue::new("not-a-valid-argon2-hash"),
             created_at: now,
             expires_at: None,
         })
@@ -7545,7 +7545,7 @@ async fn a_personal_access_token_is_confined_to_its_abilities() {
     )
     .await;
     assert_eq!(login.status, StatusCode::OK, "{}", login.body);
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(
             login.data()["principal_id"]
                 .as_str()
@@ -7561,7 +7561,7 @@ async fn a_personal_access_token_is_confined_to_its_abilities() {
         .tokens
         .issue_with_abilities(
             principal,
-            keel_tokens::TokenPurpose::Api,
+            eghil_tokens::TokenPurpose::Api,
             time::Duration::days(30),
             Some(format!("tenant:{}", tenant.as_uuid())),
             vec!["appointments.list".to_string()],
@@ -7650,7 +7650,7 @@ async fn a_personal_access_token_works_as_a_cookie_and_carries_its_abilities() {
     // ...and as a COOKIE (the SPA mode): a cookie is sent cross-site by a
     // browser, so this mode is NOT stateless bearer auth — the CSRF
     // double-submit still applies ✓.
-    let cookie = format!("kelson_token={token}");
+    let cookie = format!("eghil_token={token}");
     let via_cookie = send(
         &app,
         json_req(Method::GET, "/auth/me", Value::Null, Some(&cookie), None),
@@ -7672,11 +7672,11 @@ async fn a_personal_access_token_works_as_a_cookie_and_carries_its_abilities() {
     let rows = app
         .state
         .tokens
-        .list(keel_foundation::PrincipalId::from_uuid(principal))
+        .list(eghil_foundation::PrincipalId::from_uuid(principal))
         .expect("the tokens list");
     let pat = rows
         .iter()
-        .find(|t| t.purpose == keel_tokens::TokenPurpose::Api)
+        .find(|t| t.purpose == eghil_tokens::TokenPurpose::Api)
         .expect("the PAT row");
     assert!(
         !pat.abilities.is_empty(),
@@ -7822,15 +7822,15 @@ async fn a_password_reset_revokes_the_old_session_and_api_token() {
 async fn password_reset_and_verification_requests_deliver_token_mail() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-mail-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
-    let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let mail = RecordingMail::default();
     state.mail = Some(Arc::new(mail.clone()));
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -7850,7 +7850,7 @@ async fn password_reset_and_verification_requests_deliver_token_mail() {
     // scoped by recipient/subject and never raced by that async delivery.
     let accepted = register_only(&app, &email).await;
     assert_eq!(accepted.status, StatusCode::ACCEPTED, "{}", accepted.body);
-    let mailed_to = |to: &str| -> Vec<keel_notifications::Mailable> {
+    let mailed_to = |to: &str| -> Vec<eghil_notifications::Mailable> {
         mail.captured()
             .into_iter()
             .filter(|m| m.to.iter().any(|address| address == to))
@@ -7887,7 +7887,7 @@ async fn password_reset_and_verification_requests_deliver_token_mail() {
         .expect("dev token in non-prod")
         .to_string();
     let sent = mail.captured();
-    let resets: Vec<&keel_notifications::Mailable> = sent
+    let resets: Vec<&eghil_notifications::Mailable> = sent
         .iter()
         .filter(|m| m.subject == "Reset your password")
         .collect();
@@ -7919,7 +7919,7 @@ async fn password_reset_and_verification_requests_deliver_token_mail() {
         .expect("dev token in non-prod")
         .to_string();
     let sent = mail.captured();
-    let verifies: Vec<&keel_notifications::Mailable> = sent
+    let verifies: Vec<&eghil_notifications::Mailable> = sent
         .iter()
         .filter(|m| m.subject == "Verify your email address")
         .collect();
@@ -8008,15 +8008,15 @@ fn multipart_files(uri: &str, cookie: &str, parts: &[(&str, usize)]) -> Request<
 async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-quota-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
-    let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     state.uploads.quota_bytes = 4608;
     let dev_tenant = state.default_tenant_id.expect("default tenant");
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -8062,7 +8062,7 @@ async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
         );
         assert_eq!(
             res.error_code(),
-            keel_foundation::codes::NOT_IMPLEMENTED,
+            eghil_foundation::codes::NOT_IMPLEMENTED,
             "{}",
             res.body
         );
@@ -8085,7 +8085,7 @@ async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
     assert_eq!(
         app.state
             .uploads
-            .used_bytes(keel_foundation::TenantId::new()),
+            .used_bytes(eghil_foundation::TenantId::new()),
         0,
         "and it stays per tenant"
     );
@@ -8115,15 +8115,15 @@ async fn upload_quota_refuses_the_overage_and_keeps_the_ledger_exact() {
 async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-rollback-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
-    let (mut state, graph, store) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     // Small cap so the old fixture's second part blew it without a big body.
     state.uploads.limits.max_file_bytes = 64 * 1024;
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -8170,7 +8170,7 @@ async fn multipart_failure_rolls_back_the_parts_that_already_landed() {
     );
     assert_eq!(
         res.error_code(),
-        keel_foundation::codes::NOT_IMPLEMENTED,
+        eghil_foundation::codes::NOT_IMPLEMENTED,
         "{}",
         res.body
     );
@@ -8267,12 +8267,12 @@ async fn activation_is_operator_gated_and_every_refusal_leaves_the_surface_alone
     )
     .await;
     assert_eq!(denied.status, StatusCode::FORBIDDEN, "{}", denied.body);
-    assert_eq!(denied.error_code(), keel_foundation::codes::DENIED);
+    assert_eq!(denied.error_code(), eghil_foundation::codes::DENIED);
 
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["principal_id"].as_str().unwrap()).unwrap(),
     );
-    let tenant = keel_foundation::TenantId::from_uuid(
+    let tenant = eghil_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(reg.data()["tenant_id"].as_str().unwrap()).unwrap(),
     );
     grant_module_capability(&app, principal, tenant);
@@ -8292,7 +8292,7 @@ async fn activation_is_operator_gated_and_every_refusal_leaves_the_surface_alone
     )
     .await;
     assert_eq!(stale.status, StatusCode::CONFLICT, "{}", stale.body);
-    assert_eq!(stale.error_code(), keel_foundation::codes::CONFLICT);
+    assert_eq!(stale.error_code(), eghil_foundation::codes::CONFLICT);
     assert_eq!(
         surface(&app),
         before,

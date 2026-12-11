@@ -14,8 +14,8 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::Json;
-use kelson_framework::{AppError, TenantId};
-use kelson_postgres::TenantGuardedPool;
+use eghil_framework::{AppError, TenantId};
+use eghil_postgres::TenantGuardedPool;
 
 /// Router for the patients module. The composition root (`apps/api`) merges
 /// this into its router behind tenant resolution — `Extension<TenantId>` is

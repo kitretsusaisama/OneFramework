@@ -7,8 +7,8 @@
 //! The lookups are explicitly (principal, tenant)-scoped because they run on
 //! the pre-auth path, before a tenant context exists.
 
-use keel_foundation::{AppError, MembershipId, PrincipalId, TenantId};
-use keel_identity::{store::MembershipStore, Membership, MembershipStatus};
+use eghil_foundation::{AppError, MembershipId, PrincipalId, TenantId};
+use eghil_identity::{store::MembershipStore, Membership, MembershipStatus};
 use sqlx::mysql::MySqlPool;
 
 use super::bridge::block_on;

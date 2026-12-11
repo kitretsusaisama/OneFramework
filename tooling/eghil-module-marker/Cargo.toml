@@ -6,7 +6,7 @@
 # `load_wasm_plugins` returned `Ok(None)` on every boot and the wasm route was
 # dormant. This crate closes that gap with the smallest thing that exercises
 # the path end to end.
-name = "keel-module-marker"
+name = "eghil-module-marker"
 publish = false
 version.workspace = true
 edition.workspace = true
@@ -14,7 +14,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [lib]
-name = "keel_module_marker"
+name = "eghil_module_marker"
 # A module ships as an artifact the host loads, not as a library other crates
 # link. The host-target build is what `cargo clippy --workspace` lints; the
 # artifact itself comes from:

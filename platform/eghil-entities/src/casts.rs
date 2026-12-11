@@ -4,8 +4,8 @@
 //! Built-ins cover the parity-plan registry kinds — `date`, `datetime`,
 //! `decimal:<n>`, `json`, `array`, `enum:<a,b>` — plus the two security
 //! kinds: `encrypted` (seals through the foundation [`Sealer`] port; the
-//! AES-256-GCM implementation ships as `keel_tokens::AesGcmSealer`) and
-//! `hashed` (argon2id via `keel_identity::hash_password`, never
+//! AES-256-GCM implementation ships as `eghil_tokens::AesGcmSealer`) and
+//! `hashed` (argon2id via `eghil_identity::hash_password`, never
 //! round-trips). Modules register custom [`Cast`] implementations on the
 //! runtime with `ModelRuntime::with_cast`.
 //!
@@ -16,7 +16,7 @@
 //! base64 dependency (same posture as `application/configuration::keys` and
 //! `web::http::jwt`).
 
-use keel_foundation::{in_tz, timezone_offset_secs, AppError, SealedEnvelope, Sealer, Secret};
+use eghil_foundation::{in_tz, timezone_offset_secs, AppError, SealedEnvelope, Sealer, Secret};
 use serde_json::Value as Json;
 use std::sync::Arc;
 
@@ -255,7 +255,7 @@ impl Cast for HashedCast {
     fn to_db(&self, wire: &Json) -> Result<Json, AppError> {
         let plain = require_string(wire, "hashed cast")?;
         // kelson-identity carries its own `Secret` wrapper (argon2 PHC at rest).
-        let hash = keel_identity::hash_password(&keel_identity::CredentialValue::new(plain))?;
+        let hash = eghil_identity::hash_password(&eghil_identity::CredentialValue::new(plain))?;
         Ok(Json::String(hash))
     }
 
@@ -471,7 +471,7 @@ fn base64_decode(text: &str) -> Result<Vec<u8>, AppError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_tokens::{AesGcmSealer, KEY_LEN};
+    use eghil_tokens::{AesGcmSealer, KEY_LEN};
 
     fn builtin(spec: &str) -> Box<dyn Cast> {
         builtin_cast(spec).unwrap_or_else(|e| panic!("builtin {spec:?}: {}", e.public_message))

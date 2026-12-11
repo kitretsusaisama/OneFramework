@@ -2,5 +2,5 @@
 
 #[test]
 fn wasm_crate_links_and_exposes_host() {
-    assert!(std::mem::size_of::<keel_wasm::WasmHost>() > 0);
+    assert!(std::mem::size_of::<eghil_wasm::WasmHost>() > 0);
 }

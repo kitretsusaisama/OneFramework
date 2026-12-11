@@ -35,8 +35,8 @@ pub enum LifecycleError {
     #[error("provider `{provider}` phase {phase:?} regresses behind already-started phase {latest_started_phase:?}")]
     DynamicPhaseRegression {
         provider: String,
-        phase: keel_lifecycle::Phase,
-        latest_started_phase: keel_lifecycle::Phase,
+        phase: eghil_lifecycle::Phase,
+        latest_started_phase: eghil_lifecycle::Phase,
     },
 
     #[error("provider `{provider}` cannot move component state {from:?} to {to:?}")]

@@ -1,7 +1,7 @@
 //! MVA-008 — the runtime's first live edge, proven end to end.
 //!
-//! The audit found the live spine (`keel_views::live`) and the wire
-//! (`keel_views::LiveWire`) shipped as framework primitives with ZERO
+//! The audit found the live spine (`eghil_views::live`) and the wire
+//! (`eghil_views::LiveWire`) shipped as framework primitives with ZERO
 //! application consumers: no runtime reference, no mounted transport, and
 //! `app.realtime` disabled — so channel authorization stayed theoretical.
 //!
@@ -22,16 +22,16 @@ use tokio_stream::StreamExt;
 use tower::ServiceExt;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
-    graph: keel_registry::PlatformGraph,
+    state: eghil_demo::routes::AppState,
+    graph: eghil_registry::PlatformGraph,
 }
 
 fn fixture() -> Fixture {
     let dir = std::env::temp_dir().join(format!("kelson-mvvc-live-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("fixture dir");
-    let (state, graph, _store) = keel_demo::build_app_state(&dir, true, true);
+    let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let engine = state.views.as_ref().expect("views configured");
-    keel_demo::install_command_registry(engine, &graph);
+    eghil_demo::install_command_registry(engine, &graph);
     Fixture { state, graph }
 }
 
@@ -46,12 +46,12 @@ fn router(fx: &Fixture) -> axum::Router {
         .write()
         .expect("flags cell is not poisoned")
         .push(String::from("app.realtime"));
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(
             state.clone(),
             &fx.graph,
         ))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     state
         .sessions
         .as_ref()
@@ -138,7 +138,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
         !reply
             .set_cookies
             .iter()
-            .any(|c| c.starts_with("keel_session=")),
+            .any(|c| c.starts_with("eghil_session=")),
         "MNC-005: register mints no session: {:?}",
         reply.set_cookies
     );
@@ -157,7 +157,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
     reply
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .map(|c| c.split(';').next().expect("cookie pair").to_string())
         .expect("session cookie issued at sign-in")
 }

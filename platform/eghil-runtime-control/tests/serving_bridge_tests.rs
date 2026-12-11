@@ -18,12 +18,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_foundation::{AuthorizationRevision, FeatureRevision};
-use keel_runtime_control::{
+use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+use eghil_runtime_control::{
     serving_generation_for_snapshot, ActivationError, Candidate, ControlEpoch, RiskLevel,
     ServingBridge, ValidationReport,
 };
-use keel_runtime_data_plane::{
+use eghil_runtime_data_plane::{
     ConfigRevision, Generation as DigestGeneration, ModulePins, PublishError, RouteRevision,
     RuntimeSnapshot,
 };
@@ -204,7 +204,7 @@ async fn failed_bridge_boot_keeps_serving_ingress_blocked() {
     .expect_err("different generation sequence must refuse boot");
     assert!(matches!(
         error,
-        keel_runtime_control::BridgeError::Desynchronized { .. }
+        eghil_runtime_control::BridgeError::Desynchronized { .. }
     ));
     assert!(
         plane.handle(request("/api/data", None)).await.is_err(),
@@ -295,7 +295,7 @@ async fn equal_sequence_with_wrong_generation_identity_is_refused_at_boot() {
     .expect_err("same sequence without content-derived identity must be rejected");
     assert!(matches!(
         error,
-        keel_runtime_control::BridgeError::GenerationIdentityMismatch { .. }
+        eghil_runtime_control::BridgeError::GenerationIdentityMismatch { .. }
     ));
     assert!(
         plane.handle(request("/api/data", None)).await.is_err(),
@@ -357,7 +357,7 @@ async fn second_activation_is_rejected_until_first_generation_is_ready() {
         .expect_err("second activation must wait for readiness");
     assert!(matches!(
         err,
-        keel_runtime_control::BridgeError::Activation(ActivationError::ReadinessPending { .. })
+        eghil_runtime_control::BridgeError::Activation(ActivationError::ReadinessPending { .. })
     ));
     assert_eq!(bridge.generation(), 2);
     assert_eq!(bridge.serving_generation(), 2);
@@ -505,7 +505,7 @@ async fn a_stale_or_lower_epoch_candidate_never_reaches_the_serving_plane() {
         assert!(
             matches!(
                 err,
-                keel_runtime_control::BridgeError::Activation(ActivationError::Publish(
+                eghil_runtime_control::BridgeError::Activation(ActivationError::Publish(
                     PublishError::Stale { .. }
                 ))
             ),
@@ -520,7 +520,7 @@ async fn a_stale_or_lower_epoch_candidate_never_reaches_the_serving_plane() {
     assert!(
         matches!(
             err,
-            keel_runtime_control::BridgeError::Activation(ActivationError::Epoch { .. })
+            eghil_runtime_control::BridgeError::Activation(ActivationError::Epoch { .. })
         ),
         "{err}"
     );
@@ -563,7 +563,7 @@ async fn an_unapproved_high_risk_candidate_never_reaches_the_serving_plane() {
     assert!(
         matches!(
             err,
-            keel_runtime_control::BridgeError::Activation(ActivationError::Unapproved { .. })
+            eghil_runtime_control::BridgeError::Activation(ActivationError::Unapproved { .. })
         ),
         "{err}"
     );
@@ -607,7 +607,7 @@ async fn a_desynchronized_boot_is_refused() {
     assert!(
         matches!(
             err,
-            keel_runtime_control::BridgeError::Desynchronized {
+            eghil_runtime_control::BridgeError::Desynchronized {
                 control: 1,
                 serving: 5
             }
@@ -716,7 +716,7 @@ async fn bridge_blocks_ingress_and_reconciles_exact_handler_bundle_after_serving
         .expect_err("incomplete handler bundle must leave a pending publication");
     assert!(matches!(
         failure,
-        keel_runtime_control::BridgeError::Serving(_)
+        eghil_runtime_control::BridgeError::Serving(_)
     ));
     assert!(bridge.has_pending_reconciliation());
     assert_eq!(bridge.generation(), 2, "control committed the candidate");

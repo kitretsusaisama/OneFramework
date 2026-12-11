@@ -10,8 +10,8 @@ use axum::http::HeaderMap;
 use axum::response::IntoResponse;
 use axum::routing::post;
 use axum::Router;
-use keel_foundation::TenantId;
-use keel_http::{ResolvedSession, UploadLimits};
+use eghil_foundation::TenantId;
+use eghil_http::{ResolvedSession, UploadLimits};
 
 use crate::routes::AppState;
 
@@ -27,7 +27,7 @@ pub struct UploadPolicy {
 
 impl UploadPolicy {
     /// The `[files]` section resolved into the edge posture.
-    pub fn from_config(section: &keel_config::FilesSection) -> Self {
+    pub fn from_config(section: &eghil_config::FilesSection) -> Self {
         Self {
             limits: UploadLimits {
                 max_parts: section.max_parts,
@@ -84,11 +84,11 @@ async fn upload(
             Err(err) => return state.error_json(&err).into_response(),
         };
     if tenant.or(state.default_tenant_id).is_none() {
-        let err = keel_foundation::AppError::unauthenticated();
+        let err = eghil_foundation::AppError::unauthenticated();
         return state.error_json(&err).into_response();
     }
 
-    let err = keel_foundation::AppError::not_implemented(
+    let err = eghil_foundation::AppError::not_implemented(
         "tenant uploads require a verified tenant storage context; physical disk access is disabled",
     );
     state.error_json(&err).into_response()
@@ -102,7 +102,7 @@ mod tests {
     /// section is the unlimited, crate-default posture.
     #[test]
     fn from_config_maps_every_field() {
-        let section = keel_config::FilesSection {
+        let section = eghil_config::FilesSection {
             max_parts: 3,
             max_field_bytes: 1024,
             max_file_bytes: 2048,
@@ -119,7 +119,7 @@ mod tests {
         assert_eq!(policy.quota_bytes, 4096);
         assert_eq!(policy.used_bytes(TenantId::new()), 0);
 
-        let defaults = UploadPolicy::from_config(&keel_config::FilesSection::default());
+        let defaults = UploadPolicy::from_config(&eghil_config::FilesSection::default());
         assert_eq!(defaults.quota_bytes, 0, "no quota by default");
         assert_eq!(defaults.limits.max_file_bytes, 8 * 1024 * 1024);
         assert_eq!(defaults.limits.max_total_bytes, 64 * 1024 * 1024);

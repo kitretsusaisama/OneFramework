@@ -44,9 +44,9 @@ pub use unit::{ExecutionFence, ExecutionFenceFuture};
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-    use keel_foundation::AuthorizationRevision;
-    use keel_foundation::{ExecutionProfileKind, OperationId, SecurityPlane};
+    use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+    use eghil_foundation::AuthorizationRevision;
+    use eghil_foundation::{ExecutionProfileKind, OperationId, SecurityPlane};
     use serde_json::json;
     use std::sync::Arc;
 
@@ -88,7 +88,7 @@ mod tests {
             _ctx: Arc<ExecutionContext>,
             input: serde_json::Value,
             unit: &mut dyn ExecutionUnit,
-        ) -> BoxFuture<'static, Result<serde_json::Value, keel_foundation::AppError>> {
+        ) -> BoxFuture<'static, Result<serde_json::Value, eghil_foundation::AppError>> {
             unit.record_mutation(MutationRecord {
                 resource_type: "note".into(),
                 resource_id: Some(uuid::Uuid::now_v7()),
@@ -113,7 +113,7 @@ mod tests {
             _ctx: Arc<ExecutionContext>,
             _input: serde_json::Value,
             _unit: &mut dyn ExecutionUnit,
-        ) -> BoxFuture<'static, Result<serde_json::Value, keel_foundation::AppError>> {
+        ) -> BoxFuture<'static, Result<serde_json::Value, eghil_foundation::AppError>> {
             Box::pin(async move { Ok(json!(null)) })
         }
     }
@@ -124,11 +124,11 @@ mod tests {
             time::OffsetDateTime::now_utc(),
         )
         .principal(PrincipalContext {
-            id: keel_foundation::PrincipalId::new(),
+            id: eghil_foundation::PrincipalId::new(),
             display: None,
         })
         .tenant(TenantContext {
-            id: keel_foundation::TenantId::new(),
+            id: eghil_foundation::TenantId::new(),
             slug: "acme".into(),
             plan: "standard".into(),
         })
@@ -143,10 +143,10 @@ mod tests {
     }
 
     fn test_issuer_and_verifier() -> (
-        keel_context::ContextIssuer,
-        Arc<keel_context::ContextVerifier>,
+        eghil_context::ContextIssuer,
+        Arc<eghil_context::ContextVerifier>,
     ) {
-        use keel_context::{
+        use eghil_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
@@ -154,7 +154,7 @@ mod tests {
             0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x42; 32]);
-        let issuer = keel_context::ContextIssuer::from_pkcs8_der(
+        let issuer = eghil_context::ContextIssuer::from_pkcs8_der(
             "engine-test-issuer",
             "engine-test-key",
             "keel-engine",
@@ -175,7 +175,7 @@ mod tests {
         };
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
-            keel_context::ContextVerifier::new_local_for_development(
+            eghil_context::ContextVerifier::new_local_for_development(
                 trust,
                 "keel-engine",
                 1_000,
@@ -188,7 +188,7 @@ mod tests {
 
     fn engine(
         authz: Arc<dyn AuthorizationPort>,
-    ) -> (Engine, Arc<InMemoryBackend>, keel_context::ContextIssuer) {
+    ) -> (Engine, Arc<InMemoryBackend>, eghil_context::ContextIssuer) {
         let backend = Arc::new(InMemoryBackend::new());
         let (issuer, verifier) = test_issuer_and_verifier();
         let eng = Engine::new(authz, backend.clone(), Arc::new(InMemoryIdempotency::new()))
@@ -197,9 +197,9 @@ mod tests {
     }
 
     fn signed(
-        issuer: &keel_context::ContextIssuer,
+        issuer: &eghil_context::ContextIssuer,
         context: &ExecutionContext,
-    ) -> keel_context::SignedExecutionContextV2 {
+    ) -> eghil_context::SignedExecutionContextV2 {
         issuer.sign_context(context).expect("signed test context")
     }
 
@@ -272,7 +272,7 @@ mod tests {
             )
             .await
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::IDEMPOTENCY_CONFLICT);
+        assert_eq!(err.code, eghil_foundation::codes::IDEMPOTENCY_CONFLICT);
     }
 
     #[tokio::test]
@@ -287,7 +287,7 @@ mod tests {
             )
             .await
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::DENIED);
+        assert_eq!(err.code, eghil_foundation::codes::DENIED);
         assert!(backend.stones().is_empty());
     }
 
@@ -309,7 +309,7 @@ mod tests {
             )
             .await
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::NO_EFFECT);
+        assert_eq!(err.code, eghil_foundation::codes::NO_EFFECT);
     }
 
     #[tokio::test]
@@ -321,7 +321,7 @@ mod tests {
         );
         ctxb = ctxb
             .principal(PrincipalContext {
-                id: keel_foundation::PrincipalId::new(),
+                id: eghil_foundation::PrincipalId::new(),
                 display: None,
             })
             .plane(SecurityPlane::Platform);
@@ -335,7 +335,7 @@ mod tests {
             )
             .await
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::DENIED);
+        assert_eq!(err.code, eghil_foundation::codes::DENIED);
     }
     #[tokio::test]
     async fn verified_context_is_bound_to_the_exact_engine_verifier() {
@@ -354,7 +354,7 @@ mod tests {
             )
             .await
             .expect_err("a verified context from another engine must be rejected");
-        assert_eq!(err.code, keel_foundation::codes::DENIED);
+        assert_eq!(err.code, eghil_foundation::codes::DENIED);
         assert!(backend_b.stones().is_empty());
     }
 
@@ -370,7 +370,7 @@ mod tests {
             )
             .await
             .expect_err("builder-issued context must fail closed");
-        assert_eq!(err.code, keel_foundation::codes::DENIED);
+        assert_eq!(err.code, eghil_foundation::codes::DENIED);
         assert!(backend.stones().is_empty());
     }
 }

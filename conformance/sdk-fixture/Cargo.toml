@@ -6,7 +6,7 @@
 # and runs the suites below, one file per behaviour family.
 
 [package]
-name = "keel-sdk-fixture"
+name = "eghil-sdk-fixture"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -16,5 +16,5 @@ publish = false
 [workspace]
 
 [dependencies]
-keel = { path = "../../framework/keel" }
-keel-testkit = { path = "../../tooling/keel-testkit" }
+eghil = { path = "../../framework/eghil" }
+eghil-testkit = { path = "../../tooling/eghil-testkit" }

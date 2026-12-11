@@ -89,23 +89,23 @@ fn router_for() -> axum::Router {
 
 /// `router_for` with a hook on the freshly built state, so a test can inject
 /// a posture (Wave 7 P4 security headers) before the routes register.
-fn router_with(prepare: impl FnOnce(&mut keel_demo::routes::AppState)) -> axum::Router {
+fn router_with(prepare: impl FnOnce(&mut eghil_demo::routes::AppState)) -> axum::Router {
     let dir = std::env::temp_dir().join(format!("kelson-response-it-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("views")).expect("views fixture dir");
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let mut state = state;
     prepare(&mut state);
     let raw = format!(
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
 
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -116,7 +116,7 @@ fn router_with(prepare: impl FnOnce(&mut keel_demo::routes::AppState)) -> axum::
     // Production edge: queued-cookie flush + terminating hooks, outermost.
     router.layer(axum::middleware::from_fn_with_state(
         state.edge_config(),
-        keel_demo::edge::edge_mw,
+        eghil_demo::edge::edge_mw,
     ))
 }
 
@@ -210,7 +210,7 @@ async fn post(router: &axum::Router, uri: &str) -> Reply {
     .await
 }
 
-/// POST with the double-submit pair: the `kelson_csrf` cookie value echoed
+/// POST with the double-submit pair: the `eghil_csrf` cookie value echoed
 /// in the `X-CSRF-TOKEN` header — exactly what a browser does after the
 /// GET that rendered the form.
 async fn post_with_csrf(router: &axum::Router, uri: &str, token: &str) -> Reply {
@@ -221,9 +221,9 @@ async fn post_with_csrf(router: &axum::Router, uri: &str, token: &str) -> Reply 
             .uri(uri)
             .header(
                 header::COOKIE,
-                format!("{}={token}", keel_http::CSRF_COOKIE),
+                format!("{}={token}", eghil_http::CSRF_COOKIE),
             )
-            .header(keel_http::CSRF_HEADER, token)
+            .header(eghil_http::CSRF_HEADER, token)
             .body(Body::empty())
             .expect("request builds"),
     )
@@ -238,10 +238,10 @@ fn csrf_token(reply: &Reply) -> String {
         .headers
         .iter()
         .filter(|(name, _)| name.eq_ignore_ascii_case("set-cookie"))
-        .filter_map(|(_, value)| value.strip_prefix("kelson_csrf="))
+        .filter_map(|(_, value)| value.strip_prefix("eghil_csrf="))
         .filter_map(|rest| rest.split(';').next())
         .find(|token| !token.is_empty())
-        .expect("kelson_csrf bootstrap cookie on a safe web-plane response")
+        .expect("eghil_csrf bootstrap cookie on a safe web-plane response")
         .to_string()
 }
 
@@ -366,9 +366,9 @@ async fn an_unchanged_payload_keeps_its_validator_across_restarts_of_the_body() 
 
 /// A fully configured posture (every knob non-default) so each assertion
 /// proves config → wire, not a coincidental default.
-fn enabled_headers() -> keel_http::SecurityHeaders {
-    keel_demo::security_headers_from(&keel_config::SecuritySection {
-        headers: keel_config::SecurityHeadersSection {
+fn enabled_headers() -> eghil_http::SecurityHeaders {
+    eghil_demo::security_headers_from(&eghil_config::SecuritySection {
+        headers: eghil_config::SecurityHeadersSection {
             enabled: true,
             hsts_max_age_secs: 7777,
             hsts_include_subdomains: true,
@@ -457,7 +457,7 @@ async fn web_plane_state_changing_requests_are_csrf_checked_by_default() {
 }
 
 /// The roundtrip (deferred from Wave 2 to this item): the safe GET
-/// bootstraps the `kelson_csrf` cookie, the POST echoes cookie + header and
+/// bootstraps the `eghil_csrf` cookie, the POST echoes cookie + header and
 /// sails through the guard to the handler.
 #[tokio::test]
 async fn the_web_plane_csrf_roundtrip_bootstraps_from_a_safe_request() {
@@ -496,7 +496,7 @@ async fn api_plane_state_changing_requests_stay_free_of_the_csrf_guard() {
 #[tokio::test]
 async fn csrf_skip_paths_carry_a_declared_receiver_through() {
     let router = router_with(|state| {
-        state.csrf = keel_http::CsrfGuard {
+        state.csrf = eghil_http::CsrfGuard {
             bypass_paths: vec!["/web/submit".into()],
             secure_cookie: false,
         };
@@ -514,9 +514,9 @@ async fn csrf_skip_paths_carry_a_declared_receiver_through() {
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use keel_foundation::{AppError, ExecutionProfileKind, OperationId};
+use eghil_context::ExecutionContext;
+use eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use eghil_foundation::{AppError, ExecutionProfileKind, OperationId};
 
 /// A standalone resource module: `resource = "notes"` expands into the
 /// CRUD verbs (only `index`/`show` here), and one plain route proves the
@@ -629,7 +629,7 @@ fn stub(operation: &'static str, result: Value) -> Arc<StubOperation> {
 fn jsonapi_router() -> axum::Router {
     let dir = std::env::temp_dir().join(format!("kelson-jsonapi-it-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(dir.join("views")).expect("views fixture dir");
-    let (mut state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let bus = Arc::get_mut(&mut state.bus).expect("sole bus handle");
     bus.register(stub("notes.index", index_result()))
         .expect("index stub registers");
@@ -637,13 +637,13 @@ fn jsonapi_router() -> axum::Router {
         .expect("show stub registers");
 
     let manifest =
-        keel_registry::ModuleManifest::from_toml(NOTES_MODULE).expect("notes manifest parses");
+        eghil_registry::ModuleManifest::from_toml(NOTES_MODULE).expect("notes manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("notes graph compiles");
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("notes graph compiles");
 
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -653,7 +653,7 @@ fn jsonapi_router() -> axum::Router {
         .apply(router);
     router.layer(axum::middleware::from_fn_with_state(
         state.edge_config(),
-        keel_demo::edge::edge_mw,
+        eghil_demo::edge::edge_mw,
     ))
 }
 
@@ -752,7 +752,7 @@ async fn jsonapi_item_documents_carry_self_links_and_strip_reserved_members() {
 async fn jsonapi_negotiation_absent_falls_back_to_the_default_envelope() {
     let router = jsonapi_router();
     let expected =
-        serde_json::to_vec(&keel_http::Envelope::ok(index_result())).expect("envelope serializes");
+        serde_json::to_vec(&eghil_http::Envelope::ok(index_result())).expect("envelope serializes");
 
     // No Accept header: today's bytes, byte for byte.
     let reply = get(&router, "/notes?page=1&per_page=2").await;

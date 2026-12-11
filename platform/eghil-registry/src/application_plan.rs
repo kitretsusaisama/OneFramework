@@ -19,7 +19,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use keel_foundation::ExecutionProfileKind;
+use eghil_foundation::ExecutionProfileKind;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 

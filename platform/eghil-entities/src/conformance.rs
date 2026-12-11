@@ -32,9 +32,9 @@
 //! #[tokio::test]
 //! async fn mysql_conformance_crud_roundtrip() {
 //!     let Some(pool) = mysql_pool().await else { return };
-//!     let store = keel_mysql::MySqlModelStore::new(pool.clone());
+//!     let store = eghil_mysql::MySqlModelStore::new(pool.clone());
 //!     let tenant = mysql_seed_tenant(&pool).await;
-//!     keel_models::conformance::crud_roundtrip(&store, tenant);
+//!     eghil_models::conformance::crud_roundtrip(&store, tenant);
 //! }
 //! ```
 //!
@@ -44,8 +44,8 @@
 //! All row values are freshly generated per call, so cases are safe to run in
 //! parallel against a shared database and safe to re-run without cleanup.
 
-use keel_foundation::{ErrorCategory, TenantId};
-use keel_query::PageReq;
+use eghil_foundation::{ErrorCategory, TenantId};
+use eghil_query::PageReq;
 use serde_json::{json, Value as Json};
 use uuid::Uuid;
 

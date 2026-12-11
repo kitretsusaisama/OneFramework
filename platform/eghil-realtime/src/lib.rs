@@ -19,7 +19,7 @@ use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use tokio::sync::broadcast;
@@ -27,14 +27,14 @@ use tokio_stream::StreamExt;
 
 /// Render the public error envelope without depending on kelson-http (Web
 /// class is above Services in the layer matrix). Shape must stay in sync
-/// with keel_http::Envelope/ErrorBody.
+/// with eghil_http::Envelope/ErrorBody.
 fn error_response(err: &AppError, status: StatusCode) -> Response {
     let body = serde_json::json!({
         "ok": false,
         "error": {
             "code": err.code,
             "message": err.public_message,
-            "retryable": err.retryable == keel_foundation::Retryability::Retryable,
+            "retryable": err.retryable == eghil_foundation::Retryability::Retryable,
         },
     });
     (status, axum::Json(body)).into_response()
@@ -231,8 +231,8 @@ fn transport_admit(
 /// any other authorizer denial = 403.
 fn admission_status(err: &AppError) -> StatusCode {
     match err.code.as_str() {
-        keel_foundation::codes::VALIDATION => StatusCode::BAD_REQUEST,
-        keel_foundation::codes::UNAUTHENTICATED => StatusCode::UNAUTHORIZED,
+        eghil_foundation::codes::VALIDATION => StatusCode::BAD_REQUEST,
+        eghil_foundation::codes::UNAUTHENTICATED => StatusCode::UNAUTHORIZED,
         _ => StatusCode::FORBIDDEN,
     }
 }

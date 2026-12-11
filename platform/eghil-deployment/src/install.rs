@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::path::Path;
 
-use keel_foundation::AppError;
-use keel_integrity::signature::{self, SignatureEnvelope, TrustRoot};
+use eghil_foundation::AppError;
+use eghil_integrity::signature::{self, SignatureEnvelope, TrustRoot};
 use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 
@@ -1904,7 +1904,7 @@ mod tests {
 
     #[test]
     fn a_signed_statement_verifies_and_unsigned_or_forged_ones_are_refused() {
-        use keel_integrity::signature::{signature_path, SigningKey};
+        use eghil_integrity::signature::{signature_path, SigningKey};
 
         let release = Release::build("0.1.0");
         let signing = SigningKey::from_seed(&[13u8; 32]).unwrap();

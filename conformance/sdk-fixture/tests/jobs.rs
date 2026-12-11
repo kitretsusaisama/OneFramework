@@ -2,20 +2,20 @@
 //! the tenant-scoped claim, through the facade door; the testkit's queue fake
 //! stands in for the transport, as it does for object storage.
 
-use keel_framework::axum::http::HeaderMap;
-use keel_framework::axum::routing::post;
-use keel_framework::axum::Router;
-use keel_framework::keel_jobs::{
+use eghil_framework::axum::http::HeaderMap;
+use eghil_framework::axum::routing::post;
+use eghil_framework::axum::Router;
+use eghil_framework::eghil_jobs::{
     build_from_def, BoxFuture, DurableJob, InMemoryJobStore, JobDef, JobHandler, JobStatus,
     JobStore, JobStoreAdmin, QueueSnapshot, TenantJobStore, WorkerRegistry,
 };
-use keel_framework::keel_scheduling::{ScheduleItem, ScheduleSpec};
-use keel_framework::serde_json::json;
-use keel_framework::time::{Duration, OffsetDateTime};
-use keel_framework::tokio;
-use keel_framework::uuid::Uuid;
-use keel_framework::{AppError, TenantId};
-use keel_testkit::{QueueFake, TestApp, TENANT_HEADER};
+use eghil_framework::eghil_scheduling::{ScheduleItem, ScheduleSpec};
+use eghil_framework::serde_json::json;
+use eghil_framework::time::{Duration, OffsetDateTime};
+use eghil_framework::tokio;
+use eghil_framework::uuid::Uuid;
+use eghil_framework::{AppError, TenantId};
+use eghil_testkit::{QueueFake, TestApp, TENANT_HEADER};
 use std::sync::{Arc, Mutex};
 
 fn epoch() -> OffsetDateTime {
@@ -201,7 +201,7 @@ fn a_tenant_claims_only_its_own_queue() {
 
 /// The route pushes through the same port an application would: the fake
 /// records what the request queued, and nothing runs.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_route_queues_work_the_testkit_can_read_back() {
     let queue = Arc::new(QueueFake::new());
     let push_queue = Arc::clone(&queue);
@@ -239,7 +239,7 @@ async fn a_route_queues_work_the_testkit_can_read_back() {
 
 /// The dispatch table is application surface: an app writes the handler, the
 /// worker loop claims through the store and runs the body it resolves.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_registered_handler_runs_the_job_it_serves() {
     struct CloseDay {
         ran: Arc<Mutex<Vec<String>>>,

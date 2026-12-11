@@ -1,5 +1,5 @@
 [package]
-name = "keel-configuration"
+name = "eghil-configuration"
 description = "Kelson typed configuration: defaults <- file <- env, with boot-time secret asserts"
 version.workspace = true
 edition.workspace = true
@@ -10,12 +10,12 @@ readme.workspace = true
 keywords.workspace = true
 
 [lib]
-name = "keel_config"
+name = "eghil_config"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-contracts = { workspace = true }
-keel-registry = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-registry = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }

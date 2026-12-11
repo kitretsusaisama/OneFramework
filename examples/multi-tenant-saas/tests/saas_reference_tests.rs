@@ -7,7 +7,7 @@
 //! - Realtime WebSocket broadcasting of updates (keel-realtime).
 //! - Embedded AI scheduling assistant within tenant boundaries (SDK-008).
 
-use keel_framework::TenantId;
+use eghil_framework::TenantId;
 use multi_tenant_saas::{AiSchedulingAssistant, AppointmentState, ClinicRole, ClinicService};
 use time::OffsetDateTime;
 
@@ -385,7 +385,7 @@ fn test_p3_mvvc_action_security_and_cas() {
     caps.insert("appointment:book".to_string());
     let err_unreg = action_registry.dispatch(&unregistered_action, 5, &mut vm_state, &caps);
     assert!(err_unreg.is_err());
-    assert_eq!(err_unreg.unwrap_err().code, keel_views::ACTION_UNREGISTERED);
+    assert_eq!(err_unreg.unwrap_err().code, eghil_views::ACTION_UNREGISTERED);
 
     // 2. Missing Capability rejected
     let book_action = multi_tenant_saas::MvvcAction {
@@ -404,12 +404,12 @@ fn test_p3_mvvc_action_security_and_cas() {
     let empty_caps = std::collections::BTreeSet::new();
     let err_auth = action_registry.dispatch(&book_action, 5, &mut vm_state, &empty_caps);
     assert!(err_auth.is_err());
-    assert_eq!(err_auth.unwrap_err().code, keel_views::ACTION_UNAUTHORIZED);
+    assert_eq!(err_auth.unwrap_err().code, eghil_views::ACTION_UNAUTHORIZED);
 
     // 3. Stale Revision CAS rejected
     let err_cas = action_registry.dispatch(&book_action, 4, &mut vm_state, &caps);
     assert!(err_cas.is_err());
-    assert_eq!(err_cas.unwrap_err().code, keel_views::ACTION_STALE_REVISION);
+    assert_eq!(err_cas.unwrap_err().code, eghil_views::ACTION_STALE_REVISION);
 }
 
 #[test]

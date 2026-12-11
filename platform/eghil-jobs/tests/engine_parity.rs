@@ -3,24 +3,24 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use keel_context::{
+use eghil_context::{
     ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
     ExecutionContext, InMemoryContextReplayGuard,
 };
-use keel_execution::{
+use eghil_execution::{
     AuthorizationPort, AuthzDecision, AuthzRequest, Engine, InMemoryBackend, InMemoryIdempotency,
 };
-use keel_foundation::{AppError, AuthorizationRevision, ExecutionId, FeatureRevision, TenantId};
-use keel_jobs::claim_broker::{
+use eghil_foundation::{AppError, AuthorizationRevision, ExecutionId, FeatureRevision, TenantId};
+use eghil_jobs::claim_broker::{
     HeartbeatPolicy, JobClaimBroker, WorkerAuthenticator, WorkerPrincipal,
 };
-use keel_jobs::{
+use eghil_jobs::{
     backoff_delay, BatchRuntime, BatchSpec, BoxFuture, ChainRuntime, ChainSpec, Control,
     DurableJob, InMemoryJobStore, JobDef, JobEngineRunner, JobExecutionTrace, JobHandler,
     JobMiddlewareStacks, JobRegistry, JobStatus, JobStore, JobStoreAdmin, MemoryUniqueLock,
     WorkerRegistry,
 };
-use keel_runtime_data_plane::{
+use eghil_runtime_data_plane::{
     ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot, SnapshotCell,
 };
 use serde_json::json;
@@ -210,7 +210,7 @@ fn brokered_runner_with_ttl(
         .with_context_verifier(verifier),
     );
     let runner = JobEngineRunner::new(engine, snapshot_cell.clone());
-    let claim_store: Arc<dyn keel_jobs::JobClaimStore> = store;
+    let claim_store: Arc<dyn eghil_jobs::JobClaimStore> = store;
     let broker = JobClaimBroker::new(
         claim_store,
         Arc::new(TestWorkerAuthenticator),
@@ -223,7 +223,7 @@ fn brokered_runner_with_ttl(
 fn broker_claim(
     broker: &JobClaimBroker,
     worker: &str,
-) -> keel_jobs::claim_broker::BrokeredJobClaim {
+) -> eghil_jobs::claim_broker::BrokeredJobClaim {
     broker
         .claim_and_attest(worker.as_bytes())
         .expect("broker claim succeeds")
@@ -237,7 +237,7 @@ async fn heartbeat_renews_live_claim_while_handler_runs_and_joins_on_exit() {
     job.deadline = OffsetDateTime::now_utc() + Duration::hours(1);
     let id = store.enqueue(job).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(SlowHandler {
         name: "demo.heartbeat",
@@ -247,7 +247,7 @@ async fn heartbeat_renews_live_claim_while_handler_runs_and_joins_on_exit() {
     let claim = broker_claim(&broker, "heartbeat-worker");
     let initial_expiry = claim.job().lease_expires_at.unwrap();
     let policy = HeartbeatPolicy {
-        lease_secs: keel_jobs::DEFAULT_CLAIM_LEASE_SECS,
+        lease_secs: eghil_jobs::DEFAULT_CLAIM_LEASE_SECS,
         interval_secs: 1,
         max_jitter_secs: 0,
         safety_margin_secs: 30,
@@ -288,7 +288,7 @@ async fn heartbeat_reissues_attestation_before_the_previous_ttl_expires() {
     let (runner, broker) = brokered_runner_with_ttl(
         store.clone(),
         None,
-        Arc::new(keel_jobs::SystemJobAuthz),
+        Arc::new(eghil_jobs::SystemJobAuthz),
         3_000,
     );
     let calls = Arc::new(AtomicUsize::new(0));
@@ -338,7 +338,7 @@ async fn stale_generation_is_rejected_at_transaction_commit_boundary() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.stale_commit")).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let started = Arc::new(tokio::sync::Notify::new());
     let release = Arc::new(tokio::sync::Notify::new());
     let handler: Arc<dyn JobHandler> = Arc::new(BlockingHandler {
@@ -381,7 +381,7 @@ async fn parity_01_success_executes_only_after_broker_attestation_and_completes(
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.ok")).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
 
     let calls = Arc::new(AtomicUsize::new(0));
     let effects = Arc::new(Mutex::new(Vec::new()));
@@ -421,7 +421,7 @@ async fn parity_02_handler_failure_preserves_fenced_backoff_state() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.retry")).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.retry",
@@ -450,7 +450,7 @@ async fn parity_03_retry_budget_exhaustion_reaches_dead() {
     job.max_attempts = 1;
     let id = store.enqueue(job).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.dead",
         calls: Arc::new(AtomicUsize::new(0)),
@@ -472,7 +472,7 @@ async fn parity_04_running_claim_cannot_be_dispatched_twice_through_broker() {
     let store = Arc::new(InMemoryJobStore::new());
     let id = store.enqueue(new_job("demo.duplicate")).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.duplicate",
@@ -509,7 +509,7 @@ async fn parity_05_engine_authorization_denial_stops_handler() {
         .execute(&runner, handler)
         .await
         .unwrap_err();
-    assert_eq!(err.code, keel_foundation::codes::DENIED);
+    assert_eq!(err.code, eghil_foundation::codes::DENIED);
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
 
@@ -519,7 +519,7 @@ async fn parity_06_expired_deadline_is_not_admitted_by_durable_store() {
     let mut job = new_job("demo.deadline");
     job.deadline = OffsetDateTime::now_utc() - Duration::hours(2);
     store.enqueue(job).unwrap();
-    let (_runner, broker) = brokered_runner(store, None, Arc::new(keel_jobs::SystemJobAuthz));
+    let (_runner, broker) = brokered_runner(store, None, Arc::new(eghil_jobs::SystemJobAuthz));
     assert!(broker.claim_and_attest(b"w1").unwrap().is_none());
 }
 
@@ -537,7 +537,7 @@ async fn parity_07_lease_reclaim_fences_stale_worker_and_same_worker_aba() {
         )
         .unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let claim = broker_claim(&broker, "w2");
     let handler = Arc::new(FnHandler {
         name: "demo.lease",
@@ -590,7 +590,7 @@ async fn parity_08_batch_child_chaining_completes_on_brokered_engine_runs() {
         })
         .unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let mut reg = WorkerRegistry::new();
     for name in ["demo.b1", "demo.b2"] {
         reg.register(Arc::new(FnHandler {
@@ -631,7 +631,7 @@ async fn parity_09_chain_runtime_advances_after_brokered_engine_execution() {
         })
         .unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
 
     let claim = broker_claim(&broker, "w1");
     assert_eq!(claim.job().id, first_id);
@@ -687,7 +687,7 @@ async fn parity_11_token_bucket_shed_holds_excess_job() {
         timeout_secs: 60,
         unique_key: None,
         unique_ttl_secs: None,
-        rate_limit: Some(keel_jobs::RateLimit {
+        rate_limit: Some(eghil_jobs::RateLimit {
             capacity: 1,
             refill_per_sec: 0.01,
         }),
@@ -712,7 +712,7 @@ async fn parity_12_tenant_job_failure_retains_claim_fence_for_store_transition()
     job.tenant_id = Some(TenantId::new());
     let id = store.enqueue(job).unwrap();
     let (runner, broker) =
-        brokered_runner(store.clone(), None, Arc::new(keel_jobs::SystemJobAuthz));
+        brokered_runner(store.clone(), None, Arc::new(eghil_jobs::SystemJobAuthz));
     let calls = Arc::new(AtomicUsize::new(0));
     let handler: Arc<dyn JobHandler> = Arc::new(FnHandler {
         name: "demo.tenant",

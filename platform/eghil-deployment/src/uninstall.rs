@@ -11,8 +11,8 @@ use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
-use keel_foundation::AppError;
-use keel_integrity::signature::{SignatureEnvelope, TrustRoot};
+use eghil_foundation::AppError;
+use eghil_integrity::signature::{SignatureEnvelope, TrustRoot};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -63,7 +63,7 @@ impl SignedUninstallOwnershipManifest {
         Ok(bytes)
     }
     pub fn verify(&self, trust: &TrustRoot) -> Result<(), AppError> {
-        if trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
+        if trust.policy_mode() != eghil_integrity::signature::TrustPolicyMode::Enforce {
             return Err(AppError::validation(
                 "uninstall authorization requires trust policy mode=enforce",
             ));

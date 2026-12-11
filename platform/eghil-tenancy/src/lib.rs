@@ -16,8 +16,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, RwLock};
 
-use keel_context::{ExecutionContext, TenantContext};
-use keel_foundation::{AppError, TenantId, TenantRevision};
+use eghil_context::{ExecutionContext, TenantContext};
+use eghil_foundation::{AppError, TenantId, TenantRevision};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -519,7 +519,7 @@ mod tests {
             .unwrap();
         let svc = TenantService::new(store.clone());
         let err = svc.authorize(&TenantHint::Slug("acme".into())).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::DENIED);
+        assert_eq!(err.code, eghil_foundation::codes::DENIED);
         assert!(
             svc.resolve(&TenantHint::Slug("acme".into())).is_ok(),
             "resolve still finds it"
@@ -611,7 +611,7 @@ mod tests {
         let policy = PlanPolicy::defaults();
         assert!(policy.check("standard", PlanMetric::Users, 49).is_ok());
         let err = policy.check("standard", PlanMetric::Users, 50).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::CAP_LIMIT);
+        assert_eq!(err.code, eghil_foundation::codes::CAP_LIMIT);
         assert!(policy.limits("ghost-plan").is_err());
     }
 

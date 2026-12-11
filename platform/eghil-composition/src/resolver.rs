@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use keel_adapter_kit::manifest::{AdapterManifest, CapabilityValue};
-use keel_registry::{ApplicationPlan, APPLICATION_PLAN_SCHEMA, MODULE_ABI};
+use eghil_adapter_kit::manifest::{AdapterManifest, CapabilityValue};
+use eghil_registry::{ApplicationPlan, APPLICATION_PLAN_SCHEMA, MODULE_ABI};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -240,7 +240,7 @@ pub fn to_application_plan(_graph: &ResolvedGraph) -> ApplicationPlan {
 
 /// Load workspace adapter manifests if present, returning an empty vector if none exist.
 pub fn load_workspace_manifests_or_empty(root: &std::path::Path) -> Vec<AdapterManifest> {
-    keel_adapter_kit::conformance::load_workspace_manifests(root).unwrap_or_default()
+    eghil_adapter_kit::conformance::load_workspace_manifests(root).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -248,7 +248,7 @@ mod tests {
     use super::*;
     use crate::profiles::{business_manifest, saas_manifest, starter_manifest};
     use crate::schema::AdapterRef;
-    use keel_adapter_kit::conformance::load_workspace_manifests;
+    use eghil_adapter_kit::conformance::load_workspace_manifests;
     use std::path::Path;
 
     fn workspace_manifests() -> Vec<AdapterManifest> {

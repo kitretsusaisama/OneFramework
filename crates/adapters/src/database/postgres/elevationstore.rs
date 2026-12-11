@@ -2,11 +2,11 @@
 //! Grant and revocation state changes are atomic with their append-only event
 //! and operation receipt. The control-plane DB role is required.
 
-use keel_elevation::{
+use eghil_elevation::{
     validate_elevation_operation, validate_elevation_revocation_operation,
     DurableElevationRepository, ElevationLease, GrantElevationCommand, RevokeElevationCommand,
 };
-use keel_foundation::{AppError, LeaseId, PrincipalId, TenantId};
+use eghil_foundation::{AppError, LeaseId, PrincipalId, TenantId};
 use sqlx::{postgres::PgPool, Row};
 use time::OffsetDateTime;
 use uuid::Uuid;

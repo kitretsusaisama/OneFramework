@@ -1,7 +1,7 @@
 //! PostgreSQL DB-clock lease for serving-node ingress (KF18).
 
-use keel_contracts::{RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease};
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_contracts::{RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;
 
@@ -28,7 +28,7 @@ impl PgRuntimeServingAdmissionAuthority {
         require_serving: bool,
     ) -> Result<(), AppError> {
         let i = &lease.identity;
-        let row = sqlx::query("SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id,status FROM keel_runtime_activation_heads WHERE authority_key=$1 FOR SHARE")
+        let row = sqlx::query("SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id,status FROM eghil_runtime_activation_heads WHERE authority_key=$1 FOR SHARE")
             .bind(&i.authority_key).fetch_optional(&mut **tx).await.map_err(|e| Self::err("read KF17 head for admission lease", e))?
             .ok_or_else(|| AppError::conflict("runtime activation authority head does not exist"))?;
         let seq: i64 = row
@@ -62,7 +62,7 @@ impl PgRuntimeServingAdmissionAuthority {
         {
             return Err(AppError::conflict("serving admission lease rejected: requested activation is not the current committed KF17 head or a new activation is pending"));
         }
-        let node = sqlx::query("SELECT node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2 FOR SHARE")
+        let node = sqlx::query("SELECT node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2 FOR SHARE")
             .bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut **tx).await.map_err(|e| Self::err("read serving node readiness projection", e))?
             .ok_or_else(|| AppError::conflict("serving node has no durable readiness record"))?;
         let incarnation: Uuid = node
@@ -115,7 +115,7 @@ impl PgRuntimeServingAdmissionAuthority {
             return Err(AppError::conflict("serving admission lease requires a durable ready record for the exact activation and node incarnation"));
         }
         let event: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3 FOR SHARE"
+            "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3 FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(node_state_sequence).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read immutable serving readiness event", e))?;
         let Some((
@@ -159,7 +159,7 @@ impl PgRuntimeServingAdmissionAuthority {
         // KF18 serving-node row, then KF19 fleet head): all membership
         // transitions take the fleet head FOR UPDATE, so this check and lease
         // write serialize with Draining/Quarantined/Retired transitions.
-        let fleet_head: Option<(bool, bool)> = sqlx::query_as("SELECT legacy_bridge_sealed,inventory_complete FROM keel_runtime_fleet_heads WHERE authority_key=$1 FOR SHARE")
+        let fleet_head: Option<(bool, bool)> = sqlx::query_as("SELECT legacy_bridge_sealed,inventory_complete FROM eghil_runtime_fleet_heads WHERE authority_key=$1 FOR SHARE")
             .bind(&i.authority_key).fetch_optional(&mut **tx).await.map_err(|e| Self::err("lock KF19 fleet retirement state",e))?;
         let Some((sealed, inventory_complete)) = fleet_head else {
             return Err(AppError::denied(
@@ -170,7 +170,7 @@ impl PgRuntimeServingAdmissionAuthority {
             return Err(AppError::conflict("KF19 fleet roster changed after retirement seal; all serving admission is blocked until inventory is re-attested"));
         }
         let member: Option<(String, Option<Uuid>, i32, i64, Option<String>, Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,protocol_version,membership_epoch,capabilities_sha256,failure_code FROM keel_runtime_fleet_members WHERE authority_key=$1 AND node_id=$2 FOR SHARE"
+            "SELECT status,node_incarnation_id,protocol_version,membership_epoch,capabilities_sha256,failure_code FROM eghil_runtime_fleet_members WHERE authority_key=$1 AND node_id=$2 FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("lock KF19 fleet member for admission",e))?;
         let Some((
@@ -187,7 +187,7 @@ impl PgRuntimeServingAdmissionAuthority {
             ));
         };
         let (event_count, first_epoch, last_epoch): (i64, Option<i64>, Option<i64>) = sqlx::query_as(
-            "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM keel_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2"
+            "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2"
         ).bind(&i.authority_key).bind(&i.node_id).fetch_one(&mut **tx).await
             .map_err(|e| Self::err("verify KF19 immutable membership-event continuity",e))?;
         if member_epoch <= 0
@@ -200,7 +200,7 @@ impl PgRuntimeServingAdmissionAuthority {
             ));
         }
         let latest: Option<(String, Option<Uuid>, i32, Option<String>, Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM keel_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2 AND node_membership_epoch=$3 FOR SHARE"
+            "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2 AND node_membership_epoch=$3 FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(member_epoch).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read latest immutable KF19 membership event",e))?;
         let Some((
@@ -239,7 +239,7 @@ impl PgRuntimeServingAdmissionAuthority {
         // KF20: fleet membership alone is not a host identity proof. Require a
         // fresh, single-use-challenge attestation pinned to the active trust
         // policy, exact process incarnation, protocol and capability profile.
-        let trusted: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_fleet_host_attestations a JOIN keel_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key JOIN keel_runtime_fleet_expected_host_identities eb ON eb.authority_key=a.authority_key AND eb.node_id=a.node_id AND eb.identity_epoch=a.host_identity_epoch AND eb.host_identity_issuer=a.host_identity_issuer AND eb.host_identity_sha256=a.host_identity_sha256 WHERE a.authority_key=$1 AND a.node_id=$2 AND a.node_incarnation_id=$3 AND a.protocol_version>=p.minimum_protocol_version AND a.capabilities_sha256=$4 AND a.trust_root_sha256=p.trust_root_sha256 AND a.policy_epoch=p.policy_epoch AND a.expires_at>clock_timestamp() AND a.issued_at<=clock_timestamp()+((p.clock_skew_allowance_ms::bigint)*INTERVAL '1 millisecond') AND a.issued_at>=clock_timestamp()-((p.max_attestation_age_ms::bigint+p.clock_skew_allowance_ms::bigint)*INTERVAL '1 millisecond') AND (NOT p.require_hardware_backed OR a.hardware_backed) AND a.host_identity_issuer=ANY(p.allowed_identity_issuers) AND (p.required_runtime_measurement_sha256 IS NULL OR a.runtime_measurement_sha256=p.required_runtime_measurement_sha256))")
+        let trusted: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_fleet_host_attestations a JOIN eghil_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key JOIN eghil_runtime_fleet_expected_host_identities eb ON eb.authority_key=a.authority_key AND eb.node_id=a.node_id AND eb.identity_epoch=a.host_identity_epoch AND eb.host_identity_issuer=a.host_identity_issuer AND eb.host_identity_sha256=a.host_identity_sha256 WHERE a.authority_key=$1 AND a.node_id=$2 AND a.node_incarnation_id=$3 AND a.protocol_version>=p.minimum_protocol_version AND a.capabilities_sha256=$4 AND a.trust_root_sha256=p.trust_root_sha256 AND a.policy_epoch=p.policy_epoch AND a.expires_at>clock_timestamp() AND a.issued_at<=clock_timestamp()+((p.clock_skew_allowance_ms::bigint)*INTERVAL '1 millisecond') AND a.issued_at>=clock_timestamp()-((p.max_attestation_age_ms::bigint+p.clock_skew_allowance_ms::bigint)*INTERVAL '1 millisecond') AND (NOT p.require_hardware_backed OR a.hardware_backed) AND a.host_identity_issuer=ANY(p.allowed_identity_issuers) AND (p.required_runtime_measurement_sha256 IS NULL OR a.runtime_measurement_sha256=p.required_runtime_measurement_sha256))")
             .bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(member_capabilities.as_deref().unwrap_or_default())
             .fetch_one(&mut **tx).await.map_err(|e| Self::err("verify KF20 fresh host attestation against active trust policy",e))?;
         if !trusted {
@@ -253,9 +253,9 @@ impl PgRuntimeServingAdmissionAuthority {
             .fetch_one(&mut **tx)
             .await
             .map_err(|e| Self::err("verify platform database role", e))?;
-        if role != "kelson_platform" {
+        if role != "eghil_platform" {
             return Err(AppError::denied(
-                "serving admission lease requires kelson_platform database role",
+                "serving admission lease requires eghil_platform database role",
             ));
         }
         Ok(())
@@ -278,7 +278,7 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
             Self::verify_head(&mut tx, &lease, false).await?;
             let i = &lease.identity;
             let existing: Option<(Uuid, Uuid, Uuid, i64, i64, i64, String, bool)> = sqlx::query_as(
-                "SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > clock_timestamp() FROM keel_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 FOR UPDATE"
+                "SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > clock_timestamp() FROM eghil_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 FOR UPDATE"
             ).bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut *tx).await
                 .map_err(|e| Self::err("lock existing serving admission lease", e))?;
             if let Some((
@@ -314,7 +314,7 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
                         // acquisition. Refresh from the DB clock so the caller's
                         // newly anchored local deadline can never outlive the
                         // old, possibly nearly-expired row.
-                        let refreshed = sqlx::query("UPDATE keel_runtime_serving_admission_leases SET lease_expires_at=clock_timestamp()+($10::bigint * INTERVAL '1 millisecond'),updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2 AND node_incarnation_id=$3 AND lease_id=$4 AND activation_id=$5 AND authority_event_sequence=$6 AND fencing_epoch=$7 AND generation=$8 AND manifest_sha256=$9 AND lease_expires_at > clock_timestamp()")
+                        let refreshed = sqlx::query("UPDATE eghil_runtime_serving_admission_leases SET lease_expires_at=clock_timestamp()+($10::bigint * INTERVAL '1 millisecond'),updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2 AND node_incarnation_id=$3 AND lease_id=$4 AND activation_id=$5 AND authority_event_sequence=$6 AND fencing_epoch=$7 AND generation=$8 AND manifest_sha256=$9 AND lease_expires_at > clock_timestamp()")
                             .bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(lease.lease_id).bind(i.activation_id)
                             .bind(i64::try_from(i.authority_event_sequence).map_err(|_| AppError::validation("authority sequence exceeds SQL BIGINT"))?)
                             .bind(i64::try_from(i.fencing_epoch).map_err(|_| AppError::validation("fencing epoch exceeds SQL BIGINT"))?)
@@ -335,7 +335,7 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
                 }
             }
             let result = sqlx::query(
-                "INSERT INTO keel_runtime_serving_admission_leases (authority_key,node_id,node_incarnation_id,lease_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,clock_timestamp()+($10::bigint * INTERVAL '1 millisecond'),clock_timestamp()) ON CONFLICT (authority_key,node_id) DO UPDATE SET node_incarnation_id=EXCLUDED.node_incarnation_id,lease_id=EXCLUDED.lease_id,activation_id=EXCLUDED.activation_id,authority_event_sequence=EXCLUDED.authority_event_sequence,fencing_epoch=EXCLUDED.fencing_epoch,generation=EXCLUDED.generation,manifest_sha256=EXCLUDED.manifest_sha256,lease_expires_at=EXCLUDED.lease_expires_at,updated_at=clock_timestamp() WHERE keel_runtime_serving_admission_leases.lease_expires_at <= clock_timestamp()"
+                "INSERT INTO eghil_runtime_serving_admission_leases (authority_key,node_id,node_incarnation_id,lease_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,clock_timestamp()+($10::bigint * INTERVAL '1 millisecond'),clock_timestamp()) ON CONFLICT (authority_key,node_id) DO UPDATE SET node_incarnation_id=EXCLUDED.node_incarnation_id,lease_id=EXCLUDED.lease_id,activation_id=EXCLUDED.activation_id,authority_event_sequence=EXCLUDED.authority_event_sequence,fencing_epoch=EXCLUDED.fencing_epoch,generation=EXCLUDED.generation,manifest_sha256=EXCLUDED.manifest_sha256,lease_expires_at=EXCLUDED.lease_expires_at,updated_at=clock_timestamp() WHERE eghil_runtime_serving_admission_leases.lease_expires_at <= clock_timestamp()"
             ).bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(lease.lease_id).bind(i.activation_id)
                 .bind(i64::try_from(i.authority_event_sequence).map_err(|_| AppError::validation("authority sequence exceeds SQL BIGINT"))?)
                 .bind(i64::try_from(i.fencing_epoch).map_err(|_| AppError::validation("fencing epoch exceeds SQL BIGINT"))?)
@@ -368,7 +368,7 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
             Self::verify_platform_role(&mut tx).await?;
             Self::verify_head(&mut tx, &lease, true).await?;
             let i = &lease.identity;
-            let result = sqlx::query("UPDATE keel_runtime_serving_admission_leases SET lease_expires_at=clock_timestamp()+($10::bigint * INTERVAL '1 millisecond'),updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2 AND node_incarnation_id=$3 AND lease_id=$4 AND activation_id=$5 AND authority_event_sequence=$6 AND fencing_epoch=$7 AND generation=$8 AND manifest_sha256=$9 AND lease_expires_at > clock_timestamp()")
+            let result = sqlx::query("UPDATE eghil_runtime_serving_admission_leases SET lease_expires_at=clock_timestamp()+($10::bigint * INTERVAL '1 millisecond'),updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2 AND node_incarnation_id=$3 AND lease_id=$4 AND activation_id=$5 AND authority_event_sequence=$6 AND fencing_epoch=$7 AND generation=$8 AND manifest_sha256=$9 AND lease_expires_at > clock_timestamp()")
                 .bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(lease.lease_id).bind(i.activation_id)
                 .bind(i64::try_from(i.authority_event_sequence).map_err(|_| AppError::validation("authority sequence exceeds SQL BIGINT"))?)
                 .bind(i64::try_from(i.fencing_epoch).map_err(|_| AppError::validation("fencing epoch exceeds SQL BIGINT"))?)
@@ -394,14 +394,14 @@ impl RuntimeServingAdmissionAuthority for PgRuntimeServingAdmissionAuthority {
         lease_id: Uuid,
     ) -> BoxFuture<'a, Result<bool, AppError>> {
         Box::pin(async move {
-            keel_contracts::validate_authority_key(authority_key)?;
+            eghil_contracts::validate_authority_key(authority_key)?;
             let mut tx = self
                 .pool
                 .begin()
                 .await
                 .map_err(|e| Self::err("begin serving admission lease release", e))?;
             Self::verify_platform_role(&mut tx).await?;
-            let result = sqlx::query("UPDATE keel_runtime_serving_admission_leases SET lease_expires_at=clock_timestamp(),updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2 AND node_incarnation_id=$3 AND lease_id=$4")
+            let result = sqlx::query("UPDATE eghil_runtime_serving_admission_leases SET lease_expires_at=clock_timestamp(),updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2 AND node_incarnation_id=$3 AND lease_id=$4")
                 .bind(authority_key).bind(node_id).bind(node_incarnation_id).bind(lease_id).execute(&mut *tx).await.map_err(|e| Self::err("release serving admission lease", e))?;
             tx.commit()
                 .await

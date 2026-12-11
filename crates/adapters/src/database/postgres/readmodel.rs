@@ -1,6 +1,6 @@
 //! PostgreSQL materialised read model store.
 //!
-//! The dialect twin of [`keel_mysql::MySqlReadModelStore`] (MNC-012's
+//! The dialect twin of [`eghil_mysql::MySqlReadModelStore`] (MNC-012's
 //! second fix for this engine): a read model is a DECLARATION and the SQL
 //! that runs is authored here, in [`VETTED`], selected by the def's NAME.
 //! `def.query` never reaches the server, an unvetted name refuses the
@@ -22,10 +22,10 @@
 
 use std::time::Instant;
 
-use keel_foundation::{AppError, TenantId};
-use keel_models::{json_value_to_bind, FieldFilter, FilterOp, ListOpts, Record};
-use keel_query::select::{Direction, Ident, Operator};
-use keel_query::{CompiledSelect, Select, Value as Bind};
+use eghil_foundation::{AppError, TenantId};
+use eghil_models::{json_value_to_bind, FieldFilter, FilterOp, ListOpts, Record};
+use eghil_query::select::{Direction, Ident, Operator};
+use eghil_query::{CompiledSelect, Select, Value as Bind};
 use sqlx::postgres::{PgArguments, PgPool, PgRow};
 use sqlx::{Column, Row};
 use std::future::Future;
@@ -35,7 +35,7 @@ use uuid::Uuid;
 // The adapter's single bind table (see `crate::database::postgres::bind`).
 use crate::database::postgres::bind::bind_params;
 
-use keel_models::readmodel::{
+use eghil_models::readmodel::{
     ReadModelDef, ReadModelRefreshResult, ReadModelStaleness, ReadModelState, ReadModelStore,
 };
 
@@ -319,7 +319,7 @@ impl ReadModelStore for PostgresReadModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Pin<Box<dyn Future<Output = Result<keel_query::Page<Record>, AppError>> + Send + '_>> {
+    ) -> Pin<Box<dyn Future<Output = Result<eghil_query::Page<Record>, AppError>> + Send + '_>> {
         let pool = self.pool.clone();
         let built = (|| -> Result<(Select, Select), AppError> {
             let projection = self.projection(read_model)?;
@@ -391,7 +391,7 @@ impl ReadModelStore for PostgresReadModelStore {
 
         Box::pin(async move {
             let compiled = select
-                .build(&keel_query::POSTGRES)
+                .build(&eghil_query::POSTGRES)
                 .map_err(|e| AppError::internal(format!("read model query: {e}")))?;
             let rows = bind_params(sqlx::query(&compiled.sql), &compiled.params)
                 .fetch_all(&pool)
@@ -400,7 +400,7 @@ impl ReadModelStore for PostgresReadModelStore {
 
             // COUNT over the same predicate (the builder's own shape, wrapped).
             let count_compiled = count
-                .build(&keel_query::POSTGRES)
+                .build(&eghil_query::POSTGRES)
                 .map_err(|e| AppError::internal(format!("read model count: {e}")))?;
             let count_sql = format!(
                 "SELECT COUNT(*) FROM ({}) AS _kelson_rm_count",
@@ -415,7 +415,7 @@ impl ReadModelStore for PostgresReadModelStore {
 
             let items: Vec<Record> = rows.into_iter().map(row_to_record).collect();
             let per_page = requested_limit.unwrap_or(items.len() as u32).max(1);
-            Ok(keel_query::Page::new(
+            Ok(eghil_query::Page::new(
                 items,
                 1,
                 per_page,
@@ -445,7 +445,7 @@ impl ReadModelStore for PostgresReadModelStore {
                 .where_eq(ident("tenant_id")?, Bind::from(*tenant.as_uuid()))
                 .limit(1);
             select
-                .build(&keel_query::POSTGRES)
+                .build(&eghil_query::POSTGRES)
                 .map_err(|e| AppError::internal(format!("read model find: {e}")))
         })();
 
@@ -565,7 +565,7 @@ mod tests {
         // in the build closure, so the lazy pool never dials.
         let store = PostgresReadModelStore::new(lazy_pool());
         let def = ReadModelDef::new("appointments_daily", "appointments_daily", "prose");
-        let filter = FieldFilter::Exists(keel_models::ExistsFilter {
+        let filter = FieldFilter::Exists(eghil_models::ExistsFilter {
             negated: false,
             or: false,
             sub_table: "appointments".into(),

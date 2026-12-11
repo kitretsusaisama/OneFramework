@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use keel_deployment::cache::{self, CacheInput, CacheManifest, CacheVerdict, CachedArtifact};
-use keel_deployment::BuildProfile;
+use eghil_deployment::cache::{self, CacheInput, CacheManifest, CacheVerdict, CachedArtifact};
+use eghil_deployment::BuildProfile;
 
 const PROFILE: &str = "release";
 const STAGE_REL: &str = "target/fuse/kelson";
@@ -68,7 +68,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    let source_digest = keel_analyzer::devloop::tree_digest(&stage);
+    let source_digest = eghil_analyzer::devloop::tree_digest(&stage);
     let target = match &options.target_triple {
         Some(triple) => format!("{PACKAGE}@{triple}"),
         None => PACKAGE.to_string(),
@@ -223,7 +223,7 @@ fn build_and_record(
             return ExitCode::FAILURE;
         }
     };
-    let digest = keel_deployment::sha256_hex(&bytes);
+    let digest = eghil_deployment::sha256_hex(&bytes);
     let record = CacheManifest {
         schema: cache::CACHE_SCHEMA,
         key: key.to_string(),

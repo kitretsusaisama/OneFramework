@@ -7,7 +7,7 @@
 //! The aggregate implements the kernel DDD contracts (`Entity`, `AggregateRoot`,
 //! `ValueObject`, `DomainEvent`, `Specification`), giving those ports their named
 //! production consumer (ADR 0052 §2). The pure domain is anchored on `kernel`
-//! alone; the store bridges to the `keel_foundation` identity/money family at the
+//! alone; the store bridges to the `eghil_foundation` identity/money family at the
 //! persistence boundary.
 
 pub mod binding;

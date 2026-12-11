@@ -42,7 +42,7 @@ impl MySqlFencingAuthority {
         // allocator on the unique namespace key. The following FOR UPDATE
         // serializes expiry inspection and epoch advancement.
         let inserted = sqlx::query(
-            r#"INSERT IGNORE INTO keel_coordination_fence_counters
+            r#"INSERT IGNORE INTO eghil_coordination_fence_counters
                    (namespace, last_epoch, lease_expires_at)
                VALUES (?, 1, DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND))"#,
         )
@@ -55,7 +55,7 @@ impl MySqlFencingAuthority {
             == 1;
 
         let (mut epoch, lease_live): (u64, bool) = sqlx::query_as(
-            "SELECT last_epoch, lease_expires_at > UTC_TIMESTAMP(6) FROM keel_coordination_fence_counters WHERE namespace = ? FOR UPDATE",
+            "SELECT last_epoch, lease_expires_at > UTC_TIMESTAMP(6) FROM eghil_coordination_fence_counters WHERE namespace = ? FOR UPDATE",
         )
         .bind(&namespace)
         .fetch_one(&mut **tx)
@@ -67,7 +67,7 @@ impl MySqlFencingAuthority {
                 return Ok(None);
             }
             let updated = sqlx::query(
-                r#"UPDATE keel_coordination_fence_counters
+                r#"UPDATE eghil_coordination_fence_counters
                    SET last_epoch = last_epoch + 1,
                        lease_expires_at = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND)
                    WHERE namespace = ? AND last_epoch = ?
@@ -83,7 +83,7 @@ impl MySqlFencingAuthority {
                 return Ok(None);
             }
             epoch = sqlx::query_scalar(
-                "SELECT last_epoch FROM keel_coordination_fence_counters WHERE namespace = ?",
+                "SELECT last_epoch FROM eghil_coordination_fence_counters WHERE namespace = ?",
             )
             .bind(&namespace)
             .fetch_one(&mut **tx)
@@ -104,7 +104,7 @@ impl MySqlFencingAuthority {
         let namespace = scope.authority_namespace(lock_id)?;
         let ttl_us = Self::ttl_micros(ttl)?;
         let result = sqlx::query(
-            r#"UPDATE keel_coordination_fence_counters
+            r#"UPDATE eghil_coordination_fence_counters
                SET lease_expires_at = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND)
                WHERE namespace = ? AND last_epoch = ?
                  AND lease_expires_at > UTC_TIMESTAMP(6)"#,
@@ -126,7 +126,7 @@ impl MySqlFencingAuthority {
     ) -> Result<bool, String> {
         let namespace = scope.authority_namespace(lock_id)?;
         let result = sqlx::query(
-            r#"UPDATE keel_coordination_fence_counters
+            r#"UPDATE eghil_coordination_fence_counters
                SET lease_expires_at = UTC_TIMESTAMP(6)
                WHERE namespace = ? AND last_epoch = ?
                  AND lease_expires_at > UTC_TIMESTAMP(6)"#,
@@ -154,7 +154,7 @@ impl MySqlFencingAuthority {
         validate_component("fenced resource key", resource_key, 512)?;
 
         let (current_epoch, lease_live): (u64, bool) = sqlx::query_as(
-            "SELECT last_epoch, lease_expires_at > UTC_TIMESTAMP(6) FROM keel_coordination_fence_counters WHERE namespace = ? FOR SHARE",
+            "SELECT last_epoch, lease_expires_at > UTC_TIMESTAMP(6) FROM eghil_coordination_fence_counters WHERE namespace = ? FOR SHARE",
         )
         .bind(&authority_namespace)
         .fetch_one(&mut **tx)
@@ -168,7 +168,7 @@ impl MySqlFencingAuthority {
         }
 
         sqlx::query(
-            r#"INSERT INTO keel_resource_fences(scope, resource_key, last_epoch, updated_at)
+            r#"INSERT INTO eghil_resource_fences(scope, resource_key, last_epoch, updated_at)
                VALUES (?, ?, ?, UTC_TIMESTAMP(6))
                ON DUPLICATE KEY UPDATE last_epoch = GREATEST(last_epoch, VALUES(last_epoch)),
                  updated_at = IF(last_epoch <= VALUES(last_epoch), UTC_TIMESTAMP(6), updated_at)"#,
@@ -180,7 +180,7 @@ impl MySqlFencingAuthority {
         .await
         .map_err(|e| format!("advance MySQL resource fence: {e}"))?;
         let current: u64 = sqlx::query_scalar(
-            "SELECT last_epoch FROM keel_resource_fences WHERE scope = ? AND resource_key = ? FOR UPDATE",
+            "SELECT last_epoch FROM eghil_resource_fences WHERE scope = ? AND resource_key = ? FOR UPDATE",
         )
         .bind(&resource_scope)
         .bind(resource_key)

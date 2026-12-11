@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use keel_foundation::{codes, ErrorCategory};
-use keel_notifications::NotificationDef;
-use keel_orders_contract::{
+use eghil_foundation::{codes, ErrorCategory};
+use eghil_notifications::NotificationDef;
+use eghil_orders_contract::{
     Email, InvoiceIssuedNotification, Money, Order, OrderId, OrderLine, OrderPaidNotification,
     OrderPlacedNotification, OrderStatus, OrderStore, Quantity,
 };
@@ -80,13 +80,13 @@ fn cross_tenant_read_is_invisible() {
         "bob must not see alice's order"
     );
     assert!(store
-        .list(bob, keel_query::PageReq::default())
+        .list(bob, eghil_query::PageReq::default())
         .unwrap()
         .items
         .is_empty());
     assert_eq!(
         store
-            .list(alice, keel_query::PageReq::default())
+            .list(alice, eghil_query::PageReq::default())
             .unwrap()
             .items
             .len(),
@@ -340,7 +340,7 @@ fn list_rehydrates_each_order_with_its_lines() {
         order.add_line(1, line("l1", sku, 1, 100)).unwrap();
         store.insert(&order).unwrap();
     }
-    let page = store.list(tenant, keel_query::PageReq::default()).unwrap();
+    let page = store.list(tenant, eghil_query::PageReq::default()).unwrap();
     assert_eq!(page.items.len(), 3);
     for order in &page.items {
         assert_eq!(order.lines().len(), 1);

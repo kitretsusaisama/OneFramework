@@ -1,9 +1,9 @@
 //! Worker mail failover chain and mail.send job handler.
 
-use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity};
-use keel_jobs::{BoxFuture, DurableJob, JobHandler};
-use keel_notifications::{Mailable, ResolvedMailAttachment};
-use keel_storage::StoragePort;
+use eghil_foundation::{codes, AppError, ErrorCategory, Retryability, Severity};
+use eghil_jobs::{BoxFuture, DurableJob, JobHandler};
+use eghil_notifications::{Mailable, ResolvedMailAttachment};
+use eghil_storage::StoragePort;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 

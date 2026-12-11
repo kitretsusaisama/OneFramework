@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_contracts::{AuthorizationPort, AuthzRequest};
-use keel_foundation::{AppError, PrincipalId, SecurityPlane, TenantId};
+use eghil_context::ExecutionContext;
+use eghil_contracts::{AuthorizationPort, AuthzRequest};
+use eghil_foundation::{AppError, PrincipalId, SecurityPlane, TenantId};
 
 use super::lifecycle::{
     AllocateTenantResourceCommand, CreateTenantLifecycleCommand, DurableTenantLifecycleRepository,
@@ -250,9 +250,9 @@ fn map_lifecycle_error(error: TenantLifecycleError) -> AppError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_context::{PrincipalContext, TenantContext};
-    use keel_contracts::AuthzDecision;
-    use keel_foundation::ExecutionProfileKind;
+    use eghil_context::{PrincipalContext, TenantContext};
+    use eghil_contracts::AuthzDecision;
+    use eghil_foundation::ExecutionProfileKind;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use time::OffsetDateTime;
 

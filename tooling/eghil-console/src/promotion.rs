@@ -28,14 +28,14 @@ use std::sync::Arc;
 
 use adapters::database::mysql::DbPool;
 use adapters::database::postgres::PgOutboxStore;
-use keel_deployment::ports::{
+use eghil_deployment::ports::{
     BoxFuture, ConfigPort, EventPort, HealthCheck, JobPort, MigrationPort, ModulePort,
 };
-use keel_deployment::promote::ReleaseArtifact;
-use keel_deployment::rollback::PromotionTarget;
-use keel_foundation::AppError;
-use keel_jobs::{JobRegistry, JobStatus, JobStoreAdmin};
-use keel_registry::PackageIndex;
+use eghil_deployment::promote::ReleaseArtifact;
+use eghil_deployment::rollback::PromotionTarget;
+use eghil_foundation::AppError;
+use eghil_jobs::{JobRegistry, JobStatus, JobStoreAdmin};
+use eghil_registry::PackageIndex;
 
 // ------------------------------------------------------- plan / checkpoint IO
 
@@ -52,7 +52,7 @@ pub const CHECKPOINT_PATH: &str = "storage/framework/promotion.checkpoint.json";
 /// working while making the registry the single definition — the boot gate and
 /// this promote-time probe now share one reader and one rule, so they cannot
 /// drift into disagreeing about what "pinned" means.
-pub use keel_registry::MODULE_PINS_PATH;
+pub use eghil_registry::MODULE_PINS_PATH;
 
 /// Outbox rows the idempotency-stability probe scans. Bounded: this is a
 /// verification pass, not a migration.
@@ -109,7 +109,7 @@ pub fn load_checkpoint(path: &Path) -> Result<PromotionTarget, AppError> {
 
 /// Config dimension: the workspace's own `ConfigRuntime`.
 pub struct ConfigAdapter {
-    runtime: Arc<keel_config::ConfigRuntime>,
+    runtime: Arc<eghil_config::ConfigRuntime>,
     source_path: PathBuf,
 }
 
@@ -118,7 +118,7 @@ impl ConfigAdapter {
     /// (`KEEL_CONFIG` or `config/dev.toml`).
     pub fn boot(root: &Path) -> Result<Self, AppError> {
         let source_path = crate::config_path(root);
-        let runtime = keel_config::ConfigRuntime::from_source(keel_config::FileConfigSource::new(
+        let runtime = eghil_config::ConfigRuntime::from_source(eghil_config::FileConfigSource::new(
             source_path.clone(),
         ))?;
         Ok(Self {
@@ -129,10 +129,10 @@ impl ConfigAdapter {
 
     /// Effective config content hash, for the post-traffic drift probe.
     pub fn effective_hash(&self) -> Result<String, AppError> {
-        let cfg = keel_config::PlatformConfig::load(Some(&self.source_path))
+        let cfg = eghil_config::PlatformConfig::load(Some(&self.source_path))
             .map_err(|e| AppError::validation(format!("config load: {e}")))?
             .freeze();
-        Ok(keel_registry::config_hash(&cfg.cache_json()))
+        Ok(eghil_registry::config_hash(&cfg.cache_json()))
     }
 
     pub fn live_hash(&self) -> String {
@@ -522,7 +522,7 @@ impl JobPort for JobAdapter {
 /// and its `kelson-mysql::outboxstore` twin) — it never writes, so
 /// verification cannot perturb the queue.
 pub struct EventAdapter {
-    store: Arc<dyn keel_event::OutboxStore>,
+    store: Arc<dyn eghil_event::OutboxStore>,
 }
 
 impl EventAdapter {
@@ -547,7 +547,7 @@ impl EventPort for EventAdapter {
                     continue; // legacy row: never deduped
                 }
                 let recomputed =
-                    keel_event::idempotency_key(&row.event, row.tenant_id, &row.payload);
+                    eghil_event::idempotency_key(&row.event, row.tenant_id, &row.payload);
                 if recomputed != row.idempotency_key {
                     return Err(AppError::validation(format!(
                         "outbox row {}: stored idempotency key {} no longer matches the \

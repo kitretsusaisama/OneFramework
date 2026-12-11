@@ -5,7 +5,7 @@
 //! release pipeline must supply scanner output whose signature is rooted in
 //! the security-scanner trust policy.
 
-use keel_integrity::signature::{SignatureEnvelope, TrustRoot as SignatureTrustRoot};
+use eghil_integrity::signature::{SignatureEnvelope, TrustRoot as SignatureTrustRoot};
 use kernel::digest::ContentDigest;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -268,7 +268,7 @@ pub fn verify_sbom_and_scan(
     policy: &SbomPolicy,
     now: OffsetDateTime,
 ) -> Result<SbomAudit, SbomPolicyError> {
-    if scanner_trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
+    if scanner_trust.policy_mode() != eghil_integrity::signature::TrustPolicyMode::Enforce {
         return Err(SbomPolicyError::Signature(
             "scanner trust root must use policy mode=enforce".into(),
         ));
@@ -548,7 +548,7 @@ fn valid_sha256(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_integrity::signature::SigningKey;
+    use eghil_integrity::signature::SigningKey;
 
     fn signed_report(
         sbom: &[u8],

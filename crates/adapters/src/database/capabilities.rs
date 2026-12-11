@@ -30,7 +30,7 @@ use serde::{Deserialize, Serialize};
 
 /// Which engine a capability set describes.
 ///
-/// Local to this crate on purpose. `keel_query::DialectId` names the same two
+/// Local to this crate on purpose. `eghil_query::DialectId` names the same two
 /// engines for the *compiler*, but `adapters` is the `Adapters` topology class
 /// and `keel-query` is `Execution`; the two vocabularies are joined at the
 /// store/CLI boundary, never here.

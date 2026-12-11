@@ -4,11 +4,11 @@
 //! - Monotonic revision CAS preventing stale client updates and lost mutations.
 //! - Minimal leaf diff emission over live updates.
 
-use keel_views::action::{
+use eghil_views::action::{
     ActionRegistry, MvvcAction, ACTION_STALE_REVISION, ACTION_UNAUTHORIZED, ACTION_UNREGISTERED,
 };
-use keel_views::live::LiveSession;
-use keel_views::viewmodel::{FieldKind, FieldSchema, ViewModel};
+use eghil_views::live::LiveSession;
+use eghil_views::viewmodel::{FieldKind, FieldSchema, ViewModel};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeSet;

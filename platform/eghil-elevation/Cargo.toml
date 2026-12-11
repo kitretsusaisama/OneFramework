@@ -1,5 +1,5 @@
 [package]
-name = "keel-elevation"
+name = "eghil-elevation"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson security: elevation leases (P4/P5) — explicit, time-bounded, audited cross-plane access."
 
 [lib]
-name = "keel_elevation"
+name = "eghil_elevation"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 time = { workspace = true }
 

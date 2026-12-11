@@ -3,12 +3,12 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use keel_application_host::ApplicationHost;
-use kelson_cli::starter::{three_way_update, FileOwnership};
-use kelson_cli::upgrade::{
+use eghil_application_host::ApplicationHost;
+use eghil_cli::starter::{three_way_update, FileOwnership};
+use eghil_cli::upgrade::{
     plan_upgrade, validate_edit_set, UpgradeChange, UPGRADE_HONESTY_DISCLAIMER,
 };
-use kelson_cli::{
+use eghil_cli::{
     cmd_check, cmd_dev_classes, cmd_doctor, cmd_explain, cmd_new, generate_agent,
     generate_contract, generate_controller, generate_event, generate_form, generate_job,
     generate_mcp, generate_migration, generate_model, generate_module, generate_policy,
@@ -220,14 +220,14 @@ fn test_cli_generators_controller_model_migration_job_event() {
 
     let lib_code = std::fs::read_to_string(mod_dir.join("src/lib.rs")).unwrap();
     // ModuleLifecycle does not exist anywhere in this tree: grepping
-    // platform/keel-lifecycle/src finds only Provider. The generated module is
+    // platform/eghil-lifecycle/src finds only Provider. The generated module is
     // wired as a plain router over the facade, not as a lifecycle trait impl, so
     // the old assertion tracked a symbol that could never have compiled.
     assert!(
         !lib_code.contains("ModuleLifecycle"),
         "the generated module must not name a trait that does not exist"
     );
-    // kelson_postgres is not a crate (the workspace key is keel-postgres, whose
+    // eghil_postgres is not a crate (the workspace key is keel-postgres, whose
     // package is dapters) and the facade deliberately excludes persistence
     // engines (ADR 0031), so a generated store cannot name a pool at all. The
     // persistence seam is a trait over facade types.
@@ -239,13 +239,13 @@ fn test_cli_generators_controller_model_migration_job_event() {
         "the generated store declares its persistence seam: {store_code}"
     );
     assert!(
-        lib_code.contains("pub fn router(store: Arc<OrdersStore>) -> keel_framework::axum::Router"),
+        lib_code.contains("pub fn router(store: Arc<OrdersStore>) -> eghil_framework::axum::Router"),
         "the router takes the store, not a pool: {lib_code}"
     );
     // Negative guards: this exact regression class must not return.
     assert!(!lib_code.contains("kernel::"), "no bare kernel:: import");
     assert!(
-        !lib_code.contains("kelson_postgres"),
+        !lib_code.contains("eghil_postgres"),
         "no nonexistent crate"
     );
 
@@ -449,16 +449,16 @@ fn test_p61_generator_path_traversal_refusal() {
 fn test_p14_cli_commands() {
     let base = std::env::temp_dir().join(format!("kelson-p14-cli-{}", std::process::id()));
 
-    let wf_list = kelson_cli::cmd_workflow_list(&base);
+    let wf_list = eghil_cli::cmd_workflow_list(&base);
     assert!(wf_list.ok);
     assert!(wf_list.data.as_array().unwrap().len() >= 2);
 
-    let replay = kelson_cli::cmd_event_replay("rebuild", Some("tenant-1"), true);
+    let replay = eghil_cli::cmd_event_replay("rebuild", Some("tenant-1"), true);
     assert!(replay.ok);
     assert_eq!(replay.data["mode"], "rebuild");
     assert_eq!(replay.data["external_side_effects_skipped"], true);
 
-    let drain = kelson_cli::cmd_worker_drain("worker-99", false);
+    let drain = eghil_cli::cmd_worker_drain("worker-99", false);
     assert!(drain.ok);
     assert_eq!(drain.data["worker_id"], "worker-99");
     assert_eq!(drain.data["target_state"], "Draining");
@@ -474,12 +474,12 @@ fn test_p15_cli_commands() {
     // a file that did not exist. It was passing because it read the command's
     // own hardcoded literals back to itself. `release:inspect` now opens the
     // manifest, so the honest assertion for a missing file is that it fails.
-    let inspect = kelson_cli::cmd_release_inspect(&base, "release-manifest.json");
+    let inspect = eghil_cli::cmd_release_inspect(&base, "release-manifest.json");
     let err = inspect.expect_err("a manifest that does not exist must not be approved");
     assert_eq!(err.evidence, "ERR_NOT_FOUND");
 
     // 2. Generation listing
-    let gen_list = kelson_cli::cmd_generation_list(&base);
+    let gen_list = eghil_cli::cmd_generation_list(&base);
     assert!(gen_list.ok);
     assert_eq!(gen_list.command, "generation:list");
     let gen_array = gen_list.data.as_array().unwrap();
@@ -487,7 +487,7 @@ fn test_p15_cli_commands() {
     assert!(gen_array.iter().any(|g| g["state"] == "Draining"));
 
     // 3. Rollout status
-    let rollout_status = kelson_cli::cmd_rollout_status(&base);
+    let rollout_status = eghil_cli::cmd_rollout_status(&base);
     assert!(rollout_status.ok);
     assert_eq!(rollout_status.command, "rollout:status");
     assert_eq!(rollout_status.data["healthy"], true);
@@ -498,7 +498,7 @@ fn test_p15_cli_commands() {
     // This used to assert `status == "initiated"` and
     // `rollback_capacity_reserved == true` for a rollback that reached no
     // control plane. It now reports that nothing was started.
-    let rollback = kelson_cli::cmd_rollout_rollback("production-us-east", true);
+    let rollback = eghil_cli::cmd_rollout_rollback("production-us-east", true);
     assert!(rollback.ok);
     assert_eq!(rollback.command, "rollout:rollback");
     assert_eq!(rollback.data["status"], "NOT_STARTED");
@@ -510,7 +510,7 @@ fn test_p16_cli_commands() {
     let base = std::env::temp_dir().join(format!("kelson-p16-cli-{}", std::process::id()));
 
     // 1. Qualified providers
-    let provs = kelson_cli::cmd_infra_providers(&base);
+    let provs = eghil_cli::cmd_infra_providers(&base);
     assert!(provs.ok);
     assert_eq!(provs.command, "infra:providers");
     let prov_array = provs.data.as_array().unwrap();
@@ -521,21 +521,21 @@ fn test_p16_cli_commands() {
     assert!(prov_array.iter().any(|p| p["provider_id"] == "linux-edge"));
 
     // 2. Inventory summary
-    let inv = kelson_cli::cmd_infra_inventory(&base);
+    let inv = eghil_cli::cmd_infra_inventory(&base);
     assert!(inv.ok);
     assert_eq!(inv.command, "infra:inventory");
     assert_eq!(inv.data["drift_status"], "InSync");
     assert_eq!(inv.data["total_desired_resources"], 48);
 
     // 3. Placement explain
-    let placement = kelson_cli::cmd_placement_explain(&base, "eu-payment-service");
+    let placement = eghil_cli::cmd_placement_explain(&base, "eu-payment-service");
     assert!(placement.ok);
     assert_eq!(placement.command, "placement:explain");
     assert_eq!(placement.data["decision"], "Admitted");
     assert_eq!(placement.data["hard_constraints"]["jurisdiction"], "EuGdpr");
 
     // 4. Edge fleet listing
-    let edges = kelson_cli::cmd_edge_list(&base);
+    let edges = eghil_cli::cmd_edge_list(&base);
     assert!(edges.ok);
     assert_eq!(edges.command, "edge:list");
     let edge_array = edges.data.as_array().unwrap();
@@ -547,7 +547,7 @@ fn test_p17_cli_data_commands() {
     let base = std::env::temp_dir().join(format!("kelson-p17-cli-{}", std::process::id()));
 
     // 1. Data catalog
-    let catalog = kelson_cli::cmd_data_catalog(&base);
+    let catalog = eghil_cli::cmd_data_catalog(&base);
     assert!(catalog.ok);
     assert_eq!(catalog.command, "data:catalog");
     let cat_arr = catalog.data.as_array().unwrap();
@@ -557,7 +557,7 @@ fn test_p17_cli_data_commands() {
         .any(|d| d["dataset_id"] == "finance.gl_entries"));
 
     // 2. Data products
-    let products = kelson_cli::cmd_data_products(&base);
+    let products = eghil_cli::cmd_data_products(&base);
     assert!(products.ok);
     assert_eq!(products.command, "data:products");
     let prod_arr = products.data.as_array().unwrap();
@@ -565,7 +565,7 @@ fn test_p17_cli_data_commands() {
     assert_eq!(prod_arr[0]["product_id"], "product.customer_360");
 
     // 3. Query explain
-    let explain = kelson_cli::cmd_query_explain(&base, "customer_spend_analysis");
+    let explain = eghil_cli::cmd_query_explain(&base, "customer_spend_analysis");
     assert!(explain.ok);
     assert_eq!(explain.command, "query:explain");
     assert_eq!(explain.data["query"], "customer_spend_analysis");
@@ -575,7 +575,7 @@ fn test_p17_cli_data_commands() {
     );
 
     // 4. Lineage trace
-    let trace = kelson_cli::cmd_lineage_trace(&base, "raw_clickstream");
+    let trace = eghil_cli::cmd_lineage_trace(&base, "raw_clickstream");
     assert!(trace.ok);
     assert_eq!(trace.command, "lineage:trace");
     assert_eq!(trace.data["artifact"], "raw_clickstream");
@@ -588,7 +588,7 @@ fn test_p18_cli_extension_commands() {
     let base = std::env::temp_dir().join(format!("kelson-p18-cli-{}", std::process::id()));
 
     // 1. Extension list
-    let list = kelson_cli::cmd_extension_list(&base);
+    let list = eghil_cli::cmd_extension_list(&base);
     assert!(list.ok);
     assert_eq!(list.command, "extension:list");
     let ext_arr = list.data.as_array().unwrap();
@@ -598,14 +598,14 @@ fn test_p18_cli_extension_commands() {
         .any(|e| e["extension_id"] == "kelson.auth.saml"));
 
     // 2. Extension inspect
-    let inspect = kelson_cli::cmd_extension_inspect(&base, "kelson.auth.saml");
+    let inspect = eghil_cli::cmd_extension_inspect(&base, "kelson.auth.saml");
     assert!(inspect.ok);
     assert_eq!(inspect.command, "extension:inspect");
     assert_eq!(inspect.data["extension_id"], "kelson.auth.saml");
     assert_eq!(inspect.data["target_abi"], 1);
 
     // 3. Extension permissions
-    let perms = kelson_cli::cmd_extension_permissions(&base, "kelson.auth.saml");
+    let perms = eghil_cli::cmd_extension_permissions(&base, "kelson.auth.saml");
     assert!(perms.ok);
     assert_eq!(perms.command, "extension:permissions");
     assert_eq!(perms.data["mediator_enforcement"], "FailClosed");

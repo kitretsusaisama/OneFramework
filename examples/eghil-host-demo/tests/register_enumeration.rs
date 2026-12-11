@@ -29,22 +29,22 @@ use serde_json::{json, Value};
 use tower::ServiceExt;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
+    state: eghil_demo::routes::AppState,
     router: axum::Router,
 }
 
 /// Boot the auth surface (router + session middleware), optionally with a
 /// mail port installed BEFORE the router is built — the router holds its
 /// own clone of the state.
-fn boot_with_mail(port: Option<Arc<dyn keel_notifications::MailPort>>) -> Fixture {
+fn boot_with_mail(port: Option<Arc<dyn eghil_notifications::MailPort>>) -> Fixture {
     let dir = std::env::temp_dir().join(format!("kelson-mnc005-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("fixture root");
-    let (mut state, _graph, _store) = keel_demo::build_app_state(&dir, true, true);
+    let (mut state, _graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     if let Some(port) = port {
         state.mail = Some(port);
     }
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -141,7 +141,7 @@ fn session_cookie_of(reply: &Reply) -> Option<String> {
     reply
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .map(|c| c.split(';').next().expect("cookie pair").to_string())
 }
 
@@ -306,22 +306,22 @@ async fn both_sides_of_the_branch_pay_the_same_password_work() {
 /// A mailer that takes its time: the stand-in for a real SMTP hop.
 struct SlowMail {
     delay: Duration,
-    delivered: Arc<Mutex<Vec<keel_notifications::Mailable>>>,
+    delivered: Arc<Mutex<Vec<eghil_notifications::Mailable>>>,
 }
 
-impl keel_notifications::MailPort for SlowMail {
+impl eghil_notifications::MailPort for SlowMail {
     fn send(
         &self,
-        msg: &keel_notifications::NotifyMessage,
+        msg: &eghil_notifications::NotifyMessage,
         subject: &str,
-    ) -> Result<(), keel_foundation::AppError> {
+    ) -> Result<(), eghil_foundation::AppError> {
         // Blocking on purpose: this runs on the blocking pool, exactly
         // where a real transport would be.
         std::thread::sleep(self.delay);
         self.delivered
             .lock()
             .unwrap()
-            .push(keel_notifications::Mailable {
+            .push(eghil_notifications::Mailable {
                 to: vec![msg.to.clone()],
                 cc: vec![],
                 bcc: vec![],
@@ -338,9 +338,9 @@ impl keel_notifications::MailPort for SlowMail {
 
     fn send_mailable(
         &self,
-        mail: &keel_notifications::Mailable,
-        _attachments: &[keel_notifications::ResolvedMailAttachment],
-    ) -> Result<(), keel_foundation::AppError> {
+        mail: &eghil_notifications::Mailable,
+        _attachments: &[eghil_notifications::ResolvedMailAttachment],
+    ) -> Result<(), eghil_foundation::AppError> {
         std::thread::sleep(self.delay);
         self.delivered.lock().unwrap().push(mail.clone());
         Ok(())

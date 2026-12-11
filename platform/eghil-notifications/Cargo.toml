@@ -1,5 +1,5 @@
 [package]
-name = "keel-notifications"
+name = "eghil-notifications"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,11 +10,11 @@ keywords.workspace = true
 description = "Kelson framework: notification ports — SMS / mail / push."
 
 [lib]
-name = "keel_notifications"
+name = "eghil_notifications"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-storage = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-storage = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

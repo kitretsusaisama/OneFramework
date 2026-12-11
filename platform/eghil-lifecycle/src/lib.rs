@@ -8,7 +8,7 @@ use std::any::{Any, TypeId};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use keel_foundation::{AppError, ErrorCategory, Retryability, Severity};
+use eghil_foundation::{AppError, ErrorCategory, Retryability, Severity};
 
 /// Boot phases, strictly ordered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -412,7 +412,7 @@ impl std::error::Error for BootError {}
 impl From<BootError> for AppError {
     fn from(e: BootError) -> Self {
         AppError::new(
-            keel_foundation::codes::BOOT,
+            eghil_foundation::codes::BOOT,
             ErrorCategory::Internal,
             Severity::Critical,
             Retryability::NotRetryable,
@@ -542,7 +542,7 @@ pub trait Provider: Send + Sync {
     fn boot<'a>(
         &'a self,
         _registry: &'a ServiceRegistry,
-    ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+    ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
         Box::pin(async move { Ok(()) })
     }
     /// Async readiness probe, run after `boot` and before readiness is
@@ -552,7 +552,7 @@ pub trait Provider: Send + Sync {
     fn ready<'a>(
         &'a self,
         _registry: &'a ServiceRegistry,
-    ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+    ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
         Box::pin(async move { Ok(()) })
     }
     /// Declares optional-provider intent. The current `LifecycleBoot` does not
@@ -569,7 +569,7 @@ pub trait Provider: Send + Sync {
     fn shutdown<'a>(
         &'a self,
         _registry: &'a ServiceRegistry,
-    ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+    ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
         Box::pin(async move { Ok(()) })
     }
 }
@@ -649,7 +649,7 @@ pub struct LifecycleBoot {
     /// Wave 7 P3 (docs/19 L340): the injectable clock on the host. Default =
     /// wall clock; tests inject a `FixedClock` so scheduler `next_run` and
     /// every host-captured instant read the SAME frozen time.
-    clock: Arc<dyn keel_foundation::Clock>,
+    clock: Arc<dyn eghil_foundation::Clock>,
 }
 
 impl LifecycleBoot {
@@ -662,12 +662,12 @@ impl LifecycleBoot {
             boot_attempted: false,
             stopped: false,
             started_order: Vec::new(),
-            clock: Arc::new(keel_foundation::SystemClock),
+            clock: Arc::new(eghil_foundation::SystemClock),
         }
     }
 
     /// Wave 7 P3: inject the time source (tests freeze it, then `travel`).
-    pub fn with_clock(mut self, clock: Arc<dyn keel_foundation::Clock>) -> Self {
+    pub fn with_clock(mut self, clock: Arc<dyn eghil_foundation::Clock>) -> Self {
         self.clock = clock;
         self
     }
@@ -689,7 +689,7 @@ impl LifecycleBoot {
 
     /// The host's injected clock — spawn sites read `clock.now()` instead of
     /// `OffsetDateTime::now_utc()`.
-    pub fn clock(&self) -> &Arc<dyn keel_foundation::Clock> {
+    pub fn clock(&self) -> &Arc<dyn eghil_foundation::Clock> {
         &self.clock
     }
 
@@ -1068,7 +1068,7 @@ mod tests {
         );
 
         let frozen =
-            LifecycleBoot::new().with_clock(Arc::new(keel_foundation::FixedClock::new(seen)));
+            LifecycleBoot::new().with_clock(Arc::new(eghil_foundation::FixedClock::new(seen)));
         assert_eq!(
             frozen.clock().now(),
             seen,
@@ -1547,7 +1547,7 @@ mod tests {
         fn boot<'a>(
             &'a self,
             _registry: &'a ServiceRegistry,
-        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
                 self.events
                     .lock()
@@ -1559,7 +1559,7 @@ mod tests {
         fn ready<'a>(
             &'a self,
             _registry: &'a ServiceRegistry,
-        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
                 self.events
                     .lock()
@@ -1578,7 +1578,7 @@ mod tests {
         fn shutdown<'a>(
             &'a self,
             _registry: &'a ServiceRegistry,
-        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
                 self.events
                     .lock()
@@ -1682,7 +1682,7 @@ mod tests {
         fn boot<'a>(
             &'a self,
             _registry: &'a ServiceRegistry,
-        ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+        ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
             Box::pin(async move {
                 if self.fail_boot {
                     Err(BootError::ProviderFailed {

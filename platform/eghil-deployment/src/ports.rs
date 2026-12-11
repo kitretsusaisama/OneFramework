@@ -24,8 +24,8 @@
 
 use std::collections::BTreeMap;
 
-pub use keel_foundation::futures::BoxFuture;
-use keel_foundation::AppError;
+pub use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::AppError;
 
 /// Dimension 1 — configuration (§7.1 step 1): atomic snapshot swap.
 pub trait ConfigPort: Send + Sync {

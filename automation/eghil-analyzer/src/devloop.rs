@@ -143,7 +143,7 @@ pub fn classify(root: &Path, raw: &str) -> Classification {
     }
     // The architecture suite moved with its crate in R6; it is still the only
     // tree a change to which means "run the tests", not "rebuild the host".
-    if path.starts_with("conformance/keel-arch-validation/tests/") {
+    if path.starts_with("conformance/eghil-arch-validation/tests/") {
         return ignored(&path, "test-only change (run `kelson test`)");
     }
 
@@ -223,8 +223,8 @@ pub fn classify(root: &Path, raw: &str) -> Classification {
                 .into(),
         };
     }
-    if path.starts_with("platform/keel-contract/")
-        || path.starts_with("platform/keel-sdk/")
+    if path.starts_with("platform/eghil-contract/")
+        || path.starts_with("platform/eghil-sdk/")
         || path.ends_with(".wit")
         || path.starts_with("wit/")
     {
@@ -413,7 +413,7 @@ pub const WATCHED_FILES: &[&str] = &[
 ];
 
 /// Hex SHA-256 of `bytes`, formatted identically to
-/// `keel_deployment::sha256_hex` (the analyzer cannot depend on the
+/// `eghil_deployment::sha256_hex` (the analyzer cannot depend on the
 /// deployment crate; a cross-crate test pins the encoding with the published
 /// empty-string digest).
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -828,7 +828,7 @@ mod tests {
         write(&root, "routes/api.toml", "[[route]]\n");
         write(
             &root,
-            "examples/keel-host-demo/src/lib.rs",
+            "examples/eghil-host-demo/src/lib.rs",
             "fn boot() {}\n",
         );
         write(&root, "target/debug/out.o", "obj\n");
@@ -850,14 +850,14 @@ mod tests {
         assert!(classify(&root, "config/dev.toml").class.data_only());
         assert_eq!(classify(&root, "routes/api.toml").class, ChangeClass::Route);
         assert_eq!(
-            classify(&root, "examples/keel-host-demo/src/lib.rs").class,
+            classify(&root, "examples/eghil-host-demo/src/lib.rs").class,
             ChangeClass::Kernel
         );
         // The members landed in the §3.4 groups, so kernel ownership is stated
         // by those prefixes. Asserting the reason is the point: every `.rs`
         // reaches ChangeClass::Kernel somehow, and a path that arrives there by
         // the conservative fallback is a path no rule covers.
-        for landed in ["platform/keel-core/src/lib.rs", "framework/keel/src/lib.rs"] {
+        for landed in ["platform/eghil-core/src/lib.rs", "framework/keel/src/lib.rs"] {
             let change = classify(&root, landed);
             assert_eq!(change.class, ChangeClass::Kernel, "{landed}");
             assert!(
@@ -867,7 +867,7 @@ mod tests {
             );
         }
         assert_eq!(
-            classify(&root, "platform/keel-contract/src/lib.rs").class,
+            classify(&root, "platform/eghil-contract/src/lib.rs").class,
             ChangeClass::SdkContract
         );
         assert_eq!(
@@ -915,7 +915,7 @@ mod tests {
         write(&root, "config/dev.toml", "[app]\nname = \"v1\"\n");
         write(
             &root,
-            "examples/keel-host-demo/src/lib.rs",
+            "examples/eghil-host-demo/src/lib.rs",
             "fn boot() {}\n",
         );
 
@@ -983,7 +983,7 @@ mod tests {
         let root = fixture_root("units-kernel");
         module(&root, "billing");
         let baseline = unit_digests(&root);
-        write(&root, "platform/keel-core/src/lib.rs", "fn core() {}\n");
+        write(&root, "platform/eghil-core/src/lib.rs", "fn core() {}\n");
         let schedule = unit_schedule(&root, &baseline);
         assert_eq!(schedule.scope, BuildScope::Host);
         assert!(schedule.kernel_rebuild);
@@ -1084,7 +1084,7 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .and_then(Path::parent)
-            .expect("automation/keel-analyzer sits two levels below the workspace root");
+            .expect("automation/eghil-analyzer sits two levels below the workspace root");
         let watched = [
             "platform",
             "framework",

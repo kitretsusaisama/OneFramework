@@ -11,17 +11,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, RwLock};
 
-use keel_context::ExecutionContext;
+use eghil_context::ExecutionContext;
 // The decision type `PolicyEngine::decide` returns and the port it implements
 // are named here, not by exporting `keel-contracts`: the contract crate is not
 // app-facing surface, and an application that reaches the engine has to be able
 // to name what the engine answers with (ADR 0032 §3).
-pub use keel_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
-use keel_foundation::{
+pub use eghil_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
+use eghil_foundation::{
     codes, AppError, AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId,
     SecurityPlane, TenantId,
 };
-use keel_identity::{
+use eghil_identity::{
     authorization::{AuthorizationGrantStore, AuthorizationRevisionReader},
     store::MembershipStore,
 };
@@ -554,7 +554,7 @@ impl AuthorizationSnapshotHydrator {
 /// The live enforcement of stale-revision is the deny decision returned by
 /// `PolicyEngine::decide` (code "policy.stale-revision"), which the execution
 /// engine surfaces as `AppError::denied` with the deny reason. The
-/// `AUTH_STALE_REVISION` error code (see `keel_foundation::codes`) is an
+/// `AUTH_STALE_REVISION` error code (see `eghil_foundation::codes`) is an
 /// internal constant that is NOT surfaced as an AppError in production flows —
 /// the deny decision carries the same information in policy-level format.
 /// This helper exists solely for test hydration and should not be used in
@@ -562,9 +562,9 @@ impl AuthorizationSnapshotHydrator {
 pub fn stale_snapshot_error() -> AppError {
     AppError::new(
         codes::STALE_REVISION,
-        keel_foundation::ErrorCategory::Authorization,
-        keel_foundation::Severity::Medium,
-        keel_foundation::Retryability::Retryable,
+        eghil_foundation::ErrorCategory::Authorization,
+        eghil_foundation::Severity::Medium,
+        eghil_foundation::Retryability::Retryable,
         "authorization snapshot stale; re-resolve on the safe path",
     )
 }
@@ -747,7 +747,7 @@ mod tests {
 
     #[test]
     fn durable_grant_hydrator_installs_direct_and_role_authority_and_revision_reader() {
-        use keel_identity::{
+        use eghil_identity::{
             authorization::{DirectCapabilityGrant, InMemoryAuthorizationGrantStore},
             store::{InMemoryMembershipStore, MembershipStore},
             Membership, MembershipStatus,
@@ -755,7 +755,7 @@ mod tests {
         use uuid::Uuid;
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
-        let membership_id = keel_foundation::MembershipId::new();
+        let membership_id = eghil_foundation::MembershipId::new();
         let memberships = Arc::new(InMemoryMembershipStore::new());
         memberships
             .grant(Membership {
@@ -860,7 +860,7 @@ mod tests {
 
     #[test]
     fn platform_authz_uses_system_tenant_snapshot_without_forging_customer_tenant() {
-        use keel_context::PrincipalContext;
+        use eghil_context::PrincipalContext;
         let principal = PrincipalId::new();
         let engine = Arc::new(engine_with(
             principal,
@@ -871,7 +871,7 @@ mod tests {
         ));
         let authz = PlatformPolicyAuthz { engine };
         let ctx = ExecutionContext::builder(
-            keel_foundation::ExecutionProfileKind::System,
+            eghil_foundation::ExecutionProfileKind::System,
             OffsetDateTime::now_utc(),
         )
         .plane(SecurityPlane::Platform)
@@ -899,13 +899,13 @@ mod tests {
 
     #[test]
     fn platform_authz_rejects_tenant_plane_and_missing_platform_snapshot() {
-        use keel_context::{PrincipalContext, TenantContext};
+        use eghil_context::{PrincipalContext, TenantContext};
         let principal = PrincipalId::new();
         let engine = Arc::new(PolicyEngine::new());
         let authz = PlatformPolicyAuthz { engine };
         let now = OffsetDateTime::now_utc();
         let platform_ctx =
-            ExecutionContext::builder(keel_foundation::ExecutionProfileKind::System, now)
+            ExecutionContext::builder(eghil_foundation::ExecutionProfileKind::System, now)
                 .plane(SecurityPlane::Platform)
                 .principal(PrincipalContext {
                     id: principal,
@@ -924,7 +924,7 @@ mod tests {
 
         let tenant_id = TenantId::new();
         let tenant_ctx =
-            ExecutionContext::builder(keel_foundation::ExecutionProfileKind::System, now)
+            ExecutionContext::builder(eghil_foundation::ExecutionProfileKind::System, now)
                 .plane(SecurityPlane::Tenant)
                 .principal(PrincipalContext {
                     id: principal,
@@ -939,10 +939,10 @@ mod tests {
                 // scope snapshot. Supplying one keeps the assertion on the
                 // authorization decision (tenant plane is refused regardless of
                 // scope) instead of on the builder's precondition.
-                .scope(keel_context::ScopeSnapshot {
+                .scope(eghil_context::ScopeSnapshot {
                     tenant_id: Some(tenant_id),
                     nodes: Vec::new(),
-                    revision: keel_foundation::AuthorizationRevision::ZERO,
+                    revision: eghil_foundation::AuthorizationRevision::ZERO,
                     computed_at: now,
                 })
                 .build()

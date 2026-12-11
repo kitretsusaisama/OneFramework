@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::runtime::AdapterOperationRuntime;
 
@@ -166,7 +166,7 @@ mod tests {
     };
     use crate::manifest::AdapterManifest;
     use crate::runtime::AdapterOperationRuntime;
-    use keel_foundation::{futures::BoxFuture, AppError};
+    use eghil_foundation::{futures::BoxFuture, AppError};
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
@@ -250,7 +250,7 @@ mod tests {
             .unwrap()
             .parent()
             .unwrap();
-        let raw = std::fs::read_to_string(root.join("adapters/keel-storage-memory/adapter.toml"))
+        let raw = std::fs::read_to_string(root.join("adapters/eghil-storage-memory/adapter.toml"))
             .unwrap();
         let mut manifest = AdapterManifest::parse_toml(&raw).unwrap();
         manifest.adapter.id = name.to_owned();

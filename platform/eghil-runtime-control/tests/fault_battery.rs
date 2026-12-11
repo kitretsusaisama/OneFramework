@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_foundation::{AuthorizationRevision, FeatureRevision};
-use keel_runtime_control::{
+use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+use eghil_runtime_control::{
     ActivationError, Activator, Candidate, CandidateError, CheckKind, ControlEpoch, Journal,
     JournalError, RiskLevel, RolloutState, ValidationCheck, ValidationReport,
     ACTIVATION_JOURNAL_PATH, REQUIRED_CHECKS,
 };
-use keel_runtime_data_plane::{
+use eghil_runtime_data_plane::{
     ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot, SnapshotError,
 };
 

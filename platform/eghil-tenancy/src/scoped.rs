@@ -19,13 +19,13 @@
 //! (jobs/events/scheduler), and no workspace crate depends on
 //! kelson-tenancy, so adding the five deps creates no cycle.
 
-use keel_caching::TenantCachePort;
-use keel_context::TenantContext;
-use keel_event::{ListenerRegistry, RegisteredListener};
-use keel_foundation::AppError;
-use keel_jobs::{DurableJob, JobStatus, TenantJobStore};
-use keel_scheduling::{ScheduleItem, ScheduleRegistry};
-use keel_storage::{ObjectRef, TenantStoragePort};
+use eghil_caching::TenantCachePort;
+use eghil_context::TenantContext;
+use eghil_event::{ListenerRegistry, RegisteredListener};
+use eghil_foundation::AppError;
+use eghil_jobs::{DurableJob, JobStatus, TenantJobStore};
+use eghil_scheduling::{ScheduleItem, ScheduleRegistry};
+use eghil_storage::{ObjectRef, TenantStoragePort};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -213,11 +213,11 @@ mod tests {
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex};
 
-    use keel_caching::{CachePort, TenantCacheShard};
-    use keel_event::{DeliveryMode, ListenerHandler, ListenerSpec, Ordering};
-    use keel_foundation::TenantId;
-    use keel_jobs::{build_from_def, InMemoryJobStore, JobDef};
-    use keel_scheduling::ScheduleSpec;
+    use eghil_caching::{CachePort, TenantCacheShard};
+    use eghil_event::{DeliveryMode, ListenerHandler, ListenerSpec, Ordering};
+    use eghil_foundation::TenantId;
+    use eghil_jobs::{build_from_def, InMemoryJobStore, JobDef};
+    use eghil_scheduling::ScheduleSpec;
 
     fn ctx_of(id: TenantId) -> TenantContext {
         TenantContext {
@@ -322,7 +322,7 @@ mod tests {
         assert_eq!(claimed.tenant_id, Some(a.id));
 
         let err = store.complete_scoped(&b, &claimed).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::NOT_FOUND);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_FOUND);
         store.complete_scoped(&a, &claimed).unwrap();
     }
 
@@ -331,8 +331,8 @@ mod tests {
     impl ListenerHandler for NoopHandler {
         fn handle(
             &self,
-            _event: &keel_event::OutboxEvent,
-        ) -> keel_event::BoxFuture<'_, Result<(), AppError>> {
+            _event: &eghil_event::OutboxEvent,
+        ) -> eghil_event::BoxFuture<'_, Result<(), AppError>> {
             Box::pin(std::future::ready(Ok(())))
         }
     }
@@ -453,7 +453,7 @@ mod tests {
         let refused = store.enqueue_scoped(&a, pre_stamped).unwrap_err();
         assert_eq!(
             refused.code,
-            keel_foundation::codes::VALIDATION,
+            eghil_foundation::codes::VALIDATION,
             "hop 2: a job pre-stamped for another tenant is refused outright"
         );
 
@@ -474,7 +474,7 @@ mod tests {
         );
         assert_eq!(
             store.complete_scoped(&b, &claimed).unwrap_err().code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "hop 2: carrying the id across fails closed"
         );
 
@@ -519,7 +519,7 @@ mod tests {
 
         // --- hop 4: scheduler — echo B's schedule name from A's context ---
         let sched = ScheduleRegistry::new();
-        let named = |tenant: keel_foundation::TenantId, name: &str| ScheduleItem {
+        let named = |tenant: eghil_foundation::TenantId, name: &str| ScheduleItem {
             name: name.into(),
             operation: "billing.close-day".into(),
             spec: ScheduleSpec::Interval { secs: 60 },

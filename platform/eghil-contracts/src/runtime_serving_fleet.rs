@@ -6,7 +6,7 @@
 //! Fleet membership events and the current projection must be committed
 //! atomically by adapters.
 
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

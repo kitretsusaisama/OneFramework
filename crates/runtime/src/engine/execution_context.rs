@@ -4,7 +4,7 @@ use kernel::identity::{ActorId, CorrelationId, ExecutionId, PrincipalId, TenantI
 use kernel::limits::ResourceBudget;
 
 /// Runtime-local invocation metadata. It is not the host-authenticated
-/// `keel_context::ExecutionContext` transport envelope and is deliberately
+/// `eghil_context::ExecutionContext` transport envelope and is deliberately
 /// not serializable or deserializable.
 #[derive(Debug, Clone)]
 pub struct RuntimeInvocationContext {

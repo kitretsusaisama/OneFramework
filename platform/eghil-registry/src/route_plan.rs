@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use keel_foundation::{ExecutionProfileKind, SecurityPlane};
+use eghil_foundation::{ExecutionProfileKind, SecurityPlane};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 

@@ -1,6 +1,6 @@
 //! In-memory cache implementation for keel-host-demo.
 
-use keel_caching::CachePort;
+use eghil_caching::CachePort;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};

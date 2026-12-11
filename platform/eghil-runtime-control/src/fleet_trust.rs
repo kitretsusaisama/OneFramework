@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeFleetAttestationChallenge, RuntimeFleetExpectedHostIdentityBinding,
     RuntimeFleetHostAttestationReceipt, RuntimeFleetTrustAdminAction,
     RuntimeFleetTrustAdminAuthorizer, RuntimeFleetTrustAdminContext, RuntimeFleetTrustLedger,
@@ -17,8 +17,8 @@ use keel_contracts::{
     RuntimeVerifiedHostIdentity, KF20_HOST_ATTESTATION_SCHEMA, KF20_MIN_SERVING_PROTOCOL_VERSION,
     KF20_PROVIDER_IDENTITY_SCHEMA, KF21_PROVIDER_IDENTITY_SCHEMA,
 };
-use keel_foundation::AppError;
-use keel_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
+use eghil_foundation::AppError;
+use eghil_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
@@ -64,7 +64,7 @@ impl RuntimeHostIdentityEvidenceVerifier for PinnedProviderIdentityEvidenceVerif
         serving_key_id: &'a str,
         serving_public_key_hex: &'a str,
         now_unix_ms: i64,
-    ) -> keel_foundation::futures::BoxFuture<'a, Result<RuntimeVerifiedHostIdentity, AppError>>
+    ) -> eghil_foundation::futures::BoxFuture<'a, Result<RuntimeVerifiedHostIdentity, AppError>>
     {
         Box::pin(async move {
             if proof.signed_statement.is_empty()
@@ -721,11 +721,11 @@ pub fn host_identity_digest(issuer: &str, opaque_host_id: &str) -> String {
 #[cfg(test)]
 mod kf20_provider_verifier_tests {
     use super::*;
-    use keel_contracts::{
+    use eghil_contracts::{
         RuntimeFleetExpectedHostIdentityBinding, RuntimeHostIdentityEvidenceVerifier,
         RuntimeHostIdentityProof,
     };
-    use keel_integrity::signature::SigningKey;
+    use eghil_integrity::signature::SigningKey;
 
     fn signing_key(seed: u8) -> SigningKey {
         SigningKey::from_seed(&[seed; 32]).expect("fixed Ed25519 seed must be valid")

@@ -24,7 +24,7 @@
 
 use std::path::Path;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::{schema_violations, CONFIG_SCHEMA_CODE};
 

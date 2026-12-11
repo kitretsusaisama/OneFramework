@@ -463,7 +463,7 @@ pub fn render_reference() -> String {
     let mut out = String::new();
     out.push_str("# `kelson` CLI reference\n\n");
     out.push_str(
-        "<!-- Generated from tooling/kelson-cli/src/catalog.rs by\n     \
+        "<!-- Generated from tooling/eghil-cli/src/catalog.rs by\n     \
          `cargo test -p kelson-cli reference_document_matches_the_catalogue -- --nocapture`.\n     \
          Edit the catalogue, not this file. -->\n\n",
     );

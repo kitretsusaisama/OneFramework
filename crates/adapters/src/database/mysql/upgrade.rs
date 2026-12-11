@@ -20,7 +20,7 @@
 //! applied set have the same version, so a rolling deploy can assert that
 //! every instance sees the same schema.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sqlx::Row;
 
 use super::guarded;

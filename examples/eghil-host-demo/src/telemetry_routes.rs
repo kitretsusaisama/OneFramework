@@ -16,9 +16,9 @@ use axum::extract::State;
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_foundation::AppError;
-use keel_http::{Envelope, ResolvedSession};
-use keel_observability::{IncidentState, ObservabilityRuntime};
+use eghil_foundation::AppError;
+use eghil_http::{Envelope, ResolvedSession};
+use eghil_observability::{IncidentState, ObservabilityRuntime};
 use serde::{Deserialize, Serialize};
 
 use crate::routes::AppState;
@@ -159,7 +159,7 @@ async fn incident_control(
             } else {
                 runtime.info(
                     "incident started via admin endpoint",
-                    keel_observability::fields!(
+                    eghil_observability::fields!(
                         "incident_id" => incident.id.to_string(),
                         "operator" => operator
                     ),
@@ -182,7 +182,7 @@ async fn incident_control(
             Ok(Some(incident)) => {
                 runtime.info(
                     "incident stopped via admin endpoint",
-                    keel_observability::fields!(
+                    eghil_observability::fields!(
                         "incident_id" => incident.id.to_string(),
                         "operator" => operator
                     ),
@@ -263,20 +263,20 @@ async fn status(
 /// the remote span), else start a fresh root; join the admission request id.
 fn context_for(
     headers: &axum::http::HeaderMap,
-    request_id: Option<keel_foundation::RequestId>,
-) -> keel_foundation::TelemetryContext {
+    request_id: Option<eghil_foundation::RequestId>,
+) -> eghil_foundation::TelemetryContext {
     let inbound = headers
         .get("traceparent")
         .and_then(|v| v.to_str().ok())
-        .and_then(keel_observability::parse_traceparent);
+        .and_then(eghil_observability::parse_traceparent);
     let mut ctx = match inbound {
         Some(parent) => {
-            let mut ctx = keel_foundation::TelemetryContext::with_trace(parent.trace_id);
+            let mut ctx = eghil_foundation::TelemetryContext::with_trace(parent.trace_id);
             ctx.parent_span_id = Some(parent.parent_span_id);
-            ctx.span_id = Some(keel_foundation::SpanId::new());
+            ctx.span_id = Some(eghil_foundation::SpanId::new());
             ctx
         }
-        None => keel_foundation::TelemetryContext::root(),
+        None => eghil_foundation::TelemetryContext::root(),
     };
     if let Some(request_id) = request_id {
         ctx = ctx.with_request(request_id);
@@ -292,7 +292,7 @@ pub async fn telemetry_context(
 ) -> axum::response::Response {
     let request_id = req
         .extensions()
-        .get::<keel_foundation::RequestId>()
+        .get::<eghil_foundation::RequestId>()
         .copied();
     let ctx = context_for(req.headers(), request_id);
     req.extensions_mut().insert(ctx);
@@ -307,13 +307,13 @@ mod tests {
 
     #[test]
     fn continues_inbound_trace() {
-        let trace = keel_foundation::TraceId::new();
+        let trace = eghil_foundation::TraceId::new();
         // W3C span ids are 8 bytes: the round-trip zero-fills the low half,
         // so model a remote span accordingly.
         let mut span_bytes = [0u8; 16];
         span_bytes[..8].copy_from_slice(&uuid::Uuid::now_v7().as_bytes()[..8]);
-        let remote_span = keel_foundation::SpanId::from_uuid(uuid::Uuid::from_bytes(span_bytes));
-        let header = keel_observability::make_traceparent(trace, remote_span, true);
+        let remote_span = eghil_foundation::SpanId::from_uuid(uuid::Uuid::from_bytes(span_bytes));
+        let header = eghil_observability::make_traceparent(trace, remote_span, true);
         let mut headers = axum::http::HeaderMap::new();
         headers.insert("traceparent", header.parse().unwrap());
 
@@ -336,7 +336,7 @@ mod tests {
     #[test]
     fn joins_admission_request_id() {
         let headers = axum::http::HeaderMap::new();
-        let request_id = keel_foundation::RequestId::new();
+        let request_id = eghil_foundation::RequestId::new();
         let ctx = context_for(&headers, Some(request_id));
         assert_eq!(ctx.request_id, Some(request_id));
     }

@@ -15,8 +15,8 @@ use axum::extract::State;
 use axum::response::IntoResponse;
 use axum::routing::post;
 use axum::{Json, Router};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_http::{Envelope, ResolvedSession};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_http::{Envelope, ResolvedSession};
 use serde::{Deserialize, Serialize};
 
 use crate::routes::AppState;
@@ -65,7 +65,7 @@ struct ManageRequest {
 struct ManageBody {
     module: String,
     action: String,
-    state: keel_lifecycle::ModuleState,
+    state: eghil_lifecycle::ModuleState,
 }
 
 async fn manage(
@@ -216,7 +216,7 @@ fn publish_activation_locked(
             request.name, request.expected_generation
         )));
     }
-    let index = keel_registry::PackageIndex::load(root)
+    let index = eghil_registry::PackageIndex::load(root)
         .map_err(|e| AppError::internal(format!("package index: {e}")))?;
     let entry = index
         .wasm
@@ -233,7 +233,7 @@ fn publish_activation_locked(
     let sidecar = index
         .wasm_manifest(root, entry)
         .map_err(AppError::validation)?;
-    let artifact = keel_registry::PackageIndex::resolve_path(root, &entry.path)
+    let artifact = eghil_registry::PackageIndex::resolve_path(root, &entry.path)
         .map_err(AppError::validation)?;
     let bytes = std::fs::read(&artifact)
         .map_err(|e| AppError::validation(format!("read {}: {e}", artifact.display())))?;
@@ -241,7 +241,7 @@ fn publish_activation_locked(
     // Prepare: `WasmHost` here is this activation's own, and preparing one
     // touches nothing the serving generation resolves — the same reason the
     // boot path can afford to refuse here without a half-installed module.
-    let host = keel_wasm::WasmHost::new().map_err(|e| AppError::internal(format!("{e}")))?;
+    let host = eghil_wasm::WasmHost::new().map_err(|e| AppError::internal(format!("{e}")))?;
     let plugin = std::sync::Arc::new(host.prepare(&bytes, &sidecar).map_err(|e| {
         AppError::validation(format!("wasm plugin {}: prepare: {e}", request.name))
     })?);
@@ -261,7 +261,7 @@ fn publish_activation_locked(
     plugin
         .install_services(services)
         .map_err(|e| AppError::internal(format!("wasm plugin {}: services: {e}", request.name)))?;
-    let handlers = keel_wasm::handlers(std::sync::Arc::clone(&plugin))
+    let handlers = eghil_wasm::handlers(std::sync::Arc::clone(&plugin))
         .map_err(|e| AppError::internal(format!("wasm plugin {}: handlers: {e}", request.name)))?;
 
     // --- Reserve: the compare-and-swap ------------------------------------

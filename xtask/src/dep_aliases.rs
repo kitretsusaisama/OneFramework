@@ -8,7 +8,7 @@
 //! under two different names:
 //!
 //! ```text
-//! error: the crate `keel-console v0.1.0 (…/tooling/keel-console)` depends on
+//! error: the crate `keel-console v0.1.0 (…/tooling/eghil-console)` depends on
 //!   crate `adapters v0.1.0 (…/crates/adapters)` multiple times with different names
 //! ```
 //!
@@ -45,7 +45,7 @@ pub(crate) const CODE: &str = "DEP-DUPLICATE-PACKAGE-ALIAS";
 
 /// Where a declaration was written and which Cargo unit it reaches.
 struct Decl {
-    /// The dependency KEY, i.e. the name the source code writes (`keel_mysql`).
+    /// The dependency KEY, i.e. the name the source code writes (`eghil_mysql`).
     key: String,
     /// The package that key resolves to (`adapters`).
     package: String,
@@ -241,7 +241,7 @@ pub fn check(root: &Path) -> Vec<String> {
     let Ok(root_value) = root_manifest.parse::<toml::Value>() else {
         return violations;
     };
-    let members = match keel_analyzer::parse_members(&root_manifest) {
+    let members = match eghil_analyzer::parse_members(&root_manifest) {
         Ok(members) => members,
         // Same reasoning: an unparseable root manifest is already DEP-MISSING-MANIFEST.
         Err(_) => return violations,
@@ -298,7 +298,7 @@ adapters = { version = "0.1.0", path = "crates/adapters" }
 keel-postgres = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["postgres"] }
 keel-mysql = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["mysql"] }
 keel-cache-redis = { package = "adapters", version = "0.1.0", path = "crates/adapters", features = ["redis"] }
-keel-foundation = { version = "0.1.0", path = "platform/keel-core" }
+keel-foundation = { version = "0.1.0", path = "platform/eghil-core" }
 "#;
 
     /// Build the fixture tree: the root manifest, the `adapters` package the
@@ -307,7 +307,7 @@ keel-foundation = { version = "0.1.0", path = "platform/keel-core" }
         let dir =
             std::env::temp_dir().join(format!("keel-dep-aliases-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        for sub in ["crates/adapters", "platform/keel-core", "tooling/console"] {
+        for sub in ["crates/adapters", "platform/eghil-core", "tooling/console"] {
             std::fs::create_dir_all(dir.join(sub)).unwrap();
         }
         std::fs::write(dir.join("Cargo.toml"), ROOT).unwrap();
@@ -317,7 +317,7 @@ keel-foundation = { version = "0.1.0", path = "platform/keel-core" }
         )
         .unwrap();
         std::fs::write(
-            dir.join("platform/keel-core/Cargo.toml"),
+            dir.join("platform/eghil-core/Cargo.toml"),
             "[package]\nname = \"keel-core\"\n",
         )
         .unwrap();

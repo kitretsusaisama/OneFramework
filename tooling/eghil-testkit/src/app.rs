@@ -7,13 +7,13 @@ use std::sync::{Arc, Mutex};
 use axum::body::{to_bytes, Body, Bytes};
 use axum::http::{header, HeaderMap, Method, Request, StatusCode};
 use axum::Router;
-use keel_foundation::{AppError, Clock, FixedClock, PrincipalId, TenantId};
-use keel_http::{parse_session_cookie, CookieJar, SessionMiddleware, SESSION_COOKIE};
-use keel_jobs::{build_from_def, JobDef};
-use keel_models::{FieldFilter, ListOpts, ModelDef, ModelStore, Record};
-use keel_scheduling::{ScheduleItem, ScheduleRegistry, SchedulerRunner};
-use keel_session::Session;
-use keel_views::{ViewRender, ViewTap};
+use eghil_foundation::{AppError, Clock, FixedClock, PrincipalId, TenantId};
+use eghil_http::{parse_session_cookie, CookieJar, SessionMiddleware, SESSION_COOKIE};
+use eghil_jobs::{build_from_def, JobDef};
+use eghil_models::{FieldFilter, ListOpts, ModelDef, ModelStore, Record};
+use eghil_scheduling::{ScheduleItem, ScheduleRegistry, SchedulerRunner};
+use eghil_session::Session;
+use eghil_views::{ViewRender, ViewTap};
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use time::OffsetDateTime;
@@ -50,7 +50,7 @@ pub struct TestApp {
     clock: Option<Arc<FixedClock>>,
     /// W18 (ADR 0031): the booted application host this harness wraps, when
     /// `TestApp::boot` built the router (reserved paths + plan/module asserts).
-    host: Option<keel_application_host::Host>,
+    host: Option<eghil_application_host::Host>,
 }
 
 impl TestApp {
@@ -71,11 +71,11 @@ impl TestApp {
         }
     }
 
-    /// W18 (ADR 0031): wrap a booted [`keel_application_host::Host`]. The
+    /// W18 (ADR 0031): wrap a booted [`eghil_application_host::Host`]. The
     /// harness serves the host's reserved router (`/healthz`, `/readyz`,
     /// `/_host/plan`, `/_host/modules`) and keeps the host, so tests can
     /// assert against the plan hash and the module-state snapshot.
-    pub fn boot(host: keel_application_host::Host) -> Self {
+    pub fn boot(host: eghil_application_host::Host) -> Self {
         let router = host.router();
         Self {
             host: Some(host),
@@ -103,7 +103,7 @@ impl TestApp {
 
     /// Wave 7 P2: resolve the session for every response through this
     /// middleware — hand over the SAME `SessionMiddleware` wired into the
-    /// router (`mw.clone().apply(router)`). Resolution: a `keel_session`
+    /// router (`mw.clone().apply(router)`). Resolution: a `eghil_session`
     /// Set-Cookie on the RESPONSE is authoritative (login issues, logout
     /// clears), otherwise the request's own cookie carries the session.
     pub fn with_session(mut self, mw: SessionMiddleware) -> Self {
@@ -210,7 +210,7 @@ impl TestApp {
 
     /// The booted host this harness wraps (panics with the wiring hint when
     /// absent — the router was built by hand via [`TestApp::new`]).
-    pub fn host(&self) -> &keel_application_host::Host {
+    pub fn host(&self) -> &eghil_application_host::Host {
         self.host
             .as_ref()
             .unwrap_or_else(|| panic!("no host wired (call TestApp::boot)"))
@@ -523,7 +523,7 @@ impl TestResponse {
         });
         let model = view
             .context
-            .get(keel_views::VM_NAMESPACE)
+            .get(eghil_views::VM_NAMESPACE)
             .unwrap_or_else(|| {
                 panic!(
                     "the view {:?} received no view model; context: {}",
@@ -546,7 +546,7 @@ impl TestResponse {
     /// a field the view model does not declare cannot be asserted at all,
     /// and a view that received the wrong shape fails here rather than
     /// quietly in a template.
-    pub fn assert_view_model<M: keel_views::ViewModel + DeserializeOwned>(self, key: &str) -> Self {
+    pub fn assert_view_model<M: eghil_views::ViewModel + DeserializeOwned>(self, key: &str) -> Self {
         let view = self.view.as_ref().unwrap_or_else(|| {
             panic!(
                 "no view rendered for this response; body: {}",
@@ -555,7 +555,7 @@ impl TestResponse {
         });
         let model = view
             .context
-            .get(keel_views::VM_NAMESPACE)
+            .get(eghil_views::VM_NAMESPACE)
             .unwrap_or_else(|| {
                 panic!(
                     "the view {:?} received no view model; context: {}",
@@ -589,7 +589,7 @@ impl TestResponse {
     /// The lint is the binder's build-time half: the render-time check
     /// refuses an undeclared path when the page is served, the lint
     /// refuses it in the test — before the page is ever served.
-    pub fn assert_view_lints_clean(self, engine: &keel_views::ViewsEngine) -> Self {
+    pub fn assert_view_lints_clean(self, engine: &eghil_views::ViewsEngine) -> Self {
         let view = self.view.as_ref().unwrap_or_else(|| {
             panic!(
                 "no view rendered for this response; body: {}",
@@ -665,7 +665,7 @@ impl TestResponse {
     /// `assertSee` parity: view output escapes, so the expectation escapes
     /// too. Pair with [`assert_html_contains`] for raw fragments.
     pub fn assert_see(self, text: &str) -> Self {
-        let expected = keel_views::html_escape(text);
+        let expected = eghil_views::html_escape(text);
         let body = self.body_text();
         assert!(
             body.contains(&expected),
@@ -840,7 +840,7 @@ fn load_session(mw: &SessionMiddleware, cookie: &str) -> Option<Session> {
     }
 }
 
-/// Resolve the response's session: a `keel_session` Set-Cookie on the
+/// Resolve the response's session: a `eghil_session` Set-Cookie on the
 /// RESPONSE is authoritative (login issues, logout clears); otherwise the
 /// request's own cookie carries an existing session forward.
 fn resolve_session(
@@ -956,9 +956,9 @@ mod tests {
     use super::*;
     use axum::extract::Extension;
     use axum::routing::{get, post};
-    use keel_http::ResolvedSession;
-    use keel_models::InMemoryModelStore;
-    use keel_session::{InMemorySessionStore, SessionManager, SessionPolicy};
+    use eghil_http::ResolvedSession;
+    use eghil_models::InMemoryModelStore;
+    use eghil_session::{InMemorySessionStore, SessionManager, SessionPolicy};
     use serde_json::json;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -980,7 +980,7 @@ mod tests {
     static SEQ: AtomicUsize = AtomicUsize::new(0);
 
     /// Temp workspace holding one template (mirrors the views-engine tests).
-    fn view_engine() -> Arc<keel_views::ViewsEngine> {
+    fn view_engine() -> Arc<eghil_views::ViewsEngine> {
         let dir = std::env::temp_dir().join(format!(
             "kelson-testkit-views-{}-{}",
             std::process::id(),
@@ -993,7 +993,7 @@ mod tests {
             "<h1>{{ title }}</h1><p>{{ user.name }}</p>",
         )
         .unwrap();
-        Arc::new(keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        Arc::new(eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![views],
             cache_dir: Some(dir.join("storage").join("framework").join("views")),
             env: "testing".into(),
@@ -1277,7 +1277,7 @@ mod tests {
             .send()
             .await
             .assert_status(200)
-            .assert_cookie("keel_session", None)
+            .assert_cookie("eghil_session", None)
             .assert_session_has("cart")
             .assert_authenticated_as(principal);
     }
@@ -1471,19 +1471,19 @@ mod tests {
         depth: u64,
     }
 
-    impl keel_views::ViewModel for PageVm {
+    impl eghil_views::ViewModel for PageVm {
         const VIEW: &'static str = "page";
-        fn schema() -> &'static [keel_views::FieldSchema] {
-            keel_views::view_schema![
-                keel_views::FieldSchema::required("title", keel_views::FieldKind::String),
-                keel_views::FieldSchema::required("depth", keel_views::FieldKind::Int),
+        fn schema() -> &'static [eghil_views::FieldSchema] {
+            eghil_views::view_schema![
+                eghil_views::FieldSchema::required("title", eghil_views::FieldKind::String),
+                eghil_views::FieldSchema::required("depth", eghil_views::FieldKind::Int),
             ]
         }
     }
 
     /// An engine over a view that binds the page model, plus the recorder
     /// that watches its renders.
-    fn bound_view_engine(template: &str) -> (Arc<keel_views::ViewsEngine>, Arc<ViewRecorder>) {
+    fn bound_view_engine(template: &str) -> (Arc<eghil_views::ViewsEngine>, Arc<ViewRecorder>) {
         let dir = std::env::temp_dir().join(format!(
             "kelson-testkit-vm-{}-{}",
             std::process::id(),
@@ -1492,13 +1492,13 @@ mod tests {
         let views = dir.join("resources").join("views");
         std::fs::create_dir_all(&views).unwrap();
         std::fs::write(views.join("page.html"), template).unwrap();
-        let engine = Arc::new(keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        let engine = Arc::new(eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![views],
             cache_dir: None,
             env: "testing".into(),
         }));
-        let mut registry = keel_views::ViewRegistry::new();
-        registry.register(keel_views::ViewBinding::new::<PageVm>("page"));
+        let mut registry = eghil_views::ViewRegistry::new();
+        registry.register(eghil_views::ViewBinding::new::<PageVm>("page"));
         engine.set_registry(Arc::new(registry));
         let recorder = Arc::new(ViewRecorder::new());
         engine.set_tap(recorder.clone());
@@ -1506,7 +1506,7 @@ mod tests {
     }
 
     /// A router serving the bound view through the engine.
-    fn bound_view_router(engine: Arc<keel_views::ViewsEngine>) -> Router {
+    fn bound_view_router(engine: Arc<eghil_views::ViewsEngine>) -> Router {
         Router::new().route(
             "/page",
             get(move || {
@@ -1551,7 +1551,7 @@ mod tests {
         // The lint has its OWN code: a template that reads a path its model
         // does not declare is a broken BUILD, and saying so is more useful
         // than a render error the page never reached.
-        assert_eq!(error.code, keel_views::LINT_UNDECLARED_PATH);
+        assert_eq!(error.code, eghil_views::LINT_UNDECLARED_PATH);
         assert!(
             error.message.contains("ghost"),
             "the refusal names the path: {}",
@@ -1650,7 +1650,7 @@ mod tests {
         ScheduleItem {
             name: name.into(),
             operation: operation.into(),
-            spec: keel_scheduling::ScheduleSpec::Interval { secs },
+            spec: eghil_scheduling::ScheduleSpec::Interval { secs },
             enabled: true,
             ..Default::default()
         }
@@ -1724,13 +1724,13 @@ mod tests {
     #[tokio::test]
     async fn boot_wraps_a_host_and_serves_its_reserved_paths() {
         let graph =
-            keel_registry::PlatformGraph::compile(Vec::new()).expect("the empty graph compiles");
-        let plan = keel_registry::ApplicationPlan::from_graph(
+            eghil_registry::PlatformGraph::compile(Vec::new()).expect("the empty graph compiles");
+        let plan = eghil_registry::ApplicationPlan::from_graph(
             &graph,
-            &keel_registry::MiddlewareCatalog::builtin(),
+            &eghil_registry::MiddlewareCatalog::builtin(),
         )
         .expect("the plan derives from the graph");
-        let host = keel_application_host::ApplicationHost::builder()
+        let host = eghil_application_host::ApplicationHost::builder()
             .with_plan(plan)
             .boot()
             .await

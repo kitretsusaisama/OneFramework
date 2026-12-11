@@ -6,11 +6,11 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use keel_contracts::{
+use eghil_contracts::{
     ProviderId, RotationEvent, SecretError, SecretMetadata, SecretProvider, SecretRef,
     SecretVersion, StalePolicy, WatchHandle,
 };
-use keel_foundation::Secret;
+use eghil_foundation::Secret;
 
 /// Environment-variable secret provider (`dev`/compat only — see `docs/SECRETS.md`).
 ///
@@ -220,7 +220,7 @@ impl FakeSecretProvider {
 
     pub fn set_for_tenant(
         &self,
-        tenant: keel_foundation::TenantId,
+        tenant: eghil_foundation::TenantId,
         name: impl Into<String>,
         value: impl Into<String>,
     ) {
@@ -391,7 +391,7 @@ impl<T> RotationCoordinator<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::TenantId;
+    use eghil_foundation::TenantId;
 
     #[test]
     fn conformance_harness_across_env_file_and_fake_providers() {

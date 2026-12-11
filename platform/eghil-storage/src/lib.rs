@@ -9,9 +9,9 @@ pub mod artifact;
 
 pub use artifact::{EncryptedArtifactDescriptor, EncryptedArtifactStorage};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 #[cfg(feature = "tenant-ports")]
-use keel_foundation::TenantId;
+use eghil_foundation::TenantId;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -174,7 +174,7 @@ impl<P: StoragePort + ?Sized> ObjectWriter for BufferedWriter<'_, P> {
 /// (namespace never leaks to callers); directory ops keep the composite
 /// `bucket/key` prefix contract of [`StoragePort`], scoped by the adapter.
 /// The physical port stays the platform layer (break-glass, mirroring the
-/// `kelson_platform` database role).
+/// `eghil_platform` database role).
 #[cfg(feature = "tenant-ports")]
 pub trait TenantStoragePort: Send + Sync {
     fn put(
@@ -505,7 +505,7 @@ mod tests {
         // Exactly at the cap passes; one byte under it fails with the cap code.
         assert_eq!(port.get_capped(&obj, 64).unwrap().len(), 64);
         let err = port.get_capped(&obj, 63).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::CAP_LIMIT);
+        assert_eq!(err.code, eghil_foundation::codes::CAP_LIMIT);
     }
 
     /// Wave 6 P2: adapters that cannot walk a backing store report
@@ -515,7 +515,7 @@ mod tests {
     fn directory_ops_default_to_not_implemented() {
         let port = Blob(vec![]);
         let err = port.list("uploads/").unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
         assert!(
             err.public_message.contains("list"),
             "{}",
@@ -523,11 +523,11 @@ mod tests {
         );
         assert_eq!(
             port.make_dir("uploads/").unwrap_err().code,
-            keel_foundation::codes::NOT_IMPLEMENTED
+            eghil_foundation::codes::NOT_IMPLEMENTED
         );
         assert_eq!(
             port.delete_dir("uploads/").unwrap_err().code,
-            keel_foundation::codes::NOT_IMPLEMENTED
+            eghil_foundation::codes::NOT_IMPLEMENTED
         );
     }
 
@@ -653,7 +653,7 @@ mod tests {
                 },
             )
             .unwrap_err();
-        assert_eq!(dup.code, keel_foundation::codes::CONFLICT);
+        assert_eq!(dup.code, eghil_foundation::codes::CONFLICT);
 
         let mut empty_name = DiskRegistry::new("");
         let err = empty_name
@@ -827,7 +827,7 @@ mod tests {
         let err = shard.get(b, &ref_a).unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "cross-tenant read must miss"
         );
 
@@ -847,7 +847,7 @@ mod tests {
         );
         assert_eq!(
             shard.get(b, &ref_a).unwrap_err().code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "B's delete emptied B's own namespace"
         );
     }
@@ -904,7 +904,7 @@ mod tests {
             };
             assert_eq!(
                 err.code,
-                keel_foundation::codes::VALIDATION,
+                eghil_foundation::codes::VALIDATION,
                 "key {bad:?} must be refused"
             );
         }
@@ -967,7 +967,7 @@ mod tests {
             };
             assert_eq!(
                 err.code,
-                keel_foundation::codes::VALIDATION,
+                eghil_foundation::codes::VALIDATION,
                 "prefix {bad:?} must be refused"
             );
         }
@@ -998,7 +998,7 @@ mod tests {
 
         // (3) A hostile delete_dir is refused outright, not executed loosely.
         let err = shard.delete_dir(a, "uploads/../").unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         assert_eq!(
             shard
                 .list(b, "uploads/")

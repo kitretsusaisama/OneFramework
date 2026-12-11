@@ -1,5 +1,5 @@
 [package]
-name = "keel-validation"
+name = "eghil-validation"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,12 +10,12 @@ keywords.workspace = true
 description = "Kelson framework: boundary validation primitives for Request ViewModels."
 
 # ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
-# stays pinned for the W11-W12 window so `use kelson_validation::...` keeps resolving.
+# stays pinned for the W11-W12 window so `use eghil_validation::...` keeps resolving.
 [lib]
-name = "keel_validation"
+name = "eghil_validation"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }
 uuid = { workspace = true }

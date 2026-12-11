@@ -10,8 +10,8 @@
 //! CI gate can assert "the hot query uses its index" instead of a human
 //! reading a plan.
 
-use keel_foundation::AppError;
-use keel_query::Value as Bind;
+use eghil_foundation::AppError;
+use eghil_query::Value as Bind;
 use sqlx::mysql::MySqlPool;
 use sqlx::Row;
 
@@ -54,7 +54,7 @@ impl ExplainPlan {
 /// Explain (and execute) a statement, returning the plan the optimiser
 /// actually used.
 ///
-/// The statement is rendered for MySQL by the caller (`keel_query::MYSQL`),
+/// The statement is rendered for MySQL by the caller (`eghil_query::MYSQL`),
 /// so the plan describes the SQL that will really run.
 pub async fn explain_analyze(
     pool: &MySqlPool,

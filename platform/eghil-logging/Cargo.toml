@@ -1,5 +1,5 @@
 [package]
-name = "keel-logging"
+name = "eghil-logging"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,17 +10,17 @@ keywords.workspace = true
 description = "Kelson framework: Sentinel (S5) telemetry runtime — event bus, DAG, policy, WAL, exporters, incidents — plus the S1 logging API (LogConfig, redaction, ChainSink)."
 
 [lib]
-name = "keel_observability"
+name = "eghil_observability"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-telemetry = { workspace = true }
-keel-pipeline = { workspace = true }
-keel-buffer = { workspace = true }
-keel-export = { workspace = true }
-keel-tracing = { workspace = true }
-keel-metrics = { workspace = true }
-keel-lifecycle = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-telemetry = { workspace = true }
+eghil-pipeline = { workspace = true }
+eghil-buffer = { workspace = true }
+eghil-export = { workspace = true }
+eghil-tracing = { workspace = true }
+eghil-metrics = { workspace = true }
+eghil-lifecycle = { workspace = true }
 moka = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

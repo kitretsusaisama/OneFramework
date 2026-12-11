@@ -1,6 +1,6 @@
 //! PostgreSQL durable scheduler store (KF13.04).
 //! The database clock, unique occurrence key, claim token and fencing epoch are authoritative.
-use keel_scheduling::{
+use eghil_scheduling::{
     materialize_due, occurrence_identity, DurableScheduleStore, ScheduleFuture, ScheduleItem,
     ScheduleOccurrenceClaim, ScheduleRegistration, ScheduleStoreError,
 };
@@ -121,7 +121,7 @@ impl DurableScheduleStore for PgScheduleStore {
             item.misfire_policy.validate()?;
             let (kind, tenant_id, tenant_scope_id) = scope(&item)?;
             let (definition_digest, item_payload) = digest(&item)?;
-            let schedule_key = keel_scheduling::scoped_name(&item);
+            let schedule_key = eghil_scheduling::scoped_name(&item);
             let mut tx = self.pool.begin().await.map_err(pg_error)?;
             Self::set_tenant(&mut tx, tenant_id).await?;
             let now = Self::db_now_ms(&mut tx).await?;

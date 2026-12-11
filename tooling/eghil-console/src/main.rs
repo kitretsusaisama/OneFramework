@@ -17,8 +17,8 @@ use std::sync::Arc;
 
 use adapters::database::mysql::DbPool;
 use clap::{Parser, Subcommand};
-use keel_config::{Environment, PlatformConfig};
-use keel_execution::{ExecutionTrace, FileTraceStore, TraceStore};
+use eghil_config::{Environment, PlatformConfig};
+use eghil_execution::{ExecutionTrace, FileTraceStore, TraceStore};
 
 mod ai_spec;
 mod attest;
@@ -387,7 +387,7 @@ enum Cmd {
         #[arg(long, default_value_t = 1)]
         step: u32,
     },
-    /// Wave 5: create the pair bookkeeping table (keel_migrations) without
+    /// Wave 5: create the pair bookkeeping table (eghil_migrations) without
     /// running any migration files.
     #[command(name = "migrate:install")]
     MigrateInstall,
@@ -874,13 +874,13 @@ async fn db_pool(root: &Path) -> anyhow::Result<DbPool> {
         anyhow::anyhow!("no database configured in {}", config_path(root).display())
     })?;
     match cfg.database_driver() {
-        keel_config::DatabaseDriver::Postgres => {
+        eghil_config::DatabaseDriver::Postgres => {
             adapters::database::postgres::create_pool(&db.url, db.max_connections)
                 .await
                 .map(DbPool::Postgres)
                 .map_err(|e| anyhow::anyhow!("{e}"))
         }
-        keel_config::DatabaseDriver::MySql => {
+        eghil_config::DatabaseDriver::MySql => {
             adapters::database::mysql::create_pool(&db.url, db.max_connections)
                 .await
                 .map(DbPool::MySql)
@@ -891,7 +891,7 @@ async fn db_pool(root: &Path) -> anyhow::Result<DbPool> {
 
 /// Wave 9 B-31: driver-selected queue-admin store — every `queue:*` command
 /// builds its handle here, so both drivers expose one admin surface.
-fn job_store_admin(pool: &DbPool) -> Arc<dyn keel_jobs::JobStoreAdmin> {
+fn job_store_admin(pool: &DbPool) -> Arc<dyn eghil_jobs::JobStoreAdmin> {
     match pool {
         DbPool::Postgres(p) => Arc::new(adapters::database::postgres::PgJobStore::new(p.clone())),
         DbPool::MySql(p) => Arc::new(adapters::database::mysql::MySqlJobStore::new(p.clone())),
@@ -900,7 +900,7 @@ fn job_store_admin(pool: &DbPool) -> Arc<dyn keel_jobs::JobStoreAdmin> {
 
 /// Wave 9 B-31: driver-selected job store for the enqueue paths
 /// (`schedule:work` ticks through `&dyn JobStore`).
-fn job_store(pool: &DbPool) -> Arc<dyn keel_jobs::JobStore> {
+fn job_store(pool: &DbPool) -> Arc<dyn eghil_jobs::JobStore> {
     match pool {
         DbPool::Postgres(p) => Arc::new(adapters::database::postgres::PgJobStore::new(p.clone())),
         DbPool::MySql(p) => Arc::new(adapters::database::mysql::MySqlJobStore::new(p.clone())),
@@ -909,7 +909,7 @@ fn job_store(pool: &DbPool) -> Arc<dyn keel_jobs::JobStore> {
 
 /// Wave 9 B-31: driver-selected batch ledger (`queue:prune-batches`,
 /// `queue:retry-batch`).
-fn batch_ledger(pool: &DbPool) -> Arc<dyn keel_jobs::BatchLedger> {
+fn batch_ledger(pool: &DbPool) -> Arc<dyn eghil_jobs::BatchLedger> {
     match pool {
         DbPool::Postgres(p) => {
             Arc::new(adapters::database::postgres::PgBatchLedger::new(p.clone()))
@@ -1296,7 +1296,7 @@ fn doctor() -> anyhow::Result<ExitCode> {
 
     let members = std::fs::read_to_string(root.join("Cargo.toml"))
         .ok()
-        .and_then(|s| keel_analyzer::parse_members(&s).ok())
+        .and_then(|s| eghil_analyzer::parse_members(&s).ok())
         .unwrap_or_default();
     all_ok &= line(
         !members.is_empty(),
@@ -1399,7 +1399,7 @@ fn about_report(root: &Path, db_version: Option<&str>) -> anyhow::Result<String>
     // Compiled graph counts; a broken graph still reports — `kelson check`
     // carries the violations.
     let compiled = discover_manifests(root).and_then(|manifests| {
-        keel_registry::PlatformGraph::compile(manifests)
+        eghil_registry::PlatformGraph::compile(manifests)
             .map_err(|v| anyhow::anyhow!("{} violation(s)", v.len()))
     });
     match compiled {
@@ -1419,7 +1419,7 @@ fn about_report(root: &Path, db_version: Option<&str>) -> anyhow::Result<String>
             // MVA-009: the budget is the analyzer's single source of truth
             // (`cargo xtask dep-rules` enforces the same constant) — the
             // report and the gate can no longer drift apart.
-            let cap = keel_analyzer::external_cap(root);
+            let cap = eghil_analyzer::external_cap(root);
             let state = if external > cap {
                 "OVER BUDGET"
             } else {
@@ -1481,21 +1481,21 @@ fn flag_snapshot(
     root: &Path,
     environment: &str,
 ) -> anyhow::Result<(usize, std::collections::BTreeSet<String>)> {
-    let registry = Arc::new(keel_feature_flags::platform_registry());
+    let registry = Arc::new(eghil_feature_flags::platform_registry());
     let registered = registry.definitions().len();
-    let store: Arc<dyn keel_feature_flags::FlagStore> = Arc::new(
-        keel_feature_flags::FileFlagStore::new(keel_feature_flags::default_flags_path(root)),
+    let store: Arc<dyn eghil_feature_flags::FlagStore> = Arc::new(
+        eghil_feature_flags::FileFlagStore::new(eghil_feature_flags::default_flags_path(root)),
     );
     let capabilities = std::collections::BTreeSet::new();
-    let input = keel_feature_flags::FlagInput {
+    let input = eghil_feature_flags::FlagInput {
         environment,
         tenant: None,
         region: None,
         capabilities: &capabilities,
-        actor: keel_foundation::PrincipalId::from_uuid(uuid::Uuid::nil()),
+        actor: eghil_foundation::PrincipalId::from_uuid(uuid::Uuid::nil()),
         internal_actor: true,
     };
-    let service = keel_feature_flags::FlagService::new(registry, store);
+    let service = eghil_feature_flags::FlagService::new(registry, store);
     let snapshot = service
         .snapshot(&input)
         .map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -1512,8 +1512,8 @@ fn check() -> anyhow::Result<ExitCode> {
     // there is honest; refusing it would report the adopter's own layout as a
     // violation. A root manifest that does not parse stays a refusal, and every
     // other gate below runs either way.
-    let matrix = match keel_analyzer::parse_members(&raw) {
-        Ok(members) => Some((members, keel_analyzer::analyze_workspace(&root))),
+    let matrix = match eghil_analyzer::parse_members(&raw) {
+        Ok(members) => Some((members, eghil_analyzer::analyze_workspace(&root))),
         Err(e) if e == "no [workspace].members array" => {
             println!(
                 "  [skip] no [workspace].members: this project's graph is the kelson facade \
@@ -1543,10 +1543,10 @@ fn check() -> anyhow::Result<ExitCode> {
     // needs the live route.bindings registry (modules register resolvers
     // during boot), so it runs at kelson-demo boot, not here.
     match discover_manifests(&root) {
-        Ok(manifests) => match keel_registry::PlatformGraph::compile(manifests) {
-            Ok(graph) => match keel_registry::MiddlewareCatalog::load(&root) {
+        Ok(manifests) => match eghil_registry::PlatformGraph::compile(manifests) {
+            Ok(graph) => match eghil_registry::MiddlewareCatalog::load(&root) {
                 Ok(catalog) => {
-                    let mw = keel_registry::middleware_violations(&graph, &catalog);
+                    let mw = eghil_registry::middleware_violations(&graph, &catalog);
                     for v in &mw {
                         println!("  [!!] {}: {}", v.code, v.message);
                     }
@@ -1577,7 +1577,7 @@ fn check() -> anyhow::Result<ExitCode> {
     // Wave M1: the module pins are part of what `kelson check` reviews. A
     // workspace whose pins disagree with the installed index would refuse to
     // boot, so CI should be able to see it here rather than at deploy time.
-    match keel_registry::PackageIndex::load(&root) {
+    match eghil_registry::PackageIndex::load(&root) {
         Ok(index) => match index.verify_pinned_boot(&root) {
             Ok(0) => {}
             Ok(n) => println!("  [ok] {n} module pin(s) verified against the index"),
@@ -1621,7 +1621,7 @@ fn check() -> anyhow::Result<ExitCode> {
 fn make_module(name: &str, plane: &str, description: &str) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let target = module_target(&root, name)?;
-    let spec = keel_codegen::ModuleSpec {
+    let spec = eghil_codegen::ModuleSpec {
         name: name.to_string(),
         plane: plane.to_string(),
         description: if description.is_empty() {
@@ -1631,8 +1631,8 @@ fn make_module(name: &str, plane: &str, description: &str) -> anyhow::Result<Exi
         },
         target,
     };
-    let written = keel_codegen::write_module(&root, &spec).map_err(|e| anyhow::anyhow!(e))?;
-    keel_codegen::add_workspace_member(&root, &spec.member_path())
+    let written = eghil_codegen::write_module(&root, &spec).map_err(|e| anyhow::anyhow!(e))?;
+    eghil_codegen::add_workspace_member(&root, &spec.member_path())
         .map_err(|e| anyhow::anyhow!(e))?;
     for p in written {
         let rel: std::path::PathBuf = p
@@ -1651,12 +1651,12 @@ fn make_module(name: &str, plane: &str, description: &str) -> anyhow::Result<Exi
 /// `kelson` dependency is copied from the project root (so a path-resolved
 /// project stays path-resolved); the framework workspace gets
 /// `applications/<name>` with the one umbrella dependency by relative path.
-fn module_target(root: &Path, name: &str) -> anyhow::Result<keel_codegen::ModuleTarget> {
+fn module_target(root: &Path, name: &str) -> anyhow::Result<eghil_codegen::ModuleTarget> {
     let profile = root.join("kelson.toml");
     if profile.exists() {
         if let Some(dependency) = project_kelson_dependency(root)? {
-            return Ok(keel_codegen::ModuleTarget::Standalone {
-                kelson_dependency: dependency,
+            return Ok(eghil_codegen::ModuleTarget::Standalone {
+                eghil_dependency: dependency,
             });
         }
         // A hand-written profile without a root manifest dependency still gets
@@ -1670,15 +1670,15 @@ fn module_target(root: &Path, name: &str) -> anyhow::Result<keel_codegen::Module
             .and_then(|p| p.get("framework"))
             .and_then(|v| v.as_str())
             .unwrap_or(KELSON_DIST_VERSION);
-        return Ok(keel_codegen::ModuleTarget::Standalone {
-            kelson_dependency: format!("{{ version = \"={version}\" }}"),
+        return Ok(eghil_codegen::ModuleTarget::Standalone {
+            eghil_dependency: format!("{{ version = \"={version}\" }}"),
         });
     }
     let umbrella = relative_path(
         &root.join("applications").join(name),
         &root.join("framework/keel"),
     );
-    Ok(keel_codegen::ModuleTarget::Workspace {
+    Ok(eghil_codegen::ModuleTarget::Workspace {
         umbrella_path: toml_path(&umbrella),
     })
 }
@@ -1770,16 +1770,16 @@ fn make_migration(name: &str) -> anyhow::Result<ExitCode> {
 /// copy of that rule, which is exactly how it missed 26a653a and refused
 /// `graph`/`check`/`route:cache`/`optimize` on the shipped workspace
 /// (P0 finding F3). Thin wrapper so callers keep `anyhow` context.
-fn discover_manifests(root: &Path) -> anyhow::Result<Vec<keel_registry::ModuleManifest>> {
-    keel_registry::discover_manifests(root).map_err(anyhow::Error::msg)
+fn discover_manifests(root: &Path) -> anyhow::Result<Vec<eghil_registry::ModuleManifest>> {
+    eghil_registry::discover_manifests(root).map_err(anyhow::Error::msg)
 }
 
-fn compile_graph(root: &Path) -> Result<keel_registry::PlatformGraph, ExitCode> {
+fn compile_graph(root: &Path) -> Result<eghil_registry::PlatformGraph, ExitCode> {
     let manifests = discover_manifests(root).map_err(|e| {
         eprintln!("error: {e:#}");
         ExitCode::FAILURE
     })?;
-    keel_registry::PlatformGraph::compile(manifests).map_err(|violations| {
+    eghil_registry::PlatformGraph::compile(manifests).map_err(|violations| {
         for v in &violations {
             eprintln!("  [!!] {}: {}", v.code, v.message);
         }
@@ -1811,7 +1811,7 @@ fn graph_report() -> anyhow::Result<ExitCode> {
     // Wave M1: report the pin state beside the graph. An unpinned workspace
     // says so explicitly rather than printing nothing, so "no pins" and "pins
     // not checked" are distinguishable.
-    match keel_registry::PackageIndex::load(&root) {
+    match eghil_registry::PackageIndex::load(&root) {
         Ok(index) => match index.verify_pinned_boot(&root) {
             Ok(0) => {
                 println!("  pins  (none declared — WASM modules run at their indexed version)")
@@ -1864,7 +1864,7 @@ fn pkg_list() -> anyhow::Result<ExitCode> {
 /// mismatch) exits non-zero so CI can gate on it, while still printing the
 /// full index for diagnosis.
 fn pkg_list_at(root: &Path) -> anyhow::Result<ExitCode> {
-    let index = keel_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
+    let index = eghil_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
     if index.package.is_empty() {
         println!("  (no packages - kelson pkg:add <path> to register one)");
         return Ok(ExitCode::SUCCESS);
@@ -1873,7 +1873,7 @@ fn pkg_list_at(root: &Path) -> anyhow::Result<ExitCode> {
     for entry in &index.package {
         match index.entry_manifest(root, entry) {
             Ok(manifest) => {
-                let compatible = manifest.module.api == keel_registry::MODULE_ABI;
+                let compatible = manifest.module.api == eghil_registry::MODULE_ABI;
                 if !compatible {
                     broken = true;
                 }
@@ -1929,7 +1929,7 @@ fn pkg_add(path: &str) -> anyhow::Result<ExitCode> {
 /// against is the only base, so an absolute path or a `..` is refused rather
 /// than recorded as an absolute entry nothing else will resolve.
 fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
-    let dir = keel_registry::resolve_contained(root, path).map_err(|e| anyhow::anyhow!("{}", e))?;
+    let dir = eghil_registry::resolve_contained(root, path).map_err(|e| anyhow::anyhow!("{}", e))?;
     let manifest_path = dir.join("module.toml");
     if !manifest_path.exists() {
         anyhow::bail!(
@@ -1939,15 +1939,15 @@ fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
     }
     let raw = std::fs::read_to_string(&manifest_path)
         .map_err(|e| anyhow::anyhow!("{}: {e}", manifest_path.display()))?;
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw)
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw)
         .map_err(|v| anyhow::anyhow!("{}: {}", manifest_path.display(), v.message))?;
     let mut index =
-        keel_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
+        eghil_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
     let name = manifest.name().to_string();
     // ADR 0034: a workspace with a trust root refuses to index a package the
     // discovery rule would refuse — indexing a divergent artifact is the
     // first half of running it.
-    keel_registry::verify_package_attestation(root, &dir, &manifest)
+    eghil_registry::verify_package_attestation(root, &dir, &manifest)
         .map_err(|e| anyhow::anyhow!("package {name}: {e}"))?;
     if index.contains_name(&name) {
         anyhow::bail!("package {name} is already indexed (kelson pkg:list)");
@@ -1962,7 +1962,7 @@ fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
         .expect("a contained path is rooted at the workspace root")
         .display()
         .to_string();
-    index.append(keel_registry::PackageEntry {
+    index.append(eghil_registry::PackageEntry {
         name: name.clone(),
         version: manifest.module.version.clone(),
         path: stored.clone(),
@@ -1971,13 +1971,13 @@ fn pkg_add_at(root: &Path, path: &str) -> anyhow::Result<ExitCode> {
     println!(
         "package {name} v{} added -> {} (path={stored})",
         manifest.module.version,
-        keel_registry::PackageIndex::packages_path(root).display()
+        eghil_registry::PackageIndex::packages_path(root).display()
     );
-    if manifest.module.api != keel_registry::MODULE_ABI {
+    if manifest.module.api != eghil_registry::MODULE_ABI {
         println!(
             "warning: manifest api={} does not match host MODULE_ABI={} - kelson graph will refuse it",
             manifest.module.api,
-            keel_registry::MODULE_ABI
+            eghil_registry::MODULE_ABI
         );
     }
     println!("kelson graph merges it fail-closed; kelson pkg:list shows ABI status");
@@ -2084,7 +2084,7 @@ fn publish_at(
     force: bool,
     scope: PublishScope,
 ) -> anyhow::Result<PublishOutcome> {
-    let index = keel_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
+    let index = eghil_registry::PackageIndex::load(root).map_err(|e| anyhow::anyhow!("{}", e))?;
     let entry = index
         .package
         .iter()
@@ -2101,7 +2101,7 @@ fn publish_at(
             manifest.name()
         );
     }
-    let pkg_dir = keel_registry::PackageIndex::entry_dir(root, entry)
+    let pkg_dir = eghil_registry::PackageIndex::entry_dir(root, entry)
         .map_err(|e| anyhow::anyhow!("{}", e))?;
     let mut outcome = PublishOutcome::default();
 
@@ -2325,7 +2325,7 @@ struct RouteRow {
 /// group plane are already merged into the spec at parse time
 /// (`registry::apply_groups`), so the rows show what the edge serves.
 fn route_rows(
-    graph: &keel_registry::PlatformGraph,
+    graph: &eghil_registry::PlatformGraph,
     name_filter: Option<&str>,
     path_filter: Option<&str>,
     plane_filter: Option<&str>,
@@ -2464,9 +2464,9 @@ fn route_cache_at(root: &Path) -> anyhow::Result<ExitCode> {
         Ok(g) => g,
         Err(code) => return Ok(code),
     };
-    let catalog = keel_registry::MiddlewareCatalog::load(root)
+    let catalog = eghil_registry::MiddlewareCatalog::load(root)
         .map_err(|e| anyhow::anyhow!("middleware catalog rejected: {e}"))?;
-    let plans = keel_registry::resolve_route_plans(&graph, &catalog).map_err(|violations| {
+    let plans = eghil_registry::resolve_route_plans(&graph, &catalog).map_err(|violations| {
         anyhow::anyhow!(
             "route resolution failed: {}",
             violations
@@ -2476,13 +2476,13 @@ fn route_cache_at(root: &Path) -> anyhow::Result<ExitCode> {
                 .join("; ")
         )
     })?;
-    let artifact = keel_registry::RouteCacheArtifact {
-        module_abi: keel_registry::MODULE_ABI,
-        manifest_hash: keel_registry::manifests_hash(root)
+    let artifact = eghil_registry::RouteCacheArtifact {
+        module_abi: eghil_registry::MODULE_ABI,
+        manifest_hash: eghil_registry::manifests_hash(root)
             .map_err(|e| anyhow::anyhow!("manifest hash failed: {e}"))?,
         plans: plans.clone(),
     };
-    let path = keel_registry::route_cache_path(root);
+    let path = eghil_registry::route_cache_path(root);
     artifact
         .write(&path)
         .map_err(|e| anyhow::anyhow!("route cache write failed: {e}"))?;
@@ -2501,7 +2501,7 @@ fn route_clear() -> anyhow::Result<ExitCode> {
 
 /// Testable core of route:clear against an explicit workspace root.
 fn route_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
-    let path = keel_registry::route_cache_path(root);
+    let path = eghil_registry::route_cache_path(root);
     if path.exists() {
         std::fs::remove_file(&path)?;
         let rel = path.strip_prefix(root).unwrap_or(&path);
@@ -2528,10 +2528,10 @@ fn plan_cache_at(root: &Path) -> anyhow::Result<ExitCode> {
         Ok(g) => g,
         Err(code) => return Ok(code),
     };
-    let catalog = keel_registry::MiddlewareCatalog::load(root)
+    let catalog = eghil_registry::MiddlewareCatalog::load(root)
         .map_err(|e| anyhow::anyhow!("middleware catalog rejected: {e}"))?;
     let plan =
-        keel_registry::ApplicationPlan::from_graph(&graph, &catalog).map_err(|violations| {
+        eghil_registry::ApplicationPlan::from_graph(&graph, &catalog).map_err(|violations| {
             anyhow::anyhow!(
                 "plan resolution failed: {}",
                 violations
@@ -2541,7 +2541,7 @@ fn plan_cache_at(root: &Path) -> anyhow::Result<ExitCode> {
                     .join("; ")
             )
         })?;
-    let path = keel_registry::application_plan_path(root);
+    let path = eghil_registry::application_plan_path(root);
     plan.write_pin(&path)
         .map_err(|e| anyhow::anyhow!("application plan write failed: {e}"))?;
     let rel = path.strip_prefix(root).unwrap_or(&path);
@@ -2568,7 +2568,7 @@ fn plan_clear() -> anyhow::Result<ExitCode> {
 
 /// Testable core of plan:clear against an explicit workspace root.
 fn plan_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
-    let path = keel_registry::application_plan_path(root);
+    let path = eghil_registry::application_plan_path(root);
     if path.exists() {
         std::fs::remove_file(&path)?;
         let rel = path.strip_prefix(root).unwrap_or(&path);
@@ -2602,7 +2602,7 @@ fn sdk_openapi(output: Option<String>) -> anyhow::Result<ExitCode> {
         Err(code) => return Ok(code),
     };
     let document =
-        keel_codegen::openapi::emit_openapi(&graph, "keel-platform", env!("CARGO_PKG_VERSION"));
+        eghil_codegen::openapi::emit_openapi(&graph, "keel-platform", env!("CARGO_PKG_VERSION"));
     let rendered = serde_json::to_string_pretty(&document)?;
     match output {
         Some(path) => {
@@ -2620,11 +2620,11 @@ fn mcp_tools(format: &str, write: Option<&str>) -> anyhow::Result<ExitCode> {
         Ok(g) => g,
         Err(code) => return Ok(code),
     };
-    let tools = keel_ai_mcp::tools_from_graph(&graph);
+    let tools = eghil_ai_mcp::tools_from_graph(&graph);
     if let Some(path) = write {
         // The served surface: the app publishes exactly these bytes.
         let manifest =
-            keel_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
+            eghil_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
         let body = serde_json::to_string_pretty(&manifest)?;
         if let Some(parent) = std::path::Path::new(path).parent() {
             if !parent.as_os_str().is_empty() {
@@ -2641,7 +2641,7 @@ fn mcp_tools(format: &str, write: Option<&str>) -> anyhow::Result<ExitCode> {
     match format {
         "json" => {
             let manifest =
-                keel_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
+                eghil_ai_mcp::generate_manifest("keel-platform", env!("CARGO_PKG_VERSION"), &tools);
             println!("{}", serde_json::to_string_pretty(&manifest)?);
         }
         "table" => {
@@ -2685,7 +2685,7 @@ fn capabilities_list() -> anyhow::Result<ExitCode> {
 /// text) when present. HTTP envelopes keep that detail out of responses —
 /// a terminal is the operator's own, and `[DB_ERROR] a database error
 /// occurred` would hide which migration broke.
-fn db_err(e: keel_foundation::AppError) -> anyhow::Error {
+fn db_err(e: eghil_foundation::AppError) -> anyhow::Error {
     match e.internal {
         Some(detail) => anyhow::anyhow!("{detail}"),
         None => anyhow::anyhow!("{e}"),
@@ -2879,7 +2879,7 @@ async fn diagnose_database_text(root: &Path) -> String {
     }
 
     out.push_str("\nTHE QUEUE\n");
-    match job_store_admin(&pool).list(Some(keel_jobs::JobStatus::Dead), 200) {
+    match job_store_admin(&pool).list(Some(eghil_jobs::JobStatus::Dead), 200) {
         Ok(jobs) => out.push_str(&format!(
             "the dead jobs awaiting a manual retry: {}\n",
             jobs.len()
@@ -3128,16 +3128,16 @@ async fn applied_versions(pool: &DbPool) -> Vec<i64> {
     .unwrap_or_default()
 }
 
-/// Pair migrations already applied (the shared `keel_migrations` table).
+/// Pair migrations already applied (the shared `eghil_migrations` table).
 async fn applied_pair_names(pool: &DbPool) -> Vec<String> {
     match pool {
         DbPool::Postgres(p) => {
-            sqlx::query_scalar("SELECT migration FROM keel_migrations ORDER BY migration")
+            sqlx::query_scalar("SELECT migration FROM eghil_migrations ORDER BY migration")
                 .fetch_all(p)
                 .await
         }
         DbPool::MySql(p) => {
-            sqlx::query_scalar("SELECT migration FROM keel_migrations ORDER BY migration")
+            sqlx::query_scalar("SELECT migration FROM eghil_migrations ORDER BY migration")
                 .fetch_all(p)
                 .await
         }
@@ -3196,7 +3196,7 @@ async fn migrate_status() -> anyhow::Result<ExitCode> {
             migration.description
         );
     }
-    // Wave 5: rollback-capable pairs (keel_migrations may not exist yet —
+    // Wave 5: rollback-capable pairs (eghil_migrations may not exist yet —
     // status stays read-only, so a missing bookkeeping table just means
     // every pair is pending). B-31 Phase C: both drivers share one pairs
     // directory and one bookkeeping table, so the listing is driver-agnostic
@@ -3555,7 +3555,7 @@ async fn migrate_rollback(steps: u32) -> anyhow::Result<ExitCode> {
 /// which may reach neither `Data` nor `Extension`); this is the Tools-class
 /// composition root that supplies the concrete adapters.
 struct PromotionWiring {
-    executor: Arc<keel_deployment::rollback::RollbackExecutor>,
+    executor: Arc<eghil_deployment::rollback::RollbackExecutor>,
     config: Arc<promotion::ConfigAdapter>,
     events: Arc<promotion::EventAdapter>,
     pool: DbPool,
@@ -3577,11 +3577,11 @@ fn wire_promotion(root: &Path, db: &DbPool) -> anyhow::Result<PromotionWiring> {
     // consulted — see `JobAdapter`'s doc for why both sources matter.
     let jobs = Arc::new(promotion::JobAdapter::new(
         job_store_admin(db),
-        Arc::new(keel_jobs::JobRegistry::new()),
+        Arc::new(eghil_jobs::JobRegistry::new()),
     ));
     let migrations = promotion::MigrationAdapter::new(root.to_path_buf(), db.clone());
 
-    let executor = Arc::new(keel_deployment::rollback::RollbackExecutor::new(
+    let executor = Arc::new(eghil_deployment::rollback::RollbackExecutor::new(
         config.clone(),
         Arc::new(migrations),
         Arc::new(modules),
@@ -3615,14 +3615,14 @@ async fn promote(plan: Option<String>, dry_run: bool) -> anyhow::Result<ExitCode
         wiring.config.clone(),
         wiring.events.clone(),
     );
-    let pipeline = keel_deployment::promote::PromotionPipeline::new(
+    let pipeline = eghil_deployment::promote::PromotionPipeline::new(
         wiring.executor.clone(),
         probes,
         // **F-10**: the promotion's concurrency lock — a file on the
         // release volume ✓, so a second operator (or a second host that
         // can see the release ✓) is told the promotion is running ✓
         // instead of interleaving with it ✓.
-        std::sync::Arc::new(keel_deployment::lock::FilePromotionLock::new(&root)),
+        std::sync::Arc::new(eghil_deployment::lock::FilePromotionLock::new(&root)),
     )
     .map_err(|e| anyhow::anyhow!("{e}"))?;
 
@@ -3943,9 +3943,9 @@ async fn seed(only: Option<String>) -> anyhow::Result<ExitCode> {
 
 fn key_generate() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
-    let key = keel_config::keys::generate_app_key();
+    let key = eghil_config::keys::generate_app_key();
     let cfg_path = config_path(&root);
-    let dir = keel_config::dotenv::config_dir_of(&cfg_path);
+    let dir = eghil_config::dotenv::config_dir_of(&cfg_path);
     let env_file = dir.join(".env");
     let mut lines: Vec<String> = std::fs::read_to_string(&env_file)
         .map(|raw| raw.lines().map(String::from).collect())
@@ -3993,12 +3993,12 @@ fn config_cache() -> anyhow::Result<ExitCode> {
 fn config_cache_at(root: &Path) -> anyhow::Result<ExitCode> {
     let cfg = load_config(root)?.freeze();
     let json = cfg.cache_json();
-    let artifact = keel_registry::ConfigCacheArtifact {
-        abi: keel_registry::CONFIG_CACHE_ABI,
-        config_hash: keel_registry::config_hash(&json),
+    let artifact = eghil_registry::ConfigCacheArtifact {
+        abi: eghil_registry::CONFIG_CACHE_ABI,
+        config_hash: eghil_registry::config_hash(&json),
         config: json,
     };
-    let path = keel_registry::config_cache_path(root);
+    let path = eghil_registry::config_cache_path(root);
     artifact
         .write(&path)
         .map_err(|e| anyhow::anyhow!("config cache write failed: {e}"))?;
@@ -4028,15 +4028,15 @@ fn config_reload_at(root: &Path) -> anyhow::Result<ExitCode> {
     let started = std::time::Instant::now();
     let cfg = load_config(root)?.freeze();
     let json = cfg.cache_json();
-    let hash = keel_registry::config_hash(&json);
+    let hash = eghil_registry::config_hash(&json);
     let elapsed = started.elapsed();
     println!(
         "config valid (schema gate passed) in {}ms",
         elapsed.as_millis()
     );
     println!("  effective hash: {hash}");
-    let path = keel_registry::config_cache_path(root);
-    match keel_registry::ConfigCacheArtifact::load(&path)
+    let path = eghil_registry::config_cache_path(root);
+    match eghil_registry::ConfigCacheArtifact::load(&path)
         .map_err(|e| anyhow::anyhow!("config cache unreadable: {e}"))?
     {
         None => {
@@ -4068,7 +4068,7 @@ fn config_reload_at(root: &Path) -> anyhow::Result<ExitCode> {
 
 /// Testable core of config:clear against an explicit workspace root.
 fn config_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
-    let path = keel_registry::config_cache_path(root);
+    let path = eghil_registry::config_cache_path(root);
     if path.exists() {
         std::fs::remove_file(&path)?;
         let rel = path.strip_prefix(root).unwrap_or(&path);
@@ -4157,7 +4157,7 @@ fn env_summary_text(root: &Path) -> anyhow::Result<String> {
     match cfg.database.as_ref() {
         Some(db) => out.push_str(&format!(
             "database: {} (max_connections {}, run_migrations {})\n",
-            keel_config::mask_url_password(&db.url),
+            eghil_config::mask_url_password(&db.url),
             db.max_connections,
             db.run_migrations
         )),
@@ -4173,7 +4173,7 @@ fn env_summary_text(root: &Path) -> anyhow::Result<String> {
         cfg.cache
             .redis_url
             .as_deref()
-            .map(keel_config::mask_url_password)
+            .map(eghil_config::mask_url_password)
             .unwrap_or_else(|| "(none)".to_string())
     ));
     let disks = if cfg.storage.disks.is_empty() {
@@ -4217,8 +4217,8 @@ fn env_summary_text(root: &Path) -> anyhow::Result<String> {
         secret_state(cfg.app.key.as_str()),
         secret_state(cfg.auth.jwt_secret.as_str())
     ));
-    let cache_path = keel_registry::config_cache_path(root);
-    match keel_registry::ConfigCacheArtifact::load(&cache_path)
+    let cache_path = eghil_registry::config_cache_path(root);
+    match eghil_registry::ConfigCacheArtifact::load(&cache_path)
         .map_err(|e| anyhow::anyhow!("{e}"))?
     {
         Some(artifact) => out.push_str(&format!(
@@ -4234,7 +4234,7 @@ fn env_summary_text(root: &Path) -> anyhow::Result<String> {
 fn secret_state(value: &str) -> &'static str {
     if value.is_empty() {
         "empty"
-    } else if keel_config::keys::is_placeholder(value) {
+    } else if eghil_config::keys::is_placeholder(value) {
         "placeholder"
     } else {
         "set"
@@ -4255,8 +4255,8 @@ fn cache_forget(key: &str) -> anyhow::Result<ExitCode> {
 /// Testable core of cache:forget against an explicit workspace root.
 fn cache_forget_at(root: &Path, key: &str) -> anyhow::Result<ExitCode> {
     match key {
-        "routes" => forget_artifact(root, keel_registry::route_cache_path(root), key),
-        "config" => forget_artifact(root, keel_registry::config_cache_path(root), key),
+        "routes" => forget_artifact(root, eghil_registry::route_cache_path(root), key),
+        "config" => forget_artifact(root, eghil_registry::config_cache_path(root), key),
         _ => {
             let Some(name) = key.strip_prefix("views:") else {
                 anyhow::bail!(
@@ -4411,7 +4411,7 @@ fn optimize_clear_at(root: &Path) -> anyhow::Result<ExitCode> {
 /// set the boot's engine does — the config paths, the platform-shipped view
 /// root riding last (deduped, same as the boot), and the indexed package
 /// view namespaces installed through the engine's shared installer.
-fn views_engine(root: &Path) -> anyhow::Result<keel_views::ViewsEngine> {
+fn views_engine(root: &Path) -> anyhow::Result<eghil_views::ViewsEngine> {
     let cfg = load_config(root)?;
     let env = cfg.app.env.as_str();
     let mut views_cfg = views_config(&cfg.views, root, env);
@@ -4419,7 +4419,7 @@ fn views_engine(root: &Path) -> anyhow::Result<keel_views::ViewsEngine> {
     if !views_cfg.paths.contains(&shipped) && shipped.is_dir() {
         views_cfg.paths.push(shipped);
     }
-    let engine = keel_views::ViewsEngine::new(views_cfg);
+    let engine = eghil_views::ViewsEngine::new(views_cfg);
     for missing in engine.missing_roots() {
         eprintln!(
             "warning: configured view root does not exist: {}",
@@ -4427,9 +4427,9 @@ fn views_engine(root: &Path) -> anyhow::Result<keel_views::ViewsEngine> {
         );
     }
     let mut namespaces = std::collections::HashMap::new();
-    if let Ok(index) = keel_registry::PackageIndex::load(root) {
+    if let Ok(index) = eghil_registry::PackageIndex::load(root) {
         for entry in &index.package {
-            let Ok(dir) = keel_registry::PackageIndex::entry_dir(root, entry) else {
+            let Ok(dir) = eghil_registry::PackageIndex::entry_dir(root, entry) else {
                 // SEC-003: an entry naming a path outside the root has no views
                 // to serve, and the graph compile refused that index already.
                 continue;
@@ -4442,10 +4442,10 @@ fn views_engine(root: &Path) -> anyhow::Result<keel_views::ViewsEngine> {
 }
 
 fn views_config(
-    section: &keel_config::ViewsSection,
+    section: &eghil_config::ViewsSection,
     root: &Path,
     env: &str,
-) -> keel_views::ViewsConfig {
+) -> eghil_views::ViewsConfig {
     let resolve = |raw: &str| {
         let path = std::path::PathBuf::from(raw);
         if path.is_absolute() {
@@ -4458,7 +4458,7 @@ fn views_config(
     if paths.is_empty() {
         paths.push(root.join("resources/views"));
     }
-    keel_views::ViewsConfig {
+    eghil_views::ViewsConfig {
         paths,
         cache_dir: section.cache_dir.as_deref().map(resolve),
         env: section.env.clone().unwrap_or_else(|| env.to_string()),
@@ -4478,12 +4478,12 @@ impl ProjectProfile {
     fn database_url(&self) -> String {
         if self.db_driver == "mysql" {
             format!(
-                "mysql://root:keel_dev_only@127.0.0.1:{}/keel_dev_only",
+                "mysql://root:eghil_dev_only@127.0.0.1:{}/eghil_dev_only",
                 self.db_port
             )
         } else {
             format!(
-                "postgres://keel:keel_dev_only@127.0.0.1:{}/keel_dev_only",
+                "postgres://keel:eghil_dev_only@127.0.0.1:{}/eghil_dev_only",
                 self.db_port
             )
         }
@@ -4748,8 +4748,8 @@ async fn up(dry_run: bool, no_docker: bool) -> anyhow::Result<ExitCode> {
         }
     }
 
-    if keel_http::read_down_file(&root).is_some() {
-        keel_http::remove_down_file(&root).map_err(|e| anyhow::anyhow!("{e}"))?;
+    if eghil_http::read_down_file(&root).is_some() {
+        eghil_http::remove_down_file(&root).map_err(|e| anyhow::anyhow!("{e}"))?;
         println!("  maintenance file removed.");
     }
     if plan.has_project {
@@ -4762,13 +4762,13 @@ async fn up(dry_run: bool, no_docker: bool) -> anyhow::Result<ExitCode> {
 
 fn down(retry: Option<u64>, secret: Option<String>) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
-    let file = keel_http::MaintenanceFile {
+    let file = eghil_http::MaintenanceFile {
         retry_secs: retry,
         secret,
         started_at: Some(time::OffsetDateTime::now_utc()),
     };
     let has_secret = file.secret.is_some();
-    keel_http::write_down_file(&root, &file).map_err(|e| anyhow::anyhow!("{e}"))?;
+    eghil_http::write_down_file(&root, &file).map_err(|e| anyhow::anyhow!("{e}"))?;
     println!(
         "application is DOWN (retry_after={:?}, secret={}).",
         retry,
@@ -4779,8 +4779,8 @@ fn down(retry: Option<u64>, secret: Option<String>) -> anyhow::Result<ExitCode> 
 
 // -------------------------------------------------------------------- jobs
 
-fn parse_job_status(raw: &str) -> anyhow::Result<keel_jobs::JobStatus> {
-    use keel_jobs::JobStatus;
+fn parse_job_status(raw: &str) -> anyhow::Result<eghil_jobs::JobStatus> {
+    use eghil_jobs::JobStatus;
     Ok(match raw {
         "pending" => JobStatus::Pending,
         "running" => JobStatus::Running,
@@ -4793,7 +4793,7 @@ fn parse_job_status(raw: &str) -> anyhow::Result<keel_jobs::JobStatus> {
     })
 }
 
-fn print_jobs(jobs: &[keel_jobs::DurableJob]) {
+fn print_jobs(jobs: &[eghil_jobs::DurableJob]) {
     for job in jobs {
         println!(
             "  {}  {:<20} q={:<10} {:<9} {}/{}  {}",
@@ -4827,7 +4827,7 @@ async fn job_list(status: Option<String>, limit: usize) -> anyhow::Result<ExitCo
 }
 
 async fn queue_failed() -> anyhow::Result<ExitCode> {
-    use keel_jobs::JobStatus;
+    use eghil_jobs::JobStatus;
     let root = workspace_root()?;
     let pool = db_pool(&root).await?;
     let store = job_store_admin(&pool);
@@ -4909,7 +4909,7 @@ async fn queue_flush() -> anyhow::Result<ExitCode> {
     let pool = db_pool(&root).await?;
     let store = job_store_admin(&pool);
     let pruned = store
-        .prune_dead(keel_jobs::flush_cutoff())
+        .prune_dead(eghil_jobs::flush_cutoff())
         .map_err(db_err)?;
     println!("queue:flush: {pruned} dead job(s) deleted.");
     Ok(ExitCode::SUCCESS)
@@ -4942,7 +4942,7 @@ async fn queue_monitor() -> anyhow::Result<ExitCode> {
 }
 
 /// Render queue:monitor output (pure — unit-tested without a store).
-fn render_queue_monitor(snap: &keel_jobs::QueueSnapshot, now: time::OffsetDateTime) -> String {
+fn render_queue_monitor(snap: &eghil_jobs::QueueSnapshot, now: time::OffsetDateTime) -> String {
     let mut out = String::from("queue depth:\n");
     out.push_str(&format!("  pending:   {}", snap.pending));
     if let Some(oldest) = snap.oldest_pending {
@@ -5006,7 +5006,7 @@ async fn queue_prune_batches(hours: u64) -> anyhow::Result<ExitCode> {
 /// Wave 5: write the restart signal file running workers honor.
 fn queue_restart() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
-    let path = keel_jobs::write_queue_restart_signal(&root)
+    let path = eghil_jobs::write_queue_restart_signal(&root)
         .map_err(|e| anyhow::anyhow!("queue:restart signal write: {e}"))?;
     let rel = path.strip_prefix(&root).unwrap_or(&path);
     println!("  + {}", rel.display());
@@ -5055,7 +5055,7 @@ fn queue_listen() -> anyhow::Result<ExitCode> {
 /// `POST /api/v1/batches/{id}/retry` runs. The id validates first so a
 /// typo fails before any connection is attempted.
 async fn queue_retry_batch(id: &str) -> anyhow::Result<ExitCode> {
-    use keel_jobs::BatchOps;
+    use eghil_jobs::BatchOps;
     let batch_id =
         uuid::Uuid::parse_str(id).map_err(|e| anyhow::anyhow!("invalid batch id: {e}"))?;
     let root = workspace_root()?;
@@ -5087,8 +5087,8 @@ fn schedule_info(command: &str) -> anyhow::Result<ExitCode> {
 /// function is the single seam where a future declarative source lands.
 fn schedule_registry(
     _root: &Path,
-) -> Result<keel_scheduling::ScheduleRegistry, keel_foundation::AppError> {
-    Ok(keel_scheduling::ScheduleRegistry::new())
+) -> Result<eghil_scheduling::ScheduleRegistry, eghil_foundation::AppError> {
+    Ok(eghil_scheduling::ScheduleRegistry::new())
 }
 
 /// What the `schedule:test` dry run would do: everything registered plus the
@@ -5096,10 +5096,10 @@ fn schedule_registry(
 /// registry (the crate documents `due` as a pure function of items, state
 /// and now) — nothing fires, no state is written.
 fn schedule_test_plan(
-    registry: &keel_scheduling::ScheduleRegistry,
+    registry: &eghil_scheduling::ScheduleRegistry,
     state: &[(String, time::OffsetDateTime)],
     now: time::OffsetDateTime,
-) -> Result<SchedulePlan, keel_foundation::AppError> {
+) -> Result<SchedulePlan, eghil_foundation::AppError> {
     let due = registry
         .due(state, now)?
         .into_iter()
@@ -5150,7 +5150,7 @@ struct SchedulePlan {
 fn schedule_test() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let registry = schedule_registry(&root).map_err(db_err)?;
-    let state = keel_scheduling::load_state(&root).map_err(db_err)?;
+    let state = eghil_scheduling::load_state(&root).map_err(db_err)?;
     let plan =
         schedule_test_plan(&registry, &state, time::OffsetDateTime::now_utc()).map_err(db_err)?;
     for line in schedule_test_lines(&plan) {
@@ -5164,22 +5164,22 @@ fn schedule_test() -> anyhow::Result<ExitCode> {
 /// payload; `queue:work` processes it) — then persist last-fired state so a
 /// restart or a `schedule:test` does not re-fire.
 fn schedule_tick(
-    runner: &keel_scheduling::SchedulerRunner,
-    store: &dyn keel_jobs::JobStore,
+    runner: &eghil_scheduling::SchedulerRunner,
+    store: &dyn eghil_jobs::JobStore,
     root: &Path,
     now: time::OffsetDateTime,
-) -> Result<Vec<String>, keel_foundation::AppError> {
+) -> Result<Vec<String>, eghil_foundation::AppError> {
     let failures_seen = runner.failures().len();
     let fired = runner.tick(now, |item| {
-        let mut def = keel_jobs::JobDef::new(item.operation.clone());
+        let mut def = eghil_jobs::JobDef::new(item.operation.clone());
         def.max_attempts = 1;
-        store.enqueue(keel_jobs::build_from_def(&def, item.payload.clone(), now))?;
+        store.enqueue(eghil_jobs::build_from_def(&def, item.payload.clone(), now))?;
         Ok(())
     })?;
     if !fired.is_empty() || runner.failures().len() > failures_seen {
         // Wave 6 P4: persists last-fired AND failures — a failing item is
         // recorded by the tick, never fatal to the pass.
-        keel_scheduling::save_state_doc(root, &runner.state_doc())?;
+        eghil_scheduling::save_state_doc(root, &runner.state_doc())?;
     }
     Ok(fired)
 }
@@ -5199,8 +5199,8 @@ fn schedule_work(every: u64) -> anyhow::Result<ExitCode> {
             println!("schedule:work: no schedules registered yet — nothing to fire.");
             return Ok(ExitCode::SUCCESS);
         }
-        let state = keel_scheduling::load_state_doc(&root).map_err(db_err)?;
-        let runner = keel_scheduling::SchedulerRunner::with_state_doc(Arc::new(registry), state);
+        let state = eghil_scheduling::load_state_doc(&root).map_err(db_err)?;
+        let runner = eghil_scheduling::SchedulerRunner::with_state_doc(Arc::new(registry), state);
         let pool = db_pool(&root).await?;
         let store = job_store(&pool);
         let every = every.max(1);
@@ -5745,10 +5745,10 @@ fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
 /// crates.io has no checkout beside it, and reading templates off disk would
 /// leave it generating nothing.
 enum TemplateSource {
-    /// `<workspace>/tooling/keel-templates/...`, read at generation time.
+    /// `<workspace>/tooling/eghil-templates/...`, read at generation time.
     Disk(PathBuf),
     /// Compiled in by the `kelson-templates` crate.
-    Embedded(&'static [keel_templates::TemplateFile]),
+    Embedded(&'static [eghil_templates::TemplateFile]),
 }
 
 impl TemplateSource {
@@ -5795,9 +5795,9 @@ impl TemplateSource {
 /// copy compiled into the binary.
 fn template_source(workspace: Option<&Path>, with_starter: bool) -> TemplateSource {
     let rel = if with_starter {
-        "tooling/keel-templates/starter-template"
+        "tooling/eghil-templates/starter-template"
     } else {
-        "tooling/keel-templates/project-template"
+        "tooling/eghil-templates/project-template"
     };
     if let Some(root) = workspace {
         let dir = root.join(rel);
@@ -5806,9 +5806,9 @@ fn template_source(workspace: Option<&Path>, with_starter: bool) -> TemplateSour
         }
     }
     TemplateSource::Embedded(if with_starter {
-        keel_templates::STARTER_TEMPLATE
+        eghil_templates::STARTER_TEMPLATE
     } else {
-        keel_templates::PROJECT_TEMPLATE
+        eghil_templates::PROJECT_TEMPLATE
     })
 }
 
@@ -5889,7 +5889,7 @@ fn relative_path(from_dir: &Path, to: &Path) -> PathBuf {
 }
 
 /// The one dependency line a generated manifest carries.
-fn kelson_dep_line(dep: &KelsonDep, features: &[String]) -> String {
+fn eghil_dep_line(dep: &KelsonDep, features: &[String]) -> String {
     let mut parts = Vec::new();
     match dep {
         KelsonDep::Version => parts.push(format!("version = \"={KELSON_DIST_VERSION}\"")),
@@ -5927,7 +5927,7 @@ fn render_manifest(
         ProjectLayout::Workspace { umbrella } => KelsonDep::UmbrellaPath(umbrella.clone()),
         ProjectLayout::Standalone { dep } => dep.clone(),
     };
-    let mut out = raw.replace(KELSON_DEP_MARKER, &kelson_dep_line(&dep, features));
+    let mut out = raw.replace(KELSON_DEP_MARKER, &eghil_dep_line(&dep, features));
     if matches!(layout, ProjectLayout::Standalone { .. }) {
         out = out.replacen("[dependencies]", "[workspace]\n\n[dependencies]", 1);
     }
@@ -6060,7 +6060,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
     } else {
         options.description.to_string()
     };
-    keel_codegen::validate_name(name, options.plane).map_err(|e| anyhow::anyhow!("{e}"))?;
+    eghil_codegen::validate_name(name, options.plane).map_err(|e| anyhow::anyhow!("{e}"))?;
 
     let cwd = std::env::current_dir()?;
     let workspace = workspace_root().ok();
@@ -6183,7 +6183,7 @@ fn new_project(name: &str, options: &NewProjectOptions<'_>) -> anyhow::Result<Ex
         ProjectLayout::Workspace { .. } => {
             let root = host_workspace
                 .ok_or_else(|| anyhow::anyhow!("workspace layout without a host workspace"))?;
-            keel_codegen::add_workspace_member(root, &format!("applications/{name}"))
+            eghil_codegen::add_workspace_member(root, &format!("applications/{name}"))
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             println!("  + workspace member applications/{name}");
             println!(
@@ -6260,9 +6260,9 @@ phi-read-audit = {compliance}
 /// same throwaway pair the framework's own dev compose uses.
 fn dev_compose(db: &str) -> String {
     if db == "mysql" {
-        "services:\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: keel_dev_only\n      MYSQL_DATABASE: keel_dev_only\n    ports:\n      - \"3306:3306\"\n    healthcheck:\n      test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"127.0.0.1\", \"-pkeel_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
+        "services:\n  db:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: eghil_dev_only\n      MYSQL_DATABASE: eghil_dev_only\n    ports:\n      - \"3306:3306\"\n    healthcheck:\n      test: [\"CMD\", \"mysqladmin\", \"ping\", \"-h\", \"127.0.0.1\", \"-pkeel_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
     } else {
-        "services:\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: keel\n      POSTGRES_PASSWORD: keel_dev_only\n      POSTGRES_DB: keel_dev_only\n    ports:\n      - \"5432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U keel -d keel_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
+        "services:\n  db:\n    image: postgres:16-alpine\n    environment:\n      POSTGRES_USER: keel\n      POSTGRES_PASSWORD: eghil_dev_only\n      POSTGRES_DB: eghil_dev_only\n    ports:\n      - \"5432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U keel -d eghil_dev_only\"]\n      interval: 2s\n      timeout: 2s\n      retries: 30\n".to_string()
     }
 }
 
@@ -6270,9 +6270,9 @@ fn dev_compose(db: &str) -> String {
 /// this into `.env` when it is missing.
 fn dev_env(db: &str) -> String {
     if db == "mysql" {
-        "DATABASE_URL=mysql://root:keel_dev_only@127.0.0.1:3306/keel_dev_only\n".to_string()
+        "DATABASE_URL=mysql://root:eghil_dev_only@127.0.0.1:3306/eghil_dev_only\n".to_string()
     } else {
-        "DATABASE_URL=postgres://keel:keel_dev_only@127.0.0.1:5432/keel_dev_only\n".to_string()
+        "DATABASE_URL=postgres://keel:eghil_dev_only@127.0.0.1:5432/eghil_dev_only\n".to_string()
     }
 }
 
@@ -6364,7 +6364,7 @@ fn make_kind(kind: &str, name: &str, module: Option<String>) -> anyhow::Result<E
     if !root.join("applications").join(&module).exists() {
         anyhow::bail!("module {module:?} not found under applications/ (create it with: kelson make:module {module})");
     }
-    let (rel, content) = keel_codegen::generators::generate(kind, &module, name)
+    let (rel, content) = eghil_codegen::generators::generate(kind, &module, name)
         .map_err(|e| anyhow::anyhow!("{e}"))?;
     let path = root.join(&rel);
     if path.exists() {
@@ -6568,15 +6568,15 @@ fn rustc_version() -> String {
 }
 
 /// Where a build put `name`, honoring a shared `--cache-dir`. The default is
-/// exactly `keel_deployment::artifact_path` — one layout, no second answer.
+/// exactly `eghil_deployment::artifact_path` — one layout, no second answer.
 fn built_artifact_path(
     root: &Path,
     target_dir: Option<&Path>,
     name: &str,
-    profile: keel_deployment::BuildProfile,
+    profile: eghil_deployment::BuildProfile,
 ) -> PathBuf {
     match target_dir {
-        None => keel_deployment::artifact_path(root, name, profile),
+        None => eghil_deployment::artifact_path(root, name, profile),
         Some(dir) => {
             let mut file = name.to_string();
             if cfg!(windows) {
@@ -6594,11 +6594,11 @@ fn built_artifact_path(
 const CACHE_PACKAGE_SET: &str = "kelson-demo,kelson-worker";
 
 fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow::Result<ExitCode> {
-    use keel_deployment::cache;
+    use eghil_deployment::cache;
 
     let root = workspace_root()?;
     let profile =
-        keel_deployment::BuildProfile::parse(profile_raw).map_err(|e| anyhow::anyhow!("{e}"))?;
+        eghil_deployment::BuildProfile::parse(profile_raw).map_err(|e| anyhow::anyhow!("{e}"))?;
     println!(
         "kelson build — profile {} (matrix: RELEASE.md)",
         profile.as_str()
@@ -6629,7 +6629,7 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
             .unwrap_or_default(),
         features: Vec::new(),
         toolchain: rustc_version(),
-        source_digest: keel_analyzer::devloop::workspace_source_digest(&root),
+        source_digest: eghil_analyzer::devloop::workspace_source_digest(&root),
     };
     let cache_key = cache::cache_key(&cache_input);
     println!(
@@ -6707,33 +6707,33 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
     }
     let duration_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
 
-    let (git_commit, git_dirty) = keel_deployment::git_identity(&root);
+    let (git_commit, git_dirty) = eghil_deployment::git_identity(&root);
     let workspace_version = KELSON_DIST_VERSION.to_string();
     // Wave M4: content-address each binary as it is recorded. This fails the
     // build rather than recording a placeholder, for the reason `migrations`
     // below already fails — a manifest missing a digest cannot be verified
     // later, and silently reporting that later would be a false all-clear.
-    let mut artifacts = Vec::with_capacity(keel_deployment::RELEASE_BINARIES.len());
+    let mut artifacts = Vec::with_capacity(eghil_deployment::RELEASE_BINARIES.len());
     let mut cached_artifacts = Vec::new();
-    for name in keel_deployment::RELEASE_BINARIES {
+    for name in eghil_deployment::RELEASE_BINARIES {
         let path = built_artifact_path(&root, target_dir.as_deref(), name, profile);
-        let digest = keel_deployment::artifact_digest(&path).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let digest = eghil_deployment::artifact_digest(&path).map_err(|e| anyhow::anyhow!("{e}"))?;
         println!("  digest {name}  {digest}");
         if CACHE_PACKAGE_SET.split(',').any(|package| package == *name) {
-            cached_artifacts.push(keel_deployment::cache::CachedArtifact {
+            cached_artifacts.push(eghil_deployment::cache::CachedArtifact {
                 name: (*name).to_string(),
-                path: keel_deployment::cache::artifact_path_text(&root, &path),
+                path: eghil_deployment::cache::artifact_path_text(&root, &path),
                 sha256: digest.clone(),
             });
         }
-        artifacts.push(keel_deployment::Artifact {
+        artifacts.push(eghil_deployment::Artifact {
             name: (*name).to_string(),
             version: workspace_version.clone(),
             profile,
             sha256: Some(digest),
         });
     }
-    let manifest = keel_deployment::ReleaseManifest {
+    let manifest = eghil_deployment::ReleaseManifest {
         version: workspace_version.clone(),
         profile,
         artifacts,
@@ -6742,15 +6742,15 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
         built_at: time::OffsetDateTime::now_utc(),
         rustc: rustc_version(),
         // Phase S: record the schema this release ships, so `kelson upgrade`
-        // can diff it against `keel_migrations` and tell an operator which
+        // can diff it against `eghil_migrations` and tell an operator which
         // framework migrations they still owe. Failing here is deliberate — a
         // release built without its migration set would later report a false
         // all-clear.
-        migrations: keel_deployment::shipped_migrations(&root)
+        migrations: eghil_deployment::shipped_migrations(&root)
             .map_err(|e| anyhow::anyhow!("{e}"))?,
     };
     let path =
-        keel_deployment::write_manifest(&root, &manifest).map_err(|e| anyhow::anyhow!("{e}"))?;
+        eghil_deployment::write_manifest(&root, &manifest).map_err(|e| anyhow::anyhow!("{e}"))?;
     println!("release manifest: {}", path.display());
     println!(
         "artifacts: {}",
@@ -6762,15 +6762,15 @@ fn build(profile_raw: &str, use_cache: bool, cache_dir: Option<&str>) -> anyhow:
             .join(", ")
     );
     if !reused {
-        let record = keel_deployment::cache::CacheManifest {
-            schema: keel_deployment::cache::CACHE_SCHEMA,
+        let record = eghil_deployment::cache::CacheManifest {
+            schema: eghil_deployment::cache::CACHE_SCHEMA,
             key: cache_key,
             input: cache_input,
             artifacts: cached_artifacts,
             built_unix: time::OffsetDateTime::now_utc().unix_timestamp().max(0) as u64,
             duration_ms,
         };
-        match keel_deployment::cache::write_cache(&root, &record) {
+        match eghil_deployment::cache::write_cache(&root, &record) {
             Ok(path) => println!(
                 "build cache: {} ({} package(s), {} ms)",
                 path.display(),
@@ -6794,7 +6794,7 @@ fn release_manifest(
     }
     let root = workspace_root()?;
     let Some(manifest) =
-        keel_deployment::read_manifest(&root).map_err(|e| anyhow::anyhow!("{e}"))?
+        eghil_deployment::read_manifest(&root).map_err(|e| anyhow::anyhow!("{e}"))?
     else {
         if verify {
             // "Nothing to check" is not "everything checked out", and a CI
@@ -6820,17 +6820,17 @@ fn release_manifest(
 /// nothing is written, no binary is run, and the manifest is untouched.
 fn release_verify(
     root: &std::path::Path,
-    manifest: &keel_deployment::ReleaseManifest,
+    manifest: &eghil_deployment::ReleaseManifest,
 ) -> anyhow::Result<ExitCode> {
     println!("kelson release --verify - read-only; re-hashes artifacts, writes nothing");
-    let verdicts = keel_deployment::verify_artifacts(root, manifest);
+    let verdicts = eghil_deployment::verify_artifacts(root, manifest);
     let mut failed = 0usize;
     for v in &verdicts {
         match v {
-            keel_deployment::ArtifactVerdict::Match { name } => {
+            eghil_deployment::ArtifactVerdict::Match { name } => {
                 println!("  [ok] {name} - digest matches");
             }
-            keel_deployment::ArtifactVerdict::Mismatch {
+            eghil_deployment::ArtifactVerdict::Mismatch {
                 name,
                 expected,
                 actual,
@@ -6838,14 +6838,14 @@ fn release_verify(
                 failed += 1;
                 println!("  [!!] {name} - digest MISMATCH (recorded {expected}, on disk {actual})");
             }
-            keel_deployment::ArtifactVerdict::Missing { name, path } => {
+            eghil_deployment::ArtifactVerdict::Missing { name, path } => {
                 failed += 1;
                 println!(
                     "  [!!] {name} - not found at {} (rebuild with `kelson build`)",
                     path.display()
                 );
             }
-            keel_deployment::ArtifactVerdict::Undigested { name } => {
+            eghil_deployment::ArtifactVerdict::Undigested { name } => {
                 // Cannot tell, and reported as failure: the manifest predates
                 // digests, so passing here would assert an integrity nobody
                 // ever checked.
@@ -6860,7 +6860,7 @@ fn release_verify(
         println!(
             "  {} artifact(s) verified against {}",
             verdicts.len(),
-            keel_deployment::manifest_path(root).display()
+            eghil_deployment::manifest_path(root).display()
         );
     } else {
         println!("{failed} of {} artifact(s) did not verify", verdicts.len());
@@ -6884,10 +6884,10 @@ fn release_evidence_verify(
     require_provenance: bool,
     trust_path: Option<&str>,
 ) -> anyhow::Result<ExitCode> {
-    use keel_deployment::install::{
+    use eghil_deployment::install::{
         read_install_manifest, verify_install_release, EvidenceStatus, INSTALL_MANIFEST_FILE,
     };
-    use keel_integrity::signature::TrustRoot;
+    use eghil_integrity::signature::TrustRoot;
 
     let dir = std::path::Path::new(dist);
     if !dir.is_dir() {
@@ -6977,7 +6977,7 @@ enum ManifestEndpoint {
 /// A path that does not exist is an error, never a silent network fallback:
 /// an offline or typo'd `--manifest` must not quietly check a different release.
 fn manifest_endpoint(source: Option<&str>) -> anyhow::Result<(ManifestEndpoint, String)> {
-    use keel_deployment::install::{DEFAULT_RELEASE_BASE, INSTALL_MANIFEST_FILE};
+    use eghil_deployment::install::{DEFAULT_RELEASE_BASE, INSTALL_MANIFEST_FILE};
     if let Some(raw) = source {
         let raw = raw.trim();
         if raw.is_empty() {
@@ -7021,7 +7021,7 @@ fn manifest_endpoint(source: Option<&str>) -> anyhow::Result<(ManifestEndpoint, 
     ))
 }
 
-fn fetch_install_manifest(url: &str) -> anyhow::Result<keel_deployment::install::InstallManifest> {
+fn fetch_install_manifest(url: &str) -> anyhow::Result<eghil_deployment::install::InstallManifest> {
     const LIMIT: u64 = 1024 * 1024;
     let client = reqwest::blocking::Client::builder()
         .timeout(std::time::Duration::from_secs(15))
@@ -7045,16 +7045,16 @@ fn fetch_install_manifest(url: &str) -> anyhow::Result<keel_deployment::install:
     if body.len() as u64 > LIMIT {
         anyhow::bail!("self-update: {url} returned a manifest larger than 1 MiB");
     }
-    keel_deployment::install::parse_install_manifest(&body)
+    eghil_deployment::install::parse_install_manifest(&body)
         .map_err(|e| anyhow::anyhow!("self-update: {e}"))
 }
 
 fn load_install_manifest(
     source: Option<&str>,
-) -> anyhow::Result<(keel_deployment::install::InstallManifest, String)> {
+) -> anyhow::Result<(eghil_deployment::install::InstallManifest, String)> {
     let (endpoint, label) = manifest_endpoint(source)?;
     let manifest = match endpoint {
-        ManifestEndpoint::File(path) => keel_deployment::install::read_install_manifest(&path)
+        ManifestEndpoint::File(path) => eghil_deployment::install::read_install_manifest(&path)
             .map_err(|e| anyhow::anyhow!("self-update: {e}"))?,
         ManifestEndpoint::Url(url) => fetch_install_manifest(&url)?,
     };
@@ -7063,10 +7063,10 @@ fn load_install_manifest(
 
 fn host_install_target() -> anyhow::Result<&'static str> {
     if let Ok(raw) = std::env::var("KELSON_TARGET") {
-        let target = keel_deployment::install::install_target(raw.trim()).ok_or_else(|| {
+        let target = eghil_deployment::install::install_target(raw.trim()).ok_or_else(|| {
             anyhow::anyhow!(
                 "self-update: KELSON_TARGET {raw:?} is not a release target (one of {})",
-                keel_deployment::install::SUPPORTED_TARGETS
+                eghil_deployment::install::SUPPORTED_TARGETS
                     .iter()
                     .map(|t| t.triple)
                     .collect::<Vec<_>>()
@@ -7083,7 +7083,7 @@ fn host_install_target() -> anyhow::Result<&'static str> {
         ("linux", "aarch64") => "aarch64-unknown-linux-gnu",
         (os, arch) => anyhow::bail!(
             "self-update: no release asset for {os}/{arch}; set KELSON_TARGET to one of {}",
-            keel_deployment::install::SUPPORTED_TARGETS
+            eghil_deployment::install::SUPPORTED_TARGETS
                 .iter()
                 .map(|t| t.triple)
                 .collect::<Vec<_>>()
@@ -7095,12 +7095,12 @@ fn host_install_target() -> anyhow::Result<&'static str> {
 
 fn render_self_update(
     current: &str,
-    manifest: &keel_deployment::install::InstallManifest,
+    manifest: &eghil_deployment::install::InstallManifest,
     target: &str,
-    asset: &keel_deployment::install::InstallAsset,
+    asset: &eghil_deployment::install::InstallAsset,
     source: &str,
 ) -> (String, serde_json::Value) {
-    use keel_deployment::install::compare_versions;
+    use eghil_deployment::install::compare_versions;
     let relation = compare_versions(current, &manifest.version)
         .map(|o| match o {
             std::cmp::Ordering::Less => "newer_release",
@@ -7123,7 +7123,7 @@ fn render_self_update(
         )
     } else {
         format!(
-            "platform/keel-platform/install/install.sh --version {}",
+            "platform/eghil-platform/install/install.sh --version {}",
             manifest.version
         )
     };
@@ -7198,15 +7198,15 @@ fn self_update(check: bool, source: Option<&str>, json: bool) -> anyhow::Result<
 
 // ------------------------------------------------------------------- flags
 
-fn flag_store(root: &std::path::Path) -> keel_feature_flags::FileFlagStore {
-    keel_feature_flags::FileFlagStore::new(keel_feature_flags::default_flags_path(root))
+fn flag_store(root: &std::path::Path) -> eghil_feature_flags::FileFlagStore {
+    eghil_feature_flags::FileFlagStore::new(eghil_feature_flags::default_flags_path(root))
 }
 
 fn flag_list() -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
-    let registry = keel_feature_flags::platform_registry();
+    let registry = eghil_feature_flags::platform_registry();
     let store = flag_store(&root);
-    let states = keel_feature_flags::FlagStore::all(&store).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let states = eghil_feature_flags::FlagStore::all(&store).map_err(|e| anyhow::anyhow!("{e}"))?;
     println!("platform flags ({}):", registry.definitions().len());
     for def in registry.definitions() {
         let state = states.iter().find(|st| st.name == def.name);
@@ -7225,7 +7225,7 @@ fn flag_list() -> anyhow::Result<ExitCode> {
     }
     println!(
         "state file: {}",
-        keel_feature_flags::default_flags_path(&root).display()
+        eghil_feature_flags::default_flags_path(&root).display()
     );
     Ok(ExitCode::SUCCESS)
 }
@@ -7233,14 +7233,14 @@ fn flag_list() -> anyhow::Result<ExitCode> {
 fn flag_set(name: &str, stage_raw: &str, tenant: Option<String>) -> anyhow::Result<ExitCode> {
     let root = workspace_root()?;
     let stage =
-        keel_feature_flags::RolloutStage::parse(stage_raw).map_err(|e| anyhow::anyhow!("{e}"))?;
-    let service = keel_feature_flags::FlagService::new(
-        std::sync::Arc::new(keel_feature_flags::platform_registry()),
+        eghil_feature_flags::RolloutStage::parse(stage_raw).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let service = eghil_feature_flags::FlagService::new(
+        std::sync::Arc::new(eghil_feature_flags::platform_registry()),
         std::sync::Arc::new(flag_store(&root)),
     );
     let state = match tenant {
         Some(raw) => {
-            let tenant_id = keel_foundation::TenantId::from_uuid(
+            let tenant_id = eghil_foundation::TenantId::from_uuid(
                 uuid::Uuid::parse_str(&raw).map_err(|e| anyhow::anyhow!("bad tenant uuid: {e}"))?,
             );
             service
@@ -7251,7 +7251,7 @@ fn flag_set(name: &str, stage_raw: &str, tenant: Option<String>) -> anyhow::Resu
             .set_stage(name, stage)
             .map_err(|e| anyhow::anyhow!("{e}"))?,
     };
-    let revision = keel_feature_flags::FlagStore::revision(&*service.store)
+    let revision = eghil_feature_flags::FlagStore::revision(&*service.store)
         .map_err(|e| anyhow::anyhow!("{e}"))?;
     println!(
         "flag {} -> {} (feature revision {})",
@@ -7335,10 +7335,10 @@ fn trace_store(root: &Path) -> FileTraceStore {
     FileTraceStore::standard(root)
 }
 
-fn parse_execution_id(raw: &str) -> anyhow::Result<keel_foundation::ExecutionId> {
+fn parse_execution_id(raw: &str) -> anyhow::Result<eghil_foundation::ExecutionId> {
     let uuid = uuid::Uuid::parse_str(raw)
         .map_err(|e| anyhow::anyhow!("invalid execution id {raw:?}: {e}"))?;
-    Ok(keel_foundation::ExecutionId::from_uuid(uuid))
+    Ok(eghil_foundation::ExecutionId::from_uuid(uuid))
 }
 
 fn truncate(raw: &str, max: usize) -> String {
@@ -7373,7 +7373,7 @@ fn inspect(
                     .map_err(|e| anyhow::anyhow!("{e}"))?
                 {
                     Some(trace) => {
-                        println!("{}", keel_execution::render_trace(&trace));
+                        println!("{}", eghil_execution::render_trace(&trace));
                         Ok(ExitCode::SUCCESS)
                     }
                     None => {
@@ -7489,7 +7489,7 @@ fn inspect_n_plus_one(
         println!("no recorded traces to scan");
         return Ok(ExitCode::SUCCESS);
     }
-    let findings = keel_execution::detect_n_plus_one(&traces, threshold);
+    let findings = eghil_execution::detect_n_plus_one(&traces, threshold);
     if findings.is_empty() {
         println!(
             "clean: no loop-shaped query patterns (threshold {} repeats/shape) across {} recent executions",
@@ -7644,35 +7644,35 @@ fn replay(id: &str, dry_run: bool) -> anyhow::Result<ExitCode> {
 // ---------------------------------------------------------------- benchmark
 
 struct BenchCommand {
-    plan: keel_execution::ExecutionPlan,
+    plan: eghil_execution::ExecutionPlan,
 }
 
 impl BenchCommand {
     fn new() -> Self {
-        let intent = keel_execution::PlanIntent::new(
-            keel_foundation::OperationId::from_static("bench.write"),
-            keel_foundation::ExecutionProfileKind::Command,
+        let intent = eghil_execution::PlanIntent::new(
+            eghil_foundation::OperationId::from_static("bench.write"),
+            eghil_foundation::ExecutionProfileKind::Command,
         )
         .with_capability("bench.write");
         Self {
-            plan: keel_execution::PlanCompiler::compile(&intent),
+            plan: eghil_execution::PlanCompiler::compile(&intent),
         }
     }
 }
 
-impl keel_execution::OperationHandler for BenchCommand {
-    fn plan(&self) -> &keel_execution::ExecutionPlan {
+impl eghil_execution::OperationHandler for BenchCommand {
+    fn plan(&self) -> &eghil_execution::ExecutionPlan {
         &self.plan
     }
 
     fn handle(
         &self,
-        _ctx: Arc<keel_context::ExecutionContext>,
+        _ctx: Arc<eghil_context::ExecutionContext>,
         input: serde_json::Value,
-        unit: &mut dyn keel_execution::ExecutionUnit,
-    ) -> keel_execution::BoxFuture<'static, Result<serde_json::Value, keel_foundation::AppError>>
+        unit: &mut dyn eghil_execution::ExecutionUnit,
+    ) -> eghil_execution::BoxFuture<'static, Result<serde_json::Value, eghil_foundation::AppError>>
     {
-        unit.record_mutation(keel_execution::MutationRecord {
+        unit.record_mutation(eghil_execution::MutationRecord {
             resource_type: "bench.note".into(),
             resource_id: Some(uuid::Uuid::now_v7()),
             resource_version: 1,
@@ -7685,61 +7685,61 @@ impl keel_execution::OperationHandler for BenchCommand {
 }
 
 struct BenchRead {
-    plan: keel_execution::ExecutionPlan,
+    plan: eghil_execution::ExecutionPlan,
 }
 
 impl BenchRead {
     fn new() -> Self {
-        let intent = keel_execution::PlanIntent::new(
-            keel_foundation::OperationId::from_static("bench.read"),
-            keel_foundation::ExecutionProfileKind::Read,
+        let intent = eghil_execution::PlanIntent::new(
+            eghil_foundation::OperationId::from_static("bench.read"),
+            eghil_foundation::ExecutionProfileKind::Read,
         );
         Self {
-            plan: keel_execution::PlanCompiler::compile(&intent),
+            plan: eghil_execution::PlanCompiler::compile(&intent),
         }
     }
 }
 
-impl keel_execution::OperationHandler for BenchRead {
-    fn plan(&self) -> &keel_execution::ExecutionPlan {
+impl eghil_execution::OperationHandler for BenchRead {
+    fn plan(&self) -> &eghil_execution::ExecutionPlan {
         &self.plan
     }
 
     fn handle(
         &self,
-        _ctx: Arc<keel_context::ExecutionContext>,
+        _ctx: Arc<eghil_context::ExecutionContext>,
         _input: serde_json::Value,
-        _unit: &mut dyn keel_execution::ExecutionUnit,
-    ) -> keel_execution::BoxFuture<'static, Result<serde_json::Value, keel_foundation::AppError>>
+        _unit: &mut dyn eghil_execution::ExecutionUnit,
+    ) -> eghil_execution::BoxFuture<'static, Result<serde_json::Value, eghil_foundation::AppError>>
     {
         Box::pin(async move { Ok(serde_json::json!({ "items": [] })) })
     }
 }
 
 fn bench_policy(
-    principal: keel_foundation::PrincipalId,
-    tenant: keel_foundation::TenantId,
-) -> Arc<keel_policy::PolicyEngine> {
-    let policies = Arc::new(keel_policy::PolicyEngine::new());
+    principal: eghil_foundation::PrincipalId,
+    tenant: eghil_foundation::TenantId,
+) -> Arc<eghil_policy::PolicyEngine> {
+    let policies = Arc::new(eghil_policy::PolicyEngine::new());
     // S-001c: the bench grants its operator edge through the identity port
     // and derives the membership bit from the store - never a literal flag.
-    let memberships = keel_identity::InMemoryMembershipStore::new();
-    keel_identity::store::MembershipStore::grant(
+    let memberships = eghil_identity::InMemoryMembershipStore::new();
+    eghil_identity::store::MembershipStore::grant(
         &memberships,
-        keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
+        eghil_identity::Membership {
+            id: eghil_foundation::MembershipId::new(),
             principal_id: principal,
             tenant_id: tenant,
-            status: keel_identity::MembershipStatus::Active,
+            status: eghil_identity::MembershipStatus::Active,
             joined_at: time::OffsetDateTime::now_utc(),
         },
     )
     .expect("the bench edge grants");
     let membership_active =
-        keel_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
+        eghil_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
             .expect("the store answers")
             .is_some();
-    policies.install_snapshot(keel_policy::AccessSnapshot {
+    policies.install_snapshot(eghil_policy::AccessSnapshot {
         principal_id: principal,
         tenant_id: tenant,
         membership_active,
@@ -7748,18 +7748,18 @@ fn bench_policy(
         valid_until: None,
         scope_paths: ["/".to_string()].into_iter().collect(),
         authorization_revision: policies.revision(),
-        feature_revision: keel_foundation::FeatureRevision(1),
-        module_revision: keel_foundation::ModuleRevision(1),
+        feature_revision: eghil_foundation::FeatureRevision(1),
+        module_revision: eghil_foundation::ModuleRevision(1),
         computed_at: time::OffsetDateTime::now_utc(),
     });
     policies
 }
 
 fn benchmark_context_attestor() -> anyhow::Result<(
-    Arc<keel_context::ContextIssuer>,
-    Arc<keel_context::ContextVerifier>,
+    Arc<eghil_context::ContextIssuer>,
+    Arc<eghil_context::ContextVerifier>,
 )> {
-    use keel_context::{
+    use eghil_context::{
         ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
     };
     let mut pkcs8 = vec![
@@ -7767,7 +7767,7 @@ fn benchmark_context_attestor() -> anyhow::Result<(
         0x20,
     ];
     pkcs8.extend_from_slice(&[0x74; 32]);
-    let issuer = Arc::new(keel_context::ContextIssuer::from_pkcs8_der(
+    let issuer = Arc::new(eghil_context::ContextIssuer::from_pkcs8_der(
         "kelson-benchmark-issuer",
         "kelson-benchmark-key",
         "keel-engine",
@@ -7786,7 +7786,7 @@ fn benchmark_context_attestor() -> anyhow::Result<(
         }],
     };
     let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
-    let verifier = Arc::new(keel_context::ContextVerifier::new_local_for_development(
+    let verifier = Arc::new(eghil_context::ContextVerifier::new_local_for_development(
         trust,
         "keel-engine",
         1_000,
@@ -7796,24 +7796,24 @@ fn benchmark_context_attestor() -> anyhow::Result<(
 }
 
 fn bench_ctx(
-    kind: keel_foundation::ExecutionProfileKind,
-    principal: keel_foundation::PrincipalId,
-    tenant: keel_foundation::TenantId,
-) -> Arc<keel_context::ExecutionContext> {
-    keel_context::ExecutionContext::builder(kind, time::OffsetDateTime::now_utc())
-        .principal(keel_context::PrincipalContext {
+    kind: eghil_foundation::ExecutionProfileKind,
+    principal: eghil_foundation::PrincipalId,
+    tenant: eghil_foundation::TenantId,
+) -> Arc<eghil_context::ExecutionContext> {
+    eghil_context::ExecutionContext::builder(kind, time::OffsetDateTime::now_utc())
+        .principal(eghil_context::PrincipalContext {
             id: principal,
             display: None,
         })
-        .tenant(keel_context::TenantContext {
+        .tenant(eghil_context::TenantContext {
             id: tenant,
             slug: "bench".into(),
             plan: "standard".into(),
         })
-        .scope(keel_context::ScopeSnapshot {
+        .scope(eghil_context::ScopeSnapshot {
             nodes: vec![],
             tenant_id: None,
-            revision: keel_foundation::AuthorizationRevision(1),
+            revision: eghil_foundation::AuthorizationRevision(1),
             computed_at: time::OffsetDateTime::now_utc(),
         })
         .build()
@@ -7873,15 +7873,15 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         "kelson benchmark — {iterations} timed iterations per phase (median, in-memory posture)"
     );
 
-    let principal = keel_foundation::PrincipalId::new();
-    let tenant = keel_foundation::TenantId::new();
+    let principal = eghil_foundation::PrincipalId::new();
+    let tenant = eghil_foundation::TenantId::new();
     let policies = bench_policy(principal, tenant);
     let mut phases: std::collections::BTreeMap<String, f64> = std::collections::BTreeMap::new();
 
     // routing: intent -> fully-resolved ExecutionPlan (compiler fast path).
-    let intent = keel_execution::PlanIntent::new(
-        keel_foundation::OperationId::from_static("bench.write"),
-        keel_foundation::ExecutionProfileKind::Command,
+    let intent = eghil_execution::PlanIntent::new(
+        eghil_foundation::OperationId::from_static("bench.write"),
+        eghil_foundation::ExecutionProfileKind::Command,
     )
     .with_capability("bench.write");
     phases.insert(
@@ -7889,14 +7889,14 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         median_micros(iterations, || {
             let start = std::time::Instant::now();
             let plan =
-                keel_execution::PlanCompiler::compile_checked(&intent).expect("plan compiles");
+                eghil_execution::PlanCompiler::compile_checked(&intent).expect("plan compiles");
             std::hint::black_box(&plan);
             start.elapsed()
         }),
     );
 
     // authorization: pure decision path against a hydrated snapshot.
-    let decision_input = keel_policy::DecisionInput {
+    let decision_input = eghil_policy::DecisionInput {
         principal,
         tenant,
         capability: "bench.write",
@@ -7947,7 +7947,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         "startup".into(),
         median_micros(iterations.min(100), || {
             let start = std::time::Instant::now();
-            let cfg = keel_config::PlatformConfig::load(Some(&config_file)).expect("config loads");
+            let cfg = eghil_config::PlatformConfig::load(Some(&config_file)).expect("config loads");
             std::hint::black_box(&cfg);
             start.elapsed()
         }),
@@ -7957,26 +7957,26 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
-    let backend = Arc::new(keel_execution::InMemoryBackend::new());
+    let backend = Arc::new(eghil_execution::InMemoryBackend::new());
     let (bench_issuer, bench_verifier) = benchmark_context_attestor()?;
-    let engine = keel_execution::Engine::new(
-        Arc::new(keel_policy::PolicyAuthz {
+    let engine = eghil_execution::Engine::new(
+        Arc::new(eghil_policy::PolicyAuthz {
             engine: policies.clone(),
         }),
         backend.clone(),
-        Arc::new(keel_execution::InMemoryIdempotency::new()),
+        Arc::new(eghil_execution::InMemoryIdempotency::new()),
     )
     .with_context_verifier(bench_verifier);
 
     let command = BenchCommand::new();
     let read = BenchRead::new();
     let command_ctx = bench_ctx(
-        keel_foundation::ExecutionProfileKind::Command,
+        eghil_foundation::ExecutionProfileKind::Command,
         principal,
         tenant,
     );
     let read_ctx = bench_ctx(
-        keel_foundation::ExecutionProfileKind::Read,
+        eghil_foundation::ExecutionProfileKind::Read,
         principal,
         tenant,
     );
@@ -7990,7 +7990,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         "delta-write".into(),
         median_micros(iterations, || {
             let n = counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let key = keel_execution::IdempotencyKey(format!("bench-{n}"));
+            let key = eghil_execution::IdempotencyKey(format!("bench-{n}"));
             let start = std::time::Instant::now();
             runtime
                 .block_on(engine.execute_verified_context(
@@ -8029,14 +8029,14 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
         .join("kelson-bench-telemetry")
         .join(uuid::Uuid::now_v7().to_string());
     std::fs::create_dir_all(&bench_telemetry_dir)?;
-    let mut bench_tcfg = keel_observability::TelemetryConfig::default();
+    let mut bench_tcfg = eghil_observability::TelemetryConfig::default();
     bench_tcfg.wal.dir = bench_telemetry_dir.join("wal");
     bench_tcfg.paths.incident_dir = bench_telemetry_dir.join("control");
     bench_tcfg.paths.cost_file = bench_telemetry_dir.join("cost.json");
     bench_tcfg.paths.health_dir = bench_telemetry_dir.join("exporters");
     bench_tcfg.exporters.insert(
         "file".into(),
-        keel_observability::ExporterConfig {
+        eghil_observability::ExporterConfig {
             kind: "file".into(),
             target: Some(
                 bench_telemetry_dir
@@ -8051,9 +8051,9 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
             breaker: None,
         },
     );
-    let bench_runtime = keel_observability::ObservabilityRuntime::new(
+    let bench_runtime = eghil_observability::ObservabilityRuntime::new(
         bench_tcfg,
-        keel_observability::ServiceIdentity::new("kelson-bench", "benchmark"),
+        eghil_observability::ServiceIdentity::new("kelson-bench", "benchmark"),
         &[],
     )
     .expect("benchmark telemetry runtime constructs");
@@ -8066,7 +8066,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
             let start = std::time::Instant::now();
             bench_runtime.info(
                 "bench emit",
-                keel_observability::fields!("i" => 1, "kind" => "bench"),
+                eghil_observability::fields!("i" => 1, "kind" => "bench"),
             );
             start.elapsed()
         }),
@@ -8088,8 +8088,8 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
     // staged separately — see docs/13-OPERATIONS.md.
     {
         struct BenchReload;
-        impl keel_config::ConfigReloader for BenchReload {
-            fn on_reload(&self, snapshot: &keel_config::ConfigSnapshot) {
+        impl eghil_config::ConfigReloader for BenchReload {
+            fn on_reload(&self, snapshot: &eghil_config::ConfigSnapshot) {
                 // Route/flag subscribers re-derive their artifacts here.
                 std::hint::black_box(format!("routes-{}", snapshot.version));
             }
@@ -8111,7 +8111,7 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
 
         write(1);
         let runtime =
-            keel_config::ConfigRuntime::from_source(keel_config::FileConfigSource::new(&path))
+            eghil_config::ConfigRuntime::from_source(eghil_config::FileConfigSource::new(&path))
                 .expect("bench config boots");
         runtime.subscribe(BenchReload);
 
@@ -8150,20 +8150,20 @@ fn benchmark(save_baseline: bool, budget: f64, iterations: usize) -> anyhow::Res
     }
 
     // memory: delta-state size after a fixed 500-command burst.
-    let mem_backend = Arc::new(keel_execution::InMemoryBackend::new());
+    let mem_backend = Arc::new(eghil_execution::InMemoryBackend::new());
     let (mem_issuer, mem_verifier) = benchmark_context_attestor()?;
-    let mem_engine = keel_execution::Engine::new(
-        Arc::new(keel_policy::PolicyAuthz {
+    let mem_engine = eghil_execution::Engine::new(
+        Arc::new(eghil_policy::PolicyAuthz {
             engine: policies.clone(),
         }),
         mem_backend.clone(),
-        Arc::new(keel_execution::InMemoryIdempotency::new()),
+        Arc::new(eghil_execution::InMemoryIdempotency::new()),
     )
     .with_context_verifier(mem_verifier);
     let mem_verified =
         runtime.block_on(mem_engine.verify_context(mem_issuer.sign_context(&command_ctx)?))?;
     for n in 0..500 {
-        let key = keel_execution::IdempotencyKey(format!("mem-{n}"));
+        let key = eghil_execution::IdempotencyKey(format!("mem-{n}"));
         runtime
             .block_on(mem_engine.execute_verified_context(
                 &mem_verified,
@@ -8791,7 +8791,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
 
     // Framework version vs release manifest.
     let current = env!("CARGO_PKG_VERSION");
-    let manifest = match keel_deployment::read_manifest(&root) {
+    let manifest = match eghil_deployment::read_manifest(&root) {
         Ok(manifest) => manifest,
         Err(e) => {
             println!("[!!] release manifest unreadable ({e}) — rebuild with `kelson build`");
@@ -8820,12 +8820,12 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
                 m.migrations.len()
             );
             let current_set =
-                keel_deployment::shipped_migrations(&root).map_err(|e| anyhow::anyhow!("{e}"))?;
-            let drift = keel_deployment::migration_drift(&m.migrations, &current_set);
+                eghil_deployment::shipped_migrations(&root).map_err(|e| anyhow::anyhow!("{e}"))?;
+            let drift = eghil_deployment::migration_drift(&m.migrations, &current_set);
             if drift.is_empty() {
                 println!(
                     "[ok] {} matches the release manifest exactly",
-                    keel_deployment::PAIRS_DIR
+                    eghil_deployment::PAIRS_DIR
                 );
             }
             for name in drift.added {
@@ -8840,7 +8840,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
             }
             for name in drift.changed {
                 println!(
-                    "[!!] migration {name} changed since the release was built. `keel_migrations` \n     records only its name, so `kelson migrate` will NOT reapply it — the \n     database still holds the bytes that were originally applied."
+                    "[!!] migration {name} changed since the release was built. `eghil_migrations` \n     records only its name, so `kelson migrate` will NOT reapply it — the \n     database still holds the bytes that were originally applied."
                 );
             }
             println!("     applied-vs-pending against the database: run `kelson migrate:status`");
@@ -8852,7 +8852,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
     }
 
     // Public API registry (blueprint 49): stability + deprecations.
-    let entries = keel_contracts::api_registry::load_registry();
+    let entries = eghil_contracts::api_registry::load_registry();
     let stable = entries.iter().filter(|e| e.stability == "stable").count();
     let beta = entries
         .iter()
@@ -8902,7 +8902,7 @@ fn upgrade_report() -> anyhow::Result<ExitCode> {
     // Dependency governance (D-62). MVA-009: one cap — the analyzer's.
     match external_deps(&root) {
         Some((external, total, git_deps)) => {
-            let cap = keel_analyzer::external_cap(&root);
+            let cap = eghil_analyzer::external_cap(&root);
             if external > cap {
                 println!("[!!] direct external dependencies: {external} (budget {cap}, D-62)");
             } else {
@@ -9114,7 +9114,7 @@ fn security_check() -> anyhow::Result<ExitCode> {
     // 4. Dependency governance (D-62, blueprint 51). MVA-009: one cap.
     match external_deps(&root) {
         Some((external, _total, git_deps)) => {
-            let cap = keel_analyzer::external_cap(&root);
+            let cap = eghil_analyzer::external_cap(&root);
             if external > cap {
                 failures.push(format!(
                     "direct external dependencies {external} exceed the {cap} budget (D-62)"
@@ -9140,7 +9140,7 @@ fn security_check() -> anyhow::Result<ExitCode> {
         if !path.exists() {
             continue;
         }
-        match keel_config::PlatformConfig::load(Some(&path)) {
+        match eghil_config::PlatformConfig::load(Some(&path)) {
             Ok(cfg) => {
                 if let Some(db) = &cfg.database {
                     if db.url.contains("sslmode=disable") {
@@ -9315,13 +9315,13 @@ fn serve(worker: bool) -> anyhow::Result<ExitCode> {
 /// absent file means no commands — `kelson call` then fails with the
 /// declaration hint. kelson-demo re-resolves against the compiled graph whose
 /// GRAPH-ROUTEFILE-OP gate refuses unknown operations at boot.
-fn console_route_commands(root: &Path) -> anyhow::Result<Vec<keel_registry::ConsoleCommandSpec>> {
+fn console_route_commands(root: &Path) -> anyhow::Result<Vec<eghil_registry::ConsoleCommandSpec>> {
     let path = root.join("routes").join("console.toml");
     if !path.exists() {
         return Ok(Vec::new());
     }
     let raw = std::fs::read_to_string(&path)?;
-    let manifest = keel_registry::RouteFileManifest::from_toml(&raw, "routes/console.toml", None)
+    let manifest = eghil_registry::RouteFileManifest::from_toml(&raw, "routes/console.toml", None)
         .map_err(|v| anyhow::anyhow!("routes/console.toml: {}", v.message))?;
     Ok(manifest.commands)
 }
@@ -9329,9 +9329,9 @@ fn console_route_commands(root: &Path) -> anyhow::Result<Vec<keel_registry::Cons
 /// Fast pre-flight name lookup — fails before the kelson-demo boot, listing
 /// what routes/console.toml actually declares.
 fn resolve_console_route<'a>(
-    commands: &'a [keel_registry::ConsoleCommandSpec],
+    commands: &'a [eghil_registry::ConsoleCommandSpec],
     name: &str,
-) -> anyhow::Result<&'a keel_registry::ConsoleCommandSpec> {
+) -> anyhow::Result<&'a eghil_registry::ConsoleCommandSpec> {
     commands.iter().find(|c| c.name == name).ok_or_else(|| {
         let known = commands
             .iter()
@@ -9653,8 +9653,8 @@ mod tests {
         }
 
         let manifest =
-            keel_registry::ModuleManifest::from_toml(&manifest_raw).expect("manifest parses");
-        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+            eghil_registry::ModuleManifest::from_toml(&manifest_raw).expect("manifest parses");
+        let graph = eghil_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         // Full CRUD (Phase Q) + compliance (D19): create + list + read +
         // update + delete + consent.record + consent.status.
         assert_eq!(
@@ -9752,9 +9752,9 @@ mod tests {
             "markers do not survive --bare"
         );
         let manifest =
-            keel_registry::ModuleManifest::from_toml(&manifest_raw).expect("bare manifest parses");
+            eghil_registry::ModuleManifest::from_toml(&manifest_raw).expect("bare manifest parses");
         let graph =
-            keel_registry::PlatformGraph::compile(vec![manifest]).expect("bare graph compiles");
+            eghil_registry::PlatformGraph::compile(vec![manifest]).expect("bare graph compiles");
         assert_eq!(graph.operations.len(), 5, "CRUD only");
         assert_eq!(graph.modules[0].routes.len(), 5);
         assert!(
@@ -10089,7 +10089,7 @@ mod tests {
             .unwrap();
         };
         let standalone = |dir: &Path| match module_target(dir, "billing").expect("target") {
-            keel_codegen::ModuleTarget::Standalone { kelson_dependency } => kelson_dependency,
+            eghil_codegen::ModuleTarget::Standalone { eghil_dependency } => eghil_dependency,
             other => panic!("expected standalone target, got {other:?}"),
         };
 
@@ -10126,7 +10126,7 @@ mod tests {
         // relative path.
         std::fs::remove_file(dir.join("kelson.toml")).unwrap();
         match module_target(&dir, "billing").expect("workspace target") {
-            keel_codegen::ModuleTarget::Workspace { umbrella_path } => assert_eq!(
+            eghil_codegen::ModuleTarget::Workspace { umbrella_path } => assert_eq!(
                 umbrella_path, "../../framework/keel",
                 "applications/billing reaches the umbrella through the workspace root"
             ),
@@ -10225,14 +10225,14 @@ mod tests {
     #[test]
     fn the_standalone_dev_config_loads_and_names_only_known_keys() {
         let text = dev_config("demo");
-        let violations = keel_config::schema_violations(&text);
+        let violations = eghil_config::schema_violations(&text);
         assert!(
             violations.is_empty(),
             "unknown config key(s): {violations:?}"
         );
         assert!(!text.contains('\r'), "the scaffold config carries a CR");
         assert!(
-            !text.contains("keel_dev_only"),
+            !text.contains("eghil_dev_only"),
             "credentials belong in the git-ignored .env, never in the committed config"
         );
         let dir = std::env::temp_dir().join(format!("kelson-dev-config-{}", std::process::id()));
@@ -10313,12 +10313,12 @@ operation = "index"
             route_cache_at(&dir).expect("route cache runs"),
             ExitCode::SUCCESS
         );
-        let path = keel_registry::route_cache_path(&dir);
+        let path = eghil_registry::route_cache_path(&dir);
         assert!(path.exists(), "artifact written");
-        let artifact = keel_registry::RouteCacheArtifact::load(&path)
+        let artifact = eghil_registry::RouteCacheArtifact::load(&path)
             .expect("artifact loads")
             .expect("artifact present");
-        assert_eq!(artifact.module_abi, keel_registry::MODULE_ABI);
+        assert_eq!(artifact.module_abi, eghil_registry::MODULE_ABI);
         assert_eq!(artifact.plans.len(), 1);
         assert!(artifact.matches(&dir).expect("hash check runs"));
 
@@ -10393,8 +10393,8 @@ operation = "index"
             plan_cache_at(&dir).expect("plan cache runs"),
             ExitCode::SUCCESS
         );
-        let path = keel_registry::application_plan_path(&dir);
-        let plan = keel_registry::ApplicationPlan::read_pin(&path)
+        let path = eghil_registry::application_plan_path(&dir);
+        let plan = eghil_registry::ApplicationPlan::read_pin(&path)
             .expect("plan pin parses")
             .expect("plan pin present");
         assert_eq!(plan.modules.len(), 1);
@@ -10429,7 +10429,7 @@ operation = "index"
             plan_cache_at(&dir).expect("plan cache rewrites"),
             ExitCode::SUCCESS
         );
-        let moved = keel_registry::ApplicationPlan::read_pin(&path)
+        let moved = eghil_registry::ApplicationPlan::read_pin(&path)
             .expect("plan pin parses")
             .expect("plan pin present");
         assert_ne!(moved.hash(), plan.hash(), "drift moves the plan hash");
@@ -10504,16 +10504,16 @@ operation = "index"
         // optimize -> all four artifacts warm.
         assert_eq!(optimize_at(&dir).expect("optimize runs"), ExitCode::SUCCESS);
         assert!(
-            keel_registry::route_cache_path(&dir).exists(),
+            eghil_registry::route_cache_path(&dir).exists(),
             "route artifact warm"
         );
         let plan =
-            keel_registry::ApplicationPlan::read_pin(&keel_registry::application_plan_path(&dir))
+            eghil_registry::ApplicationPlan::read_pin(&eghil_registry::application_plan_path(&dir))
                 .expect("plan pin parses")
                 .expect("plan artifact warm");
         assert_eq!(plan.routes.len(), 1, "plan artifact carries the route");
         assert!(
-            keel_registry::config_cache_path(&dir).exists(),
+            eghil_registry::config_cache_path(&dir).exists(),
             "config artifact warm"
         );
         let view_dir = dir.join("storage").join("framework").join("views");
@@ -10523,8 +10523,8 @@ operation = "index"
         // Abort-on-first-failure: drop the plan and config artifacts, break
         // the graph (GRAPH-MW-UNKNOWN at the route step), and prove optimize
         // stops there — the plan and config artifacts stay absent.
-        std::fs::remove_file(keel_registry::application_plan_path(&dir)).unwrap();
-        std::fs::remove_file(keel_registry::config_cache_path(&dir)).unwrap();
+        std::fs::remove_file(eghil_registry::application_plan_path(&dir)).unwrap();
+        std::fs::remove_file(eghil_registry::config_cache_path(&dir)).unwrap();
         std::fs::write(
             app_dir.join("module.toml"),
             r#"
@@ -10547,11 +10547,11 @@ middleware = ["ghost"]
         let err = optimize_at(&dir).expect_err("broken graph aborts optimize");
         assert!(err.to_string().contains("route:cache"), "{err}");
         assert!(
-            !keel_registry::application_plan_path(&dir).exists(),
+            !eghil_registry::application_plan_path(&dir).exists(),
             "abort never reached the plan step"
         );
         assert!(
-            !keel_registry::config_cache_path(&dir).exists(),
+            !eghil_registry::config_cache_path(&dir).exists(),
             "abort never reached the config step"
         );
 
@@ -10562,15 +10562,15 @@ middleware = ["ghost"]
             ExitCode::SUCCESS
         );
         assert!(
-            !keel_registry::route_cache_path(&dir).exists(),
+            !eghil_registry::route_cache_path(&dir).exists(),
             "route cold"
         );
         assert!(
-            !keel_registry::application_plan_path(&dir).exists(),
+            !eghil_registry::application_plan_path(&dir).exists(),
             "plan cold"
         );
         assert!(
-            !keel_registry::config_cache_path(&dir).exists(),
+            !eghil_registry::config_cache_path(&dir).exists(),
             "config cold"
         );
         let remaining = std::fs::read_dir(&view_dir).map(|d| d.count()).unwrap_or(0);
@@ -10804,9 +10804,9 @@ middleware = ["ghost"]
         );
     }
 
-    fn fixture_install_manifest(version: &str) -> keel_deployment::install::InstallManifest {
-        use keel_deployment::install::{InstallAsset, InstallManifest, SUPPORTED_TARGETS};
-        let asset = |target: &str, kind: keel_deployment::install::ArchiveKind| InstallAsset {
+    fn fixture_install_manifest(version: &str) -> eghil_deployment::install::InstallManifest {
+        use eghil_deployment::install::{InstallAsset, InstallManifest, SUPPORTED_TARGETS};
+        let asset = |target: &str, kind: eghil_deployment::install::ArchiveKind| InstallAsset {
             target: target.to_string(),
             kind,
             url: format!(
@@ -10897,7 +10897,7 @@ middleware = ["ghost"]
 
     #[test]
     fn self_update_renders_update_available_and_local_ahead_honestly() {
-        use keel_deployment::install::InstallManifest;
+        use eghil_deployment::install::InstallManifest;
         let manifest = fixture_install_manifest("0.2.0");
         let asset = manifest.asset_for("x86_64-pc-windows-msvc").unwrap();
         let (text, json) = render_self_update(
@@ -10948,7 +10948,7 @@ middleware = ["ghost"]
         assert_eq!(label, path.display().to_string());
         assert_eq!(
             loaded.asset_for("x86_64-unknown-linux-gnu").unwrap().kind,
-            keel_deployment::install::ArchiveKind::TarGz
+            eghil_deployment::install::ArchiveKind::TarGz
         );
         std::fs::remove_file(&path).unwrap();
 
@@ -11267,7 +11267,7 @@ middleware = ["ghost"]
         let dir = std::env::temp_dir().join(format!("kelson-promotion-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("temp dir");
 
-        let target = keel_deployment::rollback::PromotionTarget {
+        let target = eghil_deployment::rollback::PromotionTarget {
             config_version: 7,
             db_version: Some(5),
             module_versions: std::collections::BTreeMap::from([(
@@ -11279,7 +11279,7 @@ middleware = ["ghost"]
                 3u32,
             )]),
         };
-        let artifact = keel_deployment::promote::ReleaseArtifact::new("1.4.0", target.clone());
+        let artifact = eghil_deployment::promote::ReleaseArtifact::new("1.4.0", target.clone());
 
         let plan_path = dir.join("promotion.json");
         let raw = serde_json::to_string_pretty(&artifact).expect("plan serializes");
@@ -11576,7 +11576,7 @@ middleware = ["ghost"]
     #[test]
     fn queue_monitor_renders_depth_and_oldest_age() {
         let now = time::OffsetDateTime::now_utc();
-        let snap = keel_jobs::QueueSnapshot {
+        let snap = eghil_jobs::QueueSnapshot {
             pending: 12,
             running: 2,
             dead: 1,
@@ -11592,7 +11592,7 @@ middleware = ["ghost"]
         assert!(out.contains("succeeded: 55"), "{out}");
 
         // No pending jobs -> no age clause; ages compose h/m/s compactly.
-        let empty = keel_jobs::QueueSnapshot {
+        let empty = eghil_jobs::QueueSnapshot {
             oldest_pending: None,
             ..snap
         };
@@ -11716,7 +11716,7 @@ middleware = ["ghost"]
         );
 
         // The acceptance gate `kelson graph` / `route:cache` runs: a clean graph.
-        keel_registry::PlatformGraph::compile(manifests).expect("one declaration compiles");
+        eghil_registry::PlatformGraph::compile(manifests).expect("one declaration compiles");
 
         // Dedupe must not become a way to hide drift: an index that resolves
         // the same NAME to different content is a real second declaration and
@@ -11742,7 +11742,7 @@ middleware = ["ghost"]
             2,
             "the same name from different content survives as two declarations"
         );
-        let violations = keel_registry::PlatformGraph::compile(drifted_manifests)
+        let violations = eghil_registry::PlatformGraph::compile(drifted_manifests)
             .expect_err("the gate reports the drift");
         assert!(
             format!("{violations:?}").contains("GRAPH-DUP-MODULE"),
@@ -11782,12 +11782,12 @@ middleware = ["ghost"]
         )
         .unwrap();
         pkg_add_at(&root, "vendor/billing").expect("adds");
-        let index = keel_registry::PackageIndex::load(&root).expect("index written");
+        let index = eghil_registry::PackageIndex::load(&root).expect("index written");
         assert_eq!(index.package.len(), 1);
         assert_eq!(index.package[0].name, "billing");
         assert_eq!(index.package[0].version, "0.3.0");
         assert_eq!(
-            keel_registry::PackageIndex::entry_dir(&root, &index.package[0])
+            eghil_registry::PackageIndex::entry_dir(&root, &index.package[0])
                 .expect("stored path resolves"),
             pkg,
             "stored path resolves back to the package directory"
@@ -11835,7 +11835,7 @@ middleware = ["ghost"]
     /// the reviewed manifest never declared — and indexes the attested one.
     #[test]
     fn wave22_pkg_add_refuses_a_divergent_attestation() {
-        use keel_integrity::signature::{
+        use eghil_integrity::signature::{
             signature_path, ModuleAttestation, SigningKey, TRUST_ROOT_FILE,
         };
 
@@ -11850,7 +11850,7 @@ middleware = ["ghost"]
         .unwrap();
 
         // Declared attestation, no trust root -> unverifiable, refused.
-        let attestation = pkg.join(keel_registry::PACKAGE_ATTESTATION_FILE);
+        let attestation = pkg.join(eghil_registry::PACKAGE_ATTESTATION_FILE);
         std::fs::write(&attestation, "{}").unwrap();
         let err = pkg_add_at(&root, "vendor/billing").expect_err("unverifiable attestation");
         assert!(
@@ -11877,10 +11877,10 @@ middleware = ["ghost"]
         // set is accepted.
         let attested_file = |dir: &Path, name: &str, version: &str, capabilities: &[String]| {
             let manifest = dir.join("module.toml");
-            let digest = keel_integrity::signature::sha256_hex(&std::fs::read(&manifest).unwrap());
+            let digest = eghil_integrity::signature::sha256_hex(&std::fs::read(&manifest).unwrap());
             let statement =
                 ModuleAttestation::new("module.toml", &digest, name, version, capabilities, None);
-            let statement_path = dir.join(keel_registry::PACKAGE_ATTESTATION_FILE);
+            let statement_path = dir.join(eghil_registry::PACKAGE_ATTESTATION_FILE);
             std::fs::write(&statement_path, statement.to_json_pretty()).unwrap();
             let envelope = key.sign("release-test", statement.to_json_pretty().as_bytes());
             std::fs::write(signature_path(&statement_path), envelope.to_json_pretty()).unwrap();
@@ -11889,7 +11889,7 @@ middleware = ["ghost"]
         attested_file(&pkg, "billing", "0.3.0", &["invoice".to_string()]);
         pkg_add_at(&root, "vendor/billing").expect("the attested package indexes");
         assert_eq!(
-            keel_registry::PackageIndex::load(&root)
+            eghil_registry::PackageIndex::load(&root)
                 .unwrap()
                 .package
                 .len(),
@@ -11920,7 +11920,7 @@ middleware = ["ghost"]
             "{err}"
         );
         assert_eq!(
-            keel_registry::PackageIndex::load(&root)
+            eghil_registry::PackageIndex::load(&root)
                 .unwrap()
                 .package
                 .len(),
@@ -12369,7 +12369,7 @@ middleware = ["ghost"]
     fn call_pre_flight_resolves_routes_payloads_and_env_gate() {
         let raw = "[[command]]\nname = \"book\"\noperation = \"appointments.book\"\n\n[[command]]\nname = \"list\"\noperation = \"appointments.list\"\n";
         let manifest =
-            keel_registry::RouteFileManifest::from_toml(raw, "routes/console.toml", None)
+            eghil_registry::RouteFileManifest::from_toml(raw, "routes/console.toml", None)
                 .expect("route file parses");
         let commands = manifest.commands;
         let spec = resolve_console_route(&commands, "book").expect("resolves");
@@ -12421,17 +12421,17 @@ middleware = ["ghost"]
     /// disabled items never enter the due set.
     #[test]
     fn schedule_test_plan_is_pure_and_skips_disabled() {
-        let registry = keel_scheduling::ScheduleRegistry::new();
+        let registry = eghil_scheduling::ScheduleRegistry::new();
         for (name, enabled) in [
             ("due-interval", true),
             ("recently-fired", true),
             ("disabled", false),
         ] {
             registry
-                .register(keel_scheduling::ScheduleItem {
+                .register(eghil_scheduling::ScheduleItem {
                     name: name.to_string(),
                     operation: "demo.echo".to_string(),
-                    spec: keel_scheduling::ScheduleSpec::Interval { secs: 60 },
+                    spec: eghil_scheduling::ScheduleSpec::Interval { secs: 60 },
                     payload: serde_json::json!({}),
                     enabled,
                     ..Default::default()
@@ -12474,7 +12474,7 @@ middleware = ["ghost"]
     /// posture (the schedule:list / model:prune shape).
     #[test]
     fn schedule_test_lines_report_the_empty_posture() {
-        let registry = keel_scheduling::ScheduleRegistry::new();
+        let registry = eghil_scheduling::ScheduleRegistry::new();
         let plan =
             schedule_test_plan(&registry, &[], time::OffsetDateTime::now_utc()).expect("plans");
         let lines = schedule_test_lines(&plan);
@@ -12492,14 +12492,14 @@ middleware = ["ghost"]
     /// elapsed.
     #[test]
     fn schedule_tick_fires_due_items_and_persists_state() {
-        use keel_jobs::JobStore;
-        fn registry() -> keel_scheduling::ScheduleRegistry {
-            let registry = keel_scheduling::ScheduleRegistry::new();
+        use eghil_jobs::JobStore;
+        fn registry() -> eghil_scheduling::ScheduleRegistry {
+            let registry = eghil_scheduling::ScheduleRegistry::new();
             registry
-                .register(keel_scheduling::ScheduleItem {
+                .register(eghil_scheduling::ScheduleItem {
                     name: "due-interval".to_string(),
                     operation: "demo.echo".to_string(),
-                    spec: keel_scheduling::ScheduleSpec::Interval { secs: 60 },
+                    spec: eghil_scheduling::ScheduleSpec::Interval { secs: 60 },
                     payload: serde_json::json!({"n": 1}),
                     enabled: true,
                     ..Default::default()
@@ -12508,8 +12508,8 @@ middleware = ["ghost"]
             registry
         }
         let root = phase5_root("schedule-tick");
-        let runner = keel_scheduling::SchedulerRunner::with_state(Arc::new(registry()), Vec::new());
-        let store = keel_jobs::InMemoryJobStore::new();
+        let runner = eghil_scheduling::SchedulerRunner::with_state(Arc::new(registry()), Vec::new());
+        let store = eghil_jobs::InMemoryJobStore::new();
         // Anchor the schedule clock to real time. A hard-coded instant in the
         // past produced jobs whose `deadline` (now + the definition timeout) had
         // already elapsed by the time the store's own wall clock swept the
@@ -12534,10 +12534,10 @@ middleware = ["ghost"]
 
         // State was persisted: a fresh runner seeded from disk does not
         // re-fire either.
-        let state = keel_scheduling::load_state(&root).expect("state loads");
+        let state = eghil_scheduling::load_state(&root).expect("state loads");
         assert_eq!(state.len(), 1);
         assert_eq!(state[0].0, "due-interval");
-        let fresh = keel_scheduling::SchedulerRunner::with_state(Arc::new(registry()), state);
+        let fresh = eghil_scheduling::SchedulerRunner::with_state(Arc::new(registry()), state);
         let third =
             schedule_tick(&fresh, &store, &root, now + time::Duration::seconds(10)).expect("tick");
         assert!(third.is_empty(), "persisted state prevents re-fire");
@@ -12593,26 +12593,26 @@ cache_dir = "storage/framework/views"
             config_cache_at(&dir).expect("config cache runs"),
             ExitCode::SUCCESS
         );
-        let path = keel_registry::config_cache_path(&dir);
+        let path = eghil_registry::config_cache_path(&dir);
         assert!(path.exists(), "artifact written");
-        let artifact = keel_registry::ConfigCacheArtifact::load(&path)
+        let artifact = eghil_registry::ConfigCacheArtifact::load(&path)
             .expect("artifact loads")
             .expect("artifact present");
-        assert_eq!(artifact.abi, keel_registry::CONFIG_CACHE_ABI);
+        assert_eq!(artifact.abi, eghil_registry::CONFIG_CACHE_ABI);
         assert_eq!(artifact.config["app"]["env"], "dev");
         assert_eq!(
             artifact.config_hash,
-            keel_registry::config_hash(&artifact.config),
+            eghil_registry::config_hash(&artifact.config),
             "stored hash matches the stored config"
         );
 
         // Boot gate: matching pin accepted, drift refused with a pointer.
-        keel_registry::config_cache_check(&dir, &artifact.config_hash).expect("pin accepted");
-        let stale = keel_registry::config_hash(&serde_json::json!({"app": {}}));
+        eghil_registry::config_cache_check(&dir, &artifact.config_hash).expect("pin accepted");
+        let stale = eghil_registry::config_hash(&serde_json::json!({"app": {}}));
         let err =
-            keel_registry::config_cache_check(&dir, &stale).expect_err("stale pin refuses boot");
+            eghil_registry::config_cache_check(&dir, &stale).expect_err("stale pin refuses boot");
         assert!(
-            err.contains(keel_registry::CONFIG_CACHE_CODE) && err.contains("config:cache"),
+            err.contains(eghil_registry::CONFIG_CACHE_CODE) && err.contains("config:cache"),
             "{err}"
         );
 
@@ -12629,9 +12629,9 @@ cache_dir = "storage/framework/views"
             .expect("edited config loads")
             .freeze()
             .cache_json();
-        let fresh_hash = keel_registry::config_hash(&fresh);
+        let fresh_hash = eghil_registry::config_hash(&fresh);
         assert_ne!(fresh_hash, artifact.config_hash, "edit changes the hash");
-        keel_registry::config_cache_check(&dir, &fresh_hash)
+        eghil_registry::config_cache_check(&dir, &fresh_hash)
             .expect_err("the old pin refuses the edited config");
 
         // config:clear -> artifact gone (boot reads the live config again).
@@ -12766,7 +12766,7 @@ cache_dir = "storage/framework/views"
     fn cache_forget_removes_exactly_one_key() {
         let dir = phase5_root("cacheforget");
         config_cache_at(&dir).expect("config cache runs");
-        let routes = keel_registry::route_cache_path(&dir);
+        let routes = eghil_registry::route_cache_path(&dir);
         std::fs::create_dir_all(routes.parent().unwrap()).unwrap();
         std::fs::write(&routes, "{}").unwrap();
 
@@ -12776,7 +12776,7 @@ cache_dir = "storage/framework/views"
         );
         assert!(!routes.exists(), "routes key gone");
         assert!(
-            keel_registry::config_cache_path(&dir).exists(),
+            eghil_registry::config_cache_path(&dir).exists(),
             "the config key survives"
         );
 
@@ -12786,7 +12786,7 @@ cache_dir = "storage/framework/views"
         assert!(err.to_string().contains("views:<template>"), "{err}");
 
         cache_forget_at(&dir, "config").expect("forget config");
-        assert!(!keel_registry::config_cache_path(&dir).exists());
+        assert!(!eghil_registry::config_cache_path(&dir).exists());
         std::fs::remove_dir_all(&dir).ok();
     }
 
@@ -13011,7 +13011,7 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         assert!(text.contains("Cache driver"), "{text}");
         assert!(text.contains("Queue driver"), "{text}");
         assert!(text.contains("Session driver"), "{text}");
-        let registered = keel_feature_flags::platform_registry().definitions().len();
+        let registered = eghil_feature_flags::platform_registry().definitions().len();
         assert!(text.contains(&format!("{registered} registered")), "{text}");
         assert!(
             text.contains("Graph               1 modules, 2 routes, 1 operations"),
@@ -13020,7 +13020,7 @@ sunset = "Wed, 11 Nov 2026 00:00:00 GMT"
         assert!(
             text.contains(&format!(
                 "0/{} direct external (within budget)",
-                keel_analyzer::EXTERNAL_CAP
+                eghil_analyzer::EXTERNAL_CAP
             )),
             "{text}"
         );

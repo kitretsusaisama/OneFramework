@@ -7,7 +7,7 @@
 //! parse the KELSA wire format.
 
 use crate::ObjectRef;
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use std::io::Read;
 

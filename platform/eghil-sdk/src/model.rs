@@ -7,16 +7,16 @@
 //! marshalling paths in each module.
 //!
 //! The arguments each method builds are the ones from
-//! [`keel_module_contract`] — the very structs the host decodes — so the
+//! [`eghil_module_contract`] — the very structs the host decodes — so the
 //! seam has one definition of every shape and no positional convention to
 //! drift. Reads and writes reach *different imports*, which is the
 //! capability gate rather than an optimisation: the host checks a write
 //! against the guest's profile, and no method here can reach one through a
 //! read-shaped call.
 
-use keel_foundation::{AppError, TenantId};
-use keel_models::{AggregateOp, FieldFilter, ListOpts, ModelDef, ModelStore, Page, Record};
-use keel_module_contract::{
+use eghil_foundation::{AppError, TenantId};
+use eghil_models::{AggregateOp, FieldFilter, ListOpts, ModelDef, ModelStore, Page, Record};
+use eghil_module_contract::{
     AggregateArgs, DeleteArgs, DeleteFilteredArgs, ExistsArgs, FindArgs, FindByArgs,
     FindForUpdateArgs, ForceDeleteArgs, IncrementArgs, InsertArgs, InsertOrIgnoreArgs, ListArgs,
     RestoreArgs, TruncateArgs, UpdateArgs, UpdateFilteredArgs, UpsertArgs,

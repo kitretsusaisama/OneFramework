@@ -7,20 +7,20 @@
 
 use std::sync::{Arc, Mutex};
 
-use keel_command::CommandBus;
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-use keel_execution::{
+use eghil_command::CommandBus;
+use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil_execution::{
     BoxFuture, ExecutionPlan, ExecutionUnit, IdempotencyKey, InMemoryBackend, InMemoryIdempotency,
     MutationRecord, OperationHandler, OutboxMessage,
 };
-use keel_foundation::{
+use eghil_foundation::{
     AppError, AuthorizationRevision, ExecutionProfileKind, FeatureRevision, ModuleRevision,
     OperationId, PrincipalId, TenantId,
 };
-use keel_lifecycle::{BootError, LifecycleBoot, ModuleState, Phase, Provider, ServiceRegistry};
-use keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
-use keel_registry::{ModuleManifest, PlatformGraph};
-use keel_search::{InMemorySearchEngine, Index, SearchDocument, SearchEngine, SearchQuery};
+use eghil_lifecycle::{BootError, LifecycleBoot, ModuleState, Phase, Provider, ServiceRegistry};
+use eghil_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+use eghil_registry::{ModuleManifest, PlatformGraph};
+use eghil_search::{InMemorySearchEngine, Index, SearchDocument, SearchEngine, SearchQuery};
 use serde_json::json;
 use time::OffsetDateTime;
 
@@ -187,19 +187,19 @@ impl Provider for KernelProvider {
         // S-001c: the reference app grants its operator edge through the
         // same MembershipStore port a login uses, then derives the snapshot's
         // membership bit from the store instead of asserting it.
-        let memberships = keel_identity::InMemoryMembershipStore::new();
-        keel_identity::store::MembershipStore::grant(
+        let memberships = eghil_identity::InMemoryMembershipStore::new();
+        eghil_identity::store::MembershipStore::grant(
             &memberships,
-            keel_identity::Membership {
-                id: keel_foundation::MembershipId::new(),
+            eghil_identity::Membership {
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: self.principal,
                 tenant_id: self.tenant,
-                status: keel_identity::MembershipStatus::Active,
+                status: eghil_identity::MembershipStatus::Active,
                 joined_at: OffsetDateTime::now_utc(),
             },
         )
         .expect("the reference edge grants");
-        let membership_active = keel_identity::store::MembershipStore::active_for(
+        let membership_active = eghil_identity::store::MembershipStore::active_for(
             &memberships,
             self.principal,
             self.tenant,
@@ -224,7 +224,7 @@ impl Provider for KernelProvider {
             module_revision: ModuleRevision(1),
             computed_at: OffsetDateTime::now_utc(),
         });
-        let engine = Arc::new(keel_execution::Engine::new(
+        let engine = Arc::new(eghil_execution::Engine::new(
             Arc::new(PolicyAuthz {
                 engine: policy.clone(),
             }),
@@ -272,7 +272,7 @@ impl Provider for ModuleProvider {
     }
     fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
         self.transition_to_validated();
-        let engine = registry.get::<keel_execution::Engine>()?;
+        let engine = registry.get::<eghil_execution::Engine>()?;
         let store = Arc::new(AppointmentStore::default());
         let search = Arc::new(InMemorySearchEngine::new());
         let mut bus = CommandBus::new(engine);
@@ -313,19 +313,19 @@ pub struct Report {
 /// through the provider lifecycle, exactly like production hosts do
 /// (STAGE-SENTINEL-SPEC §18). Storage paths live in a per-run temp dir so
 /// tests never touch the workspace `storage/`.
-fn telemetry_provider() -> keel_observability::ObservabilityProvider {
+fn telemetry_provider() -> eghil_observability::ObservabilityProvider {
     let base = std::env::temp_dir().join(format!(
         "kelson-example-reference-telemetry-{}",
         uuid::Uuid::now_v7()
     ));
-    let mut tcfg = keel_observability::TelemetryConfig::default();
+    let mut tcfg = eghil_observability::TelemetryConfig::default();
     tcfg.wal.dir = base.join("wal");
     tcfg.paths.incident_dir = base.join("control");
     tcfg.paths.cost_file = base.join("cost.json");
     tcfg.paths.health_dir = base.join("exporters");
     tcfg.exporters.insert(
         "file".into(),
-        keel_observability::ExporterConfig {
+        eghil_observability::ExporterConfig {
             kind: "file".into(),
             target: Some(base.join("events.jsonl").to_string_lossy().into_owned()),
             format: None,
@@ -335,9 +335,9 @@ fn telemetry_provider() -> keel_observability::ObservabilityProvider {
             breaker: None,
         },
     );
-    keel_observability::ObservabilityProvider::new(
+    eghil_observability::ObservabilityProvider::new(
         tcfg,
-        keel_observability::ServiceIdentity::new("kelson-example-reference", "test"),
+        eghil_observability::ServiceIdentity::new("kelson-example-reference", "test"),
     )
 }
 
@@ -451,7 +451,7 @@ pub async fn run() -> Result<Report, Box<dyn std::error::Error>> {
     )?;
 
     // 6. The ecosystem surface is generated from the same graph.
-    let tools = keel_ai_mcp::tools_from_graph(&graph);
+    let tools = eghil_ai_mcp::tools_from_graph(&graph);
 
     Ok(Report {
         graph_operations: graph.operations.len(),

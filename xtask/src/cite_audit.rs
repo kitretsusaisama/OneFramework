@@ -615,7 +615,7 @@ const QUALIFIER_CHARS: usize = 90;
 pub(crate) enum Tree {
     /// `platform/` — the root tree, `<repo>/platform`.
     Root,
-    /// `keel-platform/` — the canonical tree, `<repo>/platform/keel-platform`.
+    /// `keel-platform/` — the canonical tree, `<repo>/platform/eghil-platform`.
     Canonical,
 }
 
@@ -690,7 +690,7 @@ pub(crate) fn resolve(
     let norm = cite.file.replace('\\', "/");
 
     // (1) Already fully qualified in the path itself -> no guesswork.
-    if let Some(rest) = norm.strip_prefix("platform/keel-platform/") {
+    if let Some(rest) = norm.strip_prefix("platform/eghil-platform/") {
         let p = repo_root.join(rest);
         if p.exists() {
             return probe(&p, cite).map_err(|Unresolved(e)| Unresolved(format!("EXPLICIT {e}")));
@@ -1119,11 +1119,11 @@ mod tests {
     #[test]
     fn bare_citation_must_be_unambiguous_or_identical() {
         let root = temp_root("trees");
-        std::fs::create_dir_all(root.join("platform/keel-platform/crates")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-platform/crates")).unwrap();
         std::fs::create_dir_all(root.join("platform/crates")).unwrap();
         std::fs::write(root.join("platform/crates/shared.rs"), "fn same() {}\n").unwrap();
         std::fs::write(
-            root.join("platform/keel-platform/crates/shared.rs"),
+            root.join("platform/eghil-platform/crates/shared.rs"),
             "fn same() {}\n",
         )
         .unwrap();
@@ -1133,7 +1133,7 @@ mod tests {
         )
         .unwrap();
         std::fs::write(
-            root.join("platform/keel-platform/crates/differs.rs"),
+            root.join("platform/eghil-platform/crates/differs.rs"),
             "fn canonical() {}\n",
         )
         .unwrap();
@@ -1166,11 +1166,11 @@ mod tests {
     #[test]
     fn a_tree_name_in_the_prose_decides_the_tree() {
         let root = temp_root("qual");
-        std::fs::create_dir_all(root.join("platform/keel-platform/crates")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-platform/crates")).unwrap();
         std::fs::create_dir_all(root.join("platform/crates")).unwrap();
         std::fs::write(root.join("platform/crates/both.rs"), "fn root_tree() {}\n").unwrap();
         std::fs::write(
-            root.join("platform/keel-platform/crates/both.rs"),
+            root.join("platform/eghil-platform/crates/both.rs"),
             "fn canonical() {}\n",
         )
         .unwrap();
@@ -1185,7 +1185,7 @@ mod tests {
         // holding the file at the same line with different content.
         match pinned("`keel-platform` `crates/both.rs:1`") {
             Ok(Resolved::Found { path, .. }) => assert!(
-                path.starts_with(root.join("platform/keel-platform")),
+                path.starts_with(root.join("platform/eghil-platform")),
                 "expected the canonical tree, got {}",
                 path.display()
             ),
@@ -1225,11 +1225,11 @@ mod tests {
     #[test]
     fn a_leading_tree_directory_names_that_tree() {
         let root = temp_root("treedir");
-        std::fs::create_dir_all(root.join("platform/keel-platform/crates")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-platform/crates")).unwrap();
         std::fs::create_dir_all(root.join("platform/crates")).unwrap();
         std::fs::write(root.join("platform/crates/both.rs"), "fn root_tree() {}\n").unwrap();
         std::fs::write(
-            root.join("platform/keel-platform/crates/both.rs"),
+            root.join("platform/eghil-platform/crates/both.rs"),
             "fn canonical() {}\n",
         )
         .unwrap();
@@ -1246,7 +1246,7 @@ mod tests {
         // lookback and no DIVERGES despite both trees holding `both.rs`.
         match pinned("`keel-platform/crates/both.rs:1`") {
             Ok(Resolved::Found { path, .. }) => assert!(
-                path.starts_with(root.join("platform/keel-platform")),
+                path.starts_with(root.join("platform/eghil-platform")),
                 "expected the canonical tree, got {}",
                 path.display()
             ),
@@ -1392,9 +1392,9 @@ mod tests {
     #[test]
     fn flags_a_resolved_citation_that_contradicts_its_sentence() {
         let root = temp_root("contra");
-        std::fs::create_dir_all(root.join("platform/keel-platform/crates")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-platform/crates")).unwrap();
         std::fs::write(
-            root.join("platform/keel-platform/crates/lib.rs"),
+            root.join("platform/eghil-platform/crates/lib.rs"),
             "struct Unrelated;\nstruct AlsoUnrelated;\nstruct MODULE_ABI;\n",
         )
         .unwrap();

@@ -1,5 +1,5 @@
 [package]
-name = "keel-integrity"
+name = "eghil-integrity"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson audit hash-chain primitives (sha2) + HMAC batch signing; consumable by data/execution layers (D-74)."
 
 [lib]
-name = "keel_integrity"
+name = "eghil_integrity"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

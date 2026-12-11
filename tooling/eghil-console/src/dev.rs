@@ -10,7 +10,7 @@
 //! that rebuilds and restarts the host — reported as a controlled restart.
 //!
 //! The classifier, fingerprints and unit scheduler live in
-//! `keel_analyzer::devloop` so xtask's bench reads the same rules. This file
+//! `eghil_analyzer::devloop` so xtask's bench reads the same rules. This file
 //! owns the supervisor loop and the durable unit cache in
 //! `storage/framework/dev.json`; "unchanged" is always a content-digest fact,
 //! never an mtime guess.
@@ -26,7 +26,7 @@ use std::time::Duration;
 
 use crate::workspace_root;
 
-pub use keel_analyzer::devloop::*;
+pub use eghil_analyzer::devloop::*;
 
 /// Durable dev-loop state: the desired/release snapshot a restart recovers
 /// from. The runtime's in-memory generation is per-process; this file is the
@@ -220,9 +220,9 @@ mod contract {
 
     impl std::error::Error for DevError {}
 
-    use keel_foundation::{AuthorizationRevision, FeatureRevision};
-    use keel_runtime_control::{Activator, Candidate, ControlEpoch, RiskLevel, ValidationReport};
-    use keel_runtime_data_plane::{
+    use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+    use eghil_runtime_control::{Activator, Candidate, ControlEpoch, RiskLevel, ValidationReport};
+    use eghil_runtime_data_plane::{
         ConfigRevision, Generation, ModulePins, RetiredGeneration, RouteRevision, RuntimeSnapshot,
     };
 
@@ -241,7 +241,7 @@ mod contract {
     }
 
     /// The dev-loop's generation engine, delegating authority to
-    /// [`keel_runtime_control::Activator`] and [`keel_runtime_data_plane::SnapshotCell`].
+    /// [`eghil_runtime_control::Activator`] and [`eghil_runtime_data_plane::SnapshotCell`].
     pub struct DevRuntime {
         process_instance: String,
         activator: Mutex<Activator>,
@@ -551,7 +551,7 @@ mod contract {
             .map(|(m, p)| format!("{m} {p}"))
             .collect::<Vec<_>>()
             .join("\n");
-        Ok(keel_deployment::sha256_hex(material.as_bytes()))
+        Ok(eghil_deployment::sha256_hex(material.as_bytes()))
     }
 
     /// The policy row: a mapping that references an action the registry does not
@@ -570,7 +570,7 @@ mod contract {
         }
         let mut sorted = referenced.to_vec();
         sorted.sort();
-        Ok(keel_deployment::sha256_hex(sorted.join("\n").as_bytes()))
+        Ok(eghil_deployment::sha256_hex(sorted.join("\n").as_bytes()))
     }
 }
 
@@ -908,7 +908,7 @@ mod tests {
     }
 
     fn digest(tag: &str) -> String {
-        keel_deployment::sha256_hex(tag.as_bytes())
+        eghil_deployment::sha256_hex(tag.as_bytes())
     }
 
     fn write(root: &Path, rel: &str, body: &str) {
@@ -1051,7 +1051,7 @@ mod tests {
         assert_eq!(runtime.active().policies, contract::policy_revision(&hash));
         assert_eq!(
             pinned.policies,
-            keel_foundation::AuthorizationRevision(1),
+            eghil_foundation::AuthorizationRevision(1),
             "the in-flight request keeps the policy it loaded"
         );
         assert_eq!(

@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::{schema_violations, CONFIG_SCHEMA_CODE};
 
@@ -26,7 +26,7 @@ pub(crate) fn apply(config_path: &Path, file_raw: String) -> Result<String, AppE
     let Some(root) = config_path.parent().and_then(|dir| dir.parent()) else {
         return Ok(file_raw);
     };
-    let index = keel_registry::PackageIndex::load(root)
+    let index = eghil_registry::PackageIndex::load(root)
         .map_err(|e| AppError::validation(format!("package index: {e}")))?;
     let mut defaults = toml::Value::Table(toml::map::Map::new());
     let mut shipped = false;

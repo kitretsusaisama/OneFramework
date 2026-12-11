@@ -20,12 +20,12 @@ use std::collections::BTreeSet;
 use std::ops::Deref;
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{
+use eghil_foundation::{
     ActorId, AppError, AuthorizationRevision, CorrelationId, Deadline, ExecutionId,
     ExecutionProfile, ExecutionProfileKind, FeatureRevision, LeaseId, Locale, PrincipalId,
     RequestId, ScopeNodeId, SecurityPlane, TenantId, TimeZone, TraceId,
 };
-use keel_runtime_data_plane::{Generation, RuntimeSnapshot};
+use eghil_runtime_data_plane::{Generation, RuntimeSnapshot};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -851,7 +851,7 @@ mod tests {
     }
 
     fn pinned(generation: u64) -> Arc<RuntimeSnapshot> {
-        use keel_runtime_data_plane::{ConfigRevision, ModulePins, RouteRevision};
+        use eghil_runtime_data_plane::{ConfigRevision, ModulePins, RouteRevision};
         Arc::new(RuntimeSnapshot::new(
             Generation::new(generation),
             RouteRevision {

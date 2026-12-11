@@ -1,7 +1,7 @@
 //! Named middleware catalog (Wave 1, Laravel `$middlewareGroups` parity).
 //!
 //! Pure resolution half — the axum chain runtime lives in
-//! `keel_http::middleware_catalog`. Contract:
+//! `eghil_http::middleware_catalog`. Contract:
 //! - `middleware.toml` at the workspace discovery root (same root as
 //!   `applications/`) declares `[aliases]` (name -> builtin id), `[groups]`
 //!   (name -> ordered alias list) and `[throttle.<group>]` bucket configs.

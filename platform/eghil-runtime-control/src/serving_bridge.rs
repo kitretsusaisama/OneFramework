@@ -38,7 +38,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 
-use keel_runtime_data_plane::{Generation as DigestGeneration, RuntimeSnapshot, SnapshotHash};
+use eghil_runtime_data_plane::{Generation as DigestGeneration, RuntimeSnapshot, SnapshotHash};
 use kernel::digest::ContentDigest;
 use kernel::error::AppError;
 use kernel::identity::GenerationId;

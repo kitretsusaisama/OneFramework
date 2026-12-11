@@ -31,7 +31,7 @@ const OWNED_FEATURES: &[&str] = &[
 /// produce a false positive; this is an audit, and the report names every
 /// line so a reader can check it.
 const REALTIME_MARKERS: &[&str] = &[
-    "keel_views::live",
+    "eghil_views::live",
     "views::live",
     "LiveRender",
     "LiveSession",
@@ -48,7 +48,7 @@ const WASM_COMPONENT_MARKERS: &[&str] = &[
     "ComponentModel",
     "component_model",
     "wasmtime::component",
-    "keel_wasm::component",
+    "eghil_wasm::component",
     "Guest::V2",
 ];
 
@@ -688,7 +688,7 @@ mod tests {
         write(
             &root,
             "src/view.rs",
-            "use kelson::keel_views::{LiveSession, LiveWire};\nfn x() {}\n",
+            "use kelson::eghil_views::{LiveSession, LiveWire};\nfn x() {}\n",
         );
         let imports = scan_imports(&root);
         assert_eq!(imports.realtime.len(), 1);
@@ -839,7 +839,7 @@ mod tests {
         write(
             &root,
             "src/lib.rs",
-            "use kelson::keel_views::LiveWire;\npub fn boot() {}\n",
+            "use kelson::eghil_views::LiveWire;\npub fn boot() {}\n",
         );
         run_at(&manifest, false, false).unwrap();
         let rewritten = std::fs::read_to_string(&manifest).unwrap();

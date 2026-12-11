@@ -1,5 +1,5 @@
 [package]
-name = "keel-repo-consents"
+name = "eghil-repo-consents"
 # Internal-only crate: not published to crates.io.
 publish = false
 description = "MNC-022: the consent ledger — grants, revocations, and the dispatch gate's store"
@@ -12,9 +12,9 @@ readme.workspace = true
 keywords.workspace = true
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-models = { workspace = true }
-keel-notifications = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-models = { workspace = true }
+eghil-notifications = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }
@@ -23,12 +23,12 @@ uuid = { workspace = true }
 [dev-dependencies]
 # The proof suite drives the grant/revoke commands through the real engine so
 # the mutation + audit trail is the engine's own, not a stand-in.
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
+eghil-context = { workspace = true }
+eghil-execution = { workspace = true }
 tokio = { workspace = true }
 
 [lib]
-name = "keel_consents"
+name = "eghil_consents"
 # The library carries the model and the ledger; the behaviour proof lives in
 # `tests/consent_gate.rs`, which `cargo test --workspace` runs as its own
 # suite. Keeping this target off keeps the unit-suite count unchanged.

@@ -6,8 +6,8 @@
 
 use std::path::{Component, Path, PathBuf};
 
-use keel_foundation::AppError;
-use keel_storage::{ObjectRef, ObjectWriter, StoragePort};
+use eghil_foundation::AppError;
+use eghil_storage::{ObjectRef, ObjectWriter, StoragePort};
 
 /// Maximum object key length (defensive bound, not a storage limit).
 pub const MAX_KEY_LEN: usize = 1024;
@@ -143,7 +143,7 @@ impl LocalDisk {
     /// Wave 6 P2: resolve a directory prefix under the root (shared guard +
     /// defense-in-depth containment, same posture as [`Self::resolve`]).
     fn dir_path(&self, prefix: &str) -> Result<PathBuf, AppError> {
-        keel_storage::validate_dir_prefix(prefix)?;
+        eghil_storage::validate_dir_prefix(prefix)?;
         let path = self.root.join(prefix.trim_end_matches('/'));
         if !path.starts_with(&self.root) {
             return Err(AppError::validation("storage prefix escapes the disk root"));

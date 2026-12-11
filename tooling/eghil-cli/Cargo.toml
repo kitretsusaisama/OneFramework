@@ -1,5 +1,5 @@
 [package]
-name = "kelson-cli"
+name = "eghil-cli"
 description = "Standalone Kelson product CLI (`kelson new/dev/check/doctor/explain/outdated/upgrade/release`, L-11)."
 version.workspace = true
 edition.workspace = true
@@ -10,21 +10,21 @@ readme.workspace = true
 keywords.workspace = true
 
 [[bin]]
-name = "kelson"
+name = "eghil"
 path = "src/main.rs"
 
 [dependencies]
 clap = { workspace = true }
-keel-composition = { workspace = true }
-keel-deployment = { workspace = true }
-keel-integrity = { workspace = true }
+eghil-composition = { workspace = true }
+eghil-deployment = { workspace = true }
+eghil-integrity = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
 toml = { workspace = true }
 
 [dev-dependencies]
-keel-application-host = { workspace = true }
+eghil-application-host = { workspace = true }
 tokio = { workspace = true }
 
 [package.metadata.docs.rs]

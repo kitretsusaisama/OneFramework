@@ -1,5 +1,5 @@
 [package]
-name = "keel-agents"
+name = "eghil-agents"
 description = "Kelson agent runtime (item 33, L48): agent -> tool -> execution. Agents run under the caller's principal; capability/scope/policy apply unchanged."
 version.workspace = true
 edition.workspace = true
@@ -10,20 +10,20 @@ readme.workspace = true
 keywords.workspace = true
 
 [lib]
-name = "keel_ai_agents"
+name = "eghil_ai_agents"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
-keel-ai = { workspace = true }
-keel-ai-tools = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
+eghil-execution = { workspace = true }
+eghil-ai = { workspace = true }
+eghil-ai-tools = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-keel-identity = { workspace = true }
-keel-policy = { workspace = true }
+eghil-identity = { workspace = true }
+eghil-policy = { workspace = true }
 time = { workspace = true }
 uuid = { workspace = true }
 tokio = { workspace = true }

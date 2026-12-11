@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use keel_foundation::{AppError, ExecutionProfileKind, OperationId};
+use eghil_context::ExecutionContext;
+use eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use eghil_foundation::{AppError, ExecutionProfileKind, OperationId};
 use serde_json::{json, Value};
 
 pub const OP_ECHO: &str = "echo.echo";
@@ -65,7 +65,7 @@ pub fn build_handlers() -> Vec<Arc<dyn OperationHandler>> {
 /// The manifest this guest declares.
 const MANIFEST_JSON: &str = r#"{"module":{"name":"echo","version":"0.1.0","maturity":"L0","plane":"tenant","description":"Echo module: returns input unchanged (Phase 5 proof)","api":1},"capabilities":{"echo":{"profile":"READ","inputs":["message"]}},"dependencies":{"contracts":[]},"routes":[{"method":"GET","path":"/api/v1/echo","operation":"echo","capability":"echo","name":"echo","public":true}]}"#;
 
-keel_module_sdk::guest_entry! {
+eghil_module_sdk::guest_entry! {
     manifest: MANIFEST_JSON,
     handlers: build_handlers
 }

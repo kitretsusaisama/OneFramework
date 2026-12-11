@@ -6,16 +6,16 @@
 //! them is how an "encryption" feature ships as a plaintext column: a name that
 //! READS back is no evidence that it STAYS sealed.
 
-use keel_appointments_contract::{
+use eghil_appointments_contract::{
     appointment_model, Appointment, AppointmentStatus, AppointmentStore,
 };
-use keel_foundation::TenantId;
-use keel_models::{ListOpts, ModelStore, Record, UnauditedReads};
+use eghil_foundation::TenantId;
+use eghil_models::{ListOpts, ModelStore, Record, UnauditedReads};
 use std::sync::Arc;
 use uuid::Uuid;
 
-fn ram_store(key: [u8; keel_tokens::KEY_LEN]) -> (AppointmentStore, Arc<dyn ModelStore>) {
-    let backend: Arc<dyn ModelStore> = keel_models::InMemoryModelStore::new();
+fn ram_store(key: [u8; eghil_tokens::KEY_LEN]) -> (AppointmentStore, Arc<dyn ModelStore>) {
+    let backend: Arc<dyn ModelStore> = eghil_models::InMemoryModelStore::new();
     let store = AppointmentStore::with_phi_key(backend.clone(), key);
     (store, backend)
 }
@@ -49,7 +49,7 @@ fn raw_row(backend: &Arc<dyn ModelStore>, tenant: TenantId) -> Record {
 /// to the application — both halves of the finding, in one test.
 #[test]
 fn mnc_019_the_name_never_rests_in_the_clear_but_the_store_reads_it_back() {
-    let (store, backend) = ram_store([1u8; keel_tokens::KEY_LEN]);
+    let (store, backend) = ram_store([1u8; eghil_tokens::KEY_LEN]);
     let appointment = store.insert(booked("Ada Lovelace")).unwrap();
     assert_eq!(appointment.patient, "Ada Lovelace", "the write opens back");
 
@@ -74,9 +74,9 @@ fn mnc_019_the_name_never_rests_in_the_clear_but_the_store_reads_it_back() {
 /// envelope's authentication worth having.
 #[test]
 fn mnc_019_a_store_with_another_key_cannot_open_the_row() {
-    let (store, backend) = ram_store([2u8; keel_tokens::KEY_LEN]);
+    let (store, backend) = ram_store([2u8; eghil_tokens::KEY_LEN]);
     let tenant = store.insert(booked("Ada Lovelace")).unwrap().tenant;
-    let other = AppointmentStore::with_phi_key(backend, [3u8; keel_tokens::KEY_LEN]);
+    let other = AppointmentStore::with_phi_key(backend, [3u8; eghil_tokens::KEY_LEN]);
     assert!(
         other.list(tenant, &mut UnauditedReads).is_err(),
         "a foreign key must fail closed, never return a wrong name"
@@ -88,7 +88,7 @@ fn mnc_019_a_store_with_another_key_cannot_open_the_row() {
 /// the tenant-wide staff read instead of claiming an owner.
 #[test]
 fn mnc_019_a_nullable_column_holds_null_and_the_row_still_round_trips() {
-    let (store, backend) = ram_store([4u8; keel_tokens::KEY_LEN]);
+    let (store, backend) = ram_store([4u8; eghil_tokens::KEY_LEN]);
     let appointment = store.insert(booked("Ada Lovelace")).unwrap();
     assert!(appointment.principal.is_none());
     let stored = raw_row(&backend, appointment.tenant);

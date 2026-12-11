@@ -15,17 +15,17 @@
 
 use std::sync::Arc;
 
-use keel_config::{ConfigReloader, ConfigSnapshot};
-use keel_foundation::AppError;
+use eghil_config::{ConfigReloader, ConfigSnapshot};
+use eghil_foundation::AppError;
 
 /// Swaps the cache driver when the configuration names a different one.
 pub struct CacheDriverReloader {
-    registry: Arc<keel_caching::CacheDriverRegistry>,
+    registry: Arc<eghil_caching::CacheDriverRegistry>,
 }
 
 impl CacheDriverReloader {
     /// The subscriber over the registry that owns the selection.
-    pub fn new(registry: Arc<keel_caching::CacheDriverRegistry>) -> Self {
+    pub fn new(registry: Arc<eghil_caching::CacheDriverRegistry>) -> Self {
         Self { registry }
     }
 
@@ -34,10 +34,10 @@ impl CacheDriverReloader {
     /// The configuration's enum is the deployment's vocabulary; the
     /// registry's name is the framework's. This is the only place the two
     /// are mapped.
-    pub fn driver_name(driver: keel_config::CacheDriver) -> &'static str {
+    pub fn driver_name(driver: eghil_config::CacheDriver) -> &'static str {
         match driver {
-            keel_config::CacheDriver::Memory => "memory",
-            keel_config::CacheDriver::Redis => "redis",
+            eghil_config::CacheDriver::Memory => "memory",
+            eghil_config::CacheDriver::Redis => "redis",
         }
     }
 

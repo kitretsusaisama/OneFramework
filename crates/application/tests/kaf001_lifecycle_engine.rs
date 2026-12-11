@@ -14,7 +14,7 @@ use std::time::Duration;
 use application::lifecycle::{
     disposer, DisposeFailure, LifecycleEngine, LifecycleError, LifecyclePolicy, Stage, StageOutcome,
 };
-use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
 use kernel::lifecycle::{AppState, LifecycleState};
 
 type Log = Arc<Mutex<Vec<String>>>;

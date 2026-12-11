@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use time::OffsetDateTime;
 
 /// Storage contract for explicit JWT revocations.

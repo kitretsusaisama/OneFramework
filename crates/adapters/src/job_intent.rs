@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use keel_jobs::DurableJob;
+use eghil_jobs::DurableJob;
 use platform_services::events::{
     OutboxRecord, OutboxStorage, OutboxStorageError, LOCAL_JOB_ENQUEUE_TOPIC,
 };

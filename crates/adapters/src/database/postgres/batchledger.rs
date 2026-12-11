@@ -6,11 +6,11 @@
 //! `jobs_queue`, so reads are live queue truth and concurrent member
 //! finishes plus admin processes cannot lose updates.
 //!
-//! The ledger contract is sync (like [`keel_jobs::JobStore`]); pg calls
+//! The ledger contract is sync (like [`eghil_jobs::JobStore`]); pg calls
 //! bridge through [`crate::bridge::block_on`].
 
-use keel_foundation::AppError;
-use keel_jobs::{BatchLedger, BatchRecord};
+use eghil_foundation::AppError;
+use eghil_jobs::{BatchLedger, BatchRecord};
 use sqlx::postgres::PgPool;
 use sqlx::Row;
 use time::OffsetDateTime;

@@ -6,8 +6,8 @@
 //! Phase 2's RLS rewrite must keep this read path working through the
 //! platform role (or set the claimed tenant inside the transaction).
 
-use keel_foundation::{AppError, MembershipId, PrincipalId, TenantId};
-use keel_identity::{store::MembershipStore, Membership, MembershipStatus};
+use eghil_foundation::{AppError, MembershipId, PrincipalId, TenantId};
+use eghil_identity::{store::MembershipStore, Membership, MembershipStatus};
 use sqlx::postgres::PgPool;
 
 use super::bridge::block_on;

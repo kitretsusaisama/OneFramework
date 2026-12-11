@@ -8,7 +8,7 @@
 //!
 //! * **a read-model page** (`GET /mvc/reports/daily`): one
 //!   `ReadModelDef` (`appointments_daily`) registered in a
-//!   [`keel_models::ReadModelRegistry`], a [`DemoReadModelStore`] that
+//!   [`eghil_models::ReadModelRegistry`], a [`DemoReadModelStore`] that
 //!   projects the appointments store on demand, and a page that renders
 //!   the projection with its staleness surface. A boot without a model
 //!   backend installs the def but no store — the page then refuses with
@@ -16,12 +16,12 @@
 //! * **a form page built from the shipped `[[validation]]` spec**
 //!   (`GET|POST /mvc/book-form`): the appointments manifest's `book`
 //!   specs (patient / slot / photo) parse into
-//!   [`BridgedForm`](keel_views::BridgedForm) fields,
+//!   [`BridgedForm`](eghil_views::BridgedForm) fields,
 //!   the GET renders them, and the POST round-trips — session + minted
 //!   `_token` verified in constant time, per-field errors re-rendered on
 //!   failure, the accepted values echoed on success.
 //! * **per-page head authoring**: both pages build their own
-//!   [`keel_foundation::HeadStore`] and the templates read it through
+//!   [`eghil_foundation::HeadStore`] and the templates read it through
 //!   the reserved `_head` key — the same assembler the route edge uses
 //!   (whose head is now derived from the view the route declared,
 //!   `graph_routes::page_head`).
@@ -37,9 +37,9 @@ use axum::extract::{Extension, Form, State};
 use axum::response::{Html, IntoResponse};
 use axum::routing::get;
 use axum::{Json, Router};
-use keel_foundation::AppError;
-use keel_http::{Envelope, ResolvedSession};
-use keel_models::{
+use eghil_foundation::AppError;
+use eghil_http::{Envelope, ResolvedSession};
+use eghil_models::{
     FieldFilter, ListOpts, ReadModelDef, ReadModelRefreshResult, ReadModelRegistry,
     ReadModelStaleness, ReadModelState, ReadModelStore, Record,
 };
@@ -89,12 +89,12 @@ pub fn daily_def() -> ReadModelDef {
 /// only thing this projection can read. A declaration naming a model the
 /// host does not have now refuses here instead of failing at refresh.
 pub fn demo_read_models(
-    backend: Option<Arc<dyn keel_models::ModelStore>>,
-    sql: Option<Arc<dyn keel_models::readmodel::ReadModelStore>>,
+    backend: Option<Arc<dyn eghil_models::ModelStore>>,
+    sql: Option<Arc<dyn eghil_models::readmodel::ReadModelStore>>,
 ) -> ReadModelRegistry {
-    let mut models = keel_models::ModelRegistry::default();
+    let mut models = eghil_models::ModelRegistry::default();
     models
-        .register(keel_appointments_contract::appointment_model())
+        .register(eghil_appointments_contract::appointment_model())
         .expect("the appointment model is a valid declaration");
     let mut registry = ReadModelRegistry::new();
     registry
@@ -127,7 +127,7 @@ pub fn demo_read_models(
 /// paginates, and an unsupported query must never silently return the
 /// wrong slice.
 pub struct DemoReadModelStore {
-    backend: Arc<dyn keel_models::ModelStore>,
+    backend: Arc<dyn eghil_models::ModelStore>,
     /// Tenant-keyed materialised rows (uuid string = one bucket).
     rows: Mutex<HashMap<String, Vec<Record>>>,
     /// When the projection last materialised (drives staleness).
@@ -167,7 +167,7 @@ fn project_row(row: &Record) -> Record {
 }
 
 impl DemoReadModelStore {
-    pub fn new(backend: Arc<dyn keel_models::ModelStore>) -> Self {
+    pub fn new(backend: Arc<dyn eghil_models::ModelStore>) -> Self {
         Self {
             backend,
             rows: Mutex::new(HashMap::new()),
@@ -176,8 +176,8 @@ impl DemoReadModelStore {
     }
 
     /// Materialise ONE tenant's bucket, replacing whatever it held.
-    fn project_one(&self, tenant: keel_foundation::TenantId) -> Result<u64, AppError> {
-        let model = keel_appointments_contract::appointment_model();
+    fn project_one(&self, tenant: eghil_foundation::TenantId) -> Result<u64, AppError> {
+        let model = eghil_appointments_contract::appointment_model();
         let page = self
             .backend
             .list(&model, Some(tenant), &[], &ListOpts::default())?;
@@ -192,7 +192,7 @@ impl DemoReadModelStore {
 
     /// Materialise one tenant, or sweep the tenants this store has already
     /// seen. Returns `(rows, tenants)`.
-    fn project(&self, tenant: Option<keel_foundation::TenantId>) -> Result<(u64, u64), AppError> {
+    fn project(&self, tenant: Option<eghil_foundation::TenantId>) -> Result<(u64, u64), AppError> {
         let Some(tenant) = tenant else {
             // The sweep cannot delegate to `list(None)`. The model port has no
             // cross-tenant read ON PURPOSE — `None` means "no tenant", and a
@@ -204,7 +204,7 @@ impl DemoReadModelStore {
             // nothing, REFUSE — a failed refresh is what the staleness surface
             // can report honestly, and the SQL twin sweeps in one unscoped
             // statement instead.
-            let known: Vec<keel_foundation::TenantId> = self
+            let known: Vec<eghil_foundation::TenantId> = self
                 .rows
                 .lock()
                 .unwrap()
@@ -212,7 +212,7 @@ impl DemoReadModelStore {
                 .filter_map(|key| {
                     uuid::Uuid::parse_str(key)
                         .ok()
-                        .map(keel_foundation::TenantId::from_uuid)
+                        .map(eghil_foundation::TenantId::from_uuid)
                 })
                 .collect();
             if known.is_empty() {
@@ -232,7 +232,7 @@ impl DemoReadModelStore {
     }
 
     /// The rows a query answers from, tenant-scoped.
-    fn rows_for(&self, tenant: Option<keel_foundation::TenantId>) -> Vec<Record> {
+    fn rows_for(&self, tenant: Option<eghil_foundation::TenantId>) -> Vec<Record> {
         let buckets = self.rows.lock().unwrap();
         match tenant {
             Some(tenant) => buckets
@@ -248,7 +248,7 @@ impl ReadModelStore for DemoReadModelStore {
     fn refresh(
         &self,
         _read_model: &ReadModelDef,
-        tenant: Option<keel_foundation::TenantId>,
+        tenant: Option<eghil_foundation::TenantId>,
     ) -> std::pin::Pin<
         Box<dyn std::future::Future<Output = Result<ReadModelRefreshResult, AppError>> + Send + '_>,
     > {
@@ -279,7 +279,7 @@ impl ReadModelStore for DemoReadModelStore {
     fn staleness(
         &self,
         read_model: &ReadModelDef,
-        _tenant: Option<keel_foundation::TenantId>,
+        _tenant: Option<eghil_foundation::TenantId>,
     ) -> std::pin::Pin<
         Box<dyn std::future::Future<Output = Result<ReadModelStaleness, AppError>> + Send + '_>,
     > {
@@ -323,12 +323,12 @@ impl ReadModelStore for DemoReadModelStore {
     fn query(
         &self,
         _read_model: &ReadModelDef,
-        tenant: Option<keel_foundation::TenantId>,
+        tenant: Option<eghil_foundation::TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
     ) -> std::pin::Pin<
         Box<
-            dyn std::future::Future<Output = Result<keel_query::Page<Record>, AppError>>
+            dyn std::future::Future<Output = Result<eghil_query::Page<Record>, AppError>>
                 + Send
                 + '_,
         >,
@@ -386,7 +386,7 @@ impl ReadModelStore for DemoReadModelStore {
                     .take(end.saturating_sub(start))
                     .collect();
             }
-            Ok(keel_query::Page::new(rows, page_no, per_page, Some(total)))
+            Ok(eghil_query::Page::new(rows, page_no, per_page, Some(total)))
         })
     }
 
@@ -394,7 +394,7 @@ impl ReadModelStore for DemoReadModelStore {
         &self,
         _read_model: &ReadModelDef,
         id: uuid::Uuid,
-        tenant: Option<keel_foundation::TenantId>,
+        tenant: Option<eghil_foundation::TenantId>,
     ) -> std::pin::Pin<
         Box<dyn std::future::Future<Output = Result<Option<Record>, AppError>> + Send + '_>,
     > {
@@ -413,10 +413,10 @@ impl ReadModelStore for DemoReadModelStore {
 /// The shipped manifest's `book` validation specs — parsed from the
 /// REAL `module.toml` at first use, never retyped here (a spec change
 /// changes the form).
-fn book_specs() -> &'static [keel_registry::ValidationSpec] {
-    static SPECS: OnceLock<Vec<keel_registry::ValidationSpec>> = OnceLock::new();
+fn book_specs() -> &'static [eghil_registry::ValidationSpec] {
+    static SPECS: OnceLock<Vec<eghil_registry::ValidationSpec>> = OnceLock::new();
     SPECS.get_or_init(|| {
-        let manifest = keel_registry::ModuleManifest::from_toml(include_str!(
+        let manifest = eghil_registry::ModuleManifest::from_toml(include_str!(
             "../../../examples/app-appointments/module.toml"
         ))
         .expect("the shipped appointments manifest parses");
@@ -442,8 +442,8 @@ fn titleize(field: &str) -> String {
 /// rest — date, before, unique, image, mimes, extensions, dimensions —
 /// ride as named custom rules so the declared rule stays visible on the
 /// field instead of vanishing in translation.
-fn map_rule(raw: &str) -> keel_views::ValidationRule {
-    use keel_views::ValidationRule as R;
+fn map_rule(raw: &str) -> eghil_views::ValidationRule {
+    use eghil_views::ValidationRule as R;
     let (head, arg) = match raw.split_once(':') {
         Some((head, arg)) => (head, Some(arg)),
         None => (raw, None),
@@ -466,7 +466,7 @@ fn map_rule(raw: &str) -> keel_views::ValidationRule {
 
 /// The HTML control a spec's rules ask for: attachments become `file`
 /// inputs, date-shaped fields become `date`, everything else `text`.
-fn field_type_of(spec: &keel_registry::ValidationSpec) -> &'static str {
+fn field_type_of(spec: &eghil_registry::ValidationSpec) -> &'static str {
     let attachment = ["image", "mimes", "extensions", "dimensions"];
     if spec.rules.iter().any(|rule| {
         attachment
@@ -488,10 +488,10 @@ fn field_type_of(spec: &keel_registry::ValidationSpec) -> &'static str {
 /// Build the book form from the manifest's `[[validation]]` specs: one
 /// definition that renders the fields AND drives the round-trip's
 /// validation (the bridge's one-definition rule).
-pub fn book_form() -> keel_views::BridgedForm {
+pub fn book_form() -> eghil_views::BridgedForm {
     let fields = book_specs()
         .iter()
-        .map(|spec| keel_views::FormField {
+        .map(|spec| eghil_views::FormField {
             name: spec.field.clone(),
             label: titleize(&spec.field),
             field_type: field_type_of(spec).to_string(),
@@ -503,12 +503,12 @@ pub fn book_form() -> keel_views::BridgedForm {
             placeholder: None,
         })
         .collect();
-    keel_views::BridgedForm::new(BOOK_FORM_ACTION, "POST", fields)
+    eghil_views::BridgedForm::new(BOOK_FORM_ACTION, "POST", fields)
 }
 
 /// The form as the template reads it.
-fn form_vm(form: &keel_views::BridgedForm) -> keel_views::FormVm {
-    keel_views::FormVm {
+fn form_vm(form: &eghil_views::BridgedForm) -> eghil_views::FormVm {
+    eghil_views::FormVm {
         action: form.action.clone(),
         method: form.method.clone(),
         fields: form.fields.clone(),
@@ -550,8 +550,8 @@ fn locale_of(
 
 /// The per-page head these standalone pages author (the same
 /// `HeadStore` + `_head` assembler the route edge uses).
-fn page_head(title: &str) -> keel_foundation::HeadStore {
-    keel_foundation::HeadBuilder::new()
+fn page_head(title: &str) -> eghil_foundation::HeadStore {
+    eghil_foundation::HeadBuilder::new()
         .title(title)
         .meta("description", "Kelson application")
         .build()
@@ -632,7 +632,7 @@ pub async fn daily(
         "staleness": staleness,
     });
     let mut context = payload.clone();
-    keel_foundation::ViewContext::localized(
+    eghil_foundation::ViewContext::localized(
         &state.messages,
         &locale_of(&state, &headers, session.as_deref()),
     )
@@ -653,7 +653,7 @@ pub async fn book_form_get(
     form.csrf_token = crate::graph_routes::csrf_token(&state, session.as_deref());
     let payload = json!({ "form": form_vm(&form) });
     let mut context = payload.clone();
-    keel_foundation::ViewContext::localized(
+    eghil_foundation::ViewContext::localized(
         &state.messages,
         &locale_of(&state, &headers, session.as_deref()),
     )
@@ -736,7 +736,7 @@ pub async fn book_form_post(
         }
     }
     let mut context = payload.clone();
-    keel_foundation::ViewContext::localized(
+    eghil_foundation::ViewContext::localized(
         &state.messages,
         &locale_of(&state, &headers, Some(resolved)),
     )

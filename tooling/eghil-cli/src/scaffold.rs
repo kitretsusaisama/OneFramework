@@ -17,16 +17,16 @@
 //! import through it:
 //!
 //! ```toml
-//! keel_framework = { package = "keel", path = "../../../framework/keel" }
+//! eghil_framework = { package = "keel", path = "../../../framework/keel" }
 //! ```
 //!
 //! The alias is not cosmetic. `framework/keel` declares `[package] name =
-//! "keel"` but `[lib] name = "keel_framework"`, and cargo links the **lib**
+//! "keel"` but `[lib] name = "eghil_framework"`, and cargo links the **lib**
 //! name: an out-of-tree crate writing `use keel::prelude::*` fails with
 //! `E0433: use of unresolved module or unlinked crate keel`, 273 crates built
 //! and only the consumer failing. Renaming the facade's lib target would break
 //! every in-repo consumer and the API registry, so the manifest carries the
-//! alias instead and the sources say `use keel_framework::`.
+//! alias instead and the sources say `use eghil_framework::`.
 //!
 //! # Two traps a future editor will otherwise re-introduce
 //!
@@ -34,8 +34,8 @@
 //!    project whose only dependency is the facade cannot use the attribute even
 //!    though the facade re-exports `tokio` (measured: `E0433: use of unresolved
 //!    module or unlinked crate tokio`, from inside the macro expansion). The
-//!    fix is the `use keel_framework::tokio;` binding in the generated
-//!    `main.rs`; a path-qualified `#[keel_framework::tokio::main]` does **not**
+//!    fix is the `use eghil_framework::tokio;` binding in the generated
+//!    `main.rs`; a path-qualified `#[eghil_framework::tokio::main]` does **not**
 //!    work. Do not "simplify" that binding away.
 //! 2. `.configuration("config")` is documented as accepting a directory, but
 //!    `PlatformConfig::load` calls `read_to_string` on it unconditionally and
@@ -75,7 +75,7 @@ pub struct ScaffoldOptions<'a> {
     /// Where `framework/keel` is, relative to the generated project root.
     /// Overrides [`ScaffoldOptions::destination`]; usually you want the
     /// destination and let this be computed.
-    pub keel_path: Option<&'a Path>,
+    pub eghil_path: Option<&'a Path>,
     /// The directory the project is being written to.
     ///
     /// Required for a correct facade path: `path = "../.."` is relative to the
@@ -93,7 +93,7 @@ impl Default for ScaffoldOptions<'_> {
         Self {
             profile: Profile::Minimal,
             starter: None,
-            keel_path: None,
+            eghil_path: None,
             destination: None,
         }
     }
@@ -105,7 +105,7 @@ impl<'a> ScaffoldOptions<'a> {
         ScaffoldOptions {
             profile,
             starter: None,
-            keel_path: None,
+            eghil_path: None,
             destination: None,
         }
     }
@@ -115,7 +115,7 @@ impl<'a> ScaffoldOptions<'a> {
         ScaffoldOptions {
             profile,
             starter: None,
-            keel_path: None,
+            eghil_path: None,
             destination: Some(destination),
         }
     }
@@ -151,7 +151,7 @@ pub fn crate_name(app_id: &str) -> String {
 
 /// The `framework/keel` directory of the checkout this CLI was built in.
 ///
-/// `CARGO_MANIFEST_DIR` is `tooling/kelson-cli` at compile time, so walking its
+/// `CARGO_MANIFEST_DIR` is `tooling/eghil-cli` at compile time, so walking its
 /// ancestors finds the workspace root and its facade. Returns `None` for a
 /// binary built outside a checkout, which the caller reports rather than
 /// silently emitting a manifest that cannot resolve.
@@ -239,7 +239,7 @@ pub fn application_files_for(
 ) -> Vec<(String, String)> {
     let crate_name = crate_name(app_id);
     let profile = options.profile;
-    let keel_path = match (options.keel_path, options.destination) {
+    let eghil_path = match (options.eghil_path, options.destination) {
         (Some(explicit), _) => explicit.to_string_lossy().replace('\\', "/"),
         // The destination is what the relative path is measured FROM, so it is
         // the only way to get this right. A caller that cannot supply it gets
@@ -293,21 +293,21 @@ rust-version = "1.92"
 # The one dependency this application takes.
 #
 # `framework/keel` declares [package] name = "keel" but [lib] name =
-# "keel_framework", and cargo links the LIB name. The dependency key therefore
-# has to be `keel_framework` and the sources import `use keel_framework::...`.
+# "eghil_framework", and cargo links the LIB name. The dependency key therefore
+# has to be `eghil_framework` and the sources import `use eghil_framework::...`.
 # `use keel::` fails with E0433 and renaming the facade's lib target would break
 # every in-repo consumer.
 #
 # The facade re-exports axum, tower, tokio, serde, serde_json, time and uuid, so
 # this manifest deliberately declares none of them: a project that names them
 # itself can drift to a different version than the framework was tested against.
-keel_framework = { package = "keel", path = "{{keel_path}}" }
+eghil_framework = { package = "keel", path = "{{eghil_path}}" }
 "#,
             app_id,
             &crate_name,
         )
         .replace("{{app_version}}", app_version)
-        .replace("{{keel_path}}", &keel_path),
+        .replace("{{eghil_path}}", &eghil_path),
     ));
 
     // ----------------------------------------------------------------- main
@@ -326,13 +326,13 @@ keel_framework = { package = "keel", path = "{{keel_path}}" }
 
 mod routes;
 
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 // `#[tokio::main]` expands to code that names `tokio::` unqualified, and this
 // manifest does not declare `tokio` (the facade re-exports it). Without this
 // binding the build fails with `E0433: use of unresolved module or unlinked
-// crate tokio`. A path-qualified `#[keel_framework::tokio::main]` does NOT
+// crate tokio`. A path-qualified `#[eghil_framework::tokio::main]` does NOT
 // work either, because the failure is inside the expansion.
-use keel_framework::tokio;
+use eghil_framework::tokio;
 
 /// The configuration file this application boots with.
 ///
@@ -364,12 +364,12 @@ async fn main() -> Result<(), AppError> {
         render(
             r#"//! Route table for {{app_id}}.
 //!
-//! Every framework item is reached through the facade (`keel_framework::`); the
+//! Every framework item is reached through the facade (`eghil_framework::`); the
 //! application declares no other dependency. Replace these routes with your own
 //! — `modular`/`enterprise` profiles discover them from `modules/` instead.
 
-use keel_framework::axum::{routing::get, Json, Router};
-use keel_framework::serde_json::{json, Value};
+use eghil_framework::axum::{routing::get, Json, Router};
+use eghil_framework::serde_json::{json, Value};
 
 /// The application's routes. `/health` is the application's own liveness
 /// answer; the host's `/healthz` and `/readyz` are composed around it.
@@ -421,9 +421,9 @@ pub mod routes;
 //! application root or a malformed module manifest fails here rather than in
 //! production. `cargo test` is the generated project's first acceptance gate.
 
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 // The attribute expansion names `tokio::` unqualified; see src/main.rs.
-use keel_framework::tokio;
+use eghil_framework::tokio;
 
 async fn prepare() -> PreparedKeelApplication {
     Kelson::app("{{app_id}}")
@@ -582,7 +582,7 @@ A KELSON application, generated by `kelson new`.
 |---|---|
 | Profile | `{{profile}}` |
 | Starter | `{{starter_line}}` |
-| Framework dependency | `keel_framework` (package `keel`, path `{{keel_path}}`) |
+| Framework dependency | `eghil_framework` (package `keel`, path `{{eghil_path}}`) |
 
 ## Run
 
@@ -638,12 +638,12 @@ the application router and an application route cannot shadow them.
 2. Generate the plumbing: `kelson make:model Order`, `kelson make:controller OrderController`.
 3. Configure a database in `.env`, then run the migration the generator wrote.
 
-## Why the imports say `keel_framework::`
+## Why the imports say `eghil_framework::`
 
-`framework/keel` is `[package] name = "keel"` with `[lib] name = "keel_framework"`,
+`framework/keel` is `[package] name = "keel"` with `[lib] name = "eghil_framework"`,
 and cargo links the lib name. The manifest therefore aliases the package
-(`keel_framework = { package = "keel", ... }`) and the sources say
-`use keel_framework::`. `use keel::` does not compile.
+(`eghil_framework = { package = "keel", ... }`) and the sources say
+`use eghil_framework::`. `use keel::` does not compile.
 
 The one dependency also re-exports `axum`, `tower`, `tokio`, `serde`,
 `serde_json`, `time` and `uuid`, so this project never pins its own copy of any
@@ -654,7 +654,7 @@ of them.
         )
         .replace("{{profile}}", profile.as_str())
         .replace("{{starter_line}}", &starter_line)
-        .replace("{{keel_path}}", &keel_path),
+        .replace("{{eghil_path}}", &eghil_path),
     ));
 
     files
@@ -738,7 +738,7 @@ mod tests {
             );
             for (path, body) in &files {
                 // Any `{{...}}` left in the output is a template variable nobody
-                // substituted. This test exists because `{{keel_path}}` was emitted
+                // substituted. This test exists because `{{eghil_path}}` was emitted
                 // literally into Cargo.toml, which made every generated project
                 // fail to build, and no test caught it.
                 assert!(
@@ -772,7 +772,7 @@ mod tests {
             .1;
 
         assert!(
-            manifest.contains(r#"keel_framework = { package = "keel", path = ""#),
+            manifest.contains(r#"eghil_framework = { package = "keel", path = ""#),
             "the manifest must alias the facade so the lib name resolves:\n{manifest}"
         );
         // The plain-Axum manifest is the regression this test pins out.
@@ -799,7 +799,7 @@ mod tests {
             for (path, body) in &files {
                 for line in body.lines() {
                     let trimmed = line.trim();
-                    // `use keel::` cannot resolve: cargo links `keel_framework`.
+                    // `use keel::` cannot resolve: cargo links `eghil_framework`.
                     assert!(
                         !trimmed.starts_with("use keel::"),
                         "{path} imports the package name instead of the lib name: {trimmed}"
@@ -826,10 +826,10 @@ mod tests {
             ".configuration(",
             ".with_routes(",
             ".run()",
-            "use keel_framework::prelude::*;",
+            "use eghil_framework::prelude::*;",
             // The macro expansion needs the name in scope; without this the
             // generated project does not build.
-            "use keel_framework::tokio;",
+            "use eghil_framework::tokio;",
         ] {
             assert!(
                 main_rs.contains(required),
@@ -914,8 +914,8 @@ mod tests {
             .1;
         assert!(smoke.contains("PreparedKeelApplication"));
         assert!(smoke.contains(".prepare()"));
-        assert!(smoke.contains("use keel_framework::prelude::*;"));
-        assert!(smoke.contains("use keel_framework::tokio;"));
+        assert!(smoke.contains("use eghil_framework::prelude::*;"));
+        assert!(smoke.contains("use eghil_framework::tokio;"));
     }
 
     #[test]
@@ -978,7 +978,7 @@ mod tests {
             .1;
         let path_line = manifest
             .lines()
-            .find(|line| line.starts_with("keel_framework = "))
+            .find(|line| line.starts_with("eghil_framework = "))
             .expect("the facade dependency line");
         assert!(
             path_line.contains("../../../framework/keel"),
@@ -1020,7 +1020,7 @@ mod tests {
         let options = ScaffoldOptions {
             profile: Profile::Minimal,
             starter: Some(&selection),
-            keel_path: Some(Path::new("../../framework/keel")),
+            eghil_path: Some(Path::new("../../framework/keel")),
             destination: None,
         };
         let files = application_files_for("clinic", "0.1.0", &options);
@@ -1061,7 +1061,7 @@ mod tests {
         let options = ScaffoldOptions {
             profile: Profile::Modular,
             starter: Some(&selection),
-            keel_path: Some(Path::new("x")),
+            eghil_path: Some(Path::new("x")),
             destination: None,
         };
         let files = application_files_for("clinic", "0.1.0", &options);

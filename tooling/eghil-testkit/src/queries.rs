@@ -19,29 +19,29 @@
 #[macro_export]
 macro_rules! assert_queries {
     (<= $max:expr, $body:expr $(,)?) => {{
-        let kelson_qt_mark = $crate::QueryTap::mark();
-        let kelson_qt_result = ($body).await;
-        let kelson_qt_probes = $crate::QueryTap::take_since(kelson_qt_mark);
-        let kelson_qt_max: usize = $max;
+        let eghil_qt_mark = $crate::QueryTap::mark();
+        let eghil_qt_result = ($body).await;
+        let eghil_qt_probes = $crate::QueryTap::take_since(eghil_qt_mark);
+        let eghil_qt_max: usize = $max;
         assert!(
-            kelson_qt_probes.len() <= kelson_qt_max,
-            "query budget exceeded: {} probes recorded (budget <= {kelson_qt_max})",
-            kelson_qt_probes.len()
+            eghil_qt_probes.len() <= eghil_qt_max,
+            "query budget exceeded: {} probes recorded (budget <= {eghil_qt_max})",
+            eghil_qt_probes.len()
         );
-        kelson_qt_result
+        eghil_qt_result
     }};
     (== $exact:expr, $body:expr $(,)?) => {{
-        let kelson_qt_mark = $crate::QueryTap::mark();
-        let kelson_qt_result = ($body).await;
-        let kelson_qt_probes = $crate::QueryTap::take_since(kelson_qt_mark);
-        let kelson_qt_exact: usize = $exact;
+        let eghil_qt_mark = $crate::QueryTap::mark();
+        let eghil_qt_result = ($body).await;
+        let eghil_qt_probes = $crate::QueryTap::take_since(eghil_qt_mark);
+        let eghil_qt_exact: usize = $exact;
         assert_eq!(
-            kelson_qt_probes.len(),
-            kelson_qt_exact,
-            "query count mismatch: {} probes recorded (expected exactly {kelson_qt_exact})",
-            kelson_qt_probes.len()
+            eghil_qt_probes.len(),
+            eghil_qt_exact,
+            "query count mismatch: {} probes recorded (expected exactly {eghil_qt_exact})",
+            eghil_qt_probes.len()
         );
-        kelson_qt_result
+        eghil_qt_result
     }};
 }
 

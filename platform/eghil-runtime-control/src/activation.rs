@@ -16,7 +16,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 
-use keel_runtime_data_plane::{
+use eghil_runtime_data_plane::{
     Generation, PublishError, RetiredGeneration, RuntimeSnapshot, SnapshotCell, SnapshotHash,
 };
 
@@ -646,8 +646,8 @@ impl Activator {
 mod tests {
     use std::path::PathBuf;
 
-    use keel_foundation::{AuthorizationRevision, FeatureRevision};
-    use keel_runtime_data_plane::{ConfigRevision, ModulePins, RouteRevision};
+    use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+    use eghil_runtime_data_plane::{ConfigRevision, ModulePins, RouteRevision};
 
     use crate::candidate::{RiskLevel, ValidationReport};
 

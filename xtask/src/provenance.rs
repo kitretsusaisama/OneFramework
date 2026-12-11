@@ -32,11 +32,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use keel_deployment::install::{
+use eghil_deployment::install::{
     asset_file_name, parse_install_manifest, INSTALL_MANIFEST_FILE, SUPPORTED_TARGETS,
 };
-use keel_deployment::sha256_hex;
-use keel_integrity::signature::{signature_path, SignatureEnvelope, SigningKey, TrustRoot};
+use eghil_deployment::sha256_hex;
+use eghil_integrity::signature::{signature_path, SignatureEnvelope, SigningKey, TrustRoot};
 use serde_json::{json, Value};
 
 use crate::sbom::resolve_timestamp;
@@ -751,7 +751,7 @@ fn path_file_name(path: &Path) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_deployment::install::{
+    use eghil_deployment::install::{
         generate_install_manifest, write_install_manifest, ManifestInputs,
     };
 
@@ -807,7 +807,7 @@ mod tests {
                 base_url: "https://example.test/download".into(),
                 features: vec!["web-core".into()],
                 capabilities: BTreeMap::new(),
-                external_budget: Some(keel_deployment::install::ExternalBudget {
+                external_budget: Some(eghil_deployment::install::ExternalBudget {
                     used: 25,
                     budget: 26,
                 }),

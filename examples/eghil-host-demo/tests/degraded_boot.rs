@@ -7,11 +7,11 @@
 //!
 //! MNC-032's finding was that `database.required` defaults to `false`, so the
 //! refusal depended on a key no shipped production config set. These cases
-//! PIN the derived predicate (`keel_demo::degraded_boot_refused`) that the
+//! PIN the derived predicate (`eghil_demo::degraded_boot_refused`) that the
 //! boot path now consults, so a future default flip cannot reopen the row.
 
-use keel_config::Environment;
-use keel_demo::degraded_boot_refused;
+use eghil_config::Environment;
+use eghil_demo::degraded_boot_refused;
 
 #[test]
 fn mnc_032_a_prod_boot_refuses_the_degraded_fallback_without_the_flag() {

@@ -8,7 +8,7 @@
 //! the tests run, because a green run of a leaked suite would hide the leak.
 //!
 //! The scan is deliberately not `host_fixture`'s: a facade module path literally
-//! contains an internal crate name (`keel_framework::keel_session::…`), so an
+//! contains an internal crate name (`eghil_framework::eghil_session::…`), so an
 //! internal name behind `::` is the door's own path and legal, while a bare one
 //! means the consumer bypassed the facade (ADR 0032 §2). The manifest rule is
 //! stricter instead: two dependency keys, no other dependency section.
@@ -30,10 +30,10 @@ const DOOR_KEYS: [&str; 2] = ["keel", "keel-testkit"];
 const DOOR_NAMES: [&str; 6] = [
     "keel",
     "keel-testkit",
-    "keel_framework",
-    "keel_testkit",
+    "eghil_framework",
+    "eghil_testkit",
     "keel-sdk-fixture",
-    "keel_sdk_fixture",
+    "eghil_sdk_fixture",
 ];
 
 const MISSING: &str = "SDK-FIXTURE-MISSING";
@@ -275,20 +275,20 @@ mod tests {
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&root);
-        std::fs::create_dir_all(root.join("platform/keel-session/src")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-session/src")).unwrap();
         std::fs::create_dir_all(root.join("framework/keel/src")).unwrap();
-        std::fs::create_dir_all(root.join("tooling/keel-testkit/src")).unwrap();
+        std::fs::create_dir_all(root.join("tooling/eghil-testkit/src")).unwrap();
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/keel-session\", \
-             \"framework/keel\", \"tooling/keel-testkit\"]\n\
+            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-session\", \
+             \"framework/keel\", \"tooling/eghil-testkit\"]\n\
              exclude = [\"conformance/sdk-fixture\"]\n",
         )
         .unwrap();
         for (member, package) in [
-            ("platform/keel-session", "keel-session"),
+            ("platform/eghil-session", "keel-session"),
             ("framework/keel", "keel"),
-            ("tooling/keel-testkit", "keel-testkit"),
+            ("tooling/eghil-testkit", "keel-testkit"),
         ] {
             std::fs::write(
                 root.join(member).join("Cargo.toml"),
@@ -306,7 +306,7 @@ mod tests {
     const MANIFEST: &str = "[package]\nname = \"keel-sdk-fixture\"\nversion = \"0.1.0\"\n\
                             edition = \"2021\"\npublish = false\n\n[workspace]\n\n\
                             [dependencies]\nkeel = { path = \"../../framework/keel\" }\n\
-                            keel-testkit = { path = \"../../tooling/keel-testkit\" }\n";
+                            keel-testkit = { path = \"../../tooling/eghil-testkit\" }\n";
 
     /// The freeze itself, against the live tree (ADR 0032 §4): the gate that
     /// governs the crate must not have drifted from it.
@@ -322,14 +322,14 @@ mod tests {
         let root = fixture("bare", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/authn.rs"),
-            "use keel_session::InMemorySessionStore;\n",
+            "use eghil_session::InMemorySessionStore;\n",
         )
         .unwrap();
         let violations = violations(&root);
         assert!(
             violations
                 .iter()
-                .any(|v| v.contains("`keel_session` names an internal crate outside a door path")),
+                .any(|v| v.contains("`eghil_session` names an internal crate outside a door path")),
             "{violations:?}"
         );
     }
@@ -339,9 +339,9 @@ mod tests {
         let root = fixture("qualified", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/authn.rs"),
-            "use keel_framework::keel_session::InMemorySessionStore;\n\
-             use keel_testkit::StorageFake;\n\
-             fn _port(store: &dyn keel_framework::keel_storage::StoragePort) { let _ = store; }\n",
+            "use eghil_framework::eghil_session::InMemorySessionStore;\n\
+             use eghil_testkit::StorageFake;\n\
+             fn _port(store: &dyn eghil_framework::eghil_storage::StoragePort) { let _ = store; }\n",
         )
         .unwrap();
         let violations = violations(&root);
@@ -375,7 +375,7 @@ mod tests {
     #[test]
     fn a_missing_door_is_refused() {
         let manifest = MANIFEST.replace(
-            "keel-testkit = { path = \"../../tooling/keel-testkit\" }\n",
+            "keel-testkit = { path = \"../../tooling/eghil-testkit\" }\n",
             "",
         );
         let root = fixture("one-door", &manifest);
@@ -406,8 +406,8 @@ mod tests {
         let root = fixture("member", MANIFEST);
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/keel-session\", \
-             \"framework/keel\", \"tooling/keel-testkit\", \"conformance/sdk-fixture\"]\n",
+            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-session\", \
+             \"framework/keel\", \"tooling/eghil-testkit\", \"conformance/sdk-fixture\"]\n",
         )
         .unwrap();
         let violations = violations(&root);

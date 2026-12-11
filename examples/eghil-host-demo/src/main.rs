@@ -46,5 +46,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// point, and also why there is no longer a "built without the feature"
 /// variant of this entrypoint to explain.
 async fn demo_main() -> Result<(), Box<dyn std::error::Error>> {
-    keel_demo::run().await
+    eghil_demo::run().await
 }

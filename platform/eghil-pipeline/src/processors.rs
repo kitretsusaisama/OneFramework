@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_telemetry::{
+use eghil_telemetry::{
     classify_fields, exception_fingerprint, Event, Level, ProcessOutcome, Processor,
     TelemetryCategory, TelemetryPayload,
 };
@@ -38,10 +38,10 @@ impl Processor for Normalize {
         "normalize"
     }
     fn process(&self, event: &mut Event) -> ProcessOutcome {
-        if event.durability == keel_telemetry::Durability::Buffered
+        if event.durability == eghil_telemetry::Durability::Buffered
             && matches!(
                 event.payload.default_durability(),
-                keel_telemetry::Durability::Durable
+                eghil_telemetry::Durability::Durable
             )
         {
             event.durability = event.payload.default_durability();
@@ -107,7 +107,7 @@ pub struct Redact {
 impl Redact {
     pub fn new(fields: Vec<String>) -> Self {
         let mut lower: Vec<String> = fields.into_iter().map(|f| f.to_ascii_lowercase()).collect();
-        for builtin in keel_telemetry::DEFAULT_SECRET_FIELDS {
+        for builtin in eghil_telemetry::DEFAULT_SECRET_FIELDS {
             let b = builtin.to_ascii_lowercase();
             if !lower.contains(&b) {
                 lower.push(b);
@@ -133,7 +133,7 @@ impl Redact {
         }
         // The PHI vocabulary matches on whole words, so `filename` and
         // `username` survive while `patient` and `patientName` do not.
-        keel_telemetry::is_phi_field(key)
+        eghil_telemetry::is_phi_field(key)
     }
 
     fn redact_map(&self, map: &mut serde_json::Map<String, serde_json::Value>) -> u64 {
@@ -381,8 +381,8 @@ impl Processor for Correlate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::TelemetryContext;
-    use keel_telemetry::{
+    use eghil_foundation::TelemetryContext;
+    use eghil_telemetry::{
         EventEnvelope, Fields, Level, LogPayload, ServiceIdentity, TelemetryPayload, SCHEMA_LOG,
         SCHEMA_LOG_VERSION,
     };

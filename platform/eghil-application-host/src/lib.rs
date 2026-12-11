@@ -1,11 +1,11 @@
 //! The public boot path of an application.
 //!
-//! `keel_lifecycle::LifecycleBoot` is the boot engine — phase/name order,
+//! `eghil_lifecycle::LifecycleBoot` is the boot engine — phase/name order,
 //! typed dependency topo-sort, init, async boot and the freeze. This crate is
 //! the composition surface over it that an application outside this workspace
 //! consumes through the `keel` facade:
 //!
-//! - [`ApplicationHost::builder`] collects adapters ([`keel_lifecycle::Provider`]s)
+//! - [`ApplicationHost::builder`] collects adapters ([`eghil_lifecycle::Provider`]s)
 //!   and an optional [`ApplicationPlan`], then boots them once.
 //! - [`Host`] derefs to the lifecycle host, so the registry, module states and
 //!   `register_module` are the same objects boot populated — not copies.
@@ -29,8 +29,8 @@
 //! # Example
 //!
 //! ```no_run
-//! use keel_application_host::ApplicationHost;
-//! use keel_registry::{ApplicationPlan, MiddlewareCatalog, PlatformGraph};
+//! use eghil_application_host::ApplicationHost;
+//! use eghil_registry::{ApplicationPlan, MiddlewareCatalog, PlatformGraph};
 //!
 //! # #[tokio::main]
 //! # async fn main() {
@@ -59,9 +59,9 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use keel_foundation::Clock;
-use keel_lifecycle::{BootError, LifecycleBoot as LifecycleHost, ModuleState, Provider};
-use keel_registry::ApplicationPlan;
+use eghil_foundation::Clock;
+use eghil_lifecycle::{BootError, LifecycleBoot as LifecycleHost, ModuleState, Provider};
+use eghil_registry::ApplicationPlan;
 use serde_json::json;
 
 /// The coded body of `GET /_host/plan` while no plan is attached.
@@ -154,7 +154,7 @@ impl ApplicationBuilder {
 
     /// Boot the lifecycle host and return it with the plan carrier attached.
     ///
-    /// The boot algorithm is `keel_lifecycle::LifecycleBoot::boot`: sort by
+    /// The boot algorithm is `eghil_lifecycle::LifecycleBoot::boot`: sort by
     /// phase and name, order by the declared dependency graph (a cycle or a
     /// missing dependency refuses), init every provider, boot every provider,
     /// then freeze the registry.
@@ -201,7 +201,7 @@ impl PlanRecord {
 /// `Host`, so `attach_plan` after boot is visible to already-built routers.
 struct HostShared {
     plan: RwLock<Option<PlanRecord>>,
-    modules: Arc<RwLock<keel_lifecycle::ModuleRegistry>>,
+    modules: Arc<RwLock<eghil_lifecycle::ModuleRegistry>>,
     /// Shared process-host lifecycle flag observed by already-built routers.
     booted: Arc<AtomicBool>,
 }
@@ -389,8 +389,8 @@ mod tests {
     use super::*;
     use axum::body::Body;
     use axum::http::Request;
-    use keel_lifecycle::{Phase, ServiceRegistry};
-    use keel_registry::{MiddlewareCatalog, PlatformGraph};
+    use eghil_lifecycle::{Phase, ServiceRegistry};
+    use eghil_registry::{MiddlewareCatalog, PlatformGraph};
     use tower::ServiceExt;
 
     fn empty_plan() -> ApplicationPlan {
@@ -488,7 +488,7 @@ mod tests {
             }
             fn init(&self, registry: &mut ServiceRegistry) -> Result<(), BootError> {
                 let plan = registry.get::<ApplicationPlan>()?;
-                if plan.schema != keel_registry::APPLICATION_PLAN_SCHEMA {
+                if plan.schema != eghil_registry::APPLICATION_PLAN_SCHEMA {
                     return Err(BootError::ProviderFailed {
                         provider: self.name().into(),
                         source: "unexpected plan schema".into(),
@@ -611,19 +611,19 @@ mod tests {
             fn name(&self) -> &str {
                 "teardown-provider"
             }
-            fn phase(&self) -> keel_lifecycle::Phase {
-                keel_lifecycle::Phase::Platform
+            fn phase(&self) -> eghil_lifecycle::Phase {
+                eghil_lifecycle::Phase::Platform
             }
             fn init(
                 &self,
-                _registry: &mut keel_lifecycle::ServiceRegistry,
+                _registry: &mut eghil_lifecycle::ServiceRegistry,
             ) -> Result<(), BootError> {
                 Ok(())
             }
             fn shutdown<'a>(
                 &'a self,
-                _registry: &'a keel_lifecycle::ServiceRegistry,
-            ) -> keel_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
+                _registry: &'a eghil_lifecycle::ServiceRegistry,
+            ) -> eghil_foundation::futures::BoxFuture<'a, Result<(), BootError>> {
                 Box::pin(async move {
                     self.0.lock().unwrap().push("shutdown");
                     Ok(())

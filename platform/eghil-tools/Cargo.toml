@@ -1,5 +1,5 @@
 [package]
-name = "keel-tools"
+name = "eghil-tools"
 description = "Kelson AI tool contract (item 33/34): tools bind names to operations with capability metadata; generated from Command/Query contracts."
 version.workspace = true
 edition.workspace = true
@@ -10,12 +10,12 @@ readme.workspace = true
 keywords.workspace = true
 
 [lib]
-name = "keel_ai_tools"
+name = "eghil_ai_tools"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-contracts = { workspace = true }
-keel-ai = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-ai = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

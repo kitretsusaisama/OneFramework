@@ -15,7 +15,7 @@
 //! To re-record the fixture after an INTENDED change:
 //!   KELSON_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_capture
 
-use keel_query::{
+use eghil_query::{
     ConflictPolicy, Delete, Ident, Insert, Operator, Select, Truncate, Update, Value, POSTGRES,
 };
 
@@ -208,7 +208,7 @@ fn the_postgres_rendering_matches_the_golden_catalogue() {
     out.push(entry("select_where_group", &q.sql, &q.params));
 
     let q = Select::from_table(id("users"))
-        .having_aggregate(keel_query::Aggregate::Count, Operator::Gt, 5i64)
+        .having_aggregate(eghil_query::Aggregate::Count, Operator::Gt, 5i64)
         .build(&POSTGRES)
         .unwrap();
     out.push(entry("select_having_aggregate", &q.sql, &q.params));
@@ -226,7 +226,7 @@ fn the_postgres_rendering_matches_the_golden_catalogue() {
     out.push(entry("select_group_by", &q.sql, &q.params));
 
     let q = Select::from_table(id("users"))
-        .order_by(id("created_at"), keel_query::Direction::Desc)
+        .order_by(id("created_at"), eghil_query::Direction::Desc)
         .build(&POSTGRES)
         .unwrap();
     out.push(entry("select_order_by", &q.sql, &q.params));
@@ -311,10 +311,10 @@ fn the_postgres_rendering_matches_the_golden_catalogue() {
     let q = Select::from_table(id("orders"))
         .select(vec![id("label")])
         .window(
-            keel_query::WindowSpec::new(keel_query::WindowFunction::Sum(id("amount")))
+            eghil_query::WindowSpec::new(eghil_query::WindowFunction::Sum(id("amount")))
                 .partition_by(vec![id("tenant_id")])
-                .order_by(vec![(id("created_at"), keel_query::Direction::Asc)])
-                .cast(keel_query::CastTarget::BigInt),
+                .order_by(vec![(id("created_at"), eghil_query::Direction::Asc)])
+                .cast(eghil_query::CastTarget::BigInt),
         )
         .build(&POSTGRES)
         .unwrap();

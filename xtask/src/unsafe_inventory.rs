@@ -112,7 +112,7 @@ pub struct LiveCrate {
 #[serde(deny_unknown_fields)]
 pub struct Entry {
     pub package: String,
-    /// The member directory that owns the sites, e.g. `platform/keel-sdk`.
+    /// The member directory that owns the sites, e.g. `platform/eghil-sdk`.
     pub path: String,
     pub sites: usize,
     /// Why a reviewer accepted them. `--write` carries it forward untouched.
@@ -361,7 +361,7 @@ fn word_at(c: &[char], at: usize, word: &str) -> bool {
 pub fn members(root: &Path) -> Result<Vec<(String, String)>, String> {
     let raw = std::fs::read_to_string(root.join("Cargo.toml"))
         .map_err(|e| format!("{}: Cargo.toml: {e}", root.display()))?;
-    let list = keel_analyzer::parse_members(&raw).map_err(|e| format!("Cargo.toml: {e}"))?;
+    let list = eghil_analyzer::parse_members(&raw).map_err(|e| format!("Cargo.toml: {e}"))?;
     let mut out = Vec::new();
     for member in list {
         let path = root.join(&member).join("Cargo.toml");
@@ -383,7 +383,7 @@ pub fn members(root: &Path) -> Result<Vec<(String, String)>, String> {
 }
 
 /// The member that owns `rel` — the longest member directory that is a path
-/// prefix of it, so `platform/keel-sdk` cannot collect a file belonging to a
+/// prefix of it, so `platform/eghil-sdk` cannot collect a file belonging to a
 /// nested member and a file no member owns keys itself. A site outside every
 /// member is exactly the kind of site a register can miss.
 fn owner(members: &[(String, String)], rel: &str) -> (String, String) {
@@ -1118,8 +1118,8 @@ mod tests {
     fn an_unreviewed_crate_is_refused_by_name_not_by_count() {
         let root = fixture(
             "unreviewed",
-            &["platform/keel-new"],
-            &[("platform/keel-new/src/lib.rs", "unsafe fn go() {}\n")],
+            &["platform/eghil-new"],
+            &[("platform/eghil-new/src/lib.rs", "unsafe fn go() {}\n")],
         );
         std::fs::create_dir_all(root.join("conformance")).unwrap();
         std::fs::write(
@@ -1131,16 +1131,16 @@ mod tests {
         let v = diff(&live, &load(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_UNREVIEWED), "{}", v[0]);
-        assert!(v[0].contains("keel_new"), "the package is named: {}", v[0]);
-        assert!(v[0].contains("platform/keel-new/src/lib.rs:1"));
+        assert!(v[0].contains("eghil_new"), "the package is named: {}", v[0]);
+        assert!(v[0].contains("platform/eghil-new/src/lib.rs:1"));
     }
 
     #[test]
     fn drift_counts_in_both_directions_because_the_entry_is_a_ceiling() {
         let root = fixture(
             "drift",
-            &["platform/keel-core"],
-            &[("platform/keel-core/src/lib.rs", "unsafe {}\nunsafe {}\n")],
+            &["platform/eghil-core"],
+            &[("platform/eghil-core/src/lib.rs", "unsafe {}\nunsafe {}\n")],
         );
         std::fs::create_dir_all(root.join("conformance")).unwrap();
         for (frozen, want) in [(1usize, "grew"), (9usize, "shrank")] {
@@ -1148,7 +1148,7 @@ mod tests {
                 root.join(REGISTER_FILE),
                 format!(
                     "schema = \"{SCHEMA}\"\nsites = {frozen}\n\n[[crate]]\npackage = \
-                     \"keel_core\"\npath = \"platform/keel-core\"\nsites = {frozen}\nreview = \
+                     \"eghil_core\"\npath = \"platform/eghil-core\"\nsites = {frozen}\nreview = \
                      \"ADR 0029 §1 - zeroing secrets with write_volatile\"\n\n"
                 ),
             )
@@ -1163,13 +1163,13 @@ mod tests {
 
     #[test]
     fn an_entry_nothing_fills_is_stale() {
-        let root = fixture("stale", &["platform/keel-core"], &[]);
+        let root = fixture("stale", &["platform/eghil-core"], &[]);
         std::fs::create_dir_all(root.join("conformance")).unwrap();
         std::fs::write(
             root.join(REGISTER_FILE),
             format!(
-                "schema = \"{SCHEMA}\"\nsites = 2\n\n[[crate]]\npackage = \"keel_core\"\npath \
-                 = \"platform/keel-core\"\nsites = 2\nreview = \"gone now\"\n\n"
+                "schema = \"{SCHEMA}\"\nsites = 2\n\n[[crate]]\npackage = \"eghil_core\"\npath \
+                 = \"platform/eghil-core\"\nsites = 2\nreview = \"gone now\"\n\n"
             ),
         )
         .unwrap();
@@ -1186,14 +1186,14 @@ mod tests {
         // the entries, an unsorted pair, and an entry that states no reason.
         let root = fixture(
             "schema",
-            &["platform/keel-alpha", "platform/keel-zeta"],
+            &["platform/eghil-alpha", "platform/eghil-zeta"],
             &[
                 (
-                    "platform/keel-alpha/src/lib.rs",
+                    "platform/eghil-alpha/src/lib.rs",
                     "unsafe {}\nunsafe fn a() {}\nfn b() {}\n",
                 ),
                 (
-                    "platform/keel-zeta/src/lib.rs",
+                    "platform/eghil-zeta/src/lib.rs",
                     "unsafe impl Send for T {}\n",
                 ),
             ],
@@ -1202,8 +1202,8 @@ mod tests {
         std::fs::write(
             root.join(REGISTER_FILE),
             "schema = \"keel-unsafe-inventory/1\"\nsites = 9\n\n[[crate]]\npackage = \
-             \"keel_zeta\"\npath = \"platform/keel-zeta\"\nsites = 1\nreview = \"ok\"\n\n[[crate]]\n\
-             package = \"keel_alpha\"\npath = \"platform/keel-alpha\"\nsites = 2\nreview = \"  \
+             \"eghil_zeta\"\npath = \"platform/eghil-zeta\"\nsites = 1\nreview = \"ok\"\n\n[[crate]]\n\
+             package = \"eghil_alpha\"\npath = \"platform/eghil-alpha\"\nsites = 2\nreview = \"  \
              \"\n\n",
         )
         .unwrap();
@@ -1224,9 +1224,9 @@ mod tests {
         // rules through `diff`; the backstop rules have their own tests below.
         let root = fixture(
             "clean",
-            &["platform/keel-alpha"],
+            &["platform/eghil-alpha"],
             &[(
-                "platform/keel-alpha/src/lib.rs",
+                "platform/eghil-alpha/src/lib.rs",
                 "unsafe {}\nunsafe fn a() {}\n",
             )],
         );
@@ -1245,7 +1245,7 @@ mod tests {
 
     #[test]
     fn an_absent_register_is_a_violation_not_an_empty_allowlist() {
-        let root = fixture("absent", &["platform/keel-core"], &[]);
+        let root = fixture("absent", &["platform/eghil-core"], &[]);
         let report = check(&root);
         assert_eq!(report.violations.len(), 1, "{:?}", report.violations);
         assert!(report.violations[0].starts_with(CODE_SCHEMA));
@@ -1260,21 +1260,21 @@ mod tests {
     fn the_nested_member_keeps_its_own_sites() {
         let root = fixture(
             "nested",
-            &["platform/keel-parent", "platform/keel-parent/keel-child"],
+            &["platform/eghil-parent", "platform/eghil-parent/keel-child"],
             &[
-                ("platform/keel-parent/src/lib.rs", "unsafe {}\n"),
+                ("platform/eghil-parent/src/lib.rs", "unsafe {}\n"),
                 (
-                    "platform/keel-parent/keel-child/src/lib.rs",
+                    "platform/eghil-parent/keel-child/src/lib.rs",
                     "unsafe {}\nunsafe {}\n",
                 ),
             ],
         );
         let live = scan(&root).unwrap();
-        assert_eq!(live["platform/keel-parent"].sites.len(), 1);
-        assert_eq!(live["platform/keel-parent/keel-child"].sites.len(), 2);
+        assert_eq!(live["platform/eghil-parent"].sites.len(), 1);
+        assert_eq!(live["platform/eghil-parent/keel-child"].sites.len(), 2);
         assert_eq!(
-            live["platform/keel-parent/keel-child"].package,
-            "keel_child"
+            live["platform/eghil-parent/keel-child"].package,
+            "eghil_child"
         );
     }
 
@@ -1282,7 +1282,7 @@ mod tests {
     fn a_site_outside_every_member_cannot_be_attributed_away() {
         let root = fixture(
             "orphan",
-            &["platform/keel-core"],
+            &["platform/eghil-core"],
             &[("scratch/loose/src/lib.rs", "unsafe {}\n")],
         );
         let live = scan(&root).unwrap();
@@ -1298,11 +1298,11 @@ mod tests {
     fn the_rendered_register_is_byte_deterministic_and_carries_the_reasons() {
         let root = fixture(
             "render",
-            &["platform/keel-core", "platform/keel-sdk"],
+            &["platform/eghil-core", "platform/eghil-sdk"],
             &[
-                ("platform/keel-core/src/lib.rs", "unsafe {}\n"),
+                ("platform/eghil-core/src/lib.rs", "unsafe {}\n"),
                 (
-                    "platform/keel-sdk/src/lib.rs",
+                    "platform/eghil-sdk/src/lib.rs",
                     "unsafe {}\nunsafe fn g() {}\n",
                 ),
             ],
@@ -1312,8 +1312,8 @@ mod tests {
             schema: SCHEMA.into(),
             sites: 1,
             entries: vec![Entry {
-                package: "keel_core".into(),
-                path: "platform/keel-core".into(),
+                package: "eghil_core".into(),
+                path: "platform/eghil-core".into(),
                 sites: 1,
                 review: "ADR 0029 §1 - `write_volatile` zeroing".into(),
             }],
@@ -1350,11 +1350,11 @@ mod tests {
     fn a_review_reason_is_escaped_not_interpolated() {
         let mut live = BTreeMap::new();
         live.insert(
-            "platform/keel-x".to_string(),
+            "platform/eghil-x".to_string(),
             LiveCrate {
                 package: "keel-x".into(),
                 sites: vec![Site {
-                    rel: "platform/keel-x/src/lib.rs".into(),
+                    rel: "platform/eghil-x/src/lib.rs".into(),
                     line: 1,
                 }],
             },
@@ -1364,7 +1364,7 @@ mod tests {
             sites: 1,
             entries: vec![Entry {
                 package: "keel-x".into(),
-                path: "platform/keel-x".into(),
+                path: "platform/eghil-x".into(),
                 sites: 1,
                 review: "host says \"hello\" \\ and means both".into(),
             }],
@@ -1380,10 +1380,10 @@ mod tests {
         // `tooling/…` sorts last while its package sorts first.
         let root = fixture(
             "order",
-            &["platform/keel-sdk", "tooling/keel-adapter"],
+            &["platform/eghil-sdk", "tooling/eghil-adapter"],
             &[
-                ("platform/keel-sdk/src/lib.rs", "unsafe {}\n"),
-                ("tooling/keel-adapter/src/lib.rs", "unsafe {}\n"),
+                ("platform/eghil-sdk/src/lib.rs", "unsafe {}\n"),
+                ("tooling/eghil-adapter/src/lib.rs", "unsafe {}\n"),
             ],
         );
         let live = scan(&root).unwrap();
@@ -1403,7 +1403,7 @@ mod tests {
         let text = render(&live, Some(&prior));
         let reg: Register = toml::from_str(&text).unwrap();
         let names: Vec<&str> = reg.entries.iter().map(|e| e.package.as_str()).collect();
-        assert_eq!(names, ["keel_adapter", "keel_sdk"], "{text}");
+        assert_eq!(names, ["eghil_adapter", "eghil_sdk"], "{text}");
         assert!(diff(&live, &reg).is_empty(), "{:?}", diff(&live, &reg));
     }
 
@@ -1416,23 +1416,23 @@ mod tests {
     fn a_site_free_member_that_never_opts_in_is_the_hole_the_backstop_misses() {
         // Healthy to cargo, unguarded in fact: the root forbids, the member
         // never asks for it, and nothing in the compiler notices.
-        let root = fixture("wiring-unwired", &["platform/keel-clean"], &[]);
+        let root = fixture("wiring-unwired", &["platform/eghil-clean"], &[]);
         register(&root, &[]);
-        wired(&root, Some(FORBID), &[("platform/keel-clean", "none")]);
+        wired(&root, Some(FORBID), &[("platform/eghil-clean", "none")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_WIRING), "{}", v[0]);
         assert!(v[0].contains("workspace = true"), "{}", v[0]);
-        assert!(v[0].contains("platform/keel-clean"), "{}", v[0]);
+        assert!(v[0].contains("platform/eghil-clean"), "{}", v[0]);
     }
 
     #[test]
     fn a_root_that_says_deny_is_a_suggestion_not_a_forbid() {
         // `deny` is one `#![allow(unsafe_code)]` away from `allow`; `forbid` is
         // the level cargo answers E0453 for, which is why the root must say it.
-        let root = fixture("wiring-deny", &["platform/keel-clean"], &[]);
+        let root = fixture("wiring-deny", &["platform/eghil-clean"], &[]);
         register(&root, &[]);
-        wired(&root, Some("deny"), &[("platform/keel-clean", "inherit")]);
+        wired(&root, Some("deny"), &[("platform/eghil-clean", "inherit")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_ROOT), "{}", v[0]);
@@ -1441,9 +1441,9 @@ mod tests {
 
     #[test]
     fn no_root_declaration_at_all_is_no_backstop() {
-        let root = fixture("wiring-absent", &["platform/keel-clean"], &[]);
+        let root = fixture("wiring-absent", &["platform/eghil-clean"], &[]);
         register(&root, &[]);
-        wired(&root, None, &[("platform/keel-clean", "inherit")]);
+        wired(&root, None, &[("platform/eghil-clean", "inherit")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_ROOT), "{}", v[0]);
@@ -1458,9 +1458,9 @@ mod tests {
     fn a_clean_crate_that_declares_its_own_level_has_no_exemption_to_need() {
         // It carries nothing, so there is nothing to exempt: the declaration is
         // a crate opting out of a guard it could have had for free.
-        let root = fixture("wiring-free-allow", &["platform/keel-clean"], &[]);
+        let root = fixture("wiring-free-allow", &["platform/eghil-clean"], &[]);
         register(&root, &[]);
-        wired(&root, Some(FORBID), &[("platform/keel-clean", "allow")]);
+        wired(&root, Some(FORBID), &[("platform/eghil-clean", "allow")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_WIRING), "{}", v[0]);
@@ -1471,11 +1471,11 @@ mod tests {
     fn the_registered_crate_must_not_inherit_the_forbid_it_cannot_walk_back() {
         let root = fixture(
             "wiring-inherit-unsafe",
-            &["platform/keel-core"],
-            &[("platform/keel-core/src/lib.rs", "unsafe fn s() {}\n")],
+            &["platform/eghil-core"],
+            &[("platform/eghil-core/src/lib.rs", "unsafe fn s() {}\n")],
         );
-        register(&root, &[("platform/keel-core", "keel_core", 1)]);
-        wired(&root, Some(FORBID), &[("platform/keel-core", "inherit")]);
+        register(&root, &[("platform/eghil-core", "eghil_core", 1)]);
+        wired(&root, Some(FORBID), &[("platform/eghil-core", "inherit")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_WIRING), "{}", v[0]);
@@ -1489,11 +1489,11 @@ mod tests {
         // that is a different control.
         let root = fixture(
             "wiring-undeclared",
-            &["platform/keel-core"],
-            &[("platform/keel-core/src/lib.rs", "unsafe fn s() {}\n")],
+            &["platform/eghil-core"],
+            &[("platform/eghil-core/src/lib.rs", "unsafe fn s() {}\n")],
         );
-        register(&root, &[("platform/keel-core", "keel_core", 1)]);
-        wired(&root, Some(FORBID), &[("platform/keel-core", "none")]);
+        register(&root, &[("platform/eghil-core", "eghil_core", 1)]);
+        wired(&root, Some(FORBID), &[("platform/eghil-core", "none")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_WIRING), "{}", v[0]);
@@ -1505,11 +1505,11 @@ mod tests {
     fn inherit_plus_override_is_the_manifest_cargo_refuses_to_load() {
         let root = fixture(
             "wiring-both",
-            &["platform/keel-core"],
-            &[("platform/keel-core/src/lib.rs", "unsafe fn s() {}\n")],
+            &["platform/eghil-core"],
+            &[("platform/eghil-core/src/lib.rs", "unsafe fn s() {}\n")],
         );
-        register(&root, &[("platform/keel-core", "keel_core", 1)]);
-        wired(&root, Some(FORBID), &[("platform/keel-core", "both")]);
+        register(&root, &[("platform/eghil-core", "eghil_core", 1)]);
+        wired(&root, Some(FORBID), &[("platform/eghil-core", "both")]);
         let (_, v) = check_wiring(&root, &scan(&root).unwrap());
         assert_eq!(v.len(), 1, "{v:?}");
         assert!(v[0].starts_with(CODE_LINT_WIRING), "{}", v[0]);
@@ -1522,16 +1522,16 @@ mod tests {
         // the clean member inherits, the registered crate declares `allow`.
         let root = fixture(
             "wiring-control",
-            &["platform/keel-alpha", "platform/keel-core"],
-            &[("platform/keel-core/src/lib.rs", "unsafe fn s() {}\n")],
+            &["platform/eghil-alpha", "platform/eghil-core"],
+            &[("platform/eghil-core/src/lib.rs", "unsafe fn s() {}\n")],
         );
-        register(&root, &[("platform/keel-core", "keel_core", 1)]);
+        register(&root, &[("platform/eghil-core", "eghil_core", 1)]);
         wired(
             &root,
             Some(FORBID),
             &[
-                ("platform/keel-alpha", "inherit"),
-                ("platform/keel-core", "allow"),
+                ("platform/eghil-alpha", "inherit"),
+                ("platform/eghil-core", "allow"),
             ],
         );
         let report = check(&root);
@@ -1571,7 +1571,7 @@ mod tests {
         // mechanical: exempt crates name `unsafe_code` themselves, everyone else
         // inherits the root `forbid`. A hard-coded total only ever restates the
         // membership of the day it was written.
-        let declared = keel_analyzer::parse_members(
+        let declared = eghil_analyzer::parse_members(
             &std::fs::read_to_string(crate::root_dir().join("Cargo.toml"))
                 .expect("workspace manifest"),
         )

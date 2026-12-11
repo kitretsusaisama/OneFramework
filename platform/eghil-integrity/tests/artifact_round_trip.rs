@@ -1,4 +1,4 @@
-use keel_integrity::artifact::{
+use eghil_integrity::artifact::{
     aad::encode_aad, decrypt_bytes, encrypt_reader, ArtifactCryptoError, ArtifactKey,
 };
 use std::io::Cursor;
@@ -35,7 +35,7 @@ fn kelsa_round_trip_authenticates_context_and_content() {
     assert_eq!(written.chunk_count, 6);
     assert_eq!(written.chunk_size, 16 * 1024);
 
-    let manifest = keel_integrity::artifact::ArtifactEncryptionManifestV1 {
+    let manifest = eghil_integrity::artifact::ArtifactEncryptionManifestV1 {
         format: "KELSA-v1".into(),
         profile_id: "kelson.aes-256-gcm.chunked.v1".into(),
         artifact_id: "artifact-a".into(),

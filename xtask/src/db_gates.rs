@@ -26,7 +26,7 @@ const IRREVERSIBLE_MARKER: &str = "Declared irreversible";
 
 const CANONICAL_RLS_MIGRATION: &str = "20261112000001_rls_complete.sql";
 
-const TENANT_UNSET_PREDICATE: &str = "kelson_current_tenant() IS NULL";
+const TENANT_UNSET_PREDICATE: &str = "eghil_current_tenant() IS NULL";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -905,7 +905,7 @@ fn mask_string_literals(sql: &str) -> String {
 /// Detect the explicit forbidden tenant-unset predicate.
 ///
 /// This is a targeted MNC-P6-1 scanner, not a general SQL authorization
-/// verifier. It detects the direct `kelson_current_tenant() IS NULL`
+/// verifier. It detects the direct `eghil_current_tenant() IS NULL`
 /// predicate across whitespace and comments.
 fn contains_unset_tenant_predicate(sql: &str) -> Result<bool, String> {
     let uncommented = strip_sql_comments(sql)?;
@@ -917,8 +917,8 @@ fn contains_unset_tenant_predicate(sql: &str) -> Result<bool, String> {
         .flat_map(char::to_lowercase)
         .collect();
 
-    Ok(compact.contains("kelson_current_tenant()isnull")
-        || compact.contains("\"kelson_current_tenant\"()isnull"))
+    Ok(compact.contains("eghil_current_tenant()isnull")
+        || compact.contains("\"eghil_current_tenant\"()isnull"))
 }
 
 fn check_unset_deny(path: &Path, body: &str) -> Result<(), String> {
@@ -1214,7 +1214,7 @@ mod tests {
 
             CREATE POLICY orders_tenant_policy
             ON public.orders
-            USING (tenant_id = kelson_current_tenant());
+            USING (tenant_id = eghil_current_tenant());
         "#;
 
         put(temp.path(), "database/rls/orders.sql", source);
@@ -1396,7 +1396,7 @@ mod tests {
 
         let source = r#"
             -- This comment must not be interpreted as a policy predicate:
-            -- kelson_current_tenant() IS NULL
+            -- eghil_current_tenant() IS NULL
 
             alter
               table public.orders
@@ -1405,7 +1405,7 @@ mod tests {
             create policy orders_tenant_policy
             on public.orders
             using (
-                tenant_id = kelson_current_tenant()
+                tenant_id = eghil_current_tenant()
             );
         "#;
 
@@ -1413,7 +1413,7 @@ mod tests {
             ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 
             CREATE POLICY orders_tenant_policy ON public.orders
-            USING (tenant_id = kelson_current_tenant());
+            USING (tenant_id = eghil_current_tenant());
         "#;
 
         put(temp.path(), "database/rls/orders.sql", source);
@@ -1457,7 +1457,7 @@ mod tests {
 
                 CREATE POLICY orders_tenant_policy
                 ON public.orders
-                USING (tenant_id = kelson_current_tenant());
+                USING (tenant_id = eghil_current_tenant());
 
                 CREATE POLICY orders_admin_policy
                 ON public.orders
@@ -1479,11 +1479,11 @@ mod tests {
 
             CREATE POLICY orders_tenant_policy
             ON public.orders
-            USING (tenant_id = kelson_current_tenant());
+            USING (tenant_id = eghil_current_tenant());
 
             CREATE POLICY orders_tenant_policy
             ON public.orders
-            USING (tenant_id = kelson_current_tenant());
+            USING (tenant_id = eghil_current_tenant());
         "#;
 
         put(
@@ -1508,7 +1508,7 @@ mod tests {
                 CREATE POLICY orders_tenant_policy
                 ON public.orders
                 USING (
-                    kelson_current_tenant()
+                    eghil_current_tenant()
                     /* an attacker must not bypass this check */
                     IS
                     /* split tokens must still be detected */
@@ -1536,8 +1536,8 @@ mod tests {
                 CREATE POLICY orders_tenant_policy
                 ON public.orders
                 USING (
-                    tenant_id = kelson_current_tenant()
-                    OR kelson_current_tenant() IS NULL
+                    tenant_id = eghil_current_tenant()
+                    OR eghil_current_tenant() IS NULL
                 );
             "#,
         );
@@ -1560,8 +1560,8 @@ mod tests {
                 CREATE POLICY orders_tenant_policy
                 ON public.orders
                 USING (
-                    tenant_id = kelson_current_tenant()
-                    AND 'kelson_current_tenant() IS NULL' <> ''
+                    tenant_id = eghil_current_tenant()
+                    AND 'eghil_current_tenant() IS NULL' <> ''
                 );
 
                 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
@@ -1577,8 +1577,8 @@ mod tests {
                 CREATE POLICY orders_tenant_policy
                 ON public.orders
                 USING (
-                    tenant_id = kelson_current_tenant()
-                    AND 'kelson_current_tenant() IS NULL' <> ''
+                    tenant_id = eghil_current_tenant()
+                    AND 'eghil_current_tenant() IS NULL' <> ''
                 );
             "#,
         );

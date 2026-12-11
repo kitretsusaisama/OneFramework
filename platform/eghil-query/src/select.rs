@@ -12,7 +12,7 @@
 //! sequence as the outer query — placeholders are numbered continuously by
 //! SQL text order. Builder methods defer all validation to [`Select::build`].
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 
 /// Validated SQL identifier (table/column, optionally qualified
@@ -114,7 +114,7 @@ impl Value {
     ///
     /// This is the only sanctioned constructor: it exists so that a money
     /// value cannot be silently routed through [`Value::Float`].
-    pub fn decimal(raw: impl AsRef<str>) -> Result<Self, keel_foundation::AppError> {
+    pub fn decimal(raw: impl AsRef<str>) -> Result<Self, eghil_foundation::AppError> {
         // Do NOT trim. An earlier version did, and then compared
         // `text != text.trim()` to reject whitespace — which, after the trim,
         // is `text != text`, i.e. always false. The check was dead and
@@ -124,7 +124,7 @@ impl Value {
         // framework can still say so.
         let text: &str = raw.as_ref();
         let err = || {
-            keel_foundation::AppError::validation(format!(
+            eghil_foundation::AppError::validation(format!(
                 "invalid decimal literal {text:?}: expected [-]digits[.digits]"
             ))
         };
@@ -1807,7 +1807,7 @@ impl Select {
     }
 
     /// TENANT-plane scoping helper (L11 tie-in): append `column = $tenant`.
-    pub fn tenant_scope(self, column: Ident, tenant: keel_foundation::TenantId) -> Self {
+    pub fn tenant_scope(self, column: Ident, tenant: eghil_foundation::TenantId) -> Self {
         self.where_eq(column, Value::Uuid(*tenant.as_uuid()))
     }
 
@@ -2240,7 +2240,7 @@ mod tests {
 
     #[test]
     fn tenant_scope_binds_uuid() {
-        let tenant = keel_foundation::TenantId::new();
+        let tenant = eghil_foundation::TenantId::new();
         let q = Select::from_table(id("records"))
             .tenant_scope(id("tenant_id"), tenant)
             .build(&crate::dialect::POSTGRES)

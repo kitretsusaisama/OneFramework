@@ -12,12 +12,12 @@ use zeroize::Zeroize;
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use keel_foundation::BoxFuture;
-use keel_integrity::artifact::{
+use eghil_foundation::BoxFuture;
+use eghil_integrity::artifact::{
     decrypt_bytes, encrypt_reader, ArtifactCryptoError, ArtifactCryptoSummary, ArtifactKey,
     ArtifactKeyContext, ArtifactPlaintext, GeneratedArtifactKey, WrappedDataKey,
 };
-pub use keel_integrity::artifact::{ArtifactEncryptionManifestV1, ArtifactKeyProvider};
+pub use eghil_integrity::artifact::{ArtifactEncryptionManifestV1, ArtifactKeyProvider};
 
 const MAX_GRANT_TTL_SECONDS: u64 = 300;
 

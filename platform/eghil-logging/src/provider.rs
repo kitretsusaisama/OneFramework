@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use keel_telemetry::{ServiceIdentity, TelemetryPlugin};
+use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_telemetry::{ServiceIdentity, TelemetryPlugin};
 
 use crate::config::TelemetryConfig;
 use crate::runtime::ObservabilityRuntime;

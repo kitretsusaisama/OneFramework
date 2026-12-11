@@ -26,9 +26,9 @@ pub struct ActAuthorityReport {
 const SCAN_ROOTS: &[&str] = &["platform", "adapters", "examples", "tooling", "framework"];
 
 fn is_authority_crate(rel: &str) -> bool {
-    rel.starts_with("platform/keel-runtime-data-plane/")
-        || rel.starts_with("platform/keel-runtime-control/")
-        || rel.starts_with("automation/keel-analyzer/")
+    rel.starts_with("platform/eghil-runtime-data-plane/")
+        || rel.starts_with("platform/eghil-runtime-control/")
+        || rel.starts_with("automation/eghil-analyzer/")
 }
 
 fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {

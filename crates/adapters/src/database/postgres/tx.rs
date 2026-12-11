@@ -3,16 +3,16 @@
 
 use super::outbox_storage::PgOutboxStorage;
 use crate::database::outbox_scope::OutboxAccessScope;
-use keel_context::ExecutionContext;
-use keel_execution::concurrency::expand_key;
-use keel_execution::idempotency::IdempotencyClaim;
-use keel_execution::plan::ExecutionPlan;
-use keel_execution::unit::{
+use eghil_context::ExecutionContext;
+use eghil_execution::concurrency::expand_key;
+use eghil_execution::idempotency::IdempotencyClaim;
+use eghil_execution::plan::ExecutionPlan;
+use eghil_execution::unit::{
     guard, AuditRecord, BoxFuture, CommitReceipt, ExecutionBackend, ExecutionPermit, ExecutionUnit,
     HandlerFn, MutationRecord, OutboxMessage, RunOutcome,
 };
-use keel_foundation::{AppError, ConcurrencyStrategy, DeltaId, SecurityPlane, StreamRef};
-use keel_transaction::{advisory_lock_key, IsolationLevel, TxOptions};
+use eghil_foundation::{AppError, ConcurrencyStrategy, DeltaId, SecurityPlane, StreamRef};
+use eghil_transaction::{advisory_lock_key, IsolationLevel, TxOptions};
 use platform_services::events::OutboxRecord;
 use sqlx::postgres::PgPool;
 use time::OffsetDateTime;
@@ -56,10 +56,10 @@ async fn apply_tx_options(
 
 struct PgUnit<'c> {
     tx: sqlx::Transaction<'c, sqlx::Postgres>,
-    tenant_id: Option<keel_foundation::TenantId>,
-    execution_id: keel_foundation::ExecutionId,
-    principal_id: Option<keel_foundation::PrincipalId>,
-    correlation_id: keel_foundation::CorrelationId,
+    tenant_id: Option<eghil_foundation::TenantId>,
+    execution_id: eghil_foundation::ExecutionId,
+    principal_id: Option<eghil_foundation::PrincipalId>,
+    correlation_id: eghil_foundation::CorrelationId,
     command: String,
     default_stream: Option<StreamRef>,
     scope_paths: Vec<String>,
@@ -69,7 +69,7 @@ struct PgUnit<'c> {
 }
 
 impl ExecutionUnit for PgUnit<'_> {
-    fn tenant_id(&self) -> Option<keel_foundation::TenantId> {
+    fn tenant_id(&self) -> Option<eghil_foundation::TenantId> {
         self.tenant_id
     }
     fn record_mutation(&mut self, mutation: MutationRecord) {
@@ -123,7 +123,7 @@ impl ExecutionBackend for PostgresBackend {
                 .begin()
                 .await
                 .map_err(|e| AppError::persistence(format!("begin: {e}")))?;
-            keel_execution::QueryTap::record("pg:tx.begin", "BEGIN", t_begin.elapsed());
+            eghil_execution::QueryTap::record("pg:tx.begin", "BEGIN", t_begin.elapsed());
 
             // Plan-driven transaction options (S1): isolation + statement budget.
             // MNC-021: never READ ONLY. A read-profile execution appends its
@@ -154,7 +154,7 @@ impl ExecutionBackend for PostgresBackend {
             };
             if let Some(tenant) = tenant_id {
                 let db_tenant: Option<String> =
-                    sqlx::query_scalar("SELECT public.kelson_session_tenant()::text")
+                    sqlx::query_scalar("SELECT public.eghil_session_tenant()::text")
                         .fetch_one(&mut *tx)
                         .await
                         .map_err(|e| {
@@ -175,9 +175,9 @@ impl ExecutionBackend for PostgresBackend {
                     .fetch_one(&mut *tx)
                     .await
                     .map_err(|e| AppError::persistence(format!("platform role lookup: {e}")))?;
-                if database_role != "kelson_platform" {
+                if database_role != "eghil_platform" {
                     return Err(AppError::denied(
-                        "platform-plane execution requires the dedicated kelson_platform database role",
+                        "platform-plane execution requires the dedicated eghil_platform database role",
                     ));
                 }
             }
@@ -320,7 +320,7 @@ impl ExecutionBackend for PostgresBackend {
                 .execute(&mut *unit.tx)
                 .await
                 .map_err(|e| AppError::persistence(format!("delta stone: {e}")))?;
-                keel_execution::QueryTap::record(
+                eghil_execution::QueryTap::record(
                     "pg:delta.write",
                     "INSERT delta_stones",
                     t_delta.elapsed(),
@@ -351,7 +351,7 @@ impl ExecutionBackend for PostgresBackend {
                 let tenant_str = unit.tenant_id.map(|t| t.to_string());
                 let principal_str = unit.principal_id.map(|p| p.to_string());
                 let day = at.date().to_string();
-                let chain_id = keel_integrity::chain_id_for(tenant_str.as_deref(), &day);
+                let chain_id = eghil_integrity::chain_id_for(tenant_str.as_deref(), &day);
 
                 if chain_locked.insert(chain_id) {
                     let lock_key =
@@ -391,7 +391,7 @@ impl ExecutionBackend for PostgresBackend {
                         };
                         fetched
                             .and_then(|b| b.try_into().ok())
-                            .unwrap_or(keel_integrity::GENESIS_HASH)
+                            .unwrap_or(eghil_integrity::GENESIS_HASH)
                     }
                 };
 
@@ -401,7 +401,7 @@ impl ExecutionBackend for PostgresBackend {
                 let at_iso = at
                     .format(&time::format_description::well_known::Rfc3339)
                     .map_err(|e| AppError::persistence(format!("audit chain time: {e}")))?;
-                let canonical = keel_integrity::canonical_audit_row(
+                let canonical = eghil_integrity::canonical_audit_row(
                     tenant_str.as_deref(),
                     principal_str.as_deref(),
                     &a.action,
@@ -410,7 +410,7 @@ impl ExecutionBackend for PostgresBackend {
                     &merged_detail,
                     &at_iso,
                 );
-                let chain_hash = keel_integrity::audit_hash(&prev_hash, &canonical);
+                let chain_hash = eghil_integrity::audit_hash(&prev_hash, &canonical);
 
                 sqlx::query(
                     r"INSERT INTO audit_records
@@ -434,7 +434,7 @@ impl ExecutionBackend for PostgresBackend {
                 .await
                 .map_err(|e| AppError::persistence(format!("audit: {e}")))?;
                 chain_prev.insert(chain_id, chain_hash);
-                keel_execution::QueryTap::record(
+                eghil_execution::QueryTap::record(
                     "pg:audit.write",
                     "INSERT audit_records",
                     t_audit.elapsed(),
@@ -450,7 +450,7 @@ impl ExecutionBackend for PostgresBackend {
                     .outbox
                     .iter()
                     .map(|message| {
-                        let key = keel_event::idempotency_key(
+                        let key = eghil_event::idempotency_key(
                             &message.event,
                             unit.tenant_id,
                             &message.payload,
@@ -475,7 +475,7 @@ impl ExecutionBackend for PostgresBackend {
                     .map_err(|error| {
                         AppError::persistence(format!("durable outbox append: {error}"))
                     })?;
-                keel_execution::QueryTap::record(
+                eghil_execution::QueryTap::record(
                     "pg:outbox.write",
                     "INSERT platform_outbox batch",
                     t_outbox.elapsed(),
@@ -510,7 +510,7 @@ impl ExecutionBackend for PostgresBackend {
                         "idempotency reservation lost ownership before transaction commit",
                     ));
                 }
-                keel_execution::QueryTap::record(
+                eghil_execution::QueryTap::record(
                     "pg:idempotency.complete",
                     "UPDATE idempotency_keys",
                     std::time::Duration::ZERO,
@@ -525,7 +525,7 @@ impl ExecutionBackend for PostgresBackend {
                 .commit()
                 .await
                 .map_err(|e| AppError::persistence(format!("commit: {e}")))?;
-            keel_execution::QueryTap::record("pg:tx.commit", "COMMIT", t_commit.elapsed());
+            eghil_execution::QueryTap::record("pg:tx.commit", "COMMIT", t_commit.elapsed());
 
             Ok(RunOutcome {
                 result,

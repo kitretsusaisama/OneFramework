@@ -5,7 +5,7 @@
 
 use std::sync::RwLock;
 
-use keel_foundation::{AppError, LeaseId, PrincipalId, TenantId};
+use eghil_foundation::{AppError, LeaseId, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -73,10 +73,10 @@ impl ElevationLease {
         }
         if self.expires_at <= now {
             return Err(AppError::new(
-                keel_foundation::codes::ELEVATION,
-                keel_foundation::ErrorCategory::Authorization,
-                keel_foundation::Severity::Medium,
-                keel_foundation::Retryability::NotRetryable,
+                eghil_foundation::codes::ELEVATION,
+                eghil_foundation::ErrorCategory::Authorization,
+                eghil_foundation::Severity::Medium,
+                eghil_foundation::Retryability::NotRetryable,
                 "elevation lease expired",
             ));
         }

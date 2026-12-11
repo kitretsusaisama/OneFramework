@@ -6,7 +6,7 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex as AsyncMutex;
 

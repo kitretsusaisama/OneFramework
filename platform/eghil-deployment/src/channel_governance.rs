@@ -11,8 +11,8 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use keel_foundation::AppError;
-use keel_integrity::signature::{SignatureEnvelope, TrustRoot};
+use eghil_foundation::AppError;
+use eghil_integrity::signature::{SignatureEnvelope, TrustRoot};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -223,7 +223,7 @@ impl ChannelGovernance {
         evidence: std::sync::Arc<dyn ChannelEvidenceStore>,
     ) -> Result<Self, AppError> {
         policy.validate()?;
-        if trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
+        if trust.policy_mode() != eghil_integrity::signature::TrustPolicyMode::Enforce {
             return Err(AppError::validation(
                 "channel promotion requires trust policy mode=enforce",
             ));
@@ -731,7 +731,7 @@ fn valid_sha256(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_integrity::signature::SigningKey;
+    use eghil_integrity::signature::SigningKey;
 
     fn trust_and_key() -> (TrustRoot, SigningKey) {
         let key = SigningKey::from_seed(&[7u8; 32]).unwrap();

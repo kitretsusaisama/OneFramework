@@ -18,7 +18,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use keel_foundation::{AuthorizationRevision, FeatureRevision};
+use eghil_foundation::{AuthorizationRevision, FeatureRevision};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 

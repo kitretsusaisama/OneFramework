@@ -1,5 +1,5 @@
 [package]
-name = "keel-tokens"
+name = "eghil-tokens"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,12 +10,12 @@ keywords.workspace = true
 description = "Kelson security: hashed single-use TTL tokens (api/reset/verify) + password reset flows."
 
 [lib]
-name = "keel_tokens"
+name = "eghil_tokens"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-identity = { workspace = true }
-keel-integrity = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-identity = { workspace = true }
+eghil-integrity = { workspace = true }
 aes-gcm = { workspace = true }
 rand = { workspace = true }
 serde = { workspace = true }

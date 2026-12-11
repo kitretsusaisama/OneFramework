@@ -12,7 +12,7 @@ pub use integration::*;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{AppError, TenantId};
+    use eghil_foundation::{AppError, TenantId};
     use serde_json::json;
     use std::sync::atomic::{AtomicU32, Ordering as AtomicOrdering};
     use std::sync::Arc;

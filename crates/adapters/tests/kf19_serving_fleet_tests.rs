@@ -7,7 +7,7 @@
 //! These tests intentionally require isolated migrated databases and are ignored
 //! by default. They prove database transaction behavior only on the selected DB.
 
-use keel_contracts::{
+use eghil_contracts::{
     fleet_inventory_sha256, RuntimeActivationAuthority, RuntimeActivationIntent,
     RuntimeFleetMemberRecord, RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition,
     RuntimeGenerationRef, RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease,
@@ -138,7 +138,7 @@ mod postgres_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires migrated PostgreSQL, isolated authority and kelson_platform role"]
+    #[ignore = "requires migrated PostgreSQL, isolated authority and eghil_platform role"]
     async fn postgres_kf19_inventory_seal_drain_and_commit_barrier() {
         let url = std::env::var("DATABASE_URL").unwrap();
         let pool = PgPoolOptions::new()
@@ -286,7 +286,7 @@ mod postgres_tests {
             .await
             .unwrap();
         assert!(reattested.legacy_bridge_sealed && reattested.inventory_complete);
-        let attestation_events:i64=sqlx::query_scalar("SELECT COUNT(*) FROM keel_runtime_fleet_head_events WHERE authority_key=$1 AND event_kind='inventory_attested'")
+        let attestation_events:i64=sqlx::query_scalar("SELECT COUNT(*) FROM eghil_runtime_fleet_head_events WHERE authority_key=$1 AND event_kind='inventory_attested'")
             .bind(&key).fetch_one(&pool).await.unwrap();
         assert_eq!(attestation_events, 1);
         admission.renew(lease.clone()).await.unwrap();
@@ -504,7 +504,7 @@ mod mysql_tests {
             .await
             .unwrap();
         assert!(reattested.legacy_bridge_sealed && reattested.inventory_complete);
-        let attestation_events:i64=sqlx::query_scalar("SELECT COUNT(*) FROM keel_runtime_fleet_head_events WHERE authority_key=? AND event_kind='inventory_attested'")
+        let attestation_events:i64=sqlx::query_scalar("SELECT COUNT(*) FROM eghil_runtime_fleet_head_events WHERE authority_key=? AND event_kind='inventory_attested'")
             .bind(&key).fetch_one(&pool).await.unwrap();
         assert_eq!(attestation_events, 1);
         admission.renew(lease.clone()).await.unwrap();

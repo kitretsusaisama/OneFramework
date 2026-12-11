@@ -1,5 +1,5 @@
 [package]
-name = "keel-context"
+name = "eghil-context"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,13 +10,13 @@ keywords.workspace = true
 description = "Kelson TCB: active execution context, untrusted versioned snapshots and builder."
 
 [lib]
-name = "keel_context"
+name = "eghil_context"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 # ADR 0028 §4: the pinned runtime generation rides on the context. Both crates
 # are class `foundation`, so the edge is legal in both directions of the matrix.
-keel-runtime-data-plane = { workspace = true }
+eghil-runtime-data-plane = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 uuid = { workspace = true }

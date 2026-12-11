@@ -3,10 +3,10 @@
 
 // Authorization contract lives in kelson-contracts (foundation): the security
 // layer implements the port without depending on the engine (STAGE-0-SPEC §3).
-pub use keel_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
+pub use eghil_contracts::{AuthorizationPort, AuthzDecision, AuthzRequest};
 
 // Idempotency moved to its own engine module (S1 extraction); re-exports keep
-// the historical `keel_execution::ports::Idempotency*` paths stable for adapters.
+// the historical `eghil_execution::ports::Idempotency*` paths stable for adapters.
 pub use crate::idempotency::{
     payload_hash, ClaimOutcome, IdempotencyClaim, IdempotencyKey, IdempotencyPort,
 };

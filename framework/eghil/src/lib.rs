@@ -9,9 +9,9 @@
 //!   engine through an adapter, never through the facade.
 //! - **One boot path.** [`ApplicationHost`] is `keel-application-host`'s
 //!   builder over the lifecycle host. The lifecycle primitive itself stays
-//!   reachable under [`keel_lifecycle`], not at this root.
+//!   reachable under [`eghil_lifecycle`], not at this root.
 //! - **Tiers live in the registry.** Every public item is tiered in
-//!   `platform/keel-contracts/api-registry.toml`; `cargo xtask surface`
+//!   `platform/eghil-contracts/api-registry.toml`; `cargo xtask surface`
 //!   refuses an item the registry does not carry (SDK-001, ADR 0031 §3).
 //! - **No legacy alias window.** The ADR 0022 §3 `kelson_*` rename-window
 //!   aliases are gone; ADR 0052 §5 records the decision that closed it, and
@@ -26,46 +26,46 @@
 //! forwards to `keel-views/live-transport`, the one optional transport.
 
 // ------------------------------------------------------------- the ports
-pub use keel_application_host;
-pub use keel_caching;
-pub use keel_config;
-pub use keel_consents;
-pub use keel_context;
-pub use keel_deployment;
-pub use keel_elevation;
-pub use keel_event;
-pub use keel_execution;
-pub use keel_feature_flags;
-pub use keel_foundation;
-pub use keel_http;
-pub use keel_http_client;
-pub use keel_identity;
-pub use keel_jobs;
-pub use keel_lifecycle;
-pub use keel_models;
-pub use keel_notifications;
-pub use keel_ownership;
-pub use keel_policy;
-pub use keel_realtime;
-pub use keel_registry;
-pub use keel_scheduling;
-pub use keel_scope;
-pub use keel_search;
-pub use keel_session;
-pub use keel_storage;
-pub use keel_tenancy;
-pub use keel_tokens;
-pub use keel_views;
-pub use keel_wasm;
+pub use eghil_application_host;
+pub use eghil_caching;
+pub use eghil_config;
+pub use eghil_consents;
+pub use eghil_context;
+pub use eghil_deployment;
+pub use eghil_elevation;
+pub use eghil_event;
+pub use eghil_execution;
+pub use eghil_feature_flags;
+pub use eghil_foundation;
+pub use eghil_http;
+pub use eghil_http_client;
+pub use eghil_identity;
+pub use eghil_jobs;
+pub use eghil_lifecycle;
+pub use eghil_models;
+pub use eghil_notifications;
+pub use eghil_ownership;
+pub use eghil_policy;
+pub use eghil_realtime;
+pub use eghil_registry;
+pub use eghil_scheduling;
+pub use eghil_scope;
+pub use eghil_search;
+pub use eghil_session;
+pub use eghil_storage;
+pub use eghil_tenancy;
+pub use eghil_tokens;
+pub use eghil_views;
+pub use eghil_wasm;
 
 #[cfg(feature = "experimental-ai")]
-pub use keel_ai;
+pub use eghil_ai;
 #[cfg(feature = "experimental-ai")]
-pub use keel_ai_agents;
+pub use eghil_ai_agents;
 #[cfg(feature = "experimental-ai")]
-pub use keel_ai_mcp;
+pub use eghil_ai_mcp;
 #[cfg(feature = "experimental-ai")]
-pub use keel_ai_tools;
+pub use eghil_ai_tools;
 
 // The crates a one-dependency project names through the facade (serde_json for
 // handler payloads, time/uuid for ids and clocks, tokio for async mains and
@@ -83,34 +83,34 @@ pub use uuid;
 
 // Re-export the app-facing types (only what actually exists). The boot path
 // starts at the application host; the lifecycle primitive stays reachable
-// under `keel_lifecycle` (ADR 0031 §2).
-pub use keel_application_host::{ApplicationHost, Host, HostError, PLAN_ABSENT_CODE};
-pub use keel_caching::CachePort;
-pub use keel_config::{FrozenConfig, PlatformConfig};
-pub use keel_context::ExecutionContext;
-pub use keel_event::{ListenerRegistry, OutboxPump, OutboxStore};
-pub use keel_foundation::{
+// under `eghil_lifecycle` (ADR 0031 §2).
+pub use eghil_application_host::{ApplicationHost, Host, HostError, PLAN_ABSENT_CODE};
+pub use eghil_caching::CachePort;
+pub use eghil_config::{FrozenConfig, PlatformConfig};
+pub use eghil_context::ExecutionContext;
+pub use eghil_event::{ListenerRegistry, OutboxPump, OutboxStore};
+pub use eghil_foundation::{
     AuthorizationRevision, CorrelationId, ExecutionId, ExecutionProfile, ExecutionProfileKind,
     FeatureRevision, PrincipalId,
 };
-pub use keel_http::{CsrfGuard, SecurityHeaders};
-pub use keel_identity::PasswordParams;
-pub use keel_jobs::{
+pub use eghil_http::{CsrfGuard, SecurityHeaders};
+pub use eghil_identity::PasswordParams;
+pub use eghil_jobs::{
     queue_restart_requested, DurableJob, InMemoryJobStore, JobRegistry, JobStatus, JobStore,
     JobStoreAdmin,
 };
-pub use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-pub use keel_policy::PolicyEngine;
-pub use keel_realtime::BroadcastHub;
-pub use keel_registry::{
+pub use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+pub use eghil_policy::PolicyEngine;
+pub use eghil_realtime::BroadcastHub;
+pub use eghil_registry::{
     ApplicationPlan, MiddlewareCatalog, ModuleManifest, PlatformGraph, RouteSpec,
 };
-pub use keel_scheduling::{ScheduleRegistry, SchedulerRunner};
-pub use keel_search::SearchEngine;
-pub use keel_session::{SessionManager, SessionPolicy, SessionStore};
-pub use keel_storage::StoragePort;
-pub use keel_tenancy::TenantScope;
-pub use keel_wasm::{WasmHandler, WasmPlugin};
+pub use eghil_scheduling::{ScheduleRegistry, SchedulerRunner};
+pub use eghil_search::SearchEngine;
+pub use eghil_session::{SessionManager, SessionPolicy, SessionStore};
+pub use eghil_storage::StoragePort;
+pub use eghil_tenancy::TenantScope;
+pub use eghil_wasm::{WasmHandler, WasmPlugin};
 pub use kernel::error::AppError;
 pub use kernel::identity::TenantId;
 
@@ -147,9 +147,9 @@ mod tests {
     /// the view registry and the field schema through it.
     #[test]
     fn the_framework_facade_exports_the_view_layer() {
-        let mut registry = crate::keel_views::ViewRegistry::new();
+        let mut registry = crate::eghil_views::ViewRegistry::new();
         assert!(registry.is_empty());
-        registry.register(crate::keel_views::ViewBinding {
+        registry.register(crate::eghil_views::ViewBinding {
             view: "example.view".to_string(),
             model: "ExampleVm".to_string(),
             schema: &[],
@@ -163,29 +163,29 @@ mod tests {
 
         // the declared data requirements
         let field =
-            crate::keel_views::FieldSchema::required("title", crate::keel_views::FieldKind::String);
+            crate::eghil_views::FieldSchema::required("title", crate::eghil_views::FieldKind::String);
         assert_eq!(field.path, "title");
-        assert_eq!(field.kind, crate::keel_views::FieldKind::String);
+        assert_eq!(field.kind, crate::eghil_views::FieldKind::String);
         assert!(field.required);
 
         // the view model's contract is reachable too: an application
         // implements it without depending on the internals.
-        fn _view_model_is_reachable<M: crate::keel_views::ViewModel>() {}
+        fn _view_model_is_reachable<M: crate::eghil_views::ViewModel>() {}
 
         // the binder is reachable through the same door: the namespace a
         // bound model is read from, and the rule that decides which
         // declaration governs a path.
-        assert_eq!(crate::keel_views::VM_NAMESPACE, "vm");
-        let schema = crate::keel_views::view_schema![crate::keel_views::FieldSchema::required(
+        assert_eq!(crate::eghil_views::VM_NAMESPACE, "vm");
+        let schema = crate::eghil_views::view_schema![crate::eghil_views::FieldSchema::required(
             "title",
-            crate::keel_views::FieldKind::String
+            crate::eghil_views::FieldKind::String
         )];
         assert!(
-            crate::keel_views::governing_field(schema, "title").is_some(),
+            crate::eghil_views::governing_field(schema, "title").is_some(),
             "a declared path is governed by its declaration"
         );
         assert!(
-            crate::keel_views::governing_field(schema, "ghost").is_none(),
+            crate::eghil_views::governing_field(schema, "ghost").is_none(),
             "an undeclared path is governed by nothing"
         );
     }
@@ -321,7 +321,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn kelson_facade_builder_prepares_application_with_routes() {
+    async fn eghil_facade_builder_prepares_application_with_routes() {
         use crate::prelude::*;
         use axum::routing::get;
 

@@ -1,6 +1,6 @@
 //! View-model bridges for the TypedHandler adapter (Wave 1).
 //!
-//! `keel_command::TypedHandler` gives handlers compile-time typed
+//! `eghil_command::TypedHandler` gives handlers compile-time typed
 //! input/output over the raw `Value` contract. These bridges connect the
 //! MVVM presentation traits to that boundary:
 //! - [`Validated`] implements `TypedInput`: JSON -> `RequestViewModel` ->
@@ -14,8 +14,8 @@
 //! The traits live here (Web) because the Execution layer must not know
 //! HTTP; modules opt in by depending on both crates.
 
-use keel_command::{TypedInput, TypedOutput};
-use keel_foundation::AppError;
+use eghil_command::{TypedInput, TypedOutput};
+use eghil_foundation::AppError;
 use serde_json::Value;
 
 use crate::{RequestViewModel, ResponseViewModel};

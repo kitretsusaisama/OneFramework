@@ -36,9 +36,9 @@ use host::{
     PrincipalStoreRef, RealtimeProvider, SessionsProvider, StorageProvider, StorageRef,
     SystemHealth,
 };
-use keel_application_host::ApplicationHost;
-use keel_config::{Environment, PlatformConfig};
-use keel_foundation::{PrincipalId, TenantId};
+use eghil_application_host::ApplicationHost;
+use eghil_config::{Environment, PlatformConfig};
+use eghil_foundation::{PrincipalId, TenantId};
 
 /// Wave 9 B-30: load every WASM plugin indexed by the root `packages.toml`
 /// `[[wasm]]` entries. Runs BEFORE `host.boot()` so compile, link, ABI,
@@ -47,8 +47,8 @@ use keel_foundation::{PrincipalId, TenantId};
 /// plugins indexed — the default path loads nothing and changes nothing.
 pub fn load_wasm_plugins(
     root: &std::path::Path,
-) -> Result<Option<keel_wasm::WasmHandlerBundle>, String> {
-    let index = keel_registry::PackageIndex::load(root)?;
+) -> Result<Option<eghil_wasm::WasmHandlerBundle>, String> {
+    let index = eghil_registry::PackageIndex::load(root)?;
     if index.wasm.is_empty() {
         return Ok(None);
     }
@@ -68,16 +68,16 @@ pub fn load_wasm_plugins(
             "module pins verified against the package index"
         );
     }
-    let host = keel_wasm::WasmHost::new().map_err(|e| e.to_string())?;
-    let mut handlers: Vec<Arc<dyn keel_execution::OperationHandler>> = Vec::new();
-    let mut plugins: Vec<Arc<keel_wasm::WasmPlugin>> = Vec::new();
+    let host = eghil_wasm::WasmHost::new().map_err(|e| e.to_string())?;
+    let mut handlers: Vec<Arc<dyn eghil_execution::OperationHandler>> = Vec::new();
+    let mut plugins: Vec<Arc<eghil_wasm::WasmPlugin>> = Vec::new();
     for entry in &index.wasm {
         // Shared discovery rules (sidecar parses, name/version agree,
         // binary exists, capabilities present with mappable op profiles) —
         // the exact call `kelson graph`/`kelson check` and the console make, so
         // what boots here was what `kelson check` reviewed.
         let sidecar = index.wasm_manifest(root, entry)?;
-        let binary = keel_registry::PackageIndex::resolve_path(root, &entry.path)
+        let binary = eghil_registry::PackageIndex::resolve_path(root, &entry.path)
             .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?;
         let bytes = std::fs::read(&binary)
             .map_err(|e| format!("wasm plugin {}: {}: {e}", entry.name, binary.display()))?;
@@ -94,7 +94,7 @@ pub fn load_wasm_plugins(
                 .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?,
         );
         handlers.extend(
-            keel_wasm::handlers(Arc::clone(&plugin))
+            eghil_wasm::handlers(Arc::clone(&plugin))
                 .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?,
         );
         plugin
@@ -103,7 +103,7 @@ pub fn load_wasm_plugins(
         plugins.push(Arc::clone(&plugin));
         tracing::info!(plugin = %entry.name, handlers = handlers.len(), "wasm plugin loaded");
     }
-    Ok(Some(keel_wasm::WasmHandlerBundle(handlers, plugins)))
+    Ok(Some(eghil_wasm::WasmHandlerBundle(handlers, plugins)))
 }
 
 /// Environment-aware boot gate for WASM plugins. Dev/test preserve the legacy
@@ -115,9 +115,9 @@ pub fn load_wasm_plugins(
 pub fn load_wasm_plugins_for_environment(
     root: &std::path::Path,
     env: &Environment,
-) -> Result<Option<keel_wasm::WasmHandlerBundle>, String> {
+) -> Result<Option<eghil_wasm::WasmHandlerBundle>, String> {
     if env.requires_durable_database() {
-        let index = keel_registry::PackageIndex::load(root)?;
+        let index = eghil_registry::PackageIndex::load(root)?;
         if !index.wasm.is_empty() {
             return Err(format!(
                 "{} boot refuses {} plaintext WASM artifact(s): encrypted artifact key release is not yet wired to a durable KF20/KF21/KF22 authorizer and HSM/KMS provider",
@@ -193,7 +193,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // the single logging init point. Layering: compiled defaults <-
     // `[telemetry]` section <- env overlay; the S1 env conventions stay
     // honored (RUST_LOG, KEEL_LOG_FILE, environment-driven console format).
-    let mut telemetry_config = keel_observability::TelemetryConfig::from_section(cfg.telemetry());
+    let mut telemetry_config = eghil_observability::TelemetryConfig::from_section(cfg.telemetry());
     if cfg.telemetry().and_then(|s| s.get("format")).is_none() {
         telemetry_config.format =
             if cfg.app().env.is_prod() || matches!(cfg.app().env, Environment::Staging) {
@@ -208,7 +208,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(path) = std::env::var("KEEL_LOG_FILE") {
         telemetry_config.exporters.insert(
             "file".into(),
-            keel_observability::ExporterConfig {
+            eghil_observability::ExporterConfig {
                 kind: "file".into(),
                 target: Some(path),
                 format: None,
@@ -228,7 +228,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // Wave 4 Phase 5: the config is frozen here (post-boot mutation is
-    // impossible by type — see keel_config::FrozenConfig).
+    // impossible by type — see eghil_config::FrozenConfig).
 
     // Feature flags at boot (S3 item 32): decide which opt-in platform
     // services start. The boot input uses a synthetic internal actor.
@@ -237,16 +237,16 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // effective config boot just derived (file + environment overlay),
     // else boot is refused — drift-refuse semantics identical to the route
     // cache below.
-    keel_registry::config_cache_check(&root, &keel_registry::config_hash(&cfg.cache_json()))
+    eghil_registry::config_cache_check(&root, &eghil_registry::config_hash(&cfg.cache_json()))
         .map_err(Box::<dyn std::error::Error>::from)?;
     // Resolve telemetry storage paths against the workspace root, then
     // construct + start the runtime BEFORE the lifecycle host boots so
     // boot-time events flow through it (S1 parity); the provider boot()
     // below is idempotent.
     telemetry_config.rebase(&root);
-    let telemetry_runtime = keel_observability::ObservabilityRuntime::new(
+    let telemetry_runtime = eghil_observability::ObservabilityRuntime::new(
         telemetry_config,
-        keel_observability::ServiceIdentity::new("kelson-demo", env.as_str()),
+        eghil_observability::ServiceIdentity::new("kelson-demo", env.as_str()),
         &[],
     )
     .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
@@ -260,12 +260,12 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // unflushed. The guard ties the flush to `run` returning (Ok *or* Err);
     // `shutdown` is idempotent, so the explicit calls below stay harmless.
     let _telemetry_drain = telemetry_runtime.drain_guard();
-    let flags_registry = Arc::new(keel_feature_flags::platform_registry());
-    let flags_store: Arc<dyn keel_feature_flags::FlagStore> = Arc::new(
-        keel_feature_flags::FileFlagStore::new(keel_feature_flags::default_flags_path(&root)),
+    let flags_registry = Arc::new(eghil_feature_flags::platform_registry());
+    let flags_store: Arc<dyn eghil_feature_flags::FlagStore> = Arc::new(
+        eghil_feature_flags::FileFlagStore::new(eghil_feature_flags::default_flags_path(&root)),
     );
     let boot_caps = std::collections::BTreeSet::new();
-    let boot_input = keel_feature_flags::FlagInput {
+    let boot_input = eghil_feature_flags::FlagInput {
         environment: env.as_str(),
         tenant: None,
         region: None,
@@ -275,7 +275,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         ),
         internal_actor: true,
     };
-    let flag_service = Arc::new(keel_feature_flags::FlagService::new(
+    let flag_service = Arc::new(eghil_feature_flags::FlagService::new(
         flags_registry.clone(),
         flags_store.clone(),
     ));
@@ -302,11 +302,11 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             || auth.jwt_issuer.trim().is_empty()
             || auth.jwt_audience.trim().is_empty()
         {
-            return Err(Box::new(keel_foundation::AppError::validation(
+            return Err(Box::new(eghil_foundation::AppError::validation(
                 "app.jwt requires auth.jwt_secret (>=32 bytes), auth.jwt_issuer and auth.jwt_audience",
             )));
         }
-        let validation = keel_http::JwtValidationPolicy::strict(
+        let validation = eghil_http::JwtValidationPolicy::strict(
             auth.jwt_issuer.clone(),
             auth.jwt_audience.clone(),
         );
@@ -316,7 +316,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             .map(|(kid, key)| (kid.clone(), key.as_bytes().to_vec()))
             .collect();
         if keys.insert(auth.jwt_active_kid.clone(), secret).is_some() {
-            return Err(Box::new(keel_foundation::AppError::validation(
+            return Err(Box::new(eghil_foundation::AppError::validation(
                 "auth.jwt_active_kid must not also appear in auth.jwt_previous_keys",
             )));
         }
@@ -338,13 +338,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let pool: Option<adapters::database::mysql::DbPool> = match cfg.database() {
         Some(db) => {
             let probe = match cfg.database_driver() {
-                keel_config::DatabaseDriver::Postgres => tokio::time::timeout(
+                eghil_config::DatabaseDriver::Postgres => tokio::time::timeout(
                     std::time::Duration::from_secs(5),
                     adapters::database::postgres::create_pool(&db.url, db.max_connections),
                 )
                 .await
                 .map(|r| r.map(adapters::database::mysql::DbPool::Postgres)),
-                keel_config::DatabaseDriver::MySql => tokio::time::timeout(
+                eghil_config::DatabaseDriver::MySql => tokio::time::timeout(
                     std::time::Duration::from_secs(5),
                     adapters::database::mysql::create_pool(&db.url, db.max_connections),
                 )
@@ -445,7 +445,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // database selected for this host; process-local revocations are allowed
     // only for isolated development/test boot.
     let jwt = if let Some((active_kid, keys, validation, issuer, audience)) = jwt_config {
-        let revocations: Arc<dyn keel_tokens::JwtRevocationStore> = match pool.as_ref() {
+        let revocations: Arc<dyn eghil_tokens::JwtRevocationStore> = match pool.as_ref() {
             Some(adapters::database::mysql::DbPool::Postgres(pg)) => Arc::new(
                 adapters::database::postgres::PgJwtRevocationStore::new(pg.clone()),
             ),
@@ -454,13 +454,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             ),
             None if matches!(env, Environment::Dev | Environment::Test) => {
                 tracing::warn!("JWT revocation is process-local in dev/test degraded boot");
-                Arc::new(keel_tokens::InMemoryJwtRevocationStore::new())
+                Arc::new(eghil_tokens::InMemoryJwtRevocationStore::new())
             }
-            None => return Err(Box::new(keel_foundation::AppError::validation(
+            None => return Err(Box::new(eghil_foundation::AppError::validation(
                 "app.jwt requires a durable database-backed JWT revocation store outside dev/test",
             ))),
         };
-        let verifier = keel_http::JwtHs256::new_with_keyring(&active_kid, keys, validation)
+        let verifier = eghil_http::JwtHs256::new_with_keyring(&active_kid, keys, validation)
             .map_err(|error| Box::new(error) as Box<dyn std::error::Error>)?
             .with_revocation_store(revocations);
         tracing::info!(issuer = %issuer, audience = %audience, "strict JWT bearer interop enabled (HS256, durable revocation)");
@@ -483,13 +483,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         graph_routes::route_cache_check(&root).map_err(|e| format!("route cache rejected: {e}"))?;
     // Wave 1 middleware model: middleware.toml at the discovery root (absent
     // file = builtin catalog); malformed files refuse boot (fail closed).
-    let middleware_catalog = keel_http::MiddlewareCatalog::load(&root)
+    let middleware_catalog = eghil_http::MiddlewareCatalog::load(&root)
         .map_err(|e| format!("middleware catalog rejected: {e}"))?;
     // Wave 6 P3: the message catalog (`lang/<locale>.toml` at the discovery
     // root, `[i18n] paths`) — absent roots are empty catalogs, malformed
     // files or invalid locales refuse boot (the middleware.toml posture).
     let messages = Arc::new(
-        keel_config::load_messages(&root, cfg.i18n())
+        eghil_config::load_messages(&root, cfg.i18n())
             .map_err(|e| format!("message catalog rejected: {}", e.public_message))?,
     );
 
@@ -499,8 +499,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             // B-31: driver-aware message; the postgres spelling (and the
             // default path) stays byte-identical to today.
             match cfg.database_driver() {
-                keel_config::DatabaseDriver::MySql => "mysql unreachable or not configured",
-                keel_config::DatabaseDriver::Postgres => "postgres unreachable or not configured",
+                eghil_config::DatabaseDriver::MySql => "mysql unreachable or not configured",
+                eghil_config::DatabaseDriver::Postgres => "postgres unreachable or not configured",
             }
         } else {
             "ok"
@@ -508,27 +508,27 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     );
     let secret = session_secret(&env, sessions_enabled)
         .map_err(|error| Box::new(error) as Box<dyn std::error::Error>)?;
-    let session_store: Arc<dyn keel_session::SessionStore> = match &pool {
+    let session_store: Arc<dyn eghil_session::SessionStore> = match &pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
             adapters::database::postgres::PgSessionStore::new(pool.clone()),
         ),
         Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
             adapters::database::mysql::MySqlSessionStore::new(pool.clone()),
         ),
-        None => keel_session::InMemorySessionStore::shared(),
+        None => eghil_session::InMemorySessionStore::shared(),
     };
     // Wave 6 P5: the database-channel inbox store — durable driver when
     // reachable, in-memory otherwise (D-52, the session-store posture).
     // Built before the providers so the notify hub and the HTTP feed share
     // ONE instance.
-    let notification_store: Arc<dyn keel_notifications::NotificationStore> = match &pool {
+    let notification_store: Arc<dyn eghil_notifications::NotificationStore> = match &pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
             adapters::database::postgres::PgNotificationStore::new(pool.clone()),
         ),
         Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
             adapters::database::mysql::MySqlNotificationStore::new(pool.clone()),
         ),
-        None => Arc::new(keel_notifications::InMemoryNotificationStore::new()),
+        None => Arc::new(eghil_notifications::InMemoryNotificationStore::new()),
     };
     // KF13: notification business events publish to the canonical local
     // job-intent outbox; the worker materializes them into its job store.
@@ -542,10 +542,10 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             // ONE concrete store so it can be coerced to both `JobStore` and
             // `JobStoreAdmin` from the same instance.
             let registry = || {
-                let mut registry = keel_jobs::JobRegistry::new();
+                let mut registry = eghil_jobs::JobRegistry::new();
                 registry
-                    .register(keel_jobs::JobDef::new(
-                        keel_notifications::NOTIFICATION_SEND_JOB,
+                    .register(eghil_jobs::JobDef::new(
+                        eghil_notifications::NOTIFICATION_SEND_JOB,
                     ))
                     .expect("notification.send def registers");
                 Arc::new(registry)
@@ -559,7 +559,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                         adapters::database::OutboxAccessScope::Platform,
                     )
                     .map_err(|_| {
-                        Box::new(keel_foundation::AppError::internal(
+                        Box::new(eghil_foundation::AppError::internal(
                             "PostgreSQL notification job outbox could not be initialized",
                         )) as Box<dyn std::error::Error>
                     })?;
@@ -568,11 +568,11 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                             adapters::job_intent::JobIntentPublisher::new(Arc::new(outbox)),
                             registry(),
                         )),
-                        Some(store as Arc<dyn keel_jobs::JobStoreAdmin>),
+                        Some(store as Arc<dyn eghil_jobs::JobStoreAdmin>),
                         Some(Arc::new(adapters::database::postgres::PgBatchLedger::new(
                             pool.clone(),
                         ))
-                            as Arc<dyn keel_jobs::BatchLedger>),
+                            as Arc<dyn eghil_jobs::BatchLedger>),
                     )
                 }
                 adapters::database::mysql::DbPool::MySql(pool) => {
@@ -583,7 +583,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                         adapters::database::OutboxAccessScope::Platform,
                     )
                     .map_err(|_| {
-                        Box::new(keel_foundation::AppError::internal(
+                        Box::new(eghil_foundation::AppError::internal(
                             "MySQL notification job outbox could not be initialized",
                         )) as Box<dyn std::error::Error>
                     })?;
@@ -592,11 +592,11 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
                             adapters::job_intent::JobIntentPublisher::new(Arc::new(outbox)),
                             registry(),
                         )),
-                        Some(store as Arc<dyn keel_jobs::JobStoreAdmin>),
+                        Some(store as Arc<dyn eghil_jobs::JobStoreAdmin>),
                         Some(Arc::new(adapters::database::mysql::MySqlBatchLedger::new(
                             pool.clone(),
                         ))
-                            as Arc<dyn keel_jobs::BatchLedger>),
+                            as Arc<dyn eghil_jobs::BatchLedger>),
                     )
                 }
             }
@@ -607,11 +607,11 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut host = ApplicationHost::builder();
     // Wave 2 error rendering: one registry per boot, published to every
     // module provider (Foundation phase) and read by the dispatch edge.
-    let error_renders = Arc::new(keel_http::ErrorRenderRegistry::new());
+    let error_renders = Arc::new(eghil_http::ErrorRenderRegistry::new());
     // Wave 8 ADR 0007: content-negotiation refusals are protocol-fixed at
     // HTTP 406 (the Validation category default would be 422).
     error_renders.set_status(
-        keel_foundation::codes::NOT_ACCEPTABLE,
+        eghil_foundation::codes::NOT_ACCEPTABLE,
         axum::http::StatusCode::NOT_ACCEPTABLE,
     );
     // Wave 9 B-30: fuel exhaustion is a resource failure that behaves like
@@ -619,7 +619,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // category default would be 429 rate-limit, which misattributes a
     // plugin bug to the caller).
     error_renders.set_status(
-        keel_foundation::codes::WASM_FUEL,
+        eghil_foundation::codes::WASM_FUEL,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     // Wave M2: saturation and wall-clock expiry are the same kind of
@@ -628,18 +628,18 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // client it was rate limited when the plugin's slot or clock was the
     // thing that ran out.
     error_renders.set_status(
-        keel_foundation::codes::WASM_SATURATED,
+        eghil_foundation::codes::WASM_SATURATED,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     error_renders.set_status(
-        keel_foundation::codes::WASM_DEADLINE,
+        eghil_foundation::codes::WASM_DEADLINE,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     // Wave M2: lifecycle refusal (draining/drained plugin) is a service
     // availability signal — the plugin exists but is retiring. Same 503 posture
     // as fuel/deadline/saturation: a sandbox budget of our own plugin ran out.
     error_renders.set_status(
-        keel_foundation::codes::WASM_LIFECYCLE,
+        eghil_foundation::codes::WASM_LIFECYCLE,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     // Wave 20 (ADR 0033): the fourth sandbox meter — linear memory — is the
@@ -647,7 +647,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // reviewed budget), so it serves the same 503 rather than the
     // ResourceExhausted default of 429.
     error_renders.set_status(
-        keel_foundation::codes::WASM_MEMORY,
+        eghil_foundation::codes::WASM_MEMORY,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     host.add_adapter(Box::new(host::ErrorRenderProvider {
@@ -661,7 +661,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     }));
     // Sentinel runtime is adopted, not rebuilt, by the provider.
     host.add_adapter(Box::new(
-        keel_observability::ObservabilityProvider::from_runtime(telemetry_runtime.clone()),
+        eghil_observability::ObservabilityProvider::from_runtime(telemetry_runtime.clone()),
     ));
     // The cache driver is CHOSEN BY CONFIGURATION through the driver
     // registry: `[cache] driver` selects it (memory | redis), and the
@@ -681,22 +681,22 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .redis_url
         .clone()
         .or_else(|| std::env::var("REDIS_URL").ok());
-    let mut cache_registry = keel_caching::CacheDriverRegistry::new();
-    cache_registry.register(keel_caching::CacheDriver::with_builder(
+    let mut cache_registry = eghil_caching::CacheDriverRegistry::new();
+    cache_registry.register(eghil_caching::CacheDriver::with_builder(
         "memory",
-        keel_caching::CacheCapabilities::process_local(4_096),
+        eghil_caching::CacheCapabilities::process_local(4_096),
         || {
-            let store: Arc<dyn keel_caching::CachePort> =
+            let store: Arc<dyn eghil_caching::CachePort> =
                 crate::memory_cache::MemoryCache::shared(4_096);
             Ok(store)
         },
     ));
     if let Some(_url) = redis_url.clone() {
-        cache_registry.register(keel_caching::CacheDriver::with_builder(
+        cache_registry.register(eghil_caching::CacheDriver::with_builder(
             "redis",
-            keel_caching::CacheCapabilities::shared(),
+            eghil_caching::CacheCapabilities::shared(),
             move || {
-                Err(keel_foundation::AppError::validation(
+                Err(eghil_foundation::AppError::validation(
                     "the cache driver `redis` is unwired in standalone demo host",
                 ))
             },
@@ -705,8 +705,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // The configured driver is activated: the activation builds it and
     // installs it in the runtime holder.
     let configured_driver = match cfg.cache().driver {
-        keel_config::CacheDriver::Memory => "memory",
-        keel_config::CacheDriver::Redis => {
+        eghil_config::CacheDriver::Memory => "memory",
+        eghil_config::CacheDriver::Redis => {
             // The shared driver NEEDS its endpoint: a deployment that
             // selected it and gave no URL is refused rather than silently
             // served a process-local cache.
@@ -746,7 +746,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let rate_limit_url = std::env::var("KEEL_RATE_LIMIT_REDIS_URL")
         .ok()
         .or_else(|| redis_url.clone());
-    let rate_limit_store: Arc<dyn keel_http::RateLimitStore> = match rate_limit_url {
+    let rate_limit_store: Arc<dyn eghil_http::RateLimitStore> = match rate_limit_url {
         Some(url) => Arc::new(
             adapters::RedisRateLimitStore::new(&url)
                 .await
@@ -760,8 +760,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         None if cfg.app().env.is_prod() || matches!(cfg.app().env, Environment::Staging) => {
             return Err("Staging/Prod requires KEEL_RATE_LIMIT_REDIS_URL or REDIS_URL; refusing process-local authentication throttling".into());
         }
-        None => Arc::new(keel_http::InMemoryRateLimitStore::new(
-            keel_http::RateLimitConfig::default(),
+        None => Arc::new(eghil_http::InMemoryRateLimitStore::new(
+            eghil_http::RateLimitConfig::default(),
         )),
     };
     // One exact Arc is injected into admission, named route middleware and
@@ -771,7 +771,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     // S10 B-17: process metrics registry (recording is unconditional; the
     // /metrics route checks the `app.metrics` flag before answering).
-    let metrics = Arc::new(keel_metrics::MetricsRegistry::new(4096));
+    let metrics = Arc::new(eghil_metrics::MetricsRegistry::new(4096));
     let booted_at = std::time::Instant::now();
 
     // Wave 2 views: engine built from the `[views]` section. Roots and the
@@ -793,7 +793,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !views_cfg.paths.contains(&builtin) {
         views_cfg.paths.push(builtin);
     }
-    let views_engine = keel_views::ViewsEngine::new(views_cfg);
+    let views_engine = eghil_views::ViewsEngine::new(views_cfg);
     for missing in views_engine.missing_roots() {
         tracing::warn!(
             root = %missing.display(),
@@ -823,13 +823,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     .await?;
     let context_replay_pruner = context_security.start_replay_pruner();
     let mysql_tenant_secret_provider =
-        if matches!(cfg.database_driver(), keel_config::DatabaseDriver::MySql) {
+        if matches!(cfg.database_driver(), eghil_config::DatabaseDriver::MySql) {
             Some(host_secrets.clone())
         } else {
             None
         };
     let mysql_tenant_pool_max_connections =
-        if matches!(cfg.database_driver(), keel_config::DatabaseDriver::MySql) {
+        if matches!(cfg.database_driver(), eghil_config::DatabaseDriver::MySql) {
             mysql_tenant_pool_max_connections()?
         } else {
             4
@@ -849,7 +849,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         context_verifier: context_security.verifier.clone(),
         env: cfg.app().env.clone(),
         feature_revision: boot_snapshot.revision,
-        module_revision: keel_foundation::ModuleRevision(1),
+        module_revision: eghil_foundation::ModuleRevision(1),
     }));
     host.add_adapter(Box::new(PlatformProvider {
         cache_registry: Arc::clone(&cache_registry),
@@ -893,12 +893,12 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     // Modules phase: domain module first (registers its handler bundle), then
     // the demo provider assembles the CommandBus from every registered bundle.
-    host.add_adapter(Box::new(keel_appointments_contract::ModuleProvider::new()));
+    host.add_adapter(Box::new(eghil_appointments_contract::ModuleProvider::new()));
     // Wave 8 P5 (B-21): the OAuth2 module registers its own handler bundle
     // (distinct newtype slot) BEFORE the bus assembly below.
-    host.add_adapter(Box::new(keel_oauth2_contract::ModuleProvider::new()));
+    host.add_adapter(Box::new(eghil_oauth2_contract::ModuleProvider::new()));
     // Orders & Invoicing module:
-    host.add_adapter(Box::new(keel_orders_contract::ModuleProvider::new()));
+    host.add_adapter(Box::new(eghil_orders_contract::ModuleProvider::new()));
     // Wave 9 B-30: WASM plugins load BEFORE boot (fail-closed: compile,
     // link, ABI, capability and manifest-drift failures refuse the boot
     // outright). The provider then only publishes the bundle for the bus
@@ -945,7 +945,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // is attached here, after provider boot, because the graph gate consults
     // the rule registry providers populate during `init` (Wave 4 Phase 4) -
     // a host that demanded a compiled plan before boot would weaken that gate.
-    let boot_plan = keel_registry::ApplicationPlan::from_graph(&graph, &middleware_catalog)
+    let boot_plan = eghil_registry::ApplicationPlan::from_graph(&graph, &middleware_catalog)
         .map_err(|violations| {
             format!(
                 "application plan rejected: {}",
@@ -962,7 +962,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // both missing handlers and stale/undeclared handlers at the real boot edge.
     let boot_bus = host
         .registry()
-        .get::<keel_command::CommandBus>()
+        .get::<eghil_command::CommandBus>()
         .map_err(|error| format!("command bus unavailable at graph closure: {error}"))?;
     let declared_operations: Vec<String> = boot_plan
         .services
@@ -985,15 +985,15 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let bus = host
         .registry()
-        .get::<keel_command::CommandBus>()
+        .get::<eghil_command::CommandBus>()
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
     let tokens = host
         .registry()
-        .get::<keel_tokens::TokenService>()
+        .get::<eghil_tokens::TokenService>()
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
     let policy = host
         .registry()
-        .get::<keel_policy::PolicyEngine>()
+        .get::<eghil_policy::PolicyEngine>()
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
     let principals = host
         .registry()
@@ -1034,10 +1034,10 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let sessions_mw = if sessions_enabled {
         let manager = host
             .registry()
-            .get::<keel_session::SessionManager>()
+            .get::<eghil_session::SessionManager>()
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
         Some(Arc::new(
-            keel_http::SessionMiddleware::new(manager, secret.clone())
+            eghil_http::SessionMiddleware::new(manager, secret.clone())
                 .with_secure(env.is_prod() || terminating_proxy)
                 .with_cookie_ttl_secs(28_800),
         ))
@@ -1094,7 +1094,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // during boot). Violations refuse boot with all codes listed.
     let route_bindings = host
         .registry()
-        .get::<keel_models::RouteBindingsRef>()
+        .get::<eghil_models::RouteBindingsRef>()
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?
         .0
         .clone();
@@ -1102,12 +1102,12 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // validation rules (modules register one per model during boot).
     let probes = host
         .registry()
-        .get::<keel_models::ProbeRegistryRef>()
+        .get::<eghil_models::ProbeRegistryRef>()
         .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?
         .0
         .clone();
-    let mut gate_violations = keel_registry::middleware_violations(&graph, &middleware_catalog);
-    gate_violations.extend(keel_registry::binding_resolver_violations(
+    let mut gate_violations = eghil_registry::middleware_violations(&graph, &middleware_catalog);
+    gate_violations.extend(eghil_registry::binding_resolver_violations(
         &graph,
         &route_bindings.models(),
     ));
@@ -1124,7 +1124,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // real files through the router fallback installed below. The directory
     // is allowed to be missing (dev before the first build) — the resolver
     // then misses every request and unmatched paths render the not-found.
-    let static_files = Some(Arc::new(keel_http::StaticFiles::new(root.join("public"))));
+    let static_files = Some(Arc::new(eghil_http::StaticFiles::new(root.join("public"))));
 
     // Wave 7 P6 signed-URL TTL bounds (19-PARITY "over-bound →
     // boot-refusing config error"): a `max_ttl_secs` above the hard ceiling
@@ -1145,8 +1145,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         None
     } else {
         Some(Arc::new(
-            keel_http::SignedGate::new(
-                keel_http::derive_signed_key(&cfg.app().key),
+            eghil_http::SignedGate::new(
+                eghil_http::derive_signed_key(&cfg.app().key),
                 tokens.clone(),
             )
             .with_max_ttl(signed_ttl_bound),
@@ -1160,28 +1160,28 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // dev tenant the database bootstrap writes, so `subdomain = "dev"`
     // resolves out of the box. Unknown slugs fall back to the default
     // tenant (the host match itself still applies).
-    let tenant_store = Arc::new(keel_tenancy::InMemoryTenantStore::new());
+    let tenant_store = Arc::new(eghil_tenancy::InMemoryTenantStore::new());
     if matches!(env, Environment::Dev | Environment::Test) {
         if let Ok(dev_id) = uuid::Uuid::parse_str(host::DEV_TENANT_UUID) {
-            use keel_tenancy::TenantStore as _;
-            let seeded = tenant_store.upsert(keel_tenancy::TenantRecord {
+            use eghil_tenancy::TenantStore as _;
+            let seeded = tenant_store.upsert(eghil_tenancy::TenantRecord {
                 id: TenantId::from_uuid(dev_id),
                 slug: "dev".into(),
                 name: "Development Tenant".into(),
                 plan: "standard".into(),
-                status: keel_tenancy::TenantStatus::Active,
+                status: eghil_tenancy::TenantStatus::Active,
                 region: "in".into(),
                 capabilities: std::collections::BTreeSet::new(),
                 locale: None,
                 created_at: time::OffsetDateTime::now_utc(),
-                revision: keel_foundation::TenantRevision(1),
+                revision: eghil_foundation::TenantRevision(1),
             });
             if let Err(error) = seeded {
                 tracing::warn!(%error, "dev tenant not registered for subdomain resolution");
             }
         }
     }
-    let tenants = Some(Arc::new(keel_tenancy::TenantService::new(tenant_store)));
+    let tenants = Some(Arc::new(eghil_tenancy::TenantService::new(tenant_store)));
 
     // Wave 7 P5: refuse boot on out-of-range `[identity]` factors — a typo
     // must not surface halfway through the first register or login.
@@ -1199,7 +1199,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // only mount when `app.realtime` is on (dev/test rule; prod opt-in).
     let read_models = Arc::new(crate::mvvc_pages::demo_read_models(
         host.registry()
-            .get::<keel_models::ModelStoreRef>()
+            .get::<eghil_models::ModelStoreRef>()
             .ok()
             .map(|store| store.0.clone()),
         // MNC-012's third fix: a pool-backed boot installs the dialect's SQL
@@ -1238,7 +1238,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         // pipeline AND the credential throttle (login/register/confirm), so
         // both bucket clients identically and X-Forwarded-For is only ever
         // honoured through the declared proxy ranges.
-        trusted_proxies: keel_http::TrustedProxies::parse(&platform_cfg.http.trusted_proxies)
+        trusted_proxies: eghil_http::TrustedProxies::parse(&platform_cfg.http.trusted_proxies)
             .map_err(|e| format!("[http.trusted_proxies]: {e}"))?,
         // Phase 3 (§4.3): shared cell — the FlagsReloader subscriber swaps
         // the ambient set in place; readers take a cheap read lock.
@@ -1270,7 +1270,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         // C3 / MNC-037: modules promoted at runtime land here.
         wasm: std::sync::Arc::clone(&wasm_runtime),
         channels: broadcast_routes::resolve_channels(&graph),
-        presence: Arc::new(keel_realtime::PresenceHub::new()),
+        presence: Arc::new(eghil_realtime::PresenceHub::new()),
         queue: queue_stats,
         batches: batch_ledger,
         // Wave 8 ADR 0009: schedules register programmatically (the worker
@@ -1278,7 +1278,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         // traces handle points at the SAME file plane the engine saves to
         // and `kelson inspect` reads (`storage/framework/traces`).
         schedule: None,
-        traces: Some(Arc::new(keel_execution::FileTraceStore::standard(&root))),
+        traces: Some(Arc::new(eghil_execution::FileTraceStore::standard(&root))),
         route_inventory,
         middleware_catalog,
         route_bindings,
@@ -1330,13 +1330,13 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     if prune_mode {
         let registry = host
             .registry()
-            .get::<keel_models::PruneRegistryRef>()
+            .get::<eghil_models::PruneRegistryRef>()
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?
             .0
             .clone();
         let store = host
             .registry()
-            .get::<keel_models::ModelStoreRef>()
+            .get::<eghil_models::ModelStoreRef>()
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
         let results = registry.sweep(&*store.0, prune_tenant, prune_chunk)?;
         if results.is_empty() {
@@ -1430,7 +1430,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .security
         .cors
         .as_ref()
-        .map(|c| keel_http::CorsConfig {
+        .map(|c| eghil_http::CorsConfig {
             allow_origins: c.allow_origins.clone(),
             allow_methods: c.allow_methods.clone(),
             allow_headers: c.allow_headers.clone(),
@@ -1439,8 +1439,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
             allow_credentials: c.allow_credentials,
         })
         .unwrap_or_default();
-    let admission = keel_http::Admission {
-        maintenance: keel_http::MaintenanceGuard::file(&root),
+    let admission = eghil_http::Admission {
+        maintenance: eghil_http::MaintenanceGuard::file(&root),
         cors: cors_cfg,
         trusted_proxies: state.trusted_proxies.clone(),
         rate_limit_store: Some(rate_limit_store.clone()),
@@ -1476,8 +1476,8 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // poller: config file mtime every 500ms PLUS the route artifact's own
     // mtime, so a `kelson route:cache` rewrite lands with no config edit.
     // Every swap is Arc-level behind a read lock — no restart, in-flight requests unaffected.
-    let config_rt = keel_config::ConfigRuntime::boot(
-        keel_config::FileConfigSource::new(&cfg_path),
+    let config_rt = eghil_config::ConfigRuntime::boot(
+        eghil_config::FileConfigSource::new(&cfg_path),
         platform_cfg,
     )?;
     // C3 / V-10: production recompiles the graph from the workspace root on
@@ -1865,7 +1865,7 @@ pub fn ensure_transport_posture(listen: &str, terminating_proxy: bool) -> Result
 /// by default outside dev/test (`Environment::requires_durable_database`) —
 /// an omitted key must not silently make a staging/prod deployment
 /// non-durable. Extracted from the pool probe so the posture is testable.
-pub fn degraded_boot_refused(required: bool, env: &keel_config::Environment) -> bool {
+pub fn degraded_boot_refused(required: bool, env: &eghil_config::Environment) -> bool {
     required || env.requires_durable_database()
 }
 
@@ -1887,7 +1887,7 @@ enum ConfigPoll {
 /// that cannot be reached, is **not fatal**: the store simply has no read pool
 /// and every read stays on the primary.
 async fn read_replica_pool(
-    cfg: &keel_config::FrozenConfig,
+    cfg: &eghil_config::FrozenConfig,
 ) -> Option<adapters::database::mysql::DbPool> {
     let url = cfg
         .read_replica_url()
@@ -1895,13 +1895,13 @@ async fn read_replica_pool(
         .filter(|url| !url.is_empty())?;
     let max_connections = cfg.database().map(|db| db.max_connections).unwrap_or(4);
     let probe = match cfg.database_driver() {
-        keel_config::DatabaseDriver::Postgres => tokio::time::timeout(
+        eghil_config::DatabaseDriver::Postgres => tokio::time::timeout(
             std::time::Duration::from_secs(5),
             adapters::database::postgres::create_pool(url, max_connections),
         )
         .await
         .map(|r| r.map(adapters::database::mysql::DbPool::Postgres)),
-        keel_config::DatabaseDriver::MySql => tokio::time::timeout(
+        eghil_config::DatabaseDriver::MySql => tokio::time::timeout(
             std::time::Duration::from_secs(5),
             adapters::database::mysql::create_pool(url, max_connections),
         )
@@ -1928,14 +1928,14 @@ async fn read_replica_pool(
 /// polls settle on the current state rather than erroring on an invalid
 /// transition.
 fn note_config_poll(
-    modules: &Arc<std::sync::RwLock<keel_lifecycle::ModuleRegistry>>,
+    modules: &Arc<std::sync::RwLock<eghil_lifecycle::ModuleRegistry>>,
     outcome: ConfigPoll,
 ) {
     const CONFIG_MODULE: &str = "config";
     let mut modules = modules.write().unwrap();
     match outcome {
         ConfigPoll::Refused => {
-            if modules.state(CONFIG_MODULE) == Some(keel_lifecycle::ModuleState::Ready) {
+            if modules.state(CONFIG_MODULE) == Some(eghil_lifecycle::ModuleState::Ready) {
                 match modules.degrade(CONFIG_MODULE) {
                     Ok(()) => {
                         tracing::warn!(
@@ -1950,7 +1950,7 @@ fn note_config_poll(
             }
         }
         ConfigPoll::Reloaded => {
-            if modules.state(CONFIG_MODULE) == Some(keel_lifecycle::ModuleState::Degraded) {
+            if modules.state(CONFIG_MODULE) == Some(eghil_lifecycle::ModuleState::Degraded) {
                 match modules.recover(CONFIG_MODULE) {
                     Ok(()) => {
                         tracing::info!(
@@ -1973,10 +1973,10 @@ fn note_config_poll(
 /// list falls back to the Laravel default (`resources/views`), and the engine
 /// environment follows `app.env` unless `[views] env` pins it.
 fn views_config(
-    section: &keel_config::ViewsSection,
+    section: &eghil_config::ViewsSection,
     root: &std::path::Path,
     env: &str,
-) -> keel_views::ViewsConfig {
+) -> eghil_views::ViewsConfig {
     let resolve = |raw: &str| {
         let path = std::path::PathBuf::from(raw);
         if path.is_absolute() {
@@ -1989,7 +1989,7 @@ fn views_config(
     if paths.is_empty() {
         paths.push(root.join("resources/views"));
     }
-    keel_views::ViewsConfig {
+    eghil_views::ViewsConfig {
         paths,
         cache_dir: section.cache_dir.as_deref().map(resolve),
         env: section.env.clone().unwrap_or_else(|| env.to_string()),
@@ -2001,13 +2001,13 @@ fn views_config(
 /// `build/.vite/manifest.json`. No manifest yet is the normal state before
 /// the first build (`@asset` then emits literal URLs); an *unreadable* one
 /// is logged loudly and degrades the same way rather than failing boot.
-fn load_asset_manifest(public: &std::path::Path) -> Option<Arc<keel_http::AssetManifest>> {
+fn load_asset_manifest(public: &std::path::Path) -> Option<Arc<eghil_http::AssetManifest>> {
     for relative in ["build/manifest.json", "build/.vite/manifest.json"] {
         let path = public.join(relative);
         if !path.is_file() {
             continue;
         }
-        return match keel_http::AssetManifest::from_path(&path) {
+        return match eghil_http::AssetManifest::from_path(&path) {
             Ok(manifest) => {
                 tracing::info!(
                     path = %path.display(),
@@ -2040,20 +2040,20 @@ fn load_asset_manifest(public: &std::path::Path) -> Option<Arc<keel_http::AssetM
 ///
 /// An application registers its own view after the framework registered
 /// the built-in, and the application's binding is the one that applies.
-pub fn install_view_registry(engine: &keel_views::ViewsEngine) {
-    use keel_views::ViewModel;
-    let mut registry = keel_views::builtins::builtin_registry();
+pub fn install_view_registry(engine: &eghil_views::ViewsEngine) {
+    use eghil_views::ViewModel;
+    let mut registry = eghil_views::builtins::builtin_registry();
     // MVA-004: the reference app's live pages. A manifest route declares
     // each of these by name (`view_model`); `verify_declared_view_models`
     // closes the loop at boot.
-    registry.register(keel_views::ViewBinding::new::<app_vm::BookAppointmentVm>(
+    registry.register(eghil_views::ViewBinding::new::<app_vm::BookAppointmentVm>(
         app_vm::BookAppointmentVm::VIEW,
     ));
     // MVA-008: the first LIVE binding — `WaitingRoomVm` declares itself
     // live, so only this page can ever attach a live session (opt-in per
     // view; every other binding keeps rendering request-scoped).
     registry.register(
-        keel_views::ViewBinding::new::<app_vm::WaitingRoomVm>(app_vm::WaitingRoomVm::VIEW).live(),
+        eghil_views::ViewBinding::new::<app_vm::WaitingRoomVm>(app_vm::WaitingRoomVm::VIEW).live(),
     );
     engine.set_registry(std::sync::Arc::new(registry));
 }
@@ -2065,15 +2065,15 @@ pub fn install_view_registry(engine: &keel_views::ViewsEngine) {
 /// the declaration: an operation no route declared is refused at render
 /// time, so a template can never invent an endpoint.
 pub fn install_command_registry(
-    engine: &keel_views::ViewsEngine,
-    graph: &keel_registry::PlatformGraph,
+    engine: &eghil_views::ViewsEngine,
+    graph: &eghil_registry::PlatformGraph,
 ) {
-    let mut registry = keel_views::CommandRegistry::new();
+    let mut registry = eghil_views::CommandRegistry::new();
     for module in &graph.modules {
         for route in &module.routes {
             match route.method.to_ascii_uppercase().as_str() {
                 "POST" | "PUT" | "PATCH" | "DELETE" => {
-                    registry.register(keel_views::CommandRoute::new(
+                    registry.register(eghil_views::CommandRoute::new(
                         route.operation.clone(),
                         route.method.to_ascii_uppercase(),
                         route.path.clone(),
@@ -2099,9 +2099,9 @@ pub fn install_command_registry(
 /// A manifest pointing at an unbound or misnamed page refuses the boot —
 /// fail-closed — so a declared page can never silently serve unbound.
 pub fn verify_declared_view_models(
-    engine: &keel_views::ViewsEngine,
-    graph: &keel_registry::PlatformGraph,
-) -> Result<(), keel_foundation::AppError> {
+    engine: &eghil_views::ViewsEngine,
+    graph: &eghil_registry::PlatformGraph,
+) -> Result<(), eghil_foundation::AppError> {
     let mut problems: Vec<String> = Vec::new();
     for m in &graph.modules {
         for r in &m.routes {
@@ -2169,28 +2169,28 @@ pub fn verify_declared_view_models(
         // A boot refusal is operator-facing contract information, not a
         // runtime secret: the reason stays in the PUBLIC message so the
         // host's exit path names the offending declaration.
-        Err(keel_foundation::AppError::new(
-            keel_foundation::codes::BOOT,
-            keel_foundation::ErrorCategory::Validation,
-            keel_foundation::Severity::Critical,
-            keel_foundation::Retryability::NotRetryable,
+        Err(eghil_foundation::AppError::new(
+            eghil_foundation::codes::BOOT,
+            eghil_foundation::ErrorCategory::Validation,
+            eghil_foundation::Severity::Critical,
+            eghil_foundation::Retryability::NotRetryable,
             format!("view_model declarations rejected: {}", problems.join("; ")),
         ))
     }
 }
 
 fn register_asset_directive(
-    engine: &keel_views::ViewsEngine,
-    assets: Option<Arc<keel_http::AssetManifest>>,
+    engine: &eghil_views::ViewsEngine,
+    assets: Option<Arc<eghil_http::AssetManifest>>,
 ) {
     engine.register_directive("asset", move |_name, arg, _ctx| {
         let raw = arg.unwrap_or_default().trim();
         let key = raw.trim_matches(&['"', '\''][..]).trim();
         let url = match assets.as_ref() {
             Some(manifest) => manifest.url(key),
-            None => keel_http::asset_url(key),
+            None => eghil_http::asset_url(key),
         };
-        Ok(keel_views::html_escape(&url))
+        Ok(eghil_views::html_escape(&url))
     });
 }
 
@@ -2201,8 +2201,8 @@ fn register_asset_directive(
 /// resolver, so `pkg::` names keep failing closed exactly like an engine
 /// without one; the boot config layer already refuses a malformed index,
 /// fail-closed, before this runs.
-fn register_package_view_namespaces(root: &std::path::Path, engine: &keel_views::ViewsEngine) {
-    let Ok(index) = keel_registry::PackageIndex::load(root) else {
+fn register_package_view_namespaces(root: &std::path::Path, engine: &eghil_views::ViewsEngine) {
+    let Ok(index) = eghil_registry::PackageIndex::load(root) else {
         return;
     };
     let roots: std::collections::HashMap<String, std::path::PathBuf> = index
@@ -2213,7 +2213,7 @@ fn register_package_view_namespaces(root: &std::path::Path, engine: &keel_views:
             // the config layer and the graph compile already refused that index
             // before this ran (SEC-003), so its namespace is simply absent and
             // `pkg::` names keep failing closed.
-            let dir = keel_registry::PackageIndex::entry_dir(root, entry).ok()?;
+            let dir = eghil_registry::PackageIndex::entry_dir(root, entry).ok()?;
             Some((entry.name.clone(), dir.join("views")))
         })
         .collect();
@@ -2230,13 +2230,13 @@ fn register_package_view_namespaces(root: &std::path::Path, engine: &keel_views:
 fn cookie_cipher(
     enabled: bool,
     app_key: &str,
-) -> Result<Option<Arc<keel_http::CookieCipher>>, keel_foundation::AppError> {
+) -> Result<Option<Arc<eghil_http::CookieCipher>>, eghil_foundation::AppError> {
     if !enabled {
         return Ok(None);
     }
-    let material = keel_http::derive_cookie_key(app_key);
-    let sealer = keel_tokens::AesGcmSealer::from_secret(&keel_foundation::Secret::new(material))?;
-    Ok(Some(Arc::new(keel_http::CookieCipher::new(
+    let material = eghil_http::derive_cookie_key(app_key);
+    let sealer = eghil_tokens::AesGcmSealer::from_secret(&eghil_foundation::Secret::new(material))?;
+    Ok(Some(Arc::new(eghil_http::CookieCipher::new(
         Arc::new(sealer),
         "cookies.v1",
     ))))
@@ -2248,8 +2248,8 @@ fn cookie_cipher(
 /// same conversion pattern as `ViewsSection` → `ViewsConfig`. The api plane
 /// never consults the result; `graph_router` attaches it to web-plane
 /// routes only.
-pub fn security_headers_from(section: &keel_config::SecuritySection) -> keel_http::SecurityHeaders {
-    keel_http::SecurityHeaders {
+pub fn security_headers_from(section: &eghil_config::SecuritySection) -> eghil_http::SecurityHeaders {
+    eghil_http::SecurityHeaders {
         enabled: section.headers.enabled,
         hsts_max_age_secs: section.headers.hsts_max_age_secs,
         hsts_include_subdomains: section.headers.hsts_include_subdomains,
@@ -2265,9 +2265,9 @@ pub fn security_headers_from(section: &keel_config::SecuritySection) -> keel_htt
 /// PHC-embedded factors against the result and rehashes on drift; register
 /// and reset-redeem hash directly with it.
 pub fn password_params_from(
-    section: &keel_config::IdentitySection,
-) -> keel_identity::PasswordParams {
-    keel_identity::PasswordParams {
+    section: &eghil_config::IdentitySection,
+) -> eghil_identity::PasswordParams {
+    eghil_identity::PasswordParams {
         memory: section.memory,
         time: section.time,
         parallelism: section.parallelism,
@@ -2280,9 +2280,9 @@ pub fn password_params_from(
 /// every dispatch context (the Wave 4 `password` rule reads it) and
 /// register/password-reset enforce the same policy directly.
 pub fn password_policy_from(
-    section: &keel_config::PasswordPolicySection,
-) -> keel_validation::PasswordPolicy {
-    keel_validation::PasswordPolicy {
+    section: &eghil_config::PasswordPolicySection,
+) -> eghil_validation::PasswordPolicy {
+    eghil_validation::PasswordPolicy {
         min_length: section.min_length,
         letters: section.letters,
         numbers: section.numbers,
@@ -2296,8 +2296,8 @@ pub fn password_policy_from(
 /// `security_headers_from`. The guard itself is ALWAYS attached to
 /// web-plane routes (default-on, no flag or env); this resolves only its
 /// skip paths and the Secure cookie flag, so a deployment names receivers in config alone.
-pub fn csrf_guard_from(section: &keel_config::SecuritySection) -> keel_http::CsrfGuard {
-    keel_http::CsrfGuard {
+pub fn csrf_guard_from(section: &eghil_config::SecuritySection) -> eghil_http::CsrfGuard {
+    eghil_http::CsrfGuard {
         bypass_paths: section.csrf.skip_paths.clone(),
         secure_cookie: section.csrf.secure_cookie,
     }
@@ -2315,11 +2315,11 @@ pub const SIGNED_URL_TTL_CEILING_SECS: u64 = 2_592_000;
 /// refuses boot — the helper exists so the refusal is unit-testable
 /// without opening a listener.
 pub fn signed_url_max_ttl_secs(
-    section: &keel_config::SecuritySection,
-) -> Result<u64, keel_foundation::AppError> {
+    section: &eghil_config::SecuritySection,
+) -> Result<u64, eghil_foundation::AppError> {
     let secs = section.signed_urls.max_ttl_secs;
     if secs > SIGNED_URL_TTL_CEILING_SECS {
-        return Err(keel_foundation::AppError::validation(format!(
+        return Err(eghil_foundation::AppError::validation(format!(
             "security.signed_urls.max_ttl_secs={secs} exceeds the hard ceiling of {SIGNED_URL_TTL_CEILING_SECS} seconds"
         )));
     }
@@ -2334,17 +2334,17 @@ fn session_secret_for(
     env: &Environment,
     sessions_enabled: bool,
     configured: Option<&str>,
-) -> Result<Vec<u8>, keel_foundation::AppError> {
+) -> Result<Vec<u8>, eghil_foundation::AppError> {
     if let Some(raw) = configured {
         if raw.as_bytes().len() < 32 {
-            return Err(keel_foundation::AppError::validation(
+            return Err(eghil_foundation::AppError::validation(
                 "KEEL_SESSION_SECRET must contain at least 32 bytes",
             ));
         }
         return Ok(raw.as_bytes().to_vec());
     }
     if sessions_enabled && env.requires_durable_database() {
-        return Err(keel_foundation::AppError::validation(
+        return Err(eghil_foundation::AppError::validation(
             "KEEL_SESSION_SECRET is required when sessions are enabled in staging/production",
         ));
     }
@@ -2357,7 +2357,7 @@ fn session_secret_for(
 fn session_secret(
     env: &Environment,
     sessions_enabled: bool,
-) -> Result<Vec<u8>, keel_foundation::AppError> {
+) -> Result<Vec<u8>, eghil_foundation::AppError> {
     let configured = std::env::var("KEEL_SESSION_SECRET").ok();
     session_secret_for(env, sessions_enabled, configured.as_deref())
 }
@@ -2374,33 +2374,33 @@ fn session_secret(
 /// The runtime owns this mapping because the layer matrix keeps adapter
 /// constructors out of the application config and service crates.
 pub fn disk_registry(
-    section: &keel_config::StorageConfig,
+    section: &eghil_config::StorageConfig,
     fallback_root: &std::path::Path,
-) -> Result<keel_storage::DiskRegistry, keel_foundation::AppError> {
-    use keel_foundation::AppError;
+) -> Result<eghil_storage::DiskRegistry, eghil_foundation::AppError> {
+    use eghil_foundation::AppError;
 
-    let mut registry = keel_storage::DiskRegistry::new(section.default.clone());
+    let mut registry = eghil_storage::DiskRegistry::new(section.default.clone());
     if section.disks.is_empty() {
-        let port: Arc<dyn keel_storage::StoragePort> =
+        let port: Arc<dyn eghil_storage::StoragePort> =
             Arc::new(crate::local_disk::LocalDisk::new(fallback_root)?);
         registry.register(
             "local",
-            keel_storage::DiskEntry {
+            eghil_storage::DiskEntry {
                 port,
-                visibility: keel_storage::Visibility::Private,
+                visibility: eghil_storage::Visibility::Private,
                 base_url: None,
             },
         )?;
     }
     for (name, disk) in &section.disks {
-        let port: Arc<dyn keel_storage::StoragePort> = match disk.driver {
-            keel_config::DiskDriver::Local => {
+        let port: Arc<dyn eghil_storage::StoragePort> = match disk.driver {
+            eghil_config::DiskDriver::Local => {
                 let root = disk.root.as_deref().ok_or_else(|| {
                     AppError::validation(format!("storage disk {name:?} (local) needs a `root`"))
                 })?;
                 Arc::new(crate::local_disk::LocalDisk::new(root)?)
             }
-            keel_config::DiskDriver::S3 => {
+            eghil_config::DiskDriver::S3 => {
                 let _bucket = disk.bucket.as_deref().ok_or_else(|| {
                     AppError::validation(format!("storage disk {name:?} (s3) needs a `bucket`"))
                 })?;
@@ -2410,12 +2410,12 @@ pub fn disk_registry(
             }
         };
         let visibility = match disk.visibility {
-            keel_config::DiskVisibility::Public => keel_storage::Visibility::Public,
-            keel_config::DiskVisibility::Private => keel_storage::Visibility::Private,
+            eghil_config::DiskVisibility::Public => eghil_storage::Visibility::Public,
+            eghil_config::DiskVisibility::Private => eghil_storage::Visibility::Private,
         };
         registry.register(
             name,
-            keel_storage::DiskEntry {
+            eghil_storage::DiskEntry {
                 port,
                 visibility,
                 base_url: disk.url.clone(),
@@ -2432,7 +2432,7 @@ pub fn disk_registry(
 // same type the guest's handlers are written against, so a test seeds and
 // reads through the real contract rather than an imitation of it -- and the
 // behaviour behind it arrives over the seam, not through a `use`.
-type HarnessAppStore = Arc<keel_appointments_contract::AppointmentStore>;
+type HarnessAppStore = Arc<eghil_appointments_contract::AppointmentStore>;
 
 /// Harness application state for the integration suite (S7 test plan) and
 /// dev harnesses. Mirrors production wiring minus the lifecycle host: same
@@ -2441,14 +2441,14 @@ fn build_app_state_inner(
     storage_root: &std::path::Path,
     sessions_enabled: bool,
     registration_open: bool,
-    _appt_backend: std::sync::Arc<dyn keel_models::ModelStore>,
+    _appt_backend: std::sync::Arc<dyn eghil_models::ModelStore>,
 ) -> (
     routes::AppState,
-    keel_registry::PlatformGraph,
+    eghil_registry::PlatformGraph,
     HarnessAppStore,
 ) {
-    use keel_execution::{AuthorizationPort, Engine, InMemoryBackend, InMemoryIdempotency};
-    use keel_policy::{PolicyAuthz, PolicyEngine};
+    use eghil_execution::{AuthorizationPort, Engine, InMemoryBackend, InMemoryIdempotency};
+    use eghil_policy::{PolicyAuthz, PolicyEngine};
 
     let policy = Arc::new(PolicyEngine::new());
     let authz: Arc<dyn AuthorizationPort> = Arc::new(PolicyAuthz {
@@ -2471,9 +2471,9 @@ fn build_app_state_inner(
     // the next generation, which is what a key minted inside the guest cannot
     // promise. Ephemeral here because a harness has no deployment app key; the
     // boot path derives the same object from `app.key`.
-    let phi = keel_appointments_contract::PhiSealer::ephemeral();
+    let phi = eghil_appointments_contract::PhiSealer::ephemeral();
     let appt_store: HarnessAppStore =
-        Arc::new(keel_appointments_contract::AppointmentStore::with_sealer(
+        Arc::new(eghil_appointments_contract::AppointmentStore::with_sealer(
             appt_backend.clone(),
             phi.0.clone(),
         ));
@@ -2495,17 +2495,17 @@ fn build_app_state_inner(
     // for notification HTML ride the production `PlatformProvider` (this
     // harness's producer dispatches the Database channel only).
     let messages = Arc::new(
-        keel_config::load_messages(storage_root, &keel_config::I18nSection::default())
+        eghil_config::load_messages(storage_root, &eghil_config::I18nSection::default())
             .expect("harness message catalog loads"),
     );
-    let notification_store: Arc<dyn keel_notifications::NotificationStore> =
-        Arc::new(keel_notifications::InMemoryNotificationStore::new());
+    let notification_store: Arc<dyn eghil_notifications::NotificationStore> =
+        Arc::new(eghil_notifications::InMemoryNotificationStore::new());
     let notify_hub = Arc::new(
-        keel_notifications::NotifyHub::with_catalog(messages.clone())
+        eghil_notifications::NotifyHub::with_catalog(messages.clone())
             .with_store(notification_store.clone()),
     );
 
-    let mut bus = keel_command::CommandBus::new(engine);
+    let mut bus = eghil_command::CommandBus::new(engine);
     bus.register(Arc::new(host::EchoHandler::new()))
         .expect("demo handler registers");
     // The appointments handlers are not linked into this process any more
@@ -2514,7 +2514,7 @@ fn build_app_state_inner(
 
     // Graph from the real appointments manifest (compile-path parity with
     // `kelson graph`, independent of process cwd).
-    let manifest = keel_registry::ModuleManifest::from_toml(include_str!(
+    let manifest = eghil_registry::ModuleManifest::from_toml(include_str!(
         "../../../examples/app-appointments/module.toml"
     ))
     .expect("appointments manifest parses");
@@ -2522,16 +2522,16 @@ fn build_app_state_inner(
     // capabilities (`oauth2.*`) and the granted-capability snapshots that
     // register installs then match production discovery, which compiles
     // every `applications/*/module.toml`.
-    let oauth_manifest = keel_registry::ModuleManifest::from_toml(include_str!(
+    let oauth_manifest = eghil_registry::ModuleManifest::from_toml(include_str!(
         "../../../examples/app-oauth2/module.toml"
     ))
     .expect("oauth2 manifest parses");
-    let orders_manifest = keel_registry::ModuleManifest::from_toml(include_str!(
+    let orders_manifest = eghil_registry::ModuleManifest::from_toml(include_str!(
         "../../../examples/app-orders/module.toml"
     ))
     .expect("orders manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest, oauth_manifest, orders_manifest])
+        eghil_registry::PlatformGraph::compile(vec![manifest, oauth_manifest, orders_manifest])
             .expect("graph compiles");
     let granted_capabilities: Vec<String> = graph
         .modules
@@ -2544,13 +2544,13 @@ fn build_app_state_inner(
         )
         .collect();
 
-    let token_store = Arc::new(keel_tokens::InMemoryTokenStore::new());
-    let tokens = Arc::new(keel_tokens::TokenService::new(token_store.clone()));
+    let token_store = Arc::new(eghil_tokens::InMemoryTokenStore::new());
+    let tokens = Arc::new(eghil_tokens::TokenService::new(token_store.clone()));
     // The oauth2 module's client registry is global, never tenant keyed, so it
     // gets a backend of its own instead of sharing the appointments one. The
     // module itself arrives as an artifact like the appointments module does.
-    let oauth_backend: Arc<dyn keel_models::ModelStore> =
-        Arc::new(keel_models::InMemoryModelStore::new());
+    let oauth_backend: Arc<dyn eghil_models::ModelStore> =
+        Arc::new(eghil_models::InMemoryModelStore::new());
     // Both application modules dispatch through their WASM artifacts, not
     // through handlers linked into the kernel. Each harness takes a fresh
     // instance of every prepared generation so the services it installs are
@@ -2563,14 +2563,14 @@ fn build_app_state_inner(
         notify_hub.clone(),
         &phi,
     );
-    let principals: Arc<dyn keel_identity::PrincipalStore> =
-        Arc::new(keel_identity::InMemoryPrincipalStore::new());
-    let credentials: Arc<dyn keel_identity::CredentialStore> =
-        Arc::new(keel_identity::InMemoryCredentialStore::new());
+    let principals: Arc<dyn eghil_identity::PrincipalStore> =
+        Arc::new(eghil_identity::InMemoryPrincipalStore::new());
+    let credentials: Arc<dyn eghil_identity::CredentialStore> =
+        Arc::new(eghil_identity::InMemoryCredentialStore::new());
     // MNC-001: the harness rides the in-memory membership edge — the same
     // gate the HTTP login/register paths enforce against the fabric store.
-    let memberships: Arc<dyn keel_identity::MembershipStore> =
-        Arc::new(keel_identity::InMemoryMembershipStore::new());
+    let memberships: Arc<dyn eghil_identity::MembershipStore> =
+        Arc::new(eghil_identity::InMemoryMembershipStore::new());
     // Dev golden-path snapshot: demo.echo stays authorized without identity.
     // The edge is granted into the harness store first and the snapshot's
     // membership bit is read back from it - the same path a login takes,
@@ -2588,9 +2588,9 @@ fn build_app_state_inner(
     // A membership without a principal is a dangling edge: grant it the
     // identity it names.
     principals
-        .create(keel_identity::Principal {
+        .create(eghil_identity::Principal {
             id: dev_principal,
-            status: keel_identity::PrincipalStatus::Active,
+            status: eghil_identity::PrincipalStatus::Active,
             email: None,
             phone: None,
             email_verified_at: None,
@@ -2598,11 +2598,11 @@ fn build_app_state_inner(
         })
         .expect("harness dev principal seeds");
     memberships
-        .grant(keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
+        .grant(eghil_identity::Membership {
+            id: eghil_foundation::MembershipId::new(),
             principal_id: dev_principal,
             tenant_id: dev_tenant,
-            status: keel_identity::MembershipStatus::Active,
+            status: eghil_identity::MembershipStatus::Active,
             joined_at: time::OffsetDateTime::now_utc(),
         })
         .expect("harness dev edge grants");
@@ -2616,13 +2616,13 @@ fn build_app_state_inner(
     .expect("harness dev snapshot installs");
     let sessions = if sessions_enabled {
         let secret = b"integration-cookie-secret-0123456789".to_vec();
-        let manager = Arc::new(keel_session::SessionManager::new(
-            keel_session::InMemorySessionStore::shared(),
-            keel_session::SessionPolicy::default(),
+        let manager = Arc::new(eghil_session::SessionManager::new(
+            eghil_session::InMemorySessionStore::shared(),
+            eghil_session::SessionPolicy::default(),
             secret.clone(),
         ));
         Some(Arc::new(
-            keel_http::SessionMiddleware::new(manager, secret).with_cookie_ttl_secs(28_800),
+            eghil_http::SessionMiddleware::new(manager, secret).with_cookie_ttl_secs(28_800),
         ))
     } else {
         None
@@ -2631,9 +2631,9 @@ fn build_app_state_inner(
     // provider builds — the default config's synthetic `local` disk rooted
     // at the harness storage root — so the upload edge and registry resolve
     // identically to production.
-    let disks = disk_registry(&keel_config::StorageConfig::default(), storage_root)
+    let disks = disk_registry(&eghil_config::StorageConfig::default(), storage_root)
         .expect("synthetic harness disk");
-    let storage: Arc<dyn keel_storage::StoragePort> = disks
+    let storage: Arc<dyn eghil_storage::StoragePort> = disks
         .get(disks.default_name())
         .expect("synthetic local disk registered")
         .port
@@ -2642,25 +2642,25 @@ fn build_app_state_inner(
     // Wave 1 route binding registry: fresh per harness, with the
     // appointments reference resolver registered (production boot wires it
     // through the module provider + the route.bindings service instead).
-    let route_bindings = Arc::new(keel_models::RouteBindingRegistry::new());
+    let route_bindings = Arc::new(eghil_models::RouteBindingRegistry::new());
     route_bindings.register(Arc::new(
-        keel_appointments_contract::AppointmentBindingResolver::new(appt_store.clone()),
+        eghil_appointments_contract::AppointmentBindingResolver::new(appt_store.clone()),
     ));
-    route_bindings.register(Arc::new(keel_orders_contract::OrderBindingResolver::new(
-        Arc::new(keel_orders_contract::OrderStore::new(appt_backend.clone())),
+    route_bindings.register(Arc::new(eghil_orders_contract::OrderBindingResolver::new(
+        Arc::new(eghil_orders_contract::OrderStore::new(appt_backend.clone())),
     )));
 
     // Wave 4 Phase 4: model.probes — the harness registers the appointments
     // row probe directly (production wires it through the module provider +
     // the well-known service instead), so `unique`/`exists` rules run
     // against the same store the handlers write to.
-    let probes = Arc::new(keel_models::ProbeRegistry::new());
-    probes.register(Arc::new(keel_models::StoreProbe::new(
-        keel_appointments_contract::appointment_model(),
+    let probes = Arc::new(eghil_models::ProbeRegistry::new());
+    probes.register(Arc::new(eghil_models::StoreProbe::new(
+        eghil_appointments_contract::appointment_model(),
         appt_backend.clone(),
     )));
-    probes.register(Arc::new(keel_models::StoreProbe::new(
-        keel_orders_contract::order_model(),
+    probes.register(Arc::new(eghil_models::StoreProbe::new(
+        eghil_orders_contract::order_model(),
         appt_backend.clone(),
     )));
 
@@ -2670,7 +2670,7 @@ fn build_app_state_inner(
     // the fixture build manifest when one exists under <storage_root>/public,
     // so the helper behaves in tests exactly as it does in production.
     let assets = load_asset_manifest(&storage_root.join("public"));
-    let views_engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+    let views_engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
         // ADR 0009: the platform-shipped root rides LAST, so a fixture
         // under <storage_root>/views overrides it exactly like a production
         // app's `[views] paths` entry overrides the shipped page.
@@ -2694,59 +2694,59 @@ fn build_app_state_inner(
     // Wave 2 static assets: the harness resolves <storage_root>/public —
     // tests opt into the fallback through `static_assets::with_static_files`
     // exactly as `run()` does for production.
-    let static_files = Some(Arc::new(keel_http::StaticFiles::new(
+    let static_files = Some(Arc::new(eghil_http::StaticFiles::new(
         storage_root.join("public"),
     )));
     // Wave 2 error rendering: the harness shares the registry the same way
     // production does (services may register into it), with both transport
     // gates closed so tests opt in explicitly.
-    let error_renders = Arc::new(keel_http::ErrorRenderRegistry::new());
+    let error_renders = Arc::new(eghil_http::ErrorRenderRegistry::new());
     // Wave 8 ADR 0007: the harness pins the same protocol-fixed 406 for
     // content-negotiation refusals production serves.
     error_renders.set_status(
-        keel_foundation::codes::NOT_ACCEPTABLE,
+        eghil_foundation::codes::NOT_ACCEPTABLE,
         axum::http::StatusCode::NOT_ACCEPTABLE,
     );
     // Wave 9 B-30: the harness pins the same 503 for wasm fuel exhaustion,
     // so `error_envelope` serves the production status for KSN_WASM_FUEL.
     error_renders.set_status(
-        keel_foundation::codes::WASM_FUEL,
+        eghil_foundation::codes::WASM_FUEL,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     // Wave M2: the harness pins the production 503 for the two new sandbox
     // budgets too, so `error_envelope` serves the same status production
     // does for KSN_WASM_SATURATED and KSN_WASM_DEADLINE.
     error_renders.set_status(
-        keel_foundation::codes::WASM_SATURATED,
+        eghil_foundation::codes::WASM_SATURATED,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     error_renders.set_status(
-        keel_foundation::codes::WASM_DEADLINE,
+        eghil_foundation::codes::WASM_DEADLINE,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     // Wave M2: lifecycle refusal (draining/drained plugin) is a service
     // availability signal — the plugin exists but is retiring. Same 503 posture
     // as fuel/deadline/saturation: a sandbox budget of our own plugin ran out.
     error_renders.set_status(
-        keel_foundation::codes::WASM_LIFECYCLE,
+        eghil_foundation::codes::WASM_LIFECYCLE,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
     // Wave 20 (ADR 0033): the harness pins the production 503 for the memory
     // meter too, so `error_envelope` serves the same status for KSN_WASM_MEMORY.
     error_renders.set_status(
-        keel_foundation::codes::WASM_MEMORY,
+        eghil_foundation::codes::WASM_MEMORY,
         axum::http::StatusCode::SERVICE_UNAVAILABLE,
     );
 
     // Wave 2 routing edge: a fixed harness application key backs the signed
     // URL gate, and a fresh (empty) tenant registry tests can seed through
     // the public store API feeds the host gate's subdomain resolution.
-    let signed_urls = Some(Arc::new(keel_http::SignedGate::new(
+    let signed_urls = Some(Arc::new(eghil_http::SignedGate::new(
         b"harness-app-key-for-signed-urls".to_vec(),
         tokens.clone(),
     )));
-    let tenants = Some(Arc::new(keel_tenancy::TenantService::new(Arc::new(
-        keel_tenancy::InMemoryTenantStore::new(),
+    let tenants = Some(Arc::new(eghil_tenancy::TenantService::new(Arc::new(
+        eghil_tenancy::InMemoryTenantStore::new(),
     ))));
 
     // Wave 6 P3/P5: the catalog and the in-memory inbox store are built
@@ -2765,7 +2765,7 @@ fn build_app_state_inner(
         // registry starts empty — `/readyz` stays ready and `/meta/boot`
         // reports an empty map; tests seed states directly when they need
         // one (e.g. the module-admin integration tests).
-        modules: Arc::new(std::sync::RwLock::new(keel_lifecycle::ModuleRegistry::new())),
+        modules: Arc::new(std::sync::RwLock::new(eghil_lifecycle::ModuleRegistry::new())),
         env: Environment::Test,
         flags: Arc::new(std::sync::RwLock::new(Vec::new())),
         tokens,
@@ -2806,7 +2806,7 @@ fn build_app_state_inner(
             storage_root.to_path_buf(),
         )),
         channels: broadcast_routes::resolve_channels(&graph),
-        presence: Arc::new(keel_realtime::PresenceHub::new()),
+        presence: Arc::new(eghil_realtime::PresenceHub::new()),
         // No pool in the builder: no durable store — the /metrics queue
         // series stays absent (tests inject one to prove the census).
         // Wave 6 P9: same posture for the batch ledger — tests inject a
@@ -2819,14 +2819,14 @@ fn build_app_state_inner(
         schedule: None,
         traces: None,
         route_inventory: graph_routes::route_inventory(&graph),
-        middleware_catalog: keel_http::MiddlewareCatalog::builtin(),
+        middleware_catalog: eghil_http::MiddlewareCatalog::builtin(),
         route_bindings,
         probes,
-        throttle_store: Arc::new(keel_http::InMemoryRateLimitStore::new(
-            keel_http::RateLimitConfig::default(),
+        throttle_store: Arc::new(eghil_http::InMemoryRateLimitStore::new(
+            eghil_http::RateLimitConfig::default(),
         )),
         route_plans: Arc::new(std::sync::RwLock::new(None)),
-        metrics: Arc::new(keel_metrics::MetricsRegistry::new(4096)),
+        metrics: Arc::new(eghil_metrics::MetricsRegistry::new(4096)),
         booted_at: std::time::Instant::now(),
         dashboard_enabled: true,
         // Sentinel (S5): an INERT runtime per harness — the incident plane,
@@ -2834,16 +2834,16 @@ fn build_app_state_inner(
         // threads, so integration tests get production-shaped wiring without
         // spawning (and leaking) runtime threads per test case.
         telemetry: Some(
-            keel_observability::ObservabilityRuntime::new(
+            eghil_observability::ObservabilityRuntime::new(
                 {
-                    let mut tcfg = keel_observability::TelemetryConfig::default();
+                    let mut tcfg = eghil_observability::TelemetryConfig::default();
                     tcfg.wal.dir = storage_root.join("telemetry/wal");
                     tcfg.paths.incident_dir = storage_root.join("telemetry/control");
                     tcfg.paths.cost_file = storage_root.join("telemetry/cost.json");
                     tcfg.paths.health_dir = storage_root.join("telemetry/exporters");
                     tcfg
                 },
-                keel_observability::ServiceIdentity::new("kelson-demo-test", "test"),
+                eghil_observability::ServiceIdentity::new("kelson-demo-test", "test"),
                 &[],
             )
             .expect("telemetry runtime constructs"),
@@ -2865,17 +2865,17 @@ fn build_app_state_inner(
         assets,
         // Harness default: the P4 posture stays off (the switch is per
         // config); tests inject one to prove emission end to end.
-        security_headers: keel_http::SecurityHeaders::default(),
+        security_headers: eghil_http::SecurityHeaders::default(),
         // Harness default: the argon2 baseline factors (the P5 drifted
         // fixture seeds its verifier through the stores directly).
-        password_params: keel_identity::PasswordParams::default(),
+        password_params: eghil_identity::PasswordParams::default(),
         dummy_hash: Arc::new(std::sync::OnceLock::new()),
         // Harness default: the Laravel-posture policy — the P6 register/
         // reset enforcement tests exercise exactly the stock default.
-        password_policy: keel_validation::PasswordPolicy::default(),
+        password_policy: eghil_validation::PasswordPolicy::default(),
         // Harness default: the P7 posture — always-on for web-plane routes
         // with no skip paths; tests inject a bypass to prove it.
-        csrf: keel_http::CsrfGuard::default(),
+        csrf: eghil_http::CsrfGuard::default(),
     };
     (state, graph, appt_store)
 }
@@ -2892,7 +2892,7 @@ mod views_tests {
 
     #[test]
     fn relative_paths_resolve_against_the_workspace_root() {
-        let section = keel_config::ViewsSection {
+        let section = eghil_config::ViewsSection {
             paths: vec!["resources/views".into(), "modules/blog/views".into()],
             cache_dir: Some("storage/framework/views".into()),
             env: None,
@@ -2915,7 +2915,7 @@ mod views_tests {
     #[test]
     fn absolute_paths_and_pinned_env_win() {
         let abs = std::env::temp_dir().join("kelson-abs-views");
-        let section = keel_config::ViewsSection {
+        let section = eghil_config::ViewsSection {
             paths: vec![abs.display().to_string()],
             cache_dir: None,
             env: Some("staging".into()),
@@ -2928,7 +2928,7 @@ mod views_tests {
 
     #[test]
     fn empty_path_list_falls_back_to_the_laravel_default() {
-        let section = keel_config::ViewsSection {
+        let section = eghil_config::ViewsSection {
             paths: Vec::new(),
             cache_dir: None,
             env: None,
@@ -2950,8 +2950,8 @@ mod wave6_mail_tests {
     #[test]
     fn mail_attachment_cap_matches_upload_limits() {
         assert_eq!(
-            keel_notifications::DEFAULT_MAX_ATTACHMENT_BYTES as usize,
-            keel_http::UploadLimits::default().max_file_bytes
+            eghil_notifications::DEFAULT_MAX_ATTACHMENT_BYTES as usize,
+            eghil_http::UploadLimits::default().max_file_bytes
         );
     }
 
@@ -2982,7 +2982,7 @@ mod wave6_mail_tests {
         )
         .expect("index");
 
-        let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![],
             cache_dir: None,
             env: "test".into(),
@@ -3022,12 +3022,12 @@ mod wave6_mail_tests {
         let err = engine
             .render("ghost::welcome", serde_json::json!({}))
             .expect_err("unknown namespace fails closed");
-        assert_eq!(err.code, keel_views::engine::VIEW_NOT_FOUND);
+        assert_eq!(err.code, eghil_views::engine::VIEW_NOT_FOUND);
 
         // No index -> no resolver installed -> namespaces stay closed.
         let bare =
             std::env::temp_dir().join(format!("kelson-pkgviews-bare-{}", uuid::Uuid::now_v7()));
-        let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![],
             cache_dir: None,
             env: "test".into(),
@@ -3037,14 +3037,14 @@ mod wave6_mail_tests {
         let err = engine
             .render("billing::welcome", serde_json::json!({}))
             .expect_err("no index means no namespaces");
-        assert_eq!(err.code, keel_views::engine::VIEW_NOT_FOUND);
+        assert_eq!(err.code, eghil_views::engine::VIEW_NOT_FOUND);
 
         std::fs::remove_dir_all(&root).ok();
     }
 
     #[tokio::test]
     async fn notification_html_mail_renders_through_the_views_engine() {
-        use keel_notifications::{
+        use eghil_notifications::{
             AllowAllConsent, Channel, MailPort, Mailable, NotificationContext, NotificationDef,
             NotifyHub, ResolvedMailAttachment,
         };
@@ -3057,7 +3057,7 @@ mod wave6_mail_tests {
             "<p>Booked for {{ patient }} ({{ slots }} slot(s))</p>",
         )
         .expect("fixture template");
-        let engine = std::sync::Arc::new(keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        let engine = std::sync::Arc::new(eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![root.clone()],
             cache_dir: None,
             env: "test".into(),
@@ -3071,10 +3071,10 @@ mod wave6_mail_tests {
         let log = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         hub.mail = Some(Box::new(LogMail { sent: log.clone() }));
         let ctx = NotificationContext {
-            principal_id: keel_foundation::PrincipalId::new(),
+            principal_id: eghil_foundation::PrincipalId::new(),
             tenant_id: None,
             locale: None,
-            origin: keel_notifications::DeliveryOrigin::default(),
+            origin: eghil_notifications::DeliveryOrigin::default(),
         };
 
         struct Booked {
@@ -3167,7 +3167,7 @@ mod wave6_mail_tests {
             .dispatch_notification(&Ghost, Channel::Email, Some("ops@example.com"), &ctx)
             .await
             .expect_err("missing template refuses");
-        assert_eq!(err.code, keel_foundation::codes::INTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::INTERNAL);
         assert_eq!(log.lock().unwrap().len(), 1, "nothing was sent");
 
         struct LogMail {
@@ -3176,16 +3176,16 @@ mod wave6_mail_tests {
         impl MailPort for LogMail {
             fn send(
                 &self,
-                _msg: &keel_notifications::NotifyMessage,
+                _msg: &eghil_notifications::NotifyMessage,
                 _subject: &str,
-            ) -> Result<(), keel_foundation::AppError> {
+            ) -> Result<(), eghil_foundation::AppError> {
                 Ok(())
             }
             fn send_mailable(
                 &self,
                 mail: &Mailable,
                 _attachments: &[ResolvedMailAttachment],
-            ) -> Result<(), keel_foundation::AppError> {
+            ) -> Result<(), eghil_foundation::AppError> {
                 mail.validate()?;
                 self.sent.lock().unwrap().push(mail.clone());
                 Ok(())
@@ -3203,14 +3203,14 @@ mod wave6_mail_tests {
     /// the payload: FR bytes out of an FR request locale.
     #[tokio::test]
     async fn producer_mail_localizes_through_the_shipped_catalog_and_resolver() {
-        use keel_notifications::{
+        use eghil_notifications::{
             AllowAllConsent, Channel, MailPort, Mailable, NotificationContext, NotifyHub,
             ResolvedMailAttachment,
         };
 
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let catalog = std::sync::Arc::new(
-            keel_config::load_messages(&root, &keel_config::I18nSection::default())
+            eghil_config::load_messages(&root, &eghil_config::I18nSection::default())
                 .expect("shipped lang files load"),
         );
         let locale = crate::i18n::resolve(&catalog, None, None, Some("fr"));
@@ -3222,16 +3222,16 @@ mod wave6_mail_tests {
         impl MailPort for RecordingMail {
             fn send(
                 &self,
-                _msg: &keel_notifications::NotifyMessage,
+                _msg: &eghil_notifications::NotifyMessage,
                 _subject: &str,
-            ) -> Result<(), keel_foundation::AppError> {
+            ) -> Result<(), eghil_foundation::AppError> {
                 Ok(())
             }
             fn send_mailable(
                 &self,
                 mail: &Mailable,
                 _attachments: &[ResolvedMailAttachment],
-            ) -> Result<(), keel_foundation::AppError> {
+            ) -> Result<(), eghil_foundation::AppError> {
                 mail.validate()?;
                 self.sent.lock().unwrap().push(mail.clone());
                 Ok(())
@@ -3243,7 +3243,7 @@ mod wave6_mail_tests {
             NotifyHub::with_catalog(catalog).with_consent(std::sync::Arc::new(AllowAllConsent));
         hub.mail = Some(Box::new(RecordingMail { sent: log.clone() }));
 
-        let def = keel_appointments_contract::AppointmentBooked {
+        let def = eghil_appointments_contract::AppointmentBooked {
             patient: "Ada".into(),
             slot: "2026-09-01T10:00Z".into(),
             locale: Some(locale.clone()),
@@ -3253,10 +3253,10 @@ mod wave6_mail_tests {
             Channel::Email,
             Some("ada@example.com"),
             &NotificationContext {
-                principal_id: keel_foundation::PrincipalId::new(),
+                principal_id: eghil_foundation::PrincipalId::new(),
                 tenant_id: None,
                 locale: Some(locale),
-                origin: keel_notifications::DeliveryOrigin::default(),
+                origin: eghil_notifications::DeliveryOrigin::default(),
             },
         )
         .await
@@ -3282,8 +3282,8 @@ mod wave6_mail_tests {
     /// the FR mail.
     #[tokio::test]
     async fn queue_via_enqueues_a_drainable_envelope_round_trip() {
-        use keel_jobs::{DurableJob, JobStore as _};
-        use keel_notifications::{
+        use eghil_jobs::{DurableJob, JobStore as _};
+        use eghil_notifications::{
             AllowAllConsent, Channel, MailPort, Mailable, NotificationContext, NotificationDef,
             NotifyHub, ResolvedMailAttachment,
         };
@@ -3291,13 +3291,13 @@ mod wave6_mail_tests {
 
         // Enqueue side: the port publishes a durable local outbox intent.
         // The worker handoff materializes that intent into the job store.
-        let jobs = std::sync::Arc::new(keel_jobs::InMemoryJobStore::new());
+        let jobs = std::sync::Arc::new(eghil_jobs::InMemoryJobStore::new());
         let outbox = std::sync::Arc::new(platform_services::events::InMemoryOutboxStore::new());
         let publisher = adapters::job_intent::JobIntentPublisher::new(outbox.clone());
-        let mut registry = keel_jobs::JobRegistry::new();
+        let mut registry = eghil_jobs::JobRegistry::new();
         registry
-            .register(keel_jobs::JobDef::new(
-                keel_notifications::NOTIFICATION_SEND_JOB,
+            .register(eghil_jobs::JobDef::new(
+                eghil_notifications::NOTIFICATION_SEND_JOB,
             ))
             .expect("def registers");
         let port = crate::host::JobQueuePort::new(publisher, std::sync::Arc::new(registry));
@@ -3331,30 +3331,30 @@ mod wave6_mail_tests {
                 serde_json::json!({ "patient": "Ada" })
             }
             fn queue_via(&self) -> Option<&str> {
-                Some(keel_notifications::NOTIFICATION_SEND_JOB)
+                Some(eghil_notifications::NOTIFICATION_SEND_JOB)
             }
         }
 
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let catalog = std::sync::Arc::new(
-            keel_config::load_messages(&root, &keel_config::I18nSection::default())
+            eghil_config::load_messages(&root, &eghil_config::I18nSection::default())
                 .expect("shipped lang files load"),
         );
         let producer_hub = NotifyHub::with_catalog(catalog)
             .with_consent(std::sync::Arc::new(AllowAllConsent))
             .with_queue(Box::new(port));
         // The dispatch's origin: the correlation of the request behind it.
-        let correlation = keel_foundation::CorrelationId::new();
+        let correlation = eghil_foundation::CorrelationId::new();
         producer_hub
             .dispatch_notification(
                 &QueuedNotice,
                 Channel::Email,
                 Some("ada@example.com"),
                 &NotificationContext {
-                    principal_id: keel_foundation::PrincipalId::new(),
+                    principal_id: eghil_foundation::PrincipalId::new(),
                     tenant_id: None,
                     locale: Some("fr".into()),
-                    origin: keel_notifications::DeliveryOrigin::from_request(correlation),
+                    origin: eghil_notifications::DeliveryOrigin::from_request(correlation),
                 },
             )
             .await
@@ -3402,7 +3402,7 @@ mod wave6_mail_tests {
             .claim("drain-worker")
             .expect("store claims")
             .expect("one job enqueued");
-        assert_eq!(job.name, keel_notifications::NOTIFICATION_SEND_JOB);
+        assert_eq!(job.name, eghil_notifications::NOTIFICATION_SEND_JOB);
         // …and the row carries the correlation of the request that caused it,
         // so a worker is traceable back to the request (row 7).
         assert_eq!(
@@ -3415,16 +3415,16 @@ mod wave6_mail_tests {
             Some(correlation),
             "and the request is the direct cause"
         );
-        let envelope: keel_notifications::QueuedNotificationDelivery =
+        let envelope: eghil_notifications::QueuedNotificationDelivery =
             serde_json::from_value(job.payload).expect("envelope payload");
         assert_eq!(
             envelope.v,
-            keel_notifications::QueuedNotificationDelivery::VERSION
+            eghil_notifications::QueuedNotificationDelivery::VERSION
         );
         assert_eq!(envelope.type_key, "notice.queued");
         // … with the FR subject already baked in at enqueue.
         let pre_rendered = match &envelope.payload {
-            keel_notifications::DeliveryPayload::Mail(mail) => mail.clone(),
+            eghil_notifications::DeliveryPayload::Mail(mail) => mail.clone(),
             other => panic!("mail payload expected, got {other:?}"),
         };
 
@@ -3435,16 +3435,16 @@ mod wave6_mail_tests {
         impl MailPort for RecordingMail {
             fn send(
                 &self,
-                _msg: &keel_notifications::NotifyMessage,
+                _msg: &eghil_notifications::NotifyMessage,
                 _subject: &str,
-            ) -> Result<(), keel_foundation::AppError> {
+            ) -> Result<(), eghil_foundation::AppError> {
                 Ok(())
             }
             fn send_mailable(
                 &self,
                 mail: &Mailable,
                 _attachments: &[ResolvedMailAttachment],
-            ) -> Result<(), keel_foundation::AppError> {
+            ) -> Result<(), eghil_foundation::AppError> {
                 mail.validate()?;
                 self.sent.lock().unwrap().push(mail.clone());
                 Ok(())
@@ -3470,11 +3470,11 @@ mod wave6_mail_tests {
 mod read_replica_tests {
     use super::read_replica_pool;
 
-    fn config(replica: Option<&str>) -> keel_config::FrozenConfig {
-        let cfg = keel_config::PlatformConfig {
-            database: Some(keel_config::DatabaseSection {
-                driver: keel_config::DatabaseDriver::Postgres,
-                conn: keel_config::DatabaseConfig {
+    fn config(replica: Option<&str>) -> eghil_config::FrozenConfig {
+        let cfg = eghil_config::PlatformConfig {
+            database: Some(eghil_config::DatabaseSection {
+                driver: eghil_config::DatabaseDriver::Postgres,
+                conn: eghil_config::DatabaseConfig {
                     url: "postgres://127.0.0.1:1/keel".to_string(),
                     max_connections: 2,
                     run_migrations: false,
@@ -3528,7 +3528,7 @@ mod wave6_disk_tests {
         let root =
             std::env::temp_dir().join(format!("kelson-disks-synth-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).expect("temp root");
-        let registry = disk_registry(&keel_config::StorageConfig::default(), &root).unwrap();
+        let registry = disk_registry(&eghil_config::StorageConfig::default(), &root).unwrap();
         assert_eq!(registry.default_name(), "local");
         assert_eq!(registry.names(), vec!["local"]);
         registry.validate_default().unwrap();
@@ -3536,7 +3536,7 @@ mod wave6_disk_tests {
         assert_eq!(name, "local");
         assert!(matches!(
             entry.visibility,
-            keel_storage::Visibility::Private
+            eghil_storage::Visibility::Private
         ));
         let obj = entry.port.put("uploads", "a.txt", b"x".to_vec()).unwrap();
         assert_eq!(entry.port.get(&obj).unwrap(), b"x");
@@ -3550,35 +3550,35 @@ mod wave6_disk_tests {
     fn declared_disks_map_to_adapters_and_bad_sections_refuse_boot() {
         let root = std::env::temp_dir().join(format!("kelson-disks-decl-{}", uuid::Uuid::now_v7()));
         std::fs::create_dir_all(&root).expect("temp root");
-        let mut section = keel_config::StorageConfig {
+        let mut section = eghil_config::StorageConfig {
             default: "cdn".into(),
             ..Default::default()
         };
         section.disks.insert(
             "assets".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: Some("storage/app".into()),
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         section.disks.insert(
             "cdn".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: Some(root.join("cdn").to_string_lossy().into_owned()),
                 bucket: None,
                 url: Some("https://cdn.example.com".into()),
-                visibility: keel_config::DiskVisibility::Public,
+                visibility: eghil_config::DiskVisibility::Public,
             },
         );
         let registry = disk_registry(&section, &root).unwrap();
         assert_eq!(registry.names(), vec!["assets", "cdn"]);
         registry.validate_default().unwrap();
         // Public issuance resolves through the `url` base (`{base}/{bucket}/{key}`).
-        let obj = keel_storage::ObjectRef {
+        let obj = eghil_storage::ObjectRef {
             bucket: "b".into(),
             key: "k/f.png".into(),
         };
@@ -3588,15 +3588,15 @@ mod wave6_disk_tests {
         );
 
         // local without `root` refuses boot.
-        let mut bad = keel_config::StorageConfig::default();
+        let mut bad = eghil_config::StorageConfig::default();
         bad.disks.insert(
             "d".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: None,
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         let err = disk_registry(&bad, &root).unwrap_err();
@@ -3607,15 +3607,15 @@ mod wave6_disk_tests {
         );
 
         // s3 without `bucket` refuses boot.
-        let mut bad = keel_config::StorageConfig::default();
+        let mut bad = eghil_config::StorageConfig::default();
         bad.disks.insert(
             "d".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::S3,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::S3,
                 root: None,
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         let err = disk_registry(&bad, &root).unwrap_err();
@@ -3626,18 +3626,18 @@ mod wave6_disk_tests {
         );
 
         // A `storage.default` naming no registered disk refuses boot.
-        let mut bad = keel_config::StorageConfig {
+        let mut bad = eghil_config::StorageConfig {
             default: "nope".into(),
             ..Default::default()
         };
         bad.disks.insert(
             "d".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: Some(root.join("d").to_string_lossy().into_owned()),
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         let err = disk_registry(&bad, &root).unwrap_err();
@@ -3659,7 +3659,7 @@ mod wave7_signed_url_ttl_tests {
     /// boot; the default and the ceiling itself pass through to the gate.
     #[test]
     fn over_bound_signed_url_ttl_refuses_boot() {
-        let mut security = keel_config::SecuritySection::default();
+        let mut security = eghil_config::SecuritySection::default();
         assert_eq!(
             signed_url_max_ttl_secs(&security).expect("the default bound is in range"),
             604_800,
@@ -3682,7 +3682,7 @@ mod wave7_signed_url_ttl_tests {
 #[cfg(test)]
 mod config_poll_tests {
     use super::{note_config_poll, ConfigPoll};
-    use keel_lifecycle::{ModuleRegistry, ModuleState};
+    use eghil_lifecycle::{ModuleRegistry, ModuleState};
     use std::sync::Arc;
 
     /// A registry with one module tracked at Ready (what the host leaves
@@ -3754,8 +3754,8 @@ mod config_poll_tests {
 #[cfg(test)]
 mod cache_driver_tests {
     use super::cache_driver::CacheDriverReloader;
-    use keel_caching::{CacheCapabilities, CacheDriver, CacheDriverRegistry, CachePort};
-    use keel_config::ConfigReloader;
+    use eghil_caching::{CacheCapabilities, CacheDriver, CacheDriverRegistry, CachePort};
+    use eghil_config::ConfigReloader;
     use std::collections::BTreeMap;
     use std::sync::{Arc, Mutex};
 
@@ -3831,10 +3831,10 @@ mod cache_driver_tests {
     }
 
     /// A configuration snapshot that names a driver.
-    fn snapshot(driver: keel_config::CacheDriver) -> keel_config::ConfigSnapshot {
-        let mut config = keel_config::PlatformConfig::default();
+    fn snapshot(driver: eghil_config::CacheDriver) -> eghil_config::ConfigSnapshot {
+        let mut config = eghil_config::PlatformConfig::default();
         config.cache.driver = driver;
-        keel_config::ConfigSnapshot {
+        eghil_config::ConfigSnapshot {
             version: 2,
             config,
             hash: "cache-driver-test".to_string(),
@@ -3845,7 +3845,7 @@ mod cache_driver_tests {
     fn a_reload_swaps_the_active_cache_driver_under_the_running_service() {
         let registry = registry(true);
         let holder = registry.holder().expect("the holder exists");
-        let service = keel_caching::CacheService::with_holder(holder.clone());
+        let service = eghil_caching::CacheService::with_holder(holder.clone());
         service.put("k", &serde_json::json!({"driver": "memory"}), None);
         assert_eq!(
             service.get("k"),
@@ -3853,7 +3853,7 @@ mod cache_driver_tests {
         );
 
         let reloader = CacheDriverReloader::new(Arc::clone(&registry));
-        reloader.on_reload(&snapshot(keel_config::CacheDriver::Redis));
+        reloader.on_reload(&snapshot(eghil_config::CacheDriver::Redis));
 
         assert_eq!(
             registry.active().unwrap().unwrap().name(),
@@ -3881,11 +3881,11 @@ mod cache_driver_tests {
     fn a_reload_that_names_an_unregistered_driver_keeps_the_current_one() {
         let registry = registry(false);
         let holder = registry.holder().expect("the holder exists");
-        let service = keel_caching::CacheService::with_holder(holder);
+        let service = eghil_caching::CacheService::with_holder(holder);
         service.put("k", &serde_json::json!({"driver": "memory"}), None);
 
         let reloader = CacheDriverReloader::new(Arc::clone(&registry));
-        reloader.on_reload(&snapshot(keel_config::CacheDriver::Redis));
+        reloader.on_reload(&snapshot(eghil_config::CacheDriver::Redis));
 
         assert_eq!(
             registry.active().unwrap().unwrap().name(),
@@ -3914,10 +3914,10 @@ pub fn build_app_state_with_backend(
     storage_root: &std::path::Path,
     sessions_enabled: bool,
     registration_open: bool,
-    appt_backend: std::sync::Arc<dyn keel_models::ModelStore>,
+    appt_backend: std::sync::Arc<dyn eghil_models::ModelStore>,
 ) -> (
     routes::AppState,
-    keel_registry::PlatformGraph,
+    eghil_registry::PlatformGraph,
     HarnessAppStore,
 ) {
     build_app_state_inner(
@@ -3936,7 +3936,7 @@ pub fn build_app_state(
     registration_open: bool,
 ) -> (
     routes::AppState,
-    keel_registry::PlatformGraph,
+    eghil_registry::PlatformGraph,
     HarnessAppStore,
 ) {
     build_app_state_inner(
@@ -3944,7 +3944,7 @@ pub fn build_app_state(
         sessions_enabled,
         registration_open,
         // The harness default is the in-memory store every suite pins.
-        std::sync::Arc::new(keel_models::InMemoryModelStore::new()),
+        std::sync::Arc::new(eghil_models::InMemoryModelStore::new()),
     )
 }
 
@@ -3962,10 +3962,10 @@ pub fn build_app_state(
 /// pays tens of seconds for the same bytes -- while what separates one
 /// *instance* of a generation from another is a cell. So the plugins are
 /// prepared here a single time, and each harness takes a
-/// [`keel_wasm::WasmPlugin::reinstantiate`] of them: the compiled code is
+/// [`eghil_wasm::WasmPlugin::reinstantiate`] of them: the compiled code is
 /// shared, the services are this harness's own. Without that split the
 /// integration harness would pay a full compile per `app()` call.
-static PREPARED_MODULES: std::sync::OnceLock<keel_wasm::WasmHandlerBundle> =
+static PREPARED_MODULES: std::sync::OnceLock<eghil_wasm::WasmHandlerBundle> =
     std::sync::OnceLock::new();
 
 /// Build the host's root SecretProvider registry. Dev/test may resolve
@@ -3975,8 +3975,8 @@ static PREPARED_MODULES: std::sync::OnceLock<keel_wasm::WasmHandlerBundle> =
 /// should inject its SecretProvider at this composition boundary.
 fn host_secret_provider(
     env: &Environment,
-) -> Result<Arc<dyn keel_contracts::SecretProvider>, Box<dyn std::error::Error>> {
-    use keel_config::secrets::{CompositeProvider, EnvProvider, FileProvider};
+) -> Result<Arc<dyn eghil_contracts::SecretProvider>, Box<dyn std::error::Error>> {
+    use eghil_config::secrets::{CompositeProvider, EnvProvider, FileProvider};
 
     let composite = match env {
         Environment::Dev | Environment::Test => {
@@ -4039,12 +4039,12 @@ fn workspace_root() -> std::path::PathBuf {
 /// ordering the boot path follows, because the stores a plugin's seam
 /// imports reach are created here and the plugin has to see these ones.
 fn install_wasm_modules(
-    bus: &mut keel_command::CommandBus,
-    tenant_backend: std::sync::Arc<dyn keel_models::ModelStore>,
-    global_backend: std::sync::Arc<dyn keel_models::ModelStore>,
-    token_store: std::sync::Arc<dyn keel_tokens::TokenStore>,
-    notify_hub: std::sync::Arc<keel_notifications::NotifyHub>,
-    phi: &keel_appointments_contract::PhiSealer,
+    bus: &mut eghil_command::CommandBus,
+    tenant_backend: std::sync::Arc<dyn eghil_models::ModelStore>,
+    global_backend: std::sync::Arc<dyn eghil_models::ModelStore>,
+    token_store: std::sync::Arc<dyn eghil_tokens::TokenStore>,
+    notify_hub: std::sync::Arc<eghil_notifications::NotifyHub>,
+    phi: &eghil_appointments_contract::PhiSealer,
 ) {
     let prepared = PREPARED_MODULES.get_or_init(|| {
         load_wasm_plugins(&workspace_root())
@@ -4063,7 +4063,7 @@ fn install_wasm_modules(
         };
         fresh
             .install_services(
-                keel_wasm::ModuleHostServices::new(backend, token_store.clone())
+                eghil_wasm::ModuleHostServices::new(backend, token_store.clone())
                     .with_notifications(std::sync::Arc::new(HubSink(std::sync::Arc::clone(
                         &notify_hub,
                     ))))
@@ -4071,7 +4071,7 @@ fn install_wasm_modules(
             )
             .expect("a fresh instance has no services installed yet");
         fresh.commit().expect("a fresh generation commits");
-        let built = keel_wasm::handlers(std::sync::Arc::clone(&fresh))
+        let built = eghil_wasm::handlers(std::sync::Arc::clone(&fresh))
             .expect("a committed generation's declared capabilities build");
         for handler in built {
             bus.register(handler).expect("module handler registers");
@@ -4085,7 +4085,7 @@ fn install_wasm_modules(
 /// port: the service crate cannot depend on the seam's contract, and the
 /// seam's contract cannot depend on the notification service. One small
 /// type in between keeps both crates pointing the way they already did.
-struct HubSink(std::sync::Arc<keel_notifications::NotifyHub>);
+struct HubSink(std::sync::Arc<eghil_notifications::NotifyHub>);
 
 /// The registry that makes a module's event name mean something.
 ///
@@ -4097,7 +4097,7 @@ fn notification_def_for(
     event: &str,
     payload: &serde_json::Value,
     locale: Option<String>,
-) -> Result<Box<dyn keel_notifications::NotificationDef>, keel_foundation::AppError> {
+) -> Result<Box<dyn eghil_notifications::NotificationDef>, eghil_foundation::AppError> {
     let field = |name: &str| {
         payload
             .get(name)
@@ -4106,22 +4106,22 @@ fn notification_def_for(
             .to_string()
     };
     match event {
-        keel_appointments_contract::EVENT_BOOKED => {
-            Ok(Box::new(keel_appointments_contract::AppointmentBooked {
+        eghil_appointments_contract::EVENT_BOOKED => {
+            Ok(Box::new(eghil_appointments_contract::AppointmentBooked {
                 patient: field("patient"),
                 slot: field("slot"),
                 locale,
             }))
         }
-        keel_appointments_contract::EVENT_CANCELLED => {
-            Ok(Box::new(keel_appointments_contract::AppointmentCancelled {
+        eghil_appointments_contract::EVENT_CANCELLED => {
+            Ok(Box::new(eghil_appointments_contract::AppointmentCancelled {
                 patient: field("patient"),
                 slot: field("slot"),
                 locale,
             }))
         }
-        keel_orders_contract::EVENT_ORDER_PLACED => {
-            Ok(Box::new(keel_orders_contract::OrderPlacedNotification {
+        eghil_orders_contract::EVENT_ORDER_PLACED => {
+            Ok(Box::new(eghil_orders_contract::OrderPlacedNotification {
                 order_id: field("order_id"),
                 total_amount: payload
                     .get("total_amount")
@@ -4131,8 +4131,8 @@ fn notification_def_for(
                 locale,
             }))
         }
-        keel_orders_contract::EVENT_ORDER_PAID => {
-            Ok(Box::new(keel_orders_contract::OrderPaidNotification {
+        eghil_orders_contract::EVENT_ORDER_PAID => {
+            Ok(Box::new(eghil_orders_contract::OrderPaidNotification {
                 order_id: field("order_id"),
                 total_amount: payload
                     .get("total_amount")
@@ -4142,8 +4142,8 @@ fn notification_def_for(
                 locale,
             }))
         }
-        keel_orders_contract::EVENT_INVOICE_ISSUED => {
-            Ok(Box::new(keel_orders_contract::InvoiceIssuedNotification {
+        eghil_orders_contract::EVENT_INVOICE_ISSUED => {
+            Ok(Box::new(eghil_orders_contract::InvoiceIssuedNotification {
                 order_id: field("order_id"),
                 invoice_id: field("invoice_id"),
                 total_amount: payload
@@ -4154,27 +4154,27 @@ fn notification_def_for(
                 locale,
             }))
         }
-        other => Err(keel_foundation::AppError::not_implemented(format!(
+        other => Err(eghil_foundation::AppError::not_implemented(format!(
             "no notification is registered under the name {other}"
         ))),
     }
 }
 
-impl keel_module_contract::NotificationSink for HubSink {
+impl eghil_module_contract::NotificationSink for HubSink {
     fn deliver(
         &self,
-        request: keel_module_contract::NotificationRequest,
-        envelope: keel_module_contract::NotificationEnvelope,
-    ) -> keel_module_contract::DeliveryFuture {
+        request: eghil_module_contract::NotificationRequest,
+        envelope: eghil_module_contract::NotificationEnvelope,
+    ) -> eghil_module_contract::DeliveryFuture {
         let hub = std::sync::Arc::clone(&self.0);
         Box::pin(async move {
-            let ctx = keel_notifications::NotificationContext {
+            let ctx = eghil_notifications::NotificationContext {
                 principal_id: envelope.principal_id,
                 tenant_id: envelope.tenant_id,
                 locale: envelope.locale.clone(),
                 // The envelope's correlation rides along: a queued delivery
                 // stamps it onto the durable job row.
-                origin: keel_notifications::DeliveryOrigin {
+                origin: eghil_notifications::DeliveryOrigin {
                     correlation_id: envelope.correlation_id,
                     causation_id: envelope.causation_id,
                 },
@@ -4182,7 +4182,7 @@ impl keel_module_contract::NotificationSink for HubSink {
             let def = notification_def_for(&request.event, &request.payload, envelope.locale)?;
             hub.dispatch_notification(
                 def.as_ref(),
-                keel_notifications::Channel::Database,
+                eghil_notifications::Channel::Database,
                 None,
                 &ctx,
             )

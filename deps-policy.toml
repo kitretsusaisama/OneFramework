@@ -20,7 +20,7 @@ external_cap = 31
 # two are separate reviewed numbers: the root cap bounds what the workspace may
 # NAME, the fused cap bounds what the single shipped artifact LINKS.
 #
-# 36 is the measured closure for the current roots (`keel` + `keel-console`),
+# 36 is the measured closure for the current roots (`keel` + `eghil-console`),
 # reviewed for this candidate. It is a ceiling, not a target: reducing it means
 # removing a dependency from the closure, and raising it needs the same review
 # as `external_cap`.
@@ -45,7 +45,7 @@ platform = ["kernel"]
 member = "crates/platform-services"
 class = "services"
 externals = ["ring", "serde", "serde_json", "sha2", "thiserror", "time", "tokio", "toml", "tracing", "uuid"]
-platform = ["kernel", "keel-context", "keel-contracts", "keel-elevation", "keel-foundation", "keel-identity"]
+platform = ["kernel", "eghil-context", "eghil-contracts", "eghil-elevation", "eghil-foundation", "eghil-identity"]
 
 [allow."application"]
 member = "crates/application"
@@ -56,11 +56,11 @@ class = "application"
 # lowest layer allowed to await. No new external crate: `tokio` was already in the
 # graph via runtime/platform-services, so external_cap is unchanged.
 externals = ["serde", "serde_json", "thiserror", "tokio", "toml", "tracing", "uuid"]
-# keel-lifecycle is the async `Provider` contract carrier (ADR 0053 §3): the layer
+# eghil-lifecycle is the async `Provider` contract carrier (ADR 0053 §3): the layer
 # matrix allows application -> foundation but forbids foundation -> application, so
 # the contract the engine consumes cannot move upward into crates/application. This
 # is the only legal direction for a single, non-duplicated provider contract.
-platform = ["kernel", "keel-lifecycle"]
+platform = ["kernel", "eghil-lifecycle"]
 
 [allow."build"]
 member = "crates/build"
@@ -73,9 +73,9 @@ platform = ["kernel"]
 member = "crates/control"
 class = "application"
 externals = ["serde", "serde_json", "thiserror", "time", "tokio", "tracing", "uuid"]
-# keel-integrity (class security): the canonical Ed25519 signer + trust root the
+# eghil-integrity (class security): the canonical Ed25519 signer + trust root the
 # fleet delta transport verifies against (B6). Application -> Security is class-legal.
-platform = ["kernel", "keel-integrity"]
+platform = ["kernel", "eghil-integrity"]
 
 [allow."release"]
 member = "crates/release"
@@ -86,7 +86,7 @@ class = "security"
 externals = ["ring", "serde", "serde_json", "sha2", "thiserror", "time", "tracing", "uuid"]
 # Release manifests, SBOM verification and trust-root workflows use the canonical
 # cryptographic implementation; Security -> Security is class-legal.
-platform = ["kernel", "keel-integrity"]
+platform = ["kernel", "eghil-integrity"]
 
 [allow."adapters"]
 member = "crates/adapters"
@@ -95,33 +95,33 @@ class = "adapters"
 # toml is already consumed by the adapter migration/tooling surfaces. The
 # cache/storage edges provide verified-context tenant-sharded facades over the
 # existing service ports; they do not move domain policy into the adapter layer.
-# keel-scheduling is the async contract consumed by the PostgreSQL and MySQL
+# eghil-scheduling is the async contract consumed by the PostgreSQL and MySQL
 # durable scheduler stores; Adapters -> Async is class-legal.
-# keel-runtime-control remains deliberately absent: Application is not an allowed
+# eghil-runtime-control remains deliberately absent: Application is not an allowed
 # dependency of Adapters. The KF23 persistence-port edge must be inverted.
 externals = ["redis", "serde", "serde_json", "sha2", "sqlx", "thiserror", "time", "tokio", "toml", "tracing", "uuid"]
 platform = [
     "kernel",
-    "keel-elevation",
+    "eghil-elevation",
     "platform-services",
-    "keel-adapter-kit",
-    "keel-caching",
-    "keel-context",
-    "keel-contracts",
-    "keel-event",
-    "keel-execution",
-    "keel-foundation",
-    "keel-identity",
-    "keel-integrity",
-    "keel-jobs",
-    "keel-models",
-    "keel-notifications",
-    "keel-query",
-    "keel-scheduling",
-    "keel-session",
-    "keel-storage",
-    "keel-tokens",
-    "keel-transaction",
+    "eghil-adapter-kit",
+    "eghil-caching",
+    "eghil-context",
+    "eghil-contracts",
+    "eghil-event",
+    "eghil-execution",
+    "eghil-foundation",
+    "eghil-identity",
+    "eghil-integrity",
+    "eghil-jobs",
+    "eghil-models",
+    "eghil-notifications",
+    "eghil-query",
+    "eghil-scheduling",
+    "eghil-session",
+    "eghil-storage",
+    "eghil-tokens",
+    "eghil-transaction",
 ]
 
 [allow."testkit"]
@@ -141,11 +141,11 @@ platform = [
     # KDEF trust tiers have a live consumer instead of a dependency that only looked
     # reviewed. Before this the edge existed in the manifest and nowhere else.
     "build",
-    "keel-analyzer",
-    "keel-composition",
-    "keel-contracts",
-    "keel-deployment",
-    "keel-integrity",
+    "eghil-analyzer",
+    "eghil-composition",
+    "eghil-contracts",
+    "eghil-deployment",
+    "eghil-integrity",
 ]
 
 # ---------------------------------------------------------------------------
@@ -160,15 +160,15 @@ platform = [
 # drift the rename could not settle is fixed by hand and cited at the entry:
 # xtask gains `build` (a real edge now, see below), the facade gains `kernel`
 # and the experimental-ai quartet while losing its dead `adapters` link,
-# keel-events gains `keel-contracts`, keel-analyzer gains `serde_json`.
+# eghil-events gains `eghil-contracts`, eghil-analyzer gains `serde_json`.
 # ---------------------------------------------------------------------------
 
-[allow."keel"]
-member = "framework/keel"
+[allow."eghil"]
+member = "framework/eghil"
 class = "framework"
 # W18 (ADR 0031): the umbrella is the consumable surface - ports, contracts
-# and app-facing types only. Engines (keel-postgres, keel-mysql) and operator
-# internals (keel-integrity, keel-telemetry) are not dependencies of it. The
+# and app-facing types only. Engines (eghil-postgres, eghil-mysql) and operator
+# internals (eghil-integrity, eghil-telemetry) are not dependencies of it. The
 # third-party half (serde/serde_json/time/tokio/uuid for generated sources,
 # axum/tower as the app-facing web pass-throughs) is version-pinned here so a
 # one-dependency manifest stays complete.
@@ -177,22 +177,22 @@ externals = ["axum", "serde", "serde_json", "time", "tokio", "tower", "uuid"]
 # quartet is reachable only under the experimental-ai feature (ADR 0048 §4).
 # `adapters` is deliberately NOT here and was removed from the facade manifest: it
 # is the persistence engine, and ADR 0031 §2 keeps engines off the app-facing door.
-platform = ["keel-ai", "keel-ai-agents", "keel-ai-mcp", "keel-ai-tools", "kernel", "keel-application-host", "keel-caching", "keel-config", "keel-consents", "keel-context", "keel-deployment", "keel-elevation", "keel-event", "keel-execution", "keel-feature-flags", "keel-foundation", "keel-http", "keel-http-client", "keel-identity", "keel-jobs", "keel-lifecycle", "keel-models", "keel-notifications", "keel-ownership", "keel-policy", "keel-realtime", "keel-registry", "keel-scheduling", "keel-scope", "keel-search", "keel-session", "keel-storage", "keel-tenancy", "keel-tokens", "keel-views", "keel-wasm"]
+platform = ["eghil-ai", "eghil-ai-agents", "eghil-ai-mcp", "eghil-ai-tools", "kernel", "eghil-application-host", "eghil-caching", "eghil-config", "eghil-consents", "eghil-context", "eghil-deployment", "eghil-elevation", "eghil-event", "eghil-execution", "eghil-feature-flags", "eghil-foundation", "eghil-http", "eghil-http-client", "eghil-identity", "eghil-jobs", "eghil-lifecycle", "eghil-models", "eghil-notifications", "eghil-ownership", "eghil-policy", "eghil-realtime", "eghil-registry", "eghil-scheduling", "eghil-scope", "eghil-search", "eghil-session", "eghil-storage", "eghil-tenancy", "eghil-tokens", "eghil-views", "eghil-wasm"]
 
-[allow."keel-adapter-kit"]
-member = "platform/keel-adapter-kit"
+[allow."eghil-adapter-kit"]
+member = "platform/eghil-adapter-kit"
 class = "adapter-support"
 externals = ["serde", "serde_json", "tokio", "toml", "tracing"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-agents"]
-member = "platform/keel-agents"
+[allow."eghil-agents"]
+member = "platform/eghil-agents"
 class = "ai"
 externals = ["serde", "serde_json"]
-platform = ["keel-ai", "keel-ai-tools", "keel-context", "keel-execution", "keel-foundation"]
+platform = ["eghil-ai", "eghil-ai-tools", "eghil-context", "eghil-execution", "eghil-foundation"]
 
-[allow."keel-analyzer"]
-member = "automation/keel-analyzer"
+[allow."eghil-analyzer"]
+member = "automation/eghil-analyzer"
 class = "tools"
 # sha2: devloop unit/content digests (D23). Same reviewed SHA-256 crate the
 # deployment crate hashes artifacts with; the analyzer cannot reach Enterprise.
@@ -200,297 +200,297 @@ class = "tools"
 externals = ["serde", "serde_json", "sha2", "toml"]
 platform = []
 
-[allow."keel-application-host"]
-member = "platform/keel-application-host"
+[allow."eghil-application-host"]
+member = "platform/eghil-application-host"
 class = "application"
 externals = ["axum", "serde_json"]
-platform = ["keel-foundation", "keel-lifecycle", "keel-registry"]
+platform = ["eghil-foundation", "eghil-lifecycle", "eghil-registry"]
 
-[allow."keel-arch-validation"]
-member = "conformance/keel-arch-validation"
+[allow."eghil-arch-validation"]
+member = "conformance/eghil-arch-validation"
 class = "tests"
 externals = []
 platform = []
 
-[allow."keel-audit"]
-member = "platform/keel-audit"
+[allow."eghil-audit"]
+member = "platform/eghil-audit"
 class = "observability"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation", "keel-telemetry"]
+platform = ["eghil-foundation", "eghil-telemetry"]
 
-[allow."keel-buffer"]
-member = "platform/keel-buffer"
+[allow."eghil-buffer"]
+member = "platform/eghil-buffer"
 class = "observability"
 externals = ["serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-foundation", "keel-telemetry"]
+platform = ["eghil-foundation", "eghil-telemetry"]
 
-[allow."keel-cache"]
-member = "platform/keel-cache"
+[allow."eghil-cache"]
+member = "platform/eghil-cache"
 class = "services"
 externals = ["serde_json"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-client"]
-member = "platform/keel-client"
+[allow."eghil-client"]
+member = "platform/eghil-client"
 class = "ai"
 externals = ["serde", "serde_json"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-codegen"]
-member = "automation/keel-codegen"
+[allow."eghil-codegen"]
+member = "automation/eghil-codegen"
 class = "tools"
 externals = ["serde_json", "toml"]
-platform = ["keel-registry", "keel-validation"]
+platform = ["eghil-registry", "eghil-validation"]
 
 # ADR-0046 exception (plan slot ADR-0044): tooling/* operator binary permitted direct sqlx + concrete adapters; scope frozen until P3.1.3.
 
-[allow."keel-command"]
-member = "platform/keel-command"
+[allow."eghil-command"]
+member = "platform/eghil-command"
 class = "execution"
 externals = ["serde", "serde_json", "time"]
-platform = ["keel-context", "keel-execution", "keel-foundation"]
+platform = ["eghil-context", "eghil-execution", "eghil-foundation"]
 
-[allow."keel-composition"]
-member = "platform/keel-composition"
+[allow."eghil-composition"]
+member = "platform/eghil-composition"
 class = "application"
 externals = ["serde", "serde_json", "sha2", "toml"]
-platform = ["keel-adapter-kit", "keel-contracts", "keel-foundation", "keel-registry"]
+platform = ["eghil-adapter-kit", "eghil-contracts", "eghil-foundation", "eghil-registry"]
 
-[allow."keel-configuration"]
-member = "platform/keel-configuration"
+[allow."eghil-configuration"]
+member = "platform/eghil-configuration"
 class = "application"
 externals = ["rand", "serde", "serde_json", "toml"]
-platform = ["keel-contracts", "keel-foundation", "keel-registry"]
+platform = ["eghil-contracts", "eghil-foundation", "eghil-registry"]
 
-[allow."keel-console"]
-member = "tooling/keel-console"
+[allow."eghil-console"]
+member = "tooling/eghil-console"
 class = "tools"
 # reqwest: `kelson new --fetch` pulls the reviewed archive named by an install
 # manifest (D18); the client is only constructed on that explicit path.
 externals = ["anyhow", "clap", "reqwest", "serde", "serde_json", "sqlx", "time", "tokio", "toml", "uuid"]
-platform = ["adapters", "keel-ai-mcp", "keel-ai-tools", "keel-analyzer", "keel-codegen", "keel-config", "keel-context", "keel-contracts", "keel-deployment", "keel-event", "keel-execution", "keel-feature-flags", "keel-foundation", "keel-http", "keel-identity", "keel-integrity", "keel-jobs", "keel-observability", "keel-policy", "keel-registry", "keel-runtime-control", "keel-runtime-data-plane", "keel-scheduling", "keel-templates", "keel-views"]
+platform = ["adapters", "eghil-ai-mcp", "eghil-ai-tools", "eghil-analyzer", "eghil-codegen", "eghil-config", "eghil-context", "eghil-contracts", "eghil-deployment", "eghil-event", "eghil-execution", "eghil-feature-flags", "eghil-foundation", "eghil-http", "eghil-identity", "eghil-integrity", "eghil-jobs", "eghil-observability", "eghil-policy", "eghil-registry", "eghil-runtime-control", "eghil-runtime-data-plane", "eghil-scheduling", "eghil-templates", "eghil-views"]
 
-[allow."keel-context"]
-member = "platform/keel-context"
+[allow."eghil-context"]
+member = "platform/eghil-context"
 class = "foundation"
 # KF-02 trusted context attestation: SHA-256 snapshot binding, strict trust-root
 # TOML parsing, and native-only cryptographic verification (WASM uses DTO downgrade).
 externals = ["ring", "serde", "serde_json", "sha2", "time", "toml", "uuid"]
 # ADR 0028 §4 / D-90: the context carries the pinned runtime generation, so the
 # data plane must be foundation-class for the edge to be legal.
-platform = ["keel-foundation", "keel-runtime-data-plane"]
+platform = ["eghil-foundation", "eghil-runtime-data-plane"]
 
-[allow."keel-contract"]
-member = "platform/keel-contract"
+[allow."eghil-contract"]
+member = "platform/eghil-contract"
 class = "module"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation", "keel-identity", "keel-models", "keel-tokens"]
+platform = ["eghil-foundation", "eghil-identity", "eghil-models", "eghil-tokens"]
 
-[allow."keel-contracts"]
-member = "platform/keel-contracts"
+[allow."eghil-contracts"]
+member = "platform/eghil-contracts"
 class = "foundation"
 # SHA-256 digests are computed by runtime-serving and fleet-trust validators.
 externals = ["serde", "serde_json", "sha2", "time", "toml", "uuid"]
-platform = ["keel-context", "keel-foundation"]
+platform = ["eghil-context", "eghil-foundation"]
 
-[allow."keel-core"]
-member = "platform/keel-core"
+[allow."eghil-core"]
+member = "platform/eghil-core"
 class = "foundation"
 externals = ["rand", "serde", "serde_json", "time", "uuid"]
-# KF-02: foundation consolidation direction is one-way: keel-core re-exports
-# canonical primitive and classification types from kernel; kernel never imports keel-core.
+# KF-02: foundation consolidation direction is one-way: eghil-core re-exports
+# canonical primitive and classification types from kernel; kernel never imports eghil-core.
 platform = ["kernel"]
 
-# ADR 0028/D-90: the data plane is `foundation` so `keel-context` (also
+# ADR 0028/D-90: the data plane is `foundation` so `eghil-context` (also
 # `foundation`) may legally carry the pinned generation on ExecutionContext.
 # Configuration and registry state therefore enter as value types, never as
 # imports of `application`-class crates.
 
-[allow."keel-deployment"]
-member = "platform/keel-deployment"
+[allow."eghil-deployment"]
+member = "platform/eghil-deployment"
 class = "enterprise"
 externals = ["serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-foundation", "keel-integrity"]
+platform = ["eghil-foundation", "eghil-integrity"]
 
-[allow."keel-elevation"]
-member = "platform/keel-elevation"
+[allow."eghil-elevation"]
+member = "platform/eghil-elevation"
 class = "security"
 externals = ["serde", "time"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-engine"]
-member = "platform/keel-engine"
+[allow."eghil-engine"]
+member = "platform/eghil-engine"
 class = "execution"
 # tokio: the per-key concurrency port is async (MNC-033); sha2 binds engine
 # idempotency records to their canonical request digest.
 externals = ["serde", "serde_json", "sha2", "time", "tokio", "uuid"]
-platform = ["keel-context", "keel-contracts", "keel-foundation"]
+platform = ["eghil-context", "eghil-contracts", "eghil-foundation"]
 
-[allow."keel-entities"]
-member = "platform/keel-entities"
+[allow."eghil-entities"]
+member = "platform/eghil-entities"
 class = "data"
 externals = ["async-trait", "serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation", "keel-identity", "keel-query"]
+platform = ["eghil-foundation", "eghil-identity", "eghil-query"]
 
-[allow."keel-events"]
-member = "platform/keel-events"
+[allow."eghil-events"]
+member = "platform/eghil-events"
 class = "async"
 externals = ["serde", "serde_json", "time", "tracing", "uuid"]
-platform = ["keel-contracts", "keel-foundation", "keel-registry"]
+platform = ["eghil-contracts", "eghil-foundation", "eghil-registry"]
 
-[allow."keel-export"]
-member = "platform/keel-export"
+[allow."eghil-export"]
+member = "platform/eghil-export"
 class = "observability"
 externals = ["rand", "reqwest", "serde", "serde_json", "time", "uuid"]
-platform = ["keel-buffer", "keel-foundation", "keel-telemetry"]
+platform = ["eghil-buffer", "eghil-foundation", "eghil-telemetry"]
 
-[allow."keel-feature-flags"]
-member = "platform/keel-feature-flags"
+[allow."eghil-feature-flags"]
+member = "platform/eghil-feature-flags"
 class = "enterprise"
 externals = ["serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-context", "keel-foundation"]
+platform = ["eghil-context", "eghil-foundation"]
 
-[allow."keel-http"]
-member = "platform/keel-http"
+[allow."eghil-http"]
+member = "platform/eghil-http"
 class = "web"
 # MNC-028: tokio is a reviewed lib dep — the admission request ceiling races
 # a handler against a deadline (`tokio::time::timeout`). tokio is already
 # ubiquitous (the demo, worker and every adapter allow it).
 externals = ["axum", "rand", "serde", "serde_json", "sha2", "time", "tokio", "tower-http", "tracing", "uuid"]
-platform = ["keel-command", "keel-context", "keel-foundation", "keel-registry", "keel-session", "keel-storage", "keel-tokens", "platform-services"]
+platform = ["eghil-command", "eghil-context", "eghil-foundation", "eghil-registry", "eghil-session", "eghil-storage", "eghil-tokens", "platform-services"]
 
-[allow."keel-http-client"]
-member = "platform/keel-http-client"
+[allow."eghil-http-client"]
+member = "platform/eghil-http-client"
 class = "services"
 externals = ["reqwest", "serde", "serde_json", "time", "tokio"]
-platform = ["keel-foundation", "keel-storage"]
+platform = ["eghil-foundation", "eghil-storage"]
 
-[allow."keel-identity"]
-member = "platform/keel-identity"
+[allow."eghil-identity"]
+member = "platform/eghil-identity"
 class = "security"
 externals = ["argon2", "rand", "serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-integrity"]
-member = "platform/keel-integrity"
+[allow."eghil-integrity"]
+member = "platform/eghil-integrity"
 class = "security"
 # ring (ADR 0034 / D-99): Ed25519 attestation envelopes. The audited provider
 # ADR 0011 recorded; already in the lockfile via rustls. toml: the trust-root
 # file is parsed by the crate that enforces it (no new budget entry).
 externals = ["aes-gcm", "zeroize", "ring", "serde", "serde_json", "sha2", "time", "toml", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-jobs"]
-member = "platform/keel-jobs"
+[allow."eghil-jobs"]
+member = "platform/eghil-jobs"
 class = "async"
 externals = ["serde", "serde_json", "time", "tokio", "uuid"]
-platform = ["keel-context", "keel-execution", "keel-foundation", "keel-runtime-data-plane"]
+platform = ["eghil-context", "eghil-execution", "eghil-foundation", "eghil-runtime-data-plane"]
 
-[allow."keel-lifecycle"]
-member = "platform/keel-lifecycle"
+[allow."eghil-lifecycle"]
+member = "platform/eghil-lifecycle"
 class = "foundation"
 externals = ["serde", "serde_json"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-logging"]
-member = "platform/keel-logging"
+[allow."eghil-logging"]
+member = "platform/eghil-logging"
 class = "observability"
 externals = ["moka", "serde", "serde_json", "time", "toml", "tracing", "tracing-subscriber", "uuid"]
-platform = ["keel-buffer", "keel-export", "keel-foundation", "keel-lifecycle", "keel-metrics", "keel-pipeline", "keel-telemetry", "keel-tracing"]
+platform = ["eghil-buffer", "eghil-export", "eghil-foundation", "eghil-lifecycle", "eghil-metrics", "eghil-pipeline", "eghil-telemetry", "eghil-tracing"]
 
-[allow."keel-mcp"]
-member = "platform/keel-mcp"
+[allow."eghil-mcp"]
+member = "platform/eghil-mcp"
 class = "ai"
 externals = ["serde_json"]
-platform = ["keel-ai-tools", "keel-foundation", "keel-registry"]
+platform = ["eghil-ai-tools", "eghil-foundation", "eghil-registry"]
 
-[allow."keel-metrics"]
-member = "platform/keel-metrics"
+[allow."eghil-metrics"]
+member = "platform/eghil-metrics"
 class = "observability"
 externals = ["moka", "serde", "serde_json", "time"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-module-marker"]
-member = "tooling/keel-module-marker"
+[allow."eghil-module-marker"]
+member = "tooling/eghil-module-marker"
 class = "testing"
 externals = []
 platform = []
 
-[allow."keel-notifications"]
-member = "platform/keel-notifications"
+[allow."eghil-notifications"]
+member = "platform/eghil-notifications"
 class = "services"
 externals = ["serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-foundation", "keel-storage"]
+platform = ["eghil-foundation", "eghil-storage"]
 
-[allow."keel-ownership"]
-member = "platform/keel-ownership"
+[allow."eghil-ownership"]
+member = "platform/eghil-ownership"
 class = "security"
 externals = ["serde", "uuid"]
-platform = ["keel-context", "keel-foundation", "keel-scope"]
+platform = ["eghil-context", "eghil-foundation", "eghil-scope"]
 
-[allow."keel-pipeline"]
-member = "platform/keel-pipeline"
+[allow."eghil-pipeline"]
+member = "platform/eghil-pipeline"
 class = "observability"
 externals = ["moka", "serde", "serde_json", "sha2", "time"]
-platform = ["keel-foundation", "keel-telemetry"]
+platform = ["eghil-foundation", "eghil-telemetry"]
 
-[allow."keel-policies"]
-member = "platform/keel-policies"
+[allow."eghil-policies"]
+member = "platform/eghil-policies"
 class = "security"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-context", "keel-contracts", "keel-foundation", "keel-identity"]
+platform = ["eghil-context", "eghil-contracts", "eghil-foundation", "eghil-identity"]
 
-[allow."keel-query"]
-member = "platform/keel-query"
+[allow."eghil-query"]
+member = "platform/eghil-query"
 class = "execution"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-realtime"]
-member = "platform/keel-realtime"
+[allow."eghil-realtime"]
+member = "platform/eghil-realtime"
 class = "services"
 externals = ["axum", "serde", "serde_json", "time", "tokio", "tokio-stream"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-registry"]
-member = "platform/keel-registry"
+[allow."eghil-registry"]
+member = "platform/eghil-registry"
 class = "application"
 externals = ["serde", "serde_json", "sha2", "toml"]
-platform = ["keel-foundation", "keel-integrity", "keel-validation"]
+platform = ["eghil-foundation", "eghil-integrity", "eghil-validation"]
 
 # W18 (ADR 0031): the public boot path. It composes the lifecycle host and
 # carries the plan; it is not an adapter and reaches no engine.
 
-[allow."keel-repo-appointments"]
-member = "platform/keel-repo-appointments"
+[allow."eghil-repo-appointments"]
+member = "platform/eghil-repo-appointments"
 class = "data"
 externals = ["serde", "serde_json", "uuid"]
-platform = ["keel-foundation", "keel-lifecycle", "keel-models", "keel-notifications", "keel-query", "keel-tokens"]
+platform = ["eghil-foundation", "eghil-lifecycle", "eghil-models", "eghil-notifications", "eghil-query", "eghil-tokens"]
 
-# Orders & Invoicing bounded context. Mirrors keel-repo-appointments (class data)
+# Orders & Invoicing bounded context. Mirrors eghil-repo-appointments (class data)
 # and adds `kernel` (class foundation): the Order aggregate implements the kernel
 # DDD contracts (Entity/AggregateRoot/ValueObject/DomainEvent), giving those ports
 # their named production consumer (ADR 0052 §2). Data -> Foundation is class-legal.
-[allow."keel-repo-orders"]
-member = "platform/keel-repo-orders"
+[allow."eghil-repo-orders"]
+member = "platform/eghil-repo-orders"
 class = "data"
 externals = ["serde", "serde_json", "uuid"]
-platform = ["keel-foundation", "keel-lifecycle", "keel-models", "keel-notifications", "keel-query", "kernel"]
+platform = ["eghil-foundation", "eghil-lifecycle", "eghil-models", "eghil-notifications", "eghil-query", "kernel"]
 
-[allow."keel-repo-consents"]
-member = "platform/keel-repo-consents"
+[allow."eghil-repo-consents"]
+member = "platform/eghil-repo-consents"
 class = "data"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation", "keel-models", "keel-notifications"]
+platform = ["eghil-foundation", "eghil-models", "eghil-notifications"]
 
-[allow."keel-repo-oauth2"]
-member = "platform/keel-repo-oauth2"
+[allow."eghil-repo-oauth2"]
+member = "platform/eghil-repo-oauth2"
 class = "data"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-execution", "keel-foundation", "keel-identity", "keel-lifecycle", "keel-models", "keel-tokens"]
+platform = ["eghil-execution", "eghil-foundation", "eghil-identity", "eghil-lifecycle", "eghil-models", "eghil-tokens"]
 
-[allow."keel-runtime-control"]
-member = "platform/keel-runtime-control"
+[allow."eghil-runtime-control"]
+member = "platform/eghil-runtime-control"
 class = "application"
 # sha1 is used only to validate legacy TCG PCR-bank event digests; it is not
 # used for signatures, trust roots, identities, or security-policy decisions.
@@ -505,135 +505,135 @@ externals = ["base64", "bytes", "http-body-util", "hyper", "hyper-util", "reqwes
 # and kernel is class foundation; application -> execution/foundation is class-legal.
 # Both are optional (feature-gated), so the default control crate ships neither.
 # This is the one class-legal home for the bridge: the Adapters class may not reach
-# execution/application, so crates/adapters cannot host it (keel-analyzer matrix).
-platform = ["keel-contracts", "keel-foundation", "keel-integrity", "keel-runtime-data-plane", "kernel", "runtime"]
+# execution/application, so crates/adapters cannot host it (eghil-analyzer matrix).
+platform = ["eghil-contracts", "eghil-foundation", "eghil-integrity", "eghil-runtime-data-plane", "kernel", "runtime"]
 
-[allow."keel-runtime-data-plane"]
-member = "platform/keel-runtime-data-plane"
+[allow."eghil-runtime-data-plane"]
+member = "platform/eghil-runtime-data-plane"
 class = "foundation"
 externals = ["serde", "serde_json", "sha2"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
 # ADR 0028/D-90: the control plane sits at `application` because it reads
 # configuration and registry state and projects them into the data plane's value
 # types. Its only serving-side edge is the data plane's publish (one direction).
 
-[allow."keel-scheduler"]
-member = "platform/keel-scheduler"
+[allow."eghil-scheduler"]
+member = "platform/eghil-scheduler"
 class = "async"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-scopes"]
-member = "platform/keel-scopes"
+[allow."eghil-scopes"]
+member = "platform/eghil-scopes"
 class = "security"
 externals = ["serde", "time", "uuid"]
-platform = ["keel-context", "keel-foundation"]
+platform = ["eghil-context", "eghil-foundation"]
 
-[allow."keel-sdk"]
-member = "platform/keel-sdk"
+[allow."eghil-sdk"]
+member = "platform/eghil-sdk"
 class = "module"
 externals = ["serde", "serde_json", "time", "uuid"]
-platform = ["keel-context", "keel-execution", "keel-foundation", "keel-models", "keel-module-contract", "keel-tokens"]
+platform = ["eghil-context", "eghil-execution", "eghil-foundation", "eghil-models", "eghil-module-contract", "eghil-tokens"]
 
-[allow."keel-search"]
-member = "platform/keel-search"
+[allow."eghil-search"]
+member = "platform/eghil-search"
 class = "services"
 externals = ["serde", "serde_json"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-sessions"]
-member = "platform/keel-sessions"
+[allow."eghil-sessions"]
+member = "platform/eghil-sessions"
 class = "security"
 externals = ["rand", "serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-storage"]
-member = "platform/keel-storage"
+[allow."eghil-storage"]
+member = "platform/eghil-storage"
 class = "services"
 externals = ["serde"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-telemetry"]
-member = "platform/keel-telemetry"
+[allow."eghil-telemetry"]
+member = "platform/eghil-telemetry"
 class = "observability"
 externals = ["serde", "serde_json", "sha2", "time", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-templates"]
-member = "tooling/keel-templates"
+[allow."eghil-templates"]
+member = "tooling/eghil-templates"
 class = "templates"
 externals = []
 platform = []
 
-[allow."keel-tenancy"]
-member = "platform/keel-tenancy"
+[allow."eghil-tenancy"]
+member = "platform/eghil-tenancy"
 class = "enterprise"
 externals = ["serde", "serde_json", "thiserror", "time", "uuid"]
-platform = ["keel-caching", "keel-context", "keel-event", "keel-foundation", "keel-jobs", "keel-scheduling", "keel-storage"]
+platform = ["eghil-caching", "eghil-context", "eghil-event", "eghil-foundation", "eghil-jobs", "eghil-scheduling", "eghil-storage"]
 
-[allow."keel-testkit"]
-member = "tooling/keel-testkit"
+[allow."eghil-testkit"]
+member = "tooling/eghil-testkit"
 class = "testing"
 externals = ["axum", "serde", "serde_json", "time", "tower", "uuid"]
-platform = ["keel-application-host", "keel-caching", "keel-event", "keel-execution", "keel-foundation", "keel-http", "keel-http-client", "keel-jobs", "keel-models", "keel-notifications", "keel-registry", "keel-scheduling", "keel-search", "keel-session", "keel-storage", "keel-views"]
+platform = ["eghil-application-host", "eghil-caching", "eghil-event", "eghil-execution", "eghil-foundation", "eghil-http", "eghil-http-client", "eghil-jobs", "eghil-models", "eghil-notifications", "eghil-registry", "eghil-scheduling", "eghil-search", "eghil-session", "eghil-storage", "eghil-views"]
 
-[allow."keel-tokens"]
-member = "platform/keel-tokens"
+[allow."eghil-tokens"]
+member = "platform/eghil-tokens"
 class = "security"
 externals = ["aes-gcm", "rand", "serde", "sha2", "time", "uuid"]
-platform = ["keel-foundation", "keel-identity", "keel-integrity"]
+platform = ["eghil-foundation", "eghil-identity", "eghil-integrity"]
 
-[allow."keel-tools"]
-member = "platform/keel-tools"
+[allow."eghil-tools"]
+member = "platform/eghil-tools"
 class = "ai"
 externals = ["serde", "serde_json"]
-platform = ["keel-ai", "keel-contracts", "keel-foundation"]
+platform = ["eghil-ai", "eghil-contracts", "eghil-foundation"]
 
-[allow."keel-tracing"]
-member = "platform/keel-tracing"
+[allow."eghil-tracing"]
+member = "platform/eghil-tracing"
 class = "observability"
 externals = ["rand", "serde", "serde_json", "time", "uuid"]
-platform = ["keel-foundation", "keel-telemetry"]
+platform = ["eghil-foundation", "eghil-telemetry"]
 
-[allow."keel-transaction"]
-member = "platform/keel-transaction"
+[allow."eghil-transaction"]
+member = "platform/eghil-transaction"
 class = "execution"
 externals = []
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-validation"]
-member = "platform/keel-validation"
+[allow."eghil-validation"]
+member = "platform/eghil-validation"
 class = "foundation"
 externals = ["serde_json", "time", "uuid"]
-platform = ["keel-foundation"]
+platform = ["eghil-foundation"]
 
-[allow."keel-views"]
-member = "platform/keel-views"
+[allow."eghil-views"]
+member = "platform/eghil-views"
 class = "web"
 externals = ["regex", "serde", "serde_json", "sha2", "time", "toml"]
-platform = ["keel-foundation", "keel-http", "keel-realtime"]
+platform = ["eghil-foundation", "eghil-http", "eghil-realtime"]
 
-[allow."keel-wasm"]
-member = "platform/keel-wasm"
+[allow."eghil-wasm"]
+member = "platform/eghil-wasm"
 class = "extension"
 externals = ["rand", "serde_json", "tokio", "tracing", "uuid", "wasmtime"]
-platform = ["keel-context", "keel-execution", "keel-foundation", "keel-module-contract", "keel-registry"]
+platform = ["eghil-context", "eghil-execution", "eghil-foundation", "eghil-module-contract", "eghil-registry"]
 
-[allow."kelson-cli"]
-member = "tooling/kelson-cli"
+[allow."eghil-cli"]
+member = "tooling/eghil-cli"
 class = "tools"
 # DX-001 (RFC §9.6): the CLI had a hand-rolled `args.first()` dispatcher with no
 # `--help`, no `--version` and no usage-error exit code — `kelson bogus` exited 0.
 # `clap` is the argument parser that fixes that, and it is already a root
-# `[workspace.dependencies]` entry (Cargo.toml:303, and the `keel-console` and
-# `keel-host-worker` allowlists above), so naming it here adds no crate to the
+# `[workspace.dependencies]` entry (Cargo.toml:303, and the `eghil-console` and
+# `eghil-host-worker` allowlists above), so naming it here adds no crate to the
 # workspace external closure and does not move `external_cap`.
 externals = ["clap", "serde", "serde_json", "sha2", "toml"]
-platform = ["keel", "keel-composition", "keel-deployment", "keel-integrity"]
+platform = ["eghil", "eghil-composition", "eghil-deployment", "eghil-integrity"]
 
-[allow."keel-host-demo"]
-member = "examples/keel-host-demo"
+[allow."eghil-host-demo"]
+member = "examples/eghil-host-demo"
 class = "runtime"
 externals = [
   "axum",
@@ -651,48 +651,48 @@ externals = [
 ]
 platform = [
   "adapters",
-  "keel-application-host",
-  "keel-appointments-contract",
-  "keel-caching",
-  "keel-command",
-  "keel-config",
-  "keel-consents",
-  "keel-context",
-  "keel-contracts",
-  "keel-execution",
-  "keel-feature-flags",
-  "keel-foundation",
-  "keel-http",
-  "keel-identity",
-  "keel-jobs",
-  "keel-lifecycle",
-  "keel-metrics",
-  "keel-models",
-  "keel-module-contract",
-  "keel-notifications",
-  "keel-oauth2-contract",
-  "keel-orders-contract",
-  "keel-observability",
+  "eghil-application-host",
+  "eghil-appointments-contract",
+  "eghil-caching",
+  "eghil-command",
+  "eghil-config",
+  "eghil-consents",
+  "eghil-context",
+  "eghil-contracts",
+  "eghil-execution",
+  "eghil-feature-flags",
+  "eghil-foundation",
+  "eghil-http",
+  "eghil-identity",
+  "eghil-jobs",
+  "eghil-lifecycle",
+  "eghil-metrics",
+  "eghil-models",
+  "eghil-module-contract",
+  "eghil-notifications",
+  "eghil-oauth2-contract",
+  "eghil-orders-contract",
+  "eghil-observability",
   "platform-services",
-  "keel-policy",
-  "keel-query",
-  "keel-realtime",
-  "keel-registry",
-  "keel-runtime-control",
-  "keel-runtime-data-plane",
-  "keel-scheduling",
-  "keel-scope",
-  "keel-session",
-  "keel-storage",
-  "keel-tenancy",
-  "keel-tokens",
-  "keel-validation",
-  "keel-views",
-  "keel-wasm",
+  "eghil-policy",
+  "eghil-query",
+  "eghil-realtime",
+  "eghil-registry",
+  "eghil-runtime-control",
+  "eghil-runtime-data-plane",
+  "eghil-scheduling",
+  "eghil-scope",
+  "eghil-session",
+  "eghil-storage",
+  "eghil-tenancy",
+  "eghil-tokens",
+  "eghil-validation",
+  "eghil-views",
+  "eghil-wasm",
 ]
 
-[allow."keel-host-worker"]
-member = "examples/keel-host-worker"
+[allow."eghil-host-worker"]
+member = "examples/eghil-host-worker"
 class = "runtime"
 # `uuid` is the worker's job/lease identifier type; it was added to the manifest
 # without a matching allow-list entry, so a legitimately reviewed dependency
@@ -707,17 +707,17 @@ externals = [
 ]
 platform = [
   "adapters",
-  "keel-caching",
-  "keel-config",
-  "keel-contracts",
-  "keel-event",
-  "keel-foundation",
-  "keel-jobs",
-  "keel-lifecycle",
-  "keel-notifications",
-  "keel-observability",
-  "keel-runtime-data-plane",
-  "keel-scheduling",
-  "keel-storage",
+  "eghil-caching",
+  "eghil-config",
+  "eghil-contracts",
+  "eghil-event",
+  "eghil-foundation",
+  "eghil-jobs",
+  "eghil-lifecycle",
+  "eghil-notifications",
+  "eghil-observability",
+  "eghil-runtime-data-plane",
+  "eghil-scheduling",
+  "eghil-storage",
   "platform-services",
 ]

@@ -3,17 +3,17 @@
 //! idempotency gate that refuses a replay — every type reached through the
 //! facade door, with the testkit's event recorder reading the result back.
 
-use keel_framework::keel_event::{
+use eghil_framework::eghil_event::{
     idempotency_key, BoxFuture, DeliveryMode, IdempotencyKey, InMemoryIdempotencyGate,
     InMemoryOutbox, ListenerHandler, ListenerRegistry, ListenerSpec, Ordering, OutboxEvent,
     OutboxPump, OutboxStore,
 };
-use keel_framework::serde_json::{json, Value};
-use keel_framework::time::OffsetDateTime;
-use keel_framework::tokio;
-use keel_framework::uuid::Uuid;
-use keel_framework::{AppError, TenantId};
-use keel_testkit::{assert_event, EventFake};
+use eghil_framework::serde_json::{json, Value};
+use eghil_framework::time::OffsetDateTime;
+use eghil_framework::tokio;
+use eghil_framework::uuid::Uuid;
+use eghil_framework::{AppError, TenantId};
+use eghil_testkit::{assert_event, EventFake};
 use std::sync::{Arc, Mutex};
 
 /// A listener body written against the port an application writes: the handler
@@ -93,7 +93,7 @@ fn registry_with(spec: ListenerSpec, handler: Arc<dyn ListenerHandler>) -> Arc<L
     Arc::new(registry)
 }
 
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_committed_event_is_dispatched_once_and_then_marked_published() {
     let outbox = Arc::new(InMemoryOutbox::new());
     let recorder = Recorder::new();
@@ -130,7 +130,7 @@ async fn a_committed_event_is_dispatched_once_and_then_marked_published() {
     assert_eq!((again.fetched, again.dispatched), (0, 0));
 }
 
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_failing_listener_leaves_the_event_for_redelivery() {
     let outbox = Arc::new(InMemoryOutbox::new());
     let failing = Recorder::failing();
@@ -163,7 +163,7 @@ async fn a_failing_listener_leaves_the_event_for_redelivery() {
     assert_eq!(idle.fetched, 1, "the redelivery attempt is fetched again");
 }
 
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn an_completed_idempotency_key_is_skipped_not_redelivered() {
     let outbox = Arc::new(InMemoryOutbox::new());
     let recorder = Recorder::new();
@@ -261,7 +261,7 @@ fn a_listener_spec_that_cannot_be_honoured_is_refused_at_registration() {
 /// The harness's recorder IS an outbox: an application wires the fake where it
 /// would wire the transport, pumps it with the framework's pump, and reads its
 /// own emissions back through the testkit door.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn the_harness_recorder_is_the_outbox_the_pump_drains() {
     let events = EventFake::new();
     let tenant = TenantId::new();

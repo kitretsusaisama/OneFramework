@@ -5,7 +5,7 @@
 //! immutable snapshot/handler registry, but it must never promote a local pointer
 //! without a matching committed authority record.
 
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

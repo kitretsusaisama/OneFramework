@@ -31,16 +31,16 @@ use axum::http::{header, HeaderMap, Method, Request, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::{MethodFilter, MethodRouter};
 use axum::{Json, Router};
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-use keel_execution::IdempotencyKey;
-use keel_foundation::{
+use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil_execution::IdempotencyKey;
+use eghil_foundation::{
     AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, SecurityPlane, TenantId,
 };
-use keel_http::{
+use eghil_http::{
     AuthVia, EdgeAuthPort, Envelope, Guard, MiddlewareChainRuntime, ResolvedPrincipal,
     ResolvedSession,
 };
-use keel_registry::{
+use eghil_registry::{
     BindingSpec, CachePolicy, CacheSpec, ModuleManifest, PlatformGraph, ResponseKind, RoutePlan,
     RoutePlane, RouteSpec,
 };
@@ -53,18 +53,18 @@ use crate::routes::AppState;
 /// Discover module manifests under `applications/` and `modules/`, plus every
 /// package indexed by the root `packages.toml` (Wave 8 B-24) and the Wave 2
 /// root route files. The implementation is shared
-/// (`keel_registry::discover_manifests`) so boot, the console and
+/// (`eghil_registry::discover_manifests`) so boot, the console and
 /// `tests/architecture` cannot drift apart — the private copies are how the
 /// console missed the byte-identical collapse added here in 26a653a
 /// (P0 finding F3). Kept as a wrapper because existing callers and tests use
 /// `graph_routes::discover_manifests`.
 pub fn discover_manifests(root: &Path) -> Result<Vec<ModuleManifest>, String> {
-    keel_registry::discover_manifests(root)
+    eghil_registry::discover_manifests(root)
 }
 
-/// Shared Wave 2 route-file discovery (`keel_registry::discover_route_files`).
+/// Shared Wave 2 route-file discovery (`eghil_registry::discover_route_files`).
 pub fn discover_route_files(root: &Path) -> Result<Vec<ModuleManifest>, String> {
-    keel_registry::discover_route_files(root)
+    eghil_registry::discover_route_files(root)
 }
 
 /// Compile the platform graph from a workspace root.
@@ -87,8 +87,8 @@ pub fn compile_graph(root: &Path) -> Result<PlatformGraph, String> {
 /// to kelson route:cache. Corrupt artifacts refuse boot too (fail closed,
 /// strictly stricter than Laravel: the graph always recompiles).
 pub fn route_cache_check(root: &Path) -> Result<Option<Vec<RoutePlan>>, String> {
-    let path = keel_registry::route_cache_path(root);
-    let Some(artifact) = keel_registry::RouteCacheArtifact::load(&path)? else {
+    let path = eghil_registry::route_cache_path(root);
+    let Some(artifact) = eghil_registry::RouteCacheArtifact::load(&path)? else {
         return Ok(None);
     };
     if !artifact.matches(root)? {
@@ -112,16 +112,16 @@ pub fn route_cache_check(root: &Path) -> Result<Option<Vec<RoutePlan>>, String> 
 pub fn plan_pin_check(
     root: &Path,
     graph: &PlatformGraph,
-    catalog: &keel_http::MiddlewareCatalog,
-) -> Result<Option<keel_registry::ApplicationPlan>, String> {
-    let path = keel_registry::application_plan_path(root);
-    let Some(pinned) = keel_registry::ApplicationPlan::read_pin(&path)
+    catalog: &eghil_http::MiddlewareCatalog,
+) -> Result<Option<eghil_registry::ApplicationPlan>, String> {
+    let path = eghil_registry::application_plan_path(root);
+    let Some(pinned) = eghil_registry::ApplicationPlan::read_pin(&path)
         .map_err(|error| format!("{}: {error}", path.display()))?
     else {
         return Ok(None);
     };
     let fresh =
-        keel_registry::ApplicationPlan::from_graph(graph, catalog).map_err(|violations| {
+        eghil_registry::ApplicationPlan::from_graph(graph, catalog).map_err(|violations| {
             violations
                 .iter()
                 .map(|v| format!("{}: {}", v.code, v.message))
@@ -163,7 +163,7 @@ pub struct RouteDispatch {
     /// Path-parameter -> model bindings resolved before dispatch.
     pub bindings: Vec<BindingSpec>,
     /// Compiled manifest validation for this route's operation (collect-all).
-    pub validator: Option<Arc<keel_validation::Validator>>,
+    pub validator: Option<Arc<eghil_validation::Validator>>,
     /// Route plane (Wave 2): `web` renders error views instead of JSON
     /// envelopes (unless the request explicitly expects JSON).
     pub route_plane: RoutePlane,
@@ -293,15 +293,15 @@ fn cached_plan<'a>(
 /// the foundation's `DbProbeLookup`, so the validator evaluates `unique`/
 /// `exists` without the data layer leaking downward. An unregistered model
 /// yields `None` → the rule fails closed with a 503, never a pass.
-struct EdgeProbes<'a>(&'a keel_models::ProbeRegistry);
+struct EdgeProbes<'a>(&'a eghil_models::ProbeRegistry);
 
-impl keel_validation::DbProbeLookup for EdgeProbes<'_> {
-    fn probe(&self, model: &str) -> Option<Arc<dyn keel_validation::DbProbe>> {
-        struct Adapter(Arc<dyn keel_models::ModelProbe>);
-        impl keel_validation::DbProbe for Adapter {
+impl eghil_validation::DbProbeLookup for EdgeProbes<'_> {
+    fn probe(&self, model: &str) -> Option<Arc<dyn eghil_validation::DbProbe>> {
+        struct Adapter(Arc<dyn eghil_models::ModelProbe>);
+        impl eghil_validation::DbProbe for Adapter {
             fn has_row(
                 &self,
-                tenant: Option<keel_foundation::TenantId>,
+                tenant: Option<eghil_foundation::TenantId>,
                 column: &str,
                 value: &str,
                 wheres: &[(String, String)],
@@ -312,7 +312,7 @@ impl keel_validation::DbProbeLookup for EdgeProbes<'_> {
         }
         self.0
             .get(model)
-            .map(|probe| Arc::new(Adapter(probe)) as Arc<dyn keel_validation::DbProbe>)
+            .map(|probe| Arc::new(Adapter(probe)) as Arc<dyn eghil_validation::DbProbe>)
     }
 }
 
@@ -323,17 +323,17 @@ impl keel_validation::DbProbeLookup for EdgeProbes<'_> {
 /// the entry's `custom` rule (evaluated through the context lookup) and the
 /// `messages`/`attribute` overrides (per-field message templates).
 fn compile_validator(
-    entries: &[keel_registry::ValidationSpec],
-) -> Result<Option<Arc<keel_validation::Validator>>, String> {
+    entries: &[eghil_registry::ValidationSpec],
+) -> Result<Option<Arc<eghil_validation::Validator>>, String> {
     if entries.is_empty() {
         return Ok(None);
     }
-    let mut validator = keel_validation::Validator::new();
+    let mut validator = eghil_validation::Validator::new();
     for entry in entries {
-        let mut rules = keel_validation::parse_rules(&entry.rules)
+        let mut rules = eghil_validation::parse_rules(&entry.rules)
             .map_err(|errs| format!("field {}: {}", entry.field, errs.join("; ")))?;
         if let Some(name) = &entry.custom {
-            rules.push(keel_validation::Rule::Custom(name.clone()));
+            rules.push(eghil_validation::Rule::Custom(name.clone()));
         }
         validator = validator.field_messages(
             entry.field.clone(),
@@ -399,7 +399,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
 
     for module in &graph.modules {
         let plane = module.module.plane.to_security_plane();
-        let tenant_plane = module.module.plane == keel_registry::ModulePlane::Tenant;
+        let tenant_plane = module.module.plane == eghil_registry::ModulePlane::Tenant;
         for spec in &module.routes {
             let Some((declared, filter)) = route_methods(&spec.method) else {
                 tracing::warn!(module = module.name(), method = %spec.method, path = %spec.path, "graph route skipped: unsupported method");
@@ -440,7 +440,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
                 },
             };
 
-            let validation_entries: Vec<keel_registry::ValidationSpec> = match cached {
+            let validation_entries: Vec<eghil_registry::ValidationSpec> = match cached {
                 Some(plan) => plan.validation.clone(),
                 None => {
                     // A route-file route carries no rules of its own; inherit the declaring module's.
@@ -532,7 +532,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
                 signed_urls: state
                     .signed_urls
                     .clone()
-                    .map(|gate| gate as Arc<dyn keel_http::SignedUrlPort>),
+                    .map(|gate| gate as Arc<dyn eghil_http::SignedUrlPort>),
             });
 
             let path = axum_path(&spec.path);
@@ -555,7 +555,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
                 .with_state((state.clone(), dispatch.clone()))
                 .layer(axum::middleware::from_fn_with_state(
                     runtime,
-                    keel_http::chain_middleware,
+                    eghil_http::chain_middleware,
                 ));
             // Wave 2 route gate: host matching + parameter constraints run
             // BEFORE auth — the layer sits outside the chain, so a request
@@ -577,7 +577,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
             // headers wrap the guard — a CSRF 403 still carries the
             // deployment posture while the rejection itself (403, envelope
             // or web error view) renders exactly like any other route
-            // answer. Safe requests bootstrap the `kelson_csrf` cookie here;
+            // answer. Safe requests bootstrap the `eghil_csrf` cookie here;
             // state-changing ones must echo it.
             if let Some(guard) = csrf {
                 route = guard.apply_route(route);
@@ -591,7 +591,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
             if let Some(headers) = security_headers {
                 route = route.layer(axum::middleware::from_fn_with_state(
                     headers,
-                    keel_http::security_headers_fn,
+                    eghil_http::security_headers_fn,
                 ));
             }
             if spec.fallback {
@@ -632,7 +632,7 @@ pub fn graph_router(state: AppState, graph: &PlatformGraph) -> Router {
     // module was the thing that went offline — the same reasoning that
     // pins the WASM availability codes at both boot sites.
     state.error_renders.set_status(
-        keel_foundation::codes::MODULE_NOT_SERVING,
+        eghil_foundation::codes::MODULE_NOT_SERVING,
         StatusCode::SERVICE_UNAVAILABLE,
     );
     if let Some(fb) = fallback_route {
@@ -700,14 +700,14 @@ struct RouteGate {
     dispatch: Arc<RouteDispatch>,
     domain: Option<String>,
     subdomain: Option<String>,
-    constraints: Vec<keel_registry::ResolvedConstraint>,
+    constraints: Vec<eghil_registry::ResolvedConstraint>,
 }
 
 impl RouteGate {
     fn new(
         dispatch: Arc<RouteDispatch>,
         spec: &RouteSpec,
-        constraints: Vec<keel_registry::ResolvedConstraint>,
+        constraints: Vec<eghil_registry::ResolvedConstraint>,
     ) -> Self {
         Self {
             dispatch,
@@ -791,7 +791,7 @@ async fn route_gate(
         // unknown slug keeps the existing resolution (the host still had to
         // match): nothing is silently promoted to another tenant's data.
         if let Some(tenants) = state.tenants.as_ref() {
-            match tenants.resolve(&keel_tenancy::TenantHint::Slug(expected.to_string())) {
+            match tenants.resolve(&eghil_tenancy::TenantHint::Slug(expected.to_string())) {
                 Ok(record) => {
                     let context = tenants.context(&record);
                     tracing::debug!(
@@ -841,7 +841,7 @@ async fn route_gate(
                 // a booted graph; nothing to check against.
                 continue;
             };
-            if !keel_registry::constraint_matches(constraint, value) {
+            if !eghil_registry::constraint_matches(constraint, value) {
                 tracing::debug!(
                     param = %constraint.param,
                     kind = %constraint.kind.as_str(),
@@ -869,7 +869,7 @@ fn route_miss(
         &gate.dispatch,
         headers,
         path,
-        &keel_foundation::AppError::not_found("route"),
+        &eghil_foundation::AppError::not_found("route"),
     )
 }
 
@@ -907,7 +907,7 @@ pub(crate) fn not_found_response(
         &dispatch,
         headers,
         path,
-        &keel_foundation::AppError::not_found("route"),
+        &eghil_foundation::AppError::not_found("route"),
     )
 }
 
@@ -941,20 +941,20 @@ pub fn route_inventory(graph: &PlatformGraph) -> Vec<RouteEntry> {
 /// login in this process, so its access snapshot is hydrated at resolution
 /// time (idempotent install).
 pub(crate) struct EdgeAuth {
-    pub(crate) tokens: Arc<keel_tokens::TokenService>,
-    pub(crate) principals: Arc<dyn keel_identity::PrincipalStore>,
-    pub(crate) memberships: Arc<dyn keel_identity::MembershipStore>,
-    pub(crate) jwt: Option<Arc<keel_http::JwtHs256>>,
-    pub(crate) policy: Arc<keel_policy::PolicyEngine>,
-    pub(crate) authorization_hydrator: Option<Arc<keel_policy::AuthorizationSnapshotHydrator>>,
-    pub(crate) env: keel_config::Environment,
+    pub(crate) tokens: Arc<eghil_tokens::TokenService>,
+    pub(crate) principals: Arc<dyn eghil_identity::PrincipalStore>,
+    pub(crate) memberships: Arc<dyn eghil_identity::MembershipStore>,
+    pub(crate) jwt: Option<Arc<eghil_http::JwtHs256>>,
+    pub(crate) policy: Arc<eghil_policy::PolicyEngine>,
+    pub(crate) authorization_hydrator: Option<Arc<eghil_policy::AuthorizationSnapshotHydrator>>,
+    pub(crate) env: eghil_config::Environment,
     pub(crate) granted_capabilities: Vec<String>,
     pub(crate) default_tenant_id: Option<TenantId>,
 }
 
 impl EdgeAuthPort for EdgeAuth {
     fn resolve_bearer(&self, token: &str) -> Option<ResolvedPrincipal> {
-        match self.tokens.verify(keel_tokens::TokenPurpose::Api, token) {
+        match self.tokens.verify(eghil_tokens::TokenPurpose::Api, token) {
             Ok(auth_token) => {
                 let principal = self.principals.by_id(auth_token.principal_id).ok()??;
                 if !principal.is_valid() {
@@ -972,7 +972,7 @@ impl EdgeAuthPort for EdgeAuth {
                     }
                     if !matches!(
                         self.env,
-                        keel_config::Environment::Dev | keel_config::Environment::Test
+                        eghil_config::Environment::Dev | eghil_config::Environment::Test
                     ) {
                         self.authorization_hydrator
                             .as_ref()?
@@ -1005,7 +1005,7 @@ impl EdgeAuthPort for EdgeAuth {
                 if let Some(tenant) = tenant {
                     let hydrated = if matches!(
                         self.env,
-                        keel_config::Environment::Dev | keel_config::Environment::Test
+                        eghil_config::Environment::Dev | eghil_config::Environment::Test
                     ) {
                         crate::auth_routes::install_snapshot_fields(
                             &self.policy,
@@ -1018,7 +1018,7 @@ impl EdgeAuthPort for EdgeAuth {
                         self.authorization_hydrator
                             .as_ref()
                             .ok_or_else(|| {
-                                keel_foundation::AppError::persistence(
+                                eghil_foundation::AppError::persistence(
                                     "durable authorization hydrator is not configured",
                                 )
                             })
@@ -1052,7 +1052,7 @@ impl EdgeAuthPort for EdgeAuth {
 /// claim is optional; absent tenants fall through to the caller's
 /// default-tenant logic.
 pub(crate) fn resolve_jwt_token(
-    jwt: Option<&keel_http::JwtHs256>,
+    jwt: Option<&eghil_http::JwtHs256>,
     token: &str,
 ) -> Option<(PrincipalId, Option<TenantId>)> {
     let claims = jwt?.verify(token).ok()?;
@@ -1144,7 +1144,7 @@ fn merge_params(
 /// PAT labels carry the tenant: tenant:<uuid>.
 fn tenant_from_label(
     label: &Option<String>,
-) -> Result<Option<TenantId>, keel_foundation::AppError> {
+) -> Result<Option<TenantId>, eghil_foundation::AppError> {
     let Some(raw) = label
         .as_deref()
         .and_then(|value| value.strip_prefix("tenant:"))
@@ -1153,7 +1153,7 @@ fn tenant_from_label(
     };
     let tenant = uuid::Uuid::parse_str(raw)
         .map(TenantId::from_uuid)
-        .map_err(|_| keel_foundation::AppError::unauthenticated())?;
+        .map_err(|_| eghil_foundation::AppError::unauthenticated())?;
     Ok(Some(tenant))
 }
 
@@ -1161,7 +1161,7 @@ fn tenant_from_label(
 /// helper so the api plane, uploads and `/auth/me` read `Authorization` the
 /// same way (case-insensitive scheme, trimmed, non-empty).
 pub(crate) fn bearer_token(headers: &HeaderMap) -> Option<&str> {
-    keel_http::bearer_token(headers)
+    eghil_http::bearer_token(headers)
 }
 
 /// The host's **bearer verifier** for the framework's guard port: the PAT
@@ -1170,19 +1170,19 @@ pub(crate) fn bearer_token(headers: &HeaderMap) -> Option<&str> {
 /// The *order* is the host's policy; the framework owns the plumbing (a
 /// credential that does not verify is one uniform refusal ✓).
 pub(crate) struct DemoBearerVerifier {
-    tokens: Arc<keel_tokens::TokenService>,
-    jwt: Option<Arc<keel_http::JwtHs256>>,
-    principals: Arc<dyn keel_identity::PrincipalStore>,
-    memberships: Arc<dyn keel_identity::MembershipStore>,
+    tokens: Arc<eghil_tokens::TokenService>,
+    jwt: Option<Arc<eghil_http::JwtHs256>>,
+    principals: Arc<dyn eghil_identity::PrincipalStore>,
+    memberships: Arc<dyn eghil_identity::MembershipStore>,
     default_tenant_id: Option<TenantId>,
 }
 
-impl keel_http::BearerVerifier for DemoBearerVerifier {
+impl eghil_http::BearerVerifier for DemoBearerVerifier {
     fn verify_bearer(
         &self,
         token: &str,
-    ) -> Result<Option<keel_http::GuardedPrincipal>, keel_foundation::AppError> {
-        match self.tokens.verify(keel_tokens::TokenPurpose::Api, token) {
+    ) -> Result<Option<eghil_http::GuardedPrincipal>, eghil_foundation::AppError> {
+        match self.tokens.verify(eghil_tokens::TokenPurpose::Api, token) {
             Ok(auth_token) => {
                 let Some(principal) = self.principals.by_id(auth_token.principal_id)? else {
                     return Ok(None);
@@ -1203,10 +1203,10 @@ impl keel_http::BearerVerifier for DemoBearerVerifier {
                         return Ok(None);
                     }
                 }
-                Ok(Some(keel_http::guarded_with_abilities(
+                Ok(Some(eghil_http::guarded_with_abilities(
                     auth_token.principal_id,
                     tenant,
-                    keel_http::GuardStrategy::Token,
+                    eghil_http::GuardStrategy::Token,
                     auth_token.abilities.clone(),
                 )))
             }
@@ -1228,10 +1228,10 @@ impl keel_http::BearerVerifier for DemoBearerVerifier {
                         return Ok(None);
                     }
                 }
-                Ok(Some(keel_http::guarded(
+                Ok(Some(eghil_http::guarded(
                     principal_id,
                     tenant,
-                    keel_http::GuardStrategy::Jwt,
+                    eghil_http::GuardStrategy::Jwt,
                 )))
             }
         }
@@ -1244,8 +1244,8 @@ impl keel_http::BearerVerifier for DemoBearerVerifier {
 /// LF-049's separation made concrete — the guard answers "who is this
 /// request and how was it proven" (and with which **abilities** ✓), while the
 /// provider (the identity stores) answers "what is this principal" ✓.
-pub(crate) fn guard(state: &AppState) -> keel_http::BearerGuard<DemoBearerVerifier> {
-    keel_http::BearerGuard::new(
+pub(crate) fn guard(state: &AppState) -> eghil_http::BearerGuard<DemoBearerVerifier> {
+    eghil_http::BearerGuard::new(
         Arc::new(DemoBearerVerifier {
             tokens: state.tokens.clone(),
             jwt: state.jwt.clone(),
@@ -1253,18 +1253,18 @@ pub(crate) fn guard(state: &AppState) -> keel_http::BearerGuard<DemoBearerVerifi
             memberships: state.memberships.clone(),
             default_tenant_id: state.default_tenant_id,
         }),
-        keel_http::GuardStrategy::Token,
+        eghil_http::GuardStrategy::Token,
     )
 }
 
 /// The cookie a SPA client carries its personal access token in.
-pub(crate) const TOKEN_COOKIE: &str = "kelson_token";
+pub(crate) const TOKEN_COOKIE: &str = "eghil_token";
 
 /// The host's **cookie guard**: a personal access token in a cookie (the SPA
 /// mode). It is NOT stateless bearer auth — a cookie is sent cross-site by a
 /// browser, so the CSRF double-submit proof still applies ✓.
-pub(crate) fn cookie_guard(state: &AppState) -> keel_http::CookieTokenGuard<DemoBearerVerifier> {
-    keel_http::CookieTokenGuard::new(
+pub(crate) fn cookie_guard(state: &AppState) -> eghil_http::CookieTokenGuard<DemoBearerVerifier> {
+    eghil_http::CookieTokenGuard::new(
         Arc::new(DemoBearerVerifier {
             tokens: state.tokens.clone(),
             jwt: state.jwt.clone(),
@@ -1283,14 +1283,14 @@ pub(crate) fn resolve_identity(
     state: &AppState,
     headers: &HeaderMap,
     session: Option<&ResolvedSession>,
-) -> Result<(PrincipalId, Option<TenantId>), keel_foundation::AppError> {
+) -> Result<(PrincipalId, Option<TenantId>), eghil_foundation::AppError> {
     let resolved = guard(state)
         .resolve(headers, session)?
         .or(cookie_guard(state).resolve(headers, session)?);
     let Some(resolved) = resolved else {
         // No credential at all: the route decides whether it needs an identity;
         // the shared answer is the uniform 401.
-        return Err(keel_foundation::AppError::unauthenticated());
+        return Err(eghil_foundation::AppError::unauthenticated());
     };
 
     // Re-read the principal and membership for every identity resolution.
@@ -1300,9 +1300,9 @@ pub(crate) fn resolve_identity(
     let principal = state
         .principals
         .by_id(resolved.principal_id)?
-        .ok_or_else(keel_foundation::AppError::unauthenticated)?;
+        .ok_or_else(eghil_foundation::AppError::unauthenticated)?;
     if !principal.is_valid() {
-        return Err(keel_foundation::AppError::unauthenticated());
+        return Err(eghil_foundation::AppError::unauthenticated());
     }
     if let Some(tenant) = resolved.tenant_id {
         if state
@@ -1310,7 +1310,7 @@ pub(crate) fn resolve_identity(
             .active_for(resolved.principal_id, tenant)?
             .is_none()
         {
-            return Err(keel_foundation::AppError::unauthenticated());
+            return Err(eghil_foundation::AppError::unauthenticated());
         }
     }
     Ok((resolved.principal_id, resolved.tenant_id))
@@ -1323,7 +1323,7 @@ pub(crate) fn resolve_identity(
 /// agrees on what "JSON client" means (wildcards never count, `q=0` never
 /// counts).
 fn expects_json(headers: &HeaderMap) -> bool {
-    keel_http::expects_json(headers)
+    eghil_http::expects_json(headers)
 }
 
 /// Wave 2 error views: the registry-pinned view for the error code first,
@@ -1336,7 +1336,7 @@ fn expects_json(headers: &HeaderMap) -> bool {
 fn error_view_response(
     state: &AppState,
     status: StatusCode,
-    err: &keel_foundation::AppError,
+    err: &eghil_foundation::AppError,
     path: &str,
     pinned: Option<&str>,
     locale: &str,
@@ -1356,7 +1356,7 @@ fn error_view_response(
     // The error page's data comes from the framework's error view model:
     // the page's data requirements are declared, and the shape the
     // templates already read is unchanged.
-    let model = keel_views::builtins::ErrorVm {
+    let model = eghil_views::builtins::ErrorVm {
         status: status.as_u16(),
         title: status.canonical_reason().unwrap_or("Error").to_string(),
         message: err.public_message.clone(),
@@ -1368,7 +1368,7 @@ fn error_view_response(
             None
         },
     };
-    let mut context = match keel_views::view_model_value(&model) {
+    let mut context = match eghil_views::view_model_value(&model) {
         Ok(value) => value,
         Err(error) => {
             // The model always honours its declaration; a failure here
@@ -1382,9 +1382,9 @@ fn error_view_response(
     // pages can use `@lang` / the `trans` filter too - filled by the
     // framework's ONE assembler, so an error page reads the same
     // reserved keys a success page reads.
-    keel_foundation::ViewContext::localized(&state.messages, locale)
+    eghil_foundation::ViewContext::localized(&state.messages, locale)
         .with_head(
-            keel_foundation::HeadBuilder::new()
+            eghil_foundation::HeadBuilder::new()
                 .title("Error")
                 .meta("description", "An error occurred")
                 .build(),
@@ -1413,14 +1413,14 @@ fn dispatch_error(
     dispatch: &RouteDispatch,
     headers: &HeaderMap,
     path: &str,
-    err: &keel_foundation::AppError,
+    err: &eghil_foundation::AppError,
 ) -> axum::response::Response {
     let (status, envelope) = state.error_envelope(err);
     let accept = headers.get(header::ACCEPT).and_then(|v| v.to_str().ok());
 
     if dispatch.route_plane == RoutePlane::Web
         && !expects_json(headers)
-        && !keel_http::wants_problem(accept, false)
+        && !eghil_http::wants_problem(accept, false)
     {
         // Wave 6 P3: error views carry the same locale injections as
         // success views; no session rides this path, so resolution is
@@ -1446,11 +1446,11 @@ fn dispatch_error(
             .into_response();
     }
 
-    if keel_http::wants_problem(accept, state.problem_json) {
+    if eghil_http::wants_problem(accept, state.problem_json) {
         let error = envelope
             .error
             .clone()
-            .unwrap_or_else(|| keel_http::ErrorBody::from_app_error(err));
+            .unwrap_or_else(|| eghil_http::ErrorBody::from_app_error(err));
         return state.problem_response(status, &error, Some(path));
     }
     (
@@ -1468,12 +1468,12 @@ fn dispatch_error(
 /// page's hard-coded title again. A dispatch without a view keeps the
 /// framework's fallback title (the render still refuses before head
 /// assembly anyway; this is belt and braces, never a half-page).
-pub(crate) fn page_head(view: Option<&str>) -> keel_foundation::HeadStore {
+pub(crate) fn page_head(view: Option<&str>) -> eghil_foundation::HeadStore {
     let title = view
         .and_then(|declared| declared.rsplit('.').next())
         .map(titled_leaf)
         .unwrap_or_else(|| String::from("Kelson"));
-    keel_foundation::HeadBuilder::new()
+    eghil_foundation::HeadBuilder::new()
         .title(title)
         .meta("description", "Kelson application")
         .build()
@@ -1511,19 +1511,19 @@ fn html_response(
     dispatch: &RouteDispatch,
     headers: &HeaderMap,
     path: &str,
-    reserved: keel_foundation::ViewContext,
+    reserved: eghil_foundation::ViewContext,
     result: serde_json::Value,
 ) -> (axum::response::Response, Option<Vec<u8>>) {
-    let fail = |err: keel_foundation::AppError| {
+    let fail = |err: eghil_foundation::AppError| {
         (dispatch_error(state, dispatch, headers, path, &err), None)
     };
     let Some(engine) = state.views.as_ref() else {
-        return fail(keel_foundation::AppError::internal(
+        return fail(eghil_foundation::AppError::internal(
             "views are not configured",
         ));
     };
     let Some(name) = dispatch.view.as_deref().filter(|n| !n.is_empty()) else {
-        return fail(keel_foundation::AppError::internal(
+        return fail(eghil_foundation::AppError::internal(
             "route declares response = html but no view",
         ));
     };
@@ -1536,7 +1536,7 @@ fn html_response(
         .as_deref()
         .is_some_and(|m| !m.trim().is_empty());
     let mut context = if declared {
-        serde_json::json!({ keel_views::VM_NAMESPACE.to_string(): result })
+        serde_json::json!({ eghil_views::VM_NAMESPACE.to_string(): result })
     } else if result.is_object() {
         result
     } else {
@@ -1570,7 +1570,7 @@ fn html_response(
                 reason = %view.message,
                 "declared view render refused"
             );
-            fail(keel_foundation::AppError::internal(format!(
+            fail(eghil_foundation::AppError::internal(format!(
                 "view {name} failed: {}",
                 view.message
             )))
@@ -1589,7 +1589,7 @@ fn html_response(
 pub(crate) fn csrf_token(state: &AppState, session: Option<&ResolvedSession>) -> Option<String> {
     let resolved = session?;
     let middleware = state.sessions.as_ref()?;
-    Some(keel_http::session_csrf_token(
+    Some(eghil_http::session_csrf_token(
         &resolved.session,
         &middleware.secret,
     ))
@@ -1617,8 +1617,8 @@ fn render_success(
     request_target: &str,
     caller: RenderCaller,
     result: serde_json::Value,
-) -> Result<(axum::response::Response, Option<Vec<u8>>), keel_foundation::AppError> {
-    use keel_foundation::AppError;
+) -> Result<(axum::response::Response, Option<Vec<u8>>), eghil_foundation::AppError> {
+    use eghil_foundation::AppError;
     let RenderCaller {
         session,
         tenant,
@@ -1646,7 +1646,7 @@ fn render_success(
             // locale and its messages, the principal, the empty error
             // bag (the result's own errors win), the CSRF token the
             // form roundtrip needs, and the head metadata.
-            let reserved = keel_foundation::ViewContext::localized(&state.messages, &locale)
+            let reserved = eghil_foundation::ViewContext::localized(&state.messages, &locale)
                 .with_auth(view_auth)
                 .with_errors(serde_json::json!({}))
                 .with_csrf(csrf_token(state, session.as_ref()))
@@ -1671,17 +1671,17 @@ fn render_success(
             // bytes (byte-identical default).
             if let Some(type_name) = &dispatch.resource_type {
                 let accept = headers.get(header::ACCEPT).and_then(|v| v.to_str().ok());
-                match keel_http::jsonapi::negotiate(accept) {
-                    keel_http::jsonapi::Negotiation::UnsupportedParameters => {
+                match eghil_http::jsonapi::negotiate(accept) {
+                    eghil_http::jsonapi::Negotiation::UnsupportedParameters => {
                         return Err(AppError::not_acceptable());
                     }
-                    keel_http::jsonapi::Negotiation::Matched => {
-                        let split = keel_http::jsonapi::split(&result);
+                    eghil_http::jsonapi::Negotiation::Matched => {
+                        let split = eghil_http::jsonapi::split(&result);
                         let query = request_target
                             .split_once('?')
                             .map(|(_, query)| query)
                             .filter(|query| !query.is_empty());
-                        let mut document = keel_http::jsonapi::render_document(
+                        let mut document = eghil_http::jsonapi::render_document(
                             type_name,
                             &split,
                             query,
@@ -1704,13 +1704,13 @@ fn render_success(
                         })?;
                         let response = (
                             StatusCode::OK,
-                            [(header::CONTENT_TYPE, keel_http::jsonapi::MEDIA_TYPE)],
+                            [(header::CONTENT_TYPE, eghil_http::jsonapi::MEDIA_TYPE)],
                             Body::from(bytes.clone()),
                         )
                             .into_response();
                         return Ok((response, Some(bytes)));
                     }
-                    keel_http::jsonapi::Negotiation::Absent => {}
+                    eghil_http::jsonapi::Negotiation::Absent => {}
                 }
             }
             let mut envelope = Envelope::ok(result);
@@ -1737,8 +1737,8 @@ fn redirect_response(
     state: &AppState,
     session: Option<ResolvedSession>,
     result: serde_json::Value,
-) -> Result<axum::response::Response, keel_foundation::AppError> {
-    use keel_foundation::AppError;
+) -> Result<axum::response::Response, eghil_foundation::AppError> {
+    use eghil_foundation::AppError;
     let (target, status, flash) = match &result {
         serde_json::Value::String(to) => (to.clone(), StatusCode::FOUND, None),
         serde_json::Value::Object(map) => {
@@ -1795,7 +1795,7 @@ fn store_flash(
     };
     for (key, value) in flash {
         if let Err(error) =
-            keel_http::flash_put(&middleware.manager, &session.session.id, key, value.clone())
+            eghil_http::flash_put(&middleware.manager, &session.session.id, key, value.clone())
         {
             tracing::warn!(
                 target: "kelson::redirect",
@@ -1816,8 +1816,8 @@ fn download_response(
     state: &AppState,
     plane: SecurityPlane,
     result: serde_json::Value,
-) -> Result<axum::response::Response, keel_foundation::AppError> {
-    use keel_foundation::AppError;
+) -> Result<axum::response::Response, eghil_foundation::AppError> {
+    use eghil_foundation::AppError;
     // The physical StoragePort is a platform capability. Until trusted HTTP
     // ingress supplies a VerifiedTenantStorageHandle, tenant-plane download
     // results must not be dereferenced through that shared port.
@@ -1840,7 +1840,7 @@ fn download_response(
     if key.is_empty() {
         return Err(AppError::validation("download key must not be empty"));
     }
-    let object = keel_storage::ObjectRef {
+    let object = eghil_storage::ObjectRef {
         bucket: bucket.to_string(),
         key: key.to_string(),
     };
@@ -1851,7 +1851,7 @@ fn download_response(
         .get("filename")
         .and_then(|v| v.as_str())
         .unwrap_or(fallback_name);
-    let filename = keel_http::sanitize_filename(filename);
+    let filename = eghil_http::sanitize_filename(filename);
     if filename.is_empty() {
         return Err(AppError::validation("download filename must not be empty"));
     }
@@ -1910,7 +1910,7 @@ fn content_type_for(filename: &str) -> String {
 /// client sees records as they are produced instead of one buffered blob.
 fn stream_response(
     result: serde_json::Value,
-) -> Result<axum::response::Response, keel_foundation::AppError> {
+) -> Result<axum::response::Response, eghil_foundation::AppError> {
     let items: Vec<&serde_json::Value> = match &result {
         serde_json::Value::Array(items) => items.iter().collect(),
         serde_json::Value::Object(map) => match map.get("chunks") {
@@ -1942,10 +1942,10 @@ fn stream_response(
 /// the shared builder (directives are never hand-concatenated at the edge).
 fn cache_control_value(spec: &CacheSpec) -> String {
     let builder = match spec.policy {
-        CachePolicy::NoStore => keel_http::CacheControlBuilder::new().no_store(),
-        CachePolicy::NoCache => keel_http::CacheControlBuilder::new().no_cache(),
-        CachePolicy::Private => keel_http::CacheControlBuilder::new().private(),
-        CachePolicy::Public => keel_http::CacheControlBuilder::new().public(),
+        CachePolicy::NoStore => eghil_http::CacheControlBuilder::new().no_store(),
+        CachePolicy::NoCache => eghil_http::CacheControlBuilder::new().no_cache(),
+        CachePolicy::Private => eghil_http::CacheControlBuilder::new().private(),
+        CachePolicy::Public => eghil_http::CacheControlBuilder::new().public(),
     };
     let builder = match spec.max_age_secs {
         Some(secs) => builder.max_age(secs),
@@ -1989,13 +1989,13 @@ fn apply_caching(
             let Some(bytes) = buffer else {
                 return response;
             };
-            keel_http::etag_for(bytes)
+            eghil_http::etag_for(bytes)
         }
     };
     let conditional = request_headers
         .get(header::IF_NONE_MATCH)
         .and_then(|value| value.to_str().ok())
-        .is_some_and(|value| keel_http::if_none_match_hits(value, &etag));
+        .is_some_and(|value| eghil_http::if_none_match_hits(value, &etag));
 
     if conditional {
         // 304: validators and policy only, never a body.
@@ -2048,16 +2048,16 @@ async fn graph_dispatch(
     // tests hit the router without the admission pipeline.
     let request_id = req
         .extensions()
-        .get::<keel_foundation::RequestId>()
+        .get::<eghil_foundation::RequestId>()
         .copied();
     let trace_id = req
         .extensions()
-        .get::<keel_foundation::TraceId>()
+        .get::<eghil_foundation::TraceId>()
         .copied()
-        .unwrap_or_else(keel_foundation::TraceId::new);
+        .unwrap_or_else(eghil_foundation::TraceId::new);
     let ingress_idempotency_key = req
         .extensions()
-        .get::<keel_http::RequestIdempotencyKey>()
+        .get::<eghil_http::RequestIdempotencyKey>()
         .cloned();
     let resolved = req.extensions().get::<ResolvedPrincipal>().cloned();
     // **F-7**: the credential's narrowing, captured before the principal is
@@ -2131,11 +2131,11 @@ async fn graph_dispatch(
         .state(&registry_key)
         .is_some_and(|module_state| !module_state.is_serving());
     if not_serving {
-        let err = keel_foundation::AppError::new(
-            keel_foundation::codes::MODULE_NOT_SERVING,
-            keel_foundation::ErrorCategory::ResourceExhausted,
-            keel_foundation::Severity::Low,
-            keel_foundation::Retryability::Retryable,
+        let err = eghil_foundation::AppError::new(
+            eghil_foundation::codes::MODULE_NOT_SERVING,
+            eghil_foundation::ErrorCategory::ResourceExhausted,
+            eghil_foundation::Severity::Low,
+            eghil_foundation::Retryability::Retryable,
             format!("{registry_key} is not serving"),
         );
         return dispatch_error(&state, &dispatch, &headers, &path, &err);
@@ -2149,7 +2149,7 @@ async fn graph_dispatch(
     // ingress. Reject before buffering the request body and before the
     // legacy mixed-upload path can write through the platform StoragePort.
     if dispatch.plane == SecurityPlane::Tenant && is_multipart {
-        let err = keel_foundation::AppError::not_implemented(
+        let err = eghil_foundation::AppError::not_implemented(
             "tenant multipart intake requires a verified tenant storage context",
         );
         return dispatch_error(&state, &dispatch, &headers, &path, &err);
@@ -2164,7 +2164,7 @@ async fn graph_dispatch(
             && host_tenant_id.is_some()
             && identity.tenant != host_tenant_id
         {
-            let err = keel_foundation::AppError::denied(
+            let err = eghil_foundation::AppError::denied(
                 "credential tenant does not match the resolved host tenant",
             );
             return dispatch_error(&state, &dispatch, &headers, &path, &err);
@@ -2174,7 +2174,7 @@ async fn graph_dispatch(
             .or(host_tenant_id)
             .or(state.default_tenant_id);
         let Some(resolved_tenant) = resolved_tenant else {
-            let err = keel_foundation::AppError::unauthenticated();
+            let err = eghil_foundation::AppError::unauthenticated();
             return dispatch_error(&state, &dispatch, &headers, &path, &err);
         };
         if let Err(err) = crate::routes::require_live_execution_identity(
@@ -2190,13 +2190,13 @@ async fn graph_dispatch(
     // parsing multipart data so a validation probe remains side-effect free.
     if precognition && is_multipart {
         let err =
-            keel_foundation::AppError::validation("precognition does not accept multipart bodies");
+            eghil_foundation::AppError::validation("precognition does not accept multipart bodies");
         return dispatch_error(&state, &dispatch, &headers, &path, &err);
     }
     let body = match axum::body::to_bytes(req.into_body(), state.body_limit).await {
         Ok(bytes) => bytes,
         Err(_) => {
-            let err = keel_foundation::AppError::validation("request body too large");
+            let err = eghil_foundation::AppError::validation("request body too large");
             return dispatch_error(&state, &dispatch, &headers, &path, &err);
         }
     };
@@ -2207,7 +2207,7 @@ async fn graph_dispatch(
         Some(r) => {
             let tenant = r.tenant.or(host_tenant_id).or(state.default_tenant_id);
             let Some(tenant) = tenant else {
-                let err = keel_foundation::AppError::unauthenticated();
+                let err = eghil_foundation::AppError::unauthenticated();
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             };
             (r.principal, tenant)
@@ -2219,11 +2219,11 @@ async fn graph_dispatch(
                 .map(|h| h.plan().authorization.required)
                 .unwrap_or(true);
             if required {
-                let err = keel_foundation::AppError::unauthenticated();
+                let err = eghil_foundation::AppError::unauthenticated();
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             }
             let Some(tenant) = host_tenant_id.or(state.default_tenant_id) else {
-                let err = keel_foundation::AppError::unauthenticated();
+                let err = eghil_foundation::AppError::unauthenticated();
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             };
             (crate::host::anonymous_principal(), tenant)
@@ -2243,7 +2243,7 @@ async fn graph_dispatch(
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
         .is_some_and(|ct| ct.starts_with("application/x-www-form-urlencoded"));
-    let (input, uploads): (serde_json::Value, Vec<keel_validation::UploadMeta>) = if is_multipart {
+    let (input, uploads): (serde_json::Value, Vec<eghil_validation::UploadMeta>) = if is_multipart {
         let content_type = headers[header::CONTENT_TYPE]
             .to_str()
             .unwrap_or_default()
@@ -2257,16 +2257,16 @@ async fn graph_dispatch(
         let multipart = match axum::extract::Multipart::from_request(multipart_req, &()).await {
             Ok(mp) => mp,
             Err(err) => {
-                let err = keel_foundation::AppError::validation(format!(
+                let err = eghil_foundation::AppError::validation(format!(
                     "multipart request required: {err}"
                 ));
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             }
         };
         let prefix = format!("{}/", principal.as_uuid());
-        let (text_fields, stored) = match keel_http::ingest_multipart_mixed(
+        let (text_fields, stored) = match eghil_http::ingest_multipart_mixed(
             multipart,
-            &keel_http::UploadLimits::default(),
+            &eghil_http::UploadLimits::default(),
             &*state.storage,
             state.disks.default_name(),
             "uploads",
@@ -2285,9 +2285,9 @@ async fn graph_dispatch(
             let value = serde_json::from_str(&raw).unwrap_or(serde_json::Value::String(raw));
             obj.insert(key, value);
         }
-        let metas: Vec<keel_validation::UploadMeta> = stored
+        let metas: Vec<eghil_validation::UploadMeta> = stored
             .into_iter()
-            .map(|s| keel_validation::UploadMeta {
+            .map(|s| eghil_validation::UploadMeta {
                 field: s.field,
                 filename: s.filename,
                 content_type: s.content_type,
@@ -2301,7 +2301,7 @@ async fn graph_dispatch(
         let raw = match std::str::from_utf8(&body) {
             Ok(raw) => raw,
             Err(_) => {
-                let err = keel_foundation::AppError::validation("form body must be UTF-8");
+                let err = eghil_foundation::AppError::validation("form body must be UTF-8");
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             }
         };
@@ -2316,7 +2316,7 @@ async fn graph_dispatch(
         match serde_json::from_slice(&body) {
             Ok(value) => (value, Vec::new()),
             Err(_) => {
-                let err = keel_foundation::AppError::validation("request body must be valid JSON");
+                let err = eghil_foundation::AppError::validation("request body must be valid JSON");
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             }
         }
@@ -2343,7 +2343,7 @@ async fn graph_dispatch(
             .iter()
             .map(|(k, v)| (k.as_str(), v.as_str()))
             .collect();
-        match keel_http::PageQuery::from_pairs(pairs) {
+        match eghil_http::PageQuery::from_pairs(pairs) {
             Ok(page) => {
                 if let Some(obj) = input.as_object_mut() {
                     // The cursor rides along with the page numbers: a module
@@ -2371,7 +2371,7 @@ async fn graph_dispatch(
         let obj = match input.as_object_mut() {
             Some(obj) => obj,
             None => {
-                let err = keel_foundation::AppError::not_found("binding target not found");
+                let err = eghil_foundation::AppError::not_found("binding target not found");
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             }
         };
@@ -2383,21 +2383,21 @@ async fn graph_dispatch(
                 .find(|(k, _)| k == &binding.param)
                 .map(|(_, v)| v.clone());
             let Some(raw) = raw else {
-                let err = keel_foundation::AppError::not_found(format!(
+                let err = eghil_foundation::AppError::not_found(format!(
                     "route parameter {} is missing",
                     binding.param
                 ));
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             };
             let Ok(id) = uuid::Uuid::parse_str(&raw) else {
-                let err = keel_foundation::AppError::not_found(format!(
+                let err = eghil_foundation::AppError::not_found(format!(
                     "{} {} not found",
                     binding.model, raw
                 ));
                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
             };
             let Some(resolver) = state.route_bindings.get(&binding.model) else {
-                let err = keel_foundation::AppError::not_found(format!(
+                let err = eghil_foundation::AppError::not_found(format!(
                     "{} {} not found",
                     binding.model, raw
                 ));
@@ -2406,7 +2406,7 @@ async fn graph_dispatch(
             // Wave 3 Phase 6: `with_trashed` bindings resolve soft-deleted
             // rows through the resolver's trashed-aware hook (fail-closed
             // default when the resolver does not implement it).
-            let resolved = keel_models::resolve_binding(
+            let resolved = eghil_models::resolve_binding(
                 resolver.as_ref(),
                 binding.with_trashed,
                 Some(tenant),
@@ -2419,14 +2419,14 @@ async fn graph_dispatch(
                             .get(version_column)
                             .and_then(serde_json::Value::as_i64)
                         else {
-                            let err = keel_foundation::AppError::validation(format!(
+                            let err = eghil_foundation::AppError::validation(format!(
                                 "{} binding {} has no integer revision in field {}",
                                 binding.model, binding.param, version_column
                             ));
                             return dispatch_error(&state, &dispatch, &headers, &path, &err);
                         };
                         let etag =
-                            keel_http::etag_for_revision(&binding.model, &id.to_string(), revision);
+                            eghil_http::etag_for_revision(&binding.model, &id.to_string(), revision);
                         if method == Method::GET || method == Method::HEAD {
                             bound_resource_etag = Some(etag.clone());
                         }
@@ -2434,11 +2434,11 @@ async fn graph_dispatch(
                             let mut values = headers.get_all(header::IF_MATCH).iter();
                             let supplied = values.next();
                             if values.next().is_some() {
-                                let err = keel_foundation::AppError::new(
-                                    keel_foundation::codes::BAD_REQUEST,
-                                    keel_foundation::ErrorCategory::Validation,
-                                    keel_foundation::Severity::Low,
-                                    keel_foundation::Retryability::NotRetryable,
+                                let err = eghil_foundation::AppError::new(
+                                    eghil_foundation::codes::BAD_REQUEST,
+                                    eghil_foundation::ErrorCategory::Validation,
+                                    eghil_foundation::Severity::Low,
+                                    eghil_foundation::Retryability::NotRetryable,
                                     "If-Match must occur exactly once",
                                 );
                                 return dispatch_error(&state, &dispatch, &headers, &path, &err);
@@ -2447,11 +2447,11 @@ async fn graph_dispatch(
                                 Some(value) => match value.to_str() {
                                     Ok(value) => Some(value),
                                     Err(_) => {
-                                        let err = keel_foundation::AppError::new(
-                                            keel_foundation::codes::BAD_REQUEST,
-                                            keel_foundation::ErrorCategory::Validation,
-                                            keel_foundation::Severity::Low,
-                                            keel_foundation::Retryability::NotRetryable,
+                                        let err = eghil_foundation::AppError::new(
+                                            eghil_foundation::codes::BAD_REQUEST,
+                                            eghil_foundation::ErrorCategory::Validation,
+                                            eghil_foundation::Severity::Low,
+                                            eghil_foundation::Retryability::NotRetryable,
                                             "If-Match contains invalid header bytes",
                                         );
                                         return dispatch_error(
@@ -2461,7 +2461,7 @@ async fn graph_dispatch(
                                 },
                                 None => None,
                             };
-                            let expected_revision = match keel_http::revision_from_if_match(
+                            let expected_revision = match eghil_http::revision_from_if_match(
                                 supplied,
                                 &binding.model,
                                 &id.to_string(),
@@ -2469,27 +2469,27 @@ async fn graph_dispatch(
                                 Ok(revision) => revision,
                                 Err(reason) => {
                                     let (code, status, message) = match reason {
-                                        keel_http::IfMatchError::Required => (
-                                            keel_foundation::codes::PRECONDITION_REQUIRED,
-                                            keel_foundation::ErrorCategory::Validation,
+                                        eghil_http::IfMatchError::Required => (
+                                            eghil_foundation::codes::PRECONDITION_REQUIRED,
+                                            eghil_foundation::ErrorCategory::Validation,
                                             "If-Match is required for this mutation",
                                         ),
-                                        keel_http::IfMatchError::Failed => (
-                                            keel_foundation::codes::PRECONDITION_FAILED,
-                                            keel_foundation::ErrorCategory::Conflict,
+                                        eghil_http::IfMatchError::Failed => (
+                                            eghil_foundation::codes::PRECONDITION_FAILED,
+                                            eghil_foundation::ErrorCategory::Conflict,
                                             "If-Match is not a valid strong validator for this resource",
                                         ),
-                                        keel_http::IfMatchError::Malformed => (
-                                            keel_foundation::codes::BAD_REQUEST,
-                                            keel_foundation::ErrorCategory::Validation,
+                                        eghil_http::IfMatchError::Malformed => (
+                                            eghil_foundation::codes::BAD_REQUEST,
+                                            eghil_foundation::ErrorCategory::Validation,
                                             "If-Match must contain exactly one valid strong resource tag",
                                         ),
                                     };
-                                    let err = keel_foundation::AppError::new(
+                                    let err = eghil_foundation::AppError::new(
                                         code,
                                         status,
-                                        keel_foundation::Severity::Low,
-                                        keel_foundation::Retryability::NotRetryable,
+                                        eghil_foundation::Severity::Low,
+                                        eghil_foundation::Retryability::NotRetryable,
                                         message,
                                     );
                                     return dispatch_error(
@@ -2515,7 +2515,7 @@ async fn graph_dispatch(
                     bindings_map.insert(binding.param.clone(), serde_json::Value::Object(record));
                 }
                 Ok(None) | Err(_) => {
-                    let err = keel_foundation::AppError::not_found(format!(
+                    let err = eghil_foundation::AppError::not_found(format!(
                         "{} {} not found",
                         binding.model, raw
                     ));
@@ -2561,21 +2561,21 @@ async fn graph_dispatch(
         let for_principal = principal;
         let verifier = move |candidate: &str| -> bool {
             match credentials.password_for(for_principal) {
-                Ok(Some(credential)) => keel_identity::verify_credential(
+                Ok(Some(credential)) => eghil_identity::verify_credential(
                     &credential,
-                    &keel_identity::CredentialValue::new(candidate),
+                    &eghil_identity::CredentialValue::new(candidate),
                 )
                 .unwrap_or(false),
                 _ => false,
             }
         };
         let probes = EdgeProbes(&state.probes);
-        let mut ctx = keel_validation::ValidationContext::new(&input)
+        let mut ctx = eghil_validation::ValidationContext::new(&input)
             .with_principal(principal)
             .with_verifier(&verifier)
             .with_tenant(Some(tenant))
             .with_db_probes(&probes)
-            .with_custom_rules(&keel_validation::GLOBAL_CUSTOM_RULES)
+            .with_custom_rules(&eghil_validation::GLOBAL_CUSTOM_RULES)
             .with_messages(&state.messages, &locale)
             // Wave 7 P6: the `password` rule reads the configured
             // `[auth.password_policy]` — the same policy register/reset
@@ -2628,9 +2628,9 @@ async fn graph_dispatch(
         // Wave 6 P3: the resolved request locale rides the context; the
         // timezone stays the bootstrap default so business-day semantics
         // never change with language negotiation.
-        .locale(keel_foundation::Locale {
+        .locale(eghil_foundation::Locale {
             lang: locale.clone(),
-            timezone: keel_foundation::Locale::default().timezone,
+            timezone: eghil_foundation::Locale::default().timezone,
         });
     // **F-7**: the credential's narrowing rides the context, so the
     // authorization boundary can confine a personal access token to the
@@ -2732,7 +2732,7 @@ async fn graph_dispatch(
 mod tests {
     use super::*;
     use axum::body::HttpBody;
-    use keel_identity::{MembershipStore, PrincipalStore};
+    use eghil_identity::{MembershipStore, PrincipalStore};
 
     #[test]
     fn axum_path_converts_braces() {
@@ -2920,15 +2920,15 @@ operation = "index"
     fn route_cache_pin_accepts_match_rejects_drift_and_clears() {
         let dir = manifest_dir("pin");
         let graph = compile_graph(&dir).expect("graph compiles");
-        let catalog = keel_http::MiddlewareCatalog::builtin();
-        let plans = keel_registry::resolve_route_plans(&graph, &catalog).expect("plans resolve");
-        let artifact = keel_registry::RouteCacheArtifact {
-            module_abi: keel_registry::MODULE_ABI,
-            manifest_hash: keel_registry::manifests_hash(&dir).expect("hash computes"),
+        let catalog = eghil_http::MiddlewareCatalog::builtin();
+        let plans = eghil_registry::resolve_route_plans(&graph, &catalog).expect("plans resolve");
+        let artifact = eghil_registry::RouteCacheArtifact {
+            module_abi: eghil_registry::MODULE_ABI,
+            manifest_hash: eghil_registry::manifests_hash(&dir).expect("hash computes"),
             plans,
         };
         artifact
-            .write(&keel_registry::route_cache_path(&dir))
+            .write(&eghil_registry::route_cache_path(&dir))
             .expect("artifact writes");
 
         // Matching artifact -> boot proceeds from the cache.
@@ -2945,7 +2945,7 @@ operation = "index"
         assert!(err.contains("route:cache"), "{err}");
 
         // route:clear semantics -> absent artifact means live compile again.
-        std::fs::remove_file(keel_registry::route_cache_path(&dir)).unwrap();
+        std::fs::remove_file(eghil_registry::route_cache_path(&dir)).unwrap();
         assert!(route_cache_check(&dir).expect("absent ok").is_none());
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -2953,7 +2953,7 @@ operation = "index"
     #[test]
     fn corrupt_route_cache_refuses_boot() {
         let dir = manifest_dir("corrupt");
-        let path = keel_registry::route_cache_path(&dir);
+        let path = eghil_registry::route_cache_path(&dir);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, "{ not json").unwrap();
         assert!(
@@ -2969,7 +2969,7 @@ operation = "index"
     fn plan_pin_accepts_match_rejects_drift_and_refuses_corruption() {
         let dir = manifest_dir("planpin");
         let graph = compile_graph(&dir).expect("graph compiles");
-        let catalog = keel_http::MiddlewareCatalog::builtin();
+        let catalog = eghil_http::MiddlewareCatalog::builtin();
 
         // Absent pin -> live derivation.
         assert!(plan_pin_check(&dir, &graph, &catalog)
@@ -2978,8 +2978,8 @@ operation = "index"
 
         // A matching pin is accepted.
         let plan =
-            keel_registry::ApplicationPlan::from_graph(&graph, &catalog).expect("plan builds");
-        plan.write_pin(&keel_registry::application_plan_path(&dir))
+            eghil_registry::ApplicationPlan::from_graph(&graph, &catalog).expect("plan builds");
+        plan.write_pin(&eghil_registry::application_plan_path(&dir))
             .expect("pin writes");
         let pinned = plan_pin_check(&dir, &graph, &catalog)
             .expect("matching plan accepted")
@@ -2995,7 +2995,7 @@ operation = "index"
         assert!(err.contains("plan:cache"), "{err}");
 
         // Corruption and a foreign schema refuse boot (fail closed).
-        let path = keel_registry::application_plan_path(&dir);
+        let path = eghil_registry::application_plan_path(&dir);
         std::fs::write(&path, "{ not json").unwrap();
         assert!(plan_pin_check(&dir, &drifted, &catalog).is_err());
 
@@ -3043,7 +3043,7 @@ operation = "list"
         let dir = command_manifest_dir();
         let graph = compile_graph(&dir).expect("graph compiles");
 
-        let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![std::env::temp_dir().join("kelson-demo-command-views")],
             cache_dir: None,
             env: "test".into(),
@@ -3106,16 +3106,16 @@ operation = "list"
 
     #[test]
     fn edge_auth_resolves_pat_then_jwt_and_installs_snapshot() {
-        let tokens = Arc::new(keel_tokens::TokenService::new(Arc::new(
-            keel_tokens::InMemoryTokenStore::new(),
+        let tokens = Arc::new(eghil_tokens::TokenService::new(Arc::new(
+            eghil_tokens::InMemoryTokenStore::new(),
         )));
-        let principal_store = Arc::new(keel_identity::InMemoryPrincipalStore::new());
-        let principals: Arc<dyn keel_identity::PrincipalStore> = principal_store.clone();
-        let memberships_store = Arc::new(keel_identity::InMemoryMembershipStore::new());
-        let memberships: Arc<dyn keel_identity::MembershipStore> = memberships_store.clone();
-        let jwt = keel_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec())
+        let principal_store = Arc::new(eghil_identity::InMemoryPrincipalStore::new());
+        let principals: Arc<dyn eghil_identity::PrincipalStore> = principal_store.clone();
+        let memberships_store = Arc::new(eghil_identity::InMemoryMembershipStore::new());
+        let memberships: Arc<dyn eghil_identity::MembershipStore> = memberships_store.clone();
+        let jwt = eghil_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec())
             .expect("the unit fixture key meets the minimum");
-        let policy = Arc::new(keel_policy::PolicyEngine::new());
+        let policy = Arc::new(eghil_policy::PolicyEngine::new());
         let auth = EdgeAuth {
             tokens: tokens.clone(),
             principals,
@@ -3123,7 +3123,7 @@ operation = "list"
             jwt: Some(Arc::new(jwt.clone())),
             policy: policy.clone(),
             authorization_hydrator: None,
-            env: keel_config::Environment::Test,
+            env: eghil_config::Environment::Test,
             granted_capabilities: vec!["appointments.list".into()],
             default_tenant_id: None,
         };
@@ -3131,20 +3131,20 @@ operation = "list"
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
         principal_store
-            .create(keel_identity::Principal {
+            .create(eghil_identity::Principal {
                 id: principal,
-                status: keel_identity::PrincipalStatus::Active,
+                status: eghil_identity::PrincipalStatus::Active,
                 email: Some("active@example.test".into()),
                 phone: None,
                 email_verified_at: Some(OffsetDateTime::now_utc()),
                 created_at: OffsetDateTime::now_utc(),
             })
             .expect("active principal seeded");
-        let membership = keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
+        let membership = eghil_identity::Membership {
+            id: eghil_foundation::MembershipId::new(),
             principal_id: principal,
             tenant_id: tenant,
-            status: keel_identity::MembershipStatus::Active,
+            status: eghil_identity::MembershipStatus::Active,
             joined_at: OffsetDateTime::now_utc(),
         };
         memberships_store
@@ -3156,7 +3156,7 @@ operation = "list"
         let issued = tokens
             .issue(
                 principal,
-                keel_tokens::TokenPurpose::Api,
+                eghil_tokens::TokenPurpose::Api,
                 time::Duration::days(30),
                 Some(format!("tenant:{tenant}")),
             )
@@ -3175,9 +3175,9 @@ operation = "list"
         // JWT: a revoked membership edge blocks the token even if its
         // signature and lifetime remain valid.
         memberships_store
-            .update_status(membership.id, keel_identity::MembershipStatus::Revoked)
+            .update_status(membership.id, eghil_identity::MembershipStatus::Revoked)
             .expect("membership revoked");
-        let claims = keel_http::JwtClaims {
+        let claims = eghil_http::JwtClaims {
             sub: principal.to_string(),
             tenant: Some(tenant.to_string()),
             exp: (OffsetDateTime::now_utc() + time::Duration::hours(1)).unix_timestamp(),
@@ -3193,7 +3193,7 @@ operation = "list"
             "a JWT for a principal with no active membership edge refuses"
         );
         memberships_store
-            .update_status(membership.id, keel_identity::MembershipStatus::Active)
+            .update_status(membership.id, eghil_identity::MembershipStatus::Active)
             .expect("membership restored");
         let resolved = auth.resolve_bearer(&token).expect("jwt resolves");
         assert_eq!(resolved.principal, principal);
@@ -3221,34 +3221,34 @@ operation = "list"
 
     #[test]
     fn edge_auth_rejects_suspended_principal_even_when_jwt_is_valid() {
-        let tokens = Arc::new(keel_tokens::TokenService::new(Arc::new(
-            keel_tokens::InMemoryTokenStore::new(),
+        let tokens = Arc::new(eghil_tokens::TokenService::new(Arc::new(
+            eghil_tokens::InMemoryTokenStore::new(),
         )));
-        let principal_store = Arc::new(keel_identity::InMemoryPrincipalStore::new());
+        let principal_store = Arc::new(eghil_identity::InMemoryPrincipalStore::new());
         let principal: PrincipalId = PrincipalId::new();
         let tenant = TenantId::new();
         principal_store
-            .create(keel_identity::Principal {
+            .create(eghil_identity::Principal {
                 id: principal,
-                status: keel_identity::PrincipalStatus::Suspended,
+                status: eghil_identity::PrincipalStatus::Suspended,
                 email: None,
                 phone: None,
                 email_verified_at: None,
                 created_at: OffsetDateTime::now_utc(),
             })
             .unwrap();
-        let memberships = Arc::new(keel_identity::InMemoryMembershipStore::new());
+        let memberships = Arc::new(eghil_identity::InMemoryMembershipStore::new());
         memberships
-            .grant(keel_identity::Membership {
-                id: keel_foundation::MembershipId::new(),
+            .grant(eghil_identity::Membership {
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: principal,
                 tenant_id: tenant,
-                status: keel_identity::MembershipStatus::Active,
+                status: eghil_identity::MembershipStatus::Active,
                 joined_at: OffsetDateTime::now_utc(),
             })
             .unwrap();
         let jwt = Arc::new(
-            keel_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec())
+            eghil_http::JwtHs256::new(b"edge-auth-unit-secret-0123456789-32bytes".to_vec())
                 .expect("the unit fixture key meets the minimum"),
         );
         let auth = EdgeAuth {
@@ -3256,14 +3256,14 @@ operation = "list"
             principals: principal_store,
             memberships,
             jwt: Some(jwt.clone()),
-            policy: Arc::new(keel_policy::PolicyEngine::new()),
+            policy: Arc::new(eghil_policy::PolicyEngine::new()),
             authorization_hydrator: None,
-            env: keel_config::Environment::Test,
+            env: eghil_config::Environment::Test,
             granted_capabilities: vec!["appointments.list".into()],
             default_tenant_id: None,
         };
         let now = OffsetDateTime::now_utc();
-        let token = jwt.sign(&keel_http::JwtClaims {
+        let token = jwt.sign(&eghil_http::JwtClaims {
             sub: principal.to_string(),
             tenant: Some(tenant.to_string()),
             exp: (now + time::Duration::minutes(5)).unix_timestamp(),
@@ -3442,17 +3442,17 @@ operation = "list"
         );
 
         assert_eq!(
-            keel_http::flash_take(&middleware.manager, &session.id, "status").expect("read"),
+            eghil_http::flash_take(&middleware.manager, &session.id, "status").expect("read"),
             Some(serde_json::json!("booked")),
             "flash is readable on the very next request"
         );
         assert_eq!(
-            keel_http::flash_take(&middleware.manager, &session.id, "status").expect("read"),
+            eghil_http::flash_take(&middleware.manager, &session.id, "status").expect("read"),
             None,
             "and gone after one read"
         );
         assert_eq!(
-            keel_http::flash_take(&middleware.manager, &session.id, "seats").expect("read"),
+            eghil_http::flash_take(&middleware.manager, &session.id, "seats").expect("read"),
             Some(serde_json::json!(2))
         );
     }
@@ -3532,7 +3532,7 @@ operation = "list"
         )
         .expect_err("object is absent");
         assert_eq!(
-            keel_http::status_for_error(&err),
+            eghil_http::status_for_error(&err),
             StatusCode::NOT_FOUND,
             "{}",
             err.public_message
@@ -3561,7 +3561,7 @@ operation = "list"
         )
         .expect_err("tenant plane must not read the shared physical storage port");
         assert_eq!(
-            keel_http::status_for_error(&err),
+            eghil_http::status_for_error(&err),
             StatusCode::NOT_IMPLEMENTED
         );
         assert!(err
@@ -3669,7 +3669,7 @@ operation = "list"
         assert!(etag.starts_with('\"') && etag.ends_with('\"'), "{etag}");
         assert_eq!(
             etag,
-            keel_http::etag_for(body),
+            eghil_http::etag_for(body),
             "ETag covers the served bytes"
         );
         assert_eq!(
@@ -3738,7 +3738,7 @@ operation = "list"
     #[test]
     fn versioned_binding_etag_overrides_representation_hash_and_drives_304() {
         let route = dispatch(ResponseKind::Json, true, None);
-        let revision_etag = keel_http::etag_for_revision("Appointment", "a1", 7);
+        let revision_etag = eghil_http::etag_for_revision("Appointment", "a1", 7);
         let response = apply_caching(
             &route,
             &HeaderMap::new(),
@@ -3822,13 +3822,13 @@ operation = "list"
         assert!(header_of(&response, header::ETAG).is_some());
     }
 
-    /// GRAPH-ROUTE-METHOD compiles against `keel_registry::ROUTE_METHODS`;
+    /// GRAPH-ROUTE-METHOD compiles against `eghil_registry::ROUTE_METHODS`;
     /// the edge must accept exactly that set — a verb the boot gate allows
     /// but registration skips (or the reverse) would leave the warn-and-skip
     /// path live and a declared route silently unregistered.
     #[test]
     fn declared_methods_mirror_the_registry_route_gate() {
-        for verb in keel_registry::ROUTE_METHODS {
+        for verb in eghil_registry::ROUTE_METHODS {
             assert!(
                 declared_methods(verb).is_some(),
                 "registry verb {verb} must register at the edge"

@@ -14,9 +14,9 @@ pub use durable::{
     materialize_due, occurrence_identity, DurableScheduleStore, MisfirePolicy, ScheduleFuture,
     ScheduleOccurrenceClaim, ScheduleRegistration, ScheduleStoreError,
 };
-pub use keel_foundation::timezone_offset_secs;
+pub use eghil_foundation::timezone_offset_secs;
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};

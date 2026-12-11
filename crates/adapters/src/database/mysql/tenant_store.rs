@@ -14,9 +14,9 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_foundation::{AppError, TenantId};
-use keel_models::{
+use eghil_context::ExecutionContext;
+use eghil_foundation::{AppError, TenantId};
+use eghil_models::{
     AggregateOp, FieldFilter, ListOpts, ModelDef, ModelStore, RawQuery, ReadModelDef,
     ReadModelRefreshResult, ReadModelStaleness, ReadModelStore, Record,
 };
@@ -214,7 +214,7 @@ impl ModelStore for MySqlTenantModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         self.ensure_context_live()?;
         Self::validate_model_scope(self.tenant_id, model, tenant)?;
         self.inner.list(model, Some(self.tenant_id), filters, opts)
@@ -614,7 +614,7 @@ impl ReadModelStore for MySqlTenantReadModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Pin<Box<dyn Future<Output = Result<keel_query::Page<Record>, AppError>> + Send + '_>> {
+    ) -> Pin<Box<dyn Future<Output = Result<eghil_query::Page<Record>, AppError>> + Send + '_>> {
         if let Err(error) = self
             .ensure_context_live()
             .and_then(|_| Self::validate_scope(self.tenant_id, read_model, tenant))
@@ -655,17 +655,17 @@ impl ReadModelStore for MySqlTenantReadModelStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{ExecutionProfileKind, PrincipalId};
+    use eghil_foundation::{ExecutionProfileKind, PrincipalId};
     use serde_json::json;
     use time::OffsetDateTime;
 
     fn context_for(tenant_id: TenantId) -> Arc<ExecutionContext> {
         ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(keel_context::PrincipalContext {
+            .principal(eghil_context::PrincipalContext {
                 id: PrincipalId::new(),
                 display: None,
             })
-            .tenant(keel_context::TenantContext {
+            .tenant(eghil_context::TenantContext {
                 id: tenant_id,
                 slug: "tenant-test".into(),
                 plan: "standard".into(),

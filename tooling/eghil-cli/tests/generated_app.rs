@@ -34,19 +34,19 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use kelson_cli::scaffold::{self, ScaffoldOptions};
-use kelson_cli::starter::{self, Profile, StarterLock};
+use eghil_cli::scaffold::{self, ScaffoldOptions};
+use eghil_cli::starter::{self, Profile, StarterLock};
 
 // ---------------------------------------------------------------------------
 // harness
 // ---------------------------------------------------------------------------
 
-/// The repository root: `tooling/kelson-cli` is two levels below it.
+/// The repository root: `tooling/eghil-cli` is two levels below it.
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(2)
-        .expect("tooling/kelson-cli has a repository root two levels up")
+        .expect("tooling/eghil-cli has a repository root two levels up")
         .to_path_buf()
 }
 
@@ -340,7 +340,7 @@ fn a_generated_application_compiles_boots_and_serves_through_the_facade() {
         .map(|(_, body)| body.clone())
         .expect("the scaffold writes a Cargo.toml");
     assert!(
-        manifest.contains(r#"keel_framework = { package = "keel", path = "#),
+        manifest.contains(r#"eghil_framework = { package = "keel", path = "#),
         "the generated application takes no KELSON dependency:\n{manifest}"
     );
     assert!(
@@ -592,7 +592,7 @@ fn every_rfc_10_profile_generates_a_self_consistent_project() {
             .expect("Cargo.toml present")
             .1;
         assert!(
-            manifest.contains(r#"keel_framework = { package = "keel""#),
+            manifest.contains(r#"eghil_framework = { package = "keel""#),
             "profile {profile}: manifest does not depend on the facade:\n{manifest}"
         );
         assert!(
@@ -637,7 +637,7 @@ fn the_selected_starter_is_recorded_in_the_generated_project() {
     let options = ScaffoldOptions {
         profile: Profile::Modular,
         starter: Some(&selection),
-        keel_path: Some(Path::new("../../../framework/keel")),
+        eghil_path: Some(Path::new("../../../framework/keel")),
         destination: None,
     };
     let files = scaffold::application_files_for("starter-app", "0.1.0", &options);

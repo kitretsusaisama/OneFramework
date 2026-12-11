@@ -19,7 +19,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::CachePort;
 

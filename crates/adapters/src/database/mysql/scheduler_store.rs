@@ -1,5 +1,5 @@
 //! MySQL 8 durable scheduler store (KF13.04). Every read and write is scope-qualified.
-use keel_scheduling::{
+use eghil_scheduling::{
     materialize_due, occurrence_identity, DurableScheduleStore, ScheduleFuture, ScheduleItem,
     ScheduleOccurrenceClaim, ScheduleRegistration, ScheduleStoreError,
 };
@@ -94,7 +94,7 @@ impl DurableScheduleStore for MySqlScheduleStore {
             item.misfire_policy.validate()?;
             let (kind, tenant_id, tenant_scope_id) = scope(&item)?;
             let (definition_digest, item_payload) = digest(&item)?;
-            let schedule_key = keel_scheduling::scoped_name(&item);
+            let schedule_key = eghil_scheduling::scoped_name(&item);
             let mut tx = self.pool.begin().await.map_err(mysql_error)?;
             let now = db_now_ms(&mut tx).await?;
             let next = next_fire(&item, now)?;

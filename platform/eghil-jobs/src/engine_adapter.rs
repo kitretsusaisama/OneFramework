@@ -1,4 +1,4 @@
-//! Bridges claimed `DurableJob`s onto the verified `keel_execution::Engine` (P4.1.1 / P4.1.2).
+//! Bridges claimed `DurableJob`s onto the verified `eghil_execution::Engine` (P4.1.1 / P4.1.2).
 //!
 //! Claiming, leasing, backoff, and batch/chain DAG orchestration stay in
 //! `keel-jobs`; leaf job execution converges onto `Engine::execute_verified_context` so every
@@ -8,20 +8,20 @@
 use std::sync::Arc;
 
 #[cfg(not(target_arch = "wasm32"))]
-use keel_context::SignedExecutionContextV2;
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil_context::SignedExecutionContextV2;
+use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
 #[cfg(not(target_arch = "wasm32"))]
-use keel_execution::ExecutionFence;
-use keel_execution::{
+use eghil_execution::ExecutionFence;
+use eghil_execution::{
     AuthorizationPort, AuthzDecision, AuthzRequest, BoxFuture as EngineBoxFuture, Engine,
     ExecutionPlan, ExecutionUnit, IdempotencyKey, InMemoryBackend, InMemoryIdempotency,
     MutationRecord, OperationHandler, OperationOutcome,
 };
-use keel_foundation::{
+use eghil_foundation::{
     AppError, AuthorizationRevision, Deadline, ExecutionProfile, ExecutionProfileKind, OperationId,
     PrincipalId, SecurityPlane,
 };
-use keel_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
+use eghil_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use time::OffsetDateTime;
@@ -116,7 +116,7 @@ impl OperationHandler for JobOperationAdapter {
     }
 }
 
-/// Executes claimed durable jobs through the verified `keel_execution::Engine` path.
+/// Executes claimed durable jobs through the verified `eghil_execution::Engine` path.
 pub struct JobEngineRunner {
     engine: Arc<Engine>,
     snapshot_cell: Option<Arc<SnapshotCell>>,
@@ -231,7 +231,7 @@ impl JobEngineRunner {
         &self,
         job: &DurableJob,
         signed: SignedExecutionContextV2,
-    ) -> Result<keel_context::VerifiedExecutionContext, AppError> {
+    ) -> Result<eghil_context::VerifiedExecutionContext, AppError> {
         let verified = self.engine.verify_context(signed).await?;
         let binding = job_execution_binding(job)?;
         if !verified.matches_application_binding(&binding) {
@@ -263,7 +263,7 @@ impl JobEngineRunner {
         &self,
         job: &DurableJob,
         handler: Arc<dyn JobHandler>,
-        verified: &keel_context::VerifiedExecutionContext,
+        verified: &eghil_context::VerifiedExecutionContext,
         execution_fence: Arc<dyn ExecutionFence>,
     ) -> Result<OperationOutcome, AppError> {
         let binding = job_execution_binding(job)?;
@@ -350,7 +350,7 @@ mod binding_tests {
     fn binding_changes_when_tenant_or_execution_identity_changes() {
         let mut job = claimed_job();
         let original = job_execution_binding(&job).unwrap();
-        job.execution_id = keel_foundation::ExecutionId::new();
+        job.execution_id = eghil_foundation::ExecutionId::new();
         assert_ne!(job_execution_binding(&job).unwrap(), original);
     }
 

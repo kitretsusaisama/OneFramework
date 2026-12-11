@@ -28,7 +28,7 @@ use std::path::Path;
 use std::process::{Child, Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 
-use keel_analyzer::devloop::{
+use eghil_analyzer::devloop::{
     module_package, unit_digests, unit_schedule, workspace_source_digest, UnitSchedule,
     MODULE_UNIT_PREFIX, UNIT_CONFIG, UNIT_KERNEL,
 };
@@ -550,7 +550,7 @@ fn measure_warm_build(root: &Path) -> BaselinePoint {
 fn measure_one_file_edit(root: &Path) -> BaselinePoint {
     const ID: &str = "one-file-edit";
     const LABEL: &str = "one-file edit";
-    let path = root.join("platform/keel-core/src/lib.rs");
+    let path = root.join("platform/eghil-core/src/lib.rs");
     let bytes = match std::fs::read(&path) {
         Ok(bytes) => bytes,
         Err(error) => {
@@ -576,7 +576,7 @@ fn measure_one_file_edit(root: &Path) -> BaselinePoint {
             LABEL,
             elapsed,
             format!(
-                "rewrote platform/keel-core/src/lib.rs with identical bytes (mtime only), \
+                "rewrote platform/eghil-core/src/lib.rs with identical bytes (mtime only), \
                  then cargo check -p {UNIT_LANE_PACKAGE} --quiet"
             ),
         ),

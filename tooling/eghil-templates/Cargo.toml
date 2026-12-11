@@ -1,5 +1,5 @@
 [package]
-name = "keel-templates"
+name = "eghil-templates"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,7 +12,7 @@ description = "Kelson project templates: the files `kelson new` materializes, em
 # ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
-name = "keel_templates"
+name = "eghil_templates"
 
 [package.metadata.docs.rs]
 all-features = true

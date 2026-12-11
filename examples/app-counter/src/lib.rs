@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler};
-use keel_foundation::{AppError, ExecutionProfileKind, OperationId, TenantId};
-use keel_models::{FieldDef, FieldType, ModelDef, ModelStore, Record};
-use keel_module_sdk::{self, HostModelStore};
+use eghil_context::ExecutionContext;
+use eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler};
+use eghil_foundation::{AppError, ExecutionProfileKind, OperationId, TenantId};
+use eghil_models::{FieldDef, FieldType, ModelDef, ModelStore, Record};
+use eghil_module_sdk::{self, HostModelStore};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
@@ -88,16 +88,16 @@ impl OperationHandler for GetHandler {
             if key.is_empty() {
                 return Err(AppError::validation("key is required"));
             }
-            let filters = vec![keel_models::FieldFilter::Cmp {
+            let filters = vec![eghil_models::FieldFilter::Cmp {
                 field: "key".into(),
-                op: keel_models::FilterOp::Eq,
+                op: eghil_models::FilterOp::Eq,
                 value: serde_json::json!(key),
             }];
             let page = self.store.list(
                 &counter_model(),
                 Some(tenant),
                 &filters,
-                &keel_models::ListOpts::default(),
+                &eghil_models::ListOpts::default(),
             )?;
             let value = page
                 .items
@@ -147,16 +147,16 @@ impl OperationHandler for IncrementHandler {
             }
             let amount = int_field(&input, "amount");
 
-            let filters = vec![keel_models::FieldFilter::Cmp {
+            let filters = vec![eghil_models::FieldFilter::Cmp {
                 field: "key".into(),
-                op: keel_models::FilterOp::Eq,
+                op: eghil_models::FilterOp::Eq,
                 value: serde_json::json!(key),
             }];
             let page = self.store.list(
                 &counter_model(),
                 Some(tenant),
                 &filters,
-                &keel_models::ListOpts::default(),
+                &eghil_models::ListOpts::default(),
             )?;
 
             let (current, id) = if let Some(row) = page.items.first() {
@@ -200,7 +200,7 @@ impl OperationHandler for IncrementHandler {
                 stream: None,
             });
 
-            keel_module_sdk::record_notification(&json!({
+            eghil_module_sdk::record_notification(&json!({
                 "event": "counter.changed",
                 "key": key,
                 "old_value": current,
@@ -249,16 +249,16 @@ impl OperationHandler for DecrementHandler {
             }
             let amount = int_field(&input, "amount");
 
-            let filters = vec![keel_models::FieldFilter::Cmp {
+            let filters = vec![eghil_models::FieldFilter::Cmp {
                 field: "key".into(),
-                op: keel_models::FilterOp::Eq,
+                op: eghil_models::FilterOp::Eq,
                 value: serde_json::json!(key),
             }];
             let page = self.store.list(
                 &counter_model(),
                 Some(tenant),
                 &filters,
-                &keel_models::ListOpts::default(),
+                &eghil_models::ListOpts::default(),
             )?;
 
             if let Some(row) = page.items.first() {
@@ -295,7 +295,7 @@ impl OperationHandler for DecrementHandler {
                     stream: None,
                 });
 
-                keel_module_sdk::record_notification(&json!({
+                eghil_module_sdk::record_notification(&json!({
                     "event": "counter.changed",
                     "key": key,
                     "old_value": current,
@@ -346,16 +346,16 @@ impl OperationHandler for ResetHandler {
                 return Err(AppError::validation("key is required"));
             }
 
-            let filters = vec![keel_models::FieldFilter::Cmp {
+            let filters = vec![eghil_models::FieldFilter::Cmp {
                 field: "key".into(),
-                op: keel_models::FilterOp::Eq,
+                op: eghil_models::FilterOp::Eq,
                 value: serde_json::json!(key),
             }];
             let page = self.store.list(
                 &counter_model(),
                 Some(tenant),
                 &filters,
-                &keel_models::ListOpts::default(),
+                &eghil_models::ListOpts::default(),
             )?;
 
             if let Some(row) = page.items.first() {
@@ -389,7 +389,7 @@ impl OperationHandler for ResetHandler {
                     stream: None,
                 });
 
-                keel_module_sdk::record_notification(&json!({
+                eghil_module_sdk::record_notification(&json!({
                     "event": "counter.changed",
                     "key": key,
                     "old_value": row.get("value"),
@@ -428,7 +428,7 @@ fn build_handlers() -> Vec<Arc<dyn OperationHandler>> {
 /// The manifest this guest declares.
 const MANIFEST_JSON: &str = r#"{"module":{"name":"counter","version":"0.1.0","maturity":"L0","plane":"tenant","description":"Counter module: increment, decrement, get with storage and notifications","api":1,"envelope_context":true},"capabilities":{"decrement":{"profile":"COMMAND","delta":"required","audit":"required","idempotency":"required","inputs":["key","amount"]},"get":{"profile":"READ","delta":"required","audit":"required","idempotency":"required","inputs":["key"]},"increment":{"profile":"COMMAND","delta":"required","audit":"required","idempotency":"required","inputs":["key","amount"]},"reset":{"profile":"COMMAND","delta":"required","audit":"required","idempotency":"required","inputs":["key"]}},"dependencies":{"contracts":[]},"routes":[{"method":"GET","path":"/api/v1/counter","operation":"get","capability":"get","name":"get","public":true},{"method":"POST","path":"/api/v1/counter/increment","operation":"increment","capability":"increment","name":"increment"},{"method":"POST","path":"/api/v1/counter/decrement","operation":"decrement","capability":"decrement","name":"decrement"},{"method":"POST","path":"/api/v1/counter/reset","operation":"reset","capability":"reset","name":"reset"}],"events":[{"name":"counter.changed","stream":"data"}],"workflows":[],"validation":[],"route_groups":[],"console_commands":[],"channels":[],"url":{"defaults":{}},"config":null,"budget":{"max_memory_mb":null,"max_fuel":null,"max_concurrency":null,"execution_timeout_ms":null}}"#;
 
-keel_module_sdk::guest_entry! {
+eghil_module_sdk::guest_entry! {
     manifest: MANIFEST_JSON,
     handlers: build_handlers
 }

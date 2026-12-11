@@ -4,7 +4,7 @@
 //! adapters persist policy, single-use challenges and verified receipts so a
 //! successful proof cannot be replayed after process restart or across nodes.
 
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

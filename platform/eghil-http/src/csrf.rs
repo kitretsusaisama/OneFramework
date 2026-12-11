@@ -17,7 +17,7 @@ use axum::http::{header, Method, Request, Response, StatusCode};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
 use axum::Json;
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 
@@ -25,7 +25,7 @@ use crate::{Envelope, ErrorBody};
 
 /// Cookie carrying the double-submit token. NOT HttpOnly: browser JS must
 /// read it to set the header (that is the whole point of double-submit).
-pub const CSRF_COOKIE: &str = "kelson_csrf";
+pub const CSRF_COOKIE: &str = "eghil_csrf";
 /// Header state-changing requests must echo the token in.
 pub const CSRF_HEADER: &str = "x-csrf-token";
 
@@ -61,7 +61,7 @@ impl CsrfGuard {
 /// Session-bound CSRF token (stronger than double-submit: revocable with
 /// the session, forged only with the server secret). Delegate to
 /// kelson-session, kept here so web edges have one import.
-pub fn session_csrf_token(session: &keel_session::Session, secret: &[u8]) -> String {
+pub fn session_csrf_token(session: &eghil_session::Session, secret: &[u8]) -> String {
     session.csrf_token(secret)
 }
 
@@ -223,7 +223,7 @@ mod tests {
             .to_str()
             .unwrap();
         assert!(
-            set.starts_with("kelson_csrf="),
+            set.starts_with("eghil_csrf="),
             "refresh cookie issued: {set}"
         );
         assert!(set.contains("SameSite=Strict"));
@@ -250,7 +250,7 @@ mod tests {
             .expect("bootstrap cookie issued")
             .to_str()
             .unwrap();
-        assert!(set.starts_with("kelson_csrf="), "{set}");
+        assert!(set.starts_with("eghil_csrf="), "{set}");
         assert!(set.contains("SameSite=Strict"), "{set}");
     }
 
@@ -271,7 +271,7 @@ mod tests {
             .unwrap()
             .to_string();
         let token = set
-            .strip_prefix("kelson_csrf=")
+            .strip_prefix("eghil_csrf=")
             .and_then(|rest| rest.split(';').next())
             .expect("token value")
             .to_string();

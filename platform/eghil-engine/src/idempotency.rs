@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-pub use keel_foundation::IdempotencyKey;
-use keel_foundation::{codes, AppError, OperationId, Retryability, Severity, TenantId};
+use eghil_context::ExecutionContext;
+pub use eghil_foundation::IdempotencyKey;
+use eghil_foundation::{codes, AppError, OperationId, Retryability, Severity, TenantId};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use time::{Duration, OffsetDateTime};
@@ -137,14 +137,14 @@ impl EngineIdempotencyGate {
             ClaimOutcome::Replay(result) => Ok(GateOutcome::Replay(result)),
             ClaimOutcome::HashConflict => Err(AppError::new(
                 codes::IDEMPOTENCY_CONFLICT,
-                keel_foundation::ErrorCategory::Conflict,
+                eghil_foundation::ErrorCategory::Conflict,
                 Severity::Medium,
                 Retryability::NotRetryable,
                 "idempotency key reused with a different payload",
             )),
             ClaimOutcome::InProgress => Err(AppError::new(
                 codes::IDEMPOTENCY_IN_PROGRESS,
-                keel_foundation::ErrorCategory::Conflict,
+                eghil_foundation::ErrorCategory::Conflict,
                 Severity::Low,
                 Retryability::Retryable,
                 "an execution with this idempotency key is still in progress; retry later",
@@ -314,13 +314,13 @@ impl IdempotencyPort for InMemoryIdempotency {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{ExecutionProfileKind, PrincipalId, SecurityPlane};
+    use eghil_foundation::{ExecutionProfileKind, PrincipalId, SecurityPlane};
     use time::OffsetDateTime;
 
     fn ctx() -> Arc<ExecutionContext> {
         ExecutionContext::builder(ExecutionProfileKind::System, OffsetDateTime::now_utc())
             .plane(SecurityPlane::Platform)
-            .principal(keel_context::PrincipalContext {
+            .principal(eghil_context::PrincipalContext {
                 id: PrincipalId::new(),
                 display: None,
             })

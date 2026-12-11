@@ -5,7 +5,7 @@
 //! binds every evidence record and every enforced claim to the *exact* gate
 //! definition that produced it: edit any cell and the digest moves, which
 //! invalidates prior evidence the same way a stale key forces a cache miss in
-//! `keel_deployment::cache` ("the record no longer hashes to the key"). We
+//! `eghil_deployment::cache` ("the record no longer hashes to the key"). We
 //! deliberately do not mint a second `.toml` copy of the definitions — two
 //! sources of truth drift, and the CSV already carries the columns.
 
@@ -51,7 +51,7 @@ impl GateDef {
 
     /// SHA-256 of the definition; changes the instant any column changes.
     pub fn digest(&self) -> String {
-        keel_deployment::sha256_hex(self.canonical().as_bytes())
+        eghil_deployment::sha256_hex(self.canonical().as_bytes())
     }
 }
 

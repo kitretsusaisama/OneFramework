@@ -50,7 +50,7 @@ async fn a_stop_drains_in_flight_requests_and_drops_nothing() {
 
     let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
     let server = tokio::spawn(async move {
-        keel_demo::serve_with_shutdown(app, listener, async {
+        eghil_demo::serve_with_shutdown(app, listener, async {
             let _ = stop_rx.await;
         })
         .await
@@ -113,7 +113,7 @@ async fn a_stop_with_nothing_in_flight_returns_at_once() {
 
     let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
     let server = tokio::spawn(async move {
-        keel_demo::serve_with_shutdown(app, listener, async {
+        eghil_demo::serve_with_shutdown(app, listener, async {
             let _ = stop_rx.await;
         })
         .await
@@ -161,7 +161,7 @@ async fn mnc_036_the_drain_ceiling_releases_a_stalled_handler() {
     let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
     let ceiling = Duration::from_millis(400);
     let server = tokio::spawn(async move {
-        keel_demo::serve_with_drain_ceiling(
+        eghil_demo::serve_with_drain_ceiling(
             app,
             listener,
             async move {
@@ -241,7 +241,7 @@ async fn mnc_036_a_drain_inside_the_ceiling_is_not_truncated() {
 
     let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
     let server = tokio::spawn(async move {
-        keel_demo::serve_with_drain_ceiling(
+        eghil_demo::serve_with_drain_ceiling(
             app,
             listener,
             async move {
@@ -285,7 +285,7 @@ fn mnc_036_the_drain_guard_flushes_while_the_runtime_is_still_shared() {
     std::fs::create_dir_all(&base).expect("temp root");
     let log_file = base.join("app.jsonl");
 
-    let mut cfg = keel_observability::TelemetryConfig::default();
+    let mut cfg = eghil_observability::TelemetryConfig::default();
     cfg.wal.dir = base.join("wal");
     cfg.paths.incident_dir = base.join("control");
     cfg.paths.cost_file = base.join("cost.json");
@@ -295,7 +295,7 @@ fn mnc_036_the_drain_guard_flushes_while_the_runtime_is_still_shared() {
     cfg.exporters.remove("console");
     cfg.exporters.insert(
         "file".into(),
-        keel_observability::ExporterConfig {
+        eghil_observability::ExporterConfig {
             kind: "file".into(),
             target: Some(log_file.to_string_lossy().into_owned()),
             format: None,
@@ -306,23 +306,23 @@ fn mnc_036_the_drain_guard_flushes_while_the_runtime_is_still_shared() {
         },
     );
 
-    let runtime = keel_observability::ObservabilityRuntime::new(
+    let runtime = eghil_observability::ObservabilityRuntime::new(
         cfg,
-        keel_observability::ServiceIdentity::new("kelson-demo", "test"),
+        eghil_observability::ServiceIdentity::new("kelson-demo", "test"),
         &[],
     )
     .expect("the runtime constructs");
     runtime.start().expect("the runtime starts");
     runtime.info(
         "boot refused: database required but unreachable",
-        keel_observability::fields!("mnc" => "036"),
+        eghil_observability::fields!("mnc" => "036"),
     );
 
     {
         let _guard = runtime.drain_guard();
         runtime.info(
             "the exit path is the refused boot, not the serve call",
-            keel_observability::fields!(),
+            eghil_observability::fields!(),
         );
         // Scope ends: the guard flushes. `runtime` above still holds an Arc,
         // so nothing here drops the last reference.

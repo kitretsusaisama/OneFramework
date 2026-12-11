@@ -21,7 +21,7 @@
 //! The two renderings are derived from the same segments, which is what makes
 //! "the same logical path" true on both engines instead of a claim.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 /// Longest key a path segment may carry.
 pub const MAX_KEY_LENGTH: usize = 64;

@@ -1,5 +1,5 @@
 [package]
-name = "kelson-fuzz"
+name = "eghil-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2021"
@@ -11,11 +11,11 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-keel-configuration = { path = "../platform/keel-configuration" }
-keel-registry = { path = "../platform/keel-registry" }
-keel-http = { path = "../platform/keel-http" }
-keel-scheduler = { path = "../platform/keel-scheduler" }
-keel-wasm = { path = "../platform/keel-wasm" }
+eghil-configuration = { path = "../platform/eghil-configuration" }
+eghil-registry = { path = "../platform/eghil-registry" }
+eghil-http = { path = "../platform/eghil-http" }
+eghil-scheduler = { path = "../platform/eghil-scheduler" }
+eghil-wasm = { path = "../platform/eghil-wasm" }
 
 [[bin]]
 name = "manifest_parse"

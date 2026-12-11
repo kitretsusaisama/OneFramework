@@ -18,7 +18,7 @@ use std::process::{Command, ExitCode};
 use sha2::{Digest, Sha256};
 
 use build::planner::SemanticChangeClassifier;
-use keel_composition::{plan_delta, CompileGraph, CompileNode};
+use eghil_composition::{plan_delta, CompileGraph, CompileNode};
 use serde_json::json;
 
 /// `cargo xtask delta classify [--expect-zero-rebuild] <path>...`
@@ -800,7 +800,7 @@ pub fn run_rustc_counter(args: &[String]) -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_composition::DeltaAction;
+    use eghil_composition::DeltaAction;
 
     #[test]
     fn concurrent_rustc_wrapper_records_remain_complete_and_distinct() {

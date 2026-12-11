@@ -1,4 +1,4 @@
-//! The schema-version contract (Postgres twin of `keel_mysql::upgrade`).
+//! The schema-version contract (Postgres twin of `eghil_mysql::upgrade`).
 //!
 //! MNC-031: the MySQL blade carried this contract and the Postgres bridge did
 //! not, so a production deployment that does not migrate at boot could start
@@ -17,11 +17,11 @@
 //!   instance sees one schema.
 //!
 //! The bookkeeping reads are deliberately fail-closed: an absent
-//! `_sqlx_migrations` (a fresh database) or an absent `keel_migrations`
+//! `_sqlx_migrations` (a fresh database) or an absent `eghil_migrations`
 //! answers "nothing applied", which makes every required migration pending
 //! and refuses the boot rather than trusting a schema it cannot see.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sqlx::Row;
 
 /// The sqlx migrator's bookkeeping table (the singles).

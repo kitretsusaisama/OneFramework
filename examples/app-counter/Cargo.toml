@@ -33,17 +33,17 @@ description = "Counter module: increment, decrement, get with storage and notifi
 # Renamed keys: the workspace aliases `keel-execution` to `keel-engine`,
 # `keel-module-sdk` to `keel-sdk` and `keel-models` to `keel-entities`. An
 # excluded crate inherits nothing, so each entry names its real package.
-keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
-keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
-keel-context = { package = "keel-context", path = "../../platform/keel-context" }
-keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
-keel-models = { package = "keel-entities", path = "../../platform/keel-entities" }
+eghil-module-sdk = { package = "eghil-sdk", path = "../../platform/eghil-sdk" }
+eghil-foundation = { package = "eghil-core", path = "../../platform/eghil-core" }
+eghil-context = { package = "eghil-context", path = "../../platform/eghil-context" }
+eghil-execution = { package = "eghil-engine", path = "../../platform/eghil-engine" }
+eghil-models = { package = "eghil-entities", path = "../../platform/eghil-entities" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 
 [lib]
-name = "keel_mod_counter"
+name = "eghil_mod_counter"
 crate-type = ["cdylib"]
 
 [package.metadata.docs.rs]

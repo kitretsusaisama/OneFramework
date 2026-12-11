@@ -40,15 +40,15 @@ static METRICS_ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(
 
 struct App {
     router: axum::Router,
-    state: keel_demo::routes::AppState,
+    state: eghil_demo::routes::AppState,
 }
 
 fn app() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-ops-auth-{}", uuid::Uuid::now_v7()));
-    let (state, graph, _store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -84,7 +84,7 @@ impl Reply {
     fn session_cookie(&self) -> Option<String> {
         self.set_cookies
             .iter()
-            .find(|c| c.starts_with("keel_session="))
+            .find(|c| c.starts_with("eghil_session="))
             .map(|c| c.split(';').next().unwrap().to_string())
     }
 }
@@ -172,13 +172,13 @@ async fn register_and_login(app: &App, email: &str) -> Reply {
 
 fn principal_and_tenant(
     reply: &Reply,
-) -> (keel_foundation::PrincipalId, keel_foundation::TenantId) {
+) -> (eghil_foundation::PrincipalId, eghil_foundation::TenantId) {
     let data = reply.data();
-    let principal = keel_foundation::PrincipalId::from_uuid(
+    let principal = eghil_foundation::PrincipalId::from_uuid(
         uuid::Uuid::parse_str(data["principal_id"].as_str().expect("principal id"))
             .expect("principal uuid"),
     );
-    let tenant = keel_foundation::TenantId::from_uuid(
+    let tenant = eghil_foundation::TenantId::from_uuid(
         uuid::Uuid::parse_str(data["tenant_id"].as_str().expect("tenant id")).expect("tenant uuid"),
     );
     (principal, tenant)
@@ -188,11 +188,11 @@ fn principal_and_tenant(
 /// this cannot fabricate authority the identity plane does not hold.
 fn grant(
     app: &App,
-    principal: keel_foundation::PrincipalId,
-    tenant: keel_foundation::TenantId,
+    principal: eghil_foundation::PrincipalId,
+    tenant: eghil_foundation::TenantId,
     capabilities: &[&str],
 ) {
-    keel_demo::auth_routes::install_snapshot_fields(
+    eghil_demo::auth_routes::install_snapshot_fields(
         &app.state.policy,
         &capabilities
             .iter()
@@ -287,14 +287,14 @@ async fn mnc_043_a_capability_in_another_tenant_does_not_open_this_sessions_plan
 
     // Grant the capability under a DIFFERENT tenant: the snapshot map is keyed
     // (principal, tenant), so the session's own plane stays closed.
-    let other_tenant = keel_foundation::TenantId::new();
+    let other_tenant = eghil_foundation::TenantId::new();
     app.state
         .memberships
-        .grant(keel_identity::Membership {
-            id: keel_foundation::MembershipId::new(),
+        .grant(eghil_identity::Membership {
+            id: eghil_foundation::MembershipId::new(),
             principal_id: principal,
             tenant_id: other_tenant,
-            status: keel_identity::MembershipStatus::Active,
+            status: eghil_identity::MembershipStatus::Active,
             joined_at: time::OffsetDateTime::now_utc(),
         })
         .expect("membership grants");

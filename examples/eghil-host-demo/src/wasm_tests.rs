@@ -1,7 +1,7 @@
 //! Wave 9 B-30 facet suite: the WASM plugin runtime over the real edge.
 //!
 //! Covers the documented gates end to end against the checked-in fixtures
-//! (platform/keel-wasm/fixtures): loader + guest-manifest refusal paths
+//! (platform/eghil-wasm/fixtures): loader + guest-manifest refusal paths
 //! (the exact `load_wasm_plugins` call production boot makes), bus
 //! dispatch roundtrips, the engine's pre-dispatch authorization denial,
 //! `host.capability_check` declared/scope verdicts, and the pinned
@@ -10,20 +10,20 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use keel_context::{
+use eghil_context::{
     ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
     ExecutionContext, InMemoryContextReplayGuard, PrincipalContext, ScopeNodeRef, ScopeSnapshot,
     TenantContext,
 };
-use keel_execution::{
+use eghil_execution::{
     AuthorizationPort, AuthzDecision, AuthzRequest, Engine, IdempotencyKey, InMemoryBackend,
     InMemoryIdempotency, OperationOutcome,
 };
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId,
     ScopeNodeId, SecurityPlane, TenantId,
 };
-use keel_registry::{PackageIndex, WasmModuleEntry};
+use eghil_registry::{PackageIndex, WasmModuleEntry};
 use serde_json::{json, Value};
 
 /// The checked-in plugin fixtures live with the runtime crate that hosts
@@ -31,7 +31,7 @@ use serde_json::{json, Value};
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../platform/keel-wasm/fixtures"
+        "/../../platform/eghil-wasm/fixtures"
     ))
 }
 
@@ -179,15 +179,15 @@ impl AuthorizationPort for DenyAll {
 /// The issuer/verifier pair every engine in this suite is pinned to.
 ///
 /// `Engine::execute` is deliberately fail-closed (see
-/// `platform/keel-engine/src/engine.rs`), so a dispatch may only reach the real
+/// `platform/eghil-engine/src/engine.rs`), so a dispatch may only reach the real
 /// pipeline through a signed host context. That makes the signing key and the
 /// verification trust root one shared fixture, exactly as the host's
 /// `HostContextSecurity` pins one issuer to one verifier at boot: an engine
 /// built with a verifier that does not trust this issuer rejects the envelope
 /// with "untrusted context issuer key" before the handler ever runs.
 ///
-/// The pattern is the one `platform/keel-engine/src/lib.rs`,
-/// `platform/keel-command/src/lib.rs` and `platform/keel-jobs/tests` already
+/// The pattern is the one `platform/eghil-engine/src/lib.rs`,
+/// `platform/eghil-command/src/lib.rs` and `platform/eghil-jobs/tests` already
 /// use: a fixed Ed25519 PKCS#8 seed, a single-key trust root derived from the
 /// issuer's own public key, and the process-local replay guard the dev/test
 /// path is qualified for.
@@ -250,7 +250,7 @@ fn engine(authz: Arc<dyn AuthorizationPort>) -> Arc<Engine> {
 /// Same engine over a caller-held backend, so tests can assert committed
 /// stones after dispatch.
 fn engine_with(
-    backend: Arc<keel_execution::InMemoryBackend>,
+    backend: Arc<eghil_execution::InMemoryBackend>,
     authz: Arc<dyn AuthorizationPort>,
 ) -> Arc<Engine> {
     Arc::new(
@@ -267,14 +267,14 @@ fn engine_with(
 /// wants to observe the engine's real behaviour — authorization, deltas,
 /// fuel/deadline/memory/lifecycle refusals — has to arrive the way the host
 /// does: sign at ingress, verify against the boot-pinned trust root, then
-/// dispatch the verified capability. `examples/keel-host-demo/src/routes.rs`
+/// dispatch the verified capability. `examples/eghil-host-demo/src/routes.rs`
 /// (`BootRuntime::dispatch`) is the production spelling of this same pair.
 ///
 /// A fresh envelope is signed per call on purpose: verification reserves the
 /// one-time nonce, so replaying one envelope across two dispatches would be
 /// refused as a replay rather than testing what the caller means.
 async fn dispatch_attested(
-    bus: &keel_command::CommandBus,
+    bus: &eghil_command::CommandBus,
     ctx: Arc<ExecutionContext>,
     operation: &OperationId,
     input: Value,
@@ -433,7 +433,7 @@ async fn wasm_operations_dispatch_through_the_bus() {
         .expect("bundle present");
     assert_eq!(bundle.0.len(), 2, "one handler per declared capability");
 
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in &bundle.0 {
         bus.register(handler.clone()).expect("registers");
     }
@@ -460,7 +460,7 @@ async fn wasm_dispatch_denies_before_the_guest_runs() {
     let bundle = crate::load_wasm_plugins(&root)
         .expect("echo loads")
         .expect("bundle present");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(DenyAll)));
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(DenyAll)));
     for handler in &bundle.0 {
         bus.register(handler.clone()).expect("registers");
     }
@@ -480,13 +480,13 @@ async fn guest_capability_checks_fail_closed_declared_and_scoped() {
     let bundle = crate::load_wasm_plugins(&root)
         .expect("capcheck loads")
         .expect("bundle present");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in &bundle.0 {
         bus.register(handler.clone()).expect("registers");
     }
 
     async fn probe(
-        bus: &keel_command::CommandBus,
+        bus: &eghil_command::CommandBus,
         ctx: Arc<ExecutionContext>,
         input: Value,
     ) -> Value {
@@ -560,7 +560,7 @@ fn command_ctx() -> Arc<ExecutionContext> {
         .expect("context builds")
 }
 
-fn load_bundle(tag: &str, name: &str) -> (PathBuf, keel_wasm::WasmHandlerBundle) {
+fn load_bundle(tag: &str, name: &str) -> (PathBuf, eghil_wasm::WasmHandlerBundle) {
     let root = temp_root(tag);
     write_index(&root, vec![fixture_entry(name)]);
     let bundle = crate::load_wasm_plugins(&root)
@@ -576,8 +576,8 @@ fn load_bundle(tag: &str, name: &str) -> (PathBuf, keel_wasm::WasmHandlerBundle)
 /// engine would refuse to commit.
 #[test]
 fn wasm_capability_profiles_map_from_op_profiles() {
-    use keel_foundation::ExecutionProfileKind as Kind;
-    use keel_wasm::WasmCapabilityProfile as Profile;
+    use eghil_foundation::ExecutionProfileKind as Kind;
+    use eghil_wasm::WasmCapabilityProfile as Profile;
     assert_eq!(Profile::from_op_profile(Kind::Read), Profile::ReadOnly);
     assert_eq!(Profile::from_op_profile(Kind::Report), Profile::ReadOnly);
     assert_eq!(Profile::from_op_profile(Kind::System), Profile::Admin);
@@ -608,8 +608,8 @@ fn wasm_capability_profiles_map_from_op_profiles() {
 async fn wasm_write_imports_commit_deltas_through_the_unit() {
     let (_root, bundle) = load_bundle("mutwrite", "mutate");
     assert_eq!(bundle.0.len(), 1);
-    let backend = Arc::new(keel_execution::InMemoryBackend::new());
-    let mut bus = keel_command::CommandBus::new(engine_with(backend.clone(), Arc::new(AllowAll)));
+    let backend = Arc::new(eghil_execution::InMemoryBackend::new());
+    let mut bus = eghil_command::CommandBus::new(engine_with(backend.clone(), Arc::new(AllowAll)));
     for handler in &bundle.0 {
         bus.register(handler.clone()).expect("registers");
     }
@@ -641,8 +641,8 @@ async fn wasm_write_imports_commit_deltas_through_the_unit() {
 #[tokio::test]
 async fn wasm_undeclared_write_and_audit_refuse() {
     let (_root, bundle) = load_bundle("mutrefuse", "mutate");
-    let backend = Arc::new(keel_execution::InMemoryBackend::new());
-    let mut bus = keel_command::CommandBus::new(engine_with(backend.clone(), Arc::new(AllowAll)));
+    let backend = Arc::new(eghil_execution::InMemoryBackend::new());
+    let mut bus = eghil_command::CommandBus::new(engine_with(backend.clone(), Arc::new(AllowAll)));
     for handler in &bundle.0 {
         bus.register(handler.clone()).expect("registers");
     }
@@ -674,7 +674,7 @@ fn wasm_readonly_profile_refuses_writes_but_keeps_audit() {
         PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
     )
     .expect("reads");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let plugin = host.load(&bytes, &sidecar).expect("mutate loads");
 
     let out = plugin
@@ -682,7 +682,7 @@ fn wasm_readonly_profile_refuses_writes_but_keeps_audit() {
             "write_all",
             "\"write_all\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
         .expect("call runs");
     assert_eq!(out.body, "{\"write\":0,\"audit\":1}");
@@ -695,7 +695,7 @@ fn wasm_readonly_profile_refuses_writes_but_keeps_audit() {
             "write_all",
             "\"write_all\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadWrite,
+            eghil_wasm::WasmCapabilityProfile::ReadWrite,
         )
         .expect("call runs");
     assert_eq!(out.body, "{\"write\":1,\"audit\":1}");
@@ -712,7 +712,7 @@ async fn wasm_fuel_exhaustion_serves_the_pinned_503_envelope() {
 
     // A tiny budget: instantiation + the manifest scan fit, the guest's
     // infinite loop does not.
-    let host = keel_wasm::WasmHost::with_fuel(50_000).expect("host builds");
+    let host = eghil_wasm::WasmHost::with_fuel(50_000).expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
@@ -721,10 +721,10 @@ async fn wasm_fuel_exhaustion_serves_the_pinned_503_envelope() {
     )
     .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("spin loads"));
-    let handlers = keel_wasm::handlers(plugin).expect("handlers build");
+    let handlers = eghil_wasm::handlers(plugin).expect("handlers build");
     assert_eq!(handlers.len(), 1);
 
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
@@ -762,7 +762,7 @@ async fn wasm_memory_cap_refusal_serves_the_pinned_503_envelope() {
     .expect("binary reads");
     // Host ceiling 2 MiB, sidecar tightens to 1 MiB: the effective cap is the
     // guest's own reviewed declaration, and one `memory.grow 16` overshoots it.
-    let host = keel_wasm::WasmHost::with_limits(keel_wasm::DEFAULT_FUEL, 2 * 1024 * 1024)
+    let host = eghil_wasm::WasmHost::with_limits(eghil_wasm::DEFAULT_FUEL, 2 * 1024 * 1024)
         .expect("host builds");
     let plugin = host.load(&bytes, &sidecar).expect("hog loads");
 
@@ -772,18 +772,18 @@ async fn wasm_memory_cap_refusal_serves_the_pinned_503_envelope() {
             "hog",
             "\"hog\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
         .expect_err("the cap refuses the growth");
     assert_eq!(
         err,
-        keel_wasm::WasmError::Memory { limit: 1024 * 1024 },
+        eghil_wasm::WasmError::Memory { limit: 1024 * 1024 },
         "the sandbox's own cap is the number the operator sees"
     );
 
     // And through the door a dispatch uses, plus the pinned 503 envelope.
-    let handlers = keel_wasm::handlers(Arc::new(plugin)).expect("handlers build");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let handlers = eghil_wasm::handlers(Arc::new(plugin)).expect("handlers build");
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
@@ -943,7 +943,7 @@ async fn a_wall_clock_deadline_interrupts_a_spinning_guest_and_pins_503() {
     let root = temp_root("budget-deadline");
     write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
 
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
@@ -965,8 +965,8 @@ async fn a_wall_clock_deadline_interrupts_a_spinning_guest_and_pins_503() {
     );
     assert!(plugin.deadline_enforced(), "the epoch ticker is live");
 
-    let handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let handlers = eghil_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
@@ -1015,7 +1015,7 @@ async fn a_slow_guest_dispatch_leaves_the_async_worker_free() {
     let root = temp_root("blocking-dispatch");
     write_index(&root, vec![fixture_entry_with("spin", "spin_timeout")]);
 
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
@@ -1025,8 +1025,8 @@ async fn a_slow_guest_dispatch_leaves_the_async_worker_free() {
     )
     .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("spin loads"));
-    let handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let handlers = eghil_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
@@ -1079,7 +1079,7 @@ async fn wasm_lifecycle_refusal_serves_the_pinned_503_envelope() {
     let root = temp_root("lifecycle");
     write_index(&root, vec![fixture_entry("echo")]);
 
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
     let sidecar = index.wasm_manifest(&root, entry).expect("sidecar verifies");
@@ -1088,8 +1088,8 @@ async fn wasm_lifecycle_refusal_serves_the_pinned_503_envelope() {
     )
     .expect("binary reads");
     let plugin = Arc::new(host.load(&bytes, &sidecar).expect("echo loads"));
-    let handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let handlers = eghil_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
@@ -1154,19 +1154,19 @@ async fn a_generation_swap_returns_the_superseded_plugin_to_the_drain_path() {
 
     crate::wasm_runtime::drain_generation(Arc::clone(&retired), std::time::Duration::from_secs(1))
         .expect("an idle generation drains under the ceiling");
-    assert_eq!(retired.state(), keel_wasm::PluginState::Drained);
-    assert_eq!(promoted.state(), keel_wasm::PluginState::Ready);
+    assert_eq!(retired.state(), eghil_wasm::PluginState::Drained);
+    assert_eq!(promoted.state(), eghil_wasm::PluginState::Ready);
 
     let refused = retired
         .call(
             "echo",
             "\"hi\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
         .expect_err("a drained generation refuses new calls");
     assert!(
-        matches!(refused, keel_wasm::WasmError::Lifecycle(_)),
+        matches!(refused, eghil_wasm::WasmError::Lifecycle(_)),
         "expected a lifecycle refusal, got {refused:?}"
     );
 }
@@ -1197,7 +1197,7 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
     spin_entry.manifest = "spin_long.module.toml".to_string();
     write_index(&root, vec![spin_entry]);
 
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
@@ -1213,8 +1213,8 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
         "the concurrency cap resolved"
     );
 
-    let handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let handlers = eghil_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers {
         bus.register(handler).expect("registers");
     }
@@ -1230,7 +1230,7 @@ async fn a_saturated_plugin_refuses_a_call_before_a_guest_is_instantiated() {
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
     });
 
@@ -1305,10 +1305,10 @@ fn prepared_generation_refuses_dispatch_until_the_host_commits() {
         PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
     )
     .expect("reads");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("mutate prepares"));
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Prepared);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Prepared);
 
     // Fully validated and still dispatching nothing Ã¢â‚¬â€ refused before a store,
     // an instance or a guest exists, so a prepare that failed this late would
@@ -1318,26 +1318,26 @@ fn prepared_generation_refuses_dispatch_until_the_host_commits() {
             "write_all",
             "\"write_all\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadWrite,
+            eghil_wasm::WasmCapabilityProfile::ReadWrite,
         )
         .expect_err("a prepared generation dispatches nothing");
     assert!(
-        matches!(refused, keel_wasm::WasmError::Lifecycle(_)),
+        matches!(refused, eghil_wasm::WasmError::Lifecycle(_)),
         "expected a lifecycle refusal, got {refused:?}"
     );
     assert!(refused.to_string().contains("prepared"), "{refused}");
 
     // The demo boot path builds the handlers first and commits afterwards, so
     // handler construction must not be what promotes the generation.
-    let _handlers = keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
+    let _handlers = eghil_wasm::handlers(Arc::clone(&plugin)).expect("handlers build");
     assert_eq!(
         plugin.state(),
-        keel_wasm::PluginState::Prepared,
+        eghil_wasm::PluginState::Prepared,
         "building handlers committed the generation"
     );
 
     plugin.commit().expect("the host commits");
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Ready);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Ready);
     // Committing the same generation twice describes one host decision, not
     // two Ã¢â‚¬â€ the thing that must never be idempotent is the move *out* of a
     // retire, which `drain_is_a_one_way_retire` pins below.
@@ -1348,7 +1348,7 @@ fn prepared_generation_refuses_dispatch_until_the_host_commits() {
             "write_all",
             "\"write_all\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadWrite,
+            eghil_wasm::WasmCapabilityProfile::ReadWrite,
         )
         .expect("a committed generation dispatches");
     assert_eq!(out.deltas.len(), 1, "the guest ran and recorded its delta");
@@ -1368,17 +1368,17 @@ fn drain_is_a_one_way_retire_that_refuses_calls_and_cannot_be_undone() {
         PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
     )
     .expect("reads");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("mutate prepares"));
     plugin.commit().expect("the host commits");
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Ready);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Ready);
 
     // Nothing in flight, so an idle generation retires immediately.
     plugin
         .drain(std::time::Duration::from_millis(250))
         .expect("an idle generation drains");
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Drained);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Drained);
 
     // Drained means drained: dispatch is refused on the same gate that held it
     // before commit, so a generation only ever serves between those two points.
@@ -1387,11 +1387,11 @@ fn drain_is_a_one_way_retire_that_refuses_calls_and_cannot_be_undone() {
             "write_all",
             "\"write_all\"",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadWrite,
+            eghil_wasm::WasmCapabilityProfile::ReadWrite,
         )
         .expect_err("a drained generation dispatches nothing");
     assert!(
-        matches!(refused, keel_wasm::WasmError::Lifecycle(_)),
+        matches!(refused, eghil_wasm::WasmError::Lifecycle(_)),
         "expected a lifecycle refusal, got {refused:?}"
     );
     assert!(refused.to_string().contains("drained"), "{refused}");
@@ -1408,7 +1408,7 @@ fn drain_is_a_one_way_retire_that_refuses_calls_and_cannot_be_undone() {
     plugin
         .drain(std::time::Duration::from_millis(250))
         .expect("drain is idempotent");
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Drained);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Drained);
 }
 
 /// A generation the host never committed accepted no work, so a drain request
@@ -1425,10 +1425,10 @@ fn draining_a_never_committed_generation_is_refused() {
         PackageIndex::resolve_path(&root, &entry.path).expect("index path contained"),
     )
     .expect("reads");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
 
     let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("mutate prepares"));
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Prepared);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Prepared);
 
     let err = plugin
         .drain(std::time::Duration::from_millis(250))
@@ -1436,7 +1436,7 @@ fn draining_a_never_committed_generation_is_refused() {
     assert!(err.to_string().contains("never committed"), "{err}");
     // Refused without moving it: the caller still owns the same staged
     // generation it started with, free to commit it or drop it.
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Prepared);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Prepared);
 }
 
 /// Drain has to prove it *waits*: a guest genuinely inside the guest must hold
@@ -1464,7 +1464,7 @@ fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
     write_index(&root, vec![spin_entry]);
     // Unbounded fuel, so what stops the spinning guest is unambiguously its
     // wall-clock budget rather than instruction metering.
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let index = PackageIndex::load(&root).expect("index loads");
     let entry = &index.wasm[0];
@@ -1485,7 +1485,7 @@ fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
     });
 
@@ -1512,17 +1512,17 @@ fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
     // accepting calls, and putting it back in service mid-retire is precisely
     // what drain exists to prevent Ã¢â‚¬â€ so the caller's move is to drain again,
     // not to give up and route traffic back through it.
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Draining);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Draining);
     let refused = plugin
         .call(
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
         .expect_err("a draining generation dispatches nothing");
     assert!(
-        matches!(refused, keel_wasm::WasmError::Lifecycle(_)),
+        matches!(refused, eghil_wasm::WasmError::Lifecycle(_)),
         "expected a lifecycle refusal, got {refused:?}"
     );
 
@@ -1535,7 +1535,7 @@ fn drain_waits_for_in_flight_calls_and_reports_the_wait_it_could_not_finish() {
     plugin
         .drain(std::time::Duration::from_secs(5))
         .expect("the second drain observes the completion");
-    assert_eq!(plugin.state(), keel_wasm::PluginState::Drained);
+    assert_eq!(plugin.state(), eghil_wasm::PluginState::Drained);
 }
 
 /// ADR 0019's first unproven claim: *"hand-authoring a component fixture
@@ -1598,7 +1598,7 @@ fn a_hand_authored_component_fixture_round_trips_without_guest_side_wit_bindgen(
 }
 
 /// ADR 0019 section 5's world is now a *compiled* artifact rather than a code
-/// block inside a decision record: `keel_wasm::component` runs
+/// block inside a decision record: `eghil_wasm::component` runs
 /// `wasmtime::component::bindgen!` over `wit/kelson-plugin.wit`, so if the
 /// package stops parsing or the `plugin` world stops resolving, the
 /// feature-on build fails instead of the defect surfacing later. What this
@@ -1611,13 +1611,13 @@ fn the_v2_wit_world_compiles_and_a_denying_host_returns_false_instead_of_trappin
     // the host interface lands at `kelson::plugin::host` and the export at
     // `exports::kelson::plugin::dispatch` Ã¢â‚¬â€ the same nesting a WIT
     // `use kelson:plugin/{host}` would address.
-    use keel_wasm::component::exports::kelson::plugin::dispatch::CallError;
-    use keel_wasm::component::kelson::plugin::host::Host;
+    use eghil_wasm::component::exports::kelson::plugin::dispatch::CallError;
+    use eghil_wasm::component::kelson::plugin::host::Host;
 
     // Naming the world type is what makes "`plugin` resolved" a compiled and
     // executed fact rather than a comment: `bindgen!` emits a `Plugin` struct
     // per world, and it only exists if the package resolved end to end.
-    let world = core::any::type_name::<keel_wasm::component::Plugin>();
+    let world = core::any::type_name::<eghil_wasm::component::Plugin>();
     assert!(
         world.ends_with("Plugin"),
         "the WIT world should resolve to a `Plugin` type, got {world}"
@@ -1662,7 +1662,7 @@ fn the_v2_wit_world_compiles_and_a_denying_host_returns_false_instead_of_trappin
 /// maturity must agree with the sidecar's normalized form). Mirrored by
 /// [`V2_SIDECAR_TOML`], so `WasmHost::prepare`'s normalized comparison
 /// between the two passes — and fails loudly as
-/// [`keel_wasm::WasmError::Drift`] if anyone edits one without the other.
+/// [`eghil_wasm::WasmError::Drift`] if anyone edits one without the other.
 #[cfg(feature = "component-model")]
 const V2_MANIFEST_JSON: &str = r#"{"module":{"name":"v2-fixture","version":"0.1.0","api":1},"capabilities":{"appointments.read":{"profile":"READ"}}}"#;
 
@@ -1694,7 +1694,7 @@ profile = "READ"
 /// `kelson:plugin/dispatch@0.2.0`.
 ///
 /// Two parts vary — `manifest_json`, which `dispatch.manifest()` returns and
-/// which [`keel_wasm::WasmHost::prepare`] normalized-compares against the
+/// which [`eghil_wasm::WasmHost::prepare`] normalized-compares against the
 /// reviewed sidecar; and `body_json`, what an allowed `dispatch.call()`
 /// returns. Supplying a marker `body_json` is what lets a test tell *which*
 /// generation served a call rather than having to infer it.
@@ -1889,9 +1889,9 @@ fn v2_component_wat(manifest_json: &str, body_json: &str) -> String {
 #[cfg(feature = "component-model")]
 #[test]
 fn v2_world_guest_round_trip() {
-    use keel_wasm::component::exports::kelson::plugin::dispatch::CallError;
-    use keel_wasm::component::kelson::plugin::host::Host;
-    use keel_wasm::component::Plugin;
+    use eghil_wasm::component::exports::kelson::plugin::dispatch::CallError;
+    use eghil_wasm::component::kelson::plugin::host::Host;
+    use eghil_wasm::component::Plugin;
     use wasmtime::component::{HasSelf, Linker};
     use wasmtime::{Engine, Store};
 
@@ -1944,7 +1944,7 @@ fn v2_world_guest_round_trip() {
 
     // (1) `manifest: func() -> string` — a plain string result round-trips.
     let m = plugin
-        .kelson_plugin_dispatch()
+        .eghil_plugin_dispatch()
         .call_manifest(&mut store)
         .expect("manifest");
     assert_eq!(m, V2_MANIFEST_JSON);
@@ -1953,7 +1953,7 @@ fn v2_world_guest_round_trip() {
     //     resolving: the Ok payload must decode as the guest's echo, and the
     //     two lowered strings must have reached the host intact.
     let ok = plugin
-        .kelson_plugin_dispatch()
+        .eghil_plugin_dispatch()
         .call_call(&mut store, "read", "{\"id\":1}")
         .expect("call(allow)");
     match ok {
@@ -1970,7 +1970,7 @@ fn v2_world_guest_round_trip() {
     //     than trapping, so a refusal stays a refusal and not a crash.
     store.data_mut().allow = false;
     let denied = plugin
-        .kelson_plugin_dispatch()
+        .eghil_plugin_dispatch()
         .call_call(&mut store, "read", "{\"id\":1}")
         .expect("call(deny)");
     match denied {
@@ -1998,12 +1998,12 @@ const UPGRADE_PROBE_OP: &str = "appointments.read";
 /// lifecycle refusal (not committed, or already draining) and a capability
 /// denial, both of which the swap below must not mistake for service.
 #[cfg(feature = "component-model")]
-fn upgrade_probe(g: &keel_wasm::WasmPlugin, input: &str) -> Result<String, keel_wasm::WasmError> {
+fn upgrade_probe(g: &eghil_wasm::WasmPlugin, input: &str) -> Result<String, eghil_wasm::WasmError> {
     g.call(
         UPGRADE_PROBE_OP,
         input,
         None,
-        keel_wasm::WasmCapabilityProfile::ReadOnly,
+        eghil_wasm::WasmCapabilityProfile::ReadOnly,
     )
     .map(|o| o.body)
 }
@@ -2016,11 +2016,11 @@ fn upgrade_probe(g: &keel_wasm::WasmPlugin, input: &str) -> Result<String, keel_
 /// staged, or already draining, refuses with `WasmError::Lifecycle` and
 /// contributes nothing — which is precisely the bookkeeping a swap can lose.
 #[cfg(feature = "component-model")]
-fn upgrade_serving(gens: &[&keel_wasm::WasmPlugin]) -> Option<String> {
+fn upgrade_serving(gens: &[&eghil_wasm::WasmPlugin]) -> Option<String> {
     gens.iter().find_map(|g| upgrade_probe(g, "").ok())
 }
 
-/// ADR 0019 §6's three upgrade cases, all under **one** [`keel_wasm::WasmHost`]:
+/// ADR 0019 §6's three upgrade cases, all under **one** [`eghil_wasm::WasmHost`]:
 ///
 /// 1. **v1 against v1** — the status-quo upgrade, run first so the new
 ///    detection cannot be what broke it. `echo.module.toml` declares no `abi`
@@ -2037,8 +2037,8 @@ fn upgrade_serving(gens: &[&keel_wasm::WasmPlugin]) -> Option<String> {
 #[cfg(feature = "component-model")]
 #[test]
 fn three_upgrade_cases_under_one_host_leave_no_window_where_neither_serves() {
-    use keel_registry::ModuleManifest;
-    use keel_wasm::{GuestAbi, PluginState, WasmError, WasmHost};
+    use eghil_registry::ModuleManifest;
+    use eghil_wasm::{GuestAbi, PluginState, WasmError, WasmHost};
 
     let host = WasmHost::new().expect("host builds");
 
@@ -2202,9 +2202,9 @@ fn three_upgrade_cases_under_one_host_leave_no_window_where_neither_serves() {
 /// quietly accept a component it was never told to expect.
 #[test]
 fn a_component_is_refused_when_the_sidecar_never_declared_one() {
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let sidecar =
-        keel_registry::ModuleManifest::from_toml(V2_SIDECAR_TOML).expect("sidecar parses");
+        eghil_registry::ModuleManifest::from_toml(V2_SIDECAR_TOML).expect("sidecar parses");
     assert_eq!(
         sidecar.abi, None,
         "the fixture sidecar deliberately omits `abi`, so absent must mean v1"
@@ -2220,7 +2220,7 @@ fn a_component_is_refused_when_the_sidecar_never_declared_one() {
         Err(e) => e,
     };
     assert!(
-        matches!(err, keel_wasm::WasmError::Load(_)),
+        matches!(err, eghil_wasm::WasmError::Load(_)),
         "expected a load refusal, got {err:?}"
     );
     let text = err.to_string();
@@ -2237,9 +2237,9 @@ fn a_component_is_refused_when_the_sidecar_never_declared_one() {
 #[cfg(not(feature = "component-model"))]
 #[test]
 fn a_declared_component_still_refuses_in_a_build_without_the_feature() {
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let mut sidecar =
-        keel_registry::ModuleManifest::from_toml(V2_SIDECAR_TOML).expect("sidecar parses");
+        eghil_registry::ModuleManifest::from_toml(V2_SIDECAR_TOML).expect("sidecar parses");
     sidecar.abi = Some(2);
 
     let err = match host.prepare(b"(component)", &sidecar) {
@@ -2269,8 +2269,8 @@ fn a_declared_component_still_refuses_in_a_build_without_the_feature() {
 #[cfg(feature = "component-model")]
 #[test]
 fn host_003_negotiates_the_generation_per_module_and_proves_the_n_minus_one_skew() {
-    use keel_registry::ModuleManifest;
-    use keel_wasm::{GuestAbi, WasmCapabilityProfile, WasmError, WasmHost};
+    use eghil_registry::ModuleManifest;
+    use eghil_wasm::{GuestAbi, WasmCapabilityProfile, WasmError, WasmHost};
 
     fn sidecar(toml: &str) -> ModuleManifest {
         ModuleManifest::from_toml(toml).expect("sidecar parses")
@@ -2446,21 +2446,21 @@ fn host_003_negotiates_the_generation_per_module_and_proves_the_n_minus_one_skew
 /// `WasmRuntime` starts with none installed; activation refuses to publish a
 /// generation that cannot reach the data plane, so every test here wires them
 /// first — exactly what the boot provider does.
-fn activation_services() -> keel_wasm::ModuleHostServices {
-    keel_wasm::ModuleHostServices::new(
-        Arc::new(keel_models::InMemoryModelStore::new()),
-        Arc::new(keel_tokens::InMemoryTokenStore::new()),
+fn activation_services() -> eghil_wasm::ModuleHostServices {
+    eghil_wasm::ModuleHostServices::new(
+        Arc::new(eghil_models::InMemoryModelStore::new()),
+        Arc::new(eghil_tokens::InMemoryTokenStore::new()),
     )
 }
 
 /// The incumbent generation, wired and committed the way boot does it:
 /// prepare, install the deployment's stores, then commit.
 fn seed_incumbent(
-    host: &keel_wasm::WasmHost,
+    host: &eghil_wasm::WasmHost,
     bytes: &[u8],
-    sidecar: &keel_registry::ModuleManifest,
-    services: &keel_wasm::ModuleHostServices,
-) -> Arc<keel_wasm::WasmPlugin> {
+    sidecar: &eghil_registry::ModuleManifest,
+    services: &eghil_wasm::ModuleHostServices,
+) -> Arc<eghil_wasm::WasmPlugin> {
     let plugin = Arc::new(
         host.prepare(bytes, sidecar)
             .expect("the incumbent prepares"),
@@ -2488,15 +2488,15 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
         "the boot services install once"
     );
 
-    let sidecar = keel_registry::ModuleManifest::from_toml(
+    let sidecar = eghil_registry::ModuleManifest::from_toml(
         &std::fs::read_to_string(fixtures_dir().join("echo.module.toml")).expect("sidecar reads"),
     )
     .expect("sidecar parses");
     let bytes = std::fs::read(fixtures_dir().join("echo.wat")).expect("fixture reads");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
-    for handler in keel_wasm::handlers(Arc::clone(&old)).expect("incumbent handlers") {
+    for handler in eghil_wasm::handlers(Arc::clone(&old)).expect("incumbent handlers") {
         state
             .bus
             .register(handler)
@@ -2504,8 +2504,8 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
     }
     // A handler map pinned before the swap: this is the population `drain`
     // exists for.
-    let mut pinned = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
-    for handler in keel_wasm::handlers(Arc::clone(&old)).expect("pinned handlers") {
+    let mut pinned = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    for handler in eghil_wasm::handlers(Arc::clone(&old)).expect("pinned handlers") {
         pinned.register(handler).expect("pinned registers");
     }
 
@@ -2526,12 +2526,12 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
     assert!(!Arc::ptr_eq(&new, &old), "the map replaced the incumbent");
     assert_eq!(
         new.state(),
-        keel_wasm::PluginState::Ready,
+        eghil_wasm::PluginState::Ready,
         "the promoted generation serves"
     );
     assert_eq!(
         old.state(),
-        keel_wasm::PluginState::Drained,
+        eghil_wasm::PluginState::Drained,
         "an idle incumbent retires under the ceiling"
     );
 
@@ -2544,7 +2544,7 @@ async fn ext_004_activation_through_the_production_path_swaps_serves_and_drains(
         .bus
         .handler(&op("echo.echo"))
         .expect("the published aggregate serves echo.echo");
-    let mut fresh = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut fresh = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     fresh
         .register(published)
         .expect("the published handler registers");
@@ -2592,15 +2592,15 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
         "the boot services install once"
     );
 
-    let sidecar = keel_registry::ModuleManifest::from_toml(
+    let sidecar = eghil_registry::ModuleManifest::from_toml(
         &std::fs::read_to_string(fixtures_dir().join("echo.module.toml")).expect("sidecar reads"),
     )
     .expect("sidecar parses");
     let bytes = std::fs::read(fixtures_dir().join("echo.wat")).expect("fixture reads");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
-    for handler in keel_wasm::handlers(Arc::clone(&old)).expect("incumbent handlers") {
+    for handler in eghil_wasm::handlers(Arc::clone(&old)).expect("incumbent handlers") {
         state
             .bus
             .register(handler)
@@ -2608,7 +2608,7 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
     }
 
     let baseline = state.runtime.generation();
-    fn untouched(state: &crate::routes::AppState, baseline: u64, old: &Arc<keel_wasm::WasmPlugin>) {
+    fn untouched(state: &crate::routes::AppState, baseline: u64, old: &Arc<eghil_wasm::WasmPlugin>) {
         assert_eq!(
             state.runtime.generation(),
             baseline,
@@ -2732,7 +2732,7 @@ async fn ext_004_every_production_fault_leaves_the_incumbent_serving() {
         .bus
         .handler(&op("echo.echo"))
         .expect("the incumbent is still the published handler");
-    let mut fresh = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut fresh = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     fresh.register(serving).expect("the incumbent registers");
     let out = dispatch_attested(
         &fresh,
@@ -2802,7 +2802,7 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
             .expect("binary reads");
     // Unbounded fuel, so the incumbent's own 250ms wall-clock budget is what
     // ends the in-flight call.
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
@@ -2813,7 +2813,7 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
     });
     let wait_until = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -2833,7 +2833,7 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
     assert_eq!(body.generation, before + 1);
     assert_eq!(
         old.state(),
-        keel_wasm::PluginState::Drained,
+        eghil_wasm::PluginState::Drained,
         "the drain observed the in-flight call finish"
     );
     assert!(
@@ -2847,7 +2847,7 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
 
     let new = state.wasm.current("spin").expect("a generation serves");
     assert!(!Arc::ptr_eq(&new, &old));
-    assert_eq!(new.state(), keel_wasm::PluginState::Ready);
+    assert_eq!(new.state(), eghil_wasm::PluginState::Ready);
 
     // New calls into the retired generation are lifecycle refusals.
     let refused = old
@@ -2855,11 +2855,11 @@ async fn ext_004_swap_waits_for_an_in_flight_call_then_refuses_new_ones() {
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
         .expect_err("a drained generation dispatches nothing");
     assert!(
-        matches!(refused, keel_wasm::WasmError::Lifecycle(_)),
+        matches!(refused, eghil_wasm::WasmError::Lifecycle(_)),
         "expected a lifecycle refusal, got {refused:?}"
     );
 }
@@ -2909,7 +2909,7 @@ async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
     let bytes =
         std::fs::read(PackageIndex::resolve_path(&dir, &entry.path).expect("index path contained"))
             .expect("binary reads");
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let old = seed_incumbent(&host, &bytes, &sidecar, &services);
     state.wasm.record(&[Arc::clone(&old)]);
@@ -2920,7 +2920,7 @@ async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
     });
     let wait_until = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -2943,7 +2943,7 @@ async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
     );
     assert_eq!(
         old.state(),
-        keel_wasm::PluginState::Draining,
+        eghil_wasm::PluginState::Draining,
         "the timed-out generation is latched, not reopened"
     );
     assert_eq!(old.in_flight(), 1, "the straggler is still inside");
@@ -2953,14 +2953,14 @@ async fn ext_004_a_drain_ceiling_expiry_is_logged_not_a_failed_activation() {
         .current("spin")
         .expect("the promoted generation serves");
     assert!(!Arc::ptr_eq(&new, &old));
-    assert_eq!(new.state(), keel_wasm::PluginState::Ready);
+    assert_eq!(new.state(), eghil_wasm::PluginState::Ready);
 
     // The call retires on its own deadline; a second drain observes it.
     let held = holder_thread.join().expect("holder joins");
     held.expect_err("the guest is stopped by its own deadline");
     crate::wasm_runtime::drain_generation(Arc::clone(&old), std::time::Duration::from_secs(5))
         .expect("the second drain observes the completion");
-    assert_eq!(old.state(), keel_wasm::PluginState::Drained);
+    assert_eq!(old.state(), eghil_wasm::PluginState::Drained);
     assert_eq!(old.in_flight(), 0);
 }
 
@@ -2994,7 +2994,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
     let index = PackageIndex::load(&dir).expect("index loads");
     // Unbounded fuel so the 250 ms wall-clock budget is what releases the
     // holder's slot, exactly as the saturation test arranges it.
-    let host = keel_wasm::WasmHost::with_limits(1_000_000_000_000, keel_wasm::DEFAULT_MEMORY_BYTES)
+    let host = eghil_wasm::WasmHost::with_limits(1_000_000_000_000, eghil_wasm::DEFAULT_MEMORY_BYTES)
         .expect("host builds");
     let mut handlers = Vec::new();
     let mut spin = None;
@@ -3007,7 +3007,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
         .expect("binary reads");
         let plugin = Arc::new(host.prepare(&bytes, &sidecar).expect("plugin prepares"));
         plugin.commit().expect("plugin commits");
-        handlers.extend(keel_wasm::handlers(Arc::clone(&plugin)).expect("handlers build"));
+        handlers.extend(eghil_wasm::handlers(Arc::clone(&plugin)).expect("handlers build"));
         match entry.name.as_str() {
             "spin" => spin = Some(plugin),
             _ => echo = Some(plugin),
@@ -3020,8 +3020,8 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
         Some(1),
         "the sidecar's cap resolved"
     );
-    assert_eq!(spin.budget().memory_bytes, keel_wasm::DEFAULT_MEMORY_BYTES);
-    assert_eq!(echo.budget().memory_bytes, keel_wasm::DEFAULT_MEMORY_BYTES);
+    assert_eq!(spin.budget().memory_bytes, eghil_wasm::DEFAULT_MEMORY_BYTES);
+    assert_eq!(echo.budget().memory_bytes, eghil_wasm::DEFAULT_MEMORY_BYTES);
 
     let holder = Arc::clone(&spin);
     let holder_thread = std::thread::spawn(move || {
@@ -3029,7 +3029,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
     });
     let wait_until = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -3055,7 +3055,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
                 .enable_all()
                 .build()
                 .expect("thread runtime builds");
-            let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+            let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
             for handler in handlers {
                 bus.register(handler).expect("registers");
             }
@@ -3078,7 +3078,7 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
 
     // While the slot is held and the burst is being shed, the other module
     // answers its own tenants from its own slot.
-    let mut bystander_bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut bystander_bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in handlers.clone() {
         bystander_bus.register(handler).expect("registers");
     }
@@ -3136,11 +3136,11 @@ async fn ext_003_parallel_tenants_shed_load_before_guest_work_and_a_bystander_mo
             "spin.spin",
             "{}",
             None,
-            keel_wasm::WasmCapabilityProfile::ReadOnly,
+            eghil_wasm::WasmCapabilityProfile::ReadOnly,
         )
         .expect_err("spin always ends on its own deadline");
     assert!(
-        matches!(after, keel_wasm::WasmError::Deadline),
+        matches!(after, eghil_wasm::WasmError::Deadline),
         "the reopened slot admitted the call: {after:?}"
     );
 
@@ -3221,12 +3221,12 @@ async fn ext_003_racing_activations_serialize_and_the_stale_stager_is_refused() 
     );
 
     let serving = state.wasm.current("echo").expect("a generation serves");
-    assert_eq!(serving.state(), keel_wasm::PluginState::Ready);
+    assert_eq!(serving.state(), eghil_wasm::PluginState::Ready);
     let published = state
         .bus
         .handler(&op("echo.echo"))
         .expect("the winner's handler is the published aggregate");
-    let mut fresh = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut fresh = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     fresh.register(published).expect("registers");
     let out = dispatch_attested(
         &fresh,
@@ -3248,13 +3248,13 @@ async fn ext_003_racing_activations_serialize_and_the_stale_stager_is_refused() 
 fn marker_entry() -> WasmModuleEntry {
     let dir = PathBuf::from(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tooling/keel-module-marker"
+        "/../../tooling/eghil-module-marker"
     ));
     WasmModuleEntry {
         name: "marker".to_string(),
         version: "0.1.0".to_string(),
         path: dir
-            .join("artifact/keel_module_marker.wasm")
+            .join("artifact/eghil_module_marker.wasm")
             .display()
             .to_string(),
         manifest: dir.join("module.toml").display().to_string(),
@@ -3287,7 +3287,7 @@ async fn compiled_marker_module_loads_and_answers_with_its_build_marker() {
         .expect("bundle present");
     assert_eq!(bundle.0.len(), 1, "one handler per declared capability");
 
-    let mut bus = keel_command::CommandBus::new(engine(Arc::new(AllowAll)));
+    let mut bus = eghil_command::CommandBus::new(engine(Arc::new(AllowAll)));
     for handler in &bundle.0 {
         bus.register(handler.clone()).expect("registers");
     }
@@ -3326,24 +3326,24 @@ fn seam_reply_envelope_separates_stored_from_refused() {
     // `()`-returning method answering with one would make "stored" and
     // "refused" the same bytes on the wire. `{"ok":null}` is the answer that
     // keeps them apart.
-    let stored = keel_module_contract::SeamResult::Ok(serde_json::Value::Null).encode();
+    let stored = eghil_module_contract::SeamResult::Ok(serde_json::Value::Null).encode();
     assert_eq!(stored, r#"{"ok":null}"#);
     assert!(!stored.is_empty(), "a success is never the refusal bytes");
 
-    let answered = keel_module_contract::SeamResult::Ok(serde_json::json!({ "id": 7 })).encode();
+    let answered = eghil_module_contract::SeamResult::Ok(serde_json::json!({ "id": 7 })).encode();
     assert_eq!(answered, r#"{"ok":{"id":7}}"#);
 }
 
 #[test]
 fn seam_reply_carries_a_store_failure_intact() {
-    let wire = keel_module_contract::SeamResult::Err(keel_foundation::AppError::not_found("model"))
+    let wire = eghil_module_contract::SeamResult::Err(eghil_foundation::AppError::not_found("model"))
         .encode();
     assert!(
         wire.starts_with(r#"{"err":"#),
         "a failure rides the error arm, not a generic body: {wire}"
     );
 
-    let back = keel_module_contract::SeamResult::decode(&wire).expect("decodes");
+    let back = eghil_module_contract::SeamResult::decode(&wire).expect("decodes");
     assert_eq!(
         back.encode(),
         wire,
@@ -3357,7 +3357,7 @@ fn seam_dispatch_without_a_store_is_an_error_not_a_silence() {
     // A host that was not wired for the seam is a boot misconfiguration, not
     // a policy verdict. Answering with the refusal bytes would tell the
     // module its request was denied, which is a different fact entirely.
-    let wire = keel_module_contract::model_read(None, "list", "{}");
+    let wire = eghil_module_contract::model_read(None, "list", "{}");
     assert!(
         !wire.is_empty(),
         "an unwired host must never answer with the refusal bytes"
@@ -3370,7 +3370,7 @@ fn seam_arguments_are_a_named_object_not_a_position() {
     let id = uuid::Uuid::new_v4();
     let at = time::OffsetDateTime::from_unix_timestamp(1_700_000_000).expect("valid instant");
     let wire =
-        serde_json::to_value(keel_module_contract::MarkConsumedArgs { id, at }).expect("encodes");
+        serde_json::to_value(eghil_module_contract::MarkConsumedArgs { id, at }).expect("encodes");
 
     let object = wire
         .as_object()
@@ -3389,7 +3389,7 @@ fn seam_arguments_are_a_named_object_not_a_position() {
         "the named form carries an at field: {object:?}"
     );
 
-    let back: keel_module_contract::MarkConsumedArgs =
+    let back: eghil_module_contract::MarkConsumedArgs =
         serde_json::from_value(wire).expect("decodes back");
     assert_eq!(back.id, id);
     assert_eq!(back.at, at);
@@ -3407,16 +3407,16 @@ fn seam_arguments_of_a_positional_array_do_not_decode() {
     let positional = serde_json::json!([id.to_string(), "2026-01-02T03:04:05Z"]).to_string();
 
     let refused =
-        keel_module_contract::arguments::<keel_module_contract::MarkConsumedArgs>(&positional);
+        eghil_module_contract::arguments::<eghil_module_contract::MarkConsumedArgs>(&positional);
     assert!(
         refused.is_err(),
         "a positional array must not decode, or the fields could land in the wrong place"
     );
 
     let named =
-        serde_json::to_string(&keel_module_contract::MarkConsumedArgs { id, at }).expect("encodes");
+        serde_json::to_string(&eghil_module_contract::MarkConsumedArgs { id, at }).expect("encodes");
     let accepted =
-        keel_module_contract::arguments::<keel_module_contract::MarkConsumedArgs>(&named)
+        eghil_module_contract::arguments::<eghil_module_contract::MarkConsumedArgs>(&named)
             .expect("the named form is the form");
     assert_eq!(accepted.id, id);
     assert_eq!(accepted.at, at);
@@ -3482,13 +3482,13 @@ fn the_ported_module_artifacts_load_from_the_index_and_pass_drift() {
 /// (`WasmHost::with_posture`), not in the accident of a silent manifest.
 #[test]
 fn mnc_029_undeclared_budgets_inherit_the_host_defaults() {
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let inherited = host
-        .resolve_budget(&keel_registry::ModuleBudget::default())
+        .resolve_budget(&eghil_registry::ModuleBudget::default())
         .expect("the empty budget is legal");
     assert_eq!(
         inherited.deadline_ticks,
-        keel_wasm::DEFAULT_DEADLINE_TICKS,
+        eghil_wasm::DEFAULT_DEADLINE_TICKS,
         "an undeclared timeout takes the host default deadline"
     );
     assert!(
@@ -3497,12 +3497,12 @@ fn mnc_029_undeclared_budgets_inherit_the_host_defaults() {
     );
     assert_eq!(
         inherited.max_concurrency,
-        Some(keel_wasm::DEFAULT_MAX_CONCURRENCY),
+        Some(eghil_wasm::DEFAULT_MAX_CONCURRENCY),
         "an undeclared cap takes the host default ceiling"
     );
 
     let tightened = host
-        .resolve_budget(&keel_registry::ModuleBudget {
+        .resolve_budget(&eghil_registry::ModuleBudget {
             execution_timeout_ms: Some(250),
             max_concurrency: Some(3),
             ..Default::default()
@@ -3511,15 +3511,15 @@ fn mnc_029_undeclared_budgets_inherit_the_host_defaults() {
     assert_eq!(tightened.deadline_ticks, 250, "the guest may tighten");
     assert_eq!(tightened.max_concurrency, Some(3));
 
-    let waived = keel_wasm::WasmHost::with_posture(
-        keel_wasm::DEFAULT_FUEL,
-        keel_wasm::DEFAULT_MEMORY_BYTES,
-        keel_wasm::NO_DEADLINE_TICKS,
+    let waived = eghil_wasm::WasmHost::with_posture(
+        eghil_wasm::DEFAULT_FUEL,
+        eghil_wasm::DEFAULT_MEMORY_BYTES,
+        eghil_wasm::NO_DEADLINE_TICKS,
         None,
     )
     .expect("waived host builds");
     let free = waived
-        .resolve_budget(&keel_registry::ModuleBudget::default())
+        .resolve_budget(&eghil_registry::ModuleBudget::default())
         .expect("the empty budget stays legal under a waiver");
     assert!(!free.has_deadline(), "the waiver restores deadline-free");
     assert_eq!(free.max_concurrency, None, "the waiver restores unbounded");
@@ -3532,7 +3532,7 @@ fn mnc_029_undeclared_budgets_inherit_the_host_defaults() {
 /// category crosses the seam whole by contract.
 #[test]
 fn mnc_038_guest_internal_errors_answer_with_the_fixed_message() {
-    use keel_foundation::{AppError, ErrorCategory, Retryability, Severity};
+    use eghil_foundation::{AppError, ErrorCategory, Retryability, Severity};
 
     let leaky = AppError::new(
         codes::INTERNAL,
@@ -3541,7 +3541,7 @@ fn mnc_038_guest_internal_errors_answer_with_the_fixed_message() {
         Retryability::NotRetryable,
         "SQL error near patient_ssn in table appointments",
     );
-    let fixed = keel_wasm::sanitize_guest_error("appointments", leaky);
+    let fixed = eghil_wasm::sanitize_guest_error("appointments", leaky);
     assert_eq!(fixed.public_message, "module reported an internal failure");
     assert_eq!(fixed.code, codes::INTERNAL, "the identity crosses");
     assert_eq!(fixed.category, ErrorCategory::Internal);
@@ -3559,7 +3559,7 @@ fn mnc_038_guest_internal_errors_answer_with_the_fixed_message() {
         Retryability::NotRetryable,
         "slot is already booked",
     );
-    let whole = keel_wasm::sanitize_guest_error("appointments", refusal.clone());
+    let whole = eghil_wasm::sanitize_guest_error("appointments", refusal.clone());
     assert_eq!(
         whole.public_message, refusal.public_message,
         "a guest VALIDATION refusal reaches the caller whole"
@@ -3664,9 +3664,9 @@ fn guest_manifest(name: &str, capabilities: &str) -> String {
     )
 }
 
-fn granting_sidecar(name: &str, capabilities: &str) -> keel_registry::ModuleManifest {
+fn granting_sidecar(name: &str, capabilities: &str) -> eghil_registry::ModuleManifest {
     let raw = format!("[module]\nname = \"{name}\"\nversion = \"0.1.0\"\napi = 1\n{capabilities}");
-    keel_registry::ModuleManifest::from_toml(&raw).expect("sidecar parses")
+    eghil_registry::ModuleManifest::from_toml(&raw).expect("sidecar parses")
 }
 
 /// A guest that imports exactly `imports` and answers `kelson_manifest()`
@@ -3700,7 +3700,7 @@ fn guest_importing(manifest: &str, imports: &[&HostImport]) -> String {
 #[test]
 fn zero_grant_denies_each_of_the_eleven_host_imports_by_name() {
     assert_eq!(HOST_IMPORTS.len(), 11, "one cell per host import");
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let manifest = guest_manifest("zero_grant", "{}");
     let sidecar = granting_sidecar("zero_grant", "");
 
@@ -3710,7 +3710,7 @@ fn zero_grant_denies_each_of_the_eleven_host_imports_by_name() {
             Ok(_) => panic!("host.{} was linked beyond the reviewed set", import.name),
             Err(err) => err,
         };
-        let keel_wasm::WasmError::Grant {
+        let eghil_wasm::WasmError::Grant {
             import: named,
             reason,
         } = err
@@ -3734,7 +3734,7 @@ fn zero_grant_denies_each_of_the_eleven_host_imports_by_name() {
 /// "zero-grant instantiation denies every host call".
 #[test]
 fn a_zero_grant_module_cannot_even_be_linked() {
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let sidecar = granting_sidecar("zero_grant", "");
     let bytes =
         std::fs::read(fixtures_dir().join("zero_grant.wat")).expect("zero_grant fixture reads");
@@ -3743,7 +3743,7 @@ fn a_zero_grant_module_cannot_even_be_linked() {
         Ok(_) => panic!("a module with no reviewed capability was linked"),
         Err(err) => err,
     };
-    let keel_wasm::WasmError::Grant { import, reason } = err else {
+    let eghil_wasm::WasmError::Grant { import, reason } = err else {
         panic!("expected a grant refusal, got {err:?}")
     };
     // The first import the fixture asks for, in its own import order.
@@ -3764,7 +3764,7 @@ fn a_zero_grant_module_cannot_even_be_linked() {
 /// `wasm_undeclared_write_and_audit_refuse`.
 #[test]
 fn a_reviewed_module_links_the_host_world_and_the_closure_decides_power() {
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let manifest = guest_manifest("grant_read", "{\"read_only\":{\"profile\":\"READ\"}}");
     let sidecar = granting_sidecar(
         "grant_read",
@@ -3784,7 +3784,7 @@ fn a_reviewed_module_links_the_host_world_and_the_closure_decides_power() {
 /// wall, re-run rather than re-argued.
 #[test]
 fn a_write_capable_sidecar_links_all_eleven_imports() {
-    let host = keel_wasm::WasmHost::new().expect("host builds");
+    let host = eghil_wasm::WasmHost::new().expect("host builds");
     let manifest = guest_manifest("grant_write", "{\"write_all\":{\"profile\":\"COMMAND\"}}");
     let sidecar = granting_sidecar(
         "grant_write",
@@ -3806,8 +3806,8 @@ fn staging_and_production_refuse_plaintext_wasm_package_entries() {
     write_index(&root, vec![fixture_entry("echo")]);
 
     for env in [
-        keel_config::Environment::Staging,
-        keel_config::Environment::Prod,
+        eghil_config::Environment::Staging,
+        eghil_config::Environment::Prod,
     ] {
         let error = match crate::load_wasm_plugins_for_environment(&root, &env) {
             Ok(_) => panic!("durable environment must reject plaintext WASM"),

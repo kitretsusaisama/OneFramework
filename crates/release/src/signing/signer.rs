@@ -1,5 +1,5 @@
 use crate::manifest::ReleaseSignature;
-use keel_integrity::signature::SigningKey;
+use eghil_integrity::signature::SigningKey;
 
 /// Signing boundary implemented by a remote KMS/HSM or isolated signer
 /// process. The build worker receives only the signature bytes, never key

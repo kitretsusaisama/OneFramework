@@ -4,10 +4,10 @@
 //! lock on the reservation row and writes the completed result in the same
 //! transaction as domain state, audit and outbox records.
 
-use keel_context::ExecutionContext;
-use keel_execution::ports::{ClaimOutcome, IdempotencyClaim, IdempotencyKey, IdempotencyPort};
-use keel_execution::BoxFuture;
-use keel_foundation::{AppError, OperationId, SecurityPlane, TenantId};
+use eghil_context::ExecutionContext;
+use eghil_execution::ports::{ClaimOutcome, IdempotencyClaim, IdempotencyKey, IdempotencyPort};
+use eghil_execution::BoxFuture;
+use eghil_foundation::{AppError, OperationId, SecurityPlane, TenantId};
 use serde_json::Value;
 use sqlx::postgres::PgPool;
 use uuid::Uuid;
@@ -39,7 +39,7 @@ async fn establish_execution_scope(
         SecurityPlane::Tenant => {
             let tenant = ctx.ensure_verified_tenant()?;
             let db_tenant: Option<String> =
-                sqlx::query_scalar("SELECT public.kelson_session_tenant()::text")
+                sqlx::query_scalar("SELECT public.eghil_session_tenant()::text")
                     .fetch_one(&mut **tx)
                     .await
                     .map_err(|error| {
@@ -69,9 +69,9 @@ async fn establish_execution_scope(
                 .map_err(|error| {
                     AppError::persistence(format!("idempotency platform role lookup: {error}"))
                 })?;
-            if database_role != "kelson_platform" {
+            if database_role != "eghil_platform" {
                 return Err(AppError::denied(
-                    "platform idempotency requires the dedicated kelson_platform database role",
+                    "platform idempotency requires the dedicated eghil_platform database role",
                 ));
             }
             Ok(None)

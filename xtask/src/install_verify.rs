@@ -38,12 +38,12 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_deployment::install::{
+use eghil_deployment::install::{
     asset_file_name, generate_install_manifest, parse_install_manifest, verify_install_release,
     write_install_manifest, ArchiveKind, ManifestInputs, INSTALL_MANIFEST_FILE, SUPPORTED_TARGETS,
 };
-use keel_deployment::sha256_hex;
-use keel_integrity::signature::{signature_path, SignatureEnvelope, SigningKey, TrustRoot};
+use eghil_deployment::sha256_hex;
+use eghil_integrity::signature::{signature_path, SignatureEnvelope, SigningKey, TrustRoot};
 
 use crate::sbom::build_sbom;
 
@@ -671,7 +671,7 @@ fn provenance(args: &[String]) -> Result<(), String> {
 
 fn tampered_archive_refused(
     dist: &Path,
-    manifest: &keel_deployment::install::InstallManifest,
+    manifest: &eghil_deployment::install::InstallManifest,
     trust: &TrustRoot,
     host_archive: &str,
 ) -> Result<String, String> {
@@ -699,7 +699,7 @@ fn tampered_archive_refused(
 
 fn missing_signature_refused(
     dist: &Path,
-    manifest: &keel_deployment::install::InstallManifest,
+    manifest: &eghil_deployment::install::InstallManifest,
     trust: &TrustRoot,
     statement_name: &str,
 ) -> Result<String, String> {

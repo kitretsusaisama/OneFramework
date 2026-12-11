@@ -3,9 +3,9 @@
 //! backend (tx.rs) keeps its unit contract; the outbox pump / job store /
 //! maintenance flows use this port directly.
 
-use keel_foundation::AppError;
-use keel_foundation::Retryability;
-use keel_transaction::{BoxFuture, IsolationLevel, TransactionPort, TxHandle, TxOptions};
+use eghil_foundation::AppError;
+use eghil_foundation::Retryability;
+use eghil_transaction::{BoxFuture, IsolationLevel, TransactionPort, TxHandle, TxOptions};
 use sqlx::postgres::PgPool;
 
 /// Postgres SQLSTATEs that mean "this transaction lost a race; run it again":
@@ -34,7 +34,7 @@ pub fn is_retryable_sqlstate(code: Option<&str>) -> bool {
 
 /// Map a driver error to an [`AppError`], marking a lost race **retryable** so
 /// the caller can re-run the whole transaction
-/// ([`keel_transaction::retry_transaction`]). Every other database failure is
+/// ([`eghil_transaction::retry_transaction`]). Every other database failure is
 /// marked not-retryable: re-running it cannot help.
 fn tx_error(op: &str, e: &sqlx::Error) -> AppError {
     let mut err = AppError::persistence(format!("{op}: {e}"));

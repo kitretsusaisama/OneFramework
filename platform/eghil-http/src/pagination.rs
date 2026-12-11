@@ -7,7 +7,7 @@
 //!   anchor the next page starts *after*, so a concurrent insert cannot shift
 //!   the window. The cursor is opaque and signed — see [`Cursor`].
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 
@@ -286,7 +286,7 @@ mod tests {
         let tampered = String::from_utf8(bytes).unwrap();
         let err =
             Cursor::decode(&tampered, "slot", secret).expect_err("tampered cursor is refused");
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Validation);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Validation);
     }
 
     #[test]

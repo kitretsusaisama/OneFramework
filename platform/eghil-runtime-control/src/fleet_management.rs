@@ -7,12 +7,12 @@
 
 use std::sync::Arc;
 
-use keel_contracts::{RuntimeFleetHostAttestationReceipt, RuntimeFleetTrustLedger};
-use keel_contracts::{
+use eghil_contracts::{RuntimeFleetHostAttestationReceipt, RuntimeFleetTrustLedger};
+use eghil_contracts::{
     RuntimeFleetMemberRecord, RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition,
     RuntimeServingFleetAuthority, RuntimeServingFleetStatus,
 };
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use uuid::Uuid;
 
 #[derive(Clone)]

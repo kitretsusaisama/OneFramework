@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use time::OffsetDateTime;
 
-use keel_telemetry::{Event, ExportError, ExportOk, Exporter};
+use eghil_telemetry::{Event, ExportError, ExportOk, Exporter};
 use serde::{Deserialize, Serialize};
 
 use crate::breaker::{BreakerConfig, BreakerState, CircuitBreaker};
@@ -150,8 +150,8 @@ impl ManagedExporter {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::TelemetryContext;
-    use keel_telemetry::{
+    use eghil_foundation::TelemetryContext;
+    use eghil_telemetry::{
         EventEnvelope, Fields, Level, LogPayload, ServiceIdentity, TelemetryPayload, SCHEMA_LOG,
         SCHEMA_LOG_VERSION,
     };

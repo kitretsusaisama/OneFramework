@@ -7,7 +7,7 @@
 //! plus the configured default, so an app with no `lang/` files still
 //! resolves to its default and every key degrades to itself.
 
-use keel_foundation::MessageCatalog;
+use eghil_foundation::MessageCatalog;
 
 /// Session bag key carrying an explicit locale preference — the session
 /// `data` doc names "locale override" as its intended content.
@@ -116,7 +116,7 @@ pub fn resolve(
 }
 
 /// The session preference for this request (see [`SESSION_LOCALE_KEY`]).
-pub fn session_locale(session: Option<&keel_http::ResolvedSession>) -> Option<&str> {
+pub fn session_locale(session: Option<&eghil_http::ResolvedSession>) -> Option<&str> {
     session?
         .session
         .data
@@ -221,11 +221,11 @@ mod tests {
     fn session_locale_reads_the_bag() {
         use time::OffsetDateTime;
 
-        let principal = keel_foundation::PrincipalId::from_uuid(uuid::Uuid::now_v7());
-        let mut session = keel_session::Session::new(principal, None, OffsetDateTime::now_utc());
+        let principal = eghil_foundation::PrincipalId::from_uuid(uuid::Uuid::now_v7());
+        let mut session = eghil_session::Session::new(principal, None, OffsetDateTime::now_utc());
         assert_eq!(session_locale(None), None);
         assert_eq!(
-            session_locale(Some(&keel_http::ResolvedSession {
+            session_locale(Some(&eghil_http::ResolvedSession {
                 session: session.clone(),
             })),
             None
@@ -234,14 +234,14 @@ mod tests {
         session
             .data
             .insert("locale".into(), serde_json::json!("fr"));
-        let resolved = keel_http::ResolvedSession { session };
+        let resolved = eghil_http::ResolvedSession { session };
         assert_eq!(session_locale(Some(&resolved)), Some("fr"));
 
         // Non-string values are not a locale.
         let mut session = resolved.session.clone();
         session.data.insert("locale".into(), serde_json::json!(7));
         assert_eq!(
-            session_locale(Some(&keel_http::ResolvedSession { session })),
+            session_locale(Some(&eghil_http::ResolvedSession { session })),
             None
         );
     }
@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn shipped_workspace_lang_files_load() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let catalog = keel_config::load_messages(&root, &keel_config::I18nSection::default())
+        let catalog = eghil_config::load_messages(&root, &eghil_config::I18nSection::default())
             .expect("shipped lang files load");
         assert_eq!(catalog.default_locale(), "en");
         assert_eq!(catalog.locales(), vec!["ar", "en", "fr"]);
@@ -266,15 +266,15 @@ mod tests {
         // The choice vocabulary resolves per locale through `trans_choice`
         // (fr: explicit zero form; ar: the full six-bucket matrix).
         assert_eq!(
-            keel_foundation::trans_choice(&catalog, "en", "appointments.count", 1).text,
+            eghil_foundation::trans_choice(&catalog, "en", "appointments.count", 1).text,
             "One appointment"
         );
         assert_eq!(
-            keel_foundation::trans_choice(&catalog, "fr", "appointments.count", 0).text,
+            eghil_foundation::trans_choice(&catalog, "fr", "appointments.count", 0).text,
             "Aucun rendez-vous"
         );
         assert_eq!(
-            keel_foundation::trans_choice(&catalog, "ar", "appointments.count", 5).text,
+            eghil_foundation::trans_choice(&catalog, "ar", "appointments.count", 5).text,
             "5 مواعيد"
         );
     }

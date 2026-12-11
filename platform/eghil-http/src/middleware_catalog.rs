@@ -3,7 +3,7 @@
 //!
 //! The pure catalog half (aliases, groups, throttle configs, chain
 //! resolution, `middleware.toml` loading, the `GRAPH-MW-UNKNOWN` gate) lives
-//! in `keel_registry::middleware_catalog` so the boot gates sit with the
+//! in `eghil_registry::middleware_catalog` so the boot gates sit with the
 //! other GRAPH-* gates. This module is the axum runtime that executes a
 //! resolved chain per route:
 //! - `auth` (session extension -> bearer PAT/JWT via [`EdgeAuthPort`],
@@ -33,11 +33,11 @@ use axum::extract::State;
 use axum::http::{header, HeaderMap, Request, Response, StatusCode};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, ErrorCategory, PrincipalId, RateLimitStore, Retryability, Severity, TenantId,
 };
 
-pub use keel_registry::middleware_catalog::{
+pub use eghil_registry::middleware_catalog::{
     middleware_violations, parse_builtin_id, BuiltinMw, MiddlewareCatalog, MwViolation,
     ThrottleGroupConfig, GRAPH_MW_UNKNOWN,
 };
@@ -269,7 +269,7 @@ mod tests {
     use axum::http::StatusCode;
     use axum::routing::get;
     use axum::Router;
-    use keel_session::{InMemorySessionStore, SessionManager, SessionPolicy};
+    use eghil_session::{InMemorySessionStore, SessionManager, SessionPolicy};
     use time::OffsetDateTime;
     use tower::ServiceExt;
 
@@ -497,7 +497,7 @@ mod tests {
     }
 
     /// A live session whose bag carries `confirmed_at` at the given instant.
-    fn session_stamped(at: OffsetDateTime) -> keel_session::Session {
+    fn session_stamped(at: OffsetDateTime) -> eghil_session::Session {
         let manager = SessionManager::new(
             InMemorySessionStore::shared(),
             SessionPolicy::default(),
@@ -580,8 +580,8 @@ mod tests {
     const SIGNED_SECRET: &[u8] = b"unit-signed-url-secret-0123456789";
 
     fn gate() -> Arc<crate::SignedGate> {
-        let tokens = Arc::new(keel_tokens::TokenService::new(Arc::new(
-            keel_tokens::InMemoryTokenStore::new(),
+        let tokens = Arc::new(eghil_tokens::TokenService::new(Arc::new(
+            eghil_tokens::InMemoryTokenStore::new(),
         )));
         Arc::new(crate::SignedGate::new(SIGNED_SECRET.to_vec(), tokens))
     }

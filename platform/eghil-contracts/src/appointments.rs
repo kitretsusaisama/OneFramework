@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

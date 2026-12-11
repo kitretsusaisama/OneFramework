@@ -10,7 +10,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use keel_registry::PlatformGraph;
+use eghil_registry::PlatformGraph;
 
 /// One thing the comparison found.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,7 +35,7 @@ impl AttestFinding {
 /// release says it attests. A feature the project enables that the release
 /// does not ship is a finding: that project cannot run against that release.
 pub fn capability_diff(root: &Path, manifest_path: &str, json: bool) -> anyhow::Result<ExitCode> {
-    use keel_deployment::install::read_install_manifest;
+    use eghil_deployment::install::read_install_manifest;
 
     let manifest = read_install_manifest(Path::new(manifest_path))
         .map_err(|e| anyhow::anyhow!("doctor --capabilities: {e}"))?;
@@ -240,8 +240,8 @@ pub fn compliance_audit(graph: &PlatformGraph, claims: ComplianceClaims) -> Vec<
             if capability == "consent.record" || capability == "consent.status" {
                 consent_ops.push(capability.clone());
             }
-            if spec.profile == keel_foundation::ExecutionProfileKind::Read
-                && spec.audit == keel_registry::Requirement::Forbidden
+            if spec.profile == eghil_foundation::ExecutionProfileKind::Read
+                && spec.audit == eghil_registry::Requirement::Forbidden
             {
                 unaudited_reads.push(format!("{}.{}", module.name(), capability));
             }
@@ -278,7 +278,7 @@ pub fn compliance_audit(graph: &PlatformGraph, claims: ComplianceClaims) -> Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_registry::ModuleManifest;
+    use eghil_registry::ModuleManifest;
 
     fn manifest_with(consent: bool, audit_forbidden: bool) -> ModuleManifest {
         let audit = if audit_forbidden {

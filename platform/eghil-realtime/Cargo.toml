@@ -1,5 +1,5 @@
 [package]
-name = "keel-realtime"
+name = "eghil-realtime"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson services: realtime broadcasting hub with WebSocket + SSE transports (axum)."
 
 [lib]
-name = "keel_realtime"
+name = "eghil_realtime"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 axum = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

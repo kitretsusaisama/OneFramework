@@ -12,6 +12,6 @@ fn main() {
     );
     let out_dir =
         std::path::PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is set by Cargo"));
-    keel_codegen::managed::write(&manifest_dir, &out_dir)
+    eghil_codegen::managed::write(&manifest_dir, &out_dir)
         .expect("managed-source generation must succeed");
 }

@@ -1,5 +1,5 @@
 [package]
-name = "keel"
+name = "eghil"
 description = "Kelson framework umbrella: the one dependency an application needs - re-exports the published framework surface"
 version.workspace = true
 edition.workspace = true
@@ -17,11 +17,11 @@ categories = ["web-programming"]
 # manifest works unchanged against either resolution.
 [features]
 default = []
-realtime = ["keel-views/live-transport"]
-experimental-ai = ["dep:keel-ai", "dep:keel-ai-tools", "dep:keel-ai-agents", "dep:keel-ai-mcp"]
+realtime = ["eghil-views/live-transport"]
+experimental-ai = ["dep:eghil-ai", "dep:eghil-ai-tools", "dep:eghil-ai-agents", "dep:eghil-ai-mcp"]
 
 [lib]
-name = "keel_framework"
+name = "eghil_framework"
 
 [dependencies]
 # W18 (ADR 0031): ports, contracts and app-facing types only. Persistence
@@ -34,43 +34,43 @@ name = "keel_framework"
 # the facade's own doc comment was not true of its manifest. `cargo xtask
 # surface` reports that as SURFACE-ENGINE-LEAK; the dependency is gone rather
 # than the leak being allow-listed.
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 kernel = { workspace = true }
-keel-context = { workspace = true }
-keel-lifecycle = { workspace = true }
-keel-application-host = { workspace = true }
-keel-config = { workspace = true }
-keel-execution = { workspace = true }
-keel-registry = { workspace = true }
-keel-http = { workspace = true }
-keel-http-client = { workspace = true }
-keel-jobs = { workspace = true }
-keel-event = { workspace = true }
-keel-caching = { workspace = true }
-keel-consents = { workspace = true }
-keel-elevation = { workspace = true }
-keel-notifications = { workspace = true }
-keel-ownership = { workspace = true }
-keel-scope = { workspace = true }
-keel-tokens = { workspace = true }
-keel-scheduling = { workspace = true }
-keel-storage = { workspace = true }
-keel-search = { workspace = true }
-keel-realtime = { workspace = true }
-keel-session = { workspace = true }
-keel-identity = { workspace = true }
-keel-policy = { workspace = true }
-keel-feature-flags = { workspace = true }
-keel-tenancy = { workspace = true }
-keel-deployment = { workspace = true }
-keel-views = { workspace = true }
-keel-models = { workspace = true }
-keel-wasm = { workspace = true }
+eghil-context = { workspace = true }
+eghil-lifecycle = { workspace = true }
+eghil-application-host = { workspace = true }
+eghil-config = { workspace = true }
+eghil-execution = { workspace = true }
+eghil-registry = { workspace = true }
+eghil-http = { workspace = true }
+eghil-http-client = { workspace = true }
+eghil-jobs = { workspace = true }
+eghil-event = { workspace = true }
+eghil-caching = { workspace = true }
+eghil-consents = { workspace = true }
+eghil-elevation = { workspace = true }
+eghil-notifications = { workspace = true }
+eghil-ownership = { workspace = true }
+eghil-scope = { workspace = true }
+eghil-tokens = { workspace = true }
+eghil-scheduling = { workspace = true }
+eghil-storage = { workspace = true }
+eghil-search = { workspace = true }
+eghil-realtime = { workspace = true }
+eghil-session = { workspace = true }
+eghil-identity = { workspace = true }
+eghil-policy = { workspace = true }
+eghil-feature-flags = { workspace = true }
+eghil-tenancy = { workspace = true }
+eghil-deployment = { workspace = true }
+eghil-views = { workspace = true }
+eghil-models = { workspace = true }
+eghil-wasm = { workspace = true }
 # P4.3.5: experimental AI cluster (stub provider only), unreachable under default = [].
-keel-ai = { workspace = true, optional = true }
-keel-ai-tools = { workspace = true, optional = true }
-keel-ai-agents = { workspace = true, optional = true }
-keel-ai-mcp = { workspace = true, optional = true }
+eghil-ai = { workspace = true, optional = true }
+eghil-ai-tools = { workspace = true, optional = true }
+eghil-ai-agents = { workspace = true, optional = true }
+eghil-ai-mcp = { workspace = true, optional = true }
 # The one-dependency surface also carries the third-party crates a generated
 # project's sources name through the facade: the exact versions the framework
 # was built and tested against (axum/tower are the app-facing web crates).

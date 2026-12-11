@@ -38,7 +38,7 @@ impl AiMetricsRecorder {
         // Enforce bounded cardinality: only stable model & status labels
         self.registry
             .increment_counter(
-                "kelson_ai_invocations_total",
+                "eghil_ai_invocations_total",
                 &[("provider", provider), ("model", model), ("status", status)],
                 1,
             )
@@ -46,7 +46,7 @@ impl AiMetricsRecorder {
 
         self.registry
             .increment_counter(
-                "kelson_ai_tokens_total",
+                "eghil_ai_tokens_total",
                 &[("model", model), ("kind", "prompt")],
                 prompt_tokens as u64,
             )
@@ -54,7 +54,7 @@ impl AiMetricsRecorder {
 
         self.registry
             .increment_counter(
-                "kelson_ai_tokens_total",
+                "eghil_ai_tokens_total",
                 &[("model", model), ("kind", "completion")],
                 completion_tokens as u64,
             )
@@ -66,7 +66,7 @@ impl AiMetricsRecorder {
         let status = if success { "success" } else { "failure" };
         self.registry
             .increment_counter(
-                "kelson_ai_tool_executions_total",
+                "eghil_ai_tool_executions_total",
                 &[
                     ("tool", tool),
                     ("side_effect", side_effect),

@@ -3,11 +3,11 @@
 //! This is the whole point of RFC-DX-001 §61 in executable form — a `main()`
 //! that a generated, out-of-tree application would ship, using nothing but the
 //! two documented doors. There is no `use axum::`, no `use tokio::`, no
-//! `use keel_*::` other than `keel_framework`.
+//! `use keel_*::` other than `eghil_framework`.
 //!
 //! # The `#[tokio::main]` trap
 //!
-//! `#[keel_framework::tokio::main]` does **not** compile. The macro's expansion
+//! `#[eghil_framework::tokio::main]` does **not** compile. The macro's expansion
 //! names its own crate unqualified (`use tokio::runtime::Builder;`,
 //! `tokio::pin!(body)`), so it resolves against a `tokio` in *scope*, not
 //! against the path the attribute was written with. Result:
@@ -20,7 +20,7 @@
 //! unqualified `tokio::` will find it:
 //!
 //! ```ignore
-//! use keel_framework::tokio;   // a real `use`, not an aliased attribute path
+//! use eghil_framework::tokio;   // a real `use`, not an aliased attribute path
 //! #[tokio::main]
 //! async fn main() { .. }
 //! ```
@@ -28,15 +28,15 @@
 //! This keeps the fixture at exactly two dependencies: the facade re-exports
 //! `tokio`, so the consumer never declares it.
 
-use keel_framework::prelude::*;
+use eghil_framework::prelude::*;
 
 // Binds `tokio` at this crate's root for the attribute macro's expansion.
-// See the module docs: `#[keel_framework::tokio::main]` alone does not compile.
-use keel_framework::tokio;
+// See the module docs: `#[eghil_framework::tokio::main]` alone does not compile.
+use eghil_framework::tokio;
 
 #[tokio::main]
 async fn main() -> Result<(), AppError> {
-    let prepared = keel_external_consumer::prepared().await?;
+    let prepared = eghil_external_consumer::prepared().await?;
 
     println!(
         "prepared: name={} env={} listen={}",

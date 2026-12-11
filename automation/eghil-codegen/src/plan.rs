@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use keel_registry::{
+use eghil_registry::{
     discover_manifests, ApplicationPlan, GraphViolation, MiddlewareCatalog, PlatformGraph,
 };
 
@@ -44,7 +44,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use super::*;
-    use keel_registry::APPLICATION_PLAN_SCHEMA;
+    use eghil_registry::APPLICATION_PLAN_SCHEMA;
 
     static SEQ: AtomicUsize = AtomicUsize::new(0);
 

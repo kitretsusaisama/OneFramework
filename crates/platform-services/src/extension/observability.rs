@@ -44,15 +44,15 @@ impl ExtensionTelemetryCollector {
     /// Format metrics in standard Prometheus exposition text format.
     pub fn format_prometheus_metrics(&self) -> String {
         format!(
-            "# HELP kelson_extension_invocations_total Total number of extension guest invocations\n\
-             # TYPE kelson_extension_invocations_total counter\n\
-             kelson_extension_invocations_total {}\n\
-             # HELP kelson_extension_fuel_consumed_total Total execution fuel consumed by extensions\n\
-             # TYPE kelson_extension_fuel_consumed_total counter\n\
-             kelson_extension_fuel_consumed_total {}\n\
-             # HELP kelson_extension_host_call_rejections_total Total unauthorized host calls rejected\n\
-             # TYPE kelson_extension_host_call_rejections_total counter\n\
-             kelson_extension_host_call_rejections_total {}\n",
+            "# HELP eghil_extension_invocations_total Total number of extension guest invocations\n\
+             # TYPE eghil_extension_invocations_total counter\n\
+             eghil_extension_invocations_total {}\n\
+             # HELP eghil_extension_fuel_consumed_total Total execution fuel consumed by extensions\n\
+             # TYPE eghil_extension_fuel_consumed_total counter\n\
+             eghil_extension_fuel_consumed_total {}\n\
+             # HELP eghil_extension_host_call_rejections_total Total unauthorized host calls rejected\n\
+             # TYPE eghil_extension_host_call_rejections_total counter\n\
+             eghil_extension_host_call_rejections_total {}\n",
             self.total_invocations(),
             self.total_fuel_consumed(),
             self.total_rejections()

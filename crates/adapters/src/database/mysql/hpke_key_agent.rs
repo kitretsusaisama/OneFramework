@@ -4,7 +4,7 @@
 //! `agent_pool` must authenticate as the least-privilege key-agent account.
 //! Do not pass a general platform or tenant pool to this adapter.
 
-use keel_contracts::key_agent::{
+use eghil_contracts::key_agent::{
     validate_hpke_key_lifecycle_command, ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit,
     ArtifactKeyAgentGrantRegistrar, ArtifactKeyAgentReplayLedger,
     ArtifactReleaseCapabilityClaimsV1, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
@@ -12,30 +12,30 @@ use keel_contracts::key_agent::{
     KeyAgentPeerIdentityResolver, KeyAgentPeerScope, KeyAgentServiceError,
     ResolvedKeyAgentPeerIdentity,
 };
-use keel_contracts::{fleet_inventory_sha256, RuntimeFleetMemberRecord, RuntimeFleetMemberStatus};
-use keel_foundation::BoxFuture;
+use eghil_contracts::{fleet_inventory_sha256, RuntimeFleetMemberRecord, RuntimeFleetMemberStatus};
+use eghil_foundation::BoxFuture;
 use sha2::{Digest, Sha256};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
 const CURRENT_BINDING_SQL: &str = r#"
 SELECT a.attestation_id, a.authority_key, a.node_id
-FROM keel_runtime_fleet_host_attestations a
-JOIN keel_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key
-JOIN keel_runtime_fleet_expected_host_identities i
+FROM eghil_runtime_fleet_host_attestations a
+JOIN eghil_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key
+JOIN eghil_runtime_fleet_expected_host_identities i
   ON i.authority_key=a.authority_key AND i.node_id=a.node_id
-JOIN keel_runtime_fleet_heads f ON f.authority_key=a.authority_key
-JOIN keel_runtime_fleet_members m ON m.authority_key=a.authority_key AND m.node_id=a.node_id
-JOIN keel_runtime_activation_heads h ON h.authority_key=a.authority_key
-JOIN keel_runtime_serving_nodes n ON n.authority_key=a.authority_key AND n.node_id=a.node_id
-JOIN keel_runtime_serving_admission_leases l ON l.authority_key=n.authority_key AND l.node_id=n.node_id
-JOIN keel_runtime_hpke_peer_certificates c
+JOIN eghil_runtime_fleet_heads f ON f.authority_key=a.authority_key
+JOIN eghil_runtime_fleet_members m ON m.authority_key=a.authority_key AND m.node_id=a.node_id
+JOIN eghil_runtime_activation_heads h ON h.authority_key=a.authority_key
+JOIN eghil_runtime_serving_nodes n ON n.authority_key=a.authority_key AND n.node_id=a.node_id
+JOIN eghil_runtime_serving_admission_leases l ON l.authority_key=n.authority_key AND l.node_id=n.node_id
+JOIN eghil_runtime_hpke_peer_certificates c
   ON c.authority_key=a.authority_key AND c.node_id=a.node_id
-JOIN keel_runtime_hpke_recipient_keys k
+JOIN eghil_runtime_hpke_recipient_keys k
   ON k.authority_key=a.authority_key AND k.node_id=a.node_id
 WHERE BIN_TO_UUID(a.attestation_id)=?
   AND BIN_TO_UUID(a.challenge_id)=?
-  AND EXISTS (SELECT 1 FROM keel_runtime_fleet_attestation_challenges ch
+  AND EXISTS (SELECT 1 FROM eghil_runtime_fleet_attestation_challenges ch
       WHERE ch.authority_key=a.authority_key AND ch.node_id=a.node_id
         AND ch.challenge_id=a.challenge_id AND ch.consumed_at IS NOT NULL)
   AND a.host_identity_sha256=? AND i.host_identity_sha256=?
@@ -56,21 +56,21 @@ WHERE BIN_TO_UUID(a.attestation_id)=?
   AND (NOT p.require_hardware_backed OR a.hardware_backed)
   AND (p.required_runtime_measurement_sha256 IS NULL OR p.required_runtime_measurement_sha256=a.runtime_measurement_sha256)
   AND JSON_CONTAINS(p.allowed_identity_issuers,JSON_QUOTE(a.host_identity_issuer))=1
-  AND a.attestation_id=(SELECT latest.attestation_id FROM keel_runtime_fleet_host_attestations latest
+  AND a.attestation_id=(SELECT latest.attestation_id FROM eghil_runtime_fleet_host_attestations latest
       WHERE latest.authority_key=a.authority_key AND latest.node_id=a.node_id
       ORDER BY latest.verified_at DESC LIMIT 1 FOR SHARE)
   AND f.legacy_bridge_sealed=TRUE AND f.inventory_complete=TRUE
   AND m.status='serving' AND m.node_incarnation_id=a.node_incarnation_id
   AND m.protocol_version>=GREATEST(p.minimum_protocol_version,f.minimum_protocol_version)
-  AND (SELECT COUNT(*) FROM keel_runtime_fleet_member_events me
+  AND (SELECT COUNT(*) FROM eghil_runtime_fleet_member_events me
        WHERE me.authority_key=m.authority_key AND me.node_id=m.node_id)=m.membership_epoch
-  AND EXISTS (SELECT 1 FROM keel_runtime_fleet_member_events me
+  AND EXISTS (SELECT 1 FROM eghil_runtime_fleet_member_events me
        WHERE me.authority_key=m.authority_key AND me.node_id=m.node_id
          AND me.node_membership_epoch=m.membership_epoch AND me.status=m.status
          AND me.node_incarnation_id=m.node_incarnation_id)
   AND h.status='active' AND h.pending_activation_id IS NULL
   AND h.active_generation=? AND h.fencing_epoch=?
-  AND EXISTS (SELECT 1 FROM keel_runtime_activation_events ae
+  AND EXISTS (SELECT 1 FROM eghil_runtime_activation_events ae
        WHERE ae.authority_key=h.authority_key AND ae.activation_id=h.active_activation_id
          AND ae.event_type='activated' AND ae.event_sequence=h.event_sequence
          AND ae.fencing_epoch=h.fencing_epoch AND ae.target_generation=h.active_generation
@@ -78,9 +78,9 @@ WHERE BIN_TO_UUID(a.attestation_id)=?
   AND n.node_incarnation_id=a.node_incarnation_id AND n.activation_id=h.active_activation_id
   AND n.generation=h.active_generation AND n.fencing_epoch=h.fencing_epoch AND n.status='serving'
   AND n.authority_event_sequence=h.event_sequence AND n.manifest_sha256=h.active_sha256
-  AND n.state_sequence=(SELECT MAX(ne.state_sequence) FROM keel_runtime_serving_node_events ne
+  AND n.state_sequence=(SELECT MAX(ne.state_sequence) FROM eghil_runtime_serving_node_events ne
        WHERE ne.authority_key=n.authority_key AND ne.node_id=n.node_id)
-  AND EXISTS (SELECT 1 FROM keel_runtime_serving_node_events ne
+  AND EXISTS (SELECT 1 FROM eghil_runtime_serving_node_events ne
        WHERE ne.authority_key=n.authority_key AND ne.node_id=n.node_id
          AND ne.state_sequence=n.state_sequence AND ne.status='serving'
          AND ne.node_incarnation_id=n.node_incarnation_id AND ne.activation_id=n.activation_id
@@ -153,13 +153,13 @@ impl MySqlHpkeKeyAgentStore {
             .begin()
             .await
             .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
-        Self::require_database_role(&mut tx, "kelson_trust_verifier").await?;
+        Self::require_database_role(&mut tx, "eghil_trust_verifier").await?;
         // Validate current state before reading the grant. The issuer role is
         // intentionally SELECT/INSERT-only for grants; reconciliation does
         // not request key-agent consumption privileges.
         Self::validate_current_binding(&mut tx, claims).await?;
         let row = sqlx::query(
-            "SELECT jti,grant_id,claims_sha256,claims_canonical_json,consumed_at,expires_at,expires_at>UTC_TIMESTAMP(6) AS live FROM keel_runtime_hpke_key_agent_grants WHERE challenge_id=UUID_TO_BIN(?)"
+            "SELECT jti,grant_id,claims_sha256,claims_canonical_json,consumed_at,expires_at,expires_at>UTC_TIMESTAMP(6) AS live FROM eghil_runtime_hpke_key_agent_grants WHERE challenge_id=UUID_TO_BIN(?)"
         )
             .bind(challenge_id.to_string())
             .fetch_optional(&mut *tx).await
@@ -234,7 +234,7 @@ impl MySqlHpkeKeyAgentStore {
         authority_key: &str,
     ) -> Result<(), KeyAgentServiceError> {
         let head = sqlx::query(
-            "SELECT membership_epoch,minimum_protocol_version,legacy_bridge_sealed,inventory_sha256,inventory_complete FROM keel_runtime_fleet_heads WHERE authority_key=? FOR SHARE"
+            "SELECT membership_epoch,minimum_protocol_version,legacy_bridge_sealed,inventory_sha256,inventory_complete FROM eghil_runtime_fleet_heads WHERE authority_key=? FOR SHARE"
         ).bind(authority_key).fetch_optional(&mut **tx).await
             .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?
             .ok_or(KeyAgentServiceError::ReplayOrFenceRejected)?;
@@ -258,7 +258,7 @@ impl MySqlHpkeKeyAgentStore {
             .filter(|v| *v >= 0)
             .ok_or(KeyAgentServiceError::ReplayOrFenceRejected)?;
         let (event_count, distinct_count, first_epoch, last_epoch): (u64,u64,Option<i64>,Option<i64>) = sqlx::query_as(
-            "SELECT COUNT(*),COUNT(DISTINCT fleet_epoch),MIN(fleet_epoch),MAX(fleet_epoch) FROM (SELECT fleet_epoch FROM keel_runtime_fleet_member_events WHERE authority_key=? UNION ALL SELECT fleet_epoch FROM keel_runtime_fleet_head_events WHERE authority_key=?) AS kf19_events"
+            "SELECT COUNT(*),COUNT(DISTINCT fleet_epoch),MIN(fleet_epoch),MAX(fleet_epoch) FROM (SELECT fleet_epoch FROM eghil_runtime_fleet_member_events WHERE authority_key=? UNION ALL SELECT fleet_epoch FROM eghil_runtime_fleet_head_events WHERE authority_key=?) AS kf19_events"
         ).bind(authority_key).bind(authority_key).fetch_one(&mut **tx).await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
         if event_count
             != u64::try_from(expected_events)
@@ -270,7 +270,7 @@ impl MySqlHpkeKeyAgentStore {
             return Err(KeyAgentServiceError::ReplayOrFenceRejected);
         }
         let rows = sqlx::query(
-            "SELECT authority_key,node_id,status,membership_epoch,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM keel_runtime_fleet_members WHERE authority_key=? ORDER BY node_id FOR SHARE"
+            "SELECT authority_key,node_id,status,membership_epoch,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_members WHERE authority_key=? ORDER BY node_id FOR SHARE"
         ).bind(authority_key).fetch_all(&mut **tx).await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
         if rows.is_empty() {
             return Err(KeyAgentServiceError::ReplayOrFenceRejected);
@@ -322,7 +322,7 @@ impl MySqlHpkeKeyAgentStore {
                 return Err(KeyAgentServiceError::ReplayOrFenceRejected);
             }
             let (count, first, last): (u64,Option<i64>,Option<i64>) = sqlx::query_as(
-                "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM keel_runtime_fleet_member_events WHERE authority_key=? AND node_id=?"
+                "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=?"
             ).bind(authority_key).bind(&member.node_id).fetch_one(&mut **tx).await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
             let node_epoch = i64::try_from(member.membership_epoch)
                 .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
@@ -330,7 +330,7 @@ impl MySqlHpkeKeyAgentStore {
                 return Err(KeyAgentServiceError::ReplayOrFenceRejected);
             }
             let latest = sqlx::query(
-                "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM keel_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=?"
+                "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=?"
             ).bind(authority_key).bind(&member.node_id).bind(node_epoch).fetch_optional(&mut **tx).await
                 .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?
                 .ok_or(KeyAgentServiceError::ReplayOrFenceRejected)?;
@@ -365,7 +365,7 @@ impl MySqlHpkeKeyAgentStore {
             return Err(KeyAgentServiceError::ReplayOrFenceRejected);
         }
         let head_event = sqlx::query(
-            "SELECT event_kind,inventory_sha256 FROM keel_runtime_fleet_head_events WHERE authority_key=? AND fleet_epoch=?"
+            "SELECT event_kind,inventory_sha256 FROM eghil_runtime_fleet_head_events WHERE authority_key=? AND fleet_epoch=?"
         ).bind(authority_key).bind(epoch).fetch_optional(&mut **tx).await
             .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?
             .ok_or(KeyAgentServiceError::ReplayOrFenceRejected)?;
@@ -388,8 +388,8 @@ impl MySqlHpkeKeyAgentStore {
         claims: &ArtifactReleaseCapabilityClaimsV1,
     ) -> Result<(), KeyAgentServiceError> {
         let locked = sqlx::query_scalar::<_, String>(
-            "SELECT i.authority_key FROM keel_runtime_fleet_expected_host_identities i \
-             WHERE EXISTS (SELECT 1 FROM keel_runtime_fleet_host_attestations a \
+            "SELECT i.authority_key FROM eghil_runtime_fleet_expected_host_identities i \
+             WHERE EXISTS (SELECT 1 FROM eghil_runtime_fleet_host_attestations a \
                WHERE BIN_TO_UUID(a.attestation_id)=? AND a.authority_key=i.authority_key \
                  AND a.node_id=i.node_id AND a.host_identity_sha256=?) \
              FOR UPDATE OF i",
@@ -470,7 +470,7 @@ impl MySqlHpkeKeyAgentStore {
         let challenge_id = Uuid::parse_str(&event.challenge_id)
             .map_err(|_| KeyAgentServiceError::AuditUnavailable)?;
         let result = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT ?,?,?,?,UUID_TO_BIN(?),?,g.authority_key,g.node_id,?,?,?,?,?,?,?,?,?,?,?,? FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.grant_id=? AND g.challenge_id=UUID_TO_BIN(?) AND g.attestation_id=? AND g.host_identity_sha256=? AND g.client_certificate_sha256=? AND g.tenant_id=? AND g.artifact_id=? AND g.release_id=? AND g.recipient_key_id=? AND g.recipient_public_key_sha256=? AND g.envelope_sha256=? AND g.aad_sha256=? AND g.runtime_generation=? AND g.fencing_token=? AND g.policy_epoch=? AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT ?,?,?,?,UUID_TO_BIN(?),?,g.authority_key,g.node_id,?,?,?,?,?,?,?,?,?,?,?,? FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.grant_id=? AND g.challenge_id=UUID_TO_BIN(?) AND g.attestation_id=? AND g.host_identity_sha256=? AND g.client_certificate_sha256=? AND g.tenant_id=? AND g.artifact_id=? AND g.release_id=? AND g.recipient_key_id=? AND g.recipient_public_key_sha256=? AND g.envelope_sha256=? AND g.aad_sha256=? AND g.runtime_generation=? AND g.fencing_token=? AND g.policy_epoch=? AND g.consumed_at IS NOT NULL"
         )
             .bind(Uuid::new_v4()).bind(outcome).bind(&event.jti).bind(&event.grant_id)
             .bind(&event.challenge_id).bind(attestation_id).bind(&event.host_identity_sha256)
@@ -511,11 +511,11 @@ impl ArtifactKeyAgentGrantRegistrar for MySqlHpkeKeyAgentStore {
                 .begin()
                 .await
                 .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
-            Self::require_database_role(&mut tx, "kelson_trust_verifier").await?;
+            Self::require_database_role(&mut tx, "eghil_trust_verifier").await?;
             let (attestation_id, authority_key, node_id) =
                 Self::validate_current_binding(&mut tx, claims).await?;
             let result = sqlx::query(
-                "INSERT INTO keel_runtime_hpke_key_agent_grants (jti,grant_id,challenge_id,authority_key,node_id,attestation_id,claims_sha256,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch,issued_at,expires_at,claims_canonical_json) VALUES (?,?,UUID_TO_BIN(?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,TIMESTAMPADD(SECOND, ?, '1970-01-01 00:00:00'),TIMESTAMPADD(SECOND, ?, '1970-01-01 00:00:00'),?)"
+                "INSERT INTO eghil_runtime_hpke_key_agent_grants (jti,grant_id,challenge_id,authority_key,node_id,attestation_id,claims_sha256,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch,issued_at,expires_at,claims_canonical_json) VALUES (?,?,UUID_TO_BIN(?),?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,TIMESTAMPADD(SECOND, ?, '1970-01-01 00:00:00'),TIMESTAMPADD(SECOND, ?, '1970-01-01 00:00:00'),?)"
             )
                 .bind(&claims.jti).bind(&claims.grant_id).bind(challenge_id.to_string())
                 .bind(&authority_key).bind(&node_id).bind(attestation_id).bind(&digest)
@@ -562,14 +562,14 @@ impl ArtifactKeyAgentReplayLedger for MySqlHpkeKeyAgentStore {
                 .begin()
                 .await
                 .map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
-            Self::require_database_role(&mut tx, "kelson_key_agent").await?;
+            Self::require_database_role(&mut tx, "eghil_key_agent").await?;
             let (attestation_id, authority_key, node_id) =
                 Self::validate_current_binding(&mut tx, claims).await?;
             if peer.authority_key() != authority_key || peer.node_id() != node_id {
                 return Err(KeyAgentServiceError::BindingRejected);
             }
             let grant = sqlx::query(
-                "SELECT claims_sha256,consumed_at,expires_at>UTC_TIMESTAMP(6) AS live FROM keel_runtime_hpke_key_agent_grants WHERE jti=? AND grant_id=? AND challenge_id=UUID_TO_BIN(?) AND attestation_id=? FOR UPDATE"
+                "SELECT claims_sha256,consumed_at,expires_at>UTC_TIMESTAMP(6) AS live FROM eghil_runtime_hpke_key_agent_grants WHERE jti=? AND grant_id=? AND challenge_id=UUID_TO_BIN(?) AND attestation_id=? FOR UPDATE"
             ).bind(&claims.jti).bind(&claims.grant_id).bind(challenge_id.to_string()).bind(attestation_id)
                 .fetch_optional(&mut *tx).await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?
                 .ok_or(KeyAgentServiceError::ReplayOrFenceRejected)?;
@@ -585,7 +585,7 @@ impl ArtifactKeyAgentReplayLedger for MySqlHpkeKeyAgentStore {
             if stored_digest != digest || consumed_at.is_some() || !live {
                 return Err(KeyAgentServiceError::ReplayOrFenceRejected);
             }
-            let update = sqlx::query("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at=UTC_TIMESTAMP(6) WHERE jti=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)")
+            let update = sqlx::query("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at=UTC_TIMESTAMP(6) WHERE jti=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)")
                 .bind(&claims.jti).execute(&mut *tx).await.map_err(|_| KeyAgentServiceError::ReplayOrFenceRejected)?;
             if update.rows_affected() != 1 {
                 return Err(KeyAgentServiceError::ReplayOrFenceRejected);
@@ -624,11 +624,11 @@ impl ArtifactKeyAgentAudit for MySqlHpkeKeyAgentStore {
                 .begin()
                 .await
                 .map_err(|_| KeyAgentServiceError::AuditUnavailable)?;
-            Self::require_database_role(&mut tx, "kelson_key_agent")
+            Self::require_database_role(&mut tx, "eghil_key_agent")
                 .await
                 .map_err(|_| KeyAgentServiceError::AuditUnavailable)?;
             let result = sqlx::query(
-                "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT ?,?,?,?,UUID_TO_BIN(?),?,g.authority_key,g.node_id,?,?,?,?,?,?,?,?,?,?,?,? FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.grant_id=? AND g.challenge_id=UUID_TO_BIN(?) AND g.attestation_id=? AND g.host_identity_sha256=? AND g.client_certificate_sha256=? AND g.tenant_id=? AND g.artifact_id=? AND g.release_id=? AND g.recipient_key_id=? AND g.recipient_public_key_sha256=? AND g.envelope_sha256=? AND g.aad_sha256=? AND g.runtime_generation=? AND g.fencing_token=? AND g.policy_epoch=? AND g.consumed_at IS NOT NULL"
+                "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT ?,?,?,?,UUID_TO_BIN(?),?,g.authority_key,g.node_id,?,?,?,?,?,?,?,?,?,?,?,? FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.grant_id=? AND g.challenge_id=UUID_TO_BIN(?) AND g.attestation_id=? AND g.host_identity_sha256=? AND g.client_certificate_sha256=? AND g.tenant_id=? AND g.artifact_id=? AND g.release_id=? AND g.recipient_key_id=? AND g.recipient_public_key_sha256=? AND g.envelope_sha256=? AND g.aad_sha256=? AND g.runtime_generation=? AND g.fencing_token=? AND g.policy_epoch=? AND g.consumed_at IS NOT NULL"
             )
                 .bind(Uuid::new_v4()).bind(outcome).bind(&event.jti).bind(&event.grant_id).bind(&event.challenge_id)
                 .bind(attestation_id).bind(&event.host_identity_sha256).bind(&event.client_certificate_sha256)
@@ -669,7 +669,7 @@ impl ArtifactKeyAgentAudit for MySqlHpkeKeyAgentStore {
                 .begin()
                 .await
                 .map_err(|_| KeyAgentServiceError::AuditUnavailable)?;
-            Self::require_database_role(&mut tx, "kelson_key_agent")
+            Self::require_database_role(&mut tx, "eghil_key_agent")
                 .await
                 .map_err(|_| KeyAgentServiceError::AuditUnavailable)?;
             // `validate_current_binding` locks the KF20 expected-host parent row
@@ -753,7 +753,7 @@ impl MySqlHpkeKeyAgentStore {
     ) -> Result<Option<HpkeKeyLifecycleReceipt>, KeyAgentServiceError> {
         let row = sqlx::query(
             "SELECT event_id,correlation_id,command_sha256,credential_kind,action,credential_id,epoch \
-             FROM keel_runtime_hpke_key_lifecycle_events WHERE correlation_id=? FOR UPDATE"
+             FROM eghil_runtime_hpke_key_lifecycle_events WHERE correlation_id=? FOR UPDATE"
         ).bind(command.correlation_id).fetch_optional(&mut **tx).await
             .map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
         let Some(row) = row else {
@@ -806,7 +806,7 @@ impl MySqlHpkeKeyAgentStore {
             .begin()
             .await
             .map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
-        Self::require_database_role(&mut tx, "kelson_trust_verifier").await?;
+        Self::require_database_role(&mut tx, "eghil_trust_verifier").await?;
         let receipt = Self::find_lifecycle_receipt_tx(&mut tx, command, command_digest)
             .await?
             .ok_or(KeyAgentServiceError::LifecycleConflict)?;
@@ -821,7 +821,7 @@ impl MySqlHpkeKeyAgentStore {
         command: &HpkeKeyLifecycleCommand,
     ) -> Result<String, KeyAgentServiceError> {
         sqlx::query_scalar::<_, String>(
-            "SELECT host_identity_sha256 FROM keel_runtime_fleet_expected_host_identities \
+            "SELECT host_identity_sha256 FROM eghil_runtime_fleet_expected_host_identities \
              WHERE authority_key=? AND node_id=? FOR UPDATE",
         )
         .bind(&command.authority_key)
@@ -837,7 +837,7 @@ impl MySqlHpkeKeyAgentStore {
         command: &HpkeKeyLifecycleCommand,
     ) -> Result<i64, KeyAgentServiceError> {
         sqlx::query_scalar(
-            "SELECT COALESCE(MAX(certificate_epoch),0)+1 FROM keel_runtime_hpke_peer_certificates WHERE authority_key=? AND node_id=?"
+            "SELECT COALESCE(MAX(certificate_epoch),0)+1 FROM eghil_runtime_hpke_peer_certificates WHERE authority_key=? AND node_id=?"
         ).bind(&command.authority_key).bind(&command.node_id).fetch_one(&mut **tx).await
             .map_err(|_| KeyAgentServiceError::LifecycleConflict)
     }
@@ -847,7 +847,7 @@ impl MySqlHpkeKeyAgentStore {
         command: &HpkeKeyLifecycleCommand,
     ) -> Result<i64, KeyAgentServiceError> {
         sqlx::query_scalar(
-            "SELECT COALESCE(MAX(key_epoch),0)+1 FROM keel_runtime_hpke_recipient_keys WHERE authority_key=? AND node_id=?"
+            "SELECT COALESCE(MAX(key_epoch),0)+1 FROM eghil_runtime_hpke_recipient_keys WHERE authority_key=? AND node_id=?"
         ).bind(&command.authority_key).bind(&command.node_id).fetch_one(&mut **tx).await
             .map_err(|_| KeyAgentServiceError::LifecycleConflict)
     }
@@ -865,7 +865,7 @@ impl MySqlHpkeKeyAgentStore {
         epoch: i64,
     ) -> Result<(), KeyAgentServiceError> {
         let result = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_lifecycle_events \
+            "INSERT INTO eghil_runtime_hpke_key_lifecycle_events \
              (event_id,correlation_id,command_sha256,authority_key,node_id,credential_kind,action,credential_id,previous_credential_id,credential_sha256,epoch,actor_id,reason_code) \
              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
         )
@@ -898,7 +898,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                 .begin()
                 .await
                 .map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
-            Self::require_database_role(&mut tx, "kelson_trust_verifier").await?;
+            Self::require_database_role(&mut tx, "eghil_trust_verifier").await?;
             // Lock the host identity before the first consistent read. In
             // MySQL REPEATABLE READ this ensures the read snapshot is created
             // after any concurrent lifecycle command that held this same lock.
@@ -926,7 +926,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                     }
                     let epoch = Self::next_peer_certificate_epoch(&mut tx, command).await?;
                     sqlx::query(
-                        "INSERT INTO keel_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
+                        "INSERT INTO eghil_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(certificate_sha256)
                         .bind(host_identity_sha256).bind(epoch)
                         .bind(Self::lifecycle_timestamp(*not_before_unix_seconds)?)
@@ -955,7 +955,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                     let expected = Self::positive_i64(*expected_epoch)?;
                     let epoch = Self::next_peer_certificate_epoch(&mut tx, command).await?;
                     let update = sqlx::query(
-                        "UPDATE keel_runtime_hpke_peer_certificates SET status='retired' WHERE authority_key=? AND node_id=? AND certificate_sha256=? AND host_identity_sha256=? AND certificate_epoch=? AND status='active'"
+                        "UPDATE eghil_runtime_hpke_peer_certificates SET status='retired' WHERE authority_key=? AND node_id=? AND certificate_sha256=? AND host_identity_sha256=? AND certificate_epoch=? AND status='active'"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(current_certificate_sha256)
                         .bind(host_identity_sha256).bind(expected).execute(&mut *tx).await
                         .map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
@@ -963,7 +963,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                         return Err(KeyAgentServiceError::LifecycleConflict);
                     }
                     sqlx::query(
-                        "INSERT INTO keel_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
+                        "INSERT INTO eghil_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(new_certificate_sha256)
                         .bind(host_identity_sha256).bind(epoch)
                         .bind(Self::lifecycle_timestamp(*not_before_unix_seconds)?)
@@ -984,7 +984,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                 } => {
                     let expected = Self::positive_i64(*expected_epoch)?;
                     let update = sqlx::query(
-                        "UPDATE keel_runtime_hpke_peer_certificates SET status='revoked',revoked_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND certificate_sha256=? AND certificate_epoch=? AND status='active'"
+                        "UPDATE eghil_runtime_hpke_peer_certificates SET status='revoked',revoked_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND certificate_sha256=? AND certificate_epoch=? AND status='active'"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(certificate_sha256).bind(expected)
                         .execute(&mut *tx).await.map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
                     if update.rows_affected() != 1 {
@@ -1007,7 +1007,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                 } => {
                     let epoch = Self::next_recipient_key_epoch(&mut tx, command).await?;
                     sqlx::query(
-                        "INSERT INTO keel_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
+                        "INSERT INTO eghil_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(recipient_key_id)
                         .bind(public_key_sha256).bind(epoch)
                         .bind(Self::lifecycle_timestamp(*not_before_unix_seconds)?)
@@ -1033,14 +1033,14 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                     let expected = Self::positive_i64(*expected_epoch)?;
                     let epoch = Self::next_recipient_key_epoch(&mut tx, command).await?;
                     let update = sqlx::query(
-                        "UPDATE keel_runtime_hpke_recipient_keys SET status='retired' WHERE authority_key=? AND node_id=? AND recipient_key_id=? AND key_epoch=? AND status='active'"
+                        "UPDATE eghil_runtime_hpke_recipient_keys SET status='retired' WHERE authority_key=? AND node_id=? AND recipient_key_id=? AND key_epoch=? AND status='active'"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(current_recipient_key_id).bind(expected)
                         .execute(&mut *tx).await.map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
                     if update.rows_affected() != 1 {
                         return Err(KeyAgentServiceError::LifecycleConflict);
                     }
                     sqlx::query(
-                        "INSERT INTO keel_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
+                        "INSERT INTO eghil_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES (?,?,?,?,?,'active',?,?)"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(new_recipient_key_id)
                         .bind(new_public_key_sha256).bind(epoch)
                         .bind(Self::lifecycle_timestamp(*not_before_unix_seconds)?)
@@ -1061,12 +1061,12 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
                 } => {
                     let expected = Self::positive_i64(*expected_epoch)?;
                     let digest: String = sqlx::query_scalar(
-                        "SELECT public_key_sha256 FROM keel_runtime_hpke_recipient_keys WHERE authority_key=? AND node_id=? AND recipient_key_id=? AND key_epoch=? AND status='active' FOR UPDATE"
+                        "SELECT public_key_sha256 FROM eghil_runtime_hpke_recipient_keys WHERE authority_key=? AND node_id=? AND recipient_key_id=? AND key_epoch=? AND status='active' FOR UPDATE"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(recipient_key_id).bind(expected)
                         .fetch_optional(&mut *tx).await.map_err(|_| KeyAgentServiceError::LifecycleConflict)?
                         .ok_or(KeyAgentServiceError::LifecycleConflict)?;
                     let update = sqlx::query(
-                        "UPDATE keel_runtime_hpke_recipient_keys SET status='revoked',revoked_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND recipient_key_id=? AND key_epoch=? AND status='active'"
+                        "UPDATE eghil_runtime_hpke_recipient_keys SET status='revoked',revoked_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND recipient_key_id=? AND key_epoch=? AND status='active'"
                     ).bind(&command.authority_key).bind(&command.node_id).bind(recipient_key_id).bind(expected)
                         .execute(&mut *tx).await.map_err(|_| KeyAgentServiceError::LifecycleConflict)?;
                     if update.rows_affected() != 1 {
@@ -1123,7 +1123,7 @@ impl ArtifactHpkeKeyLifecycleAdmin for MySqlHpkeKeyAgentStore {
 }
 
 // The listener and the request handler share this dedicated key-agent store.
-// Peer lookup deliberately uses only `agent_pool` (the `kelson_key_agent`
+// Peer lookup deliberately uses only `agent_pool` (the `eghil_key_agent`
 // credential), never the more privileged issuer pool.
 impl KeyAgentPeerIdentityResolver for MySqlHpkeKeyAgentStore {
     fn resolve_active_host<'a>(
@@ -1138,15 +1138,15 @@ impl KeyAgentPeerIdentityResolver for MySqlHpkeKeyAgentStore {
             let row = sqlx::query(
                 r#"
                 SELECT c.authority_key, c.node_id, c.host_identity_sha256
-                FROM keel_runtime_hpke_peer_certificates c
-                JOIN keel_runtime_fleet_expected_host_identities i
+                FROM eghil_runtime_hpke_peer_certificates c
+                JOIN eghil_runtime_fleet_expected_host_identities i
                   ON i.authority_key=c.authority_key AND i.node_id=c.node_id
                  AND i.host_identity_sha256=c.host_identity_sha256
                 WHERE c.certificate_sha256=?
                   AND c.status='active' AND c.revoked_at IS NULL
                   AND c.not_before<=UTC_TIMESTAMP(6)
                   AND c.not_after>UTC_TIMESTAMP(6)
-                  AND SUBSTRING_INDEX(CURRENT_USER(),'@',1)='kelson_key_agent'
+                  AND SUBSTRING_INDEX(CURRENT_USER(),'@',1)='eghil_key_agent'
                 "#,
             )
             .bind(client_certificate_sha256)

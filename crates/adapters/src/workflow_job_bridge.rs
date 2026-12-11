@@ -8,8 +8,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_foundation::{AppError, ExecutionId, TenantId};
-use keel_jobs::{DurableJob, JobStatus, JobStore, JobStoreAdmin};
+use eghil_foundation::{AppError, ExecutionId, TenantId};
+use eghil_jobs::{DurableJob, JobStatus, JobStore, JobStoreAdmin};
 use platform_services::workflows::{
     WorkflowDispatchError, WorkflowDispatchJobPayload, WorkflowDispatcher, WorkflowScope,
     WorkflowWakeup, WORKFLOW_DISPATCH_DEADLINE_MS, WORKFLOW_DISPATCH_JOB_NAME,
@@ -142,7 +142,7 @@ pub struct WorkflowJobWorkerConfig {
 
 impl WorkflowJobWorkerConfig {
     pub fn validate(&self) -> Result<(), AppError> {
-        let max_interval = keel_jobs::DEFAULT_CLAIM_LEASE_SECS.saturating_mul(1_000) / 3;
+        let max_interval = eghil_jobs::DEFAULT_CLAIM_LEASE_SECS.saturating_mul(1_000) / 3;
         if self.heartbeat_interval_ms == 0 || self.heartbeat_interval_ms > max_interval {
             return Err(AppError::validation(format!(
                 "workflow job heartbeat must be between 1 and {max_interval} milliseconds"
@@ -402,7 +402,7 @@ async fn run_job_heartbeat(
                 job_id,
                 generation,
                 &owner_for_call,
-                keel_jobs::DEFAULT_CLAIM_LEASE_SECS,
+                eghil_jobs::DEFAULT_CLAIM_LEASE_SECS,
             )
         })
         .await;
@@ -443,7 +443,7 @@ impl Drop for AbortOnDrop {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_jobs::InMemoryJobStore;
+    use eghil_jobs::InMemoryJobStore;
     use platform_services::workflows::{WakeupReason, WorkflowInstanceId};
 
     #[test]

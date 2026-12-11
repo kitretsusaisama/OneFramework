@@ -13,8 +13,8 @@
 //! - **no advisory-lock keys** — the migration lock is `GET_LOCK()`, the
 //!   same session-scoped fail-closed contract as `pg_try_advisory_lock`;
 //! - **rollback-capable pairs are transaction-free** — the same
-//!   `database/migrations-pairs` shipment, `keel_migrations` bookkeeping and
-//!   Laravel batches as `keel_postgres::pairs`, but applied statement by
+//!   `database/migrations-pairs` shipment, `eghil_migrations` bookkeeping and
+//!   Laravel batches as `eghil_postgres::pairs`, but applied statement by
 //!   statement with fail-stop-and-report, because MySQL DDL auto-commits
 //!   (see [`pairs`] for the whole divergence list);
 //! - uuid columns are `BINARY(16)` (sqlx's MySQL `Uuid` codec is binary),
@@ -114,8 +114,8 @@ pub use txport::{MySqlTransactions, MySqlTxHandle};
 pub use upgrade::{assert_current, schema_state, upgrade_pairs, SchemaState};
 pub use workflow_storage::MySqlWorkflowStorage;
 
-use keel_contracts::{ErasurePort, ErasureReport};
-use keel_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
+use eghil_contracts::{ErasurePort, ErasureReport};
+use eghil_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
@@ -207,7 +207,7 @@ impl ErasurePort for MySqlUnsupportedErasure {
 /// The boot-time driver switch (B-31): boot constructs exactly one variant
 /// from `[database].driver` + the probe, then hands it to the store
 /// constructors in kelson-demo / kelson-worker / kelson-console. The Postgres
-/// variant carries `sqlx::PgPool` — the same type `keel_postgres::PgPool`
+/// variant carries `sqlx::PgPool` — the same type `eghil_postgres::PgPool`
 /// aliases — which is what keeps the two publishable fabrics independent.
 #[derive(Clone, Debug)]
 pub enum DbPool {
@@ -226,7 +226,7 @@ impl DbPool {
 }
 
 /// MNC-016: the pool posture every deployment inherits — the MySQL twin of
-/// the Postgres one (`keel_postgres::POOL_MAX_LIFETIME` and friends):
+/// the Postgres one (`eghil_postgres::POOL_MAX_LIFETIME` and friends):
 /// connections retire on a schedule, idle ones are closed, a floor of ready
 /// connections absorbs a burst, and a connection that died while idle is
 /// detected before a query rides it.

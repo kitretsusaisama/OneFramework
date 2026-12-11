@@ -13,8 +13,8 @@ use std::ops::Deref;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::AppError;
-use keel_runtime_data_plane::RuntimeSnapshot;
+use eghil_foundation::AppError;
+use eghil_runtime_data_plane::RuntimeSnapshot;
 use ring::rand::{SecureRandom, SystemRandom};
 use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
 use serde::{Deserialize, Serialize};
@@ -961,10 +961,10 @@ fn i128_to_i64(value: i128) -> Result<i64, AppError> {
 mod tests {
     use super::*;
     use crate::{ExecutionProfileKind, PrincipalContext, SecurityPlane, TenantContext};
-    use keel_foundation::{
+    use eghil_foundation::{
         AuthorizationRevision, Deadline, FeatureRevision, PrincipalId, TenantId,
     };
-    use keel_runtime_data_plane::{
+    use eghil_runtime_data_plane::{
         ConfigRevision, Generation, ModulePins, RouteRevision, RuntimeSnapshot,
     };
     use time::OffsetDateTime;

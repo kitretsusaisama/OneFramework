@@ -27,10 +27,10 @@
 
 use std::collections::BTreeMap;
 
-pub use keel_contracts::{ErasurePort, ErasureReport};
-use keel_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
-use keel_integrity::{audit_hash, canonical_audit_row, chain_id_for, GENESIS_HASH};
-use keel_transaction::advisory_lock_key;
+pub use eghil_contracts::{ErasurePort, ErasureReport};
+use eghil_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
+use eghil_integrity::{audit_hash, canonical_audit_row, chain_id_for, GENESIS_HASH};
+use eghil_transaction::advisory_lock_key;
 use serde_json::json;
 use sqlx::PgPool;
 use time::format_description::well_known::Rfc3339;

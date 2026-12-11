@@ -3,7 +3,7 @@
 //! # Why a second suite when `kf08_sql_adapter_conformance` exists
 //!
 //! `kf08` proves the **store** contract: 19 cases driven through
-//! `keel_models::conformance` against a real server. That is the right shape
+//! `eghil_models::conformance` against a real server. That is the right shape
 //! for behaviour that only a server can decide (does the row come back, is the
 //! unique index enforced, does RLS deny).
 //!
@@ -27,7 +27,7 @@
 //! claim is "the engines differ", the difference itself is the contract and it
 //! is asserted explicitly rather than tolerated.
 
-use keel_query::{
+use eghil_query::{
     ConflictPolicy, Delete, Direction, Ident, Insert, JsonPath, Operator, Select, Truncate, Update,
     Value, MYSQL, POSTGRES,
 };
@@ -41,7 +41,7 @@ fn v(text: &str) -> Value {
 }
 
 /// Both dialects under test, by name, so a failure names the engine.
-fn engines() -> [(&'static str, &'static dyn keel_query::Dialect); 2] {
+fn engines() -> [(&'static str, &'static dyn eghil_query::Dialect); 2] {
     [("postgres", &POSTGRES), ("mysql", &MYSQL)]
 }
 
@@ -61,7 +61,7 @@ fn engines() -> [(&'static str, &'static dyn keel_query::Dialect); 2] {
 fn c1_every_statement_binds_exactly_its_placeholders() {
     let statements: Vec<(
         &str,
-        Box<dyn Fn(&dyn keel_query::Dialect) -> (String, usize)>,
+        Box<dyn Fn(&dyn eghil_query::Dialect) -> (String, usize)>,
     )> = vec![
         (
             "select_basic",
@@ -314,7 +314,7 @@ fn count_placeholders(sql: &str, engine: &str) -> usize {
 /// the exact leaky abstraction the whole builder exists to prevent.
 #[test]
 fn c2_the_bind_order_is_identical_across_engines() {
-    let build = |d: &dyn keel_query::Dialect| {
+    let build = |d: &dyn eghil_query::Dialect| {
         Select::from_table(id("orders"))
             .select(vec![id("id")])
             .where_eq(id("tenant_id"), v("t1"))
@@ -353,12 +353,12 @@ fn c3_a_decimal_is_cast_at_the_placeholder_and_never_interpolated() {
     let cases = [
         (
             "postgres",
-            &POSTGRES as &dyn keel_query::Dialect,
+            &POSTGRES as &dyn eghil_query::Dialect,
             "CAST($1 AS NUMERIC)",
         ),
         (
             "mysql",
-            &MYSQL as &dyn keel_query::Dialect,
+            &MYSQL as &dyn eghil_query::Dialect,
             "CAST(? AS DECIMAL)",
         ),
     ];
@@ -416,7 +416,7 @@ fn c3b_the_decimal_constructor_refuses_non_literals() {
 /// that looks right is not.
 #[test]
 fn c4_an_unexpressible_construct_is_refused_not_degraded() {
-    let distinct_on = |d: &dyn keel_query::Dialect| {
+    let distinct_on = |d: &dyn eghil_query::Dialect| {
         Select::from_table(id("orders"))
             .select(vec![id("customer_id"), id("total")])
             .distinct_on(vec![id("customer_id")])
@@ -511,7 +511,7 @@ fn c5_injection_shaped_identifiers_are_refused() {
 /// which constraint triggers the update — so the refusal is the contract.
 #[test]
 fn c6_upsert_semantics_follow_each_engine() {
-    let insert = |d: &dyn keel_query::Dialect| {
+    let insert = |d: &dyn eghil_query::Dialect| {
         Insert::into_table(id("users"))
             .columns(vec![id("id"), id("email")])
             .row(vec![v("u1"), v("a@b.test")])
@@ -592,8 +592,8 @@ fn c7_pagination_renders_binds_and_keyset_comparisons() {
 fn c8_a_compiled_statement_records_its_dialect() {
     let pg = Select::from_table(id("users")).build(&POSTGRES).unwrap();
     let my = Select::from_table(id("users")).build(&MYSQL).unwrap();
-    assert_eq!(pg.dialect, keel_query::DialectId::Postgres);
-    assert_eq!(my.dialect, keel_query::DialectId::MySql);
+    assert_eq!(pg.dialect, eghil_query::DialectId::Postgres);
+    assert_eq!(my.dialect, eghil_query::DialectId::MySql);
     assert_ne!(pg.dialect, my.dialect);
 }
 

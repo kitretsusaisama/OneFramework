@@ -12,7 +12,7 @@ use control::activation::{
     DeltaTransportCoordinator, DeltaUpdateEnvelope, DurableIntentJournal, NodePreparedAck,
     SigningKey, TrustRoot,
 };
-use keel_integrity::signature::{BAD_SIGNATURE, MALFORMED, REVOKED_KEY, UNTRUSTED_KEY};
+use eghil_integrity::signature::{BAD_SIGNATURE, MALFORMED, REVOKED_KEY, UNTRUSTED_KEY};
 
 const KEY_ID: &str = "delta-test";
 

@@ -1,5 +1,5 @@
 [package]
-name = "keel-client"
+name = "eghil-client"
 description = "Kelson AI client contract (item 33, L47, D-67): AiClient port + deterministic stub provider. Live providers plug in behind the port."
 version.workspace = true
 edition.workspace = true
@@ -10,10 +10,10 @@ readme.workspace = true
 keywords.workspace = true
 
 [lib]
-name = "keel_ai"
+name = "eghil_ai"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

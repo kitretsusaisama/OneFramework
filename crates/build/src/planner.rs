@@ -325,7 +325,7 @@ mod tests {
             ".github/workflows/deploy.yml",
             ".gitlab/workflows/release.yaml",
             "crates/platform-services/workflows/definitions.yaml",
-            "platform/keel-runtime-control/policies/access.json",
+            "platform/eghil-runtime-control/policies/access.json",
         ] {
             assert_eq!(
                 SemanticChangeClassifier::classify_path(Path::new(path)),

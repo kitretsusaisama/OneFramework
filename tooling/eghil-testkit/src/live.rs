@@ -55,7 +55,7 @@ mod tests {
 
     #[test]
     fn record_blocked_writes_honest_json() {
-        let dir = std::env::temp_dir().join(format!("keel_live_blocked_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil_live_blocked_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         record_blocked(&dir, "TST-06-RLS", "awaiting P6.1.2 non-superuser roles").unwrap();
         let written = std::fs::read_to_string(dir.join("tst-06-rls.json")).unwrap();

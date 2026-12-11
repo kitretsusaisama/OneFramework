@@ -6,8 +6,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use keel_context::ScopeSnapshot;
-use keel_foundation::{AppError, AuthorizationRevision, ScopeNodeId, TenantId};
+use eghil_context::ScopeSnapshot;
+use eghil_foundation::{AppError, AuthorizationRevision, ScopeNodeId, TenantId};
 use serde::{Deserialize, Serialize};
 
 /// Scope segments become persisted materialized paths and are compared at
@@ -59,7 +59,7 @@ pub struct ScopeNode {
 /// A grant attaches a membership to a node; descendants are included.
 #[derive(Debug, Clone)]
 pub struct ScopeGrant {
-    pub membership_id: keel_foundation::MembershipId,
+    pub membership_id: eghil_foundation::MembershipId,
     /// Tenant authority is explicit; it is never inferred from a caller-supplied
     /// node identifier alone.
     pub tenant_id: TenantId,
@@ -248,7 +248,7 @@ mod tests {
 
     fn grant(node: ScopeNodeId, tenant_id: TenantId) -> ScopeGrant {
         ScopeGrant {
-            membership_id: keel_foundation::MembershipId::new(),
+            membership_id: eghil_foundation::MembershipId::new(),
             tenant_id,
             node_id: node,
         }

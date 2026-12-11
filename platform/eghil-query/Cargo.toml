@@ -1,5 +1,5 @@
 [package]
-name = "keel-query"
+name = "eghil-query"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson framework: query side — pagination contract + projection/report markers."
 
 [lib]
-name = "keel_query"
+name = "eghil_query"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

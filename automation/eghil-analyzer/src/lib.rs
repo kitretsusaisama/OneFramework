@@ -210,7 +210,7 @@ pub enum Class {
     /// traits, not the stores. An extension may reach it and an application
     /// module may reach it; neither may reach a store service.
     Module,
-    /// `platform/keel-adapter-kit`: sqlx-agnostic shared adapter support (P5.1.1).
+    /// `platform/eghil-adapter-kit`: sqlx-agnostic shared adapter support (P5.1.1).
     AdapterSupport,
 }
 
@@ -552,7 +552,7 @@ pub struct CrateInfo {
     pub name: String,
     pub class: Class,
     /// (dependency crate name, is_dev_dependency)
-    pub kelson_deps: Vec<(String, bool)>,
+    pub eghil_deps: Vec<(String, bool)>,
     /// Externals declared outside dev-dependencies (gate E5).
     pub externals: Vec<String>,
     /// Workspace crates declared outside dev-dependencies (gate E5).
@@ -641,7 +641,7 @@ pub fn parse_members(root_toml: &str) -> Result<Vec<String>, String> {
         .collect()
 }
 
-fn kelson_deps(manifest: &toml::Value, table: &str) -> Vec<(String, bool)> {
+fn eghil_deps(manifest: &toml::Value, table: &str) -> Vec<(String, bool)> {
     let dev = table == "dev-dependencies";
     manifest
         .get(table)
@@ -850,14 +850,14 @@ pub fn analyze_workspace(root: &Path) -> Vec<Violation> {
                 continue;
             }
         }
-        let mut deps = kelson_deps(&manifest, "dependencies");
-        deps.extend(kelson_deps(&manifest, "dev-dependencies"));
+        let mut deps = eghil_deps(&manifest, "dependencies");
+        deps.extend(eghil_deps(&manifest, "dev-dependencies"));
         let (externals, platform_deps) = shipped_deps(&manifest);
         crates.push(CrateInfo {
             member: member.clone(),
             name,
             class,
-            kelson_deps: deps,
+            eghil_deps: deps,
             externals,
             platform_deps,
         });
@@ -889,7 +889,7 @@ pub fn analyze_workspace(root: &Path) -> Vec<Violation> {
     }
 
     for c in &crates {
-        for (dep, dev) in &c.kelson_deps {
+        for (dep, dev) in &c.eghil_deps {
             let resolved = alias.get(dep.as_str()).copied().unwrap_or(dep.as_str());
             let Some(info) = by_name.get(resolved) else {
                 violations.push(Violation {
@@ -956,7 +956,7 @@ mod tests {
             member: format!("crates/test/{name}"),
             name: name.to_string(),
             class: Class::Foundation,
-            kelson_deps: Vec::new(),
+            eghil_deps: Vec::new(),
             externals: externals.iter().map(|s| s.to_string()).collect(),
             platform_deps: platform.iter().map(|s| s.to_string()).collect(),
         }
@@ -1196,7 +1196,7 @@ mod tests {
         // the whole stage stops green.
         let dir = declared_member(
             "declared",
-            "platform/keel-core",
+            "platform/eghil-core",
             "keel-core",
             Some("foundation"),
         );
@@ -1223,7 +1223,7 @@ mod tests {
 
     #[test]
     fn an_undeclared_member_in_a_group_folder_is_a_finding_not_a_skip() {
-        let dir = declared_member("undeclared", "tooling/keel-xtask", "keel-xtask", None);
+        let dir = declared_member("undeclared", "tooling/eghil-xtask", "keel-xtask", None);
         let violations = analyze_workspace(&dir);
         assert_eq!(codes(&violations), ["DEP-UNKNOWN-MEMBER"], "{violations:?}");
         assert!(

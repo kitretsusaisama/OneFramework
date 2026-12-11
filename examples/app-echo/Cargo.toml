@@ -38,15 +38,15 @@ description = "Echo module: returns input unchanged (Phase 5 third-party module 
 # `keel-engine` package and `keel-module-sdk` to `keel-sdk`. An excluded crate
 # cannot inherit those aliases (it inherits nothing), so each entry names the
 # real package with `package = ` explicitly, exactly as the root table does.
-keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
-keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
-keel-context = { package = "keel-context", path = "../../platform/keel-context" }
-keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
+eghil-module-sdk = { package = "eghil-sdk", path = "../../platform/eghil-sdk" }
+eghil-foundation = { package = "eghil-core", path = "../../platform/eghil-core" }
+eghil-context = { package = "eghil-context", path = "../../platform/eghil-context" }
+eghil-execution = { package = "eghil-engine", path = "../../platform/eghil-engine" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [lib]
-name = "keel_mod_echo"
+name = "eghil_mod_echo"
 # A module ships as an artifact the host loads, not as a library other crates
 # link.
 crate-type = ["cdylib"]

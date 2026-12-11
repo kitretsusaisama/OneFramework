@@ -7,10 +7,10 @@ license.workspace = true
 
 [dependencies]
 # Kernel facade — the app-facing surface of the platform.
-kelson-framework = { workspace = true }
-kelson-postgres = { workspace = true }
-kelson-http = { workspace = true }
-kelson-observability = { workspace = true }
+eghil-framework = { workspace = true }
+eghil-postgres = { workspace = true }
+eghil-http = { workspace = true }
+eghil-observability = { workspace = true }
 
 # This application's modules (compile-time until ModuleLoader::discover lands)
 mod-patients = { path = "../../modules/patients" }

@@ -3,16 +3,16 @@
 //! typed query builders and executing them here. Tenant isolation is applied
 //! on EVERY path (`tenant_scope`); soft deletes honor `ModelDef::soft_deletes`.
 
-use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity, TenantId};
-use keel_models::store::{
+use eghil_foundation::{codes, AppError, ErrorCategory, Retryability, Severity, TenantId};
+use eghil_models::store::{
     require_write_filters, validate_aggregate, validate_counter, validate_list_opts,
 };
-use keel_models::{
+use eghil_models::{
     json_value_to_bind, record_to_columns_for, ExistsFilter, FieldFilter, FieldType, FilterOp,
     ListOpts, ModelDef, ModelStore, Record,
 };
-use keel_query::select::{Direction, Ident, Operator, SqlCondition};
-use keel_query::{
+use eghil_query::select::{Direction, Ident, Operator, SqlCondition};
+use eghil_query::{
     CompiledSelect, CompiledWrite, ConflictPolicy, Delete, Insert, Select, Update, Value as Bind,
 };
 use serde_json::Value as Json;
@@ -286,7 +286,7 @@ fn filter_condition(
     let field_def = model.and_then(|m| m.field_named(field));
     let bind_of = |value: &Json| -> Result<Bind, AppError> {
         match field_def {
-            Some(f) => keel_models::json_to_bind(value, f),
+            Some(f) => eghil_models::json_to_bind(value, f),
             None => json_value_to_bind(value),
         }
     };
@@ -388,7 +388,7 @@ fn apply_keyset(select: Select, model: &ModelDef, opts: &ListOpts) -> Result<Sel
     let Some(after) = &opts.after else {
         return Ok(select);
     };
-    let (columns, values) = keel_models::keyset_predicate(model, after)?;
+    let (columns, values) = eghil_models::keyset_predicate(model, after)?;
     let operator = match opts.sort.as_ref().map(|(_, d)| *d) {
         Some(true) => Operator::Lt,
         _ => Operator::Gt,
@@ -633,7 +633,7 @@ impl PgModelTransaction {
         if model.soft_deletes && !include_deleted {
             select = select.where_null(ident("deleted_at")?);
         }
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -687,7 +687,7 @@ impl PgModelTransaction {
                 ));
             }
             let bind = match model.field_named(key) {
-                Some(field) => keel_models::json_to_bind(value, field)?,
+                Some(field) => eghil_models::json_to_bind(value, field)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(key)?, bind);
@@ -709,7 +709,7 @@ impl PgModelTransaction {
         }
         let compiled = update
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -750,7 +750,7 @@ impl PgModelTransaction {
         }
         let compiled = insert
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -818,7 +818,7 @@ impl PgModelTransaction {
         }
         let compiled = delete
             .returning(vec![ident("id")?])
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_all(&mut **self.transaction()?)
             .await
@@ -855,7 +855,7 @@ impl ModelStore for PgModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         validate_list_opts(model, opts)?;
         let mut select = base_select(model, tenant, filters, opts.include_deleted)?;
         if let Some((field, desc)) = &opts.sort {
@@ -886,7 +886,7 @@ impl ModelStore for PgModelStore {
                 (1, 0)
             }
         };
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         // The read may be served by the replica (only when the caller opted in).
         let read_pool = self.pool_for_read(opts);
         let rows = fetch_rows(read_pool, &compiled, rls_tenant(model, tenant))?;
@@ -903,7 +903,7 @@ impl ModelStore for PgModelStore {
                 model,
                 opts,
             )?
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
             let count_sql = format!(
                 "SELECT COUNT(*) FROM ({}) AS _kelson_count",
                 count_select.sql
@@ -927,7 +927,7 @@ impl ModelStore for PgModelStore {
             rows.len() as u64
         };
         let items = map_rows(rows, model)?;
-        Ok(keel_query::Page::new(items, page, per_page, Some(total)))
+        Ok(eghil_query::Page::new(items, page, per_page, Some(total)))
     }
 
     fn find(
@@ -950,7 +950,7 @@ impl ModelStore for PgModelStore {
         }
         let rows = fetch_rows(
             &self.pool,
-            &select.build(&keel_query::POSTGRES)?,
+            &select.build(&eghil_query::POSTGRES)?,
             rls_tenant(model, tenant),
         )?;
         Ok(map_rows(rows, model)?.into_iter().next())
@@ -963,12 +963,12 @@ impl ModelStore for PgModelStore {
         if model.tenant_scoped {
             insert = insert.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
         let compiled = insert
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(
             &self.pool,
             &compiled,
@@ -1003,14 +1003,14 @@ impl ModelStore for PgModelStore {
         }
         for (key, value) in changes {
             let bind = match model.field_named(key) {
-                Some(f) => keel_models::json_to_bind(value, f)?,
+                Some(f) => eghil_models::json_to_bind(value, f)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(key)?, bind);
         }
         let compiled = update
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1037,7 +1037,7 @@ impl ModelStore for PgModelStore {
             }
             let compiled = update
                 .returning(vec![ident("id")?])
-                .build(&keel_query::POSTGRES)?;
+                .build(&eghil_query::POSTGRES)?;
             let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
             return Ok(!rows.is_empty());
         }
@@ -1051,7 +1051,7 @@ impl ModelStore for PgModelStore {
         }
         let compiled = delete
             .returning(vec![ident("id")?])
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(!rows.is_empty())
     }
@@ -1066,7 +1066,7 @@ impl ModelStore for PgModelStore {
         &self,
         model: &ModelDef,
         tenant: Option<TenantId>,
-        query: keel_models::RawQuery,
+        query: eghil_models::RawQuery,
     ) -> Result<Vec<Record>, AppError> {
         let select = query.into_select();
         let table = ident(&model.table)?;
@@ -1115,7 +1115,7 @@ impl ModelStore for PgModelStore {
             select = select.where_null(ident("deleted_at")?);
         }
 
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         let rows = fetch_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         map_rows(rows, model)
     }
@@ -1144,12 +1144,12 @@ impl ModelStore for PgModelStore {
         if model.tenant_scoped {
             insert = insert.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
         let compiled = insert
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(
             &self.pool,
             &compiled,
@@ -1170,18 +1170,18 @@ impl ModelStore for PgModelStore {
         model: &ModelDef,
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
-        op: keel_models::AggregateOp,
+        op: eghil_models::AggregateOp,
     ) -> Result<Json, AppError> {
         let field_type = validate_aggregate(model, &op)?;
         let mut select = base_select(model, tenant, filters, false)?;
         select = match &op {
-            keel_models::AggregateOp::Count => select.count(),
-            keel_models::AggregateOp::Sum(f) => select.sum(ident(f)?),
-            keel_models::AggregateOp::Avg(f) => select.avg(ident(f)?),
-            keel_models::AggregateOp::Min(f) => select.min(ident(f)?),
-            keel_models::AggregateOp::Max(f) => select.max(ident(f)?),
+            eghil_models::AggregateOp::Count => select.count(),
+            eghil_models::AggregateOp::Sum(f) => select.sum(ident(f)?),
+            eghil_models::AggregateOp::Avg(f) => select.avg(ident(f)?),
+            eghil_models::AggregateOp::Min(f) => select.min(ident(f)?),
+            eghil_models::AggregateOp::Max(f) => select.max(ident(f)?),
         };
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         let rows = fetch_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         let row = rows
             .into_iter()
@@ -1197,7 +1197,7 @@ impl ModelStore for PgModelStore {
         filters: &[FieldFilter],
     ) -> Result<bool, AppError> {
         let select = base_select(model, tenant, filters, false)?.exists();
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         let rows = fetch_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         let row = rows
             .into_iter()
@@ -1214,7 +1214,7 @@ impl ModelStore for PgModelStore {
         include_deleted: bool,
     ) -> Result<Option<Record>, AppError> {
         let select = base_select(model, tenant, filters, include_deleted)?.limit(1);
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         let rows = fetch_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1240,7 +1240,7 @@ impl ModelStore for PgModelStore {
         if model.soft_deletes && !include_deleted {
             select = select.where_null(ident("deleted_at")?);
         }
-        let compiled = select.build(&keel_query::POSTGRES)?;
+        let compiled = select.build(&eghil_query::POSTGRES)?;
         let rows = fetch_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1259,12 +1259,12 @@ impl ModelStore for PgModelStore {
         if model.tenant_scoped {
             insert = insert.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
         let compiled = insert
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(
             &self.pool,
             &compiled,
@@ -1316,14 +1316,14 @@ impl ModelStore for PgModelStore {
         }
         for (field, value) in changes {
             let bind = match model.field_named(field) {
-                Some(f) => keel_models::json_to_bind(value, f)?,
+                Some(f) => eghil_models::json_to_bind(value, f)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(field)?, bind);
         }
         let compiled = update
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         map_rows(rows, model)
     }
@@ -1339,7 +1339,7 @@ impl ModelStore for PgModelStore {
             let mut changes = Record::new();
             changes.insert(
                 "deleted_at".into(),
-                Json::String(keel_models::now_rfc3339()),
+                Json::String(eghil_models::now_rfc3339()),
             );
             return self.update_filtered(model, tenant, filters, &changes);
         }
@@ -1365,7 +1365,7 @@ impl ModelStore for PgModelStore {
         }
         let compiled = delete
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         map_rows(rows, model)
     }
@@ -1385,14 +1385,14 @@ impl ModelStore for PgModelStore {
                 None => delete = delete.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = delete.build(&keel_query::POSTGRES)?;
+        let compiled = delete.build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(!rows.is_empty())
     }
 
     fn truncate(&self, model: &ModelDef, env: &str) -> Result<(), AppError> {
-        let compiled = keel_query::Truncate::table(ident(&model.table)?)
-            .build_gated(env, &keel_query::POSTGRES)?;
+        let compiled = eghil_query::Truncate::table(ident(&model.table)?)
+            .build_gated(env, &eghil_query::POSTGRES)?;
         let sql = compiled.sql;
         let params = compiled.params;
         let pool = self.pool.clone();
@@ -1428,14 +1428,14 @@ impl ModelStore for PgModelStore {
         }
         for (key, value) in extra {
             let bind = match model.field_named(key) {
-                Some(f) => keel_models::json_to_bind(value, f)?,
+                Some(f) => eghil_models::json_to_bind(value, f)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(key)?, bind);
         }
         let compiled = update
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1465,7 +1465,7 @@ impl ModelStore for PgModelStore {
         }
         let compiled = update
             .returning(all_columns(model)?)
-            .build(&keel_query::POSTGRES)?;
+            .build(&eghil_query::POSTGRES)?;
         let rows = write_rows(&self.pool, &compiled, rls_tenant(model, tenant))?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }

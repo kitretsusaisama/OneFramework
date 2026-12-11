@@ -9,14 +9,14 @@
 //! - [`TypedOutput`] serializes the business result back to wire JSON.
 //! - [`Json<T>`] is the parse-only boundary (serde shape check, no extra
 //!   validation). Richer validation lives in transport adapters (e.g.
-//!   `keel_http::Validated` over `RequestViewModel`) or in the domain.
+//!   `eghil_http::Validated` over `RequestViewModel`) or in the domain.
 //! - Existing raw-`Value` handlers remain valid; typed handlers are opt-in.
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use keel_foundation::AppError;
+use eghil_context::ExecutionContext;
+use eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use eghil_foundation::AppError;
 use serde_json::Value;
 
 /// Typed request boundary: raw JSON -> validated business input.
@@ -129,11 +129,11 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_execution::{
+    use eghil_execution::{
         AuthorizationPort, AuthzDecision, AuthzRequest, Engine, InMemoryBackend,
         InMemoryIdempotency,
     };
-    use keel_foundation::{codes, ExecutionProfileKind, OperationId};
+    use eghil_foundation::{codes, ExecutionProfileKind, OperationId};
 
     #[derive(serde::Deserialize)]
     struct EchoIn {
@@ -152,8 +152,8 @@ mod tests {
         }
     }
 
-    fn engine() -> (Arc<Engine>, keel_context::ContextIssuer) {
-        use keel_context::{
+    fn engine() -> (Arc<Engine>, eghil_context::ContextIssuer) {
+        use eghil_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
@@ -161,7 +161,7 @@ mod tests {
             0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x24; 32]);
-        let issuer = keel_context::ContextIssuer::from_pkcs8_der(
+        let issuer = eghil_context::ContextIssuer::from_pkcs8_der(
             "typed-test-issuer",
             "typed-test-key",
             "keel-engine",
@@ -182,7 +182,7 @@ mod tests {
         };
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
-            keel_context::ContextVerifier::new_local_for_development(
+            eghil_context::ContextVerifier::new_local_for_development(
                 trust,
                 "keel-engine",
                 1_000,
@@ -202,8 +202,8 @@ mod tests {
     }
 
     fn context() -> Arc<ExecutionContext> {
-        use keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-        use keel_foundation::{AuthorizationRevision, PrincipalId, TenantId};
+        use eghil_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+        use eghil_foundation::{AuthorizationRevision, PrincipalId, TenantId};
         ExecutionContext::builder(ExecutionProfileKind::Read, time::OffsetDateTime::now_utc())
             .principal(PrincipalContext {
                 id: PrincipalId::new(),

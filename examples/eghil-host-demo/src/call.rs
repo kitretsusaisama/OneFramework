@@ -14,9 +14,9 @@
 //! edge-stage validation and route-binding injection are not applied (the
 //! operator surface, like `kelson shell`'s `run`).
 
-use keel_config::Environment;
-use keel_foundation::{AppError, OperationId, PrincipalId, TenantId};
-use keel_registry::{ConsoleCommandSpec, ModuleManifest, PlatformGraph};
+use eghil_config::Environment;
+use eghil_foundation::{AppError, OperationId, PrincipalId, TenantId};
+use eghil_registry::{ConsoleCommandSpec, ModuleManifest, PlatformGraph};
 
 use crate::routes::AppState;
 
@@ -178,7 +178,7 @@ pub async fn execute(
 mod tests {
     use super::*;
     // Only the demo-gated capability test below names a status code.
-    use keel_foundation::codes;
+    use eghil_foundation::codes;
 
     /// Dev/test harness: production bus assembly (appointments handlers +
     /// graph-derived granted capabilities), Test env, dev fallback tenant,
@@ -197,10 +197,10 @@ mod tests {
         state
     }
 
-    fn active_principal(email: &str) -> keel_identity::Principal {
-        keel_identity::Principal {
-            id: keel_foundation::PrincipalId::from_uuid(uuid::Uuid::now_v7()),
-            status: keel_identity::PrincipalStatus::Active,
+    fn active_principal(email: &str) -> eghil_identity::Principal {
+        eghil_identity::Principal {
+            id: eghil_foundation::PrincipalId::from_uuid(uuid::Uuid::now_v7()),
+            status: eghil_identity::PrincipalStatus::Active,
             email: Some(email.to_string()),
             phone: None,
             email_verified_at: None,
@@ -221,7 +221,7 @@ operation = "appointments.book"
 name = "list"
 operation = "appointments.list"
 "#;
-        let module = keel_registry::RouteFileManifest::from_toml(raw, "routes/console.toml", None)
+        let module = eghil_registry::RouteFileManifest::from_toml(raw, "routes/console.toml", None)
             .expect("route file parses")
             .into_module("routes_console");
         let modules = [module];
@@ -252,7 +252,7 @@ operation = "appointments.list"
         // for a store that genuinely has no active rows: a suspended-only
         // store must refuse with the same actionable text.
         let mut only_suspended = active_principal("suspended-only@example.test");
-        only_suspended.status = keel_identity::PrincipalStatus::Suspended;
+        only_suspended.status = eghil_identity::PrincipalStatus::Suspended;
         let suspended_id = only_suspended.id;
         state
             .principals
@@ -264,7 +264,7 @@ operation = "appointments.list"
             .create(active_principal("first@example.test"))
             .expect("creates");
         let mut suspended = active_principal("suspended@example.test");
-        suspended.status = keel_identity::PrincipalStatus::Suspended;
+        suspended.status = eghil_identity::PrincipalStatus::Suspended;
         state.principals.create(suspended).expect("creates");
 
         // The dev principal is seeded FIRST, so it is the first ACTIVE row and
@@ -273,7 +273,7 @@ operation = "appointments.list"
         let operator = resolve_operator(&state, None).expect("defaults");
         assert_eq!(
             operator,
-            keel_foundation::PrincipalId::from_uuid(
+            eghil_foundation::PrincipalId::from_uuid(
                 uuid::Uuid::parse_str(crate::host::DEV_PRINCIPAL_UUID).expect("static uuid")
             ),
             "the first ACTIVE principal wins"
@@ -313,7 +313,7 @@ operation = "appointments.list"
             .expect("the harness seeds an active principal");
         state
             .principals
-            .update_status(seeded.id, keel_identity::PrincipalStatus::Suspended)
+            .update_status(seeded.id, eghil_identity::PrincipalStatus::Suspended)
             .expect("suspends the seeded principal");
         assert!(
             state.principals.first_active().expect("lists").is_none(),
@@ -415,7 +415,7 @@ operation = "appointments.list"
 
         state
             .principals
-            .update_status(principal.id, keel_identity::PrincipalStatus::Suspended)
+            .update_status(principal.id, eghil_identity::PrincipalStatus::Suspended)
             .expect("suspends principal");
         let inactive = execute(&state, "appointments.list", "{}", principal.id, tenant)
             .await

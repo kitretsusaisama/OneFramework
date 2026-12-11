@@ -1,7 +1,7 @@
 //! Durable delegation grants on MySQL 8. Payload digests detect tampering;
 //! revocation is a retained tombstone and parent FK is tenant-scoped.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use kernel::agent::DelegationGrant;
 use kernel::identity::TenantId;
 use platform_services::identity::delegation::{

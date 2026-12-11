@@ -15,7 +15,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use super::durable_job_for_workflow_wakeup_at;
-use keel_jobs::DurableJob;
+use eghil_jobs::DurableJob;
 
 pub const WORKFLOW_WAKEUP_CONSUMER_ID: &str = "kelson.workflow.wakeup-to-job.v1";
 pub const WORKFLOW_WAKEUP_OUTBOX_SCHEMA: &str = "kelson.workflow.wakeup.v1";

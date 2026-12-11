@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use keel_foundation::IncidentId;
+use eghil_foundation::IncidentId;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 

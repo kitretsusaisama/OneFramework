@@ -7,7 +7,7 @@
 //! runtime-control service remains responsible for successful mTLS validation,
 //! signed-capability verification, and deciding when to call these ports.
 
-use keel_foundation::BoxFuture;
+use eghil_foundation::BoxFuture;
 use serde::{Deserialize, Serialize};
 
 /// Stable signed-capability and HPKE wire-contract identifiers.

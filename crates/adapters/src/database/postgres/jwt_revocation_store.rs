@@ -3,8 +3,8 @@
 //! The composite key is `(issuer, jti)`. Reads are bounded by token expiry;
 //! repeated revocations extend rather than shorten the tombstone lifetime.
 
-use keel_foundation::AppError;
-use keel_tokens::JwtRevocationStore;
+use eghil_foundation::AppError;
+use eghil_tokens::JwtRevocationStore;
 use sqlx::postgres::PgPool;
 use time::OffsetDateTime;
 

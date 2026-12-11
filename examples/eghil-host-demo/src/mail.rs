@@ -1,8 +1,8 @@
 //! Row 19 (auth mail): the edge's `[mail]` failover chain behind the
 //! notifications `MailPort` trait.
 
-use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity};
-use keel_notifications::{MailPort, Mailable, NotifyMessage, ResolvedMailAttachment};
+use eghil_foundation::{codes, AppError, ErrorCategory, Retryability, Severity};
+use eghil_notifications::{MailPort, Mailable, NotifyMessage, ResolvedMailAttachment};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -187,7 +187,7 @@ impl MailChain {
 }
 
 pub(crate) fn port_from(
-    section: &keel_config::MailSection,
+    section: &eghil_config::MailSection,
 ) -> Result<Option<std::sync::Arc<dyn MailPort>>, AppError> {
     let specs = section
         .mailers
@@ -195,8 +195,8 @@ pub(crate) fn port_from(
         .map(|(name, mailer)| MailerSpec {
             name: name.clone(),
             transport: match mailer.transport {
-                keel_config::MailerTransport::Log => TransportKind::Log,
-                keel_config::MailerTransport::Smtp => TransportKind::Smtp,
+                eghil_config::MailerTransport::Log => TransportKind::Log,
+                eghil_config::MailerTransport::Smtp => TransportKind::Smtp,
             },
             host: mailer.host.clone(),
             port: mailer.port,
@@ -245,12 +245,12 @@ mod mail_chain_tests {
 
     #[test]
     fn default_section_builds_the_builtin_log_chain() {
-        let port = port_from(&keel_config::MailSection::default())
+        let port = port_from(&eghil_config::MailSection::default())
             .expect("default [mail] builds")
             .expect("a port is wired");
         let sent = port.send(
             &NotifyMessage {
-                channel: keel_notifications::Channel::Email,
+                channel: eghil_notifications::Channel::Email,
                 to: "patient@clinic.test".into(),
                 template: "reset token: abc123".into(),
                 vars: Default::default(),
@@ -264,7 +264,7 @@ mod mail_chain_tests {
 
     #[test]
     fn an_undeclared_chain_member_refuses_boot() {
-        let section = keel_config::MailSection {
+        let section = eghil_config::MailSection {
             default: "smtp".into(),
             mailers: Default::default(),
         };

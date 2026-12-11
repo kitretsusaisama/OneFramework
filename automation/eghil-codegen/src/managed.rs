@@ -17,10 +17,10 @@
 use std::fmt::Write as _;
 use std::path::{Component, Path, PathBuf};
 
-use keel_registry::ModuleManifest;
+use eghil_registry::ModuleManifest;
 
 /// The one file this generator writes under `OUT_DIR`.
-pub const GENERATED_FILE: &str = "kelson_managed.rs";
+pub const GENERATED_FILE: &str = "eghil_managed.rs";
 
 /// The app-shape file read from the Cargo manifest directory.
 pub const CONFIG_FILE: &str = "managed.toml";
@@ -131,7 +131,7 @@ pub fn render(manifest: &ModuleManifest, config: &ManagedConfig) -> Result<Strin
     out.push_str(
         "/// Execute the single managed route against the service's `Default` instance.\n",
     );
-    out.push_str("pub fn kelson_run() -> KelsonManagedOutcome {\n");
+    out.push_str("pub fn eghil_run() -> KelsonManagedOutcome {\n");
     out.push_str("    let manifest = KelsonModuleManifest::from_toml(KELSON_MANAGED_MANIFEST)\n");
     out.push_str("        .expect(\"managed module.toml must parse\");\n");
     out.push_str("    let route = manifest\n");
@@ -152,7 +152,7 @@ pub fn render(manifest: &ModuleManifest, config: &ManagedConfig) -> Result<Strin
     Ok(out)
 }
 
-/// Read `module.toml` and `managed.toml`, then write `OUT_DIR/kelson_managed.rs`.
+/// Read `module.toml` and `managed.toml`, then write `OUT_DIR/eghil_managed.rs`.
 ///
 /// The only write is the generated wrapper. The user source is read-not-written
 /// (checked for existence only).
@@ -302,7 +302,7 @@ fn is_keyword(name: &str) -> bool {
 fn is_reserved(name: &str) -> bool {
     matches!(
         name,
-        "KelsonManagedOutcome" | "KelsonModuleManifest" | "KELSON_MANAGED_MANIFEST" | "kelson_run"
+        "KelsonManagedOutcome" | "KelsonModuleManifest" | "KELSON_MANAGED_MANIFEST" | "eghil_run"
     )
 }
 

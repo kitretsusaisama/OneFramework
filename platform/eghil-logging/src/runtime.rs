@@ -19,28 +19,28 @@ use std::time::{Duration, Instant};
 use crate::config::{ExporterConfig, TelemetryConfig};
 use crate::groups::ExceptionGroups;
 use crate::incident::{IncidentControlPlane, IncidentState};
-use keel_buffer::backpressure::{
+use eghil_buffer::backpressure::{
     decide as backpressure_decide, shed_level, DropDecision, ShedLevel,
 };
-use keel_buffer::wal::{Wal, WalConfig as BufferWalConfig, WalStats};
-use keel_export::{
+use eghil_buffer::wal::{Wal, WalConfig as BufferWalConfig, WalStats};
+use eghil_export::{
     BreakerConfig, ConsoleExporter, ConsoleFormat, ExporterHealth, FileExporter,
     FileExporterConfig, HttpExporter, HttpExporterConfig, ManagedExporter, OtlpExporter,
     OtlpExporterConfig, RetryBudget, RetryPolicy, SyslogExporter,
 };
-use keel_metrics::{CostLedger, MetricsRegistry};
-use keel_pipeline::graph::PipelineGraph;
-use keel_pipeline::policy::{PolicyFacts, PolicyRule, TelemetryRouter};
-use keel_pipeline::processors::{
+use eghil_metrics::{CostLedger, MetricsRegistry};
+use eghil_pipeline::graph::PipelineGraph;
+use eghil_pipeline::policy::{PolicyFacts, PolicyRule, TelemetryRouter};
+use eghil_pipeline::processors::{
     Classify, Correlate, Dedupe, Fingerprint, Normalize, Redact, Sample,
 };
-use keel_pipeline::router::RouteTable;
-use keel_telemetry::{
+use eghil_pipeline::router::RouteTable;
+use eghil_telemetry::{
     Durability, Event, EventEnvelope, Fields, Level, LifecyclePayload, LogPayload, ServiceIdentity,
     TelemetryCategory, TelemetryPayload, SCHEMA_LIFECYCLE, SCHEMA_LIFECYCLE_VERSION, SCHEMA_LOG,
     SCHEMA_LOG_VERSION,
 };
-use keel_tracing::sampler::{escalation, EscalationSignals, RateTier};
+use eghil_tracing::sampler::{escalation, EscalationSignals, RateTier};
 use std::sync::mpsc;
 
 /// Runtime-mutable control state (D-76): the ONLY mutable telemetry posture.
@@ -209,13 +209,13 @@ impl ObservabilityRuntime {
     pub fn new(
         config: TelemetryConfig,
         service: ServiceIdentity,
-        plugins: &[Box<dyn keel_telemetry::TelemetryPlugin>],
-    ) -> Result<Arc<Self>, keel_foundation::AppError> {
+        plugins: &[Box<dyn eghil_telemetry::TelemetryPlugin>],
+    ) -> Result<Arc<Self>, eghil_foundation::AppError> {
         let (tx, rx) = mpsc::sync_channel(config.buffer.capacity.max(1));
         let incident_plane = IncidentControlPlane::new(config.paths.incident_dir.clone());
 
         // Plugin registry: categories, processors, exporters (S5 §26).
-        let mut registry = keel_telemetry::plugin::TelemetryRegistry::new();
+        let mut registry = eghil_telemetry::plugin::TelemetryRegistry::new();
         for plugin in plugins {
             plugin.register(&mut registry);
         }
@@ -225,7 +225,7 @@ impl ObservabilityRuntime {
         let mut exporters: Vec<(String, Arc<ManagedExporter>)> = Vec::new();
         for (name, cfg) in &config.exporters {
             let built = build_exporter(name, cfg, &service.name).ok_or_else(|| {
-                keel_foundation::AppError::validation(format!(
+                eghil_foundation::AppError::validation(format!(
                     "telemetry exporter {name:?}: unsupported kind {:?}",
                     cfg.kind
                 ))
@@ -259,7 +259,7 @@ impl ObservabilityRuntime {
         // A runtime always has at least one destination.
         if exporters.is_empty() {
             let console = Arc::new(ConsoleExporter::stdout(console_format(&config.format)))
-                as Arc<dyn keel_telemetry::Exporter>;
+                as Arc<dyn eghil_telemetry::Exporter>;
             let default_cfg = ExporterConfig {
                 kind: "console".into(),
                 target: None,
@@ -344,7 +344,7 @@ impl ObservabilityRuntime {
     /// Boot: replay the WAL, start the worker + incident poller threads and
     /// install the tracing bridge (best-effort; an existing subscriber keeps
     /// working through the legacy path).
-    pub fn start(self: &Arc<Self>) -> Result<(), keel_foundation::AppError> {
+    pub fn start(self: &Arc<Self>) -> Result<(), eghil_foundation::AppError> {
         if self.inner.started.swap(true, Ordering::SeqCst) {
             return Ok(()); // idempotent
         }
@@ -355,14 +355,14 @@ impl ObservabilityRuntime {
             .expect("rx slot")
             .take()
             .ok_or_else(|| {
-                keel_foundation::AppError::internal("telemetry runtime already started")
+                eghil_foundation::AppError::internal("telemetry runtime already started")
             })?;
         let worker_runtime = Arc::clone(self);
         let handle = std::thread::Builder::new()
             .name("kelson-telemetry-worker".into())
             .spawn(move || worker_thread(worker_runtime, rx))
             .map_err(|e| {
-                keel_foundation::AppError::internal(format!("telemetry worker spawn: {e}"))
+                eghil_foundation::AppError::internal(format!("telemetry worker spawn: {e}"))
             })?;
         *self.worker.lock().expect("worker lock") = Some(handle);
 
@@ -371,7 +371,7 @@ impl ObservabilityRuntime {
             .name("kelson-telemetry-incident".into())
             .spawn(move || incident_poll_thread(poller_runtime))
             .map_err(|e| {
-                keel_foundation::AppError::internal(format!("incident poller spawn: {e}"))
+                eghil_foundation::AppError::internal(format!("incident poller spawn: {e}"))
             })?;
         *self.incident_poller.lock().expect("poller lock") = Some(poller);
 
@@ -469,7 +469,7 @@ impl ObservabilityRuntime {
             SCHEMA_LOG,
             SCHEMA_LOG_VERSION,
             self.inner.service.clone(),
-            keel_foundation::TelemetryContext::root(),
+            eghil_foundation::TelemetryContext::root(),
             TelemetryPayload::Log(LogPayload {
                 level,
                 message: message.into(),
@@ -500,7 +500,7 @@ impl ObservabilityRuntime {
             SCHEMA_LIFECYCLE,
             SCHEMA_LIFECYCLE_VERSION,
             self.inner.service.clone(),
-            keel_foundation::TelemetryContext::root(),
+            eghil_foundation::TelemetryContext::root(),
             TelemetryPayload::Lifecycle(LifecyclePayload {
                 kind: kind.into(),
                 fields,
@@ -586,8 +586,8 @@ impl ObservabilityRuntime {
         let snapshot = self.inner.metrics.snapshot();
         let mut latched = self.slo_latched.lock().unwrap_or_else(|e| e.into_inner());
         let mut out = Vec::new();
-        for slo in keel_metrics::SLOS {
-            let status = keel_metrics::evaluate(&snapshot, slo);
+        for slo in eghil_metrics::SLOS {
+            let status = eghil_metrics::evaluate(&snapshot, slo);
             if status.is_breached() {
                 if latched.insert(slo.name) {
                     out.push(TelemetryAlert {
@@ -599,7 +599,7 @@ impl ObservabilityRuntime {
                         detail: slo.description.to_string(),
                         window: Some(slo.window),
                         target: Some(slo.target),
-                        observed: keel_metrics::observed(&snapshot, slo.metric),
+                        observed: eghil_metrics::observed(&snapshot, slo.metric),
                     });
                 }
             } else {
@@ -763,7 +763,7 @@ fn build_exporter(
     name: &str,
     cfg: &ExporterConfig,
     app_name: &str,
-) -> Option<Arc<dyn keel_telemetry::Exporter>> {
+) -> Option<Arc<dyn eghil_telemetry::Exporter>> {
     let target = cfg.target.clone().unwrap_or_default();
     match cfg.kind.as_str() {
         "console" => Some(Arc::new(ConsoleExporter::stdout(console_format(
@@ -798,7 +798,7 @@ fn build_exporter(
 
 fn wrap_exporter(
     name: String,
-    exporter: Arc<dyn keel_telemetry::Exporter>,
+    exporter: Arc<dyn eghil_telemetry::Exporter>,
     cfg: &ExporterConfig,
     budget: Arc<RetryBudget>,
 ) -> Arc<ManagedExporter> {
@@ -893,7 +893,7 @@ impl PartitioningFileExporter {
     }
 }
 
-impl keel_telemetry::Exporter for PartitioningFileExporter {
+impl eghil_telemetry::Exporter for PartitioningFileExporter {
     fn name(&self) -> &str {
         "file_partitioned"
     }
@@ -901,7 +901,7 @@ impl keel_telemetry::Exporter for PartitioningFileExporter {
     fn export(
         &self,
         batch: &[Event],
-    ) -> Result<keel_telemetry::ExportOk, keel_telemetry::ExportError> {
+    ) -> Result<eghil_telemetry::ExportOk, eghil_telemetry::ExportError> {
         let mut by_tenant: BTreeMap<String, Vec<&Event>> = BTreeMap::new();
         for event in batch {
             let tenant = event
@@ -911,7 +911,7 @@ impl keel_telemetry::Exporter for PartitioningFileExporter {
                 .unwrap_or_else(|| "default".into());
             by_tenant.entry(tenant).or_default().push(event);
         }
-        let mut total = keel_telemetry::ExportOk::default();
+        let mut total = eghil_telemetry::ExportOk::default();
         for (tenant, events) in &by_tenant {
             let owned: Vec<Event> = events.iter().map(|e| (*e).clone()).collect();
             let exporter = self.exporter_for(tenant);
@@ -1387,7 +1387,7 @@ fn apply_field_actions(event: &mut Event, redact: &[String], hash: &[String]) {
     }
     for key in hash {
         if let Some(value) = fields.get(key).cloned() {
-            let digest = keel_telemetry::fingerprint::normalize_component(&value.to_string());
+            let digest = eghil_telemetry::fingerprint::normalize_component(&value.to_string());
             let mut bytes = [0u8; 8];
             let src = digest.as_bytes();
             let n = src.len().min(8);
@@ -1440,7 +1440,7 @@ fn run_tick(
         .exporters
         .iter()
         .filter(|(_, e)| e.is_critical())
-        .all(|(_, e)| e.breaker_state() != keel_export::BreakerState::Open);
+        .all(|(_, e)| e.breaker_state() != eghil_export::BreakerState::Open);
 
     // --- backpressure ladder ---
     let shed = shed_level(queue_fill, disk_healthy);
@@ -1490,18 +1490,18 @@ fn run_tick(
 
     // --- deterministic anomaly detectors (threshold, no ML) ---
     let mut anomalies: Vec<(&str, Vec<(&str, serde_json::Value)>)> = Vec::new();
-    if error_rate >= keel_tracing::ERROR_RATE_FULL {
+    if error_rate >= eghil_tracing::ERROR_RATE_FULL {
         anomalies.push((
             "error_rate_spike",
             vec![("error_rate", serde_json::json!(error_rate))],
         ));
-    } else if error_rate >= keel_tracing::ERROR_RATE_ELEVATED && events_delta >= 20 {
+    } else if error_rate >= eghil_tracing::ERROR_RATE_ELEVATED && events_delta >= 20 {
         anomalies.push((
             "error_rate_elevated",
             vec![("error_rate", serde_json::json!(error_rate))],
         ));
     }
-    if baseline > 0.0 && p95 >= baseline * keel_tracing::LATENCY_RATIO_FULL {
+    if baseline > 0.0 && p95 >= baseline * eghil_tracing::LATENCY_RATIO_FULL {
         anomalies.push((
             "latency_spike",
             vec![
@@ -1510,7 +1510,7 @@ fn run_tick(
             ],
         ));
     }
-    if queue_fill >= keel_tracing::QUEUE_FILL_FULL {
+    if queue_fill >= eghil_tracing::QUEUE_FILL_FULL {
         anomalies.push((
             "queue_backlog",
             vec![("queue_fill", serde_json::json!(queue_fill))],
@@ -1574,7 +1574,7 @@ fn baseline_p95(runtime: &Arc<ObservabilityRuntime>) -> f64 {
 }
 
 /// p95 from histogram buckets (linear interpolation over cumulative counts).
-fn histogram_p95(snapshot: &keel_metrics::MetricsSnapshot, name: &str) -> Option<f64> {
+fn histogram_p95(snapshot: &eghil_metrics::MetricsSnapshot, name: &str) -> Option<f64> {
     let (_, state) = snapshot.histograms.iter().find(|(n, _)| n == name)?;
     if state.count == 0 {
         return None;
@@ -1705,11 +1705,11 @@ pub fn emit_log_global(level: Level, message: impl Into<String>, fields: Fields)
 impl ObservabilityRuntime {
     fn emit_security(&self, kind: &str, fields: Fields) {
         let event = EventEnvelope::new(
-            keel_telemetry::SCHEMA_SECURITY,
-            keel_telemetry::SCHEMA_SECURITY_VERSION,
+            eghil_telemetry::SCHEMA_SECURITY,
+            eghil_telemetry::SCHEMA_SECURITY_VERSION,
             self.inner.service.clone(),
-            keel_foundation::TelemetryContext::root(),
-            TelemetryPayload::Security(keel_telemetry::SecurityPayload {
+            eghil_foundation::TelemetryContext::root(),
+            TelemetryPayload::Security(eghil_telemetry::SecurityPayload {
                 kind: kind.into(),
                 fields,
                 extra: Fields::new(),
@@ -1725,7 +1725,7 @@ impl ObservabilityRuntime {
             "telemetry.anomaly.detected",
             SCHEMA_LIFECYCLE_VERSION,
             self.inner.service.clone(),
-            keel_foundation::TelemetryContext::root(),
+            eghil_foundation::TelemetryContext::root(),
             TelemetryPayload::Lifecycle(LifecyclePayload {
                 kind: format!("anomaly.{kind}"),
                 fields,

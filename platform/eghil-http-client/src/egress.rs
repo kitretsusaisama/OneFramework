@@ -22,7 +22,7 @@
 
 use std::net::IpAddr;
 
-use keel_foundation::{AppError, ErrorCategory, Retryability, Severity};
+use eghil_foundation::{AppError, ErrorCategory, Retryability, Severity};
 use serde::{Deserialize, Serialize};
 
 /// What the client may reach.
@@ -97,7 +97,7 @@ impl EgressPolicy {
     /// policy (never the address), with the detail kept internal.
     pub fn refusal(host: &str, detail: &str) -> AppError {
         AppError::new(
-            keel_foundation::codes::EXTERNAL,
+            eghil_foundation::codes::EXTERNAL,
             ErrorCategory::External,
             Severity::Medium,
             Retryability::NotRetryable,

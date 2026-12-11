@@ -3,16 +3,16 @@
 //! through the facade door, with the testkit harness carrying the tenant on
 //! every probe.
 
-use keel_framework::axum::routing::post;
-use keel_framework::keel_tenancy::{
+use eghil_framework::axum::routing::post;
+use eghil_framework::eghil_tenancy::{
     InMemoryTenantStore, PlanLimits, PlanMetric, PlanPolicy, TenantHint, TenantRecord,
     TenantScope, TenantStatus, TenantStore,
 };
-use keel_framework::serde_json::json;
-use keel_framework::time::OffsetDateTime;
-use keel_framework::tokio;
-use keel_framework::TenantId;
-use keel_testkit::{TestApp, TENANT_HEADER};
+use eghil_framework::serde_json::json;
+use eghil_framework::time::OffsetDateTime;
+use eghil_framework::tokio;
+use eghil_framework::TenantId;
+use eghil_testkit::{TestApp, TENANT_HEADER};
 use std::sync::Arc;
 
 fn record(id: TenantId, slug: &str, status: TenantStatus) -> TenantRecord {
@@ -103,7 +103,7 @@ fn authorize_enforces_status_where_resolve_only_looks_up() {
     store
         .upsert(record(frozen, "closed", TenantStatus::Archived))
         .expect("seeded");
-    let service = keel_framework::keel_tenancy::TenantService::new(store);
+    let service = eghil_framework::eghil_tenancy::TenantService::new(store);
 
     // A host hint resolves to the tenant whose slug is the first label.
     let resolved = service
@@ -208,13 +208,13 @@ fn a_tenant_scoped_service_is_one_instance_per_tenant() {
 
 /// The harness carries the tenant: a route writes under the tenant the request
 /// names, and the row probes read under the TestApp's own tenant.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn the_harness_resolves_the_tenant_a_request_names() {
-    use keel_framework::axum::http::HeaderMap;
-    use keel_framework::keel_models::{
+    use eghil_framework::axum::http::HeaderMap;
+    use eghil_framework::eghil_models::{
         FieldDef, FieldType, InMemoryModelStore, ModelDef, ModelStore, Record,
     };
-    use keel_framework::uuid::Uuid;
+    use eghil_framework::uuid::Uuid;
 
     fn appointment() -> ModelDef {
         ModelDef::new("Appointment", "appointments")
@@ -226,7 +226,7 @@ async fn the_harness_resolves_the_tenant_a_request_names() {
 
     let store = InMemoryModelStore::new();
     let write_store = Arc::clone(&store);
-    let router = keel_framework::axum::Router::new().route(
+    let router = eghil_framework::axum::Router::new().route(
         "/book",
         post(move |headers: HeaderMap| {
             let store = Arc::clone(&write_store);
@@ -264,7 +264,7 @@ async fn the_harness_resolves_the_tenant_a_request_names() {
 
     // The other tenant's harness sees none of it.
     let other = TenantId::new();
-    TestApp::new(keel_framework::axum::Router::new())
+    TestApp::new(eghil_framework::axum::Router::new())
         .with_models(store)
         .tenant(other.to_string())
         .get("/")
@@ -279,7 +279,7 @@ async fn the_harness_resolves_the_tenant_a_request_names() {
 /// run, through the models door.
 #[test]
 fn the_shipped_contract_isolates_two_tenants_in_the_in_memory_store() {
-    use keel_framework::keel_models::{conformance, InMemoryModelStore};
+    use eghil_framework::eghil_models::{conformance, InMemoryModelStore};
     let acme = TenantId::new();
     let globex = TenantId::new();
     conformance::tenant_isolation(&InMemoryModelStore::new(), acme, globex);

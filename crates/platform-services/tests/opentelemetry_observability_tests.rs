@@ -48,27 +48,27 @@ async fn test_prometheus_metrics_bounded_cardinality_obs_002() {
     // Increment standard bounded metrics
     registry
         .increment_counter(
-            "kelson_http_requests_total",
+            "eghil_http_requests_total",
             &[("method", "GET"), ("status", "200")],
             10,
         )
         .await;
     registry
         .increment_counter(
-            "kelson_http_requests_total",
+            "eghil_http_requests_total",
             &[("method", "POST"), ("status", "201")],
             5,
         )
         .await;
     registry
-        .increment_counter("kelson_cache_hits_total", &[("cache", "identity")], 42)
+        .increment_counter("eghil_cache_hits_total", &[("cache", "identity")], 42)
         .await;
 
     let exposition = registry.render_prometheus_exposition().await;
 
-    assert!(exposition.contains("# HELP kelson_metrics"));
-    assert!(exposition.contains("# TYPE kelson_metrics counter"));
-    assert!(exposition.contains(r#"kelson_http_requests_total{method="GET",status="200"} 10"#));
-    assert!(exposition.contains(r#"kelson_http_requests_total{method="POST",status="201"} 5"#));
-    assert!(exposition.contains(r#"kelson_cache_hits_total{cache="identity"} 42"#));
+    assert!(exposition.contains("# HELP eghil_metrics"));
+    assert!(exposition.contains("# TYPE eghil_metrics counter"));
+    assert!(exposition.contains(r#"eghil_http_requests_total{method="GET",status="200"} 10"#));
+    assert!(exposition.contains(r#"eghil_http_requests_total{method="POST",status="201"} 5"#));
+    assert!(exposition.contains(r#"eghil_cache_hits_total{cache="identity"} 42"#));
 }

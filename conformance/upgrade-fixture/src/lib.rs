@@ -1,11 +1,11 @@
 //! The SDK-006 fixture's only source file.
 //!
-//! It names the fused package's own modules (`kelson::keel_models`), so a
+//! It names the fused package's own modules (`kelson::eghil_models`), so a
 //! build after the upgrade proves the rewritten dependency actually resolves
 //! and exports what the consumer code uses — a green `kelson upgrade --apply`
 //! that produced an unbuildable project would not pass this test.
 
-use kelson::keel_models::{FieldDef, FieldType, ModelDef};
+use kelson::eghil_models::{FieldDef, FieldType, ModelDef};
 
 pub fn appointment_model() -> ModelDef {
     ModelDef::new("Appointment", "appointments").field(FieldDef::new("id", FieldType::Uuid))

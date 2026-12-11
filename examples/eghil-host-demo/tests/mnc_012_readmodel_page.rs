@@ -37,7 +37,7 @@ async fn pg_pool() -> Option<adapters::database::postgres::PgPool> {
             adapters::database::postgres::run_migrations(&pool, std::path::Path::new("."))
                 .await
                 .expect("migrations apply");
-            let dev = uuid::Uuid::parse_str(keel_demo::host::DEV_TENANT_UUID)
+            let dev = uuid::Uuid::parse_str(eghil_demo::host::DEV_TENANT_UUID)
                 .expect("static dev tenant uuid");
             adapters::database::postgres::seed_tenant(&pool, dev, "dev", "Development Tenant")
                 .await
@@ -56,13 +56,13 @@ async fn mnc_012_the_clinic_day_page_answers_from_the_materialised_table() {
     let Some(pool) = pg_pool().await else {
         return;
     };
-    let dev = uuid::Uuid::parse_str(keel_demo::host::DEV_TENANT_UUID).expect("dev uuid");
-    let tenant = keel_foundation::TenantId::from_uuid(dev);
+    let dev = uuid::Uuid::parse_str(eghil_demo::host::DEV_TENANT_UUID).expect("dev uuid");
+    let tenant = eghil_foundation::TenantId::from_uuid(dev);
 
     // The production-shaped edge: appointments bound to the pg backend...
     let dir = std::env::temp_dir().join(format!("kelson-mnc012-page-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
-    let (mut state, graph, _store) = keel_demo::build_app_state_with_backend(
+    let (mut state, graph, _store) = eghil_demo::build_app_state_with_backend(
         &dir,
         true,
         true,
@@ -73,7 +73,7 @@ async fn mnc_012_the_clinic_day_page_answers_from_the_materialised_table() {
     // ...and the read-model registry installed the way a POOL-BACKED boot
     // installs it (MNC-012's third fix): the dialect's SQL store, never the
     // in-memory demo projection.
-    state.read_models = Arc::new(keel_demo::mvvc_pages::demo_read_models(
+    state.read_models = Arc::new(eghil_demo::mvvc_pages::demo_read_models(
         None,
         Some(Arc::new(
             adapters::database::postgres::PostgresReadModelStore::new(pool.clone()),
@@ -84,16 +84,16 @@ async fn mnc_012_the_clinic_day_page_answers_from_the_materialised_table() {
     // name lands as the sealed envelope, and the materialisation reads raw
     // columns -- which is precisely why the projection must not carry it.
     let slot = format!("mnc012-{}T09:00:00Z", uuid::Uuid::now_v7());
-    let store = keel_appointments_contract::AppointmentStore::new(Arc::new(
+    let store = eghil_appointments_contract::AppointmentStore::new(Arc::new(
         adapters::database::postgres::PgModelStore::new(pool.clone()),
     ));
     store
-        .insert(keel_appointments_contract::Appointment {
+        .insert(eghil_appointments_contract::Appointment {
             id: uuid::Uuid::now_v7(),
             tenant,
             patient: "MNC-012 Test Patient".into(),
             slot: slot.clone(),
-            status: keel_appointments_contract::AppointmentStatus::Booked,
+            status: eghil_appointments_contract::AppointmentStatus::Booked,
             version: 1,
             principal: None,
         })
@@ -101,9 +101,9 @@ async fn mnc_012_the_clinic_day_page_answers_from_the_materialised_table() {
 
     // The merged router the production edge serves (the report route rides
     // `routes::router`, which merges the MVVC pages).
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()

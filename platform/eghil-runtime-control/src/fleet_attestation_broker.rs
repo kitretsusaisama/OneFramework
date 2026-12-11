@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeFleetAttestationChallenge, RuntimeFleetAttestationClock,
     RuntimeFleetExpectedHostIdentityBinding, RuntimeFleetRemoteSigner, RuntimeFleetTrustPolicy,
     RuntimeHostIdentityProof, RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest,
@@ -20,8 +20,8 @@ use keel_contracts::{
     KF21_MAX_CONCURRENT_NATIVE_EVIDENCE, KF21_PROVIDER_IDENTITY_SCHEMA,
     KF21_PROVIDER_VERIFY_TIMEOUT_MS, KF21_REMOTE_SIGN_TIMEOUT_MS,
 };
-use keel_foundation::AppError;
-use keel_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
+use eghil_foundation::AppError;
+use eghil_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
 
 /// Maximum provider proof lifetime is also bounded by the active KF20 policy.
 const MAX_PROVIDER_PROOF_TTL_MS: i64 = 300_000;
@@ -348,13 +348,13 @@ impl RuntimeFleetAttestationBroker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_contracts::{
+    use eghil_contracts::{
         RuntimeFleetAttestationChallenge, RuntimeFleetAttestationClock,
         RuntimeFleetExpectedHostIdentityBinding, RuntimeHostIdentityEvidenceVerifier,
         RuntimeNativeHostEvidenceRequest, RuntimeVerifiedNativeHostEvidence,
     };
-    use keel_foundation::futures::BoxFuture;
-    use keel_integrity::signature::SigningKey;
+    use eghil_foundation::futures::BoxFuture;
+    use eghil_integrity::signature::SigningKey;
     use std::sync::atomic::{AtomicI64, Ordering};
     use uuid::Uuid;
 

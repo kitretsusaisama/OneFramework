@@ -1,11 +1,11 @@
 //! Cluster-wide PostgreSQL replay protection for host execution-context attestations.
 //!
-//! The pool MUST authenticate as `kelson_platform` and point at the primary
+//! The pool MUST authenticate as `eghil_platform` and point at the primary
 //! database, not an asynchronously replicated read replica. The backing table
 //! is global platform security state and intentionally has no tenant key.
 
-use keel_context::{ContextReplayConsistency, ContextReplayFuture, ContextReplayGuard};
-use keel_foundation::AppError;
+use eghil_context::{ContextReplayConsistency, ContextReplayFuture, ContextReplayGuard};
+use eghil_foundation::AppError;
 use sqlx::postgres::PgPool;
 
 #[derive(Clone)]
@@ -50,10 +50,10 @@ impl PgContextReplayGuard {
             .fetch_one(&mut *tx)
             .await
             .map_err(|_| AppError::persistence("context replay primary-role check failed"))?;
-        if session_role != "kelson_platform" || active_role != "kelson_platform" || in_recovery {
+        if session_role != "eghil_platform" || active_role != "eghil_platform" || in_recovery {
             let _ = tx.rollback().await;
             return Err(AppError::denied(
-                "context replay pool must authenticate as kelson_platform on the writable primary",
+                "context replay pool must authenticate as eghil_platform on the writable primary",
             ));
         }
 
@@ -62,7 +62,7 @@ impl PgContextReplayGuard {
         // used by reserve_once. Testing only INSERT would miss a deployment
         // where UPDATE privilege or the RLS UPDATE policy had drifted.
         let seed = sqlx::query(
-            "INSERT INTO keel_context_replay_nonces (issuer_id, nonce, expires_at) VALUES ('kelson-startup-check', $1, now() - interval '1 second')",
+            "INSERT INTO eghil_context_replay_nonces (issuer_id, nonce, expires_at) VALUES ('kelson-startup-check', $1, now() - interval '1 second')",
         )
         .bind(&nonce)
         .execute(&mut *tx)
@@ -70,11 +70,11 @@ impl PgContextReplayGuard {
         let replay_update = if seed.is_ok() {
             Some(
                 sqlx::query_scalar::<_, i32>(
-                    r#"INSERT INTO keel_context_replay_nonces (issuer_id, nonce, expires_at)
+                    r#"INSERT INTO eghil_context_replay_nonces (issuer_id, nonce, expires_at)
                    VALUES ('kelson-startup-check', $1, now() + interval '60 seconds')
                    ON CONFLICT (issuer_id, nonce) DO UPDATE
                      SET expires_at = EXCLUDED.expires_at
-                   WHERE keel_context_replay_nonces.expires_at <= now()
+                   WHERE eghil_context_replay_nonces.expires_at <= now()
                    RETURNING 1"#,
                 )
                 .bind(&nonce)
@@ -88,7 +88,7 @@ impl PgContextReplayGuard {
         let delete_probe = if replay_update_ok {
             Some(
                 sqlx::query(
-                    "DELETE FROM keel_context_replay_nonces WHERE issuer_id = 'kelson-startup-check' AND nonce = $1",
+                    "DELETE FROM eghil_context_replay_nonces WHERE issuer_id = 'kelson-startup-check' AND nonce = $1",
                 )
                 .bind(&nonce)
                 .execute(&mut *tx)
@@ -103,7 +103,7 @@ impl PgContextReplayGuard {
         let rollback = tx.rollback().await;
         if seed.is_err() || !replay_update_ok || !delete_probe_ok || rollback.is_err() {
             return Err(AppError::persistence(
-                "context replay table insert/update/delete path is unavailable to kelson_platform",
+                "context replay table insert/update/delete path is unavailable to eghil_platform",
             ));
         }
         Ok(())
@@ -117,13 +117,13 @@ impl PgContextReplayGuard {
         let result = sqlx::query(
             r#"WITH expired AS (
                    SELECT issuer_id, nonce
-                   FROM keel_context_replay_nonces
+                   FROM eghil_context_replay_nonces
                    WHERE expires_at <= now()
                    ORDER BY expires_at
                    LIMIT $1
                    FOR UPDATE SKIP LOCKED
                )
-               DELETE FROM keel_context_replay_nonces AS target
+               DELETE FROM eghil_context_replay_nonces AS target
                USING expired
                WHERE target.issuer_id = expired.issuer_id
                  AND target.nonce = expired.nonce"#,
@@ -153,11 +153,11 @@ impl ContextReplayGuard for PgContextReplayGuard {
             // nonce is only replaceable after its recorded expiry; a live nonce
             // yields no RETURNING row and is therefore rejected as a replay.
             let inserted = sqlx::query_scalar::<_, i32>(
-                r#"INSERT INTO keel_context_replay_nonces (issuer_id, nonce, expires_at)
+                r#"INSERT INTO eghil_context_replay_nonces (issuer_id, nonce, expires_at)
                    VALUES ($1, $2, to_timestamp($3))
                    ON CONFLICT (issuer_id, nonce) DO UPDATE
                      SET expires_at = EXCLUDED.expires_at
-                   WHERE keel_context_replay_nonces.expires_at <= to_timestamp($4)
+                   WHERE eghil_context_replay_nonces.expires_at <= to_timestamp($4)
                    RETURNING 1"#,
             )
             .bind(issuer_id)

@@ -67,9 +67,9 @@ rules = ["required", "max:120"]
 /// published, the fields are enforced, and the module is addressable.
 #[test]
 fn an_authored_spec_compiles_into_the_real_graph() {
-    let manifest = keel_registry::ModuleManifest::from_toml(AUTHORED_SPEC)
+    let manifest = eghil_registry::ModuleManifest::from_toml(AUTHORED_SPEC)
         .expect("the authored manifest parses");
-    let graph = keel_registry::PlatformGraph::compile(vec![manifest])
+    let graph = eghil_registry::PlatformGraph::compile(vec![manifest])
         .expect("the authored module compiles into the graph");
 
     let module = graph.modules.first().expect("the module is in the graph");
@@ -98,9 +98,9 @@ fn an_unknown_rule_in_an_authored_spec_is_refused() {
         "rules = [\"required\", \"email\"]",
         "rules = [\"required\", \"email\", \"teleport:yes\"]",
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&tampered)
+    let manifest = eghil_registry::ModuleManifest::from_toml(&tampered)
         .expect("the manifest shape still parses");
-    let violations = keel_registry::PlatformGraph::compile(vec![manifest])
+    let violations = eghil_registry::PlatformGraph::compile(vec![manifest])
         .expect_err("the graph refuses the unknown rule");
     assert!(
         violations
@@ -118,9 +118,9 @@ fn a_field_outside_the_declared_shape_is_refused() {
         "inputs = [\"email\", \"date\", \"patient\"]",
         "inputs = [\"email\", \"date\"]",
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&tampered)
+    let manifest = eghil_registry::ModuleManifest::from_toml(&tampered)
         .expect("the manifest shape still parses");
-    let violations = keel_registry::PlatformGraph::compile(vec![manifest])
+    let violations = eghil_registry::PlatformGraph::compile(vec![manifest])
         .expect_err("the graph refuses a field outside the declared shape");
     assert!(
         violations

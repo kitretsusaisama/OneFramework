@@ -1,5 +1,5 @@
 [package]
-name = "keel-console"
+name = "eghil-console"
 description = "Kelson CLI: doctor, check, graph, migrations, seed, keys, maintenance, queues and the operational parity surface"
 version.workspace = true
 edition.workspace = true
@@ -10,39 +10,39 @@ readme.workspace = true
 keywords.workspace = true
 
 [[bin]]
-name = "kelson"
+name = "eghil"
 path = "src/main.rs"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-analyzer = { workspace = true }
-keel-codegen = { workspace = true }
-keel-templates = { workspace = true }
-keel-registry = { workspace = true }
-keel-ai-tools = { workspace = true }
-keel-ai-mcp = { workspace = true }
-keel-config = { workspace = true }
-keel-context = { workspace = true }
-keel-contracts = { workspace = true }
-keel-execution = { workspace = true }
-keel-policy = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-analyzer = { workspace = true }
+eghil-codegen = { workspace = true }
+eghil-templates = { workspace = true }
+eghil-registry = { workspace = true }
+eghil-ai-tools = { workspace = true }
+eghil-ai-mcp = { workspace = true }
+eghil-config = { workspace = true }
+eghil-context = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-execution = { workspace = true }
+eghil-policy = { workspace = true }
 # ADR 0051: `crates/adapters` is the single collapsed adapter package. Cargo
 # forbids one crate depending on the same package under two aliases, so the
 # pre-collapse `keel-postgres` / `keel-mysql` pair is replaced by one `adapters`
 # dependency carrying the union of the features this crate's code actually uses.
 adapters = { workspace = true, features = ["postgres", "mysql"] }
-keel-integrity = { workspace = true }
-keel-observability = { workspace = true }
-keel-http = { workspace = true }
-keel-identity = { workspace = true }
-keel-views = { workspace = true }
-keel-jobs = { workspace = true }
-keel-scheduling = { workspace = true }
-keel-deployment = { workspace = true }
-keel-event = { workspace = true }
-keel-feature-flags = { workspace = true }
-keel-runtime-data-plane = { workspace = true }
-keel-runtime-control = { workspace = true }
+eghil-integrity = { workspace = true }
+eghil-observability = { workspace = true }
+eghil-http = { workspace = true }
+eghil-identity = { workspace = true }
+eghil-views = { workspace = true }
+eghil-jobs = { workspace = true }
+eghil-scheduling = { workspace = true }
+eghil-deployment = { workspace = true }
+eghil-event = { workspace = true }
+eghil-feature-flags = { workspace = true }
+eghil-runtime-data-plane = { workspace = true }
+eghil-runtime-control = { workspace = true }
 clap = { workspace = true }
 toml = { workspace = true }
 anyhow = { workspace = true }

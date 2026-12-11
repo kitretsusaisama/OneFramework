@@ -1,7 +1,7 @@
 mod common;
 
 use common::full_v2_manifest;
-use keel_integrity::artifact::ArtifactEncryptionManifestV1;
+use eghil_integrity::artifact::ArtifactEncryptionManifestV1;
 use kernel::digest::ContentDigest;
 use release::manifest::MigrationCompatibility;
 

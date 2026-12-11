@@ -9,7 +9,7 @@
 //! is the optimistic-lock column the store compare-and-swaps on every
 //! transition.
 
-use keel_models::{FieldDef, FieldType, ModelDef};
+use eghil_models::{FieldDef, FieldType, ModelDef};
 
 /// The order aggregate root row.
 pub fn order_model() -> ModelDef {

@@ -84,8 +84,8 @@ const ERROR_404_VIEW: &str = r#"<!doctype html>
 "#;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
-    graph: keel_registry::PlatformGraph,
+    state: eghil_demo::routes::AppState,
+    graph: eghil_registry::PlatformGraph,
 }
 
 /// Boot the harness with fixture templates under `<dir>/views`. With
@@ -101,25 +101,25 @@ fn fixture(with_error_view: bool) -> Fixture {
         std::fs::create_dir_all(&errors).expect("errors fixture dir");
         std::fs::write(errors.join("404.html"), ERROR_404_VIEW).expect("error view writes");
     }
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
     Fixture { state, graph }
 }
 
 fn router(fx: &Fixture) -> axum::Router {
     let state = fx.state.clone();
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(
             state.clone(),
             &fx.graph,
         ))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     state
         .sessions
         .as_ref()
@@ -203,7 +203,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
         !reply
             .set_cookies
             .iter()
-            .any(|c| c.starts_with("keel_session=")),
+            .any(|c| c.starts_with("eghil_session=")),
         "MNC-005: register mints no session: {:?}",
         reply.set_cookies
     );
@@ -222,7 +222,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
     reply
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .map(|c| c.split(';').next().expect("cookie pair").to_string())
         .expect("session cookie issued at sign-in")
 }
@@ -471,14 +471,14 @@ fn i18n_fixture() -> Fixture {
         "[validation]\nrequired = \"{attribute} est requis\"\nstring = \"doit être une chaîne\"\n\n[notifications]\nappointment_booked = \"Rendez-vous réservé pour {patient}\"\n",
     )
     .expect("fr lang fixture writes");
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
     Fixture { state, graph }
 }
 

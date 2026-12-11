@@ -3,17 +3,17 @@
 //! The private key and replay database credential are read only during boot.
 //! Production never falls back to an in-memory replay guard or a development
 //! signing key. The replay pool is deliberately separate from the application
-//! pool and must authenticate as `kelson_platform`.
+//! pool and must authenticate as `eghil_platform`.
 
 use std::sync::Arc;
 
 use adapters::database::postgres::{PgContextReplayGuard, PgPool};
-use keel_config::Environment;
-use keel_context::{
+use eghil_config::Environment;
+use eghil_context::{
     ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
     InMemoryContextReplayGuard,
 };
-use keel_contracts::{SecretProvider, SecretRef};
+use eghil_contracts::{SecretProvider, SecretRef};
 
 const ISSUER_ID: &str = "kelson-host";
 const KEY_ID: &str = "kelson-host-ed25519-v1";
@@ -347,19 +347,19 @@ mod tests {
     #[test]
     fn replay_database_url_requires_unambiguous_full_tls_verification() {
         assert!(postgres_url_requires_verified_tls(
-            "postgresql://kelson_platform:secret@db.example.test/kelson?sslmode=verify-full"
+            "postgresql://eghil_platform:secret@db.example.test/kelson?sslmode=verify-full"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://kelson_platform:secret@db.example.test/kelson"
+            "postgresql://eghil_platform:secret@db.example.test/kelson"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://kelson_platform:secret@db.example.test/kelson?sslmode=require"
+            "postgresql://eghil_platform:secret@db.example.test/kelson?sslmode=require"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://kelson_platform:secret@db.example.test/kelson?sslmode=require&sslmode=verify-full"
+            "postgresql://eghil_platform:secret@db.example.test/kelson?sslmode=require&sslmode=verify-full"
         ));
         assert!(!postgres_url_requires_verified_tls(
-            "postgresql://kelson_platform:secret@db.example.test/kelson?SSLMode=verify-full"
+            "postgresql://eghil_platform:secret@db.example.test/kelson?SSLMode=verify-full"
         ));
     }
 

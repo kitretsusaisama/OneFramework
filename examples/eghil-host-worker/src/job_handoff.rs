@@ -10,8 +10,8 @@
 use std::sync::Arc;
 
 use adapters::job_intent::{JOB_ENQUEUE_EVENT_TYPE, JOB_ENQUEUE_SCHEMA};
-use keel_foundation::AppError;
-use keel_jobs::{DurableJob, JobStore, JobStoreAdmin};
+use eghil_foundation::AppError;
+use eghil_jobs::{DurableJob, JobStore, JobStoreAdmin};
 use platform_services::events::{
     DeliveryStatus, OutboxRecord, OutboxStorage, OutboxStorageError, LOCAL_JOB_ENQUEUE_TOPIC,
 };
@@ -393,7 +393,7 @@ fn same_job_identity(expected: &DurableJob, found: &DurableJob) -> bool {
 mod tests {
     use super::*;
     use adapters::job_intent::job_enqueue_outbox_record;
-    use keel_jobs::{build_from_def, InMemoryJobStore, JobDef, JobStoreAdmin};
+    use eghil_jobs::{build_from_def, InMemoryJobStore, JobDef, JobStoreAdmin};
     use platform_services::events::InMemoryOutboxStore;
     use serde_json::json;
     use time::OffsetDateTime;

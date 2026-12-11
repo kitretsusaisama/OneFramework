@@ -4,7 +4,7 @@
 //! security layer (`kelson-integrity`, D-74) so the data layer can write
 //! hash-chained rows inside the engine transaction.
 
-use keel_foundation::{AuditId, TenantId};
+use eghil_foundation::{AuditId, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 

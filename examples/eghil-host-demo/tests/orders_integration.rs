@@ -2,7 +2,7 @@
 //!
 //! Exercises the full stack:
 //! 1. Host composition: boots ApplicationHost with in-memory stores and loads
-//!    the WASM artifact `kelson_mod_orders.wasm`.
+//!    the WASM artifact `eghil_mod_orders.wasm`.
 //! 2. HTTP edge & routing: graph router dispatches to CommandBus, crossing the
 //!    seam into the WASM guest to execute `orders.place`, `orders.pay`,
 //!    `orders.issue_invoice`, `orders.get`, and `orders.list`.
@@ -21,18 +21,18 @@ use testkit::{BrowserDriver, RenderOptions};
 struct App {
     router: axum::Router,
     #[allow(dead_code)]
-    state: keel_demo::routes::AppState,
+    state: eghil_demo::routes::AppState,
 }
 
 fn app() -> App {
     let dir = std::env::temp_dir().join(format!("kelson-orders-test-{}", Uuid::now_v7()));
-    let (state, graph, _appt_store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+    let (state, graph, _appt_store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -57,7 +57,7 @@ impl Reply {
     fn session_cookie(&self) -> Option<String> {
         self.set_cookies
             .iter()
-            .find(|c| c.starts_with("keel_session="))
+            .find(|c| c.starts_with("eghil_session="))
             .map(|c| c.split(';').next().unwrap().to_string())
     }
 }

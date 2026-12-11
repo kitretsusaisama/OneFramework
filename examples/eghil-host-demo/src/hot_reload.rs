@@ -1,5 +1,5 @@
 //! Phase 3 hot reload (target-arch §4.1–§4.3): the pieces of the API edge
-//! that swap WITHOUT a restart, wired as `keel_config::ConfigReloader`
+//! that swap WITHOUT a restart, wired as `eghil_config::ConfigReloader`
 //! subscribers of the `ConfigRuntime` `run()` boots.
 //!
 //! * [`build_graph_bundle`] assembles the GRAPH segment (module routes +
@@ -46,7 +46,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::time::SystemTime;
 
 use axum::Router;
-use keel_config::{ConfigReloader, ConfigSnapshot};
+use eghil_config::{ConfigReloader, ConfigSnapshot};
 
 use crate::graph_routes;
 use crate::routes::AppState;
@@ -55,7 +55,7 @@ use crate::static_assets;
 
 /// The GRAPH segment: module routes + the `public/` fallback, assembled in
 /// the production order (graph routes first, static files as ITS fallback).
-pub fn build_graph_bundle(state: &AppState, graph: &keel_registry::PlatformGraph) -> Router {
+pub fn build_graph_bundle(state: &AppState, graph: &eghil_registry::PlatformGraph) -> Router {
     static_assets::with_static_files(graph_routes::graph_router(state.clone(), graph), state)
 }
 
@@ -136,7 +136,7 @@ pub struct RouteReloader {
     state: AppState,
     /// The graph the serving bundle was built from. Written only as part of a
     /// successful commit; a refused candidate never replaces it.
-    graph: Arc<RwLock<Arc<keel_registry::PlatformGraph>>>,
+    graph: Arc<RwLock<Arc<eghil_registry::PlatformGraph>>>,
     source: GraphSource,
     root: PathBuf,
     /// The status surface to advance on success. `None` in harnesses that
@@ -153,7 +153,7 @@ impl RouteReloader {
     pub fn new(
         cell: BundleCell,
         state: AppState,
-        graph: Arc<keel_registry::PlatformGraph>,
+        graph: Arc<eghil_registry::PlatformGraph>,
         root: PathBuf,
         source: GraphSource,
     ) -> Self {
@@ -178,7 +178,7 @@ impl RouteReloader {
     }
 
     /// The graph the current bundle was built from (tests and diagnostics).
-    pub fn graph(&self) -> Arc<keel_registry::PlatformGraph> {
+    pub fn graph(&self) -> Arc<eghil_registry::PlatformGraph> {
         self.graph.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
@@ -302,7 +302,7 @@ impl ConfigReloader for RouteReloader {
 }
 
 fn artifact_mtime(root: &std::path::Path) -> Option<SystemTime> {
-    std::fs::metadata(keel_registry::route_cache_path(root))
+    std::fs::metadata(eghil_registry::route_cache_path(root))
         .and_then(|m| m.modified())
         .ok()
 }
@@ -314,18 +314,18 @@ fn artifact_mtime(root: &std::path::Path) -> Option<SystemTime> {
 /// semantics apply to this swap too).
 #[derive(Clone)]
 pub struct FlagsReloader {
-    service: Arc<keel_feature_flags::FlagService>,
+    service: Arc<eghil_feature_flags::FlagService>,
     environment: String,
     capabilities: BTreeSet<String>,
-    actor: keel_foundation::PrincipalId,
+    actor: eghil_foundation::PrincipalId,
     state: AppState,
 }
 
 impl FlagsReloader {
     pub fn new(
-        service: Arc<keel_feature_flags::FlagService>,
+        service: Arc<eghil_feature_flags::FlagService>,
         environment: String,
-        actor: keel_foundation::PrincipalId,
+        actor: eghil_foundation::PrincipalId,
         state: AppState,
     ) -> Self {
         Self {
@@ -339,7 +339,7 @@ impl FlagsReloader {
 
     /// Re-resolve and swap; returns the fresh set (logging + tests).
     pub fn refresh(&self) -> Vec<String> {
-        let input = keel_feature_flags::FlagInput {
+        let input = eghil_feature_flags::FlagInput {
             environment: &self.environment,
             tenant: None,
             region: None,
@@ -385,22 +385,22 @@ mod tests {
     use axum::http::{Method, Request, StatusCode};
     use tower::ServiceExt;
 
-    fn fixture() -> (AppState, Arc<keel_registry::PlatformGraph>, PathBuf) {
+    fn fixture() -> (AppState, Arc<eghil_registry::PlatformGraph>, PathBuf) {
         let dir = std::env::temp_dir().join(format!("kelson-demo-hot-{}", uuid::Uuid::now_v7()));
         let (state, graph, _store) = crate::build_app_state(&dir, true, true);
         (state, Arc::new(graph), dir)
     }
 
-    fn boot_actor() -> keel_foundation::PrincipalId {
-        keel_foundation::PrincipalId::from_uuid(
+    fn boot_actor() -> eghil_foundation::PrincipalId {
+        eghil_foundation::PrincipalId::from_uuid(
             uuid::Uuid::parse_str(crate::host::BOOT_ACTOR_UUID).expect("static uuid"),
         )
     }
 
-    fn flag_service(root: &std::path::Path) -> Arc<keel_feature_flags::FlagService> {
-        Arc::new(keel_feature_flags::FlagService::new(
-            Arc::new(keel_feature_flags::platform_registry()),
-            Arc::new(keel_feature_flags::FileFlagStore::new(
+    fn flag_service(root: &std::path::Path) -> Arc<eghil_feature_flags::FlagService> {
+        Arc::new(eghil_feature_flags::FlagService::new(
+            Arc::new(eghil_feature_flags::platform_registry()),
+            Arc::new(eghil_feature_flags::FileFlagStore::new(
                 root.join("flags.json"),
             )),
         ))
@@ -447,19 +447,19 @@ mod tests {
     /// mutated, pinned the way `kelson route:cache` pins them.
     fn write_artifact(
         root: &std::path::Path,
-        graph: &keel_registry::PlatformGraph,
-        mutate: impl FnOnce(&mut Vec<keel_registry::RoutePlan>),
+        graph: &eghil_registry::PlatformGraph,
+        mutate: impl FnOnce(&mut Vec<eghil_registry::RoutePlan>),
     ) {
         let mut plans =
-            keel_registry::resolve_route_plans(graph, &keel_http::MiddlewareCatalog::builtin())
+            eghil_registry::resolve_route_plans(graph, &eghil_http::MiddlewareCatalog::builtin())
                 .expect("plans resolve");
         mutate(&mut plans);
-        keel_registry::RouteCacheArtifact {
-            module_abi: keel_registry::MODULE_ABI,
-            manifest_hash: keel_registry::manifests_hash(root).expect("hash computes"),
+        eghil_registry::RouteCacheArtifact {
+            module_abi: eghil_registry::MODULE_ABI,
+            manifest_hash: eghil_registry::manifests_hash(root).expect("hash computes"),
             plans,
         }
-        .write(&keel_registry::route_cache_path(root))
+        .write(&eghil_registry::route_cache_path(root))
         .expect("artifact writes");
     }
 
@@ -543,7 +543,7 @@ mod tests {
                 .iter_mut()
                 .find(|p| p.path == "/api/v1/appointments/availability")
                 .expect("availability plan present");
-            target.chain = vec![keel_registry::BuiltinMw::Auth];
+            target.chain = vec![eghil_registry::BuiltinMw::Auth];
         });
 
         let reloader = RouteReloader::new(
@@ -567,7 +567,7 @@ mod tests {
                 .find(|p| p.path == "/api/v1/appointments/availability")
                 .expect("artifact plan present");
             assert!(
-                matches!(target.chain.as_slice(), [keel_registry::BuiltinMw::Auth]),
+                matches!(target.chain.as_slice(), [eghil_registry::BuiltinMw::Auth]),
                 "the artifact's chain is what registration saw"
             );
         }
@@ -651,10 +651,10 @@ mod tests {
         let cfg_path = dir.join("config.toml");
         std::fs::write(&cfg_path, "[app]\nname = \"hot-reload\" \nenv = \"dev\"\n\n[limits]\ndefault_monthly_operations = 100000\n")
             .unwrap();
-        let source = keel_config::FileConfigSource::new(&cfg_path);
+        let source = eghil_config::FileConfigSource::new(&cfg_path);
         let config =
-            keel_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
-        let runtime = keel_config::ConfigRuntime::boot(source, config).expect("boot hashes");
+            eghil_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
+        let runtime = eghil_config::ConfigRuntime::boot(source, config).expect("boot hashes");
 
         let cell = new_bundle(build_graph_bundle(&state, &graph));
         runtime.subscribe(RouteReloader::new(
@@ -683,7 +683,7 @@ mod tests {
         // Change: stage app.metrics to full AND touch the config file
         // (the §4.1 file-mtime trigger; limits key is env-overlay-proof).
         flag_service(&dir)
-            .set_stage("app.metrics", keel_feature_flags::RolloutStage::Percent100)
+            .set_stage("app.metrics", eghil_feature_flags::RolloutStage::Percent100)
             .expect("stage writes");
         std::fs::write(
             &cfg_path,
@@ -745,10 +745,10 @@ mod tests {
             "[app]\nname = \"dev-loop\"\nenv = \"dev\"\n\n[limits]\ndefault_monthly_operations = 1000\n",
         )
         .unwrap();
-        let source = keel_config::FileConfigSource::new(&cfg_path);
+        let source = eghil_config::FileConfigSource::new(&cfg_path);
         let config =
-            keel_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
-        let runtime = keel_config::ConfigRuntime::boot(source, config).expect("boot hashes");
+            eghil_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
+        let runtime = eghil_config::ConfigRuntime::boot(source, config).expect("boot hashes");
         runtime.subscribe(crate::runtime_status::StatusReloader::new(
             state.runtime.clone(),
         ));
@@ -871,10 +871,10 @@ mod tests {
             "[app]\nname = \"v10\"\nenv = \"dev\"\n\n[limits]\ndefault_monthly_operations = 1000\n",
         )
         .unwrap();
-        let source = keel_config::FileConfigSource::new(&cfg_path);
+        let source = eghil_config::FileConfigSource::new(&cfg_path);
         let config =
-            keel_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
-        let runtime = keel_config::ConfigRuntime::boot(source, config).expect("boot hashes");
+            eghil_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
+        let runtime = eghil_config::ConfigRuntime::boot(source, config).expect("boot hashes");
 
         let cell = new_bundle(build_graph_bundle(&state, &graph));
         let bundle_before = Arc::as_ptr(&*cell.read().unwrap());
@@ -960,10 +960,10 @@ view_model = "GhostPageVm"
             "[app]\nname = \"v10\"\nenv = \"dev\"\n\n[limits]\ndefault_monthly_operations = 1000\n",
         )
         .unwrap();
-        let source = keel_config::FileConfigSource::new(&cfg_path);
+        let source = eghil_config::FileConfigSource::new(&cfg_path);
         let config =
-            keel_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
-        let runtime = keel_config::ConfigRuntime::boot(source, config).expect("boot hashes");
+            eghil_config::PlatformConfig::load(Some(&cfg_path)).expect("probe config loads");
+        let runtime = eghil_config::ConfigRuntime::boot(source, config).expect("boot hashes");
 
         let cell = new_bundle(build_graph_bundle(&state, &graph));
         let bundle_before = Arc::as_ptr(&*cell.read().unwrap());

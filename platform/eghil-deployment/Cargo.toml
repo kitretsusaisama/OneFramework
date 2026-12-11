@@ -1,5 +1,5 @@
 [package]
-name = "keel-deployment"
+name = "eghil-deployment"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,11 +10,11 @@ keywords.workspace = true
 description = "Kelson enterprise control plane: deployment model — release manifest, build matrix, promotion states."
 
 [lib]
-name = "keel_deployment"
+name = "eghil_deployment"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-integrity = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-integrity = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

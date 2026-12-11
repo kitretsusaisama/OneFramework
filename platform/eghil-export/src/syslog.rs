@@ -5,7 +5,7 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use keel_telemetry::{Event, ExportError, ExportOk, Exporter, Level};
+use eghil_telemetry::{Event, ExportError, ExportOk, Exporter, Level};
 
 pub struct SyslogExporter {
     pub addr: String,

@@ -19,9 +19,9 @@ use axum::http::{header, Method, Request, StatusCode};
 use tower::ServiceExt;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
-    graph: keel_registry::PlatformGraph,
-    store: std::sync::Arc<keel_appointments_contract::AppointmentStore>,
+    state: eghil_demo::routes::AppState,
+    graph: eghil_registry::PlatformGraph,
+    store: std::sync::Arc<eghil_appointments_contract::AppointmentStore>,
 }
 
 /// Boot the harness with a fixture root that carries a book page reading
@@ -51,9 +51,9 @@ fn fixture() -> Fixture {
     )
     .expect("fixture book page copies in");
 
-    let (state, graph, store) = keel_demo::build_app_state(&dir, true, true);
+    let (state, graph, store) = eghil_demo::build_app_state(&dir, true, true);
     let engine = state.views.as_ref().expect("views configured");
-    keel_demo::install_command_registry(engine, &graph);
+    eghil_demo::install_command_registry(engine, &graph);
     Fixture {
         state,
         graph,
@@ -62,12 +62,12 @@ fn fixture() -> Fixture {
 }
 
 fn router_with(
-    state: keel_demo::routes::AppState,
-    graph: &keel_registry::PlatformGraph,
+    state: eghil_demo::routes::AppState,
+    graph: &eghil_registry::PlatformGraph,
 ) -> axum::Router {
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), graph))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     state
         .sessions
         .as_ref()
@@ -142,7 +142,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
         !reply
             .set_cookies
             .iter()
-            .any(|c| c.starts_with("keel_session=")),
+            .any(|c| c.starts_with("eghil_session=")),
         "MNC-005: register mints no session: {:?}",
         reply.set_cookies
     );
@@ -161,7 +161,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
     reply
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .map(|c| c.split(';').next().expect("cookie pair").to_string())
         .expect("session cookie issued at sign-in")
 }
@@ -214,12 +214,12 @@ fn form_body(pairs: &[(&str, &str)]) -> String {
 fn seed(fx: &Fixture, patient: &str, slot: &str) {
     let tenant = fx.state.default_tenant_id.expect("a default tenant");
     fx.store
-        .insert(keel_appointments_contract::Appointment {
+        .insert(eghil_appointments_contract::Appointment {
             id: uuid::Uuid::now_v7(),
             tenant,
             patient: patient.to_string(),
             slot: slot.to_string(),
-            status: keel_appointments_contract::AppointmentStatus::Booked,
+            status: eghil_appointments_contract::AppointmentStatus::Booked,
             version: 1,
             principal: None,
         })
@@ -292,7 +292,7 @@ async fn the_daily_page_degrades_honestly_without_a_store() {
     // (no model backend): the page must REFUSE, never render rows it never
     // materialised.
     let mut state = fx.state.clone();
-    state.read_models = std::sync::Arc::new(keel_models::ReadModelRegistry::new());
+    state.read_models = std::sync::Arc::new(eghil_models::ReadModelRegistry::new());
     let router = router_with(state, &fx.graph);
 
     let reply = get(&router, "/mvc/reports/daily", None).await;
@@ -321,7 +321,7 @@ async fn the_daily_page_degrades_honestly_without_a_store() {
 /// a spec change changes the form with no code edit here.
 #[test]
 fn the_book_form_is_built_from_the_shipped_validation_spec() {
-    let form = keel_demo::mvvc_pages::book_form();
+    let form = eghil_demo::mvvc_pages::book_form();
 
     let names: Vec<&str> = form.fields.iter().map(|f| f.name.as_str()).collect();
     assert_eq!(
@@ -337,14 +337,14 @@ fn the_book_form_is_built_from_the_shipped_validation_spec() {
     assert!(
         patient
             .validation_rules
-            .contains(&keel_views::ValidationRule::Required),
+            .contains(&eghil_views::ValidationRule::Required),
         "{:?}",
         patient.validation_rules
     );
     assert!(
         patient
             .validation_rules
-            .contains(&keel_views::ValidationRule::MaxLength(120)),
+            .contains(&eghil_views::ValidationRule::MaxLength(120)),
         "`max:120` maps to the typed rule: {:?}",
         patient.validation_rules
     );
@@ -363,7 +363,7 @@ fn the_book_form_is_built_from_the_shipped_validation_spec() {
         slot
             .validation_rules
             .iter()
-            .any(|r| matches!(r, keel_views::ValidationRule::Custom(name) if name == "unique:Appointment,slot,status=booked")),
+            .any(|r| matches!(r, eghil_views::ValidationRule::Custom(name) if name == "unique:Appointment,slot,status=booked")),
         "`unique:Appointment,slot,status=booked` rides as a named custom rule: {:?}",
         slot.validation_rules
     );
@@ -572,14 +572,14 @@ async fn the_route_edge_authors_a_per_page_head() {
 /// confidence of a fresh report.
 #[tokio::test]
 async fn the_projection_carries_no_phi_and_the_all_tenant_refresh_is_readable() {
-    use keel_appointments_contract::{Appointment, AppointmentStatus, AppointmentStore};
-    use keel_models::{ListOpts, ReadModelStore};
+    use eghil_appointments_contract::{Appointment, AppointmentStatus, AppointmentStore};
+    use eghil_models::{ListOpts, ReadModelStore};
     use std::sync::Arc;
 
-    let backend: Arc<dyn keel_models::ModelStore> = keel_models::InMemoryModelStore::new();
+    let backend: Arc<dyn eghil_models::ModelStore> = eghil_models::InMemoryModelStore::new();
     let appt = AppointmentStore::new(backend.clone());
-    let tenant = keel_foundation::TenantId::new();
-    let other = keel_foundation::TenantId::new();
+    let tenant = eghil_foundation::TenantId::new();
+    let other = eghil_foundation::TenantId::new();
     for (owner, slot) in [
         (tenant, "2026-11-15T09:00:00Z"),
         (other, "2026-11-15T11:00:00Z"),
@@ -596,8 +596,8 @@ async fn the_projection_carries_no_phi_and_the_all_tenant_refresh_is_readable() 
         .expect("seed");
     }
 
-    let store = keel_demo::mvvc_pages::DemoReadModelStore::new(backend);
-    let def = keel_demo::mvvc_pages::daily_def();
+    let store = eghil_demo::mvvc_pages::DemoReadModelStore::new(backend);
+    let def = eghil_demo::mvvc_pages::daily_def();
 
     // A cold store cannot enumerate tenants and says so: `list(None)` is the
     // NULL-tenant read, not an all-tenant one, and reporting a successful

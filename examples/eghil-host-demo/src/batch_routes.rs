@@ -19,9 +19,9 @@ use axum::extract::{Extension, Path, State};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_http::{Envelope, ResolvedSession};
-use keel_jobs::{BatchLedger, BatchOps, JobStoreAdmin};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_http::{Envelope, ResolvedSession};
+use eghil_jobs::{BatchLedger, BatchOps, JobStoreAdmin};
 use uuid::Uuid;
 
 use crate::graph_routes::resolve_identity;

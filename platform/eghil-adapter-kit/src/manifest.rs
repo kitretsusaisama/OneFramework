@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 
 use crate::contract::{CredentialRotationSpec, OperationSemantics, ResilienceSpec};
@@ -355,7 +355,7 @@ secret_handling = "never-logged"
             .unwrap()
             .parent()
             .unwrap();
-        let path = root.join("adapters/keel-persistence-postgres/adapter.toml");
+        let path = root.join("adapters/eghil-persistence-postgres/adapter.toml");
         let raw = std::fs::read_to_string(path).unwrap();
         let manifest = AdapterManifest::parse_toml(&raw).unwrap();
         assert_eq!(manifest.operation("read"), manifest.operations.get("read"));
@@ -376,7 +376,7 @@ secret_handling = "never-logged"
             .parent()
             .unwrap();
         let raw =
-            std::fs::read_to_string(root.join("adapters/keel-cache-memory/adapter.toml")).unwrap();
+            std::fs::read_to_string(root.join("adapters/eghil-cache-memory/adapter.toml")).unwrap();
         let mut manifest = AdapterManifest::parse_toml(&raw).unwrap();
         manifest
             .limits

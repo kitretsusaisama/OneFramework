@@ -1,7 +1,7 @@
 //! PostgreSQL implementation of the KF-04 `platform_services::events::OutboxStorage` port.
 //!
 //! This is intentionally separate from `PgOutboxStore`, which implements the
-//! legacy `keel_event::OutboxStore` contract over the historical `outbox` table.
+//! legacy `eghil_event::OutboxStore` contract over the historical `outbox` table.
 
 use platform_services::events::outbox::validate_new_record;
 use platform_services::events::{
@@ -89,7 +89,7 @@ fn scope_key(scope: OutboxAccessScope) -> Option<Uuid> {
 }
 
 /// Apply the adapter's tenant scope transaction-locally so the existing
-/// PostgreSQL RLS policy (`kelson_current_tenant()`) is satisfied without
+/// PostgreSQL RLS policy (`eghil_current_tenant()`) is satisfied without
 /// leaking session state back into the pool. A conflicting GUC is rejected;
 /// caller-owned domain transactions must already have a matching GUC, while
 /// adapter-owned transactions may initialize it before their first statement.

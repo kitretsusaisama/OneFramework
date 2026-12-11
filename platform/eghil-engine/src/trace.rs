@@ -18,7 +18,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use keel_foundation::{AppError, ExecutionId, PrincipalId, TenantId};
+use eghil_foundation::{AppError, ExecutionId, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 

@@ -14,7 +14,7 @@ mod postgres_tests {
     use adapters::database::postgres::{
         PgFencingAuthority, PgPoolOptions, PgRuntimeActivationAuthority,
     };
-    use keel_contracts::{
+    use eghil_contracts::{
         RuntimeActivationAuthority, RuntimeActivationIntent, RuntimeGenerationRef,
     };
     use std::time::Duration;
@@ -62,7 +62,7 @@ mod postgres_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires migrated PostgreSQL and kelson_platform role"]
+    #[ignore = "requires migrated PostgreSQL and eghil_platform role"]
     async fn postgres_stale_leader_is_abandoned_and_commit_is_idempotent() {
         let (_pool, fencing, authority) = authorities().await;
         let authority_key = format!("kf17-test:{}", Uuid::new_v4());
@@ -142,7 +142,7 @@ mod postgres_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires migrated PostgreSQL and kelson_platform role"]
+    #[ignore = "requires migrated PostgreSQL and eghil_platform role"]
     async fn postgres_concurrent_prepare_has_exactly_one_cas_winner() {
         let (_pool, fencing, authority) = authorities().await;
         let authority_key = format!("kf17-cas-test:{}", Uuid::new_v4());
@@ -180,7 +180,7 @@ mod mysql_tests {
     use adapters::database::mysql::{
         MySqlFencingAuthority, MySqlPoolOptions, MySqlRuntimeActivationAuthority,
     };
-    use keel_contracts::{
+    use eghil_contracts::{
         RuntimeActivationAuthority, RuntimeActivationIntent, RuntimeGenerationRef,
     };
     use std::time::Duration;

@@ -3,7 +3,7 @@
 //! execution backend (tx.rs) keeps its unit contract; the outbox pump / job
 //! store / maintenance flows use this port directly.
 //!
-//! MySQL port notes (divergences from `keel_postgres::txport`):
+//! MySQL port notes (divergences from `eghil_postgres::txport`):
 //! - Transaction characteristics are set with ONE
 //!   `SET TRANSACTION ISOLATION LEVEL ..., READ WRITE|READ ONLY` statement
 //!   BEFORE `BEGIN`: MySQL rejects `SET TRANSACTION` inside a transaction
@@ -38,9 +38,9 @@
 //! - `TxHandle::exec` counts `rows_affected()` the same as pg: sqlx-mysql
 //!   requests CLIENT_FOUND_ROWS, so UPDATE counts matched rows (rule 16).
 
-use keel_foundation::AppError;
-use keel_foundation::Retryability;
-use keel_transaction::{BoxFuture, IsolationLevel, TransactionPort, TxHandle, TxOptions};
+use eghil_foundation::AppError;
+use eghil_foundation::Retryability;
+use eghil_transaction::{BoxFuture, IsolationLevel, TransactionPort, TxHandle, TxOptions};
 use sqlx::mysql::MySqlPool;
 use sqlx::Executor;
 
@@ -75,7 +75,7 @@ pub fn is_retryable_sqlstate(code: Option<&str>) -> bool {
 
 /// Map a driver error to an [`AppError`], marking a lost race **retryable** so
 /// the caller can re-run the whole transaction
-/// ([`keel_transaction::retry_transaction`]). Every other database failure is
+/// ([`eghil_transaction::retry_transaction`]). Every other database failure is
 /// marked not-retryable: re-running it cannot help.
 fn tx_error(op: &str, e: &sqlx::Error) -> AppError {
     let mut err = AppError::persistence(format!("{op}: {e}"));

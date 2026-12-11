@@ -12,7 +12,7 @@
 //! Re-record after an INTENDED change with:
 //!   KELSON_REGEN_GOLDEN=1 cargo test -p keel-query --test golden_parity
 
-use keel_query::{Direction, Ident, JsonPath, Operator, Select, Update, Value, MYSQL, POSTGRES};
+use eghil_query::{Direction, Ident, JsonPath, Operator, Select, Update, Value, MYSQL, POSTGRES};
 
 fn id(raw: &str) -> Ident {
     Ident::new(raw).expect("the identifier is valid")
@@ -27,7 +27,7 @@ fn entry(name: &str, sql: &str) -> String {
 }
 
 /// The catalogue: every new construct, rendered for `dialect`.
-fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
+fn catalogue(dialect: &dyn eghil_query::Dialect) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let mut push = |name: &str, sql: String| out.push((name.to_string(), sql));
 
@@ -181,7 +181,7 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
     out
 }
 
-fn render_catalogue(dialect: &dyn keel_query::Dialect, title: &str) -> String {
+fn render_catalogue(dialect: &dyn eghil_query::Dialect, title: &str) -> String {
     let mut out = String::new();
     out.push_str(&format!("# {title}\n"));
     for (name, sql) in catalogue(dialect) {

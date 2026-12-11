@@ -55,19 +55,19 @@ const PATH_MAP: &[(&str, &str)] = &[
     // crate roots are `mod.rs` rather than `lib.rs`, and `src/` is the module
     // directory itself rather than a directory below it.
     (
-        "adapters/keel-persistence-postgres/src/lib.rs",
+        "adapters/eghil-persistence-postgres/src/lib.rs",
         "crates/adapters/src/database/postgres/mod.rs",
     ),
     (
-        "adapters/keel-persistence-mysql/src/lib.rs",
+        "adapters/eghil-persistence-mysql/src/lib.rs",
         "crates/adapters/src/database/mysql/mod.rs",
     ),
     (
-        "adapters/keel-persistence-postgres/src/",
+        "adapters/eghil-persistence-postgres/src/",
         "crates/adapters/src/database/postgres/",
     ),
     (
-        "adapters/keel-persistence-mysql/src/",
+        "adapters/eghil-persistence-mysql/src/",
         "crates/adapters/src/database/mysql/",
     ),
     // The pre-collapse umbrella layout that named the same backends by data
@@ -90,18 +90,18 @@ const PATH_MAP: &[(&str, &str)] = &[
     ),
     // The demo and the console kept their code and changed their home. The
     // demo kept its `src/` shape; the console did too.
-    ("runtime/kelson-demo/", "examples/keel-host-demo/"),
-    ("platform/tools/kelson-console/", "tooling/keel-console/"),
-    ("tools/kelson-console/", "tooling/keel-console/"),
+    ("runtime/kelson-demo/", "examples/eghil-host-demo/"),
+    ("platform/tools/kelson-console/", "tooling/eghil-console/"),
+    ("tools/kelson-console/", "tooling/eghil-console/"),
     // The repo automation moved to the canonical top-level `xtask/`.
-    ("tooling/keel-xtask/", "xtask/"),
+    ("tooling/eghil-xtask/", "xtask/"),
     // An enterprise sub-tree that was flattened into the platform umbrella.
     (
         "platform/crates/enterprise/deployment/src/",
-        "platform/keel-deployment/src/",
+        "platform/eghil-deployment/src/",
     ),
     // The execution engine lives under the platform umbrella in this tree.
-    ("crates/execution/engine/src/", "platform/keel-engine/src/"),
+    ("crates/execution/engine/src/", "platform/eghil-engine/src/"),
     // The two workspace manifests were promoted from the root tree to the
     // repository root when the canonical workspace started owning them.
     ("platform/Cargo.toml", "Cargo.toml"),
@@ -411,7 +411,7 @@ fn anchors(content: &str, ident: &str) -> (Vec<usize>, Vec<usize>) {
 /// relative to the repository root.
 fn bare_path(file: &str) -> String {
     let norm = file.replace('\\', "/");
-    if let Some(rest) = norm.strip_prefix("platform/keel-platform/") {
+    if let Some(rest) = norm.strip_prefix("platform/eghil-platform/") {
         return rest.to_string();
     }
     if let Some(rest) = norm.strip_prefix("keel-platform/") {
@@ -441,7 +441,7 @@ fn remap_path(file: &str) -> Option<(String, String)> {
 
 /// How a repository-relative path should be spelled in a ledger document.
 ///
-/// Workspace-root files get the `platform/keel-platform/` prefix that the
+/// Workspace-root files get the `platform/eghil-platform/` prefix that the
 /// documents already use for them; a path that lives inside the legacy
 /// `platform/` tree keeps that tree's own prefix. Writing a root file bare is
 /// legal but fragile — a bare path within 90 characters of the word `platform`
@@ -450,7 +450,7 @@ fn write_as(rel: String) -> String {
     if rel.starts_with("platform/") {
         rel
     } else {
-        format!("platform/keel-platform/{rel}")
+        format!("platform/eghil-platform/{rel}")
     }
 }
 
@@ -459,19 +459,19 @@ fn write_as(rel: String) -> String {
 fn locate(repo_root: &Path, written: &str) -> Option<PathBuf> {
     let norm = written.replace('\\', "/");
     let mut candidates = Vec::new();
-    if let Some(rest) = norm.strip_prefix("platform/keel-platform/") {
+    if let Some(rest) = norm.strip_prefix("platform/eghil-platform/") {
         candidates.push(repo_root.join(rest));
     }
     if let Some(rest) = norm.strip_prefix("keel-platform/") {
         candidates.push(repo_root.join(rest));
-        candidates.push(repo_root.join("platform/keel-platform").join(rest));
+        candidates.push(repo_root.join("platform/eghil-platform").join(rest));
     }
     if norm.starts_with("platform/") {
         candidates.push(repo_root.join(&norm));
     }
     candidates.push(repo_root.join(&norm));
     candidates.push(repo_root.join("platform").join(&norm));
-    candidates.push(repo_root.join("platform/keel-platform").join(&norm));
+    candidates.push(repo_root.join("platform/eghil-platform").join(&norm));
     candidates.into_iter().find(|p| p.exists())
 }
 
@@ -945,7 +945,7 @@ mod tests {
             "//! tx\npub fn commit_chain() {}\n",
         );
         let doc = lab.doc(
-            "the chain is `commit_chain` (`adapters/keel-persistence-postgres/src/tx.rs:1`).\n",
+            "the chain is `commit_chain` (`adapters/eghil-persistence-postgres/src/tx.rs:1`).\n",
         );
         let hits = lab.hits(&doc);
         let Verdict::Apply(r) = &hits[0].verdict else {
@@ -953,7 +953,7 @@ mod tests {
         };
         assert_eq!(
             r.path,
-            "platform/keel-platform/crates/adapters/src/database/postgres/tx.rs"
+            "platform/eghil-platform/crates/adapters/src/database/postgres/tx.rs"
         );
         assert_eq!((r.start, r.end), (2, 2));
     }

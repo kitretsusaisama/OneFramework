@@ -1,5 +1,5 @@
 [package]
-name = "keel-testkit"
+name = "eghil-testkit"
 description = "Kelson testkit v1: TestApp harness, fakes, time control, factory primitives (item 28, L58)."
 version.workspace = true
 edition.workspace = true
@@ -12,25 +12,25 @@ keywords.workspace = true
 # ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
-name = "keel_testkit"
+name = "eghil_testkit"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-registry = { workspace = true }
-keel-application-host = { workspace = true }
-keel-execution = { workspace = true }
-keel-jobs = { workspace = true }
-keel-event = { workspace = true }
-keel-storage = { workspace = true }
-keel-search = { workspace = true }
-keel-caching = { workspace = true }
-keel-http = { workspace = true }
-keel-http-client = { workspace = true }
-keel-models = { workspace = true }
-keel-notifications = { workspace = true }
-keel-scheduling = { workspace = true }
-keel-session = { workspace = true }
-keel-views = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-registry = { workspace = true }
+eghil-application-host = { workspace = true }
+eghil-execution = { workspace = true }
+eghil-jobs = { workspace = true }
+eghil-event = { workspace = true }
+eghil-storage = { workspace = true }
+eghil-search = { workspace = true }
+eghil-caching = { workspace = true }
+eghil-http = { workspace = true }
+eghil-http-client = { workspace = true }
+eghil-models = { workspace = true }
+eghil-notifications = { workspace = true }
+eghil-scheduling = { workspace = true }
+eghil-session = { workspace = true }
+eghil-views = { workspace = true }
 axum = { workspace = true }
 tower = { workspace = true }
 serde = { workspace = true }

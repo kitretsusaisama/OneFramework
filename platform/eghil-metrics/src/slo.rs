@@ -230,8 +230,8 @@ pub fn render_slo_report(snapshot: &MetricsSnapshot) -> String {
 /// target next to the observed value.
 pub fn render_slo_gauges(snapshot: &MetricsSnapshot) -> String {
     let mut out = String::new();
-    out.push_str("# HELP kelson_slo_target The framework's declared objective for a metric.\n");
-    out.push_str("# TYPE kelson_slo_target gauge\n");
+    out.push_str("# HELP eghil_slo_target The framework's declared objective for a metric.\n");
+    out.push_str("# TYPE eghil_slo_target gauge\n");
     for slo in SLOS {
         let mut labels = BTreeMap::new();
         labels.insert("slo".to_string(), slo.name.to_string());
@@ -242,19 +242,19 @@ pub fn render_slo_gauges(snapshot: &MetricsSnapshot) -> String {
             .map(|(k, v)| format!("{k}=\"{}\"", escape_label_value(v)))
             .collect();
         out.push_str(&format!(
-            "kelson_slo_target{{{}}} {}\n",
+            "eghil_slo_target{{{}}} {}\n",
             rendered.join(","),
             slo.target
         ));
     }
     out.push_str(
-        "# HELP kelson_slo_breached Whether a declared objective is missed (1) or not observed to be missed (0).\n",
+        "# HELP eghil_slo_breached Whether a declared objective is missed (1) or not observed to be missed (0).\n",
     );
-    out.push_str("# TYPE kelson_slo_breached gauge\n");
+    out.push_str("# TYPE eghil_slo_breached gauge\n");
     out.push_str(
-        "# HELP kelson_slo_data_available Whether the metric needed to evaluate an objective has been observed (1) or is missing (0).\n",
+        "# HELP eghil_slo_data_available Whether the metric needed to evaluate an objective has been observed (1) or is missing (0).\n",
     );
-    out.push_str("# TYPE kelson_slo_data_available gauge\n");
+    out.push_str("# TYPE eghil_slo_data_available gauge\n");
     for slo in SLOS {
         let mut labels = BTreeMap::new();
         labels.insert("slo".to_string(), slo.name.to_string());
@@ -267,11 +267,11 @@ pub fn render_slo_gauges(snapshot: &MetricsSnapshot) -> String {
         let breached = if status.is_breached() { 1 } else { 0 };
         let data_available = if status == SloStatus::NoData { 0 } else { 1 };
         out.push_str(&format!(
-            "kelson_slo_breached{{{}}} {breached}\n",
+            "eghil_slo_breached{{{}}} {breached}\n",
             rendered.join(",")
         ));
         out.push_str(&format!(
-            "kelson_slo_data_available{{{}}} {data_available}\n",
+            "eghil_slo_data_available{{{}}} {data_available}\n",
             rendered.join(",")
         ));
     }
@@ -367,14 +367,14 @@ mod tests {
     fn the_gauges_carry_the_targets_and_the_breach_flag() {
         let registry = registry_with("telemetry_shed_level", 1.0, "telemetry_dropped_total", 0.0);
         let gauges = render_slo_gauges(&registry.snapshot());
-        assert!(gauges.contains("kelson_slo_target"), "{gauges}");
-        assert!(gauges.contains("kelson_slo_breached"), "{gauges}");
-        assert!(gauges.contains("kelson_slo_data_available"), "{gauges}");
+        assert!(gauges.contains("eghil_slo_target"), "{gauges}");
+        assert!(gauges.contains("eghil_slo_breached"), "{gauges}");
+        assert!(gauges.contains("eghil_slo_data_available"), "{gauges}");
         assert!(
             gauges.contains("slo=\"operability.incident_active\""),
             "{gauges}"
         );
-        assert!(gauges.contains("kelson_slo_data_available{metric=\"telemetry_incident_active\",slo=\"operability.incident_active\"} 0"), "{gauges}");
+        assert!(gauges.contains("eghil_slo_data_available{metric=\"telemetry_incident_active\",slo=\"operability.incident_active\"} 0"), "{gauges}");
     }
 
     #[test]

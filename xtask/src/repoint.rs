@@ -57,7 +57,7 @@ pub struct Move {
 }
 
 /// The three bases a citation can be joined against: the repository, the root
-/// (`platform/`) tree, and the canonical workspace (`platform/keel-platform/`).
+/// (`platform/`) tree, and the canonical workspace (`platform/eghil-platform/`).
 #[derive(Debug, Clone)]
 pub struct Trees {
     pub repo: PathBuf,
@@ -66,7 +66,7 @@ pub struct Trees {
 }
 
 impl Trees {
-    /// Walk up from `platform/keel-platform` — the same ladder `cite-audit`
+    /// Walk up from `platform/eghil-platform` — the same ladder `cite-audit`
     /// walks — so the two tools cannot mean different trees.
     fn from_workspace(workspace: &Path) -> Option<Trees> {
         if workspace.join("Cargo.toml").exists() && workspace.join("platform").is_dir() {
@@ -108,12 +108,12 @@ impl Written {
 
 fn split(file: &str) -> Written {
     let norm = file.replace('\\', "/");
-    // Longest first: `platform/keel-platform/` is also a `platform/` prefix, and
+    // Longest first: `platform/eghil-platform/` is also a `platform/` prefix, and
     // reading it as the root tree would repoint canonical evidence into the
     // legacy copy of itself.
-    if let Some(rel) = norm.strip_prefix("platform/keel-platform/") {
+    if let Some(rel) = norm.strip_prefix("platform/eghil-platform/") {
         return Written::Canonical {
-            prefix: "platform/keel-platform/",
+            prefix: "platform/eghil-platform/",
             rel: rel.to_string(),
         };
     }
@@ -307,7 +307,7 @@ fn tail_len(text: &str, after: usize) -> usize {
 
 /// Whether a rewritten path has to carry its tree prefix. `platform/…` and
 /// `keel-platform/…` are read as *tree names* before they are read as
-/// directories, so a target like `platform/keel-core` written bare would silently
+/// directories, so a target like `platform/eghil-core` written bare would silently
 /// become a root-tree citation — the one failure mode this tool exists to avoid.
 fn must_pin(rel: &str) -> bool {
     rel.starts_with("platform/") || rel.starts_with("keel-platform/")
@@ -743,7 +743,7 @@ mod tests {
     use super::*;
 
     /// A two-tree repository: `<tmp>/platform` (root, legacy) beside
-    /// `<tmp>/platform/keel-platform` (canonical), plus a manifest and a document.
+    /// `<tmp>/platform/eghil-platform` (canonical), plus a manifest and a document.
     struct Lab {
         root: PathBuf,
         trees: Trees,
@@ -757,7 +757,7 @@ mod tests {
             SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst)
         ));
         let _ = std::fs::remove_dir_all(&root);
-        let workspace = root.join("platform/keel-platform");
+        let workspace = root.join("platform/eghil-platform");
         std::fs::create_dir_all(&workspace).unwrap();
         std::fs::create_dir_all(root.join("platform")).unwrap();
         Lab {
@@ -804,7 +804,7 @@ mod tests {
     }
 
     const MOVE: &str =
-        "[[move]]\nsource = \"crates/foundation/core\"\ntarget = \"platform/keel-core\"\nstage = \"R1\"\n";
+        "[[move]]\nsource = \"crates/foundation/core\"\ntarget = \"platform/eghil-core\"\nstage = \"R1\"\n";
     const LIB: &str = "//! core\npub fn prepare(\n    manifest: &str,\n) -> Ok\n";
 
     /// Rule 2 of the header: before the stage lands there is nothing to write,
@@ -832,25 +832,25 @@ mod tests {
     }
 
     /// Once the directory has moved, the same citation is writable — and the bare
-    /// form has to gain its prefix, or `platform/keel-core` would read as the
+    /// form has to gain its prefix, or `platform/eghil-core` would read as the
     /// *root* tree's `platform/`.
     #[test]
     fn the_rewrite_lands_with_the_stage() {
         let lab = lab("landed");
-        lab.canonical("platform/keel-core/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-core/src/lib.rs", LIB);
         lab.manifest(MOVE);
         let doc = lab.doc("the gate is `crates/foundation/core/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
         let Verdict::Apply(r) = &hits[0].verdict else {
             panic!("expected an applicable rewrite, got {:?}", hits[0].verdict);
         };
-        assert_eq!(r.path, "keel-platform/platform/keel-core/src/lib.rs");
+        assert_eq!(r.path, "keel-platform/platform/eghil-core/src/lib.rs");
         assert_eq!((r.start, r.end, r.shifted), (2, 3, false));
         let (rewritten, count) = lab.rewritten(&doc);
         assert_eq!(count, 1);
         assert_eq!(
             rewritten,
-            "the gate is `keel-platform/platform/keel-core/src/lib.rs:2-3`.\n"
+            "the gate is `keel-platform/platform/eghil-core/src/lib.rs:2-3`.\n"
         );
     }
 
@@ -859,16 +859,16 @@ mod tests {
     #[test]
     fn an_explicit_prefix_is_preserved() {
         let lab = lab("prefix");
-        lab.canonical("platform/keel-core/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-core/src/lib.rs", LIB);
         lab.manifest(MOVE);
-        let doc = lab.doc("see `platform/keel-platform/crates/foundation/core/src/lib.rs:2`.\n");
+        let doc = lab.doc("see `platform/eghil-platform/crates/foundation/core/src/lib.rs:2`.\n");
         let hits = lab.hits(&doc);
         let Verdict::Apply(r) = &hits[0].verdict else {
             panic!("{:?}", hits[0].verdict);
         };
         assert_eq!(
             r.path,
-            "platform/keel-platform/platform/keel-core/src/lib.rs"
+            "platform/eghil-platform/platform/eghil-core/src/lib.rs"
         );
     }
 
@@ -877,14 +877,14 @@ mod tests {
     #[test]
     fn a_bare_path_that_stays_unambiguous_stays_bare() {
         let lab = lab("adapters");
-        lab.manifest("[[move]]\nsource = \"crates/data/postgres\"\ntarget = \"adapters/keel-persistence-postgres\"\nstage = \"R4\"\n");
-        lab.canonical("adapters/keel-persistence-postgres/src/lib.rs", LIB);
+        lab.manifest("[[move]]\nsource = \"crates/data/postgres\"\ntarget = \"adapters/eghil-persistence-postgres\"\nstage = \"R4\"\n");
+        lab.canonical("adapters/eghil-persistence-postgres/src/lib.rs", LIB);
         let doc = lab.doc("the engine is `crates/data/postgres/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
         let Verdict::Apply(r) = &hits[0].verdict else {
             panic!("{:?}", hits[0].verdict);
         };
-        assert_eq!(r.path, "adapters/keel-persistence-postgres/src/lib.rs");
+        assert_eq!(r.path, "adapters/eghil-persistence-postgres/src/lib.rs");
     }
 
     /// Rule 1: the legacy tree carries the same bare path, the prose names no
@@ -893,7 +893,7 @@ mod tests {
     #[test]
     fn a_bare_path_both_trees_carry_is_never_guessed() {
         let lab = lab("ambiguous");
-        lab.canonical("platform/keel-core/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-core/src/lib.rs", LIB);
         lab.legacy("crates/foundation/core/src/lib.rs", "stale legacy copy\n");
         lab.manifest(MOVE);
         let doc = lab.doc("the gate is `crates/foundation/core/src/lib.rs:2-3`.\n");
@@ -905,7 +905,7 @@ mod tests {
         );
         assert_eq!(
             hits[0].verdict.rewrite().unwrap().path,
-            "keel-platform/platform/keel-core/src/lib.rs"
+            "keel-platform/platform/eghil-core/src/lib.rs"
         );
         let (rewritten, count) = lab.rewritten(&doc);
         assert_eq!(
@@ -920,7 +920,7 @@ mod tests {
     #[test]
     fn prose_that_names_the_canonical_tree_resolves_a_bare_citation() {
         let lab = lab("prose");
-        lab.canonical("platform/keel-core/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-core/src/lib.rs", LIB);
         lab.legacy("crates/foundation/core/src/lib.rs", "stale legacy copy\n");
         lab.manifest(MOVE);
         let doc =
@@ -939,7 +939,7 @@ mod tests {
     #[test]
     fn the_root_tree_is_left_alone() {
         let lab = lab("root");
-        lab.canonical("platform/keel-core/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-core/src/lib.rs", LIB);
         lab.legacy("crates/foundation/core/src/lib.rs", LIB);
         lab.manifest(MOVE);
         let doc =
@@ -963,7 +963,7 @@ mod tests {
     fn a_drifted_anchor_is_hunted_and_renumbered() {
         let lab = lab("fuzz");
         lab.canonical(
-            "platform/keel-core/src/lib.rs",
+            "platform/eghil-core/src/lib.rs",
             "//! core\n// moved\n// churn\npub fn prepare(\n    manifest: &str,\n) -> Ok\n",
         );
         lab.manifest(MOVE);
@@ -979,7 +979,7 @@ mod tests {
             "two lines down: the nearest window that carries the claim"
         );
         let span = cite_audit::read_span(
-            &lab.trees.workspace.join("platform/keel-core/src/lib.rs"),
+            &lab.trees.workspace.join("platform/eghil-core/src/lib.rs"),
             r.start,
             r.end,
         )
@@ -992,7 +992,7 @@ mod tests {
         assert_eq!(count, 1);
         assert_eq!(
             rewritten,
-            "the `prepare` gate is `keel-platform/platform/keel-core/src/lib.rs:3-4`.\n"
+            "the `prepare` gate is `keel-platform/platform/eghil-core/src/lib.rs:3-4`.\n"
         );
     }
 
@@ -1000,7 +1000,7 @@ mod tests {
     #[test]
     fn an_anchor_that_cannot_be_found_is_a_fail_row() {
         let lab = lab("dead");
-        lab.canonical("platform/keel-core/src/lib.rs", "pub fn unrelated() {}\n");
+        lab.canonical("platform/eghil-core/src/lib.rs", "pub fn unrelated() {}\n");
         lab.manifest(MOVE);
         let doc = lab.doc("the gate is `keel-platform/crates/foundation/core/src/lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
@@ -1016,7 +1016,7 @@ mod tests {
     fn an_unverifiable_clause_does_not_claim_a_confirmation() {
         let lab = lab("unverifiable");
         lab.canonical(
-            "platform/keel-core/src/lib.rs",
+            "platform/eghil-core/src/lib.rs",
             "totally different bytes here\n",
         );
         lab.manifest(MOVE);
@@ -1040,9 +1040,9 @@ mod tests {
     fn the_longest_source_wins() {
         let lab = lab("nested");
         lab.manifest(&format!(
-            "{MOVE}[[move]]\nsource = \"crates/foundation/core/vendor/tiny\"\ntarget = \"platform/keel-tiny\"\nstage = \"R1\"\n"
+            "{MOVE}[[move]]\nsource = \"crates/foundation/core/vendor/tiny\"\ntarget = \"platform/eghil-tiny\"\nstage = \"R1\"\n"
         ));
-        lab.canonical("platform/keel-tiny/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-tiny/src/lib.rs", LIB);
         let doc = lab.doc(
             "outer `crates/foundation/core/src/lib.rs:2`, inner `crates/foundation/core/vendor/tiny/src/lib.rs:2`.\n",
         );
@@ -1089,7 +1089,7 @@ mod tests {
     #[test]
     fn a_windows_separator_is_still_a_citation() {
         let lab = lab("backslash");
-        lab.canonical("platform/keel-core/src/lib.rs", LIB);
+        lab.canonical("platform/eghil-core/src/lib.rs", LIB);
         lab.manifest(MOVE);
         let doc = lab.doc("the gate is `crates\\foundation\\core\\src\\lib.rs:2-3`.\n");
         let hits = lab.hits(&doc);
@@ -1097,7 +1097,7 @@ mod tests {
         let (rewritten, count) = lab.rewritten(&doc);
         assert_eq!(count, 1);
         assert!(
-            rewritten.contains("keel-platform/platform/keel-core/src/lib.rs:2-3"),
+            rewritten.contains("keel-platform/platform/eghil-core/src/lib.rs:2-3"),
             "{rewritten}"
         );
     }

@@ -240,7 +240,7 @@ impl LiveSessions {
 /// the rule.
 #[cfg(feature = "live-transport")]
 pub struct LiveWire {
-    hub: keel_realtime::BroadcastHub,
+    hub: eghil_realtime::BroadcastHub,
     engine: Arc<ViewsEngine>,
     sessions: Arc<LiveSessions>,
     published: Mutex<HashMap<LiveId, Value>>,
@@ -251,7 +251,7 @@ impl LiveWire {
     /// A wire over one hub, rendering through one engine, resolving ids
     /// through one registry.
     pub fn new(
-        hub: keel_realtime::BroadcastHub,
+        hub: eghil_realtime::BroadcastHub,
         engine: Arc<ViewsEngine>,
         sessions: Arc<LiveSessions>,
     ) -> Self {
@@ -265,7 +265,7 @@ impl LiveWire {
 
     /// The channel a session's diffs travel on: `global:live-<id>`.
     pub fn channel(&self, id: &LiveId) -> String {
-        keel_realtime::global_channel(&id.to_string())
+        eghil_realtime::global_channel(&id.to_string())
     }
 
     /// Render the session (through the spine's checked render), diff
@@ -292,7 +292,7 @@ impl LiveWire {
         if diff.is_empty() {
             return Ok(None);
         }
-        self.hub.publish(keel_realtime::RealtimeEvent {
+        self.hub.publish(eghil_realtime::RealtimeEvent {
             channel: self.channel(id),
             event: String::from("live.update"),
             payload: json!({
@@ -486,7 +486,7 @@ mod wire_tests {
     #[test]
     fn the_wire_carries_only_the_changed_parts() {
         let (dir, engine) = live_engine("@vm<count>{{ vm.count }}</count>");
-        let hub = keel_realtime::BroadcastHub::new();
+        let hub = eghil_realtime::BroadcastHub::new();
         let sessions = Arc::new(LiveSessions::new());
         let wire = LiveWire::new(hub.clone(), engine.clone(), sessions.clone());
 
@@ -560,7 +560,7 @@ mod wire_tests {
     #[test]
     fn the_wire_refuses_to_publish_a_stale_session() {
         let (dir, engine) = live_engine("@vm<count>{{ vm.count }}</count>");
-        let hub = keel_realtime::BroadcastHub::new();
+        let hub = eghil_realtime::BroadcastHub::new();
         let sessions = Arc::new(LiveSessions::new());
         let wire = LiveWire::new(hub.clone(), engine.clone(), sessions.clone());
 

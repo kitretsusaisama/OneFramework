@@ -9,20 +9,20 @@ use std::sync::{Arc, Mutex};
 use adapters::database::mysql::DbPool;
 use adapters::database::mysql::{MySqlTenantPoolRegistry, MySqlTenantSchemaCoordinator};
 use adapters::database::postgres::{PgIdempotency, PostgresBackend};
-use keel_command::CommandBus;
-use keel_config::FrozenConfig;
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-use keel_contracts::SecretProvider;
-use keel_execution::{
+use eghil_command::CommandBus;
+use eghil_config::FrozenConfig;
+use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil_contracts::SecretProvider;
+use eghil_execution::{
     AuthorizationPort, AuthzRequest, BoxFuture, ExecutionBackend, ExecutionPlan, ExecutionUnit,
     IdempotencyPort, InMemoryBackend, InMemoryIdempotency, OperationHandler,
 };
-use keel_foundation::{
+use eghil_foundation::{
     AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, SecurityPlane,
     TenantId,
 };
-use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use keel_policy::{PlatformPolicyAuthz, PolicyAuthz, PolicyEngine};
+use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_policy::{PlatformPolicyAuthz, PolicyAuthz, PolicyEngine};
 use serde_json::Value;
 use std::path::PathBuf;
 use time::OffsetDateTime;
@@ -85,7 +85,7 @@ impl Provider for ConfigProvider {
 /// renderers from their own `Provider::init`. Foundation phase, so every
 /// module provider sees it; the dispatch edge reads the same `Arc`.
 pub struct ErrorRenderProvider {
-    pub registry: Arc<keel_http::ErrorRenderRegistry>,
+    pub registry: Arc<eghil_http::ErrorRenderRegistry>,
 }
 
 impl Provider for ErrorRenderProvider {
@@ -337,12 +337,12 @@ pub struct KernelProvider {
     pub mysql_tenant_pool_max_connections: u32,
     /// The verifier is pinned during trusted boot and shared by the execution
     /// engine; no request can supply or replace its trust root.
-    pub context_verifier: Arc<keel_context::ContextVerifier>,
-    pub env: keel_config::Environment,
-    pub feature_revision: keel_foundation::FeatureRevision,
+    pub context_verifier: Arc<eghil_context::ContextVerifier>,
+    pub env: eghil_config::Environment,
+    pub feature_revision: eghil_foundation::FeatureRevision,
     /// The module registry is currently immutable during one process lifetime;
     /// dynamic generation promotion must advance this revision when wired.
-    pub module_revision: keel_foundation::ModuleRevision,
+    pub module_revision: eghil_foundation::ModuleRevision,
 }
 
 impl Provider for KernelProvider {
@@ -354,7 +354,7 @@ impl Provider for KernelProvider {
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
         if matches!(self.pool.as_ref(), Some(DbPool::MySql(_)))
-            && (self.env.is_prod() || matches!(&self.env, keel_config::Environment::Staging))
+            && (self.env.is_prod() || matches!(&self.env, eghil_config::Environment::Staging))
         {
             return Err(BootError::ProviderFailed {
                 provider: self.name().into(),
@@ -386,7 +386,7 @@ impl Provider for KernelProvider {
                 )),
             ))),
             None if self.env.is_prod()
-                || matches!(&self.env, keel_config::Environment::Staging) =>
+                || matches!(&self.env, eghil_config::Environment::Staging) =>
             {
                 return Err(BootError::ProviderFailed {
                     provider: self.name().into(),
@@ -469,7 +469,7 @@ impl Provider for KernelProvider {
                 ),
             };
         let engine = Arc::new(
-            keel_execution::Engine::new(authz, backend, idem)
+            eghil_execution::Engine::new(authz, backend, idem)
                 .with_context_verifier(self.context_verifier.clone()),
         );
         r.insert("policy.engine", policy)?;
@@ -489,32 +489,32 @@ pub struct PlatformProvider {
     ///
     /// The registry is shared with the configuration subscriber, so a
     /// reload can swap the active driver under the running service.
-    pub cache_registry: Arc<keel_caching::CacheDriverRegistry>,
+    pub cache_registry: Arc<eghil_caching::CacheDriverRegistry>,
     /// Wave 6 P3: the boot-loaded message catalog — the notify hub
     /// resolves notification strings through the same catalog as views
     /// and validation.
-    pub messages: Arc<keel_foundation::MessageCatalog>,
+    pub messages: Arc<eghil_foundation::MessageCatalog>,
     /// Wave 6 P5: the boot's database-channel store — the hub writes rows
     /// through it (the very instance the HTTP feed reads).
-    pub notifications: Arc<dyn keel_notifications::NotificationStore>,
+    pub notifications: Arc<dyn eghil_notifications::NotificationStore>,
     /// Wave 6 P5: views engine for notification HTML mail bodies
     /// (`views/notifications/...`); `None` keeps mail text-only.
-    pub views: Option<Arc<keel_views::ViewsEngine>>,
+    pub views: Option<Arc<eghil_views::ViewsEngine>>,
     /// KF13: the business producer publishes `notification.send` through
     /// the canonical local job-intent outbox. `None` leaves `queue_via`
     /// fail-closed when no database-backed outbox exists.
     pub notification_queue: Option<(
         adapters::job_intent::JobIntentPublisher,
-        Arc<keel_jobs::JobRegistry>,
+        Arc<eghil_jobs::JobRegistry>,
     )>,
 }
 
 /// Wave 6 P5: the Wave 2 views engine behind the notification HTML port —
 /// the service layer cannot depend on the web layer, so the runtime
 /// adapts and maps render failures onto the error channel.
-pub(crate) struct ViewsNotificationRenderer(pub(crate) Arc<keel_views::ViewsEngine>);
+pub(crate) struct ViewsNotificationRenderer(pub(crate) Arc<eghil_views::ViewsEngine>);
 
-impl keel_notifications::NotificationViewRenderer for ViewsNotificationRenderer {
+impl eghil_notifications::NotificationViewRenderer for ViewsNotificationRenderer {
     fn render(&self, template: &str, context: Value) -> Result<String, AppError> {
         self.0
             .render(template, context)
@@ -528,13 +528,13 @@ impl keel_notifications::NotificationViewRenderer for ViewsNotificationRenderer 
 /// does not enqueue directly into `JobStore`.
 pub(crate) struct JobQueuePort {
     publisher: adapters::job_intent::JobIntentPublisher,
-    registry: Arc<keel_jobs::JobRegistry>,
+    registry: Arc<eghil_jobs::JobRegistry>,
 }
 
 impl JobQueuePort {
     pub(crate) fn new(
         publisher: adapters::job_intent::JobIntentPublisher,
-        registry: Arc<keel_jobs::JobRegistry>,
+        registry: Arc<eghil_jobs::JobRegistry>,
     ) -> Self {
         Self {
             publisher,
@@ -543,13 +543,13 @@ impl JobQueuePort {
     }
 }
 
-impl keel_notifications::NotificationQueuePort for JobQueuePort {
+impl eghil_notifications::NotificationQueuePort for JobQueuePort {
     fn enqueue<'a>(
         &'a self,
         job_type: &'a str,
-        delivery: &'a keel_notifications::QueuedNotificationDelivery,
-        origin: &'a keel_notifications::DeliveryOrigin,
-    ) -> keel_notifications::BoxFuture<'a, Result<(), AppError>> {
+        delivery: &'a eghil_notifications::QueuedNotificationDelivery,
+        origin: &'a eghil_notifications::DeliveryOrigin,
+    ) -> eghil_notifications::BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
             let payload = serde_json::to_value(delivery)
                 .map_err(|e| AppError::validation(format!("notification.send payload: {e}")))?;
@@ -605,11 +605,11 @@ impl Provider for PlatformProvider {
             })?;
         r.insert(
             "cache.service",
-            Arc::new(keel_caching::CacheService::with_holder(holder.clone())),
+            Arc::new(eghil_caching::CacheService::with_holder(holder.clone())),
         )?;
         // The exposed port is the holder too, so a consumer that holds it
         // follows the swap.
-        let port: Arc<dyn keel_caching::CachePort> = holder.clone();
+        let port: Arc<dyn eghil_caching::CachePort> = holder.clone();
         r.insert("cache.port", Arc::new(CachePortRef(port.clone())))?;
         // The physical cache remains a platform capability. Tenant modules
         // resolve a request-scoped cache handle from the verified execution
@@ -620,14 +620,14 @@ impl Provider for PlatformProvider {
                 adapters::VerifiedTenantCacheResolver::new(port),
             ))),
         )?;
-        let mut hub = keel_notifications::NotifyHub::with_catalog(self.messages.clone())
+        let mut hub = eghil_notifications::NotifyHub::with_catalog(self.messages.clone())
             .with_store(self.notifications.clone());
         // MNC-022: the consent gate. Every principal-addressed routing-
         // channel dispatch consults the ledger over the platform model store;
         // the ledger is registered too so a producer (an HTTP/CLI grant
         // surface) can write grants against the same store.
-        let model = r.get::<keel_models::ModelStoreRef>()?;
-        let ledger = keel_consents::ConsentLedger::new(Arc::clone(&model.0));
+        let model = r.get::<eghil_models::ModelStoreRef>()?;
+        let ledger = eghil_consents::ConsentLedger::new(Arc::clone(&model.0));
         hub = hub.with_consent(Arc::new(ledger.clone()));
         if let Some(views) = &self.views {
             hub = hub.with_view_renderer(Arc::new(ViewsNotificationRenderer(views.clone())));
@@ -673,7 +673,7 @@ impl Provider for DemoModuleProvider {
         vec!["module.wasm"]
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
-        let engine = r.get::<keel_execution::Engine>()?;
+        let engine = r.get::<eghil_execution::Engine>()?;
         let mut bus = CommandBus::new(engine);
         bus.register(Arc::new(EchoHandler::new()))
             .map_err(|e| BootError::ProviderFailed {
@@ -699,7 +699,7 @@ impl Provider for DemoModuleProvider {
         // through the same provider graph, so the bus sees them exactly
         // like first-party handlers (Design C: sidecar manifests; the
         // console never links kelson-wasm).
-        if let Ok(bundle) = r.get::<keel_wasm::WasmHandlerBundle>() {
+        if let Ok(bundle) = r.get::<eghil_wasm::WasmHandlerBundle>() {
             for handler in bundle.0.iter() {
                 bus.register(handler.clone())
                     .map_err(|e| BootError::ProviderFailed {
@@ -731,11 +731,11 @@ impl Provider for DemoModuleProvider {
             {
                 memberships
                     .0
-                    .grant(keel_identity::Membership {
-                        id: keel_foundation::MembershipId::new(),
+                    .grant(eghil_identity::Membership {
+                        id: eghil_foundation::MembershipId::new(),
                         principal_id: principal,
                         tenant_id: tenant,
-                        status: keel_identity::MembershipStatus::Active,
+                        status: eghil_identity::MembershipStatus::Active,
                         joined_at: OffsetDateTime::now_utc(),
                     })
                     .map_err(boot)?;
@@ -762,7 +762,7 @@ impl Provider for DemoModuleProvider {
 pub struct WasmModulesProvider {
     /// `None` when the index declares no plugins — the provider still
     /// registers so `module.demo`'s declared dependency always resolves.
-    pub bundle: Option<keel_wasm::WasmHandlerBundle>,
+    pub bundle: Option<eghil_wasm::WasmHandlerBundle>,
     /// C3 / MNC-037: what boot prepared, recorded for the promote reloader
     /// and the activation edge; also the store set a promoted generation is
     /// wired to.
@@ -786,7 +786,7 @@ impl Provider for WasmModulesProvider {
         // Both are required. A bundle with no store behind it would still
         // serve, and a module would discover at first dispatch that it
         // reads nothing; failing here says which store was missing.
-        let model = r.get::<keel_models::ModelStoreRef>()?;
+        let model = r.get::<eghil_models::ModelStoreRef>()?;
         let tokens = r.get::<TokenStoreRef>()?;
         // ADR 0020 §5: the fifth import reaches the same hub the
         // framework registered in the Platform phase, so a module that
@@ -795,9 +795,9 @@ impl Provider for WasmModulesProvider {
         // no hub wired still serves — the import then refuses loudly at
         // the first declaration, which is the posture the seam takes for
         // a store it was never given.
-        let notify = r.get::<keel_notifications::NotifyHub>().ok();
+        let notify = r.get::<eghil_notifications::NotifyHub>().ok();
         let services =
-            keel_wasm::ModuleHostServices::new(Arc::clone(&model.0), Arc::clone(&tokens.0));
+            eghil_wasm::ModuleHostServices::new(Arc::clone(&model.0), Arc::clone(&tokens.0));
         let services = match notify {
             Some(hub) => services.with_notifications(Arc::new(crate::HubSink(hub))),
             None => services,
@@ -807,7 +807,7 @@ impl Provider for WasmModulesProvider {
         // through `host.phi`; a host with no PHI lane in custody would
         // leave that import refusing, which is the loud answer rather
         // than a column nobody can ever open.
-        let services = match r.get::<keel_appointments_contract::PhiSealer>() {
+        let services = match r.get::<eghil_appointments_contract::PhiSealer>() {
             Ok(phi) => services.with_phi_sealer(phi.0.clone()),
             Err(_) => services,
         };
@@ -877,8 +877,8 @@ impl OperationHandler for EchoHandler {
 /// Platform phase: feature-flag service (L33, item 32). Registry and store
 /// are chosen BEFORE boot (main.rs) so provider init stays I/O-free.
 pub struct FeatureFlagsProvider {
-    pub registry: Arc<keel_feature_flags::FlagRegistry>,
-    pub store: Arc<dyn keel_feature_flags::FlagStore>,
+    pub registry: Arc<eghil_feature_flags::FlagRegistry>,
+    pub store: Arc<dyn eghil_feature_flags::FlagStore>,
 }
 
 impl Provider for FeatureFlagsProvider {
@@ -889,7 +889,7 @@ impl Provider for FeatureFlagsProvider {
         Phase::Platform
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
-        let service = Arc::new(keel_feature_flags::FlagService::new(
+        let service = Arc::new(eghil_feature_flags::FlagService::new(
             self.registry.clone(),
             self.store.clone(),
         ));
@@ -903,7 +903,7 @@ pub struct SessionsProvider {
     pub secret: Vec<u8>,
     /// Backing store: in-memory (degraded boot) or PgSessionStore (durable,
     /// survives restart + multi-instance).
-    pub store: Arc<dyn keel_session::SessionStore>,
+    pub store: Arc<dyn eghil_session::SessionStore>,
 }
 
 impl Provider for SessionsProvider {
@@ -915,9 +915,9 @@ impl Provider for SessionsProvider {
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
         let manager = Arc::new(
-            keel_session::SessionManager::try_new(
+            eghil_session::SessionManager::try_new(
                 self.store.clone(),
-                keel_session::SessionPolicy::default(),
+                eghil_session::SessionPolicy::default(),
                 self.secret.clone(),
             )
             .map_err(|error| BootError::ProviderFailed {
@@ -927,7 +927,7 @@ impl Provider for SessionsProvider {
         );
         r.insert_with_lifetime(
             "sessions.manager",
-            keel_lifecycle::ServiceLifetime::Request,
+            eghil_lifecycle::ServiceLifetime::Request,
             manager,
         )
     }
@@ -945,7 +945,7 @@ impl Provider for RealtimeProvider {
         Phase::Platform
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
-        r.insert("realtime.hub", Arc::new(keel_realtime::BroadcastHub::new()))
+        r.insert("realtime.hub", Arc::new(eghil_realtime::BroadcastHub::new()))
     }
 }
 
@@ -976,24 +976,24 @@ pub fn dev_context() -> Result<Arc<ExecutionContext>, AppError> {
 /// registry is keyed by TypeId (one slot per concrete type), so port
 /// implementations ride inside these newtype refs.
 #[derive(Clone)]
-pub struct PrincipalStoreRef(pub Arc<dyn keel_identity::PrincipalStore>);
+pub struct PrincipalStoreRef(pub Arc<dyn eghil_identity::PrincipalStore>);
 
 #[derive(Clone)]
-pub struct CredentialStoreRef(pub Arc<dyn keel_identity::CredentialStore>);
+pub struct CredentialStoreRef(pub Arc<dyn eghil_identity::CredentialStore>);
 
 /// MNC-001: the (principal, tenant) membership edge carrier. Login and
 /// snapshot install read it; register grants. Backed by the fabric when the
 /// pool is up, in-memory on degraded boot (D-52).
 #[derive(Clone)]
-pub struct MembershipStoreRef(pub Arc<dyn keel_identity::MembershipStore>);
+pub struct MembershipStoreRef(pub Arc<dyn eghil_identity::MembershipStore>);
 
 /// Durable or dev/test identity authorization grant repository.
 #[derive(Clone)]
-pub struct AuthorizationGrantStoreRef(pub Arc<dyn keel_identity::AuthorizationGrantStore>);
+pub struct AuthorizationGrantStoreRef(pub Arc<dyn eghil_identity::AuthorizationGrantStore>);
 
 /// Database-backed snapshot hydrator shared by login, JWT and session paths.
 #[derive(Clone)]
-pub struct AuthorizationSnapshotHydratorRef(pub Arc<keel_policy::AuthorizationSnapshotHydrator>);
+pub struct AuthorizationSnapshotHydratorRef(pub Arc<eghil_policy::AuthorizationSnapshotHydrator>);
 
 /// Authenticated, tenant-scoped role and capability administration service.
 #[derive(Clone)]
@@ -1006,10 +1006,10 @@ pub struct AuthorizationAdministrationRef(
 /// service — a guest implementing `TokenStore` must reach the same rows PAT
 /// issuance writes, not a second copy of them (ADR 0020).
 #[derive(Clone)]
-pub struct TokenStoreRef(pub Arc<dyn keel_tokens::TokenStore>);
+pub struct TokenStoreRef(pub Arc<dyn eghil_tokens::TokenStore>);
 
 #[derive(Clone)]
-pub struct StorageRef(pub Arc<dyn keel_storage::StoragePort>);
+pub struct StorageRef(pub Arc<dyn eghil_storage::StoragePort>);
 
 /// Resolver for object-storage handles bound to verified tenant contexts.
 #[derive(Clone)]
@@ -1018,11 +1018,11 @@ pub struct VerifiedTenantStorageResolverRef(pub Arc<adapters::VerifiedTenantStor
 /// Wave 6 P2: the named-disk registry carrier — one registry per boot,
 /// built from `[storage]` by `crate::disk_registry`.
 #[derive(Clone)]
-pub struct DiskRegistryRef(pub Arc<keel_storage::DiskRegistry>);
+pub struct DiskRegistryRef(pub Arc<eghil_storage::DiskRegistry>);
 
 /// Carrier for the active cache port (memory or redis; S10 B-12).
 #[derive(Clone)]
-pub struct CachePortRef(pub Arc<dyn keel_caching::CachePort>);
+pub struct CachePortRef(pub Arc<dyn eghil_caching::CachePort>);
 
 /// Resolver for cache handles bound to verified tenant execution contexts.
 #[derive(Clone)]
@@ -1032,7 +1032,7 @@ pub struct VerifiedTenantCacheResolverRef(pub Arc<adapters::VerifiedTenantCacheR
 /// when the driver-selected pool is up; in-memory on degraded boot (D-52).
 pub struct DelegationAuthorityProvider {
     pub pool: Option<DbPool>,
-    pub env: keel_config::Environment,
+    pub env: eghil_config::Environment,
 }
 
 impl Provider for DelegationAuthorityProvider {
@@ -1073,7 +1073,7 @@ impl Provider for DelegationAuthorityProvider {
 
 pub struct IdentityProvider {
     pub pool: Option<DbPool>,
-    pub env: keel_config::Environment,
+    pub env: eghil_config::Environment,
 }
 
 impl Provider for IdentityProvider {
@@ -1085,9 +1085,9 @@ impl Provider for IdentityProvider {
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
         let (principals, credentials, token_store): (
-            Arc<dyn keel_identity::PrincipalStore>,
-            Arc<dyn keel_identity::CredentialStore>,
-            Arc<dyn keel_tokens::TokenStore>,
+            Arc<dyn eghil_identity::PrincipalStore>,
+            Arc<dyn eghil_identity::CredentialStore>,
+            Arc<dyn eghil_tokens::TokenStore>,
         ) = match &self.pool {
             Some(DbPool::Postgres(pool)) => (
                 Arc::new(adapters::database::postgres::PgPrincipalStore::new(
@@ -1112,9 +1112,9 @@ impl Provider for IdentityProvider {
                 )),
             ),
             None => (
-                Arc::new(keel_identity::InMemoryPrincipalStore::new()),
-                Arc::new(keel_identity::InMemoryCredentialStore::new()),
-                Arc::new(keel_tokens::InMemoryTokenStore::new()),
+                Arc::new(eghil_identity::InMemoryPrincipalStore::new()),
+                Arc::new(eghil_identity::InMemoryCredentialStore::new()),
+                Arc::new(eghil_tokens::InMemoryTokenStore::new()),
             ),
         };
         r.insert(
@@ -1129,7 +1129,7 @@ impl Provider for IdentityProvider {
         // is up; the in-memory port is a degraded-boot dev/test fallback and
         // prod refuses it (a membership that vanishes on restart would
         // silently re-open the tenant gate).
-        let memberships: Arc<dyn keel_identity::MembershipStore> = match &self.pool {
+        let memberships: Arc<dyn eghil_identity::MembershipStore> = match &self.pool {
             Some(DbPool::Postgres(pool)) => Arc::new(
                 adapters::database::postgres::PgMembershipStore::new(pool.clone()),
             ),
@@ -1144,7 +1144,7 @@ impl Provider for IdentityProvider {
                         .into(),
                 });
             }
-            None => Arc::new(keel_identity::InMemoryMembershipStore::new()),
+            None => Arc::new(eghil_identity::InMemoryMembershipStore::new()),
         };
         r.insert(
             "identity.memberships",
@@ -1154,7 +1154,7 @@ impl Provider for IdentityProvider {
         // Capability catalogue entries describe possible operations, not
         // principal grants. Staging/Prod must hydrate only durable direct and
         // role assignments from the selected SQL adapter.
-        let authorization_grants: Arc<dyn keel_identity::AuthorizationGrantStore> = match &self.pool
+        let authorization_grants: Arc<dyn eghil_identity::AuthorizationGrantStore> = match &self.pool
         {
             Some(DbPool::Postgres(pool)) => {
                 Arc::new(adapters::database::postgres::PgAuthorizationGrantStore::new(pool.clone()))
@@ -1163,7 +1163,7 @@ impl Provider for IdentityProvider {
                 Arc::new(adapters::database::mysql::MySqlAuthorizationGrantStore::new(pool.clone()))
             }
             None if self.env.is_prod()
-                || matches!(&self.env, keel_config::Environment::Staging) =>
+                || matches!(&self.env, eghil_config::Environment::Staging) =>
             {
                 return Err(BootError::ProviderFailed {
                     provider: "platform.identity".into(),
@@ -1171,15 +1171,15 @@ impl Provider for IdentityProvider {
                         .into(),
                 });
             }
-            None => Arc::new(keel_identity::InMemoryAuthorizationGrantStore::new()),
+            None => Arc::new(eghil_identity::InMemoryAuthorizationGrantStore::new()),
         };
         let policy = r.get::<PolicyEngine>()?;
-        let hydrator = Arc::new(keel_policy::AuthorizationSnapshotHydrator::new(
+        let hydrator = Arc::new(eghil_policy::AuthorizationSnapshotHydrator::new(
             memberships,
             authorization_grants.clone(),
             policy.clone(),
         ));
-        let authorization: Arc<dyn keel_contracts::AuthorizationPort> =
+        let authorization: Arc<dyn eghil_contracts::AuthorizationPort> =
             Arc::new(PolicyAuthz { engine: policy });
         let authorization_admin = Arc::new(
             platform_services::identity::AuthorizationAdministrationService::new(
@@ -1205,7 +1205,7 @@ impl Provider for IdentityProvider {
         )?;
         r.insert(
             "security.tokens",
-            Arc::new(keel_tokens::TokenService::new(token_store)),
+            Arc::new(eghil_tokens::TokenService::new(token_store)),
         )
     }
 }
@@ -1218,7 +1218,7 @@ impl Provider for IdentityProvider {
 /// An invalid section (missing root/bucket, unknown default) refuses boot.
 pub struct StorageProvider {
     pub root: std::path::PathBuf,
-    pub disks: keel_config::StorageConfig,
+    pub disks: eghil_config::StorageConfig,
 }
 
 impl Provider for StorageProvider {
@@ -1257,7 +1257,7 @@ impl Provider for StorageProvider {
 }
 
 /// Platform phase: semantic model store port (S8 C3/B-04). Domain modules
-/// (appointments first) consume the [`keel_models::ModelStoreRef`] carrier;
+/// (appointments first) consume the [`eghil_models::ModelStoreRef`] carrier;
 /// fabric-backed when the driver-selected pool is up, in-memory on degraded
 /// boot (D-52).
 pub struct PersistenceProvider {
@@ -1281,7 +1281,7 @@ impl Provider for PersistenceProvider {
         Phase::Platform
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
-        let store: Arc<dyn keel_models::ModelStore> = match &self.pool {
+        let store: Arc<dyn eghil_models::ModelStore> = match &self.pool {
             Some(DbPool::Postgres(pool)) => {
                 let store = adapters::database::postgres::PgModelStore::new(pool.clone());
                 let store = match &self.read_pool {
@@ -1302,9 +1302,9 @@ impl Provider for PersistenceProvider {
                 };
                 Arc::new(store)
             }
-            None => Arc::new(keel_models::InMemoryModelStore::new()),
+            None => Arc::new(eghil_models::InMemoryModelStore::new()),
         };
-        r.insert("model.store", Arc::new(keel_models::ModelStoreRef(store)))?;
+        r.insert("model.store", Arc::new(eghil_models::ModelStoreRef(store)))?;
         // MNC-019: the PHI lane. The master key is a purpose-derived child of
         // `app.key` (never the app key itself, so a chain signer cannot open a
         // patient name), and the appointments module refuses its boot without
@@ -1315,9 +1315,9 @@ impl Provider for PersistenceProvider {
             // with a process-ephemeral one instead: PHI still never rests in
             // the clear. A prod boot cannot reach here (the configuration
             // phase refuses an empty or placeholder `app.key`).
-            keel_appointments_contract::PhiSealer::ephemeral()
+            eghil_appointments_contract::PhiSealer::ephemeral()
         } else {
-            keel_appointments_contract::PhiSealer::from_app_key(&self.app_key)
+            eghil_appointments_contract::PhiSealer::from_app_key(&self.app_key)
         };
         r.insert("security.phi_sealer", Arc::new(phi))?;
         // Wave 1 model binding: the well-known route.bindings registry.
@@ -1326,8 +1326,8 @@ impl Provider for PersistenceProvider {
         // has no resolver (fail closed).
         r.insert(
             "route.bindings",
-            Arc::new(keel_models::RouteBindingsRef(Arc::new(
-                keel_models::RouteBindingRegistry::new(),
+            Arc::new(eghil_models::RouteBindingsRef(Arc::new(
+                eghil_models::RouteBindingRegistry::new(),
             ))),
         )?;
         // Wave 4 Phase 4: well-known model.probes registry — modules
@@ -1336,14 +1336,14 @@ impl Provider for PersistenceProvider {
         // model has no probe.
         r.insert(
             "model.probes",
-            Arc::new(keel_models::ProbeRegistryRef::default()),
+            Arc::new(eghil_models::ProbeRegistryRef::default()),
         )?;
         // Wave 3 Phase 6: well-known model.prune registry — modules register
         // `with_prunable` runtimes; `kelson model:prune` sweeps them through
         // this store (empty registry → the CLI reports "none").
         r.insert(
             "model.prune",
-            Arc::new(keel_models::PruneRegistryRef::default()),
+            Arc::new(eghil_models::PruneRegistryRef::default()),
         )
     }
 }
@@ -1351,8 +1351,8 @@ impl Provider for PersistenceProvider {
 #[cfg(test)]
 mod error_render_tests {
     use super::*;
-    use keel_http::ErrorRenderRegistry;
-    use keel_lifecycle::ServiceRegistry;
+    use eghil_http::ErrorRenderRegistry;
+    use eghil_lifecycle::ServiceRegistry;
 
     /// Wave 2: the error-render registry is published to the ServiceRegistry
     /// during `Provider::init`, so a module provider registers per-code
@@ -1375,18 +1375,18 @@ mod error_render_tests {
         published.set_status("KSN_NOT_FOUND", axum::http::StatusCode::GONE);
         published.register(
             "KSN_NOT_FOUND",
-            Arc::new(|err: &keel_foundation::AppError| {
+            Arc::new(|err: &eghil_foundation::AppError| {
                 Some(serde_json::json!({ "code": err.code }))
             }),
         );
 
         // Same instance: what a module registered is what the edge serves.
         assert_eq!(
-            registry.status_for(&keel_foundation::AppError::not_found("x")),
+            registry.status_for(&eghil_foundation::AppError::not_found("x")),
             axum::http::StatusCode::GONE
         );
         let detail = registry
-            .detail(&keel_foundation::AppError::not_found("x"))
+            .detail(&eghil_foundation::AppError::not_found("x"))
             .expect("renderer registered");
         assert_eq!(detail["code"], serde_json::json!("KSN_NOT_FOUND"));
     }

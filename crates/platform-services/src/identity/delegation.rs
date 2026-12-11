@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 use std::sync::{Arc, RwLock};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use kernel::agent::{DelegationError, DelegationGrant, DelegationGrantResolver};
 use kernel::identity::TenantId;
 use time::OffsetDateTime;

@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use keel_framework::keel_context::ExecutionContext;
-use keel_framework::keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use keel_framework::keel_foundation::{AppError, ExecutionProfileKind, OperationId};
-use keel_framework::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use keel_framework::serde_json;
+use eghil_framework::eghil_context::ExecutionContext;
+use eghil_framework::eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use eghil_framework::eghil_foundation::{AppError, ExecutionProfileKind, OperationId};
+use eghil_framework::eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_framework::serde_json;
 
 /// All operation handlers of this module (host builds a CommandBus from these).
 pub fn handlers() -> Vec<Arc<dyn OperationHandler>> {
@@ -71,17 +71,17 @@ impl OperationHandler for PingHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_framework::keel_context::{
+    use eghil_framework::eghil_context::{
         ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
         InMemoryContextReplayGuard, PrincipalContext, TenantContext,
     };
-    use keel_framework::keel_execution::{
+    use eghil_framework::eghil_execution::{
         AuthorizationPort, AuthzDecision, AuthzRequest, Engine, InMemoryBackend,
         InMemoryIdempotency,
     };
-    use keel_framework::keel_foundation::{PrincipalId, TenantId};
-    use keel_framework::time::OffsetDateTime;
-    use keel_framework::tokio;
+    use eghil_framework::eghil_foundation::{PrincipalId, TenantId};
+    use eghil_framework::time::OffsetDateTime;
+    use eghil_framework::tokio;
 
     struct AllowAll;
     impl AuthorizationPort for AllowAll {

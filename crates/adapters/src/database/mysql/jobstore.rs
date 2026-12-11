@@ -7,7 +7,7 @@
 //! calls bridge through crate::bridge (dedicated multi-thread bridge runtime via keel-adapter-kit).
 //! runtimes, a persistent bridge runtime otherwise).
 //!
-//! MySQL port notes (every divergence from `keel_postgres::jobstore`):
+//! MySQL port notes (every divergence from `eghil_postgres::jobstore`):
 //!
 //! - `FOR UPDATE SKIP LOCKED` is MySQL 8 native and stays verbatim, but the
 //!   pg one-liner cannot be carried over as written: MySQL rejects an UPDATE
@@ -43,7 +43,7 @@
 //!   writer would otherwise store SERVER-LOCAL wall clock and be read back
 //!   five-and-a-half hours off on a non-UTC server.
 //! - P0 crash recovery: `claim` also reclaims `running` rows whose claim is
-//!   older than [`keel_jobs::DEFAULT_CLAIM_LEASE_SECS`] (a crashed worker
+//!   older than [`eghil_jobs::DEFAULT_CLAIM_LEASE_SECS`] (a crashed worker
 //!   left them running forever) and dead-letters abandoned claims that have
 //!   spent their retry budget. Every claim advances the independent monotonic
 //!   `claim_generation`; fenced mutations require that generation, worker
@@ -64,8 +64,8 @@
 //!   match implies the very change pg makes (and DELETE counts deleted rows
 //!   on both sides).
 
-use keel_foundation::{AppError, TenantId};
-use keel_jobs::{DurableJob, JobStatus, JobStore, JobStoreAdmin, TenantJobStore};
+use eghil_foundation::{AppError, TenantId};
+use eghil_jobs::{DurableJob, JobStatus, JobStore, JobStoreAdmin, TenantJobStore};
 use sqlx::mysql::MySqlPool;
 
 use super::bridge::block_on;
@@ -109,7 +109,7 @@ fn job_from_row(row: sqlx::mysql::MySqlRow) -> Result<DurableJob, AppError> {
     let correlation: Option<Uuid> = row.try_get("correlation_id").map_err(my)?;
     Ok(DurableJob {
         id: row.try_get("id").map_err(my)?,
-        execution_id: keel_foundation::ExecutionId::from_uuid(
+        execution_id: eghil_foundation::ExecutionId::from_uuid(
             row.try_get("execution_id").map_err(my)?,
         ),
         name: row.try_get("name").map_err(my)?,
@@ -125,15 +125,15 @@ fn job_from_row(row: sqlx::mysql::MySqlRow) -> Result<DurableJob, AppError> {
         claimed_by: row.try_get("claimed_by").map_err(my)?,
         claimed_at: row.try_get("claimed_at").map_err(my)?,
         lease_expires_at: row.try_get("lease_expires_at").map_err(my)?,
-        causation_id: causation.map(keel_foundation::CorrelationId::from_uuid),
-        correlation_id: correlation.map(keel_foundation::CorrelationId::from_uuid),
+        causation_id: causation.map(eghil_foundation::CorrelationId::from_uuid),
+        correlation_id: correlation.map(eghil_foundation::CorrelationId::from_uuid),
         last_error: row.try_get("last_error").map_err(my)?,
         enqueued_at: row.try_get("enqueued_at").map_err(my)?,
         finished_at: row.try_get("finished_at").map_err(my)?,
         tenant_id: row
             .try_get::<Option<Uuid>, _>("tenant_id")
             .map_err(my)?
-            .map(keel_foundation::TenantId::from_uuid),
+            .map(eghil_foundation::TenantId::from_uuid),
         // §5.1: pre-Phase-3 rows have no column (NULL) → v1, so every
         // in-flight job loads with zero deserialization errors.
         schema_version: row
@@ -302,7 +302,7 @@ impl JobStore for MySqlJobStore {
                             AND (lease_expires_at IS NULL OR lease_expires_at <= UTC_TIMESTAMP(6))))",
             )
             .bind(&worker)
-            .bind(keel_jobs::DEFAULT_CLAIM_LEASE_SECS as i64)
+            .bind(eghil_jobs::DEFAULT_CLAIM_LEASE_SECS as i64)
             .bind(id)
             .execute(&mut *tx)
             .await
@@ -391,7 +391,7 @@ impl JobStore for MySqlJobStore {
                          AND (lease_expires_at IS NULL OR lease_expires_at <= UTC_TIMESTAMP(6))))",
             )
             .bind(&worker)
-            .bind(keel_jobs::DEFAULT_CLAIM_LEASE_SECS as i64)
+            .bind(eghil_jobs::DEFAULT_CLAIM_LEASE_SECS as i64)
             .bind(id)
             .bind(&queue)
             .execute(&mut *tx)
@@ -420,10 +420,10 @@ impl JobStore for MySqlJobStore {
         owner: &str,
         lease_secs: u64,
     ) -> Result<time::OffsetDateTime, AppError> {
-        if lease_secs == 0 || lease_secs > keel_jobs::MAX_CLAIM_LEASE_SECS {
+        if lease_secs == 0 || lease_secs > eghil_jobs::MAX_CLAIM_LEASE_SECS {
             return Err(AppError::validation(format!(
                 "claim lease must be between 1 and {} seconds",
-                keel_jobs::MAX_CLAIM_LEASE_SECS
+                eghil_jobs::MAX_CLAIM_LEASE_SECS
             )));
         }
         let owner = owner.to_string();
@@ -673,7 +673,7 @@ impl JobStoreAdmin for MySqlJobStore {
         })
     }
 
-    fn snapshot(&self) -> Result<keel_jobs::QueueSnapshot, AppError> {
+    fn snapshot(&self) -> Result<eghil_jobs::QueueSnapshot, AppError> {
         let pool = self.pool.clone();
         block_on(async move {
             let row = sqlx::query(
@@ -691,7 +691,7 @@ impl JobStoreAdmin for MySqlJobStore {
                 let n: i64 = row.try_get(col).map_err(my)?;
                 Ok(n.max(0) as usize)
             };
-            Ok(keel_jobs::QueueSnapshot {
+            Ok(eghil_jobs::QueueSnapshot {
                 pending: count("pending")?,
                 running: count("running")?,
                 dead: count("dead")?,
@@ -907,7 +907,7 @@ impl TenantJobStore for MySqlJobStore {
                             AND (lease_expires_at IS NULL OR lease_expires_at <= UTC_TIMESTAMP(6))))",
             )
             .bind(&worker)
-            .bind(keel_jobs::DEFAULT_CLAIM_LEASE_SECS as i64)
+            .bind(eghil_jobs::DEFAULT_CLAIM_LEASE_SECS as i64)
             .bind(id)
             .bind(tenant)
             .execute(&mut *tx)
@@ -936,10 +936,10 @@ impl TenantJobStore for MySqlJobStore {
         owner: &str,
         lease_secs: u64,
     ) -> Result<time::OffsetDateTime, AppError> {
-        if lease_secs == 0 || lease_secs > keel_jobs::MAX_CLAIM_LEASE_SECS {
+        if lease_secs == 0 || lease_secs > eghil_jobs::MAX_CLAIM_LEASE_SECS {
             return Err(AppError::validation(format!(
                 "claim lease must be between 1 and {} seconds",
-                keel_jobs::MAX_CLAIM_LEASE_SECS
+                eghil_jobs::MAX_CLAIM_LEASE_SECS
             )));
         }
         let owner = owner.to_string();

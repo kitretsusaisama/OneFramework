@@ -1,7 +1,7 @@
 //! MySQL/InnoDB DB-clock lease for serving-node ingress (KF18).
 
-use keel_contracts::{RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease};
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_contracts::{RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
@@ -28,7 +28,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
         require_serving: bool,
     ) -> Result<(), AppError> {
         let i = &lease.identity;
-        let row = sqlx::query("SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id,status FROM keel_runtime_activation_heads WHERE authority_key=? FOR SHARE")
+        let row = sqlx::query("SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id,status FROM eghil_runtime_activation_heads WHERE authority_key=? FOR SHARE")
             .bind(&i.authority_key).fetch_optional(&mut **tx).await.map_err(|e| Self::err("read KF17 head for admission lease", e))?
             .ok_or_else(|| AppError::conflict("runtime activation authority head does not exist"))?;
         let seq: i64 = row
@@ -63,7 +63,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
             return Err(AppError::conflict("serving admission lease rejected: target is not the committed KF17 head or a newer activation is pending"));
         }
 
-        let node = sqlx::query("SELECT node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=? AND node_id=? FOR SHARE")
+        let node = sqlx::query("SELECT node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=? AND node_id=? FOR SHARE")
             .bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut **tx).await.map_err(|e| Self::err("read node readiness projection", e))?
             .ok_or_else(|| AppError::conflict("serving node has no durable readiness projection"))?;
         let incarnation: Uuid = node
@@ -116,7 +116,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
             return Err(AppError::conflict("admission requires a durable ready acknowledgement for the exact activation and node incarnation"));
         }
         let event: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=? FOR SHARE"
+            "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=? FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(node_state_sequence).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read immutable serving readiness event", e))?;
         let Some((
@@ -158,7 +158,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
         // KF19 membership is authoritative before and after the irreversible
         // legacy seal. The fleet-head shared lock serializes this decision with
         // every membership transition, which locks the same row FOR UPDATE.
-        let fleet_head: Option<(bool, bool)> = sqlx::query_as("SELECT legacy_bridge_sealed,inventory_complete FROM keel_runtime_fleet_heads WHERE authority_key=? FOR SHARE")
+        let fleet_head: Option<(bool, bool)> = sqlx::query_as("SELECT legacy_bridge_sealed,inventory_complete FROM eghil_runtime_fleet_heads WHERE authority_key=? FOR SHARE")
             .bind(&i.authority_key).fetch_optional(&mut **tx).await.map_err(|e| Self::err("lock KF19 fleet retirement state",e))?;
         let Some((sealed, inventory_complete)) = fleet_head else {
             return Err(AppError::denied(
@@ -169,7 +169,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
             return Err(AppError::conflict("KF19 fleet roster changed after retirement seal; all serving admission is blocked until inventory is re-attested"));
         }
         let member: Option<(String, Option<Uuid>, i32, i64, Option<String>, Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,protocol_version,membership_epoch,capabilities_sha256,failure_code FROM keel_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE"
+            "SELECT status,node_incarnation_id,protocol_version,membership_epoch,capabilities_sha256,failure_code FROM eghil_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("lock KF19 fleet member for admission",e))?;
         let Some((
@@ -186,7 +186,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
             ));
         };
         let (event_count, first_epoch, last_epoch): (u64, Option<i64>, Option<i64>) = sqlx::query_as(
-            "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM keel_runtime_fleet_member_events WHERE authority_key=? AND node_id=?"
+            "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=?"
         ).bind(&i.authority_key).bind(&i.node_id).fetch_one(&mut **tx).await
             .map_err(|e| Self::err("verify KF19 immutable membership-event continuity",e))?;
         if member_epoch <= 0
@@ -199,7 +199,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
             ));
         }
         let latest: Option<(String, Option<Uuid>, i32, Option<String>, Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM keel_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=? FOR SHARE"
+            "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=? AND node_id=? AND node_membership_epoch=? FOR SHARE"
         ).bind(&i.authority_key).bind(&i.node_id).bind(member_epoch).fetch_optional(&mut **tx).await
             .map_err(|e| Self::err("read latest immutable KF19 membership event",e))?;
         let Some((
@@ -236,7 +236,7 @@ impl MySqlRuntimeServingAdmissionAuthority {
             return Err(AppError::denied("KF19 serving admission requires this exact process incarnation to be enrolled; renewals require Serving state"));
         }
         // KF20 host trust is independently enforced on every admission/renewal.
-        let trusted: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_fleet_host_attestations a JOIN keel_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key JOIN keel_runtime_fleet_expected_host_identities eb ON eb.authority_key=a.authority_key AND eb.node_id=a.node_id AND eb.identity_epoch=a.host_identity_epoch AND eb.host_identity_issuer=a.host_identity_issuer AND eb.host_identity_sha256=a.host_identity_sha256 WHERE a.authority_key=? AND a.node_id=? AND a.node_incarnation_id=? AND a.protocol_version>=p.minimum_protocol_version AND a.capabilities_sha256=? AND a.trust_root_sha256=p.trust_root_sha256 AND a.policy_epoch=p.policy_epoch AND a.expires_at>UTC_TIMESTAMP(6) AND a.issued_at<=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL (p.clock_skew_allowance_ms*1000) MICROSECOND) AND a.issued_at>=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL ((p.max_attestation_age_ms+p.clock_skew_allowance_ms)*1000) MICROSECOND) AND (p.require_hardware_backed=FALSE OR a.hardware_backed=TRUE) AND JSON_CONTAINS(p.allowed_identity_issuers,JSON_QUOTE(a.host_identity_issuer)))")
+        let trusted: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_fleet_host_attestations a JOIN eghil_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key JOIN eghil_runtime_fleet_expected_host_identities eb ON eb.authority_key=a.authority_key AND eb.node_id=a.node_id AND eb.identity_epoch=a.host_identity_epoch AND eb.host_identity_issuer=a.host_identity_issuer AND eb.host_identity_sha256=a.host_identity_sha256 WHERE a.authority_key=? AND a.node_id=? AND a.node_incarnation_id=? AND a.protocol_version>=p.minimum_protocol_version AND a.capabilities_sha256=? AND a.trust_root_sha256=p.trust_root_sha256 AND a.policy_epoch=p.policy_epoch AND a.expires_at>UTC_TIMESTAMP(6) AND a.issued_at<=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL (p.clock_skew_allowance_ms*1000) MICROSECOND) AND a.issued_at>=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL ((p.max_attestation_age_ms+p.clock_skew_allowance_ms)*1000) MICROSECOND) AND (p.require_hardware_backed=FALSE OR a.hardware_backed=TRUE) AND JSON_CONTAINS(p.allowed_identity_issuers,JSON_QUOTE(a.host_identity_issuer)))")
             .bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(member_capabilities.as_deref().unwrap_or_default())
             .fetch_one(&mut **tx).await.map_err(|e| Self::err("verify KF20 fresh host attestation against active trust policy",e))?;
         if !trusted {
@@ -260,7 +260,7 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
                 .map_err(|e| Self::err("begin MySQL admission lease acquire", e))?;
             Self::verify_head(&mut tx, &lease, false).await?;
             let i = &lease.identity;
-            let existing: Option<(Uuid,Uuid,Uuid,i64,i64,i64,String,bool)> = sqlx::query_as("SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > UTC_TIMESTAMP(6) FROM keel_runtime_serving_admission_leases WHERE authority_key=? AND node_id=? FOR UPDATE")
+            let existing: Option<(Uuid,Uuid,Uuid,i64,i64,i64,String,bool)> = sqlx::query_as("SELECT lease_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at > UTC_TIMESTAMP(6) FROM eghil_runtime_serving_admission_leases WHERE authority_key=? AND node_id=? FOR UPDATE")
                 .bind(&i.authority_key).bind(&i.node_id).fetch_optional(&mut *tx).await.map_err(|e| Self::err("lock existing MySQL serving lease", e))?;
             if let Some((
                 lease_id,
@@ -294,7 +294,7 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
                         // Refresh an uncertain acquisition retry against the DB
                         // clock; otherwise a local deadline built from the full
                         // requested TTL could outlive the already-aging DB row.
-                        let refreshed = sqlx::query("UPDATE keel_runtime_serving_admission_leases SET lease_expires_at=DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND),updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND node_incarnation_id=? AND lease_id=? AND activation_id=? AND authority_event_sequence=? AND fencing_epoch=? AND generation=? AND manifest_sha256=? AND lease_expires_at > UTC_TIMESTAMP(6)")
+                        let refreshed = sqlx::query("UPDATE eghil_runtime_serving_admission_leases SET lease_expires_at=DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND),updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND node_incarnation_id=? AND lease_id=? AND activation_id=? AND authority_event_sequence=? AND fencing_epoch=? AND generation=? AND manifest_sha256=? AND lease_expires_at > UTC_TIMESTAMP(6)")
                             .bind(Self::ttl_micros(lease.ttl_millis)?).bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(lease.lease_id).bind(i.activation_id)
                             .bind(i64::try_from(i.authority_event_sequence).map_err(|_| AppError::validation("authority sequence exceeds SQL BIGINT"))?)
                             .bind(i64::try_from(i.fencing_epoch).map_err(|_| AppError::validation("fencing epoch exceeds SQL BIGINT"))?)
@@ -313,7 +313,7 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
                     return Err(AppError::conflict("another admission lease with a different activation identity is live for this node"));
                 }
             }
-            let result = sqlx::query("INSERT INTO keel_runtime_serving_admission_leases (authority_key,node_id,node_incarnation_id,lease_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND),UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE node_incarnation_id=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(node_incarnation_id),node_incarnation_id),lease_id=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(lease_id),lease_id),activation_id=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(activation_id),activation_id),authority_event_sequence=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(authority_event_sequence),authority_event_sequence),fencing_epoch=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(fencing_epoch),fencing_epoch),generation=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(generation),generation),manifest_sha256=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(manifest_sha256),manifest_sha256),lease_expires_at=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(lease_expires_at),lease_expires_at),updated_at=UTC_TIMESTAMP(6)")
+            let result = sqlx::query("INSERT INTO eghil_runtime_serving_admission_leases (authority_key,node_id,node_incarnation_id,lease_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,lease_expires_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND),UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE node_incarnation_id=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(node_incarnation_id),node_incarnation_id),lease_id=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(lease_id),lease_id),activation_id=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(activation_id),activation_id),authority_event_sequence=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(authority_event_sequence),authority_event_sequence),fencing_epoch=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(fencing_epoch),fencing_epoch),generation=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(generation),generation),manifest_sha256=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(manifest_sha256),manifest_sha256),lease_expires_at=IF(lease_expires_at <= UTC_TIMESTAMP(6),VALUES(lease_expires_at),lease_expires_at),updated_at=UTC_TIMESTAMP(6)")
                 .bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(lease.lease_id).bind(i.activation_id)
                 .bind(i64::try_from(i.authority_event_sequence).map_err(|_| AppError::validation("authority sequence exceeds SQL BIGINT"))?)
                 .bind(i64::try_from(i.fencing_epoch).map_err(|_| AppError::validation("fencing epoch exceeds SQL BIGINT"))?)
@@ -344,7 +344,7 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
                 .map_err(|e| Self::err("begin MySQL admission lease renewal", e))?;
             Self::verify_head(&mut tx, &lease, true).await?;
             let i = &lease.identity;
-            let result = sqlx::query("UPDATE keel_runtime_serving_admission_leases SET lease_expires_at=DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND),updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND node_incarnation_id=? AND lease_id=? AND activation_id=? AND authority_event_sequence=? AND fencing_epoch=? AND generation=? AND manifest_sha256=? AND lease_expires_at > UTC_TIMESTAMP(6)")
+            let result = sqlx::query("UPDATE eghil_runtime_serving_admission_leases SET lease_expires_at=DATE_ADD(UTC_TIMESTAMP(6), INTERVAL ? MICROSECOND),updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND node_incarnation_id=? AND lease_id=? AND activation_id=? AND authority_event_sequence=? AND fencing_epoch=? AND generation=? AND manifest_sha256=? AND lease_expires_at > UTC_TIMESTAMP(6)")
                 .bind(Self::ttl_micros(lease.ttl_millis)?).bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(lease.lease_id).bind(i.activation_id)
                 .bind(i64::try_from(i.authority_event_sequence).map_err(|_| AppError::validation("authority sequence exceeds SQL BIGINT"))?)
                 .bind(i64::try_from(i.fencing_epoch).map_err(|_| AppError::validation("fencing epoch exceeds SQL BIGINT"))?)
@@ -370,13 +370,13 @@ impl RuntimeServingAdmissionAuthority for MySqlRuntimeServingAdmissionAuthority 
         lease_id: Uuid,
     ) -> BoxFuture<'a, Result<bool, AppError>> {
         Box::pin(async move {
-            keel_contracts::validate_authority_key(authority_key)?;
+            eghil_contracts::validate_authority_key(authority_key)?;
             let mut tx = self
                 .pool
                 .begin()
                 .await
                 .map_err(|e| Self::err("begin MySQL lease release", e))?;
-            let result = sqlx::query("UPDATE keel_runtime_serving_admission_leases SET lease_expires_at=UTC_TIMESTAMP(6),updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND node_incarnation_id=? AND lease_id=?")
+            let result = sqlx::query("UPDATE eghil_runtime_serving_admission_leases SET lease_expires_at=UTC_TIMESTAMP(6),updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND node_incarnation_id=? AND lease_id=?")
                 .bind(authority_key).bind(node_id).bind(node_incarnation_id).bind(lease_id).execute(&mut *tx).await.map_err(|e| Self::err("release MySQL serving lease", e))?;
             tx.commit()
                 .await

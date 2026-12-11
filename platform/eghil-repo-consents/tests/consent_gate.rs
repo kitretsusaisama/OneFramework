@@ -11,21 +11,21 @@
 
 use std::sync::{Arc, Mutex};
 
-use keel_consents::ConsentLedger;
-use keel_context::{
+use eghil_consents::ConsentLedger;
+use eghil_context::{
     ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
     ExecutionContext, InMemoryContextReplayGuard, PrincipalContext, ScopeSnapshot, TenantContext,
 };
-use keel_execution::{
+use eghil_execution::{
     AuditOutcome, AuditRecord, AuthorizationPort, AuthzDecision, AuthzRequest, BoxFuture, Engine,
     ExecutionPlan, ExecutionUnit, IdempotencyKey, InMemoryBackend, InMemoryIdempotency,
     MutationRecord, OperationHandler,
 };
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId,
     TenantId,
 };
-use keel_notifications::{
+use eghil_notifications::{
     Channel, ConsentKind, ConsentPort, ConsentRefusal, ConsentRequest, DeliveryOrigin,
     InMemoryNotificationStore, MailPort, Mailable, NotificationContext, NotificationDef,
     NotificationStore, NotifyHub, NotifyMessage, ResolvedMailAttachment,
@@ -183,7 +183,7 @@ async fn execute_attested(
     handler: &dyn OperationHandler,
     input: Value,
     idempotency_key: Option<IdempotencyKey>,
-) -> Result<keel_execution::OperationOutcome, AppError> {
+) -> Result<eghil_execution::OperationOutcome, AppError> {
     let signed = issuer.sign_context(&context)?;
     engine
         .execute_attested(signed, handler, input, idempotency_key)

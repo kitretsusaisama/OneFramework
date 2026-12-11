@@ -1,5 +1,5 @@
 [package]
-name = "keel-host-worker"
+name = "eghil-host-worker"
 description = "Kelson worker host: durable job runner (claim loop, handlers, outbox pump)"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ readme.workspace = true
 keywords.workspace = true
 
 [[bin]]
-name = "kelson-worker"
+name = "eghil-worker"
 path = "src/main.rs"
 
 [dependencies]
@@ -25,22 +25,22 @@ path = "src/main.rs"
 # not enabled, because the ADR 0051 collapse deleted the Redis cache / Redis
 # job-store / SMTP mail / local-disk adapters without re-homing them into
 # `crates/adapters`, so no symbol behind that feature exists (see the
-# `keel_cache_redis::`, `keel_mail_smtp::` and `keel_storage_local::` call sites
+# `eghil_cache_redis::`, `eghil_mail_smtp::` and `eghil_storage_local::` call sites
 # that still name the retired crates). When those adapters land, add `redis` here
 # and repoint those call sites.
 adapters = { workspace = true, features = ["postgres", "mysql"] }
-keel-caching = { workspace = true }
-keel-foundation = { workspace = true }
-keel-contracts = { workspace = true }
-keel-config = { workspace = true }
-keel-lifecycle = { workspace = true }
-keel-jobs = { workspace = true }
-keel-event = { workspace = true }
-keel-notifications = { workspace = true }
-keel-storage = { workspace = true }
-keel-scheduling = { workspace = true }
-keel-observability = { workspace = true }
-keel-runtime-data-plane = { workspace = true }
+eghil-caching = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-config = { workspace = true }
+eghil-lifecycle = { workspace = true }
+eghil-jobs = { workspace = true }
+eghil-event = { workspace = true }
+eghil-notifications = { workspace = true }
+eghil-storage = { workspace = true }
+eghil-scheduling = { workspace = true }
+eghil-observability = { workspace = true }
+eghil-runtime-data-plane = { workspace = true }
 platform-services = { workspace = true }
 clap = { workspace = true }
 serde_json = { workspace = true }

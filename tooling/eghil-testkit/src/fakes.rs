@@ -4,18 +4,18 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use keel_caching::CachePort;
-use keel_event::{InMemoryOutbox, OutboxEvent};
-use keel_execution::{AuditOutcome, AuditRecord};
-use keel_foundation::{AppError, Clock, FixedClock, PrincipalId, TenantId};
-use keel_jobs::{DurableJob, InMemoryJobStore, JobStore, JobStoreAdmin};
-use keel_notifications::{
+use eghil_caching::CachePort;
+use eghil_event::{InMemoryOutbox, OutboxEvent};
+use eghil_execution::{AuditOutcome, AuditRecord};
+use eghil_foundation::{AppError, Clock, FixedClock, PrincipalId, TenantId};
+use eghil_jobs::{DurableJob, InMemoryJobStore, JobStore, JobStoreAdmin};
+use eghil_notifications::{
     Channel, DispatchRecord, DispatchTap, MailPort, Mailable, NotifyMessage, ResolvedMailAttachment,
 };
-use keel_search::{
+use eghil_search::{
     InMemorySearchEngine, Index, SearchDocument, SearchEngine, SearchQuery, SearchResult,
 };
-use keel_storage::{ObjectRef, StoragePort};
+use eghil_storage::{ObjectRef, StoragePort};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -679,10 +679,10 @@ impl AuditRecorder {
 /// Delta assertion against the in-memory execution backend: all stones for a
 /// resource type.
 pub fn assert_delta(
-    backend: &keel_execution::InMemoryBackend,
+    backend: &eghil_execution::InMemoryBackend,
     resource_type: &str,
-) -> Vec<keel_foundation::DeltaStone> {
-    let stones: Vec<keel_foundation::DeltaStone> = backend
+) -> Vec<eghil_foundation::DeltaStone> {
+    let stones: Vec<eghil_foundation::DeltaStone> = backend
         .stones()
         .into_iter()
         .filter(|s| s.resource_type == resource_type)
@@ -732,13 +732,13 @@ impl FakeSearch {
             .expect("fake search succeeds")
     }
 
-    pub fn vector_search(&self, index: &str, query: &keel_search::VectorQuery) -> SearchResult {
+    pub fn vector_search(&self, index: &str, query: &eghil_search::VectorQuery) -> SearchResult {
         self.engine
             .vector_search(&Index(index.to_string()), query)
             .expect("fake vector search succeeds")
     }
 
-    pub fn hybrid_search(&self, index: &str, query: &keel_search::HybridQuery) -> SearchResult {
+    pub fn hybrid_search(&self, index: &str, query: &eghil_search::HybridQuery) -> SearchResult {
         self.engine
             .hybrid_search(&Index(index.to_string()), query)
             .expect("fake hybrid search succeeds")
@@ -794,8 +794,8 @@ impl FakeSearch {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::TenantId;
-    use keel_notifications::{
+    use eghil_foundation::TenantId;
+    use eghil_notifications::{
         AllowAllConsent, MailAttachment, NotificationContext, NotificationDef, NotifyHub,
     };
     use serde_json::json;
@@ -1165,7 +1165,7 @@ mod tests {
             principal_id: principal,
             tenant_id: None,
             locale: None,
-            origin: keel_notifications::DeliveryOrigin::default(),
+            origin: eghil_notifications::DeliveryOrigin::default(),
         };
 
         // A failed dispatch (no target for the email channel) records nothing.
@@ -1195,7 +1195,7 @@ mod tests {
             principal_id: PrincipalId::new(),
             tenant_id: None,
             locale: None,
-            origin: keel_notifications::DeliveryOrigin::default(),
+            origin: eghil_notifications::DeliveryOrigin::default(),
         };
         // Only successful dispatches record; this one has no target.
         assert!(hub

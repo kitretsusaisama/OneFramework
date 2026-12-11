@@ -5,12 +5,12 @@
 //! relationships; the registry validates the whole graph before anything can
 //! render SQL or seed stores. Deliberately contract-only — no ORM execution.
 //! Codegen (L66) and stores consume these definitions; identifiers validated
-//! here reuse the same charset as [`keel_query::Ident`] so nothing unsafe can
+//! here reuse the same charset as [`eghil_query::Ident`] so nothing unsafe can
 //! reach generated SQL. S8 adds the model runtime (mass-assignment boundary,
 //! casts, scopes, accessors/mutators, events, relation loading) and the
 //! semantic [`store::ModelStore`] CRUD port.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -45,7 +45,7 @@ pub use store::{
 // The page type `ModelStore::list` returns and the request `ListOpts` carries
 // are named here, not by exporting `keel-query`: its SQL builders are not
 // published surface (ADR 0032 §3).
-pub use keel_query::{Page, PageReq};
+pub use eghil_query::{Page, PageReq};
 
 use std::sync::Arc;
 
@@ -494,7 +494,7 @@ pub struct ModelRegistry {
     pub morph_map: BTreeMap<String, String>,
 }
 
-/// Identifier charset shared with [`keel_query::Ident`]: lowercase, digits,
+/// Identifier charset shared with [`eghil_query::Ident`]: lowercase, digits,
 /// underscores; leading letter/underscore; <= 64 chars.
 fn validate_ident(raw: &str, what: &str) -> Result<(), AppError> {
     let err = |why: &str| AppError::validation(format!("invalid {what} identifier {raw:?}: {why}"));
@@ -1078,7 +1078,7 @@ mod tests {
     /// the result. `keel-query` stays out of the published surface.
     #[test]
     fn the_page_the_list_port_returns_is_nameable_through_this_crate() {
-        use keel_foundation::TenantId;
+        use eghil_foundation::TenantId;
         use serde_json::Value as Json;
         use uuid::Uuid;
 

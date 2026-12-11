@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use keel_deployment::install::{
+use eghil_deployment::install::{
     generate_install_manifest, write_install_manifest, ExternalBudget, ManifestInputs,
     INSTALL_MANIFEST_FILE,
 };
@@ -236,7 +236,7 @@ fn read_fused(path: &Path) -> Result<FusedMeta, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_deployment::install::{asset_file_name, SUPPORTED_TARGETS};
+    use eghil_deployment::install::{asset_file_name, SUPPORTED_TARGETS};
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(

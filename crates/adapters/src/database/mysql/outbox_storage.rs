@@ -1,7 +1,7 @@
 //! MySQL 8 implementation of the KF-04 `platform_services::events::OutboxStorage` port.
 //!
 //! This adapter is deliberately separate from `MySqlOutboxStore`, which implements
-//! the legacy `keel_event::OutboxStore` API over the historical `outbox` table.
+//! the legacy `eghil_event::OutboxStore` API over the historical `outbox` table.
 //! MySQL has no native RLS: construction requires an explicit `OutboxAccessScope`.
 
 use platform_services::events::outbox::validate_new_record;

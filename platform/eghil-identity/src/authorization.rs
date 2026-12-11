@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use keel_foundation::{AppError, MembershipId, PrincipalId, TenantId};
+use eghil_foundation::{AppError, MembershipId, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;

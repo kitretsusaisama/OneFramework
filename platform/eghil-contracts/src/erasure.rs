@@ -4,7 +4,7 @@
 //! owns the contract while database adapters implement it (or explicitly
 //! declare `erasure = false`).
 
-use keel_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
+use eghil_foundation::{AppError, BoxFuture, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

@@ -14,7 +14,7 @@
 //! * `memory` — the linear memory the host reads/writes through.
 //! * `kelson_manifest() -> i64` — returns the packed `(ptr << 32) | len` of a
 //!   NUL-terminated JSON document shaped like `module.toml`
-//!   (`keel_registry::ModuleManifest`). It is parsed with
+//!   (`eghil_registry::ModuleManifest`). It is parsed with
 //!   `ModuleManifest::from_json` and must serialize IDENTICALLY to the
 //!   sidecar TOML the index shipped (a mismatch is [`WasmError::Drift`],
 //!   refusing boot) — the guest cannot smuggle capabilities past review.
@@ -41,10 +41,10 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use keel_context::{ExecutionContext, ScopeSnapshot};
-use keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use keel_foundation::{codes, AppError, ErrorCategory, OperationId, Retryability, Severity};
-use keel_registry::{ModuleBudget, ModuleManifest};
+use eghil_context::{ExecutionContext, ScopeSnapshot};
+use eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use eghil_foundation::{codes, AppError, ErrorCategory, OperationId, Retryability, Severity};
+use eghil_registry::{ModuleBudget, ModuleManifest};
 use serde_json::Value;
 use wasmtime::{
     Config, Engine, ExternType, Instance, InstancePre, Linker, Module, ResourceLimiter, Store,
@@ -121,24 +121,24 @@ pub const DEFAULT_MAX_CONCURRENCY: u32 = 64;
 /// silently gets no rows is worse than one that is told the store is missing.
 #[derive(Clone, Default)]
 pub struct ModuleHostServices {
-    pub model: Option<Arc<dyn keel_module_contract::ModelStore>>,
-    pub tokens: Option<Arc<dyn keel_module_contract::TokenStore>>,
+    pub model: Option<Arc<dyn eghil_module_contract::ModelStore>>,
+    pub tokens: Option<Arc<dyn eghil_module_contract::TokenStore>>,
     /// The notification sink a `host.notify_enqueue` import reaches (ADR 0020
     /// §5). `None` means the host was not wired for notifications, which the
     /// seam answers with a named error rather than a silence.
-    pub notify: Option<Arc<dyn keel_module_contract::NotificationSink>>,
+    pub notify: Option<Arc<dyn eghil_module_contract::NotificationSink>>,
     /// The PHI sealer a `host.phi` import reaches (MNC-019). `None` means this
     /// host has no PHI key in custody, and a module that declares an
     /// `encrypted` field then refuses at its first PHI write rather than
     /// sealing under a key of its own making.
-    pub phi: Option<Arc<dyn keel_foundation::Sealer>>,
+    pub phi: Option<Arc<dyn eghil_foundation::Sealer>>,
 }
 
 impl ModuleHostServices {
     /// Services wired to both stores.
     pub fn new(
-        model: Arc<dyn keel_module_contract::ModelStore>,
-        tokens: Arc<dyn keel_module_contract::TokenStore>,
+        model: Arc<dyn eghil_module_contract::ModelStore>,
+        tokens: Arc<dyn eghil_module_contract::TokenStore>,
     ) -> Self {
         Self {
             model: Some(model),
@@ -149,12 +149,12 @@ impl ModuleHostServices {
     }
 
     /// The store a `host.model_*` import should reach, if one is wired.
-    pub fn model_store(&self) -> Option<&dyn keel_module_contract::ModelStore> {
+    pub fn model_store(&self) -> Option<&dyn eghil_module_contract::ModelStore> {
         self.model.as_deref()
     }
 
     /// The store a `host.token_*` import should reach, if one is wired.
-    pub fn token_store(&self) -> Option<&dyn keel_module_contract::TokenStore> {
+    pub fn token_store(&self) -> Option<&dyn eghil_module_contract::TokenStore> {
         self.tokens.as_deref()
     }
 
@@ -166,14 +166,14 @@ impl ModuleHostServices {
     /// instead of being handed an empty inbox.
     pub fn with_notifications(
         mut self,
-        sink: Arc<dyn keel_module_contract::NotificationSink>,
+        sink: Arc<dyn eghil_module_contract::NotificationSink>,
     ) -> Self {
         self.notify = Some(sink);
         self
     }
 
     /// The sink a `host.notify_enqueue` import should reach, if one is wired.
-    pub fn notification_sink(&self) -> Option<&dyn keel_module_contract::NotificationSink> {
+    pub fn notification_sink(&self) -> Option<&dyn eghil_module_contract::NotificationSink> {
         self.notify.as_deref()
     }
 
@@ -183,13 +183,13 @@ impl ModuleHostServices {
     /// no PHI lane keeps the constructor it already had, and the module that
     /// needs one hears the store is missing instead of writing a column that
     /// nothing can ever open.
-    pub fn with_phi_sealer(mut self, sealer: Arc<dyn keel_foundation::Sealer>) -> Self {
+    pub fn with_phi_sealer(mut self, sealer: Arc<dyn eghil_foundation::Sealer>) -> Self {
         self.phi = Some(sealer);
         self
     }
 
     /// The sealer a `host.phi` import should reach, if one is wired.
-    pub fn phi_sealer(&self) -> Option<&dyn keel_foundation::Sealer> {
+    pub fn phi_sealer(&self) -> Option<&dyn eghil_foundation::Sealer> {
         self.phi.as_deref()
     }
 }
@@ -308,7 +308,7 @@ pub(crate) struct CallState {
     /// anything behind them that isn't `Sync`.
     pub services: ModuleHostServices,
     /// Mutation deltas the guest recorded via `host.capability_write`
-    /// (raw JSON; converted to [`MutationRecord`](keel_execution::MutationRecord)
+    /// (raw JSON; converted to [`MutationRecord`](eghil_execution::MutationRecord)
     /// by the handler after a successful call, discarded on guest failure).
     pub deltas: Vec<serde_json::Value>,
     /// Audit records the guest recorded via `host.capability_audit`
@@ -318,12 +318,12 @@ pub(crate) struct CallState {
     /// §5). Same lifecycle as the two above: drained only after a successful
     /// call and dropped with the rest of the effects on a failed one, so a
     /// handler that notifies and then fails leaves nothing behind.
-    pub notifications: Vec<keel_module_contract::NotificationRequest>,
+    pub notifications: Vec<eghil_module_contract::NotificationRequest>,
 }
 
 /// Guest capability profile (§5.3, KEEL-007): which `host.*` imports a
 /// guest may use. This is the WASM-ABI concept — it must not be confused
-/// with [`ExecutionProfileKind`](keel_foundation::ExecutionProfileKind),
+/// with [`ExecutionProfileKind`](eghil_foundation::ExecutionProfileKind),
 /// the host-side tx/locking/retry semantics matrix. The mapping below
 /// keeps one invariant: [`WasmCapabilityProfile::ReadOnly`] holds exactly
 /// when the engine judges the operation read-only
@@ -343,8 +343,8 @@ pub enum WasmCapabilityProfile {
 
 impl WasmCapabilityProfile {
     /// Derive the guest profile from the sidecar-declared op profile.
-    pub fn from_op_profile(kind: keel_foundation::ExecutionProfileKind) -> Self {
-        use keel_foundation::ExecutionProfileKind::*;
+    pub fn from_op_profile(kind: eghil_foundation::ExecutionProfileKind) -> Self {
+        use eghil_foundation::ExecutionProfileKind::*;
         match kind {
             Read | Report => Self::ReadOnly,
             System => Self::Admin,
@@ -1177,7 +1177,7 @@ impl WasmHost {
                     let plugin = pre
                         .instantiate(&mut store)
                         .map_err(|e| WasmError::Load(format!("instantiate component: {e}")))?;
-                    let dispatch = plugin.kelson_plugin_dispatch();
+                    let dispatch = plugin.eghil_plugin_dispatch();
                     dispatch
                         .call_manifest(&mut store)
                         .map_err(|e| WasmError::Manifest(format!("dispatch.manifest(): {e}")))?
@@ -1193,7 +1193,7 @@ impl WasmHost {
         // the budget cleared before the comparison. Everything else —
         // name, version, capabilities, ABI — still compares byte for byte.
         let mut plugin_cmp = parsed.clone();
-        plugin_cmp.budget = keel_registry::ModuleBudget::default();
+        plugin_cmp.budget = eghil_registry::ModuleBudget::default();
         // `abi` is cleared for exactly the reason `budget` is: detection
         // measured the artifact above and never read this field, so a field
         // detection ignores must not be a field that can fail the comparison.
@@ -1205,7 +1205,7 @@ impl WasmHost {
         // guest cannot commit to whether its host wraps its payload.
         plugin_cmp.envelope_context = false;
         let mut sidecar_cmp = sidecar.clone();
-        sidecar_cmp.budget = keel_registry::ModuleBudget::default();
+        sidecar_cmp.budget = eghil_registry::ModuleBudget::default();
         sidecar_cmp.abi = None;
         sidecar_cmp.envelope_context = false;
         let plugin_ser = serde_json::to_string(&plugin_cmp)
@@ -1287,7 +1287,7 @@ impl WasmHost {
     /// Equivalent to [`Self::prepare`] followed by [`WasmPlugin::commit`], and
     /// both halves are literal: the plugin is fully validated *and* marked
     /// [`PluginState::Ready`]. The staged boot path
-    /// (`keel_demo::load_wasm_plugins`) uses the two calls separately so the
+    /// (`eghil_demo::load_wasm_plugins`) uses the two calls separately so the
     /// host's decision to register stays an explicit, separate act — that
     /// separation is the whole point of ADR 0019 §6, and it is not lost here,
     /// because this method registers nothing either.
@@ -1409,13 +1409,13 @@ pub struct CallOutput {
     /// The guest's `kelson_call` return value, decoded as UTF-8 JSON text.
     pub body: String,
     /// Raw mutation deltas from `host.capability_write` (converted to
-    /// [`MutationRecord`](keel_execution::MutationRecord) by the handler).
+    /// [`MutationRecord`](eghil_execution::MutationRecord) by the handler).
     pub deltas: Vec<serde_json::Value>,
     /// Raw audit records from `host.capability_audit`.
     pub audits: Vec<serde_json::Value>,
     /// The notifications the guest declared, in order, drained only once the
     /// call succeeded.
-    pub notifications: Vec<keel_module_contract::NotificationRequest>,
+    pub notifications: Vec<eghil_module_contract::NotificationRequest>,
 }
 
 impl WasmPlugin {
@@ -1815,7 +1815,7 @@ fn dispatch_v2(
     let plugin = pre
         .instantiate(&mut *store)
         .map_err(|e| WasmError::Call(format!("instantiate component: {e}")))?;
-    let dispatch = plugin.kelson_plugin_dispatch();
+    let dispatch = plugin.eghil_plugin_dispatch();
     // The typed binding takes `&str` for both `string` parameters, so no
     // conversion sits between the host's values and the lift.
     match dispatch.call_call(&mut *store, operation, input_json) {
@@ -1926,7 +1926,7 @@ impl OperationHandler for WasmHandler {
         // guess made per call.
         let envelope_context = self.plugin.manifest().envelope_context;
         let result =
-            (|| -> Result<(Value, Vec<keel_module_contract::NotificationRequest>), AppError> {
+            (|| -> Result<(Value, Vec<eghil_module_contract::NotificationRequest>), AppError> {
                 let ctx_json = serde_json::to_value(ctx.snapshot_v1())
                     .map_err(|e| AppError::internal(format!("wasm context encode: {e}")))?;
                 // A guest entrypoint has no `ctx` parameter, so the executing
@@ -1935,7 +1935,7 @@ impl OperationHandler for WasmHandler {
                 // instead is how a module ends up reporting "execution context is
                 // not readable" for every call it makes.
                 let wire = if envelope_context {
-                    keel_module_contract::encode_envelope(&ctx_json, &input)
+                    eghil_module_contract::encode_envelope(&ctx_json, &input)
                 } else {
                     input
                 };
@@ -1986,7 +1986,7 @@ impl OperationHandler for WasmHandler {
                 // speak in it ✓.
                 if let Some(raw) = value
                     .as_object()
-                    .and_then(|o| o.get(keel_module_contract::ENVELOPE_ERR))
+                    .and_then(|o| o.get(eghil_module_contract::ENVELOPE_ERR))
                 {
                     return Err(serde_json::from_value::<AppError>(raw.clone())
                         .map(|err| sanitize_guest_error(&local, err))
@@ -2010,7 +2010,7 @@ impl OperationHandler for WasmHandler {
             // Principal, tenant and locale are taken from the envelope the
             // host built for this call, never from the guest: a module can
             // name the event it produced but not who it notifies as.
-            let envelope = keel_module_contract::NotificationEnvelope {
+            let envelope = eghil_module_contract::NotificationEnvelope {
                 principal_id: ctx.principal.id,
                 tenant_id: ctx.tenant.as_ref().map(|t| t.id),
                 locale: Some(ctx.locale.lang.clone()),
@@ -2046,7 +2046,7 @@ fn decode_mutation(
     capability: &str,
     index: usize,
     delta: &Value,
-) -> Result<keel_execution::MutationRecord, AppError> {
+) -> Result<eghil_execution::MutationRecord, AppError> {
     let bad = |what: &str| {
         AppError::internal(format!(
             "wasm plugin capability {capability} delta #{index} invalid: {what}"
@@ -2079,7 +2079,7 @@ fn decode_mutation(
         })
         .transpose()?
         .unwrap_or(0);
-    Ok(keel_execution::MutationRecord {
+    Ok(eghil_execution::MutationRecord {
         resource_type: resource_type.to_string(),
         resource_id,
         resource_version,
@@ -2096,7 +2096,7 @@ fn decode_audit(
     capability: &str,
     index: usize,
     entry: &Value,
-) -> Result<keel_execution::AuditRecord, AppError> {
+) -> Result<eghil_execution::AuditRecord, AppError> {
     let bad = |what: &str| {
         AppError::internal(format!(
             "wasm plugin capability {capability} audit #{index} invalid: {what}"
@@ -2111,16 +2111,16 @@ fn decode_audit(
         .filter(|s| !s.is_empty())
         .ok_or_else(|| bad("missing string action"))?;
     let outcome = match obj.get("outcome").and_then(Value::as_str) {
-        None | Some("success") => keel_execution::AuditOutcome::Success,
-        Some("denied") => keel_execution::AuditOutcome::Denied,
-        Some("failed") => keel_execution::AuditOutcome::Failed,
+        None | Some("success") => eghil_execution::AuditOutcome::Success,
+        Some("denied") => eghil_execution::AuditOutcome::Denied,
+        Some("failed") => eghil_execution::AuditOutcome::Failed,
         Some(other) => {
             return Err(bad(&format!(
                 "outcome must be success|denied|failed, got {other:?}"
             )))
         }
     };
-    Ok(keel_execution::AuditRecord {
+    Ok(eghil_execution::AuditRecord {
         action: action.to_string(),
         resource: obj
             .get("resource")
@@ -2145,7 +2145,7 @@ fn decode_audit(
 /// The deadline deliberately does *not* reuse `KSN_DEADLINE`: that code
 /// already renders from two other sites' own categories (the execution
 /// engine's `Internal`/500 and a worker job's `Workflow`/409), and
-/// [`keel_http::ErrorRenderRegistry::set_status`] is a global per-code
+/// [`eghil_http::ErrorRenderRegistry::set_status`] is a global per-code
 /// override — pinning it here would have silently re-skinned both. A plugin's
 /// wall-clock budget is a *sandbox* budget, the same family as
 /// [`WASM_FUEL`], so it takes the sibling code `KSN_WASM_DEADLINE`.
@@ -2347,8 +2347,8 @@ mod instances;
 /// emit none, and every write under an `optional` capability still records
 /// the mutations it performed. Only the promise changes - which is the point,
 /// because a promise the module never made is not a promise.
-fn relax_optional_delta(spec: &keel_registry::CapabilitySpec, plan: &mut ExecutionPlan) {
-    if spec.delta == keel_registry::Requirement::Optional {
+fn relax_optional_delta(spec: &eghil_registry::CapabilitySpec, plan: &mut ExecutionPlan) {
+    if spec.delta == eghil_registry::Requirement::Optional {
         // G06: the profile flag and the plan flag move together. Relaxing
         // one without the other fails `ExecutionPlan::validate`, which is why
         // the guest's handlers clear both.

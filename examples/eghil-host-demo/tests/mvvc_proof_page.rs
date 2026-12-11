@@ -19,8 +19,8 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
-    graph: keel_registry::PlatformGraph,
+    state: eghil_demo::routes::AppState,
+    graph: eghil_registry::PlatformGraph,
 }
 
 /// Boot the harness, drop the REAL shipped book page under the fixture root,
@@ -37,20 +37,20 @@ fn fixture() -> Fixture {
     )
     .expect("shipped book page copies into the fixture");
 
-    let (state, graph, _store) = keel_demo::build_app_state(&dir, true, true);
+    let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
     let engine = state.views.as_ref().expect("views configured");
-    keel_demo::install_command_registry(engine, &graph);
+    eghil_demo::install_command_registry(engine, &graph);
     Fixture { state, graph }
 }
 
 fn router(fx: &Fixture) -> axum::Router {
     let state = fx.state.clone();
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(
             state.clone(),
             &fx.graph,
         ))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     state
         .sessions
         .as_ref()
@@ -121,7 +121,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
         !reply
             .set_cookies
             .iter()
-            .any(|c| c.starts_with("keel_session=")),
+            .any(|c| c.starts_with("eghil_session=")),
         "MNC-005: register mints no session: {:?}",
         reply.set_cookies
     );
@@ -140,7 +140,7 @@ async fn register(router: &axum::Router, email: &str) -> String {
     reply
         .set_cookies
         .iter()
-        .find(|c| c.starts_with("keel_session="))
+        .find(|c| c.starts_with("eghil_session="))
         .map(|c| c.split(';').next().expect("cookie pair").to_string())
         .expect("session cookie issued at sign-in")
 }
@@ -234,7 +234,7 @@ async fn the_boot_verifies_the_declared_binding_on_the_real_graph() {
     let engine = fx.state.views.as_ref().expect("views configured");
     // The real compiled graph declares BookAppointmentVm on /appointments/book
     // and the app registered that binding — so the boot gate passes.
-    keel_demo::verify_declared_view_models(engine, &fx.graph)
+    eghil_demo::verify_declared_view_models(engine, &fx.graph)
         .expect("the shipped declaration resolves to a registered model");
 }
 
@@ -261,10 +261,10 @@ view_model = "GhostVm"
 public = true
 "#
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("ghost manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("ghost manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("ghost graph compiles");
-    let err = keel_demo::verify_declared_view_models(engine, &graph)
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("ghost graph compiles");
+    let err = eghil_demo::verify_declared_view_models(engine, &graph)
         .expect_err("an unbound declared model refuses the boot");
     let msg = err.to_string();
     assert!(
@@ -339,7 +339,7 @@ async fn the_booking_round_trips_from_a_fresh_guest_render() {
 #[test]
 fn the_shipped_error_views_render_from_the_app_root() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/views");
-    let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+    let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
         paths: vec![root],
         cache_dir: None,
         env: "dev".into(),
@@ -410,12 +410,12 @@ fn the_shipped_error_views_render_from_the_app_root() {
 #[test]
 fn the_shipped_bound_page_passes_the_build_time_lint() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/views");
-    let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+    let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
         paths: vec![root],
         cache_dir: None,
         env: "dev".into(),
     });
-    keel_demo::install_view_registry(&engine);
+    eghil_demo::install_view_registry(&engine);
     let linted = engine
         .lint_all()
         .unwrap_or_else(|e| panic!("every shipped template must lint clean: {e}"));

@@ -6,13 +6,13 @@
 //! production provider set is installed and its boot policy explicitly selects
 //! this secure entry point.
 
-use keel_registry::ModuleManifest;
-use keel_runtime_control::{
+use eghil_registry::ModuleManifest;
+use eghil_runtime_control::{
     decrypt_verified_artifact_hpke, ArtifactEncryptionManifestV1, ArtifactHpkeEnvelope,
     ArtifactHpkeOpener, ArtifactKeyReleaseAuthorizer, ArtifactKeyReleaseRequest,
     ArtifactReleaseAudit, SecureArtifactError,
 };
-use keel_wasm::{WasmError, WasmHost, WasmPlugin};
+use eghil_wasm::{WasmError, WasmHost, WasmPlugin};
 
 #[derive(Debug)]
 pub enum EncryptedWasmLoadError {

@@ -65,13 +65,13 @@ impl PgFencingAuthority {
         // A conflict on a still-live lease returns no row and therefore no
         // authority. An expired lease is atomically advanced to a new epoch.
         let epoch: Option<i64> = sqlx::query_scalar(
-            r#"INSERT INTO keel_coordination_fence_counters
+            r#"INSERT INTO eghil_coordination_fence_counters
                    (namespace, last_epoch, lease_expires_at)
                VALUES ($1, 1, clock_timestamp() + ($2::bigint * INTERVAL '1 millisecond'))
                ON CONFLICT (namespace) DO UPDATE
-                 SET last_epoch = keel_coordination_fence_counters.last_epoch + 1,
+                 SET last_epoch = eghil_coordination_fence_counters.last_epoch + 1,
                      lease_expires_at = EXCLUDED.lease_expires_at
-               WHERE keel_coordination_fence_counters.lease_expires_at <= clock_timestamp()
+               WHERE eghil_coordination_fence_counters.lease_expires_at <= clock_timestamp()
                RETURNING last_epoch"#,
         )
         .bind(&namespace)
@@ -102,7 +102,7 @@ impl PgFencingAuthority {
             .map_err(|_| "fencing token exceeds PostgreSQL BIGINT range".to_string())?;
         Self::verify_scope_context(tx, scope).await?;
         let result = sqlx::query(
-            r#"UPDATE keel_coordination_fence_counters
+            r#"UPDATE eghil_coordination_fence_counters
                SET lease_expires_at = clock_timestamp() + ($3::bigint * INTERVAL '1 millisecond')
                WHERE namespace = $1 AND last_epoch = $2
                  AND lease_expires_at > clock_timestamp()"#,
@@ -127,7 +127,7 @@ impl PgFencingAuthority {
             .map_err(|_| "fencing token exceeds PostgreSQL BIGINT range".to_string())?;
         Self::verify_scope_context(tx, scope).await?;
         let result = sqlx::query(
-            r#"UPDATE keel_coordination_fence_counters
+            r#"UPDATE eghil_coordination_fence_counters
                SET lease_expires_at = clock_timestamp()
                WHERE namespace = $1 AND last_epoch = $2
                  AND lease_expires_at > clock_timestamp()"#,
@@ -159,7 +159,7 @@ impl PgFencingAuthority {
             .map_err(|_| "fencing token exceeds PostgreSQL BIGINT range".to_string())?;
 
         let (current_epoch, lease_live): (i64, bool) = sqlx::query_as(
-            "SELECT last_epoch, lease_expires_at > clock_timestamp() FROM keel_coordination_fence_counters WHERE namespace = $1 FOR SHARE",
+            "SELECT last_epoch, lease_expires_at > clock_timestamp() FROM eghil_coordination_fence_counters WHERE namespace = $1 FOR SHARE",
         )
         .bind(&authority_namespace)
         .fetch_one(&mut **tx)
@@ -172,11 +172,11 @@ impl PgFencingAuthority {
         }
 
         let accepted: Option<i64> = sqlx::query_scalar(
-            r#"INSERT INTO keel_resource_fences(scope, resource_key, last_epoch, updated_at)
+            r#"INSERT INTO eghil_resource_fences(scope, resource_key, last_epoch, updated_at)
                VALUES ($1, $2, $3, clock_timestamp())
                ON CONFLICT (scope, resource_key) DO UPDATE
                  SET last_epoch = EXCLUDED.last_epoch, updated_at = clock_timestamp()
-                 WHERE keel_resource_fences.last_epoch <= EXCLUDED.last_epoch
+                 WHERE eghil_resource_fences.last_epoch <= EXCLUDED.last_epoch
                RETURNING last_epoch"#,
         )
         .bind(&resource_scope)
@@ -202,9 +202,9 @@ impl PgFencingAuthority {
                     .fetch_one(&mut **tx)
                     .await
                     .map_err(|e| format!("read PostgreSQL fencing role: {e}"))?;
-                if role != "kelson_platform" {
+                if role != "eghil_platform" {
                     return Err(
-                        "platform fencing requires the kelson_platform database role".into(),
+                        "platform fencing requires the eghil_platform database role".into(),
                     );
                 }
             }

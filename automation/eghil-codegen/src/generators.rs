@@ -207,14 +207,14 @@ CREATE TABLE IF NOT EXISTS __NAME__ (
 const SEEDER_TEMPLATE: &str = r##"//! Seeder: __NAME__. Register in the module seeder registry; keep it
 //! idempotent (guarded inserts / ON CONFLICT DO NOTHING).
 
-use keel_postgres::{BoxFuture, PgPool, SeedReport};
+use eghil_postgres::{BoxFuture, PgPool, SeedReport};
 
 pub struct __TYPE__Seeder;
 
-impl keel_postgres::Seeder for __TYPE__Seeder {
+impl eghil_postgres::Seeder for __TYPE__Seeder {
     fn name(&self) -> &str { "__NAME__" }
 
-    fn run<'a>(&'a self, _pool: &'a PgPool) -> BoxFuture<'a, Result<SeedReport, keel_foundation::AppError>> {
+    fn run<'a>(&'a self, _pool: &'a PgPool) -> BoxFuture<'a, Result<SeedReport, eghil_foundation::AppError>> {
         Box::pin(async move { Ok(SeedReport::default()) })
     }
 }
@@ -225,7 +225,7 @@ const FACTORY_TEMPLATE: &str = r##"//! Factory: __TYPE__ fixtures (kelson-testki
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use keel_testkit::{Factory, ModelFactory};
+use eghil_testkit::{Factory, ModelFactory};
 
 /// Monotonic per-process sequence: generated defaults stay unique and
 /// deterministic (no wall-clock dependence in fixture values).
@@ -269,12 +269,12 @@ impl Factory for __TYPE__Factory {
 /// Wave 7 P3 (docs/19 L343): `create()` persists through the ModelStore —
 /// `factory.state(|f| …).create(&store, tenant)` returns the STORED row.
 impl ModelFactory for __TYPE__Factory {
-    fn model(&self) -> keel_testkit::ModelDef {
-        keel_testkit::ModelDef::new("__TYPE__", "__NAME__s")
+    fn model(&self) -> eghil_testkit::ModelDef {
+        eghil_testkit::ModelDef::new("__TYPE__", "__NAME__s")
     }
 
-    fn to_record(item: &Self::Item) -> keel_testkit::Record {
-        let mut record = keel_testkit::Record::new();
+    fn to_record(item: &Self::Item) -> eghil_testkit::Record {
+        let mut record = eghil_testkit::Record::new();
         record.insert("id".into(), serde_json::json!(item.id.to_string()));
         record.insert("label".into(), serde_json::json!(item.label));
         record
@@ -285,8 +285,8 @@ impl ModelFactory for __TYPE__Factory {
 const JOB_TEMPLATE: &str = r##"//! Durable job: __NAME__. Register a JobDef in the job registry and this
 //! handler in the worker registry (module needs the kelson-jobs dependency).
 
-use keel_foundation::AppError;
-use keel_jobs::{BoxFuture, DurableJob, JobHandler};
+use eghil_foundation::AppError;
+use eghil_jobs::{BoxFuture, DurableJob, JobHandler};
 
 pub struct __TYPE__Job;
 
@@ -317,8 +317,8 @@ pub struct __TYPE__Event {
 const LISTENER_TEMPLATE: &str = r##"//! Listener: reacts to events through the ListenerRegistry. Handlers must
 //! be idempotent (at-least-once delivery).
 
-use keel_foundation::AppError;
-use keel_event::{BoxFuture, ListenerHandler, OutboxEvent};
+use eghil_foundation::AppError;
+use eghil_event::{BoxFuture, ListenerHandler, OutboxEvent};
 
 pub struct __TYPE__Listener;
 
@@ -411,15 +411,15 @@ pub struct __TYPE__;
 
 pub struct __TYPE__Resource;
 
-impl keel_http::Resource for __TYPE__Resource {
+impl eghil_http::Resource for __TYPE__Resource {
     type Source = __TYPE__;
 
     fn from_source(_source: &Self::Source) -> serde_json::Value {
         // Conditional fields: `.when(condition, key, value)` omits the key
         // entirely when the condition is false (Laravel `when` semantics);
         // `.when_some(key, option)` omits on None. Render lists through
-        // `keel_http::ResourceCollection` (pagination meta passes through).
-        keel_http::Fields::new()
+        // `eghil_http::ResourceCollection` (pagination meta passes through).
+        eghil_http::Fields::new()
             .field("type", "__NAME__")
             .into_value()
     }
@@ -429,7 +429,7 @@ impl keel_http::Resource for __TYPE__Resource {
 const REQUEST_TEMPLATE: &str = r##"//! Request: validated input contract for __NAME__. Rules run through
 //! kelson-validation before the operation sees the payload.
 
-use keel_validation::{Rule, Validator};
+use eghil_validation::{Rule, Validator};
 
 pub fn __NAME___rules() -> Validator {
     Validator::new().field("id", vec![Rule::Required])
@@ -444,20 +444,20 @@ pub async fn handle() -> axum::Json<serde_json::Value> {
 }
 "##;
 
-const CAST_TEMPLATE: &str = r##"//! Cast: __NAME__ — wire value <-> stored value (keel_models::Cast).
+const CAST_TEMPLATE: &str = r##"//! Cast: __NAME__ — wire value <-> stored value (eghil_models::Cast).
 //! Register the cast on the model's field; transforms are pure JSON in,
 //! JSON out — no I/O, no wall-clock, no ambient state.
 
-use keel_models::Cast;
+use eghil_models::Cast;
 
 pub struct __TYPE__Cast;
 
 impl Cast for __TYPE__Cast {
-    fn to_db(&self, wire: &serde_json::Value) -> Result<serde_json::Value, keel_foundation::AppError> {
+    fn to_db(&self, wire: &serde_json::Value) -> Result<serde_json::Value, eghil_foundation::AppError> {
         Ok(wire.clone())
     }
 
-    fn from_db(&self, stored: &serde_json::Value) -> Result<serde_json::Value, keel_foundation::AppError> {
+    fn from_db(&self, stored: &serde_json::Value) -> Result<serde_json::Value, eghil_foundation::AppError> {
         Ok(stored.clone())
     }
 }
@@ -500,11 +500,11 @@ const COMPONENT_TEMPLATE: &str = r##"<!-- Component: __NAME__ — include from a
 "##;
 
 const EXCEPTION_TEMPLATE: &str = r##"//! Exception: __TYPE__Error — typed failure for __NAME__ that converts
-//! into the platform error envelope (keel_foundation::AppError). The edge
+//! into the platform error envelope (eghil_foundation::AppError). The edge
 //! renders the envelope; HTTP error pages resolve from the views error map
 //! by status (errors.404 -> errors/404.html).
 
-use keel_foundation::{AppError, ErrorCategory, Retryability, Severity};
+use eghil_foundation::{AppError, ErrorCategory, Retryability, Severity};
 
 /// Stable machine code for __NAME__ failures (never renumber, only append).
 pub const __NAME___CODE: &str = "MODULE___NAME__";
@@ -562,7 +562,7 @@ impl __TYPE__Mail {
 "##;
 
 const NOTIFICATION_TEMPLATE: &str = r##"//! Notification: __TYPE__Notification — Wave 6 P5 implements the REAL
-//! `keel_notifications::NotificationDef` (the notify hub dispatches these
+//! `eghil_notifications::NotificationDef` (the notify hub dispatches these
 //! per-channel renderers across mail, sms, push and the database inbox).
 //! Needs `kelson-notifications = { workspace = true }` in this module's
 //! Cargo.toml.
@@ -572,7 +572,7 @@ const NOTIFICATION_TEMPLATE: &str = r##"//! Notification: __TYPE__Notification �
 //! `Some("notifications.__NAME__".into())` from `template()` — `None`
 //! (until then) keeps the mail text-only.
 
-use keel_notifications::{Mailable, NotificationDef};
+use eghil_notifications::{Mailable, NotificationDef};
 use serde_json::{json, Value};
 
 #[derive(Debug, Clone)]
@@ -638,14 +638,14 @@ impl NotificationDef for __TYPE__Notification {
 }
 "##;
 
-const OBSERVER_TEMPLATE: &str = r##"//! Observer: __NAME__ — reacts to model events (keel_models::ModelObserver).
+const OBSERVER_TEMPLATE: &str = r##"//! Observer: __NAME__ — reacts to model events (eghil_models::ModelObserver).
 //! Register it where the runtime is built:
 //! `.with_observer(Arc::new(__TYPE__Observer))`. Handlers run on the write
 //! path: keep them fast and idempotent.
 
 use std::sync::Arc;
 
-use keel_models::{ModelEvent, ModelObserver};
+use eghil_models::{ModelEvent, ModelObserver};
 
 pub struct __TYPE__Observer;
 
@@ -668,7 +668,7 @@ const RULE_TEMPLATE: &str = r##"//! Custom validation rule: __NAME__ — registe
 
 use std::sync::Arc;
 
-use keel_validation::{register_custom_rule, CustomRule};
+use eghil_validation::{register_custom_rule, CustomRule};
 
 pub struct __TYPE__Rule;
 
@@ -692,12 +692,12 @@ pub fn register() {
 }
 "##;
 
-const SCOPE_TEMPLATE: &str = r##"//! Model scope: __NAME__ — a named query filter over the keel_models
+const SCOPE_TEMPLATE: &str = r##"//! Model scope: __NAME__ — a named query filter over the eghil_models
 //! FieldFilter list. Register it on the runtime with
 //! `.with_scope("__NAME__", __NAME___scope)`; named scopes and the global
 //! scope compose on reads.
 
-use keel_models::FieldFilter;
+use eghil_models::FieldFilter;
 
 pub fn __NAME___scope(filters: Vec<FieldFilter>) -> Vec<FieldFilter> {
     // Narrow the read here (e.g. drop archived rows); returning the input
@@ -713,8 +713,8 @@ const JOB_MIDDLEWARE_TEMPLATE: &str = r##"//! Job middleware: __NAME__ — compo
 //! Delivery is at-least-once, so anything the middleware does must be
 //! idempotent.
 
-use keel_foundation::AppError;
-use keel_jobs::{BoxFuture, Control, DurableJob, JobMiddleware};
+use eghil_foundation::AppError;
+use eghil_jobs::{BoxFuture, Control, DurableJob, JobMiddleware};
 
 pub struct __TYPE__JobMiddleware;
 
@@ -834,15 +834,15 @@ mod tests {
         // trait (persistence through the ModelStore) and the sequence can
         // be seeded per test.
         assert!(content.contains("impl ModelFactory for WidgetFactory"));
-        assert!(content.contains("fn model(&self) -> keel_testkit::ModelDef"));
-        assert!(content.contains("fn to_record(item: &Self::Item) -> keel_testkit::Record"));
+        assert!(content.contains("fn model(&self) -> eghil_testkit::ModelDef"));
+        assert!(content.contains("fn to_record(item: &Self::Item) -> eghil_testkit::Record"));
         assert!(content.contains("pub fn seed_sequence(at: u64)"));
     }
 
     /// Wave 3 Phase 7: the resource scaffold implements the REAL trait. The
-    /// old template wrote `impl keel_http::Resource<Source>` against the
+    /// old template wrote `impl eghil_http::Resource<Source>` against the
     /// viewmodel STRUCT — a scaffold that could never build (the doctest on
-    /// `keel_http::Resource` mirrors this shape as the compile proof).
+    /// `eghil_http::Resource` mirrors this shape as the compile proof).
     #[test]
     fn resource_template_emits_the_trait_impl() {
         let (path, content) = generate("resource", "demo", "sample_thing").unwrap();
@@ -850,14 +850,14 @@ mod tests {
             path,
             "applications/demo/src/resources/sample_thing_resource.rs"
         );
-        assert!(content.contains("impl keel_http::Resource for SampleThingResource"));
+        assert!(content.contains("impl eghil_http::Resource for SampleThingResource"));
         assert!(content.contains("type Source = SampleThing;"));
         assert!(content.contains(r#".field("type", "sample_thing")"#));
         // The struct-as-trait bug must not come back.
-        assert!(!content.contains("impl keel_http::Resource<"));
+        assert!(!content.contains("impl eghil_http::Resource<"));
         // The impl compiles standalone: `from_source` is infallible Value
         // rendering with no todo!/unimplemented! (covered by the loop test).
-        assert!(content.contains("keel_http::Fields::new()"));
+        assert!(content.contains("eghil_http::Fields::new()"));
     }
 
     /// Wave 5 Phase 9 (docs/19): kinds 15 -> 27 — every Wave 5 kind is
@@ -931,7 +931,7 @@ mod tests {
             ),
             (
                 "job-middleware",
-                "keel_jobs::{BoxFuture, Control, DurableJob, JobMiddleware}",
+                "eghil_jobs::{BoxFuture, Control, DurableJob, JobMiddleware}",
             ),
             (
                 "notification",

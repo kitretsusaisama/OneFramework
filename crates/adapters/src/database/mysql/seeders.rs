@@ -1,11 +1,11 @@
 //! Seeders (item 20, L19): named, idempotent data-population routines.
-//! Shared registry & report live in [`keel_adapter_kit::seeders`].
+//! Shared registry & report live in [`eghil_adapter_kit::seeders`].
 
-pub use keel_adapter_kit::seeders::{BoxFuture, SeedReport, Seeder};
-use keel_foundation::AppError;
+pub use eghil_adapter_kit::seeders::{BoxFuture, SeedReport, Seeder};
+use eghil_foundation::AppError;
 use sqlx::MySqlPool;
 
-pub type SeederRegistry = keel_adapter_kit::seeders::SeederRegistry<MySqlPool>;
+pub type SeederRegistry = eghil_adapter_kit::seeders::SeederRegistry<MySqlPool>;
 
 /// Framework demo seeder: idempotent development tenant. The deterministic
 /// id plus the guarded insert keeps reruns no-op.

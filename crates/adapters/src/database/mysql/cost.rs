@@ -23,7 +23,7 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 
 /// The ceiling one tenant's work may cost.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

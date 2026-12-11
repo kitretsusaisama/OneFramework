@@ -27,7 +27,7 @@
 //! escape: the *author* is trusted (they write the SQL text), the *end
 //! user* is not (their values are always bound).
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::select::Value;
 

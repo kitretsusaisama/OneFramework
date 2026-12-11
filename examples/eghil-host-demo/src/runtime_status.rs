@@ -6,19 +6,19 @@
 //! log:
 //!
 //! - `generation` — an integer that advances exactly once per accepted
-//!   activation. Kelson already has this: [`keel_config::ConfigSnapshot`]
+//!   activation. Kelson already has this: [`eghil_config::ConfigSnapshot`]
 //!   numbers every accepted config revision from 1 and never reuses a number,
 //!   even across rollback.
 //! - `process_instance_id` — stable for the life of one process, different
 //!   after a restart, so the proof can tell "activated" from "restarted".
 //! - `active_content_digest` — the canonical hash of the runtime inputs that
 //!   are actually live. Kelson already computes this as
-//!   [`keel_config::ConfigSnapshot::hash`]; we mix in the manifest digest
+//!   [`eghil_config::ConfigSnapshot::hash`]; we mix in the manifest digest
 //!   because a `kelson route:cache` rewrite lands without a config edit and
 //!   must move the digest too.
 //!
 //! None of this invents a parallel registry. `RuntimeStatus` is a small
-//! observer subscribed to the SAME [`keel_config::ConfigRuntime`] that
+//! observer subscribed to the SAME [`eghil_config::ConfigRuntime`] that
 //! already drives `RouteReloader` and `FlagsReloader`; it publishes nothing
 //! and its activation has no authority over serving state.
 //!
@@ -30,17 +30,17 @@
 //!   rebuilt. This surface reports what the runtime genuinely does; it does
 //!   not claim a route-add that does not happen.
 //! - There is no per-module artifact pinning yet, so `module_pins` reports
-//!   lifecycle states from the existing [`keel_lifecycle::ModuleRegistry`]
+//!   lifecycle states from the existing [`eghil_lifecycle::ModuleRegistry`]
 //!   rather than digests it cannot compute.
 
 use std::sync::{Arc, Mutex, RwLock};
 
 use axum::response::IntoResponse;
-use keel_foundation::{AuthorizationRevision, FeatureRevision};
-use keel_runtime_control::{
+use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+use eghil_runtime_control::{
     Activator, Candidate, ControlEpoch, RiskLevel, RolloutStatus, ValidationReport,
 };
-use keel_runtime_data_plane::{
+use eghil_runtime_data_plane::{
     ConfigRevision, Generation, ModulePins, PinGuard, RouteRevision, RuntimeSnapshot,
 };
 
@@ -56,7 +56,7 @@ fn non_empty_token(value: &str, fallback: &str) -> String {
 ///
 /// Shared as an `Arc` from `AppState`, and observed by the config poller via
 /// [`StatusReloader`]. All generation increments and CAS checks go through
-/// `keel_runtime_control::Activator`.
+/// `eghil_runtime_control::Activator`.
 pub struct RuntimeStatus {
     /// Unique per process start. Regenerated on every boot, so a restart is
     /// always visible as a changed identity — the proof's "did not restart"
@@ -72,7 +72,7 @@ pub struct RuntimeStatus {
 impl RuntimeStatus {
     /// Build the boot-time status: generation 1 over the boot config's digest.
     pub fn at_boot(manifest_digest: &str, boot_config_hash: &str, artifact_digest: &str) -> Self {
-        let process_instance_id = keel_foundation::id::uuid().to_string();
+        let process_instance_id = eghil_foundation::id::uuid().to_string();
         let journal_root =
             std::env::temp_dir().join(format!("kelson-demo-runtime-{process_instance_id}"));
         let _ = std::fs::remove_dir_all(&journal_root);
@@ -117,7 +117,7 @@ impl RuntimeStatus {
         // This demo host marks boot ready here; production hosts should capture
         // the token before their real startup probes and acknowledge only after
         // those probes complete. A previously converged journal needs no second ack.
-        if activator.state() == keel_runtime_control::RolloutState::Activating {
+        if activator.state() == eghil_runtime_control::RolloutState::Activating {
             let boot_readiness = activator.readiness_token().expect("boot readiness target");
             activator
                 .mark_converged(&boot_readiness)
@@ -197,15 +197,15 @@ impl RuntimeStatus {
         &self,
         node_id: &str,
         kernel_version: &'static str,
-        modules: std::collections::HashMap<String, keel_lifecycle::ModuleState>,
+        modules: std::collections::HashMap<String, eghil_lifecycle::ModuleState>,
     ) -> serde_json::Value {
         let pinned = self.pin();
         let base = digest_of(&pinned.config.hash, &pinned.routes.manifests_hash);
-        let digest = keel_tokens::sha256_hex(&format!("{base}\n{}", pinned.routes.artifact_digest));
+        let digest = eghil_tokens::sha256_hex(&format!("{base}\n{}", pinned.routes.artifact_digest));
         // A HashMap iterates in arbitrary order; sort by name so two calls with
         // the same states produce byte-identical output (the proof captures and
         // compares this surface).
-        let mut pinned_modules: Vec<(String, keel_lifecycle::ModuleState)> =
+        let mut pinned_modules: Vec<(String, eghil_lifecycle::ModuleState)> =
             modules.into_iter().collect();
         pinned_modules.sort_by(|a, b| a.0.cmp(&b.0));
         let module_pins: Vec<serde_json::Value> = pinned_modules
@@ -238,14 +238,14 @@ impl RuntimeStatus {
 /// wired to `root/storage/framework/activation-journal.jsonl`.
 pub fn boot_status(
     root: &std::path::Path,
-    config: &keel_config::PlatformConfig,
+    config: &eghil_config::PlatformConfig,
 ) -> Arc<RuntimeStatus> {
-    let manifests = keel_registry::manifests_hash(root).unwrap_or_default();
-    let cfg_hash = keel_config::runtime::hash_of(config).unwrap_or_default();
-    let process_instance_id = keel_foundation::id::uuid().to_string();
+    let manifests = eghil_registry::manifests_hash(root).unwrap_or_default();
+    let cfg_hash = eghil_config::runtime::hash_of(config).unwrap_or_default();
+    let process_instance_id = eghil_foundation::id::uuid().to_string();
     // Ensure fresh-process boot is never blocked by a prior run's generation count
     // when booting a dev demo host, while still exercising the real journal path.
-    let journal_file = root.join(keel_runtime_control::ACTIVATION_JOURNAL_PATH);
+    let journal_file = root.join(eghil_runtime_control::ACTIVATION_JOURNAL_PATH);
     if journal_file.exists() {
         let _ = std::fs::remove_file(&journal_file);
     }
@@ -264,7 +264,7 @@ pub fn boot_status(
 /// combines them, so the value changes if either side changes and stays put
 /// otherwise.
 fn digest_of(config_hash: &str, manifest_digest: &str) -> String {
-    keel_tokens::sha256_hex(&format!("{config_hash}\n{manifest_digest}"))
+    eghil_tokens::sha256_hex(&format!("{config_hash}\n{manifest_digest}"))
 }
 
 /// Observer subscribed to the boot `ConfigRuntime`.
@@ -282,8 +282,8 @@ impl StatusReloader {
     }
 }
 
-impl keel_config::ConfigReloader for StatusReloader {
-    fn on_reload(&self, snapshot: &keel_config::ConfigSnapshot) {
+impl eghil_config::ConfigReloader for StatusReloader {
+    fn on_reload(&self, snapshot: &eghil_config::ConfigSnapshot) {
         let manifests = self.status.pin().routes.manifests_hash.clone();
         self.status.note_activation(&snapshot.hash, &manifests);
     }
@@ -298,7 +298,7 @@ impl keel_config::ConfigReloader for StatusReloader {
 /// the plane then requires a session carrying `platform.ops.read`.
 pub async fn status_meta(
     axum::extract::State(s): axum::extract::State<crate::routes::AppState>,
-    session: Option<axum::extract::Extension<keel_http::ResolvedSession>>,
+    session: Option<axum::extract::Extension<eghil_http::ResolvedSession>>,
 ) -> axum::response::Response {
     if !s.ops_status_public {
         if let Some(session) = session.as_deref() {
@@ -308,7 +308,7 @@ pub async fn status_meta(
                 return s.error_json(&err).into_response();
             }
         } else {
-            let err = keel_foundation::AppError::unauthenticated();
+            let err = eghil_foundation::AppError::unauthenticated();
             return s.error_json(&err).into_response();
         }
     }
@@ -326,7 +326,7 @@ pub async fn status_meta(
 /// `GET /_host/rollout` — operator rollout surface (desired vs active + epoch).
 pub async fn rollout_meta(
     axum::extract::State(s): axum::extract::State<crate::routes::AppState>,
-    session: Option<axum::extract::Extension<keel_http::ResolvedSession>>,
+    session: Option<axum::extract::Extension<eghil_http::ResolvedSession>>,
 ) -> axum::response::Response {
     if !s.ops_status_public {
         if let Some(session) = session.as_deref() {
@@ -336,7 +336,7 @@ pub async fn rollout_meta(
                 return s.error_json(&err).into_response();
             }
         } else {
-            let err = keel_foundation::AppError::unauthenticated();
+            let err = eghil_foundation::AppError::unauthenticated();
             return s.error_json(&err).into_response();
         }
     }
@@ -347,7 +347,7 @@ pub async fn rollout_meta(
 /// pending candidates without touching serving state.
 pub async fn rollout_freeze(
     axum::extract::State(s): axum::extract::State<crate::routes::AppState>,
-    session: Option<axum::extract::Extension<keel_http::ResolvedSession>>,
+    session: Option<axum::extract::Extension<eghil_http::ResolvedSession>>,
 ) -> axum::response::Response {
     if let Some(session) = session.as_deref() {
         if let Err(err) =
@@ -356,7 +356,7 @@ pub async fn rollout_freeze(
             return s.error_json(&err).into_response();
         }
     } else {
-        let err = keel_foundation::AppError::unauthenticated();
+        let err = eghil_foundation::AppError::unauthenticated();
         return s.error_json(&err).into_response();
     }
     match s.runtime.bump_epoch() {
@@ -366,7 +366,7 @@ pub async fn rollout_freeze(
         }))
         .into_response(),
         Err(detail) => {
-            let err = keel_foundation::AppError::internal(detail);
+            let err = eghil_foundation::AppError::internal(detail);
             s.error_json(&err).into_response()
         }
     }
@@ -571,7 +571,7 @@ mod tests {
 
 /// Hex encoding of `bytes`.
 ///
-/// Inlined so this file grows no new dependency: [`keel_tokens::sha256_hex`]
+/// Inlined so this file grows no new dependency: [`eghil_tokens::sha256_hex`]
 /// hashes text, and hex is a bijective encoding of bytes, so a digest over the
 /// hex of an artifact is a digest over the artifact.
 fn hex_digest(bytes: &[u8]) -> String {
@@ -580,7 +580,7 @@ fn hex_digest(bytes: &[u8]) -> String {
         hex.push(char::from_digit(u32::from(byte >> 4), 16).expect("a nibble < 16"));
         hex.push(char::from_digit(u32::from(byte & 0x0f), 16).expect("a nibble < 16"));
     }
-    keel_tokens::sha256_hex(&hex)
+    eghil_tokens::sha256_hex(&hex)
 }
 
 /// Canonical digest of the module artifact bytes this root's package index
@@ -596,7 +596,7 @@ fn hex_digest(bytes: &[u8]) -> String {
 /// artifact contributes an empty entry rather than an error, because a status
 /// surface that refuses to report would take the health edge down with it.
 pub(crate) fn artifacts_digest(root: &std::path::Path) -> String {
-    let Ok(index) = keel_registry::PackageIndex::load(root) else {
+    let Ok(index) = eghil_registry::PackageIndex::load(root) else {
         return String::new();
     };
     if index.wasm.is_empty() {
@@ -610,7 +610,7 @@ pub(crate) fn artifacts_digest(root: &std::path::Path) -> String {
             // the documented rule here is that an unusable one contributes an
             // empty digest rather than taking the health edge down.
             let path =
-                keel_registry::PackageIndex::resolve_path(root, &entry.path).unwrap_or_default();
+                eghil_registry::PackageIndex::resolve_path(root, &entry.path).unwrap_or_default();
             let digest = std::fs::read(&path)
                 .map(|bytes| hex_digest(&bytes))
                 .unwrap_or_default();
@@ -618,7 +618,7 @@ pub(crate) fn artifacts_digest(root: &std::path::Path) -> String {
         })
         .collect();
     entries.sort();
-    keel_tokens::sha256_hex(&entries.join("\n"))
+    eghil_tokens::sha256_hex(&entries.join("\n"))
 }
 
 impl RuntimeStatus {

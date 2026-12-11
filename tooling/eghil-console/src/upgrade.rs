@@ -17,9 +17,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
-use keel_contracts::api_registry::{AdaptationRule, ApiEntry};
-use keel_deployment::install::InstallManifest;
-use keel_registry::ModuleManifest;
+use eghil_contracts::api_registry::{AdaptationRule, ApiEntry};
+use eghil_deployment::install::InstallManifest;
+use eghil_registry::ModuleManifest;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -136,7 +136,7 @@ impl ContractSurface {
     pub fn capture(root: &Path) -> Result<Self, String> {
         let manifests = project_manifests(root)?;
         let graph =
-            keel_registry::PlatformGraph::compile(manifests.clone()).map_err(|violations| {
+            eghil_registry::PlatformGraph::compile(manifests.clone()).map_err(|violations| {
                 let lines: Vec<String> = violations
                     .iter()
                     .map(|v| format!("{}: {}", v.code, v.message))
@@ -349,7 +349,7 @@ fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
 }
 
 fn cmp_versions(a: &str, b: &str) -> Option<std::cmp::Ordering> {
-    keel_deployment::install::compare_versions(a.trim_start_matches('='), b.trim_start_matches('='))
+    eghil_deployment::install::compare_versions(a.trim_start_matches('='), b.trim_start_matches('='))
         .ok()
 }
 
@@ -761,7 +761,7 @@ pub fn plan(root: &Path, options: &UpgradeOptions) -> Result<UpgradePlan, String
     plan_with_registry(
         root,
         options,
-        &keel_contracts::api_registry::load_registry(),
+        &eghil_contracts::api_registry::load_registry(),
     )
 }
 
@@ -780,7 +780,7 @@ pub fn fix_plan(root: &Path, options: &UpgradeOptions) -> Result<UpgradePlan, St
     fix_plan_with_registry(
         root,
         options,
-        &keel_contracts::api_registry::load_registry(),
+        &eghil_contracts::api_registry::load_registry(),
     )
 }
 
@@ -1072,9 +1072,9 @@ fn apply_codemods(root: &Path, codemods: &[PlannedCodemod], tx: &mut FileTx) -> 
 // --------------------------------------------------------------- migrations
 
 fn migration_plan(root: &Path) -> Result<MigrationPlan, String> {
-    let release = keel_deployment::read_manifest(root)
+    let release = eghil_deployment::read_manifest(root)
         .map_err(|e| format!("release manifest: {}", e.public_message))?;
-    let current = keel_deployment::shipped_migrations(root)
+    let current = eghil_deployment::shipped_migrations(root)
         .map_err(|e| format!("migrations: {}", e.public_message))?;
     let mut plan = MigrationPlan {
         release_version: release.as_ref().map(|m| m.version.clone()),
@@ -1085,7 +1085,7 @@ fn migration_plan(root: &Path) -> Result<MigrationPlan, String> {
     };
     match &release {
         Some(manifest) => {
-            let drift = keel_deployment::migration_drift(&manifest.migrations, &current);
+            let drift = eghil_deployment::migration_drift(&manifest.migrations, &current);
             plan.added = drift.added;
             plan.removed = drift.removed;
             plan.changed = drift.changed;
@@ -1117,13 +1117,13 @@ fn migration_plan(root: &Path) -> Result<MigrationPlan, String> {
 
 fn plan_wasm(root: &Path, to_version: &str) -> Result<Vec<WasmGuestPlan>, String> {
     let index =
-        keel_registry::PackageIndex::load(root).map_err(|e| format!("package index: {e}"))?;
+        eghil_registry::PackageIndex::load(root).map_err(|e| format!("package index: {e}"))?;
     let mut out = Vec::new();
     for entry in &index.wasm {
         index.wasm_manifest(root, entry)?;
-        let binary = keel_registry::PackageIndex::resolve_path(root, &entry.path)
+        let binary = eghil_registry::PackageIndex::resolve_path(root, &entry.path)
             .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?;
-        let sidecar = keel_registry::PackageIndex::resolve_path(root, &entry.manifest)
+        let sidecar = eghil_registry::PackageIndex::resolve_path(root, &entry.manifest)
             .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?;
         let binary_bytes = std::fs::read(&binary)
             .map_err(|e| format!("wasm plugin {}: {}: {e}", entry.name, binary.display()))?;
@@ -1136,8 +1136,8 @@ fn plan_wasm(root: &Path, to_version: &str) -> Result<Vec<WasmGuestPlan>, String
             version: entry.version.clone(),
             binary: entry.path.clone(),
             sidecar: entry.manifest.clone(),
-            binary_sha256: keel_deployment::sha256_hex(&binary_bytes),
-            sidecar_sha256: keel_deployment::sha256_hex(&sidecar_bytes),
+            binary_sha256: eghil_deployment::sha256_hex(&binary_bytes),
+            sidecar_sha256: eghil_deployment::sha256_hex(&sidecar_bytes),
             needs_recompile,
             recompile_dir,
             note,
@@ -1290,7 +1290,7 @@ impl FileTx {
             let bytes = std::fs::read(&path).ok();
             let sha = bytes
                 .as_ref()
-                .map(|b| keel_deployment::sha256_hex(b))
+                .map(|b| eghil_deployment::sha256_hex(b))
                 .unwrap_or_else(|| "absent".into());
             if let Some(bytes) = &bytes {
                 let dest = dir.join("files").join(rel);
@@ -1397,7 +1397,7 @@ pub fn restore_backup(root: &Path, backup_dir: &Path) -> Result<usize, String> {
                 .get("sha256")
                 .and_then(|s| s.as_str())
                 .unwrap_or_default();
-            if keel_deployment::sha256_hex(&bytes) != expected {
+            if eghil_deployment::sha256_hex(&bytes) != expected {
                 return Err(format!("backup copy of {rel} is corrupt (sha256 mismatch)"));
             }
             std::fs::write(&path, &bytes)
@@ -1930,7 +1930,7 @@ fn project_manifests(root: &Path) -> Result<Vec<ModuleManifest>, String> {
             .map_err(|v| format!("{}: {}", root_manifest.display(), v.message))?;
         manifests.push(manifest);
     }
-    let discovered = keel_registry::discover_manifests(root)?;
+    let discovered = eghil_registry::discover_manifests(root)?;
     for manifest in discovered {
         let duplicate = manifests.iter().any(|seen| {
             seen.name() == manifest.name()
@@ -1950,7 +1950,7 @@ fn sort_values(values: &mut [Value]) {
 
 fn hash_json(value: &Value) -> String {
     let raw = serde_json::to_string(value).unwrap_or_default();
-    keel_deployment::sha256_hex(raw.as_bytes())
+    eghil_deployment::sha256_hex(raw.as_bytes())
 }
 
 /// Hash `<root>/<dir>/**/*.<ext>` as `{relative-path: sha256}`; returns the
@@ -1979,7 +1979,7 @@ fn hash_files(root: &Path, dirs: &[&str], extensions: &[&str]) -> Result<(String
                 .to_string_lossy()
                 .replace('\\', "/");
             let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-            entries.insert(rel, keel_deployment::sha256_hex(&bytes));
+            entries.insert(rel, eghil_deployment::sha256_hex(&bytes));
         }
     }
     Ok((hash_json(&json!(entries)), entries.len()))
@@ -1994,7 +1994,7 @@ fn hash_named_files(root: &Path, files: &[&Path]) -> Result<(String, usize), Str
         };
         entries.insert(
             file.to_string_lossy().replace('\\', "/"),
-            keel_deployment::sha256_hex(&bytes),
+            eghil_deployment::sha256_hex(&bytes),
         );
     }
     Ok((hash_json(&json!(entries)), entries.len()))
@@ -2022,13 +2022,13 @@ fn migration_inventory(root: &Path) -> Result<(String, usize), String> {
 fn package_inventory(root: &Path) -> Result<(String, usize, usize), String> {
     let raw = std::fs::read(root.join("packages.toml")).unwrap_or_default();
     let index =
-        keel_registry::PackageIndex::load(root).map_err(|e| format!("package index: {e}"))?;
+        eghil_registry::PackageIndex::load(root).map_err(|e| format!("package index: {e}"))?;
     let mut guests = BTreeMap::new();
     for entry in &index.wasm {
         index.wasm_manifest(root, entry)?;
-        let binary = keel_registry::PackageIndex::resolve_path(root, &entry.path)
+        let binary = eghil_registry::PackageIndex::resolve_path(root, &entry.path)
             .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?;
-        let sidecar = keel_registry::PackageIndex::resolve_path(root, &entry.manifest)
+        let sidecar = eghil_registry::PackageIndex::resolve_path(root, &entry.manifest)
             .map_err(|e| format!("wasm plugin {}: {e}", entry.name))?;
         let binary_bytes = std::fs::read(&binary)
             .map_err(|e| format!("wasm plugin {}: {}: {e}", entry.name, binary.display()))?;
@@ -2038,13 +2038,13 @@ fn package_inventory(root: &Path) -> Result<(String, usize, usize), String> {
             entry.name.clone(),
             json!({
                 "index_version": entry.version,
-                "binary": keel_deployment::sha256_hex(&binary_bytes),
-                "sidecar": keel_deployment::sha256_hex(&sidecar_bytes),
+                "binary": eghil_deployment::sha256_hex(&binary_bytes),
+                "sidecar": eghil_deployment::sha256_hex(&sidecar_bytes),
             }),
         );
     }
     let value = json!({
-        "packages": keel_deployment::sha256_hex(&raw),
+        "packages": eghil_deployment::sha256_hex(&raw),
         "guests": guests,
     });
     Ok((hash_json(&value), 0, index.wasm.len()))

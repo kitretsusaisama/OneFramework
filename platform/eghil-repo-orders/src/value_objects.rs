@@ -1,7 +1,7 @@
 //! Orders-owned value objects: immutable, validated, structurally equal.
 //!
 //! `Money` mirrors the representation of the foundation primitive
-//! `keel_foundation::MoneyCents` (`i64` minor units + `[u8; 3]` ISO-4217 code).
+//! `eghil_foundation::MoneyCents` (`i64` minor units + `[u8; 3]` ISO-4217 code).
 //! The foundation deliberately leaves multi-currency rules to domain packs
 //! (`keel-core/src/money.rs`: "multi-currency rules live in domain packs"), so
 //! this pack adds the Orders rules — non-negative amounts, currency-consistent

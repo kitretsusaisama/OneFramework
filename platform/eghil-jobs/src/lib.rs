@@ -1,7 +1,7 @@
 //! # kelson-jobs
-//! Claiming, leasing, backoff (`keel_foundation::RetryPolicy`), and batch/chain
+//! Claiming, leasing, backoff (`eghil_foundation::RetryPolicy`), and batch/chain
 //! DAG orchestration for durable jobs. Leaf execution converges onto the
-//! verified `keel_execution::Engine` path via [`engine_adapter::JobEngineRunner`]
+//! verified `eghil_execution::Engine` path via [`engine_adapter::JobEngineRunner`]
 //! (P4.1.1 / P4.1.2, parity-verified in `tests/engine_parity.rs`).
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -9,7 +9,7 @@ pub mod claim_broker;
 pub mod engine_adapter;
 mod panic_boundary;
 pub use engine_adapter::{JobEngineRunner, JobExecutionTrace, SystemJobAuthz};
-// Re-exported flat: the module is private, so `keel_jobs::panic_boundary` names
+// Re-exported flat: the module is private, so `eghil_jobs::panic_boundary` names
 // the function callers need rather than a module path they cannot reach.
 pub use panic_boundary::{panic_boundary, PANIC_FAILURE};
 
@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{AppError, CorrelationId, ExecutionId, TenantId};
+use eghil_foundation::{AppError, CorrelationId, ExecutionId, TenantId};
 use serde::{Deserialize, Serialize};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
@@ -221,9 +221,9 @@ impl DurableJob {
     }
 }
 
-/// Retry backoff (item 22 / P2.1.2): delegates to [`keel_foundation::RetryPolicy`].
+/// Retry backoff (item 22 / P2.1.2): delegates to [`eghil_foundation::RetryPolicy`].
 pub fn backoff_delay(attempt: u32, base: Duration, max: Duration) -> Duration {
-    let delay = keel_foundation::RetryPolicy::backoff_delay_with(
+    let delay = eghil_foundation::RetryPolicy::backoff_delay_with(
         attempt,
         base.whole_seconds(),
         max.whole_seconds(),
@@ -232,8 +232,8 @@ pub fn backoff_delay(attempt: u32, base: Duration, max: Duration) -> Duration {
 }
 
 /// Default retry backoff applied by stores: 30s base, 10min cap.
-pub const DEFAULT_BACKOFF_BASE_SECS: i64 = keel_foundation::RetryPolicy::DEFAULT_BACKOFF_BASE_SECS;
-pub const DEFAULT_BACKOFF_MAX_SECS: i64 = keel_foundation::RetryPolicy::DEFAULT_BACKOFF_MAX_SECS;
+pub const DEFAULT_BACKOFF_BASE_SECS: i64 = eghil_foundation::RetryPolicy::DEFAULT_BACKOFF_BASE_SECS;
+pub const DEFAULT_BACKOFF_MAX_SECS: i64 = eghil_foundation::RetryPolicy::DEFAULT_BACKOFF_MAX_SECS;
 
 // ------------------------------------------------------------------ registry
 
@@ -719,7 +719,7 @@ pub trait JobStore: Send + Sync {
 /// as INVISIBLE (`NOT_FOUND`) — never a mutation, never a conflict oracle
 /// that leaks existence. The physical [`JobStore`] stays the platform layer
 /// (the worker's cross-tenant dequeue and ops tooling — break-glass,
-/// mirroring the `kelson_platform` database role).
+/// mirroring the `eghil_platform` database role).
 ///
 /// Method names carry a `_for` suffix over the §3.1 sketch (`claim` →
 /// `claim_for`): a store implements BOTH ports, and Rust resolves methods
@@ -1980,7 +1980,7 @@ impl ChainRuntime {
 // ----------------------------------------------------------------- handlers
 
 /// Future type used by async job handlers (item 23).
-pub use keel_foundation::futures::BoxFuture;
+pub use eghil_foundation::futures::BoxFuture;
 
 /// Executes a durable job: one implementation per job name. Handlers are
 /// registered in a WorkerRegistry and dispatched by the kelson-worker claim
@@ -2402,13 +2402,13 @@ pub const RETRY_LIMIT_ABORT: &str = "retry limit reached";
 /// aborts to dead without running (the store's own `max_attempts` budget
 /// stays untouched; `None` on the def = no extra cap).
 pub struct RetryLimitMiddleware {
-    policy: keel_foundation::RetryPolicy,
+    policy: eghil_foundation::RetryPolicy,
 }
 
 impl RetryLimitMiddleware {
     pub fn new(retry_limit: u32) -> Self {
         Self {
-            policy: keel_foundation::RetryPolicy {
+            policy: eghil_foundation::RetryPolicy {
                 max_attempts: retry_limit.saturating_add(1),
                 retryable_only: false,
             },
@@ -3099,15 +3099,15 @@ mod tests {
 
         assert_eq!(
             store.complete(id).unwrap_err().code,
-            keel_foundation::codes::DENIED
+            eghil_foundation::codes::DENIED
         );
         assert_eq!(
             store.fail(id, "forged failure").unwrap_err().code,
-            keel_foundation::codes::DENIED
+            eghil_foundation::codes::DENIED
         );
         assert_eq!(
             store.defer(id, now).unwrap_err().code,
-            keel_foundation::codes::DENIED
+            eghil_foundation::codes::DENIED
         );
         assert!(
             store.kill(id, "unfenced kill").is_err(),
@@ -3576,7 +3576,7 @@ mod tests {
         assert!(!progress.finished, "members still outstanding");
 
         let unknown = ops.status(Uuid::now_v7()).expect_err("unknown batch");
-        assert_eq!(unknown.code, keel_foundation::codes::NOT_FOUND);
+        assert_eq!(unknown.code, eghil_foundation::codes::NOT_FOUND);
     }
 
     /// Wave 6 P9: `batch.cancel` takes pending members to dead and leaves
@@ -4239,13 +4239,13 @@ mod tests {
         let err = store.complete_for(b, m1.id).unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "a cross-tenant member is invisible, not refused"
         );
         let err = store.fail_for(b, m1.id, "sabotage").unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "a cross-tenant member cannot be failed either"
         );
 
@@ -4371,13 +4371,13 @@ mod tests {
         let err = store.complete_for(b, job.id).unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "cross-tenant complete must be invisible"
         );
         let err = store.fail_for(b, job.id, "sabotage").unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "cross-tenant fail must be invisible"
         );
 
@@ -4405,7 +4405,7 @@ mod tests {
         let err = store.enqueue_for(a, foreign).unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::VALIDATION,
+            eghil_foundation::codes::VALIDATION,
             "a job pre-stamped for another tenant is refused"
         );
 
@@ -4452,7 +4452,7 @@ mod tests {
         );
         assert_eq!(
             foreign.code,
-            keel_foundation::codes::NOT_FOUND,
+            eghil_foundation::codes::NOT_FOUND,
             "both must be NOT_FOUND"
         );
         // The messages necessarily quote the id the CALLER supplied — that is
@@ -4638,7 +4638,7 @@ mod tests {
         let err = registry.apply_migrations(job).unwrap_err();
         assert_eq!(
             err.code,
-            keel_foundation::codes::VALIDATION,
+            eghil_foundation::codes::VALIDATION,
             "newer-than-known refuses with VALIDATION"
         );
     }
@@ -4677,7 +4677,7 @@ mod tests {
 
     #[test]
     fn retry_policy_backoff_parity_table() {
-        let policy = keel_foundation::RetryPolicy {
+        let policy = eghil_foundation::RetryPolicy {
             max_attempts: 8,
             retryable_only: false,
         };
@@ -4706,11 +4706,11 @@ mod tests {
         }
         // Zero/negative base clamps to 1s; cap overflow clamps to max.
         assert_eq!(
-            keel_foundation::RetryPolicy::backoff_delay_with(1, 0, 10).as_secs(),
+            eghil_foundation::RetryPolicy::backoff_delay_with(1, 0, 10).as_secs(),
             1
         );
         assert_eq!(
-            keel_foundation::RetryPolicy::backoff_delay_with(40, 30, 600).as_secs(),
+            eghil_foundation::RetryPolicy::backoff_delay_with(40, 30, 600).as_secs(),
             600
         );
     }

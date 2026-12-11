@@ -1,5 +1,5 @@
 [package]
-name = "keel-repo-appointments"
+name = "eghil-repo-appointments"
 # Internal-only crate: not published to crates.io.
 publish = false
 description = "Host-side contract of the appointments module: record, model, store, binding resolver, notifications"
@@ -12,18 +12,18 @@ readme.workspace = true
 keywords.workspace = true
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-lifecycle = { workspace = true }
-keel-models = { workspace = true }
-keel-notifications = { workspace = true }
-keel-query = { workspace = true }
-keel-tokens = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-lifecycle = { workspace = true }
+eghil-models = { workspace = true }
+eghil-notifications = { workspace = true }
+eghil-query = { workspace = true }
+eghil-tokens = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 uuid = { workspace = true }
 
 [lib]
-name = "keel_appointments_contract"
+name = "eghil_appointments_contract"
 # The contract carries the module's shapes and its store, not its behaviour:
 # the handlers that exercise both live in `kelson-mod-appointments` and its
 # suite stays the one that runs them. Keeping this target off also keeps

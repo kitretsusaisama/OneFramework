@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use keel_foundation::{AppError, BoxFuture, IdempotencyKey, TenantId};
+use eghil_foundation::{AppError, BoxFuture, IdempotencyKey, TenantId};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;

@@ -16,7 +16,7 @@ pub use store::{
     InMemoryPrincipalStore, MembershipStore, PrincipalStore,
 };
 
-use keel_foundation::{ActorId, AppError, MembershipId, PrincipalId, TenantId};
+use eghil_foundation::{ActorId, AppError, MembershipId, PrincipalId, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -127,7 +127,7 @@ pub struct Credential {
 }
 
 /// Audit/lookup descriptor for an authentication session (P2 resolution C4;
-/// distinct from the live runtime `keel_sessions::Session`).
+/// distinct from the live runtime `eghil_sessions::Session`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthSessionDescriptor {
     pub id: Uuid,

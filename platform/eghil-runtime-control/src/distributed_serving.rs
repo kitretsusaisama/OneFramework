@@ -10,15 +10,15 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeActivationAuthority, RuntimeActivationStatus, RuntimeFleetMemberRecord,
     RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition, RuntimeGenerationRef,
     RuntimeServingAdmissionAuthority, RuntimeServingAdmissionLease, RuntimeServingFleetAuthority,
     RuntimeServingNodeIdentity, RuntimeServingNodeLedger, RuntimeServingNodeRecord,
     RuntimeServingNodeStatus, RuntimeServingNodeTransition, KF19_SERVING_PROTOCOL_VERSION,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
-use keel_runtime_data_plane::RuntimeSnapshot;
+use eghil_foundation::{futures::BoxFuture, AppError};
+use eghil_runtime_data_plane::RuntimeSnapshot;
 use kernel::digest::ContentDigest;
 use runtime::generation::{Generation, ResolvedBehaviour};
 use runtime::serving::{AdmissionLeaseDeadline, ServingActivation, ServingHandler};
@@ -255,7 +255,7 @@ impl DistributedServingReconciler {
         serving: Box<dyn ServingActivation>,
         config: DistributedServingConfig,
     ) -> Result<Self, AppError> {
-        keel_contracts::validate_authority_key(&authority_key)?;
+        eghil_contracts::validate_authority_key(&authority_key)?;
         if node_id.is_empty()
             || node_id.len() > 128
             || !node_id.is_ascii()
@@ -297,7 +297,7 @@ impl DistributedServingReconciler {
 
     fn identity(
         &self,
-        state: &keel_contracts::RuntimeActivationState,
+        state: &eghil_contracts::RuntimeActivationState,
     ) -> Result<RuntimeServingNodeIdentity, AppError> {
         let generation = state.active.clone().ok_or_else(|| {
             AppError::conflict("KF17 authority has no committed active generation")

@@ -17,8 +17,8 @@
 
 use std::collections::BTreeMap;
 
-use keel_foundation::AppError;
-use keel_tokens::{InMemoryJwtRevocationStore, JwtRevocationStore};
+use eghil_foundation::AppError;
+use eghil_tokens::{InMemoryJwtRevocationStore, JwtRevocationStore};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use time::OffsetDateTime;

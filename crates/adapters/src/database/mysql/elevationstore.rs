@@ -2,11 +2,11 @@
 //! transaction and a lease row lock; MySQL stores validated scope paths as a
 //! comma-delimited string because the legacy schema predates a JSON array.
 
-use keel_elevation::{
+use eghil_elevation::{
     validate_elevation_operation, validate_elevation_revocation_operation,
     DurableElevationRepository, ElevationLease, GrantElevationCommand, RevokeElevationCommand,
 };
-use keel_foundation::{AppError, LeaseId, PrincipalId, TenantId};
+use eghil_foundation::{AppError, LeaseId, PrincipalId, TenantId};
 use sqlx::{mysql::MySqlPool, Row};
 use time::OffsetDateTime;
 use uuid::Uuid;

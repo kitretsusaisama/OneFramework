@@ -1,8 +1,8 @@
 //! Wave 9 B-31: rollback-capable pair migrations on MySQL.
 //!
 //! The shipment, the bookkeeping table and the batch arithmetic are
-//! `keel_postgres::pairs` — same `<ts>_<name>.up.sql` / `<ts>_<name>.down.sql`
-//! files under `database/migrations-pairs`, same `keel_migrations` table,
+//! `eghil_postgres::pairs` — same `<ts>_<name>.up.sql` / `<ts>_<name>.down.sql`
+//! files under `database/migrations-pairs`, same `eghil_migrations` table,
 //! same Laravel batch semantics, same fail-closed scan — so one directory
 //! drives both fabrics and `kelson migrate:status` reads one bookkeeping
 //! table with one statement. What differs is execution, and only because
@@ -66,7 +66,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sha2::{Digest, Sha384};
 use sqlx::Connection as _;
 
@@ -81,7 +81,7 @@ pub const PAIRS_DIR: &str = "database/migrations-pairs";
 /// name and columns as the Postgres runner's table — `migrate:status` and
 /// the promotion watermark read it with the same statement whichever driver
 /// created it.
-pub const PAIRS_TABLE: &str = "keel_migrations";
+pub const PAIRS_TABLE: &str = "eghil_migrations";
 
 /// The report suffix every non-transactional failure carries: MySQL DDL
 /// commits as it goes, so "it failed" must never be read as "nothing
@@ -134,19 +134,19 @@ where
     E: sqlx::Executor<'e, Database = sqlx::MySql>,
 {
     const INSTALL_DDL: &str = r#"
-        CREATE TABLE IF NOT EXISTS keel_migrations (
+        CREATE TABLE IF NOT EXISTS eghil_migrations (
              migration VARCHAR(255) PRIMARY KEY,
              batch INT NOT NULL,
              applied_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
          );
-         CREATE TABLE IF NOT EXISTS keel_migration_checksums (
+         CREATE TABLE IF NOT EXISTS eghil_migration_checksums (
              migration VARCHAR(255) PRIMARY KEY,
              checksum_sha256 CHAR(64) NOT NULL,
              dialect VARCHAR(16) NOT NULL,
              recorded_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
              CONSTRAINT chk_keel_migration_checksum_dialect CHECK (dialect = 'mysql')
          );
-         CREATE TABLE IF NOT EXISTS keel_migration_adoptions (
+         CREATE TABLE IF NOT EXISTS eghil_migration_adoptions (
              migration VARCHAR(255) PRIMARY KEY,
              source_version BIGINT NOT NULL UNIQUE,
              source_checksum_sha384 CHAR(96) NOT NULL,
@@ -155,7 +155,7 @@ where
              updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
              CONSTRAINT chk_keel_migration_adoption_state CHECK (state IN ('adopted', 'rolled_back', 'reapplied'))
          );
-         CREATE TABLE IF NOT EXISTS keel_migration_attempts (
+         CREATE TABLE IF NOT EXISTS eghil_migration_attempts (
              id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
              migration VARCHAR(255) NOT NULL,
              direction VARCHAR(8) NOT NULL,
@@ -242,7 +242,7 @@ pub(super) async fn verify_recorded_checksums(
             )));
         };
         let recorded: Option<String> = sqlx::query_scalar(
-            "SELECT checksum_sha256 FROM keel_migration_checksums WHERE migration = ?",
+            "SELECT checksum_sha256 FROM eghil_migration_checksums WHERE migration = ?",
         )
         .bind(name)
         .fetch_optional(&mut *conn)
@@ -310,7 +310,7 @@ pub(super) async fn adopt_sqlx_pairs(
             continue;
         }
         let adoption_state: Option<String> =
-            sqlx::query_scalar("SELECT state FROM keel_migration_adoptions WHERE migration = ?")
+            sqlx::query_scalar("SELECT state FROM eghil_migration_adoptions WHERE migration = ?")
                 .bind(&pair.migration)
                 .fetch_optional(&mut *tx)
                 .await
@@ -361,7 +361,7 @@ pub(super) async fn adopt_sqlx_pairs(
             )));
         }
 
-        sqlx::query("INSERT INTO keel_migrations (migration, batch) VALUES (?, ?)")
+        sqlx::query("INSERT INTO eghil_migrations (migration, batch) VALUES (?, ?)")
             .bind(&pair.migration)
             .bind(next_batch)
             .execute(&mut *tx)
@@ -370,7 +370,7 @@ pub(super) async fn adopt_sqlx_pairs(
                 AppError::persistence(format!("{}: adopt pair ledger: {error}", pair.migration))
             })?;
         sqlx::query(
-            "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES (?, ?, 'mysql')",
+            "INSERT INTO eghil_migration_checksums (migration, checksum_sha256, dialect) VALUES (?, ?, 'mysql')",
         )
         .bind(&pair.migration)
         .bind(&pair.checksum_sha256)
@@ -378,7 +378,7 @@ pub(super) async fn adopt_sqlx_pairs(
         .await
         .map_err(|error| AppError::persistence(format!("{}: adopt pair checksum: {error}", pair.migration)))?;
         sqlx::query(
-            "INSERT INTO keel_migration_adoptions (migration, source_version, source_checksum_sha384, state) VALUES (?, ?, ?, 'adopted')",
+            "INSERT INTO eghil_migration_adoptions (migration, source_version, source_checksum_sha384, state) VALUES (?, ?, ?, 'adopted')",
         )
         .bind(&pair.migration)
         .bind(version)
@@ -403,7 +403,7 @@ pub(super) async fn verify_no_incomplete_attempts(
     conn: &mut sqlx::MySqlConnection,
 ) -> Result<(), AppError> {
     let attempt: Option<(u64, String, String, String)> = sqlx::query_as(
-        "SELECT id, migration, direction, state FROM keel_migration_attempts
+        "SELECT id, migration, direction, state FROM eghil_migration_attempts
          WHERE state IN ('started', 'failed') ORDER BY id LIMIT 1",
     )
     .fetch_optional(&mut *conn)
@@ -424,7 +424,7 @@ pub(super) async fn start_attempt(
     checksum: &str,
 ) -> Result<u64, AppError> {
     let result = sqlx::query(
-        "INSERT INTO keel_migration_attempts (migration, direction, checksum_sha256, state)
+        "INSERT INTO eghil_migration_attempts (migration, direction, checksum_sha256, state)
          VALUES (?, ?, ?, 'started')",
     )
     .bind(migration)
@@ -447,7 +447,7 @@ pub(super) async fn mark_attempt_failed(
 ) {
     let bounded: String = detail.chars().take(1000).collect();
     let _ = sqlx::query(
-        "UPDATE keel_migration_attempts SET state = 'failed', detail = ?, finished_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND state = 'started'",
+        "UPDATE eghil_migration_attempts SET state = 'failed', detail = ?, finished_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND state = 'started'",
     )
     .bind(bounded)
     .bind(attempt_id)
@@ -480,7 +480,7 @@ pub(super) async fn complete_up_attempt(
         AppError::persistence(format!("{migration}: applied ledger write: {error}"))
     })?;
     sqlx::query(
-        "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES (?, ?, 'mysql')",
+        "INSERT INTO eghil_migration_checksums (migration, checksum_sha256, dialect) VALUES (?, ?, 'mysql')",
     )
     .bind(migration)
     .bind(checksum)
@@ -488,14 +488,14 @@ pub(super) async fn complete_up_attempt(
     .await
     .map_err(|error| AppError::persistence(format!("{migration}: checksum ledger write: {error}")))?;
     sqlx::query(
-        "UPDATE keel_migration_adoptions SET state = 'reapplied', updated_at = CURRENT_TIMESTAMP(6) WHERE migration = ? AND state = 'rolled_back'",
+        "UPDATE eghil_migration_adoptions SET state = 'reapplied', updated_at = CURRENT_TIMESTAMP(6) WHERE migration = ? AND state = 'rolled_back'",
     )
     .bind(migration)
     .execute(&mut *tx)
     .await
     .map_err(|error| AppError::persistence(format!("{migration}: adoption state: {error}")))?;
     let completed = sqlx::query(
-        "UPDATE keel_migration_attempts SET state = 'completed', finished_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND state = 'started'",
+        "UPDATE eghil_migration_attempts SET state = 'completed', finished_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND state = 'started'",
     )
     .bind(attempt_id)
     .execute(&mut *tx)
@@ -668,7 +668,7 @@ where
             )));
         };
         let recorded: Option<String> = sqlx::query_scalar(
-            "SELECT checksum_sha256 FROM keel_migration_checksums WHERE migration = ?",
+            "SELECT checksum_sha256 FROM eghil_migration_checksums WHERE migration = ?",
         )
         .bind(name)
         .fetch_optional(&mut *conn)
@@ -693,7 +693,7 @@ where
             )));
         };
         let recorded: Option<String> = sqlx::query_scalar(
-            "SELECT checksum_sha256 FROM keel_migration_checksums WHERE migration = ?",
+            "SELECT checksum_sha256 FROM eghil_migration_checksums WHERE migration = ?",
         )
         .bind(&name)
         .fetch_optional(&mut *conn)
@@ -724,20 +724,20 @@ where
             .execute(&mut *record_tx)
             .await
             .map_err(|e| AppError::persistence(format!("{name} (down): record: {e}")))?;
-        sqlx::query("DELETE FROM keel_migration_checksums WHERE migration = ?")
+        sqlx::query("DELETE FROM eghil_migration_checksums WHERE migration = ?")
             .bind(&name)
             .execute(&mut *record_tx)
             .await
             .map_err(|e| AppError::persistence(format!("{name} (down): checksum record: {e}")))?;
         sqlx::query(
-            "UPDATE keel_migration_adoptions SET state = 'rolled_back', updated_at = CURRENT_TIMESTAMP(6) WHERE migration = ? AND state IN ('adopted', 'reapplied')",
+            "UPDATE eghil_migration_adoptions SET state = 'rolled_back', updated_at = CURRENT_TIMESTAMP(6) WHERE migration = ? AND state IN ('adopted', 'reapplied')",
         )
         .bind(&name)
         .execute(&mut *record_tx)
         .await
         .map_err(|e| AppError::persistence(format!("{name} (down): adoption state: {e}")))?;
         sqlx::query(
-            "UPDATE keel_migration_attempts SET state = 'completed', finished_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND state = 'started'",
+            "UPDATE eghil_migration_attempts SET state = 'completed', finished_at = CURRENT_TIMESTAMP(6) WHERE id = ? AND state = 'started'",
         )
         .bind(attempt_id)
         .execute(&mut *record_tx)

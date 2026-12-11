@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::containment::resolve_contained;
 use crate::ModuleManifest;
-use keel_integrity::signature::{self, ExpectedArtifact, TrustRoot, TRUST_ROOT_FILE};
+use eghil_integrity::signature::{self, ExpectedArtifact, TrustRoot, TRUST_ROOT_FILE};
 
 /// Root index file name.
 pub const PACKAGES_FILE: &str = "packages.toml";
@@ -894,7 +894,7 @@ mod tests {
         assert_eq!(manifests.len(), 1);
         assert_eq!(
             manifests[0].capabilities["write_all"].profile,
-            keel_foundation::ExecutionProfileKind::Command
+            eghil_foundation::ExecutionProfileKind::Command
         );
 
         // A plugin declaring nothing: refused (nothing to register).
@@ -1058,7 +1058,7 @@ mod tests {
 
     // ------------------------------------ ADR 0034 / EXT-005 attestations
 
-    use keel_integrity::signature::{sha256_hex, signature_path, ModuleAttestation, SigningKey};
+    use eghil_integrity::signature::{sha256_hex, signature_path, ModuleAttestation, SigningKey};
 
     const TEST_KEY_ID: &str = "release-test";
 

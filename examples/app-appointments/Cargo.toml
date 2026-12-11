@@ -34,32 +34,32 @@ description = "Clinic appointments: book, cancel, list"
 # `keel-repo-appointments`, `keel-execution` to `keel-engine`, `keel-module-sdk`
 # to `keel-sdk` and `keel-models` to `keel-entities`. An excluded crate inherits
 # nothing, so each entry names its real package.
-keel-appointments-contract = { package = "keel-repo-appointments", path = "../../platform/keel-repo-appointments" }
+eghil-appointments-contract = { package = "eghil-repo-appointments", path = "../../platform/eghil-repo-appointments" }
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
 # host-backed `HostModelStore`, which is how the handlers reach rows without
 # the kernel ever linking this crate.
-keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
-keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
-keel-context = { package = "keel-context", path = "../../platform/keel-context" }
-keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
-keel-lifecycle = { package = "keel-lifecycle", path = "../../platform/keel-lifecycle" }
-keel-models = { package = "keel-entities", path = "../../platform/keel-entities" }
-keel-notifications = { package = "keel-notifications", path = "../../platform/keel-notifications" }
-keel-query = { package = "keel-query", path = "../../platform/keel-query" }
+eghil-module-sdk = { package = "eghil-sdk", path = "../../platform/eghil-sdk" }
+eghil-foundation = { package = "eghil-core", path = "../../platform/eghil-core" }
+eghil-context = { package = "eghil-context", path = "../../platform/eghil-context" }
+eghil-execution = { package = "eghil-engine", path = "../../platform/eghil-engine" }
+eghil-lifecycle = { package = "eghil-lifecycle", path = "../../platform/eghil-lifecycle" }
+eghil-models = { package = "eghil-entities", path = "../../platform/eghil-entities" }
+eghil-notifications = { package = "eghil-notifications", path = "../../platform/eghil-notifications" }
+eghil-query = { package = "eghil-query", path = "../../platform/eghil-query" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 
 [lib]
-name = "keel_mod_appointments"
+name = "eghil_mod_appointments"
 # A module ships as an artifact the host loads, not as a library other crates
 # link.
 crate-type = ["cdylib"]
 
 [dev-dependencies]
-keel-identity = { package = "keel-identity", path = "../../platform/keel-identity" }
-keel-policy = { package = "keel-policies", path = "../../platform/keel-policies" }
-keel-registry = { package = "keel-registry", path = "../../platform/keel-registry" }
+eghil-identity = { package = "eghil-identity", path = "../../platform/eghil-identity" }
+eghil-policy = { package = "eghil-policies", path = "../../platform/eghil-policies" }
+eghil-registry = { package = "eghil-registry", path = "../../platform/eghil-registry" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
 

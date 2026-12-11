@@ -12,12 +12,12 @@ use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_http::{Envelope, ResolvedSession};
-use keel_identity::{
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_http::{Envelope, ResolvedSession};
+use eghil_identity::{
     hash_password_with, verify_credential, CredentialValue, Principal, PrincipalStatus,
 };
-use keel_policy::AccessSnapshot;
+use eghil_policy::AccessSnapshot;
 use serde::{Deserialize, Serialize};
 use time::{Duration, OffsetDateTime};
 
@@ -42,10 +42,10 @@ const MAX_LOGIN_IDENTIFIER_BYTES: usize = 254;
 /// so raw emails, tokens and principal IDs are never retained as Redis keys.
 fn throttle_client(
     headers: &HeaderMap,
-    trusted: &keel_http::TrustedProxies,
+    trusted: &eghil_http::TrustedProxies,
     peer: Option<std::net::IpAddr>,
 ) -> String {
-    keel_http::client_key_with_peer(headers, trusted, peer)
+    eghil_http::client_key_with_peer(headers, trusted, peer)
 }
 
 /// Shared credential throttle. Backend failures produce 503 (not 429) and
@@ -62,7 +62,7 @@ fn credential_throttle_dimensions(
         (
             format!(
                 "auth:identity:v1:{}",
-                keel_tokens::sha256_hex(&normalized_identifier)
+                eghil_tokens::sha256_hex(&normalized_identifier)
             ),
             IDENTITY_CREDENTIAL_BURST,
             IDENTITY_CREDENTIAL_REFILL_PER_SEC,
@@ -70,13 +70,13 @@ fn credential_throttle_dimensions(
         (
             format!(
                 "auth:source:v1:{}",
-                keel_tokens::sha256_hex(source_identity)
+                eghil_tokens::sha256_hex(source_identity)
             ),
             SOURCE_CREDENTIAL_BURST,
             SOURCE_CREDENTIAL_REFILL_PER_SEC,
         ),
         (
-            format!("auth:pair:v2:{}", keel_tokens::sha256_hex(&pair_material)),
+            format!("auth:pair:v2:{}", eghil_tokens::sha256_hex(&pair_material)),
             LOGIN_BURST,
             LOGIN_REFILL_PER_SEC,
         ),
@@ -172,7 +172,7 @@ fn validate_email(email: &str) -> Result<String, AppError> {
 /// reads), plus the hard 128-byte size cap the policy does not carry.
 fn validate_password(
     password: &str,
-    policy: &keel_validation::PasswordPolicy,
+    policy: &eghil_validation::PasswordPolicy,
 ) -> Result<(), AppError> {
     if password.len() > 128 {
         return Err(AppError::validation(
@@ -212,13 +212,13 @@ pub(crate) fn resolve_tenant(state: &AppState, raw: Option<&str>) -> Result<Tena
 /// separate tenant-controlled invitation or enrollment workflow; an
 /// arbitrary caller-supplied tenant UUID is never proof of authority.
 fn resolve_registration_tenant(
-    env: &keel_config::Environment,
+    env: &eghil_config::Environment,
     default_tenant: Option<TenantId>,
     raw: Option<&str>,
 ) -> Result<TenantId, AppError> {
     if !matches!(
         env,
-        keel_config::Environment::Dev | keel_config::Environment::Test
+        eghil_config::Environment::Dev | eghil_config::Environment::Test
     ) {
         return Err(AppError::denied(
             "public self-service registration cannot grant tenant membership outside dev/test; use a tenant-issued invitation",
@@ -251,7 +251,7 @@ pub(crate) fn install_access_snapshot(
 ) -> Result<(), AppError> {
     if matches!(
         state.env,
-        keel_config::Environment::Dev | keel_config::Environment::Test
+        eghil_config::Environment::Dev | eghil_config::Environment::Test
     ) {
         return install_snapshot_fields(
             &state.policy,
@@ -280,11 +280,11 @@ pub(crate) fn ensure_local_membership(
     if state.memberships.find(principal, tenant)?.is_some() {
         return Ok(());
     }
-    state.memberships.grant(keel_identity::Membership {
-        id: keel_foundation::MembershipId::new(),
+    state.memberships.grant(eghil_identity::Membership {
+        id: eghil_foundation::MembershipId::new(),
         principal_id: principal,
         tenant_id: tenant,
-        status: keel_identity::MembershipStatus::Active,
+        status: eghil_identity::MembershipStatus::Active,
         joined_at: OffsetDateTime::now_utc(),
     })?;
     Ok(())
@@ -295,9 +295,9 @@ pub(crate) fn ensure_local_membership(
 /// this exact `(principal, tenant)` pair, and an inactive pair refuses the
 /// install. Every caller therefore goes through the same grant-backed gate.
 pub fn install_snapshot_fields(
-    policy: &keel_policy::PolicyEngine,
+    policy: &eghil_policy::PolicyEngine,
     granted_capabilities: &[String],
-    memberships: &dyn keel_identity::MembershipStore,
+    memberships: &dyn eghil_identity::MembershipStore,
     principal: PrincipalId,
     tenant: TenantId,
 ) -> Result<(), AppError> {
@@ -453,7 +453,7 @@ fn finish_login(
                 // destroyed before returning an error; no half-login remains.
                 let issued = state.tokens.issue_with_abilities(
                     principal,
-                    keel_tokens::TokenPurpose::Api,
+                    eghil_tokens::TokenPurpose::Api,
                     PAT_TTL,
                     Some(format!("tenant:{}", tenant)),
                     state.granted_capabilities.clone(),
@@ -475,7 +475,7 @@ fn finish_login(
     } else {
         let issued = state.tokens.issue(
             principal,
-            keel_tokens::TokenPurpose::Api,
+            eghil_tokens::TokenPurpose::Api,
             PAT_TTL,
             Some(format!("tenant:{}", tenant)),
         )?;
@@ -510,7 +510,7 @@ struct RegisterData {
 fn queue_verification_mail(state: &AppState, email: &str, principal: PrincipalId) {
     let issued = match state.tokens.issue(
         principal,
-        keel_tokens::TokenPurpose::Verify,
+        eghil_tokens::TokenPurpose::Verify,
         VERIFY_TTL,
         None,
     ) {
@@ -525,8 +525,8 @@ fn queue_verification_mail(state: &AppState, email: &str, principal: PrincipalId
         tracing::debug!(target: "auth::mail", %email, "no mail port configured; verification not delivered");
         return;
     };
-    let msg = keel_notifications::NotifyMessage {
-        channel: keel_notifications::Channel::Email,
+    let msg = eghil_notifications::NotifyMessage {
+        channel: eghil_notifications::Channel::Email,
         to: email.to_string(),
         template: format!(
             "Confirm this address is yours.\n\n\
@@ -638,10 +638,10 @@ async fn register(
                     email_verified_at: None,
                     created_at: now,
                 })?;
-                state.credentials.create(keel_identity::Credential {
+                state.credentials.create(eghil_identity::Credential {
                     id: uuid::Uuid::now_v7(),
                     principal_id: principal.id,
-                    kind: keel_identity::CredentialKind::PasswordArgon2,
+                    kind: eghil_identity::CredentialKind::PasswordArgon2,
                     secret_hash: CredentialValue::new(hash),
                     created_at: now,
                     expires_at: None,
@@ -649,11 +649,11 @@ async fn register(
                 // MNC-001: self-service registration CREATES the membership
                 // edge into the (dev/default) tenant it names — the only
                 // HTTP path that grants. Later logins are gated on it.
-                state.memberships.grant(keel_identity::Membership {
-                    id: keel_foundation::MembershipId::new(),
+                state.memberships.grant(eghil_identity::Membership {
+                    id: eghil_foundation::MembershipId::new(),
                     principal_id: principal.id,
                     tenant_id: tenant,
-                    status: keel_identity::MembershipStatus::Active,
+                    status: eghil_identity::MembershipStatus::Active,
                     joined_at: now,
                 })?;
                 (principal, false)
@@ -714,7 +714,7 @@ async fn login(
     }
     let result = (|| -> Result<(AuthData, Option<axum::http::HeaderValue>), AppError> {
         if body.password.len() > 128 {
-            let _ = keel_identity::verify_password(
+            let _ = eghil_identity::verify_password(
                 &CredentialValue::new(&body.password),
                 &dummy_hash(&state),
             );
@@ -725,7 +725,7 @@ async fn login(
             None => {
                 // Equalized timing: verify against a dummy hash so unknown
                 // principals do not answer faster than bad passwords.
-                let _ = keel_identity::verify_password(
+                let _ = eghil_identity::verify_password(
                     &CredentialValue::new(&body.password),
                     &dummy_hash(&state),
                 );
@@ -735,7 +735,7 @@ async fn login(
         let credential = match state.credentials.password_for(principal.id)? {
             Some(c) => c,
             None => {
-                let _ = keel_identity::verify_password(
+                let _ = eghil_identity::verify_password(
                     &CredentialValue::new(&body.password),
                     &dummy_hash(&state),
                 );
@@ -753,7 +753,7 @@ async fn login(
                     error = %err.public_message,
                     "the stored verifier could not be read; refusing uniformly"
                 );
-                let _ = keel_identity::verify_password(
+                let _ = eghil_identity::verify_password(
                     &CredentialValue::new(&body.password),
                     &dummy_hash(&state),
                 );
@@ -784,7 +784,7 @@ async fn login(
         // and swaps the verifier. Best effort on purpose: an upgrade hiccup
         // never blocks an authenticated login — the next login retries the
         // same healing step.
-        if let Some(stored) = keel_identity::password_params_of(credential.secret_hash.expose()) {
+        if let Some(stored) = eghil_identity::password_params_of(credential.secret_hash.expose()) {
             if stored != state.password_params {
                 let healed = hash_password_with(
                     &state.password_params,
@@ -850,13 +850,13 @@ async fn logout(
     }
 
     if let Some(token) = crate::graph_routes::bearer_token(&headers) {
-        let revoke_result = match state.tokens.verify(keel_tokens::TokenPurpose::Api, token) {
+        let revoke_result = match state.tokens.verify(eghil_tokens::TokenPurpose::Api, token) {
             Ok(auth_token) => state.tokens.revoke(auth_token.id),
             Err(pat_error)
                 if matches!(
                     pat_error.category,
-                    keel_foundation::ErrorCategory::Authentication
-                        | keel_foundation::ErrorCategory::Authorization
+                    eghil_foundation::ErrorCategory::Authentication
+                        | eghil_foundation::ErrorCategory::Authorization
                 ) =>
             {
                 // A syntactically invalid/unknown PAT may be a JWT. Only
@@ -868,8 +868,8 @@ async fn logout(
                         Err(jwt_error)
                             if matches!(
                                 jwt_error.category,
-                                keel_foundation::ErrorCategory::Authentication
-                                    | keel_foundation::ErrorCategory::Authorization
+                                eghil_foundation::ErrorCategory::Authentication
+                                    | eghil_foundation::ErrorCategory::Authorization
                             ) =>
                         {
                             Ok(())
@@ -1043,8 +1043,8 @@ async fn deliver_token_mail(state: &AppState, to: &str, subject: &str, body: &st
         tracing::debug!(target: "auth::mail", %to, "no mail port configured; token not delivered");
         return;
     };
-    let msg = keel_notifications::NotifyMessage {
-        channel: keel_notifications::Channel::Email,
+    let msg = eghil_notifications::NotifyMessage {
+        channel: eghil_notifications::Channel::Email,
         to: to.to_string(),
         template: body.to_string(),
         vars: std::collections::BTreeMap::new(),
@@ -1088,7 +1088,7 @@ async fn reset_request(
         if let Ok(Some(principal)) = state.principals.by_email(&email) {
             if let Ok(issued) = state.tokens.issue(
                 principal.id,
-                keel_tokens::TokenPurpose::Reset,
+                eghil_tokens::TokenPurpose::Reset,
                 RESET_TTL,
                 None,
             ) {
@@ -1100,7 +1100,7 @@ async fn reset_request(
                     issued.plaintext
                 );
                 deliver_token_mail(&state, &email, "Reset your password", &body_text).await;
-                if !state.env.is_prod() && !matches!(state.env, keel_config::Environment::Staging) {
+                if !state.env.is_prod() && !matches!(state.env, eghil_config::Environment::Staging) {
                     dev_token = Some(issued.plaintext);
                 }
             }
@@ -1135,7 +1135,7 @@ async fn reset_request(
 /// it can force reauthentication but cannot preserve the compromised access.
 fn revoke_credentials_after_reset(
     state: &AppState,
-    principal: keel_foundation::PrincipalId,
+    principal: eghil_foundation::PrincipalId,
 ) -> Result<(), AppError> {
     // Credential reset fails closed: never report success if a previously
     // issued bearer token or server-side session could not be revoked. Some
@@ -1165,7 +1165,7 @@ async fn reset_complete(
     peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<ResetCompleteBody>,
 ) -> impl IntoResponse {
-    let throttle_key = format!("reset:{}", keel_tokens::sha256_hex(&body.token));
+    let throttle_key = format!("reset:{}", eghil_tokens::sha256_hex(&body.token));
     match credential_throttle_allowed(
         &state,
         &headers,
@@ -1191,7 +1191,7 @@ async fn reset_complete(
         validate_password(&body.password, &state.password_policy)?;
         let token = state
             .tokens
-            .consume(keel_tokens::TokenPurpose::Reset, &body.token)?;
+            .consume(eghil_tokens::TokenPurpose::Reset, &body.token)?;
         let hash = hash_password_with(
             &state.password_params,
             &CredentialValue::new(&body.password),
@@ -1265,7 +1265,7 @@ async fn verification_request(
         if let Ok(Some(principal)) = state.principals.by_email(&email) {
             if let Ok(issued) = state.tokens.issue(
                 principal.id,
-                keel_tokens::TokenPurpose::Verify,
+                eghil_tokens::TokenPurpose::Verify,
                 VERIFY_TTL,
                 None,
             ) {
@@ -1276,7 +1276,7 @@ async fn verification_request(
                     issued.plaintext
                 );
                 deliver_token_mail(&state, &email, "Verify your email address", &body_text).await;
-                if !state.env.is_prod() && !matches!(state.env, keel_config::Environment::Staging) {
+                if !state.env.is_prod() && !matches!(state.env, eghil_config::Environment::Staging) {
                     dev_token = Some(issued.plaintext);
                 }
             }
@@ -1303,7 +1303,7 @@ async fn verification_confirm(
     peer: Option<axum::extract::Extension<axum::extract::ConnectInfo<std::net::SocketAddr>>>,
     Json(body): Json<VerifyConfirmBody>,
 ) -> impl IntoResponse {
-    let throttle_key = format!("verify:{}", keel_tokens::sha256_hex(&body.token));
+    let throttle_key = format!("verify:{}", eghil_tokens::sha256_hex(&body.token));
     match credential_throttle_allowed(
         &state,
         &headers,
@@ -1325,7 +1325,7 @@ async fn verification_confirm(
     let result = (|| -> Result<serde_json::Value, AppError> {
         let token = state
             .tokens
-            .consume(keel_tokens::TokenPurpose::Verify, &body.token)?;
+            .consume(eghil_tokens::TokenPurpose::Verify, &body.token)?;
         state.principals.mark_email_verified(token.principal_id)?;
         Ok(serde_json::json!({ "verified": true }))
     })();
@@ -1353,7 +1353,7 @@ mod kf09_registration_tenant_tests {
         ] {
             assert!(
                 resolve_registration_tenant(
-                    &keel_config::Environment::Prod,
+                    &eghil_config::Environment::Prod,
                     Some(tenant),
                     requested
                 )
@@ -1362,7 +1362,7 @@ mod kf09_registration_tenant_tests {
             );
         }
         assert!(
-            resolve_registration_tenant(&keel_config::Environment::Staging, Some(tenant), None)
+            resolve_registration_tenant(&eghil_config::Environment::Staging, Some(tenant), None)
                 .is_err(),
             "staging must not use the development self-enrollment path",
         );
@@ -1405,19 +1405,19 @@ mod kf09_registration_tenant_tests {
     fn development_registration_is_bound_to_the_configured_tenant() {
         let tenant = TenantId::new();
         assert_eq!(
-            resolve_registration_tenant(&keel_config::Environment::Dev, Some(tenant), None)
+            resolve_registration_tenant(&eghil_config::Environment::Dev, Some(tenant), None)
                 .unwrap(),
             tenant,
         );
         assert_eq!(
-            resolve_registration_tenant(&keel_config::Environment::Test, Some(tenant), Some("dev"))
+            resolve_registration_tenant(&eghil_config::Environment::Test, Some(tenant), Some("dev"))
                 .unwrap(),
             tenant,
         );
         let explicit = uuid::Uuid::now_v7();
         assert_eq!(
             resolve_registration_tenant(
-                &keel_config::Environment::Test,
+                &eghil_config::Environment::Test,
                 Some(tenant),
                 Some(&explicit.to_string())
             )

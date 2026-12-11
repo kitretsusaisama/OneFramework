@@ -250,7 +250,7 @@ impl CallState {
         if !self.profile.can_write() {
             return false;
         }
-        let Ok(parsed) = serde_json::from_str::<keel_module_contract::NotificationRequest>(request)
+        let Ok(parsed) = serde_json::from_str::<eghil_module_contract::NotificationRequest>(request)
         else {
             return false;
         };
@@ -795,7 +795,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
         };
         let answer = {
             let state = caller.data();
-            keel_module_contract::model_read(state.services.model_store(), &method, &args)
+            eghil_module_contract::model_read(state.services.model_store(), &method, &args)
         };
         reply(&mut caller, &answer)
     },)?;
@@ -819,7 +819,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
         };
         let answer = {
             let state = caller.data();
-            keel_module_contract::model_write(
+            eghil_module_contract::model_write(
                 state.services.model_store(),
                 &method,
                 &args,
@@ -846,7 +846,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
         };
         let answer = {
             let state = caller.data();
-            keel_module_contract::token_read(state.services.token_store(), &method, &args)
+            eghil_module_contract::token_read(state.services.token_store(), &method, &args)
         };
         reply(&mut caller, &answer)
     },)?;
@@ -869,7 +869,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
         };
         let answer = {
             let state = caller.data();
-            keel_module_contract::token_write(
+            eghil_module_contract::token_write(
                 state.services.token_store(),
                 &method,
                 &args,
@@ -937,7 +937,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
             }
             state.password_hashes += 1;
         }
-        let answer = keel_module_contract::password_hash(&method, &args);
+        let answer = eghil_module_contract::password_hash(&method, &args);
         reply(&mut caller, &answer)
     },)?;
 
@@ -978,7 +978,7 @@ fn define_host(linker: &mut GrantedLinker<'_>) -> Result<(), WasmError> {
         }
         let answer = {
             let state = caller.data();
-            keel_module_contract::phi(state.services.phi_sealer(), &method, &args)
+            eghil_module_contract::phi(state.services.phi_sealer(), &method, &args)
         };
         reply(&mut caller, &answer)
     },)?;

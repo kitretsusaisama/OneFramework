@@ -1,5 +1,5 @@
 [package]
-name = "keel-buffer"
+name = "eghil-buffer"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,11 +10,11 @@ keywords.workspace = true
 description = "Kelson Sentinel: bounded buffers, durability classes, disk-backed WAL with checksummed replay, backpressure."
 
 [lib]
-name = "keel_buffer"
+name = "eghil_buffer"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-telemetry = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-telemetry = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

@@ -31,7 +31,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::SystemTime;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::{FrozenConfig, PlatformConfig};
 
@@ -187,7 +187,7 @@ pub struct ConfigRuntime {
 pub fn hash_of(config: &PlatformConfig) -> Result<String, AppError> {
     let value = serde_json::to_value(config)
         .map_err(|e| AppError::internal(format!("config hash: {e}")))?;
-    Ok(keel_registry::config_hash(&value))
+    Ok(eghil_registry::config_hash(&value))
 }
 
 impl ConfigRuntime {

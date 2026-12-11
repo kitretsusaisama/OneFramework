@@ -3,7 +3,7 @@
 //! Configuration · ReferenceData · Query · Edge. Authorization keys must include
 //! principal + tenant + scope fingerprint + authorization/feature revisions.
 
-use keel_foundation::{AuthorizationRevision, FeatureRevision, PrincipalId, TenantId};
+use eghil_foundation::{AuthorizationRevision, FeatureRevision, PrincipalId, TenantId};
 
 /// Wave 4 Phase 6: value-level `CacheService` (remember/tags/locks) over the
 /// unchanged port — see the module docs.
@@ -65,7 +65,7 @@ pub trait CachePort: Send + Sync {
 /// no caller-side key discipline. Application data access goes through this
 /// port; the physical [`CachePort`] stays the platform layer (edge state,
 /// infrastructure locks) reachable only as break-glass, mirroring the
-/// `kelson_platform` database role.
+/// `eghil_platform` database role.
 #[cfg(feature = "tenant-ports")]
 pub trait TenantCachePort: Send + Sync {
     fn get(&self, tenant: TenantId, key: &str) -> Option<Vec<u8>>;
@@ -176,7 +176,7 @@ impl CacheLock {
 
     /// Try to acquire. Returns None when already held (never blocks).
     pub fn try_acquire(&self, name: &str, ttl_secs: u64) -> Option<LockToken> {
-        let token = keel_foundation::id::lock_token();
+        let token = eghil_foundation::id::lock_token();
         let ok = self.port.store().put_if_absent(
             &lock_key(name),
             token.as_bytes().to_vec(),

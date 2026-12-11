@@ -13,7 +13,7 @@
 
 use std::fmt;
 
-use keel_runtime_data_plane::{Generation, RuntimeSnapshot, SnapshotError, SnapshotHash};
+use eghil_runtime_data_plane::{Generation, RuntimeSnapshot, SnapshotError, SnapshotHash};
 use serde::{Deserialize, Serialize};
 
 /// The operator's intent counter. A candidate carrying a lower epoch than the
@@ -289,8 +289,8 @@ impl Candidate {
 
 #[cfg(test)]
 mod tests {
-    use keel_foundation::{AuthorizationRevision, FeatureRevision};
-    use keel_runtime_data_plane::{ConfigRevision, RouteRevision};
+    use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+    use eghil_runtime_data_plane::{ConfigRevision, RouteRevision};
 
     use super::*;
 
@@ -307,7 +307,7 @@ mod tests {
             },
             FeatureRevision(generation),
             AuthorizationRevision(generation),
-            keel_runtime_data_plane::ModulePins::default(),
+            eghil_runtime_data_plane::ModulePins::default(),
         )
     }
 

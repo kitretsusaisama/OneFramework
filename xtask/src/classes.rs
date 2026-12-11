@@ -24,7 +24,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use keel_analyzer::{Class, MemberClass, POLICY_FILE};
+use eghil_analyzer::{Class, MemberClass, POLICY_FILE};
 
 /// The class a member's declaration or folder provides (`--write` needs one of the
 /// two; it never invents a third).
@@ -125,7 +125,7 @@ pub fn stamp(root: &Path, inventory: &[MemberClass]) -> Result<(String, usize), 
 /// The check `dep-rules` runs: declarations present, agreeing with the tree, and no
 /// entry describing a crate that is gone.
 pub fn check(root: &Path) -> Vec<String> {
-    let inventory = match keel_analyzer::class_inventory(root) {
+    let inventory = match eghil_analyzer::class_inventory(root) {
         Ok(inventory) => inventory,
         Err(e) => return vec![format!("{POLICY_FILE}: {e}")],
     };
@@ -157,7 +157,7 @@ pub fn check(root: &Path) -> Vec<String> {
     }
     // A stale entry is worse than a missing one: the crate it names is gone, so the
     // allow-list it reviews is protecting nothing, and `dep-rules` stays quiet.
-    let policy = match keel_analyzer::load_dependency_policy(root) {
+    let policy = match eghil_analyzer::load_dependency_policy(root) {
         Ok(Some(policy)) => policy,
         Ok(None) => {
             violations.push(format!(
@@ -207,7 +207,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         }
     }
 
-    let inventory = match keel_analyzer::class_inventory(root) {
+    let inventory = match eghil_analyzer::class_inventory(root) {
         Ok(inventory) => inventory,
         Err(e) => {
             println!("classes [!!] {POLICY_FILE}: {e}");
@@ -365,15 +365,15 @@ mod tests {
         let dir = fixture("group");
         std::fs::write(
             dir.join("Cargo.toml"),
-            "[workspace]\nmembers = [\"platform/keel-core\", \"tooling/keel-xtask\"]\n",
+            "[workspace]\nmembers = [\"platform/eghil-core\", \"tooling/eghil-xtask\"]\n",
         )
         .unwrap();
-        member(&dir, "platform/keel-core", "keel-core");
-        member(&dir, "tooling/keel-xtask", "keel-xtask");
+        member(&dir, "platform/eghil-core", "keel-core");
+        member(&dir, "tooling/eghil-xtask", "keel-xtask");
         policy(
             &dir,
-            "[allow.\"keel-core\"]\nmember = \"platform/keel-core\"\nclass = \"foundation\"\n\
-             [allow.\"keel-xtask\"]\nmember = \"tooling/keel-xtask\"\n",
+            "[allow.\"keel-core\"]\nmember = \"platform/eghil-core\"\nclass = \"foundation\"\n\
+             [allow.\"keel-xtask\"]\nmember = \"tooling/eghil-xtask\"\n",
         );
         let violations = check(&dir);
         assert_eq!(violations.len(), 1, "{violations:?}");
@@ -416,7 +416,7 @@ mod tests {
             "# reviewed freeze\n[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\n\
              externals = [\"serde\"]\nplatform = []\n",
         );
-        let inventory = keel_analyzer::class_inventory(&dir).unwrap();
+        let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
         let (text, stamped) = stamp(&dir, &inventory).unwrap();
         assert_eq!(stamped, 1);
         assert!(text.contains("# reviewed freeze\n"), "{text}");
@@ -443,10 +443,10 @@ mod tests {
             &dir,
             "[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\nexternals = []\nplatform = []\n",
         );
-        let inventory = keel_analyzer::class_inventory(&dir).unwrap();
+        let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
         let (once, _) = stamp(&dir, &inventory).unwrap();
         std::fs::write(dir.join(POLICY_FILE), &once).unwrap();
-        let inventory = keel_analyzer::class_inventory(&dir).unwrap();
+        let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
         let (twice, stamped) = stamp(&dir, &inventory).unwrap();
         assert_eq!(once, twice, "the stamp must not churn");
         assert_eq!(
@@ -471,7 +471,7 @@ mod tests {
             &dir,
             "[allow.\"kelson-core\"]\nmember = \"crates/foundation/core\"\n",
         );
-        let inventory = keel_analyzer::class_inventory(&dir).unwrap();
+        let inventory = eghil_analyzer::class_inventory(&dir).unwrap();
         let error = stamp(&dir, &inventory).unwrap_err();
         assert!(error.contains("no [allow] entry"), "{error}");
         assert!(
@@ -493,12 +493,12 @@ mod tests {
         let root = crate::root_dir();
         let violations = check(root);
         assert_eq!(violations, Vec::<String>::new(), "{violations:?}");
-        let inventory = keel_analyzer::class_inventory(root).unwrap();
+        let inventory = eghil_analyzer::class_inventory(root).unwrap();
         // Derive the expected size from the workspace manifest instead of
         // freezing it: the claim under test is "every declared member is
         // classified", and a literal turns an intended membership change into a
         // spurious failure that gets "fixed" by bumping the number.
-        let declared = keel_analyzer::parse_members(
+        let declared = eghil_analyzer::parse_members(
             &std::fs::read_to_string(root.join("Cargo.toml")).expect("workspace manifest"),
         )
         .expect("workspace members parse");
@@ -518,7 +518,7 @@ mod tests {
         // Simulate the W11 shape: same package, folder that names no layer. The
         // declaration must keep the class; the folder must not override it.
         let mut entry = MemberClass {
-            member: "platform/keel-core".into(),
+            member: "platform/eghil-core".into(),
             package: "keel-core".into(),
             declared: Some(Class::Foundation),
             derived: None,

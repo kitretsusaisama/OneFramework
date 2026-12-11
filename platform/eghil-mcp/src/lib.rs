@@ -7,9 +7,9 @@
 //! apply unchanged. The manifest only describes what exists — it grants
 //! nothing.
 
-use keel_ai_tools::ToolSpec;
-use keel_foundation::OperationId;
-use keel_registry::PlatformGraph;
+use eghil_ai_tools::ToolSpec;
+use eghil_foundation::OperationId;
+use eghil_registry::PlatformGraph;
 
 /// Permissive argument schema for tools whose operation input shape is not
 /// declared at manifest level. Validation stays on the operation side.

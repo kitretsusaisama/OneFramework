@@ -1,12 +1,12 @@
 //! SecretProvider port and reference-not-value types (`P7.1.1a`, ADR-0039).
 //!
 //! Configuration holds [`SecretRef`] (never plaintext); providers resolve refs
-//! into [`keel_foundation::Secret`] on demand.
+//! into [`eghil_foundation::Secret`] on demand.
 
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 
-use keel_foundation::{AppError, BoxFuture, Secret, TenantId};
+use eghil_foundation::{AppError, BoxFuture, Secret, TenantId};
 use serde::{Deserialize, Serialize};
 
 /// Provider identifier (e.g. `"env"`, `"file"`, `"fake"`).

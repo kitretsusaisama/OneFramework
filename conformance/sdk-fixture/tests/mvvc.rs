@@ -7,27 +7,27 @@
 //! The honest limit the suite proves rather than hides: a public render resolves
 //! its template as a FILE ON DISK, so the fixture writes one into a temp dir.
 
-use keel_framework::axum::routing::get;
-use keel_framework::axum::Router;
-use keel_framework::keel_views::{
+use eghil_framework::axum::routing::get;
+use eghil_framework::axum::Router;
+use eghil_framework::eghil_views::{
     schema_field, view_schema, FieldKind, FieldSchema, ViewBinding, ViewModel, ViewRegistry,
     ViewsConfig, ViewsEngine, ViewTap, LINT_UNDECLARED_PATH, VM_NAMESPACE,
 };
-use keel_framework::serde_json::json;
-use keel_framework::tokio;
-use keel_framework::uuid::Uuid;
-use keel_testkit::{TestApp, ViewRecorder};
+use eghil_framework::serde_json::json;
+use eghil_framework::tokio;
+use eghil_framework::uuid::Uuid;
+use eghil_testkit::{TestApp, ViewRecorder};
 use std::path::PathBuf;
 use std::sync::Arc;
 
 /// The presentation state of the queue view: it names its own template and the
 /// paths that template may read.
 ///
-/// `crate = "keel_framework::serde"` is the re-export form: the fixture has no
+/// `crate = "eghil_framework::serde"` is the re-export form: the fixture has no
 /// `serde` of its own, and the facade's pass-through is the only one it may
 /// name (ADR 0032 §1).
-#[derive(keel_framework::serde::Serialize, keel_framework::serde::Deserialize)]
-#[serde(crate = "keel_framework::serde")]
+#[derive(eghil_framework::serde::Serialize, eghil_framework::serde::Deserialize)]
+#[serde(crate = "eghil_framework::serde")]
 struct QueueVm {
     title: String,
     depth: u64,
@@ -45,8 +45,8 @@ impl ViewModel for QueueVm {
 
 /// A view model that declares one path; a template that reads another is
 /// refused by the lint, not by this type.
-#[derive(keel_framework::serde::Serialize)]
-#[serde(crate = "keel_framework::serde")]
+#[derive(eghil_framework::serde::Serialize)]
+#[serde(crate = "eghil_framework::serde")]
 struct BrokenVm {
     title: String,
 }
@@ -108,7 +108,7 @@ fn served(engine: Arc<ViewsEngine>) -> Router {
     )
 }
 
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_bound_model_renders_the_view_it_declares() {
     let (engine, recorder, dir) =
         bound_engine("@vm<h1>{{ vm.title }}</h1><p>{{ vm.depth }} waiting</p>");
@@ -151,7 +151,7 @@ async fn a_bound_model_renders_the_view_it_declares() {
     std::fs::remove_dir_all(&dir.parent().unwrap().parent().unwrap()).ok();
 }
 
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_template_that_reads_an_undeclared_path_is_a_build_failure() {
     let (engine, _recorder, dir) = bound_engine("@vm<h1>{{ vm.title }}</h1><p>{{ vm.ghost }}</p>");
     let error = engine

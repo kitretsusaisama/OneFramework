@@ -3,19 +3,19 @@
 //! door-visible stand-in for a bucket. Directory walking and streaming sinks
 //! belong to the real adapters, and a fake that cannot do them says so.
 
-use keel_framework::axum::body::Bytes;
-use keel_framework::axum::extract::Multipart;
-use keel_framework::axum::http::{HeaderMap, StatusCode};
-use keel_framework::axum::routing::post;
-use keel_framework::axum::Router;
-use keel_framework::keel_http::upload::{mime_claim_agrees, sniff_mime};
-use keel_framework::keel_http::{ingest_multipart, sanitize_filename, UploadLimits};
-use keel_framework::keel_storage::{validate_dir_prefix, ObjectRef, StoragePort};
-use keel_framework::serde_json::json;
-use keel_framework::tokio;
-use keel_framework::uuid::Uuid;
-use keel_framework::TenantId;
-use keel_testkit::{StorageFake, TestApp, TENANT_HEADER};
+use eghil_framework::axum::body::Bytes;
+use eghil_framework::axum::extract::Multipart;
+use eghil_framework::axum::http::{HeaderMap, StatusCode};
+use eghil_framework::axum::routing::post;
+use eghil_framework::axum::Router;
+use eghil_framework::eghil_http::upload::{mime_claim_agrees, sniff_mime};
+use eghil_framework::eghil_http::{ingest_multipart, sanitize_filename, UploadLimits};
+use eghil_framework::eghil_storage::{validate_dir_prefix, ObjectRef, StoragePort};
+use eghil_framework::serde_json::json;
+use eghil_framework::tokio;
+use eghil_framework::uuid::Uuid;
+use eghil_framework::TenantId;
+use eghil_testkit::{StorageFake, TestApp, TENANT_HEADER};
 use std::sync::Arc;
 
 fn object(bucket: &str, key: &str) -> ObjectRef {
@@ -91,7 +91,7 @@ fn an_object_round_trips_and_is_never_silently_truncated() {
 
 /// A route uploads under the tenant's own prefix: the request cannot name a
 /// prefix outside it, and the fake proves where the bytes landed.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_route_uploads_under_the_scope_the_tenant_owns() {
     let port = Arc::new(StorageFake::new());
     let upload_port = Arc::clone(&port);
@@ -199,7 +199,7 @@ fn the_upload_edge_neutralises_a_name_and_reads_the_bytes() {
 /// One multipart body, built the way a browser builds it, handed to the
 /// pipeline the framework owns: the accepted part lands under the prefix, the
 /// refused parts land nowhere.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_multipart_body_is_ingested_through_the_pipeline() {
     fn body(boundary: &str, filename: &str, claim: &str, bytes: &[u8]) -> Vec<u8> {
         let head = format!(

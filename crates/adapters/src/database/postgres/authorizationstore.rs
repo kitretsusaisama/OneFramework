@@ -4,8 +4,8 @@
 //! rows. Membership validation, grant mutation, and the database trigger's
 //! `auth_rev` bump share the same transaction.
 
-use keel_foundation::{AppError, MembershipId, PrincipalId, TenantId};
-use keel_identity::authorization::{
+use eghil_foundation::{AppError, MembershipId, PrincipalId, TenantId};
+use eghil_identity::authorization::{
     AuthorizationGrantStore, AuthorizationRole, DirectCapabilityGrant, EffectiveAuthorization,
     MembershipRoleAssignment, RoleCapabilityGrant,
 };
@@ -120,7 +120,7 @@ async fn require_active_role(
     Ok(())
 }
 
-impl keel_identity::authorization::AuthorizationRevisionReader for PgAuthorizationGrantStore {
+impl eghil_identity::authorization::AuthorizationRevisionReader for PgAuthorizationGrantStore {
     fn current_revision(&self) -> Result<u64, AppError> {
         let pool = self.pool.clone();
         block_on(async move {
@@ -358,7 +358,7 @@ impl AuthorizationGrantStore for PgAuthorizationGrantStore {
         actor: PrincipalId,
         reason: &str,
     ) -> Result<bool, AppError> {
-        keel_identity::authorization::validate_revocation_reason(reason)?;
+        eghil_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
         let reason = reason.trim().to_owned();
         block_on(async move {
@@ -397,7 +397,7 @@ impl AuthorizationGrantStore for PgAuthorizationGrantStore {
         actor: PrincipalId,
         reason: &str,
     ) -> Result<bool, AppError> {
-        keel_identity::authorization::validate_revocation_reason(reason)?;
+        eghil_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
         let reason = reason.trim().to_owned();
         block_on(async move {
@@ -506,7 +506,7 @@ impl AuthorizationGrantStore for PgAuthorizationGrantStore {
         actor: PrincipalId,
         reason: &str,
     ) -> Result<bool, AppError> {
-        keel_identity::authorization::validate_revocation_reason(reason)?;
+        eghil_identity::authorization::validate_revocation_reason(reason)?;
         let pool = self.pool.clone();
         let reason = reason.trim().to_owned();
         block_on(async move {

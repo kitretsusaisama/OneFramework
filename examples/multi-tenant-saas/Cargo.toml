@@ -8,12 +8,12 @@ description = "Kelson Multi-Tenant SaaS Reference Application: Clinic Management
 [workspace]
 
 [dependencies]
-keel-framework = { package = "keel", path = "../../framework/keel" }
-keel-testkit = { path = "../../tooling/keel-testkit" }
-keel-realtime = { path = "../../platform/keel-realtime" }
-keel-feature-flags = { path = "../../platform/keel-feature-flags" }
-keel-views = { path = "../../platform/keel-views" }
-keel-validation = { path = "../../platform/keel-validation" }
+eghil-framework = { package = "eghil", path = "../../framework/eghil" }
+eghil-testkit = { path = "../../tooling/eghil-testkit" }
+eghil-realtime = { path = "../../platform/eghil-realtime" }
+eghil-feature-flags = { path = "../../platform/eghil-feature-flags" }
+eghil-views = { path = "../../platform/eghil-views" }
+eghil-validation = { path = "../../platform/eghil-validation" }
 adapters = { path = "../../crates/adapters" }
 application = { path = "../../crates/application" }
 build = { path = "../../crates/build" }

@@ -11,7 +11,7 @@
 //! would silently re-promise the pre-W16 surface.
 //!
 //! The registry-completeness half of SDK-001 (the documented `pub use` list
-//! versus `platform/keel-contracts/api-registry.toml`) lives in the
+//! versus `platform/eghil-contracts/api-registry.toml`) lives in the
 //! `registry` half and shares the reader below.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -249,14 +249,14 @@ fn reviewed_lists(root: &Path) -> Result<(BTreeSet<String>, BTreeSet<String>), S
 /// (the crate has no other items), so a line-based reader classifies each
 /// module re-export as documented or `#[doc(hidden)]`, and the documented set
 /// must stand in bijection with the `surface = "facade"` entries of
-/// `platform/keel-contracts/api-registry.toml`.
+/// `platform/eghil-contracts/api-registry.toml`.
 pub mod registry {
     use super::{read_toml, FACADE_MEMBER};
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
 
     pub const CODE: &str = "SURFACE-REGISTRY";
-    pub const REGISTRY_PATH: &str = "platform/keel-contracts/api-registry.toml";
+    pub const REGISTRY_PATH: &str = "platform/eghil-contracts/api-registry.toml";
     /// The line that separates the governance records from the generated
     /// facade block. `--write` rewrites everything from here on.
     pub const FACADE_BLOCK_MARKER: &str = "# ---- the facade surface (ADR 0031 §3) ----";
@@ -272,7 +272,7 @@ pub mod registry {
         adaptations: usize,
     }
 
-    /// The module re-exports the facade documents: `pub use keel_x;` lines
+    /// The module re-exports the facade documents: `pub use eghil_x;` lines
     /// with neither `as` (an alias) nor `::` (a named type), not preceded by
     /// `#[doc(hidden)]`, sorted.
     pub fn documented_facade(root: &Path) -> Result<Vec<String>, String> {
@@ -536,7 +536,7 @@ mod tests {
         std::fs::write(root.join("framework/keel/Cargo.toml"), facade).unwrap();
         std::fs::write(
             root.join("framework/keel/src/lib.rs"),
-            "#[doc(hidden)]\npub use port as kelson_port;\npub use port;\n",
+            "#[doc(hidden)]\npub use port as eghil_port;\npub use port;\n",
         )
         .unwrap();
         for (dir, name) in &members[1..] {
@@ -639,7 +639,7 @@ mod tests {
         let root = temp_workspace("alias", &[("port", "../../platform/port")]);
         std::fs::write(
             root.join("framework/keel/src/lib.rs"),
-            "pub use port as kelson_port;\npub use port;\n",
+            "pub use port as eghil_port;\npub use port;\n",
         )
         .unwrap();
         let violations = graph_violations(&root);
@@ -656,7 +656,7 @@ mod tests {
     fn registry_fixture(tag: &str, lib: &str, registry_file: &str) -> std::path::PathBuf {
         let root = temp_workspace(tag, &[]);
         std::fs::write(root.join(FACADE_MEMBER).join("src/lib.rs"), lib).unwrap();
-        std::fs::create_dir_all(root.join("platform/keel-contracts")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-contracts")).unwrap();
         std::fs::write(root.join(registry::REGISTRY_PATH), registry_file).unwrap();
         root
     }
@@ -665,7 +665,7 @@ mod tests {
     fn a_documented_export_without_a_registry_entry_is_refused() {
         let root = registry_fixture(
             "registry-missing",
-            "pub use keel_port;\n",
+            "pub use eghil_port;\n",
             "[[api]]\nid = \"PORT-API-0001\"\napi = \"port::Port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\n",
         );
@@ -682,11 +682,11 @@ mod tests {
     fn write_preserves_a_reviewed_tier_and_mints_the_rest() {
         let root = registry_fixture(
             "registry-write",
-            "pub use keel_port;\npub use keel_new;\n",
+            "pub use eghil_port;\npub use eghil_new;\n",
             "[[api]]\nid = \"PORT-API-0001\"\napi = \"port::Port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\n\n\
              # ---- the facade surface (ADR 0031 §3) ----\n\n\
-             [[api]]\nid = \"FACADE-API-0003\"\napi = \"keel::keel_port\"\n\
+             [[api]]\nid = \"FACADE-API-0003\"\napi = \"keel::eghil_port\"\n\
              stability = \"beta\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n",
         );
         let count = registry::write(&root).expect("write succeeds");
@@ -697,7 +697,7 @@ mod tests {
             "the reviewed id and tier survive the rewrite: {raw}"
         );
         assert!(
-            raw.contains("FACADE-API-0004") && raw.contains("keel::keel_new"),
+            raw.contains("FACADE-API-0004") && raw.contains("keel::eghil_new"),
             "a new export gets the next serial: {raw}"
         );
         assert_eq!(registry::violations(&root), Vec::<String>::new());
@@ -707,10 +707,10 @@ mod tests {
     fn an_item_override_outside_the_documented_modules_is_refused() {
         let root = registry_fixture(
             "registry-override",
-            "pub use keel_port;\n",
-            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"keel::keel_port\"\n\
+            "pub use eghil_port;\n",
+            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"keel::eghil_port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n\n\
-             [[api]]\nid = \"FACADE-API-0002\"\napi = \"keel::keel_ghost::Thing\"\n\
+             [[api]]\nid = \"FACADE-API-0002\"\napi = \"keel::eghil_ghost::Thing\"\n\
              stability = \"beta\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n",
         );
         let violations = registry::violations(&root);
@@ -726,8 +726,8 @@ mod tests {
     fn a_facade_record_above_the_marker_is_refused() {
         let root = registry_fixture(
             "registry-above-marker",
-            "pub use keel_port;\n",
-            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"keel::keel_port\"\n\
+            "pub use eghil_port;\n",
+            "[[api]]\nid = \"FACADE-API-0001\"\napi = \"keel::eghil_port\"\n\
              stability = \"stable\"\nintroduced = \"0.1\"\nsurface = \"facade\"\n",
         );
         let err = registry::write(&root).expect_err("a marker-less facade record is refused");

@@ -19,9 +19,9 @@
 
 use std::sync::Arc;
 
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_models::{FieldDef, FieldFilter, FieldType, ModelDef, ModelRuntime, ModelStore, Record};
-use keel_notifications::{ConsentKind, ConsentPort, ConsentRequest};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_models::{FieldDef, FieldFilter, FieldType, ModelDef, ModelRuntime, ModelStore, Record};
+use eghil_notifications::{ConsentKind, ConsentPort, ConsentRequest};
 use serde_json::json;
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -151,7 +151,7 @@ impl ConsentLedger {
 
     /// An in-memory ledger, for degraded boot and for tests.
     pub fn in_memory() -> Self {
-        Self::new(Arc::new(keel_models::InMemoryModelStore::new()))
+        Self::new(Arc::new(eghil_models::InMemoryModelStore::new()))
     }
 
     fn typed(&self, record: &Record) -> Result<ConsentGrant, AppError> {

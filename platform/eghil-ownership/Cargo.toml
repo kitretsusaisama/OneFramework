@@ -1,5 +1,5 @@
 [package]
-name = "keel-ownership"
+name = "eghil-ownership"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,12 +10,12 @@ keywords.workspace = true
 description = "Kelson security: ownership graph — who owns the resource (separate from scope)."
 
 [lib]
-name = "keel_ownership"
+name = "eghil_ownership"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-scope = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
+eghil-scope = { workspace = true }
 serde = { workspace = true }
 uuid = { workspace = true }
 

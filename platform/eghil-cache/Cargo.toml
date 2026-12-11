@@ -1,5 +1,5 @@
 [package]
-name = "keel-cache"
+name = "eghil-cache"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson framework: named cache ports (identity/authorization/config/reference/query/edge)."
 
 [lib]
-name = "keel_caching"
+name = "eghil_caching"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde_json = { workspace = true }
 
 [features]

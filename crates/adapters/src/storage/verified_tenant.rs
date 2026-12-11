@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_foundation::{AppError, TenantId};
-use keel_storage::{ObjectRef, StoragePort, TenantStoragePort, TenantStorageShard};
+use eghil_context::ExecutionContext;
+use eghil_foundation::{AppError, TenantId};
+use eghil_storage::{ObjectRef, StoragePort, TenantStoragePort, TenantStorageShard};
 
 #[derive(Clone)]
 pub struct VerifiedTenantStorageHandle {
@@ -121,7 +121,7 @@ impl VerifiedTenantStorageResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{ExecutionProfileKind, PrincipalId};
+    use eghil_foundation::{ExecutionProfileKind, PrincipalId};
     use time::OffsetDateTime;
 
     #[derive(Default)]
@@ -152,11 +152,11 @@ mod tests {
         let tenant = TenantId::new();
         let context =
             ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-                .principal(keel_context::PrincipalContext {
+                .principal(eghil_context::PrincipalContext {
                     id: PrincipalId::new(),
                     display: Some("test-principal".into()),
                 })
-                .tenant(keel_context::TenantContext {
+                .tenant(eghil_context::TenantContext {
                     id: tenant,
                     slug: "tenant-a".into(),
                     plan: "standard".into(),

@@ -3,7 +3,7 @@
 //! operational reads, `ReportingQuery` for analytical reads. No write transactions.
 //! The typed SELECT builder (L14) generates parameterized SQL without executing.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 
 pub mod delete;

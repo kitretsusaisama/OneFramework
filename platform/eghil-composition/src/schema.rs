@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 
 use crate::extensions::{CustomFieldSpec, ExtensionHook};

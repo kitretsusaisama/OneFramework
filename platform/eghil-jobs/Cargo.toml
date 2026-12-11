@@ -1,5 +1,5 @@
 [package]
-name = "keel-jobs"
+name = "eghil-jobs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,13 +10,13 @@ keywords.workspace = true
 description = "Kelson framework: durable executions (jobs are executions, not queue items)."
 
 [lib]
-name = "keel_jobs"
+name = "eghil_jobs"
 
 [dependencies]
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
-keel-foundation = { workspace = true }
-keel-runtime-data-plane = { workspace = true }
+eghil-context = { workspace = true }
+eghil-execution = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-runtime-data-plane = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

@@ -44,7 +44,7 @@ pub const DECIDED_FILE: &str = "xtask/src/decided.rs";
 /// Every decision the workspace has recorded, in the commit that needed it.
 pub const DECIDED: &[Decision] = &[
     Decision {
-        file: "automation/keel-analyzer/src/lib.rs",
+        file: "automation/eghil-analyzer/src/lib.rs",
         words: &["crates", "xtask"],
         reason: "`Class::as_str()` is the class vocabulary a `deps-policy.toml` \
                  declaration is written in (ADR 0024 §2) and \
@@ -100,7 +100,7 @@ pub fn covered<'a>(
 /// Whether this file is the decision table itself.
 pub fn is_decision_table(rel: &str, _root: &Path) -> bool {
     rel == DECIDED_FILE
-        || rel == "tooling/keel-xtask/src/decided.rs"
+        || rel == "tooling/eghil-xtask/src/decided.rs"
         || rel == "xtask/src/decided.rs"
 }
 
@@ -131,7 +131,7 @@ mod tests {
     fn a_path_shaped_reference_is_never_covered() {
         assert!(
             !covers(&hit(
-                "automation/keel-analyzer/src/lib.rs",
+                "automation/eghil-analyzer/src/lib.rs",
                 "applications/appointments",
                 "include_str!(\"applications/appointments/module.toml\")"
             )),
@@ -146,7 +146,7 @@ mod tests {
             "a one-word member still owns a directory: a reference into it is a path"
         );
         assert!(covers(&hit(
-            "automation/keel-analyzer/src/lib.rs",
+            "automation/eghil-analyzer/src/lib.rs",
             "crates",
             "\"crates\" => Some(Class::Foundation),"
         )));

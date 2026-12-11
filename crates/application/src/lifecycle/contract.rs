@@ -13,7 +13,7 @@ use crate::lifecycle::stage::Stage;
 /// Declared here rather than imported from `futures`: `crates/application` keeps
 /// its dependency set at what `deps-policy.toml` allows, and this is exactly the
 /// alias the foundation plane already uses for its provider trait
-/// (`keel_foundation::futures::BoxFuture`), so the two are interchangeable at
+/// (`eghil_foundation::futures::BoxFuture`), so the two are interchangeable at
 /// call sites.
 pub type BoxFuture<'a, T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send + 'a>>;
 
@@ -103,9 +103,9 @@ impl LifecyclePolicy {
 pub fn lifecycle_error_from_boot(
     provider: &str,
     stage: Stage,
-    error: keel_lifecycle::BootError,
+    error: eghil_lifecycle::BootError,
 ) -> LifecycleError {
-    use keel_lifecycle::BootError as B;
+    use eghil_lifecycle::BootError as B;
     match error {
         B::MissingService(name) => LifecycleError::MissingDependency {
             provider: provider.to_string(),

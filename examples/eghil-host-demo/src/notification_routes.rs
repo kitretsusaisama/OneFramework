@@ -12,9 +12,9 @@ use axum::extract::{Extension, State};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_http::{Envelope, ResolvedSession};
-use keel_notifications::NotificationRow;
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_http::{Envelope, ResolvedSession};
+use eghil_notifications::NotificationRow;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -100,7 +100,7 @@ async fn list(
         .iter()
         .map(|(k, v)| (k.as_str(), v.as_str()))
         .collect();
-    let page = match keel_http::PageQuery::from_pairs(pair_refs) {
+    let page = match eghil_http::PageQuery::from_pairs(pair_refs) {
         Ok(page) => page,
         Err(err) => return error_response(&state, &headers, &err),
     };
@@ -121,7 +121,7 @@ async fn list(
         .collect();
     // Stable `Page::meta` block (page/per_page/total/has_more) extended with
     // the unread count the spec ships as meta.
-    let meta_page = keel_http::HttpPage::new(rows, page.page, page.per_page, Some(feed.total));
+    let meta_page = eghil_http::HttpPage::new(rows, page.page, page.per_page, Some(feed.total));
     let mut meta = meta_page.meta();
     meta["unread"] = serde_json::json!(feed.unread);
     let envelope = Envelope::ok(meta_page.items).with_meta(meta);

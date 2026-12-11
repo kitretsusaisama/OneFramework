@@ -8,7 +8,7 @@
 //! implement change capture and cutover reconciliation, or acquire a
 //! platform-enforced maintenance fence that every writer honors.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sqlx::Row;
 
 /// The prefix of the shadow table.

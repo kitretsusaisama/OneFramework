@@ -9,13 +9,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity, TenantId};
-use keel_lifecycle::{BootError, ModuleState, Phase, Provider, ServiceRegistry};
-use keel_models::{
+use eghil_foundation::{codes, AppError, ErrorCategory, Retryability, Severity, TenantId};
+use eghil_lifecycle::{BootError, ModuleState, Phase, Provider, ServiceRegistry};
+use eghil_models::{
     FieldDef, FieldFilter, FieldType, ModelDef, ModelRuntime, ModelStore, ModelStoreRef, ReadAudit,
     Record, UnauditedReads,
 };
-use keel_notifications::{Mailable, NotificationDef};
+use eghil_notifications::{Mailable, NotificationDef};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -178,13 +178,13 @@ pub struct AppointmentStore {
 /// `app.key`. [`ModuleProvider`] requires it, so a boot that has no PHI key
 /// fails at boot with a named error instead of writing PHI in the clear.
 #[derive(Clone)]
-pub struct PhiSealer(pub Arc<dyn keel_foundation::Sealer>);
+pub struct PhiSealer(pub Arc<dyn eghil_foundation::Sealer>);
 
 impl PhiSealer {
     /// Derive the lane's key from the application key (`phi.v1` is the shipped
     /// label; rotating it is a re-seal project, recorded per envelope).
     pub fn from_app_key(app_key: &str) -> Self {
-        Self(Arc::new(keel_tokens::phi_sealer(
+        Self(Arc::new(eghil_tokens::phi_sealer(
             app_key.as_bytes(),
             PHI_KEY_LABEL,
         )))
@@ -203,11 +203,11 @@ pub const PHI_KEY_LABEL: &str = "phi.v1";
 
 /// Two v4 UUIDs (246 random bits) as a 256-bit key: enough to seal a
 /// process's PHI, and it dies with the process.
-fn ephemeral_phi_sealer() -> keel_tokens::AesGcmSealer {
-    let mut key = [0u8; keel_tokens::KEY_LEN];
+fn ephemeral_phi_sealer() -> eghil_tokens::AesGcmSealer {
+    let mut key = [0u8; eghil_tokens::KEY_LEN];
     key[..16].copy_from_slice(Uuid::new_v4().as_bytes());
     key[16..].copy_from_slice(Uuid::new_v4().as_bytes());
-    keel_tokens::AesGcmSealer::new(key)
+    eghil_tokens::AesGcmSealer::new(key)
 }
 
 impl AppointmentStore {
@@ -226,16 +226,16 @@ impl AppointmentStore {
     }
 
     /// The durable boot path: the 256-bit PHI master key, derived from
-    /// `app.key` by `keel_tokens::derive_phi_key(app_key, "phi.v1")`.
-    pub fn with_phi_key(backend: Arc<dyn ModelStore>, key: [u8; keel_tokens::KEY_LEN]) -> Self {
-        Self::with_sealer(backend, Arc::new(keel_tokens::AesGcmSealer::new(key)))
+    /// `app.key` by `eghil_tokens::derive_phi_key(app_key, "phi.v1")`.
+    pub fn with_phi_key(backend: Arc<dyn ModelStore>, key: [u8; eghil_tokens::KEY_LEN]) -> Self {
+        Self::with_sealer(backend, Arc::new(eghil_tokens::AesGcmSealer::new(key)))
     }
 
     /// Bind an explicit sealer — the seam a key ring (`RotatingSealer`) or a
     /// host-supplied cipher comes through.
     pub fn with_sealer(
         backend: Arc<dyn ModelStore>,
-        sealer: Arc<dyn keel_foundation::Sealer>,
+        sealer: Arc<dyn eghil_foundation::Sealer>,
     ) -> Self {
         Self {
             runtime: ModelRuntime::new(appointment_model()).with_sealer(sealer),
@@ -249,7 +249,7 @@ impl AppointmentStore {
     /// crate, which links this one as its contract -- can reach it from its
     /// own suite.
     pub fn in_memory() -> Self {
-        Self::new(Arc::new(keel_models::InMemoryModelStore::new()))
+        Self::new(Arc::new(eghil_models::InMemoryModelStore::new()))
     }
 
     /// Storage row -> typed row: the read casts first, then the field map.
@@ -304,7 +304,7 @@ impl AppointmentStore {
             // MNC-018: the probe reads the MATCH COUNT, not the rows — one
             // row is enough to answer, so the read is clamped like every
             // other list.
-            Some(keel_query::PageReq {
+            Some(eghil_query::PageReq {
                 page: 1,
                 per_page: 1,
             }),
@@ -451,7 +451,7 @@ impl AppointmentStore {
             Some(tenant),
             vec![],
             &[],
-            Some(keel_query::PageReq::default()),
+            Some(eghil_query::PageReq::default()),
             audit,
         )?;
         page.items.iter().map(|row| self.typed(row)).collect()
@@ -469,7 +469,7 @@ impl AppointmentStore {
             Some(tenant),
             vec![],
             &[],
-            Some(keel_query::PageReq {
+            Some(eghil_query::PageReq {
                 page: 1,
                 per_page: 1,
             }),
@@ -514,9 +514,9 @@ impl AppointmentStore {
     pub fn list_paged(
         &self,
         tenant: TenantId,
-        page: keel_query::PageReq,
+        page: eghil_query::PageReq,
         audit: &mut dyn ReadAudit,
-    ) -> Result<keel_query::Page<Appointment>, AppError> {
+    ) -> Result<eghil_query::Page<Appointment>, AppError> {
         let page = page.validate()?;
         let result = self.runtime.list_audited(
             &*self.backend,
@@ -545,7 +545,7 @@ impl AppointmentStore {
             Some(tenant),
             vec![FieldFilter::eq("principal_id", principal.to_string())],
             &[],
-            Some(keel_query::PageReq::default()),
+            Some(eghil_query::PageReq::default()),
             audit,
         )?;
         page.items.iter().map(|row| self.typed(row)).collect()
@@ -556,9 +556,9 @@ impl AppointmentStore {
         &self,
         tenant: TenantId,
         principal: Uuid,
-        page: keel_query::PageReq,
+        page: eghil_query::PageReq,
         audit: &mut dyn ReadAudit,
-    ) -> Result<keel_query::Page<Appointment>, AppError> {
+    ) -> Result<eghil_query::Page<Appointment>, AppError> {
         let page = page.validate()?;
         let result = self.runtime.list_audited(
             &*self.backend,
@@ -575,15 +575,15 @@ impl AppointmentStore {
     /// caller asked for around the projected rows.
     fn page_of(
         &self,
-        result: keel_query::Page<Record>,
-        page: keel_query::PageReq,
-    ) -> Result<keel_query::Page<Appointment>, AppError> {
+        result: eghil_query::Page<Record>,
+        page: eghil_query::PageReq,
+    ) -> Result<eghil_query::Page<Appointment>, AppError> {
         let items = result
             .items
             .iter()
             .map(|row| self.typed(row))
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(keel_query::Page::new(
+        Ok(eghil_query::Page::new(
             items,
             page.page,
             page.per_page,
@@ -606,7 +606,7 @@ impl AppointmentBindingResolver {
     }
 }
 
-impl keel_models::RouteBindingResolver for AppointmentBindingResolver {
+impl eghil_models::RouteBindingResolver for AppointmentBindingResolver {
     fn model(&self) -> &str {
         "Appointment"
     }
@@ -800,7 +800,7 @@ impl Provider for ModuleProvider {
         // the route.bindings service when the platform provides one. Its
         // absence is tolerated so older hosts (and the ModelStore-only boot
         // failure test) are unaffected.
-        if let Ok(bindings) = registry.get::<keel_models::RouteBindingsRef>() {
+        if let Ok(bindings) = registry.get::<eghil_models::RouteBindingsRef>() {
             bindings
                 .0
                 .register(Arc::new(AppointmentBindingResolver::new(store.clone())));
@@ -808,8 +808,8 @@ impl Provider for ModuleProvider {
         // Wave 4 Phase 4: model.probes — register the Appointment row probe
         // for the `unique`/`exists` validation rules when the platform
         // provides the registry (same tolerance posture as route.bindings).
-        if let Ok(probes) = registry.get::<keel_models::ProbeRegistryRef>() {
-            probes.0.register(Arc::new(keel_models::StoreProbe::new(
+        if let Ok(probes) = registry.get::<eghil_models::ProbeRegistryRef>() {
+            probes.0.register(Arc::new(eghil_models::StoreProbe::new(
                 appointment_model(),
                 backend.0.clone(),
             )));

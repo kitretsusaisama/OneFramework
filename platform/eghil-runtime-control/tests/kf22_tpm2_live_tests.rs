@@ -8,12 +8,12 @@ use base64::Engine as _;
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest, RuntimeNativeHostEvidenceVerifier,
 };
-use keel_integrity::signature::sha256_hex;
-use keel_integrity::signature::SigningKey;
-use keel_runtime_control::{
+use eghil_integrity::signature::sha256_hex;
+use eghil_integrity::signature::SigningKey;
+use eghil_runtime_control::{
     Tpm2AkEnrollmentEntryV1, Tpm2AkEnrollmentManifestV1, Tpm2PcrReferenceManifestV1,
     Tpm2QuoteEvidenceV2, Tpm2ToolsEvidenceVerifier, Tpm2ToolsEvidenceVerifierConfig,
     KF22_TPM2_ENROLLMENT_SCHEMA, KF22_TPM2_EVIDENCE_SCHEMA, KF22_TPM2_ISSUER,

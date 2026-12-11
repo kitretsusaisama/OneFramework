@@ -11,10 +11,10 @@
 
 use adapters::messaging::outbox::{InMemoryOutboxStore, OutboxRecord};
 use application::outbox::{OutboxSink, TransactionalOutboxCoordinator, UnitOfWorkContext};
-use keel_feature_flags::{evaluate, FlagDefinition, FlagInput, FlagState, RolloutStage};
-use keel_framework::{AppError, PrincipalId, TenantId};
-use keel_realtime::BroadcastHub;
-pub use keel_views::{
+use eghil_feature_flags::{evaluate, FlagDefinition, FlagInput, FlagState, RolloutStage};
+use eghil_framework::{AppError, PrincipalId, TenantId};
+use eghil_realtime::BroadcastHub;
+pub use eghil_views::{
     attr_escape, html_escape, ActionRegistry, FieldKind, FieldSchema, MvvcAction, MvvcActionResult,
     ViewError, ViewModel,
 };
@@ -484,7 +484,7 @@ impl ClinicService {
         let state = guard.get("telehealth_enabled");
         let capabilities = BTreeSet::new();
         let foundation_tenant =
-            keel_framework::keel_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
+            eghil_framework::eghil_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
         let flag_input = FlagInput {
             environment: "production",
             tenant: Some(foundation_tenant),
@@ -500,7 +500,7 @@ impl ClinicService {
         let mut guard = self.flag_states.write().unwrap();
         if let Some(state) = guard.get_mut("telehealth_enabled") {
             let foundation_tenant =
-                keel_framework::keel_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
+                eghil_framework::eghil_foundation::TenantId::from_uuid(*tenant_id.as_uuid());
             state.tenant_stages.retain(|(t, _)| *t != foundation_tenant);
             state
                 .tenant_stages

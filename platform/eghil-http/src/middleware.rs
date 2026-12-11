@@ -25,7 +25,7 @@ use axum::http::{header, HeaderMap, Request, Response, StatusCode};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
 use axum::Json;
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, Boundary, BoxFuture, ErrorCategory, RequestId, Retryability, Severity, TraceId,
 };
 use serde::{Deserialize, Serialize};
@@ -342,7 +342,7 @@ impl Default for RateLimitConfig {
 /// (the shared-store adapter sits in the adapters layer ✓, which may not
 /// depend on the web layer ✓ — the layer gate refuses that edge ✓), and is
 /// re-exported here ✓ so the web crate's users keep the same path ✓.
-pub use keel_foundation::RateLimitStore;
+pub use eghil_foundation::RateLimitStore;
 
 /// The in-process store: one token bucket per client key, swept by TTL and
 /// hard-capped (F-3 Phase 2). This is the default backend — correct for a

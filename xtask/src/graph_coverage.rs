@@ -126,7 +126,7 @@ pub fn scan_workspace_crates(root: &Path) -> Result<Vec<CrateInfo>, String> {
 
         // ADR 0052 §1: the only thing that forgives a crate leaving the graph is a
         // declaration in `workspace.exclude`. This used to carry a hardcoded list of
-        // prefixes (`conformance/fixtures`, `tooling/keel-templates`, four stale
+        // prefixes (`conformance/fixtures`, `tooling/eghil-templates`, four stale
         // `examples/*` names) that forgave crates the root manifest said nothing
         // about - which is how 63 packages came to be on disk, citable, and built by
         // nobody. The categorised exclude list in Cargo.toml is now the single
@@ -238,7 +238,7 @@ pub fn run(root: &Path) -> ExitCode {
 
     // Check if an orphan is cited as evidence in any ledger or matrix row
     // A citation is an explicit mention of the orphan's directory or manifest path
-    // in an evidence/claim context (e.g. `platform/keel-http` or `keel-http/Cargo.toml`).
+    // in an evidence/claim context (e.g. `platform/eghil-http` or `keel-http/Cargo.toml`).
     for file in &audit_files {
         let rel_file = file
             .strip_prefix(root)

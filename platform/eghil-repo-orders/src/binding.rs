@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use keel_foundation::{AppError, TenantId};
-use keel_models::{Record, RouteBindingResolver};
+use eghil_foundation::{AppError, TenantId};
+use eghil_models::{Record, RouteBindingResolver};
 use uuid::Uuid;
 
 use crate::store::OrderStore;

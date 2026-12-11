@@ -6,7 +6,7 @@
 //!
 //! - a [`Guard`] answers "which credential does this request carry, and who
 //!   does it belong to", and
-//! - the **provider** (`keel_identity`'s `PrincipalStore` /
+//! - the **provider** (`eghil_identity`'s `PrincipalStore` /
 //!   `CredentialStore`) answers "what does that principal look like, and is
 //!   this password correct".
 //!
@@ -23,7 +23,7 @@
 use std::sync::Arc;
 
 use axum::http::HeaderMap;
-use keel_foundation::{AppError, PrincipalId, TenantId};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
 use platform_services::tenancy::MembershipAuthority;
 
 use crate::cookie::CookieJar;
@@ -349,7 +349,7 @@ pub fn guarded_with_abilities(
 mod tests {
     use super::*;
     use axum::http::header;
-    use keel_foundation::PrincipalId;
+    use eghil_foundation::PrincipalId;
 
     struct Fixed(Option<GuardedPrincipal>);
 
@@ -431,11 +431,11 @@ mod tests {
             vec!["appointments:read".into()],
         );
         let expected = verified.clone();
-        let guard = CookieTokenGuard::new(Arc::new(Fixed(Some(verified))), "kelson_token");
+        let guard = CookieTokenGuard::new(Arc::new(Fixed(Some(verified))), "eghil_token");
         let mut headers = HeaderMap::new();
         headers.insert(
             header::COOKIE,
-            "keel_session=abc; kelson_token=pat-value".parse().unwrap(),
+            "eghil_session=abc; eghil_token=pat-value".parse().unwrap(),
         );
         let resolved = guard
             .resolve(&headers, None)
@@ -458,7 +458,7 @@ mod tests {
 
     #[test]
     fn a_request_without_the_token_cookie_is_anonymous() {
-        let guard = CookieTokenGuard::new(Arc::new(Fixed(None)), "kelson_token");
+        let guard = CookieTokenGuard::new(Arc::new(Fixed(None)), "eghil_token");
         let mut headers = HeaderMap::new();
         headers.insert(header::COOKIE, "other=abc".parse().unwrap());
         let resolved = guard
@@ -469,9 +469,9 @@ mod tests {
 
     #[test]
     fn an_unverifiable_cookie_token_is_one_uniform_refusal() {
-        let guard = CookieTokenGuard::new(Arc::new(Fixed(None)), "kelson_token");
+        let guard = CookieTokenGuard::new(Arc::new(Fixed(None)), "eghil_token");
         let mut headers = HeaderMap::new();
-        headers.insert(header::COOKIE, "kelson_token=not-a-token".parse().unwrap());
+        headers.insert(header::COOKIE, "eghil_token=not-a-token".parse().unwrap());
         let err = guard
             .resolve(&headers, None)
             .expect_err("an unverifiable cookie credential is refused");
@@ -518,6 +518,6 @@ mod tests {
         let err = guard
             .resolve(&headers_with_bearer("valid-token"), None)
             .expect_err("non-member must be refused");
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Authorization);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Authorization);
     }
 }

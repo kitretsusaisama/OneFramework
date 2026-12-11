@@ -1,5 +1,5 @@
 [package]
-name = "keel-contracts"
+name = "eghil-contracts"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,13 +10,13 @@ keywords.workspace = true
 description = "Kelson TCB: public contract traits — Command, Query, Event, Job, Resource, authorization ports."
 
 # ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
-# stays pinned for the W11-W12 window so `use kelson_contracts::...` keeps resolving.
+# stays pinned for the W11-W12 window so `use eghil_contracts::...` keeps resolving.
 [lib]
-name = "keel_contracts"
+name = "eghil_contracts"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

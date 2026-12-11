@@ -40,9 +40,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::time::{Duration, SystemTime};
 
-use keel_config::{ConfigReloader, ConfigSnapshot};
-use keel_registry::PackageIndex;
-use keel_wasm::{ModuleHostServices, WasmPlugin};
+use eghil_config::{ConfigReloader, ConfigSnapshot};
+use eghil_registry::PackageIndex;
+use eghil_wasm::{ModuleHostServices, WasmPlugin};
 
 use crate::routes::module_routes;
 use crate::routes::AppState;
@@ -163,7 +163,7 @@ impl WasmRuntime {
 pub fn drain_generation(
     plugin: Arc<WasmPlugin>,
     ceiling: Duration,
-) -> Result<(), keel_wasm::WasmError> {
+) -> Result<(), eghil_wasm::WasmError> {
     let drain = || plugin.drain(ceiling);
     match tokio::runtime::Handle::try_current() {
         Ok(handle) => match handle.runtime_flavor() {
@@ -222,7 +222,7 @@ impl PromoteReloader {
 
     fn current_stamp(&self) -> PromoteStamp {
         PromoteStamp {
-            pins: mtime(&self.root.join(keel_registry::MODULE_PINS_PATH)),
+            pins: mtime(&self.root.join(eghil_registry::MODULE_PINS_PATH)),
             index: mtime(&PackageIndex::packages_path(&self.root)),
         }
     }
@@ -348,7 +348,7 @@ manifest = "idle.toml"
         )
         .expect("index");
         if let Some(pins) = pins {
-            std::fs::write(root.join(keel_registry::MODULE_PINS_PATH), pins).expect("pins");
+            std::fs::write(root.join(eghil_registry::MODULE_PINS_PATH), pins).expect("pins");
         }
         root
     }

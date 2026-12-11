@@ -9,11 +9,11 @@ use std::sync::Arc;
 pub mod typed;
 pub use typed::{Json, TypedHandleFn, TypedHandler, TypedInput, TypedOutput};
 
-use keel_context::ExecutionContext;
+use eghil_context::ExecutionContext;
 #[cfg(not(target_arch = "wasm32"))]
-use keel_context::{SignedExecutionContextV2, VerifiedExecutionContext};
-use keel_execution::{Engine, IdempotencyKey, OperationHandler, OperationOutcome};
-use keel_foundation::{AppError, OperationId};
+use eghil_context::{SignedExecutionContextV2, VerifiedExecutionContext};
+use eghil_execution::{Engine, IdempotencyKey, OperationHandler, OperationOutcome};
+use eghil_foundation::{AppError, OperationId};
 use serde_json::Value;
 
 pub struct CommandBus {
@@ -251,7 +251,7 @@ impl CommandBus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_execution::{
+    use eghil_execution::{
         AuthorizationPort, AuthzDecision, AuthzRequest, BoxFuture, ExecutionPlan, ExecutionUnit,
         InMemoryBackend, InMemoryIdempotency, MutationRecord,
     };
@@ -292,7 +292,7 @@ mod tests {
         Arc::new(H {
             plan: ExecutionPlan::new(
                 OperationId::from_static(operation),
-                keel_foundation::ExecutionProfileKind::Command,
+                eghil_foundation::ExecutionProfileKind::Command,
             ),
         })
     }
@@ -302,10 +302,10 @@ mod tests {
     }
 
     fn test_attestor() -> (
-        keel_context::ContextIssuer,
-        Arc<keel_context::ContextVerifier>,
+        eghil_context::ContextIssuer,
+        Arc<eghil_context::ContextVerifier>,
     ) {
-        use keel_context::{
+        use eghil_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
@@ -313,7 +313,7 @@ mod tests {
             0x04, 0x20,
         ];
         pkcs8.extend_from_slice(&[0x53; 32]);
-        let issuer = keel_context::ContextIssuer::from_pkcs8_der(
+        let issuer = eghil_context::ContextIssuer::from_pkcs8_der(
             "command-test-issuer",
             "command-test-key",
             "keel-engine",
@@ -334,7 +334,7 @@ mod tests {
         };
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
-            keel_context::ContextVerifier::new_local_for_development(
+            eghil_context::ContextVerifier::new_local_for_development(
                 trust,
                 "keel-engine",
                 1_000,
@@ -346,19 +346,19 @@ mod tests {
     }
 
     fn test_context() -> Arc<ExecutionContext> {
-        use keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-        use keel_foundation::{AuthorizationRevision, ExecutionProfileKind, SecurityPlane};
+        use eghil_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+        use eghil_foundation::{AuthorizationRevision, ExecutionProfileKind, SecurityPlane};
         ExecutionContext::builder(
             ExecutionProfileKind::Command,
             time::OffsetDateTime::now_utc(),
         )
         .principal(PrincipalContext {
-            id: keel_foundation::PrincipalId::new(),
+            id: eghil_foundation::PrincipalId::new(),
             display: Some("command-test".into()),
         })
         .plane(SecurityPlane::Tenant)
         .tenant(TenantContext {
-            id: keel_foundation::TenantId::new(),
+            id: eghil_foundation::TenantId::new(),
             slug: "command-test".into(),
             plan: "test".into(),
         })
@@ -420,7 +420,7 @@ mod tests {
             )
             .await
             .expect_err("raw command dispatch must remain closed");
-        assert_eq!(raw_error.code, keel_foundation::codes::DENIED);
+        assert_eq!(raw_error.code, eghil_foundation::codes::DENIED);
     }
 
     fn test_engine() -> Arc<Engine> {

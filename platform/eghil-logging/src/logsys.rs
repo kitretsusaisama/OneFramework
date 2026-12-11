@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{AppError, RequestId, TraceId};
+use eghil_foundation::{AppError, RequestId, TraceId};
 use tracing_subscriber::fmt::MakeWriter;
 use tracing_subscriber::EnvFilter;
 
@@ -22,7 +22,7 @@ pub enum LogFormat {
 /// Process logging posture. Built by the host from config; defaults are safe.
 #[derive(Debug, Clone)]
 pub struct LogConfig {
-    /// `EnvFilter` directive string, e.g. `info`, `keel_demo=debug,info`.
+    /// `EnvFilter` directive string, e.g. `info`, `eghil_demo=debug,info`.
     pub level: String,
     pub format: LogFormat,
     /// Optional file mirror (append; parent dir must exist).
@@ -82,7 +82,7 @@ fn redaction_fields(config: &LogConfig) -> Arc<Vec<String>> {
     // MNC-042: the PHI vocabulary rides the defaults. A field named
     // `patient` is PHI whether or not a deployment configured it, and the
     // line redactor is the last gate before a rendered log line.
-    for phi in keel_telemetry::DEFAULT_PHI_FIELDS {
+    for phi in eghil_telemetry::DEFAULT_PHI_FIELDS {
         let p = phi.to_lowercase();
         if !fields.contains(&p) {
             fields.push(p);
@@ -144,7 +144,7 @@ pub fn redact_str(line: &str, fields: &[String]) -> String {
             // vocabulary entry is its literal prefix.
             if matched.is_none() {
                 let key = bare_key(line, i);
-                if !key.is_empty() && keel_telemetry::is_phi_field(key) {
+                if !key.is_empty() && eghil_telemetry::is_phi_field(key) {
                     matched = Some(key.len());
                 }
             }

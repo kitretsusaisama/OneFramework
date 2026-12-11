@@ -1,10 +1,10 @@
 //! MySQL/InnoDB durable serving-node projection and append-only event ledger (KF18).
 
-use keel_contracts::{
+use eghil_contracts::{
     validate_node_transition, RuntimeServingNodeIdentity, RuntimeServingNodeLedger,
     RuntimeServingNodeRecord, RuntimeServingNodeStatus, RuntimeServingNodeTransition,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use kernel::digest::ContentDigest;
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
@@ -79,7 +79,7 @@ impl MySqlRuntimeServingNodeLedger {
                     .map_err(|e| Self::err("decode fencing epoch", e))?,
                 "fencing epoch",
             )?,
-            generation: keel_contracts::RuntimeGenerationRef {
+            generation: eghil_contracts::RuntimeGenerationRef {
                 generation: Self::from_i64(
                     row.try_get("generation")
                         .map_err(|e| Self::err("decode generation", e))?,
@@ -119,14 +119,14 @@ impl MySqlRuntimeServingNodeLedger {
                 .map_err(|e| Self::err("decode failure code", e))?,
         })
     }
-    const SELECT_NODE: &'static str = "SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes";
+    const SELECT_NODE: &'static str = "SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes";
 
     async fn validate_head(
         tx: &mut Transaction<'_, MySql>,
         i: &RuntimeServingNodeIdentity,
         superseded: bool,
     ) -> Result<(), AppError> {
-        let row = sqlx::query("SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id FROM keel_runtime_activation_heads WHERE authority_key=? FOR SHARE")
+        let row = sqlx::query("SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id FROM eghil_runtime_activation_heads WHERE authority_key=? FOR SHARE")
             .bind(&i.authority_key).fetch_optional(&mut **tx).await.map_err(|e| Self::err("lock KF17 head for node transition", e))?
             .ok_or_else(|| AppError::conflict("serving node authority head does not exist"))?;
         let seq: i64 = row
@@ -189,7 +189,7 @@ impl MySqlRuntimeServingNodeLedger {
             .map_err(|e| Self::err("lock serving node projection", e))?;
         let record = row.as_ref().map(Self::decode).transpose()?;
         if let Some(record) = &record {
-            let (count, first, last): (u64, Option<i64>, Option<i64>) = sqlx::query_as("SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM keel_runtime_serving_node_events WHERE authority_key=? AND node_id=?")
+            let (count, first, last): (u64, Option<i64>, Option<i64>) = sqlx::query_as("SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=?")
                 .bind(authority).bind(node).fetch_one(&mut **tx).await.map_err(|e| Self::err("validate node event continuity", e))?;
             if count != record.state_sequence
                 || first != Some(1)
@@ -200,7 +200,7 @@ impl MySqlRuntimeServingNodeLedger {
                 ));
             }
             let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
-                "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=?"
+                "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=?"
             ).bind(authority).bind(node).bind(Self::to_i64(record.state_sequence,"state sequence")?)
                 .fetch_optional(&mut **tx).await.map_err(|e| Self::err("read latest node event", e))?;
             let Some((
@@ -254,9 +254,9 @@ impl MySqlRuntimeServingNodeLedger {
     ) -> Result<(), AppError> {
         let i = &t.identity;
         let sql = if insert {
-            "INSERT INTO keel_runtime_serving_nodes (authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))"
+            "INSERT INTO eghil_runtime_serving_nodes (authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(6))"
         } else {
-            "UPDATE keel_runtime_serving_nodes SET node_incarnation_id=?,activation_id=?,authority_event_sequence=?,fencing_epoch=?,generation=?,manifest_sha256=?,status=?,state_sequence=?,runtime_snapshot_sha256=?,executable_bundle_sha256=?,verification_report_sha256=?,readiness_report_sha256=?,failure_code=?,updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=?"
+            "UPDATE eghil_runtime_serving_nodes SET node_incarnation_id=?,activation_id=?,authority_event_sequence=?,fencing_epoch=?,generation=?,manifest_sha256=?,status=?,state_sequence=?,runtime_snapshot_sha256=?,executable_bundle_sha256=?,verification_report_sha256=?,readiness_report_sha256=?,failure_code=?,updated_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=?"
         };
         let result = if insert {
             sqlx::query(sql)
@@ -319,7 +319,7 @@ impl MySqlRuntimeServingNodeLedger {
         payload_sha256: &str,
     ) -> Result<(), AppError> {
         let i = &t.identity;
-        sqlx::query("INSERT INTO keel_runtime_serving_node_events (authority_key,node_id,state_sequence,operation_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,request_payload_sha256) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        sqlx::query("INSERT INTO eghil_runtime_serving_node_events (authority_key,node_id,state_sequence,operation_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,request_payload_sha256) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
             .bind(&i.authority_key).bind(&i.node_id).bind(Self::to_i64(seq,"state sequence")?).bind(t.operation_id)
             .bind(i.node_incarnation_id).bind(i.activation_id).bind(Self::to_i64(i.authority_event_sequence,"authority sequence")?)
             .bind(Self::to_i64(i.fencing_epoch,"fencing epoch")?).bind(Self::to_i64(i.generation.generation,"generation")?)
@@ -337,7 +337,7 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
         node_id: &'a str,
     ) -> BoxFuture<'a, Result<Option<RuntimeServingNodeRecord>, AppError>> {
         Box::pin(async move {
-            keel_contracts::validate_authority_key(authority_key)?;
+            eghil_contracts::validate_authority_key(authority_key)?;
             if node_id.is_empty()
                 || node_id.len() > 128
                 || !node_id.is_ascii()
@@ -362,7 +362,7 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
                 .map_err(|e| Self::err("read serving node projection", e))?;
             let record = row.as_ref().map(Self::decode).transpose()?;
             if let Some(record) = &record {
-                let (count, first, last): (u64, Option<i64>, Option<i64>) = sqlx::query_as("SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM keel_runtime_serving_node_events WHERE authority_key=? AND node_id=?")
+                let (count, first, last): (u64, Option<i64>, Option<i64>) = sqlx::query_as("SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=?")
                     .bind(authority_key).bind(node_id).fetch_one(&mut *tx).await.map_err(|e| Self::err("validate serving node event history", e))?;
                 if count != record.state_sequence
                     || first != Some(1)
@@ -373,7 +373,7 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
                     ));
                 }
                 let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
-                    "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=?"
+                    "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND state_sequence=?"
                 ).bind(authority_key).bind(node_id).bind(Self::to_i64(record.state_sequence,"state sequence")?)
                     .fetch_optional(&mut *tx).await.map_err(|e| Self::err("read latest node event", e))?;
                 let Some((
@@ -436,7 +436,7 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
                 .begin()
                 .await
                 .map_err(|e| Self::err("begin MySQL serving node transition", e))?;
-            let prior: Option<(i64,String,Uuid,String)> = sqlx::query_as("SELECT state_sequence,status,node_incarnation_id,request_payload_sha256 FROM keel_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND operation_id=?")
+            let prior: Option<(i64,String,Uuid,String)> = sqlx::query_as("SELECT state_sequence,status,node_incarnation_id,request_payload_sha256 FROM eghil_runtime_serving_node_events WHERE authority_key=? AND node_id=? AND operation_id=?")
                 .bind(&t.identity.authority_key).bind(&t.identity.node_id).bind(t.operation_id).fetch_optional(&mut *tx).await.map_err(|e| Self::err("resolve serving node operation id", e))?;
             if let Some((seq, status, incarnation, stored_payload_sha256)) = prior {
                 if status != t.next_status.as_str()
@@ -487,7 +487,7 @@ impl RuntimeServingNodeLedger for MySqlRuntimeServingNodeLedger {
                         "new node incarnation must begin with observed and CAS the prior state",
                     ));
                 }
-                let live: Option<bool> = sqlx::query_scalar("SELECT lease_expires_at > UTC_TIMESTAMP(6) FROM keel_runtime_serving_admission_leases WHERE authority_key=? AND node_id=?")
+                let live: Option<bool> = sqlx::query_scalar("SELECT lease_expires_at > UTC_TIMESTAMP(6) FROM eghil_runtime_serving_admission_leases WHERE authority_key=? AND node_id=?")
                     .bind(&t.identity.authority_key).bind(&t.identity.node_id).fetch_optional(&mut *tx).await.map_err(|e| Self::err("check prior admission lease", e))?;
                 if live == Some(true) {
                     return Err(AppError::conflict(

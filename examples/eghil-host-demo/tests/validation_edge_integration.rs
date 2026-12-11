@@ -70,34 +70,34 @@ custom = "wave4_phase4_edge_rule"
 
 struct App {
     router: axum::Router,
-    state: keel_demo::routes::AppState,
+    state: eghil_demo::routes::AppState,
 
-    store: Arc<keel_appointments_contract::AppointmentStore>,
+    store: Arc<eghil_appointments_contract::AppointmentStore>,
 }
 
 fn app() -> App {
     // The custom rule under test: anything but "ALLOW" fails the field.
     // (Registration replaces by name, so repeated app() calls are safe.)
     struct EdgeRule;
-    impl keel_validation::CustomRule for EdgeRule {
+    impl eghil_validation::CustomRule for EdgeRule {
         fn check(&self, _field: &str, value: &Value, _input: &Value) -> Option<String> {
             (value.as_str() != Some("ALLOW")).then(|| "must be ALLOW".to_string())
         }
     }
-    keel_validation::register_custom_rule("wave4_phase4_edge_rule", Arc::new(EdgeRule));
+    eghil_validation::register_custom_rule("wave4_phase4_edge_rule", Arc::new(EdgeRule));
 
     let dir = std::env::temp_dir().join(format!("kelson-p4-edge-{}", uuid::Uuid::now_v7()));
-    let (state, _, store) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, store) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_VALIDATION}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -125,7 +125,7 @@ impl Reply {
     fn session_cookie(&self) -> Option<String> {
         self.set_cookies
             .iter()
-            .find(|c| c.starts_with("keel_session="))
+            .find(|c| c.starts_with("eghil_session="))
             .map(|c| c.split(';').next().unwrap().to_string())
     }
     /// The 422 envelope's `error.meta.fields` map (field path -> messages).
@@ -196,7 +196,7 @@ async fn register(app: &App, email: &str) -> String {
     assert!(
         !res.set_cookies
             .iter()
-            .any(|c| c.starts_with("keel_session=")),
+            .any(|c| c.starts_with("eghil_session=")),
         "MNC-005: register mints no session"
     );
     let res = send(
@@ -217,12 +217,12 @@ async fn register(app: &App, email: &str) -> String {
 /// authenticated caller books into).
 fn seed_slot(app: &App, slot: &str) {
     app.store
-        .insert(keel_appointments_contract::Appointment {
+        .insert(eghil_appointments_contract::Appointment {
             id: uuid::Uuid::now_v7(),
             tenant: app.state.default_tenant_id.expect("default tenant"),
             patient: "Probe Patient".into(),
             slot: slot.into(),
-            status: keel_appointments_contract::AppointmentStatus::Booked,
+            status: eghil_appointments_contract::AppointmentStatus::Booked,
             version: 1,
             principal: None,
         })

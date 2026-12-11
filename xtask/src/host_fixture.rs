@@ -227,16 +227,16 @@ mod tests {
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&root);
-        std::fs::create_dir_all(root.join("platform/keel-port/src")).unwrap();
+        std::fs::create_dir_all(root.join("platform/eghil-port/src")).unwrap();
         std::fs::create_dir_all(root.join("framework/keel/src")).unwrap();
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/keel-port\", \"framework/keel\"]\n\
+            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-port\", \"framework/keel\"]\n\
              exclude = [\"conformance/host-fixture\"]\n",
         )
         .unwrap();
         std::fs::write(
-            root.join("platform/keel-port/Cargo.toml"),
+            root.join("platform/eghil-port/Cargo.toml"),
             "[package]\nname = \"keel-port\"\nversion = \"0.1.0\"\n",
         )
         .unwrap();
@@ -269,7 +269,7 @@ mod tests {
         let root = fixture("alias", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/boots.rs"),
-            "use keel::kelson_http;\n",
+            "use keel::eghil_http;\n",
         )
         .unwrap();
         let violations = violations(&root);
@@ -284,7 +284,7 @@ mod tests {
         let root = fixture("internal", MANIFEST);
         std::fs::write(
             root.join(FIXTURE_DIR).join("tests/boots.rs"),
-            "use keel_port::Port;\n",
+            "use eghil_port::Port;\n",
         )
         .unwrap();
         let violations = violations(&root);
@@ -327,7 +327,7 @@ mod tests {
         let root = fixture("member", MANIFEST);
         std::fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/keel-port\", \"framework/keel\", \
+            "[workspace]\nresolver = \"2\"\nmembers = [\"platform/eghil-port\", \"framework/keel\", \
              \"conformance/host-fixture\"]\n",
         )
         .unwrap();

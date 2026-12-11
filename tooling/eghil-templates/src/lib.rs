@@ -14,7 +14,7 @@
 //! their own crate root is what makes them survive being published.
 //!
 //! The templates were relocated with their crate in W11 stage R6 (KSAE-ARCH-002
-//! §3.4): `tooling/keel-templates/` holds both template trees, and the console
+//! §3.4): `tooling/eghil-templates/` holds both template trees, and the console
 //! prefers a checkout's copy at exactly that path over the compiled-in one.
 
 /// One template file: its path relative to the generated project root, and
@@ -169,7 +169,7 @@ mod tests {
     ///
     /// They used to say `use kelson::...`, but no package named `kelson` exists
     /// in this tree: the facade is `[package] name = "keel"` with `[lib] name =
-    /// "keel_framework"`, and cargo links the LIB name. A template naming
+    /// "eghil_framework"`, and cargo links the LIB name. A template naming
     /// `kelson::` generates a project that cannot compile, which is the exact
     /// failure class this crate exists to prevent.
     #[test]
@@ -188,9 +188,9 @@ mod tests {
                          declare: {code}"
                     );
                     assert!(
-                        !code.contains("use keel_views::"),
-                        "{label}: {rel} imports `keel_views` directly instead of through \
-                         `keel_framework::keel_views`: {code}"
+                        !code.contains("use eghil_views::"),
+                        "{label}: {rel} imports `eghil_views` directly instead of through \
+                         `eghil_framework::eghil_views`: {code}"
                     );
                 }
             }

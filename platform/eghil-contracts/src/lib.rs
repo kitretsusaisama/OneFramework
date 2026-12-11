@@ -30,8 +30,8 @@ pub use secrets::{
 };
 pub use webhooks::{WebhookStore, WebhookSubscription};
 
-use keel_context::ExecutionContext;
-use keel_foundation::{AppError, BoxFuture, DeltaKind, ExecutionProfileKind, IdempotencyKey};
+use eghil_context::ExecutionContext;
+use eghil_foundation::{AppError, BoxFuture, DeltaKind, ExecutionProfileKind, IdempotencyKey};
 
 /// A write intention. No HTTP concepts inside — commands are transport-agnostic.
 /// `OPERATION` is the stable contract id (`module.operation`).

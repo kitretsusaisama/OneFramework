@@ -6,9 +6,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use keel_contracts::IdempotencyGate;
-use keel_foundation::futures::BoxFuture;
-use keel_foundation::{AppError, IdempotencyKey, TenantId};
+use eghil_contracts::IdempotencyGate;
+use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::{AppError, IdempotencyKey, TenantId};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use time::OffsetDateTime;
@@ -85,7 +85,7 @@ impl IntegrationEnvelope {
 
     /// Canonical consumer-side `IdempotencyKey` (P2.1.1d / P4.2.1c).
     pub fn idempotency_key(&self) -> IdempotencyKey {
-        IdempotencyKey(keel_registry::config_hash(&serde_json::json!({
+        IdempotencyKey(eghil_registry::config_hash(&serde_json::json!({
             "envelope_id": self.id,
             "event_type": self.event_type,
             "tenant_scope": self.tenant_scope,

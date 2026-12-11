@@ -23,11 +23,11 @@
 //! string literals, the three quote styles MySQL accepts, and both comment
 //! forms, so a `;` inside a string or a comment never ends a statement.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sqlx::Row;
 
 /// The bookkeeping table for the per-step state.
-pub const STEPS_TABLE: &str = "keel_migration_steps";
+pub const STEPS_TABLE: &str = "eghil_migration_steps";
 
 /// The note every non-transactional failure carries.
 pub const NONTRANSACTIONAL_NOTE: &str = "MySQL DDL auto-commits: the statements before this failure remain applied - the next run resumes from the recorded step state";
@@ -589,7 +589,7 @@ mod tests {
         );
         assert!(parts[0]
             .trim_start()
-            .starts_with("ALTER TABLE keel_runtime_fleet_host_attestations"));
+            .starts_with("ALTER TABLE eghil_runtime_fleet_host_attestations"));
         for column in [
             "provider_statement_sha256",
             "provider_signed_statement",

@@ -17,13 +17,13 @@
 use std::io::Write;
 use std::sync::Arc;
 
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-use keel_foundation::{
+use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil_foundation::{
     AppError, AuthorizationRevision, ExecutionProfileKind, OperationId, PrincipalId, SecurityPlane,
     TenantId,
 };
-use keel_identity::{verify_credential, CredentialValue};
-use keel_registry::PlatformGraph;
+use eghil_identity::{verify_credential, CredentialValue};
+use eghil_registry::PlatformGraph;
 use time::OffsetDateTime;
 
 use crate::auth_routes::{dummy_hash, install_access_snapshot, resolve_tenant};
@@ -208,7 +208,7 @@ fn login(state: &AppState, session: &mut ShellSession, args: Vec<&str>) -> Outco
             Some(found) => found,
             None => {
                 // Equalized timing, same as the HTTP login handler.
-                let _ = keel_identity::verify_password(
+                let _ = eghil_identity::verify_password(
                     &CredentialValue::new(password),
                     &dummy_hash(state),
                 );
@@ -218,7 +218,7 @@ fn login(state: &AppState, session: &mut ShellSession, args: Vec<&str>) -> Outco
         let credential = match state.credentials.password_for(principal.id)? {
             Some(found) => found,
             None => {
-                let _ = keel_identity::verify_password(
+                let _ = eghil_identity::verify_password(
                     &CredentialValue::new(password),
                     &dummy_hash(state),
                 );
@@ -435,9 +435,9 @@ pub async fn run(state: AppState, graph: &PlatformGraph) -> Result<(), Box<dyn s
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_identity::{hash_password, Credential, CredentialKind, Principal, PrincipalStatus};
+    use eghil_identity::{hash_password, Credential, CredentialKind, Principal, PrincipalStatus};
 
-    fn harness() -> (AppState, Arc<keel_appointments_contract::AppointmentStore>) {
+    fn harness() -> (AppState, Arc<eghil_appointments_contract::AppointmentStore>) {
         let dir = std::env::temp_dir().join(format!("kelson-shell-{}", uuid::Uuid::now_v7()));
         let (state, _graph, store) = crate::build_app_state(&dir, false, true);
         (state, store)
@@ -660,7 +660,7 @@ mod tests {
             .expect("membership reads")
             .is_some();
         assert!(membership_active, "the dev operator has an edge");
-        state.policy.install_snapshot(keel_policy::AccessSnapshot {
+        state.policy.install_snapshot(eghil_policy::AccessSnapshot {
             principal_id: principal,
             tenant_id: tenant,
             membership_active,
@@ -686,7 +686,7 @@ mod tests {
         assert!(text.contains("AUTH_DENIED"), "{text}");
         assert_eq!(
             store
-                .count(tenant, &mut keel_models::UnauditedReads)
+                .count(tenant, &mut eghil_models::UnauditedReads)
                 .expect("store counts"),
             0,
             "denial writes nothing"

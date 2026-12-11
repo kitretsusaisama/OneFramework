@@ -6,7 +6,7 @@
 //! manifests created before their retirement timestamp.
 
 use crate::manifest::{validate_sha256, ReleaseManifest};
-use keel_integrity::signature::{SignatureEnvelope, TrustRoot as RevocationTrustRoot};
+use eghil_integrity::signature::{SignatureEnvelope, TrustRoot as RevocationTrustRoot};
 use kernel::digest::ContentDigest;
 use ring::signature::{UnparsedPublicKey, ED25519};
 use serde::{Deserialize, Serialize};
@@ -224,7 +224,7 @@ impl TrustRoot {
         root_trust: &RevocationTrustRoot,
     ) -> Result<(), AttestationError> {
         let payload = signed.crl.signing_bytes()?;
-        if root_trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
+        if root_trust.policy_mode() != eghil_integrity::signature::TrustPolicyMode::Enforce {
             return Err(AttestationError::InvalidCrl(
                 "CRL verification requires trust policy mode=enforce".into(),
             ));

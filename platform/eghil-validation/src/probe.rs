@@ -10,7 +10,7 @@
 //! renders it as a `DB_ERROR` 503 envelope, so a down database refuses the
 //! request instead of letting validation "succeed" against no rows.
 
-use keel_foundation::TenantId;
+use eghil_foundation::TenantId;
 use std::sync::Arc;
 
 /// One model's membership probe (implemented over the module's

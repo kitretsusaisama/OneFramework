@@ -1,5 +1,5 @@
 [package]
-name = "keel-scheduler"
+name = "eghil-scheduler"
 description = "Kelson scheduling: deterministic recurring-execution contracts (schedules become durable jobs)"
 version.workspace = true
 edition.workspace = true
@@ -10,10 +10,10 @@ readme.workspace = true
 keywords.workspace = true
 
 [lib]
-name = "keel_scheduling"
+name = "eghil_scheduling"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

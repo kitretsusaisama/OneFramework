@@ -8,12 +8,12 @@ use std::sync::Arc;
 use std::time::Duration as StdDuration;
 use std::time::Instant;
 
-use keel_context::{
+use eghil_context::{
     ContextIssuer, ExecutionContext, SignedExecutionContextV2, VerifiedExecutionContext,
 };
-use keel_execution::{Engine, ExecutionFence, ExecutionFenceFuture};
-use keel_foundation::AppError;
-use keel_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
+use eghil_execution::{Engine, ExecutionFence, ExecutionFenceFuture};
+use eghil_foundation::AppError;
+use eghil_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
 use time::OffsetDateTime;
 
 use crate::{
@@ -62,7 +62,7 @@ impl BrokeredJobClaim {
         self,
         runner: &JobEngineRunner,
         handler: Arc<dyn crate::JobHandler>,
-    ) -> Result<(DurableJob, keel_execution::OperationOutcome), AppError> {
+    ) -> Result<(DurableJob, eghil_execution::OperationOutcome), AppError> {
         self.execute_with_heartbeat(runner, handler, HeartbeatPolicy::default())
             .await
     }
@@ -80,7 +80,7 @@ impl BrokeredJobClaim {
         runner: &JobEngineRunner,
         handler: Arc<dyn crate::JobHandler>,
         policy: HeartbeatPolicy,
-    ) -> Result<(DurableJob, keel_execution::OperationOutcome), AppError> {
+    ) -> Result<(DurableJob, eghil_execution::OperationOutcome), AppError> {
         let policy_result = policy
             .validate()
             .and_then(|_| policy.validate_attestation_ttl(self.issuer.ttl_ms()));

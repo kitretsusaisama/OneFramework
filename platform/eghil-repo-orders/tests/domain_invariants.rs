@@ -6,7 +6,7 @@
 //! serde re-validation, and specification composition. These are the business
 //! rules the guest handlers and the persistence store rely on.
 
-use keel_orders_contract::{
+use eghil_orders_contract::{
     Email, HasLines, HighValueOrder, IsInvoiced, IsPaid, Money, Order, OrderId, OrderLine,
     OrderStatus, Quantity,
 };

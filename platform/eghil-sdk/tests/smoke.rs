@@ -1,11 +1,11 @@
 //! Smoke & ABI roundtrip tests for keel-sdk (P1.2.5 / P9a.1).
 
-use keel_module_contract::{encode_envelope, PasswordHashArgs, SeamResult};
+use eghil_module_contract::{encode_envelope, PasswordHashArgs, SeamResult};
 
 #[test]
 fn sdk_crate_compiles_and_links() {
     assert_eq!(
-        std::mem::size_of::<keel_module_sdk::model::HostModelStore>(),
+        std::mem::size_of::<eghil_module_sdk::model::HostModelStore>(),
         0
     );
 }

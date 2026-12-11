@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-pub use keel_foundation::futures::BoxFuture;
-use keel_foundation::AppError;
+pub use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::AppError;
 
 /// Outcome of one seeder pass.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

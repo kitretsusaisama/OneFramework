@@ -1,7 +1,7 @@
 //! Persistence adapter for the Order aggregate (ADR 0051 / ADR 0052).
 //!
 //! The pure domain in [`crate::order`] speaks `kernel` identity/errors; the
-//! framework `ModelStore` port speaks `keel_foundation`. This adapter is the one
+//! framework `ModelStore` port speaks `eghil_foundation`. This adapter is the one
 //! place the two families meet: it bridges `TenantId` through the shared `Uuid`
 //! and maps a domain `AppError` onto the foundation error protocol by code, so a
 //! stale-version conflict still renders as HTTP 409 at the edge.
@@ -28,12 +28,12 @@
 
 use std::sync::Arc;
 
-use keel_foundation::{
+use eghil_foundation::{
     codes as fcodes, AppError as FoundationError, ErrorCategory as FoundationCategory,
     Retryability as FoundationRetryability, Severity as FoundationSeverity,
     TenantId as FoundationTenant,
 };
-use keel_models::{now_rfc3339, FieldFilter, ListOpts, ModelRuntime, ModelStore, Record};
+use eghil_models::{now_rfc3339, FieldFilter, ListOpts, ModelRuntime, ModelStore, Record};
 use kernel::domain::{AggregateRoot, Entity};
 use kernel::error::{code as kcode, AppError as KernelError};
 use kernel::identity::TenantId as KernelTenant;
@@ -168,7 +168,7 @@ impl OrderStore {
     /// A process-local backend for tests and degraded boot. Lives here (not
     /// behind `cfg(test)`) so the guest crate can reach it from its own suite.
     pub fn in_memory() -> Self {
-        Self::new(Arc::new(keel_models::InMemoryModelStore::new()))
+        Self::new(Arc::new(eghil_models::InMemoryModelStore::new()))
     }
 
     pub fn backend(&self) -> Arc<dyn ModelStore> {
@@ -217,8 +217,8 @@ impl OrderStore {
     pub fn list(
         &self,
         tenant: KernelTenant,
-        page: keel_query::PageReq,
-    ) -> Result<keel_query::Page<Order>, FoundationError> {
+        page: eghil_query::PageReq,
+    ) -> Result<eghil_query::Page<Order>, FoundationError> {
         let tenant = to_foundation(tenant);
         let page = page.validate()?;
         let result = self
@@ -230,7 +230,7 @@ impl OrderStore {
             let lines = self.load_lines(tenant, order_id)?;
             items.push(rehydrate_order(root, &lines)?);
         }
-        Ok(keel_query::Page::new(
+        Ok(eghil_query::Page::new(
             items,
             result.page,
             result.per_page,

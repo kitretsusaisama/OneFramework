@@ -1,7 +1,7 @@
 mod common;
 
 use common::{key, manifest, pin, sign};
-use keel_integrity::signature::{SigningKey as RootSigningKey, TrustRoot as RootTrustRoot};
+use eghil_integrity::signature::{SigningKey as RootSigningKey, TrustRoot as RootTrustRoot};
 use release::{
     ArtifactProvenanceVerifier, AttestationError, KeyRevocationList, SignedKeyRevocationList,
     TrustRoot,

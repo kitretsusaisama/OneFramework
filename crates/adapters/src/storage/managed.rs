@@ -8,16 +8,16 @@ use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_adapter_kit::{
+use eghil_adapter_kit::{
     AdapterExecutionError, AdapterLifecycle, AdapterLifecycleController, AdapterOperationRuntime,
     DrainReport, HealthReport, HealthStatus, LifecycleDeadlines, OperationFailure, ReadinessReport,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use tokio::time::Instant;
 
 use super::blob_store::{BlobStore, InMemoryBlobStore};
 
-const MANIFEST_TOML: &str = include_str!("../../../../adapters/keel-storage-memory/adapter.toml");
+const MANIFEST_TOML: &str = include_str!("../../../../adapters/eghil-storage-memory/adapter.toml");
 const OPERATION_ERROR: &str = "managed memory storage operation failed";
 
 struct InMemoryBlobStoreLifecycle;
@@ -82,11 +82,11 @@ pub struct ManagedInMemoryBlobStore {
 impl ManagedInMemoryBlobStore {
     /// Constructs the adapter without starting it or performing provider I/O.
     pub fn new() -> Result<Self, AppError> {
-        let manifest = keel_adapter_kit::manifest::AdapterManifest::parse_toml(MANIFEST_TOML)?;
+        let manifest = eghil_adapter_kit::manifest::AdapterManifest::parse_toml(MANIFEST_TOML)?;
         let deadlines = LifecycleDeadlines::from_manifest(&manifest.lifecycle)?;
         let read_limit = |name: &str| -> Result<u64, AppError> {
             match manifest.limits.get(name) {
-                Some(keel_adapter_kit::manifest::LimitValue::Int(value)) if *value > 0 => {
+                Some(eghil_adapter_kit::manifest::LimitValue::Int(value)) if *value > 0 => {
                     Ok(*value as u64)
                 }
                 _ => Err(AppError::validation("invalid managed memory storage limit")),
@@ -237,7 +237,7 @@ fn map_execution_error(_error: AdapterExecutionError) -> String {
 mod tests {
     use super::*;
     use crate::storage::BlobStore;
-    use keel_adapter_kit::{AdapterHostState, AdapterHostSupervisor};
+    use eghil_adapter_kit::{AdapterHostState, AdapterHostSupervisor};
 
     #[tokio::test]
     async fn managed_blob_store_rejects_invalid_keys_before_runtime_admission() {
@@ -252,7 +252,7 @@ mod tests {
         assert!(store.get("object-a").await.is_err());
         assert_eq!(
             store.runtime_handle().state(),
-            keel_adapter_kit::lifecycle::AdapterState::Constructed
+            eghil_adapter_kit::lifecycle::AdapterState::Constructed
         );
     }
 

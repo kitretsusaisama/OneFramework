@@ -1,5 +1,5 @@
 [package]
-name = "keel-metrics"
+name = "eghil-metrics"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson Sentinel: metrics registry, cardinality protection, Prometheus text exposition, cost counters."
 
 [lib]
-name = "keel_metrics"
+name = "eghil_metrics"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 moka = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

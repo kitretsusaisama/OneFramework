@@ -87,8 +87,8 @@ pub use scheduler_store::PgScheduleStore;
 pub use upgrade::{assert_current, schema_state, SchemaState};
 pub use workflow_storage::PgWorkflowStorage;
 
-use keel_context::ExecutionContext;
-use keel_foundation::AppError;
+use eghil_context::ExecutionContext;
+use eghil_foundation::AppError;
 use sqlx::Acquire;
 use std::collections::BTreeSet;
 use uuid::Uuid;
@@ -451,9 +451,9 @@ pub async fn seed_tenant(pool: &PgPool, id: Uuid, slug: &str, name: &str) -> Res
 /// on connection release (MNC-010, no GUC leakage). Pooled connections
 /// guarded by tenant context (RLS enforcement).
 ///
-/// Two pools: tenant (a distinct `kelson_t_<tenant-uuid>` LOGIN role mapped
-/// to exactly one tenant and inheriting the NOLOGIN `kelson_tenant` group) and
-/// platform (`kelson_platform`). The former shared tenant LOGIN is disabled.
+/// Two pools: tenant (a distinct `eghil_t_<tenant-uuid>` LOGIN role mapped
+/// to exactly one tenant and inheriting the NOLOGIN `eghil_tenant` group) and
+/// platform (`eghil_platform`). The former shared tenant LOGIN is disabled.
 pub struct TenantGuardedPool {
     tenant_pool: PgPool,
     platform_pool: PgPool,
@@ -470,7 +470,7 @@ impl TenantGuardedPool {
     /// Create the pools from separate connection strings. `tenant_url` MUST
     /// authenticate as the unique tenant principal provisioned for the tenant
     /// passed to `with_tenant`; the runtime verifies the database-side mapping
-    /// on each acquired connection. `platform_url` uses `kelson_platform`.
+    /// on each acquired connection. `platform_url` uses `eghil_platform`.
     pub async fn new(
         tenant_url: &str,
         platform_url: &str,
@@ -538,7 +538,7 @@ impl TenantGuardedPool {
         // not from this caller-controlled function argument or a mutable GUC.
         // A shared tenant login has no mapping and fails closed here.
         let bound_tenant: Option<String> =
-            sqlx::query_scalar("SELECT public.kelson_session_tenant()::text")
+            sqlx::query_scalar("SELECT public.eghil_session_tenant()::text")
                 .fetch_one(&mut *conn)
                 .await
                 .map_err(|e| {
@@ -593,7 +593,7 @@ impl TenantGuardedPool {
     }
 
     /// Execute an async closure within a platform (break-glass) transaction.
-    /// NEVER sets `kelson.tenant_id` — uses separate pool with `kelson_platform` role.
+    /// NEVER sets `kelson.tenant_id` — uses separate pool with `eghil_platform` role.
     /// RLS policies do NOT apply to this role. Same call shape as
     /// [`with_tenant`](Self::with_tenant): `|tx| Box::pin(async move { ... })`.
     pub async fn platform<T, F>(&self, f: F) -> Result<T, kernel::error::AppError>
@@ -651,19 +651,19 @@ pub struct RolePrivilegeStatus {
 }
 
 impl RolePrivilegeStatus {
-    /// Fails closed if the runtime connection is superuser, `BYPASSRLS`, or `kelson_owner`.
+    /// Fails closed if the runtime connection is superuser, `BYPASSRLS`, or `eghil_owner`.
     ///
-    /// `kelson_tenant` and `kelson_platform` are the two *intended* runtime
+    /// `eghil_tenant` and `eghil_platform` are the two *intended* runtime
     /// principals: the tenant role is what makes RLS binding meaningful, so
     /// refusing it would deny every legitimate tenant connection while the
     /// remediation text below happily recommends it. Only the owner role is
     /// privileged enough to be refused here.
     pub fn ensure_non_privileged(&self) -> Result<(), AppError> {
-        if self.is_superuser || self.bypass_rls || self.role_name == "kelson_owner" {
+        if self.is_superuser || self.bypass_rls || self.role_name == "eghil_owner" {
             return Err(AppError::validation(format!(
                 "MNC-P6-2: application runtime must not connect as privileged/owner role '{}' \
-                 (rolsuper={}, rolbypassrls={}); use kelson_tenant or kelson_platform via DATABASE_URL \
-                 and reserve kelson_owner for KEEL_MIGRATIONS_URL",
+                 (rolsuper={}, rolbypassrls={}); use eghil_tenant or eghil_platform via DATABASE_URL \
+                 and reserve eghil_owner for KEEL_MIGRATIONS_URL",
                 self.role_name, self.is_superuser, self.bypass_rls
             )));
         }
@@ -672,7 +672,7 @@ impl RolePrivilegeStatus {
 }
 
 /// Verify at boot that the given application pool does not connect as superuser,
-/// `BYPASSRLS`, or `kelson_owner` (`MNC-P6-2`).
+/// `BYPASSRLS`, or `eghil_owner` (`MNC-P6-2`).
 pub async fn verify_non_privileged_role(pool: &PgPool) -> Result<RolePrivilegeStatus, AppError> {
     let row: (String, bool, bool) = sqlx::query_as(
         "SELECT current_user::text, r.rolsuper, r.rolbypassrls \
@@ -774,7 +774,7 @@ mod mnc_016_pool_posture {
     #[test]
     fn mnc_p6_2_rejects_superuser_bypassrls_and_owner_roles() {
         assert!(RolePrivilegeStatus {
-            role_name: "kelson_tenant".into(),
+            role_name: "eghil_tenant".into(),
             is_superuser: false,
             bypass_rls: false,
         }
@@ -788,12 +788,12 @@ mod mnc_016_pool_posture {
                 bypass_rls: false,
             },
             RolePrivilegeStatus {
-                role_name: "kelson_tenant".into(),
+                role_name: "eghil_tenant".into(),
                 is_superuser: false,
                 bypass_rls: true,
             },
             RolePrivilegeStatus {
-                role_name: "kelson_owner".into(),
+                role_name: "eghil_owner".into(),
                 is_superuser: false,
                 bypass_rls: false,
             },

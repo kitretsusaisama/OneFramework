@@ -23,12 +23,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_foundation::{AuthorizationRevision, FeatureRevision};
-use keel_runtime_control::{
+use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+use eghil_runtime_control::{
     serving_generation_for_snapshot, ActivationError, BridgeError, Candidate, ControlEpoch,
     RiskLevel, ServingBridge, ValidationReport,
 };
-use keel_runtime_data_plane::{
+use eghil_runtime_data_plane::{
     ConfigRevision, Generation as DigestGeneration, ModulePins, PublishError, RouteRevision,
     RuntimeSnapshot,
 };

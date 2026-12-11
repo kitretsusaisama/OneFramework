@@ -6,10 +6,10 @@
 use std::path::PathBuf;
 
 use axum::Router;
-use keel_application_host::{ApplicationHost, Host};
-use keel_config::{FrozenConfig, PlatformConfig};
-use keel_lifecycle::Provider;
-use keel_registry::{ApplicationPlan, MiddlewareCatalog, PlatformGraph};
+use eghil_application_host::{ApplicationHost, Host};
+use eghil_config::{FrozenConfig, PlatformConfig};
+use eghil_lifecycle::Provider;
+use eghil_registry::{ApplicationPlan, MiddlewareCatalog, PlatformGraph};
 use kernel::error::AppError;
 
 /// The canonical KELSON application bootstrapper.
@@ -150,7 +150,7 @@ impl Keel {
             )));
         }
         let manifests =
-            keel_registry::discover_manifests(&self.application_root).map_err(|error| {
+            eghil_registry::discover_manifests(&self.application_root).map_err(|error| {
                 AppError::validation(format!(
                     "application module discovery failed at {}: {error}",
                     self.application_root.display()
@@ -229,7 +229,7 @@ impl PreparedKeelApplication {
     }
 
     /// Return a reference to the booted lifecycle service registry.
-    pub fn registry(&self) -> &keel_lifecycle::ServiceRegistry {
+    pub fn registry(&self) -> &eghil_lifecycle::ServiceRegistry {
         self.host.registry()
     }
 

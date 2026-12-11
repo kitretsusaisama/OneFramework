@@ -14,44 +14,44 @@ name = "adapters"
 
 [features]
 default = []
-identity = ["dep:keel-identity"]
+identity = ["dep:eghil-identity"]
 postgres = [
     "dep:sqlx",
-    "dep:keel-elevation",
-    "dep:keel-context",
-    "dep:keel-contracts",
-    "dep:keel-execution",
-    "dep:keel-transaction",
-    "dep:keel-event",
-    "dep:keel-models",
-    "dep:keel-query",
-    "dep:keel-jobs",
-    "dep:keel-tokens",
-    "dep:keel-session",
-    "dep:keel-identity",
-    "dep:keel-integrity",
-    "dep:keel-notifications",
-    "dep:keel-caching",
-    "dep:keel-storage",
+    "dep:eghil-elevation",
+    "dep:eghil-context",
+    "dep:eghil-contracts",
+    "dep:eghil-execution",
+    "dep:eghil-transaction",
+    "dep:eghil-event",
+    "dep:eghil-models",
+    "dep:eghil-query",
+    "dep:eghil-jobs",
+    "dep:eghil-tokens",
+    "dep:eghil-session",
+    "dep:eghil-identity",
+    "dep:eghil-integrity",
+    "dep:eghil-notifications",
+    "dep:eghil-caching",
+    "dep:eghil-storage",
 ]
 mysql = [
     "dep:sqlx",
-    "dep:keel-elevation",
-    "dep:keel-context",
-    "dep:keel-contracts",
-    "dep:keel-execution",
-    "dep:keel-transaction",
-    "dep:keel-event",
-    "dep:keel-models",
-    "dep:keel-query",
-    "dep:keel-jobs",
-    "dep:keel-tokens",
-    "dep:keel-session",
-    "dep:keel-identity",
-    "dep:keel-integrity",
-    "dep:keel-notifications",
-    "dep:keel-caching",
-    "dep:keel-storage",
+    "dep:eghil-elevation",
+    "dep:eghil-context",
+    "dep:eghil-contracts",
+    "dep:eghil-execution",
+    "dep:eghil-transaction",
+    "dep:eghil-event",
+    "dep:eghil-models",
+    "dep:eghil-query",
+    "dep:eghil-jobs",
+    "dep:eghil-tokens",
+    "dep:eghil-session",
+    "dep:eghil-identity",
+    "dep:eghil-integrity",
+    "dep:eghil-notifications",
+    "dep:eghil-caching",
+    "dep:eghil-storage",
 ]
 redis = ["dep:redis"]
 # KF23 encrypted-artifact key-agent persistence adapters. The stable persistence
@@ -73,25 +73,25 @@ tracing = { workspace = true }
 uuid = { workspace = true }
 sqlx = { workspace = true, optional = true }
 redis = { workspace = true, optional = true }
-keel-foundation = { workspace = true }
-keel-scheduling = { workspace = true }
-keel-elevation = { workspace = true, optional = true }
-keel-adapter-kit = { workspace = true }
-keel-context = { workspace = true, optional = true }
-keel-contracts = { workspace = true, optional = true }
-keel-execution = { workspace = true, optional = true }
-keel-transaction = { workspace = true, optional = true }
-keel-event = { workspace = true, optional = true }
-keel-models = { workspace = true, optional = true }
-keel-query = { workspace = true, optional = true }
-keel-jobs = { workspace = true, optional = true }
-keel-tokens = { workspace = true, optional = true }
-keel-session = { workspace = true, optional = true }
-keel-identity = { workspace = true, optional = true }
-keel-integrity = { workspace = true, optional = true }
-keel-notifications = { workspace = true, optional = true }
-keel-caching = { workspace = true, optional = true, features = ["tenant-ports"] }
-keel-storage = { workspace = true, optional = true, features = ["tenant-ports"] }
+eghil-foundation = { workspace = true }
+eghil-scheduling = { workspace = true }
+eghil-elevation = { workspace = true, optional = true }
+eghil-adapter-kit = { workspace = true }
+eghil-context = { workspace = true, optional = true }
+eghil-contracts = { workspace = true, optional = true }
+eghil-execution = { workspace = true, optional = true }
+eghil-transaction = { workspace = true, optional = true }
+eghil-event = { workspace = true, optional = true }
+eghil-models = { workspace = true, optional = true }
+eghil-query = { workspace = true, optional = true }
+eghil-jobs = { workspace = true, optional = true }
+eghil-tokens = { workspace = true, optional = true }
+eghil-session = { workspace = true, optional = true }
+eghil-identity = { workspace = true, optional = true }
+eghil-integrity = { workspace = true, optional = true }
+eghil-notifications = { workspace = true, optional = true }
+eghil-caching = { workspace = true, optional = true, features = ["tenant-ports"] }
+eghil-storage = { workspace = true, optional = true, features = ["tenant-ports"] }
 
 # Four integration suites in `tests/` link these crates directly. They were
 # declared as optional *features* only, so `cargo check --all-targets` (and
@@ -99,8 +99,8 @@ keel-storage = { workspace = true, optional = true, features = ["tenant-ports"] 
 # existed but nothing could run them. Dev-dependencies do not ship: they change
 # neither the fused artifact nor the external budget asserted above.
 [dev-dependencies]
-keel-contracts = { workspace = true }
-keel-jobs = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-jobs = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

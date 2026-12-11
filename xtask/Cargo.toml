@@ -25,11 +25,11 @@ serde_json = { workspace = true }
 time = { workspace = true }
 sha2 = { workspace = true }
 build = { workspace = true }
-keel-analyzer = { workspace = true }
-keel-deployment = { workspace = true }
-keel-composition = { workspace = true }
-keel-contracts = { workspace = true }
-keel-integrity = { workspace = true }
+eghil-analyzer = { workspace = true }
+eghil-deployment = { workspace = true }
+eghil-composition = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-integrity = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

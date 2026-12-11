@@ -1,9 +1,9 @@
 //! Outbound webhook subscription contract (`P5.1.3`).
 //!
-//! Moved from `adapters/keel-webhooks` to `platform/keel-contracts` so no port
+//! Moved from `adapters/eghil-webhooks` to `platform/eghil-contracts` so no port
 //! trait lives inside an adapter crate (`PORT-LOCATION`).
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;

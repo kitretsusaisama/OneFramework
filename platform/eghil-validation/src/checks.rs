@@ -1084,14 +1084,14 @@ fn date_cmp(
 /// set lives in `kelson-foundation` (Wave 8 P2 moved the grammar into the TCB
 /// so the date helpers and this rule read ONE implementation).
 pub(crate) fn check_date_format_spec(fmt: &str) -> Result<(), String> {
-    keel_foundation::check_date_format_spec(fmt)
+    eghil_foundation::check_date_format_spec(fmt)
 }
 
 /// Match a value against the closed `Y m d H i s` format — the grammar now
-/// lives in `keel_foundation::parse_date_with` (Wave 8 P2: one source of
+/// lives in `eghil_foundation::parse_date_with` (Wave 8 P2: one source of
 /// truth for the rule and the helpers).
 fn date_format_ok(s: &str, fmt: &str) -> bool {
-    keel_foundation::parse_date_with(s, fmt).is_some()
+    eghil_foundation::parse_date_with(s, fmt).is_some()
 }
 
 /// `#` + exactly 3/4/6/8 hex digits (Laravel's hex_color regex verbatim:

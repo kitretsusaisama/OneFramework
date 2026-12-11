@@ -4,18 +4,18 @@
 
 use std::sync::Arc;
 
-use keel_command::CommandBus;
-use keel_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
-use keel_execution::{
+use eghil_command::CommandBus;
+use eghil_context::{ExecutionContext, PrincipalContext, ScopeSnapshot, TenantContext};
+use eghil_execution::{
     BoxFuture, ExecutionPlan, ExecutionUnit, IdempotencyKey, InMemoryBackend, InMemoryIdempotency,
     MutationRecord, OperationHandler,
 };
-use keel_foundation::{
+use eghil_foundation::{
     AppError, AuthorizationRevision, ExecutionProfileKind, FeatureRevision, ModuleRevision,
     OperationId, PrincipalId, TenantId,
 };
-use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
 use serde_json::json;
 use time::OffsetDateTime;
 
@@ -81,19 +81,19 @@ impl Provider for KernelProvider {
         // S-001c: this scaffold grants its operator edge through the same
         // MembershipStore port a login uses, then reads the membership bit
         // back from it - the snapshot is never fabricated.
-        let memberships = keel_identity::InMemoryMembershipStore::new();
-        keel_identity::store::MembershipStore::grant(
+        let memberships = eghil_identity::InMemoryMembershipStore::new();
+        eghil_identity::store::MembershipStore::grant(
             &memberships,
-            keel_identity::Membership {
-                id: keel_foundation::MembershipId::new(),
+            eghil_identity::Membership {
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: self.principal,
                 tenant_id: self.tenant,
-                status: keel_identity::MembershipStatus::Active,
+                status: eghil_identity::MembershipStatus::Active,
                 joined_at: OffsetDateTime::now_utc(),
             },
         )
         .expect("the scaffold edge grants");
-        let membership_active = keel_identity::store::MembershipStore::active_for(
+        let membership_active = eghil_identity::store::MembershipStore::active_for(
             &memberships,
             self.principal,
             self.tenant,
@@ -113,7 +113,7 @@ impl Provider for KernelProvider {
             module_revision: ModuleRevision(1),
             computed_at: OffsetDateTime::now_utc(),
         });
-        let engine = Arc::new(keel_execution::Engine::new(
+        let engine = Arc::new(eghil_execution::Engine::new(
             Arc::new(PolicyAuthz {
                 engine: policy.clone(),
             }),
@@ -134,7 +134,7 @@ impl Provider for ModuleProvider {
         Phase::Modules
     }
     fn init(&self, r: &mut ServiceRegistry) -> Result<(), BootError> {
-        let engine = r.get::<keel_execution::Engine>()?;
+        let engine = r.get::<eghil_execution::Engine>()?;
         let mut bus = CommandBus::new(engine);
         bus.register(Arc::new(CreateNote::new()))
             .map_err(|e| BootError::ProviderFailed {
@@ -149,19 +149,19 @@ impl Provider for ModuleProvider {
 /// provider lifecycle, exactly like production hosts do (STAGE-SENTINEL-SPEC
 /// §18). Storage paths live in a per-run temp dir so tests never touch the
 /// workspace `storage/`.
-fn telemetry_provider() -> keel_observability::ObservabilityProvider {
+fn telemetry_provider() -> eghil_observability::ObservabilityProvider {
     let base = std::env::temp_dir().join(format!(
         "kelson-example-minimal-telemetry-{}",
         uuid::Uuid::now_v7()
     ));
-    let mut tcfg = keel_observability::TelemetryConfig::default();
+    let mut tcfg = eghil_observability::TelemetryConfig::default();
     tcfg.wal.dir = base.join("wal");
     tcfg.paths.incident_dir = base.join("control");
     tcfg.paths.cost_file = base.join("cost.json");
     tcfg.paths.health_dir = base.join("exporters");
     tcfg.exporters.insert(
         "file".into(),
-        keel_observability::ExporterConfig {
+        eghil_observability::ExporterConfig {
             kind: "file".into(),
             target: Some(base.join("events.jsonl").to_string_lossy().into_owned()),
             format: None,
@@ -171,9 +171,9 @@ fn telemetry_provider() -> keel_observability::ObservabilityProvider {
             breaker: None,
         },
     );
-    keel_observability::ObservabilityProvider::new(
+    eghil_observability::ObservabilityProvider::new(
         tcfg,
-        keel_observability::ServiceIdentity::new("kelson-example-minimal", "test"),
+        eghil_observability::ServiceIdentity::new("kelson-example-minimal", "test"),
     )
 }
 
@@ -181,7 +181,7 @@ fn telemetry_provider() -> keel_observability::ObservabilityProvider {
 pub async fn run() -> Result<Report, Box<dyn std::error::Error>> {
     let principal = PrincipalId::new();
     let tenant = TenantId::new();
-    let mut host = keel_lifecycle::LifecycleBoot::new();
+    let mut host = eghil_lifecycle::LifecycleBoot::new();
     host.add_provider(Box::new(telemetry_provider()));
     host.add_provider(Box::new(KernelProvider { principal, tenant }));
     host.add_provider(Box::new(ModuleProvider));
@@ -263,7 +263,7 @@ pub async fn run() -> Result<Report, Box<dyn std::error::Error>> {
         )
         .await
         .unwrap_err();
-    assert_eq!(denied.code, keel_foundation::codes::DENIED);
+    assert_eq!(denied.code, eghil_foundation::codes::DENIED);
 
     Ok(Report {
         stones_written: first.receipt.deltas_written,

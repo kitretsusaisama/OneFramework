@@ -8,9 +8,9 @@ license.workspace = true
 [dependencies]
 # Kernel facade ONLY — application modules depend on the re-exported
 # surface, never on keel-platform internals directly.
-kelson-framework = { workspace = true }
-kelson-postgres = { workspace = true }
-kelson-http = { workspace = true }
+eghil-framework = { workspace = true }
+eghil-postgres = { workspace = true }
+eghil-http = { workspace = true }
 
 # Wire + storage externals
 axum = { workspace = true }

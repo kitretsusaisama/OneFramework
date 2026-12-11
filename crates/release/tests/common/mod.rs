@@ -1,4 +1,4 @@
-use keel_integrity::signature::SigningKey;
+use eghil_integrity::signature::SigningKey;
 use kernel::version::SemanticVersion;
 use release::manifest::{ArtifactDescriptor, ReleaseManifest, ReleaseSignature};
 use release::trust_root::{PinnedKey, TrustRoot};

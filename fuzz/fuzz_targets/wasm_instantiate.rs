@@ -2,7 +2,7 @@
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    let _ = keel_wasm::SandboxLimits::default();
+    let _ = eghil_wasm::SandboxLimits::default();
     let _ = data.len();
 });
 

@@ -6,11 +6,11 @@
 //! [`crate::ModelRuntime::list_audited`]) hand one [`ReadRecord`] to a
 //! [`ReadAudit`] sink per read of a model whose [`crate::ModelDef::is_phi`]
 //! holds. On the engine path the sink is the execution unit
-//! (`keel_module_sdk::UnitReadAudit`), so the record lands in the hash
+//! (`eghil_module_sdk::UnitReadAudit`), so the record lands in the hash
 //! chain inside the read's own transaction — and a refused record fails the
 //! read closed instead of serving unaudited rows.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 /// One read-access record: which model was read, under which resource key
 /// (`<Model>:<id>` for a find, `<Model>:list` for a list), and how many rows
@@ -46,7 +46,7 @@ mod tests {
     use super::*;
     use crate::store::InMemoryModelStore;
     use crate::{FieldDef, FieldType, ModelDef, ModelRuntime, Record, ENCRYPTED_CAST};
-    use keel_foundation::TenantId;
+    use eghil_foundation::TenantId;
     use serde_json::json;
     use std::sync::Arc;
     use uuid::Uuid;
@@ -67,8 +67,8 @@ mod tests {
     }
 
     fn phi_runtime() -> ModelRuntime {
-        ModelRuntime::new(phi_model()).with_sealer(Arc::new(keel_tokens::AesGcmSealer::new(
-            [7u8; keel_tokens::KEY_LEN],
+        ModelRuntime::new(phi_model()).with_sealer(Arc::new(eghil_tokens::AesGcmSealer::new(
+            [7u8; eghil_tokens::KEY_LEN],
         )))
     }
 

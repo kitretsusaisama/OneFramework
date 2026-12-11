@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use keel_foundation::BoxFuture;
+use eghil_foundation::BoxFuture;
 
 use super::error::ArtifactCryptoError;
 use super::secure_buffer::ArtifactKey;

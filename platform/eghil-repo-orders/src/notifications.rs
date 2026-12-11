@@ -1,6 +1,6 @@
 //! Producer notification definitions for the Orders domain events. The guest
 //! dispatches these through the routing channels (mail/SMS/push/database) via
-//! `keel_module_sdk::record_notification`; the host registers the defs so the
+//! `eghil_module_sdk::record_notification`; the host registers the defs so the
 //! notification hub can render them. `type_key` matches the domain event name.
 //!
 //! Mail/SMS text resolves a `notifications.*` catalog key (interpolated by the
@@ -9,7 +9,7 @@
 //! The database payload carries order scalars only — never the customer email
 //! (minimum necessary: the recipient is resolved by the hub, not embedded here).
 
-use keel_notifications::{Mailable, NotificationDef};
+use eghil_notifications::{Mailable, NotificationDef};
 use serde_json::{json, Value};
 
 fn text_mailable(key: &str) -> Mailable {

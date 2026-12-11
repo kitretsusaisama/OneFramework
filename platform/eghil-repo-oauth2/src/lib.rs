@@ -27,13 +27,13 @@ use std::sync::Arc;
 
 use std::sync::Mutex;
 
-use keel_execution::OperationHandler;
-use keel_foundation::AppError;
-use keel_lifecycle::{BootError, ModuleState, Phase, Provider, ServiceRegistry};
-use keel_models::{
+use eghil_execution::OperationHandler;
+use eghil_foundation::AppError;
+use eghil_lifecycle::{BootError, ModuleState, Phase, Provider, ServiceRegistry};
+use eghil_models::{
     FieldDef, FieldFilter, FieldType, ModelDef, ModelRuntime, ModelStore, ModelStoreRef, Record,
 };
-use keel_tokens::TokenService;
+use eghil_tokens::TokenService;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -158,7 +158,7 @@ impl OauthClientStore {
         redirect_uris: Vec<String>,
         scopes: Vec<String>,
     ) -> Result<(OauthClient, String), AppError> {
-        let secret = keel_tokens::generate_plaintext();
+        let secret = eghil_tokens::generate_plaintext();
         let secret_hash = self.hasher.hash(&secret)?;
         let mut input = Record::new();
         input.insert("id".into(), json!(Uuid::now_v7().to_string()));
@@ -341,7 +341,7 @@ impl Provider for ModuleProvider {
 /// Injected rather than called directly: argon2's baseline (19 * 1024 KiB
 /// and billions of instructions) is affordable natively but not inside a
 /// 16 MiB / 10M-fuel guest, so a guest reaches it through
-/// `host.password_hash` while a host calls `keel_identity` itself. Which
+/// `host.password_hash` while a host calls `eghil_identity` itself. Which
 /// of the two a build is doing belongs to that build - and a data crate
 /// reaches neither an SDK nor a host, hence a seam here instead of a `cfg`.
 ///
@@ -354,16 +354,16 @@ pub trait SecretHasher: Send + Sync {
     fn verify(&self, secret: &str, hash: &str) -> Result<bool, AppError>;
 }
 
-/// The KDF as the platform runs it outside a sandbox: `keel_identity`
+/// The KDF as the platform runs it outside a sandbox: `eghil_identity`
 /// directly, no seam, no metering.
 pub struct LocalSecretHasher;
 
 impl SecretHasher for LocalSecretHasher {
     fn hash(&self, secret: &str) -> Result<String, AppError> {
-        keel_identity::hash_password(&keel_identity::CredentialValue::new(secret))
+        eghil_identity::hash_password(&eghil_identity::CredentialValue::new(secret))
     }
 
     fn verify(&self, secret: &str, hash: &str) -> Result<bool, AppError> {
-        keel_identity::verify_password(&keel_identity::CredentialValue::new(secret), hash)
+        eghil_identity::verify_password(&eghil_identity::CredentialValue::new(secret), hash)
     }
 }

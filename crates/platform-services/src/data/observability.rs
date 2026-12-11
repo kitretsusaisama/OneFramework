@@ -54,18 +54,18 @@ impl DataTelemetryCollector {
     /// Format metrics in standard Prometheus exposition text format.
     pub fn format_prometheus_metrics(&self) -> String {
         format!(
-            "# HELP kelson_data_queries_total Total number of federated queries executed\n\
-             # TYPE kelson_data_queries_total counter\n\
-             kelson_data_queries_total {}\n\
-             # HELP kelson_data_scanned_bytes_total Total bytes scanned by data queries\n\
-             # TYPE kelson_data_scanned_bytes_total counter\n\
-             kelson_data_scanned_bytes_total {}\n\
-             # HELP kelson_data_spilled_bytes_total Total bytes spilled to disk\n\
-             # TYPE kelson_data_spilled_bytes_total counter\n\
-             kelson_data_spilled_bytes_total {}\n\
-             # HELP kelson_data_cache_hit_ratio Cache hit ratio for query engine\n\
-             # TYPE kelson_data_cache_hit_ratio gauge\n\
-             kelson_data_cache_hit_ratio {:.4}\n",
+            "# HELP eghil_data_queries_total Total number of federated queries executed\n\
+             # TYPE eghil_data_queries_total counter\n\
+             eghil_data_queries_total {}\n\
+             # HELP eghil_data_scanned_bytes_total Total bytes scanned by data queries\n\
+             # TYPE eghil_data_scanned_bytes_total counter\n\
+             eghil_data_scanned_bytes_total {}\n\
+             # HELP eghil_data_spilled_bytes_total Total bytes spilled to disk\n\
+             # TYPE eghil_data_spilled_bytes_total counter\n\
+             eghil_data_spilled_bytes_total {}\n\
+             # HELP eghil_data_cache_hit_ratio Cache hit ratio for query engine\n\
+             # TYPE eghil_data_cache_hit_ratio gauge\n\
+             eghil_data_cache_hit_ratio {:.4}\n",
             self.total_queries(),
             self.total_scanned_bytes(),
             self.total_spilled_bytes(),

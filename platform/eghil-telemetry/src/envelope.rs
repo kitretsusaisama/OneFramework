@@ -4,7 +4,7 @@
 //! unknown fields survive round-trips (forward compatibility).
 
 use crate::classify::Sensitivity;
-use keel_foundation::{EventId, TelemetryContext};
+use eghil_foundation::{EventId, TelemetryContext};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 

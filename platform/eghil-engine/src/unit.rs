@@ -2,8 +2,8 @@
 //! Design: the backend keeps ownership of its concrete unit for the whole
 //! `run()` scope — no cross-boundary downcasts, no lifetime erasure problems.
 
-pub use keel_foundation::futures::BoxFuture;
-use keel_foundation::{
+pub use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::{
     AppError, CorrelationId, ExecutionId, ExecutionProfile, OperationId, PrincipalId,
     SecurityPlane, StreamRef, TenantId,
 };
@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use crate::idempotency::IdempotencyClaim;
 use crate::plan::ExecutionPlan;
-use keel_context::ExecutionContext;
+use eghil_context::ExecutionContext;
 #[cfg(not(target_arch = "wasm32"))]
 use std::future::Future;
 #[cfg(not(target_arch = "wasm32"))]
@@ -106,7 +106,7 @@ pub type ExecutionFenceFuture<'a> = Pin<Box<dyn Future<Output = Result<(), AppEr
 pub trait ExecutionFence: Send + Sync {
     fn ensure_live<'a>(
         &'a self,
-        verified: &'a keel_context::VerifiedExecutionContext,
+        verified: &'a eghil_context::VerifiedExecutionContext,
     ) -> ExecutionFenceFuture<'a>;
 }
 
@@ -116,10 +116,10 @@ pub trait ExecutionFence: Send + Sync {
 pub fn guard(plan: &ExecutionPlan, mutation_count: usize) -> Result<(), AppError> {
     if plan.delta.required && mutation_count == 0 {
         return Err(AppError::new(
-            keel_foundation::codes::NO_EFFECT,
-            keel_foundation::ErrorCategory::Domain,
-            keel_foundation::Severity::Medium,
-            keel_foundation::Retryability::NotRetryable,
+            eghil_foundation::codes::NO_EFFECT,
+            eghil_foundation::ErrorCategory::Domain,
+            eghil_foundation::Severity::Medium,
+            eghil_foundation::Retryability::NotRetryable,
             format!(
                 "operation {} declared mutations but emitted none",
                 plan.operation
@@ -128,10 +128,10 @@ pub fn guard(plan: &ExecutionPlan, mutation_count: usize) -> Result<(), AppError
     }
     if plan.profile.is_readonly() && mutation_count > 0 {
         return Err(AppError::new(
-            keel_foundation::codes::READ_MUTATED,
-            keel_foundation::ErrorCategory::Domain,
-            keel_foundation::Severity::High,
-            keel_foundation::Retryability::NotRetryable,
+            eghil_foundation::codes::READ_MUTATED,
+            eghil_foundation::ErrorCategory::Domain,
+            eghil_foundation::Severity::High,
+            eghil_foundation::Retryability::NotRetryable,
             format!(
                 "read operation {} attempted a state transition",
                 plan.operation
@@ -161,7 +161,7 @@ pub struct ExecutionPermit {
     profile: ExecutionProfile,
     correlation_id: CorrelationId,
     #[cfg(not(target_arch = "wasm32"))]
-    verified_context: Option<keel_context::VerifiedExecutionContext>,
+    verified_context: Option<eghil_context::VerifiedExecutionContext>,
     #[cfg(not(target_arch = "wasm32"))]
     execution_fence: Option<Arc<dyn ExecutionFence>>,
 }
@@ -197,7 +197,7 @@ impl ExecutionPermit {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn issue_with_fence(
-        verified: keel_context::VerifiedExecutionContext,
+        verified: eghil_context::VerifiedExecutionContext,
         plan: &ExecutionPlan,
         execution_fence: Arc<dyn ExecutionFence>,
     ) -> Self {

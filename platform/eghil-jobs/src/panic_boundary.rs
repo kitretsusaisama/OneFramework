@@ -8,7 +8,7 @@
 //! The panic payload is **never** stored on the job: it can carry a secret,
 //! and the job row is admin-visible. The stored message is fixed text.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::BoxFuture;
 

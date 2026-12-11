@@ -8,7 +8,7 @@ use axum::{Json, Router};
 use serde_json::json;
 use time::{Duration, OffsetDateTime};
 
-use keel_testkit::{
+use eghil_testkit::{
     assert_delta, assert_event, sample_event, sample_job, AuditRecorder, CacheFake, CachePort,
     EventFactory, EventFake, Factory, FakeMail, FakeQueue, FakeStorage, HttpClientPort, HttpFake,
     HttpRequest, HttpResponse, InMemoryBackend, InMemoryOutbox, JobFactory, JobStore,
@@ -334,9 +334,9 @@ async fn wave7_response_assertion_matrix_surface() {
 /// ModelStore, and the view probe type.
 #[test]
 fn wave7_test_infrastructure_surface() {
-    use keel_foundation::{Clock, TenantId};
-    use keel_models::InMemoryModelStore;
-    use keel_testkit::{
+    use eghil_foundation::{Clock, TenantId};
+    use eghil_models::InMemoryModelStore;
+    use eghil_testkit::{
         freeze_time, travel, ModelDef, ModelFactory, ModelStore, Record, Sequence, ViewRecorder,
     };
 
@@ -410,7 +410,7 @@ fn wave7_test_infrastructure_surface() {
 /// smoke gives its exports.
 #[test]
 fn wave8_str_helpers_surface() {
-    use keel_foundation::{excerpt, plural, random, singular, to_title_case, ulid, uuid, words};
+    use eghil_foundation::{excerpt, plural, random, singular, to_title_case, ulid, uuid, words};
 
     assert_eq!(to_title_case("hello_world"), "Hello World");
     assert_eq!(words("one two three", 2, "..."), "one two...");
@@ -429,7 +429,7 @@ fn wave8_str_helpers_surface() {
 /// re-exported from `kelson-foundation` and callable from outside the crate.
 #[test]
 fn wave8_number_and_date_helpers_surface() {
-    use keel_foundation::{
+    use eghil_foundation::{
         clamp, format_cents, format_currency, format_date_with, format_percent, format_precision,
         in_tz, now_in, parse_date_with, timezone_offset_secs, MoneyCents,
     };
@@ -455,7 +455,7 @@ fn wave8_number_and_date_helpers_surface() {
 /// (load/append/save/entry resolution over the root `packages.toml`).
 #[test]
 fn wave8_package_index_surface() {
-    use keel_registry::{PackageEntry, PackageIndex, PACKAGES_FILE};
+    use eghil_registry::{PackageEntry, PackageIndex, PACKAGES_FILE};
 
     static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let root = std::env::temp_dir().join(format!(

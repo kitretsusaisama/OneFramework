@@ -1,5 +1,5 @@
 [package]
-name = "keel-storage"
+name = "eghil-storage"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ keywords.workspace = true
 description = "Kelson framework: storage port (documents, images, exports)."
 
 [lib]
-name = "keel_storage"
+name = "eghil_storage"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 
 [features]

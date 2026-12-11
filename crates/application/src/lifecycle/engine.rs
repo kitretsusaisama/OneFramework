@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use keel_lifecycle::{BootError, Provider, ServiceRegistry};
+use eghil_lifecycle::{BootError, Provider, ServiceRegistry};
 use kernel::lifecycle::{
     validate_app_transition, validate_transition, AppState, LifecycleState, OwnerKind, ResourceId,
     ResourceLedger,
@@ -425,7 +425,7 @@ impl LifecycleEngine {
     /// before any provider executes, so a bad composition starts nothing.
     fn compose(&mut self) -> Result<Vec<usize>, LifecycleError> {
         // One sort, owned by the foundation plane (ADR-0053 §3).
-        let order = keel_lifecycle::topo_order(&self.providers)
+        let order = eghil_lifecycle::topo_order(&self.providers)
             .map_err(|e| lifecycle_error_from_boot(APPLICATION, Stage::Validate, e))?;
         self.order = order.clone();
 

@@ -18,7 +18,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 
 use crate::ports::HealthCheck;
@@ -293,7 +293,7 @@ impl PromotionPipeline {
 mod tests {
     use super::*;
     use crate::fakes::{healthy_probes, Harness, Outcome};
-    use keel_foundation::codes;
+    use eghil_foundation::codes;
     use std::collections::BTreeMap;
 
     /// A release that moves every dimension forward from the harness's live

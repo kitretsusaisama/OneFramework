@@ -76,7 +76,7 @@ pub use upload::{
 pub use viewmodel::{TypedResource, Validated};
 
 use axum::http::StatusCode;
-use keel_foundation::{AppError, ErrorCategory};
+use eghil_foundation::{AppError, ErrorCategory};
 use serde::{Deserialize, Serialize};
 
 /// Success envelope (public API shape).
@@ -127,7 +127,7 @@ impl ErrorBody {
         Self {
             code: err.code.clone(),
             message: err.public_message.clone(),
-            retryable: err.retryable == keel_foundation::Retryability::Retryable,
+            retryable: err.retryable == eghil_foundation::Retryability::Retryable,
             meta: if err.meta.is_empty() {
                 None
             } else {
@@ -183,19 +183,19 @@ pub fn status_for_error(err: &AppError) -> StatusCode {
     // generic internal failure. Keep this code-specific mapping before the
     // broader category mapping so callers can fail closed without reporting
     // a misleading 500.
-    if err.code == keel_foundation::codes::NOT_IMPLEMENTED {
+    if err.code == eghil_foundation::codes::NOT_IMPLEMENTED {
         return StatusCode::NOT_IMPLEMENTED;
     }
     // RFC 9110 conditional request failures are more specific than the
     // shared Conflict category: a stale If-Match is 412, and a required but
     // absent precondition is 428 rather than a generic 409/422.
-    if err.code == keel_foundation::codes::PRECONDITION_FAILED {
+    if err.code == eghil_foundation::codes::PRECONDITION_FAILED {
         return StatusCode::PRECONDITION_FAILED;
     }
-    if err.code == keel_foundation::codes::PRECONDITION_REQUIRED {
+    if err.code == eghil_foundation::codes::PRECONDITION_REQUIRED {
         return StatusCode::PRECONDITION_REQUIRED;
     }
-    if err.code == keel_foundation::codes::BAD_REQUEST {
+    if err.code == eghil_foundation::codes::BAD_REQUEST {
         return StatusCode::BAD_REQUEST;
     }
     match err.category {
@@ -264,18 +264,18 @@ mod tests {
     #[test]
     fn conditional_request_errors_keep_rfc_status_codes() {
         let failed = AppError::new(
-            keel_foundation::codes::PRECONDITION_FAILED,
+            eghil_foundation::codes::PRECONDITION_FAILED,
             ErrorCategory::Conflict,
-            keel_foundation::Severity::Low,
-            keel_foundation::Retryability::NotRetryable,
+            eghil_foundation::Severity::Low,
+            eghil_foundation::Retryability::NotRetryable,
             "resource revision changed",
         );
         assert_eq!(status_for_error(&failed), StatusCode::PRECONDITION_FAILED);
         let required = AppError::new(
-            keel_foundation::codes::PRECONDITION_REQUIRED,
+            eghil_foundation::codes::PRECONDITION_REQUIRED,
             ErrorCategory::Validation,
-            keel_foundation::Severity::Low,
-            keel_foundation::Retryability::NotRetryable,
+            eghil_foundation::Severity::Low,
+            eghil_foundation::Retryability::NotRetryable,
             "If-Match is required",
         );
         assert_eq!(
@@ -287,7 +287,7 @@ mod tests {
     #[test]
     fn conflict_category_maps_to_409() {
         let e = AppError::stale_record("Ledger 1 was modified concurrently");
-        assert_eq!(e.code, keel_foundation::codes::STALE_RECORD);
+        assert_eq!(e.code, eghil_foundation::codes::STALE_RECORD);
         assert_eq!(e.category, ErrorCategory::Conflict);
         assert_eq!(status_for_error(&e), StatusCode::CONFLICT);
         let e = AppError::conflict("already taken");

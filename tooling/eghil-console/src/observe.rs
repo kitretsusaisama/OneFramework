@@ -10,9 +10,9 @@ use std::process::ExitCode;
 
 use adapters::database::mysql::DbPool;
 use clap::Subcommand;
-use keel_config::PlatformConfig;
-use keel_execution::TraceStore;
-use keel_observability::{IncidentControlPlane, TelemetryConfig};
+use eghil_config::PlatformConfig;
+use eghil_execution::TraceStore;
+use eghil_observability::{IncidentControlPlane, TelemetryConfig};
 use serde_json::Value;
 
 #[derive(Subcommand)]
@@ -700,7 +700,7 @@ fn errors_cmd(tcfg: &TelemetryConfig, last: usize) -> anyhow::Result<ExitCode> {
 
 // ---------------------------------------------------------------- traces
 
-fn trace_summary(trace: &keel_execution::ExecutionTrace) {
+fn trace_summary(trace: &eghil_execution::ExecutionTrace) {
     println!(
         "{}  {:<42} {}  authz={}  {:>8.2}ms  queries={}  deltas={}  audit={}  outbox={}",
         trace.started_at,
@@ -719,9 +719,9 @@ fn trace_summary(trace: &keel_execution::ExecutionTrace) {
 }
 
 fn traces(root: &Path, trace: Option<&str>, last: usize) -> anyhow::Result<ExitCode> {
-    let store = keel_execution::FileTraceStore::standard(root);
+    let store = eghil_execution::FileTraceStore::standard(root);
     if let Some(raw) = trace {
-        let id = keel_foundation::ExecutionId::from_uuid(
+        let id = eghil_foundation::ExecutionId::from_uuid(
             uuid::Uuid::parse_str(raw)
                 .map_err(|_| anyhow::anyhow!("invalid execution id {raw:?}"))?,
         );
@@ -797,8 +797,8 @@ fn request(root: &Path, tcfg: &TelemetryConfig, id: &str) -> anyhow::Result<Exit
 
     // 1) Execution trace (id as execution uuid).
     if let Ok(uuid) = uuid::Uuid::parse_str(id) {
-        let store = keel_execution::FileTraceStore::standard(root);
-        if let Ok(Some(t)) = store.get(keel_foundation::ExecutionId::from_uuid(uuid)) {
+        let store = eghil_execution::FileTraceStore::standard(root);
+        if let Ok(Some(t)) = store.get(eghil_foundation::ExecutionId::from_uuid(uuid)) {
             matched = true;
             println!("-- execution --------------------------------------------");
             trace_summary(&t);
@@ -975,7 +975,7 @@ async fn audit(
         return Ok(ExitCode::SUCCESS);
     }
 
-    let mut segments: BTreeMap<(Option<uuid::Uuid>, uuid::Uuid), Vec<keel_integrity::ChainRow>> =
+    let mut segments: BTreeMap<(Option<uuid::Uuid>, uuid::Uuid), Vec<eghil_integrity::ChainRow>> =
         BTreeMap::new();
     for (
         id,
@@ -995,7 +995,7 @@ async fn audit(
         // Mirror the write path (kelson-postgres tx): merged detail + Rfc3339.
         let merged_detail = serde_json::json!({ "detail": detail, "outcome": outcome });
         let at_iso = at.format(&time::format_description::well_known::Rfc3339)?;
-        let canonical = keel_integrity::canonical_audit_row(
+        let canonical = eghil_integrity::canonical_audit_row(
             tenant_id.as_ref().map(|t| t.to_string()).as_deref(),
             principal_id.as_ref().map(|p| p.to_string()).as_deref(),
             &action,
@@ -1015,7 +1015,7 @@ async fn audit(
         segments
             .entry((tenant_id, chain_id))
             .or_default()
-            .push(keel_integrity::ChainRow {
+            .push(eghil_integrity::ChainRow {
                 row_id: id,
                 prev_hash: Some(prev),
                 chain_hash: head,
@@ -1026,7 +1026,7 @@ async fn audit(
     let mut verified_rows = 0u64;
     let mut failed = false;
     for ((tenant_id, chain_id), chain) in &segments {
-        match keel_integrity::verify_chain(chain) {
+        match eghil_integrity::verify_chain(chain) {
             Ok(count) => verified_rows += count,
             Err(break_) => {
                 failed = true;

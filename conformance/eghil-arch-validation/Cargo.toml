@@ -1,5 +1,5 @@
 [package]
-name = "keel-arch-validation"
+name = "eghil-arch-validation"
 # Internal-only crate: not published to crates.io.
 publish = false
 description = "Kelson architecture validation: CI-enforced gate asserting zero dependency-matrix violations"
@@ -12,8 +12,8 @@ readme.workspace = true
 keywords.workspace = true
 
 [dev-dependencies]
-keel-analyzer = { workspace = true }
-keel-registry = { workspace = true }
+eghil-analyzer = { workspace = true }
+eghil-registry = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

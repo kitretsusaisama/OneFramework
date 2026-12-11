@@ -13,7 +13,7 @@ use axum::body::Body;
 use axum::http::{header, HeaderMap, HeaderName, Request, Response, StatusCode, Uri};
 use axum::middleware::Next;
 use axum::response::IntoResponse;
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::Envelope;
 
@@ -616,12 +616,12 @@ pub(crate) async fn ingress_fn(
     let method = request.method().clone();
     let request_id = request
         .extensions()
-        .get::<keel_foundation::RequestId>()
+        .get::<eghil_foundation::RequestId>()
         .map(ToString::to_string)
         .unwrap_or_else(|| "unavailable".to_owned());
     let trace_id = request
         .extensions()
-        .get::<keel_foundation::TraceId>()
+        .get::<eghil_foundation::TraceId>()
         .map(ToString::to_string)
         .unwrap_or_else(|| "root".to_owned());
     let version = match inspect_request(&method, request.uri(), request.headers(), &config) {

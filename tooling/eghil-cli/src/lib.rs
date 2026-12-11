@@ -23,12 +23,12 @@ pub use status::ImplementationStatus;
 use std::fs;
 use std::path::Path;
 
-use keel_composition::{
+use eghil_composition::{
     business_manifest, enterprise_manifest, resolve, saas_manifest, starter_manifest,
     ApplicationCompositionManifest, CapabilityCatalog, CompositionLock,
 };
-use keel_deployment::install::{verify_install_release, InstallManifest};
-use keel_integrity::signature::TrustRoot;
+use eghil_deployment::install::{verify_install_release, InstallManifest};
+use eghil_integrity::signature::TrustRoot;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -417,7 +417,7 @@ pub fn cmd_dev_classes() -> CliOutput<serde_json::Value> {
     .with_status(ImplementationStatus::StaticDemo)
 }
 
-/// `kelson check` validates `application.toml` against `keel_composition::resolve` (read-only).
+/// `kelson check` validates `application.toml` against `eghil_composition::resolve` (read-only).
 pub fn cmd_check(
     app_dir: &Path,
     workspace_root: &Path,
@@ -434,7 +434,7 @@ pub fn cmd_check(
     })?;
 
     let catalog = CapabilityCatalog::standard();
-    let manifests = keel_composition::load_workspace_manifests_or_empty(workspace_root);
+    let manifests = eghil_composition::load_workspace_manifests_or_empty(workspace_root);
     let resolved =
         resolve(&acm, &catalog, &manifests, &CompositionLock::default()).map_err(|conflicts| {
             CliDiagnostic {
@@ -928,7 +928,7 @@ pub fn cmd_release_verify(
     })?;
     let raw = fs::read_to_string(install_manifest_path)
         .map_err(|e| io_diag(&install_manifest_path.display().to_string(), e))?;
-    let manifest: keel_deployment::install::InstallManifest =
+    let manifest: eghil_deployment::install::InstallManifest =
         serde_json::from_str(&raw).map_err(|e| CliDiagnostic {
             what: "invalid install manifest".into(),
             why: e.to_string(),

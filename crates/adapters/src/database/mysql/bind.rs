@@ -1,4 +1,4 @@
-//! One place where a `keel_query::Value` becomes a `sqlx` bind (MySQL).
+//! One place where a `eghil_query::Value` becomes a `sqlx` bind (MySQL).
 //!
 //! The twin of [`crate::database::postgres::bind`]. It is a separate function
 //! rather than a generic one because `sqlx`'s `Query<DB, Arguments>` and
@@ -11,7 +11,7 @@
 //! this, the MySQL table was in two files and the PostgreSQL table in two more,
 //! and `explain.rs` held a fifth inline copy.
 
-use keel_query::Value as Bind;
+use eghil_query::Value as Bind;
 use sqlx::mysql::{MySqlArguments, MySqlPool};
 use sqlx::query::Query;
 use sqlx::MySql;
@@ -21,7 +21,7 @@ use sqlx::MySql;
 /// # The Decimal arm is load-bearing
 ///
 /// A decimal travels as its canonical literal **text**, and the placeholder
-/// carries `CAST(? AS DECIMAL)` (see `keel_query::Dialect::render_bind`), so
+/// carries `CAST(? AS DECIMAL)` (see `eghil_query::Dialect::render_bind`), so
 /// MySQL parses the exact value. Binding it as `f64` would round a money value
 /// before it reached the column.
 pub(crate) fn bind_params<'q>(

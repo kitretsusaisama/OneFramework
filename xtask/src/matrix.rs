@@ -172,7 +172,7 @@ pub fn check(root: &Path) -> Vec<String> {
 
     violations.extend(diagnostic_namespace_collisions(root));
 
-    match keel_analyzer::act_authority::check(root) {
+    match eghil_analyzer::act_authority::check(root) {
         Ok(report) => {
             for v in report.violations {
                 violations.push(format!("{}:{}: [{}] {}", v.path, v.line, v.rule, v.detail));

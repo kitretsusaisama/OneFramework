@@ -5,10 +5,10 @@
 //! half of the trait: handlers call `record_mutation` / `record_audit` /
 //! `queue_outbox` as they work, and something has to hold what they said.
 
-use keel_context::ExecutionContext;
-use keel_execution::{AuditOutcome, AuditRecord, ExecutionUnit, MutationRecord, OutboxMessage};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_models::{ReadAudit, ReadRecord};
+use eghil_context::ExecutionContext;
+use eghil_execution::{AuditOutcome, AuditRecord, ExecutionUnit, MutationRecord, OutboxMessage};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_models::{ReadAudit, ReadRecord};
 
 /// Buffers what a handler records for the duration of one call.
 ///

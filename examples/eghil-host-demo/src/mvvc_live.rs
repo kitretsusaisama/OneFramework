@@ -1,8 +1,8 @@
 //! MVA-008 — the runtime's first live edge: a session, a channel, and
 //! the authorized transport that carries its diffs to a browser.
 //!
-//! The spine (`keel_views::live`) and the wire
-//! (`keel_views::LiveWire`, feature `live-transport`) shipped as
+//! The spine (`eghil_views::live`) and the wire
+//! (`eghil_views::LiveWire`, feature `live-transport`) shipped as
 //! framework primitives with zero application consumers. This module
 //! hosts the first one at the runtime level, end to end:
 //!
@@ -32,21 +32,21 @@ use axum::extract::{Extension, Path, State};
 use axum::response::IntoResponse;
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
-use keel_foundation::AppError;
-use keel_http::{Envelope, ResolvedSession};
+use eghil_foundation::AppError;
+use eghil_http::{Envelope, ResolvedSession};
 use serde_json::{json, Value};
 
 use crate::app_vm::WaitingRoomVm;
 use crate::graph_routes::resolve_identity;
 use crate::routes::AppState;
-use keel_views::ViewModel;
+use eghil_views::ViewModel;
 
 /// One hosted session: the registry id, the typed handle the owner's
 /// `change` runs against, and who may drive it.
 struct LiveEntry {
-    id: keel_views::LiveId,
-    session: Arc<keel_views::LiveSession<WaitingRoomVm>>,
-    owner: keel_foundation::PrincipalId,
+    id: eghil_views::LiveId,
+    session: Arc<eghil_views::LiveSession<WaitingRoomVm>>,
+    owner: eghil_foundation::PrincipalId,
 }
 
 /// The live edge this boot hosts: one hub, one session registry, one
@@ -58,12 +58,12 @@ struct LiveEntry {
 pub struct LiveEdge {
     /// The hub the wire publishes on and the transports subscribe to
     /// (cloned into the authorized transport router at mount time).
-    pub hub: keel_realtime::BroadcastHub,
+    pub hub: eghil_realtime::BroadcastHub,
     /// The registry that answers "is this id still hosted?" (stale
     /// after close — every read refused).
-    pub sessions: Arc<keel_views::LiveSessions>,
+    pub sessions: Arc<eghil_views::LiveSessions>,
     /// The wire: render → diff → publish (`live.update`).
-    pub wire: keel_views::LiveWire,
+    pub wire: eghil_views::LiveWire,
     entries: Mutex<HashMap<String, LiveEntry>>,
 }
 
@@ -71,10 +71,10 @@ impl LiveEdge {
     /// One edge over the boot's views engine (the SAME engine the
     /// request path renders through — a live re-render goes through the
     /// schema-checked render, never a looser one).
-    pub fn new(engine: Arc<keel_views::ViewsEngine>) -> Self {
-        let sessions = Arc::new(keel_views::LiveSessions::new());
-        let hub = keel_realtime::BroadcastHub::new();
-        let wire = keel_views::LiveWire::new(hub.clone(), engine, sessions.clone());
+    pub fn new(engine: Arc<eghil_views::ViewsEngine>) -> Self {
+        let sessions = Arc::new(eghil_views::LiveSessions::new());
+        let hub = eghil_realtime::BroadcastHub::new();
+        let wire = eghil_views::LiveWire::new(hub.clone(), engine, sessions.clone());
         Self {
             hub,
             sessions,
@@ -88,8 +88,8 @@ impl LiveEdge {
     /// the registry never installed the model.
     pub fn open(
         &self,
-        engine: &keel_views::ViewsEngine,
-        owner: keel_foundation::PrincipalId,
+        engine: &eghil_views::ViewsEngine,
+        owner: eghil_foundation::PrincipalId,
     ) -> Result<String, AppError> {
         let session = engine
             .live_session(WaitingRoomVm::VIEW, WaitingRoomVm { waiting: 0 })
@@ -113,8 +113,8 @@ impl LiveEdge {
         handle: &str,
     ) -> Result<
         (
-            keel_views::LiveId,
-            Arc<keel_views::LiveSession<WaitingRoomVm>>,
+            eghil_views::LiveId,
+            Arc<eghil_views::LiveSession<WaitingRoomVm>>,
         ),
         AppError,
     > {
@@ -129,7 +129,7 @@ impl LiveEdge {
     /// The owner gate: only the principal that opened the session may
     /// drive or subscribe it (the id is an opaque handle, not a
     /// credential).
-    fn owner_of(&self, handle: &str) -> Result<keel_foundation::PrincipalId, AppError> {
+    fn owner_of(&self, handle: &str) -> Result<eghil_foundation::PrincipalId, AppError> {
         self.entries
             .lock()
             .unwrap()
@@ -142,7 +142,7 @@ impl LiveEdge {
     fn require_owner(
         &self,
         handle: &str,
-        principal: keel_foundation::PrincipalId,
+        principal: eghil_foundation::PrincipalId,
     ) -> Result<(), AppError> {
         if self.owner_of(handle)? != principal {
             return Err(AppError::denied(
@@ -155,7 +155,7 @@ impl LiveEdge {
     /// The owner's `change`: advance the state, then publish the diff.
     /// Returns the revision, the checked state and the changes that
     /// travelled — exactly what a subscriber's frame carries.
-    pub fn tick(&self, handle: &str) -> Result<(u64, Value, Vec<keel_views::DiffEntry>), AppError> {
+    pub fn tick(&self, handle: &str) -> Result<(u64, Value, Vec<eghil_views::DiffEntry>), AppError> {
         let (id, session) = self.resolve(handle)?;
         session.change(|vm| vm.waiting = vm.waiting.saturating_add(1));
         let changes = self
@@ -206,7 +206,7 @@ fn error_response(
 
 /// The edge this boot hosts — or the honest refusal as an error (a boot
 /// without views has no engine to re-render a live state through).
-fn edge_of(state: &AppState) -> Result<(Arc<keel_views::ViewsEngine>, Arc<LiveEdge>), AppError> {
+fn edge_of(state: &AppState) -> Result<(Arc<eghil_views::ViewsEngine>, Arc<LiveEdge>), AppError> {
     let engine = state
         .views
         .clone()
@@ -242,7 +242,7 @@ pub async fn page(
         Err(error) => return error_response(&state, &headers, &error),
     };
     let mut context = json!({});
-    keel_foundation::ViewContext::localized(
+    eghil_foundation::ViewContext::localized(
         &state.messages,
         &crate::i18n::resolve(
             &state.messages,
@@ -254,7 +254,7 @@ pub async fn page(
         ),
     )
     .with_head(
-        keel_foundation::HeadBuilder::new()
+        eghil_foundation::HeadBuilder::new()
             .title("Waiting room · Kelson")
             .meta("description", "A live waiting-room counter")
             .build(),
@@ -368,7 +368,7 @@ async fn subscribe(
     };
     let issued = state.tokens.issue(
         principal,
-        keel_tokens::TokenPurpose::Channel,
+        eghil_tokens::TokenPurpose::Channel,
         time::Duration::seconds(crate::broadcast_routes::CHANNEL_TOKEN_TTL_SECS),
         Some(channel.clone()),
     );

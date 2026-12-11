@@ -1,7 +1,7 @@
 //! Orders domain events. Each implements `kernel::domain::DomainEvent` and is
 //! raised into the aggregate's `EventBuffer`. The guest drains `pending_events`
 //! and bridges each event's `event_type` + `payload` + tenant to the durable
-//! transactional outbox (`keel_execution::OutboxMessage`), so the kernel event
+//! transactional outbox (`eghil_execution::OutboxMessage`), so the kernel event
 //! contract has a real production consumer rather than a test-only fixture.
 
 use kernel::domain::DomainEvent;

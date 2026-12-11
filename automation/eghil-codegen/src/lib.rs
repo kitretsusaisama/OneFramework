@@ -21,7 +21,7 @@ pub enum ModuleTarget {
     /// manifest and one `kelson` dependency inherited from the project root
     /// (version-pinned, fused path or umbrella path - whatever the project
     /// resolved, so the module can never point somewhere else).
-    Standalone { kelson_dependency: String },
+    Standalone { eghil_dependency: String },
 }
 
 #[derive(Debug, Clone)]
@@ -96,7 +96,7 @@ workspace = true
 "#,
             desc = spec.description
         ),
-        ModuleTarget::Standalone { kelson_dependency } => format!(
+        ModuleTarget::Standalone { eghil_dependency } => format!(
             r#"[package]
 name = "{crate_name}"
 description = "{desc}"
@@ -106,7 +106,7 @@ rust-version = "1.89"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-kelson = {kelson_dependency}
+kelson = {eghil_dependency}
 "#,
             desc = spec.description
         ),
@@ -147,10 +147,10 @@ const MODULE_LIB_TEMPLATE: &str = r##"//! Module: __NAME__ — __DESC__
 
 use std::sync::Arc;
 
-use kelson::keel_context::ExecutionContext;
-use kelson::keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
-use kelson::keel_foundation::{AppError, ExecutionProfileKind, OperationId};
-use kelson::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use kelson::eghil_context::ExecutionContext;
+use kelson::eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, OperationHandler};
+use kelson::eghil_foundation::{AppError, ExecutionProfileKind, OperationId};
+use kelson::eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
 use kelson::serde_json;
 
 /// All operation handlers of this module (host builds a CommandBus from these).
@@ -208,15 +208,15 @@ impl OperationHandler for PingHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelson::keel_context::{
+    use kelson::eghil_context::{
         ContextIssuer, ContextReplayGuard, ContextTrustKey, ContextTrustRoot, ContextVerifier,
         InMemoryContextReplayGuard, PrincipalContext, TenantContext,
     };
-    use kelson::keel_execution::{
+    use kelson::eghil_execution::{
         AuthzDecision, AuthzRequest, AuthorizationPort, Engine, InMemoryBackend,
         InMemoryIdempotency,
     };
-    use kelson::keel_foundation::{PrincipalId, TenantId};
+    use kelson::eghil_foundation::{PrincipalId, TenantId};
     use kelson::time::OffsetDateTime;
     use kelson::tokio;
 
@@ -399,7 +399,7 @@ mod tests {
             .find(|(path, _)| path.ends_with("module.toml"))
             .expect("the scaffold writes a module.toml")
             .1;
-        keel_registry::ModuleManifest::from_toml(&manifest)
+        eghil_registry::ModuleManifest::from_toml(&manifest)
             .expect("the generated module.toml must satisfy the graph compiler");
     }
 
@@ -428,7 +428,7 @@ mod tests {
             plane: "tenant".into(),
             description: "Stock control".into(),
             target: ModuleTarget::Standalone {
-                kelson_dependency: "{ version = \"=0.4.0\" }".into(),
+                eghil_dependency: "{ version = \"=0.4.0\" }".into(),
             },
         };
         assert_eq!(standalone.member_path(), "modules/inventory");
@@ -463,11 +463,11 @@ mod tests {
             .1
             .clone();
         assert!(
-            lib.contains("use kelson::keel_context::ExecutionContext;"),
+            lib.contains("use kelson::eghil_context::ExecutionContext;"),
             "every import goes through the one dependency root"
         );
         assert!(
-            !lib.contains("use keel_context::"),
+            !lib.contains("use eghil_context::"),
             "no member crate is imported directly"
         );
     }
@@ -531,12 +531,12 @@ mod tests {
         add_workspace_member(&dir, "applications/inventory").unwrap();
         let raw = std::fs::read_to_string(dir.join("Cargo.toml")).unwrap();
         assert_eq!(raw.matches("applications/inventory").count(), 1);
-        let members = kelson_analyzer_style_parse(&raw);
+        let members = eghil_analyzer_style_parse(&raw);
         assert!(members.contains(&"applications/inventory".to_string()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    fn kelson_analyzer_style_parse(raw: &str) -> Vec<String> {
+    fn eghil_analyzer_style_parse(raw: &str) -> Vec<String> {
         let start = raw.find("members").unwrap();
         let body = &raw[start..raw[start..].find(']').unwrap() + start];
         body.lines()

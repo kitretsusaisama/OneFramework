@@ -1,5 +1,5 @@
 [package]
-name = "keel-search"
+name = "eghil-search"
 description = "Kelson search contract (item 32, L45/L46): Searchable/SearchQuery/SearchResult/Facet/VectorQuery/HybridQuery + in-memory engine."
 version.workspace = true
 edition.workspace = true
@@ -10,10 +10,10 @@ readme.workspace = true
 keywords.workspace = true
 
 [lib]
-name = "keel_search"
+name = "eghil_search"
 
 [dependencies]
-keel-foundation = { workspace = true }
+eghil-foundation = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

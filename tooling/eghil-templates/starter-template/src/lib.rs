@@ -6,22 +6,22 @@
 
 use std::sync::Arc;
 
-use keel_framework::keel_context::ExecutionContext;
-use keel_framework::keel_execution::{
+use eghil_framework::eghil_context::ExecutionContext;
+use eghil_framework::eghil_execution::{
     BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler, OutboxMessage,
 };
 // >>> kelson:compliance >>>
-use keel_framework::keel_execution::{AuditOutcome, AuditRecord};
+use eghil_framework::eghil_execution::{AuditOutcome, AuditRecord};
 // <<< kelson:compliance <<<
-use keel_framework::keel_foundation::{AppError, ExecutionProfileKind, OperationId, TenantId};
-use keel_framework::keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_framework::eghil_foundation::{AppError, ExecutionProfileKind, OperationId, TenantId};
+use eghil_framework::eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
 #[cfg(test)]
-use keel_framework::keel_models::InMemoryModelStore;
-use keel_framework::keel_models::{
+use eghil_framework::eghil_models::InMemoryModelStore;
+use eghil_framework::eghil_models::{
     FieldDef, FieldType, ModelDef, ModelRuntime, ModelStore, ModelStoreRef, Record,
 };
-use keel_framework::serde_json::{self, json};
-use keel_framework::uuid::Uuid;
+use eghil_framework::serde_json::{self, json};
+use eghil_framework::uuid::Uuid;
 
 pub const OP_CREATE: &str = "__PROJECT_NAME__.create";
 pub const OP_LIST: &str = "__PROJECT_NAME__.list";
@@ -718,36 +718,36 @@ impl OperationHandler for DeleteHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_framework::keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-    use keel_framework::keel_execution::{Engine, InMemoryBackend, InMemoryIdempotency};
-    use keel_framework::keel_foundation::{
+    use eghil_framework::eghil_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+    use eghil_framework::eghil_execution::{Engine, InMemoryBackend, InMemoryIdempotency};
+    use eghil_framework::eghil_foundation::{
         self, codes, AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId,
     };
-    use keel_framework::keel_identity;
-    use keel_framework::keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
-    use keel_framework::keel_registry;
-    use keel_framework::time::OffsetDateTime;
-    use keel_framework::tokio;
+    use eghil_framework::eghil_identity;
+    use eghil_framework::eghil_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+    use eghil_framework::eghil_registry;
+    use eghil_framework::time::OffsetDateTime;
+    use eghil_framework::tokio;
 
     fn fixture(capabilities: &[&str]) -> (Arc<Engine>, Arc<NotesStore>, PrincipalId, TenantId) {
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
         // S-001c: grant the edge, then read the membership bit back from the
         // store - fixtures never fabricate an active snapshot.
-        let memberships = keel_identity::InMemoryMembershipStore::new();
-        keel_identity::store::MembershipStore::grant(
+        let memberships = eghil_identity::InMemoryMembershipStore::new();
+        eghil_identity::store::MembershipStore::grant(
             &memberships,
-            keel_identity::Membership {
-                id: keel_foundation::MembershipId::new(),
+            eghil_identity::Membership {
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: principal,
                 tenant_id: tenant,
-                status: keel_identity::MembershipStatus::Active,
+                status: eghil_identity::MembershipStatus::Active,
                 joined_at: OffsetDateTime::now_utc(),
             },
         )
         .expect("the fixture edge grants");
         let membership_active =
-            keel_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
+            eghil_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
                 .expect("the store answers")
                 .is_some();
         let policies = Arc::new(PolicyEngine::new());
@@ -921,9 +921,9 @@ mod tests {
 
     #[test]
     fn manifest_compiles_into_the_platform_graph() {
-        let manifest = keel_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
+        let manifest = eghil_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
             .expect("manifest parses");
-        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = eghil_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         assert_eq!(graph.operations.len(), ALL_OPS.len());
         assert_eq!(graph.modules[0].routes.len(), ALL_OPS.len());
         let url = graph
@@ -957,7 +957,7 @@ mod tests {
 
     #[tokio::test]
     async fn provider_boots_with_the_model_store_port() {
-        let mut host = keel_framework::keel_lifecycle::ApplicationHost::new();
+        let mut host = eghil_framework::eghil_lifecycle::ApplicationHost::new();
         host.add_provider(Box::new(TestModelStoreProvider));
         host.add_provider(Box::new(ModuleProvider::new()));
         host.boot().await.expect("module boots");

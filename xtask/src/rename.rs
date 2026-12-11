@@ -243,31 +243,31 @@ fn identities(root: &Path, source: &str) -> Result<(String, String), String> {
 /// *creates* from a predecessor that held nothing, in that crate's own commit,
 /// with the ADR that names the predecessor as its `source`.
 const LANDED: &[(&str, &str)] = &[
-    ("adapters/eghil-cache-memory", "adapters/kelson-cache-memory"),
-    ("adapters/eghil-cache-redis", "adapters/kelson-cache-redis"),
-    ("adapters/eghil-mail-smtp", "adapters/kelson-mail-smtp"),
+    ("adapters/eghil-cache-memory", "adapters/eghil-cache-memory"),
+    ("adapters/eghil-cache-redis", "adapters/eghil-cache-redis"),
+    ("adapters/eghil-mail-smtp", "adapters/eghil-mail-smtp"),
     ("adapters/eghil-persistence-mysql", "crates/data/mysql"),
     ("adapters/eghil-persistence-postgres", "crates/data/postgres"),
-    ("adapters/eghil-push-fcm", "adapters/kelson-push-fcm"),
+    ("adapters/eghil-push-fcm", "adapters/eghil-push-fcm"),
     (
         "adapters/eghil-ratelimit-redis",
-        "adapters/kelson-ratelimit-redis",
+        "adapters/eghil-ratelimit-redis",
     ),
     (
         "adapters/eghil-search-pgvector",
-        "adapters/kelson-search-pgvector",
+        "adapters/eghil-search-pgvector",
     ),
     (
         "adapters/eghil-session-redis",
-        "adapters/kelson-session-redis",
+        "adapters/eghil-session-redis",
     ),
-    ("adapters/eghil-sms-msg91", "adapters/kelson-sms-msg91"),
+    ("adapters/eghil-sms-msg91", "adapters/eghil-sms-msg91"),
     (
         "adapters/eghil-storage-local",
-        "adapters/kelson-storage-local",
+        "adapters/eghil-storage-local",
     ),
-    ("adapters/eghil-storage-s3", "adapters/kelson-storage-s3"),
-    ("adapters/eghil-webhooks", "adapters/kelson-webhooks"),
+    ("adapters/eghil-storage-s3", "adapters/eghil-storage-s3"),
+    ("adapters/eghil-webhooks", "adapters/eghil-webhooks"),
     ("automation/eghil-analyzer", "tools/kelson-analyzer"),
     ("automation/eghil-codegen", "tools/kelson-codegen"),
     ("conformance/eghil-arch-validation", "tests/architecture"),
@@ -416,7 +416,7 @@ pub fn derive(root: &Path) -> (Vec<Row>, Vec<String>) {
         Ok(raw) => raw,
         Err(e) => return (rows, vec![format!("Cargo.toml: {e}")]),
     };
-    let members = match keel_analyzer::parse_members(&raw) {
+    let members = match eghil_analyzer::parse_members(&raw) {
         Ok(members) => members,
         Err(e) => return (rows, vec![e]),
     };
@@ -424,9 +424,9 @@ pub fn derive(root: &Path) -> (Vec<Row>, Vec<String>) {
     // ADR 0024: the class the row records is the crate's declaration, with the
     // folder only as the pre-move fallback - the same order the analyzer uses, so
     // the freeze and the gate can never disagree about what a crate is.
-    let policy = match keel_analyzer::load_dependency_policy(root) {
+    let policy = match eghil_analyzer::load_dependency_policy(root) {
         Ok(policy) => policy,
-        Err(e) => return (rows, vec![format!("{}: {e}", keel_analyzer::POLICY_FILE)]),
+        Err(e) => return (rows, vec![format!("{}: {e}", eghil_analyzer::POLICY_FILE)]),
     };
 
     let mut by_target: Vec<(String, String)> = Vec::new();
@@ -457,12 +457,12 @@ pub fn derive(root: &Path) -> (Vec<Row>, Vec<String>) {
             .as_ref()
             .and_then(|p| p.allow.get(&current_package))
             .and_then(|entry| entry.class);
-        let Some(class) = declared.or_else(|| keel_analyzer::Class::from_member_path(source))
+        let Some(class) = declared.or_else(|| eghil_analyzer::Class::from_member_path(source))
         else {
             violations.push(format!(
                 "{source}: no topology class to freeze - neither {} declares one nor does the \
                  folder name a layer (ADR 0024 §5)",
-                keel_analyzer::POLICY_FILE
+                eghil_analyzer::POLICY_FILE
             ));
             continue;
         };
@@ -682,7 +682,7 @@ mod tests {
         // the workspace manifest rather than a frozen literal: the invariant is
         // "coverage is total", and a literal made a legitimate membership
         // change fail this test for a reason unrelated to coverage.
-        let declared = keel_analyzer::parse_members(
+        let declared = eghil_analyzer::parse_members(
             &std::fs::read_to_string(crate::root_dir().join("Cargo.toml"))
                 .expect("workspace manifest"),
         )
@@ -837,7 +837,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             identities(&dir, "a").unwrap(),
-            ("kelson-a".into(), "kelson_a".into())
+            ("kelson-a".into(), "eghil_a".into())
         );
         assert_eq!(
             identities(&dir, "b").unwrap(),

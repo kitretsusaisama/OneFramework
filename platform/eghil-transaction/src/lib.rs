@@ -7,8 +7,8 @@
 //! pump / job store / migration runners — all open transactions through the same
 //! contract.
 
-pub use keel_foundation::futures::BoxFuture;
-use keel_foundation::AppError;
+pub use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::AppError;
 
 /// Isolation levels understood by the kernel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -87,7 +87,7 @@ pub enum TransactionFailure {
 /// everything else — a validation error, a denied call, a fatal database
 /// error — is fatal.
 pub fn classify_app_error(err: &AppError) -> TransactionFailure {
-    use keel_foundation::{ErrorCategory, Retryability};
+    use eghil_foundation::{ErrorCategory, Retryability};
     if err.category == ErrorCategory::Persistence && err.retryable == Retryability::Retryable {
         TransactionFailure::Retryable
     } else {
@@ -241,7 +241,7 @@ mod tests {
     /// A fatal database error (the driver marked it not retryable).
     fn fatal_db() -> AppError {
         let mut err = AppError::persistence("duplicate key");
-        err.retryable = keel_foundation::Retryability::NotRetryable;
+        err.retryable = eghil_foundation::Retryability::NotRetryable;
         err
     }
 
@@ -254,7 +254,7 @@ mod tests {
         assert_eq!(classify_app_error(&fatal_db()), TransactionFailure::Fatal);
         // A validation error is never a lost race, even if it claims to be.
         let mut validation = AppError::validation("bad input");
-        validation.retryable = keel_foundation::Retryability::Retryable;
+        validation.retryable = eghil_foundation::Retryability::Retryable;
         assert_eq!(classify_app_error(&validation), TransactionFailure::Fatal);
     }
 

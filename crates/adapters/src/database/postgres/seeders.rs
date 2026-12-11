@@ -1,11 +1,11 @@
 //! Seeders (item 20, L19): named, idempotent data-population routines.
-//! Shared registry & report live in [`keel_adapter_kit::seeders`].
+//! Shared registry & report live in [`eghil_adapter_kit::seeders`].
 
-pub use keel_adapter_kit::seeders::{BoxFuture, SeedReport, Seeder};
-use keel_foundation::AppError;
+pub use eghil_adapter_kit::seeders::{BoxFuture, SeedReport, Seeder};
+use eghil_foundation::AppError;
 use sqlx::PgPool;
 
-pub type SeederRegistry = keel_adapter_kit::seeders::SeederRegistry<PgPool>;
+pub type SeederRegistry = eghil_adapter_kit::seeders::SeederRegistry<PgPool>;
 
 /// Framework demo seeder: idempotent development tenant. The deterministic
 /// id plus ON CONFLICT DO NOTHING keeps reruns no-op.
@@ -69,7 +69,7 @@ mod tests {
 
     fn lazy_pool() -> PgPool {
         sqlx::postgres::PgPoolOptions::new()
-            .connect_lazy("postgres://localhost/keel_test")
+            .connect_lazy("postgres://localhost/eghil_test")
             .expect("lazy pool must build")
     }
 

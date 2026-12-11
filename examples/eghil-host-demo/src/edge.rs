@@ -17,7 +17,7 @@ use axum::http::header;
 use axum::http::header::HeaderValue;
 use axum::middleware::Next;
 use axum::response::Response;
-use keel_http::{CookieCipher, CookieQueue};
+use eghil_http::{CookieCipher, CookieQueue};
 
 /// Summary handed to terminating hooks (Laravel `terminating()`). The
 /// response is already produced: hooks are for metrics, audit trails and
@@ -186,13 +186,13 @@ mod tests {
     /// stays out of the web layer's test build).
     struct Echo;
 
-    impl keel_foundation::Sealer for Echo {
+    impl eghil_foundation::Sealer for Echo {
         fn seal(
             &self,
             key_id: &str,
-            secret: &keel_foundation::Secret,
-        ) -> Result<keel_foundation::SealedEnvelope, keel_foundation::AppError> {
-            Ok(keel_foundation::SealedEnvelope::new(
+            secret: &eghil_foundation::Secret,
+        ) -> Result<eghil_foundation::SealedEnvelope, eghil_foundation::AppError> {
+            Ok(eghil_foundation::SealedEnvelope::new(
                 "TEST",
                 key_id,
                 vec![0u8; 12],
@@ -202,11 +202,11 @@ mod tests {
 
         fn open(
             &self,
-            envelope: &keel_foundation::SealedEnvelope,
-        ) -> Result<keel_foundation::Secret, keel_foundation::AppError> {
+            envelope: &eghil_foundation::SealedEnvelope,
+        ) -> Result<eghil_foundation::Secret, eghil_foundation::AppError> {
             let text = String::from_utf8(envelope.ciphertext.clone())
-                .map_err(|_| keel_foundation::AppError::validation("bad ciphertext"))?;
-            Ok(keel_foundation::Secret::new(text))
+                .map_err(|_| eghil_foundation::AppError::validation("bad ciphertext"))?;
+            Ok(eghil_foundation::Secret::new(text))
         }
     }
 
@@ -221,7 +221,7 @@ mod tests {
                         .extensions()
                         .get::<CookieQueue>()
                         .expect("edge installs the queue");
-                    queue.queue(keel_http::Cookie::new("pref", "evening").expect("cookie"));
+                    queue.queue(eghil_http::Cookie::new("pref", "evening").expect("cookie"));
                     StatusCode::NO_CONTENT
                 }),
             )

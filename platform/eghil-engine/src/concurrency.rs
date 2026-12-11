@@ -19,8 +19,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-pub use keel_foundation::futures::BoxFuture;
-use keel_foundation::{AppError, OperationId, TenantId};
+pub use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::{AppError, OperationId, TenantId};
 
 /// Exclusive, RAII lease over one serialization key. Releasing (drop) wakes
 /// the next queued waiter ✓ — permit drop is the release ✓, no wake-up call

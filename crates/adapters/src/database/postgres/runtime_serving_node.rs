@@ -1,10 +1,10 @@
 //! PostgreSQL durable serving-node projection and append-only event ledger (KF18).
 
-use keel_contracts::{
+use eghil_contracts::{
     validate_node_transition, RuntimeServingNodeIdentity, RuntimeServingNodeLedger,
     RuntimeServingNodeRecord, RuntimeServingNodeStatus, RuntimeServingNodeTransition,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use kernel::digest::ContentDigest;
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;
@@ -90,7 +90,7 @@ impl PgRuntimeServingNodeLedger {
                     .map_err(|e| Self::db_error("decode node fence", e))?,
                 "serving node fencing epoch",
             )?,
-            generation: keel_contracts::RuntimeGenerationRef {
+            generation: eghil_contracts::RuntimeGenerationRef {
                 generation: Self::from_i64(
                     row.try_get("generation")
                         .map_err(|e| Self::db_error("decode node generation", e))?,
@@ -134,13 +134,13 @@ impl PgRuntimeServingNodeLedger {
         node_id: &str,
     ) -> Result<Option<RuntimeServingNodeRecord>, AppError> {
         let row = sqlx::query(
-            "SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2 FOR UPDATE"
+            "SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2 FOR UPDATE"
         ).bind(authority_key).bind(node_id).fetch_optional(&mut **tx).await
             .map_err(|e| Self::db_error("lock serving node projection", e))?;
         let record = row.as_ref().map(Self::decode_record).transpose()?;
         if let Some(record) = &record {
             let (count, first, last): (i64, Option<i64>, Option<i64>) = sqlx::query_as(
-                "SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM keel_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2"
+                "SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2"
             ).bind(authority_key).bind(node_id).fetch_one(&mut **tx).await
                 .map_err(|e| Self::db_error("validate serving node event continuity", e))?;
             if Self::from_i64(count, "node event count")? != record.state_sequence
@@ -152,7 +152,7 @@ impl PgRuntimeServingNodeLedger {
                 ));
             }
             let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
-                "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3"
+                "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3"
             ).bind(authority_key).bind(node_id).bind(Self::to_i64(record.state_sequence, "node state sequence")?)
                 .fetch_optional(&mut **tx).await.map_err(|e| Self::db_error("read latest serving node event", e))?;
             let Some((
@@ -205,7 +205,7 @@ impl PgRuntimeServingNodeLedger {
         superseded: bool,
     ) -> Result<(), AppError> {
         let row = sqlx::query(
-            "SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id FROM keel_runtime_activation_heads WHERE authority_key=$1 FOR SHARE"
+            "SELECT event_sequence,fencing_epoch,active_generation,active_sha256,active_activation_id,pending_activation_id FROM eghil_runtime_activation_heads WHERE authority_key=$1 FOR SHARE"
         ).bind(&identity.authority_key).fetch_optional(&mut **tx).await
             .map_err(|e| Self::db_error("lock KF17 activation head for serving node mutation", e))?
             .ok_or_else(|| AppError::conflict("serving node authority head does not exist"))?;
@@ -267,7 +267,7 @@ impl PgRuntimeServingNodeLedger {
     ) -> Result<(), AppError> {
         let i = &transition.identity;
         sqlx::query(
-            "INSERT INTO keel_runtime_serving_node_events (authority_key,node_id,state_sequence,operation_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,request_payload_sha256) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)"
+            "INSERT INTO eghil_runtime_serving_node_events (authority_key,node_id,state_sequence,operation_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,request_payload_sha256) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)"
         )
         .bind(&i.authority_key).bind(&i.node_id).bind(Self::to_i64(sequence,"node state sequence")?)
         .bind(transition.operation_id).bind(i.node_incarnation_id).bind(i.activation_id)
@@ -288,7 +288,7 @@ impl PgRuntimeServingNodeLedger {
     ) -> Result<(), AppError> {
         let i = &t.identity;
         sqlx::query(
-            "INSERT INTO keel_runtime_serving_nodes (authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,clock_timestamp())"
+            "INSERT INTO eghil_runtime_serving_nodes (authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,clock_timestamp())"
         ).bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(i.activation_id)
         .bind(Self::to_i64(i.authority_event_sequence,"authority event sequence")?)
         .bind(Self::to_i64(i.fencing_epoch,"fencing epoch")?).bind(Self::to_i64(i.generation.generation,"generation")?)
@@ -306,7 +306,7 @@ impl PgRuntimeServingNodeLedger {
     ) -> Result<(), AppError> {
         let i = &t.identity;
         let result = sqlx::query(
-            "UPDATE keel_runtime_serving_nodes SET node_incarnation_id=$3,activation_id=$4,authority_event_sequence=$5,fencing_epoch=$6,generation=$7,manifest_sha256=$8,status=$9,state_sequence=$10,runtime_snapshot_sha256=$11,executable_bundle_sha256=$12,verification_report_sha256=$13,readiness_report_sha256=$14,failure_code=$15,updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2"
+            "UPDATE eghil_runtime_serving_nodes SET node_incarnation_id=$3,activation_id=$4,authority_event_sequence=$5,fencing_epoch=$6,generation=$7,manifest_sha256=$8,status=$9,state_sequence=$10,runtime_snapshot_sha256=$11,executable_bundle_sha256=$12,verification_report_sha256=$13,readiness_report_sha256=$14,failure_code=$15,updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2"
         ).bind(&i.authority_key).bind(&i.node_id).bind(i.node_incarnation_id).bind(i.activation_id)
         .bind(Self::to_i64(i.authority_event_sequence,"authority event sequence")?)
         .bind(Self::to_i64(i.fencing_epoch,"fencing epoch")?).bind(Self::to_i64(i.generation.generation,"generation")?)
@@ -330,7 +330,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
         node_id: &'a str,
     ) -> BoxFuture<'a, Result<Option<RuntimeServingNodeRecord>, AppError>> {
         Box::pin(async move {
-            keel_contracts::validate_authority_key(authority_key)?;
+            eghil_contracts::validate_authority_key(authority_key)?;
             let mut tx = self
                 .pool
                 .begin()
@@ -340,16 +340,16 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                 .fetch_one(&mut *tx)
                 .await
                 .map_err(|e| Self::db_error("verify serving node database role", e))?;
-            if role != "kelson_platform" {
+            if role != "eghil_platform" {
                 return Err(AppError::denied(
-                    "serving node ledger requires kelson_platform role",
+                    "serving node ledger requires eghil_platform role",
                 ));
             }
-            let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2 FOR SHARE")
+            let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2 FOR SHARE")
                 .bind(authority_key).bind(node_id).fetch_optional(&mut *tx).await.map_err(|e| Self::db_error("read serving node projection", e))?;
             let record = row.as_ref().map(Self::decode_record).transpose()?;
             if let Some(record) = &record {
-                let (count, first, last): (i64, Option<i64>, Option<i64>) = sqlx::query_as("SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM keel_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2").bind(authority_key).bind(node_id).fetch_one(&mut *tx).await.map_err(|e| Self::db_error("validate serving node event history", e))?;
+                let (count, first, last): (i64, Option<i64>, Option<i64>) = sqlx::query_as("SELECT COUNT(*),MIN(state_sequence),MAX(state_sequence) FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2").bind(authority_key).bind(node_id).fetch_one(&mut *tx).await.map_err(|e| Self::db_error("validate serving node event history", e))?;
                 if Self::from_i64(count, "node event count")? != record.state_sequence
                     || first != Some(1)
                     || last != Some(Self::to_i64(record.state_sequence, "node state sequence")?)
@@ -359,7 +359,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                     ));
                 }
                 let latest: Option<(String,Uuid,Uuid,i64,i64,i64,String,Option<String>,Option<String>,Option<String>,Option<String>,Option<String>)> = sqlx::query_as(
-                    "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3"
+                    "SELECT status,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND state_sequence=$3"
                 ).bind(authority_key).bind(node_id).bind(Self::to_i64(record.state_sequence,"node state sequence")?)
                     .fetch_optional(&mut *tx).await.map_err(|e| Self::db_error("read latest serving node event", e))?;
                 let Some((
@@ -427,16 +427,16 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                 .fetch_one(&mut *tx)
                 .await
                 .map_err(|e| Self::db_error("verify serving node database role", e))?;
-            if role != "kelson_platform" {
+            if role != "eghil_platform" {
                 return Err(AppError::denied(
-                    "serving node transitions require kelson_platform role",
+                    "serving node transitions require eghil_platform role",
                 ));
             }
             // Resolve a retry before checking the latest head: COMMIT may have
             // succeeded even if the acknowledgement was lost and a later KF17
             // event has since changed the authority cursor.
             let prior: Option<(i64, String, Uuid, String)> = sqlx::query_as(
-                "SELECT state_sequence,status,node_incarnation_id,request_payload_sha256 FROM keel_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND operation_id=$3"
+                "SELECT state_sequence,status,node_incarnation_id,request_payload_sha256 FROM eghil_runtime_serving_node_events WHERE authority_key=$1 AND node_id=$2 AND operation_id=$3"
             ).bind(&transition.identity.authority_key).bind(&transition.identity.node_id).bind(transition.operation_id)
                 .fetch_optional(&mut *tx).await.map_err(|e| Self::db_error("resolve serving node operation id", e))?;
             if let Some((seq, status, incarnation, stored_payload_sha256)) = prior {
@@ -448,7 +448,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                         "serving node operation id was reused with a different payload",
                     ));
                 }
-                let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2")
+                let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2")
                     .bind(&transition.identity.authority_key).bind(&transition.identity.node_id).fetch_one(&mut *tx).await.map_err(|e| Self::db_error("read idempotent serving node projection", e))?;
                 let record = Self::decode_record(&row)?;
                 let prior_sequence = Self::from_i64(seq, "idempotent event sequence")?;
@@ -488,7 +488,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                 {
                     return Err(AppError::conflict("new serving process incarnation must begin with observed and CAS the prior node state"));
                 }
-                let lease_live: Option<bool> = sqlx::query_scalar("SELECT lease_expires_at > clock_timestamp() FROM keel_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2")
+                let lease_live: Option<bool> = sqlx::query_scalar("SELECT lease_expires_at > clock_timestamp() FROM eghil_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2")
                     .bind(&transition.identity.authority_key).bind(&transition.identity.node_id).fetch_optional(&mut *tx).await
                     .map_err(|e| Self::db_error("check prior node admission lease before incarnation takeover", e))?;
                 if lease_live == Some(true) {
@@ -506,7 +506,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                     })?;
                 Self::update_projection(&mut tx, &transition, seq).await?;
                 Self::append_event(&mut tx, &transition, seq, &payload_sha256).await?;
-                let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2")
+                let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2")
                     .bind(&transition.identity.authority_key).bind(&transition.identity.node_id).fetch_one(&mut *tx).await.map_err(|e| Self::db_error("read updated serving node projection", e))?;
                 let record = Self::decode_record(&row)?;
                 tx.commit()
@@ -547,7 +547,7 @@ impl RuntimeServingNodeLedger for PgRuntimeServingNodeLedger {
                 Self::insert_projection(&mut tx, &persisted, sequence).await?;
             }
             Self::append_event(&mut tx, &persisted, sequence, &payload_sha256).await?;
-            let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM keel_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2")
+            let row = sqlx::query("SELECT authority_key,node_id,node_incarnation_id,activation_id,authority_event_sequence,fencing_epoch,generation,manifest_sha256,status,state_sequence,runtime_snapshot_sha256,executable_bundle_sha256,verification_report_sha256,readiness_report_sha256,failure_code FROM eghil_runtime_serving_nodes WHERE authority_key=$1 AND node_id=$2")
                 .bind(&transition.identity.authority_key).bind(&transition.identity.node_id).fetch_one(&mut *tx).await.map_err(|e| Self::db_error("read committed serving node projection", e))?;
             let record = Self::decode_record(&row)?;
             tx.commit()

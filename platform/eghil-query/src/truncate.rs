@@ -7,7 +7,7 @@
 //! matches the two allowed tokens (`dev`, `test`) fail-closed on anything
 //! else.
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::select::Ident;
 use crate::CompiledWrite;

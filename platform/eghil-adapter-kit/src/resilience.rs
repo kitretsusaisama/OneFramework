@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 use crate::contract::{IdempotencyGuarantee, OperationSemantics, ResilienceSpec, RetrySafety};

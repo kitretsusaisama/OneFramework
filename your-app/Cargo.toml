@@ -16,36 +16,36 @@ keywords = ["kelson", "app"]
 [workspace.dependencies]
 # Framework umbrella (re-exports the published framework surface).
 # Local path sources for dev; switch to registry sources for release.
-kelson-framework = { package = "keel", version = "0.1", path = "../framework/keel" }
+eghil-framework = { package = "eghil", version = "0.1", path = "../framework/eghil" }
 
 # Framework crates (direct deps for modules that need them)
-kelson-jobs = { package = "keel-jobs", version = "0.1", path = "../platform/keel-jobs" }
-kelson-event = { package = "keel-events", version = "0.1", path = "../platform/keel-events" }
-kelson-wasm = { package = "keel-wasm", version = "0.1", path = "../platform/keel-wasm" }
-kelson-caching = { package = "keel-cache", version = "0.1", path = "../platform/keel-cache" }
-kelson-scheduling = { package = "keel-scheduler", version = "0.1", path = "../platform/keel-scheduler" }
-kelson-storage = { package = "keel-storage", version = "0.1", path = "../platform/keel-storage" }
-kelson-search = { package = "keel-search", version = "0.1", path = "../platform/keel-search" }
-kelson-realtime = { package = "keel-realtime", version = "0.1", path = "../platform/keel-realtime" }
-kelson-deployment = { package = "keel-deployment", version = "0.1", path = "../platform/keel-deployment" }
+eghil-jobs = { package = "eghil-jobs", version = "0.1", path = "../platform/eghil-jobs" }
+eghil-event = { package = "eghil-events", version = "0.1", path = "../platform/eghil-events" }
+eghil-wasm = { package = "eghil-wasm", version = "0.1", path = "../platform/eghil-wasm" }
+eghil-caching = { package = "eghil-cache", version = "0.1", path = "../platform/eghil-cache" }
+eghil-scheduling = { package = "eghil-scheduler", version = "0.1", path = "../platform/eghil-scheduler" }
+eghil-storage = { package = "eghil-storage", version = "0.1", path = "../platform/eghil-storage" }
+eghil-search = { package = "eghil-search", version = "0.1", path = "../platform/eghil-search" }
+eghil-realtime = { package = "eghil-realtime", version = "0.1", path = "../platform/eghil-realtime" }
+eghil-deployment = { package = "eghil-deployment", version = "0.1", path = "../platform/eghil-deployment" }
 # Both fabrics are declared: the driver itself is chosen at runtime by
 # the host (`match cfg.database()` -> DbPool::Postgres | DbPool::MySql),
 # so an application module may reach for either store directly instead of
 # inheriting a Postgres-only assumption from this list.
-kelson-postgres = { package = "adapters", version = "0.1", path = "../crates/adapters", features = ["postgres"] }
-kelson-mysql = { package = "adapters", version = "0.1", path = "../crates/adapters", features = ["mysql"] }
-kelson-feature-flags = { package = "keel-feature-flags", version = "0.1", path = "../platform/keel-feature-flags" }
-kelson-session = { package = "keel-sessions", version = "0.1", path = "../platform/keel-sessions" }
-kelson-identity = { package = "keel-identity", version = "0.1", path = "../platform/keel-identity" }
-kelson-policy = { package = "keel-policies", version = "0.1", path = "../platform/keel-policies" }
-kelson-integrity = { package = "keel-integrity", version = "0.1", path = "../platform/keel-integrity" }
-kelson-observability = { package = "keel-logging", version = "0.1", path = "../platform/keel-logging" }
-kelson-telemetry = { package = "keel-telemetry", version = "0.1", path = "../platform/keel-telemetry" }
-kelson-tenancy = { package = "keel-tenancy", version = "0.1", path = "../platform/keel-tenancy" }
-kelson-execution = { package = "keel-engine", version = "0.1", path = "../platform/keel-engine" }
-kelson-config = { package = "keel-configuration", version = "0.1", path = "../platform/keel-configuration" }
-kelson-registry = { package = "keel-registry", version = "0.1", path = "../platform/keel-registry" }
-kelson-http = { package = "keel-http", version = "0.1", path = "../platform/keel-http" }
+eghil-postgres = { package = "adapters", version = "0.1", path = "../crates/adapters", features = ["postgres"] }
+eghil-mysql = { package = "adapters", version = "0.1", path = "../crates/adapters", features = ["mysql"] }
+eghil-feature-flags = { package = "eghil-feature-flags", version = "0.1", path = "../platform/eghil-feature-flags" }
+eghil-session = { package = "eghil-sessions", version = "0.1", path = "../platform/eghil-sessions" }
+eghil-identity = { package = "eghil-identity", version = "0.1", path = "../platform/eghil-identity" }
+eghil-policy = { package = "eghil-policies", version = "0.1", path = "../platform/eghil-policies" }
+eghil-integrity = { package = "eghil-integrity", version = "0.1", path = "../platform/eghil-integrity" }
+eghil-observability = { package = "eghil-logging", version = "0.1", path = "../platform/eghil-logging" }
+eghil-telemetry = { package = "eghil-telemetry", version = "0.1", path = "../platform/eghil-telemetry" }
+eghil-tenancy = { package = "eghil-tenancy", version = "0.1", path = "../platform/eghil-tenancy" }
+eghil-execution = { package = "eghil-engine", version = "0.1", path = "../platform/eghil-engine" }
+eghil-config = { package = "eghil-configuration", version = "0.1", path = "../platform/eghil-configuration" }
+eghil-registry = { package = "eghil-registry", version = "0.1", path = "../platform/eghil-registry" }
+eghil-http = { package = "eghil-http", version = "0.1", path = "../platform/eghil-http" }
 
 # External
 axum = { version = "=0.8.6", features = ["ws", "multipart"] }

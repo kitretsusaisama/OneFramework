@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, ConcurrencyStrategy, ErrorCategory, Retryability, Severity,
 };
 use serde_json::Value;
@@ -19,9 +19,9 @@ use crate::ports::{AuthorizationPort, AuthzRequest};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::unit::ExecutionFence;
 use crate::unit::{ExecutionBackend, ExecutionPermit, RunOutcome};
-use keel_context::ExecutionContext;
+use eghil_context::ExecutionContext;
 #[cfg(not(target_arch = "wasm32"))]
-use keel_context::{ContextVerifier, SignedExecutionContextV2, VerifiedExecutionContext};
+use eghil_context::{ContextVerifier, SignedExecutionContextV2, VerifiedExecutionContext};
 
 /// A business operation. One handler = one operation = one stable contract.
 /// The same handler serves REST, CLI, jobs, webhooks, workflows, AI tools.

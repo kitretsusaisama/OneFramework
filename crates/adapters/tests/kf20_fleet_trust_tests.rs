@@ -1,7 +1,7 @@
 //! KF20 database-backed trust-policy, expected-host-identity and challenge tests.
 //!
 //! These tests apply the full migrations to a disposable database, then use separate
-//! `kelson_platform` and `kelson_trust_verifier` principals. They are ignored by default.
+//! `eghil_platform` and `eghil_trust_verifier` principals. They are ignored by default.
 //!
 //! PostgreSQL requires `KF20_MIGRATIONS_POSTGRES_URL` (migration owner/admin),
 //! `DATABASE_URL` (platform principal), and `KF20_TRUST_DATABASE_URL` (verifier).
@@ -13,7 +13,7 @@
 //! atomicity, single-consumer concurrency, terminal-event uniqueness and role scope.
 //! They do not replace tests of the future mTLS listener or protected HPKE provider.
 
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeFleetAttestationChallenge, RuntimeFleetExpectedHostIdentityBinding,
     RuntimeFleetHostAttestationReceipt, RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition,
     RuntimeFleetTrustLedger, RuntimeFleetTrustPolicy, RuntimeHostAttestationStatement,
@@ -215,92 +215,92 @@ async fn provision_mysql_test_principals(pool: &sqlx::MySqlPool) {
     );
     // Fixed credentials exist only inside this explicitly isolated disposable test DB.
     sqlx::query(
-        "CREATE USER IF NOT EXISTS 'kelson_platform'@'%' IDENTIFIED BY 'kf20_test_platform_only'",
+        "CREATE USER IF NOT EXISTS 'eghil_platform'@'%' IDENTIFIED BY 'kf20_test_platform_only'",
     )
     .execute(pool)
     .await
     .unwrap();
-    sqlx::query("ALTER USER 'kelson_platform'@'%' IDENTIFIED BY 'kf20_test_platform_only'")
+    sqlx::query("ALTER USER 'eghil_platform'@'%' IDENTIFIED BY 'kf20_test_platform_only'")
         .execute(pool)
         .await
         .unwrap();
-    sqlx::query("CREATE USER IF NOT EXISTS 'kelson_trust_verifier'@'%' IDENTIFIED BY 'kf20_test_verifier_only'")
+    sqlx::query("CREATE USER IF NOT EXISTS 'eghil_trust_verifier'@'%' IDENTIFIED BY 'kf20_test_verifier_only'")
         .execute(pool).await.unwrap();
-    sqlx::query("ALTER USER 'kelson_trust_verifier'@'%' IDENTIFIED BY 'kf20_test_verifier_only'")
+    sqlx::query("ALTER USER 'eghil_trust_verifier'@'%' IDENTIFIED BY 'kf20_test_verifier_only'")
         .execute(pool)
         .await
         .unwrap();
 
     let tables = [
-        "keel_runtime_fleet_heads",
-        "keel_runtime_fleet_members",
-        "keel_runtime_fleet_member_events",
-        "keel_runtime_fleet_head_events",
-        "keel_runtime_serving_nodes",
-        "keel_runtime_serving_admission_leases",
-        "keel_runtime_fleet_trust_policies",
-        "keel_runtime_fleet_trust_policy_events",
-        "keel_runtime_fleet_expected_host_identities",
-        "keel_runtime_fleet_expected_host_identity_events",
-        "keel_runtime_fleet_host_attestations",
-        "keel_runtime_hpke_key_agent_audit",
+        "eghil_runtime_fleet_heads",
+        "eghil_runtime_fleet_members",
+        "eghil_runtime_fleet_member_events",
+        "eghil_runtime_fleet_head_events",
+        "eghil_runtime_serving_nodes",
+        "eghil_runtime_serving_admission_leases",
+        "eghil_runtime_fleet_trust_policies",
+        "eghil_runtime_fleet_trust_policy_events",
+        "eghil_runtime_fleet_expected_host_identities",
+        "eghil_runtime_fleet_expected_host_identity_events",
+        "eghil_runtime_fleet_host_attestations",
+        "eghil_runtime_hpke_key_agent_audit",
     ];
     for table in tables {
         let privilege = if matches!(
             table,
-            "keel_runtime_fleet_heads"
-                | "keel_runtime_fleet_members"
-                | "keel_runtime_fleet_member_events"
-                | "keel_runtime_fleet_head_events"
+            "eghil_runtime_fleet_heads"
+                | "eghil_runtime_fleet_members"
+                | "eghil_runtime_fleet_member_events"
+                | "eghil_runtime_fleet_head_events"
         ) {
             "SELECT, INSERT, UPDATE"
         } else {
             "SELECT"
         };
-        let sql = format!("GRANT {privilege} ON `{database}`.`{table}` TO 'kelson_platform'@'%'");
+        let sql = format!("GRANT {privilege} ON `{database}`.`{table}` TO 'eghil_platform'@'%'");
         sqlx::query(&sql).execute(pool).await.unwrap();
     }
     for table in [
-        "keel_runtime_hpke_peer_certificates",
-        "keel_runtime_hpke_recipient_keys",
+        "eghil_runtime_hpke_peer_certificates",
+        "eghil_runtime_hpke_recipient_keys",
     ] {
-        let sql = format!("REVOKE SELECT, INSERT, UPDATE ON `{database}`.`{table}` FROM 'kelson_trust_verifier'@'%' ");
+        let sql = format!("REVOKE SELECT, INSERT, UPDATE ON `{database}`.`{table}` FROM 'eghil_trust_verifier'@'%' ");
         sqlx::query(&sql).execute(pool).await.unwrap();
     }
     for (table, privileges) in [
-        ("keel_runtime_fleet_members", "SELECT"),
-        ("keel_runtime_serving_admission_leases", "SELECT"),
+        ("eghil_runtime_fleet_members", "SELECT"),
+        ("eghil_runtime_serving_admission_leases", "SELECT"),
         (
-            "keel_runtime_fleet_trust_policies",
+            "eghil_runtime_fleet_trust_policies",
             "SELECT, INSERT, UPDATE",
         ),
-        ("keel_runtime_fleet_trust_policy_events", "SELECT, INSERT"),
+        ("eghil_runtime_fleet_trust_policy_events", "SELECT, INSERT"),
         (
-            "keel_runtime_fleet_expected_host_identities",
+            "eghil_runtime_fleet_expected_host_identities",
             "SELECT, INSERT, UPDATE",
         ),
         (
-            "keel_runtime_fleet_expected_host_identity_events",
+            "eghil_runtime_fleet_expected_host_identity_events",
             "SELECT, INSERT",
         ),
         (
-            "keel_runtime_fleet_attestation_challenges",
+            "eghil_runtime_fleet_attestation_challenges",
             "SELECT, INSERT, UPDATE",
         ),
-        ("keel_runtime_fleet_host_attestations", "SELECT, INSERT"),
-        ("keel_runtime_hpke_peer_certificates", "SELECT, INSERT"),
-        ("keel_runtime_hpke_recipient_keys", "SELECT, INSERT"),
-        ("keel_runtime_hpke_key_agent_grants", "SELECT, INSERT"),
+        ("eghil_runtime_fleet_host_attestations", "SELECT, INSERT"),
+        ("eghil_runtime_hpke_peer_certificates", "SELECT, INSERT"),
+        ("eghil_runtime_hpke_recipient_keys", "SELECT, INSERT"),
+        ("eghil_runtime_hpke_key_agent_grants", "SELECT, INSERT"),
     ] {
         let sql =
-            format!("GRANT {privileges} ON `{database}`.`{table}` TO 'kelson_trust_verifier'@'%'");
+            format!("GRANT {privileges} ON `{database}`.`{table}` TO 'eghil_trust_verifier'@'%'");
         sqlx::query(&sql).execute(pool).await.unwrap();
     }
     for table in [
-        "keel_runtime_hpke_peer_certificates",
-        "keel_runtime_hpke_recipient_keys",
+        "eghil_runtime_hpke_peer_certificates",
+        "eghil_runtime_hpke_recipient_keys",
     ] {
-        let sql = format!("GRANT UPDATE (status, revoked_at) ON `{database}`.`{table}` TO 'kelson_trust_verifier'@'%' ");
+        let sql = format!("GRANT UPDATE (status, revoked_at) ON `{database}`.`{table}` TO 'eghil_trust_verifier'@'%' ");
         sqlx::query(&sql).execute(pool).await.unwrap();
     }
 }
@@ -315,7 +315,7 @@ mod postgres_tests {
     };
 
     #[cfg(feature = "kf23-key-agent-postgres")]
-    use keel_contracts::key_agent::{
+    use eghil_contracts::key_agent::{
         ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit, ArtifactKeyAgentGrantRegistrar,
         ArtifactReleaseCapabilityClaimsV1, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
         KeyAgentAuditEvent, KeyAgentAuditOutcome, KeyAgentPeerIdentityResolver,
@@ -369,11 +369,11 @@ mod postgres_tests {
         claims: &ArtifactReleaseCapabilityClaimsV1,
     ) {
         sqlx::query(
-            "INSERT INTO keel_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES ($1,$2,$3,$4,1,'active',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '10 minutes')"
+            "INSERT INTO eghil_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES ($1,$2,$3,$4,1,'active',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '10 minutes')"
         ).bind(authority).bind(node).bind(&claims.client_certificate_sha256)
             .bind(&identity.host_identity_sha256).execute(trust).await.unwrap();
         sqlx::query(
-            "INSERT INTO keel_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES ($1,$2,$3,$4,1,'active',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '10 minutes')"
+            "INSERT INTO eghil_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES ($1,$2,$3,$4,1,'active',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '10 minutes')"
         ).bind(authority).bind(node).bind(&claims.recipient_key_id)
             .bind(&claims.recipient_public_key_sha256).execute(trust).await.unwrap();
     }
@@ -385,7 +385,7 @@ mod postgres_tests {
         expected_digest: &str,
     ) -> bool {
         let mut tx = pool.begin().await.unwrap();
-        let row = sqlx::query("SELECT claims_sha256,consumed_at,expires_at>clock_timestamp() AS live FROM keel_runtime_hpke_key_agent_grants WHERE jti=$1 FOR UPDATE")
+        let row = sqlx::query("SELECT claims_sha256,consumed_at,expires_at>clock_timestamp() AS live FROM eghil_runtime_hpke_key_agent_grants WHERE jti=$1 FOR UPDATE")
             .bind(&claims.jti).fetch_optional(&mut *tx).await.unwrap();
         let Some(row) = row else {
             let _ = tx.rollback().await;
@@ -398,14 +398,14 @@ mod postgres_tests {
             let _ = tx.rollback().await;
             return false;
         }
-        let updated = sqlx::query("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at=clock_timestamp() WHERE jti=$1 AND consumed_at IS NULL AND expires_at>clock_timestamp()")
+        let updated = sqlx::query("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at=clock_timestamp() WHERE jti=$1 AND consumed_at IS NULL AND expires_at>clock_timestamp()")
             .bind(&claims.jti).execute(&mut *tx).await;
         if !matches!(updated, Ok(ref result) if result.rows_affected() == 1) {
             let _ = tx.rollback().await;
             return false;
         }
         let audit = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'authorization_consumed',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'authorization_consumed',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4()).bind(&claims.jti).execute(&mut *tx).await;
         if !matches!(audit, Ok(ref result) if result.rows_affected() == 1) {
             let _ = tx.rollback().await;
@@ -500,11 +500,11 @@ mod postgres_tests {
             "same challenge with a different envelope intent must be rejected"
         );
         let canonical: Vec<u8> = sqlx::query_scalar(
-            "SELECT claims_canonical_json FROM keel_runtime_hpke_key_agent_grants WHERE challenge_id=$1"
+            "SELECT claims_canonical_json FROM eghil_runtime_hpke_key_agent_grants WHERE challenge_id=$1"
         ).bind(challenge_id).fetch_one(trust).await.unwrap();
         assert_eq!(canonical, serde_json::to_vec(&claims).unwrap());
         let rows: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_hpke_key_agent_grants WHERE challenge_id=$1",
+            "SELECT COUNT(*) FROM eghil_runtime_hpke_key_agent_grants WHERE challenge_id=$1",
         )
         .bind(challenge_id)
         .fetch_one(trust)
@@ -519,26 +519,26 @@ mod postgres_tests {
             .fetch_one(agent)
             .await
             .unwrap();
-        assert_eq!(role, "kelson_key_agent");
-        let consume_column: bool = sqlx::query_scalar("SELECT has_column_privilege(current_user,'keel_runtime_hpke_key_agent_grants','consumed_at','UPDATE')").fetch_one(agent).await.unwrap();
-        let claims_column: bool = sqlx::query_scalar("SELECT has_column_privilege(current_user,'keel_runtime_hpke_key_agent_grants','claims_sha256','UPDATE')").fetch_one(agent).await.unwrap();
-        let can_issue: bool = sqlx::query_scalar("SELECT has_table_privilege(current_user,'keel_runtime_hpke_key_agent_grants','INSERT')").fetch_one(agent).await.unwrap();
-        let nonce_column: bool = sqlx::query_scalar("SELECT has_column_privilege(current_user,'keel_runtime_fleet_attestation_challenges','nonce','SELECT')").fetch_one(agent).await.unwrap();
+        assert_eq!(role, "eghil_key_agent");
+        let consume_column: bool = sqlx::query_scalar("SELECT has_column_privilege(current_user,'eghil_runtime_hpke_key_agent_grants','consumed_at','UPDATE')").fetch_one(agent).await.unwrap();
+        let claims_column: bool = sqlx::query_scalar("SELECT has_column_privilege(current_user,'eghil_runtime_hpke_key_agent_grants','claims_sha256','UPDATE')").fetch_one(agent).await.unwrap();
+        let can_issue: bool = sqlx::query_scalar("SELECT has_table_privilege(current_user,'eghil_runtime_hpke_key_agent_grants','INSERT')").fetch_one(agent).await.unwrap();
+        let nonce_column: bool = sqlx::query_scalar("SELECT has_column_privilege(current_user,'eghil_runtime_fleet_attestation_challenges','nonce','SELECT')").fetch_one(agent).await.unwrap();
         assert!(consume_column && !claims_column && !can_issue && !nonce_column,
             "key-agent role may consume one column and append audit, but may not issue grants, rewrite claims or read challenge nonce");
 
         // Force the audit constraint to fail after the guarded consume UPDATE.
         // The explicit rollback must leave both the grant and audit unchanged.
         let mut tx = agent.begin().await.unwrap();
-        sqlx::query("SELECT jti FROM keel_runtime_hpke_key_agent_grants WHERE jti=$1 FOR UPDATE")
+        sqlx::query("SELECT jti FROM eghil_runtime_hpke_key_agent_grants WHERE jti=$1 FOR UPDATE")
             .bind(&claims.jti)
             .fetch_one(&mut *tx)
             .await
             .unwrap();
-        sqlx::query("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at=clock_timestamp() WHERE jti=$1 AND consumed_at IS NULL")
+        sqlx::query("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at=clock_timestamp() WHERE jti=$1 AND consumed_at IS NULL")
             .bind(&claims.jti).execute(&mut *tx).await.unwrap();
         let rejected_audit = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'invalid_outcome',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'invalid_outcome',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4()).bind(&claims.jti).execute(&mut *tx).await;
         assert!(
             rejected_audit.is_err(),
@@ -546,14 +546,14 @@ mod postgres_tests {
         );
         tx.rollback().await.unwrap();
         let consumed_after_rollback: Option<time::OffsetDateTime> = sqlx::query_scalar(
-            "SELECT consumed_at FROM keel_runtime_hpke_key_agent_grants WHERE jti=$1",
+            "SELECT consumed_at FROM eghil_runtime_hpke_key_agent_grants WHERE jti=$1",
         )
         .bind(&claims.jti)
         .fetch_one(agent)
         .await
         .unwrap();
         let audit_after_rollback: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_hpke_key_agent_audit WHERE jti=$1",
+            "SELECT COUNT(*) FROM eghil_runtime_hpke_key_agent_audit WHERE jti=$1",
         )
         .bind(&claims.jti)
         .fetch_one(observer)
@@ -574,13 +574,13 @@ mod postgres_tests {
             "exactly one concurrent transaction may consume a grant"
         );
         let consumed: Option<time::OffsetDateTime> = sqlx::query_scalar(
-            "SELECT consumed_at FROM keel_runtime_hpke_key_agent_grants WHERE jti=$1",
+            "SELECT consumed_at FROM eghil_runtime_hpke_key_agent_grants WHERE jti=$1",
         )
         .bind(&claims.jti)
         .fetch_one(agent)
         .await
         .unwrap();
-        let authorization_audits: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM keel_runtime_hpke_key_agent_audit WHERE jti=$1 AND outcome='authorization_consumed'")
+        let authorization_audits: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM eghil_runtime_hpke_key_agent_audit WHERE jti=$1 AND outcome='authorization_consumed'")
             .bind(&claims.jti).fetch_one(observer).await.unwrap();
         assert!(
             consumed.is_some() && authorization_audits == 1,
@@ -595,11 +595,11 @@ mod postgres_tests {
         );
 
         let terminal = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'decryption_succeeded',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'decryption_succeeded',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4()).bind(&claims.jti).execute(agent).await.unwrap();
         assert_eq!(terminal.rows_affected(), 1);
         let second_terminal = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'decryption_rejected',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT $1,'decryption_rejected',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=$2 AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4()).bind(&claims.jti).execute(agent).await;
         assert!(
             second_terminal.is_err(),
@@ -777,17 +777,17 @@ mod postgres_tests {
         );
 
         let lifecycle_events: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_hpke_key_lifecycle_events WHERE authority_key=$1 AND node_id=$2",
+            "SELECT COUNT(*) FROM eghil_runtime_hpke_key_lifecycle_events WHERE authority_key=$1 AND node_id=$2",
         ).bind(authority).bind(node).fetch_one(trust).await.unwrap();
         assert_eq!(
             lifecycle_events, 4,
             "both rotations and revocations must be durably journaled"
         );
         let recipient_counter: i64 = sqlx::query_scalar(
-            "SELECT last_epoch FROM keel_runtime_hpke_credential_epoch_counters WHERE authority_key=$1 AND node_id=$2 AND credential_kind='recipient_key'",
+            "SELECT last_epoch FROM eghil_runtime_hpke_credential_epoch_counters WHERE authority_key=$1 AND node_id=$2 AND credential_kind='recipient_key'",
         ).bind(authority).bind(node).fetch_one(trust).await.unwrap();
         let certificate_counter: i64 = sqlx::query_scalar(
-            "SELECT last_epoch FROM keel_runtime_hpke_credential_epoch_counters WHERE authority_key=$1 AND node_id=$2 AND credential_kind='peer_certificate'",
+            "SELECT last_epoch FROM eghil_runtime_hpke_credential_epoch_counters WHERE authority_key=$1 AND node_id=$2 AND credential_kind='peer_certificate'",
         ).bind(authority).bind(node).fetch_one(trust).await.unwrap();
         assert_eq!((recipient_counter, certificate_counter), (2, 2));
     }
@@ -820,19 +820,19 @@ mod postgres_tests {
             .await
             .unwrap();
         let platform_can_insert_receipts: bool = sqlx::query_scalar(
-            "SELECT has_table_privilege(current_user,'keel_runtime_fleet_host_attestations','INSERT')",
+            "SELECT has_table_privilege(current_user,'eghil_runtime_fleet_host_attestations','INSERT')",
         ).fetch_one(&platform_pool).await.unwrap();
         let platform_can_update_policy: bool = sqlx::query_scalar(
-            "SELECT has_table_privilege(current_user,'keel_runtime_fleet_trust_policies','UPDATE')",
+            "SELECT has_table_privilege(current_user,'eghil_runtime_fleet_trust_policies','UPDATE')",
         )
         .fetch_one(&platform_pool)
         .await
         .unwrap();
         let platform_can_read_challenges: bool = sqlx::query_scalar(
-            "SELECT has_table_privilege(current_user,'keel_runtime_fleet_attestation_challenges','SELECT')",
+            "SELECT has_table_privilege(current_user,'eghil_runtime_fleet_attestation_challenges','SELECT')",
         ).fetch_one(&platform_pool).await.unwrap();
         let verifier_can_insert_receipts: bool = sqlx::query_scalar(
-            "SELECT has_table_privilege(current_user,'keel_runtime_fleet_host_attestations','INSERT')",
+            "SELECT has_table_privilege(current_user,'eghil_runtime_fleet_host_attestations','INSERT')",
         ).fetch_one(&trust_pool).await.unwrap();
         assert!(
             !platform_can_insert_receipts,
@@ -900,7 +900,7 @@ mod postgres_tests {
             "concurrent challenge consumption must commit exactly one receipt"
         );
         let receipt_count: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_fleet_host_attestations WHERE authority_key=$1 AND node_id=$2 AND challenge_id=$3",
+            "SELECT COUNT(*) FROM eghil_runtime_fleet_host_attestations WHERE authority_key=$1 AND node_id=$2 AND challenge_id=$3",
         ).bind(&authority).bind(node).bind(first_challenge.challenge_id)
             .fetch_one(&platform_pool).await.unwrap();
         assert_eq!(
@@ -992,7 +992,7 @@ mod mysql_tests {
         MySqlRuntimeServingFleetAuthority,
     };
     #[cfg(feature = "kf23-key-agent-mysql")]
-    use keel_contracts::key_agent::{
+    use eghil_contracts::key_agent::{
         ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit, ArtifactKeyAgentGrantRegistrar,
         ArtifactReleaseCapabilityClaimsV1, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
         KeyAgentAuditEvent, KeyAgentAuditOutcome, KeyAgentPeerIdentityResolver,
@@ -1029,7 +1029,7 @@ mod mysql_tests {
             });
         }
         let rotate_test_credential =
-            format!("ALTER USER 'kelson_key_agent'@'%' IDENTIFIED BY '{password}'");
+            format!("ALTER USER 'eghil_key_agent'@'%' IDENTIFIED BY '{password}'");
         sqlx::query(&rotate_test_credential)
             .execute(pool)
             .await
@@ -1083,11 +1083,11 @@ mod mysql_tests {
         claims: &ArtifactReleaseCapabilityClaimsV1,
     ) {
         sqlx::query(
-            "INSERT INTO keel_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES (?,?,?,?,1,'active',DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE),DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 10 MINUTE))"
+            "INSERT INTO eghil_runtime_hpke_peer_certificates (authority_key,node_id,certificate_sha256,host_identity_sha256,certificate_epoch,status,not_before,not_after) VALUES (?,?,?,?,1,'active',DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE),DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 10 MINUTE))"
         ).bind(authority).bind(node).bind(&claims.client_certificate_sha256)
             .bind(&identity.host_identity_sha256).execute(trust).await.unwrap();
         sqlx::query(
-            "INSERT INTO keel_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES (?,?,?,?,1,'active',DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE),DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 10 MINUTE))"
+            "INSERT INTO eghil_runtime_hpke_recipient_keys (authority_key,node_id,recipient_key_id,public_key_sha256,key_epoch,status,not_before,not_after) VALUES (?,?,?,?,1,'active',DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 MINUTE),DATE_ADD(UTC_TIMESTAMP(6),INTERVAL 10 MINUTE))"
         ).bind(authority).bind(node).bind(&claims.recipient_key_id)
             .bind(&claims.recipient_public_key_sha256).execute(trust).await.unwrap();
     }
@@ -1099,7 +1099,7 @@ mod mysql_tests {
         expected_digest: &str,
     ) -> bool {
         let mut tx = pool.begin().await.unwrap();
-        let row = sqlx::query("SELECT claims_sha256,consumed_at,expires_at>UTC_TIMESTAMP(6) AS live FROM keel_runtime_hpke_key_agent_grants WHERE jti=? FOR UPDATE")
+        let row = sqlx::query("SELECT claims_sha256,consumed_at,expires_at>UTC_TIMESTAMP(6) AS live FROM eghil_runtime_hpke_key_agent_grants WHERE jti=? FOR UPDATE")
             .bind(&claims.jti).fetch_optional(&mut *tx).await.unwrap();
         let Some(row) = row else {
             let _ = tx.rollback().await;
@@ -1112,14 +1112,14 @@ mod mysql_tests {
             let _ = tx.rollback().await;
             return false;
         }
-        let updated = sqlx::query("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at=UTC_TIMESTAMP(6) WHERE jti=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)")
+        let updated = sqlx::query("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at=UTC_TIMESTAMP(6) WHERE jti=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)")
             .bind(&claims.jti).execute(&mut *tx).await;
         if !matches!(updated, Ok(ref result) if result.rows_affected() == 1) {
             let _ = tx.rollback().await;
             return false;
         }
         let audit = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'authorization_consumed',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'authorization_consumed',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4().to_string()).bind(&claims.jti).execute(&mut *tx).await;
         if !matches!(audit, Ok(ref result) if result.rows_affected() == 1) {
             let _ = tx.rollback().await;
@@ -1214,11 +1214,11 @@ mod mysql_tests {
             "same challenge with a different envelope intent must be rejected"
         );
         let canonical: Vec<u8> = sqlx::query_scalar(
-            "SELECT claims_canonical_json FROM keel_runtime_hpke_key_agent_grants WHERE challenge_id=UUID_TO_BIN(?)"
+            "SELECT claims_canonical_json FROM eghil_runtime_hpke_key_agent_grants WHERE challenge_id=UUID_TO_BIN(?)"
         ).bind(challenge_id.to_string()).fetch_one(trust).await.unwrap();
         assert_eq!(canonical, serde_json::to_vec(&claims).unwrap());
         let rows: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_hpke_key_agent_grants WHERE challenge_id=UUID_TO_BIN(?)"
+            "SELECT COUNT(*) FROM eghil_runtime_hpke_key_agent_grants WHERE challenge_id=UUID_TO_BIN(?)"
         ).bind(challenge_id.to_string()).fetch_one(trust).await.unwrap();
         assert_eq!(
             rows, 1,
@@ -1229,32 +1229,32 @@ mod mysql_tests {
             .fetch_one(agent)
             .await
             .unwrap();
-        assert_eq!(role, "kelson_key_agent");
+        assert_eq!(role, "eghil_key_agent");
         let database: String = sqlx::query_scalar("SELECT DATABASE()")
             .fetch_one(agent)
             .await
             .unwrap();
-        let consume_column: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.COLUMN_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_hpke_key_agent_grants' AND COLUMN_NAME='consumed_at' AND PRIVILEGE_TYPE='UPDATE' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
+        let consume_column: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.COLUMN_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_hpke_key_agent_grants' AND COLUMN_NAME='consumed_at' AND PRIVILEGE_TYPE='UPDATE' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
             .bind(&database).fetch_one(agent).await.unwrap();
-        let claims_column: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.COLUMN_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_hpke_key_agent_grants' AND COLUMN_NAME='claims_sha256' AND PRIVILEGE_TYPE='UPDATE' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
+        let claims_column: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.COLUMN_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_hpke_key_agent_grants' AND COLUMN_NAME='claims_sha256' AND PRIVILEGE_TYPE='UPDATE' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
             .bind(&database).fetch_one(agent).await.unwrap();
-        let grant_insert: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_hpke_key_agent_grants' AND PRIVILEGE_TYPE='INSERT' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
+        let grant_insert: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_hpke_key_agent_grants' AND PRIVILEGE_TYPE='INSERT' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
             .bind(&database).fetch_one(agent).await.unwrap();
-        let challenge_nonce: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.COLUMN_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_fleet_attestation_challenges' AND COLUMN_NAME='nonce' AND PRIVILEGE_TYPE='SELECT' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
+        let challenge_nonce: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM information_schema.COLUMN_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_fleet_attestation_challenges' AND COLUMN_NAME='nonce' AND PRIVILEGE_TYPE='SELECT' AND GRANTEE=CONCAT(QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', 1)), '@', QUOTE(SUBSTRING_INDEX(CURRENT_USER(), '@', -1)))")
             .bind(&database).fetch_one(agent).await.unwrap();
         assert!(consume_column > 0 && claims_column == 0 && grant_insert == 0 && challenge_nonce == 0,
             "MySQL key-agent must only update consumed_at and must not issue grants or read challenge nonce");
 
         let mut tx = agent.begin().await.unwrap();
-        sqlx::query("SELECT jti FROM keel_runtime_hpke_key_agent_grants WHERE jti=? FOR UPDATE")
+        sqlx::query("SELECT jti FROM eghil_runtime_hpke_key_agent_grants WHERE jti=? FOR UPDATE")
             .bind(&claims.jti)
             .fetch_one(&mut *tx)
             .await
             .unwrap();
-        sqlx::query("UPDATE keel_runtime_hpke_key_agent_grants SET consumed_at=UTC_TIMESTAMP(6) WHERE jti=? AND consumed_at IS NULL")
+        sqlx::query("UPDATE eghil_runtime_hpke_key_agent_grants SET consumed_at=UTC_TIMESTAMP(6) WHERE jti=? AND consumed_at IS NULL")
             .bind(&claims.jti).execute(&mut *tx).await.unwrap();
         let rejected_audit = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'invalid_outcome',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'invalid_outcome',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4().to_string()).bind(&claims.jti).execute(&mut *tx).await;
         assert!(
             rejected_audit.is_err(),
@@ -1262,14 +1262,14 @@ mod mysql_tests {
         );
         tx.rollback().await.unwrap();
         let consumed_after_rollback: Option<time::OffsetDateTime> = sqlx::query_scalar(
-            "SELECT consumed_at FROM keel_runtime_hpke_key_agent_grants WHERE jti=?",
+            "SELECT consumed_at FROM eghil_runtime_hpke_key_agent_grants WHERE jti=?",
         )
         .bind(&claims.jti)
         .fetch_one(agent)
         .await
         .unwrap();
         let audit_after_rollback: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_hpke_key_agent_audit WHERE jti=?",
+            "SELECT COUNT(*) FROM eghil_runtime_hpke_key_agent_audit WHERE jti=?",
         )
         .bind(&claims.jti)
         .fetch_one(observer)
@@ -1289,13 +1289,13 @@ mod mysql_tests {
             "exactly one concurrent transaction may consume a grant"
         );
         let consumed: Option<time::OffsetDateTime> = sqlx::query_scalar(
-            "SELECT consumed_at FROM keel_runtime_hpke_key_agent_grants WHERE jti=?",
+            "SELECT consumed_at FROM eghil_runtime_hpke_key_agent_grants WHERE jti=?",
         )
         .bind(&claims.jti)
         .fetch_one(agent)
         .await
         .unwrap();
-        let authorization_audits: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM keel_runtime_hpke_key_agent_audit WHERE jti=? AND outcome='authorization_consumed'")
+        let authorization_audits: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM eghil_runtime_hpke_key_agent_audit WHERE jti=? AND outcome='authorization_consumed'")
             .bind(&claims.jti).fetch_one(observer).await.unwrap();
         assert!(
             consumed.is_some() && authorization_audits == 1,
@@ -1310,11 +1310,11 @@ mod mysql_tests {
         );
 
         let terminal = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'decryption_succeeded',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'decryption_succeeded',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4().to_string()).bind(&claims.jti).execute(agent).await.unwrap();
         assert_eq!(terminal.rows_affected(), 1);
         let second_terminal = sqlx::query(
-            "INSERT INTO keel_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'decryption_rejected',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM keel_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
+            "INSERT INTO eghil_runtime_hpke_key_agent_audit (event_id,outcome,jti,grant_id,challenge_id,attestation_id,authority_key,node_id,host_identity_sha256,client_certificate_sha256,tenant_id,artifact_id,release_id,recipient_key_id,recipient_public_key_sha256,envelope_sha256,aad_sha256,runtime_generation,fencing_token,policy_epoch) SELECT UUID_TO_BIN(?),'decryption_rejected',g.jti,g.grant_id,g.challenge_id,g.attestation_id,g.authority_key,g.node_id,g.host_identity_sha256,g.client_certificate_sha256,g.tenant_id,g.artifact_id,g.release_id,g.recipient_key_id,g.recipient_public_key_sha256,g.envelope_sha256,g.aad_sha256,g.runtime_generation,g.fencing_token,g.policy_epoch FROM eghil_runtime_hpke_key_agent_grants g WHERE g.jti=? AND g.consumed_at IS NOT NULL"
         ).bind(Uuid::new_v4().to_string()).bind(&claims.jti).execute(agent).await;
         assert!(
             second_terminal.is_err(),
@@ -1487,14 +1487,14 @@ mod mysql_tests {
         );
 
         let lifecycle_events: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_hpke_key_lifecycle_events WHERE authority_key=? AND node_id=?",
+            "SELECT COUNT(*) FROM eghil_runtime_hpke_key_lifecycle_events WHERE authority_key=? AND node_id=?",
         ).bind(authority).bind(node).fetch_one(trust).await.unwrap();
         assert_eq!(lifecycle_events, 4);
         let recipient_counter: i64 = sqlx::query_scalar(
-            "SELECT last_epoch FROM keel_runtime_hpke_credential_epoch_counters WHERE authority_key=? AND node_id=? AND credential_kind='recipient_key'",
+            "SELECT last_epoch FROM eghil_runtime_hpke_credential_epoch_counters WHERE authority_key=? AND node_id=? AND credential_kind='recipient_key'",
         ).bind(authority).bind(node).fetch_one(trust).await.unwrap();
         let certificate_counter: i64 = sqlx::query_scalar(
-            "SELECT last_epoch FROM keel_runtime_hpke_credential_epoch_counters WHERE authority_key=? AND node_id=? AND credential_kind='peer_certificate'",
+            "SELECT last_epoch FROM eghil_runtime_hpke_credential_epoch_counters WHERE authority_key=? AND node_id=? AND credential_kind='peer_certificate'",
         ).bind(authority).bind(node).fetch_one(trust).await.unwrap();
         assert_eq!((recipient_counter, certificate_counter), (2, 2));
     }
@@ -1518,17 +1518,17 @@ mod mysql_tests {
             .await
             .unwrap();
         let platform_insert_grants: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_fleet_host_attestations' AND PRIVILEGE_TYPE='INSERT' AND GRANTEE=?",
-        ).bind(&database).bind("'kelson_platform'@'%'").fetch_one(&migration_pool).await.unwrap();
+            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_fleet_host_attestations' AND PRIVILEGE_TYPE='INSERT' AND GRANTEE=?",
+        ).bind(&database).bind("'eghil_platform'@'%'").fetch_one(&migration_pool).await.unwrap();
         let platform_update_policy_grants: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_fleet_trust_policies' AND PRIVILEGE_TYPE='UPDATE' AND GRANTEE=?",
-        ).bind(&database).bind("'kelson_platform'@'%'").fetch_one(&migration_pool).await.unwrap();
+            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_fleet_trust_policies' AND PRIVILEGE_TYPE='UPDATE' AND GRANTEE=?",
+        ).bind(&database).bind("'eghil_platform'@'%'").fetch_one(&migration_pool).await.unwrap();
         let platform_challenge_select_grants: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_fleet_attestation_challenges' AND PRIVILEGE_TYPE='SELECT' AND GRANTEE=?",
-        ).bind(&database).bind("'kelson_platform'@'%'").fetch_one(&migration_pool).await.unwrap();
+            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_fleet_attestation_challenges' AND PRIVILEGE_TYPE='SELECT' AND GRANTEE=?",
+        ).bind(&database).bind("'eghil_platform'@'%'").fetch_one(&migration_pool).await.unwrap();
         let verifier_insert_grants: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='keel_runtime_fleet_host_attestations' AND PRIVILEGE_TYPE='INSERT' AND GRANTEE=?",
-        ).bind(&database).bind("'kelson_trust_verifier'@'%'").fetch_one(&migration_pool).await.unwrap();
+            "SELECT COUNT(*) FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA=? AND TABLE_NAME='eghil_runtime_fleet_host_attestations' AND PRIVILEGE_TYPE='INSERT' AND GRANTEE=?",
+        ).bind(&database).bind("'eghil_trust_verifier'@'%'").fetch_one(&migration_pool).await.unwrap();
         assert_eq!(
             platform_insert_grants, 0,
             "ordinary platform principal must not insert host-attestation receipts"
@@ -1612,7 +1612,7 @@ mod mysql_tests {
             "concurrent challenge consumption must commit exactly one receipt"
         );
         let receipt_count: i64 = sqlx::query_scalar(
-            "SELECT COUNT(*) FROM keel_runtime_fleet_host_attestations WHERE authority_key=? AND node_id=? AND challenge_id=?",
+            "SELECT COUNT(*) FROM eghil_runtime_fleet_host_attestations WHERE authority_key=? AND node_id=? AND challenge_id=?",
         ).bind(&authority).bind(node).bind(first_challenge.challenge_id)
             .fetch_one(&platform_pool).await.unwrap();
         assert_eq!(

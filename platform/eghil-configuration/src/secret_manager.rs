@@ -9,11 +9,11 @@ use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
-use keel_contracts::{
+use eghil_contracts::{
     DynamicSecretProvider, LeasedSecret, ProviderId, SecretError, SecretLeaseHandle,
     SecretLeaseRequest, SecretRef,
 };
-use keel_foundation::{BoxFuture, TenantId};
+use eghil_foundation::{BoxFuture, TenantId};
 
 /// Authorization context built from a verified workload identity. Never
 /// construct this from tenant/provider headers supplied by an untrusted peer.
@@ -233,8 +233,8 @@ fn validate_issued_lease(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_contracts::{SecretLeaseId, SecretVersion};
-    use keel_foundation::TenantId;
+    use eghil_contracts::{SecretLeaseId, SecretVersion};
+    use eghil_foundation::TenantId;
 
     fn context(tenant: TenantId) -> SecretAccessContext {
         SecretAccessContext {
@@ -267,7 +267,7 @@ mod tests {
                 ttl: Duration::from_secs(301),
                 renewable: true,
             },
-            keel_foundation::Secret::new("not-for-debug"),
+            eghil_foundation::Secret::new("not-for-debug"),
         );
         assert!(validate_issued_lease(&lease, Duration::from_secs(300), true).is_err());
         assert!(validate_issued_lease(&lease, Duration::from_secs(600), false).is_err());

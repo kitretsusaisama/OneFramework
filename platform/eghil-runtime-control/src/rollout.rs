@@ -13,7 +13,7 @@
 //! deferrals"); the one-node process still reports both halves, so a later
 //! cluster view adds nodes to the same shape instead of redefining it.
 
-use keel_runtime_data_plane::{Generation, RuntimeSnapshot, SnapshotHash};
+use eghil_runtime_data_plane::{Generation, RuntimeSnapshot, SnapshotHash};
 use serde::{Deserialize, Serialize};
 
 use crate::candidate::{Candidate, ControlEpoch};
@@ -125,8 +125,8 @@ impl RolloutStatus {
 
 #[cfg(test)]
 mod tests {
-    use keel_foundation::{AuthorizationRevision, FeatureRevision};
-    use keel_runtime_data_plane::{ConfigRevision, ModulePins, RouteRevision};
+    use eghil_foundation::{AuthorizationRevision, FeatureRevision};
+    use eghil_runtime_data_plane::{ConfigRevision, ModulePins, RouteRevision};
 
     use super::*;
     use crate::candidate::{RiskLevel, ValidationReport};

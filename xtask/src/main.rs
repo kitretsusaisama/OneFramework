@@ -191,7 +191,7 @@ fn main() -> ExitCode {
             match args.get(1) {
                 None => {
                     println!("usage: cargo xtask cite-audit [--ledger] [<doc> Ã¢â‚¬Â¦]   (paths relative to the repo root)");
-                    println!("example: cargo xtask cite-audit platform/keel-platform/docs/20-ARCHITECTURE-VERIFICATION.md");
+                    println!("example: cargo xtask cite-audit platform/eghil-platform/docs/20-ARCHITECTURE-VERIFICATION.md");
                     println!("  --ledger audits every subject: the named ledger documents plus conformance/**");
                     ExitCode::FAILURE
                 }
@@ -199,7 +199,7 @@ fn main() -> ExitCode {
                     // `cite-audit` is the one subcommand whose inputs are relative to
                     // the *repository* root rather than the workspace root, because its
                     // subjects are the ledger documents and they live in the tree above
-                    // this one. `root_dir()` is `platform/keel-platform`, so the ladder
+                    // this one. `root_dir()` is `platform/eghil-platform`, so the ladder
                     // in its own doc comment is walked here: one parent is the
                     // workspace, two is `<repo>/platform`, three is the repo root.
                     let repo = root_dir();
@@ -355,7 +355,7 @@ fn semver_skip_exit() -> ExitCode {
 
 fn dep_rules() -> ExitCode {
     let root = root_dir();
-    let violations = keel_analyzer::analyze_workspace(root);
+    let violations = eghil_analyzer::analyze_workspace(root);
     let env_violations = env_var_violations(root);
     let tautologies = sql_tautology_violations(root);
     let claims = claims::check(root);
@@ -485,8 +485,8 @@ fn surface_cmd(args: &[String]) -> ExitCode {
 /// like `0014` matches `0014-*.md`). This is the registry half; the upgrade
 /// engine's contract gate is the runtime half.
 fn api_adaptation_violations(root: &Path) -> Vec<String> {
-    let entries = keel_contracts::api_registry::load_registry();
-    keel_contracts::api_registry::adaptation_coverage(&entries, |adr| {
+    let entries = eghil_contracts::api_registry::load_registry();
+    eghil_contracts::api_registry::adaptation_coverage(&entries, |adr| {
         adr_resolves(&root.join("specs/ADR"), adr)
     })
 }
@@ -509,42 +509,42 @@ fn adr_resolves(dir: &Path, adr: &str) -> bool {
 /// dotenv); everything else here is a binary entrypoint's boot concern
 /// (config path, logging overrides, operational gates).
 const SANCTIONED_ENV_PATHS: &[&str] = &[
-    "platform/keel-configuration/src/lib.rs",
-    "platform/keel-configuration/src/secrets.rs",
-    "platform/keel-logging/src/config.rs",
+    "platform/eghil-configuration/src/lib.rs",
+    "platform/eghil-configuration/src/secrets.rs",
+    "platform/eghil-logging/src/config.rs",
     // `kelson doctor` exists to inspect the developer's environment
     // (RFC-DX-001 §9.1: "Detect the active Rust toolchain when needed … Inspect
     // configuration … Identify missing dependencies"). Reading `DATABASE_URL`,
     // `APP_KEY` and friends IS its job, and it never echoes a value. Before
     // DX-001 this file read no environment at all because the command was a
     // static stub; adding the real check is what produced this finding.
-    "tooling/kelson-cli/src/lib.rs",
+    "tooling/eghil-cli/src/lib.rs",
     // The HTTP edge host was renamed `kelson-api` -> `kelson-demo` (Phase P)
     // together with its directory, and the directory moved again in W11 R6; these
     // two sanctioned paths must track the real file names or the tree scan reports
     // every boot-time env read in them as a violation.
-    "examples/keel-host-demo/src/lib.rs",
-    "examples/keel-host-demo/src/shell.rs",
+    "examples/eghil-host-demo/src/lib.rs",
+    "examples/eghil-host-demo/src/shell.rs",
     // `KEEL_SECRETS_DIR` is resolved here, at boot, to prove the secret root is
     // private before anything is loaded from it. It is a boot-time check in the
     // same host as `lib.rs`, so it belongs on the same sanctioned list.
-    "examples/keel-host-demo/src/context_security.rs",
-    "examples/keel-host-worker/src/main.rs",
-    "tooling/keel-console/src/main.rs",
+    "examples/eghil-host-demo/src/context_security.rs",
+    "examples/eghil-host-worker/src/main.rs",
+    "tooling/eghil-console/src/main.rs",
     // xtask is repo automation and never ships in the fused crate, so a
     // build-time environment read there cannot reach a product boot. The one
     // read is SOURCE_DATE_EPOCH (the reproducible-builds convention), which
     // pins the SBOM timestamp instead of the wall clock.
-    "tooling/keel-xtask/src/sbom.rs",
+    "tooling/eghil-xtask/src/sbom.rs",
     "xtask/src/sbom.rs",
     // The fault runner probes whether a service-gated lane's environment is
     // offered (DATABASE_URL) to classify BLOCKED vs FAIL. Repo automation,
     // never ships in the fused crate, so the read cannot reach a product boot.
-    "tooling/keel-xtask/src/fault.rs",
+    "tooling/eghil-xtask/src/fault.rs",
     "xtask/src/fault.rs",
     // The semver lane opt-in (KSN_SEMVER_STRICT) is read by the automation
     // entry point itself; like sbom/fault, it never ships in the fused crate.
-    "tooling/keel-xtask/src/main.rs",
+    "tooling/eghil-xtask/src/main.rs",
     "xtask/src/main.rs",
     // The zero-build tracer's two layers are plumbed through the environment,
     // which is the only way to hand a RUSTC_WRAPPER to Cargo. Both reads are
@@ -554,7 +554,7 @@ const SANCTIONED_ENV_PATHS: &[&str] = &[
     // the fused crate, so no product boot can observe them (ADR 0052 Â§4).
     "xtask/src/delta.rs",
     "xtask/src/zero_build_trace.rs",
-    "tooling/keel-testkit/src/live.rs",
+    "tooling/eghil-testkit/src/live.rs",
     // The browser E2E driver (Dusk-equivalent) discovers a Chrome binary from
     // CHROME_PATH and the standard install roots (PROGRAMFILES, LOCALAPPDATA).
     // Like live.rs above it lives in the dev-only testkit crate, which the fuse
@@ -810,7 +810,7 @@ fn load_workspace(root: &Path) -> Result<Vec<Pkg>, String> {
         .and_then(|v| v.as_str())
         .ok_or_else(|| "no [workspace.package].version".to_string())?
         .to_string();
-    let members = keel_analyzer::parse_members(&root_toml)?;
+    let members = eghil_analyzer::parse_members(&root_toml)?;
 
     // A workspace-inherited dependency is keyed `kelson-*` while the member it
     // resolves to may already be named `keel-*`: W11 renames packages, not the
@@ -1329,7 +1329,7 @@ mod env_lint_tests {
             &format!("fn f() {{ let _ = {var_read}; }}\n"),
         );
         write(
-            "tooling/keel-console/src/main.rs",
+            "tooling/eghil-console/src/main.rs",
             &format!("fn f() {{ let _ = {var_read}; }}\n"),
         );
         write(

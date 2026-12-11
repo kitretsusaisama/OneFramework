@@ -7,10 +7,10 @@
 //! `@vm` binder.
 //!
 //! MVA-008 adds [`WaitingRoomVm`]: the live view's state. Its binding is
-//! the FIRST one registered with [`keel_views::ViewBinding::live`] —
+//! the FIRST one registered with [`eghil_views::ViewBinding::live`] —
 //! opt-in per view, so the live loop can only ever attach to this page.
 
-use keel_views::{FieldKind, FieldSchema, ViewModel};
+use eghil_views::{FieldKind, FieldSchema, ViewModel};
 
 /// The book page's model: the availability counts for the queried day.
 /// The declared page's operation result rides in under the reserved `vm`
@@ -24,7 +24,7 @@ pub struct BookAppointmentVm {
 impl ViewModel for BookAppointmentVm {
     const VIEW: &'static str = "pages.book-appointment";
     fn schema() -> &'static [FieldSchema] {
-        keel_views::view_schema![
+        eghil_views::view_schema![
             FieldSchema::required("date", FieldKind::String),
             FieldSchema::required("appointments_booked", FieldKind::Int),
         ]
@@ -43,6 +43,6 @@ pub struct WaitingRoomVm {
 impl ViewModel for WaitingRoomVm {
     const VIEW: &'static str = "pages.mvc-live";
     fn schema() -> &'static [FieldSchema] {
-        keel_views::view_schema![FieldSchema::required("waiting", FieldKind::Int),]
+        eghil_views::view_schema![FieldSchema::required("waiting", FieldKind::Int),]
     }
 }

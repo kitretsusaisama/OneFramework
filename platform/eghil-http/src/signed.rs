@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use keel_foundation::{codes, AppError, ErrorCategory, PrincipalId, Retryability, Severity};
-use keel_tokens::{TokenPurpose, TokenService};
+use eghil_foundation::{codes, AppError, ErrorCategory, PrincipalId, Retryability, Severity};
+use eghil_tokens::{TokenPurpose, TokenService};
 use sha2::{Digest, Sha256};
 use time::{Duration, OffsetDateTime};
 
@@ -303,7 +303,7 @@ fn parse_hex(raw: &str) -> Option<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::ErrorCategory;
+    use eghil_foundation::ErrorCategory;
 
     fn signer() -> SignedUrls {
         SignedUrls::new(b"signed-url-test-secret".to_vec())
@@ -395,8 +395,8 @@ mod tests {
     // ------------------------- Wave 2 one-time signed URLs (19-PARITY URL gen)
 
     fn gate() -> SignedGate {
-        let tokens = Arc::new(keel_tokens::TokenService::new(Arc::new(
-            keel_tokens::InMemoryTokenStore::new(),
+        let tokens = Arc::new(eghil_tokens::TokenService::new(Arc::new(
+            eghil_tokens::InMemoryTokenStore::new(),
         )));
         SignedGate::new(b"signed-url-test-secret".to_vec(), tokens)
     }
@@ -410,7 +410,7 @@ mod tests {
         let g = gate().with_max_ttl(3_600);
         let err = g
             .sign_once(
-                keel_foundation::PrincipalId::new(),
+                eghil_foundation::PrincipalId::new(),
                 "/downloads/1",
                 Duration::minutes(61),
             )
@@ -421,7 +421,7 @@ mod tests {
             err.public_message
         );
         g.sign_once(
-            keel_foundation::PrincipalId::new(),
+            eghil_foundation::PrincipalId::new(),
             "/downloads/1",
             Duration::minutes(60),
         )
@@ -433,7 +433,7 @@ mod tests {
         let g = gate();
         let url = g
             .sign_once(
-                keel_foundation::PrincipalId::new(),
+                eghil_foundation::PrincipalId::new(),
                 "/downloads/1?scope=csv",
                 Duration::minutes(10),
             )
@@ -454,7 +454,7 @@ mod tests {
         let g = gate();
         let url = g
             .sign_once(
-                keel_foundation::PrincipalId::new(),
+                eghil_foundation::PrincipalId::new(),
                 "/downloads/1",
                 Duration::minutes(10),
             )

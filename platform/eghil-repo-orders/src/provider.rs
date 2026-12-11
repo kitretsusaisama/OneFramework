@@ -9,8 +9,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use keel_lifecycle::{BootError, ModuleState, Phase, Provider, ServiceRegistry};
-use keel_models::{ModelStoreRef, ProbeRegistryRef, RouteBindingsRef, StoreProbe};
+use eghil_lifecycle::{BootError, ModuleState, Phase, Provider, ServiceRegistry};
+use eghil_models::{ModelStoreRef, ProbeRegistryRef, RouteBindingsRef, StoreProbe};
 
 use crate::binding::OrderBindingResolver;
 use crate::model::order_model;

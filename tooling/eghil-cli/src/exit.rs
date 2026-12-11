@@ -6,7 +6,7 @@
 //! bogus` exited 0, so a CI step calling a mistyped command silently passed.
 //!
 //! The codes below are a public contract: they are documented in
-//! `tooling/kelson-cli/CLI-REFERENCE.md` and are asserted by tests in
+//! `tooling/eghil-cli/CLI-REFERENCE.md` and are asserted by tests in
 //! `tests/cli_tests.rs`. Adding a code is an API change; renumbering is a
 //! breaking change.
 

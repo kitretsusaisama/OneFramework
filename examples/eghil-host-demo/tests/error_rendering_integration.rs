@@ -72,8 +72,8 @@ const ERROR_500_VIEW: &str = r#"<!doctype html>
 "#;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
-    graph: keel_registry::PlatformGraph,
+    state: eghil_demo::routes::AppState,
+    graph: eghil_registry::PlatformGraph,
 }
 
 /// Boot the harness with `errors/404.html` and `errors/500.html` wired into
@@ -86,25 +86,25 @@ fn fixture() -> Fixture {
     std::fs::create_dir_all(&errors).expect("error fixture dir");
     std::fs::write(errors.join("404.html"), ERROR_404_VIEW).expect("404 view writes");
     std::fs::write(errors.join("500.html"), ERROR_500_VIEW).expect("500 view writes");
-    let (state, _, _) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, _) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
     Fixture { state, graph }
 }
 
 fn router_for(fx: &Fixture) -> axum::Router {
     let state = fx.state.clone();
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(
             state.clone(),
             &fx.graph,
         ))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     state
         .sessions
         .as_ref()
@@ -368,12 +368,12 @@ async fn app_debug_detail_reaches_the_error_view_too() {
 
 #[test]
 fn debug_detail_redacts_secrets_through_the_logging_list() {
-    let err = keel_foundation::AppError::internal(
+    let err = eghil_foundation::AppError::internal(
         "login failed password=hunter2 api_key=sk-live-1 token=abc123",
     )
-    .with_correlation(keel_foundation::CorrelationId::new());
+    .with_correlation(eghil_foundation::CorrelationId::new());
 
-    let detail = keel_demo::routes::debug_detail(&err).expect("internal detail renders");
+    let detail = eghil_demo::routes::debug_detail(&err).expect("internal detail renders");
     let text = detail.to_string();
     assert!(!text.contains("hunter2"), "{text}");
     assert!(!text.contains("sk-live-1"), "{text}");
@@ -395,7 +395,7 @@ async fn registry_overrides_and_renderer_output_reach_the_wire() {
         .set_view("KSN_NOT_FOUND", "errors.404");
     fx.state.error_renders.register(
         "KSN_NOT_FOUND",
-        std::sync::Arc::new(|err: &keel_foundation::AppError| {
+        std::sync::Arc::new(|err: &eghil_foundation::AppError| {
             Some(json!({ "docs": format!("https://docs.test/{}", err.code) }))
         }),
     );

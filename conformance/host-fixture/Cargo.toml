@@ -5,7 +5,7 @@
 # `cargo xtask host-fixture` scans these sources and runs the tests below.
 
 [package]
-name = "keel-host-fixture"
+name = "eghil-host-fixture"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -15,4 +15,4 @@ publish = false
 [workspace]
 
 [dependencies]
-keel = { path = "../../framework/keel" }
+eghil = { path = "../../framework/eghil" }

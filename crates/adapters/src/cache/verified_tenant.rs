@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use keel_caching::{CachePort, TenantCachePort, TenantCacheShard};
-use keel_context::ExecutionContext;
-use keel_foundation::{AppError, TenantId};
+use eghil_caching::{CachePort, TenantCachePort, TenantCacheShard};
+use eghil_context::ExecutionContext;
+use eghil_foundation::{AppError, TenantId};
 
 /// Cache operations scoped to one tenant and one immutable verified context.
 ///
@@ -131,7 +131,7 @@ impl VerifiedTenantCacheResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{ExecutionProfileKind, PrincipalId};
+    use eghil_foundation::{ExecutionProfileKind, PrincipalId};
     use std::collections::BTreeMap;
     use std::sync::Mutex;
     use time::OffsetDateTime;
@@ -189,11 +189,11 @@ mod tests {
     fn unverified_context() -> Arc<ExecutionContext> {
         let tenant = TenantId::new();
         ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(keel_context::PrincipalContext {
+            .principal(eghil_context::PrincipalContext {
                 id: PrincipalId::new(),
                 display: Some("test-principal".into()),
             })
-            .tenant(keel_context::TenantContext {
+            .tenant(eghil_context::TenantContext {
                 id: tenant,
                 slug: "tenant-a".into(),
                 plan: "standard".into(),

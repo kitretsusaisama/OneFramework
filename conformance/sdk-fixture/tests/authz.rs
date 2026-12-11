@@ -3,16 +3,16 @@
 //! adapter's job — so the suite builds the snapshot the way a hydrated one
 //! arrives and reads the decisions back.
 
-use keel_framework::keel_foundation::{
+use eghil_framework::eghil_foundation::{
     AuthorizationRevision, FeatureRevision, ModuleRevision,
 };
-use keel_framework::keel_policy::{
+use eghil_framework::eghil_policy::{
     AccessSnapshot, AuthorizationPort, AuthzDecision, AuthzRequest, CondOp, Condition,
     DecisionInput, PolicyEngine,
 };
-use keel_framework::serde_json::json;
-use keel_framework::time::OffsetDateTime;
-use keel_framework::{PrincipalId, TenantId};
+use eghil_framework::serde_json::json;
+use eghil_framework::time::OffsetDateTime;
+use eghil_framework::{PrincipalId, TenantId};
 
 fn snapshot(principal: PrincipalId, tenant: TenantId, capabilities: &[&str]) -> AccessSnapshot {
     AccessSnapshot {
@@ -227,7 +227,7 @@ fn the_decision_is_the_ports_answer() {
     // and hands back the same `AuthzDecision` the engine answers with.
     fn _through_the_port(
         port: &dyn AuthorizationPort,
-        ctx: &keel_framework::keel_context::ExecutionContext,
+        ctx: &eghil_framework::eghil_context::ExecutionContext,
         request: &AuthzRequest<'_>,
     ) -> AuthzDecision {
         port.authorize(ctx, request)

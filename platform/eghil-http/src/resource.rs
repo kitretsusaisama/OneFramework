@@ -67,11 +67,11 @@ pub const DEFAULT_WRAP: &str = "data";
 ///
 /// pub struct WidgetResource;
 ///
-/// impl keel_http::HttpResource for WidgetResource {
+/// impl eghil_http::HttpResource for WidgetResource {
 ///     type Source = Widget;
 ///
 ///     fn from_source(_source: &Self::Source) -> serde_json::Value {
-///         keel_http::Fields::new()
+///         eghil_http::Fields::new()
 ///             .field("type", "widget")
 ///             .into_value()
 ///     }

@@ -13,4 +13,4 @@ edition = "2021"
 publish = false
 
 [dependencies]
-kelson = { version = "=0.0.9" }
+eghil = { version = "=0.0.9" }

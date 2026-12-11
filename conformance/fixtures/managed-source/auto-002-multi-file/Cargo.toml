@@ -10,7 +10,7 @@ description = "AUTO-002 fixture: multi-file managed-source app"
 [workspace]
 
 [dependencies]
-kelson = { package = "keel", path = "../../../../framework/keel" }
+eghil = { package = "eghil", path = "../../../../framework/eghil" }
 
 [build-dependencies]
-keel-codegen = { package = "keel-codegen", path = "../../../../automation/keel-codegen" }
+eghil-codegen = { package = "eghil-codegen", path = "../../../../automation/eghil-codegen" }

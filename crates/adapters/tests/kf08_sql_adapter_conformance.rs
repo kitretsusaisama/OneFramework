@@ -17,9 +17,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 #[cfg(any(feature = "postgres", feature = "mysql"))]
-use keel_foundation::TenantId;
+use eghil_foundation::TenantId;
 #[cfg(any(feature = "postgres", feature = "mysql"))]
-use keel_models::{conformance, ModelDef, ModelRuntime, Record};
+use eghil_models::{conformance, ModelDef, ModelRuntime, Record};
 #[cfg(any(feature = "postgres", feature = "mysql"))]
 use serde_json::{json, Value as Json};
 #[cfg(any(feature = "postgres", feature = "mysql"))]
@@ -36,7 +36,7 @@ fn tenants() -> (Uuid, Uuid) {
 }
 
 #[cfg(any(feature = "postgres", feature = "mysql"))]
-fn run_shared_contract<S: keel_models::ModelStore>(
+fn run_shared_contract<S: eghil_models::ModelStore>(
     store: &S,
     tenant_a: TenantId,
     tenant_b: TenantId,
@@ -87,7 +87,7 @@ async fn postgres_adapter_runs_the_shared_modelstore_contract() {
         return;
     };
     let tenant_url = std::env::var("KELSON_TEST_POSTGRES_TENANT_URL")
-        .expect("a restricted kelson_tenant DSN is required for RLS qualification");
+        .expect("a restricted eghil_tenant DSN is required for RLS qualification");
     let root = workspace_root();
     let platform = adapters::database::postgres::create_pool(&platform_url, 4)
         .await
@@ -112,7 +112,7 @@ async fn postgres_adapter_runs_the_shared_modelstore_contract() {
     run_shared_contract(&store, tenant_a, TenantId::from_uuid(b));
 
     let (model, prepared) = transaction_model_and_input(tenant_a);
-    let runtime = keel_models::ModelRuntime::new(model.clone());
+    let runtime = eghil_models::ModelRuntime::new(model.clone());
     let mut session = store
         .begin_transaction(Some(tenant_a))
         .await
@@ -208,7 +208,7 @@ async fn mysql_adapter_runs_the_shared_modelstore_contract() {
     run_shared_contract(&store, tenant_a, TenantId::from_uuid(b));
 
     let (model, prepared) = transaction_model_and_input(tenant_a);
-    let runtime = keel_models::ModelRuntime::new(model.clone());
+    let runtime = eghil_models::ModelRuntime::new(model.clone());
     let mut session = store
         .begin_transaction(Some(tenant_a))
         .await

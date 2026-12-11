@@ -1,11 +1,11 @@
 //! PostgreSQL KF19 authoritative serving-fleet membership and legacy retirement.
 
-use keel_contracts::{
+use eghil_contracts::{
     fleet_inventory_sha256, validate_fleet_transition, RuntimeFleetMemberRecord,
     RuntimeFleetMemberStatus, RuntimeFleetMembershipTransition, RuntimeServingFleetAuthority,
     RuntimeServingFleetStatus, KF19_SERVING_PROTOCOL_VERSION,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use kernel::digest::ContentDigest;
 use sqlx::{PgPool, Postgres, Row, Transaction};
 use uuid::Uuid;
@@ -90,7 +90,7 @@ impl PgRuntimeServingFleetAuthority {
         }
         Ok(record)
     }
-    const SELECT_MEMBER: &'static str = "SELECT authority_key,node_id,status,membership_epoch,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM keel_runtime_fleet_members";
+    const SELECT_MEMBER: &'static str = "SELECT authority_key,node_id,status,membership_epoch,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_members";
     async fn verify_member_event_tx(
         tx: &mut Transaction<'_, Postgres>,
         authority: &str,
@@ -98,7 +98,7 @@ impl PgRuntimeServingFleetAuthority {
         current: &RuntimeFleetMemberRecord,
     ) -> Result<(), AppError> {
         let (count, first, last): (i64, Option<i64>, Option<i64>) = sqlx::query_as(
-            "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM keel_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2"
+            "SELECT COUNT(*),MIN(node_membership_epoch),MAX(node_membership_epoch) FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2"
         ).bind(authority).bind(node).fetch_one(&mut **tx).await.map_err(|e| Self::err("verify KF19 member event continuity", e))?;
         if Self::from_i64(count, "member event count")? != current.membership_epoch
             || first != Some(1)
@@ -109,7 +109,7 @@ impl PgRuntimeServingFleetAuthority {
             ));
         }
         let latest: Option<(String,Option<Uuid>,i32,Option<String>,Option<String>)> = sqlx::query_as(
-            "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM keel_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2 AND node_membership_epoch=$3"
+            "SELECT status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND node_id=$2 AND node_membership_epoch=$3"
         ).bind(authority).bind(node).bind(Self::to_i64(current.membership_epoch,"member epoch")?)
             .fetch_optional(&mut **tx).await.map_err(|e| Self::err("read latest immutable KF19 member event",e))?;
         let Some((status, incarnation, protocol, capabilities, failure)) = latest else {
@@ -174,9 +174,9 @@ impl PgRuntimeServingFleetAuthority {
             .fetch_one(&mut **tx)
             .await
             .map_err(|e| Self::err("verify KF19 platform role", e))?;
-        if role != "kelson_platform" {
+        if role != "eghil_platform" {
             return Err(AppError::denied(
-                "KF19 fleet authority requires kelson_platform database role",
+                "KF19 fleet authority requires eghil_platform database role",
             ));
         }
         Ok(())
@@ -190,14 +190,14 @@ impl PgRuntimeServingFleetAuthority {
                 let incarnation = t
                     .node_incarnation_id
                     .ok_or_else(|| AppError::validation("serving member requires incarnation"))?;
-                let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_serving_nodes n JOIN keel_runtime_serving_admission_leases l ON l.authority_key=n.authority_key AND l.node_id=n.node_id AND l.node_incarnation_id=n.node_incarnation_id AND l.activation_id=n.activation_id WHERE n.authority_key=$1 AND n.node_id=$2 AND n.node_incarnation_id=$3 AND n.status='serving' AND l.lease_expires_at>clock_timestamp())")
+                let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_serving_nodes n JOIN eghil_runtime_serving_admission_leases l ON l.authority_key=n.authority_key AND l.node_id=n.node_id AND l.node_incarnation_id=n.node_incarnation_id AND l.activation_id=n.activation_id WHERE n.authority_key=$1 AND n.node_id=$2 AND n.node_incarnation_id=$3 AND n.status='serving' AND l.lease_expires_at>clock_timestamp())")
                     .bind(&t.authority_key).bind(&t.node_id).bind(incarnation).fetch_one(&mut **tx).await.map_err(|e| Self::err("verify KF18 readiness and live admission before KF19 serving state",e))?;
                 if !exists {
                     return Err(AppError::conflict("KF19 member cannot become serving without exact KF18 serving evidence and a live admission lease"));
                 }
             }
             RuntimeFleetMemberStatus::Drained | RuntimeFleetMemberStatus::Retired => {
-                let live: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 AND lease_expires_at>clock_timestamp())")
+                let live: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 AND lease_expires_at>clock_timestamp())")
                     .bind(&t.authority_key).bind(&t.node_id).fetch_one(&mut **tx).await.map_err(|e| Self::err("verify KF19 drain has no live admission lease",e))?;
                 if live {
                     return Err(AppError::conflict("KF19 member cannot be drained or retired while its serving admission lease is live"));
@@ -218,7 +218,7 @@ impl PgRuntimeServingFleetAuthority {
         tx: &mut Transaction<'_, Postgres>,
         authority: &str,
     ) -> Result<Option<RuntimeServingFleetStatus>, AppError> {
-        let head: Option<(i64,bool,Option<String>,bool)> = sqlx::query_as("SELECT membership_epoch,legacy_bridge_sealed,inventory_sha256,inventory_complete FROM keel_runtime_fleet_heads WHERE authority_key=$1 FOR SHARE")
+        let head: Option<(i64,bool,Option<String>,bool)> = sqlx::query_as("SELECT membership_epoch,legacy_bridge_sealed,inventory_sha256,inventory_complete FROM eghil_runtime_fleet_heads WHERE authority_key=$1 FOR SHARE")
             .bind(authority).fetch_optional(&mut **tx).await.map_err(|e| Self::err("read KF19 fleet head",e))?;
         let Some((epoch, sealed, inventory, stored_complete)) = head else {
             return Ok(None);
@@ -227,7 +227,7 @@ impl PgRuntimeServingFleetAuthority {
         // event, either a member transition or a seal/re-attestation event.
         // This detects silent head-epoch edits and cross-table event gaps.
         let (event_count,distinct_count,first_epoch,last_epoch):(i64,i64,Option<i64>,Option<i64>) = sqlx::query_as(
-            "SELECT COUNT(*),COUNT(DISTINCT fleet_epoch),MIN(fleet_epoch),MAX(fleet_epoch) FROM (SELECT fleet_epoch FROM keel_runtime_fleet_member_events WHERE authority_key=$1 UNION ALL SELECT fleet_epoch FROM keel_runtime_fleet_head_events WHERE authority_key=$1) AS kf19_events"
+            "SELECT COUNT(*),COUNT(DISTINCT fleet_epoch),MIN(fleet_epoch),MAX(fleet_epoch) FROM (SELECT fleet_epoch FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 UNION ALL SELECT fleet_epoch FROM eghil_runtime_fleet_head_events WHERE authority_key=$1) AS kf19_events"
         ).bind(authority).fetch_one(&mut **tx).await.map_err(|e|Self::err("verify KF19 fleet event continuity",e))?;
         let expected_events = epoch
             .checked_sub(1)
@@ -243,7 +243,7 @@ impl PgRuntimeServingFleetAuthority {
         }
         let members = Self::read_members_tx(tx, authority).await?;
         if sealed {
-            let latest: Option<(String,String)> = sqlx::query_as("SELECT event_kind,inventory_sha256 FROM keel_runtime_fleet_head_events WHERE authority_key=$1 ORDER BY fleet_epoch DESC LIMIT 1")
+            let latest: Option<(String,String)> = sqlx::query_as("SELECT event_kind,inventory_sha256 FROM eghil_runtime_fleet_head_events WHERE authority_key=$1 ORDER BY fleet_epoch DESC LIMIT 1")
                 .bind(authority).fetch_optional(&mut **tx).await.map_err(|e| Self::err("verify KF19 head seal event",e))?;
             let Some((kind, event_digest)) = latest else {
                 return Err(AppError::persistence(
@@ -325,11 +325,11 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
                 .await
                 .map_err(|e| Self::err("begin KF19 member transition", e))?;
             Self::verify_platform_role(&mut tx).await?;
-            sqlx::query("INSERT INTO keel_runtime_fleet_heads(authority_key) VALUES($1) ON CONFLICT(authority_key) DO NOTHING")
+            sqlx::query("INSERT INTO eghil_runtime_fleet_heads(authority_key) VALUES($1) ON CONFLICT(authority_key) DO NOTHING")
                 .bind(&t.authority_key).execute(&mut *tx).await.map_err(|e| Self::err("ensure KF19 fleet head",e))?;
-            let _: i64 = sqlx::query_scalar("SELECT membership_epoch FROM keel_runtime_fleet_heads WHERE authority_key=$1 FOR UPDATE")
+            let _: i64 = sqlx::query_scalar("SELECT membership_epoch FROM eghil_runtime_fleet_heads WHERE authority_key=$1 FOR UPDATE")
                 .bind(&t.authority_key).fetch_one(&mut *tx).await.map_err(|e| Self::err("lock KF19 fleet head",e))?;
-            let duplicate: Option<String> = sqlx::query_scalar("SELECT request_payload_sha256 FROM keel_runtime_fleet_member_events WHERE authority_key=$1 AND operation_id=$2")
+            let duplicate: Option<String> = sqlx::query_scalar("SELECT request_payload_sha256 FROM eghil_runtime_fleet_member_events WHERE authority_key=$1 AND operation_id=$2")
                 .bind(&t.authority_key).bind(t.operation_id).fetch_optional(&mut *tx).await.map_err(|e| Self::err("check KF19 operation idempotency",e))?;
             if let Some(previous) = duplicate {
                 if previous != payload {
@@ -358,24 +358,24 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
             let node_epoch_i64 = Self::to_i64(node_epoch, "node membership epoch")?;
             let incarnation = t.node_incarnation_id;
             if current.is_some() {
-                sqlx::query("UPDATE keel_runtime_fleet_members SET status=$3,membership_epoch=$4,node_incarnation_id=$5,protocol_version=$6,capabilities_sha256=$7,failure_code=$8,updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2")
+                sqlx::query("UPDATE eghil_runtime_fleet_members SET status=$3,membership_epoch=$4,node_incarnation_id=$5,protocol_version=$6,capabilities_sha256=$7,failure_code=$8,updated_at=clock_timestamp() WHERE authority_key=$1 AND node_id=$2")
                     .bind(&t.authority_key).bind(&t.node_id).bind(t.next_status.as_str()).bind(node_epoch_i64).bind(incarnation)
                     .bind(Self::protocol_i32(t.protocol_version)?).bind(&t.capabilities_sha256).bind(&t.failure_code).execute(&mut *tx).await.map_err(|e| Self::err("update KF19 member projection",e))?;
             } else {
-                sqlx::query("INSERT INTO keel_runtime_fleet_members(authority_key,node_id,status,membership_epoch,node_incarnation_id,protocol_version,capabilities_sha256,failure_code,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp())")
+                sqlx::query("INSERT INTO eghil_runtime_fleet_members(authority_key,node_id,status,membership_epoch,node_incarnation_id,protocol_version,capabilities_sha256,failure_code,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp())")
                     .bind(&t.authority_key).bind(&t.node_id).bind(t.next_status.as_str()).bind(node_epoch_i64).bind(incarnation)
                     .bind(Self::protocol_i32(t.protocol_version)?).bind(&t.capabilities_sha256).bind(&t.failure_code).execute(&mut *tx).await.map_err(|e| Self::err("insert KF19 member projection",e))?;
             }
-            sqlx::query("UPDATE keel_runtime_fleet_heads SET membership_epoch=membership_epoch+1,updated_at=clock_timestamp() WHERE authority_key=$1")
+            sqlx::query("UPDATE eghil_runtime_fleet_heads SET membership_epoch=membership_epoch+1,updated_at=clock_timestamp() WHERE authority_key=$1")
                 .bind(&t.authority_key).execute(&mut *tx).await.map_err(|e| Self::err("advance KF19 fleet epoch",e))?;
             let fleet_epoch: i64 = sqlx::query_scalar(
-                "SELECT membership_epoch FROM keel_runtime_fleet_heads WHERE authority_key=$1",
+                "SELECT membership_epoch FROM eghil_runtime_fleet_heads WHERE authority_key=$1",
             )
             .bind(&t.authority_key)
             .fetch_one(&mut *tx)
             .await
             .map_err(|e| Self::err("read updated KF19 fleet epoch", e))?;
-            sqlx::query("INSERT INTO keel_runtime_fleet_member_events(authority_key,node_id,node_membership_epoch,fleet_epoch,operation_id,status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code,request_payload_sha256) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)")
+            sqlx::query("INSERT INTO eghil_runtime_fleet_member_events(authority_key,node_id,node_membership_epoch,fleet_epoch,operation_id,status,node_incarnation_id,protocol_version,capabilities_sha256,failure_code,request_payload_sha256) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)")
                 .bind(&t.authority_key).bind(&t.node_id).bind(node_epoch_i64).bind(fleet_epoch).bind(t.operation_id).bind(t.next_status.as_str())
                 .bind(incarnation).bind(Self::protocol_i32(t.protocol_version)?).bind(&t.capabilities_sha256).bind(&t.failure_code).bind(payload)
                 .execute(&mut *tx).await.map_err(|e| Self::err("append immutable KF19 member event",e))?;
@@ -436,9 +436,9 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
                 .await
                 .map_err(|e| Self::err("begin KF19 legacy retirement seal", e))?;
             Self::verify_platform_role(&mut tx).await?;
-            sqlx::query("INSERT INTO keel_runtime_fleet_heads(authority_key) VALUES($1) ON CONFLICT(authority_key) DO NOTHING").bind(authority_key)
+            sqlx::query("INSERT INTO eghil_runtime_fleet_heads(authority_key) VALUES($1) ON CONFLICT(authority_key) DO NOTHING").bind(authority_key)
                 .execute(&mut *tx).await.map_err(|e| Self::err("ensure KF19 fleet head before seal",e))?;
-            let (epoch,sealed,stored_inventory,stored_complete): (i64,bool,Option<String>,bool) = sqlx::query_as("SELECT membership_epoch,legacy_bridge_sealed,inventory_sha256,inventory_complete FROM keel_runtime_fleet_heads WHERE authority_key=$1 FOR UPDATE")
+            let (epoch,sealed,stored_inventory,stored_complete): (i64,bool,Option<String>,bool) = sqlx::query_as("SELECT membership_epoch,legacy_bridge_sealed,inventory_sha256,inventory_complete FROM eghil_runtime_fleet_heads WHERE authority_key=$1 FOR UPDATE")
                 .bind(authority_key).fetch_one(&mut *tx).await.map_err(|e| Self::err("lock KF19 fleet head for seal",e))?;
             let members = Self::read_members_tx(&mut tx, authority_key).await?;
             let actual_inventory = fleet_inventory_sha256(&members)?;
@@ -467,12 +467,12 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
                 match member.status {
                     RuntimeFleetMemberStatus::Serving => {
                         let incarnation = member.node_incarnation_id.ok_or_else(|| AppError::persistence("serving member is missing incarnation"))?;
-                        let healthy: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_serving_nodes n JOIN keel_runtime_serving_admission_leases l ON l.authority_key=n.authority_key AND l.node_id=n.node_id AND l.node_incarnation_id=n.node_incarnation_id AND l.activation_id=n.activation_id WHERE n.authority_key=$1 AND n.node_id=$2 AND n.node_incarnation_id=$3 AND n.status='serving' AND l.lease_expires_at>clock_timestamp())")
+                        let healthy: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_serving_nodes n JOIN eghil_runtime_serving_admission_leases l ON l.authority_key=n.authority_key AND l.node_id=n.node_id AND l.node_incarnation_id=n.node_incarnation_id AND l.activation_id=n.activation_id WHERE n.authority_key=$1 AND n.node_id=$2 AND n.node_incarnation_id=$3 AND n.status='serving' AND l.lease_expires_at>clock_timestamp())")
                             .bind(authority_key).bind(&member.node_id).bind(incarnation).fetch_one(&mut *tx).await.map_err(|e| Self::err("verify live serving member before retirement seal",e))?;
                         if !healthy { return Err(AppError::conflict("KF19 seal requires every serving member to have exact durable KF18 serving evidence and a live admission lease")); }
                     }
                     RuntimeFleetMemberStatus::Retired => {
-                        let live: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 AND lease_expires_at>clock_timestamp())")
+                        let live: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_serving_admission_leases WHERE authority_key=$1 AND node_id=$2 AND lease_expires_at>clock_timestamp())")
                             .bind(authority_key).bind(&member.node_id).fetch_one(&mut *tx).await.map_err(|e| Self::err("verify retired member has no live lease",e))?;
                         if live { return Err(AppError::conflict("KF19 retired member still has a live serving lease")); }
                     }
@@ -480,10 +480,10 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
                     _ => return Err(AppError::conflict("KF19 legacy bridge cannot be sealed while any expected node is not serving or retired; re-attestation after sealing permits enrolled or drained nodes")),
                 }
             }
-            sqlx::query("UPDATE keel_runtime_fleet_heads SET membership_epoch=membership_epoch+1,inventory_sha256=$2,inventory_complete=TRUE,legacy_bridge_sealed=TRUE,sealed_at=COALESCE(sealed_at,clock_timestamp()),updated_at=clock_timestamp() WHERE authority_key=$1")
+            sqlx::query("UPDATE eghil_runtime_fleet_heads SET membership_epoch=membership_epoch+1,inventory_sha256=$2,inventory_complete=TRUE,legacy_bridge_sealed=TRUE,sealed_at=COALESCE(sealed_at,clock_timestamp()),updated_at=clock_timestamp() WHERE authority_key=$1")
                 .bind(authority_key).bind(expected_inventory_sha256).execute(&mut *tx).await.map_err(|e| Self::err("seal KF19 legacy bridge",e))?;
             let new_epoch: i64 = sqlx::query_scalar(
-                "SELECT membership_epoch FROM keel_runtime_fleet_heads WHERE authority_key=$1",
+                "SELECT membership_epoch FROM eghil_runtime_fleet_heads WHERE authority_key=$1",
             )
             .bind(authority_key)
             .fetch_one(&mut *tx)
@@ -494,7 +494,7 @@ impl RuntimeServingFleetAuthority for PgRuntimeServingFleetAuthority {
             } else {
                 "legacy_bridge_sealed"
             };
-            sqlx::query("INSERT INTO keel_runtime_fleet_head_events(authority_key,fleet_epoch,event_kind,inventory_sha256,actor) VALUES($1,$2,$3,$4,current_user)")
+            sqlx::query("INSERT INTO eghil_runtime_fleet_head_events(authority_key,fleet_epoch,event_kind,inventory_sha256,actor) VALUES($1,$2,$3,$4,current_user)")
                 .bind(authority_key).bind(new_epoch).bind(event_kind).bind(expected_inventory_sha256).execute(&mut *tx).await.map_err(|e| Self::err("append KF19 legacy retirement event",e))?;
             let status = Self::read_status_tx(&mut tx, authority_key)
                 .await?

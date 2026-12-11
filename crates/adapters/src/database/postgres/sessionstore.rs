@@ -2,8 +2,8 @@
 //! Implements the kelson-session `SessionStore` port so browser sessions
 //! survive restarts and scale across instances.
 
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_session::{Session, SessionId, SessionPolicy, SessionStore};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_session::{Session, SessionId, SessionPolicy, SessionStore};
 use sqlx::postgres::PgPool;
 use time::OffsetDateTime;
 use uuid::Uuid;

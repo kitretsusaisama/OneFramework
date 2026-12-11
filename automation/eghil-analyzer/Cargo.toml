@@ -1,5 +1,5 @@
 [package]
-name = "keel-analyzer"
+name = "eghil-analyzer"
 description = "Kelson architecture analyzer: dependency-matrix enforcement (11-SPEC §9, gate G07)"
 version.workspace = true
 edition.workspace = true
@@ -12,7 +12,7 @@ keywords.workspace = true
 # ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
 # stays pinned for the W11-W12 window so `use kelson_...::` keeps resolving.
 [lib]
-name = "keel_analyzer"
+name = "eghil_analyzer"
 
 [dependencies]
 toml = { workspace = true }

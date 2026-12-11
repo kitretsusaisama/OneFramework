@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use keel_foundation::{AuditId, SpanId};
+use eghil_foundation::{AuditId, SpanId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -92,7 +92,7 @@ pub type Fields = serde_json::Map<String, serde_json::Value>;
 pub struct LogPayload {
     pub level: Level,
     pub message: String,
-    /// Emitting module/target (e.g. `keel_demo::routes`).
+    /// Emitting module/target (e.g. `eghil_demo::routes`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     #[serde(default, skip_serializing_if = "Fields::is_empty")]
@@ -323,7 +323,7 @@ pub type Event = EventEnvelope<TelemetryPayload>;
 mod tests {
     use super::*;
     use crate::envelope::{ServiceIdentity, SCHEMA_LOG, SCHEMA_LOG_VERSION};
-    use keel_foundation::TelemetryContext;
+    use eghil_foundation::TelemetryContext;
 
     fn log_event(level: Level, msg: &str) -> Event {
         EventEnvelope::new(

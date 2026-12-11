@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use sqlx::{Connection as _, MySqlConnection, MySqlPool};
@@ -33,8 +33,8 @@ const ALLOWED_TENANT_TABLES: &[&str] = &[
     "order_lines",
     "invoices",
     "idempotency_keys",
-    "kelson_tenant_migration_ledger",
-    "kelson_tenant_migration_attempts",
+    "eghil_tenant_migration_ledger",
+    "eghil_tenant_migration_attempts",
 ];
 
 #[derive(Debug, Deserialize)]
@@ -71,7 +71,7 @@ fn expected_schema(tenant_id: TenantId) -> Result<String, AppError> {
     if hex.len() != 32 || !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
         return Err(AppError::validation("tenant ID is not a canonical UUID"));
     }
-    Ok(format!("kelson_t_{hex}"))
+    Ok(format!("eghil_t_{hex}"))
 }
 
 fn validate_shipment(root: &Path) -> Result<ValidatedShipment, AppError> {
@@ -287,7 +287,7 @@ async fn verify_database_identity(
 async fn reject_legacy_global_ledger(conn: &mut MySqlConnection) -> Result<(), AppError> {
     let count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM information_schema.tables \
-         WHERE table_schema = DATABASE() AND table_name IN ('keel_migrations', 'keel_migration_checksums')",
+         WHERE table_schema = DATABASE() AND table_name IN ('eghil_migrations', 'eghil_migration_checksums')",
     )
     .fetch_one(&mut *conn)
     .await
@@ -343,13 +343,13 @@ async fn reject_unknown_relations(conn: &mut MySqlConnection) -> Result<(), AppE
 
 async fn ensure_ledger(conn: &mut MySqlConnection) -> Result<(), AppError> {
     sqlx::raw_sql(
-        "CREATE TABLE IF NOT EXISTS kelson_tenant_migration_ledger (\
+        "CREATE TABLE IF NOT EXISTS eghil_tenant_migration_ledger (\
              version BIGINT UNSIGNED NOT NULL PRIMARY KEY,\
              name VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\
              checksum_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\
              applied_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)\
          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\
-         CREATE TABLE IF NOT EXISTS kelson_tenant_migration_attempts (\
+         CREATE TABLE IF NOT EXISTS eghil_tenant_migration_attempts (\
              version BIGINT UNSIGNED NOT NULL PRIMARY KEY,\
              name VARCHAR(96) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\
              checksum_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,\
@@ -379,13 +379,13 @@ async fn validate_existing_ledger(
         })
         .collect();
     let ledger: Vec<(u64, String, String)> = sqlx::query_as(
-        "SELECT version, name, checksum_sha256 FROM kelson_tenant_migration_ledger ORDER BY version",
+        "SELECT version, name, checksum_sha256 FROM eghil_tenant_migration_ledger ORDER BY version",
     )
     .fetch_all(&mut *conn)
     .await
     .map_err(|_| AppError::persistence("failed to read tenant migration ledger"))?;
     let attempts: Vec<(u64, String, String, String)> = sqlx::query_as(
-        "SELECT version, name, checksum_sha256, state FROM kelson_tenant_migration_attempts ORDER BY version",
+        "SELECT version, name, checksum_sha256, state FROM eghil_tenant_migration_attempts ORDER BY version",
     )
     .fetch_all(&mut *conn)
     .await
@@ -462,7 +462,7 @@ async fn apply_shipment(
             continue;
         }
         sqlx::query(
-            "INSERT INTO kelson_tenant_migration_attempts \
+            "INSERT INTO eghil_tenant_migration_attempts \
              (version, name, checksum_sha256, state, failure_code) VALUES (?, ?, ?, 'started', NULL)",
         )
         .bind(entry.version)
@@ -475,7 +475,7 @@ async fn apply_shipment(
         if let Err(error) = sqlx::raw_sql(sql).execute(&mut *conn).await {
             tracing::error!(migration = %entry.name, error = %error, "tenant MySQL migration failed; DDL may have partially committed");
             let _ = sqlx::query(
-                "UPDATE kelson_tenant_migration_attempts SET state = 'failed', failure_code = 'ddl_failed', updated_at = UTC_TIMESTAMP(6) WHERE version = ? AND state = 'started'",
+                "UPDATE eghil_tenant_migration_attempts SET state = 'failed', failure_code = 'ddl_failed', updated_at = UTC_TIMESTAMP(6) WHERE version = ? AND state = 'started'",
             )
             .bind(entry.version)
             .execute(&mut *conn)
@@ -488,7 +488,7 @@ async fn apply_shipment(
         if let Err(error) = reject_unknown_relations(conn).await {
             tracing::error!(migration = %entry.name, error = %error, "tenant migration created an object outside the approved relation profile");
             let _ = sqlx::query(
-                "UPDATE kelson_tenant_migration_attempts SET state = 'failed', failure_code = 'unexpected_schema_object', updated_at = UTC_TIMESTAMP(6) WHERE version = ? AND state = 'started'",
+                "UPDATE eghil_tenant_migration_attempts SET state = 'failed', failure_code = 'unexpected_schema_object', updated_at = UTC_TIMESTAMP(6) WHERE version = ? AND state = 'started'",
             )
             .bind(entry.version)
             .execute(&mut *conn)
@@ -502,7 +502,7 @@ async fn apply_shipment(
             AppError::persistence("failed to begin tenant migration ledger completion")
         })?;
         sqlx::query(
-            "INSERT INTO kelson_tenant_migration_ledger (version, name, checksum_sha256, applied_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))",
+            "INSERT INTO eghil_tenant_migration_ledger (version, name, checksum_sha256, applied_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))",
         )
         .bind(entry.version)
         .bind(&entry.name)
@@ -511,7 +511,7 @@ async fn apply_shipment(
         .await
         .map_err(|_| AppError::persistence("failed to record completed tenant migration"))?;
         let changed = sqlx::query(
-            "UPDATE kelson_tenant_migration_attempts SET state = 'completed', failure_code = NULL, updated_at = UTC_TIMESTAMP(6) WHERE version = ? AND state = 'started' AND checksum_sha256 = ?",
+            "UPDATE eghil_tenant_migration_attempts SET state = 'completed', failure_code = NULL, updated_at = UTC_TIMESTAMP(6) WHERE version = ? AND state = 'started' AND checksum_sha256 = ?",
         )
         .bind(entry.version)
         .bind(&entry.sha256)
@@ -624,7 +624,7 @@ pub fn workspace_shipment_root(workspace_root: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::{expected_schema, validate_shipment};
-    use keel_foundation::TenantId;
+    use eghil_foundation::TenantId;
     use std::path::PathBuf;
 
     #[test]

@@ -1,5 +1,5 @@
 [package]
-name = "keel-audit"
+name = "eghil-audit"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,11 +11,11 @@ description = "Kelson Sentinel: audit event schema, retention policy, verificati
 publish = false
 
 [lib]
-name = "keel_audit"
+name = "eghil_audit"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-telemetry = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-telemetry = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

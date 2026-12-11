@@ -5,7 +5,7 @@
 //! incarnation. Stores must append the event and update the projection in one
 //! transaction, with a compare-and-swap on `state_sequence`.
 
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

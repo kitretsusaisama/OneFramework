@@ -6,13 +6,13 @@
 //! Emission is deterministic (sorted paths, stable shapes) so diffs are
 //! reviewable and CI can gate on it.
 
-use keel_registry::PlatformGraph;
+use eghil_registry::PlatformGraph;
 use serde_json::json;
 
 /// Wave 1: compile one field's manifest rule tokens into OpenAPI schema
 /// constraints (required/min/max/one_of, type + format hints, numeric
 /// comparisons). Tokens speak the same grammar as the HTTP edge
-/// (keel_validation::Rule), so the SDK contract cannot drift from the
+/// (eghil_validation::Rule), so the SDK contract cannot drift from the
 /// enforced validation. Emission stays exhaustive over the Rule enum —
 /// new grammar lands here in the same commit.
 fn field_constraints(tokens: &[String]) -> (serde_json::Map<String, serde_json::Value>, bool) {
@@ -22,136 +22,136 @@ fn field_constraints(tokens: &[String]) -> (serde_json::Map<String, serde_json::
     // 3.1 type array (["string", "null"]) instead of a separate keyword.
     let mut declared: Option<&'static str> = None;
     let mut nullable = false;
-    let rules = keel_validation::parse_rules(tokens).unwrap_or_default();
+    let rules = eghil_validation::parse_rules(tokens).unwrap_or_default();
     for rule in &rules {
         match rule {
-            keel_validation::Rule::Required => required = true,
-            keel_validation::Rule::Min(n) => {
+            eghil_validation::Rule::Required => required = true,
+            eghil_validation::Rule::Min(n) => {
                 schema.insert("minLength".into(), json!(n));
             }
-            keel_validation::Rule::Max(n) => {
+            eghil_validation::Rule::Max(n) => {
                 schema.insert("maxLength".into(), json!(n));
             }
-            keel_validation::Rule::OneOf(values) => {
+            eghil_validation::Rule::OneOf(values) => {
                 schema.insert("enum".into(), json!(values));
             }
-            keel_validation::Rule::Range(lo, hi) => {
+            eghil_validation::Rule::Range(lo, hi) => {
                 schema.insert("minimum".into(), json!(lo));
                 schema.insert("maximum".into(), json!(hi));
             }
-            keel_validation::Rule::Email => {
+            eghil_validation::Rule::Email => {
                 schema.insert("format".into(), json!("email"));
             }
-            keel_validation::Rule::Url => {
+            eghil_validation::Rule::Url => {
                 schema.insert("format".into(), json!("uri"));
             }
-            keel_validation::Rule::Uuid => {
+            eghil_validation::Rule::Uuid => {
                 schema.insert("format".into(), json!("uuid"));
             }
-            keel_validation::Rule::Date => {
+            eghil_validation::Rule::Date => {
                 schema.insert("format".into(), json!("date-time"));
             }
-            keel_validation::Rule::E164 => {}
+            eghil_validation::Rule::E164 => {}
             // Wave 4 types -> JSON Schema types (OpenAPI 3.1).
-            keel_validation::Rule::Nullable => nullable = true,
-            keel_validation::Rule::Boolean => declared = Some("boolean"),
-            keel_validation::Rule::Integer => declared = Some("integer"),
-            keel_validation::Rule::Numeric => declared = Some("number"),
-            keel_validation::Rule::String => declared = Some("string"),
-            keel_validation::Rule::Array => declared = Some("array"),
+            eghil_validation::Rule::Nullable => nullable = true,
+            eghil_validation::Rule::Boolean => declared = Some("boolean"),
+            eghil_validation::Rule::Integer => declared = Some("integer"),
+            eghil_validation::Rule::Numeric => declared = Some("number"),
+            eghil_validation::Rule::String => declared = Some("string"),
+            eghil_validation::Rule::Array => declared = Some("array"),
             // No standard JSON Schema hint for these; runtime enforces them.
-            keel_validation::Rule::Json
-            | keel_validation::Rule::Ascii
-            | keel_validation::Rule::Alpha
-            | keel_validation::Rule::AlphaNum
-            | keel_validation::Rule::AlphaDash
-            | keel_validation::Rule::Lowercase
-            | keel_validation::Rule::Uppercase
-            | keel_validation::Rule::StartsWith(_)
-            | keel_validation::Rule::EndsWith(_)
-            | keel_validation::Rule::Contains(_)
-            | keel_validation::Rule::DoesntStartWith(_)
-            | keel_validation::Rule::DoesntEndWith(_)
-            | keel_validation::Rule::DoesntContain(_)
-            | keel_validation::Rule::HexColor
-            | keel_validation::Rule::MacAddress
-            | keel_validation::Rule::Timezone
-            | keel_validation::Rule::Ulid
-            | keel_validation::Rule::Decimal(_)
-            | keel_validation::Rule::Digits(_)
-            | keel_validation::Rule::DigitsBetween(_, _)
+            eghil_validation::Rule::Json
+            | eghil_validation::Rule::Ascii
+            | eghil_validation::Rule::Alpha
+            | eghil_validation::Rule::AlphaNum
+            | eghil_validation::Rule::AlphaDash
+            | eghil_validation::Rule::Lowercase
+            | eghil_validation::Rule::Uppercase
+            | eghil_validation::Rule::StartsWith(_)
+            | eghil_validation::Rule::EndsWith(_)
+            | eghil_validation::Rule::Contains(_)
+            | eghil_validation::Rule::DoesntStartWith(_)
+            | eghil_validation::Rule::DoesntEndWith(_)
+            | eghil_validation::Rule::DoesntContain(_)
+            | eghil_validation::Rule::HexColor
+            | eghil_validation::Rule::MacAddress
+            | eghil_validation::Rule::Timezone
+            | eghil_validation::Rule::Ulid
+            | eghil_validation::Rule::Decimal(_)
+            | eghil_validation::Rule::Digits(_)
+            | eghil_validation::Rule::DigitsBetween(_, _)
             // Presence/conditional and cross-field rules describe WHEN a
             // field must validate, not its wire shape — no schema hints.
-            | keel_validation::Rule::RequiredIf(_, _)
-            | keel_validation::Rule::RequiredUnless(_, _)
-            | keel_validation::Rule::RequiredWith(_)
-            | keel_validation::Rule::RequiredWithout(_)
-            | keel_validation::Rule::Accepted
-            | keel_validation::Rule::AcceptedIf(_, _)
-            | keel_validation::Rule::Declined
-            | keel_validation::Rule::DeclinedIf(_, _)
-            | keel_validation::Rule::Prohibited
-            | keel_validation::Rule::ProhibitedIf(_, _)
-            | keel_validation::Rule::ProhibitedWith(_)
-            | keel_validation::Rule::Exclude
-            | keel_validation::Rule::ExcludeIf(_, _)
-            | keel_validation::Rule::Missing
-            | keel_validation::Rule::MissingIf(_, _)
-            | keel_validation::Rule::MissingWith(_)
-            | keel_validation::Rule::Sometimes
-            | keel_validation::Rule::Filled
-            | keel_validation::Rule::Present
-            | keel_validation::Rule::Same(_)
-            | keel_validation::Rule::Different(_)
-            | keel_validation::Rule::Confirmed
-            | keel_validation::Rule::InArray(_)
-            | keel_validation::Rule::Distinct
-            | keel_validation::Rule::Bail
+            | eghil_validation::Rule::RequiredIf(_, _)
+            | eghil_validation::Rule::RequiredUnless(_, _)
+            | eghil_validation::Rule::RequiredWith(_)
+            | eghil_validation::Rule::RequiredWithout(_)
+            | eghil_validation::Rule::Accepted
+            | eghil_validation::Rule::AcceptedIf(_, _)
+            | eghil_validation::Rule::Declined
+            | eghil_validation::Rule::DeclinedIf(_, _)
+            | eghil_validation::Rule::Prohibited
+            | eghil_validation::Rule::ProhibitedIf(_, _)
+            | eghil_validation::Rule::ProhibitedWith(_)
+            | eghil_validation::Rule::Exclude
+            | eghil_validation::Rule::ExcludeIf(_, _)
+            | eghil_validation::Rule::Missing
+            | eghil_validation::Rule::MissingIf(_, _)
+            | eghil_validation::Rule::MissingWith(_)
+            | eghil_validation::Rule::Sometimes
+            | eghil_validation::Rule::Filled
+            | eghil_validation::Rule::Present
+            | eghil_validation::Rule::Same(_)
+            | eghil_validation::Rule::Different(_)
+            | eghil_validation::Rule::Confirmed
+            | eghil_validation::Rule::InArray(_)
+            | eghil_validation::Rule::Distinct
+            | eghil_validation::Rule::Bail
             // Dates/files/auth are runtime-only checks (comparisons target
             // sibling fields or stored parts; no static wire-shape hint).
-            | keel_validation::Rule::DateFormat(_)
-            | keel_validation::Rule::Before(_)
-            | keel_validation::Rule::After(_)
-            | keel_validation::Rule::BeforeOrEqual(_)
-            | keel_validation::Rule::AfterOrEqual(_)
-            | keel_validation::Rule::File
-            | keel_validation::Rule::Image
-            | keel_validation::Rule::Mimes(_)
-            | keel_validation::Rule::MimeTypes(_)
-            | keel_validation::Rule::Extensions(_)
-            | keel_validation::Rule::Dimensions(_)
-            | keel_validation::Rule::Password
-            | keel_validation::Rule::CurrentPassword
-            | keel_validation::Rule::Letters
-            | keel_validation::Rule::Numbers
-            | keel_validation::Rule::Symbols
-            | keel_validation::Rule::MixedCase
+            | eghil_validation::Rule::DateFormat(_)
+            | eghil_validation::Rule::Before(_)
+            | eghil_validation::Rule::After(_)
+            | eghil_validation::Rule::BeforeOrEqual(_)
+            | eghil_validation::Rule::AfterOrEqual(_)
+            | eghil_validation::Rule::File
+            | eghil_validation::Rule::Image
+            | eghil_validation::Rule::Mimes(_)
+            | eghil_validation::Rule::MimeTypes(_)
+            | eghil_validation::Rule::Extensions(_)
+            | eghil_validation::Rule::Dimensions(_)
+            | eghil_validation::Rule::Password
+            | eghil_validation::Rule::CurrentPassword
+            | eghil_validation::Rule::Letters
+            | eghil_validation::Rule::Numbers
+            | eghil_validation::Rule::Symbols
+            | eghil_validation::Rule::MixedCase
             // Wave 4 Phase 4: DB membership + custom rules carry no type
             // information (they constrain rows/values, not the wire shape).
-            | keel_validation::Rule::Unique(_)
-            | keel_validation::Rule::Exists(_)
-            | keel_validation::Rule::Custom(_) => {}
-            keel_validation::Rule::MultipleOf(n) => {
+            | eghil_validation::Rule::Unique(_)
+            | eghil_validation::Rule::Exists(_)
+            | eghil_validation::Rule::Custom(_) => {}
+            eghil_validation::Rule::MultipleOf(n) => {
                 schema.insert("multipleOf".into(), json!(n));
             }
             // Numeric comparisons: 3.1 uses numeric exclusiveMinimum/Maximum.
             // Field-ref targets cannot be expressed statically — skipped.
-            keel_validation::Rule::Gt(keel_validation::NumTarget::Literal(n)) => {
+            eghil_validation::Rule::Gt(eghil_validation::NumTarget::Literal(n)) => {
                 schema.insert("exclusiveMinimum".into(), json!(n));
             }
-            keel_validation::Rule::Gte(keel_validation::NumTarget::Literal(n)) => {
+            eghil_validation::Rule::Gte(eghil_validation::NumTarget::Literal(n)) => {
                 schema.insert("minimum".into(), json!(n));
             }
-            keel_validation::Rule::Lt(keel_validation::NumTarget::Literal(n)) => {
+            eghil_validation::Rule::Lt(eghil_validation::NumTarget::Literal(n)) => {
                 schema.insert("exclusiveMaximum".into(), json!(n));
             }
-            keel_validation::Rule::Lte(keel_validation::NumTarget::Literal(n)) => {
+            eghil_validation::Rule::Lte(eghil_validation::NumTarget::Literal(n)) => {
                 schema.insert("maximum".into(), json!(n));
             }
-            keel_validation::Rule::Gt(_)
-            | keel_validation::Rule::Gte(_)
-            | keel_validation::Rule::Lt(_)
-            | keel_validation::Rule::Lte(_) => {}
+            eghil_validation::Rule::Gt(_)
+            | eghil_validation::Rule::Gte(_)
+            | eghil_validation::Rule::Lt(_)
+            | eghil_validation::Rule::Lte(_) => {}
         }
     }
     let ty = match (declared, nullable) {
@@ -167,10 +167,10 @@ fn field_constraints(tokens: &[String]) -> (serde_json::Map<String, serde_json::
 /// Wave 1: request body schema assembled from the module's [[validation]]
 /// entries for one operation. None when the operation declares no rules.
 fn request_body_schema(
-    module: &keel_registry::ModuleManifest,
+    module: &eghil_registry::ModuleManifest,
     operation: &str,
 ) -> Option<serde_json::Value> {
-    let entries: Vec<&keel_registry::ValidationSpec> = module
+    let entries: Vec<&eghil_registry::ValidationSpec> = module
         .validation
         .iter()
         .filter(|s| s.operation == operation)
@@ -421,7 +421,7 @@ pub fn emit_openapi(graph: &PlatformGraph, title: &str, version: &str) -> serde_
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_registry::ModuleManifest;
+    use eghil_registry::ModuleManifest;
 
     fn manifest() -> ModuleManifest {
         ModuleManifest::from_toml(

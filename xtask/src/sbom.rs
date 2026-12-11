@@ -169,7 +169,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
         }
     };
 
-    let digest = keel_deployment::sha256_hex(json.as_bytes());
+    let digest = eghil_deployment::sha256_hex(json.as_bytes());
     if verify {
         let existing = match std::fs::read_to_string(&out) {
             Ok(raw) => raw,
@@ -183,7 +183,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
                 "sbom [!!]: {} differs from a fresh generation (on disk {} bytes / sha256 {}, regenerated {} bytes / sha256 {})",
                 out.display(),
                 existing.len(),
-                keel_deployment::sha256_hex(existing.as_bytes()),
+                eghil_deployment::sha256_hex(existing.as_bytes()),
                 json.len(),
                 digest
             );
@@ -222,7 +222,7 @@ pub fn run(args: &[String], root: &Path) -> ExitCode {
     println!(
         "sbom: wrote {} (sha256 {})",
         out.display(),
-        keel_deployment::sha256_hex(json.as_bytes())
+        eghil_deployment::sha256_hex(json.as_bytes())
     );
     println!(
         "XTASK-SBOM: file={} sha256={} components={} timestamp={}",
@@ -353,7 +353,7 @@ pub(crate) fn build_sbom(
             );
             seed.push('\n');
         }
-        keel_deployment::sha256_hex(seed.as_bytes())
+        eghil_deployment::sha256_hex(seed.as_bytes())
     };
 
     let sbom = Sbom {

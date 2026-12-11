@@ -5,9 +5,9 @@
 //! capability, scope and policy apply unchanged. Tools are generated from
 //! `Command`/`Query` contracts, never hand-wired around them.
 
-use keel_ai::ModelTool;
-use keel_contracts::{Command, Query};
-use keel_foundation::OperationId;
+use eghil_ai::ModelTool;
+use eghil_contracts::{Command, Query};
+use eghil_foundation::OperationId;
 use serde::{Deserialize, Serialize};
 
 /// One tool exposed to a model or MCP client.
@@ -137,7 +137,7 @@ impl ToolRegistry for StaticToolRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::ExecutionProfileKind;
+    use eghil_foundation::ExecutionProfileKind;
 
     struct CreateNote;
     impl Command for CreateNote {

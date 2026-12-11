@@ -11,15 +11,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine;
-use keel_foundation::BoxFuture;
-use keel_integrity::signature::{SignatureEnvelope, TrustPolicyMode, TrustRoot};
+use eghil_foundation::BoxFuture;
+use eghil_integrity::signature::{SignatureEnvelope, TrustPolicyMode, TrustRoot};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
 use crate::secure_artifact::KF23_HPKE_INFO;
 
-pub use keel_contracts::key_agent::{
+pub use eghil_contracts::key_agent::{
     validate_hpke_key_lifecycle_command, ArtifactHpkeKeyLifecycleAdmin, ArtifactKeyAgentAudit,
     ArtifactKeyAgentGrantRegistrar, ArtifactKeyAgentReplayLedger,
     ArtifactReleaseCapabilityClaimsV1, HpkeKeyLifecycleCommand, HpkeKeyLifecycleMutation,
@@ -87,7 +87,7 @@ struct SignedArtifactReleaseCapabilityV1 {
 pub fn sign_artifact_release_capability_v1(
     claims: ArtifactReleaseCapabilityClaimsV1,
     key_id: &str,
-    signing_key: &keel_integrity::signature::SigningKey,
+    signing_key: &eghil_integrity::signature::SigningKey,
     now_unix_seconds: u64,
 ) -> Result<Vec<u8>, KeyAgentServiceError> {
     if key_id.is_empty()
@@ -206,7 +206,7 @@ pub async fn register_and_sign_artifact_release_capability_v1(
     registrar: &dyn ArtifactKeyAgentGrantRegistrar,
     claims: ArtifactReleaseCapabilityClaimsV1,
     key_id: &str,
-    signing_key: &keel_integrity::signature::SigningKey,
+    signing_key: &eghil_integrity::signature::SigningKey,
     now_unix_seconds: u64,
 ) -> Result<Vec<u8>, KeyAgentServiceError> {
     // Validate caller input before it can create a durable reservation. This
@@ -649,7 +649,7 @@ fn calculate_envelope_digest(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_integrity::signature::SigningKey;
+    use eghil_integrity::signature::SigningKey;
     use std::collections::HashSet;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Mutex;

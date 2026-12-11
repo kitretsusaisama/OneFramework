@@ -8,17 +8,17 @@
 
 use axum::body::Body;
 use axum::http::{header, Method, Request, StatusCode};
-use keel_foundation::{MembershipId, PrincipalId};
-use keel_identity::{Membership, MembershipStatus, MembershipStore};
+use eghil_foundation::{MembershipId, PrincipalId};
+use eghil_identity::{Membership, MembershipStatus, MembershipStore};
 use serde_json::Value;
 use tower::ServiceExt;
 
-fn app() -> (keel_demo::routes::AppState, axum::Router) {
+fn app() -> (eghil_demo::routes::AppState, axum::Router) {
     let dir = std::env::temp_dir().join(format!("kelson-mnc001-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp dir");
-    let (state, _graph, _store) = keel_demo::build_app_state(&dir, true, true);
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::auth_routes::router(state.clone()));
+    let (state, _graph, _store) = eghil_demo::build_app_state(&dir, true, true);
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -75,7 +75,7 @@ async fn register_grants_and_login_on_the_same_tenant_lands() {
     // would be an answer the address did not ask for.
     assert_eq!(status, StatusCode::ACCEPTED, "register: {status}");
     assert!(
-        !cookies.iter().any(|c| c.starts_with("keel_session=")),
+        !cookies.iter().any(|c| c.starts_with("eghil_session=")),
         "register mints no session: {cookies:?}"
     );
 
@@ -83,7 +83,7 @@ async fn register_grants_and_login_on_the_same_tenant_lands() {
         post(&router, "/auth/login", login_body(&email, Some("dev"))).await;
     assert_eq!(status, StatusCode::OK, "same-tenant login: {body}");
     assert!(
-        cookies.iter().any(|c| c.starts_with("keel_session=")),
+        cookies.iter().any(|c| c.starts_with("eghil_session=")),
         "the home tenant issues a fresh session"
     );
 }
@@ -104,7 +104,7 @@ async fn a_credential_is_not_a_tenant_entry() {
     assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
     assert_eq!(body["error"]["code"], "AUTH_UNAUTHENTICATED", "{body}");
     assert!(
-        !cookies.iter().any(|c| c.starts_with("keel_session=")),
+        !cookies.iter().any(|c| c.starts_with("eghil_session=")),
         "a refused cross-tenant login mints no session"
     );
 }
@@ -141,7 +141,7 @@ async fn a_suspended_membership_refuses_login() {
         post(&router, "/auth/login", login_body(&email, Some("dev"))).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
     assert!(
-        !cookies.iter().any(|c| c.starts_with("keel_session=")),
+        !cookies.iter().any(|c| c.starts_with("eghil_session=")),
         "a revoked edge mints no session"
     );
 }
@@ -150,9 +150,9 @@ async fn a_suspended_membership_refuses_login() {
 /// gate reads ACTIVE status, not row existence.
 #[tokio::test]
 async fn the_store_grants_once_and_gates_on_active_status() {
-    let store = keel_identity::InMemoryMembershipStore::new();
+    let store = eghil_identity::InMemoryMembershipStore::new();
     let principal = PrincipalId::new();
-    let tenant = keel_foundation::TenantId::new();
+    let tenant = eghil_foundation::TenantId::new();
     let edge = Membership {
         id: MembershipId::new(),
         principal_id: principal,

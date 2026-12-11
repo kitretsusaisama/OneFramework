@@ -6,7 +6,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use keel_telemetry::{Event, ExportError, ExportOk, Exporter};
+use eghil_telemetry::{Event, ExportError, ExportOk, Exporter};
 
 use crate::format::{event_to_jsonl, redact_line};
 

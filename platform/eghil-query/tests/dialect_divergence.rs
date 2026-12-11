@@ -13,7 +13,7 @@
 //! 4. a `RETURNING` request on a dialect that cannot honour it is
 //!    **refused**, not silently dropped.
 
-use keel_query::{
+use eghil_query::{
     ConflictPolicy, Delete, DialectId, Direction, Ident, Insert, Operator, Select, Truncate,
     Update, Value, MYSQL, POSTGRES,
 };
@@ -39,7 +39,7 @@ const PG_ONLY: &[(&str, &str)] = &[
 ];
 
 /// Every statement shape the builder can emit, rendered for a dialect.
-fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
+fn catalogue(dialect: &dyn eghil_query::Dialect) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let mut push = |name: &str, sql: String| out.push((name.to_string(), sql));
 
@@ -150,7 +150,7 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
     push(
         "select_having_aggregate",
         Select::from_table(id("users"))
-            .having_aggregate(keel_query::Aggregate::Count, Operator::Gt, 5i64)
+            .having_aggregate(eghil_query::Aggregate::Count, Operator::Gt, 5i64)
             .build(dialect)
             .unwrap()
             .sql,
@@ -291,10 +291,10 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
         Select::from_table(id("orders"))
             .select(vec![id("label")])
             .window(
-                keel_query::WindowSpec::new(keel_query::WindowFunction::Sum(id("amount")))
+                eghil_query::WindowSpec::new(eghil_query::WindowFunction::Sum(id("amount")))
                     .partition_by(vec![id("tenant_id")])
                     .order_by(vec![(id("created_at"), Direction::Asc)])
-                    .cast(keel_query::CastTarget::BigInt),
+                    .cast(eghil_query::CastTarget::BigInt),
             )
             .build(dialect)
             .unwrap()
@@ -367,7 +367,7 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
         Select::from_table(id("users"))
             .where_json_contains(
                 id("preferences"),
-                keel_query::JsonPath::parse("notifications.email").unwrap(),
+                eghil_query::JsonPath::parse("notifications.email").unwrap(),
                 v("true"),
             )
             .build(dialect)
@@ -414,7 +414,7 @@ fn catalogue(dialect: &dyn keel_query::Dialect) -> Vec<(String, String)> {
         Update::table(id("accounts"))
             .set(
                 id("balance"),
-                keel_query::Value::decimal("1234.56").unwrap(),
+                eghil_query::Value::decimal("1234.56").unwrap(),
             )
             .where_eq(id("id"), v("a1"))
             .build(dialect)
@@ -598,11 +598,11 @@ fn the_mysql_bind_order_is_the_postgres_bind_order() {
     // The parameter vector is dialect-independent: only the placeholder
     // text changes. A statement that binds three values must carry the
     // same three values in the same order for both engines.
-    let build = |d: &dyn keel_query::Dialect| {
+    let build = |d: &dyn eghil_query::Dialect| {
         Select::from_table(id("users"))
             .where_eq(id("a"), v("1"))
             .where_in(id("b"), vec![v("2"), v("3")])
-            .order_by(id("id"), keel_query::Direction::Asc)
+            .order_by(id("id"), eghil_query::Direction::Asc)
             .limit(10)
             .build(d)
             .unwrap()

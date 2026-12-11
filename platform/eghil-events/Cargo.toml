@@ -1,5 +1,5 @@
 [package]
-name = "keel-events"
+name = "eghil-events"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,15 +10,15 @@ keywords.workspace = true
 description = "Kelson framework: event model + listener declarations + outbox contract."
 
 [lib]
-name = "keel_event"
+name = "eghil_event"
 
 [dependencies]
 tracing = { workspace = true }
-keel-foundation = { workspace = true }
-keel-contracts = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-contracts = { workspace = true }
 # §5.2 idempotency keys: SHA-256 over canonical JSON via the registry’s
 # config_hash primitive (Async -> Application is matrix-legal).
-keel-registry = { workspace = true }
+eghil-registry = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

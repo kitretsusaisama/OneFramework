@@ -1,5 +1,5 @@
 [package]
-name = "keel-core"
+name = "eghil-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,9 +10,9 @@ keywords.workspace = true
 description = "Kelson TCB: typed ids, AppError protocol, planes, profiles, revisions, delta stones."
 
 # ADR 0022 s3: the directory and package rename to keel-*, the [lib] name
-# stays pinned for the W11-W12 window so `use kelson_foundation::...` keeps resolving.
+# stays pinned for the W11-W12 window so `use eghil_foundation::...` keeps resolving.
 [lib]
-name = "keel_foundation"
+name = "eghil_foundation"
 
 [dependencies]
 kernel = { workspace = true }

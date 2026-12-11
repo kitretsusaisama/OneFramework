@@ -8,14 +8,14 @@
 //! This target needs no database: it exercises `IdentityProvider::init`
 //! directly, the same call the lifecycle host makes at Platform phase.
 
-use keel_demo::host::{IdentityProvider, MembershipStoreRef};
-use keel_lifecycle::{BootError, Provider, ServiceRegistry};
+use eghil_demo::host::{IdentityProvider, MembershipStoreRef};
+use eghil_lifecycle::{BootError, Provider, ServiceRegistry};
 
 #[test]
 fn prod_boot_refuses_in_memory_membership_edges() {
     let provider = IdentityProvider {
         pool: None,
-        env: keel_config::Environment::Prod,
+        env: eghil_config::Environment::Prod,
     };
     let mut services = ServiceRegistry::new();
     let err = provider
@@ -32,7 +32,7 @@ fn prod_boot_refuses_in_memory_membership_edges() {
 fn dev_boot_keeps_the_in_memory_membership_fallback() {
     let provider = IdentityProvider {
         pool: None,
-        env: keel_config::Environment::Dev,
+        env: eghil_config::Environment::Dev,
     };
     let mut services = ServiceRegistry::new();
     // `IdentityProvider::init` resolves the `kernel`-phase `PolicyEngine` from
@@ -40,13 +40,13 @@ fn dev_boot_keeps_the_in_memory_membership_fallback() {
     // the authorization hydrator and the `AuthorizationPort`. In a real boot
     // `KernelProvider` (phase Kernel) has already inserted `policy.engine`
     // before this Platform-phase provider runs; an empty registry therefore
-    // fails with `MissingService("keel_policy::PolicyEngine")`, which is a
+    // fails with `MissingService("eghil_policy::PolicyEngine")`, which is a
     // property of the ordering contract and not of the membership fallback
     // this test exists to prove. Seed the dependency the real ordering supplies.
     services
         .insert(
             "policy.engine",
-            std::sync::Arc::new(keel_policy::PolicyEngine::new()),
+            std::sync::Arc::new(eghil_policy::PolicyEngine::new()),
         )
         .expect("the kernel-phase policy engine registers");
     provider.init(&mut services).expect("degraded boot serves");

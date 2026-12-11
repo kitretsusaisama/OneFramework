@@ -1,7 +1,7 @@
 //! MNC-006 transport-posture guard: a public bind must declare a
 //! TLS-terminating proxy, or the boot refuses (PHI would travel in cleartext).
 
-use keel_demo::ensure_transport_posture;
+use eghil_demo::ensure_transport_posture;
 
 #[test]
 fn a_loopback_bind_is_allowed_without_a_proxy() {

@@ -11,9 +11,9 @@ fn test_infrastructure_telemetry_and_prometheus_exposition() {
 
     let exposition = collector.render_prometheus_exposition();
 
-    assert!(exposition.contains("kelson_infra_active_hosts 128"));
-    assert!(exposition.contains("kelson_infra_active_workloads 1024"));
-    assert!(exposition.contains("kelson_infra_drift_count 5"));
-    assert!(exposition.contains("# TYPE kelson_infra_active_hosts gauge"));
-    assert!(exposition.contains("# TYPE kelson_infra_drift_count counter"));
+    assert!(exposition.contains("eghil_infra_active_hosts 128"));
+    assert!(exposition.contains("eghil_infra_active_workloads 1024"));
+    assert!(exposition.contains("eghil_infra_drift_count 5"));
+    assert!(exposition.contains("# TYPE eghil_infra_active_hosts gauge"));
+    assert!(exposition.contains("# TYPE eghil_infra_drift_count counter"));
 }

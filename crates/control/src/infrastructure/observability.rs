@@ -35,15 +35,15 @@ impl InfrastructureTelemetryCollector {
         let drifts = self.drift_events.load(Ordering::Relaxed);
 
         format!(
-            "# HELP kelson_infra_active_hosts Total active infrastructure hosts\n\
-             # TYPE kelson_infra_active_hosts gauge\n\
-             kelson_infra_active_hosts {}\n\
-             # HELP kelson_infra_active_workloads Total active workloads\n\
-             # TYPE kelson_infra_active_workloads gauge\n\
-             kelson_infra_active_workloads {}\n\
-             # HELP kelson_infra_drift_count Total detected configuration and node drifts\n\
-             # TYPE kelson_infra_drift_count counter\n\
-             kelson_infra_drift_count {}\n",
+            "# HELP eghil_infra_active_hosts Total active infrastructure hosts\n\
+             # TYPE eghil_infra_active_hosts gauge\n\
+             eghil_infra_active_hosts {}\n\
+             # HELP eghil_infra_active_workloads Total active workloads\n\
+             # TYPE eghil_infra_active_workloads gauge\n\
+             eghil_infra_active_workloads {}\n\
+             # HELP eghil_infra_drift_count Total detected configuration and node drifts\n\
+             # TYPE eghil_infra_drift_count counter\n\
+             eghil_infra_drift_count {}\n",
             hosts, workloads, drifts
         )
     }

@@ -9,8 +9,8 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use keel_foundation::{AppError, TenantId};
-use keel_models::{
+use eghil_foundation::{AppError, TenantId};
+use eghil_models::{
     AggregateOp, FieldFilter, ListOpts, ModelDef, ModelStore, RawQuery, ReadModelDef,
     ReadModelRefreshResult, ReadModelStaleness, ReadModelStore, Record,
 };
@@ -96,7 +96,7 @@ impl ModelStore for MySqlControlPlaneModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         validate_platform_model(model, tenant)?;
         self.inner.list(model, None, filters, opts)
     }
@@ -355,7 +355,7 @@ impl ReadModelStore for MySqlControlPlaneReadModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Pin<Box<dyn Future<Output = Result<keel_query::Page<Record>, AppError>> + Send + '_>> {
+    ) -> Pin<Box<dyn Future<Output = Result<eghil_query::Page<Record>, AppError>> + Send + '_>> {
         if let Err(error) = Self::validate_scope(read_model, tenant) {
             return Box::pin(async move { Err(error) });
         }
@@ -430,7 +430,7 @@ mod tests {
         assert!(validate_platform_changes(&model, &case_variant).is_err());
 
         let tenant_column_model = ModelDef::new("Misdeclared", "appointments").field(
-            keel_models::FieldDef::new("tenant_id", keel_models::FieldType::Uuid),
+            eghil_models::FieldDef::new("tenant_id", eghil_models::FieldType::Uuid),
         );
         assert!(validate_platform_model(&tenant_column_model, None).is_err());
     }

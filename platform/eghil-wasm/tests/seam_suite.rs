@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_foundation::{AppError, ExecutionProfileKind};
-use keel_registry::ModuleManifest;
-use keel_wasm::{
+use eghil_foundation::{AppError, ExecutionProfileKind};
+use eghil_registry::ModuleManifest;
+use eghil_wasm::{
     handlers, sanitize_guest_error, GuestAbi, PluginState, WasmCapabilityProfile, WasmError,
     WasmHost, DEFAULT_DEADLINE_TICKS, DEFAULT_FUEL, DEFAULT_MAX_CONCURRENCY, DEFAULT_MEMORY_BYTES,
     NO_DEADLINE_TICKS,

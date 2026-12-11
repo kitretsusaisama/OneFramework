@@ -1,10 +1,10 @@
 //! KF20 MySQL host-trust policy and single-use attestation ledger.
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeFleetAttestationChallenge, RuntimeFleetExpectedHostIdentityBinding,
     RuntimeFleetHostAttestationReceipt, RuntimeFleetTrustLedger, RuntimeFleetTrustPolicy,
     RuntimeProviderEvidenceReceipt,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
@@ -30,10 +30,10 @@ impl MySqlRuntimeFleetTrustLedger {
             .fetch_one(&mut **tx)
             .await
             .map_err(|e| Self::err("verify KF20 DB principal", e))?;
-        if !user.starts_with("kelson_trust_verifier@") && !user.starts_with("kelson_trust_verifier")
+        if !user.starts_with("eghil_trust_verifier@") && !user.starts_with("eghil_trust_verifier")
         {
             return Err(AppError::denied(
-                "KF20 trust ledger requires dedicated kelson_trust_verifier DB principal",
+                "KF20 trust ledger requires dedicated eghil_trust_verifier DB principal",
             ));
         }
         Ok(())
@@ -43,13 +43,13 @@ impl MySqlRuntimeFleetTrustLedger {
         b: &RuntimeFleetExpectedHostIdentityBinding,
     ) -> Result<(), AppError> {
         let epoch = Self::i64(b.identity_epoch, "identity epoch")?;
-        let(count,first,last):(i64,Option<i64>,Option<i64>)=sqlx::query_as("SELECT COUNT(*),MIN(identity_epoch),MAX(identity_epoch) FROM keel_runtime_fleet_expected_host_identity_events WHERE authority_key=? AND node_id=?").bind(&b.authority_key).bind(&b.node_id).fetch_one(&mut **tx).await.map_err(|e|Self::err("verify KF20 identity event continuity",e))?;
+        let(count,first,last):(i64,Option<i64>,Option<i64>)=sqlx::query_as("SELECT COUNT(*),MIN(identity_epoch),MAX(identity_epoch) FROM eghil_runtime_fleet_expected_host_identity_events WHERE authority_key=? AND node_id=?").bind(&b.authority_key).bind(&b.node_id).fetch_one(&mut **tx).await.map_err(|e|Self::err("verify KF20 identity event continuity",e))?;
         if count != epoch || first != Some(1) || last != Some(epoch) {
             return Err(AppError::persistence(
                 "KF20 expected host identity history is incomplete or discontinuous",
             ));
         }
-        let ev:Option<(Uuid,String,String)>=sqlx::query_as("SELECT operation_id,host_identity_issuer,host_identity_sha256 FROM keel_runtime_fleet_expected_host_identity_events WHERE authority_key=? AND node_id=? AND identity_epoch=?").bind(&b.authority_key).bind(&b.node_id).bind(epoch).fetch_optional(&mut **tx).await.map_err(|e|Self::err("read latest KF20 identity event",e))?;
+        let ev:Option<(Uuid,String,String)>=sqlx::query_as("SELECT operation_id,host_identity_issuer,host_identity_sha256 FROM eghil_runtime_fleet_expected_host_identity_events WHERE authority_key=? AND node_id=? AND identity_epoch=?").bind(&b.authority_key).bind(&b.node_id).bind(epoch).fetch_optional(&mut **tx).await.map_err(|e|Self::err("read latest KF20 identity event",e))?;
         if ev
             != Some((
                 b.operation_id,
@@ -125,9 +125,9 @@ impl MySqlRuntimeFleetTrustLedger {
         lock: bool,
     ) -> Result<Option<RuntimeFleetTrustPolicy>, AppError> {
         let q = if lock {
-            "SELECT * FROM keel_runtime_fleet_trust_policies WHERE authority_key=? FOR UPDATE"
+            "SELECT * FROM eghil_runtime_fleet_trust_policies WHERE authority_key=? FOR UPDATE"
         } else {
-            "SELECT * FROM keel_runtime_fleet_trust_policies WHERE authority_key=?"
+            "SELECT * FROM eghil_runtime_fleet_trust_policies WHERE authority_key=?"
         };
         let Some(row) = sqlx::query(q)
             .bind(a)
@@ -138,14 +138,14 @@ impl MySqlRuntimeFleetTrustLedger {
             return Ok(None);
         };
         let policy = Self::decode_policy(&row)?;
-        let (count,first,last):(i64,Option<i64>,Option<i64>)=sqlx::query_as("SELECT COUNT(*),MIN(policy_epoch),MAX(policy_epoch) FROM keel_runtime_fleet_trust_policy_events WHERE authority_key=?").bind(a).fetch_one(&mut **tx).await.map_err(|e|Self::err("verify KF20 policy event continuity",e))?;
+        let (count,first,last):(i64,Option<i64>,Option<i64>)=sqlx::query_as("SELECT COUNT(*),MIN(policy_epoch),MAX(policy_epoch) FROM eghil_runtime_fleet_trust_policy_events WHERE authority_key=?").bind(a).fetch_one(&mut **tx).await.map_err(|e|Self::err("verify KF20 policy event continuity",e))?;
         let epoch = Self::i64(policy.policy_epoch, "policy epoch")?;
         if count != epoch || first != Some(1) || last != Some(epoch) {
             return Err(AppError::persistence(
                 "KF20 trust policy event history is incomplete or discontinuous",
             ));
         }
-        let ev=sqlx::query("SELECT operation_id,trust_root_sha256,identity_provider_root_sha256,policy_json FROM keel_runtime_fleet_trust_policy_events WHERE authority_key=? AND policy_epoch=?").bind(a).bind(epoch).fetch_optional(&mut **tx).await.map_err(|e|Self::err("read latest KF20 policy event",e))?.ok_or_else(||AppError::persistence("KF20 trust policy projection has no immutable event"))?;
+        let ev=sqlx::query("SELECT operation_id,trust_root_sha256,identity_provider_root_sha256,policy_json FROM eghil_runtime_fleet_trust_policy_events WHERE authority_key=? AND policy_epoch=?").bind(a).bind(epoch).fetch_optional(&mut **tx).await.map_err(|e|Self::err("read latest KF20 policy event",e))?.ok_or_else(||AppError::persistence("KF20 trust policy projection has no immutable event"))?;
         let op: Uuid = ev
             .try_get("operation_id")
             .map_err(|e| Self::err("decode KF20 event operation", e))?;
@@ -342,7 +342,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                 .await
                 .map_err(|e| Self::err("begin KF20 identity read", e))?;
             Self::platform(&mut tx).await?;
-            let row=sqlx::query("SELECT authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256 FROM keel_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=?").bind(a).bind(n).fetch_optional(&mut *tx).await.map_err(|e|Self::err("read KF20 expected identity",e))?;
+            let row=sqlx::query("SELECT authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256 FROM eghil_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=?").bind(a).bind(n).fetch_optional(&mut *tx).await.map_err(|e|Self::err("read KF20 expected identity",e))?;
             let v = row.as_ref().map(decode_binding).transpose()?;
             if let Some(b) = &v {
                 Self::verify_identity_history(&mut tx, b).await?;
@@ -366,18 +366,18 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                 .await
                 .map_err(|e| Self::err("begin KF20 identity binding", e))?;
             Self::platform(&mut tx).await?;
-            let status:Option<String>=sqlx::query_scalar("SELECT status FROM keel_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR UPDATE").bind(&b.authority_key).bind(&b.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("lock KF20 member for identity binding",e))?;
+            let status:Option<String>=sqlx::query_scalar("SELECT status FROM eghil_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR UPDATE").bind(&b.authority_key).bind(&b.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("lock KF20 member for identity binding",e))?;
             if !matches!(status.as_deref(), Some("expected" | "drained")) {
                 return Err(AppError::denied(
                     "KF20 host identity binding requires an expected or drained fleet member",
                 ));
             }
-            let row=sqlx::query("SELECT authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256 FROM keel_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=? FOR UPDATE").bind(&b.authority_key).bind(&b.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("lock KF20 identity projection",e))?;
+            let row=sqlx::query("SELECT authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256 FROM eghil_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=? FOR UPDATE").bind(&b.authority_key).bind(&b.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("lock KF20 identity projection",e))?;
             let current = row.as_ref().map(decode_binding).transpose()?;
             if let Some(c) = &current {
                 Self::verify_identity_history(&mut tx, c).await?;
             }
-            let live:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM keel_runtime_serving_admission_leases WHERE authority_key=? AND node_id=? AND lease_expires_at>UTC_TIMESTAMP(6))").bind(&b.authority_key).bind(&b.node_id).fetch_one(&mut *tx).await.map_err(|e|Self::err("check KF20 identity rebind lease",e))?;
+            let live:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM eghil_runtime_serving_admission_leases WHERE authority_key=? AND node_id=? AND lease_expires_at>UTC_TIMESTAMP(6))").bind(&b.authority_key).bind(&b.node_id).fetch_one(&mut *tx).await.map_err(|e|Self::err("check KF20 identity rebind lease",e))?;
             if live {
                 return Err(AppError::conflict("KF20 host identity cannot be rebound while a prior admission lease remains live"));
             }
@@ -414,7 +414,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                     "KF20 identity epoch must advance exactly once",
                 ));
             }
-            let count:i64=sqlx::query_scalar("SELECT COUNT(*) FROM keel_runtime_fleet_expected_host_identity_events WHERE authority_key=? AND node_id=?").bind(&b.authority_key).bind(&b.node_id).fetch_one(&mut *tx).await.map_err(|e|Self::err("verify KF20 identity event history",e))?;
+            let count:i64=sqlx::query_scalar("SELECT COUNT(*) FROM eghil_runtime_fleet_expected_host_identity_events WHERE authority_key=? AND node_id=?").bind(&b.authority_key).bind(&b.node_id).fetch_one(&mut *tx).await.map_err(|e|Self::err("verify KF20 identity event history",e))?;
             let wanted = current
                 .as_ref()
                 .map(|v| i64::try_from(v.identity_epoch).unwrap_or(i64::MAX))
@@ -424,8 +424,8 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                     "KF20 expected host identity event history is incomplete or divergent",
                 ));
             }
-            sqlx::query("INSERT INTO keel_runtime_fleet_expected_host_identities(authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE identity_epoch=VALUES(identity_epoch),operation_id=VALUES(operation_id),host_identity_issuer=VALUES(host_identity_issuer),host_identity_sha256=VALUES(host_identity_sha256),updated_at=UTC_TIMESTAMP(6)").bind(&b.authority_key).bind(&b.node_id).bind(Self::i64(b.identity_epoch,"identity epoch")?).bind(b.operation_id).bind(&b.host_identity_issuer).bind(&b.host_identity_sha256).execute(&mut *tx).await.map_err(|e|Self::err("write KF20 expected identity",e))?;
-            sqlx::query("INSERT INTO keel_runtime_fleet_expected_host_identity_events(authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256) VALUES(?,?,?,?,?,?)").bind(&b.authority_key).bind(&b.node_id).bind(Self::i64(b.identity_epoch,"identity epoch")?).bind(b.operation_id).bind(&b.host_identity_issuer).bind(&b.host_identity_sha256).execute(&mut *tx).await.map_err(|e|Self::err("append KF20 identity event",e))?;
+            sqlx::query("INSERT INTO eghil_runtime_fleet_expected_host_identities(authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE identity_epoch=VALUES(identity_epoch),operation_id=VALUES(operation_id),host_identity_issuer=VALUES(host_identity_issuer),host_identity_sha256=VALUES(host_identity_sha256),updated_at=UTC_TIMESTAMP(6)").bind(&b.authority_key).bind(&b.node_id).bind(Self::i64(b.identity_epoch,"identity epoch")?).bind(b.operation_id).bind(&b.host_identity_issuer).bind(&b.host_identity_sha256).execute(&mut *tx).await.map_err(|e|Self::err("write KF20 expected identity",e))?;
+            sqlx::query("INSERT INTO eghil_runtime_fleet_expected_host_identity_events(authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256) VALUES(?,?,?,?,?,?)").bind(&b.authority_key).bind(&b.node_id).bind(Self::i64(b.identity_epoch,"identity epoch")?).bind(b.operation_id).bind(&b.host_identity_issuer).bind(&b.host_identity_sha256).execute(&mut *tx).await.map_err(|e|Self::err("append KF20 identity event",e))?;
             tx.commit()
                 .await
                 .map_err(|e| Self::err("commit KF20 identity binding", e))?;
@@ -497,8 +497,8 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                 .map_err(|_| AppError::validation("KF20 issuers cannot serialize"))?;
             let json = serde_json::to_string(&p)
                 .map_err(|_| AppError::validation("KF20 policy cannot serialize"))?;
-            sqlx::query("INSERT INTO keel_runtime_fleet_trust_policies(authority_key,policy_epoch,operation_id,trust_root_sha256,identity_provider_root_sha256,minimum_protocol_version,max_attestation_ttl_ms,max_attestation_age_ms,clock_skew_allowance_ms,require_hardware_backed,allowed_identity_issuers,required_runtime_measurement_sha256) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE policy_epoch=VALUES(policy_epoch),operation_id=VALUES(operation_id),trust_root_sha256=VALUES(trust_root_sha256),identity_provider_root_sha256=VALUES(identity_provider_root_sha256),minimum_protocol_version=VALUES(minimum_protocol_version),max_attestation_ttl_ms=VALUES(max_attestation_ttl_ms),max_attestation_age_ms=VALUES(max_attestation_age_ms),clock_skew_allowance_ms=VALUES(clock_skew_allowance_ms),require_hardware_backed=VALUES(require_hardware_backed),allowed_identity_issuers=VALUES(allowed_identity_issuers),required_runtime_measurement_sha256=VALUES(required_runtime_measurement_sha256),updated_at=UTC_TIMESTAMP(6)").bind(&p.authority_key).bind(Self::i64(p.policy_epoch,"epoch")?).bind(op).bind(&p.trust_root_sha256).bind(&p.identity_provider_root_sha256).bind(p.minimum_protocol_version as i32).bind(Self::i64(p.max_attestation_ttl_ms,"ttl")?).bind(Self::i64(p.max_attestation_age_ms,"age")?).bind(Self::i64(p.clock_skew_allowance_ms,"skew")?).bind(p.require_hardware_backed).bind(issuers).bind(&p.required_runtime_measurement_sha256).execute(&mut *tx).await.map_err(|e|Self::err("write KF20 trust policy",e))?;
-            sqlx::query("INSERT INTO keel_runtime_fleet_trust_policy_events(authority_key,policy_epoch,operation_id,trust_root_sha256,identity_provider_root_sha256,policy_json) VALUES(?,?,?,?,?,?)").bind(&p.authority_key).bind(Self::i64(p.policy_epoch,"epoch")?).bind(op).bind(&p.trust_root_sha256).bind(&p.identity_provider_root_sha256).bind(json).execute(&mut *tx).await.map_err(|e|Self::err("append KF20 policy event",e))?;
+            sqlx::query("INSERT INTO eghil_runtime_fleet_trust_policies(authority_key,policy_epoch,operation_id,trust_root_sha256,identity_provider_root_sha256,minimum_protocol_version,max_attestation_ttl_ms,max_attestation_age_ms,clock_skew_allowance_ms,require_hardware_backed,allowed_identity_issuers,required_runtime_measurement_sha256) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE policy_epoch=VALUES(policy_epoch),operation_id=VALUES(operation_id),trust_root_sha256=VALUES(trust_root_sha256),identity_provider_root_sha256=VALUES(identity_provider_root_sha256),minimum_protocol_version=VALUES(minimum_protocol_version),max_attestation_ttl_ms=VALUES(max_attestation_ttl_ms),max_attestation_age_ms=VALUES(max_attestation_age_ms),clock_skew_allowance_ms=VALUES(clock_skew_allowance_ms),require_hardware_backed=VALUES(require_hardware_backed),allowed_identity_issuers=VALUES(allowed_identity_issuers),required_runtime_measurement_sha256=VALUES(required_runtime_measurement_sha256),updated_at=UTC_TIMESTAMP(6)").bind(&p.authority_key).bind(Self::i64(p.policy_epoch,"epoch")?).bind(op).bind(&p.trust_root_sha256).bind(&p.identity_provider_root_sha256).bind(p.minimum_protocol_version as i32).bind(Self::i64(p.max_attestation_ttl_ms,"ttl")?).bind(Self::i64(p.max_attestation_age_ms,"age")?).bind(Self::i64(p.clock_skew_allowance_ms,"skew")?).bind(p.require_hardware_backed).bind(issuers).bind(&p.required_runtime_measurement_sha256).execute(&mut *tx).await.map_err(|e|Self::err("write KF20 trust policy",e))?;
+            sqlx::query("INSERT INTO eghil_runtime_fleet_trust_policy_events(authority_key,policy_epoch,operation_id,trust_root_sha256,identity_provider_root_sha256,policy_json) VALUES(?,?,?,?,?,?)").bind(&p.authority_key).bind(Self::i64(p.policy_epoch,"epoch")?).bind(op).bind(&p.trust_root_sha256).bind(&p.identity_provider_root_sha256).bind(json).execute(&mut *tx).await.map_err(|e|Self::err("append KF20 policy event",e))?;
             tx.commit()
                 .await
                 .map_err(|e| Self::err("commit KF20 policy", e))?;
@@ -517,7 +517,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                 .await
                 .map_err(|e| Self::err("begin KF20 challenge issue", e))?;
             Self::platform(&mut tx).await?;
-            let status:Option<String>=sqlx::query_scalar("SELECT status FROM keel_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE").bind(&c.authority_key).bind(&c.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("check KF20 expected member",e))?;
+            let status:Option<String>=sqlx::query_scalar("SELECT status FROM eghil_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE").bind(&c.authority_key).bind(&c.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("check KF20 expected member",e))?;
             if !matches!(status.as_deref(), Some("expected" | "drained")) {
                 return Err(AppError::denied(
                     "KF20 challenge requires expected or drained inventory member",
@@ -530,7 +530,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                         "KF20 trust policy must be installed before challenge issuance",
                     )
                 })?;
-            let identity_row=sqlx::query("SELECT authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256 FROM keel_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=? FOR SHARE").bind(&c.authority_key).bind(&c.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("read KF20 expected host identity",e))?.ok_or_else(||AppError::denied("KF20 challenge requires an operator-pinned host identity"))?;
+            let identity_row=sqlx::query("SELECT authority_key,node_id,identity_epoch,operation_id,host_identity_issuer,host_identity_sha256 FROM eghil_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=? FOR SHARE").bind(&c.authority_key).bind(&c.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("read KF20 expected host identity",e))?.ok_or_else(||AppError::denied("KF20 challenge requires an operator-pinned host identity"))?;
             let binding = decode_binding(&identity_row)?;
             Self::verify_identity_history(&mut tx, &binding).await?;
             if binding.identity_epoch != c.host_identity_epoch
@@ -566,7 +566,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                     "KF20 challenge lifetime or clock skew violates active policy",
                 ));
             }
-            sqlx::query("INSERT INTO keel_runtime_fleet_attestation_challenges(authority_key,node_id,challenge_id,host_identity_epoch,policy_epoch,trust_root_sha256,identity_provider_root_sha256,nonce,issued_at,expires_at) VALUES(?,?,?,?,?,?,?,?,FROM_UNIXTIME(?/1000.0),FROM_UNIXTIME(?/1000.0))").bind(&c.authority_key).bind(&c.node_id).bind(c.challenge_id).bind(Self::i64(c.host_identity_epoch,"identity epoch")?).bind(Self::i64(c.policy_epoch,"policy epoch")?).bind(&c.trust_root_sha256).bind(&c.identity_provider_root_sha256).bind(&c.nonce).bind(c.issued_at_unix_ms as f64).bind(c.expires_at_unix_ms as f64).execute(&mut *tx).await.map_err(|e|Self::err("persist KF20 challenge",e))?;
+            sqlx::query("INSERT INTO eghil_runtime_fleet_attestation_challenges(authority_key,node_id,challenge_id,host_identity_epoch,policy_epoch,trust_root_sha256,identity_provider_root_sha256,nonce,issued_at,expires_at) VALUES(?,?,?,?,?,?,?,?,FROM_UNIXTIME(?/1000.0),FROM_UNIXTIME(?/1000.0))").bind(&c.authority_key).bind(&c.node_id).bind(c.challenge_id).bind(Self::i64(c.host_identity_epoch,"identity epoch")?).bind(Self::i64(c.policy_epoch,"policy epoch")?).bind(&c.trust_root_sha256).bind(&c.identity_provider_root_sha256).bind(&c.nonce).bind(c.issued_at_unix_ms as f64).bind(c.expires_at_unix_ms as f64).execute(&mut *tx).await.map_err(|e|Self::err("persist KF20 challenge",e))?;
             tx.commit()
                 .await
                 .map_err(|e| Self::err("commit KF20 challenge", e))?;
@@ -580,7 +580,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
         id: Uuid,
     ) -> BoxFuture<'a, Result<Option<RuntimeFleetAttestationChallenge>, AppError>> {
         Box::pin(async move {
-            let r=sqlx::query("SELECT authority_key,node_id,challenge_id,host_identity_epoch,policy_epoch,trust_root_sha256,identity_provider_root_sha256,nonce,CAST(UNIX_TIMESTAMP(issued_at)*1000 AS SIGNED) issued_ms,CAST(UNIX_TIMESTAMP(expires_at)*1000 AS SIGNED) expires_ms FROM keel_runtime_fleet_attestation_challenges WHERE authority_key=? AND node_id=? AND challenge_id=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)").bind(a).bind(n).bind(id).fetch_optional(&self.pool).await.map_err(|e|Self::err("read KF20 challenge",e))?;
+            let r=sqlx::query("SELECT authority_key,node_id,challenge_id,host_identity_epoch,policy_epoch,trust_root_sha256,identity_provider_root_sha256,nonce,CAST(UNIX_TIMESTAMP(issued_at)*1000 AS SIGNED) issued_ms,CAST(UNIX_TIMESTAMP(expires_at)*1000 AS SIGNED) expires_ms FROM eghil_runtime_fleet_attestation_challenges WHERE authority_key=? AND node_id=? AND challenge_id=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)").bind(a).bind(n).bind(id).fetch_optional(&self.pool).await.map_err(|e|Self::err("read KF20 challenge",e))?;
             r.map(|x| {
                 Ok(RuntimeFleetAttestationChallenge {
                     authority_key: x
@@ -634,7 +634,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                 .await
                 .map_err(|e| Self::err("begin KF20 attestation consume", e))?;
             Self::platform(&mut tx).await?;
-            let c=sqlx::query("SELECT nonce,host_identity_epoch,policy_epoch,trust_root_sha256,identity_provider_root_sha256,consumed_at,expires_at>UTC_TIMESTAMP(6) live,CAST(UNIX_TIMESTAMP(issued_at)*1000 AS SIGNED) issued_ms,CAST(UNIX_TIMESTAMP(expires_at)*1000 AS SIGNED) expires_ms,CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6))*1000 AS SIGNED) now_ms FROM keel_runtime_fleet_attestation_challenges WHERE authority_key=? AND node_id=? AND challenge_id=? FOR UPDATE").bind(&r.authority_key).bind(&r.node_id).bind(r.challenge_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("lock KF20 challenge",e))?.ok_or_else(||AppError::denied("KF20 challenge unknown"))?;
+            let c=sqlx::query("SELECT nonce,host_identity_epoch,policy_epoch,trust_root_sha256,identity_provider_root_sha256,consumed_at,expires_at>UTC_TIMESTAMP(6) live,CAST(UNIX_TIMESTAMP(issued_at)*1000 AS SIGNED) issued_ms,CAST(UNIX_TIMESTAMP(expires_at)*1000 AS SIGNED) expires_ms,CAST(UNIX_TIMESTAMP(UTC_TIMESTAMP(6))*1000 AS SIGNED) now_ms FROM eghil_runtime_fleet_attestation_challenges WHERE authority_key=? AND node_id=? AND challenge_id=? FOR UPDATE").bind(&r.authority_key).bind(&r.node_id).bind(r.challenge_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("lock KF20 challenge",e))?.ok_or_else(||AppError::denied("KF20 challenge unknown"))?;
             let challenge_identity_epoch: i64 = c
                 .try_get("host_identity_epoch")
                 .map_err(|e| Self::err("decode challenge identity epoch", e))?;
@@ -673,7 +673,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
             let p = Self::policy_tx(&mut tx, &r.authority_key, true)
                 .await?
                 .ok_or_else(|| AppError::denied("KF20 trust policy missing"))?;
-            let identity=sqlx::query("SELECT identity_epoch,host_identity_issuer,host_identity_sha256 FROM keel_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=? FOR SHARE").bind(&r.authority_key).bind(&r.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("recheck KF20 expected host identity",e))?.ok_or_else(||AppError::denied("KF20 expected host identity binding disappeared"))?;
+            let identity=sqlx::query("SELECT identity_epoch,host_identity_issuer,host_identity_sha256 FROM eghil_runtime_fleet_expected_host_identities WHERE authority_key=? AND node_id=? FOR SHARE").bind(&r.authority_key).bind(&r.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("recheck KF20 expected host identity",e))?.ok_or_else(||AppError::denied("KF20 expected host identity binding disappeared"))?;
             let identity_epoch: i64 = identity
                 .try_get("identity_epoch")
                 .map_err(|e| Self::err("decode current host identity epoch", e))?;
@@ -692,7 +692,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                     "KF20 receipt does not match current pinned host identity",
                 ));
             }
-            let status:Option<String>=sqlx::query_scalar("SELECT status FROM keel_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE").bind(&r.authority_key).bind(&r.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("recheck KF20 challenge member state",e))?;
+            let status:Option<String>=sqlx::query_scalar("SELECT status FROM eghil_runtime_fleet_members WHERE authority_key=? AND node_id=? FOR SHARE").bind(&r.authority_key).bind(&r.node_id).fetch_optional(&mut *tx).await.map_err(|e|Self::err("recheck KF20 challenge member state",e))?;
             if !matches!(status.as_deref(), Some("expected" | "drained")) {
                 return Err(AppError::denied(
                     "KF20 node left expected/drained state before attestation consumption",
@@ -726,11 +726,11 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
                     "KF20 receipt violates active DB trust policy, challenge window or freshness",
                 ));
             }
-            let upd=sqlx::query("UPDATE keel_runtime_fleet_attestation_challenges SET consumed_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND challenge_id=? AND nonce=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)").bind(&r.authority_key).bind(&r.node_id).bind(r.challenge_id).bind(nonce).execute(&mut *tx).await.map_err(|e|Self::err("consume KF20 challenge",e))?;
+            let upd=sqlx::query("UPDATE eghil_runtime_fleet_attestation_challenges SET consumed_at=UTC_TIMESTAMP(6) WHERE authority_key=? AND node_id=? AND challenge_id=? AND nonce=? AND consumed_at IS NULL AND expires_at>UTC_TIMESTAMP(6)").bind(&r.authority_key).bind(&r.node_id).bind(r.challenge_id).bind(nonce).execute(&mut *tx).await.map_err(|e|Self::err("consume KF20 challenge",e))?;
             if upd.rows_affected() != 1 {
                 return Err(AppError::conflict("KF20 challenge CAS failed"));
             }
-            sqlx::query("INSERT INTO keel_runtime_fleet_host_attestations(attestation_id,authority_key,node_id,node_incarnation_id,challenge_id,challenge_nonce,key_id,statement_sha256,signed_statement,signature_envelope_json,trust_root_sha256,policy_epoch,protocol_version,capabilities_sha256,executable_bundle_sha256,runtime_measurement_sha256,host_identity_epoch,host_identity_issuer,host_identity_sha256,boot_id_sha256,hardware_backed,issued_at,expires_at,provider_statement_sha256,provider_signed_statement,provider_signature_envelope_json,evidence_provider_id,evidence_format,evidence_sha256,evidence_verifier_id,evidence_verifier_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,FROM_UNIXTIME(?/1000.0),FROM_UNIXTIME(?/1000.0),?,?,?,?,?,?,?,?)").bind(r.attestation_id).bind(&r.authority_key).bind(&r.node_id).bind(r.node_incarnation_id).bind(r.challenge_id).bind(&r.challenge_nonce).bind(&r.key_id).bind(&r.statement_sha256).bind(&r.signed_statement).bind(&r.signature_envelope_json).bind(&r.trust_root_sha256).bind(Self::i64(r.policy_epoch,"policy epoch")?).bind(r.protocol_version as i32).bind(&r.capabilities_sha256).bind(&r.executable_bundle_sha256).bind(&r.runtime_measurement_sha256).bind(Self::i64(r.host_identity_epoch,"identity epoch")?).bind(&r.host_identity_issuer).bind(&r.host_identity_sha256).bind(&r.boot_id_sha256).bind(r.hardware_backed).bind(r.issued_at_unix_ms as f64).bind(r.expires_at_unix_ms as f64)
+            sqlx::query("INSERT INTO eghil_runtime_fleet_host_attestations(attestation_id,authority_key,node_id,node_incarnation_id,challenge_id,challenge_nonce,key_id,statement_sha256,signed_statement,signature_envelope_json,trust_root_sha256,policy_epoch,protocol_version,capabilities_sha256,executable_bundle_sha256,runtime_measurement_sha256,host_identity_epoch,host_identity_issuer,host_identity_sha256,boot_id_sha256,hardware_backed,issued_at,expires_at,provider_statement_sha256,provider_signed_statement,provider_signature_envelope_json,evidence_provider_id,evidence_format,evidence_sha256,evidence_verifier_id,evidence_verifier_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,FROM_UNIXTIME(?/1000.0),FROM_UNIXTIME(?/1000.0),?,?,?,?,?,?,?,?)").bind(r.attestation_id).bind(&r.authority_key).bind(&r.node_id).bind(r.node_incarnation_id).bind(r.challenge_id).bind(&r.challenge_nonce).bind(&r.key_id).bind(&r.statement_sha256).bind(&r.signed_statement).bind(&r.signature_envelope_json).bind(&r.trust_root_sha256).bind(Self::i64(r.policy_epoch,"policy epoch")?).bind(r.protocol_version as i32).bind(&r.capabilities_sha256).bind(&r.executable_bundle_sha256).bind(&r.runtime_measurement_sha256).bind(Self::i64(r.host_identity_epoch,"identity epoch")?).bind(&r.host_identity_issuer).bind(&r.host_identity_sha256).bind(&r.boot_id_sha256).bind(r.hardware_backed).bind(r.issued_at_unix_ms as f64).bind(r.expires_at_unix_ms as f64)
  .bind(r.provider_evidence.as_ref().map(|p|p.statement_sha256.as_str()))
  .bind(r.provider_evidence.as_ref().map(|p|p.signed_statement.as_slice()))
  .bind(r.provider_evidence.as_ref().map(|p|p.signature_envelope_json.as_str()))
@@ -751,7 +751,7 @@ impl RuntimeFleetTrustLedger for MySqlRuntimeFleetTrustLedger {
         n: &'a str,
     ) -> BoxFuture<'a, Result<Option<RuntimeFleetHostAttestationReceipt>, AppError>> {
         Box::pin(async move {
-            let q="SELECT attestation_id,authority_key,node_id,node_incarnation_id,challenge_id,challenge_nonce,key_id,statement_sha256,signed_statement,signature_envelope_json,trust_root_sha256,policy_epoch,protocol_version,capabilities_sha256,executable_bundle_sha256,runtime_measurement_sha256,host_identity_epoch,host_identity_issuer,host_identity_sha256,boot_id_sha256,hardware_backed,CAST(UNIX_TIMESTAMP(issued_at)*1000 AS SIGNED) issued_at_unix_ms,CAST(UNIX_TIMESTAMP(expires_at)*1000 AS SIGNED) expires_at_unix_ms ,provider_statement_sha256,provider_signed_statement,provider_signature_envelope_json,evidence_provider_id,evidence_format,evidence_sha256,evidence_verifier_id,evidence_verifier_version FROM keel_runtime_fleet_host_attestations WHERE authority_key=? AND node_id=? ORDER BY verified_at DESC LIMIT 1";
+            let q="SELECT attestation_id,authority_key,node_id,node_incarnation_id,challenge_id,challenge_nonce,key_id,statement_sha256,signed_statement,signature_envelope_json,trust_root_sha256,policy_epoch,protocol_version,capabilities_sha256,executable_bundle_sha256,runtime_measurement_sha256,host_identity_epoch,host_identity_issuer,host_identity_sha256,boot_id_sha256,hardware_backed,CAST(UNIX_TIMESTAMP(issued_at)*1000 AS SIGNED) issued_at_unix_ms,CAST(UNIX_TIMESTAMP(expires_at)*1000 AS SIGNED) expires_at_unix_ms ,provider_statement_sha256,provider_signed_statement,provider_signature_envelope_json,evidence_provider_id,evidence_format,evidence_sha256,evidence_verifier_id,evidence_verifier_version FROM eghil_runtime_fleet_host_attestations WHERE authority_key=? AND node_id=? ORDER BY verified_at DESC LIMIT 1";
             sqlx::query(q)
                 .bind(a)
                 .bind(n)

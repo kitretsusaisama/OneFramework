@@ -20,12 +20,12 @@ use std::time::{Duration, Instant};
 use crate::fleet_attestation_tpm2_eventlog::{
     validate_pc_client_event_log_payloads, KF22_TPM2_EVENTLOG_VALIDATOR_ID,
 };
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest, RuntimeNativeHostEvidenceVerifier,
     RuntimeVerifiedNativeHostEvidence, KF21_PROVIDER_VERIFY_TIMEOUT_MS,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
-use keel_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
+use eghil_foundation::{futures::BoxFuture, AppError};
+use eghil_integrity::signature::{sha256_hex, SignatureEnvelope, TrustPolicyMode, TrustRoot};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -1043,7 +1043,7 @@ fn host_identity_digest(issuer: &str, opaque_host_id: &str) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use keel_integrity::signature::SigningKey;
+    use eghil_integrity::signature::SigningKey;
 
     const AK_PEM: &str = "-----BEGIN PUBLIC KEY-----\nAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\n-----END PUBLIC KEY-----\n";
 
@@ -1297,7 +1297,7 @@ mod tests {
 
     #[tokio::test]
     async fn pinned_tpm2_tool_path_returns_only_enrolled_and_policy_matched_claims() {
-        use keel_contracts::{RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest};
+        use eghil_contracts::{RuntimeNativeHostEvidence, RuntimeNativeHostEvidenceRequest};
 
         let key = SigningKey::from_seed(&[23; 32]).unwrap();
         let pcr_key = SigningKey::from_seed(&[25; 32]).unwrap();

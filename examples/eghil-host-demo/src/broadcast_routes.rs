@@ -19,8 +19,8 @@ use axum::extract::{Extension, Query, State};
 use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_http::{Envelope, ResolvedSession};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_http::{Envelope, ResolvedSession};
 
 use crate::graph_routes::resolve_identity;
 use crate::routes::AppState;
@@ -45,7 +45,7 @@ pub struct ChannelAuthz {
 
 /// Merge every module's `routes/channels.toml` entries, resolving each
 /// capability to the form the login snapshot actually carries.
-pub fn resolve_channels(graph: &keel_registry::PlatformGraph) -> Vec<ChannelAuthz> {
+pub fn resolve_channels(graph: &eghil_registry::PlatformGraph) -> Vec<ChannelAuthz> {
     graph
         .modules
         .iter()
@@ -148,7 +148,7 @@ async fn auth(
             )
         }
     };
-    let channel = match keel_realtime::sanitize_channel(&request.channel) {
+    let channel = match eghil_realtime::sanitize_channel(&request.channel) {
         Some(channel) => channel,
         None => {
             return error_response(&state, &headers, &AppError::validation("malformed channel"))
@@ -159,7 +159,7 @@ async fn auth(
     }
     let issued = match state.tokens.issue(
         principal,
-        keel_tokens::TokenPurpose::Channel,
+        eghil_tokens::TokenPurpose::Channel,
         time::Duration::seconds(CHANNEL_TOKEN_TTL_SECS),
         Some(channel.clone()),
     ) {
@@ -199,7 +199,7 @@ async fn members(
         Ok(identity) => identity,
         Err(err) => return error_response(&state, &headers, &err),
     };
-    let channel = match keel_realtime::sanitize_channel(&query.channel) {
+    let channel = match eghil_realtime::sanitize_channel(&query.channel) {
         Some(channel) => channel,
         None => {
             return error_response(&state, &headers, &AppError::validation("malformed channel"))
@@ -242,22 +242,22 @@ async fn members(
 /// from the token's principal; the presence display name falls back to the
 /// principal id when the principal has no email on file.
 pub struct ChannelTokenAuthorizer {
-    pub tokens: Arc<keel_tokens::TokenService>,
-    pub principals: Arc<dyn keel_identity::PrincipalStore>,
+    pub tokens: Arc<eghil_tokens::TokenService>,
+    pub principals: Arc<dyn eghil_identity::PrincipalStore>,
 }
 
-impl keel_realtime::ChannelAuthorizer for ChannelTokenAuthorizer {
+impl eghil_realtime::ChannelAuthorizer for ChannelTokenAuthorizer {
     fn authorize(
         &self,
         channel: &str,
         token: Option<&str>,
-    ) -> Result<keel_realtime::PresenceMember, AppError> {
+    ) -> Result<eghil_realtime::PresenceMember, AppError> {
         let token = token
             .filter(|token| !token.is_empty())
             .ok_or_else(AppError::unauthenticated)?;
         let auth = self
             .tokens
-            .verify(keel_tokens::TokenPurpose::Channel, token)
+            .verify(eghil_tokens::TokenPurpose::Channel, token)
             .map_err(|_| AppError::unauthenticated())?;
         if auth.label.as_deref() != Some(channel) {
             // A channel token never grants more than its channel.
@@ -270,7 +270,7 @@ impl keel_realtime::ChannelAuthorizer for ChannelTokenAuthorizer {
             .flatten()
             .and_then(|principal| principal.email)
             .unwrap_or_else(|| auth.principal_id.to_string());
-        Ok(keel_realtime::PresenceMember {
+        Ok(eghil_realtime::PresenceMember {
             id: auth.principal_id.to_string(),
             display_name,
         })
@@ -286,11 +286,11 @@ mod tests {
     /// Wave 2 compile gate accepted them.
     #[test]
     fn resolve_channels_qualifies_bare_capabilities_and_keeps_dotted() {
-        let manifest = keel_registry::ModuleManifest::from_toml(include_str!(
+        let manifest = eghil_registry::ModuleManifest::from_toml(include_str!(
             "../../../examples/app-appointments/module.toml"
         ))
         .expect("appointments manifest parses");
-        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = eghil_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         // No [[channel]] entries in the shipped manifest — resolution
         // starts empty and every resolved entry points at a granted form.
         let resolved = resolve_channels(&graph);
@@ -317,26 +317,26 @@ mod tests {
     /// alive, and every run paid the wait).
     #[test]
     fn channel_authorizer_binds_token_expiry_and_identity() {
-        use keel_realtime::ChannelAuthorizer as _;
-        let clock = Arc::new(keel_foundation::FixedClock::new(
+        use eghil_realtime::ChannelAuthorizer as _;
+        let clock = Arc::new(eghil_foundation::FixedClock::new(
             time::OffsetDateTime::now_utc(),
         ));
         let tokens = Arc::new(
-            keel_tokens::TokenService::new(Arc::new(keel_tokens::InMemoryTokenStore::new()))
+            eghil_tokens::TokenService::new(Arc::new(eghil_tokens::InMemoryTokenStore::new()))
                 .with_clock(clock.clone()),
         );
-        let principals: Arc<dyn keel_identity::PrincipalStore> =
-            Arc::new(keel_identity::InMemoryPrincipalStore::new());
+        let principals: Arc<dyn eghil_identity::PrincipalStore> =
+            Arc::new(eghil_identity::InMemoryPrincipalStore::new());
         let authorizer = ChannelTokenAuthorizer {
             tokens: tokens.clone(),
             principals,
         };
-        let principal = keel_foundation::PrincipalId::from_uuid(uuid::Uuid::now_v7());
+        let principal = eghil_foundation::PrincipalId::from_uuid(uuid::Uuid::now_v7());
 
         let issued = tokens
             .issue(
                 principal,
-                keel_tokens::TokenPurpose::Channel,
+                eghil_tokens::TokenPurpose::Channel,
                 time::Duration::minutes(5),
                 Some("presence-lobby".into()),
             )
@@ -358,7 +358,7 @@ mod tests {
         let tiny = tokens
             .issue(
                 principal,
-                keel_tokens::TokenPurpose::Channel,
+                eghil_tokens::TokenPurpose::Channel,
                 time::Duration::milliseconds(5),
                 Some("presence-lobby".into()),
             )

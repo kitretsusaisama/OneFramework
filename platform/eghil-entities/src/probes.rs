@@ -11,7 +11,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::TenantId;
+use eghil_foundation::TenantId;
 use serde_json::Value as Json;
 
 use crate::store::{FieldFilter, ListOpts, ModelStore};

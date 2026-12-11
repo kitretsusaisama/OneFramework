@@ -4,7 +4,7 @@
 //! `[workspace]` table) and declares exactly two dependencies: the facade and
 //! the testkit. Everything it uses below — the builder, the prelude, the HTTP
 //! layer, the async runtime, JSON — arrives through those two doors. If a type
-//! or function is not reachable from `keel_framework::`, this crate cannot use
+//! or function is not reachable from `eghil_framework::`, this crate cannot use
 //! it, which is what makes the fixture evidence rather than decoration.
 //!
 //! # The crate-name trap (read this before copying the manifest)
@@ -13,7 +13,7 @@
 //!
 //! ```toml
 //! [package] name = "keel"
-//! [lib]     name = "keel_framework"
+//! [lib]     name = "eghil_framework"
 //! ```
 //!
 //! Cargo links the **lib** name. A consumer that writes
@@ -24,11 +24,11 @@
 //! error[E0433]: failed to resolve: unresolved module or unlinked crate `keel`
 //! ```
 //!
-//! because the extern crate in scope is `keel_framework`. The working spelling
+//! because the extern crate in scope is `eghil_framework`. The working spelling
 //! is the dependency-key alias in this fixture's `Cargo.toml`:
 //!
 //! ```toml
-//! keel_framework = { package = "keel", path = "../../framework/keel" }
+//! eghil_framework = { package = "keel", path = "../../framework/keel" }
 //! ```
 //!
 //! # The configuration-path trap
@@ -51,10 +51,10 @@
 //! into a router, or [`boot`] which prepares and hands back the router for
 //! in-process requests.
 
-use keel_framework::axum::extract::Path as AxumPath;
-use keel_framework::axum::{routing::get, Json, Router};
-use keel_framework::prelude::*;
-use keel_framework::serde_json::{json, Value};
+use eghil_framework::axum::extract::Path as AxumPath;
+use eghil_framework::axum::{routing::get, Json, Router};
+use eghil_framework::prelude::*;
+use eghil_framework::serde_json::{json, Value};
 
 /// The application identity this fixture boots under.
 pub const APPLICATION_NAME: &str = "external-consumer";

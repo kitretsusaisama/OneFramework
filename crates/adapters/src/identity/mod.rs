@@ -53,10 +53,10 @@ impl<S> StoreMembershipAuthority<S> {
 }
 
 #[cfg(feature = "identity")]
-impl<S: keel_identity::MembershipStore> MembershipAuthority for StoreMembershipAuthority<S> {
+impl<S: eghil_identity::MembershipStore> MembershipAuthority for StoreMembershipAuthority<S> {
     fn is_member(&self, principal: &PrincipalId, tenant: TenantId) -> Result<bool, AppError> {
-        let f_principal = keel_foundation::PrincipalId::from_uuid(*principal.as_uuid());
-        let f_tenant = keel_foundation::TenantId::from_uuid(*tenant.as_uuid());
+        let f_principal = eghil_foundation::PrincipalId::from_uuid(*principal.as_uuid());
+        let f_tenant = eghil_foundation::TenantId::from_uuid(*tenant.as_uuid());
         match self.store.active_for(f_principal, f_tenant) {
             Ok(Some(_)) => Ok(true),
             Ok(None) => Ok(false),

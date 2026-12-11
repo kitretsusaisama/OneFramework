@@ -32,8 +32,8 @@ fn test_data_telemetry_metrics_and_prometheus_export() {
     assert_eq!(collector.cache_hit_ratio(), 0.5);
 
     let prom = collector.format_prometheus_metrics();
-    assert!(prom.contains("kelson_data_queries_total 2"));
-    assert!(prom.contains("kelson_data_scanned_bytes_total 12288"));
-    assert!(prom.contains("kelson_data_spilled_bytes_total 1024"));
-    assert!(prom.contains("kelson_data_cache_hit_ratio 0.5000"));
+    assert!(prom.contains("eghil_data_queries_total 2"));
+    assert!(prom.contains("eghil_data_scanned_bytes_total 12288"));
+    assert!(prom.contains("eghil_data_spilled_bytes_total 1024"));
+    assert!(prom.contains("eghil_data_cache_hit_ratio 0.5000"));
 }

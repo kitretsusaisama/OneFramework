@@ -33,30 +33,30 @@ description = "Orders & Invoicing: place, pay, invoice, list, get"
 [dependencies]
 # The host half of this module: the Order aggregate, value objects, domain
 # events, ModelStore-backed OrderStore, and the kernel DDD trait re-exports.
-keel-orders-contract = { package = "keel-repo-orders", path = "../../platform/keel-repo-orders" }
+eghil-orders-contract = { package = "eghil-repo-orders", path = "../../platform/eghil-repo-orders" }
 # ADR 0020: the seam. `guest_entry!` declares the ABI exports and hands the
 # host-backed `HostModelStore`, how the handlers reach rows without the kernel
 # ever linking this crate.
-keel-module-sdk = { package = "keel-sdk", path = "../../platform/keel-sdk" }
-keel-foundation = { package = "keel-core", path = "../../platform/keel-core" }
-keel-context = { package = "keel-context", path = "../../platform/keel-context" }
-keel-execution = { package = "keel-engine", path = "../../platform/keel-engine" }
-keel-query = { package = "keel-query", path = "../../platform/keel-query" }
+eghil-module-sdk = { package = "eghil-sdk", path = "../../platform/eghil-sdk" }
+eghil-foundation = { package = "eghil-core", path = "../../platform/eghil-core" }
+eghil-context = { package = "eghil-context", path = "../../platform/eghil-context" }
+eghil-execution = { package = "eghil-engine", path = "../../platform/eghil-engine" }
+eghil-query = { package = "eghil-query", path = "../../platform/eghil-query" }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 # The framework clock: domain events carry an occurred_at instant (millis).
 time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
 
 [dev-dependencies]
-keel-lifecycle = { package = "keel-lifecycle", path = "../../platform/keel-lifecycle" }
-keel-identity = { package = "keel-identity", path = "../../platform/keel-identity" }
-keel-models = { package = "keel-entities", path = "../../platform/keel-entities" }
-keel-policy = { package = "keel-policies", path = "../../platform/keel-policies" }
-keel-registry = { package = "keel-registry", path = "../../platform/keel-registry" }
+eghil-lifecycle = { package = "eghil-lifecycle", path = "../../platform/eghil-lifecycle" }
+eghil-identity = { package = "eghil-identity", path = "../../platform/eghil-identity" }
+eghil-models = { package = "eghil-entities", path = "../../platform/eghil-entities" }
+eghil-policy = { package = "eghil-policies", path = "../../platform/eghil-policies" }
+eghil-registry = { package = "eghil-registry", path = "../../platform/eghil-registry" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 
 [lib]
-name = "kelson_mod_orders"
+name = "eghil_mod_orders"
 # A module ships as an artifact the host loads, not as a library other crates
 # link. The host-target build runs this crate's own suite; the artifact itself
 # comes from the wasm32-wasip1 build above.

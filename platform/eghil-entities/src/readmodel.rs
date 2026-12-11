@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 use serde::{Deserialize, Serialize};
 
 use crate::{FieldFilter, ListOpts, ModelRegistry, Record};
@@ -185,7 +185,7 @@ pub trait ReadModelStore: Send + Sync + std::fmt::Debug {
         opts: &ListOpts,
     ) -> std::pin::Pin<
         Box<
-            dyn std::future::Future<Output = Result<keel_query::Page<Record>, AppError>>
+            dyn std::future::Future<Output = Result<eghil_query::Page<Record>, AppError>>
                 + Send
                 + '_,
         >,

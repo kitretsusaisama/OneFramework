@@ -4,7 +4,7 @@
 //! Three surfaces must agree or the fix is half a fix:
 //!
 //! 1. the **manifest probe rule** (`unique:Appointment,slot,status=booked`)
-//!    answered by [`keel_models::StoreProbe`] over the model store;
+//!    answered by [`eghil_models::StoreProbe`] over the model store;
 //! 2. the **domain guard** ([`AppointmentStore::has_conflict`]) the book
 //!    handler consults before dispatch;
 //! 3. the **schema's arbiter** — the partial unique index (pg) / generated
@@ -20,9 +20,9 @@
 
 use std::sync::Arc;
 
-use keel_appointments_contract::{appointment_model, Appointment, AppointmentStore};
-use keel_foundation::TenantId;
-use keel_models::{InMemoryModelStore, ModelProbe, ModelStore, StoreProbe, UnauditedReads};
+use eghil_appointments_contract::{appointment_model, Appointment, AppointmentStore};
+use eghil_foundation::TenantId;
+use eghil_models::{InMemoryModelStore, ModelProbe, ModelStore, StoreProbe, UnauditedReads};
 use uuid::Uuid;
 
 const SLOT: &str = "2026-09-01T10:00Z";
@@ -52,7 +52,7 @@ fn booking(tenant: TenantId, patient: &str, slot: &str) -> Appointment {
         tenant,
         patient: patient.to_string(),
         slot: slot.to_string(),
-        status: keel_appointments_contract::AppointmentStatus::Booked,
+        status: eghil_appointments_contract::AppointmentStatus::Booked,
         version: 1,
         principal: None,
     }
@@ -97,7 +97,7 @@ fn mnc_011_a_cancelled_booking_frees_the_slot_and_the_status_pair_is_load_bearin
     );
     assert_eq!(
         cancelled.status,
-        keel_appointments_contract::AppointmentStatus::Cancelled,
+        eghil_appointments_contract::AppointmentStatus::Cancelled,
         "the booking must transition to cancelled"
     );
     assert!(

@@ -17,12 +17,12 @@
 //! over a bounded tokio join-set, [`HttpTap`] observes every attempt with
 //! redacted headers, [`HttpFake`] asserts recorded requests in tests, and
 //! `ReqwestHttpClient::sink_to` streams a response body into a
-//! `keel_storage::StoragePort` writer without buffering it whole.
+//! `eghil_storage::StoragePort` writer without buffering it whole.
 
 use std::time::Duration;
 
-pub use keel_foundation::futures::BoxFuture;
-use keel_foundation::{AppError, ErrorCategory, Retryability};
+pub use eghil_foundation::futures::BoxFuture;
+use eghil_foundation::{AppError, ErrorCategory, Retryability};
 use serde::{Deserialize, Serialize};
 
 pub mod egress;
@@ -286,9 +286,9 @@ impl ReqwestHttpClient {
     /// (shared shape between `execute` and `sink_to`).
     fn status_error(&self, status: u16) -> AppError {
         AppError::new(
-            keel_foundation::codes::EXTERNAL,
+            eghil_foundation::codes::EXTERNAL,
             ErrorCategory::External,
-            keel_foundation::Severity::Medium,
+            eghil_foundation::Severity::Medium,
             Retryability::Retryable,
             format!("external service http returned {status}"),
         )
@@ -301,9 +301,9 @@ impl ReqwestHttpClient {
         if attempt_no > self.config.max_retries || !self.config.retries(condition) {
             Some(
                 AppError::new(
-                    keel_foundation::codes::EXTERNAL,
+                    eghil_foundation::codes::EXTERNAL,
                     ErrorCategory::External,
-                    keel_foundation::Severity::Medium,
+                    eghil_foundation::Severity::Medium,
                     Retryability::Retryable,
                     "external service http unreachable",
                 )
@@ -423,7 +423,7 @@ impl ReqwestHttpClient {
     /// Wave 6 P10 (parity: response sink `sink_to(disk, path)`): stream a
     /// successful response body into `storage` without ever holding the
     /// whole payload — chunks go straight through
-    /// [`keel_storage::StoragePort::writer`], and the local-disk adapter
+    /// [`eghil_storage::StoragePort::writer`], and the local-disk adapter
     /// overrides the default buffered writer with direct file writes.
     ///
     /// Policy: `retry_on`/`max_retries` and the tap hooks apply while the
@@ -438,10 +438,10 @@ impl ReqwestHttpClient {
     pub async fn sink_to(
         &self,
         req: &HttpRequest,
-        storage: &dyn keel_storage::StoragePort,
+        storage: &dyn eghil_storage::StoragePort,
         bucket: &str,
         key: &str,
-    ) -> Result<keel_storage::ObjectRef, AppError> {
+    ) -> Result<eghil_storage::ObjectRef, AppError> {
         let mut attempt_no: u32 = 0;
         loop {
             attempt_no += 1;
@@ -529,9 +529,9 @@ impl ReqwestHttpClient {
                     Retryability::Retryable
                 };
                 let err = AppError::new(
-                    keel_foundation::codes::EXTERNAL,
+                    eghil_foundation::codes::EXTERNAL,
                     ErrorCategory::External,
-                    keel_foundation::Severity::Medium,
+                    eghil_foundation::Severity::Medium,
                     retryability,
                     format!("external service http returned {status}"),
                 )
@@ -943,7 +943,7 @@ mod tests {
         assert!(res.succeeded());
         assert_eq!(mock.call_count(), 1);
         let err = mock.execute(&req).await.unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
     }
 
     #[tokio::test]
@@ -961,7 +961,7 @@ mod tests {
             body: b"nope".to_vec(),
         };
         let err: AppError = bad.body_json::<serde_json::Value>().unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::EXTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::EXTERNAL);
     }
 
     #[test]
@@ -1137,23 +1137,23 @@ mod tests {
     #[derive(Default)]
     struct MemStore(std::sync::Mutex<std::collections::HashMap<(String, String), Vec<u8>>>);
 
-    impl keel_storage::StoragePort for MemStore {
+    impl eghil_storage::StoragePort for MemStore {
         fn put(
             &self,
             bucket: &str,
             key: &str,
             bytes: Vec<u8>,
-        ) -> Result<keel_storage::ObjectRef, AppError> {
+        ) -> Result<eghil_storage::ObjectRef, AppError> {
             self.0
                 .lock()
                 .unwrap()
                 .insert((bucket.to_string(), key.to_string()), bytes);
-            Ok(keel_storage::ObjectRef {
+            Ok(eghil_storage::ObjectRef {
                 bucket: bucket.to_string(),
                 key: key.to_string(),
             })
         }
-        fn get(&self, obj: &keel_storage::ObjectRef) -> Result<Vec<u8>, AppError> {
+        fn get(&self, obj: &eghil_storage::ObjectRef) -> Result<Vec<u8>, AppError> {
             self.0
                 .lock()
                 .unwrap()
@@ -1161,7 +1161,7 @@ mod tests {
                 .cloned()
                 .ok_or_else(|| AppError::not_implemented("missing stored object"))
         }
-        fn delete(&self, obj: &keel_storage::ObjectRef) -> Result<(), AppError> {
+        fn delete(&self, obj: &eghil_storage::ObjectRef) -> Result<(), AppError> {
             self.0
                 .lock()
                 .unwrap()
@@ -1170,7 +1170,7 @@ mod tests {
         }
         fn presigned_url(
             &self,
-            _obj: &keel_storage::ObjectRef,
+            _obj: &eghil_storage::ObjectRef,
             _ttl_secs: u64,
         ) -> Result<String, AppError> {
             Err(AppError::not_implemented("presign"))
@@ -1207,7 +1207,7 @@ mod tests {
             Ok(_) => panic!("unknown retry_on condition must refuse the build"),
             Err(err) => err,
         };
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         assert!(
             err.public_message.contains("sometimes"),
             "{}",
@@ -1272,7 +1272,7 @@ mod tests {
         .unwrap();
         let req = HttpRequest::json("GET", &server.url("/hook"), &()).unwrap();
         let err = client.execute(&req).await.unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::EXTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::EXTERNAL);
         assert!(err.public_message.contains("503"), "{}", err.public_message);
         assert_eq!(server.hit_count(), 1, "5xx must not retry when excluded");
     }
@@ -1292,7 +1292,7 @@ mod tests {
         let started = std::time::Instant::now();
         let err = client.execute(&req).await.unwrap_err();
         let elapsed = started.elapsed();
-        assert_eq!(err.code, keel_foundation::codes::EXTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::EXTERNAL);
         assert!(
             elapsed < std::time::Duration::from_millis(500),
             "the 100ms override must fire, not the 700ms server sleep ({elapsed:?})"
@@ -1425,7 +1425,7 @@ mod tests {
             .sink_to(&req, &store, "exports", "missing.csv")
             .await
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::EXTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::EXTERNAL);
         assert!(err.public_message.contains("404"), "{}", err.public_message);
         assert!(
             store.0.lock().unwrap().is_empty(),
@@ -1453,7 +1453,7 @@ mod tests {
         let client = ReqwestHttpClient::new(config).unwrap();
         let req = HttpRequest::json("GET", &server.url("/internal"), &()).unwrap();
         let err = client.execute(&req).await.unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::EXTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::EXTERNAL);
         assert!(
             err.public_message.contains("egress"),
             "the refusal names the policy: {}",
@@ -1486,7 +1486,7 @@ mod tests {
             .execute(&req)
             .await
             .expect_err("the default policy refuses private targets (MNC-007)");
-        assert_eq!(err.code, keel_foundation::codes::EXTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::EXTERNAL);
         assert!(
             err.public_message.contains("egress"),
             "the refusal names the policy: {}",

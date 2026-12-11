@@ -13,7 +13,7 @@
 //! through [`candidate_from_json`] and the **same** gate, so the seam a
 //! model plugs into later is already the audited path.
 
-use keel_registry::{ModuleManifest, PlatformGraph};
+use eghil_registry::{ModuleManifest, PlatformGraph};
 
 /// One field of the operation, with the rules the edge enforces.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,7 +65,7 @@ impl Finding {
 }
 
 /// The vocabulary the composer recognises. The rules are real rule tokens
-/// (`keel_validation::Rule::from_token` accepts every one of them), so a
+/// (`eghil_validation::Rule::from_token` accepts every one of them), so a
 /// composed spec passes the grammar gate by construction.
 const FIELD_HINTS: &[(&str, &[&str])] = &[
     ("email", &["required", "email"]),
@@ -432,7 +432,7 @@ pub fn gate(candidate: &SpecCandidate) -> Vec<Finding> {
     // The rule grammar, rule by rule.
     for field in &candidate.fields {
         for rule in &field.rules {
-            if let Err(err) = keel_validation::Rule::from_token(rule) {
+            if let Err(err) = eghil_validation::Rule::from_token(rule) {
                 findings.push(Finding::new(
                     "AI-RULE-GRAMMAR",
                     format!("field {}: {err}", field.name),

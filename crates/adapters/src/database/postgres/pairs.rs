@@ -24,7 +24,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sha2::{Digest, Sha384};
 use sqlx::Connection as _; // `begin()` on the acquired connection
 
@@ -36,7 +36,7 @@ use sqlx::Connection as _; // `begin()` on the acquired connection
 pub const PAIRS_DIR: &str = "database/migrations-pairs";
 
 /// Bookkeeping table: one row per applied pair with its batch number.
-pub const PAIRS_TABLE: &str = "keel_migrations";
+pub const PAIRS_TABLE: &str = "eghil_migrations";
 
 /// One migration pair resolved from disk (filename order upstream).
 #[derive(Debug, Clone)]
@@ -87,18 +87,18 @@ where
     E: sqlx::Executor<'e, Database = sqlx::Postgres>,
 {
     const INSTALL_DDL: &str = r#"
-        CREATE TABLE IF NOT EXISTS keel_migrations (
+        CREATE TABLE IF NOT EXISTS eghil_migrations (
              migration text PRIMARY KEY,
              batch integer NOT NULL,
              applied_at timestamptz NOT NULL DEFAULT now()
          );
-         CREATE TABLE IF NOT EXISTS keel_migration_checksums (
+         CREATE TABLE IF NOT EXISTS eghil_migration_checksums (
              migration text PRIMARY KEY,
              checksum_sha256 char(64) NOT NULL,
              dialect text NOT NULL CHECK (dialect = 'postgres'),
              recorded_at timestamptz NOT NULL DEFAULT now()
          );
-         CREATE TABLE IF NOT EXISTS keel_migration_adoptions (
+         CREATE TABLE IF NOT EXISTS eghil_migration_adoptions (
              migration text PRIMARY KEY,
              source_version bigint NOT NULL UNIQUE,
              source_checksum_sha384 char(96) NOT NULL,
@@ -179,7 +179,7 @@ pub(super) async fn verify_recorded_checksums(
             )));
         };
         let recorded: Option<String> = sqlx::query_scalar(
-            "SELECT checksum_sha256 FROM keel_migration_checksums WHERE migration = $1",
+            "SELECT checksum_sha256 FROM eghil_migration_checksums WHERE migration = $1",
         )
         .bind(name)
         .fetch_optional(&mut *conn)
@@ -252,7 +252,7 @@ async fn adopt_sqlx_pairs(
             continue;
         }
         let adoption_state: Option<String> =
-            sqlx::query_scalar("SELECT state FROM keel_migration_adoptions WHERE migration = $1")
+            sqlx::query_scalar("SELECT state FROM eghil_migration_adoptions WHERE migration = $1")
                 .bind(&pair.migration)
                 .fetch_optional(&mut *tx)
                 .await
@@ -303,7 +303,7 @@ async fn adopt_sqlx_pairs(
             )));
         }
 
-        sqlx::query("INSERT INTO keel_migrations (migration, batch) VALUES ($1, $2)")
+        sqlx::query("INSERT INTO eghil_migrations (migration, batch) VALUES ($1, $2)")
             .bind(&pair.migration)
             .bind(next_batch)
             .execute(&mut *tx)
@@ -312,7 +312,7 @@ async fn adopt_sqlx_pairs(
                 AppError::persistence(format!("{}: adopt pair ledger: {error}", pair.migration))
             })?;
         sqlx::query(
-            "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES ($1, $2, 'postgres')",
+            "INSERT INTO eghil_migration_checksums (migration, checksum_sha256, dialect) VALUES ($1, $2, 'postgres')",
         )
         .bind(&pair.migration)
         .bind(&pair.checksum_sha256)
@@ -320,7 +320,7 @@ async fn adopt_sqlx_pairs(
         .await
         .map_err(|error| AppError::persistence(format!("{}: adopt pair checksum: {error}", pair.migration)))?;
         sqlx::query(
-            "INSERT INTO keel_migration_adoptions (migration, source_version, source_checksum_sha384, state) VALUES ($1, $2, $3, 'adopted')",
+            "INSERT INTO eghil_migration_adoptions (migration, source_version, source_checksum_sha384, state) VALUES ($1, $2, $3, 'adopted')",
         )
         .bind(&pair.migration)
         .bind(version)
@@ -436,7 +436,7 @@ where
         .await
         .map_err(|e| AppError::persistence(format!("{} (up): record: {e}", pair.migration)))?;
         sqlx::query(
-            "INSERT INTO keel_migration_checksums (migration, checksum_sha256, dialect) VALUES ($1, $2, 'postgres')",
+            "INSERT INTO eghil_migration_checksums (migration, checksum_sha256, dialect) VALUES ($1, $2, 'postgres')",
         )
         .bind(&pair.migration)
         .bind(&pair.checksum_sha256)
@@ -444,7 +444,7 @@ where
         .await
         .map_err(|e| AppError::persistence(format!("{} (up): checksum record: {e}", pair.migration)))?;
         sqlx::query(
-            "UPDATE keel_migration_adoptions SET state = 'reapplied', updated_at = now() WHERE migration = $1 AND state = 'rolled_back'",
+            "UPDATE eghil_migration_adoptions SET state = 'reapplied', updated_at = now() WHERE migration = $1 AND state = 'rolled_back'",
         )
         .bind(&pair.migration)
         .execute(&mut *tx)
@@ -550,7 +550,7 @@ where
             )));
         };
         let recorded: Option<String> = sqlx::query_scalar(
-            "SELECT checksum_sha256 FROM keel_migration_checksums WHERE migration = $1",
+            "SELECT checksum_sha256 FROM eghil_migration_checksums WHERE migration = $1",
         )
         .bind(name)
         .fetch_optional(&mut *conn)
@@ -575,7 +575,7 @@ where
             )));
         };
         let recorded: Option<String> = sqlx::query_scalar(
-            "SELECT checksum_sha256 FROM keel_migration_checksums WHERE migration = $1",
+            "SELECT checksum_sha256 FROM eghil_migration_checksums WHERE migration = $1",
         )
         .bind(&name)
         .fetch_optional(&mut *conn)
@@ -604,13 +604,13 @@ where
             .execute(&mut *tx)
             .await
             .map_err(|e| AppError::persistence(format!("{name} (down): record: {e}")))?;
-        sqlx::query("DELETE FROM keel_migration_checksums WHERE migration = $1")
+        sqlx::query("DELETE FROM eghil_migration_checksums WHERE migration = $1")
             .bind(&name)
             .execute(&mut *tx)
             .await
             .map_err(|e| AppError::persistence(format!("{name} (down): checksum record: {e}")))?;
         sqlx::query(
-            "UPDATE keel_migration_adoptions SET state = 'rolled_back', updated_at = now() WHERE migration = $1 AND state IN ('adopted', 'reapplied')",
+            "UPDATE eghil_migration_adoptions SET state = 'rolled_back', updated_at = now() WHERE migration = $1 AND state IN ('adopted', 'reapplied')",
         )
         .bind(&name)
         .execute(&mut *tx)

@@ -14,7 +14,7 @@ use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{Html, IntoResponse, Response};
 use axum::Json;
-use keel_http::{Envelope, ResolvedSession};
+use eghil_http::{Envelope, ResolvedSession};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use time::format_description::well_known::Rfc3339;
@@ -189,7 +189,7 @@ pub async fn ops_dashboard(
 ) -> Response {
     if !state.dashboard_enabled {
         let err =
-            keel_foundation::AppError::not_found("dashboard disabled (enable flag app.dashboard)");
+            eghil_foundation::AppError::not_found("dashboard disabled (enable flag app.dashboard)");
         return state.error_json(&err).into_response();
     }
     if let Err(err) = crate::graph_routes::resolve_identity(&state, &headers, session.as_deref()) {
@@ -230,9 +230,9 @@ pub async fn ops_dashboard(
             .and_then(|v| v.to_str().ok()),
     );
     let mut context = body.clone();
-    keel_foundation::ViewContext::localized(&state.messages, &locale)
+    eghil_foundation::ViewContext::localized(&state.messages, &locale)
         .with_head(
-            keel_foundation::HeadBuilder::new()
+            eghil_foundation::HeadBuilder::new()
                 .title("Operations Dashboard")
                 .meta("description", "System operations overview")
                 .build(),
@@ -338,7 +338,7 @@ fn schedule_section(state: &AppState) -> Value {
         .and_then(|sf| sf.root().parent())
     {
         None => note("schedule state unavailable (no storage root)"),
-        Some(root) => match keel_scheduling::load_state_doc(root) {
+        Some(root) => match eghil_scheduling::load_state_doc(root) {
             Err(err) => note(format!(
                 "schedule state unavailable ({})",
                 err.public_message
@@ -391,7 +391,7 @@ fn inspect_section(state: &AppState, trace: Option<&str>) -> Value {
     if let Some(raw) = trace {
         let found = uuid::Uuid::parse_str(raw)
             .ok()
-            .map(keel_foundation::ExecutionId::from_uuid)
+            .map(eghil_foundation::ExecutionId::from_uuid)
             .and_then(|id| store.get(id).ok().flatten());
         return match found {
             Some(execution) => json!({ "ok": true, "detail": trace_row(&execution) }),
@@ -408,7 +408,7 @@ fn inspect_section(state: &AppState, trace: Option<&str>) -> Value {
 }
 
 /// The inspect row's field set — both list rows and the `?trace=` detail.
-fn trace_row(execution: &keel_execution::ExecutionTrace) -> Value {
+fn trace_row(execution: &eghil_execution::ExecutionTrace) -> Value {
     json!({
         "execution_id": execution.execution_id.to_string(),
         "operation": execution.operation,
@@ -432,8 +432,8 @@ fn trace_row(execution: &keel_execution::ExecutionTrace) -> Value {
 mod tests {
     use std::sync::Arc;
 
-    use keel_execution::TraceStore;
-    use keel_jobs::JobStore;
+    use eghil_execution::TraceStore;
+    use eghil_jobs::JobStore;
 
     use super::*;
 
@@ -442,11 +442,11 @@ mod tests {
     const SECRET_PAYLOAD: &str = "SECRET-PAYLOAD-MARKER";
     const SECRET_INPUT: &str = "SECRET-INPUT-MARKER";
 
-    fn sample_job(name: &str) -> keel_jobs::DurableJob {
+    fn sample_job(name: &str) -> eghil_jobs::DurableJob {
         let now = OffsetDateTime::now_utc();
-        keel_jobs::DurableJob {
+        eghil_jobs::DurableJob {
             id: uuid::Uuid::now_v7(),
-            execution_id: keel_foundation::ExecutionId::new(),
+            execution_id: eghil_foundation::ExecutionId::new(),
             name: name.to_string(),
             schema_version: 1,
             payload: json!({ "note": SECRET_PAYLOAD }),
@@ -456,7 +456,7 @@ mod tests {
             max_attempts: 3,
             deadline: now + time::Duration::hours(1),
             available_at: now,
-            status: keel_jobs::JobStatus::Pending,
+            status: eghil_jobs::JobStatus::Pending,
             priority: 5,
             claimed_by: None,
             claimed_at: None,
@@ -470,21 +470,21 @@ mod tests {
         }
     }
 
-    fn sample_trace(operation: &str) -> keel_execution::ExecutionTrace {
-        keel_execution::ExecutionTrace {
-            execution_id: keel_foundation::ExecutionId::new(),
+    fn sample_trace(operation: &str) -> eghil_execution::ExecutionTrace {
+        eghil_execution::ExecutionTrace {
+            execution_id: eghil_foundation::ExecutionId::new(),
             operation: operation.to_string(),
             profile: "api".to_string(),
-            principal: keel_foundation::PrincipalId::new(),
+            principal: eghil_foundation::PrincipalId::new(),
             principal_display: Some("ops test".to_string()),
-            tenant: Some(keel_foundation::TenantId::new()),
+            tenant: Some(eghil_foundation::TenantId::new()),
             tenant_slug: None,
             plane: "api".to_string(),
             scope_paths: vec!["appointments.list".to_string()],
             capability: Some("appointments.list".to_string()),
             authz: "allowed".to_string(),
             idempotent_replay: false,
-            queries: vec![keel_execution::QueryProbe {
+            queries: vec![eghil_execution::QueryProbe {
                 shape: "list".to_string(),
                 label: "memory:read".to_string(),
                 duration_ms: 1.5,
@@ -503,7 +503,7 @@ mod tests {
     /// Render the shipped view over the builtin root only — proving the
     /// platform template ships, independent of any fixture.
     fn render_ops(sections: Value) -> String {
-        keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![builtin_views_root()],
             cache_dir: None,
             env: "test".into(),
@@ -533,12 +533,12 @@ mod tests {
         let (mut state, _graph, _store) = crate::build_app_state(&dir, true, true);
 
         // Harness boots without queue/traces handles (D-52) — seed them.
-        let queue = keel_jobs::InMemoryJobStore::new();
+        let queue = eghil_jobs::InMemoryJobStore::new();
         queue
             .enqueue(sample_job("ops-widget-check"))
             .expect("job enqueues");
         state.queue = Some(Arc::new(queue));
-        let traces = keel_execution::InMemoryTraceStore::new();
+        let traces = eghil_execution::InMemoryTraceStore::new();
         traces
             .save(&sample_trace("appointments.list"))
             .expect("trace saves");
@@ -562,7 +562,7 @@ mod tests {
             .contains("no schedules registered"));
 
         // The shipped view renders the page with the refresh contract.
-        let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+        let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
             paths: vec![builtin_views_root()],
             cache_dir: None,
             env: "test".into(),
@@ -627,12 +627,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kelson-demo-ops-c-{}", uuid::Uuid::now_v7()));
         let (mut state, _graph, _store) = crate::build_app_state(&dir, true, true);
 
-        let queue = keel_jobs::InMemoryJobStore::new();
+        let queue = eghil_jobs::InMemoryJobStore::new();
         queue
             .enqueue(sample_job("ops-secret-check"))
             .expect("job enqueues");
         state.queue = Some(Arc::new(queue));
-        let traces = keel_execution::InMemoryTraceStore::new();
+        let traces = eghil_execution::InMemoryTraceStore::new();
         let execution = sample_trace("secrets.read");
         let execution_id = execution.execution_id;
         traces.save(&execution).expect("trace saves");
@@ -685,13 +685,13 @@ mod tests {
         // EVERY resolution (a session is not a permanent authority grant), so a
         // fabricated id is rejected as unauthenticated. The principal has to be
         // a real row, exactly as it would be after `POST /auth/register`.
-        let tenant = keel_foundation::TenantId::new();
+        let tenant = eghil_foundation::TenantId::new();
         let now = time::OffsetDateTime::now_utc();
         let principal = state
             .principals
-            .create(keel_identity::Principal {
-                id: keel_foundation::PrincipalId::new(),
-                status: keel_identity::PrincipalStatus::Active,
+            .create(eghil_identity::Principal {
+                id: eghil_foundation::PrincipalId::new(),
+                status: eghil_identity::PrincipalStatus::Active,
                 email: Some("dashboard-ops@example.test".to_string()),
                 phone: None,
                 email_verified_at: Some(now),
@@ -699,23 +699,23 @@ mod tests {
             })
             .expect("the ops principal persists")
             .id;
-        let session_manager = keel_session::SessionManager::new(
-            keel_session::InMemorySessionStore::shared(),
-            keel_session::SessionPolicy::default(),
+        let session_manager = eghil_session::SessionManager::new(
+            eghil_session::InMemorySessionStore::shared(),
+            eghil_session::SessionPolicy::default(),
             b"dashboard-session-secret-32-bytes-minimum",
         );
         let session = session_manager.start(principal, Some(tenant), now).unwrap();
-        let resolved_session = keel_http::ResolvedSession { session };
+        let resolved_session = eghil_http::ResolvedSession { session };
 
         // MNC-043: the ops surface is capability-gated now, so this test needs
         // the same grant a real operator holds — identity alone is not enough.
         state
             .memberships
-            .grant(keel_identity::Membership {
-                id: keel_foundation::MembershipId::new(),
+            .grant(eghil_identity::Membership {
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: principal,
                 tenant_id: tenant,
-                status: keel_identity::MembershipStatus::Active,
+                status: eghil_identity::MembershipStatus::Active,
                 joined_at: now,
             })
             .expect("membership grants");

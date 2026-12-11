@@ -29,7 +29,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, RwLock};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::swappable::SwappableCache;
 use crate::CachePort;

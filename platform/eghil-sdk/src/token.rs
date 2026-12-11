@@ -1,6 +1,6 @@
 //! `TokenStore` as a guest sees it.
 //!
-//! The service above this store — `keel_tokens::TokenService` — is a
+//! The service above this store — `eghil_tokens::TokenService` — is a
 //! *concrete* type, so a guest constructs the real one with this behind it.
 //! Token minting, hashing and expiry therefore keep their real
 //! implementation inside the guest; only persistence crosses the seam. That
@@ -11,11 +11,11 @@
 //! Issuing and revoking reach the write import, where the host checks the
 //! guest's capability profile; verifying by hash and listing are reads.
 
-use keel_foundation::{AppError, PrincipalId};
-use keel_module_contract::{
+use eghil_foundation::{AppError, PrincipalId};
+use eghil_module_contract::{
     FindByHashArgs, ListForArgs, MarkConsumedArgs, RevokeArgs, TokenInsertArgs,
 };
-use keel_tokens::{AuthToken, TokenPurpose, TokenStore};
+use eghil_tokens::{AuthToken, TokenPurpose, TokenStore};
 use time::OffsetDateTime;
 use uuid::Uuid;
 

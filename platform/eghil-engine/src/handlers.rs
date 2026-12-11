@@ -50,8 +50,8 @@ mod tests {
     use super::*;
     use crate::unit::ExecutionUnit;
     use crate::{BoxFuture, ExecutionPlan};
-    use keel_context::ExecutionContext;
-    use keel_foundation::{AppError, ExecutionProfileKind, OperationId};
+    use eghil_context::ExecutionContext;
+    use eghil_foundation::{AppError, ExecutionProfileKind, OperationId};
 
     struct Stub;
 

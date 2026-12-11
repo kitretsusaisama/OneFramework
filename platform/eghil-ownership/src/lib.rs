@@ -5,8 +5,8 @@
 
 use std::collections::BTreeSet;
 
-use keel_context::{OwnershipRef, OwnershipSnapshot};
-use keel_foundation::{AppError, TenantId};
+use eghil_context::{OwnershipRef, OwnershipSnapshot};
+use eghil_foundation::{AppError, TenantId};
 use uuid::Uuid;
 
 /// Runtime registry of ownership facts for resources touched by an execution.
@@ -115,7 +115,7 @@ fn valid_scope_path(path: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_context::OwnershipRef;
+    use eghil_context::OwnershipRef;
 
     #[test]
     fn ownership_must_sit_inside_scope() {

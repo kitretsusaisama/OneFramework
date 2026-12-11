@@ -27,7 +27,7 @@
 //! # The seam
 //!
 //! Four imports, split by capability rather than by trait method
-//! (`platform/keel-wasm/src/imports.rs`), so a write is reachable only
+//! (`platform/eghil-wasm/src/imports.rs`), so a write is reachable only
 //! through an import that checks the guest's capability profile:
 //!
 //! ```text
@@ -36,7 +36,7 @@
 //! ```
 //!
 //! Arguments and answers are both JSON, and the shapes are shared with the
-//! host through [`keel_module_contract`] — this crate names the same
+//! host through [`eghil_module_contract`] — this crate names the same
 //! argument structs the host decodes, so there is no positional convention
 //! to keep in step across a seam that is compiled from two different graphs.
 //!
@@ -47,11 +47,11 @@
 //! the store failing, with the [`AppError`] intact so a module returns the
 //! same status code it would have running in-process.
 //!
-//! [`AppError`]: keel_foundation::AppError
+//! [`AppError`]: eghil_foundation::AppError
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContextSnapshotV1;
+use eghil_context::ExecutionContextSnapshotV1;
 use serde_json::Value;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::OnceLock;
@@ -264,14 +264,14 @@ pub fn host_call(
     port: Port,
     method: &str,
     args: &str,
-) -> Result<serde_json::Value, keel_foundation::AppError> {
+) -> Result<serde_json::Value, eghil_foundation::AppError> {
     if method.is_empty() {
-        return Err(keel_foundation::AppError::validation(
+        return Err(eghil_foundation::AppError::validation(
             "module sdk: empty method name",
         ));
     }
     if args.len() > MAX_ARG {
-        return Err(keel_foundation::AppError::validation(
+        return Err(eghil_foundation::AppError::validation(
             "module sdk: argument payload too large",
         ));
     }
@@ -323,22 +323,22 @@ pub fn host_call(
         let ptr = (out >> 32) as i32;
         let len = (out & 0xFFFF_FFFF) as i32;
         if len <= 0 {
-            return Err(keel_foundation::AppError::validation(format!(
+            return Err(eghil_foundation::AppError::validation(format!(
                 "module sdk: host refused {method}"
             )));
         }
         let body = read_return(ptr, len);
         let text = String::from_utf8_lossy(body).into_owned();
-        match keel_module_contract::SeamResult::decode(&text)? {
-            keel_module_contract::SeamResult::Ok(value) => Ok(value),
-            keel_module_contract::SeamResult::Err(err) => Err(err),
+        match eghil_module_contract::SeamResult::decode(&text)? {
+            eghil_module_contract::SeamResult::Ok(value) => Ok(value),
+            eghil_module_contract::SeamResult::Err(err) => Err(err),
         }
     }
 
     #[cfg(not(target_arch = "wasm32"))]
     {
         let _ = (port, method, args);
-        Err(keel_foundation::AppError::validation(
+        Err(eghil_foundation::AppError::validation(
             "module sdk: host imports exist only in a wasm32 guest",
         ))
     }
@@ -346,15 +346,15 @@ pub fn host_call(
 
 /// Encode one call's arguments and issue it.
 ///
-/// Both sides build the same [`keel_module_contract`] argument struct, so
+/// Both sides build the same [`eghil_module_contract`] argument struct, so
 /// there is no positional convention to keep in step across the seam.
 pub fn call<T: serde::Serialize>(
     port: Port,
     method: &str,
     args: &T,
-) -> Result<serde_json::Value, keel_foundation::AppError> {
+) -> Result<serde_json::Value, eghil_foundation::AppError> {
     let payload = serde_json::to_string(args).map_err(|e| {
-        keel_foundation::AppError::internal(format!("module sdk: arguments are not encodable: {e}"))
+        eghil_foundation::AppError::internal(format!("module sdk: arguments are not encodable: {e}"))
     })?;
     host_call(port, method, &payload)
 }
@@ -412,7 +412,7 @@ pub fn record_audit(action: &str, entry: &serde_json::Value) -> bool {
 
 /// Declare one notification the module wants delivered (ADR 0020 §5).
 ///
-/// `request` is a [`keel_module_contract::NotificationRequest`]: the name
+/// `request` is a [`eghil_module_contract::NotificationRequest`]: the name
 /// of a notification this module registered, plus the producer's template
 /// vars. It is *intent*, not a rendered message — the host resolves the
 /// def, the catalog, the locale and the channels, because that is where
@@ -483,8 +483,8 @@ pub fn install_native_record_sink(sink: fn(&str, &str, &serde_json::Value) -> bo
 /// `context_*` import family: it is serde-serializable already, one field
 /// costs nothing, and a second import family would have to be versioned for
 /// a type that already has a wire shape.
-const ENVELOPE_CTX: &str = keel_module_contract::ENVELOPE_CTX;
-const ENVELOPE_INPUT: &str = keel_module_contract::ENVELOPE_INPUT;
+const ENVELOPE_CTX: &str = eghil_module_contract::ENVELOPE_CTX;
+const ENVELOPE_INPUT: &str = eghil_module_contract::ENVELOPE_INPUT;
 
 /// Run one operation against the module's handlers.
 ///
@@ -496,11 +496,11 @@ pub fn dispatch(
     handlers: &[Arc<dyn OperationHandler>],
     op: &str,
     input: &[u8],
-) -> Result<Value, keel_foundation::AppError> {
+) -> Result<Value, eghil_foundation::AppError> {
     let raw = std::str::from_utf8(input)
-        .map_err(|_| keel_foundation::AppError::validation("module sdk: input is not UTF-8"))?;
+        .map_err(|_| eghil_foundation::AppError::validation("module sdk: input is not UTF-8"))?;
     let envelope: Value = serde_json::from_str(raw)
-        .map_err(|_| keel_foundation::AppError::validation("module sdk: input is not JSON"))?;
+        .map_err(|_| eghil_foundation::AppError::validation("module sdk: input is not JSON"))?;
 
     let (ctx_json, payload) = match envelope.get(ENVELOPE_CTX) {
         Some(ctx) => (
@@ -513,7 +513,7 @@ pub fn dispatch(
     };
 
     let snapshot: ExecutionContextSnapshotV1 = serde_json::from_value(ctx_json).map_err(|_| {
-        keel_foundation::AppError::validation(
+        eghil_foundation::AppError::validation(
             "module sdk: execution context snapshot is not readable",
         )
     })?;
@@ -523,7 +523,7 @@ pub fn dispatch(
     let handler = handlers
         .iter()
         .find(|h| h.plan().operation.as_str() == op)
-        .ok_or_else(|| keel_foundation::AppError::not_found(op))?;
+        .ok_or_else(|| eghil_foundation::AppError::not_found(op))?;
 
     let mut unit = unit::GuestUnit::for_context(&ctx);
     let future = handler.handle(ctx, payload, &mut unit);
@@ -564,9 +564,9 @@ pub fn dispatch(
 ///   queues outbox work is not yet fully ported, and that is recorded in the
 ///   SDK rather than hidden by an empty success.
 #[cfg(target_arch = "wasm32")]
-fn replay_effects(action: &str, unit: &unit::GuestUnit) -> Result<(), keel_foundation::AppError> {
+fn replay_effects(action: &str, unit: &unit::GuestUnit) -> Result<(), eghil_foundation::AppError> {
     let refused = |what: &str, index: usize| {
-        keel_foundation::AppError::internal(format!(
+        eghil_foundation::AppError::internal(format!(
             "module sdk: the host refused the {what} this handler recorded at index {index}"
         ))
     };
@@ -588,9 +588,9 @@ fn replay_effects(action: &str, unit: &unit::GuestUnit) -> Result<(), keel_found
             "resource": a.resource,
             "authority": a.authority,
             "outcome": match a.outcome {
-                keel_execution::AuditOutcome::Success => "success",
-                keel_execution::AuditOutcome::Denied => "denied",
-                keel_execution::AuditOutcome::Failed => "failed",
+                eghil_execution::AuditOutcome::Success => "success",
+                eghil_execution::AuditOutcome::Denied => "denied",
+                eghil_execution::AuditOutcome::Failed => "failed",
             },
             "detail": a.detail,
         });
@@ -608,8 +608,8 @@ fn replay_effects(action: &str, unit: &unit::GuestUnit) -> Result<(), keel_found
 /// whole of the executor this crate needs — and it is honest about being
 /// that, rather than pretending to be a runtime it is not.
 fn poll(
-    future: keel_execution::BoxFuture<'static, Result<Value, keel_foundation::AppError>>,
-) -> Result<Value, keel_foundation::AppError> {
+    future: eghil_execution::BoxFuture<'static, Result<Value, eghil_foundation::AppError>>,
+) -> Result<Value, eghil_foundation::AppError> {
     use std::future::Future;
     use std::pin::pin;
     use std::task::{Context, Poll, Waker};
@@ -623,7 +623,7 @@ fn poll(
     let mut future = pin!(future);
     match future.as_mut().poll(&mut cx) {
         Poll::Ready(result) => result,
-        Poll::Pending => Err(keel_foundation::AppError::validation(
+        Poll::Pending => Err(eghil_foundation::AppError::validation(
             "module sdk: a handler suspended, and a guest has no reactor",
         )),
     }
@@ -653,7 +653,7 @@ pub fn encode_call(
         // bare document is a successful body, so an error encoded as a string
         // makes every rejection this module raises look like a 200.
         Err(err) => serde_json::to_string(&serde_json::json!({
-            keel_module_contract::ENVELOPE_ERR: err,
+            eghil_module_contract::ENVELOPE_ERR: err,
         })),
     };
     match encoded {
@@ -673,7 +673,7 @@ pub fn manifest_answer(manifest: &'static str) -> i64 {
 /// packing convention and the envelope are this crate's job, written once.
 ///
 /// ```ignore
-/// keel_module_sdk::guest_entry! {
+/// eghil_module_sdk::guest_entry! {
 ///     manifest: MANIFEST_JSON,
 ///     handlers: build_handlers,
 /// }
@@ -723,7 +723,7 @@ macro_rules! guest_entry {
 
 /// Re-exported so a module and [`guest_entry!`] can name the trait without
 /// each spelling the dependency itself.
-pub use keel_execution::OperationHandler;
+pub use eghil_execution::OperationHandler;
 
 // ---------------------------------------------------------------------------
 // Password hashing through the host (ADR 0020 §6)
@@ -738,15 +738,15 @@ pub use keel_execution::OperationHandler;
 /// baseline wants 19 MiB and billions of instructions, and a guest has
 /// neither, while the host pays it out of its own budget where fuel does
 /// not apply.
-pub fn hash_password(secret: &str) -> Result<String, keel_foundation::AppError> {
-    let args = keel_module_contract::PasswordHashArgs {
+pub fn hash_password(secret: &str) -> Result<String, eghil_foundation::AppError> {
+    let args = eghil_module_contract::PasswordHashArgs {
         secret: secret.to_string(),
     };
     let value = call(Port::PasswordHash, "hash", &args)?;
-    serde_json::from_value::<keel_module_contract::PasswordHashResult>(value)
+    serde_json::from_value::<eghil_module_contract::PasswordHashResult>(value)
         .map(|answer| answer.hash)
         .map_err(|e| {
-            keel_foundation::AppError::internal(format!(
+            eghil_foundation::AppError::internal(format!(
                 "module sdk: host hash answer is not decodable: {e}"
             ))
         })
@@ -759,16 +759,16 @@ pub fn hash_password(secret: &str) -> Result<String, keel_foundation::AppError> 
 /// read-only profile, or a dispatch that has already asked as often as it
 /// may) crosses as `Err`, because a caller that cannot verify at all must
 /// not be handed `false` and go on to answer as though it had.
-pub fn verify_password(secret: &str, hash: &str) -> Result<bool, keel_foundation::AppError> {
-    let args = keel_module_contract::PasswordVerifyArgs {
+pub fn verify_password(secret: &str, hash: &str) -> Result<bool, eghil_foundation::AppError> {
+    let args = eghil_module_contract::PasswordVerifyArgs {
         secret: secret.to_string(),
         hash: hash.to_string(),
     };
     let value = call(Port::PasswordHash, "verify", &args)?;
-    serde_json::from_value::<keel_module_contract::PasswordVerifyResult>(value)
+    serde_json::from_value::<eghil_module_contract::PasswordVerifyResult>(value)
         .map(|answer| answer.valid)
         .map_err(|e| {
-            keel_foundation::AppError::internal(format!(
+            eghil_foundation::AppError::internal(format!(
                 "module sdk: host verify answer is not decodable: {e}"
             ))
         })
@@ -779,7 +779,7 @@ pub fn verify_password(secret: &str, hash: &str) -> Result<bool, keel_foundation
 // ---------------------------------------------------------------------------
 
 /// The host's encryption-at-rest port, implemented on the guest side as a
-/// [`keel_foundation::Sealer`].
+/// [`eghil_foundation::Sealer`].
 ///
 /// A module could run AES-256-GCM itself — the cipher is cheap enough for a
 /// guest, unlike argon2 — so why cross the seam for it? Because of who holds
@@ -832,25 +832,25 @@ impl HostPhiSealer {
     }
 }
 
-impl keel_foundation::Sealer for HostPhiSealer {
+impl eghil_foundation::Sealer for HostPhiSealer {
     fn seal(
         &self,
         key_id: &str,
-        secret: &keel_foundation::Secret,
-    ) -> Result<keel_foundation::SealedEnvelope, keel_foundation::AppError> {
-        let args = keel_module_contract::PhiSealArgs {
+        secret: &eghil_foundation::Secret,
+    ) -> Result<eghil_foundation::SealedEnvelope, eghil_foundation::AppError> {
+        let args = eghil_module_contract::PhiSealArgs {
             key_id: key_id.to_string(),
             secret: secret.expose().to_string(),
         };
         let answer = call(Port::Phi, "seal", &args)?;
-        let sealed = serde_json::from_value::<keel_module_contract::PhiSealResult>(answer)
+        let sealed = serde_json::from_value::<eghil_module_contract::PhiSealResult>(answer)
             .map_err(|e| {
-                keel_foundation::AppError::internal(format!(
+                eghil_foundation::AppError::internal(format!(
                     "module sdk: host seal answer is not decodable: {e}"
                 ))
             })?;
         serde_json::from_value(sealed.envelope).map_err(|e| {
-            keel_foundation::AppError::internal(format!(
+            eghil_foundation::AppError::internal(format!(
                 "module sdk: the envelope the host sealed is not readable: {e}"
             ))
         })
@@ -858,20 +858,20 @@ impl keel_foundation::Sealer for HostPhiSealer {
 
     fn open(
         &self,
-        envelope: &keel_foundation::SealedEnvelope,
-    ) -> Result<keel_foundation::Secret, keel_foundation::AppError> {
-        let args = keel_module_contract::PhiOpenArgs {
+        envelope: &eghil_foundation::SealedEnvelope,
+    ) -> Result<eghil_foundation::Secret, eghil_foundation::AppError> {
+        let args = eghil_module_contract::PhiOpenArgs {
             envelope: serde_json::to_value(envelope).map_err(|e| {
-                keel_foundation::AppError::internal(format!(
+                eghil_foundation::AppError::internal(format!(
                     "module sdk: the envelope to open is not encodable: {e}"
                 ))
             })?,
         };
         let answer = call(Port::Phi, "open", &args)?;
-        serde_json::from_value::<keel_module_contract::PhiOpenResult>(answer)
-            .map(|opened| keel_foundation::Secret::new(opened.secret))
+        serde_json::from_value::<eghil_module_contract::PhiOpenResult>(answer)
+            .map(|opened| eghil_foundation::Secret::new(opened.secret))
             .map_err(|e| {
-                keel_foundation::AppError::internal(format!(
+                eghil_foundation::AppError::internal(format!(
                     "module sdk: host open answer is not decodable: {e}"
                 ))
             })

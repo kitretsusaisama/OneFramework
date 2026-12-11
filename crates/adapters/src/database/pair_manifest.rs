@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use sha2::{Digest, Sha256};
 
 pub const PAIRS_DIR: &str = "database/migrations-pairs";

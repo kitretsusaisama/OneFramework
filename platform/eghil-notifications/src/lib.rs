@@ -3,8 +3,8 @@
 //! Adapters implement; hub dispatches; failures follow the external dependency
 //! behavior matrix (timeout, 429, duplicate risk...).
 
-use keel_foundation::{AppError, CorrelationId, PrincipalId, TenantId};
-use keel_storage::{ObjectRef, StoragePort};
+use eghil_foundation::{AppError, CorrelationId, PrincipalId, TenantId};
+use eghil_storage::{ObjectRef, StoragePort};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -404,7 +404,7 @@ pub struct NotificationPage {
 
 /// Dyn-safe async handle (the `OutboxStore` posture: async trait, boxing at
 /// the impl).
-pub use keel_foundation::futures::BoxFuture;
+pub use eghil_foundation::futures::BoxFuture;
 
 // ------------------------------------------------- MNC-022: the consent gate
 /// Wave 6 P5: database-channel port. Implemented by kelson-postgres (the
@@ -629,7 +629,7 @@ impl ConsentPort for AllowAllConsent {
 }
 
 /// MNC-022: refusal evidence for one consent-gated dispatch. The refusal
-/// travels as an `AppError` with code [`keel_foundation::codes::CONSENT_REFUSED`]
+/// travels as an `AppError` with code [`eghil_foundation::codes::CONSENT_REFUSED`]
 /// and is also persisted as the [`Self::META_KEY`] meta entry, so a producer
 /// that must AUDIT the refusal can decode it back out
 /// ([`Self::from_error`]) and record [`Self::detail`] on its execution unit
@@ -682,7 +682,7 @@ impl ConsentRefusal {
     /// other error (or a malformed refusal — the caller then audits
     /// nothing rather than inventing a detail).
     pub fn from_error(err: &AppError) -> Option<Self> {
-        if err.code != keel_foundation::codes::CONSENT_REFUSED {
+        if err.code != eghil_foundation::codes::CONSENT_REFUSED {
             return None;
         }
         serde_json::from_value(err.meta.get(Self::META_KEY)?.clone()).ok()
@@ -692,10 +692,10 @@ impl ConsentRefusal {
     /// public message = [`Self::reason`], meta = the refusal itself.
     pub fn into_error(self) -> AppError {
         AppError::new(
-            keel_foundation::codes::CONSENT_REFUSED,
-            keel_foundation::ErrorCategory::Authorization,
-            keel_foundation::Severity::Medium,
-            keel_foundation::Retryability::NotRetryable,
+            eghil_foundation::codes::CONSENT_REFUSED,
+            eghil_foundation::ErrorCategory::Authorization,
+            eghil_foundation::Severity::Medium,
+            eghil_foundation::Retryability::NotRetryable,
             self.reason(),
         )
         .with_meta(Self::META_KEY, &self)
@@ -709,7 +709,7 @@ pub struct NotifyHub {
     pub push: Option<Box<dyn PushPort>>,
     /// Wave 6 P3: the boot-loaded message catalog for localized
     /// notification strings; `None` (`empty()`) keeps templates literal.
-    messages: Option<std::sync::Arc<keel_foundation::MessageCatalog>>,
+    messages: Option<std::sync::Arc<eghil_foundation::MessageCatalog>>,
     /// Wave 6 P5: database-channel store (`None` = unwired → the explicit
     /// missing-adapter error on the `Database` channel).
     store: Option<std::sync::Arc<dyn NotificationStore>>,
@@ -748,7 +748,7 @@ impl NotifyHub {
     /// Wave 6 P3: a hub that resolves notification strings through the
     /// boot-loaded catalog (producers carry the request locale per
     /// message; `None` falls back to the catalog default locale).
-    pub fn with_catalog(messages: std::sync::Arc<keel_foundation::MessageCatalog>) -> Self {
+    pub fn with_catalog(messages: std::sync::Arc<eghil_foundation::MessageCatalog>) -> Self {
         Self {
             sms: None,
             mail: None,
@@ -935,7 +935,7 @@ impl NotifyHub {
             .iter()
             .map(|(key, value)| (key.as_str(), value.as_str()))
             .collect();
-        let out = keel_foundation::translate(catalog, resolved, text, &params);
+        let out = eghil_foundation::translate(catalog, resolved, text, &params);
         match out.locale_used {
             Some(_) => out.text,
             None => text.to_string(),
@@ -1301,17 +1301,17 @@ fn payload_vars(n: &dyn NotificationDef) -> BTreeMap<String, String> {
 /// byte for byte.
 ///
 /// The reserved keys are filled by the framework's ONE assembler
-/// (`keel_foundation::ViewContext`), so a notification view reads the
+/// (`eghil_foundation::ViewContext`), so a notification view reads the
 /// same context a request-bound view reads.
 fn view_context(
     n: &dyn NotificationDef,
     locale: Option<&str>,
-    catalog: Option<&keel_foundation::MessageCatalog>,
+    catalog: Option<&eghil_foundation::MessageCatalog>,
 ) -> serde_json::Value {
     let mut context = n.to_database();
     if let Some(catalog) = catalog {
         let locale = locale.unwrap_or_else(|| catalog.default_locale());
-        keel_foundation::ViewContext::localized(catalog, locale).apply(&mut context);
+        eghil_foundation::ViewContext::localized(catalog, locale).apply(&mut context);
     }
     context
 }
@@ -1353,7 +1353,7 @@ mod tests {
             locale: None,
         };
         let err = hub.dispatch(&msg).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
     }
 
     /// Wave 6 P3: a catalog-carrying hub resolves notification templates
@@ -1362,7 +1362,7 @@ mod tests {
     /// untouched.
     #[test]
     fn hub_localizes_template_keys_through_the_catalog() {
-        let mut catalog = keel_foundation::MessageCatalog::new("en");
+        let mut catalog = eghil_foundation::MessageCatalog::new("en");
         catalog
             .load("en", &[("notify.booked", "Booked for {patient}")])
             .unwrap();
@@ -1461,7 +1461,7 @@ mod tests {
         assert_eq!(resolved[0].bytes.len(), 512);
 
         let err = m.resolve_attachments(&storage, 511).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::CAP_LIMIT);
+        assert_eq!(err.code, eghil_foundation::codes::CAP_LIMIT);
     }
 
     #[test]
@@ -1474,7 +1474,7 @@ mod tests {
         let mut m = mail();
         m.cc.push("not-an-address".into());
         let err = m.validate().unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         // missing body
         let mut m = mail();
         m.text = None;
@@ -1779,7 +1779,7 @@ mod tests {
             .dispatch_notification(&note, Channel::Email, Some("ada@example.com"), &ctx)
             .await
             .expect_err("broken template refuses the send");
-        assert_eq!(err.code, keel_foundation::codes::INTERNAL);
+        assert_eq!(err.code, eghil_foundation::codes::INTERNAL);
     }
 
     /// Attachment-bearing mail cannot ride the dispatch path: the bytes need
@@ -1799,7 +1799,7 @@ mod tests {
             )
             .await
             .expect_err("attachments refuse");
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
     }
 
     /// Missing targets, adapters and store ports are all explicit errors —
@@ -1819,25 +1819,25 @@ mod tests {
                 .dispatch_notification(&note, channel, None, &ctx)
                 .await
                 .expect_err("target required");
-            assert_eq!(err.code, keel_foundation::codes::VALIDATION, "{channel:?}");
+            assert_eq!(err.code, eghil_foundation::codes::VALIDATION, "{channel:?}");
             let err = hub
                 .dispatch_notification(&note, channel, Some("  "), &ctx)
                 .await
                 .expect_err("blank target refused");
-            assert_eq!(err.code, keel_foundation::codes::VALIDATION, "{channel:?}");
+            assert_eq!(err.code, eghil_foundation::codes::VALIDATION, "{channel:?}");
         }
 
         let err = hub
             .dispatch_notification(&note, Channel::Email, Some("ada@example.com"), &ctx)
             .await
             .expect_err("adapter missing");
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
 
         let err = hub
             .dispatch_notification(&note, Channel::Database, None, &ctx)
             .await
             .expect_err("store missing");
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
 
         let raw = NotifyMessage {
             channel: Channel::Database,
@@ -1848,7 +1848,7 @@ mod tests {
             locale: None,
         };
         let err = hub.dispatch(&raw).expect_err("raw path refuses rows");
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
     }
 
     /// MNC-022: the stored vocabulary — `kind` is the `consents.kind`
@@ -1902,7 +1902,7 @@ mod tests {
             .dispatch_notification(&note, Channel::Email, Some("ada@example.com"), &ctx)
             .await
             .expect_err("no grant refuses");
-        assert_eq!(err.code, keel_foundation::codes::CONSENT_REFUSED);
+        assert_eq!(err.code, eghil_foundation::codes::CONSENT_REFUSED);
         assert!(
             err.public_message.contains("\"appointment.booked\""),
             "the reason names the missing subject: {}",
@@ -1931,7 +1931,7 @@ mod tests {
         let pre = hub
             .check_consent(&note, Channel::Email, &ctx)
             .expect_err("same gate");
-        assert_eq!(pre.code, keel_foundation::codes::CONSENT_REFUSED);
+        assert_eq!(pre.code, eghil_foundation::codes::CONSENT_REFUSED);
         assert_eq!(ConsentRefusal::from_error(&pre), Some(refusal));
 
         // The database channel is the principal's own in-app inbox.
@@ -1947,7 +1947,7 @@ mod tests {
             .dispatch_notification(&note, Channel::Email, Some("ada@example.com"), &ctx)
             .await
             .expect_err("unwired gate refuses");
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
     }
 
     /// The database channel scoping + pagination contract: principal-scoped
@@ -2076,8 +2076,8 @@ mod tests {
         }
     }
 
-    fn appointment_catalog() -> keel_foundation::MessageCatalog {
-        let mut catalog = keel_foundation::MessageCatalog::new("en");
+    fn appointment_catalog() -> eghil_foundation::MessageCatalog {
+        let mut catalog = eghil_foundation::MessageCatalog::new("en");
         catalog
             .load(
                 "en",
@@ -2132,7 +2132,7 @@ mod tests {
             .with_queue(Box::new(RecordingQueue {
                 enqueued: enqueued.clone(),
             }));
-        let correlation = keel_foundation::CorrelationId::new();
+        let correlation = eghil_foundation::CorrelationId::new();
         let mut ctx = ctx_for(PrincipalId::new());
         ctx.origin = DeliveryOrigin::from_request(correlation);
 
@@ -2305,7 +2305,7 @@ mod tests {
             )
             .await
             .expect_err("no port refuses the dispatch");
-        assert_eq!(err.code, keel_foundation::codes::NOT_IMPLEMENTED);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_IMPLEMENTED);
         assert!(
             mail_log.lock().unwrap().is_empty(),
             "nothing was delivered inline"
@@ -2397,13 +2397,13 @@ mod tests {
             )
             .await
             .expect_err("database channel needs a principal");
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
 
         let err = hub
             .dispatch_on_demand(&note, Channel::Email, "   ", &OnDemandContext::default())
             .await
             .expect_err("blank target refused");
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
     }
 
     /// Wave 6 P6 localization: subject, text and SMS all resolve the
@@ -2501,7 +2501,7 @@ mod tests {
             .deliver_queued(future)
             .await
             .expect_err("unknown version refused");
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
     }
 
     /// Wave 6 P6: the notification view context is `to_database()` plus
@@ -2531,11 +2531,11 @@ mod tests {
         .expect("renders");
         let context = capture.0.lock().unwrap().clone().expect("renderer ran");
         assert_eq!(
-            context[keel_foundation::LOCALE_KEY],
+            context[eghil_foundation::LOCALE_KEY],
             serde_json::json!("fr")
         );
         assert_eq!(
-            context[keel_foundation::LANG_KEY]["notifications.appointment_booked"],
+            context[eghil_foundation::LANG_KEY]["notifications.appointment_booked"],
             serde_json::json!("Rendez-vous réservé pour {patient}")
         );
         assert_eq!(
@@ -2595,18 +2595,18 @@ mod tests {
         // The reserved keys are the framework's constants: the same names
         // a request-bound view carries.
         assert_eq!(
-            context[keel_foundation::LOCALE_KEY],
+            context[eghil_foundation::LOCALE_KEY],
             serde_json::json!("fr")
         );
         assert!(
-            context[keel_foundation::LANG_KEY].is_object(),
+            context[eghil_foundation::LANG_KEY].is_object(),
             "the flat message map is there: {context}"
         );
         // The keys the framework does not fill stay absent: a
         // notification is not a request, so it has no principal, no
         // session and no validation errors.
-        assert!(context.get(keel_foundation::AUTH_KEY).is_none());
-        assert!(context.get(keel_foundation::CSRF_KEY).is_none());
-        assert!(context.get(keel_foundation::ERRORS_KEY).is_none());
+        assert!(context.get(eghil_foundation::AUTH_KEY).is_none());
+        assert!(context.get(eghil_foundation::CSRF_KEY).is_none());
+        assert!(context.get(eghil_foundation::ERRORS_KEY).is_none());
     }
 }

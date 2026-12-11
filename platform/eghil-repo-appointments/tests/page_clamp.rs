@@ -8,15 +8,15 @@
 //! half cannot fake: a clamp that silently drops rows and a count that just
 //! reports the page size are the two ways this "fix" ships broken.
 
-use keel_appointments_contract::{Appointment, AppointmentStatus, AppointmentStore};
-use keel_foundation::TenantId;
-use keel_models::{InMemoryModelStore, ModelStore, UnauditedReads};
+use eghil_appointments_contract::{Appointment, AppointmentStatus, AppointmentStore};
+use eghil_foundation::TenantId;
+use eghil_models::{InMemoryModelStore, ModelStore, UnauditedReads};
 use std::sync::Arc;
 use uuid::Uuid;
 
 fn store() -> AppointmentStore {
     let backend: Arc<dyn ModelStore> = InMemoryModelStore::new();
-    AppointmentStore::with_phi_key(backend, [9u8; keel_tokens::KEY_LEN])
+    AppointmentStore::with_phi_key(backend, [9u8; eghil_tokens::KEY_LEN])
 }
 
 fn booked_in(tenant: TenantId) -> Appointment {
@@ -42,7 +42,7 @@ fn seed(store: &AppointmentStore, tenant: TenantId, rows: u32) {
 #[test]
 fn mnc_018_the_default_page_clamp_is_the_framework_default_of_twenty_five() {
     assert_eq!(
-        keel_query::PageReq::default().per_page,
+        eghil_query::PageReq::default().per_page,
         25,
         "the unpaged list's clamp must be the framework default page"
     );
@@ -61,7 +61,7 @@ fn mnc_018_the_unpaged_list_returns_at_most_the_default_page_clamp() {
         .expect("tenant read");
     assert_eq!(
         rows.len(),
-        keel_query::PageReq::default().per_page as usize,
+        eghil_query::PageReq::default().per_page as usize,
         "a 30-row tenant must yield exactly one default page, not every row"
     );
 }
@@ -80,7 +80,7 @@ fn mnc_018_paging_through_the_tenant_reaches_every_row_the_clamp_withheld() {
         let page = store
             .list_paged(
                 tenant,
-                keel_query::PageReq {
+                eghil_query::PageReq {
                     page: page_no,
                     per_page: 25,
                 },

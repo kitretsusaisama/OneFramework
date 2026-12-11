@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::sync::{PoisonError, RwLock};
 
 use axum::http::StatusCode;
-use keel_foundation::{AppError, ErrorCategory};
+use eghil_foundation::{AppError, ErrorCategory};
 
 use crate::status_for_error;
 use crate::ErrorBody;

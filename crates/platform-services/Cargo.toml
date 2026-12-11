@@ -17,11 +17,11 @@ default = []
 
 [dependencies]
 kernel = { workspace = true }
-keel-foundation = { workspace = true }
-keel-elevation = { workspace = true }
-keel-identity = { workspace = true }
-keel-contracts = { workspace = true }
-keel-context = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-elevation = { workspace = true }
+eghil-identity = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-context = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

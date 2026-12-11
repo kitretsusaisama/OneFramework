@@ -127,7 +127,7 @@ pub struct Report {
 /// The three places a member's path can be named from.
 #[derive(Debug, Clone)]
 pub struct Roots {
-    /// The workspace itself (`platform/keel-platform`).
+    /// The workspace itself (`platform/eghil-platform`).
     pub workspace: PathBuf,
     /// The legacy root tree's top directory (`platform/`), which holds the
     /// `your-app` canary beside the workspace.
@@ -430,7 +430,7 @@ fn scan_tree(
         // So is the rule table the manifest is generated from — see RULES_FILE.
         if rel == crate::rename::RULES_FILE
             || rel == "xtask/src/rename.rs"
-            || rel == "tooling/keel-xtask/src/rename.rs"
+            || rel == "tooling/eghil-xtask/src/rename.rs"
         {
             continue;
         }
@@ -831,7 +831,7 @@ mod tests {
     use super::*;
 
     const MOVE: &str =
-        "source = \"crates/foundation/core\"\ntarget = \"platform/keel-core\"\nstage = \"R1\"\n";
+        "source = \"crates/foundation/core\"\ntarget = \"platform/eghil-core\"\nstage = \"R1\"\n";
 
     struct Lab {
         root: PathBuf,
@@ -873,7 +873,7 @@ mod tests {
         assert_eq!(report.hits.len(), 1, "one reference: {report:?}");
         let hit = &report.hits[0];
         assert_eq!(hit.member, "crates/foundation/core");
-        assert_eq!(hit.target, "platform/keel-core");
+        assert_eq!(hit.target, "platform/eghil-core");
         assert_eq!(hit.stage, "R1");
         assert!(hit.text.contains("Cargo.toml"));
     }
@@ -898,7 +898,7 @@ mod tests {
         // The member has landed: its files sit at the target, and one of them
         // names a path relative to the crate root, not to the workspace.
         lab.file(
-            "platform/keel-core/tests/golden_capture.rs",
+            "platform/eghil-core/tests/golden_capture.rs",
             "fn f() { let _ = std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\"))\n    .join(\"tests/golden_postgres.txt\"); }\n",
         );
         let report = scan(&Roots::from_workspace(&lab.root), &moves(&lab.root));
@@ -930,7 +930,7 @@ mod tests {
         let ms = moves(&lab.root);
         assert!(!landed(&lab.root, &ms[0]), "the stage has not landed yet");
         std::fs::remove_dir_all(lab.root.join("crates/foundation/core")).unwrap();
-        std::fs::create_dir_all(lab.root.join("platform/keel-core")).unwrap();
+        std::fs::create_dir_all(lab.root.join("platform/eghil-core")).unwrap();
         assert!(landed(&lab.root, &ms[0]), "the stage has landed");
         let report = scan(&Roots::from_workspace(&lab.root), &ms);
         assert_eq!(
@@ -948,9 +948,9 @@ mod tests {
         let lab = Lab::new("group-kept");
         lab.file(
             crate::rename::MANIFEST_FILE,
-            "[[move]]\nsource = \"adapters/kelson-cache-memory\"\ntarget = \"adapters/keel-cache-memory\"\nstage = \"R4\"\n",
+            "[[move]]\nsource = \"adapters/eghil-cache-memory\"\ntarget = \"adapters/eghil-cache-memory\"\nstage = \"R4\"\n",
         );
-        std::fs::create_dir_all(lab.root.join("adapters/keel-cache-memory")).unwrap();
+        std::fs::create_dir_all(lab.root.join("adapters/eghil-cache-memory")).unwrap();
         let ms = moves(&lab.root);
         assert!(landed(&lab.root, &ms[0]), "the member has landed");
         assert!(
@@ -963,7 +963,7 @@ mod tests {
     fn a_group_emptied_by_its_last_member_is_landed() {
         let lab = Lab::new("group-emptied");
         std::fs::remove_dir_all(lab.root.join("crates/foundation/core")).unwrap();
-        std::fs::create_dir_all(lab.root.join("platform/keel-core")).unwrap();
+        std::fs::create_dir_all(lab.root.join("platform/eghil-core")).unwrap();
         let ms = moves(&lab.root);
         assert!(stage_landed(&lab.root, &ms, "crates"));
         assert!(
@@ -975,7 +975,7 @@ mod tests {
     /// Move the member out from under `crates` so the group empties.
     fn land_the_move(lab: &Lab) {
         std::fs::remove_dir_all(lab.root.join("crates/foundation/core")).unwrap();
-        std::fs::create_dir_all(lab.root.join("platform/keel-core")).unwrap();
+        std::fs::create_dir_all(lab.root.join("platform/eghil-core")).unwrap();
     }
 
     #[test]
@@ -985,7 +985,7 @@ mod tests {
         // `decided::DECIDED`.
         let lab = Lab::new("decided");
         lab.file(
-            "automation/keel-analyzer/src/lib.rs",
+            "automation/eghil-analyzer/src/lib.rs",
             "match first {\n    \"crates\" => None,\n    _ => None,\n}\n",
         );
         land_the_move(&lab);
@@ -1026,9 +1026,9 @@ mod tests {
         let lab = Lab::new("decided-build");
         lab.file(
             crate::rename::MANIFEST_FILE,
-            "[[move]]\nsource = \"xtask\"\ntarget = \"tooling/keel-xtask\"\nstage = \"R6\"\n",
+            "[[move]]\nsource = \"xtask\"\ntarget = \"tooling/eghil-xtask\"\nstage = \"R6\"\n",
         );
-        std::fs::create_dir_all(lab.root.join("tooling/keel-xtask")).unwrap();
+        std::fs::create_dir_all(lab.root.join("tooling/eghil-xtask")).unwrap();
         lab.file(
             "conformance/evidence/persistence.json",
             "{\n  \"tool\": \"xtask 0.1.0\"\n}\n",

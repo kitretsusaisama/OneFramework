@@ -1,4 +1,4 @@
-use keel_integrity::artifact::ArtifactEncryptionManifestV1;
+use eghil_integrity::artifact::ArtifactEncryptionManifestV1;
 use serde::{Deserialize, Serialize};
 
 /// One immutable release payload. `target_triple` and `architecture` are

@@ -4,12 +4,12 @@ use std::path::Path;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use keel_adapter_kit::conformance::load_workspace_manifests;
-use keel_application_host::ApplicationHost;
-use keel_composition::{
+use eghil_adapter_kit::conformance::load_workspace_manifests;
+use eghil_application_host::ApplicationHost;
+use eghil_composition::{
     resolve, starter_manifest, to_application_plan, CapabilityCatalog, CompositionLock,
 };
-use keel_registry::APPLICATION_PLAN_SCHEMA;
+use eghil_registry::APPLICATION_PLAN_SCHEMA;
 use tower::ServiceExt;
 
 #[tokio::test]

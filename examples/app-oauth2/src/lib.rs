@@ -18,12 +18,12 @@
 //! `WasmHost::prepare` refuses the load with `WasmError::Drift`.
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler};
-use keel_foundation::{AppError, ExecutionProfileKind, OperationId, PrincipalId, TenantId};
-use keel_oauth2_contract::*;
+use eghil_context::ExecutionContext;
+use eghil_execution::{BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler};
+use eghil_foundation::{AppError, ExecutionProfileKind, OperationId, PrincipalId, TenantId};
+use eghil_oauth2_contract::*;
 
-use keel_tokens::{TokenPurpose, TokenService};
+use eghil_tokens::{TokenPurpose, TokenService};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use time::Duration;
@@ -370,8 +370,8 @@ impl TokenHandler {
                 "redirect_uri does not match the authorization request",
             ));
         }
-        if !keel_tokens::valid_code_verifier(&verifier)
-            || keel_tokens::pkce_s256_challenge(&verifier) != claims.code_challenge
+        if !eghil_tokens::valid_code_verifier(&verifier)
+            || eghil_tokens::pkce_s256_challenge(&verifier) != claims.code_challenge
         {
             return Err(AppError::denied("PKCE verification failed"));
         }
@@ -733,16 +733,16 @@ const MANIFEST_JSON: &str = r#"{"module":{"name":"oauth2","version":"0.1.0","mat
 /// never linking the RFC 6749 behaviour that reads and writes them.
 fn build_handlers() -> Vec<Arc<dyn OperationHandler>> {
     let store = Arc::new(OauthClientStore::new(
-        Arc::new(keel_module_sdk::HostModelStore::new()),
+        Arc::new(eghil_module_sdk::HostModelStore::new()),
         seam_hasher(),
     ));
     let tokens = Arc::new(TokenService::new(Arc::new(
-        keel_module_sdk::HostTokenStore::new(),
+        eghil_module_sdk::HostTokenStore::new(),
     )));
     handlers(store, tokens)
 }
 
-keel_module_sdk::guest_entry! {
+eghil_module_sdk::guest_entry! {
     manifest: MANIFEST_JSON,
     handlers: build_handlers
 }
@@ -754,17 +754,17 @@ keel_module_sdk::guest_entry! {
 /// In a guest argon2's baseline wants 19 * 1024 KiB and billions of
 /// instructions while the sandbox offers 16 MiB and 10M fuel, so the
 /// hashing crosses to the host through host.password_hash (ADR 0020
-/// sec. 6). Natively - the test target - keel_identity does it
+/// sec. 6). Natively - the test target - eghil_identity does it
 /// directly. Same parameters either way, so hashes interchange at rest.
 #[cfg(target_arch = "wasm32")]
 fn seam_hasher() -> Arc<dyn SecretHasher> {
     struct OverTheSeam;
     impl SecretHasher for OverTheSeam {
         fn hash(&self, secret: &str) -> Result<String, AppError> {
-            keel_module_sdk::hash_password(secret)
+            eghil_module_sdk::hash_password(secret)
         }
         fn verify(&self, secret: &str, hash: &str) -> Result<bool, AppError> {
-            keel_module_sdk::verify_password(secret, hash)
+            eghil_module_sdk::verify_password(secret, hash)
         }
     }
     Arc::new(OverTheSeam)

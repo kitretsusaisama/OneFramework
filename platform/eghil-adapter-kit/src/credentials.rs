@@ -11,7 +11,7 @@ use std::future::Future;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 const MAX_OVERLAP_MS: u64 = 86_400_000;
 const MAX_PREVIOUS_GENERATIONS: usize = 2;

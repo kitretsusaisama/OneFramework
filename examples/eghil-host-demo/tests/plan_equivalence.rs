@@ -59,10 +59,10 @@ async fn probe(router: axum::Router, method: &str, path: &str) -> (StatusCode, b
 #[tokio::test]
 async fn the_booted_runtime_answers_to_the_application_plan() {
     let dir = std::env::temp_dir().join(format!("kelson-demo-plan-eq-{}", uuid::Uuid::now_v7()));
-    let (state, graph, _store) = keel_demo::build_app_state(&dir, true, true);
-    let plan = keel_registry::ApplicationPlan::from_graph(&graph, &state.middleware_catalog)
+    let (state, graph, _store) = eghil_demo::build_app_state(&dir, true, true);
+    let plan = eghil_registry::ApplicationPlan::from_graph(&graph, &state.middleware_catalog)
         .expect("the booted graph yields an application plan");
-    let router = keel_demo::graph_routes::graph_router(state.clone(), &graph);
+    let router = eghil_demo::graph_routes::graph_router(state.clone(), &graph);
 
     // Routes: everything the plan carries reaches the real router.
     assert!(!plan.routes.is_empty(), "the demo plan must carry routes");
@@ -99,7 +99,7 @@ async fn the_booted_runtime_answers_to_the_application_plan() {
         "the plan's service table differs from the graph dispatch table"
     );
     for service in &plan.services {
-        let id = keel_foundation::OperationId::parse(service.qualified.clone())
+        let id = eghil_foundation::OperationId::parse(service.qualified.clone())
             .expect("planned operation id parses");
         assert!(
             state.bus.handler(&id).is_some(),
@@ -110,7 +110,7 @@ async fn the_booted_runtime_answers_to_the_application_plan() {
 
     // Internal agreement: a route's module and profile match the service row
     // for the same qualified operation.
-    let services_by_qualified: std::collections::HashMap<&str, &keel_registry::PlanService> = plan
+    let services_by_qualified: std::collections::HashMap<&str, &eghil_registry::PlanService> = plan
         .services
         .iter()
         .map(|s| (s.qualified.as_str(), s))

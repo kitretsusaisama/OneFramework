@@ -24,20 +24,20 @@ pub use fakes::{
     assert_delta, assert_event, AuditRecorder, CacheFake, EventFake, FakeMail, FakeQueue,
     FakeSearch, FakeStorage, MailFake, MailMessage, NotificationFake, QueueFake, StorageFake,
 };
-pub use keel_models::{ModelDef, ModelStore, Record};
-pub use keel_search::{
+pub use eghil_models::{ModelDef, ModelStore, Record};
+pub use eghil_search::{
     HybridQuery, Index, SearchDocument, SearchEngine, SearchQuery, SearchResult, VectorQuery,
 };
 pub use time::{advance, freeze_time, travel, travel_to};
 
 // Convenience re-exports so tests get one import root.
-pub use keel_caching::CachePort;
-pub use keel_event::{InMemoryOutbox, OutboxEvent};
-pub use keel_execution::{AuditRecord, InMemoryBackend, QueryTap};
-pub use keel_http_client::{HttpClientPort, HttpFake, HttpRequest, HttpResponse};
-pub use keel_jobs::{DurableJob, InMemoryJobStore, JobStatus, JobStore};
-pub use keel_notifications::{
+pub use eghil_caching::CachePort;
+pub use eghil_event::{InMemoryOutbox, OutboxEvent};
+pub use eghil_execution::{AuditRecord, InMemoryBackend, QueryTap};
+pub use eghil_http_client::{HttpClientPort, HttpFake, HttpRequest, HttpResponse};
+pub use eghil_jobs::{DurableJob, InMemoryJobStore, JobStatus, JobStore};
+pub use eghil_notifications::{
     Channel, DispatchRecord, MailPort, Mailable, NotificationContext, NotificationDef, NotifyHub,
     NotifyMessage,
 };
-pub use keel_storage::{ObjectRef, StoragePort};
+pub use eghil_storage::{ObjectRef, StoragePort};

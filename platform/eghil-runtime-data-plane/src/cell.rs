@@ -213,8 +213,8 @@ mod tests {
                 version: value,
                 hash: digest,
             },
-            keel_foundation::FeatureRevision(value),
-            keel_foundation::AuthorizationRevision(value),
+            eghil_foundation::FeatureRevision(value),
+            eghil_foundation::AuthorizationRevision(value),
             crate::snapshot::ModulePins::default(),
         ))
     }
@@ -248,8 +248,8 @@ mod tests {
                 version: 1,
                 hash: "c".repeat(64),
             },
-            keel_foundation::FeatureRevision(1),
-            keel_foundation::AuthorizationRevision(1),
+            eghil_foundation::FeatureRevision(1),
+            eghil_foundation::AuthorizationRevision(1),
             crate::snapshot::ModulePins::default(),
         );
         hollow.routes.artifact_digest = "d".repeat(64);

@@ -8,7 +8,7 @@
 //! They are ignored by default because they require migrated databases and the
 //! platform service credentials/roles used by the runtime adapters.
 
-use keel_contracts::{
+use eghil_contracts::{
     RuntimeActivationAuthority, RuntimeActivationIntent, RuntimeFleetMemberStatus,
     RuntimeFleetMembershipTransition, RuntimeGenerationRef, RuntimeServingAdmissionAuthority,
     RuntimeServingAdmissionLease, RuntimeServingFleetAuthority, RuntimeServingNodeIdentity,
@@ -161,7 +161,7 @@ mod postgres_tests {
     }
 
     #[tokio::test]
-    #[ignore = "requires migrated PostgreSQL and kelson_platform role"]
+    #[ignore = "requires migrated PostgreSQL and eghil_platform role"]
     async fn postgres_commit_waits_for_exact_incumbent_node_admission_lease() {
         let url = std::env::var("DATABASE_URL").expect("DATABASE_URL is required");
         let pool = PgPoolOptions::new()

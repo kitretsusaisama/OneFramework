@@ -10,12 +10,12 @@
 
 use std::path::Path;
 
-use kelson_cli::appname::{
+use eghil_cli::appname::{
     inspect_destination, resolve_destination, validate_app_id, DestinationState,
 };
-use kelson_cli::catalog;
-use kelson_cli::status::ImplementationStatus;
-use kelson_cli::{
+use eghil_cli::catalog;
+use eghil_cli::status::ImplementationStatus;
+use eghil_cli::{
     cmd_about, cmd_new_with, cmd_release_inspect, doctor_report, workspace_metadata, CliDiagnostic,
     ImplementationStatus as ReexportedStatus, NewOptions, CLI_OUTPUT_SCHEMA,
 };
@@ -300,7 +300,7 @@ fn emitted_documents_carry_the_implementation_status() {
 
     // A not-implemented command must say so in its own payload and in the
     // envelope.
-    let serve = kelson_cli::cmd_serve("127.0.0.1", 8000, false);
+    let serve = eghil_cli::cmd_serve("127.0.0.1", 8000, false);
     assert_eq!(
         serve.implementation_status,
         ImplementationStatus::NotImplemented
@@ -314,11 +314,11 @@ fn emitted_documents_carry_the_implementation_status() {
         "serve must not report a running server"
     );
 
-    let queue = kelson_cli::cmd_queue_work("default", false);
+    let queue = eghil_cli::cmd_queue_work("default", false);
     assert_eq!(queue.data["workers"], 0);
     assert_eq!(queue.data["status"], "NOT_STARTED");
 
-    let rollback = kelson_cli::cmd_migrate_rollback(&base, 1, true);
+    let rollback = eghil_cli::cmd_migrate_rollback(&base, 1, true);
     assert_eq!(
         rollback.data["rolled_back_migrations"]
             .as_array()
@@ -328,14 +328,14 @@ fn emitted_documents_carry_the_implementation_status() {
     );
     assert_eq!(rollback.data["database_contacted"], false);
 
-    let replay = kelson_cli::cmd_event_replay("rebuild", Some("t1"), true);
+    let replay = eghil_cli::cmd_event_replay("rebuild", Some("t1"), true);
     assert_eq!(replay.data["events_replayed"], 0);
     assert_eq!(replay.data["status"], "NOT_STARTED");
 
-    let drain = kelson_cli::cmd_worker_drain("w-1", true);
+    let drain = eghil_cli::cmd_worker_drain("w-1", true);
     assert_eq!(drain.data["worker_contacted"], false);
 
-    let rollout = kelson_cli::cmd_rollout_rollback("production", true);
+    let rollout = eghil_cli::cmd_rollout_rollback("production", true);
     assert_eq!(rollout.data["status"], "NOT_STARTED");
     assert_eq!(rollout.data["rollback_capacity_reserved"], false);
 
@@ -352,7 +352,7 @@ fn non_measured_commands_do_not_exit_zero() {
         {
             assert_eq!(
                 spec.success_exit(),
-                kelson_cli::exit::NOT_IMPLEMENTED_OR_NOT_FOUND,
+                eghil_cli::exit::NOT_IMPLEMENTED_OR_NOT_FOUND,
                 "{} is {} but would exit 0",
                 spec.name,
                 spec.status.as_str()
@@ -761,14 +761,14 @@ fn first_difference(actual: &str, expected: &str) -> String {
 /// The exit codes are a public contract; pin the numbers.
 #[test]
 fn exit_codes_are_the_documented_values() {
-    assert_eq!(kelson_cli::exit::OK, 0);
-    assert_eq!(kelson_cli::exit::USAGE, 2);
-    assert_eq!(kelson_cli::exit::NOT_IMPLEMENTED_OR_NOT_FOUND, 3);
-    assert_eq!(kelson_cli::exit::REFUSED, 4);
-    assert_eq!(kelson_cli::exit::DEPENDENCY_MISSING, 5);
-    assert_eq!(kelson_cli::exit::VERIFICATION_FAILED, 6);
+    assert_eq!(eghil_cli::exit::OK, 0);
+    assert_eq!(eghil_cli::exit::USAGE, 2);
+    assert_eq!(eghil_cli::exit::NOT_IMPLEMENTED_OR_NOT_FOUND, 3);
+    assert_eq!(eghil_cli::exit::REFUSED, 4);
+    assert_eq!(eghil_cli::exit::DEPENDENCY_MISSING, 5);
+    assert_eq!(eghil_cli::exit::VERIFICATION_FAILED, 6);
     // And they map to real process exit codes.
-    assert_eq!(std::process::ExitCode::from(2), kelson_cli::exit::code(2));
+    assert_eq!(std::process::ExitCode::from(2), eghil_cli::exit::code(2));
 }
 
 /// The re-exported status type is the same type the catalogue uses, so a caller

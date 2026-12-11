@@ -17,7 +17,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, RwLock};
 
-use keel_foundation::{AppError, PrincipalId, TenantId};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -786,7 +786,7 @@ mod tests {
         let err = mgr
             .put(&SessionId::generate(), "k", serde_json::json!(1))
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
     }
 
     #[test]

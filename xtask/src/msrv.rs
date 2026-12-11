@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn matching_msrv_passes() {
-        let dir = std::env::temp_dir().join(format!("keel_msrv_ok_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil_msrv_ok_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
@@ -126,7 +126,7 @@ mod tests {
 
     #[test]
     fn mismatched_msrv_fails() {
-        let dir = std::env::temp_dir().join(format!("keel_msrv_bad_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eghil_msrv_bad_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(

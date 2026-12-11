@@ -1,4 +1,4 @@
-//! One place where a `keel_query::Value` becomes a `sqlx` bind.
+//! One place where a `eghil_query::Value` becomes a `sqlx` bind.
 //!
 //! This function existed four times — `postgres/{modelstore,readmodel}.rs` and
 //! `mysql/{modelstore,readmodel}.rs` each carried their own copy, plus a fifth
@@ -14,7 +14,7 @@
 //! This module is `pub(crate)` on purpose: it is an implementation detail of
 //! the PostgreSQL adapter, not part of its surface.
 
-use keel_query::Value as Bind;
+use eghil_query::Value as Bind;
 use sqlx::postgres::PgArguments;
 use sqlx::query::Query;
 use sqlx::Postgres;
@@ -24,7 +24,7 @@ use sqlx::Postgres;
 /// # The Decimal arm is load-bearing
 ///
 /// A decimal travels as its canonical literal **text**, and the placeholder
-/// carries `CAST($n AS NUMERIC)` (see `keel_query::Dialect::render_bind`), so
+/// carries `CAST($n AS NUMERIC)` (see `eghil_query::Dialect::render_bind`), so
 /// the server parses the exact value. Binding it as `f64` here would round a
 /// money value before it ever reached the column — the bind and the cast are
 /// two halves of one guarantee and neither works alone.

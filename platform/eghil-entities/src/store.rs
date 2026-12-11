@@ -13,8 +13,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{AppError, TenantId};
-use keel_query::PageReq;
+use eghil_foundation::{AppError, TenantId};
+use eghil_query::PageReq;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use uuid::Uuid;
@@ -34,7 +34,7 @@ pub type Record = serde_json::Map<String, Json>;
 pub fn keyset_predicate(
     model: &ModelDef,
     after: &[(String, Json)],
-) -> Result<(Vec<keel_query::Ident>, Vec<keel_query::Value>), AppError> {
+) -> Result<(Vec<eghil_query::Ident>, Vec<eghil_query::Value>), AppError> {
     if after.is_empty() {
         return Err(AppError::validation(
             "a keyset anchor needs at least one column",
@@ -46,7 +46,7 @@ pub fn keyset_predicate(
         let field = model.field_named(name).ok_or_else(|| {
             AppError::validation(format!("{name} is not a field of {}", model.name))
         })?;
-        columns.push(keel_query::Ident::new(name.clone())?);
+        columns.push(eghil_query::Ident::new(name.clone())?);
         values.push(crate::runtime::json_to_bind(value, field)?);
     }
     Ok((columns, values))
@@ -105,7 +105,7 @@ pub enum FilterOp {
 /// A filter list evaluates with SQL precedence — adjacent AND terms form
 /// groups split at OR-tagged [`FieldFilter::Exists`] terms and the groups OR
 /// together (the first term's junction is implicit, mirroring
-/// [`keel_query::Select`]'s clause rendering).
+/// [`eghil_query::Select`]'s clause rendering).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum FieldFilter {
     /// Column comparison against a declared field.
@@ -277,21 +277,21 @@ pub struct ListOpts {
 }
 
 /// Semantic CRUD port over a [`ModelDef`].
-/// Sealed wrapper around `keel_query::Select` for [`ModelStore::query_raw`]
-/// so `keel_query::Select` does not appear in the port's public signature.
+/// Sealed wrapper around `eghil_query::Select` for [`ModelStore::query_raw`]
+/// so `eghil_query::Select` does not appear in the port's public signature.
 #[derive(Debug, Clone)]
-pub struct RawQuery(keel_query::Select);
+pub struct RawQuery(eghil_query::Select);
 
 impl RawQuery {
-    pub fn new(select: keel_query::Select) -> Self {
+    pub fn new(select: eghil_query::Select) -> Self {
         Self(select)
     }
 
-    pub fn into_select(self) -> keel_query::Select {
+    pub fn into_select(self) -> eghil_query::Select {
         self.0
     }
 
-    pub fn as_select(&self) -> &keel_query::Select {
+    pub fn as_select(&self) -> &eghil_query::Select {
         &self.0
     }
 }
@@ -303,7 +303,7 @@ pub trait ModelStore: Send + Sync {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError>;
+    ) -> Result<eghil_query::Page<Record>, AppError>;
 
     fn find(
         &self,
@@ -360,7 +360,7 @@ pub trait ModelStore: Send + Sync {
     ///
     /// The default implementation refuses: a store that cannot evaluate SQL
     /// (the in-memory one) must say so rather than pretend.
-    /// Sealed raw query wrapper so `keel_query::Select` does not leak directly
+    /// Sealed raw query wrapper so `eghil_query::Select` does not leak directly
     /// into [`ModelStore::query_raw`]'s public signature (P5.3.4).
     ///
     /// The statement is built with `keel-query` and executed by the store
@@ -514,7 +514,7 @@ impl<T: ModelStore + ?Sized> ModelStore for Arc<T> {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         (**self).list(model, tenant, filters, opts)
     }
 
@@ -1122,7 +1122,7 @@ impl ModelStore for InMemoryModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         validate_list_opts(model, opts)?;
         let plan = self.filter_plan(tenant, filters)?;
         let mut matched: Vec<Record> = self.with_table(&model.table, |rows| {
@@ -1179,7 +1179,7 @@ impl ModelStore for InMemoryModelStore {
             }
             None => (matched, 1, 0),
         };
-        Ok(keel_query::Page::new(items, page, per_page, Some(total)))
+        Ok(eghil_query::Page::new(items, page, per_page, Some(total)))
     }
 
     fn find(
@@ -1490,7 +1490,7 @@ impl ModelStore for InMemoryModelStore {
     }
 
     fn truncate(&self, model: &ModelDef, env: &str) -> Result<(), AppError> {
-        keel_query::truncate::check_env(env)?;
+        eghil_query::truncate::check_env(env)?;
         self.with_table(&model.table, |rows| {
             rows.clear();
             Ok(())
@@ -1642,7 +1642,7 @@ mod tests {
         let row = widget(tenant, "dup");
         store.insert(&model, &row).unwrap();
         let err = store.insert(&model, &row).unwrap_err();
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Conflict);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Conflict);
     }
 
     #[test]
@@ -2307,7 +2307,7 @@ mod tests {
         })
     }
 
-    fn names(page: keel_query::Page<Record>) -> Vec<String> {
+    fn names(page: eghil_query::Page<Record>) -> Vec<String> {
         page.items
             .iter()
             .map(|r| r["name"].as_str().unwrap_or("?").to_string())

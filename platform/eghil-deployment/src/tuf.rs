@@ -1,6 +1,6 @@
 //! P9b.3: Static TUF-style signed update metadata & client verification (`MNC-P9b-2`).
 //!
-//! Reuses `keel_integrity::signature` Ed25519 trust roots. Never TOFU; verifies
+//! Reuses `eghil_integrity::signature` Ed25519 trust roots. Never TOFU; verifies
 //! expiration, monotonic version (anti-rollback), snapshot/targets consistency
 //! (anti-mix-and-match), and compromised-release revocation.
 
@@ -9,7 +9,7 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use keel_integrity::signature::{SignatureEnvelope, TrustRoot};
+use eghil_integrity::signature::{SignatureEnvelope, TrustRoot};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -340,7 +340,7 @@ pub fn verify_tuf_bundle(
     snapshot: &TufSigned<SnapshotMetadata>,
     targets: &TufSigned<TargetsMetadata>,
 ) -> Result<(), TufError> {
-    if trust.policy_mode() != keel_integrity::signature::TrustPolicyMode::Enforce {
+    if trust.policy_mode() != eghil_integrity::signature::TrustPolicyMode::Enforce {
         return Err(TufError::Untrusted(
             "TUF verification requires trust policy mode=enforce".into(),
         ));
@@ -542,7 +542,7 @@ fn verify_signed<T: Serialize>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_integrity::signature::SigningKey;
+    use eghil_integrity::signature::SigningKey;
 
     fn sign_obj<T: Serialize>(key: &SigningKey, key_id: &str, obj: T) -> TufSigned<T> {
         let bytes = serde_json::to_vec(&obj).unwrap();

@@ -1,5 +1,5 @@
 [package]
-name = "keel-command"
+name = "eghil-command"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,12 +10,12 @@ keywords.workspace = true
 description = "Kelson framework: command bus — registry + dispatch through the execution engine."
 
 [lib]
-name = "keel_command"
+name = "eghil_command"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-execution = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
+eghil-execution = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
 time = { workspace = true }

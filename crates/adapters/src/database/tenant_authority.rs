@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use keel_contracts::AuthorizationPort;
+use eghil_contracts::AuthorizationPort;
 use platform_services::{
     TenantElevationAdministrationService, TenantLifecycleAdministrationService,
 };

@@ -1,5 +1,5 @@
 [package]
-name = "kelson-compile-fail-fixtures"
+name = "eghil-compile-fail-fixtures"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -8,5 +8,5 @@ publish = false
 
 [dev-dependencies]
 trybuild = "1"
-keel = { path = "../../../framework/keel" }
+eghil = { path = "../../../framework/eghil" }
 

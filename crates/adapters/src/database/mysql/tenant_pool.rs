@@ -9,9 +9,9 @@
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
-use keel_context::ExecutionContext;
-use keel_contracts::{SecretProvider, SecretRef};
-use keel_foundation::{AppError, PrincipalId, TenantId};
+use eghil_context::ExecutionContext;
+use eghil_contracts::{SecretProvider, SecretRef};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
 use sha2::{Digest, Sha256};
 use sqlx::{
     mysql::{MySql, MySqlConnectOptions, MySqlConnection, MySqlPoolOptions, MySqlSslMode},
@@ -59,7 +59,7 @@ impl MySqlTenantPoolRegistry {
                 "tenant id did not canonicalize to a UUID",
             ));
         }
-        let name = format!("kelson_t_{uuid}");
+        let name = format!("eghil_t_{uuid}");
         Ok((name.clone(), name))
     }
 
@@ -569,7 +569,7 @@ impl MySqlTenantSchemaCoordinator {
         let (expected_schema, expected_app_principal) =
             MySqlTenantPoolRegistry::binding_names(tenant_id)?;
         let expected_migration_principal = format!(
-            "kelson_m_{}",
+            "eghil_m_{}",
             tenant_id.to_string().replace('-', "").to_ascii_lowercase()
         );
         if schema != expected_schema
@@ -1190,7 +1190,7 @@ mod tests {
         let tenant = TenantId::new();
         let (schema, principal) = MySqlTenantPoolRegistry::binding_names(tenant).unwrap();
         assert_eq!(schema, principal);
-        assert!(schema.starts_with("kelson_t_"));
+        assert!(schema.starts_with("eghil_t_"));
         assert_eq!(schema.len(), 41);
     }
 
@@ -1198,109 +1198,109 @@ mod tests {
     fn wildcard_or_cross_schema_grants_are_rejected() {
         assert!(grant_is_tenant_scoped(
             "GRANT USAGE ON *.* TO `u`@`h`",
-            "kelson_t_a"
+            "eghil_t_a"
         ));
         assert!(grant_is_tenant_scoped(
-            "GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW ON `kelson_t_a`.* TO `u`@`h`",
-            "kelson_t_a"
+            "GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW ON `eghil_t_a`.* TO `u`@`h`",
+            "eghil_t_a"
         ));
         assert!(!grant_is_tenant_scoped(
-            "GRANT ALL PRIVILEGES ON `kelson_t_a`.* TO `u`@`h`",
-            "kelson_t_a"
+            "GRANT ALL PRIVILEGES ON `eghil_t_a`.* TO `u`@`h`",
+            "eghil_t_a"
         ));
         assert!(!grant_is_tenant_scoped(
             "GRANT SELECT ON *.* TO `u`@`h`",
-            "kelson_t_a"
+            "eghil_t_a"
         ));
         assert!(!grant_is_tenant_scoped(
-            "GRANT SELECT ON `kelson_t_b`.* TO `u`@`h`",
-            "kelson_t_a"
+            "GRANT SELECT ON `eghil_t_b`.* TO `u`@`h`",
+            "eghil_t_a"
         ));
         assert!(!grant_is_tenant_scoped(
             "GRANT `admin`@`%` TO `u`@`h`",
-            "kelson_t_a"
+            "eghil_t_a"
         ));
         assert!(!grant_is_tenant_scoped(
             "GRANT USAGE ON *.* TO `u`@`h` WITH GRANT OPTION",
-            "kelson_t_a"
+            "eghil_t_a"
         ));
         assert!(!grant_is_tenant_scoped(
-            "GRANT CREATE ON `kelson_t_a`.* TO `u`@`h`",
-            "kelson_t_a"
+            "GRANT CREATE ON `eghil_t_a`.* TO `u`@`h`",
+            "eghil_t_a"
         ));
     }
 
     #[test]
     fn migration_grants_are_schema_scoped_and_separate_from_runtime_grants() {
         assert!(grant_is_migration_scoped(
-            "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER, EXECUTE ON `kelson_t_a`.* TO `kelson_m_a`@`10.0.0.12`",
-            "kelson_t_a"
+            "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, CREATE TEMPORARY TABLES, LOCK TABLES, CREATE VIEW, SHOW VIEW, TRIGGER, EXECUTE ON `eghil_t_a`.* TO `eghil_m_a`@`10.0.0.12`",
+            "eghil_t_a"
         ));
         assert!(grant_is_migration_scoped(
-            "GRANT USAGE ON *.* TO `kelson_m_a`@`10.0.0.12`",
-            "kelson_t_a"
+            "GRANT USAGE ON *.* TO `eghil_m_a`@`10.0.0.12`",
+            "eghil_t_a"
         ));
         assert!(!grant_is_migration_scoped(
-            "GRANT CREATE ON *.* TO `kelson_m_a`@`10.0.0.12`",
-            "kelson_t_a"
+            "GRANT CREATE ON *.* TO `eghil_m_a`@`10.0.0.12`",
+            "eghil_t_a"
         ));
         assert!(!grant_is_migration_scoped(
-            "GRANT ALL PRIVILEGES ON `kelson_t_a`.* TO `kelson_m_a`@`10.0.0.12`",
-            "kelson_t_a"
+            "GRANT ALL PRIVILEGES ON `eghil_t_a`.* TO `eghil_m_a`@`10.0.0.12`",
+            "eghil_t_a"
         ));
         assert!(!grant_is_migration_scoped(
-            "GRANT CREATE ON `kelson_t_b`.* TO `kelson_m_a`@`10.0.0.12`",
-            "kelson_t_a"
+            "GRANT CREATE ON `eghil_t_b`.* TO `eghil_m_a`@`10.0.0.12`",
+            "eghil_t_a"
         ));
     }
 
     #[test]
     fn connection_identity_requires_both_schema_and_principal() {
         assert!(verify_identity(
-            Some("kelson_t_a"),
-            "kelson_t_a@10.0.0.12",
-            "kelson_t_a",
-            "kelson_t_a",
+            Some("eghil_t_a"),
+            "eghil_t_a@10.0.0.12",
+            "eghil_t_a",
+            "eghil_t_a",
             "10.0.0.12"
         )
         .is_ok());
         assert!(verify_identity(
-            Some("kelson_t_b"),
-            "kelson_t_a@10.0.0.12",
-            "kelson_t_a",
-            "kelson_t_a",
+            Some("eghil_t_b"),
+            "eghil_t_a@10.0.0.12",
+            "eghil_t_a",
+            "eghil_t_a",
             "10.0.0.12"
         )
         .is_err());
         assert!(verify_identity(
-            Some("kelson_t_a"),
+            Some("eghil_t_a"),
             "shared_app@10.0.0.12",
-            "kelson_t_a",
-            "kelson_t_a",
+            "eghil_t_a",
+            "eghil_t_a",
             "10.0.0.12"
         )
         .is_err());
         assert!(verify_identity(
-            Some("kelson_t_a"),
-            "kelson_t_a@%",
-            "kelson_t_a",
-            "kelson_t_a",
+            Some("eghil_t_a"),
+            "eghil_t_a@%",
+            "eghil_t_a",
+            "eghil_t_a",
             "10.0.0.12"
         )
         .is_err());
         assert!(verify_identity(
-            Some("kelson_t_a"),
-            "kelson_t_a@10.0.0._",
-            "kelson_t_a",
-            "kelson_t_a",
+            Some("eghil_t_a"),
+            "eghil_t_a@10.0.0._",
+            "eghil_t_a",
+            "eghil_t_a",
             "10.0.0.12"
         )
         .is_err());
         assert!(verify_identity(
-            Some("kelson_t_a"),
-            "kelson_t_a@10.0.0.13",
-            "kelson_t_a",
-            "kelson_t_a",
+            Some("eghil_t_a"),
+            "eghil_t_a@10.0.0.13",
+            "eghil_t_a",
+            "eghil_t_a",
             "10.0.0.12"
         )
         .is_err());

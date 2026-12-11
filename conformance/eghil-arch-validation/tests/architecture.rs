@@ -16,7 +16,7 @@ fn workspace_root() -> PathBuf {
 #[test]
 fn dependency_matrix_has_zero_violations() {
     let root = workspace_root();
-    let violations = keel_analyzer::analyze_workspace(&root);
+    let violations = eghil_analyzer::analyze_workspace(&root);
     let report: Vec<String> = violations
         .iter()
         .map(|v| format!("{} {}: {}", v.code, v.member, v.message))
@@ -35,7 +35,7 @@ fn every_member_belongs_to_a_topology_class() {
     // its folder no longer implies a class - the declaration in
     // `deps-policy.toml` is the source that has to survive. `resolved()`
     // is the declaration-first, folder-fallback answer the gate must use.
-    let inventory = keel_analyzer::class_inventory(&root).expect("class inventory");
+    let inventory = eghil_analyzer::class_inventory(&root).expect("class inventory");
     assert!(!inventory.is_empty(), "workspace has no members");
     for m in &inventory {
         assert!(
@@ -43,7 +43,7 @@ fn every_member_belongs_to_a_topology_class() {
             "member {} ({}) is outside the topology: no `class` in deps-policy.toml and no folder-derived class ({})",
             m.member,
             m.package,
-            keel_analyzer::Class::ALL
+            eghil_analyzer::Class::ALL
                 .iter()
                 .map(|class| class.as_str())
                 .collect::<Vec<_>>()
@@ -59,8 +59,8 @@ fn platform_graph_compiles_from_manifests() {
     // route files) — the same function boot and `kelson graph` use, so a
     // divergence like F3 (the console missing 26a653a's dedupe) can no longer
     // hide behind a private copy that never runs the index pass.
-    let manifests = keel_registry::discover_manifests(&root).expect("discovers manifests");
-    let graph = keel_registry::PlatformGraph::compile(manifests)
+    let manifests = eghil_registry::discover_manifests(&root).expect("discovers manifests");
+    let graph = eghil_registry::PlatformGraph::compile(manifests)
         .unwrap_or_else(|v| panic!("graph violations: {v:?}"));
     // Foundation stage: graph must at least compile; modules arrive later.
     let _ = graph.modules.len();

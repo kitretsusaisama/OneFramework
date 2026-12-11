@@ -3,8 +3,8 @@
 //! - Protocol sanitizer blocking `javascript:`, `data:`, `vbscript:` schemes.
 //! - Tenant-partitioned compiled AST cache isolation preventing cross-tenant leakage.
 
-use keel_views::engine::ViewsConfig;
-use keel_views::{attr_escape, html_escape, js_escape, url_escape, ViewsEngine};
+use eghil_views::engine::ViewsConfig;
+use eghil_views::{attr_escape, html_escape, js_escape, url_escape, ViewsEngine};
 use serde_json::json;
 use std::fs;
 
@@ -76,7 +76,7 @@ fn test_p32_filter_pipeline_context_escapers() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let tmp = std::env::temp_dir().join(format!("kelson_views_test_{nanos}"));
+    let tmp = std::env::temp_dir().join(format!("eghil_views_test_{nanos}"));
     let views_dir = tmp.join("resources").join("views");
     fs::create_dir_all(&views_dir).unwrap();
 
@@ -124,7 +124,7 @@ fn test_p32_multi_tenant_template_cache_isolation() {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let tmp = std::env::temp_dir().join(format!("kelson_cache_test_{nanos}"));
+    let tmp = std::env::temp_dir().join(format!("eghil_cache_test_{nanos}"));
     let views_dir = tmp.join("resources").join("views");
     let cache_dir = tmp.join("storage").join("framework").join("views");
     fs::create_dir_all(&views_dir).unwrap();

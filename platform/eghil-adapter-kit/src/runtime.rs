@@ -17,7 +17,7 @@ use std::future::Future;
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::{Duration, Instant as StdInstant};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use tokio::sync::{Mutex as AsyncMutex, Notify};
 use tokio::time::{sleep_until, Instant};
 
@@ -853,7 +853,7 @@ fn elapsed_millis(started: StdInstant) -> u64 {
 mod tests {
     use super::*;
     use crate::lifecycle::{AdapterLifecycle, HealthStatus, ReadinessReport};
-    use keel_foundation::futures::BoxFuture;
+    use eghil_foundation::futures::BoxFuture;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct FakeLifecycle;
@@ -934,7 +934,7 @@ mod tests {
 
     #[tokio::test]
     async fn operation_is_rejected_until_lifecycle_is_ready() {
-        let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
+        let (runtime, _) = runtime("adapters/eghil-persistence-postgres/adapter.toml");
         let calls = AtomicUsize::new(0);
         let result = runtime
             .execute(
@@ -956,7 +956,7 @@ mod tests {
 
     #[tokio::test]
     async fn safe_read_retries_within_shared_budget_then_succeeds() {
-        let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
+        let (runtime, _) = runtime("adapters/eghil-persistence-postgres/adapter.toml");
         ready(&runtime).await;
         let calls = Arc::new(AtomicUsize::new(0));
         let seen = Arc::clone(&calls);
@@ -987,7 +987,7 @@ mod tests {
 
     #[tokio::test]
     async fn ambiguous_non_idempotent_write_is_not_retried() {
-        let (runtime, _) = runtime_with("adapters/keel-storage-s3/adapter.toml", |manifest| {
+        let (runtime, _) = runtime_with("adapters/eghil-storage-s3/adapter.toml", |manifest| {
             let resilience = manifest.resilience.as_mut().unwrap();
             resilience.max_attempts = 3;
             resilience.retry_budget_per_minute = 2;
@@ -1020,7 +1020,7 @@ mod tests {
     #[tokio::test]
     async fn caller_key_is_required_before_side_effect_for_keyed_operations() {
         let (runtime, _) = runtime_with(
-            "adapters/keel-persistence-postgres/adapter.toml",
+            "adapters/eghil-persistence-postgres/adapter.toml",
             |manifest| {
                 manifest.operations.get_mut("write").unwrap().retry_safety =
                     RetrySafety::IdempotencyKeyRequired;
@@ -1049,7 +1049,7 @@ mod tests {
     #[tokio::test]
     async fn retry_budget_is_shared_across_runtime_clones() {
         let (runtime, _) = runtime_with(
-            "adapters/keel-persistence-postgres/adapter.toml",
+            "adapters/eghil-persistence-postgres/adapter.toml",
             |manifest| {
                 manifest
                     .resilience
@@ -1105,7 +1105,7 @@ mod tests {
     #[tokio::test]
     async fn ambiguous_write_with_reconciliation_contract_hands_off_without_retry() {
         let (runtime, _) = runtime_with(
-            "adapters/keel-persistence-postgres/adapter.toml",
+            "adapters/eghil-persistence-postgres/adapter.toml",
             |manifest| {
                 let write = manifest.operations.get_mut("write").unwrap();
                 write.idempotency = crate::contract::IdempotencyGuarantee::CallerKey;
@@ -1140,7 +1140,7 @@ mod tests {
     #[tokio::test]
     async fn ambiguous_write_hands_off_even_when_retry_ceiling_is_one() {
         let (runtime, _) = runtime_with(
-            "adapters/keel-persistence-postgres/adapter.toml",
+            "adapters/eghil-persistence-postgres/adapter.toml",
             |manifest| {
                 let resilience = manifest.resilience.as_mut().unwrap();
                 resilience.max_attempts = 1;
@@ -1193,7 +1193,7 @@ mod tests {
 
     #[tokio::test]
     async fn caller_deadline_bounds_the_whole_operation() {
-        let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
+        let (runtime, _) = runtime("adapters/eghil-persistence-postgres/adapter.toml");
         ready(&runtime).await;
         let calls = AtomicUsize::new(0);
         let result = runtime
@@ -1222,7 +1222,7 @@ mod tests {
 
     #[tokio::test]
     async fn drain_closes_admission_and_waits_for_previously_accepted_operations() {
-        let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
+        let (runtime, _) = runtime("adapters/eghil-persistence-postgres/adapter.toml");
         ready(&runtime).await;
         let (started_tx, started_rx) = tokio::sync::oneshot::channel();
         let (finish_tx, finish_rx) = tokio::sync::oneshot::channel();
@@ -1289,7 +1289,7 @@ mod tests {
 
     #[tokio::test]
     async fn close_drains_accepted_work_before_closing_provider_lifecycle() {
-        let (runtime, _) = runtime("adapters/keel-persistence-postgres/adapter.toml");
+        let (runtime, _) = runtime("adapters/eghil-persistence-postgres/adapter.toml");
         ready(&runtime).await;
         let (started_tx, started_rx) = tokio::sync::oneshot::channel();
         let (finish_tx, finish_rx) = tokio::sync::oneshot::channel();

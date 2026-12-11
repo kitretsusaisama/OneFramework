@@ -6,11 +6,11 @@
 
 use crate::coordination::fencing::{CoordinationScope, FencingToken};
 use crate::database::mysql::fencing::MySqlFencingAuthority;
-use keel_contracts::{
+use eghil_contracts::{
     validate_authority_key, RuntimeActivationAuthority, RuntimeActivationIntent,
     RuntimeActivationState, RuntimeActivationStatus, RuntimeGenerationRef,
 };
-use keel_foundation::{futures::BoxFuture, AppError};
+use eghil_foundation::{futures::BoxFuture, AppError};
 use sqlx::{MySql, MySqlPool, Row, Transaction};
 use uuid::Uuid;
 
@@ -65,7 +65,7 @@ impl MySqlRuntimeActivationAuthority {
         fencing_epoch: u64,
     ) -> Result<sqlx::mysql::MySqlRow, AppError> {
         sqlx::query(
-            "INSERT INTO keel_runtime_activation_heads (authority_key,event_sequence,fencing_epoch,status) \
+            "INSERT INTO eghil_runtime_activation_heads (authority_key,event_sequence,fencing_epoch,status) \
              VALUES (?,0,?,'empty') ON DUPLICATE KEY UPDATE authority_key=VALUES(authority_key)",
         )
         .bind(authority_key)
@@ -78,7 +78,7 @@ impl MySqlRuntimeActivationAuthority {
             "SELECT authority_key,event_sequence,highest_generation,fencing_epoch,active_generation,active_sha256,active_activation_id, \
              pending_activation_id,pending_fencing_epoch,pending_generation,pending_sha256, \
              pending_expected_generation,pending_expected_sha256,status \
-             FROM keel_runtime_activation_heads WHERE authority_key=? FOR UPDATE",
+             FROM eghil_runtime_activation_heads WHERE authority_key=? FOR UPDATE",
         )
         .bind(authority_key)
         .fetch_one(&mut **tx)
@@ -245,7 +245,7 @@ impl MySqlRuntimeActivationAuthority {
         reason_code: Option<&str>,
     ) -> Result<(), AppError> {
         sqlx::query(
-            "INSERT INTO keel_runtime_activation_events \
+            "INSERT INTO eghil_runtime_activation_events \
              (authority_key,event_sequence,activation_id,event_type,fencing_epoch,intent_fencing_epoch, \
               target_generation,target_sha256,expected_generation,expected_sha256,reason_code) \
              VALUES (?,?,?,?,?,?,?,?,?,?,?)",
@@ -275,7 +275,7 @@ impl MySqlRuntimeActivationAuthority {
             "SELECT authority_key,event_sequence,highest_generation,fencing_epoch,active_generation,active_sha256,active_activation_id, \
              pending_activation_id,pending_fencing_epoch,pending_generation,pending_sha256, \
              pending_expected_generation,pending_expected_sha256,status \
-             FROM keel_runtime_activation_heads WHERE authority_key=? FOR UPDATE",
+             FROM eghil_runtime_activation_heads WHERE authority_key=? FOR UPDATE",
         )
         .bind(authority_key)
         .fetch_one(&mut **tx)
@@ -304,10 +304,10 @@ impl MySqlRuntimeActivationAuthority {
         let sql =
             "SELECT event_sequence,activation_id,event_type,fencing_epoch,intent_fencing_epoch, \
                    target_generation,target_sha256,expected_generation,expected_sha256 \
-                   FROM keel_runtime_activation_events WHERE authority_key=? \
+                   FROM eghil_runtime_activation_events WHERE authority_key=? \
                    ORDER BY event_sequence DESC LIMIT 1";
         let (event_count, first_sequence, last_sequence): (u64, Option<i64>, Option<i64>) = sqlx::query_as(
-            "SELECT COUNT(*), MIN(event_sequence), MAX(event_sequence) FROM keel_runtime_activation_events WHERE authority_key = ?",
+            "SELECT COUNT(*), MIN(event_sequence), MAX(event_sequence) FROM eghil_runtime_activation_events WHERE authority_key = ?",
         )
             .bind(&state.authority_key)
             .fetch_one(&mut **tx)
@@ -447,7 +447,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
                 "SELECT authority_key,event_sequence,highest_generation,fencing_epoch,active_generation,active_sha256,active_activation_id, \
                  pending_activation_id,pending_fencing_epoch,pending_generation,pending_sha256, \
                  pending_expected_generation,pending_expected_sha256,status \
-                 FROM keel_runtime_activation_heads WHERE authority_key=? FOR SHARE",
+                 FROM eghil_runtime_activation_heads WHERE authority_key=? FOR SHARE",
             )
             .bind(authority_key)
             .fetch_optional(&mut *tx)
@@ -492,7 +492,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             }
             let prior_prepare = sqlx::query(
                 "SELECT intent_fencing_epoch,target_generation,target_sha256,expected_generation,expected_sha256 \
-                 FROM keel_runtime_activation_events WHERE authority_key=? AND activation_id=? AND event_type='prepared'",
+                 FROM eghil_runtime_activation_events WHERE authority_key=? AND activation_id=? AND event_type='prepared'",
             )
             .bind(&intent.authority_key)
             .bind(intent.activation_id)
@@ -548,7 +548,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
                 ));
             }
             let reused: Option<i64> = sqlx::query_scalar(
-                "SELECT event_sequence FROM keel_runtime_activation_events WHERE authority_key=? AND activation_id=? LIMIT 1",
+                "SELECT event_sequence FROM eghil_runtime_activation_events WHERE authority_key=? AND activation_id=? LIMIT 1",
             )
             .bind(&intent.authority_key)
             .bind(intent.activation_id)
@@ -588,7 +588,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             )
             .await?;
             sqlx::query(
-                "UPDATE keel_runtime_activation_heads SET event_sequence=?,highest_generation=?,fencing_epoch=?,status='prepared', \
+                "UPDATE eghil_runtime_activation_heads SET event_sequence=?,highest_generation=?,fencing_epoch=?,status='prepared', \
                  pending_activation_id=?,pending_fencing_epoch=?,pending_generation=?,pending_sha256=?, \
                  pending_expected_generation=?,pending_expected_sha256=?,updated_at=UTC_TIMESTAMP(6) \
                  WHERE authority_key=?",
@@ -660,7 +660,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             // while any incumbent serving node still has a live DB-clock lease.
             if let Some(incumbent_activation_id) = state.active_activation_id {
                 let live_leases: i64 = sqlx::query_scalar(
-                    "SELECT COUNT(*) FROM keel_runtime_serving_admission_leases WHERE authority_key=? AND activation_id=? AND lease_expires_at > UTC_TIMESTAMP(6)",
+                    "SELECT COUNT(*) FROM eghil_runtime_serving_admission_leases WHERE authority_key=? AND activation_id=? AND lease_expires_at > UTC_TIMESTAMP(6)",
                 ).bind(authority_key).bind(incumbent_activation_id).fetch_one(&mut *tx).await
                     .map_err(|error| Self::db_error("check incumbent serving admission leases before cutover", error))?;
                 if live_leases > 0 {
@@ -671,7 +671,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             // sealed, every inventory mutation must be re-attested and every
             // serving/draining/unknown member must be drained before cutover.
             let fleet_head: Option<(bool, bool)> = sqlx::query_as(
-                "SELECT legacy_bridge_sealed,inventory_complete FROM keel_runtime_fleet_heads WHERE authority_key=? FOR UPDATE"
+                "SELECT legacy_bridge_sealed,inventory_complete FROM eghil_runtime_fleet_heads WHERE authority_key=? FOR UPDATE"
             ).bind(authority_key).fetch_optional(&mut *tx).await
                 .map_err(|error| Self::db_error("lock KF19 fleet head before activation cutover", error))?;
             if let Some((sealed, inventory_complete)) = fleet_head {
@@ -680,14 +680,14 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
                         return Err(AppError::conflict("KF19 expected-node inventory changed after sealing; complete serving enrollment and re-attest the inventory before activation cutover"));
                     }
                     let unsafe_members: i64 = sqlx::query_scalar(
-                        "SELECT COUNT(*) FROM keel_runtime_fleet_members WHERE authority_key=? AND status NOT IN ('enrolled','drained','retired')"
+                        "SELECT COUNT(*) FROM eghil_runtime_fleet_members WHERE authority_key=? AND status NOT IN ('enrolled','drained','retired')"
                     ).bind(authority_key).fetch_one(&mut *tx).await
                         .map_err(|error| Self::db_error("check KF19 fleet drain barrier before activation cutover", error))?;
                     if unsafe_members > 0 {
                         return Err(AppError::conflict("KF19 fleet has serving, draining, expected or quarantined members; drain or resolve every member before activation cutover"));
                     }
                     let untrusted_enrolled: i64 = sqlx::query_scalar(
-                        "SELECT COUNT(*) FROM keel_runtime_fleet_members m WHERE m.authority_key=? AND m.status='enrolled' AND NOT EXISTS (SELECT 1 FROM keel_runtime_fleet_host_attestations a JOIN keel_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key JOIN keel_runtime_fleet_expected_host_identities eb ON eb.authority_key=a.authority_key AND eb.node_id=a.node_id AND eb.identity_epoch=a.host_identity_epoch AND eb.host_identity_issuer=a.host_identity_issuer AND eb.host_identity_sha256=a.host_identity_sha256 WHERE a.authority_key=m.authority_key AND a.node_id=m.node_id AND a.node_incarnation_id=m.node_incarnation_id AND a.capabilities_sha256=m.capabilities_sha256 AND a.trust_root_sha256=p.trust_root_sha256 AND a.policy_epoch=p.policy_epoch AND a.protocol_version>=p.minimum_protocol_version AND a.expires_at>UTC_TIMESTAMP(6) AND a.issued_at<=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL (p.clock_skew_allowance_ms*1000) MICROSECOND) AND a.issued_at>=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL ((p.max_attestation_age_ms+p.clock_skew_allowance_ms)*1000) MICROSECOND) AND (p.require_hardware_backed=FALSE OR a.hardware_backed=TRUE) AND JSON_CONTAINS(p.allowed_identity_issuers,JSON_QUOTE(a.host_identity_issuer)) AND (p.required_runtime_measurement_sha256 IS NULL OR a.runtime_measurement_sha256=p.required_runtime_measurement_sha256))"
+                        "SELECT COUNT(*) FROM eghil_runtime_fleet_members m WHERE m.authority_key=? AND m.status='enrolled' AND NOT EXISTS (SELECT 1 FROM eghil_runtime_fleet_host_attestations a JOIN eghil_runtime_fleet_trust_policies p ON p.authority_key=a.authority_key JOIN eghil_runtime_fleet_expected_host_identities eb ON eb.authority_key=a.authority_key AND eb.node_id=a.node_id AND eb.identity_epoch=a.host_identity_epoch AND eb.host_identity_issuer=a.host_identity_issuer AND eb.host_identity_sha256=a.host_identity_sha256 WHERE a.authority_key=m.authority_key AND a.node_id=m.node_id AND a.node_incarnation_id=m.node_incarnation_id AND a.capabilities_sha256=m.capabilities_sha256 AND a.trust_root_sha256=p.trust_root_sha256 AND a.policy_epoch=p.policy_epoch AND a.protocol_version>=p.minimum_protocol_version AND a.expires_at>UTC_TIMESTAMP(6) AND a.issued_at<=DATE_ADD(UTC_TIMESTAMP(6),INTERVAL (p.clock_skew_allowance_ms*1000) MICROSECOND) AND a.issued_at>=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL ((p.max_attestation_age_ms+p.clock_skew_allowance_ms)*1000) MICROSECOND) AND (p.require_hardware_backed=FALSE OR a.hardware_backed=TRUE) AND JSON_CONTAINS(p.allowed_identity_issuers,JSON_QUOTE(a.host_identity_issuer)) AND (p.required_runtime_measurement_sha256 IS NULL OR a.runtime_measurement_sha256=p.required_runtime_measurement_sha256))"
                     ).bind(authority_key).fetch_one(&mut *tx).await
                         .map_err(|error| Self::db_error("check KF20 host trust before activation cutover", error))?;
                     if untrusted_enrolled > 0 {
@@ -712,7 +712,7 @@ impl RuntimeActivationAuthority for MySqlRuntimeActivationAuthority {
             )
             .await?;
             sqlx::query(
-                "UPDATE keel_runtime_activation_heads SET event_sequence=?,fencing_epoch=?,status='active', \
+                "UPDATE eghil_runtime_activation_heads SET event_sequence=?,fencing_epoch=?,status='active', \
                  active_generation=?,active_sha256=?,active_activation_id=?, \
                  pending_activation_id=NULL,pending_fencing_epoch=NULL,pending_generation=NULL,pending_sha256=NULL, \
                  pending_expected_generation=NULL,pending_expected_sha256=NULL,updated_at=UTC_TIMESTAMP(6) \
@@ -843,7 +843,7 @@ impl MySqlRuntimeActivationAuthority {
         )
         .await?;
         sqlx::query(
-            "UPDATE keel_runtime_activation_heads SET event_sequence=?,fencing_epoch=?, \
+            "UPDATE eghil_runtime_activation_heads SET event_sequence=?,fencing_epoch=?, \
              status=CASE WHEN active_generation IS NULL THEN 'empty' ELSE 'active' END, \
              pending_activation_id=NULL,pending_fencing_epoch=NULL,pending_generation=NULL,pending_sha256=NULL, \
              pending_expected_generation=NULL,pending_expected_sha256=NULL,updated_at=UTC_TIMESTAMP(6) \

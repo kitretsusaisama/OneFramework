@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 
 use crate::runtime::ModelRuntime;
 use crate::store::ModelStore;

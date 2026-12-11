@@ -14,13 +14,13 @@
 
 use std::sync::Arc;
 
-use keel_demo::mvvc_pages::{demo_read_models, DAILY_MODEL};
-use keel_models::readmodel::ReadModelDef;
+use eghil_demo::mvvc_pages::{demo_read_models, DAILY_MODEL};
+use eghil_models::readmodel::ReadModelDef;
 
 /// A SQL store over a pool that never dials: the vetted-name gate runs
 /// before any statement reaches a server, so no database is needed to prove
 /// the install.
-fn sql_store() -> Arc<dyn keel_models::readmodel::ReadModelStore> {
+fn sql_store() -> Arc<dyn eghil_models::readmodel::ReadModelStore> {
     let pool =
         adapters::database::mysql::MySqlPool::connect_lazy("mysql://nobody@127.0.0.1:3306/nothing")
             .expect("lazy pool");
@@ -32,7 +32,7 @@ async fn mnc_012_a_pool_backed_boot_installs_the_sql_store_not_the_demo_projecti
     // Both a model backend AND a SQL store: the SQL store must win -- this
     // is exactly the production boot once `[database]` is configured.
     let registry = demo_read_models(
-        Some(keel_models::InMemoryModelStore::new()),
+        Some(eghil_models::InMemoryModelStore::new()),
         Some(sql_store()),
     );
     let store = registry
@@ -53,7 +53,7 @@ async fn mnc_012_a_pool_backed_boot_installs_the_sql_store_not_the_demo_projecti
 
 #[tokio::test]
 async fn mnc_012_a_poolless_boot_keeps_the_in_memory_projection() {
-    let registry = demo_read_models(Some(keel_models::InMemoryModelStore::new()), None);
+    let registry = demo_read_models(Some(eghil_models::InMemoryModelStore::new()), None);
     let store = registry
         .store(DAILY_MODEL)
         .expect("the degraded path still installs a store");
@@ -61,7 +61,7 @@ async fn mnc_012_a_poolless_boot_keeps_the_in_memory_projection() {
     // vetted-set refusal exists on this path (the contrast that proves the
     // first test was the SQL store).
     let def = ReadModelDef::new("NotVetted", "anything", "prose").source_model("Appointment");
-    let tenant = keel_foundation::TenantId::from_uuid(uuid::Uuid::new_v4());
+    let tenant = eghil_foundation::TenantId::from_uuid(uuid::Uuid::new_v4());
     let result = store.refresh(&def, Some(tenant)).await;
     if let Err(error) = result {
         assert!(

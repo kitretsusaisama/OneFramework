@@ -140,7 +140,7 @@ pub fn bundle(
     row.insert("report".to_string(), serde_json::json!(report));
     row.insert(
         "report_sha256".to_string(),
-        serde_json::json!(keel_deployment::sha256_hex(&bytes)),
+        serde_json::json!(eghil_deployment::sha256_hex(&bytes)),
     );
     Ok(crate::evidence::record(
         ident,
@@ -472,7 +472,7 @@ mod tests {
         );
         assert_eq!(
             record["report_sha256"],
-            serde_json::json!(keel_deployment::sha256_hex(body.as_bytes()))
+            serde_json::json!(eghil_deployment::sha256_hex(body.as_bytes()))
         );
         assert_eq!(record["git_commit"], serde_json::json!("0123456789abcdef"));
         let def = &gates_of(&dir)["SDK-004"];

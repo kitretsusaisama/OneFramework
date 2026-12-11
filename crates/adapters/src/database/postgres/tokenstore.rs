@@ -3,8 +3,8 @@
 //! mark_consumed is atomic (UPDATE ... WHERE consumed_at IS NULL), so
 //! concurrent redemptions of a single-use token cannot both win.
 
-use keel_foundation::{AppError, PrincipalId};
-use keel_tokens::{AuthToken, TokenPurpose, TokenStore};
+use eghil_foundation::{AppError, PrincipalId};
+use eghil_tokens::{AuthToken, TokenPurpose, TokenStore};
 use sqlx::postgres::PgPool;
 
 use super::bridge::block_on;
@@ -44,7 +44,7 @@ fn token_from_row(row: sqlx::postgres::PgRow) -> Result<AuthToken, AppError> {
         purpose,
         token_hash: row.try_get("token_hash").map_err(pg)?,
         label: row.try_get("label").map_err(pg)?,
-        abilities: keel_foundation::ability_list(&abilities),
+        abilities: eghil_foundation::ability_list(&abilities),
         expires_at: row.try_get("expires_at").map_err(pg)?,
         consumed_at: row.try_get("consumed_at").map_err(pg)?,
         created_at: row.try_get("created_at").map_err(pg)?,

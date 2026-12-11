@@ -34,9 +34,9 @@
 //! names and argument shapes as much as it likes; it gets an error, never a
 //! host crash.
 
-use keel_foundation::{AppError, CorrelationId, PrincipalId, SealedEnvelope, Secret, TenantId};
-use keel_models::{AggregateOp, FieldFilter, ListOpts, ModelDef, Record};
-use keel_tokens::{AuthToken, TokenPurpose};
+use eghil_foundation::{AppError, CorrelationId, PrincipalId, SealedEnvelope, Secret, TenantId};
+use eghil_models::{AggregateOp, FieldFilter, ListOpts, ModelDef, Record};
+use eghil_tokens::{AuthToken, TokenPurpose};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
@@ -56,8 +56,8 @@ use uuid::Uuid;
 // one that could drift. What it does *not* do is move ownership: the
 // implementations live where they lived, the runtime hands the values in at
 // boot, and no path opens from the extension class to a store service.
-pub use keel_models::ModelStore;
-pub use keel_tokens::TokenStore;
+pub use eghil_models::ModelStore;
+pub use eghil_tokens::TokenStore;
 
 // ---------------------------------------------------------------------------
 // The reply envelope
@@ -709,7 +709,7 @@ pub const ENVELOPE_INPUT: &str = "input";
 /// A bare JSON string is a perfectly good document, so encoding a rejection as
 /// one makes it indistinguishable from success - which is how a module's every
 /// refusal once reached the caller as a 200 carrying the error text. The value
-/// is the whole [`keel_foundation::AppError`], so nothing is lost crossing
+/// is the whole [`eghil_foundation::AppError`], so nothing is lost crossing
 /// the boundary but the stack.
 pub const ENVELOPE_ERR: &str = "__kelson_err";
 
@@ -784,7 +784,7 @@ pub struct PasswordVerifyResult {
 /// The shape of the exchange - two methods, one PHC string in each answer -
 /// is the part both halves have to agree on. Which host runs the KDF and
 /// which crate supplies it is the host's business, so this dispatcher names
-/// `keel_identity` and the guest never links a call to it: a guest that
+/// `eghil_identity` and the guest never links a call to it: a guest that
 /// reaches this at all reaches it through `host.password_hash`.
 pub fn password_hash(method: &str, args: &str) -> String {
     match method {
@@ -794,7 +794,7 @@ pub fn password_hash(method: &str, args: &str) -> String {
                 Err(e) => return malformed("password_hash", e),
             };
             answer(
-                keel_identity::hash_password(&keel_identity::CredentialValue::new(
+                eghil_identity::hash_password(&eghil_identity::CredentialValue::new(
                     a.secret.as_str(),
                 ))
                 .map(|hash| PasswordHashResult { hash }),
@@ -806,8 +806,8 @@ pub fn password_hash(method: &str, args: &str) -> String {
                 Err(e) => return malformed("password_hash", e),
             };
             answer(
-                keel_identity::verify_password(
-                    &keel_identity::CredentialValue::new(a.secret.as_str()),
+                eghil_identity::verify_password(
+                    &eghil_identity::CredentialValue::new(a.secret.as_str()),
                     &a.hash,
                 )
                 .map(|valid| PasswordVerifyResult { valid }),
@@ -874,7 +874,7 @@ pub struct PhiOpenResult {
 /// Both planes then hold the identical property: the column is ciphertext
 /// under a key derived from the deployment's app key, and the same key opens
 /// a row a guest wrote and a row a first-party store wrote.
-pub fn phi(sealer: Option<&dyn keel_foundation::Sealer>, method: &str, args: &str) -> String {
+pub fn phi(sealer: Option<&dyn eghil_foundation::Sealer>, method: &str, args: &str) -> String {
     let Some(sealer) = sealer else {
         return unconfigured("PHI sealer");
     };
@@ -918,14 +918,14 @@ pub fn phi(sealer: Option<&dyn keel_foundation::Sealer>, method: &str, args: &st
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{codes, ErrorCategory, Retryability, Severity};
+    use eghil_foundation::{codes, ErrorCategory, Retryability, Severity};
 
     /// A sealer that answers, so the dispatcher's own shape is what is under
     /// test: the envelope crosses as the foundation object, the secret both
     /// ways as a plain string.
     struct EchoSealer;
 
-    impl keel_foundation::Sealer for EchoSealer {
+    impl eghil_foundation::Sealer for EchoSealer {
         fn seal(&self, key_id: &str, secret: &Secret) -> Result<SealedEnvelope, AppError> {
             Ok(SealedEnvelope::new(
                 "TEST-1",
@@ -964,7 +964,7 @@ mod tests {
     fn seam_error(
         method: &str,
         args: &str,
-        sealer: Option<&dyn keel_foundation::Sealer>,
+        sealer: Option<&dyn eghil_foundation::Sealer>,
     ) -> AppError {
         match SeamResult::decode(&phi(sealer, method, args)).expect("a decodable answer") {
             SeamResult::Err(err) => err,

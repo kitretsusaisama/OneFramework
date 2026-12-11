@@ -14,7 +14,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use keel_codegen::ai_spec::{self, Finding};
+use eghil_codegen::ai_spec::{self, Finding};
 
 /// Run the command. `out` is the directory the accepted spec lands in;
 /// `print` writes nothing and prints instead.
@@ -105,7 +105,7 @@ fn lint_template(template: &str) -> Result<(), Finding> {
         code: "AI-VIEW-LINT",
         message: format!("cannot stage the generated page: {e}"),
     })?;
-    let engine = keel_views::ViewsEngine::new(keel_views::ViewsConfig {
+    let engine = eghil_views::ViewsEngine::new(eghil_views::ViewsConfig {
         paths: vec![dir.clone()],
         cache_dir: None,
         env: "dev".into(),

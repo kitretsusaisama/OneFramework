@@ -3,7 +3,7 @@
 //! `$N` binds only, and an UNFILTERED-UPDATE guard — building without a WHERE
 //! clause fails unless explicitly allowed.
 
-use keel_foundation::{AppError, TenantId};
+use eghil_foundation::{AppError, TenantId};
 
 use crate::select::{Clause, Ident, Junction, Operator, SqlCondition, Value};
 use crate::{ClauseContext, CompiledWrite};

@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_contracts::{AuthorizationPort, AuthzRequest};
-use keel_foundation::{AppError, PrincipalId, TenantId};
-use keel_identity::authorization::{
+use eghil_context::ExecutionContext;
+use eghil_contracts::{AuthorizationPort, AuthzRequest};
+use eghil_foundation::{AppError, PrincipalId, TenantId};
+use eghil_identity::authorization::{
     AuthorizationGrantStore, AuthorizationRole, DirectCapabilityGrant, MembershipRoleAssignment,
     RoleCapabilityGrant,
 };
@@ -150,7 +150,7 @@ impl AuthorizationAdministrationService {
         reason: &str,
     ) -> Result<bool, AppError> {
         let (actor, tenant) = self.require_actor(context, CAPABILITY_GRANT)?;
-        keel_identity::authorization::validate_revocation_reason(reason)?;
+        eghil_identity::authorization::validate_revocation_reason(reason)?;
         self.store
             .revoke_role_capability(tenant, grant_id, actor, reason)
     }
@@ -162,7 +162,7 @@ impl AuthorizationAdministrationService {
         reason: &str,
     ) -> Result<bool, AppError> {
         let (actor, tenant) = self.require_actor(context, ROLE_ASSIGN)?;
-        keel_identity::authorization::validate_revocation_reason(reason)?;
+        eghil_identity::authorization::validate_revocation_reason(reason)?;
         self.store
             .revoke_role_assignment(tenant, assignment_id, actor, reason)
     }
@@ -174,7 +174,7 @@ impl AuthorizationAdministrationService {
         reason: &str,
     ) -> Result<bool, AppError> {
         let (actor, tenant) = self.require_actor(context, CAPABILITY_GRANT)?;
-        keel_identity::authorization::validate_revocation_reason(reason)?;
+        eghil_identity::authorization::validate_revocation_reason(reason)?;
         self.store
             .revoke_capability(tenant, grant_id, actor, reason)
     }
@@ -187,10 +187,10 @@ impl AuthorizationAdministrationService {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_context::{PrincipalContext, TenantContext};
-    use keel_contracts::{AuthorizationPort, AuthzDecision};
-    use keel_foundation::ExecutionProfileKind;
-    use keel_identity::authorization::AuthorizationRevisionReader;
+    use eghil_context::{PrincipalContext, TenantContext};
+    use eghil_contracts::{AuthorizationPort, AuthzDecision};
+    use eghil_foundation::ExecutionProfileKind;
+    use eghil_identity::authorization::AuthorizationRevisionReader;
 
     struct AllowAll;
     impl AuthorizationPort for AllowAll {
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn builder_issued_context_cannot_mutate_authorization_even_with_permissive_policy() {
-        let store = Arc::new(keel_identity::InMemoryAuthorizationGrantStore::new());
+        let store = Arc::new(eghil_identity::InMemoryAuthorizationGrantStore::new());
         let service = AuthorizationAdministrationService::new(store.clone(), Arc::new(AllowAll));
         let tenant = TenantId::new();
         let principal = PrincipalId::new();

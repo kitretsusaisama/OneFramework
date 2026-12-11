@@ -3,8 +3,8 @@
 //! Binary collations preserve issuer/JTI byte identity. Upsert is idempotent
 //! and extends the tombstone expiry if the same issuer/JTI is revoked again.
 
-use keel_foundation::AppError;
-use keel_tokens::JwtRevocationStore;
+use eghil_foundation::AppError;
+use eghil_tokens::JwtRevocationStore;
 use sqlx::mysql::MySqlPool;
 use time::OffsetDateTime;
 

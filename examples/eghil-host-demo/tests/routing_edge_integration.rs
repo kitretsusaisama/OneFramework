@@ -9,9 +9,9 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{header, HeaderMap, Method, Request, StatusCode};
-use keel_foundation::{PrincipalId, TenantId, TenantRevision};
+use eghil_foundation::{PrincipalId, TenantId, TenantRevision};
 
-use keel_appointments_contract::{Appointment, AppointmentStatus};
+use eghil_appointments_contract::{Appointment, AppointmentStatus};
 use serde_json::Value;
 use tower::ServiceExt;
 
@@ -156,22 +156,22 @@ constraints = [{ param = "value", kind = "number" }]
 "#;
 
 struct Fixture {
-    state: keel_demo::routes::AppState,
-    graph: keel_registry::PlatformGraph,
+    state: eghil_demo::routes::AppState,
+    graph: eghil_registry::PlatformGraph,
 
-    store: Arc<keel_appointments_contract::AppointmentStore>,
+    store: Arc<eghil_appointments_contract::AppointmentStore>,
 }
 
 fn fixture() -> Fixture {
     let dir = std::env::temp_dir().join(format!("kelson-route-edge-{}", uuid::Uuid::now_v7()));
-    let (state, _, store) = keel_demo::build_app_state(&dir, true, true);
+    let (state, _, store) = eghil_demo::build_app_state(&dir, true, true);
     let raw = format!(
         "{}{EXTRA_ROUTES}",
         include_str!("../../../examples/app-appointments/module.toml")
     );
-    let manifest = keel_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
+    let manifest = eghil_registry::ModuleManifest::from_toml(&raw).expect("fixture manifest parses");
     let graph =
-        keel_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
+        eghil_registry::PlatformGraph::compile(vec![manifest]).expect("fixture graph compiles");
     Fixture {
         state,
         graph,
@@ -181,12 +181,12 @@ fn fixture() -> Fixture {
 
 fn router_for(fx: &Fixture) -> axum::Router {
     let state = fx.state.clone();
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(
             state.clone(),
             &fx.graph,
         ))
-        .merge(keel_demo::auth_routes::router(state.clone()));
+        .merge(eghil_demo::auth_routes::router(state.clone()));
     state
         .sessions
         .as_ref()
@@ -379,7 +379,7 @@ async fn domain_gate_matches_before_the_auth_chain() {
 
 #[tokio::test]
 async fn subdomain_gate_404s_the_wrong_host_and_feeds_the_tenant() {
-    use keel_tenancy::{TenantRecord, TenantStatus};
+    use eghil_tenancy::{TenantRecord, TenantStatus};
 
     let fx = fixture();
     let router = router_for(&fx);

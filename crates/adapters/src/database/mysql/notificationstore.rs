@@ -4,7 +4,7 @@
 //! across instances; the in-memory store backs degraded boot (D-52).
 //!
 //! MySQL port notes (B-31), vs the Postgres twin
-//! (`keel_postgres::notificationstore`):
+//! (`eghil_postgres::notificationstore`):
 //! - `$n` placeholders become `?` in bind order (rule 1); uuid binds stay
 //!   raw `BINARY(16)` (rule 2), timestamp binds stay `OffsetDateTime` over
 //!   `DATETIME(6)` (rule 3) and `data` stays a `serde_json::Value` over a
@@ -25,8 +25,8 @@
 //!   guard makes matched == changed, so re-marking already-read rows
 //!   still reports 0 exactly like pg.
 
-use keel_foundation::{AppError, PrincipalId};
-use keel_notifications::{BoxFuture, NotificationPage, NotificationRow, NotificationStore};
+use eghil_foundation::{AppError, PrincipalId};
+use eghil_notifications::{BoxFuture, NotificationPage, NotificationRow, NotificationStore};
 use sqlx::mysql::MySqlPool;
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -53,7 +53,7 @@ fn row_to_notification(row: sqlx::mysql::MySqlRow) -> Result<NotificationRow, Ap
     Ok(NotificationRow {
         id,
         principal_id: PrincipalId::from_uuid(principal),
-        tenant_id: tenant.map(keel_foundation::TenantId::from_uuid),
+        tenant_id: tenant.map(eghil_foundation::TenantId::from_uuid),
         kind: row.try_get("type").map_err(my)?,
         data: row.try_get("data").map_err(my)?,
         read_at: row.try_get("read_at").map_err(my)?,

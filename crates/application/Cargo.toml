@@ -19,7 +19,7 @@ default = []
 kernel = { workspace = true }
 # ADR 0053 §3: the async Provider contract carrier. Legal edge (application ->
 # foundation); the reverse is forbidden by the layer matrix.
-keel-lifecycle = { workspace = true }
+eghil-lifecycle = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

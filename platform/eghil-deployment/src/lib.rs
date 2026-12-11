@@ -23,7 +23,7 @@ mod fakes;
 
 use std::path::{Path, PathBuf};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
@@ -115,7 +115,7 @@ pub struct ReleaseManifest {
     ///
     /// This is what lets `kelson upgrade` tell an operator which framework
     /// schema changes they owe after installing a newer release: the applied
-    /// set lives in `keel_migrations`, the shipped set lives here, and the
+    /// set lives in `eghil_migrations`, the shipped set lives here, and the
     /// difference is the pending work. Manifests written before Phase S have
     /// no such field, hence the default — an old `release.json` still reads.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -125,11 +125,11 @@ pub struct ReleaseManifest {
 /// One pair migration shipped with a release.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ShippedMigration {
-    /// Pair base filename `<ts>_<name>` — the primary key in `keel_migrations`.
+    /// Pair base filename `<ts>_<name>` — the primary key in `eghil_migrations`.
     pub name: String,
     /// SHA-256 (hex) of the `.up.sql` body.
     ///
-    /// `keel_migrations` records only the *name*, so a shipped migration edited
+    /// `eghil_migrations` records only the *name*, so a shipped migration edited
     /// after the release was built is otherwise invisible: the operator has
     /// "applied" it, but the bytes differ from what they applied. The hash
     /// makes that drift detectable.
@@ -206,7 +206,7 @@ pub fn read_manifest(root: &Path) -> Result<Option<ReleaseManifest>, AppError> {
 ///
 /// The single place a digest is formatted, so a pair-migration digest and a
 /// binary digest can never disagree on encoding or case. Both are compared
-/// against hashes recorded elsewhere (in `keel_migrations`, or by an operator),
+/// against hashes recorded elsewhere (in `eghil_migrations`, or by an operator),
 /// where a formatting difference reads as tampering.
 pub fn sha256_hex(bytes: &[u8]) -> String {
     sha2::Sha256::digest(bytes)
@@ -307,7 +307,7 @@ pub fn verify_artifacts(root: &Path, manifest: &ReleaseManifest) -> Vec<Artifact
 
 /// Pair-migration directory, relative to the workspace root.
 ///
-/// Mirrors `keel_mysql::PAIRS_DIR` / `keel_postgres::PAIRS_DIR`: those
+/// Mirrors `eghil_mysql::PAIRS_DIR` / `eghil_postgres::PAIRS_DIR`: those
 /// crates own *running* the migrations, while this crate only enumerates them
 /// so a release can record what it shipped. It deliberately depends on neither
 /// driver, so the manifest survives being read where no database exists.
@@ -409,7 +409,7 @@ pub fn shipped_migrations(root: &Path) -> Result<Vec<ShippedMigration>, AppError
 ///
 /// Note what this can and cannot see: a migration *added* or *removed* since
 /// the build is ordinary churn, but a migration whose **bytes changed** is the
-/// dangerous case, because `keel_migrations` records only the name — the
+/// dangerous case, because `eghil_migrations` records only the name — the
 /// database believes it has already applied that migration and will not run it
 /// again. That is what [`Self::changed`] exists to surface.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -759,7 +759,7 @@ mod tests {
         assert_eq!(
             names,
             ["20260101000000_first", "20260202000000_second"],
-            "filename order, matching keel_migrations bookkeeping"
+            "filename order, matching eghil_migrations bookkeeping"
         );
         // The empty file pins the digest against a known SHA-256 constant.
         assert_eq!(
@@ -770,7 +770,7 @@ mod tests {
         std::fs::remove_dir_all(&root).ok();
     }
 
-    /// The hash exists to catch the case `keel_migrations` cannot: a shipped
+    /// The hash exists to catch the case `eghil_migrations` cannot: a shipped
     /// migration edited after the release was built. The operator has applied
     /// it, so the name matches — only the bytes moved.
     #[test]
@@ -895,7 +895,7 @@ mod tests {
     }
 
     /// The case this whole feature exists for: the name is unchanged, so
-    /// `keel_migrations` reports the migration as applied and `kelson migrate`
+    /// `eghil_migrations` reports the migration as applied and `kelson migrate`
     /// will never run it again — yet the bytes the release shipped are not the
     /// bytes in the tree. Only the hash can see it.
     #[test]

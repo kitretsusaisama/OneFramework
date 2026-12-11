@@ -10,33 +10,33 @@ use serde_json::json;
 const GUEST_PACKAGES: &[(&str, &str, &str)] = &[
     (
         "keel-module-marker",
-        "keel_module_marker.wasm",
-        "tooling/keel-module-marker/artifact/keel_module_marker.wasm",
+        "eghil_module_marker.wasm",
+        "tooling/eghil-module-marker/artifact/eghil_module_marker.wasm",
     ),
     (
         "app-appointments",
-        "kelson_mod_appointments.wasm",
-        "examples/app-appointments/artifact/kelson_mod_appointments.wasm",
+        "eghil_mod_appointments.wasm",
+        "examples/app-appointments/artifact/eghil_mod_appointments.wasm",
     ),
     (
         "app-oauth2",
-        "kelson_mod_oauth2.wasm",
-        "examples/app-oauth2/artifact/kelson_mod_oauth2.wasm",
+        "eghil_mod_oauth2.wasm",
+        "examples/app-oauth2/artifact/eghil_mod_oauth2.wasm",
     ),
     (
         "app-echo",
-        "kelson_mod_echo.wasm",
-        "examples/app-echo/artifact/kelson_mod_echo.wasm",
+        "eghil_mod_echo.wasm",
+        "examples/app-echo/artifact/eghil_mod_echo.wasm",
     ),
     (
         "app-counter",
-        "kelson_mod_counter.wasm",
-        "examples/app-counter/artifact/kelson_mod_counter.wasm",
+        "eghil_mod_counter.wasm",
+        "examples/app-counter/artifact/eghil_mod_counter.wasm",
     ),
     (
         "app-orders",
-        "kelson_mod_orders.wasm",
-        "examples/app-orders/artifact/kelson_mod_orders.wasm",
+        "eghil_mod_orders.wasm",
+        "examples/app-orders/artifact/eghil_mod_orders.wasm",
     ),
 ];
 

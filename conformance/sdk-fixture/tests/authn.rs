@@ -3,32 +3,32 @@
 //! testkit door. Nothing here names an internal crate: every type arrives
 //! qualified by one of the two doors.
 
-use keel_framework::axum::http::{
+use eghil_framework::axum::http::{
     header::{HeaderMap, SET_COOKIE},
     StatusCode,
 };
-use keel_framework::axum::routing::{get, post};
-use keel_framework::axum::{Extension, Router};
-use keel_framework::keel_foundation::MembershipId;
-use keel_framework::keel_identity::{
+use eghil_framework::axum::routing::{get, post};
+use eghil_framework::axum::{Extension, Router};
+use eghil_framework::eghil_foundation::MembershipId;
+use eghil_framework::eghil_identity::{
     hash_password, password_params_of, verify_credential, Credential, CredentialKind,
     CredentialStore, InMemoryCredentialStore, InMemoryMembershipStore, InMemoryPrincipalStore,
     Membership, MembershipStatus, MembershipStore, Principal, PrincipalStatus, PrincipalStore,
     Secret,
 };
-use keel_framework::keel_http::{
+use eghil_framework::eghil_http::{
     guarded, parse_session_cookie, BearerGuard, BearerVerifier, CookieJar, Guard, GuardStrategy,
     GuardedPrincipal, ResolvedSession, SessionMiddleware, SESSION_COOKIE,
 };
-use keel_framework::keel_session::{
+use eghil_framework::eghil_session::{
     InMemorySessionStore, SessionManager, SessionPolicy,
 };
-use keel_framework::serde_json::json;
-use keel_framework::time::OffsetDateTime;
-use keel_framework::tokio;
-use keel_framework::uuid::Uuid;
-use keel_framework::{AppError, PrincipalId, TenantId};
-use keel_testkit::{TestApp, ACTOR_HEADER, TENANT_HEADER};
+use eghil_framework::serde_json::json;
+use eghil_framework::time::OffsetDateTime;
+use eghil_framework::tokio;
+use eghil_framework::uuid::Uuid;
+use eghil_framework::{AppError, PrincipalId, TenantId};
+use eghil_testkit::{TestApp, ACTOR_HEADER, TENANT_HEADER};
 use std::sync::Arc;
 
 fn epoch() -> OffsetDateTime {
@@ -213,7 +213,7 @@ fn the_membership_edge_is_the_thing_authz_reads() {
 /// The session round trip through the harness: a login issues the cookie the
 /// middleware resolves, the resolved session carries its own data, and a
 /// logout ends it server-side as well as in the cookie jar.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn a_login_issues_the_cookie_the_middleware_resolves() {
     let manager = Arc::new(SessionManager::new(
         InMemorySessionStore::shared(),
@@ -351,7 +351,7 @@ async fn a_login_issues_the_cookie_the_middleware_resolves() {
 /// The guard is the framework's, the verifier is the application's: a request
 /// that proves nothing is refused, a credential that does not verify is
 /// refused the same way, and only an issued credential crosses.
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn the_guard_decides_what_a_request_proved() {
     struct Clinic {
         issued: PrincipalId,

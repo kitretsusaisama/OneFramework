@@ -6,7 +6,7 @@
 # `tools/dx001/check_consumer.py` enforces that reading.
 
 [package]
-name = "keel-external-consumer"
+name = "eghil-external-consumer"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.92"
@@ -25,24 +25,24 @@ publish = false
 # THE CRATE-NAME TRAP. `framework/keel/Cargo.toml` declares
 #
 #   [package] name = "keel"
-#   [lib]     name = "keel_framework"
+#   [lib]     name = "eghil_framework"
 #
 # Cargo links the LIB name, not the package name. Writing
 #
-#   keel = { path = "../../framework/keel" }      # compiles the package,
+#   keel = { path = "../../framework/eghil" }      # compiles the package,
 #   use keel::prelude::*;                        # E0433: unresolved crate `keel`
 #
-# fails: the extern crate in scope is `keel_framework`. The alias below keeps
-# the package resolution (`package = "keel"`) while naming the dependency key
-# after the lib, so `use keel_framework::prelude::*;` resolves. This mismatch
+# fails: the extern crate in scope is `eghil_framework`. The alias below keeps
+# the package resolution (`package = "eghil"`) while naming the dependency key
+# after the lib, so `use eghil_framework::prelude::*;` resolves. This mismatch
 # is itself a finding — see README.md, "What this fixture found".
-keel_framework = { package = "keel", path = "../../framework/keel" }
+eghil_framework = { package = "eghil", path = "../../framework/eghil" }
 
 # The testing door (W19, ADR 0032 §1). Its package and lib name agree
-# (`keel-testkit` / `keel_testkit`), so no alias is needed.
-keel-testkit = { path = "../../tooling/keel-testkit" }
+# (`keel-testkit` / `eghil_testkit`), so no alias is needed.
+eghil-testkit = { path = "../../tooling/eghil-testkit" }
 
 # There is no third dependency, and none may be added. Everything else this
 # fixture needs — axum, tower, tokio, serde_json, time — is reached through
-# `keel_framework::` re-exports. A fixture that declared `axum` itself would
+# `eghil_framework::` re-exports. A fixture that declared `axum` itself would
 # prove its own manifest works, not that the facade publishes a web layer.

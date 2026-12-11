@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use keel_foundation::{ExecutionProfileKind, SecurityPlane};
+use eghil_foundation::{ExecutionProfileKind, SecurityPlane};
 use serde::{Deserialize, Serialize};
 
 pub mod config_cache;
@@ -610,7 +610,7 @@ impl ModulePlane {
 /// bound to one field of one operation's merged input. The HTTP edge compiles
 /// these into a collect-all Validator per operation and enforces them before
 /// CommandBus dispatch (422 envelope with `fields` meta). Rule grammar lives
-/// in keel_validation::Rule::from_token; the graph gate GRAPH-VALIDATION-RULE
+/// in eghil_validation::Rule::from_token; the graph gate GRAPH-VALIDATION-RULE
 /// rejects unparseable rules at boot (fail closed). Wave 4 Phase 4 adds the
 /// `custom` rule reference, the `messages`/`attribute` overrides and (via
 /// `CapabilitySpec::inputs`) the GRAPH-VALIDATION-FIELD shape declaration.
@@ -1192,7 +1192,7 @@ impl PlatformGraph {
                 } else {
                     format!("{}.{}", m.name(), r.operation)
                 };
-                if keel_foundation::OperationId::parse(&operation_id).is_err() {
+                if eghil_foundation::OperationId::parse(&operation_id).is_err() {
                     violations.push(GraphViolation {
                         code: "GRAPH-ROUTE-OPID".into(),
                         message: format!(
@@ -1446,7 +1446,7 @@ impl PlatformGraph {
                     });
                     continue;
                 };
-                if let Err(errs) = keel_validation::parse_rules(&spec.rules) {
+                if let Err(errs) = eghil_validation::parse_rules(&spec.rules) {
                     violations.push(GraphViolation {
                         code: "GRAPH-VALIDATION-RULE".into(),
                         message: format!(
@@ -1464,7 +1464,7 @@ impl PlatformGraph {
                 // field outside the declared input shape
                 // (GRAPH-VALIDATION-FIELD).
                 if let Some(name) = &spec.custom {
-                    if !keel_validation::custom_rule_names()
+                    if !eghil_validation::custom_rule_names()
                         .iter()
                         .any(|n| n == name)
                     {
@@ -1481,7 +1481,7 @@ impl PlatformGraph {
                     }
                 }
                 for key in spec.messages.keys() {
-                    if !keel_validation::is_known_rule_name(key) {
+                    if !eghil_validation::is_known_rule_name(key) {
                         violations.push(GraphViolation {
                             code: "GRAPH-VALIDATION-RULE".into(),
                             message: format!(
@@ -2601,7 +2601,7 @@ rules = ["required"]
     #[test]
     fn unknown_custom_rule_names_are_refused() {
         struct Noop;
-        impl keel_validation::CustomRule for Noop {
+        impl eghil_validation::CustomRule for Noop {
             fn check(
                 &self,
                 _field: &str,
@@ -2632,7 +2632,7 @@ custom = "unregistered_phase4_rule"
         assert!(v.iter().any(|x| x.code == "GRAPH-RULE-UNKNOWN"), "{v:?}");
 
         // Registered names pass (modules register before graph compile).
-        keel_validation::register_custom_rule("registered_phase4_rule", std::sync::Arc::new(Noop));
+        eghil_validation::register_custom_rule("registered_phase4_rule", std::sync::Arc::new(Noop));
         let toml = toml.replace("unregistered_phase4_rule", "registered_phase4_rule");
         let m = ModuleManifest::from_toml(&toml).expect("parses");
         PlatformGraph::compile(vec![m]).expect("registered custom rule compiles");

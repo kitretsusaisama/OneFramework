@@ -1,5 +1,5 @@
 [package]
-name = "keel-pipeline"
+name = "eghil-pipeline"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,11 +10,11 @@ keywords.workspace = true
 description = "Kelson Sentinel: telemetry processing DAG (normalize, classify, enrich, redact, fingerprint, sample, dedupe, correlate, route)."
 
 [lib]
-name = "keel_pipeline"
+name = "eghil_pipeline"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-telemetry = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-telemetry = { workspace = true }
 sha2 = { workspace = true }
 moka = { workspace = true }
 serde = { workspace = true }

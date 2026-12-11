@@ -1,4 +1,4 @@
-use keel_integrity::artifact::ArtifactEncryptionManifestV1;
+use eghil_integrity::artifact::ArtifactEncryptionManifestV1;
 
 fn valid_manifest() -> ArtifactEncryptionManifestV1 {
     ArtifactEncryptionManifestV1 {

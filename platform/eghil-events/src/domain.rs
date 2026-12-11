@@ -3,10 +3,10 @@
 
 use std::sync::{Arc, Mutex};
 
-pub use keel_contracts::IdempotencyGate;
-pub use keel_foundation::futures::BoxFuture;
-pub use keel_foundation::IdempotencyKey;
-use keel_foundation::{AppError, TenantId};
+pub use eghil_contracts::IdempotencyGate;
+pub use eghil_foundation::futures::BoxFuture;
+pub use eghil_foundation::IdempotencyKey;
+use eghil_foundation::{AppError, TenantId};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -71,8 +71,8 @@ pub fn idempotency_key(
         .get("correlation_id")
         .cloned()
         .unwrap_or(serde_json::Value::Null);
-    let payload_hash = keel_registry::config_hash(payload);
-    IdempotencyKey(keel_registry::config_hash(&serde_json::json!({
+    let payload_hash = eghil_registry::config_hash(payload);
+    IdempotencyKey(eghil_registry::config_hash(&serde_json::json!({
         "event": event,
         "tenant": tenant_id,
         "correlation_id": correlation_id,
@@ -86,7 +86,7 @@ pub struct OutboxEvent {
     pub id: Uuid,
     pub event: String,
     pub topic: String,
-    pub tenant_id: Option<keel_foundation::TenantId>,
+    pub tenant_id: Option<eghil_foundation::TenantId>,
     pub payload: serde_json::Value,
     /// §5.2 (KEEL-006/KEEL-V10): computed at append time by
     /// [`idempotency_key`]; empty for pre-migration rows (no dedup).

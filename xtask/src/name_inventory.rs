@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use keel_analyzer::name_inventory::{run_name_inventory, AllowlistEntry, NameInventoryReport};
+use eghil_analyzer::name_inventory::{run_name_inventory, AllowlistEntry, NameInventoryReport};
 
 const DEFAULT_BASELINE: &str = "conformance/name-inventory.json";
 

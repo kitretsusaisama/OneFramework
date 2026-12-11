@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_contracts::{AuthorizationPort, AuthzRequest};
-use keel_foundation::{AppError, TenantId};
-use keel_jobs::{DurableJob, JobStatus, JobStoreAdmin, TenantJobStore};
+use eghil_context::ExecutionContext;
+use eghil_contracts::{AuthorizationPort, AuthzRequest};
+use eghil_foundation::{AppError, TenantId};
+use eghil_jobs::{DurableJob, JobStatus, JobStoreAdmin, TenantJobStore};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -248,7 +248,7 @@ impl MySqlTenantJobStoreResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_foundation::{CorrelationId, ExecutionId, ExecutionProfileKind, PrincipalId};
+    use eghil_foundation::{CorrelationId, ExecutionId, ExecutionProfileKind, PrincipalId};
 
     /// A pool that is structurally valid but can never dial.
     ///
@@ -269,11 +269,11 @@ mod tests {
 
     fn context_for(tenant: TenantId) -> Arc<ExecutionContext> {
         ExecutionContext::builder(ExecutionProfileKind::Read, OffsetDateTime::now_utc())
-            .principal(keel_context::PrincipalContext {
+            .principal(eghil_context::PrincipalContext {
                 id: PrincipalId::new(),
                 display: Some("test-principal".into()),
             })
-            .tenant(keel_context::TenantContext {
+            .tenant(eghil_context::TenantContext {
                 id: tenant,
                 slug: "tenant-a".into(),
                 plan: "standard".into(),
@@ -316,8 +316,8 @@ mod tests {
             &self,
             _context: &ExecutionContext,
             _request: &AuthzRequest<'_>,
-        ) -> keel_contracts::AuthzDecision {
-            keel_contracts::AuthzDecision::deny("test.deny", "deny")
+        ) -> eghil_contracts::AuthzDecision {
+            eghil_contracts::AuthzDecision::deny("test.deny", "deny")
         }
     }
 

@@ -41,7 +41,7 @@ async fn pg_pool() -> Option<adapters::database::postgres::PgPool> {
             adapters::database::postgres::run_migrations(&pool, std::path::Path::new("."))
                 .await
                 .expect("migrations apply");
-            let dev = uuid::Uuid::parse_str(keel_demo::host::DEV_TENANT_UUID)
+            let dev = uuid::Uuid::parse_str(eghil_demo::host::DEV_TENANT_UUID)
                 .expect("static dev tenant uuid");
             adapters::database::postgres::seed_tenant(&pool, dev, "dev", "Development Tenant")
                 .await
@@ -65,13 +65,13 @@ fn app_over_pg(store: adapters::database::postgres::PgModelStore) -> App {
     let dir = std::env::temp_dir().join(format!("kelson-demo-pg-http-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir).expect("temp root");
     let (state, graph, _store) =
-        keel_demo::build_app_state_with_backend(&dir, true, true, Arc::new(store));
-    let router = keel_demo::routes::router(state.clone())
-        .merge(keel_demo::graph_routes::graph_router(state.clone(), &graph))
-        .merge(keel_demo::auth_routes::router(state.clone()))
-        .merge(keel_demo::upload_routes::router(state.clone()))
-        .merge(keel_demo::notification_routes::router(state.clone()))
-        .merge(keel_demo::batch_routes::router(state.clone()));
+        eghil_demo::build_app_state_with_backend(&dir, true, true, Arc::new(store));
+    let router = eghil_demo::routes::router(state.clone())
+        .merge(eghil_demo::graph_routes::graph_router(state.clone(), &graph))
+        .merge(eghil_demo::auth_routes::router(state.clone()))
+        .merge(eghil_demo::upload_routes::router(state.clone()))
+        .merge(eghil_demo::notification_routes::router(state.clone()))
+        .merge(eghil_demo::batch_routes::router(state.clone()));
     let router = state
         .sessions
         .as_ref()
@@ -102,7 +102,7 @@ impl Reply {
     fn session_cookie(&self) -> Option<String> {
         self.set_cookies
             .iter()
-            .find(|c| c.starts_with("keel_session="))
+            .find(|c| c.starts_with("eghil_session="))
             .map(|c| c.split(';').next().unwrap().to_string())
     }
 }

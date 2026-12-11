@@ -9,13 +9,13 @@
 
 use std::sync::Arc;
 
-use keel_ai::{AiClient, AiMessage, CompletionRequest, ModelTool};
-use keel_ai_tools::{ToolRegistry, ToolSpec};
-use keel_context::ExecutionContext;
+use eghil_ai::{AiClient, AiMessage, CompletionRequest, ModelTool};
+use eghil_ai_tools::{ToolRegistry, ToolSpec};
+use eghil_context::ExecutionContext;
 #[cfg(not(target_arch = "wasm32"))]
-use keel_context::{SignedExecutionContextV2, VerifiedExecutionContext};
-use keel_execution::{Engine, IdempotencyKey, OperationHandler};
-use keel_foundation::{codes, AppError, OperationId};
+use eghil_context::{SignedExecutionContextV2, VerifiedExecutionContext};
+use eghil_execution::{Engine, IdempotencyKey, OperationHandler};
+use eghil_foundation::{codes, AppError, OperationId};
 use serde::{Deserialize, Serialize};
 
 /// Resolves the live handler for an operation id (wired by the runtime boot).
@@ -157,9 +157,9 @@ impl AgentRuntime {
                 if start_time.elapsed() >= timeout {
                     return Err(AppError::new(
                         codes::CAP_LIMIT,
-                        keel_foundation::ErrorCategory::ResourceExhausted,
-                        keel_foundation::Severity::Medium,
-                        keel_foundation::Retryability::NotRetryable,
+                        eghil_foundation::ErrorCategory::ResourceExhausted,
+                        eghil_foundation::Severity::Medium,
+                        eghil_foundation::Retryability::NotRetryable,
                         format!(
                             "ERR_BUDGET_EXHAUSTED: agent exceeded timeout budget of {:?}",
                             timeout
@@ -188,9 +188,9 @@ impl AgentRuntime {
             if total_tool_calls + message.tool_calls.len() > self.max_tool_calls {
                 return Err(AppError::new(
                     codes::CAP_LIMIT,
-                    keel_foundation::ErrorCategory::ResourceExhausted,
-                    keel_foundation::Severity::Medium,
-                    keel_foundation::Retryability::NotRetryable,
+                    eghil_foundation::ErrorCategory::ResourceExhausted,
+                    eghil_foundation::Severity::Medium,
+                    eghil_foundation::Retryability::NotRetryable,
                     format!(
                         "ERR_BUDGET_EXHAUSTED: agent exceeded tool call budget of {} calls",
                         self.max_tool_calls
@@ -215,9 +215,9 @@ impl AgentRuntime {
 
         Err(AppError::new(
             codes::INTERNAL,
-            keel_foundation::ErrorCategory::Internal,
-            keel_foundation::Severity::Medium,
-            keel_foundation::Retryability::NotRetryable,
+            eghil_foundation::ErrorCategory::Internal,
+            eghil_foundation::Severity::Medium,
+            eghil_foundation::Retryability::NotRetryable,
             format!(
                 "agent exceeded {} steps without a final answer",
                 self.max_steps
@@ -230,14 +230,14 @@ impl AgentRuntime {
         &self,
         verified: &VerifiedExecutionContext,
         ctx: Arc<ExecutionContext>,
-        call: &keel_ai::ToolCall,
+        call: &eghil_ai::ToolCall,
         tool_runs: &mut Vec<ToolRun>,
         audit_trail: &mut Vec<ToolAuditRecord>,
     ) -> String {
-        use keel_foundation::Clock;
+        use eghil_foundation::Clock;
         let tenant_str = ctx.tenant.as_ref().map(|t| t.id.to_string());
         let principal_str = ctx.principal.id.to_string();
-        let now_str = keel_foundation::SystemClock.now().to_string();
+        let now_str = eghil_foundation::SystemClock.now().to_string();
 
         let Some(spec) = self.tools.get(&call.name) else {
             tool_runs.push(ToolRun {
@@ -342,22 +342,22 @@ pub fn known_tool(registry: &dyn ToolRegistry, name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_ai::{StubAiClient, ToolCall};
-    use keel_ai_tools::StaticToolRegistry;
-    use keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-    use keel_execution::{
+    use eghil_ai::{StubAiClient, ToolCall};
+    use eghil_ai_tools::StaticToolRegistry;
+    use eghil_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+    use eghil_execution::{
         BoxFuture, ExecutionUnit, InMemoryBackend, InMemoryIdempotency, MutationRecord,
         PlanCompiler, PlanIntent,
     };
-    use keel_foundation::{AuthorizationRevision, ExecutionProfileKind, PrincipalId, TenantId};
-    use keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+    use eghil_foundation::{AuthorizationRevision, ExecutionProfileKind, PrincipalId, TenantId};
+    use eghil_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
     use std::collections::BTreeMap;
 
     fn test_context_attestor() -> (
-        Arc<keel_context::ContextIssuer>,
-        Arc<keel_context::ContextVerifier>,
+        Arc<eghil_context::ContextIssuer>,
+        Arc<eghil_context::ContextVerifier>,
     ) {
-        use keel_context::{
+        use eghil_context::{
             ContextReplayGuard, ContextTrustKey, ContextTrustRoot, InMemoryContextReplayGuard,
         };
         let mut pkcs8 = vec![
@@ -366,7 +366,7 @@ mod tests {
         ];
         pkcs8.extend_from_slice(&[0x61; 32]);
         let issuer = Arc::new(
-            keel_context::ContextIssuer::from_pkcs8_der(
+            eghil_context::ContextIssuer::from_pkcs8_der(
                 "agents-test-issuer",
                 "agents-test-key",
                 "keel-engine",
@@ -388,7 +388,7 @@ mod tests {
         };
         let replay: Arc<dyn ContextReplayGuard> = Arc::new(InMemoryContextReplayGuard::default());
         let verifier = Arc::new(
-            keel_context::ContextVerifier::new_local_for_development(
+            eghil_context::ContextVerifier::new_local_for_development(
                 trust,
                 "keel-engine",
                 1_000,
@@ -400,7 +400,7 @@ mod tests {
     }
 
     struct NoteCreate {
-        plan: keel_execution::ExecutionPlan,
+        plan: eghil_execution::ExecutionPlan,
     }
     impl NoteCreate {
         fn new() -> Self {
@@ -415,7 +415,7 @@ mod tests {
         }
     }
     impl OperationHandler for NoteCreate {
-        fn plan(&self) -> &keel_execution::ExecutionPlan {
+        fn plan(&self) -> &eghil_execution::ExecutionPlan {
             &self.plan
         }
         fn handle(
@@ -437,7 +437,7 @@ mod tests {
     }
 
     struct BillingCharge {
-        plan: keel_execution::ExecutionPlan,
+        plan: eghil_execution::ExecutionPlan,
     }
     impl BillingCharge {
         fn new() -> Self {
@@ -452,7 +452,7 @@ mod tests {
         }
     }
     impl OperationHandler for BillingCharge {
-        fn plan(&self) -> &keel_execution::ExecutionPlan {
+        fn plan(&self) -> &eghil_execution::ExecutionPlan {
             &self.plan
         }
         fn handle(
@@ -492,26 +492,26 @@ mod tests {
         Arc<StubAiClient>,
         PrincipalId,
         TenantId,
-        Arc<keel_context::ContextIssuer>,
+        Arc<eghil_context::ContextIssuer>,
     ) {
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
         // S-001c: granted, not fabricated - the membership bit is the
         // store's answer for this exact pair.
-        let memberships = keel_identity::InMemoryMembershipStore::new();
-        keel_identity::store::MembershipStore::grant(
+        let memberships = eghil_identity::InMemoryMembershipStore::new();
+        eghil_identity::store::MembershipStore::grant(
             &memberships,
-            keel_identity::Membership {
-                id: keel_foundation::MembershipId::new(),
+            eghil_identity::Membership {
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: principal,
                 tenant_id: tenant,
-                status: keel_identity::MembershipStatus::Active,
+                status: eghil_identity::MembershipStatus::Active,
                 joined_at: time::OffsetDateTime::now_utc(),
             },
         )
         .expect("the fixture edge grants");
         let membership_active =
-            keel_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
+            eghil_identity::store::MembershipStore::active_for(&memberships, principal, tenant)
                 .expect("the store answers")
                 .is_some();
         let policies = Arc::new(PolicyEngine::new());
@@ -527,8 +527,8 @@ mod tests {
             valid_until: None,
             scope_paths: ["/".to_string()].into_iter().collect(),
             authorization_revision: policies.revision(),
-            feature_revision: keel_foundation::FeatureRevision(1),
-            module_revision: keel_foundation::ModuleRevision(1),
+            feature_revision: eghil_foundation::FeatureRevision(1),
+            module_revision: eghil_foundation::ModuleRevision(1),
             computed_at: time::OffsetDateTime::now_utc(),
         });
         let backend = Arc::new(InMemoryBackend::new());
@@ -556,13 +556,13 @@ mod tests {
             .collect(),
         });
         let tools = Arc::new(StaticToolRegistry::with_tools(vec![
-            keel_ai_tools::ToolSpec::new(
+            eghil_ai_tools::ToolSpec::new(
                 "notes__create",
                 "Create a note",
                 OperationId::from_static("notes.create"),
             )
             .with_capability("notes.create"),
-            keel_ai_tools::ToolSpec::new(
+            eghil_ai_tools::ToolSpec::new(
                 "billing__charge",
                 "Charge billing",
                 OperationId::from_static("billing.charge"),

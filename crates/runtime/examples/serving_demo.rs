@@ -146,7 +146,7 @@ async function api(path, opts, token) {
   const r = await fetch(path, Object.assign({}, opts, {headers:h}));
   return {status:r.status, body:await r.json().catch(()=>null)};
 }
-function token(){ return localStorage.getItem('kelson_token'); }
+function token(){ return localStorage.getItem('eghil_token'); }
 async function refresh(){
   const t = token();
   const out = document.getElementById('status');
@@ -164,7 +164,7 @@ async function login(ev){
   ev.preventDefault();
   const user = document.getElementById('user').value;
   const r = await api('/api/login',{method:'POST',body:JSON.stringify({user})});
-  if(r.status===200){ localStorage.setItem('kelson_token', r.body.token); await refresh(); }
+  if(r.status===200){ localStorage.setItem('eghil_token', r.body.token); await refresh(); }
   else { document.getElementById('status').textContent='Login failed '+r.status; }
 }
 async function confirm(id, ver){
@@ -227,7 +227,7 @@ fn register(plane: &Arc<ServingPlane>, repo: Arc<dyn AppointmentRepository>) {
         Box::pin(async move {
             Ok(ServingResponse::html(format!(
                 r#"<!doctype html><html><body><h1 id="banner">Admin · {}</h1>
-<button id="cutover" onclick="fetch('/admin/cutover',{{method:'POST',headers:{{'authorization':'Bearer '+localStorage.getItem('kelson_token')}}}}).then(()=>location.reload())">Publish new generation</button>
+<button id="cutover" onclick="fetch('/admin/cutover',{{method:'POST',headers:{{'authorization':'Bearer '+localStorage.getItem('eghil_token')}}}}).then(()=>location.reload())">Publish new generation</button>
 </body></html>"#,
                 lease.behaviour().unwrap().config("banner").unwrap_or("")
             )))

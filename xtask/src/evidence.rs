@@ -25,7 +25,7 @@ pub struct Identity {
 /// repository the commit fields are `None`, and a missing lockfile records the
 /// honest `"unavailable"` digest rather than a fabricated hash.
 pub fn identity(root: &Path) -> Identity {
-    let (commit, dirty) = keel_deployment::git_identity(root);
+    let (commit, dirty) = eghil_deployment::git_identity(root);
     Identity {
         tool: format!("xtask {}", env!("CARGO_PKG_VERSION")),
         host_triple: host_triple(),
@@ -38,7 +38,7 @@ pub fn identity(root: &Path) -> Identity {
 /// SHA-256 of the lockfile the run was resolved against, or `"unavailable"`.
 pub fn cargo_lock_digest(root: &Path) -> String {
     match std::fs::read(root.join("Cargo.lock")) {
-        Ok(bytes) => keel_deployment::sha256_hex(&bytes),
+        Ok(bytes) => eghil_deployment::sha256_hex(&bytes),
         Err(_) => "unavailable".to_string(),
     }
 }

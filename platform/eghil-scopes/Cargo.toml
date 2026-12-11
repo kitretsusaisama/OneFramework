@@ -1,5 +1,5 @@
 [package]
-name = "keel-scopes"
+name = "eghil-scopes"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,11 +10,11 @@ keywords.workspace = true
 description = "Kelson security: scope graph + effective-scope computation."
 
 [lib]
-name = "keel_scope"
+name = "eghil_scope"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
 serde = { workspace = true }
 time = { workspace = true }
 uuid = { workspace = true }

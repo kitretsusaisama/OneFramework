@@ -19,20 +19,20 @@
 //! `WasmHost::prepare` refuses the load with `WasmError::Drift`.
 use std::sync::Arc;
 
-use keel_appointments_contract::*;
-use keel_context::ExecutionContext;
-use keel_execution::{
+use eghil_appointments_contract::*;
+use eghil_context::ExecutionContext;
+use eghil_execution::{
     BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler, OutboxMessage,
 };
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, ErrorCategory, ExecutionProfileKind, OperationId, Retryability, Severity,
     TenantId,
 };
 #[cfg(test)]
-use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
 #[cfg(test)]
-use keel_models::{ModelRuntime, ModelStore, ModelStoreRef, Record, UnauditedReads};
-use keel_module_sdk::UnitReadAudit;
+use eghil_models::{ModelRuntime, ModelStore, ModelStoreRef, Record, UnauditedReads};
+use eghil_module_sdk::UnitReadAudit;
 
 use serde_json::json;
 use uuid::Uuid;
@@ -235,7 +235,7 @@ impl OperationHandler for BookHandler {
             // the booking, never a silent drop: the handler is reporting
             // something that happened, and a body saying "booked" beside an
             // empty inbox is worse than an error.
-            if !keel_module_sdk::record_notification(&json!({
+            if !eghil_module_sdk::record_notification(&json!({
                 "event": EVENT_BOOKED,
                 "payload": { "patient": patient, "slot": slot },
             })) {
@@ -365,7 +365,7 @@ impl OperationHandler for CancelHandler {
                 && expected_version.is_none()
             {
                 return Err(AppError::new(
-                    keel_foundation::codes::PRECONDITION_REQUIRED,
+                    eghil_foundation::codes::PRECONDITION_REQUIRED,
                     ErrorCategory::Validation,
                     Severity::Low,
                     Retryability::NotRetryable,
@@ -413,7 +413,7 @@ impl OperationHandler for CancelHandler {
             // `appointment.cancelled`. The host delivers it once the whole
             // call has succeeded, so a cancel that fails after this point
             // leaves no inbox row behind.
-            if !keel_module_sdk::record_notification(&json!({
+            if !eghil_module_sdk::record_notification(&json!({
                 "event": EVENT_CANCELLED,
                 "payload": { "patient": patient, "slot": slot },
             })) {
@@ -465,7 +465,7 @@ impl OperationHandler for ListHandler {
             let page_req = input.get("_page").and_then(|v| {
                 let page = v.get("page")?.as_u64()? as u32;
                 let per_page = v.get("per_page")?.as_u64()? as u32;
-                Some(keel_query::PageReq { page, per_page })
+                Some(eghil_query::PageReq { page, per_page })
             });
             // MNC-020: which rows this execution may see. Without the staff
             // grant the read is confined to the appointments that name the
@@ -562,12 +562,12 @@ impl OperationHandler for AvailabilityHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-    use keel_execution::{Engine, IdempotencyKey, InMemoryBackend, InMemoryIdempotency};
-    use keel_foundation::{AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId};
-    use keel_identity::store::MembershipStore;
-    use keel_identity::{Membership, MembershipStatus};
-    use keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+    use eghil_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+    use eghil_execution::{Engine, IdempotencyKey, InMemoryBackend, InMemoryIdempotency};
+    use eghil_foundation::{AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId};
+    use eghil_identity::store::MembershipStore;
+    use eghil_identity::{Membership, MembershipStatus};
+    use eghil_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
     use time::OffsetDateTime;
 
     fn fixture(
@@ -596,16 +596,16 @@ mod tests {
         // process-global, so the first fixture to run installs it for all of them.
         static ACCEPT: std::sync::Once = std::sync::Once::new();
         ACCEPT.call_once(|| {
-            keel_module_sdk::install_native_record_sink(|_, _, _| true);
+            eghil_module_sdk::install_native_record_sink(|_, _, _| true);
         });
         let principal = PrincipalId::new();
         let tenant = TenantId::new();
         // S-001c: the fixture GRANTS the edge and reads the membership bit
         // back out of the store - the snapshot is never fabricated.
-        let memberships = keel_identity::InMemoryMembershipStore::new();
+        let memberships = eghil_identity::InMemoryMembershipStore::new();
         memberships
             .grant(Membership {
-                id: keel_foundation::MembershipId::new(),
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: principal,
                 tenant_id: tenant,
                 status: MembershipStatus::Active,
@@ -702,7 +702,7 @@ mod tests {
         handler: &BookHandler,
         patient: &str,
         slot: &str,
-    ) -> Result<keel_execution::OperationOutcome, AppError> {
+    ) -> Result<eghil_execution::OperationOutcome, AppError> {
         engine
             .execute(
                 context.clone(),
@@ -741,10 +741,10 @@ mod tests {
     /// hides it, `resolve_trashed` (`with_trashed` bindings) surfaces it.
     #[test]
     fn trashed_binding_resolver_surfaces_soft_deleted_rows() {
-        use keel_models::RouteBindingResolver;
+        use eghil_models::RouteBindingResolver;
 
         let tenant = TenantId::new();
-        let backend: Arc<dyn ModelStore> = keel_models::InMemoryModelStore::new();
+        let backend: Arc<dyn ModelStore> = eghil_models::InMemoryModelStore::new();
         // ONE sealer for both halves of this test: the row is written through
         // the raw runtime and read back through the store, and MNC-019's
         // envelope is authenticated — a second ephemeral key would (correctly)
@@ -1179,7 +1179,7 @@ mod tests {
             principal.to_string(),
             "the chain names the reader"
         );
-        assert_eq!(read.outcome, keel_execution::AuditOutcome::Success);
+        assert_eq!(read.outcome, eghil_execution::AuditOutcome::Success);
         assert_eq!(read.detail["model"], "Appointment");
         assert_eq!(read.detail["rows"], 2);
     }
@@ -1266,9 +1266,9 @@ mod tests {
 
     #[test]
     fn manifest_compiles_into_the_platform_graph() {
-        let manifest = keel_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
+        let manifest = eghil_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
             .expect("manifest parses");
-        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = eghil_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         assert_eq!(
             graph.operations.len(),
             4,
@@ -1300,7 +1300,7 @@ mod tests {
             r.insert(
                 "model.store",
                 Arc::new(ModelStoreRef(Arc::new(
-                    keel_models::InMemoryModelStore::new(),
+                    eghil_models::InMemoryModelStore::new(),
                 ))),
             )?;
             // MNC-019: the module provider requires the PHI sealer to boot. In
@@ -1321,7 +1321,7 @@ mod tests {
     /// them) keeps the old intent honest - the code moved, it did not vanish.
     #[tokio::test]
     async fn provider_boots_and_keeps_the_handler_bundle_out_of_the_kernel() {
-        let mut host = keel_lifecycle::LifecycleBoot::new();
+        let mut host = eghil_lifecycle::LifecycleBoot::new();
         host.add_provider(Box::new(TestModelStoreProvider));
         host.add_provider(Box::new(ModuleProvider::new()));
         host.boot().await.expect("module boots");
@@ -1337,7 +1337,7 @@ mod tests {
             host.registry()
                 .get::<Vec<Arc<dyn OperationHandler>>>()
                 .is_err(),
-            "the kernel must not hold operation handlers: they live in the              `keel_mod_appointments` artifact, and a registry that carried them              would mean the kernel statically links this module's behaviour"
+            "the kernel must not hold operation handlers: they live in the              `eghil_mod_appointments` artifact, and a registry that carried them              would mean the kernel statically links this module's behaviour"
         );
         assert_eq!(
             handlers(store.clone()).len(),
@@ -1348,7 +1348,7 @@ mod tests {
 
     #[tokio::test]
     async fn provider_fails_boot_without_a_model_store() {
-        let mut host = keel_lifecycle::LifecycleBoot::new();
+        let mut host = eghil_lifecycle::LifecycleBoot::new();
         host.add_provider(Box::new(ModuleProvider::new()));
         assert!(
             host.boot().await.is_err(),
@@ -1377,7 +1377,7 @@ mod tests {
                 revision: AuthorizationRevision(1),
                 computed_at: OffsetDateTime::now_utc(),
             })
-            .locale(keel_foundation::Locale {
+            .locale(eghil_foundation::Locale {
                 lang: lang.into(),
                 timezone: "UTC".into(),
             })
@@ -1444,12 +1444,12 @@ fn build_handlers() -> Vec<Arc<dyn OperationHandler>> {
     // name this module wrote would go unreadable at the next instantiation,
     // and unreadable by the host that stores the bytes.
     handlers(Arc::new(AppointmentStore::with_sealer(
-        Arc::new(keel_module_sdk::HostModelStore::new()),
-        Arc::new(keel_module_sdk::HostPhiSealer::new()),
+        Arc::new(eghil_module_sdk::HostModelStore::new()),
+        Arc::new(eghil_module_sdk::HostPhiSealer::new()),
     )))
 }
 
-keel_module_sdk::guest_entry! {
+eghil_module_sdk::guest_entry! {
     manifest: MANIFEST_JSON,
     handlers: build_handlers
 }

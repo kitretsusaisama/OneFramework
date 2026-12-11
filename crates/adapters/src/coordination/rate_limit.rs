@@ -9,7 +9,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use keel_foundation::{AppError, BoxFuture, RateLimitStore};
+use eghil_foundation::{AppError, BoxFuture, RateLimitStore};
 use redis::aio::MultiplexedConnection;
 use sha2::{Digest, Sha256};
 

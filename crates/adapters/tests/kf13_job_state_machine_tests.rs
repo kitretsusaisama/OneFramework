@@ -6,11 +6,11 @@
 //! attempt exhaustion and terminal transitions; they do not replace the full
 //! multi-process crash-injection qualification matrix.
 
-use keel_jobs::{build_from_def, JobDef, JobStatus};
+use eghil_jobs::{build_from_def, JobDef, JobStatus};
 use serde_json::json;
 use time::{Duration, OffsetDateTime};
 
-fn build_job(queue: &str, max_attempts: u32, timeout_secs: u64) -> keel_jobs::DurableJob {
+fn build_job(queue: &str, max_attempts: u32, timeout_secs: u64) -> eghil_jobs::DurableJob {
     let mut definition = JobDef::new(format!("kf13.integration.{}", uuid::Uuid::now_v7()));
     definition.queue = queue.to_owned();
     definition.max_attempts = max_attempts;
@@ -26,7 +26,7 @@ fn build_job(queue: &str, max_attempts: u32, timeout_secs: u64) -> keel_jobs::Du
 mod postgres {
     use super::*;
     use adapters::database::postgres::{PgJobStore, PgPoolOptions};
-    use keel_jobs::{JobStore, JobStoreAdmin};
+    use eghil_jobs::{JobStore, JobStoreAdmin};
 
     async fn setup() -> Option<(sqlx::PgPool, PgJobStore)> {
         let url = std::env::var("KEEL_TEST_POSTGRES_PLATFORM_URL").ok()?;
@@ -237,7 +237,7 @@ mod postgres {
 mod mysql {
     use super::*;
     use adapters::database::mysql::{MySqlJobStore, MySqlPoolOptions};
-    use keel_jobs::{JobStore, JobStoreAdmin};
+    use eghil_jobs::{JobStore, JobStoreAdmin};
 
     async fn setup() -> Option<(sqlx::MySqlPool, MySqlJobStore)> {
         let url = std::env::var("KEEL_TEST_MYSQL_PLATFORM_URL").ok()?;

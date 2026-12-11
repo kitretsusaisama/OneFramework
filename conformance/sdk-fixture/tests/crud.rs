@@ -2,18 +2,18 @@
 //! row probes reached through the testkit door. Nothing here names an internal
 //! crate: every type arrives qualified by one of the two doors.
 
-use keel_framework::axum::http::HeaderMap;
-use keel_framework::axum::routing::{get, post};
-use keel_framework::axum::Router;
-use keel_framework::keel_models::{
+use eghil_framework::axum::http::HeaderMap;
+use eghil_framework::axum::routing::{get, post};
+use eghil_framework::axum::Router;
+use eghil_framework::eghil_models::{
     FieldDef, FieldFilter, FieldType, InMemoryModelStore, ListOpts, ModelDef, ModelStore, Page,
     PageReq, Record,
 };
-use keel_framework::serde_json::json;
-use keel_framework::tokio;
-use keel_framework::uuid::Uuid;
-use keel_framework::TenantId;
-use keel_testkit::{TestApp, TENANT_HEADER};
+use eghil_framework::serde_json::json;
+use eghil_framework::tokio;
+use eghil_framework::uuid::Uuid;
+use eghil_framework::TenantId;
+use eghil_testkit::{TestApp, TENANT_HEADER};
 
 fn patients() -> ModelDef {
     ModelDef::new("Patient", "patients")
@@ -148,7 +148,7 @@ fn a_paged_list_names_its_result_through_the_models_door() {
     assert_eq!(foreign.items.len(), 0);
 }
 
-#[keel_framework::tokio::test]
+#[eghil_framework::tokio::test]
 async fn the_harness_probes_the_same_store_the_route_writes() {
     let store = InMemoryModelStore::new();
     let model = patients();

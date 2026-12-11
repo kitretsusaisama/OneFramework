@@ -9,20 +9,20 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use clap::Parser;
-use keel_config::{Environment, FrozenConfig, PlatformConfig};
-use keel_event::{
+use eghil_config::{Environment, FrozenConfig, PlatformConfig};
+use eghil_event::{
     DeliveryMode, ListenerHandler, ListenerRegistry, ListenerSpec, Ordering as ListenerOrdering,
     OutboxEvent, OutboxPump, OutboxStore, OutboxStoreService,
 };
-use keel_foundation::{codes, AppError, Boundary, ErrorCategory, Retryability, Severity};
-use keel_jobs::{
+use eghil_foundation::{codes, AppError, Boundary, ErrorCategory, Retryability, Severity};
+use eghil_jobs::{
     BatchRuntime, BoxFuture, ChainRuntime, Control, DurableJob, InMemoryJobStore, JobDef,
     JobHandler, JobMiddlewareStacks, JobRegistry, JobStatus, JobStore, JobStoreAdmin,
     JobStoreAdminService, JobStoreService, UniqueLock, WorkerRegistry,
 };
-use keel_lifecycle::{BootError, LifecycleBoot, Phase, Provider, ServiceRegistry};
-use keel_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
-use keel_scheduling::{ScheduleItem, ScheduleLock, ScheduleRegistry, SchedulerRunner};
+use eghil_lifecycle::{BootError, LifecycleBoot, Phase, Provider, ServiceRegistry};
+use eghil_runtime_data_plane::{RuntimeSnapshot, SnapshotCell};
+use eghil_scheduling::{ScheduleItem, ScheduleLock, ScheduleRegistry, SchedulerRunner};
 use platform_services::workflows::{
     CompensationStore, DurableWorkflowExecutionLeaseStore, InMemoryWorkflowCompensationRegistry,
     InMemoryWorkflowHandlerRegistry, StepAttemptStore, WorkerId, WorkflowCheckpointStore,
@@ -187,7 +187,7 @@ struct WorkflowWakeupListener {
 }
 
 impl ListenerHandler for WorkflowWakeupListener {
-    fn handle(&self, event: &OutboxEvent) -> keel_event::BoxFuture<'_, Result<(), AppError>> {
+    fn handle(&self, event: &OutboxEvent) -> eghil_event::BoxFuture<'_, Result<(), AppError>> {
         // Own every event-derived value before constructing the future. The
         // ListenerHandler contract ties the returned future to `self`, not to
         // the independent `event` borrow.
@@ -654,17 +654,17 @@ struct DemoJobHandler;
 /// wires only its process-local memory cache; it is safe for single-node mode
 /// and deliberately rejected by the cluster-mode startup gate.
 struct CacheScheduleLock {
-    cache: keel_caching::CacheService,
+    cache: eghil_caching::CacheService,
 }
 
 impl ScheduleLock for CacheScheduleLock {
-    fn try_acquire(&self, key: &str, ttl_secs: u64) -> Option<keel_scheduling::ScheduleLockLease> {
+    fn try_acquire(&self, key: &str, ttl_secs: u64) -> Option<eghil_scheduling::ScheduleLockLease> {
         let token = self.cache.try_acquire_lock(key, ttl_secs)?;
-        keel_scheduling::ScheduleLockLease::from_parts(token.name, token.token).ok()
+        eghil_scheduling::ScheduleLockLease::from_parts(token.name, token.token).ok()
     }
 
-    fn release(&self, lease: &keel_scheduling::ScheduleLockLease) -> bool {
-        self.cache.release_lock(&keel_caching::LockToken {
+    fn release(&self, lease: &eghil_scheduling::ScheduleLockLease) -> bool {
+        self.cache.release_lock(&eghil_caching::LockToken {
             name: lease.key().to_string(),
             token: lease.token().to_string(),
         })
@@ -675,7 +675,7 @@ impl ScheduleLock for CacheScheduleLock {
 /// preserves exact cache acquisition tokens through middleware completion;
 /// it does not claim cross-process coordination.
 struct CacheUniqueLock {
-    cache: keel_caching::CacheService,
+    cache: eghil_caching::CacheService,
 }
 
 fn cache_lock_ttl_ceil_seconds(ttl: time::Duration) -> Result<u64, AppError> {
@@ -705,19 +705,19 @@ impl UniqueLock for CacheUniqueLock {
         &self,
         key: &str,
         ttl: time::Duration,
-    ) -> Result<Option<keel_jobs::UniqueLockLease>, AppError> {
+    ) -> Result<Option<eghil_jobs::UniqueLockLease>, AppError> {
         let ttl_secs = cache_lock_ttl_ceil_seconds(ttl)?;
         let Some(token) = self.cache.try_acquire_lock(key, ttl_secs) else {
             return Ok(None);
         };
-        Ok(Some(keel_jobs::UniqueLockLease::from_parts(
+        Ok(Some(eghil_jobs::UniqueLockLease::from_parts(
             token.name,
             token.token,
         )?))
     }
 
-    fn release(&self, lease: &keel_jobs::UniqueLockLease) -> Result<bool, AppError> {
-        Ok(self.cache.release_lock(&keel_caching::LockToken {
+    fn release(&self, lease: &eghil_jobs::UniqueLockLease) -> Result<bool, AppError> {
+        Ok(self.cache.release_lock(&eghil_caching::LockToken {
             name: lease.key().to_string(),
             token: lease.token().to_string(),
         }))
@@ -725,7 +725,7 @@ impl UniqueLock for CacheUniqueLock {
 }
 
 /// The guard backend: in-memory cache port (single-process only).
-fn schedule_cache_port() -> Arc<dyn keel_caching::CachePort> {
+fn schedule_cache_port() -> Arc<dyn eghil_caching::CachePort> {
     crate::memory_cache::MemoryCache::shared(4096)
 }
 
@@ -842,7 +842,7 @@ async fn deadline_guard(
 /// adapters -> application; an unknown chain member, a duplicate name, or an
 /// smtp mailer without a host refuses boot (the chain builder owns those
 /// checks, `MailChain::new`).
-fn mail_chain(section: &keel_config::MailSection) -> Result<crate::mail::MailChain, AppError> {
+fn mail_chain(section: &eghil_config::MailSection) -> Result<crate::mail::MailChain, AppError> {
     use crate::mail::{MailerSpec, TransportKind};
     let specs = section
         .mailers
@@ -850,8 +850,8 @@ fn mail_chain(section: &keel_config::MailSection) -> Result<crate::mail::MailCha
         .map(|(name, mailer)| MailerSpec {
             name: name.clone(),
             transport: match mailer.transport {
-                keel_config::MailerTransport::Log => TransportKind::Log,
-                keel_config::MailerTransport::Smtp => TransportKind::Smtp,
+                eghil_config::MailerTransport::Log => TransportKind::Log,
+                eghil_config::MailerTransport::Smtp => TransportKind::Smtp,
             },
             host: mailer.host.clone(),
             port: mailer.port,
@@ -871,31 +871,31 @@ fn mail_chain(section: &keel_config::MailSection) -> Result<crate::mail::MailCha
 /// a `local` disk without `root`, an `s3` disk without `bucket`, or a
 /// `storage.default` naming no registered disk refuses boot.
 fn disk_registry(
-    section: &keel_config::StorageConfig,
+    section: &eghil_config::StorageConfig,
     fallback_root: &std::path::Path,
-) -> Result<keel_storage::DiskRegistry, AppError> {
-    let mut registry = keel_storage::DiskRegistry::new(section.default.clone());
+) -> Result<eghil_storage::DiskRegistry, AppError> {
+    let mut registry = eghil_storage::DiskRegistry::new(section.default.clone());
     if section.disks.is_empty() {
-        let port: std::sync::Arc<dyn keel_storage::StoragePort> =
+        let port: std::sync::Arc<dyn eghil_storage::StoragePort> =
             std::sync::Arc::new(crate::local_disk::LocalDisk::new(fallback_root)?);
         registry.register(
             "local",
-            keel_storage::DiskEntry {
+            eghil_storage::DiskEntry {
                 port,
-                visibility: keel_storage::Visibility::Private,
+                visibility: eghil_storage::Visibility::Private,
                 base_url: None,
             },
         )?;
     }
     for (name, disk) in &section.disks {
-        let port: std::sync::Arc<dyn keel_storage::StoragePort> = match disk.driver {
-            keel_config::DiskDriver::Local => {
+        let port: std::sync::Arc<dyn eghil_storage::StoragePort> = match disk.driver {
+            eghil_config::DiskDriver::Local => {
                 let root = disk.root.as_deref().ok_or_else(|| {
                     AppError::validation(format!("storage disk {name:?} (local) needs a `root`"))
                 })?;
                 std::sync::Arc::new(crate::local_disk::LocalDisk::new(root)?)
             }
-            keel_config::DiskDriver::S3 => {
+            eghil_config::DiskDriver::S3 => {
                 let _bucket = disk.bucket.as_deref().ok_or_else(|| {
                     AppError::validation(format!("storage disk {name:?} (s3) needs a `bucket`"))
                 })?;
@@ -905,12 +905,12 @@ fn disk_registry(
             }
         };
         let visibility = match disk.visibility {
-            keel_config::DiskVisibility::Public => keel_storage::Visibility::Public,
-            keel_config::DiskVisibility::Private => keel_storage::Visibility::Private,
+            eghil_config::DiskVisibility::Public => eghil_storage::Visibility::Public,
+            eghil_config::DiskVisibility::Private => eghil_storage::Visibility::Private,
         };
         registry.register(
             name,
-            keel_storage::DiskEntry {
+            eghil_storage::DiskEntry {
                 port,
                 visibility,
                 base_url: disk.url.clone(),
@@ -946,9 +946,9 @@ fn mail_job(
 /// this wrapper is the layer-matrix seam (runtime owns both sides).
 struct ChainMail(crate::mail::MailChain);
 
-impl keel_notifications::MailPort for ChainMail {
-    fn send(&self, msg: &keel_notifications::NotifyMessage, subject: &str) -> Result<(), AppError> {
-        let mail = keel_notifications::Mailable {
+impl eghil_notifications::MailPort for ChainMail {
+    fn send(&self, msg: &eghil_notifications::NotifyMessage, subject: &str) -> Result<(), AppError> {
+        let mail = eghil_notifications::Mailable {
             to: vec![msg.to.clone()],
             cc: vec![],
             bcc: vec![],
@@ -966,8 +966,8 @@ impl keel_notifications::MailPort for ChainMail {
 
     fn send_mailable(
         &self,
-        mail: &keel_notifications::Mailable,
-        attachments: &[keel_notifications::ResolvedMailAttachment],
+        mail: &eghil_notifications::Mailable,
+        attachments: &[eghil_notifications::ResolvedMailAttachment],
     ) -> Result<(), AppError> {
         self.0.send_mailable(mail, attachments)
     }
@@ -987,13 +987,13 @@ impl keel_notifications::MailPort for ChainMail {
 fn notification_job(
     cfg: &FrozenConfig,
     i18n_root: &std::path::Path,
-    store: Arc<dyn keel_notifications::NotificationStore>,
+    store: Arc<dyn eghil_notifications::NotificationStore>,
 ) -> Result<(JobDef, NotificationDeliveryHandler), AppError> {
-    let messages = Arc::new(keel_config::load_messages(i18n_root, cfg.i18n())?);
-    let mut hub = keel_notifications::NotifyHub::with_catalog(messages).with_store(store);
+    let messages = Arc::new(eghil_config::load_messages(i18n_root, cfg.i18n())?);
+    let mut hub = eghil_notifications::NotifyHub::with_catalog(messages).with_store(store);
     hub.mail = Some(Box::new(ChainMail(mail_chain(cfg.mail())?)));
     Ok((
-        JobDef::new(keel_notifications::NOTIFICATION_SEND_JOB),
+        JobDef::new(eghil_notifications::NOTIFICATION_SEND_JOB),
         NotificationDeliveryHandler { hub },
     ))
 }
@@ -1004,17 +1004,17 @@ fn notification_job(
 /// `JobStore::fail` (retry with backoff, then dead-letter), the
 /// `mail.send` posture.
 struct NotificationDeliveryHandler {
-    hub: keel_notifications::NotifyHub,
+    hub: eghil_notifications::NotifyHub,
 }
 
 impl JobHandler for NotificationDeliveryHandler {
     fn name(&self) -> &str {
-        keel_notifications::NOTIFICATION_SEND_JOB
+        eghil_notifications::NOTIFICATION_SEND_JOB
     }
 
     fn handle<'a>(&'a self, job: &'a DurableJob) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
-            let delivery: keel_notifications::QueuedNotificationDelivery =
+            let delivery: eghil_notifications::QueuedNotificationDelivery =
                 serde_json::from_value(job.payload.clone())
                     .map_err(|e| AppError::validation(format!("notification.send payload: {e}")))?;
             self.hub.deliver_queued(delivery).await
@@ -1023,11 +1023,11 @@ impl JobHandler for NotificationDeliveryHandler {
 }
 
 /// P4.3.4: `erasure_sweep` durable job — executes tenant-scoped GDPR Art.17
-/// erasure through [`keel_contracts::ErasurePort`].
+/// erasure through [`eghil_contracts::ErasurePort`].
 pub const ERASURE_SWEEP_JOB: &str = "erasure_sweep";
 
 struct ErasureSweepHandler {
-    port: Arc<dyn keel_contracts::ErasurePort>,
+    port: Arc<dyn eghil_contracts::ErasurePort>,
 }
 
 impl JobHandler for ErasureSweepHandler {
@@ -1037,7 +1037,7 @@ impl JobHandler for ErasureSweepHandler {
 
     fn handle<'a>(&'a self, job: &'a DurableJob) -> BoxFuture<'a, Result<(), AppError>> {
         Box::pin(async move {
-            let payload_tenant: Option<keel_foundation::TenantId> = job
+            let payload_tenant: Option<eghil_foundation::TenantId> = job
                 .payload
                 .get("tenant_id")
                 .filter(|v| !v.is_null())
@@ -1050,7 +1050,7 @@ impl JobHandler for ErasureSweepHandler {
                 .get("subject_id")
                 .cloned()
                 .ok_or_else(|| AppError::validation("erasure_sweep requires subject_id"))?;
-            let subject_id: keel_foundation::PrincipalId = serde_json::from_value(subject_val)
+            let subject_id: eghil_foundation::PrincipalId = serde_json::from_value(subject_val)
                 .map_err(|e| AppError::validation(format!("erasure_sweep subject_id: {e}")))?;
             let tenant = match (job.tenant_id, payload_tenant) {
                 (Some(a), Some(b)) if a != b => {
@@ -1071,12 +1071,12 @@ impl JobHandler for ErasureSweepHandler {
 }
 
 struct NoPoolErasurePort;
-impl keel_contracts::ErasurePort for NoPoolErasurePort {
+impl eghil_contracts::ErasurePort for NoPoolErasurePort {
     fn erase(
         &self,
-        _tenant: keel_foundation::TenantId,
-        _subject: keel_foundation::PrincipalId,
-    ) -> BoxFuture<'_, Result<keel_contracts::ErasureReport, AppError>> {
+        _tenant: eghil_foundation::TenantId,
+        _subject: eghil_foundation::PrincipalId,
+    ) -> BoxFuture<'_, Result<eghil_contracts::ErasureReport, AppError>> {
         Box::pin(async {
             Err(AppError::not_implemented(
                 "erasure_sweep requires a configured database pool",
@@ -1114,7 +1114,7 @@ struct DispatchCtx<'a> {
     /// collapsed into an unconditional refusal, which left that decision
     /// untestable and returned the refusal from *inside* the match instead of
     /// before the claim.
-    authenticator: Option<Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator>>,
+    authenticator: Option<Arc<dyn eghil_jobs::claim_broker::WorkerAuthenticator>>,
 }
 
 impl DispatchCtx<'_> {
@@ -1203,11 +1203,11 @@ impl DispatchCtx<'_> {
                     // F-25: a panicking handler must become a failed ATTEMPT,
                     // not an unwind that kills the dispatch task. The boundary
                     // wraps the innermost poll so the panic is caught here
-                    // (see `keel_jobs::panic_boundary`), the retry budget and
+                    // (see `eghil_jobs::panic_boundary`), the retry budget and
                     // backoff apply, and the worker keeps claiming. The panic
                     // payload is never recorded: it can carry a secret and the
                     // row is admin-visible.
-                    Some(handler) => keel_jobs::panic_boundary(handler.handle(&job)).await,
+                    Some(handler) => eghil_jobs::panic_boundary(handler.handle(&job)).await,
                 };
                 if let Some(err) = stack.after(&job, &ran).await {
                     tracing::warn!(
@@ -1333,7 +1333,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // single logging init point. Layering: compiled defaults <- `[telemetry]`
     // section <- env overlay; the S1 env conventions stay honored (RUST_LOG,
     // KEEL_LOG_FILE, environment-driven console format).
-    let mut telemetry_config = keel_observability::TelemetryConfig::from_section(cfg.telemetry());
+    let mut telemetry_config = eghil_observability::TelemetryConfig::from_section(cfg.telemetry());
     if cfg.telemetry().and_then(|s| s.get("format")).is_none() {
         telemetry_config.format =
             if cfg.app().env.is_prod() || matches!(cfg.app().env, Environment::Staging) {
@@ -1348,7 +1348,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(path) = std::env::var("KEEL_LOG_FILE") {
         telemetry_config.exporters.insert(
             "file".into(),
-            keel_observability::ExporterConfig {
+            eghil_observability::ExporterConfig {
                 kind: "file".into(),
                 target: Some(path),
                 format: None,
@@ -1383,9 +1383,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // between jobs; stale files from before boot are ignored (no restart
     // loop when queue:listen respawns us).
     let worker_started = std::time::SystemTime::now();
-    let telemetry_runtime = keel_observability::ObservabilityRuntime::new(
+    let telemetry_runtime = eghil_observability::ObservabilityRuntime::new(
         telemetry_config,
-        keel_observability::ServiceIdentity::new("kelson-worker", env.as_str()),
+        eghil_observability::ServiceIdentity::new("kelson-worker", env.as_str()),
         &[],
     )
     .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
@@ -1404,13 +1404,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pool: Option<adapters::database::mysql::DbPool> = match cfg.database() {
         Some(db) => {
             let probe = match cfg.database_driver() {
-                keel_config::DatabaseDriver::Postgres => tokio::time::timeout(
+                eghil_config::DatabaseDriver::Postgres => tokio::time::timeout(
                     std::time::Duration::from_secs(5),
                     adapters::database::postgres::create_pool(&db.url, db.max_connections),
                 )
                 .await
                 .map(|r| r.map(adapters::database::mysql::DbPool::Postgres)),
-                keel_config::DatabaseDriver::MySql => tokio::time::timeout(
+                eghil_config::DatabaseDriver::MySql => tokio::time::timeout(
                     std::time::Duration::from_secs(5),
                     adapters::database::mysql::create_pool(&db.url, db.max_connections),
                 )
@@ -1473,14 +1473,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // postgres when a pool exists, memory on the degraded boot (D-52) — so
     // kelson-demo's batch operations and the console batch commands resolve
     // batches this worker dispatches, and a restart never loses a fan-out.
-    let batch_ledger: Arc<dyn keel_jobs::BatchLedger> = match &pool {
+    let batch_ledger: Arc<dyn eghil_jobs::BatchLedger> = match &pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
             adapters::database::postgres::PgBatchLedger::new(pool.clone()),
         ),
         Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
             adapters::database::mysql::MySqlBatchLedger::new(pool.clone()),
         ),
-        None => Arc::new(keel_jobs::MemoryBatchLedger::new()),
+        None => Arc::new(eghil_jobs::MemoryBatchLedger::new()),
     };
     let batches = Arc::new(BatchRuntime::with_ledger(jobs.clone(), batch_ledger));
     let chains = Arc::new(ChainRuntime::new(jobs.clone()));
@@ -1493,14 +1493,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // database-channel store mirrors kelson-demo's inbox (postgres when
     // reachable, in-memory otherwise, D-52), so a `Database` envelope
     // drained here lands in the same table the HTTP feed reads.
-    let notification_store: Arc<dyn keel_notifications::NotificationStore> = match &pool {
+    let notification_store: Arc<dyn eghil_notifications::NotificationStore> = match &pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
             adapters::database::postgres::PgNotificationStore::new(pool.clone()),
         ),
         Some(adapters::database::mysql::DbPool::MySql(pool)) => Arc::new(
             adapters::database::mysql::MySqlNotificationStore::new(pool.clone()),
         ),
-        None => Arc::new(keel_notifications::InMemoryNotificationStore::new()),
+        None => Arc::new(eghil_notifications::InMemoryNotificationStore::new()),
     };
     let (notification_def, notification_handler) =
         notification_job(&cfg, &root, notification_store)?;
@@ -1516,13 +1516,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let guard_port = schedule_cache_port();
     let scheduler = Arc::new(SchedulerRunner::new(schedules.clone()).with_lock(Arc::new(
         CacheScheduleLock {
-            cache: keel_caching::CacheService::new(guard_port.clone()),
+            cache: eghil_caching::CacheService::new(guard_port.clone()),
         },
     )));
     // KF13.04: persistent schedule definitions and occurrence claims are the
     // production authority. The in-memory SchedulerRunner remains available to
     // framework consumers and is used only in explicitly degraded no-DB mode.
-    let durable_schedule_store: Option<Arc<dyn keel_scheduling::DurableScheduleStore>> = match &pool
+    let durable_schedule_store: Option<Arc<dyn eghil_scheduling::DurableScheduleStore>> = match &pool
     {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Some(Arc::new(
             adapters::database::postgres::PgScheduleStore::new(pool.clone()),
@@ -1546,7 +1546,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // registered def; module middleware registers before first dispatch.
     // The unique claim guard shares the schedule-lock cache seam.
     let stacks = JobMiddlewareStacks::new(Arc::new(CacheUniqueLock {
-        cache: keel_caching::CacheService::new(guard_port),
+        cache: eghil_caching::CacheService::new(guard_port),
     }));
 
     // KF06 CONT-04-03: compose the workflow persistence, dispatcher, inbox
@@ -1607,7 +1607,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Wave 6 P6: `notification.send` dispatch — pre-rendered envelope in,
     // I/O out (mail chain / database store).
     handlers.register(Arc::new(notification_handler))?;
-    let erasure_port: Arc<dyn keel_contracts::ErasurePort> = match &pool {
+    let erasure_port: Arc<dyn eghil_contracts::ErasurePort> = match &pool {
         Some(adapters::database::mysql::DbPool::Postgres(pool)) => Arc::new(
             adapters::database::postgres::PgErasureJob::new(pool.clone()),
         ),
@@ -1632,7 +1632,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Sentinel runtime is adopted, not rebuilt, by the provider (boot() is
     // idempotent; the runtime was started above for boot-time logging).
     host.add_provider(Box::new(
-        keel_observability::ObservabilityProvider::from_runtime(telemetry_runtime.clone()),
+        eghil_observability::ObservabilityProvider::from_runtime(telemetry_runtime.clone()),
     ));
     host.add_provider(Box::new(ConfigProvider {
         config: cfg.clone(),
@@ -1797,7 +1797,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                     "scheduled operation has no registered job definition");
                                 continue;
                             };
-                            let mut job = keel_jobs::build_from_def(
+                            let mut job = eghil_jobs::build_from_def(
                                 &definition,
                                 claim.item.payload.clone(),
                                 clock.now(),
@@ -1845,7 +1845,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                             "scheduled operation has no registered job definition",
                                         )
                                     })?;
-                                    let mut job = keel_jobs::build_from_def(&def, payload, now);
+                                    let mut job = eghil_jobs::build_from_def(&def, payload, now);
                                     job.tenant_id = tenant_id;
                                     intents
                                         .enqueue(&job, job_handoff::system_epoch_ms())
@@ -2141,7 +2141,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         // Cooperative queue:restart stop — checked between jobs so an
         // in-flight dispatch always finishes first.
-        if keel_jobs::queue_restart_requested(&root, worker_started) {
+        if eghil_jobs::queue_restart_requested(&root, worker_started) {
             tracing::info!("queue:restart signal observed; stopping after the current job");
             stop.store(true, Ordering::SeqCst);
             break;
@@ -2268,7 +2268,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_config::{MailSection, MailerConfig, MailerTransport};
+    use eghil_config::{MailSection, MailerConfig, MailerTransport};
 
     #[tokio::test]
     async fn supervised_worker_restarts_after_panic_and_stops_cleanly() {
@@ -2404,29 +2404,29 @@ mod tests {
     #[test]
     fn disk_registry_builds_synthetic_default_and_refuses_bad_sections() {
         let root = std::env::temp_dir().join(format!("kelson-worker-disks-{}", std::process::id()));
-        let registry = disk_registry(&keel_config::StorageConfig::default(), &root)
+        let registry = disk_registry(&eghil_config::StorageConfig::default(), &root)
             .expect("synthetic local disk");
         assert_eq!(registry.default_name(), "local");
         let (name, _) = registry.resolve(None).expect("default resolves");
         assert_eq!(name, "local");
 
         // Declared disks: driver -> adapter mapping + url/visibility policy.
-        let mut section = keel_config::StorageConfig {
+        let mut section = eghil_config::StorageConfig {
             default: "cdn".into(),
             ..Default::default()
         };
         section.disks.insert(
             "cdn".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: Some(root.join("cdn").to_string_lossy().into_owned()),
                 bucket: None,
                 url: Some("https://cdn.example.com".into()),
-                visibility: keel_config::DiskVisibility::Public,
+                visibility: eghil_config::DiskVisibility::Public,
             },
         );
         let registry = disk_registry(&section, &root).expect("declared local cdn disk");
-        let obj = keel_storage::ObjectRef {
+        let obj = eghil_storage::ObjectRef {
             bucket: "b".into(),
             key: "k".into(),
         };
@@ -2436,15 +2436,15 @@ mod tests {
         );
 
         // local without `root` refuses boot.
-        let mut bad = keel_config::StorageConfig::default();
+        let mut bad = eghil_config::StorageConfig::default();
         bad.disks.insert(
             "d".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: None,
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         let err = disk_registry(&bad, &root).expect_err("root missing");
@@ -2455,15 +2455,15 @@ mod tests {
         );
 
         // s3 without `bucket` refuses boot.
-        let mut bad = keel_config::StorageConfig::default();
+        let mut bad = eghil_config::StorageConfig::default();
         bad.disks.insert(
             "d".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::S3,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::S3,
                 root: None,
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         let err = disk_registry(&bad, &root).expect_err("bucket missing");
@@ -2474,18 +2474,18 @@ mod tests {
         );
 
         // A `storage.default` naming no registered disk refuses boot.
-        let mut bad = keel_config::StorageConfig {
+        let mut bad = eghil_config::StorageConfig {
             default: "nope".into(),
             ..Default::default()
         };
         bad.disks.insert(
             "d".into(),
-            keel_config::DiskConfig {
-                driver: keel_config::DiskDriver::Local,
+            eghil_config::DiskConfig {
+                driver: eghil_config::DiskDriver::Local,
                 root: Some(root.join("d").to_string_lossy().into_owned()),
                 bucket: None,
                 url: None,
-                visibility: keel_config::DiskVisibility::Private,
+                visibility: eghil_config::DiskVisibility::Private,
             },
         );
         let err = disk_registry(&bad, &root).expect_err("unknown default");
@@ -2512,13 +2512,13 @@ mod tests {
     #[test]
     fn notification_job_boots_and_registers_once() {
         let cfg = PlatformConfig::default().freeze();
-        let store: Arc<dyn keel_notifications::NotificationStore> =
-            Arc::new(keel_notifications::InMemoryNotificationStore::new());
+        let store: Arc<dyn eghil_notifications::NotificationStore> =
+            Arc::new(eghil_notifications::InMemoryNotificationStore::new());
         let (def, handler) = notification_job(&cfg, &i18n_root(), store)
             .expect("default config builds the notification job");
-        assert_eq!(def.name, keel_notifications::NOTIFICATION_SEND_JOB);
+        assert_eq!(def.name, eghil_notifications::NOTIFICATION_SEND_JOB);
         assert_eq!(def.max_attempts, 3, "job policy owns retry/backoff/dead");
-        assert_eq!(handler.name(), keel_notifications::NOTIFICATION_SEND_JOB);
+        assert_eq!(handler.name(), eghil_notifications::NOTIFICATION_SEND_JOB);
 
         let mut defs = JobRegistry::new();
         defs.register(def).unwrap();
@@ -2526,15 +2526,15 @@ mod tests {
         handlers.register(Arc::new(handler)).unwrap();
         assert_eq!(
             defs.names(),
-            vec![keel_notifications::NOTIFICATION_SEND_JOB]
+            vec![eghil_notifications::NOTIFICATION_SEND_JOB]
         );
         assert_eq!(
             handlers.names(),
-            vec![keel_notifications::NOTIFICATION_SEND_JOB]
+            vec![eghil_notifications::NOTIFICATION_SEND_JOB]
         );
 
-        let store: Arc<dyn keel_notifications::NotificationStore> =
-            Arc::new(keel_notifications::InMemoryNotificationStore::new());
+        let store: Arc<dyn eghil_notifications::NotificationStore> =
+            Arc::new(eghil_notifications::InMemoryNotificationStore::new());
         let (dup_def, dup_handler) = notification_job(&cfg, &i18n_root(), store).unwrap();
         assert!(defs.register(dup_def).is_err(), "def refuses duplicates");
         assert!(
@@ -2551,16 +2551,16 @@ mod tests {
     /// envelope's type.
     #[tokio::test]
     async fn notification_drain_lands_a_database_envelope_in_the_store() {
-        use keel_notifications::{
+        use eghil_notifications::{
             DeliveryPayload, NotificationRow, NotificationStore, QueuedNotificationDelivery,
         };
 
         let cfg = PlatformConfig::default().freeze();
-        let store = Arc::new(keel_notifications::InMemoryNotificationStore::new());
+        let store = Arc::new(eghil_notifications::InMemoryNotificationStore::new());
         let (_def, handler) =
             notification_job(&cfg, &i18n_root(), store.clone()).expect("builds the drain");
 
-        let principal = keel_foundation::PrincipalId::new();
+        let principal = eghil_foundation::PrincipalId::new();
         let envelope = QueuedNotificationDelivery {
             v: QueuedNotificationDelivery::VERSION,
             type_key: "appointment.booked".into(),
@@ -2580,11 +2580,11 @@ mod tests {
         };
         // The durable job exactly as the enqueue side builds it …
         let mut defs = JobRegistry::new();
-        defs.register(JobDef::new(keel_notifications::NOTIFICATION_SEND_JOB))
+        defs.register(JobDef::new(eghil_notifications::NOTIFICATION_SEND_JOB))
             .unwrap();
         let job = defs
             .build(
-                keel_notifications::NOTIFICATION_SEND_JOB,
+                eghil_notifications::NOTIFICATION_SEND_JOB,
                 serde_json::to_value(&envelope).unwrap(),
                 OffsetDateTime::now_utc(),
             )
@@ -2606,14 +2606,14 @@ mod tests {
     /// the attempt (retry → dead-letter) instead of being guessed at.
     #[tokio::test]
     async fn notification_drain_refuses_unknown_envelope_versions() {
-        use keel_notifications::{DeliveryPayload, QueuedNotificationDelivery};
+        use eghil_notifications::{DeliveryPayload, QueuedNotificationDelivery};
 
         let cfg = PlatformConfig::default().freeze();
-        let store: Arc<dyn keel_notifications::NotificationStore> =
-            Arc::new(keel_notifications::InMemoryNotificationStore::new());
+        let store: Arc<dyn eghil_notifications::NotificationStore> =
+            Arc::new(eghil_notifications::InMemoryNotificationStore::new());
         let (_def, handler) = notification_job(&cfg, &i18n_root(), store).unwrap();
 
-        let principal = keel_foundation::PrincipalId::new();
+        let principal = eghil_foundation::PrincipalId::new();
         let envelope = QueuedNotificationDelivery {
             v: 99,
             type_key: "appointment.booked".into(),
@@ -2621,7 +2621,7 @@ mod tests {
             principal_id: Some(principal),
             tenant_id: None,
             at: OffsetDateTime::now_utc(),
-            payload: DeliveryPayload::Mail(keel_notifications::Mailable {
+            payload: DeliveryPayload::Mail(eghil_notifications::Mailable {
                 to: vec!["ada@example.com".into()],
                 cc: vec![],
                 bcc: vec![],
@@ -2635,11 +2635,11 @@ mod tests {
             }),
         };
         let mut defs = JobRegistry::new();
-        defs.register(JobDef::new(keel_notifications::NOTIFICATION_SEND_JOB))
+        defs.register(JobDef::new(eghil_notifications::NOTIFICATION_SEND_JOB))
             .unwrap();
         let job = defs
             .build(
-                keel_notifications::NOTIFICATION_SEND_JOB,
+                eghil_notifications::NOTIFICATION_SEND_JOB,
                 serde_json::to_value(&envelope).unwrap(),
                 OffsetDateTime::now_utc(),
             )
@@ -2657,7 +2657,7 @@ mod tests {
     /// the seam.
     #[test]
     fn chain_mail_adapts_the_failover_chain() {
-        use keel_notifications::{Channel, MailPort, Mailable, NotifyMessage};
+        use eghil_notifications::{Channel, MailPort, Mailable, NotifyMessage};
 
         let port = ChainMail(mail_chain(&section("log")).expect("builtin log chain"));
 
@@ -2707,7 +2707,7 @@ mod tests {
 
     // ------------------------------- Wave 6 P8: dispatch admission + middleware
 
-    use keel_jobs::{
+    use eghil_jobs::{
         build_from_def, unique_lock_key, JobMiddleware, JobMigrator, MemoryUniqueLock, RateLimit,
         RETRY_LIMIT_ABORT,
     };
@@ -2785,7 +2785,7 @@ mod tests {
     /// dispatch *mechanics* — migration ordering, unique-lock skipping,
     /// rate-limit hold, middleware composition, context isolation — rather
     /// than the credential path. That credential decision has its own coverage
-    /// in `keel_jobs::claim_broker` and `engine_parity`; here the point is what
+    /// in `eghil_jobs::claim_broker` and `engine_parity`; here the point is what
     /// happens *after* a claim is trusted.
     async fn p8_dispatch(
         handlers: &WorkerRegistry,
@@ -2814,14 +2814,14 @@ mod tests {
     /// Only ever constructed from tests: it exists so the dispatch mechanics
     /// above can run. It must never be reachable from `main`, which passes
     /// `None` and therefore refuses every claim.
-    fn permissive_test_authenticator() -> Arc<dyn keel_jobs::claim_broker::WorkerAuthenticator> {
+    fn permissive_test_authenticator() -> Arc<dyn eghil_jobs::claim_broker::WorkerAuthenticator> {
         struct Permissive;
-        impl keel_jobs::claim_broker::WorkerAuthenticator for Permissive {
+        impl eghil_jobs::claim_broker::WorkerAuthenticator for Permissive {
             fn authenticate(
                 &self,
                 _credential: &[u8],
-            ) -> Result<keel_jobs::claim_broker::WorkerPrincipal, AppError> {
-                Ok(keel_jobs::claim_broker::WorkerPrincipal {
+            ) -> Result<eghil_jobs::claim_broker::WorkerPrincipal, AppError> {
+                Ok(eghil_jobs::claim_broker::WorkerPrincipal {
                     worker_id: "p8-test".to_string(),
                     platform_queue_access: true,
                 })
@@ -3157,7 +3157,7 @@ mod tests {
     /// runs, not only at the route middleware that enqueued it.
     #[tokio::test]
     async fn dispatch_refuses_a_job_with_no_registered_handler() {
-        use keel_jobs::{JobStore, JobStoreAdmin};
+        use eghil_jobs::{JobStore, JobStoreAdmin};
 
         let store = Arc::new(InMemoryJobStore::new());
         let mut defs = JobRegistry::new();
@@ -3168,19 +3168,19 @@ mod tests {
             .register(Arc::new(DemoJobHandler))
             .expect("handler registers");
 
-        let memory: Arc<dyn keel_caching::CachePort> = crate::memory_cache::MemoryCache::shared(64);
+        let memory: Arc<dyn eghil_caching::CachePort> = crate::memory_cache::MemoryCache::shared(64);
         let stacks = JobMiddlewareStacks::new(Arc::new(CacheUniqueLock {
-            cache: keel_caching::CacheService::new(memory),
+            cache: eghil_caching::CacheService::new(memory),
         }));
         let batches = Arc::new(BatchRuntime::with_ledger(
             store.clone(),
-            Arc::new(keel_jobs::MemoryBatchLedger::new()),
+            Arc::new(eghil_jobs::MemoryBatchLedger::new()),
         ));
         let chains = Arc::new(ChainRuntime::new(store.clone()));
 
         // A job for a capability nobody registered a handler for.
         let now = OffsetDateTime::now_utc();
-        let mut job = keel_jobs::build_from_def(
+        let mut job = eghil_jobs::build_from_def(
             &JobDef::new("unknown.capability"),
             serde_json::json!({}),
             now,
@@ -3237,10 +3237,10 @@ mod tests {
     async fn a_job_that_passes_its_deadline_fails_the_attempt() {
         let now = OffsetDateTime::now_utc();
         let mut job =
-            keel_jobs::build_from_def(&JobDef::new("deadline.probe"), serde_json::json!({}), now);
+            eghil_jobs::build_from_def(&JobDef::new("deadline.probe"), serde_json::json!({}), now);
         // A deadline already in the past: the guard must refuse the run.
         job.deadline = now - time::Duration::seconds(1);
-        let slow: BoxFuture<'static, Result<(), keel_foundation::AppError>> = Box::pin(async {
+        let slow: BoxFuture<'static, Result<(), eghil_foundation::AppError>> = Box::pin(async {
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
             Ok(())
         });
@@ -3412,7 +3412,7 @@ mod tests {
     /// 4. every row kept its own correlation (the origin does not bleed).
     #[tokio::test]
     async fn a_long_lived_worker_leaks_nothing_between_jobs() {
-        use keel_jobs::{JobStore, JobStoreAdmin, TenantJobStore};
+        use eghil_jobs::{JobStore, JobStoreAdmin, TenantJobStore};
 
         const JOBS: usize = 40;
 
@@ -3427,14 +3427,14 @@ mod tests {
             .register(Arc::new(RecordingHandler { seen: seen.clone() }))
             .expect("handler registers");
 
-        let memory: Arc<dyn keel_caching::CachePort> = crate::memory_cache::MemoryCache::shared(64);
+        let memory: Arc<dyn eghil_caching::CachePort> = crate::memory_cache::MemoryCache::shared(64);
         let stacks = JobMiddlewareStacks::new(Arc::new(CacheUniqueLock {
-            cache: keel_caching::CacheService::new(memory),
+            cache: eghil_caching::CacheService::new(memory),
         }));
 
         let batches = Arc::new(BatchRuntime::with_ledger(
             store.clone(),
-            Arc::new(keel_jobs::MemoryBatchLedger::new()),
+            Arc::new(eghil_jobs::MemoryBatchLedger::new()),
         ));
         let chains = Arc::new(ChainRuntime::new(store.clone()));
 
@@ -3443,9 +3443,9 @@ mod tests {
         let now = OffsetDateTime::now_utc();
         let mut expected = std::collections::HashMap::new();
         for i in 0..JOBS {
-            let tenant = keel_foundation::TenantId::new();
-            let correlation = keel_foundation::CorrelationId::new();
-            let mut job = keel_jobs::build_from_def(
+            let tenant = eghil_foundation::TenantId::new();
+            let correlation = eghil_foundation::CorrelationId::new();
+            let mut job = eghil_jobs::build_from_def(
                 &JobDef::new("soak.job"),
                 serde_json::json!({ "marker": format!("job-{i}") }),
                 now,
@@ -3531,18 +3531,18 @@ mod tests {
     /// never see tenant B's job, no matter how many jobs it has already run.
     #[tokio::test]
     async fn a_long_lived_worker_never_crosses_tenants() {
-        use keel_jobs::TenantJobStore;
+        use eghil_jobs::TenantJobStore;
 
         const JOBS: usize = 20;
 
         let store = Arc::new(InMemoryJobStore::new());
-        let tenant = keel_foundation::TenantId::new();
-        let other = keel_foundation::TenantId::new();
+        let tenant = eghil_foundation::TenantId::new();
+        let other = eghil_foundation::TenantId::new();
         let now = OffsetDateTime::now_utc();
 
         // The other tenant's job is enqueued FIRST, so a worker that ignored
         // the tenant scope would take it before the tenant's own.
-        let mut foreign = keel_jobs::build_from_def(
+        let mut foreign = eghil_jobs::build_from_def(
             &JobDef::new("soak.job"),
             serde_json::json!({ "marker": "foreign" }),
             now,
@@ -3553,7 +3553,7 @@ mod tests {
             .expect("the foreign job enqueues");
 
         for i in 0..JOBS {
-            let mut job = keel_jobs::build_from_def(
+            let mut job = eghil_jobs::build_from_def(
                 &JobDef::new("soak.job"),
                 serde_json::json!({ "marker": format!("job-{i}") }),
                 now,
@@ -3646,7 +3646,7 @@ mod tests {
     fn mnc_042_the_job_log_prints_the_shape_and_not_the_patient_name() {
         let capture = Capture::default();
         let def = JobDef::new("demo.job");
-        let job = keel_jobs::build_from_def(
+        let job = eghil_jobs::build_from_def(
             &def,
             serde_json::json!({
                 "patient": "Jane Doe",
@@ -3684,7 +3684,7 @@ mod tests {
     /// its key — the shape only shows names that are schema.
     #[test]
     fn mnc_042_a_payload_keyed_by_a_name_does_not_print_the_key() {
-        let shape = keel_jobs::payload_shape(&serde_json::json!({
+        let shape = eghil_jobs::payload_shape(&serde_json::json!({
             "Jane Doe": {"slot": "09:00"},
             "slot": "09:00",
         }));
@@ -3704,16 +3704,16 @@ mod tests {
         use std::sync::Mutex;
 
         struct InMemoryErasurePort {
-            rows: Mutex<BTreeMap<(keel_foundation::TenantId, keel_foundation::PrincipalId), u64>>,
-            audits: Mutex<Vec<(keel_foundation::TenantId, keel_foundation::PrincipalId)>>,
+            rows: Mutex<BTreeMap<(eghil_foundation::TenantId, eghil_foundation::PrincipalId), u64>>,
+            audits: Mutex<Vec<(eghil_foundation::TenantId, eghil_foundation::PrincipalId)>>,
         }
 
-        impl keel_contracts::ErasurePort for InMemoryErasurePort {
+        impl eghil_contracts::ErasurePort for InMemoryErasurePort {
             fn erase(
                 &self,
-                tenant: keel_foundation::TenantId,
-                subject: keel_foundation::PrincipalId,
-            ) -> BoxFuture<'_, Result<keel_contracts::ErasureReport, AppError>> {
+                tenant: eghil_foundation::TenantId,
+                subject: eghil_foundation::PrincipalId,
+            ) -> BoxFuture<'_, Result<eghil_contracts::ErasureReport, AppError>> {
                 let removed = self
                     .rows
                     .lock()
@@ -3722,7 +3722,7 @@ mod tests {
                     .unwrap_or(0);
                 self.audits.lock().unwrap().push((tenant, subject));
                 Box::pin(async move {
-                    Ok(keel_contracts::ErasureReport {
+                    Ok(eghil_contracts::ErasureReport {
                         appointments: removed,
                         ..Default::default()
                     })
@@ -3730,9 +3730,9 @@ mod tests {
             }
         }
 
-        let t1 = keel_foundation::TenantId::new();
-        let t2 = keel_foundation::TenantId::new();
-        let subj = keel_foundation::PrincipalId::new();
+        let t1 = eghil_foundation::TenantId::new();
+        let t2 = eghil_foundation::TenantId::new();
+        let subj = eghil_foundation::PrincipalId::new();
         let port = Arc::new(InMemoryErasurePort {
             rows: Mutex::new(BTreeMap::from([((t1, subj), 2), ((t2, subj), 3)])),
             audits: Mutex::new(Vec::new()),

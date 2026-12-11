@@ -1,5 +1,5 @@
 [package]
-name = "keel-policies"
+name = "eghil-policies"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,13 +10,13 @@ keywords.workspace = true
 description = "Kelson security: capability model, AccessSnapshot, ALLOW conjunction, revision cache."
 
 [lib]
-name = "keel_policy"
+name = "eghil_policy"
 
 [dependencies]
-keel-foundation = { workspace = true }
-keel-context = { workspace = true }
-keel-contracts = { workspace = true }
-keel-identity = { workspace = true }
+eghil-foundation = { workspace = true }
+eghil-context = { workspace = true }
+eghil-contracts = { workspace = true }
+eghil-identity = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 time = { workspace = true }

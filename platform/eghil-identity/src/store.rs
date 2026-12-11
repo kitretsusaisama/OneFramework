@@ -12,7 +12,7 @@
 
 use std::sync::RwLock;
 
-use keel_foundation::{AppError, MembershipId, PrincipalId, TenantId};
+use eghil_foundation::{AppError, MembershipId, PrincipalId, TenantId};
 
 use crate::{
     Credential, CredentialKind, CredentialValue, Membership, MembershipStatus, Principal,
@@ -374,7 +374,7 @@ mod tests {
     fn membership_grant_uniqueness_and_active_gate() {
         let store = InMemoryMembershipStore::new();
         let principal = PrincipalId::new();
-        let tenant = keel_foundation::TenantId::new();
+        let tenant = eghil_foundation::TenantId::new();
         let edge = store
             .grant(Membership {
                 id: MembershipId::new(),
@@ -386,7 +386,7 @@ mod tests {
             .unwrap();
         assert!(store.active_for(principal, tenant).unwrap().is_some());
         assert!(store
-            .active_for(principal, keel_foundation::TenantId::new())
+            .active_for(principal, eghil_foundation::TenantId::new())
             .unwrap()
             .is_none());
         assert!(store

@@ -1,7 +1,7 @@
 //! Small cross-process operation guard based on atomic file creation.
 //! A crash leaves the guard behind intentionally: callers fail closed and an
 //! operator must verify the crashed operation is gone before removing it.
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};

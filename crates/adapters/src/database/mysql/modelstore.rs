@@ -4,10 +4,10 @@
 //! here. Tenant isolation is applied on EVERY path (`tenant_scope`); soft
 //! deletes honor `ModelDef::soft_deletes`.
 //!
-//! MySQL port notes (divergences from `keel_postgres::modelstore`):
+//! MySQL port notes (divergences from `eghil_postgres::modelstore`):
 //!
 //! - Placeholders (rule 1): the builder renders **for this engine** through
-//!   `keel_query::MYSQL`, so the compiled SQL already carries ordered `?`
+//!   `eghil_query::MYSQL`, so the compiled SQL already carries ordered `?`
 //!   placeholders. kelson-query appends binds in SQL-text order, so
 //!   appearance order == bind order across WHERE / ORDER BY / LIMIT /
 //!   OFFSET (the same positional trust the pg twin places on its binds).
@@ -75,16 +75,16 @@
 //!   columns in [`row_to_record`], so the Record matches the pg row exactly
 //!   instead of decoding BINARY(16) as VARCHAR.
 
-use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Severity, TenantId};
-use keel_models::store::{
+use eghil_foundation::{codes, AppError, ErrorCategory, Retryability, Severity, TenantId};
+use eghil_models::store::{
     require_write_filters, validate_aggregate, validate_counter, validate_list_opts,
 };
-use keel_models::{
+use eghil_models::{
     json_value_to_bind, record_to_columns_for, ExistsFilter, FieldFilter, FieldType, FilterOp,
     ListOpts, ModelDef, ModelStore, Record,
 };
-use keel_query::select::{Direction, Ident, Operator, SqlCondition};
-use keel_query::{CompiledSelect, CompiledWrite, Delete, Insert, Select, Update, Value as Bind};
+use eghil_query::select::{Direction, Ident, Operator, SqlCondition};
+use eghil_query::{CompiledSelect, CompiledWrite, Delete, Insert, Select, Update, Value as Bind};
 use serde_json::Value as Json;
 use sqlx::mysql::{MySqlArguments, MySqlPool, MySqlRow};
 use sqlx::{Column, Row};
@@ -473,7 +473,7 @@ fn filter_condition(
     let field_def = model.and_then(|m| m.field_named(field));
     let bind_of = |value: &Json| -> Result<Bind, AppError> {
         match field_def {
-            Some(f) => keel_models::json_to_bind(value, f),
+            Some(f) => eghil_models::json_to_bind(value, f),
             None => json_value_to_bind(value),
         }
     };
@@ -575,7 +575,7 @@ fn apply_keyset(select: Select, model: &ModelDef, opts: &ListOpts) -> Result<Sel
     let Some(after) = &opts.after else {
         return Ok(select);
     };
-    let (columns, values) = keel_models::keyset_predicate(model, after)?;
+    let (columns, values) = eghil_models::keyset_predicate(model, after)?;
     let operator = match opts.sort.as_ref().map(|(_, d)| *d) {
         Some(true) => Operator::Lt,
         _ => Operator::Gt,
@@ -898,7 +898,7 @@ impl MySqlModelTransaction {
         if model.soft_deletes && !include_deleted {
             select = select.where_null(ident("deleted_at")?);
         }
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -952,7 +952,7 @@ impl MySqlModelTransaction {
                 ));
             }
             let bind = match model.field_named(key) {
-                Some(field) => keel_models::json_to_bind(value, field)?,
+                Some(field) => eghil_models::json_to_bind(value, field)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(key)?, bind);
@@ -972,7 +972,7 @@ impl MySqlModelTransaction {
                 "expected_version supplied for a model without version_column",
             ));
         }
-        let compiled = update.build(&keel_query::MYSQL)?;
+        let compiled = update.build(&eghil_query::MYSQL)?;
         let write_result = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .execute(&mut **self.transaction()?)
             .await
@@ -996,7 +996,7 @@ impl MySqlModelTransaction {
                 None => readback = readback.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = readback.limit(1).build(&keel_query::MYSQL)?;
+        let compiled = readback.limit(1).build(&eghil_query::MYSQL)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -1036,7 +1036,7 @@ impl MySqlModelTransaction {
         if let Some(value) = tenant {
             insert = insert.tenant_scope(ident("tenant_id")?, value);
         }
-        let compiled = insert.build(&keel_query::MYSQL)?;
+        let compiled = insert.build(&eghil_query::MYSQL)?;
         bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .execute(&mut **self.transaction()?)
             .await
@@ -1047,7 +1047,7 @@ impl MySqlModelTransaction {
         if let Some(value) = tenant {
             select = select.tenant_scope(ident("tenant_id")?, value);
         }
-        let compiled = select.limit(1).build(&keel_query::MYSQL)?;
+        let compiled = select.limit(1).build(&eghil_query::MYSQL)?;
         let row = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .fetch_optional(&mut **self.transaction()?)
             .await
@@ -1112,7 +1112,7 @@ impl MySqlModelTransaction {
                 None => delete = delete.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = delete.build(&keel_query::MYSQL)?;
+        let compiled = delete.build(&eghil_query::MYSQL)?;
         let result = bind_params(sqlx::query(&compiled.sql), &compiled.params)
             .execute(&mut **self.transaction()?)
             .await
@@ -1149,7 +1149,7 @@ impl ModelStore for MySqlModelStore {
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         validate_list_opts(model, opts)?;
         let mut select = base_select(model, tenant, filters, opts.include_deleted)?;
         if let Some((field, desc)) = &opts.sort {
@@ -1180,7 +1180,7 @@ impl ModelStore for MySqlModelStore {
                 (1, 0)
             }
         };
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         // The read may be served by the replica (only when the caller opted in).
         let read_pool = self.pool_for_read(opts);
         let rows = fetch_rows(read_pool, &compiled)?;
@@ -1194,7 +1194,7 @@ impl ModelStore for MySqlModelStore {
                 model,
                 opts,
             )?
-            .build(&keel_query::MYSQL)?;
+            .build(&eghil_query::MYSQL)?;
             let count_sql = format!(
                 "SELECT COUNT(*) FROM ({}) AS _kelson_count",
                 count_select.sql
@@ -1213,7 +1213,7 @@ impl ModelStore for MySqlModelStore {
             rows.len() as u64
         };
         let items = map_rows(rows, model)?;
-        Ok(keel_query::Page::new(items, page, per_page, Some(total)))
+        Ok(eghil_query::Page::new(items, page, per_page, Some(total)))
     }
 
     fn find(
@@ -1234,7 +1234,7 @@ impl ModelStore for MySqlModelStore {
         if model.soft_deletes && !include_deleted {
             select = select.where_null(ident("deleted_at")?);
         }
-        let rows = fetch_rows(&self.pool, &select.build(&keel_query::MYSQL)?)?;
+        let rows = fetch_rows(&self.pool, &select.build(&eghil_query::MYSQL)?)?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
 
@@ -1249,10 +1249,10 @@ impl ModelStore for MySqlModelStore {
         if model.tenant_scoped {
             insert = insert.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
-        let compiled = insert.build(&keel_query::MYSQL)?;
+        let compiled = insert.build(&eghil_query::MYSQL)?;
         // Readback under the write's scope: the record's own tenant is
         // pinned in as defense in depth (the write guard already bound that
         // value into the row); the insert carried no soft veil.
@@ -1262,10 +1262,10 @@ impl ModelStore for MySqlModelStore {
         if model.tenant_scoped {
             select = select.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
-        let readback = select.build(&keel_query::MYSQL)?;
+        let readback = select.build(&eghil_query::MYSQL)?;
         let rows = write_and_fetch(&self.pool, &compiled, &readback)?;
         map_rows(rows, model)?
             .into_iter()
@@ -1292,12 +1292,12 @@ impl ModelStore for MySqlModelStore {
         }
         for (key, value) in changes {
             let bind = match model.field_named(key) {
-                Some(f) => keel_models::json_to_bind(value, f)?,
+                Some(f) => eghil_models::json_to_bind(value, f)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(key)?, bind);
         }
-        let compiled = update.build(&keel_query::MYSQL)?;
+        let compiled = update.build(&eghil_query::MYSQL)?;
         // Rule 10: readback repeats the write's scope (the update carried no
         // soft veil), so changes to `tenant_id` re-select nothing -- exactly
         // like a foreign-tenant write's empty pg RETURNING.
@@ -1310,7 +1310,7 @@ impl ModelStore for MySqlModelStore {
                 None => select = select.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let readback = select.build(&keel_query::MYSQL)?;
+        let readback = select.build(&eghil_query::MYSQL)?;
         let rows = write_and_fetch(&self.pool, &compiled, &readback)?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1335,7 +1335,7 @@ impl ModelStore for MySqlModelStore {
                     None => update = update.where_eq(ident("tenant_id")?, Bind::Null),
                 }
             }
-            let compiled = update.build(&keel_query::MYSQL)?;
+            let compiled = update.build(&eghil_query::MYSQL)?;
             // Rule 16: a matched soft delete always stamps `deleted_at`, so
             // rows_affected equals pg's RETURNING-presence.
             let affected = exec_write(&self.pool, &compiled)?;
@@ -1349,7 +1349,7 @@ impl ModelStore for MySqlModelStore {
                 None => delete = delete.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = delete.build(&keel_query::MYSQL)?;
+        let compiled = delete.build(&eghil_query::MYSQL)?;
         // Rule 16: DELETE counts the removed rows.
         let affected = exec_write(&self.pool, &compiled)?;
         Ok(affected > 0)
@@ -1365,7 +1365,7 @@ impl ModelStore for MySqlModelStore {
         &self,
         model: &ModelDef,
         tenant: Option<TenantId>,
-        query: keel_models::RawQuery,
+        query: eghil_models::RawQuery,
     ) -> Result<Vec<Record>, AppError> {
         let select = query.into_select();
         let table = ident(&model.table)?;
@@ -1414,7 +1414,7 @@ impl ModelStore for MySqlModelStore {
             select = select.where_null(ident("deleted_at")?);
         }
 
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         let rows = fetch_rows(&self.pool, &compiled)?;
         map_rows(rows, model)
     }
@@ -1479,7 +1479,7 @@ impl ModelStore for MySqlModelStore {
                 AppError::validation(format!("upsert record needs a value in {field:?}"))
             })?;
             let bind = match model.field_named(field) {
-                Some(definition) => keel_models::json_to_bind(value, definition)?,
+                Some(definition) => eghil_models::json_to_bind(value, definition)?,
                 None => json_value_to_bind(value)?,
             };
             target = target.where_eq(ident(field)?, bind);
@@ -1487,18 +1487,18 @@ impl ModelStore for MySqlModelStore {
         if model.tenant_scoped {
             target = target.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
         let target = target
             .limit(2)
             .lock_for_update()
-            .build(&keel_query::MYSQL)?;
+            .build(&eghil_query::MYSQL)?;
 
         let insert = Insert::into_table(ident(&model.table)?)
             .columns(columns.clone())
             .row(values.clone())
-            .build(&keel_query::MYSQL)?;
+            .build(&eghil_query::MYSQL)?;
 
         let mut update_columns = Vec::new();
         for (column, value) in columns.iter().zip(values.iter()) {
@@ -1544,10 +1544,10 @@ impl ModelStore for MySqlModelStore {
                             })?;
                             update = update.tenant_scope(
                                 ident("tenant_id")?,
-                                keel_foundation::TenantId::from_uuid(tenant),
+                                eghil_foundation::TenantId::from_uuid(tenant),
                             );
                         }
-                        let compiled = update.build(&keel_query::MYSQL)?;
+                        let compiled = update.build(&eghil_query::MYSQL)?;
                         bind_params(sqlx::query(&compiled.sql), &compiled.params)
                             .execute(&mut *tx)
                             .await
@@ -1596,7 +1596,7 @@ impl ModelStore for MySqlModelStore {
                     })?;
                     readback = readback.where_eq(ident("tenant_id")?, Bind::Uuid(tenant));
                 }
-                let compiled = readback.limit(1).build(&keel_query::MYSQL)?;
+                let compiled = readback.limit(1).build(&eghil_query::MYSQL)?;
                 let read_sql = compiled.sql.clone();
                 let read_params = compiled.params.clone();
                 let row = bind_params(sqlx::query(&read_sql), &read_params)
@@ -1617,18 +1617,18 @@ impl ModelStore for MySqlModelStore {
         model: &ModelDef,
         tenant: Option<TenantId>,
         filters: &[FieldFilter],
-        op: keel_models::AggregateOp,
+        op: eghil_models::AggregateOp,
     ) -> Result<Json, AppError> {
         let field_type = validate_aggregate(model, &op)?;
         let mut select = base_select(model, tenant, filters, false)?;
         select = match &op {
-            keel_models::AggregateOp::Count => select.count(),
-            keel_models::AggregateOp::Sum(f) => select.sum(ident(f)?),
-            keel_models::AggregateOp::Avg(f) => select.avg(ident(f)?),
-            keel_models::AggregateOp::Min(f) => select.min(ident(f)?),
-            keel_models::AggregateOp::Max(f) => select.max(ident(f)?),
+            eghil_models::AggregateOp::Count => select.count(),
+            eghil_models::AggregateOp::Sum(f) => select.sum(ident(f)?),
+            eghil_models::AggregateOp::Avg(f) => select.avg(ident(f)?),
+            eghil_models::AggregateOp::Min(f) => select.min(ident(f)?),
+            eghil_models::AggregateOp::Max(f) => select.max(ident(f)?),
         };
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         let rows = fetch_rows(&self.pool, &compiled)?;
         let row = rows
             .into_iter()
@@ -1644,7 +1644,7 @@ impl ModelStore for MySqlModelStore {
         filters: &[FieldFilter],
     ) -> Result<bool, AppError> {
         let select = base_select(model, tenant, filters, false)?.exists();
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         let rows = fetch_rows(&self.pool, &compiled)?;
         let row = rows
             .into_iter()
@@ -1661,7 +1661,7 @@ impl ModelStore for MySqlModelStore {
         include_deleted: bool,
     ) -> Result<Option<Record>, AppError> {
         let select = base_select(model, tenant, filters, include_deleted)?.limit(1);
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         let rows = fetch_rows(&self.pool, &compiled)?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1687,7 +1687,7 @@ impl ModelStore for MySqlModelStore {
         if model.soft_deletes && !include_deleted {
             select = select.where_null(ident("deleted_at")?);
         }
-        let compiled = select.build(&keel_query::MYSQL)?;
+        let compiled = select.build(&eghil_query::MYSQL)?;
         let rows = fetch_rows(&self.pool, &compiled)?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -1707,10 +1707,10 @@ impl ModelStore for MySqlModelStore {
         if model.tenant_scoped {
             insert = insert.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
-        let compiled = insert.build(&keel_query::MYSQL)?;
+        let compiled = insert.build(&eghil_query::MYSQL)?;
         // Rule 17: pg's target-less `ON CONFLICT DO NOTHING` has no MySQL
         // form -- a plain INSERT runs, and ONLY a duplicate-key error maps
         // to `Ok(None)` below; every other error still surfaces.
@@ -1720,10 +1720,10 @@ impl ModelStore for MySqlModelStore {
         if model.tenant_scoped {
             select = select.tenant_scope(
                 ident("tenant_id")?,
-                keel_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
+                eghil_foundation::TenantId::from_uuid(record_uuid(record, "tenant_id")?),
             );
         }
-        let readback = select.build(&keel_query::MYSQL)?;
+        let readback = select.build(&eghil_query::MYSQL)?;
         let Some(rows) = insert_and_fetch_optional(&self.pool, &compiled, &readback)? else {
             return Ok(None);
         };
@@ -1769,19 +1769,19 @@ impl ModelStore for MySqlModelStore {
         }
         for (field, value) in changes {
             let bind = match model.field_named(field) {
-                Some(f) => keel_models::json_to_bind(value, f)?,
+                Some(f) => eghil_models::json_to_bind(value, f)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(field)?, bind);
         }
-        let compiled = update.build(&keel_query::MYSQL)?;
+        let compiled = update.build(&eghil_query::MYSQL)?;
         // Rule 10: capture the matched keys BEFORE the write -- changes may
         // stop rows from matching their own filters, which pg's RETURNING
         // would still return.
         let key_select = base_select(model, tenant, filters, false)?
             .column(ident("id")?)
             .lock_for_update()
-            .build(&keel_query::MYSQL)?;
+            .build(&eghil_query::MYSQL)?;
         let key_sql = key_select.sql.clone();
         let key_params = key_select.params.clone();
         let write_sql = compiled.sql.clone();
@@ -1835,7 +1835,7 @@ impl ModelStore for MySqlModelStore {
                     None => readback = readback.where_eq(ident("tenant_id")?, Bind::Null),
                 }
             }
-            let readback = readback.build(&keel_query::MYSQL)?;
+            let readback = readback.build(&eghil_query::MYSQL)?;
             let rows = bind_params(sqlx::query(&readback.sql), &readback.params)
                 .fetch_all(&mut *tx)
                 .await
@@ -1867,7 +1867,7 @@ impl ModelStore for MySqlModelStore {
             let mut changes = Record::new();
             changes.insert(
                 "deleted_at".into(),
-                Json::String(keel_models::now_rfc3339()),
+                Json::String(eghil_models::now_rfc3339()),
             );
             return self.update_filtered(model, tenant, filters, &changes);
         }
@@ -1891,13 +1891,13 @@ impl ModelStore for MySqlModelStore {
                 ),
             };
         }
-        let compiled = delete.build(&keel_query::MYSQL)?;
+        let compiled = delete.build(&eghil_query::MYSQL)?;
         // Rule 10: read the pre-image FIRST (pg's `DELETE ... RETURNING`
         // yields the rows as they were), then delete.
         let pre_select = base_select(model, tenant, filters, false)?
             .select(all_columns(model)?)
             .lock_for_update()
-            .build(&keel_query::MYSQL)?;
+            .build(&eghil_query::MYSQL)?;
         let rows = fetch_then_write(&self.pool, &pre_select, &compiled)?;
         map_rows(rows, model)
     }
@@ -1917,15 +1917,15 @@ impl ModelStore for MySqlModelStore {
                 None => delete = delete.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = delete.build(&keel_query::MYSQL)?;
+        let compiled = delete.build(&eghil_query::MYSQL)?;
         // Rule 16: DELETE counts the removed rows.
         let affected = exec_write(&self.pool, &compiled)?;
         Ok(affected > 0)
     }
 
     fn truncate(&self, model: &ModelDef, env: &str) -> Result<(), AppError> {
-        let compiled = keel_query::Truncate::table(ident(&model.table)?)
-            .build_gated(env, &keel_query::MYSQL)?;
+        let compiled = eghil_query::Truncate::table(ident(&model.table)?)
+            .build_gated(env, &eghil_query::MYSQL)?;
         let sql = compiled.sql.clone();
         let params = compiled.params;
         let pool = self.pool.clone();
@@ -1961,12 +1961,12 @@ impl ModelStore for MySqlModelStore {
         }
         for (key, value) in extra {
             let bind = match model.field_named(key) {
-                Some(f) => keel_models::json_to_bind(value, f)?,
+                Some(f) => eghil_models::json_to_bind(value, f)?,
                 None => json_value_to_bind(value)?,
             };
             update = update.set(ident(key)?, bind);
         }
-        let compiled = update.build(&keel_query::MYSQL)?;
+        let compiled = update.build(&eghil_query::MYSQL)?;
         // Rule 10: readback repeats the write's scope -- tenant posture AND
         // the soft-delete veil the write carried (rule 11).
         let mut select = Select::from_table(ident(&model.table)?)
@@ -1981,7 +1981,7 @@ impl ModelStore for MySqlModelStore {
         if model.soft_deletes {
             select = select.where_null(ident("deleted_at")?);
         }
-        let readback = select.build(&keel_query::MYSQL)?;
+        let readback = select.build(&eghil_query::MYSQL)?;
         let rows = write_and_fetch(&self.pool, &compiled, &readback)?;
         Ok(map_rows(rows, model)?.into_iter().next())
     }
@@ -2009,7 +2009,7 @@ impl ModelStore for MySqlModelStore {
                 None => update = update.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let compiled = update.build(&keel_query::MYSQL)?;
+        let compiled = update.build(&eghil_query::MYSQL)?;
         // Rule 10/16: clear and read back the restored row on the same
         // transaction; the method cannot return a pre-commit stale snapshot.
         let mut select = Select::from_table(ident(&model.table)?)
@@ -2021,7 +2021,7 @@ impl ModelStore for MySqlModelStore {
                 None => select = select.where_eq(ident("tenant_id")?, Bind::Null),
             }
         }
-        let readback = select.build(&keel_query::MYSQL)?;
+        let readback = select.build(&eghil_query::MYSQL)?;
         let (affected, rows) = write_and_fetch_affected(&self.pool, &compiled, &readback)?;
         if affected == 0 {
             return Ok(None);

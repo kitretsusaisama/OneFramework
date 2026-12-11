@@ -18,7 +18,7 @@ pub use seal::{derive_phi_key, phi_sealer, AesGcmSealer, ALG_AES256_GCM, KEY_LEN
 
 use std::sync::{Arc, Mutex};
 
-use keel_foundation::{AppError, Clock, PrincipalId};
+use eghil_foundation::{AppError, Clock, PrincipalId};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -206,7 +206,7 @@ impl TokenService {
     pub fn new(store: Arc<dyn TokenStore>) -> Self {
         Self {
             store,
-            clock: Arc::new(keel_foundation::SystemClock),
+            clock: Arc::new(eghil_foundation::SystemClock),
         }
     }
 
@@ -384,7 +384,7 @@ mod tests {
     #[test]
     fn token_expiry_reads_the_injected_clock() {
         let t0 = OffsetDateTime::from_unix_timestamp(1_700_000_000).unwrap();
-        let clock = Arc::new(keel_foundation::FixedClock::new(t0));
+        let clock = Arc::new(eghil_foundation::FixedClock::new(t0));
         let svc = TokenService::new(Arc::new(InMemoryTokenStore::new())).with_clock(clock.clone());
         let principal = PrincipalId::new();
         let issued = svc
@@ -577,7 +577,7 @@ mod tests {
             .unwrap_err();
         assert_eq!(
             missing.category,
-            keel_foundation::ErrorCategory::Authorization
+            eghil_foundation::ErrorCategory::Authorization
         );
     }
 

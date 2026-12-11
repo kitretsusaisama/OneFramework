@@ -8,9 +8,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use keel_foundation::{IdempotencyKey, TenantId};
-use keel_models::{FieldDef, FieldType, InMemoryModelStore, ModelDef, ModelStore, Record};
-use keel_storage::validate_dir_prefix;
+use eghil_foundation::{IdempotencyKey, TenantId};
+use eghil_models::{FieldDef, FieldType, InMemoryModelStore, ModelDef, ModelStore, Record};
+use eghil_storage::validate_dir_prefix;
 use serde::Deserialize;
 use uuid::Uuid;
 

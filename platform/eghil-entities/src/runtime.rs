@@ -3,7 +3,7 @@
 //!
 //! Responsibilities:
 //! - mass-assignment boundary (declared fields only, unknown keys rejected)
-//! - field-level casts between JSON wire values and [`keel_query::Value`]
+//! - field-level casts between JSON wire values and [`eghil_query::Value`]
 //! - required/enum/tenant validation on write
 //! - hidden (`sensitive`) field redaction on serialization
 //! - soft-delete runtime (honors `ModelDef::soft_deletes`)
@@ -21,8 +21,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use keel_foundation::{codes, AppError, ErrorCategory, Retryability, Sealer, Severity, TenantId};
-use keel_query::{Ident, PageReq, Value as Bind};
+use eghil_foundation::{codes, AppError, ErrorCategory, Retryability, Sealer, Severity, TenantId};
+use eghil_query::{Ident, PageReq, Value as Bind};
 use serde_json::Value as Json;
 use uuid::Uuid;
 
@@ -443,7 +443,7 @@ impl ModelRuntime {
 
     /// Bind the foundation encryption port so `cast = "encrypted"` works.
     /// Ships the [`EncryptedCast`] under the `encrypted` name; the concrete
-    /// AES-256-GCM cipher is `keel_tokens::AesGcmSealer`.
+    /// AES-256-GCM cipher is `eghil_tokens::AesGcmSealer`.
     pub fn with_sealer(mut self, sealer: Arc<dyn Sealer>) -> Self {
         self.casts
             .insert("encrypted".into(), Arc::new(EncryptedCast::new(sealer)));
@@ -881,7 +881,7 @@ impl ModelRuntime {
         filters: Vec<FieldFilter>,
         scope_names: &[String],
         page: Option<PageReq>,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         // Pipeline: global scopes FIRST, then named scopes, then validation.
         let mut filters = self.apply_global_scopes(filters);
         for name in scope_names {
@@ -978,7 +978,7 @@ impl ModelRuntime {
         scope_names: &[String],
         page: Option<PageReq>,
         audit: &mut dyn ReadAudit,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         let result = self.list(store, tenant, filters, scope_names, page)?;
         self.record_read(
             audit,
@@ -998,7 +998,7 @@ impl ModelRuntime {
         filters: Vec<FieldFilter>,
         scope_names: &[String],
         page: Option<PageReq>,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         let mut filters = self.apply_global_scopes(filters);
         for name in scope_names {
             let scope = self
@@ -1027,7 +1027,7 @@ impl ModelRuntime {
         filters: Vec<FieldFilter>,
         scope_names: &[String],
         page: Option<PageReq>,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         if !self.model.soft_deletes {
             return Err(AppError::validation(format!(
                 "only_trashed requires soft_deletes on model {}",
@@ -1064,7 +1064,7 @@ impl ModelRuntime {
         tenant: Option<TenantId>,
         filters: Vec<FieldFilter>,
         opts: &ListOpts,
-    ) -> Result<keel_query::Page<Record>, AppError> {
+    ) -> Result<eghil_query::Page<Record>, AppError> {
         self.validate_predicates(&filters)?;
         store.list(&self.model, tenant, &filters, opts)
     }
@@ -3359,7 +3359,7 @@ mod tests {
             tenant: Option<TenantId>,
             filters: &[FieldFilter],
             opts: &ListOpts,
-        ) -> Result<keel_query::Page<Record>, AppError> {
+        ) -> Result<eghil_query::Page<Record>, AppError> {
             self.lists.fetch_add(1, Ordering::SeqCst);
             self.inner.list(model, tenant, filters, opts)
         }
@@ -3937,7 +3937,7 @@ mod tests {
         rt.insert(store, &r, None).unwrap()
     }
 
-    fn listed_names(page: keel_query::Page<Record>) -> Vec<String> {
+    fn listed_names(page: eghil_query::Page<Record>) -> Vec<String> {
         page.items
             .iter()
             .map(|r| r["name"].as_str().unwrap_or("?").to_string())
@@ -6014,7 +6014,7 @@ mod tests {
 
     #[test]
     fn encrypted_cast_seals_through_the_runtime_sealer() {
-        use keel_tokens::{AesGcmSealer, KEY_LEN};
+        use eghil_tokens::{AesGcmSealer, KEY_LEN};
 
         let store = InMemoryModelStore::new();
         let sealed_rt = ModelRuntime::new(cast_model())
@@ -6044,7 +6044,7 @@ mod tests {
     fn null_is_a_value_for_a_nullable_field_and_an_error_for_a_required_one() {
         let store = InMemoryModelStore::new();
         let rt = ModelRuntime::new(cast_model()).with_sealer(Arc::new(
-            keel_tokens::AesGcmSealer::new([7u8; keel_tokens::KEY_LEN]),
+            eghil_tokens::AesGcmSealer::new([7u8; eghil_tokens::KEY_LEN]),
         ));
 
         // Nullable + casted: null passes through both boundaries untouched.
@@ -6473,8 +6473,8 @@ mod tests {
         let err = rt.update(&store, rid(&row), None, &changes).unwrap_err();
 
         assert!(interferer.fired.load(Ordering::SeqCst), "interferer ran");
-        assert_eq!(err.code, keel_foundation::codes::STALE_RECORD);
-        assert_eq!(err.category, keel_foundation::ErrorCategory::Conflict);
+        assert_eq!(err.code, eghil_foundation::codes::STALE_RECORD);
+        assert_eq!(err.category, eghil_foundation::ErrorCategory::Conflict);
         // The stale write was refused: the row keeps the interfering version
         // and the original note.
         let current = rt.get(&store, rid(&row), None).unwrap();
@@ -6497,7 +6497,7 @@ mod tests {
         let mut changes = Record::new();
         changes.insert("note".into(), Json::String("x".into()));
         let err = rt.update(&store, id, None, &changes).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         assert!(
             err.public_message.contains("version"),
             "{}",
@@ -6620,7 +6620,7 @@ mod tests {
         let missing = Uuid::now_v7();
         assert_eq!(
             rt.restore(&store, missing, Some(tenant)).unwrap_err().code,
-            keel_foundation::codes::NOT_FOUND
+            eghil_foundation::codes::NOT_FOUND
         );
 
         // force_delete purges outright; a second call misses.
@@ -6628,7 +6628,7 @@ mod tests {
         assert!(rt.find_trashed(&store, id, Some(tenant)).unwrap().is_none());
         assert_eq!(
             rt.force_delete(&store, id, Some(tenant)).unwrap_err().code,
-            keel_foundation::codes::NOT_FOUND
+            eghil_foundation::codes::NOT_FOUND
         );
     }
 
@@ -6644,13 +6644,13 @@ mod tests {
         let err = rt
             .only_trashed(&store, None, vec![], &[], None)
             .unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         let err = rt.restore(&store, Uuid::now_v7(), None).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         // force_delete needs no soft-delete posture — a missing row is
         // simply 404.
         let err = rt.force_delete(&store, Uuid::now_v7(), None).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::NOT_FOUND);
+        assert_eq!(err.code, eghil_foundation::codes::NOT_FOUND);
     }
 
     // ------------------------------------------ Wave 3 Phase 6: global scopes
@@ -6795,7 +6795,7 @@ mod tests {
         assert!(!rt.is_prunable());
         let store = InMemoryModelStore::new();
         let err = rt.prune(&store, None, 10).unwrap_err();
-        assert_eq!(err.code, keel_foundation::codes::VALIDATION);
+        assert_eq!(err.code, eghil_foundation::codes::VALIDATION);
         assert!(err.public_message.contains("not prunable"));
     }
 

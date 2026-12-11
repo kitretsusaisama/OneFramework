@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use keel_foundation::AppError;
+use eghil_foundation::AppError;
 
 use crate::redaction::redact_key_value;
 

@@ -4,7 +4,7 @@
 //! the control plane owns *desired release, validation reports, artifact
 //! metadata, approvals, rollout state*; the data plane owns request execution
 //! and the pinned runtime view. This crate is the first half, and its only edge
-//! into the serving side is [`keel_runtime_data_plane::SnapshotCell::publish`]
+//! into the serving side is [`eghil_runtime_data_plane::SnapshotCell::publish`]
 //! — one compare-and-set swap. It does not touch route tables, registries or
 //! graphs (§2 lists that as a forbidden edge), so a half-prepared candidate has
 //! no way to reach traffic.

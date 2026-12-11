@@ -1,6 +1,6 @@
 //! Smoke & ABI codec tests for keel-contract (P1.2.5 / P9a.1).
 
-use keel_module_contract::{
+use eghil_module_contract::{
     arguments, encode_envelope, model_read, password_hash, PasswordHashArgs, SeamResult,
 };
 

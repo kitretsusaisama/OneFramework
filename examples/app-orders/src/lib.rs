@@ -23,17 +23,17 @@
 //! with `WasmError::Drift`.
 use std::sync::Arc;
 
-use keel_context::ExecutionContext;
-use keel_execution::{
+use eghil_context::ExecutionContext;
+use eghil_execution::{
     BoxFuture, ExecutionPlan, ExecutionUnit, MutationRecord, OperationHandler, OutboxMessage,
 };
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, ErrorCategory, ExecutionProfileKind, OperationId, Retryability, Severity,
     TenantId,
 };
 #[cfg(test)]
-use keel_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
-use keel_orders_contract::*;
+use eghil_lifecycle::{BootError, Phase, Provider, ServiceRegistry};
+use eghil_orders_contract::*;
 use serde_json::{json, Value};
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -277,7 +277,7 @@ impl OperationHandler for PlaceHandler {
         })();
         Box::pin(async move {
             let (value, event, payload) = outcome?;
-            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
+            if !eghil_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
             {
                 return Err(AppError::internal(
                     "the host refused the order.placed notification this placement produced",
@@ -346,7 +346,7 @@ impl OperationHandler for PayHandler {
         })();
         Box::pin(async move {
             let (value, event, payload) = outcome?;
-            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
+            if !eghil_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
             {
                 return Err(AppError::internal(
                     "the host refused the order.paid notification this payment produced",
@@ -420,7 +420,7 @@ impl OperationHandler for InvoiceHandler {
         })();
         Box::pin(async move {
             let (value, event, payload) = outcome?;
-            if !keel_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
+            if !eghil_module_sdk::record_notification(&json!({ "event": event, "payload": payload }))
             {
                 return Err(AppError::internal(
                     "the host refused the invoice.issued notification this invoicing produced",
@@ -510,7 +510,7 @@ impl OperationHandler for ListHandler {
                 .and_then(|v| {
                     let page = v.get("page")?.as_u64()? as u32;
                     let per_page = v.get("per_page")?.as_u64()? as u32;
-                    Some(keel_query::PageReq { page, per_page })
+                    Some(eghil_query::PageReq { page, per_page })
                 })
                 .unwrap_or_default();
             let page = self.store.list(kt, page_req)?;
@@ -541,15 +541,15 @@ impl OperationHandler for ListHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keel_context::{PrincipalContext, ScopeSnapshot, TenantContext};
-    use keel_execution::{
+    use eghil_context::{PrincipalContext, ScopeSnapshot, TenantContext};
+    use eghil_execution::{
         AuditRecord, Engine, IdempotencyKey, InMemoryBackend, InMemoryIdempotency, OperationOutcome,
     };
-    use keel_foundation::{AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId};
-    use keel_identity::store::MembershipStore;
-    use keel_identity::{Membership, MembershipStatus};
-    use keel_models::ModelStoreRef;
-    use keel_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
+    use eghil_foundation::{AuthorizationRevision, FeatureRevision, ModuleRevision, PrincipalId};
+    use eghil_identity::store::MembershipStore;
+    use eghil_identity::{Membership, MembershipStatus};
+    use eghil_models::ModelStoreRef;
+    use eghil_policy::{AccessSnapshot, PolicyAuthz, PolicyEngine};
 
     /// These tests are the host for what a native build has nowhere to put: a
     /// transition DECLAREs its event (ADR 0020 §5) and a native SDK has no
@@ -558,7 +558,7 @@ mod tests {
     fn install_accept_sink() {
         static ACCEPT: std::sync::Once = std::sync::Once::new();
         ACCEPT.call_once(|| {
-            keel_module_sdk::install_native_record_sink(|_, _, _| true);
+            eghil_module_sdk::install_native_record_sink(|_, _, _| true);
         });
     }
 
@@ -576,10 +576,10 @@ mod tests {
         let tenant = TenantId::new();
         // The fixture GRANTS the edge and reads the membership bit back out of
         // the store — the snapshot is never fabricated.
-        let memberships = keel_identity::InMemoryMembershipStore::new();
+        let memberships = eghil_identity::InMemoryMembershipStore::new();
         memberships
             .grant(Membership {
-                id: keel_foundation::MembershipId::new(),
+                id: eghil_foundation::MembershipId::new(),
                 principal_id: principal,
                 tenant_id: tenant,
                 status: MembershipStatus::Active,
@@ -878,7 +878,7 @@ mod tests {
         assert_eq!(replay.result, first.result);
         // One order, not two: the replay did not re-place.
         let page = store
-            .list(kernel_tenant(tenant), keel_query::PageReq::default())
+            .list(kernel_tenant(tenant), eghil_query::PageReq::default())
             .unwrap();
         assert_eq!(page.items.len(), 1);
     }
@@ -913,7 +913,7 @@ mod tests {
             .unwrap_err();
         assert_eq!(bad_email.code, codes::VALIDATION);
         let page = store
-            .list(kernel_tenant(tenant), keel_query::PageReq::default())
+            .list(kernel_tenant(tenant), eghil_query::PageReq::default())
             .unwrap();
         assert!(page.items.is_empty(), "failed validation writes nothing");
     }
@@ -999,9 +999,9 @@ mod tests {
 
     #[test]
     fn manifest_compiles_into_the_platform_graph() {
-        let manifest = keel_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
+        let manifest = eghil_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
             .expect("manifest parses");
-        let graph = keel_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
+        let graph = eghil_registry::PlatformGraph::compile(vec![manifest]).expect("graph compiles");
         assert_eq!(
             graph.operations.len(),
             5,
@@ -1018,10 +1018,10 @@ mod tests {
     /// the same equality `WasmHost::prepare` enforces before a load.
     #[test]
     fn declared_manifest_matches_the_sidecar() {
-        let sidecar = keel_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
+        let sidecar = eghil_registry::ModuleManifest::from_toml(include_str!("../module.toml"))
             .expect("sidecar parses");
         let declared =
-            keel_registry::ModuleManifest::from_json(MANIFEST_JSON).expect("manifest parses");
+            eghil_registry::ModuleManifest::from_json(MANIFEST_JSON).expect("manifest parses");
         assert_eq!(
             serde_json::to_value(&sidecar).unwrap(),
             serde_json::to_value(&declared).unwrap(),
@@ -1044,7 +1044,7 @@ mod tests {
             r.insert(
                 "model.store",
                 Arc::new(ModelStoreRef(Arc::new(
-                    keel_models::InMemoryModelStore::new(),
+                    eghil_models::InMemoryModelStore::new(),
                 ))),
             )?;
             Ok(())
@@ -1052,10 +1052,10 @@ mod tests {
     }
 
     /// ADR 0020: booting the host half must leave no handler bundle in the kernel
-    /// registry — the handlers live in the `keel_mod_orders` artifact.
+    /// registry — the handlers live in the `eghil_mod_orders` artifact.
     #[tokio::test]
     async fn provider_boots_and_keeps_the_handler_bundle_out_of_the_kernel() {
-        let mut host = keel_lifecycle::LifecycleBoot::new();
+        let mut host = eghil_lifecycle::LifecycleBoot::new();
         host.add_provider(Box::new(TestModelStoreProvider));
         host.add_provider(Box::new(ModuleProvider::new()));
         host.boot().await.expect("module boots");
@@ -1064,7 +1064,7 @@ mod tests {
             .get::<OrderStore>()
             .expect("store registered");
         assert!(store
-            .list(KernelTenantId::new(), keel_query::PageReq::default())
+            .list(KernelTenantId::new(), eghil_query::PageReq::default())
             .unwrap()
             .items
             .is_empty());
@@ -1079,7 +1079,7 @@ mod tests {
 
     #[tokio::test]
     async fn provider_fails_boot_without_a_model_store() {
-        let mut host = keel_lifecycle::LifecycleBoot::new();
+        let mut host = eghil_lifecycle::LifecycleBoot::new();
         host.add_provider(Box::new(ModuleProvider::new()));
         assert!(
             host.boot().await.is_err(),
@@ -1101,11 +1101,11 @@ const MANIFEST_JSON: &str = r#"{"module":{"name":"orders","version":"0.1.0","mat
 /// there is no sealer — the store is the plain host-backed `OrderStore`.
 fn build_handlers() -> Vec<Arc<dyn OperationHandler>> {
     handlers(Arc::new(OrderStore::new(Arc::new(
-        keel_module_sdk::HostModelStore::new(),
+        eghil_module_sdk::HostModelStore::new(),
     ))))
 }
 
-keel_module_sdk::guest_entry! {
+eghil_module_sdk::guest_entry! {
     manifest: MANIFEST_JSON,
     handlers: build_handlers
 }

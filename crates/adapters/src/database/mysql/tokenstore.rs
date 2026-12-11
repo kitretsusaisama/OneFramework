@@ -3,7 +3,7 @@
 //! response. mark_consumed is atomic (UPDATE ... WHERE consumed_at IS NULL),
 //! so concurrent redemptions of a single-use token cannot both win.
 //!
-//! MySQL port notes (vs the Postgres twin `keel_postgres::tokenstore`):
+//! MySQL port notes (vs the Postgres twin `eghil_postgres::tokenstore`):
 //! - `$1, $2` become `?` in bind order: `UPDATE ... SET consumed_at = $2
 //!   WHERE id = $1` binds `at` first, then `id`; no index is ever
 //!   formatted into SQL.
@@ -25,8 +25,8 @@
 //!   case-sensitive. kelson-tokens emits lowercase hex, so lookups behave
 //!   identically in practice; the SQL is unchanged per the port brief.
 
-use keel_foundation::{AppError, PrincipalId};
-use keel_tokens::{AuthToken, TokenPurpose, TokenStore};
+use eghil_foundation::{AppError, PrincipalId};
+use eghil_tokens::{AuthToken, TokenPurpose, TokenStore};
 use sqlx::mysql::MySqlPool;
 
 use super::bridge::block_on;
@@ -66,7 +66,7 @@ fn token_from_row(row: sqlx::mysql::MySqlRow) -> Result<AuthToken, AppError> {
         purpose,
         token_hash: row.try_get("token_hash").map_err(my)?,
         label: row.try_get("label").map_err(my)?,
-        abilities: keel_foundation::ability_list(&abilities),
+        abilities: eghil_foundation::ability_list(&abilities),
         expires_at: row.try_get("expires_at").map_err(my)?,
         consumed_at: row.try_get("consumed_at").map_err(my)?,
         created_at: row.try_get("created_at").map_err(my)?,

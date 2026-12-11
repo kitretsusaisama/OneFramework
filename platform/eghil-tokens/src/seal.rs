@@ -7,7 +7,7 @@
 
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Key, Nonce};
-use keel_foundation::{
+use eghil_foundation::{
     codes, AppError, ErrorCategory, Retryability, SealedEnvelope, Sealer, Secret, Severity,
 };
 use rand::RngCore;
@@ -209,13 +209,13 @@ const PHI_SALT: &[u8] = b"kelson-phi-hkdf-salt-v1";
 /// labels over the same app key answer with two unrelated keys.
 pub fn derive_phi_key(app_key: &[u8], key_id: &str) -> [u8; KEY_LEN] {
     // extract: PRK = HMAC(salt, IKM)
-    let prk = keel_integrity::hmac_sha256(PHI_SALT, app_key);
+    let prk = eghil_integrity::hmac_sha256(PHI_SALT, app_key);
     // expand, one block (T(1) = HMAC(PRK, info || 0x01)) — exactly KEY_LEN out
     let info = format!("kelson.phi.{key_id}");
     let mut block = Vec::with_capacity(info.len() + 1);
     block.extend_from_slice(info.as_bytes());
     block.push(0x01);
-    keel_integrity::hmac_sha256(&prk, &block)
+    eghil_integrity::hmac_sha256(&prk, &block)
 }
 
 /// [`derive_phi_key`] wired to the cipher: the sealer a PHI-aware boot binds.

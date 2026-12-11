@@ -44,16 +44,16 @@ pub use incident::{IncidentControlPlane, IncidentState};
 pub use provider::ObservabilityProvider;
 
 // Event-model re-exports (kelson-telemetry) so apps need only one dependency.
-pub use keel_foundation::TelemetryContext;
-pub use keel_telemetry::{
+pub use eghil_foundation::TelemetryContext;
+pub use eghil_telemetry::{
     Durability, Event, EventEnvelope, Fields, Level, LogPayload, ServiceIdentity, SpanKind,
     SpanPayload, SpanStatus, TelemetryCategory, TelemetryPayload,
 };
 // W3C trace-context helpers (S5 context propagation) so edge hosts need
 // only kelson-observability.
-pub use keel_tracing::traceparent::{make_traceparent, parse_traceparent, Traceparent};
+pub use eghil_tracing::traceparent::{make_traceparent, parse_traceparent, Traceparent};
 
-use keel_foundation::{ExecutionId, RequestId, TenantId, TraceId};
+use eghil_foundation::{ExecutionId, RequestId, TenantId, TraceId};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;
